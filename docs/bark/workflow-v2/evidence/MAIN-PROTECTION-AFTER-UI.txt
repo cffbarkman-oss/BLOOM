@@ -1,0 +1,168 @@
+Browser tab: 1, Title: "Settings · Branches · Branch protection rule · cffbarkman-oss/BLOOM", URL: "https://github.com/cffbarkman-oss/BLOOM/settings/branch_protection_rules/84103803".
+1 AXWebArea Settings · Branches · Branch protection rule · cffbarkman-oss/BLOOM, URL: github.com/cffbarkman-oss/BLOOM/settings/branch_protection_rules/84103803
+	2 container
+		3 link Description: Skip to content, Value: github.com/cffbarkman-oss/BLOOM/settings/branch_protection_rules/84103803#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					9 button (collapsed) Secondary Actions: Expand
+					10 container
+						11 link Description: BLOOM, Value: github.com/cffbarkman-oss/BLOOM
+						12 pop up button (collapsed) Switch repository ( option shift r ), Secondary Actions: Expand
+			13 button Open quick search dialog, type / to search
+			14 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			15 pop up button Open user navigation menu
+				16 image User avatar
+			17 heading Repository navigation, Value: 2
+				18 text Repository navigation
+			19 container Repository
+				20 content list
+					21 link Description: Code, Value: github.com/cffbarkman-oss/BLOOM
+					22 link Description: Issues  (1), Value: github.com/cffbarkman-oss/BLOOM/issues
+				23 pop up button (collapsed) Description: More items, including current item, Secondary Actions: Expand
+	24 container repo-content-pjax-container
+		25 heading Settings: cffbarkman-oss/BLOOM, Value: 1
+			26 text Settings: cffbarkman-oss/BLOOM
+		27 container General settings
+			28 content list
+				29 link Description: General, Value: github.com/cffbarkman-oss/BLOOM/settings, ID: item-f83d8a0e-7ce8-46b4-aca8-0b2343818f95
+				30 container
+					31 heading Access, Value: 2, ID: heading-title-1b1cf518-84d4-45df-a5a8-149a6ffdf667
+						32 text Access
+					33 content list Access, ID: group-92c77e4f-2fc9-4c44-b47a-8d45236f6085
+						34 link Description: Collaborators, Value: github.com/cffbarkman-oss/BLOOM/settings/access, ID: item-26430bc3-c0ce-459b-b353-c727864fb53d
+				35 container
+					36 heading Code, planning, and automation, Value: 2, ID: heading-title-201b32c0-2a0d-4e5b-b285-3e8863f1463d
+						37 text Code, planning, and automation
+					38 content list Code, planning, and automation, ID: group-ab41f4b2-7099-4258-b6cb-19a28b6bfc2f
+						39 button (collapsed) Rulesets, ID: repo_rules, Secondary Actions: Expand
+						40 link Description: Branches, Value: github.com/cffbarkman-oss/BLOOM/settings/branches, ID: item-9d8921f9-ee1d-4460-ada9-9b5791102c3a
+						41 link Description: Tags, Value: github.com/cffbarkman-oss/BLOOM/settings/tag_protection, ID: item-9be4db6e-16ed-4a73-8b64-4335971e32c9
+						42 button (collapsed) Actions, ID: item-f67ca276-7dc0-4045-b5eb-a3d4ee3cdcc8, Secondary Actions: Expand
+						43 link Description: Webhooks, Value: github.com/cffbarkman-oss/BLOOM/settings/hooks, ID: item-c134a249-683c-4ec2-bfd9-d84328d8d089
+						44 button (collapsed) Copilot, ID: item-9c8d5e78-c876-4aca-8c13-cb7bd1af408b, Secondary Actions: Expand
+						45 button (collapsed) Planning, ID: repo_planning, Secondary Actions: Expand
+						46 link Description: Environments, Value: github.com/cffbarkman-oss/BLOOM/settings/environments, ID: item-1373806c-bd04-4e7e-b8f6-deee490a303d
+						47 link Description: Codespaces, Value: github.com/cffbarkman-oss/BLOOM/settings/codespaces, ID: item-a0bb97ef-e3ff-481a-9501-01dc4493a0c4
+						48 link Description: Pages, Value: github.com/cffbarkman-oss/BLOOM/settings/pages, ID: item-331297ad-b299-45f2-ad1e-e3877d0a3c67
+				49 container
+					50 heading Security and quality, Value: 2, ID: heading-title-ae890ab8-4626-42ac-b350-9109b7318d66
+						51 text Security and quality
+					52 content list Security and quality, ID: group-40b9ab23-6612-46ee-96b9-0962d38f814b
+						53 link Description: Advanced Security, Value: github.com/cffbarkman-oss/BLOOM/settings/security_analysis, ID: item-3aec4f19-95fb-408e-abb9-18691d2f413a
+						54 link Description: Deploy keys, Value: github.com/cffbarkman-oss/BLOOM/settings/keys, ID: item-958ee430-819e-4c66-9f32-2ff2b477d70d
+						55 button (collapsed) Secrets and variables, ID: item-6d955dae-019d-44c1-9ef1-59b1d974de04, Secondary Actions: Expand
+				56 container
+					57 heading Integrations, Value: 2, ID: heading-title-84c7260a-11f6-4cf5-b521-29f2401764f2
+						58 text Integrations
+					59 content list Integrations, ID: group-5c14bddb-10e4-42b2-98e6-294ed5694ee4
+						60 link Description: GitHub Apps, Value: github.com/cffbarkman-oss/BLOOM/settings/installations, ID: item-3bfcb5d1-03fd-4f3e-9ac3-a5be1e5e82e3
+						61 link Description: Autolink references, Value: github.com/cffbarkman-oss/BLOOM/settings/key_links, ID: item-2db0a5d2-96d6-48fc-bdfd-899cf65bdaac
+		62 container
+			63 heading Branch protection rule, Value: 2
+				64 text Branch protection rule
+			65 container Rulesets are the preferred path
+				66 container
+					67 heading Level up your branch protections with Repository Rules, Value: 1
+						68 text Level up your branch protections with Repository Rules
+					69 text Rulesets are the recommended replacement for classic branch protections. They support rule layering, evaluate mode, and organization-wide policies. 
+					70 link Description: Learn more about Rulesets., Value: docs.github.com/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets
+			71 heading Branch name pattern*, Value: 2
+				72 definition list
+					73 container Branch name pattern*
+						74 container
+							75 text Branch name pattern *
+			76 text field (settable) Branch name pattern*, Value: main, ID: rule_field
+			77 text Applies to 1 branch
+			78 text main
+			79 heading Protect matching branches, Value: 3
+				80 text Protect matching branches
+			81 checkbox (settable, integer) Description: Require a pull request before merging, Value: 1, ID: has_required_reviews
+			82 text When enabled, all commits must be made to a non-protected branch and submitted via a pull request before they can be merged into a branch that matches this rule.
+			83 checkbox (settable, integer) Description: Require approvals, Value: 1, ID: has_required_reviews_reviews
+			84 text When enabled, pull requests targeting a matching branch require a number of approvals and no changes requested before they can be merged.
+			85 pop up button (collapsed) Required number of approvals before merging: 1, Secondary Actions: Expand
+				86 text Required number of approvals before merging:
+				87 text 1
+			88 checkbox (settable, integer) Description: Dismiss stale pull request approvals when new commits are pushed, Value: 1, ID: dismiss_stale_reviews_on_push
+			89 text New reviewable commits pushed to a matching branch will dismiss pull request review approvals.
+			90 checkbox (settable, integer) Description: Require review from Code Owners, Value: 0, ID: require_code_owner_review
+			91 text Require an approved review in pull requests including files with a designated code owner.
+			92 checkbox (settable, integer) Description: Require approval of the most recent reviewable push, Value: 1, ID: require_last_push_approval
+			93 text Whether the most recent reviewable push must be approved by someone other than the person who pushed it.
+			94 checkbox (settable, integer) Description: Require status checks to pass before merging, Value: 1, ID: has_required_statuses
+			95 container require_status_checks_pass_desc
+				96 text Choose which 
+				97 link Description: status checks, Value: docs.github.com/rest/commits/statuses
+				98 text  must pass before branches can be merged into a branch that matches this rule. When enabled, commits must first be pushed to another branch, then merged or pushed directly to a branch that matches this rule after status checks have passed.
+			99 checkbox (settable, integer) Description: Require branches to be up to date before merging, Value: 1, ID: strict_required_status_checks_policy
+			100 text This ensures pull requests targeting a matching branch have been tested with the latest code. This setting will not take effect unless at least one status check is enabled (see below).
+			101 combo box (collapsed, settable) Description: Search for status checks in the last week for this repository, Secondary Actions: Expand
+			102 text Search for status checks in the last week for this repository
+			103 text Status checks that are required
+			104 content list
+				105 container
+					106 text Static artifact integrity Loading
+					107 container Description: Accept updates from, ID: select-menu-d63a0f20-e69d-4c80-8466-721f7ab0e6e1
+						108 pop up button (collapsed) @github-actions GitHub Actions , Secondary Actions: Expand
+							109 image @github-actions
+							110 text  GitHub Actions 
+					111 button Remove Static artifact integrity as a required status check
+				112 container
+					113 text Bark workflow contract and handoff Loading
+					114 container Description: Accept updates from, ID: select-menu-5fb602ab-f944-4745-9454-52d0a89efd20
+						115 pop up button (collapsed) @github-actions GitHub Actions , Secondary Actions: Expand
+							116 image @github-actions
+							117 text  GitHub Actions 
+					118 button Remove Bark workflow contract and handoff as a required status check
+				119 container
+					120 text Bark accepted runtime contracts Loading
+					121 container Description: Accept updates from, ID: select-menu-48545ec6-43e4-4513-9913-df8ecb184f87
+						122 pop up button (collapsed) @github-actions GitHub Actions , Secondary Actions: Expand
+							123 image @github-actions
+							124 text  GitHub Actions 
+					125 button Remove Bark accepted runtime contracts as a required status check
+			126 checkbox (settable, integer) Description: Require conversation resolution before merging, Value: 1, ID: requires_conversation_resolution
+			127 container require_conversation_resolution_desc
+				128 text When enabled, all conversations on code must be resolved before a pull request can be merged into a branch that matches this rule. 
+				129 link Description: Learn more about requiring conversation completion before merging, Value: docs.github.com/github/administering-a-repository/defining-the-mergeability-of-pull-requests/about-protected-branches#require-conversation-resolution-before-merging
+				130 text .
+			131 checkbox (settable, integer) Description: Require signed commits, Value: 0, ID: has_signature_requirement
+			132 text Commits pushed to matching branches must have verified signatures.
+			133 checkbox (settable, integer) Description: Require linear history, Value: 0, ID: block_merge_commits
+			134 text Prevent merge commits from being pushed to matching branches.
+			135 checkbox (settable, integer) Description: Require deployments to succeed before merging, Value: 0, ID: has_required_deployments
+			136 text Choose which environments must be successfully deployed to before branches can be merged into a branch that matches this rule.
+			137 checkbox (settable, integer) Description: Lock branch, Value: 0, ID: lock_branch
+			138 text Branch is read-only. Users cannot push to the branch.
+			139 checkbox (settable, integer) Description: Do not allow bypassing the above settings, Value: 1, ID: enforce_all_for_admins
+			140 text The above settings will apply to administrators and custom roles with the "bypass branch protections" permission.
+			141 heading Rules applied to everyone including administrators, Value: 3
+				142 text Rules applied to everyone including administrators
+			143 checkbox (settable, integer) Description: Allow force pushes, Value: 0, ID: allows_force_pushes
+			144 text Permit force pushes for all users with push access.
+			145 checkbox (settable, integer) Description: Allow deletions, Value: 0, ID: allows_deletions
+			146 text Allow users with push access to delete matching branches.
+			147 button Save changes
+	148 container
+		149 heading Footer, Value: 2
+			150 text Footer
+		151 link Description: GitHub Homepage, Value: github.com/
+		152 text © 2026 GitHub, Inc.
+		153 container Footer
+			154 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				155 text Footer navigation
+			156 content list Footer navigation
+				157 link Description: Terms, Value: docs.github.com/site-policy/github-terms/github-terms-of-service
+				158 link Description: Privacy, Value: docs.github.com/site-policy/privacy-policies/github-privacy-statement
+				159 link Description: Security, Value: github.com/security
+				160 link Description: Status, Value: githubstatus.com/
+				161 link Description: Community, Value: github.community/
+				162 link Description: Docs, Value: docs.github.com/
+				163 link Description: Contact, Value: support.github.com/?tags=dotcom-footer
+				164 button Manage cookies
+				165 button Do not share my personal information
+
+The focused UI element is 1 AXWebArea Settings · Branches · Branch protection rule · cffbarkman-oss/BLOOM, URL: github.com/cffbarkman-oss/BLOOM/settings/branch_protection_rules/84103803

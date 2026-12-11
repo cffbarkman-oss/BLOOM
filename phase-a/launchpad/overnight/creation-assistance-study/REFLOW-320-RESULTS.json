@@ -1,0 +1,127 @@
+{
+  "status": "PASS",
+  "scope": "N18_CSS_ONLY_320_REFLOW_SUPPLEMENT",
+  "rows": [
+    {
+      "name": "initial editor",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "full story diff",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "blocked economic-field",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "blocked permissions",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "blocked hidden-sections",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "blocked external-art",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "blocked script",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "blocked unsupported-claim",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "direct disclosure preview",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "accepted56-character unbroken name",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "accepted1400-character unbroken narrative",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    },
+    {
+      "name": "accepted4x120-character unbroken roadmap",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "status": "PASS"
+    }
+  ],
+  "shots": [
+    {
+      "file": "previews/reflow-320-review.png",
+      "width": 320,
+      "height": 900,
+      "sha256": "36aad98d49496d5849086973ec029a3446ae082ab37c2708c4397bf156544f45"
+    },
+    {
+      "file": "previews/reflow-320-disclosures.png",
+      "width": 320,
+      "height": 900,
+      "sha256": "c0510b4188dc307f6a85e8c7f4b86f4886940f2cdcac837ed7869d56d9342e00"
+    },
+    {
+      "file": "previews/reflow-320-unbroken-preview.png",
+      "width": 320,
+      "height": 900,
+      "sha256": "88e79b807c528b3922d61d1c0ca96c7ecf04b07fb759b7dcdf1521fbc8fa3434"
+    }
+  ],
+  "behaviorChanged": false,
+  "economicPermissionChanges": false,
+  "priorCaptures": "PRESERVED",
+  "runtimeAppearanceModel": "UNCHANGED",
+  "nativeDevices": "NOT_RUN"
+}

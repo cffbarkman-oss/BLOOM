@@ -1,0 +1,64 @@
+{
+  "repo": "helius-labs/helius-sdk",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "8560889fffe1af14d69e99d001cec29196756b87",
+  "truncated": false,
+  "files": 456,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1092,
+      "sha256": "7db7444502f29c75d0e984fce831e506c4bf15e6eb624b042f548d92534c1cda",
+      "url": "https://github.com/helius-labs/helius-sdk/blob/8560889fffe1af14d69e99d001cec29196756b87/LICENSE"
+    },
+    {
+      "path": "examples/helius/getLatestBlockhash.ts",
+      "bytes": 342,
+      "sha256": "01f598626fc5ffcfc0d31dba223a22f5ae85f074c0e4b48868aeda6c7e4e3d0e",
+      "url": "https://github.com/helius-labs/helius-sdk/blob/8560889fffe1af14d69e99d001cec29196756b87/examples/helius/getLatestBlockhash.ts"
+    },
+    {
+      "path": "examples/zk/getLatestCompressionSignatures.ts",
+      "bytes": 378,
+      "sha256": "6ba5f19414e37ab70f322b595536de0b99e9ac35b9f2ddb2572910985d2ff034",
+      "url": "https://github.com/helius-labs/helius-sdk/blob/8560889fffe1af14d69e99d001cec29196756b87/examples/zk/getLatestCompressionSignatures.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 6949,
+      "sha256": "eadda17f1b3c2c92afcf25c0d7306cb0cad0931853cfea06502b6c5bc9bc5e6d",
+      "url": "https://github.com/helius-labs/helius-sdk/blob/8560889fffe1af14d69e99d001cec29196756b87/package.json"
+    },
+    {
+      "path": "src/admin/client.eager.ts",
+      "bytes": 392,
+      "sha256": "758dd742f486a6a099c1d66e9ebda5954c0744a4a3f0dd00f54ead12f32ba454",
+      "url": "https://github.com/helius-labs/helius-sdk/blob/8560889fffe1af14d69e99d001cec29196756b87/src/admin/client.eager.ts"
+    },
+    {
+      "path": "src/admin/client.ts",
+      "bytes": 545,
+      "sha256": "258a4547807ac75d6386850c3d65c637c6215a8398a01e266e6badbc0e31a535",
+      "url": "https://github.com/helius-labs/helius-sdk/blob/8560889fffe1af14d69e99d001cec29196756b87/src/admin/client.ts"
+    },
+    {
+      "path": "src/admin/constants.ts",
+      "bytes": 64,
+      "sha256": "6e174513ef3b115091f84ef88436925a930b224097286735acc8d5579fbd5725",
+      "url": "https://github.com/helius-labs/helius-sdk/blob/8560889fffe1af14d69e99d001cec29196756b87/src/admin/constants.ts"
+    },
+    {
+      "path": "src/auth/client.ts",
+      "bytes": 2307,
+      "sha256": "10dbaf8ac846f72734a8540f5df2ae6f869a4a9e1815714df19a2cd2c856356e",
+      "url": "https://github.com/helius-labs/helius-sdk/blob/8560889fffe1af14d69e99d001cec29196756b87/src/auth/client.ts"
+    },
+    {
+      "path": "src/zk/client.ts",
+      "bytes": 12586,
+      "sha256": "c882418b25216c4a9cb6d2f2adf38ba7cdab9b5b0cf098b235897e059fa02554",
+      "url": "https://github.com/helius-labs/helius-sdk/blob/8560889fffe1af14d69e99d001cec29196756b87/src/zk/client.ts"
+    }
+  ]
+}

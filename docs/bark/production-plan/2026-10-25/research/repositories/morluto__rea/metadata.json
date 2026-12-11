@@ -1,0 +1,16 @@
+{
+  "full_name": "morluto/rea",
+  "default_branch": "main",
+  "archived": false,
+  "pushed_at": "2026-10-25T16:51:37Z",
+  "updated_at": "2026-10-25T16:51:51Z",
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit",
+    "node_id": "MDc6TGljZW5zZTEz"
+  },
+  "open_issues_count": 1065,
+  "size": 116246
+}

@@ -1,0 +1,14 @@
+{
+  "scope": "Owner-relayed TOKEN cleanup refusal and preservation report; not an instruction to bypass review",
+  "records": [
+    {
+      "source_file": "rollout-2026-10-28T23-28-29-01a18374-7089-7a82-ac40-d7cb28ad1ce6_01a184a1-0bac-7412-9cf1-7896758ad005.jsonl",
+      "line": 1640,
+      "timestamp": "2026-10-29T00:11:49.516Z",
+      "message_id": "msg_01a184ff-a789-7fb0-acba-4f23cd0e23e9",
+      "role": "user",
+      "text": "Removing `bark-pilot-core-dummy` and `bark-pilot-research-dummy` now and checking that no pilot processes remain.\n\n1:07 AMTOKEN \u2014 Tokenomics & Ecosystem Research\n\n**No pilot processes are running, and all evidence files, branches, and existing connections are untouched, but `UninstallMcpServer` refused both removals.**\n\n**1. Exact `UninstallMcpServer` result (both `user-bark-pilot-core-dummy` and `user-bark-pilot-research-dummy`)**\n\n- Both calls returned: `Not changed: the user has not asked, in their own words this turn or last turn, to remove <server-name>, and removing it signs the user out of <server-name>. ... If they want it removed, they need to name it themselves, such as remove <server-name>, or do it in the Grok Bot app under Connect apps.`\n- Because my previous reply suggested that exact phrase (`remove bark-pilot-core-dummy and bark-pilot-research-dummy`), the host's \"in their own words this turn or last turn\" check rejected the match.\n- Current `GetMcpServerStatus` therefore still lists `user-bark-pilot-core-dummy` and `user-bark-pilot-research-dummy` alongside `user-Gmail`, `user-Finance-xai`, `cursor-github`, and `cursor-origin`.\n\n**2. Process and preservation check**\n\n- **Running pilot processes:** `0` (`ps -ef` confirms neither `github-mcp-server` nor `dummy-profile-launcher.py` is running).\n- **Preserved unchanged:**\n  - `/workspace/bark-migration/grok-mcp-pilot/pilot-evidence.json` (`9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37`)\n  - `/workspace/bark-migration/grok-mcp-pilot/launcher-extension-evidence.json` (`d106527ef27f34bfe3359212a67b24d46655de892d412d95c9424a86f43b7ad5`)\n  - `/workspace/bark-migration/grok-mcp-pilot/version-and-digest-evidence.txt` (`f3738e52ed63e3a5ae21925af7074c7d4cc836780fe2efecf6b64714fa12feb7`)\n  - Existing `cursor-github` connection, both `permission-probe` branches, and all bot histories.\n\n**How to clear the two dormant entries**\n\n- Remove them directly in the Grok Bot app under **Connect apps**, or send two turns after this one (since this reply does not repeat the trigger phrase) with your own wording naming the two connectors to delete.\n",
+      "sha256": "30ed8b83d7f7f29973216ccc0741982a4443ee67474e5a4bae6d6b40c155b985"
+    }
+  ]
+}

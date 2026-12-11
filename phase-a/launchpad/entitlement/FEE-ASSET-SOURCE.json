@@ -1,0 +1,10 @@
+{
+  "repository": "MeteoraAg/dynamic-bonding-curve",
+  "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+  "source": "programs/dynamic-bonding-curve/src/state/fee.rs",
+  "source_sha256": "250d12b790838c3c3c9f86033022f70aed810c8c01b452756c6e52757eaaff12",
+  "git_blob_sha1": "8fb83d9550ef8e29a348191b85a1060a5296a4c6",
+  "excerpt": "#[derive(Default, Debug)]\npub struct FeeMode {\n    pub fees_on_input: bool,\n    pub fees_on_base_token: bool,\n    pub has_referral: bool,\n}\n\nimpl FeeMode {\n    pub fn get_fee_mode(\n        collect_fee_mode: u8,\n        trade_direction: TradeDirection,\n        has_referral: bool,\n    ) -> Result<FeeMode> {\n        let collect_fee_mode = CollectFeeMode::try_from(collect_fee_mode)\n            .map_err(|_| PoolError::InvalidCollectFeeMode)?;\n\n        let (fees_on_input, fees_on_base_token) = match (collect_fee_mode, trade_direction) {\n            // When collecting fees on output token\n            (CollectFeeMode::OutputToken, TradeDirection::BaseToQuote) => (false, false),\n            (CollectFeeMode::OutputToken, TradeDirection::QuoteToBase) => (false, true),\n\n            // When collecting fees on quote token\n            (CollectFeeMode::QuoteToken, TradeDirection::BaseToQuote) => (false, false),\n            (CollectFeeMode::QuoteToken, TradeDirection::QuoteToBase) => (true, false),\n        };\n\n        Ok(FeeMode {\n            fees_on_input,\n            fees_on_base_token,\n            has_referral,\n        })\n    }\n}\n",
+  "excerpt_sha256": "1b03ada9ab28a9641c8c37b5ae58626ce38032cb7d1af3f1e23382890fed5d45",
+  "meaning": "Cached exact source text only; mapping is not a swap adapter, current configuration or deployment proof"
+}

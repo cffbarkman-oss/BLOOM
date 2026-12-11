@@ -1,0 +1,116 @@
+{
+  "task": "PS10-P04",
+  "candidate": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+  "verdict": "ACCEPTED_BOUNDED_NONFINANCIAL_PROJECT_CHART_CONSUMER",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-26T17:51:46Z",
+  "acceptanceCheckStopUtc": "2026-10-26T18:01:42.950206+00:00",
+  "dependencies": {
+    "PS10-P01": "d695575cb5d0636063225552d2842f851e642094",
+    "PS10-P02": "eb23f220c08e28c89364b3ffd33b768e10f07e81"
+  },
+  "sourceInventorySha256": "7a248c186235624ed81c2bfcba8c64c3ed1e5125d618038785401d2b65eb81f3",
+  "actualChecks": {
+    "node": 17,
+    "browserGroups": 16,
+    "independentRenderedOHLCVPoints": 120,
+    "additionalBindingNegatives": 29,
+    "actualFileCorruptionControls": 2,
+    "runtimeSources": 21,
+    "testSources": 15,
+    "immutableSources": 21,
+    "historicalOverlays": 5,
+    "finalArtifacts": 13,
+    "imagesInspected": 5,
+    "bfcacheExercised": false
+  },
+  "settings": "Inherited configuration/resources unchanged; effective model/effort/speed/cost unobservable",
+  "limits": "Focused synthetic reader/presentation only; no P05, root assembly, production/native/fullWCAG/security/financial or CH22 pilot qualification.",
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-BROWSER-REPLAY.txt",
+      "sha256": "8e3573860b973338d7ebcce77f36c49619b6a5b3b763e5fd0e136f6e6271ba9a",
+      "bytes": 2029
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-COMPATIBILITY-REPLAY.txt",
+      "sha256": "5aa81537bc474fdfe002596d5a5023012c25863bdf3c8d53b840df7f96825d60",
+      "bytes": 497
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-EXISTING-SERVER-REPLAY.txt",
+      "sha256": "6f82478de8b8959c4c9ebafae77ff4763790aa92ecd2204c47789682f2377596",
+      "bytes": 251
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-INDEPENDENT-BROWSER.json",
+      "sha256": "a14255688e753fe30210ca29711f5e43d7d479021a8e1ee7ae63a85eb1e8a561",
+      "bytes": 700
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-INDEPENDENT-BROWSER.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-INDEPENDENT-DRIVER-ERROR.txt",
+      "sha256": "9d0668e6d78df4d681e47993c19ca84e8d1bc032b75723afadcfea3b69078f7c",
+      "bytes": 892
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-INSPECTED-PNGS/project-desktop.png",
+      "sha256": "bc91882efe34d621a37bc2c3595df93ddbdec17feb3d0a23989e8cab6e9956ea",
+      "bytes": 119375
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-INSPECTED-PNGS/project-mobile-320.png",
+      "sha256": "b38c76ed4de5fe4573460e89089352dc3e09048784d630fd00c017ff98ac570b",
+      "bytes": 73015
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-INSPECTED-PNGS/project-mobile-390.png",
+      "sha256": "d79b0ad4e201a481314f72fa3afa7b05b60b8fc4dc3a2e0e89b8b434da503673",
+      "bytes": 71448
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-INSPECTED-PNGS/project-mobile-chart-320.png",
+      "sha256": "137c3c5a54d7cc5a9730014f26dcefb6dda2103c6b2e27defd17d12808b922df",
+      "bytes": 55225
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-INSPECTED-PNGS/project-mobile-chart-390.png",
+      "sha256": "bcc22a6bf42aa920b74f765e0d6e318adeb4416013f53946335815e084d1c599",
+      "bytes": 63581
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-NODE-REPLAY.txt",
+      "sha256": "e1a6a1e4e5b21c7c8fd7e7e4bae4e5aef5a8d35520e62d1839df91ee8154cbaa",
+      "bytes": 1904
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-RACES-REPLAY.txt",
+      "sha256": "352327658052eb051707bc454e8c19316305e71415bc8724f268afaadb43252b",
+      "bytes": 1411
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-REVIEW.md",
+      "sha256": "82dc3ae5a226b7126dbb7e895b72041b202a56e16a920eae5cb7ab34645bdf5c",
+      "bytes": 6370
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P04-SOURCE-API-AUDIT.json",
+      "sha256": "caf85909ea6668ea0586565690f27995c7db48f157b7b27b94b8e9be7539baf4",
+      "bytes": 2253
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p04-independent-browser.mjs",
+      "sha256": "fe70779a53ebf0106e5758b124b83394a2aeb23909f3a5a02c032b49b55eff37",
+      "bytes": 5390
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p04-source-api-audit.mjs",
+      "sha256": "a080298530cf80fc913febfbe2648ba2d13b6bf4ca132c1259d562105fbae737",
+      "bytes": 5257
+    }
+  ]
+}

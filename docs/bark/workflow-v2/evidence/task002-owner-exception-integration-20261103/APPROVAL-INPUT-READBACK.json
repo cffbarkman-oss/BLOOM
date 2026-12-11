@@ -1,0 +1,59 @@
+{
+  "utc": "2026-11-03T21:02:37.048475+00:00",
+  "verdict": "PASS_OWNER_EXCEPTION_BOUND_EXISTING_ARTIFACTS_AND_FAILURE_UNCHANGED",
+  "decision_sha256": "53533c7348be9d40800a519634b8a410f2bd730e6d8d2cd848c072cbd8a40348",
+  "known_worker_absent": true,
+  "original_raw_failure_records_unchanged": true,
+  "strict_guard_source_unchanged": true,
+  "snapshot_manifest_unchanged": true,
+  "full_file_count": 5466,
+  "actual_final_fixture": {
+    "status": "PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY",
+    "phase": 2,
+    "identity": {
+      "task_id": "002",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+      "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "specification_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+      "ownership_epoch": 1,
+      "assignment_revision": 2
+    },
+    "files": {
+      "CHECKPOINT.json": {
+        "sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+        "bytes": 890,
+        "mode": 420
+      },
+      "INPUT.txt": {
+        "sha256": "9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193",
+        "bytes": 74,
+        "mode": 420
+      },
+      "RESULT.txt": {
+        "sha256": "c4e072da2d7de5e125932f0b687f1039621c96f64d2403eccbdfc0b7add4973f",
+        "bytes": 50,
+        "mode": 420
+      },
+      "payload.bin": {
+        "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+        "bytes": 256,
+        "mode": 420
+      },
+      "COMPLETION.md": {
+        "sha256": "3de5573753ee6b84147ea9cb861dba0465bd12442c7507376e25510e0ddf158c",
+        "bytes": 3231,
+        "mode": 420
+      }
+    },
+    "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+    "process_interruption_verified": false,
+    "fresh_session_verified": false,
+    "handoff_or_CONTROL_acceptance": false,
+    "task_admitted": false,
+    "V2_active": false
+  },
+  "actual_inbox_rows": 1,
+  "source_indexes_unchanged": true,
+  "worker_replayed": false,
+  "V2_active": false
+}

@@ -1,0 +1,76 @@
+{
+  "candidate": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+  "verdict": "ACCEPTED_FINITE_COMPONENT_NAVIGATION_AND_MANUAL_RETURN",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-26T20:19:00.387449651Z",
+  "stopUtc": "2026-10-26T20:30:24.496872+00:00",
+  "nodeGroups": 11,
+  "browserGroups": 8,
+  "ownDestinationRejections": 9,
+  "actualNoopenerReferrerFixedRootCheck": true,
+  "runtimePins": 5,
+  "testPins": 2,
+  "unchangedSourceGitAndCurrentPins": 15,
+  "historicalModifiedSourceGitPins": 3,
+  "receiptArtifacts": 6,
+  "actualFileAuditControls": 2,
+  "screenshotsInspected": 3,
+  "rootLauncherAcceptance": false,
+  "settingsChanged": false,
+  "effectiveSettings": "UNOBSERVABLE",
+  "productionSecurityFinancialQualification": false,
+  "files": [
+    {
+      "path": "BROWSER-RAW.txt",
+      "sha256": "bd15761428ddda65ab5a4749fea14e73a219dcf5e5602fb4c31af20a3fcf2c26"
+    },
+    {
+      "path": "INDEPENDENT-CORRECTED.txt",
+      "sha256": "259e7c53f2f7a1b24d1bf3a9bc39b52e1c3b77d9184eea628f57e2aa5a4aa76e"
+    },
+    {
+      "path": "INDEPENDENT-INITIAL.txt",
+      "sha256": "588d87387bd5098587753f55b8519e7502309d9f6b66186a5f74ee1cf377b384"
+    },
+    {
+      "path": "NODE.txt",
+      "sha256": "be279ca37ea36147adca66c98502c7aaaeb1761e13857bec7c9d87c0bb046d2c"
+    },
+    {
+      "path": "REVIEW.md",
+      "sha256": "37bcee6d034bf267f1d7ff64594e4fedbb6b457aa3dd70b56ef64138fff180d7"
+    },
+    {
+      "path": "SOURCE-AUDIT.txt",
+      "sha256": "70b764d27e3cb8bf594d4859d559481ac7bc5b64a26dc35f8a4cc5e7f79eb19f"
+    },
+    {
+      "path": "browser/BROWSER-RESULTS.json",
+      "sha256": "e599e255ac56a1c7b3d95fa9538c3b29d6825b15c0414050c4f6e402d00c6404"
+    },
+    {
+      "path": "browser/creator-entry-320.png",
+      "sha256": "cd310c73aa5349ff7647ed5615ceecd45ae3acc9dce7e0ed1d42ff2e6a43dfd7"
+    },
+    {
+      "path": "browser/creator-entry-390.png",
+      "sha256": "32a9a615f85c08dea5bdf87a0da5532a2dd06d903b98b1cb3ad56323b5ea94a3"
+    },
+    {
+      "path": "browser/creator-entry-desktop.png",
+      "sha256": "b277f22acea9f30201fd063e298c18fa5916045bb890d9adec4d9582ccabb471"
+    },
+    {
+      "path": "p09-independent-initial.mjs",
+      "sha256": "feffde1cbab144cba072881352fd1acd3239dcb1ad1fd7cf6a9f88ababb71dce"
+    },
+    {
+      "path": "p09-independent.mjs",
+      "sha256": "6a2d8815547702863d44b1e91b8746fae71824bab6acc768ab87a318d28058d1"
+    },
+    {
+      "path": "p09-source-audit.py",
+      "sha256": "befddbeb2a44d89e8f011dd73907f75edc2e88263773f459114c4d81e979a5d2"
+    }
+  ]
+}

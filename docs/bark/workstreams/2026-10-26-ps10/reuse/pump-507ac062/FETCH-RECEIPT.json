@@ -1,0 +1,56 @@
+{
+  "repository": "lalalune/pumpfun-source",
+  "commit": "507ac0627ec477eb9c822d3e3068c84f2945e571",
+  "method": "GitHub connector fetch_file at exact ref; no source execution",
+  "rows": [
+    {
+      "upstream_path": "LICENSE",
+      "path": "source/LICENSE.txt",
+      "git_blob": "aa34737e0e3b772d9c8772d5a6f3dbb414b67e9c",
+      "source_url": "https://github.com/lalalune/pumpfun-source/blob/507ac0627ec477eb9c822d3e3068c84f2945e571/LICENSE",
+      "encoding": "utf-8"
+    },
+    {
+      "upstream_path": "README.md",
+      "path": "source/README.md.txt",
+      "git_blob": "2292ea802e9f2937c245ddbc43610e4e4db6a9d7",
+      "source_url": "https://github.com/lalalune/pumpfun-source/blob/507ac0627ec477eb9c822d3e3068c84f2945e571/README.md",
+      "encoding": "utf-8"
+    },
+    {
+      "upstream_path": "SECURITY.md",
+      "path": "source/SECURITY.md.txt",
+      "git_blob": "29ad4955f68b779df91a2090e1d36f8f27127fda",
+      "source_url": "https://github.com/lalalune/pumpfun-source/blob/507ac0627ec477eb9c822d3e3068c84f2945e571/SECURITY.md",
+      "encoding": "utf-8"
+    },
+    {
+      "upstream_path": "programs/pump/src/creator_migration.rs",
+      "path": "source/programs/pump/src/creator_migration.rs.txt",
+      "git_blob": "2efcdb72811a76f71d95d215d1435f5fe9d96f1d",
+      "source_url": "https://github.com/lalalune/pumpfun-source/blob/507ac0627ec477eb9c822d3e3068c84f2945e571/programs/pump/src/creator_migration.rs",
+      "encoding": "utf-8"
+    },
+    {
+      "upstream_path": "programs/pump/src/collect_v2.rs",
+      "path": "source/programs/pump/src/collect_v2.rs.txt",
+      "git_blob": "43461bc5aeec33c7e8382d10d0ad2ceeaf0cd7bd",
+      "source_url": "https://github.com/lalalune/pumpfun-source/blob/507ac0627ec477eb9c822d3e3068c84f2945e571/programs/pump/src/collect_v2.rs",
+      "encoding": "utf-8"
+    },
+    {
+      "upstream_path": "programs/pump-amm/src/transfer_creator.rs",
+      "path": "source/programs/pump-amm/src/transfer_creator.rs.txt",
+      "git_blob": "7262e4a36facbc9fdfc1ab4e44f2dd63c92f9741",
+      "source_url": "https://github.com/lalalune/pumpfun-source/blob/507ac0627ec477eb9c822d3e3068c84f2945e571/programs/pump-amm/src/transfer_creator.rs",
+      "encoding": "utf-8"
+    },
+    {
+      "upstream_path": "programs/pump/src/holder_distribution.rs",
+      "path": "source/programs/pump/src/holder_distribution.rs.txt",
+      "git_blob": "722144377f2aff616f431106676c2fbe02fed135",
+      "source_url": "https://github.com/lalalune/pumpfun-source/blob/507ac0627ec477eb9c822d3e3068c84f2945e571/programs/pump/src/holder_distribution.rs",
+      "encoding": "utf-8"
+    }
+  ]
+}

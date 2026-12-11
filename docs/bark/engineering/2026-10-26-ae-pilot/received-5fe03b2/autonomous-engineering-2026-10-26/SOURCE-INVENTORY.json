@@ -1,0 +1,1327 @@
+{
+  "checked_at": "2026-10-26T17:08:30.099041+00:00",
+  "method": "read-only repository metadata, exact HEAD source text, release redirect and package metadata; no runtime testing",
+  "repositories": [
+    {
+      "requested_repo": "BerriAI/litellm",
+      "checked_at": "2026-10-26T16:47:18.070494+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/ebf829c2faf672caa01cf1019c3920c8d3704011/README.md",
+          "sha256": "01ef7dec07f73086784fe42e1af86422aaeb9230f5d05626df8f9f6b9562f4bb",
+          "bytes": 38865
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/ebf829c2faf672caa01cf1019c3920c8d3704011/LICENSE",
+          "sha256": "b170d6bf8e8835dd357e011681db028f4d51e2fb0ea892058f56e01fb39b8273",
+          "bytes": 1419
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/ebf829c2faf672caa01cf1019c3920c8d3704011/package.json",
+          "sha256": "7173bbe6207c6cf7d4d789d9732a8c1261fa79213016a283d41f877d24b1a661",
+          "bytes": 498
+        },
+        "pyproject.toml": {
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/ebf829c2faf672caa01cf1019c3920c8d3704011/pyproject.toml",
+          "sha256": "afccda4fd9f84a589977c76ea22d55bf6ed4adfbb271ab1d508dd717a45df107",
+          "bytes": 17661
+        }
+      },
+      "full_name": "BerriAI/litellm",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:36:06Z",
+      "archived": false,
+      "description": "The fastest, litest AI Gateway. Rust core with Python SDK. Call 100+ LLM APIs in OpenAI (or native) format with cost tracking, guardrails, load balancing, and logging [Bedrock, Azure, OpenAI, Anthropic, OpenAI, VertexAI, vLLM, Nvidia NIM]",
+      "license": {
+        "key": "other",
+        "name": "Other",
+        "spdx_id": "NOASSERTION",
+        "url": null,
+        "node_id": "MDc6TGljZW5zZTA="
+      },
+      "html_url": "https://github.com/BerriAI/litellm",
+      "head": "ebf829c2faf672caa01cf1019c3920c8d3704011",
+      "latest_release_url": "https://github.com/BerriAI/litellm/releases/tag/v1.106.4",
+      "latest_release_tag": "v1.106.4"
+    },
+    {
+      "requested_repo": "Fission-AI/openspec",
+      "checked_at": "2026-10-26T16:47:20.730546+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/Fission-AI/OpenSpec/6d04a1b58dedc95729d34e4f223d9d483aae210a/README.md",
+          "sha256": "a64074d2eebc76e9b27ef7989175e74540b14bdf81028665a4f4c461881b825e",
+          "bytes": 11042
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/Fission-AI/OpenSpec/6d04a1b58dedc95729d34e4f223d9d483aae210a/LICENSE",
+          "sha256": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
+          "bytes": 1079
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/Fission-AI/OpenSpec/6d04a1b58dedc95729d34e4f223d9d483aae210a/package.json",
+          "sha256": "30769b9ca8d350007faeb71c0db96813cedf8c55bacbb08a5a34310df3b33052",
+          "bytes": 2264
+        }
+      },
+      "full_name": "Fission-AI/OpenSpec",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T01:47:05Z",
+      "archived": false,
+      "description": "Spec-driven development (SDD) for AI coding assistants.",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/Fission-AI/OpenSpec",
+      "head": "6d04a1b58dedc95729d34e4f223d9d483aae210a",
+      "latest_release_url": "https://github.com/Fission-AI/OpenSpec/releases/tag/v1.15.0",
+      "latest_release_tag": "v1.15.0"
+    },
+    {
+      "requested_repo": "aquasecurity/trivy",
+      "checked_at": "2026-10-26T16:47:23.639870+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/aquasecurity/trivy/4e948808830af7bc0f02c9f8107ab0e9d2d4efce/README.md",
+          "sha256": "217d4d9db626c98b80f0fa214b510705d922f16b9c9452a6ce10d86788be67ba",
+          "bytes": 5590
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/aquasecurity/trivy/4e948808830af7bc0f02c9f8107ab0e9d2d4efce/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "bytes": 11357
+        },
+        "go.mod": {
+          "url": "https://raw.githubusercontent.com/aquasecurity/trivy/4e948808830af7bc0f02c9f8107ab0e9d2d4efce/go.mod",
+          "sha256": "c48986dccfd598a11da8a4170d7f337b3f69a34ae589bcbb39040615f623b853",
+          "bytes": 25532
+        }
+      },
+      "full_name": "aquasecurity/trivy",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T09:17:46Z",
+      "archived": false,
+      "description": "Find vulnerabilities, misconfigurations, secrets, SBOM in containers, Kubernetes, code repositories, clouds and more",
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/aquasecurity/trivy",
+      "head": "4e948808830af7bc0f02c9f8107ab0e9d2d4efce",
+      "latest_release_url": "https://github.com/aquasecurity/trivy/releases/tag/v0.76.1",
+      "latest_release_tag": "v0.76.1"
+    },
+    {
+      "requested_repo": "composiohq/composio",
+      "checked_at": "2026-10-26T16:47:14.631157+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/ComposioHQ/composio/5d1ae06af5d6875e6d7f69c6b5af18491feb52ad/README.md",
+          "sha256": "4dda711b7fb9d50ce6bc7bbfb86a1e9b04b816e8b89ee8b11e7139211816cf34",
+          "bytes": 9257
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/ComposioHQ/composio/5d1ae06af5d6875e6d7f69c6b5af18491feb52ad/LICENSE",
+          "sha256": "558da505ef85e06792d746b50b03845a7af36ac75eb2eb94d388cda598c6e9f9",
+          "bytes": 1068
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/ComposioHQ/composio/5d1ae06af5d6875e6d7f69c6b5af18491feb52ad/package.json",
+          "sha256": "495481cf6ef6c9e7c0cfdedfe43591ba1d95f1efe33db765495b8e131583f502",
+          "bytes": 4948
+        },
+        "pyproject.toml": {
+          "url": "https://raw.githubusercontent.com/ComposioHQ/composio/5d1ae06af5d6875e6d7f69c6b5af18491feb52ad/pyproject.toml",
+          "sha256": "fd91e7e85afe4d5c1192f184e803f6801a196a1e6a58b1703c1a30f08ee195d9",
+          "bytes": 734
+        }
+      },
+      "full_name": "ComposioHQ/composio",
+      "default_branch": "next",
+      "pushed_at": "2026-10-26T16:45:04Z",
+      "archived": false,
+      "description": "Composio powers 1000+ toolkits, tool search, context management, authentication, and a sandboxed workbench to help you build AI agents that turn intent into action.",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/ComposioHQ/composio",
+      "head": "5d1ae06af5d6875e6d7f69c6b5af18491feb52ad",
+      "latest_release_url": "https://github.com/ComposioHQ/composio/releases/tag/@composio/anthropic@0.11.6",
+      "latest_release_tag": "@composio/anthropic@0.11.6"
+    },
+    {
+      "requested_repo": "dequelabs/axe-core",
+      "checked_at": "2026-10-26T16:47:23.113471+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/dequelabs/axe-core/6b52b841461bd23345970b91ec75fdaff6bad31a/README.md",
+          "sha256": "b994303ff0df0a44d9bd2fb0faf2ff49670844379f3796047f48e8cb8b9edfaf",
+          "bytes": 10519
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/dequelabs/axe-core/6b52b841461bd23345970b91ec75fdaff6bad31a/LICENSE",
+          "sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e",
+          "bytes": 15921
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/dequelabs/axe-core/6b52b841461bd23345970b91ec75fdaff6bad31a/package.json",
+          "sha256": "488e3da7ebc6aea61f3c7d6e6dc0ee434a6235af8ae6a1af3363119229042e0b",
+          "bytes": 7062
+        }
+      },
+      "full_name": "dequelabs/axe-core",
+      "default_branch": "develop",
+      "pushed_at": "2026-10-26T14:48:59Z",
+      "archived": false,
+      "description": "Accessibility engine for automated Web UI testing",
+      "license": {
+        "key": "mpl-2.0",
+        "name": "Mozilla Public License 2.0",
+        "spdx_id": "MPL-2.0",
+        "url": "https://api.github.com/licenses/mpl-2.0",
+        "node_id": "MDc6TGljZW5zZTE0"
+      },
+      "html_url": "https://github.com/dequelabs/axe-core",
+      "head": "6b52b841461bd23345970b91ec75fdaff6bad31a",
+      "latest_release_url": "https://github.com/dequelabs/axe-core/releases/tag/v4.14.0",
+      "latest_release_tag": "v4.14.0"
+    },
+    {
+      "requested_repo": "docker/mcp-gateway",
+      "checked_at": "2026-10-26T16:47:14.614956+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/docker/mcp-gateway/bc92beaca5b53022f85d15e0f781b6db4c132002/README.md",
+          "sha256": "f4da99dc742a72d221850989bd0bb112fc5f763f22f83a5ccd0120d1987899b6",
+          "bytes": 11813
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/docker/mcp-gateway/bc92beaca5b53022f85d15e0f781b6db4c132002/LICENSE",
+          "sha256": "b5205b638b9000b8e5ff8d78714e18b3584e8b8ecd15ac68798995584ed533d7",
+          "bytes": 1063
+        },
+        "go.mod": {
+          "url": "https://raw.githubusercontent.com/docker/mcp-gateway/bc92beaca5b53022f85d15e0f781b6db4c132002/go.mod",
+          "sha256": "0ee7530a2ee7cb431b5593c0fd9fdf534f3f4f135831aaef58000dafd39a9371",
+          "bytes": 10729
+        },
+        "docs/dynamic-tools.md": {
+          "error": "HTTP Error 404: Not Found",
+          "url": "https://raw.githubusercontent.com/docker/mcp-gateway/bc92beaca5b53022f85d15e0f781b6db4c132002/docs/dynamic-tools.md"
+        }
+      },
+      "full_name": "docker/mcp-gateway",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:46:14Z",
+      "archived": false,
+      "description": "docker mcp CLI plugin / MCP Gateway",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/docker/mcp-gateway",
+      "head": "bc92beaca5b53022f85d15e0f781b6db4c132002",
+      "latest_release_url": "https://github.com/docker/mcp-gateway/releases",
+      "latest_release_tag": null
+    },
+    {
+      "requested_repo": "gastownhall/beads",
+      "checked_at": "2026-10-26T16:47:10.913074+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/gastownhall/beads/249d7cde74dbda36a0cd90296e0e4c61c8806c23/README.md",
+          "sha256": "f3a2fa1a32cff1e64d1d565766f0f620390e2fd531cded259ca32092e059b0ee",
+          "bytes": 20184
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/gastownhall/beads/249d7cde74dbda36a0cd90296e0e4c61c8806c23/LICENSE",
+          "sha256": "caa2c60efbbf71e18b45ef6006a18213f8a42554b235af88883f6f1ec240b7db",
+          "bytes": 1075
+        },
+        "go.mod": {
+          "url": "https://raw.githubusercontent.com/gastownhall/beads/249d7cde74dbda36a0cd90296e0e4c61c8806c23/go.mod",
+          "sha256": "fd91d01ea99ff0d346a8ae9df8e3dbb7a7473c04bee0030c4f49a7d42c4a7a51",
+          "bytes": 15231
+        }
+      },
+      "full_name": "gastownhall/beads",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T15:50:34Z",
+      "archived": false,
+      "description": "Beads - A memory upgrade for your coding agent",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/gastownhall/beads",
+      "head": "249d7cde74dbda36a0cd90296e0e4c61c8806c23",
+      "latest_release_url": "https://github.com/gastownhall/beads/releases/tag/v1.3.2",
+      "latest_release_tag": "v1.3.2"
+    },
+    {
+      "requested_repo": "gastownhall/gastown",
+      "checked_at": "2026-10-26T16:47:10.912205+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/gastownhall/gastown/de2ce8efa7aa3b1ca942b39319c5f4bd5aeac1b1/README.md",
+          "sha256": "4ed9c05be3573a5202b85ff232fe698cc2aba857ea6b8f1b943c33c2e685e3b9",
+          "bytes": 30506
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/gastownhall/gastown/de2ce8efa7aa3b1ca942b39319c5f4bd5aeac1b1/LICENSE",
+          "sha256": "6141d15e761ef772bdd45fdd4036dfc1f97488011429e6643e1445afa9d22f4d",
+          "bytes": 1068
+        },
+        "go.mod": {
+          "url": "https://raw.githubusercontent.com/gastownhall/gastown/de2ce8efa7aa3b1ca942b39319c5f4bd5aeac1b1/go.mod",
+          "sha256": "218f401e1f5e5f02bc31c9cf8e28410ec79f75a9a63161411e151c4532187f28",
+          "bytes": 13781
+        },
+        "docs/RUNTIME_SUPPORT.md": {
+          "error": "HTTP Error 404: Not Found",
+          "url": "https://raw.githubusercontent.com/gastownhall/gastown/de2ce8efa7aa3b1ca942b39319c5f4bd5aeac1b1/docs/RUNTIME_SUPPORT.md"
+        }
+      },
+      "full_name": "gastownhall/gastown",
+      "default_branch": "main",
+      "pushed_at": "2026-10-25T21:39:39Z",
+      "archived": false,
+      "description": "Gas Town - multi-agent workspace manager",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/gastownhall/gastown",
+      "head": "de2ce8efa7aa3b1ca942b39319c5f4bd5aeac1b1",
+      "latest_release_url": "https://github.com/gastownhall/gastown/releases/tag/v1.2.1",
+      "latest_release_tag": "v1.2.1"
+    },
+    {
+      "requested_repo": "getsentry/sentry-mcp",
+      "checked_at": "2026-10-26T16:47:22.316273+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/getsentry/toolkit/d659bc5859103ba35c4d6c724c4afd54d865a7cc/README.md",
+          "sha256": "5e07cf509570e9d96479fbd60cec4920fe0136f78753f7e71ffdb6f5d8892153",
+          "bytes": 11096
+        },
+        "LICENSE.md": {
+          "url": "https://raw.githubusercontent.com/getsentry/toolkit/d659bc5859103ba35c4d6c724c4afd54d865a7cc/LICENSE.md",
+          "sha256": "1f2a39da390f36830e83d88b17f7720527a7c95f8f137b16ebb68f283cbbfabc",
+          "bytes": 3785
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/getsentry/toolkit/d659bc5859103ba35c4d6c724c4afd54d865a7cc/package.json",
+          "sha256": "66edde5937b58e01320a8b9197a3681dedc2b41e8a76be96e842c90329976d06",
+          "bytes": 4630
+        }
+      },
+      "full_name": "getsentry/toolkit",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:14:20Z",
+      "archived": false,
+      "description": "Agentic tooling for Sentry",
+      "license": {
+        "key": "other",
+        "name": "Other",
+        "spdx_id": "NOASSERTION",
+        "url": null,
+        "node_id": "MDc6TGljZW5zZTA="
+      },
+      "html_url": "https://github.com/getsentry/toolkit",
+      "head": "d659bc5859103ba35c4d6c724c4afd54d865a7cc",
+      "latest_release_url": "https://github.com/getsentry/toolkit/releases/tag/cli@0.47.0",
+      "latest_release_tag": "cli@0.47.0"
+    },
+    {
+      "requested_repo": "getzep/graphiti",
+      "checked_at": "2026-10-26T16:47:17.677374+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/getzep/graphiti/5c27edfa8d3e0f49b2571bcebb4261bcc89ee037/README.md",
+          "sha256": "ccdd0f4daf286e49345deae615cb8ba46b8d1a79dff78516d589e018e3a6f17c",
+          "bytes": 35219
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/getzep/graphiti/5c27edfa8d3e0f49b2571bcebb4261bcc89ee037/LICENSE",
+          "sha256": "2825300b20d7b951209835a4a331f29e24725a39d65168e4b831df53aa372650",
+          "bytes": 11325
+        },
+        "pyproject.toml": {
+          "url": "https://raw.githubusercontent.com/getzep/graphiti/5c27edfa8d3e0f49b2571bcebb4261bcc89ee037/pyproject.toml",
+          "sha256": "fa842260cb2724ef5142ebee50395149dee51d224372bccfeb084a63655563ba",
+          "bytes": 2811
+        }
+      },
+      "full_name": "getzep/graphiti",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T15:38:13Z",
+      "archived": false,
+      "description": "Build Real-Time Knowledge Graphs for AI Agents",
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/getzep/graphiti",
+      "head": "5c27edfa8d3e0f49b2571bcebb4261bcc89ee037",
+      "latest_release_url": "https://github.com/getzep/graphiti/releases/tag/v0.31.2",
+      "latest_release_tag": "v0.31.2"
+    },
+    {
+      "requested_repo": "github/github-mcp-server",
+      "checked_at": "2026-10-26T16:47:14.636829+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/github/github-mcp-server/f38526264abb14961b32cea386e38ec6d3cf674f/README.md",
+          "sha256": "371e8c991df6e5e61ca6a864d692141dbf1a728ae0790d376b54c96b91e4ff13",
+          "bytes": 120055
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/github/github-mcp-server/f38526264abb14961b32cea386e38ec6d3cf674f/LICENSE",
+          "sha256": "9e48ecfa18e2b15169746a3c97beda4d1d6c6796097038498ca434ca7e0ccd44",
+          "bytes": 1063
+        },
+        "go.mod": {
+          "url": "https://raw.githubusercontent.com/github/github-mcp-server/f38526264abb14961b32cea386e38ec6d3cf674f/go.mod",
+          "sha256": "6fdefe104beb9e54d3c2ba0664e13cfa9ccf2c39d262d1ea8c72fcd30351d710",
+          "bytes": 1726
+        },
+        "docs/remote-server.md": {
+          "url": "https://raw.githubusercontent.com/github/github-mcp-server/f38526264abb14961b32cea386e38ec6d3cf674f/docs/remote-server.md",
+          "sha256": "871acf118eb662bbaf7a8e3306d2a3bbe2716343b0c8965695ba376e85247f80",
+          "bytes": 29854
+        }
+      },
+      "full_name": "github/github-mcp-server",
+      "default_branch": "main",
+      "pushed_at": "2026-10-23T21:21:33Z",
+      "archived": false,
+      "description": "GitHub's official MCP Server",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/github/github-mcp-server",
+      "head": "f38526264abb14961b32cea386e38ec6d3cf674f",
+      "latest_release_url": "https://github.com/github/github-mcp-server/releases/tag/v2.0.3",
+      "latest_release_tag": "v2.0.3"
+    },
+    {
+      "requested_repo": "github/spec-kit",
+      "checked_at": "2026-10-26T16:47:20.707828+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/github/spec-kit/9783b49ed66c26935cf7ef5ccc6ae5a296316eb7/README.md",
+          "sha256": "3baa99368443f26244b3a021b40eaf6f167ee591f5759c91315ad50d0a204592",
+          "bytes": 13539
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/github/spec-kit/9783b49ed66c26935cf7ef5ccc6ae5a296316eb7/LICENSE",
+          "sha256": "2510b446bc1f0cf9702453075d20cd88631e20e5642658edb7325d9c1eb534f7",
+          "bytes": 1060
+        },
+        "pyproject.toml": {
+          "url": "https://raw.githubusercontent.com/github/spec-kit/9783b49ed66c26935cf7ef5ccc6ae5a296316eb7/pyproject.toml",
+          "sha256": "218ebb1213ea961ae6e707ad3c33e6da526865b8694cbafc1d7ad652d63dd36c",
+          "bytes": 3654
+        }
+      },
+      "full_name": "github/spec-kit",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:27:00Z",
+      "archived": false,
+      "description": "\ud83d\udcab Toolkit to help you get started with SDD or any other process!",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/github/spec-kit",
+      "head": "9783b49ed66c26935cf7ef5ccc6ae5a296316eb7",
+      "latest_release_url": "https://github.com/github/spec-kit/releases/tag/v1.2.3",
+      "latest_release_tag": "v1.2.3"
+    },
+    {
+      "requested_repo": "langchain-ai/open-swe",
+      "checked_at": "2026-10-26T16:47:10.913226+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/langchain-ai/open-swe/3323ecf200659f9eedefe67d1c2610157b97b47a/README.md",
+          "sha256": "30393b671c33c5e934d1d5c7b03744d5c8d47d6fefcb1df3ec53a8c6edf61011",
+          "bytes": 6480
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/langchain-ai/open-swe/3323ecf200659f9eedefe67d1c2610157b97b47a/LICENSE",
+          "sha256": "61e5e8faf0b76db76793ecd8aa0edca36a82bd8dba279d2a31972f026c132423",
+          "bytes": 1070
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/langchain-ai/open-swe/3323ecf200659f9eedefe67d1c2610157b97b47a/package.json",
+          "sha256": "aea836bb10fcc947065b5afdb0b746dab15c7b003fd344025e99162949843d7b",
+          "bytes": 936
+        },
+        "pyproject.toml": {
+          "url": "https://raw.githubusercontent.com/langchain-ai/open-swe/3323ecf200659f9eedefe67d1c2610157b97b47a/pyproject.toml",
+          "sha256": "d71acdda2b153cb0187ee3840e261af31bb7df7477a1786a8b8a55f392f5e5ba",
+          "bytes": 5362
+        },
+        "docs/INSTALLATION.md": {
+          "url": "https://raw.githubusercontent.com/langchain-ai/open-swe/3323ecf200659f9eedefe67d1c2610157b97b47a/docs/INSTALLATION.md",
+          "sha256": "c734226621c9710dc5788bf9ff5ea6c09ed5013d7a33ce901e5e547d90bbef9f",
+          "bytes": 53697
+        },
+        "docs/reference/workspaces.md": {
+          "url": "https://raw.githubusercontent.com/langchain-ai/open-swe/3323ecf200659f9eedefe67d1c2610157b97b47a/docs/reference/workspaces.md",
+          "sha256": "43e0a14b71e712ce0affd3a38926d4a4353ea857f93e6002133921eda02a3ec8",
+          "bytes": 15132
+        }
+      },
+      "full_name": "langchain-ai/open-swe",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:14:57Z",
+      "archived": false,
+      "description": "An Open-Source Asynchronous Coding Agent",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/langchain-ai/open-swe",
+      "head": "3323ecf200659f9eedefe67d1c2610157b97b47a",
+      "latest_release_url": "https://github.com/langchain-ai/open-swe/releases/tag/desktop-v0.3.9",
+      "latest_release_tag": "desktop-v0.3.9"
+    },
+    {
+      "requested_repo": "langfuse/langfuse",
+      "checked_at": "2026-10-26T16:47:17.867344+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/langfuse/langfuse/7506b4ddf77cf754e75ac2c47cdc6d590f1f3f1b/README.md",
+          "sha256": "d5a07630afeeaa4c11eda7c0d133941950805cb29ce84b13fa272eeb9a3794f5",
+          "bytes": 53476
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/langfuse/langfuse/7506b4ddf77cf754e75ac2c47cdc6d590f1f3f1b/LICENSE",
+          "sha256": "9ee6ca42e813fb58bcad18bed834438503bcc997da3b452d3f9ad4af4292b6b3",
+          "bytes": 1646
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/langfuse/langfuse/7506b4ddf77cf754e75ac2c47cdc6d590f1f3f1b/package.json",
+          "sha256": "3935d0f4bae704cb856722707b25140912fe00d6dceb91c8f46b5dad7cf569b2",
+          "bytes": 5651
+        },
+        "docker-compose.yml": {
+          "url": "https://raw.githubusercontent.com/langfuse/langfuse/7506b4ddf77cf754e75ac2c47cdc6d590f1f3f1b/docker-compose.yml",
+          "sha256": "9885a19723b976dcc143360859b3b15dcb7a12372305593890fc3e3e8938eeeb",
+          "bytes": 12812
+        }
+      },
+      "full_name": "langfuse/langfuse",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:41:47Z",
+      "archived": false,
+      "description": "\ud83e\udea2 Open source agent evals & observability: Trace, evaluate, and improve LLM applications with one open platform.",
+      "license": {
+        "key": "other",
+        "name": "Other",
+        "spdx_id": "NOASSERTION",
+        "url": null,
+        "node_id": "MDc6TGljZW5zZTA="
+      },
+      "html_url": "https://github.com/langfuse/langfuse",
+      "head": "7506b4ddf77cf754e75ac2c47cdc6d590f1f3f1b",
+      "latest_release_url": "https://github.com/langfuse/langfuse/releases/tag/v4.70.1",
+      "latest_release_tag": "v4.70.1"
+    },
+    {
+      "requested_repo": "mem0ai/mem0",
+      "checked_at": "2026-10-26T16:47:17.669976+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/mem0ai/mem0/26cdefb46600c0fa5953c4b5ee5003c125539fc4/README.md",
+          "sha256": "f72db3426438dbdf6879a2b50583fbee8e7e2dde5d01308c6295bcd09fd3db86",
+          "bytes": 12306
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/mem0ai/mem0/26cdefb46600c0fa5953c4b5ee5003c125539fc4/LICENSE",
+          "sha256": "0bbcbe931c353293a2fafce08326181dfeea0e568c566afd4ce8337a70f5e219",
+          "bytes": 11349
+        },
+        "pyproject.toml": {
+          "url": "https://raw.githubusercontent.com/mem0ai/mem0/26cdefb46600c0fa5953c4b5ee5003c125539fc4/pyproject.toml",
+          "sha256": "d4bc078a05cc7b9d677bbf4d0b262cfc532495b5aadeded053ac84fd90b6e974",
+          "bytes": 3394
+        }
+      },
+      "full_name": "mem0ai/mem0",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T14:51:55Z",
+      "archived": false,
+      "description": "The Memory Layer for AI Agents - Drop-in memory infrastructure for AI agents and apps. Context that persists. Built for production.",
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/mem0ai/mem0",
+      "head": "26cdefb46600c0fa5953c4b5ee5003c125539fc4",
+      "latest_release_url": "https://github.com/mem0ai/mem0/releases/tag/ts-v3.3.1",
+      "latest_release_tag": "ts-v3.3.1"
+    },
+    {
+      "requested_repo": "microsoft/playwright",
+      "checked_at": "2026-10-26T16:47:18.135332+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/microsoft/playwright/e14be57ce6162c2ef588a8e63238f1d07c470712/README.md",
+          "sha256": "99cadec371946eb05c2b809f5627d002ed0cd39db0ee1fe3cc76a06efec29431",
+          "bytes": 11282
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/microsoft/playwright/e14be57ce6162c2ef588a8e63238f1d07c470712/LICENSE",
+          "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+          "bytes": 11601
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/microsoft/playwright/e14be57ce6162c2ef588a8e63238f1d07c470712/package.json",
+          "sha256": "3bc77522007c488f38d6dc8ed6a6b3d6821e86a41a67cc78d65909b03f8e15f0",
+          "bytes": 7324
+        }
+      },
+      "full_name": "microsoft/playwright",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:28:31Z",
+      "archived": false,
+      "description": "Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit with a single API. ",
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/microsoft/playwright",
+      "head": "e14be57ce6162c2ef588a8e63238f1d07c470712",
+      "latest_release_url": "https://github.com/microsoft/playwright/releases/tag/v1.64.1",
+      "latest_release_tag": "v1.64.1"
+    },
+    {
+      "requested_repo": "microsoft/playwright-cli",
+      "full_name": "microsoft/playwright-cli",
+      "default_branch": "main",
+      "pushed_at": "2026-10-19T21:35:05Z",
+      "archived": false,
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/microsoft/playwright-cli/b1a5903c5b633b8c9f843ad7b629c2a78437040c/README.md",
+          "sha256": "45680e2004227e89dec1e2764722acb3cb3576db3d65f80ca74f64f6dce97f5e",
+          "bytes": 25617
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/microsoft/playwright-cli/b1a5903c5b633b8c9f843ad7b629c2a78437040c/LICENSE",
+          "sha256": "9a7110fc2d2f964038e5dc49128f908f29f47a574c961cba16085914e879cbda",
+          "bytes": 11552
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/microsoft/playwright-cli/b1a5903c5b633b8c9f843ad7b629c2a78437040c/package.json",
+          "sha256": "1c545fd0ee14db9faed985aebfd205f9d6c2b2da5fbc8d142a7af8e26ee9c510",
+          "bytes": 702
+        }
+      },
+      "head": "b1a5903c5b633b8c9f843ad7b629c2a78437040c",
+      "latest_release_url": "https://github.com/microsoft/playwright-cli/releases/tag/v0.1.22",
+      "latest_release_tag": "v0.1.22"
+    },
+    {
+      "requested_repo": "microsoft/playwright-mcp",
+      "checked_at": "2026-10-26T16:47:20.000326+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/microsoft/playwright-mcp/0c4107acbecb75472b23c05c0e42471a0011874f/README.md",
+          "sha256": "b33aa71a13d655e96e6b736d0c9de1e5ddea52f205916ca20b876387ff830e87",
+          "bytes": 66837
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/microsoft/playwright-mcp/0c4107acbecb75472b23c05c0e42471a0011874f/LICENSE",
+          "sha256": "9a7110fc2d2f964038e5dc49128f908f29f47a574c961cba16085914e879cbda",
+          "bytes": 11552
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/microsoft/playwright-mcp/0c4107acbecb75472b23c05c0e42471a0011874f/package.json",
+          "sha256": "624f0ba4d387028bbc734520142fbebb7075a88da8b623f4760adf76aa212f8b",
+          "bytes": 1539
+        }
+      },
+      "full_name": "microsoft/playwright-mcp",
+      "default_branch": "main",
+      "pushed_at": "2026-10-22T17:43:26Z",
+      "archived": false,
+      "description": "Playwright MCP server",
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/microsoft/playwright-mcp",
+      "head": "0c4107acbecb75472b23c05c0e42471a0011874f",
+      "latest_release_url": "https://github.com/microsoft/playwright-mcp/releases/tag/v0.0.83",
+      "latest_release_tag": "v0.0.83"
+    },
+    {
+      "requested_repo": "open-telemetry/opentelemetry-js",
+      "checked_at": "2026-10-26T16:47:22.608175+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/open-telemetry/opentelemetry-js/44be44c2ed8a1e0fb0fd06a2142fca49c0ebbec3/README.md",
+          "sha256": "9ef7dc752abd151db93901a4a9bd3a2acacd0b875807b45754cc997812bc4c3e",
+          "bytes": 25577
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/open-telemetry/opentelemetry-js/44be44c2ed8a1e0fb0fd06a2142fca49c0ebbec3/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "bytes": 11357
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/open-telemetry/opentelemetry-js/44be44c2ed8a1e0fb0fd06a2142fca49c0ebbec3/package.json",
+          "sha256": "94533e567d16c4855ebcef10f38c6b37425e7843bcad0cc88e25bdcffbc38253",
+          "bytes": 6360
+        }
+      },
+      "full_name": "open-telemetry/opentelemetry-js",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T02:51:50Z",
+      "archived": false,
+      "description": "OpenTelemetry JavaScript Client",
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/open-telemetry/opentelemetry-js",
+      "head": "44be44c2ed8a1e0fb0fd06a2142fca49c0ebbec3",
+      "latest_release_url": "https://github.com/open-telemetry/opentelemetry-js/releases/tag/v3.0.0",
+      "latest_release_tag": "v3.0.0"
+    },
+    {
+      "requested_repo": "openai/codex",
+      "checked_at": "2026-10-26T16:47:10.911181+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/README.md",
+          "sha256": "ba4e1f69ff48386e72a9c5e1edaf76aad64a475c2d51af79ccba6d1128261ba7",
+          "bytes": 3334
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/LICENSE",
+          "sha256": "d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc",
+          "bytes": 10926
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/package.json",
+          "sha256": "358eda5062b2d3cfbea4027067e58f607ea79d7ba69b17ac7da879d83a46d9ce",
+          "bytes": 1242
+        },
+        "sdk/typescript/src/threadOptions.ts": {
+          "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/typescript/src/threadOptions.ts",
+          "sha256": "7377dbe5e2dee65cf43005ae42bdf96c10f01a34d89ddc683c4a66e821901998",
+          "bytes": 812
+        },
+        "sdk/typescript/src/thread.ts": {
+          "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/typescript/src/thread.ts",
+          "sha256": "21e5c7dc1c3047564750ecea5dfab8a47ab732488c5023e4e22adb01e874483f",
+          "bytes": 5029
+        },
+        "sdk/typescript/package.json": {
+          "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/typescript/package.json",
+          "sha256": "bc908b2ca2823217d19e56fc472b895b18a451a57411046b131992b34977b02c",
+          "bytes": 1934
+        },
+        "sdk/typescript/README.md": {
+          "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/typescript/README.md",
+          "sha256": "bc454b26a6920efb1826912be6b6ba96348ab39d9f4e70078465deb586dbbfe7",
+          "bytes": 5147
+        },
+        "sdk/python/pyproject.toml": {
+          "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/python/pyproject.toml",
+          "sha256": "abedd9d3f6e32761239dfa7bcb25094c3675176302e32ba16bfc064ea866e6f4",
+          "bytes": 1934
+        }
+      },
+      "full_name": "openai/codex",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T15:40:15Z",
+      "archived": false,
+      "description": "Lightweight coding agent that runs in your terminal",
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/openai/codex",
+      "head": "970111f6cb62cc02fe36a82ea7d71b37a2889c97",
+      "latest_release_url": "https://github.com/openai/codex/releases/tag/rust-v0.164.0",
+      "latest_release_tag": "rust-v0.164.0"
+    },
+    {
+      "requested_repo": "renovatebot/renovate",
+      "checked_at": "2026-10-26T16:47:20.249420+00:00",
+      "errors": [],
+      "files": {
+        "readme.md": {
+          "url": "https://raw.githubusercontent.com/renovatebot/renovate/2dc18caadbe5f0846c08f2c3317507e5dab334cc/readme.md",
+          "sha256": "1a79d53cfd7a0abb332c21798258e25248762e25414d939a76871f46ef58367c",
+          "bytes": 7281
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/renovatebot/renovate/2dc18caadbe5f0846c08f2c3317507e5dab334cc/package.json",
+          "sha256": "810a946c9724bf294c1a46e455bf603d3538750a375cdef99b7cc9197e428342",
+          "bytes": 12880
+        },
+        "pyproject.toml": {
+          "url": "https://raw.githubusercontent.com/renovatebot/renovate/2dc18caadbe5f0846c08f2c3317507e5dab334cc/pyproject.toml",
+          "sha256": "fc97b1cecc271b1673cd8ce1b7eba5f8f242ee245b5f4ab583004a595958b8b3",
+          "bytes": 195
+        },
+        "license": {
+          "url": "https://raw.githubusercontent.com/renovatebot/renovate/2dc18caadbe5f0846c08f2c3317507e5dab334cc/license",
+          "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+          "bytes": 34523
+        }
+      },
+      "full_name": "renovatebot/renovate",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:28:06Z",
+      "archived": false,
+      "description": "Home of the Renovate CLI: Cross-platform Dependency Automation by Mend.io",
+      "license": {
+        "key": "agpl-3.0",
+        "name": "GNU Affero General Public License v3.0",
+        "spdx_id": "AGPL-3.0",
+        "url": "https://api.github.com/licenses/agpl-3.0",
+        "node_id": "MDc6TGljZW5zZTE="
+      },
+      "html_url": "https://github.com/renovatebot/renovate",
+      "head": "2dc18caadbe5f0846c08f2c3317507e5dab334cc",
+      "latest_release_url": "https://github.com/renovatebot/renovate/releases/tag/44.184.1",
+      "latest_release_tag": "44.184.1"
+    },
+    {
+      "requested_repo": "semgrep/mcp",
+      "checked_at": "2026-10-26T16:47:20.000629+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/semgrep/mcp/cade782501e611373844696edc2ceef31eb7e1f7/README.md",
+          "sha256": "b0e199fcbf1caef8ab794fa94ff176689d3da9010ad4f389aac8694f24fed376",
+          "bytes": 19057
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/semgrep/mcp/cade782501e611373844696edc2ceef31eb7e1f7/LICENSE",
+          "sha256": "b71358c7e2b342f9c16972abeaa77184f5b6cd646c06300e7a64bd81a7e2f9f0",
+          "bytes": 1069
+        },
+        "pyproject.toml": {
+          "url": "https://raw.githubusercontent.com/semgrep/mcp/cade782501e611373844696edc2ceef31eb7e1f7/pyproject.toml",
+          "sha256": "ecbfbd86df1c468653136b3c1adc6f869724469dc892d9bf7790e74408d3c70e",
+          "bytes": 2547
+        }
+      },
+      "full_name": "semgrep/mcp",
+      "default_branch": "main",
+      "pushed_at": "2025-10-28T22:32:31Z",
+      "archived": true,
+      "description": "A MCP server for using Semgrep to scan code for security vulnerabilities.",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/semgrep/mcp",
+      "head": "cade782501e611373844696edc2ceef31eb7e1f7",
+      "latest_release_url": "https://github.com/semgrep/mcp/releases/tag/v0.4.0",
+      "latest_release_tag": "v0.4.0"
+    },
+    {
+      "requested_repo": "semgrep/semgrep",
+      "full_name": "semgrep/semgrep",
+      "default_branch": "develop",
+      "pushed_at": "2026-10-26T00:04:50Z",
+      "archived": false,
+      "license": {
+        "key": "lgpl-2.1",
+        "name": "GNU Lesser General Public License v2.1",
+        "spdx_id": "LGPL-2.1",
+        "url": "https://api.github.com/licenses/lgpl-2.1",
+        "node_id": "MDc6TGljZW5zZTEx"
+      },
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/semgrep/semgrep/087e93b3a1fdf44f97bc92b5b9c2ba221cb2488b/README.md",
+          "sha256": "cb039cfdcd7f53d69a1e3ac960113a02b9803885f069e6bb299f91b88d78b064",
+          "bytes": 20250
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/semgrep/semgrep/087e93b3a1fdf44f97bc92b5b9c2ba221cb2488b/LICENSE",
+          "sha256": "20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331",
+          "bytes": 26526
+        },
+        "cli/src/semgrep/mcp/server.py": {
+          "url": "https://raw.githubusercontent.com/semgrep/semgrep/087e93b3a1fdf44f97bc92b5b9c2ba221cb2488b/cli/src/semgrep/mcp/server.py",
+          "sha256": "8a54ebbf67bd781020a27be0225f134b1c106d9035531a576f8c52af8d770809",
+          "bytes": 51979
+        }
+      },
+      "head": "087e93b3a1fdf44f97bc92b5b9c2ba221cb2488b",
+      "latest_release_url": "https://github.com/semgrep/semgrep/releases/tag/v1.182.0",
+      "latest_release_tag": "v1.182.0"
+    },
+    {
+      "requested_repo": "temporalio/temporal",
+      "checked_at": "2026-10-26T16:47:14.401041+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/temporalio/temporal/cde13dc1e73dd0ff7ccbc2349b5c21383cbc2339/README.md",
+          "sha256": "269838d3de5da90d4c2c0b45bf7fc745b384a5a05c0932582e923638e8994189",
+          "bytes": 3888
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/temporalio/temporal/cde13dc1e73dd0ff7ccbc2349b5c21383cbc2339/LICENSE",
+          "sha256": "6aab9afd99ceb1dcaf6a0d91386b46baef9bce17ae4006044e0f231e31430b69",
+          "bytes": 1152
+        },
+        "go.mod": {
+          "url": "https://raw.githubusercontent.com/temporalio/temporal/cde13dc1e73dd0ff7ccbc2349b5c21383cbc2339/go.mod",
+          "sha256": "b703108eb312b5a2fb27053d4d139ec0703fe5b5c034c7ea70648e2be6087c93",
+          "bytes": 10774
+        }
+      },
+      "full_name": "temporalio/temporal",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:43:37Z",
+      "archived": false,
+      "description": "Temporal service",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/temporalio/temporal",
+      "head": "cde13dc1e73dd0ff7ccbc2349b5c21383cbc2339",
+      "latest_release_url": "https://github.com/temporalio/temporal/releases/tag/v1.32.1",
+      "latest_release_tag": "v1.32.1"
+    },
+    {
+      "requested_repo": "triggerdotdev/trigger.dev",
+      "checked_at": "2026-10-26T16:47:10.913652+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/triggerdotdev/trigger.dev/ae728ebfb09e88cc20dd9bfe3aac2ee4c9bc55da/README.md",
+          "sha256": "d6d51b1b37db827d0781974b4a8456342640d4ea32f2b9da9c66f7c0b3ca3266",
+          "bytes": 9330
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/triggerdotdev/trigger.dev/ae728ebfb09e88cc20dd9bfe3aac2ee4c9bc55da/LICENSE",
+          "sha256": "9e9e22db5ae77f7ce1119294d0386cbbab2791cc77fb68d97c90627d7d96c5e1",
+          "bytes": 10935
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/triggerdotdev/trigger.dev/ae728ebfb09e88cc20dd9bfe3aac2ee4c9bc55da/package.json",
+          "sha256": "ccdebf424fce7777cdbad673fb5c4dddb9b0698900a3fc53f893a6e982274876",
+          "bytes": 8864
+        }
+      },
+      "full_name": "triggerdotdev/trigger.dev",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:35:40Z",
+      "archived": false,
+      "description": "Trigger.dev \u2013 build and deploy durable AI agents and workflows",
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/triggerdotdev/trigger.dev",
+      "head": "ae728ebfb09e88cc20dd9bfe3aac2ee4c9bc55da",
+      "latest_release_url": "https://github.com/triggerdotdev/trigger.dev/releases/tag/v4.8.1",
+      "latest_release_tag": "v4.8.1"
+    },
+    {
+      "requested_repo": "upstash/context7",
+      "checked_at": "2026-10-26T16:47:15.098444+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/upstash/context7/d9561600ad502cd72ab8bae4f9172f434aadf4d1/README.md",
+          "sha256": "387e015c40c4541d966e754525e626cfbbb0482f66c9a00246d956c943886548",
+          "bytes": 13026
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/upstash/context7/d9561600ad502cd72ab8bae4f9172f434aadf4d1/LICENSE",
+          "sha256": "85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c",
+          "bytes": 1079
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/upstash/context7/d9561600ad502cd72ab8bae4f9172f434aadf4d1/package.json",
+          "sha256": "b5d6868c5870982f6c31ad2acb737a610b796ed08645dc59c9b9348e2864a491",
+          "bytes": 1946
+        }
+      },
+      "full_name": "upstash/context7",
+      "default_branch": "master",
+      "pushed_at": "2026-10-26T15:52:25Z",
+      "archived": false,
+      "description": "Context7 Platform -- Up-to-date docs for AI agents",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/upstash/context7",
+      "head": "d9561600ad502cd72ab8bae4f9172f434aadf4d1",
+      "latest_release_url": "https://github.com/upstash/context7/releases/tag/@upstash/context7-sdk@0.6.0",
+      "latest_release_tag": "@upstash/context7-sdk@0.6.0"
+    },
+    {
+      "requested_repo": "vitest-dev/vitest",
+      "checked_at": "2026-10-26T16:47:23.113631+00:00",
+      "errors": [],
+      "files": {
+        "README.md": {
+          "url": "https://raw.githubusercontent.com/vitest-dev/vitest/1a77c6cbcb30fb7abf3a16bdbd5396c19c6cef46/README.md",
+          "sha256": "e8ebb122af88ef7d54982ada599ffbc3321db6d57f3902b800031d7745b7bdde",
+          "bytes": 4179
+        },
+        "LICENSE": {
+          "url": "https://raw.githubusercontent.com/vitest-dev/vitest/1a77c6cbcb30fb7abf3a16bdbd5396c19c6cef46/LICENSE",
+          "sha256": "04575fc5bfae19a9b63100f8691f901a2e15a399011ac02db435a9ef27295551",
+          "bytes": 1102
+        },
+        "package.json": {
+          "url": "https://raw.githubusercontent.com/vitest-dev/vitest/1a77c6cbcb30fb7abf3a16bdbd5396c19c6cef46/package.json",
+          "sha256": "db316dbb980e97049c1005311d3188955c226a5b762583da5c350c49c1c6fe41",
+          "bytes": 3432
+        }
+      },
+      "full_name": "vitest-dev/vitest",
+      "default_branch": "main",
+      "pushed_at": "2026-10-26T16:14:34Z",
+      "archived": false,
+      "description": "Next generation testing framework powered by Vite.",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "html_url": "https://github.com/vitest-dev/vitest",
+      "head": "1a77c6cbcb30fb7abf3a16bdbd5396c19c6cef46",
+      "latest_release_url": "https://github.com/vitest-dev/vitest/releases/tag/v5.0.5",
+      "latest_release_tag": "v5.0.5"
+    }
+  ],
+  "packages": [
+    {
+      "package": "@openai/codex-sdk",
+      "version": "0.164.0",
+      "engines": {
+        "node": ">=18"
+      },
+      "license": "Apache-2.0",
+      "source": "https://registry.npmjs.org/@openai%2fcodex-sdk/latest",
+      "integrity": "sha512-FyhTWM4Xa8hXpWhkr9MOvROVhBqTeD+s/XCzVLzqSQXTSnGSNkdBWjv0IzZdOO29BX4LwtMjul6ogB8tOME5og=="
+    },
+    {
+      "package": "@openai/codex",
+      "version": "0.164.0",
+      "engines": {
+        "node": ">=16"
+      },
+      "license": "Apache-2.0",
+      "source": "https://registry.npmjs.org/@openai%2fcodex/latest",
+      "integrity": "sha512-TWj7UGyPRe3Pj/A3ddNAxs1te3a/W/xAd+J0LHrrFTmsSfahGMOLF/vn88D3QCIgAT3B1rm1y/Z3NYE0rx6cZQ=="
+    },
+    {
+      "package": "@upstash/context7-mcp",
+      "version": "4.4.4",
+      "engines": {
+        "node": ">=20.18.1"
+      },
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@upstash%2fcontext7-mcp/latest",
+      "integrity": "sha512-T2DkjhweDnC2mRAclDiTrPG3KI1zYKhhjgY2SMKD9PVrbEaGD8x35VsIOqpwwDc2qiKBvfYCF/jqr+jQMu5PUA=="
+    },
+    {
+      "package": "@trigger.dev/sdk",
+      "version": "4.8.1",
+      "engines": {
+        "node": ">=18.20.0"
+      },
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@trigger.dev%2fsdk/latest",
+      "integrity": "sha512-PD4+pXCWZRQFNaftP0GAOX+MnnljDJrRhs5c8JlTjcFaiVXnb4sWeEy0N5VbDUsQglZJLJI7Y1UVc0Vqpz3l9A=="
+    },
+    {
+      "package": "@playwright/test",
+      "version": "1.64.1",
+      "engines": {
+        "node": ">=20"
+      },
+      "license": "Apache-2.0",
+      "source": "https://registry.npmjs.org/@playwright%2ftest/latest",
+      "integrity": "sha512-IaYGml/nSOiZWROfPtuIL7neuu9qDOZ3TNvNljUIrhDMxiGTgPjzj/g9p9RxpS2tSepPDRY+UwAaEeiKtUvIAg=="
+    },
+    {
+      "package": "@playwright/cli",
+      "version": "0.1.22",
+      "engines": {
+        "node": ">=18"
+      },
+      "license": "Apache-2.0",
+      "source": "https://registry.npmjs.org/@playwright%2fcli/latest",
+      "integrity": "sha512-6WMkQNM4VEzqMkdr/l60X9Cr7i+tI/arK87IWz2K7pB6j8I2ZJ8KN+1JfhJDLnK+SXnab6Op8xGt4adcGLsyfA=="
+    },
+    {
+      "package": "@composio/core",
+      "version": "0.27.0",
+      "engines": {
+        "node": ">=22.22.3"
+      },
+      "license": "ISC",
+      "source": "https://registry.npmjs.org/@composio%2fcore/latest",
+      "integrity": "sha512-tkWThMKQ3NzCoIXpMioMSwVB1Lxd7Gk1h2Z+cIdw1P0d6ARYPcmwKkscJHSVknHy4qxJkBtc3Q3dFtinIoZSaA=="
+    },
+    {
+      "package": "@sentry/mcp-server",
+      "version": "0.42.0",
+      "engines": {
+        "node": ">=22.13"
+      },
+      "license": "FSL-1.1-ALv2",
+      "source": "https://registry.npmjs.org/@sentry%2fmcp-server/latest",
+      "integrity": "sha512-KmwfBOUMzJdcxeM9Iv6EN4XEjXbGyopTeKizgQr46pW35NTFTRBddVepZytVITS4pnx5pXj6bRHadSowaaRHQQ=="
+    },
+    {
+      "package": "@opentelemetry/api",
+      "version": "1.10.0",
+      "engines": {
+        "node": ">=8.0.0"
+      },
+      "license": "Apache-2.0",
+      "source": "https://registry.npmjs.org/@opentelemetry%2fapi/latest",
+      "integrity": "sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ=="
+    },
+    {
+      "package": "@opentelemetry/sdk-node",
+      "version": "0.300.0",
+      "engines": {
+        "node": ">=22.15.0"
+      },
+      "license": "Apache-2.0",
+      "source": "https://registry.npmjs.org/@opentelemetry%2fsdk-node/latest",
+      "integrity": "sha512-yRaNP91ilq0m5fBCXSo7ZTR1NDd/GPu02uq0Rur2kMw7VheHwkV8i68oYt4/vM+eofRFKYCGS5B2QrgcZS/rmw=="
+    },
+    {
+      "package": "vitest",
+      "version": "5.0.5",
+      "engines": {
+        "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+      },
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/vitest/latest",
+      "integrity": "sha512-cPODOMF8YnkiiYtDdHo6n4wWmBrOBBbOIYH2d33M4l3CdNn72h+qMmO6uXffUN6A5AZFXNND/d+krS9mgkXRfg=="
+    }
+  ],
+  "official_documentation": [
+    {
+      "title": "Codex SDK",
+      "url": "https://learn.chatgpt.com/docs/codex-sdk",
+      "topic": "sdk",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Codex App Server",
+      "url": "https://learn.chatgpt.com/docs/app-server",
+      "topic": "appserver",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Codex models",
+      "url": "https://learn.chatgpt.com/docs/models",
+      "topic": "models",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Codex speed",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/speed",
+      "topic": "speed",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Temporal execution",
+      "url": "https://docs.temporal.io/workflow-execution",
+      "topic": "durability",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Temporal activity semantics",
+      "url": "https://github.com/temporalio/documentation/blob/main/docs/encyclopedia/activities/activity-definition.mdx",
+      "topic": "idempotency",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Trigger self hosting",
+      "url": "https://trigger.dev/docs/self-hosting/overview",
+      "topic": "durability",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Trigger approval waitpoints",
+      "url": "https://trigger.dev/human-in-the-loop-ai-agents",
+      "topic": "approvals",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Langfuse self hosting",
+      "url": "https://langfuse.com/self-hosting",
+      "topic": "telemetry",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "GitHub Actions secure use",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "topic": "ci",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Playwright screenshots",
+      "url": "https://playwright.dev/docs/test-snapshots",
+      "topic": "qa",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Vercel MCP",
+      "url": "https://vercel.com/docs/agent-resources/vercel-mcp",
+      "topic": "service",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Supabase MCP",
+      "url": "https://supabase.com/docs/guides/ai-tools/mcp",
+      "topic": "service",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Cloudflare MCP",
+      "url": "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/",
+      "topic": "service",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "Figma MCP",
+      "url": "https://developers.figma.com/docs/figma-mcp-server/",
+      "topic": "service",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    },
+    {
+      "title": "PostHog MCP",
+      "url": "https://posthog.com/docs/model-context-protocol",
+      "topic": "service",
+      "retrieved_date": "2026-10-26",
+      "method": "primary page via web/source retrieval; not service runtime validation"
+    }
+  ],
+  "failed_optional_lookups": [
+    "https://learn.chatgpt.com/docs/agent-configuration/config-reference.md returned404; used fetched SDK configuration docs and pinned SDK source",
+    "https://docs.temporal.io/encyclopedia/workflow-execution unavailable; used working /workflow-execution and activity source"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "status": "IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "task": "N24",
+  "results": [
+    "explicit-directory mode and keyboard save persist only curve appearance revision1, with immutable context",
+    "overwrite confirmation can cancel; deliberate load replaces unsaved appearance only and creates no save revision",
+    "direct appearance is a separate saved slot; its paired-funding context and curve draft remain unchanged",
+    "restart preserves both saved slots but does not silently load them over the default unsaved editor",
+    "late save ACK updates saved revision without replacing newer editor text or marking those edits saved",
+    "late saved-load response cannot replace a newer accepted local edit",
+    "existing held-reset regression remains fenced while appearance persistence is enabled",
+    "stale client save rejects and refreshes saved metadata without overwriting either newer storage or local edits",
+    "unknown save outcome rechecks the same ID once; historical ACK cannot roll back newer saved state or unsaved editor",
+    "stale load revision and failed metadata read preserve editor and saved state, disable writes and never reset or infer absence",
+    "invalid mode switch, conflicting same-version metadata and older snapshots cannot reset/regress known saved state; writes stay disabled until matched refresh",
+    "load body must match saved metadata; the final preview-validation response is also fenced against newer edits",
+    "desktop/390px save/load status distinguishes unsaved text from saved revision; disclosures intact, no decorative green/external/runtime error",
+    "320px persistence controls and overwrite confirmation wrap a maximum-valid unbroken name without clipping or page overflow",
+    "default no-directory preview remains stateless and does not auto-load an unrelated saved appearance"
+  ],
+  "shots": [
+    {
+      "file": "draft-evidence/desktop-unsaved-versus-saved.png",
+      "width": 1440,
+      "height": 1050,
+      "greenPixels": 0,
+      "sha256": "5618b6f2450886a706bb0d528729bb63dd0c1f6683de14a30859b54ca8ddf9d3"
+    },
+    {
+      "file": "draft-evidence/mobile-unsaved-draft.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "60d24e7424e700b92ded3bb0e11526f73636b85bde8712c9349af850ab2a9a13"
+    },
+    {
+      "file": "draft-evidence/mobile-loaded-draft.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "753b03034a21ef8382c61ea188c2ea54c1e0b8ae79a6ca440cee13d9768a284e"
+    }
+  ],
+  "newStorageTests": 8,
+  "n18CompatibilityTests": 9,
+  "runtimeValidatorAndModel": "BYTE_IDENTICAL",
+  "defaultMode": "STATELESS_COMPATIBLE",
+  "economicPermissionMutation": false,
+  "launchPlansPersisted": false,
+  "unsupportedSecretFieldsRejected": true,
+  "freeTextSecretDetection": "NOT_CLAIMED_FICTIONAL_CONTENT_ONLY",
+  "realParticipants": 0,
+  "nativeDevices": "NOT_RUN",
+  "additionalSpendAuthorized": 0,
+  "cleanup": "Browser/profile, both harness modes and temporary appearance directory closed/removed in finally"
+}

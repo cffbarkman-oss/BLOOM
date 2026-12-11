@@ -1,0 +1,33 @@
+{
+  "status": "OWNER APPROVED PERMISSION SCOPE; reviewed preparation only; not installed; cleanup and owner secure credential entry required",
+  "secure_variables": [
+    "BARK_GITHUB_CORE_READ_TOKEN",
+    "BARK_GITHUB_RESEARCH_WRITE_TOKEN"
+  ],
+  "connections": [
+    {
+      "name": "bark-core-read",
+      "command": "/usr/bin/python3",
+      "args": [
+        "/workspace/bark-migration/grok-github-access/restricted-profile-launcher.py",
+        "core",
+        "/workspace/bark-migration/grok-github-access/github-mcp-server",
+        "/workspace/bark-migration/grok-github-access/empty-home-core"
+      ]
+    },
+    {
+      "name": "bark-research-write",
+      "command": "/usr/bin/python3",
+      "args": [
+        "/workspace/bark-migration/grok-github-access/restricted-profile-launcher.py",
+        "research",
+        "/workspace/bark-migration/grok-github-access/github-mcp-server",
+        "/workspace/bark-migration/grok-github-access/empty-home-research"
+      ]
+    }
+  ],
+  "launcher_sha256": "ce1c47af4bcf1e0e21d216f8a2358b3ad22a3b403a2021c9f81e3d664ef99cad",
+  "binary_sha256": "13608f06cb754be101a87ea5ebeb9ed15e632d3f709ba3b3e5866f3fc7970c70",
+  "env_field": "omitted; secure variables inherited by tested native spawner; launcher scrubs child environment",
+  "permissions": "Core read only; Research writable with disclosed Research merge/ref capability; neither token may write/merge Core"
+}

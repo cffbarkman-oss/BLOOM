@@ -1,0 +1,25 @@
+{
+  "status": "dry_run_validated_request",
+  "interface": "collaboration.spawn_agent",
+  "profile": "bounded_metadata",
+  "role": "implementer",
+  "prompt_sha256": "ccda257fde2ccb045972e3e1270318879751def895b4d9aee71baae6f683b0ef",
+  "requested": {
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "medium",
+    "Fast": "not supported; not requested"
+  },
+  "observed_runtime": {
+    "model": "unobservable",
+    "reasoning_effort": "unobservable",
+    "Fast": "unobservable"
+  },
+  "payload": {
+    "task_name": "routing_baseline_mechanical",
+    "fork_turns": "none",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "medium",
+    "message": "Perform one bounded read-only mechanical source-receipt evaluation. Source snapshot is /workspace/BARK-routing-trial-e886352, exported from exact private repository commit e886352. Read ONLY this snapshot's phase-a/evaluation/coordinator/routing/MECHANICAL-CASES.json and the source paths referenced by its eight cases. Read archive members in place as needed; do not extract/execute archived code. Do not inspect other projects, credentials or original Mac/workspaces. No writes, installs, agent spawning, provider/API calls, paid services, servers, merge/deploy or scope beyond these mechanical checks.\n\nEvaluate each claim from actual delivered source bytes, not a guess from its wording. Return ONLY JSON with results array: each item has id C01..C08, correct boolean, observed short exact count/status, and repository-relative source path. No output files. No product/architecture recommendation or interpretation of historical approval is requested. This is a matched acceptance trial of supported task routing, not an authorization to change routing or product policy. Model, effort and speed are separate; effective runtime/Fast/cost telemetry are unobservable, so do not invent them. Temporary read-only shell/Python operations are permitted; new inference calls are not.\n"
+  },
+  "scope": "No invocation, spending or model change performed by this program"
+}

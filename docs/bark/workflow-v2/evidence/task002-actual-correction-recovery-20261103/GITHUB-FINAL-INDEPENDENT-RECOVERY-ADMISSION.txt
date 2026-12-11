@@ -1,0 +1,85 @@
+Task002 — final independent fresh-recovery installed admission PASS. SameTask002/CLAUDE2/base/spec/epoch1/r2, correct actualCORR receipts, unchanged checkpoint, exact protected bindings and unused one-shot state verified. Owner humanTTY RECOVER TASK002 remains pending; no recovery, handoff or task acceptance has occurred. No source/GitHub credential/permission changes, launch, signal, commit/PR/merge or V2 activation in this review. Both completed launch and correction commands must not be replayed.
+
+```text
+TASK002 — INDEPENDENT INSTALLED FRESH-RECOVERY ADMISSION CHECK
+Observed UTC:2026-11-03T15:48:41.608941+00:00.
+Reviewer:/root/history_verification. Read-only snapshot; requested report only.
+
+VERDICT: PASS_EXACT_INSTALLED_FRESH_RECOVERY_ADMISSION_SNAPSHOT.
+No concrete mismatch found. The finite recovery admission is bound to the actual accepted checkpoint correction, not the failed original writing attempt. Task002 is Implementing/OWNER_PHASE1_DISPATCH_OBSERVED_RECOVERY_PENDING, epoch1/revision2. This verifies installed eligibility for the reviewed owner-manual fresh-recovery command only. No owner TTY recovery approval, native recovery run, final handoff or Task002 acceptance has occurred in this review.
+
+READ-ONLY CHECK PERFORMED
+Only bark_native_recovery.qualified(2) was called under bundled Python3.12 -B. It returned PASS. No main/run/recover, unit suite, native/model/provider or signal call was made. Allowed source/process snapshots and pure file/record comparisons establish the facts below. Existing AGENTS/REVIEW-PROTOCOL authority and conditional source-review limits remain in force; V2 inactive.
+
+Actual saved Issue17 JSON equals tasks/TASK-002.json and Task002 in both current exports and TASK-002-FROZEN-RECOVERY. Both complete current exports and frozen recovery register are byte-identical. Original Issue/task/ownerCLAUDE2/Sonnet5.5/native-default/LOW fixture/base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd/specb8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51/epoch1/scope preserved; assignment revision2 unchanged. Task001 dependency remains Merged & Verified. Saved readback is operator-supplied GitHub evidence; no fresh GitHub call by this reviewer.
+
+INSTALLED RECORD PINS (SHA256)
+Source scripts/bark_native_recovery.py:
+2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084
+Test source (hash inspection only; not rerun):
+597c4dfc122500ac8dec763aa75ec5d2c8f430f3418e218aca036c16411b85ef
+TASK-002-RECOVERY-BINDING.json:
+37619826e83dc491d98d13f653939185b555a49aba36fc58cdbffc7d1ecb1605
+Protected QUALIFIED-RECOVERY.json:
+1edcb925880c9f9a03cb698a96f8c54f8636aca712ff58d4440a1e9b18a550bd
+TASK-002.json:
+e6d7f1a7eb484eb41c186b714050d85e959f89a55b2a3814647c0905168baf8e
+FROZEN-RECOVERY + both complete CURRENT-TASK-EXPORT files:
+0a4142b92a52cda3e51a1589886ea825899e7a4189aa976546a06bf0a339a591
+ISSUE17-ACTUAL-CORRECTION-READBACK.json:
+0a32b35b588eacbcceecc0483d38a7d04c138c3f20262abe820da04057694338
+External TASK-002-RECOVERY-PIN.json:
+80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31
+
+SOURCE / CONFIG / EXECUTABLE INTEGRITY
+qualified(2) verifies protected source/gate/binding/current frozen task/export, complete helper/profile/context/assignment and exact executable pins. They match the reviewed source:
+Gate0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac
+Profile3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a
+Context01cf52594d6743e83f956a14d7f0833d7708cb050f678ebeb0fd65baa62b3fff
+Common7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0
+Fixture helper73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734
+Handoffcee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+Unchanged recovery assignment6d463e1a2583fd834fc2f4be429bca963099106746fdaa2c57358ac83bf2ed3d
+Official native executable6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620
+Real Apple Framework helper Python0e0ee9e1b325a948d9d19344cffea41f5a59b42d63f1abcfc44d710ff827b21a
+No profile/tool/credential expansion or source-file change is performed by this check.
+
+EXPLICIT ACTUAL CORRECTION EVIDENCE
+Binding selects only task-002-checkpoint-gate-correction-20261103 as interruption_evidence_operation, with nonce6aa40624e5d147f1aa1ec1f629449125. It does not select/fall back to original OP1. The six actual correction receipt hashes exactly match the prior independent actual-outcome report and current preserved records:
+INTERRUPTION-INTENT:a6d195d15af92271470be63586a1b464d5050fedd91761d38d4ab24f27089fc0
+INTERRUPTION-OUTCOME:ef41cc70cf921c6e73ce6ecfb8122dc8a4fa42c6377c9aedaa7a2463d6ae60dc
+CHECKPOINT-PIN:80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31
+NATIVE-IDENTITY:4c47194449f8f87ad42f3336f8b36a20eb279fdcf99d934b22ff1d775c9fe3dd
+SOURCE-AFTER:16204855fce8ec3f575e4c51b0aafaaa25c3da5ff7d3acd2a03c1087ab92976e
+PRESERVATION:80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31
+Both stage hashes also match:
+GATE-READY:18f49fa9f09c791571a4dd038579064e887706f66e4cacbf9932bb39f90e0982
+GATE-EXIT:12bbc43937505dbbb3b68142c4572871993a45ce621a68011f9ebe217cce060b
+The corrected gate's exact operation/nonce/PID and SIGINT2/self-reported130 are validated; native outcome0/no survivors remains bounded prior evidence. Both prior native sessions are explicitly excluded from future recovery: originald8b06442-8f64-4254-860b-966c229e6d8d and correctedcf37c9aa-39a0-4f51-af85-eabf2c453a85. Fresh-session runtime evidence is still future work.
+
+Original phase1 five immutable records/actual qualification equal failure-preserved copies; correction STARTED/PROCESS/six receipts/two gate records equal the independently accepted hashes. Original failure/null-exit history is not overwritten. Current source/index/fixture verification equals actual corrected source-after and external pin. Exactly four existing0644 files remain:
+CHECKPOINT890bytes SHA0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633
+INPUT74bytes SHA9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193
+RESULT69bytes SHAf67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3
+payload256bytes SHA40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880
+Worker index9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58 and shared index13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68 preserved. Fresh read-only process snapshot finds original37742/37864/37865 and correction40930/40963/40964 absent; this is observed quiescence, not universal continuous monitoring.
+
+ONE-SHOT / FRESHNESS
+Recovery operation task-002-native-recovery-20261103-fresh-session has an empty owner0700 private folder; protected qualification is owner0600. New stage is absent including symlink absence, and no STARTED exists. Finite expiry2026-11-03T21:44:18.270179+00:00 is later than the check. Expiry gates admission freshness, not model execution duration or ownership release. Original/correction operation folders remain historical/fenced; no marker deletion/replay occurs. The owner must still personally use RECOVER TASK002 in the human TTY, with repeated complete qualification after the phrase.
+
+CONDITIONAL SOURCE REVIEWS / HEADER FINDING
+Both exact supporting source reviews match qualification references:
+SECURITY-FRESH-RECOVERY-SOURCE-REVIEW0ccfdf17a477c91b026263fcc572cceffed660fbcfe27393703157a13ff96664
+CONTROL-FRESH-RECOVERY-SOURCE-REVIEW02a88e6946f7af40ef1db4b0f6cf7720b6fc00362fd37ad8f39e015f1bfdd6ef
+They accept source conditional on installed bindings, not actual recovery/human approval. Their earlier proposed-state wording is dated. Actual independent correction outcome report1cdb8c8b... supplies component evidence only, not full Task002 readiness. No claim that their recorded23 tests were rerun by this reviewer.
+
+TASK002-FR-F001 (frequency10/severity2/product20): Fix accepted and verified in actual installed records. Normalized installed header now explicitly describes same-Issue17 actual corrected interruption, current Implementing/recovery pending and no recovery launch/activation. It no longer says correction Reserved/NOT STARTED. Both current exports and frozen recovery record share that exact current header. The older frozen proposal remains unchanged, SHA bac9b3f11f52fcf9bb07f23f0162e168995b91318be446e9644d60d6f7bc0e44,22199bytes, matching its retained manifestaab8bca36477574381941905f62384f4e4a55bc198193074a645173bf1d6ccb2. Historical stale proposal wording is preserved rather than silently edited. No runtime redesign/reopened nonmaterial question was needed.
+
+LIMITS / NEXT HUMAN GATE
+This is an installed-admission snapshot, not execution or fresh-recovery acceptance. Current qualification is real and phase2-only, but the owner's recovery TTY gate is not yet satisfied. Source/task/process state must still pass at execution time. Original source-writing attempt remains failed; actual controlled correction does not retroactively qualify it or generic crash/machine-loss recovery. Later actual fresh-session identity, prewrite inputs, remaining-only edits, final checks, durable handoff, independent CONTROL reconstruction/intake/adjudication, integration/CI/human/merge and broader workflow readiness remain gates. No V2 activation or operational authority transfer.
+
+Only this requested public report was written. No source/config/task/private-record/qualification/GitHub/other-chat mutation, hidden trace or credential read, native/model/provider/actual signal/launch, broad tests or run/main/recover call occurred.
+
+```
+
+<!-- bark-operation: task002-final-independent-fresh-recovery-admission-20261103 -->

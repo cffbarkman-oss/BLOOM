@@ -1,0 +1,31 @@
+{
+  "schema": "PS10_P02_DOCUMENT_RECEIPT_V1",
+  "base": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+  "runtime_evidence": "phase-a/launchpad/overnight/context-contract/EVIDENCE.json",
+  "runtime_evidence_sha256": "1d042fc94a128622253471167c6aaa20efe8c118f21d1b79fe594ac94358ae2c",
+  "status": "CANDIDATE_PENDING_INDEPENDENT_ENGINEERING_REVIEW",
+  "consumer_integration": "NOT_IMPLEMENTED",
+  "existing_consumers_changed": false,
+  "requirement_mapping": [
+    {
+      "requirement": "PS10 exact selected-project identity/data contract",
+      "code": "index.mjs projectSelection/resolveProjectContext/makeContextRequest/decodeContextRequest",
+      "tests": "Exact identity/duplicate ticker/canonical versioned request/negative fields"
+    },
+    {
+      "requirement": "Explicit synthetic grounding and units/time/source",
+      "code": "fixture-facts.json +facts.mjs +datasetForContext/chartProjection",
+      "tests": "Golden bars, pinned source facts, fixed time, exact scale, changed template negative, catalogue seed/latest separation"
+    },
+    {
+      "requirement": "Unknown data and no financial authority transfer",
+      "code": "MISSING/UNKNOWN null bars; orderStudyDisposition; standaloneChartDescriptor",
+      "tests": "Missing/unsupported identity, unbound Moss, unmatched book/recovery, no prearm/account/permission binding"
+    },
+    {
+      "requirement": "Browser-safe immutable async context",
+      "code": "validateProjectContext/contextFingerprint",
+      "tests": "Held hash mutable-input regression, strict JSON/accessor checks, Chromium ES-module check"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r13: owner decision message to HP PROMPTS, 2026-12-02T1727Z. Append after supplement r12 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T17:27Z",
+   "title": "T008 R5B FINAL TARGETED CORRECTION",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T1727Z-T008-R5B-FINAL-TARGETED-CORRECTION.txt",
+   "original_sha256": "eaa8ce9fb0b463c8142b839132ce392a862246ddcb5acd6865f9857923ea2c13",
+   "published_sha256": "eaa8ce9fb0b463c8142b839132ce392a862246ddcb5acd6865f9857923ea2c13",
+   "redactions": [],
+   "status": "current",
+   "supersession_note": "Accepts CONTROL's adjudication of the r5a reviews. Authorizes r5b, limited to two corrections: runner-bound guard activation and independent post-run duplicate detection. PROMPTS sealed r5b 311ca9b9…9d9db after a combined check with CONTROL. It replaces r5a 2b4a3086…6e7579, with items 3-5 byte-identical. Task 004 proceeds independently."
+  }
+ ]
+}

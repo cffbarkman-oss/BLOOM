@@ -1,0 +1,629 @@
+﻿2026-10-28T17:35:02.1563262Z Current runner version: '2.338.0'
+2026-10-28T17:35:02.1594467Z ##[group]Runner Image Provisioner
+2026-10-28T17:35:02.1595675Z Hosted Compute Agent
+2026-10-28T17:35:02.1596444Z Version: 20261021.618
+2026-10-28T17:35:02.1597349Z Commit: 21505ad2541d5be6135ed84fc33697146cf75b8e
+2026-10-28T17:35:02.1598272Z Build Date: 2026-10-21T00:45:21Z
+2026-10-28T17:35:02.1599081Z Worker ID: {b860016a-28e1-47ac-83c4-771d8356cd9e}
+2026-10-28T17:35:02.1600051Z Region: westus
+2026-10-28T17:35:02.1600714Z Cloud: Azure
+2026-10-28T17:35:02.1601409Z ##[endgroup]
+2026-10-28T17:35:02.1604124Z ##[group]Operating System
+2026-10-28T17:35:02.1604891Z Ubuntu
+2026-10-28T17:35:02.1605589Z 24.04.5
+2026-10-28T17:35:02.1606213Z LTS
+2026-10-28T17:35:02.1606937Z ##[endgroup]
+2026-10-28T17:35:02.1607669Z ##[group]Runner Image
+2026-10-28T17:35:02.1608386Z Image: ubuntu-24.04
+2026-10-28T17:35:02.1609131Z Version: 20261025.353.1
+2026-10-28T17:35:02.1610731Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261025.353/images/ubuntu/Ubuntu2404-Readme.md
+2026-10-28T17:35:02.1612782Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261025.353
+2026-10-28T17:35:02.1614178Z ##[endgroup]
+2026-10-28T17:35:02.1615611Z ##[group]GITHUB_TOKEN Permissions
+2026-10-28T17:35:02.1617930Z Contents: read
+2026-10-28T17:35:02.1618783Z Metadata: read
+2026-10-28T17:35:02.1619450Z ##[endgroup]
+2026-10-28T17:35:02.1622004Z Secret source: Actions
+2026-10-28T17:35:02.1623627Z Cache mode: write
+2026-10-28T17:35:02.1624494Z Prepare workflow directory
+2026-10-28T17:35:02.2187645Z Prepare all required actions
+2026-10-28T17:35:02.2249584Z Getting action download info
+2026-10-28T17:35:02.5805070Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-10-28T17:35:02.8503723Z Complete job name: Bark accepted runtime contracts
+2026-10-28T17:35:02.9217679Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-10-28T17:35:02.9218667Z with:
+2026-10-28T17:35:02.9219024Z   persist-credentials: false
+2026-10-28T17:35:02.9219435Z   fetch-depth: 0
+2026-10-28T17:35:02.9219815Z   repository: cffbarkman-oss/BLOOM
+2026-10-28T17:35:02.9222916Z   token: ***
+2026-10-28T17:35:02.9223407Z   ssh-strict: true
+2026-10-28T17:35:02.9223757Z   ssh-user: git
+2026-10-28T17:35:02.9224099Z   clean: true
+2026-10-28T17:35:02.9224494Z   sparse-checkout-cone-mode: true
+2026-10-28T17:35:02.9224917Z   fetch-tags: false
+2026-10-28T17:35:02.9225287Z   show-progress: true
+2026-10-28T17:35:02.9225643Z   lfs: false
+2026-10-28T17:35:02.9225966Z   submodules: false
+2026-10-28T17:35:02.9226324Z   set-safe-directory: true
+2026-10-28T17:35:02.9226867Z ##[endgroup]
+2026-10-28T17:35:03.2899516Z Syncing repository: cffbarkman-oss/BLOOM
+2026-10-28T17:35:03.2905337Z ##[group]Getting Git version info
+2026-10-28T17:35:03.2907202Z Working directory is '/home/runner/work/BLOOM/BLOOM'
+2026-10-28T17:35:03.2909769Z [command]/usr/bin/git version
+2026-10-28T17:35:03.2910759Z git version 2.56.0
+2026-10-28T17:35:03.2914876Z ##[endgroup]
+2026-10-28T17:35:03.2964339Z Temporarily overriding HOME='/home/runner/work/_temp/a6204f7a-99e1-448f-b282-b040c710d4dd' before making global git config changes
+2026-10-28T17:35:03.2967708Z Adding repository directory to the temporary git global config as a safe directory
+2026-10-28T17:35:03.2970786Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/BLOOM/BLOOM
+2026-10-28T17:35:03.3001321Z Deleting the contents of '/home/runner/work/BLOOM/BLOOM'
+2026-10-28T17:35:03.3023874Z ##[group]Initializing the repository
+2026-10-28T17:35:03.3025377Z [command]/usr/bin/git init /home/runner/work/BLOOM/BLOOM
+2026-10-28T17:35:03.3126560Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-10-28T17:35:03.3147292Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-10-28T17:35:03.3149678Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-10-28T17:35:03.3151603Z hint: call:
+2026-10-28T17:35:03.3152760Z hint:
+2026-10-28T17:35:03.3154095Z hint: 	git config --global init.defaultBranch <name>
+2026-10-28T17:35:03.3155680Z hint:
+2026-10-28T17:35:03.3156800Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-10-28T17:35:03.3158563Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-10-28T17:35:03.3159825Z hint:
+2026-10-28T17:35:03.3160928Z hint: 	git branch -m <name>
+2026-10-28T17:35:03.3161871Z hint:
+2026-10-28T17:35:03.3163786Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-10-28T17:35:03.3165709Z Initialized empty Git repository in /home/runner/work/BLOOM/BLOOM/.git/
+2026-10-28T17:35:03.3169360Z [command]/usr/bin/git remote add origin https://github.com/cffbarkman-oss/BLOOM
+2026-10-28T17:35:03.3230436Z ##[endgroup]
+2026-10-28T17:35:03.3233630Z ##[group]Disabling automatic garbage collection
+2026-10-28T17:35:03.3234584Z [command]/usr/bin/git config --local gc.auto 0
+2026-10-28T17:35:03.3306042Z ##[endgroup]
+2026-10-28T17:35:03.3307418Z ##[group]Setting up auth
+2026-10-28T17:35:03.3334493Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-10-28T17:35:03.3341329Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-10-28T17:35:03.4730561Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-10-28T17:35:03.4735057Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-10-28T17:35:03.4739447Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-10-28T17:35:03.4742295Z ##[endgroup]
+2026-10-28T17:35:03.4743600Z ##[group]Fetching the repository
+2026-10-28T17:35:03.4745998Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +e406cbffe19e44521d1b87c0fd9b23db42fab20f:refs/remotes/pull/13/merge
+2026-10-28T17:35:34.8766891Z From https://github.com/cffbarkman-oss/BLOOM
+2026-10-28T17:35:34.8774194Z  * [new branch]        claude/cp-c02-g2-candidate03             -> origin/claude/cp-c02-g2-candidate03
+2026-10-28T17:35:34.8789522Z  * [new branch]        claude/cp-c03-clock-review               -> origin/claude/cp-c03-clock-review
+2026-10-28T17:35:34.8802664Z  * [new branch]        codex/static-workflow-checks             -> origin/codex/static-workflow-checks
+2026-10-28T17:35:34.8809573Z  * [new branch]        docs/ae-pilot-approval-2026-10-26        -> origin/docs/ae-pilot-approval-2026-10-26
+2026-10-28T17:35:34.8815614Z  * [new branch]        docs/bark-production-strategy-2026-10-25 -> origin/docs/bark-production-strategy-2026-10-25
+2026-10-28T17:35:34.8836622Z  * [new branch]        docs/bloom-build-baseline-2026-10-23     -> origin/docs/bloom-build-baseline-2026-10-23
+2026-10-28T17:35:34.8842461Z  * [new branch]        docs/bloom-owner-direction-2026-10-19    -> origin/docs/bloom-owner-direction-2026-10-19
+2026-10-28T17:35:34.8864177Z  * [new branch]        docs/bloom-project-recovery-2026-10-19   -> origin/docs/bloom-project-recovery-2026-10-19
+2026-10-28T17:35:34.8886714Z  * [new branch]        docs/cp-c04-handoff-2026-10-27           -> origin/docs/cp-c04-handoff-2026-10-27
+2026-10-28T17:35:34.8914174Z  * [new branch]        engineering/ae-pilot-2026-10-26          -> origin/engineering/ae-pilot-2026-10-26
+2026-10-28T17:35:34.8923925Z  * [new branch]        main                                     -> origin/main
+2026-10-28T17:35:34.8925070Z  * [new branch]        migration/codex-handoff                  -> origin/migration/codex-handoff
+2026-10-28T17:35:34.8926258Z  * [new branch]        migration/workflow-v2-2026-10-28         -> origin/migration/workflow-v2-2026-10-28
+2026-10-28T17:35:34.8928453Z  * [new branch]        overnight/activity-history-2026-10-26    -> origin/overnight/activity-history-2026-10-26
+2026-10-28T17:35:34.8929708Z  * [new branch]        overnight/appearance-draft-2026-10-26    -> origin/overnight/appearance-draft-2026-10-26
+2026-10-28T17:35:34.8930998Z  * [new branch]        overnight/appearance-import-2026-10-26   -> origin/overnight/appearance-import-2026-10-26
+2026-10-28T17:35:34.8932179Z  * [new branch]        overnight/archived-support-2026-10-26    -> origin/overnight/archived-support-2026-10-26
+2026-10-28T17:35:34.8933436Z  * [new branch]        overnight/boost-study-2026-10-26         -> origin/overnight/boost-study-2026-10-26
+2026-10-28T17:35:34.8934559Z  * [new branch]        overnight/case-rehearsal-2026-10-26      -> origin/overnight/case-rehearsal-2026-10-26
+2026-10-28T17:35:34.8935679Z  * [new branch]        overnight/cash-statement-2026-10-26      -> origin/overnight/cash-statement-2026-10-26
+2026-10-28T17:35:34.8936838Z  * [new branch]        overnight/chart-common-2026-10-26        -> origin/overnight/chart-common-2026-10-26
+2026-10-28T17:35:34.8938091Z  * [new branch]        overnight/chart-drawings-2026-10-26      -> origin/overnight/chart-drawings-2026-10-26
+2026-10-28T17:35:34.8939178Z  * [new branch]        overnight/chart-library-2026-10-26       -> origin/overnight/chart-library-2026-10-26
+2026-10-28T17:35:34.8940293Z  * [new branch]        overnight/chart-studies-2026-10-26       -> origin/overnight/chart-studies-2026-10-26
+2026-10-28T17:35:34.8941980Z  * [new branch]        overnight/community-study-2026-10-26     -> origin/overnight/community-study-2026-10-26
+2026-10-28T17:35:34.8943533Z  * [new branch]        overnight/companion-contrast-2026-10-26  -> origin/overnight/companion-contrast-2026-10-26
+2026-10-28T17:35:34.8944924Z  * [new branch]        overnight/companion-index-2026-10-26     -> origin/overnight/companion-index-2026-10-26
+2026-10-28T17:35:34.8946167Z  * [new branch]        overnight/companion-integration-2026-10-26 -> origin/overnight/companion-integration-2026-10-26
+2026-10-28T17:35:34.8947629Z  * [new branch]        overnight/cost-breakdown-2026-10-26      -> origin/overnight/cost-breakdown-2026-10-26
+2026-10-28T17:35:34.8948788Z  * [new branch]        overnight/creation-assistance-2026-10-26 -> origin/overnight/creation-assistance-2026-10-26
+2026-10-28T17:35:34.8950382Z  * [new branch]        overnight/creator-appearance-handoff-2026-10-26 -> origin/overnight/creator-appearance-handoff-2026-10-26
+2026-10-28T17:35:34.8953494Z  * [new branch]        overnight/creator-studio-2026-10-26      -> origin/overnight/creator-studio-2026-10-26
+2026-10-28T17:35:34.8955336Z  * [new branch]        overnight/current-assembly-2026-10-26    -> origin/overnight/current-assembly-2026-10-26
+2026-10-28T17:35:34.8956533Z  * [new branch]        overnight/current-touch-2026-10-26       -> origin/overnight/current-touch-2026-10-26
+2026-10-28T17:35:34.8957620Z  * [new branch]        overnight/discovery-context-2026-10-26   -> origin/overnight/discovery-context-2026-10-26
+2026-10-28T17:35:34.8958731Z  * [new branch]        overnight/discovery-presets-2026-10-26   -> origin/overnight/discovery-presets-2026-10-26
+2026-10-28T17:35:34.8959818Z  * [new branch]        overnight/draft-admission-2026-10-26     -> origin/overnight/draft-admission-2026-10-26
+2026-10-28T17:35:34.8960886Z  * [new branch]        overnight/drawing-duplicate-2026-10-26   -> origin/overnight/drawing-duplicate-2026-10-26
+2026-10-28T17:35:34.8961929Z  * [new branch]        overnight/drawing-lock-2026-10-26        -> origin/overnight/drawing-lock-2026-10-26
+2026-10-28T17:35:34.8962972Z  * [new branch]        overnight/emulated-touch-2026-10-26      -> origin/overnight/emulated-touch-2026-10-26
+2026-10-28T17:35:34.8964790Z  * [new branch]        overnight/independent-review-2026-10-26  -> origin/overnight/independent-review-2026-10-26
+2026-10-28T17:35:34.8965949Z  * [new branch]        overnight/legacy-inspection-2026-10-26   -> origin/overnight/legacy-inspection-2026-10-26
+2026-10-28T17:35:34.8967852Z  * [new branch]        overnight/legacy-inspection-assembly-2026-10-26 -> origin/overnight/legacy-inspection-assembly-2026-10-26
+2026-10-28T17:35:34.8969021Z  * [new branch]        overnight/library-assembly-2026-10-26    -> origin/overnight/library-assembly-2026-10-26
+2026-10-28T17:35:34.8970120Z  * [new branch]        overnight/mock-beneficiaries-2026-10-26  -> origin/overnight/mock-beneficiaries-2026-10-26
+2026-10-28T17:35:34.8971161Z  * [new branch]        overnight/mock-chart-2026-10-26          -> origin/overnight/mock-chart-2026-10-26
+2026-10-28T17:35:34.8972191Z  * [new branch]        overnight/mock-interface-2026-10-26      -> origin/overnight/mock-interface-2026-10-26
+2026-10-28T17:35:34.8973424Z  * [new branch]        overnight/mock-journal-2026-10-26        -> origin/overnight/mock-journal-2026-10-26
+2026-10-28T17:35:34.8974520Z  * [new branch]        overnight/mock-order-ui-2026-10-26       -> origin/overnight/mock-order-ui-2026-10-26
+2026-10-28T17:35:34.8975587Z  * [new branch]        overnight/mock-orders-2026-10-26         -> origin/overnight/mock-orders-2026-10-26
+2026-10-28T17:35:34.8976724Z  * [new branch]        overnight/notification-response-2026-10-26 -> origin/overnight/notification-response-2026-10-26
+2026-10-28T17:35:34.8977863Z  * [new branch]        overnight/notification-study-2026-10-26  -> origin/overnight/notification-study-2026-10-26
+2026-10-28T17:35:34.8978955Z  * [new branch]        overnight/order-integration-2026-10-26   -> origin/overnight/order-integration-2026-10-26
+2026-10-28T17:35:34.8980046Z  * [new branch]        overnight/order-response-2026-10-26      -> origin/overnight/order-response-2026-10-26
+2026-10-28T17:35:34.8981301Z  * [new branch]        overnight/performance-observations-2026-10-26 -> origin/overnight/performance-observations-2026-10-26
+2026-10-28T17:35:34.8982575Z  * [new branch]        overnight/positions-study-2026-10-26     -> origin/overnight/positions-study-2026-10-26
+2026-10-28T17:35:34.8984235Z  * [new branch]        overnight/progression-study-2026-10-26   -> origin/overnight/progression-study-2026-10-26
+2026-10-28T17:35:34.8985231Z  * [new branch]        overnight/response-ack-check-2026-10-26  -> origin/overnight/response-ack-check-2026-10-26
+2026-10-28T17:35:34.8986184Z  * [new branch]        overnight/studio-assistance-2026-10-26   -> origin/overnight/studio-assistance-2026-10-26
+2026-10-28T17:35:34.8987447Z  * [new branch]        overnight/studio-assistance-assembly-2026-10-26 -> origin/overnight/studio-assistance-assembly-2026-10-26
+2026-10-28T17:35:34.8988493Z  * [new branch]        overnight/support-draft-2026-10-26       -> origin/overnight/support-draft-2026-10-26
+2026-10-28T17:35:34.8989451Z  * [new branch]        overnight/wallet-assembly-2026-10-26     -> origin/overnight/wallet-assembly-2026-10-26
+2026-10-28T17:35:34.8990409Z  * [new branch]        overnight/wallet-boundary-2026-10-26     -> origin/overnight/wallet-boundary-2026-10-26
+2026-10-28T17:35:34.8991325Z  * [new branch]        overnight/wallet-reload-2026-10-26       -> origin/overnight/wallet-reload-2026-10-26
+2026-10-28T17:35:34.8992251Z  * [new branch]        overnight/wallet-response-2026-10-26     -> origin/overnight/wallet-response-2026-10-26
+2026-10-28T17:35:34.8993351Z  * [new branch]        overnight/watchlist-2026-10-26           -> origin/overnight/watchlist-2026-10-26
+2026-10-28T17:35:34.8994265Z  * [new branch]        overnight/watchlist-assembly-2026-10-26  -> origin/overnight/watchlist-assembly-2026-10-26
+2026-10-28T17:35:34.8995211Z  * [new branch]        phase-a/bark-foundations-2026-10-25      -> origin/phase-a/bark-foundations-2026-10-25
+2026-10-28T17:35:34.8996228Z  * [new branch]        phase-a/entitlement-qualification-2026-10-25 -> origin/phase-a/entitlement-qualification-2026-10-25
+2026-10-28T17:35:34.8997287Z  * [new branch]        phase-a/launchpad-ui-proposal-2026-10-25 -> origin/phase-a/launchpad-ui-proposal-2026-10-25
+2026-10-28T17:35:34.8998327Z  * [new branch]        phase-a/migration-qualification-2026-10-25 -> origin/phase-a/migration-qualification-2026-10-25
+2026-10-28T17:35:34.8999595Z  * [new branch]        pilot/republish-native-preparation       -> origin/pilot/republish-native-preparation
+2026-10-28T17:35:34.9000581Z  * [new branch]        planning/design-lab-intake-2026-10-27    -> origin/planning/design-lab-intake-2026-10-27
+2026-10-28T17:35:34.9001488Z  * [new branch]        review/ae-native-875-2026-10-26          -> origin/review/ae-native-875-2026-10-26
+2026-10-28T17:35:34.9002334Z  * [new branch]        review/ps10-product-2026-10-27           -> origin/review/ps10-product-2026-10-27
+2026-10-28T17:35:34.9004226Z  * [new branch]        transfer/ae-pilot-state-2026-10-26       -> origin/transfer/ae-pilot-state-2026-10-26
+2026-10-28T17:35:34.9005583Z  * [new branch]        workstreams/cp-c02-studio-feedback-2026-10-27 -> origin/workstreams/cp-c02-studio-feedback-2026-10-27
+2026-10-28T17:35:34.9006813Z  * [new branch]        workstreams/cp-c03-chart-clock-verification-2026-10-27 -> origin/workstreams/cp-c03-chart-clock-verification-2026-10-27
+2026-10-28T17:35:34.9007951Z  * [new branch]        workstreams/ps04-architecture-2026-10-26 -> origin/workstreams/ps04-architecture-2026-10-26
+2026-10-28T17:35:34.9009003Z  * [new branch]        workstreams/ps04-chart-assembly-2026-10-26 -> origin/workstreams/ps04-chart-assembly-2026-10-26
+2026-10-28T17:35:34.9010013Z  * [new branch]        workstreams/ps04-integration-2026-10-26  -> origin/workstreams/ps04-integration-2026-10-26
+2026-10-28T17:35:34.9010957Z  * [new branch]        workstreams/ps04-product-2026-10-26      -> origin/workstreams/ps04-product-2026-10-26
+2026-10-28T17:35:34.9011937Z  * [new branch]        workstreams/ps04-product-review-2026-10-26 -> origin/workstreams/ps04-product-review-2026-10-26
+2026-10-28T17:35:34.9013296Z  * [new branch]        workstreams/ps04-recovery-2026-10-26     -> origin/workstreams/ps04-recovery-2026-10-26
+2026-10-28T17:35:34.9014204Z  * [new branch]        workstreams/ps08-codec-2026-10-26        -> origin/workstreams/ps08-codec-2026-10-26
+2026-10-28T17:35:34.9015268Z  * [new branch]        workstreams/ps10-beneficiary-proposal-2026-10-26 -> origin/workstreams/ps10-beneficiary-proposal-2026-10-26
+2026-10-28T17:35:34.9016336Z  * [new branch]        workstreams/ps10-chart-runtime-2026-10-26 -> origin/workstreams/ps10-chart-runtime-2026-10-26
+2026-10-28T17:35:34.9017416Z  * [new branch]        workstreams/ps10-context-consumers-2026-10-26 -> origin/workstreams/ps10-context-consumers-2026-10-26
+2026-10-28T17:35:34.9018506Z  * [new branch]        workstreams/ps10-context-contract-2026-10-26 -> origin/workstreams/ps10-context-contract-2026-10-26
+2026-10-28T17:35:34.9019637Z  * [new branch]        workstreams/ps10-notification-export-2026-10-27 -> origin/workstreams/ps10-notification-export-2026-10-27
+2026-10-28T17:35:34.9020705Z  * [new branch]        workstreams/ps10-order-support-2026-10-27 -> origin/workstreams/ps10-order-support-2026-10-27
+2026-10-28T17:35:34.9021748Z  * [new branch]        workstreams/ps10-price-view-codec-2026-10-26 -> origin/workstreams/ps10-price-view-codec-2026-10-26
+2026-10-28T17:35:34.9022793Z  * [new branch]        workstreams/ps10-project-chart-2026-10-26 -> origin/workstreams/ps10-project-chart-2026-10-26
+2026-10-28T17:35:34.9025404Z  * [new branch]        workstreams/ps10-project-integration-driver-2026-10-26 -> origin/workstreams/ps10-project-integration-driver-2026-10-26
+2026-10-28T17:35:34.9026666Z  * [new branch]        workstreams/ps10-project-order-handoff-2026-10-26 -> origin/workstreams/ps10-project-order-handoff-2026-10-26
+2026-10-28T17:35:34.9027794Z  * [new branch]        workstreams/ps10-saved-chart-view-2026-10-26 -> origin/workstreams/ps10-saved-chart-view-2026-10-26
+2026-10-28T17:35:34.9028894Z  * [new branch]        workstreams/ps10-workspace-yield-2026-10-27 -> origin/workstreams/ps10-workspace-yield-2026-10-27
+2026-10-28T17:35:34.9029753Z  * [new ref]           e406cbffe19e44521d1b87c0fd9b23db42fab20f -> pull/13/merge
+2026-10-28T17:35:34.9031419Z ##[endgroup]
+2026-10-28T17:35:34.9031895Z ##[group]Determining the checkout info
+2026-10-28T17:35:34.9032624Z ##[endgroup]
+2026-10-28T17:35:34.9032960Z [command]/usr/bin/git sparse-checkout disable
+2026-10-28T17:35:34.9034085Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-10-28T17:35:34.9035190Z ##[group]Checking out the ref
+2026-10-28T17:35:34.9035699Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/13/merge
+2026-10-28T17:35:35.4909139Z Note: switching to 'refs/remotes/pull/13/merge'.
+2026-10-28T17:35:35.4909773Z 
+2026-10-28T17:35:35.4910188Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-10-28T17:35:35.4910860Z changes and commit them, and you can discard any commits you make in this
+2026-10-28T17:35:35.4911415Z state without impacting any branches by switching back to a branch.
+2026-10-28T17:35:35.4911756Z 
+2026-10-28T17:35:35.4912006Z If you want to create a new branch to retain commits you create, you may
+2026-10-28T17:35:35.4912545Z do so (now or later) by using -c with the switch command. Example:
+2026-10-28T17:35:35.4912880Z 
+2026-10-28T17:35:35.4913159Z   git switch -c <new-branch-name>
+2026-10-28T17:35:35.4913373Z 
+2026-10-28T17:35:35.4913513Z Or undo this operation with:
+2026-10-28T17:35:35.4913704Z 
+2026-10-28T17:35:35.4913812Z   git switch -
+2026-10-28T17:35:35.4913951Z 
+2026-10-28T17:35:35.4914209Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-10-28T17:35:35.4914582Z 
+2026-10-28T17:35:35.4915001Z HEAD is now at e406cbff Merge 8460a0305d59b80081ebe1f816874bce44433c14 into d9d282f871a105c2c7944383d1fc9d46ab89f05c
+2026-10-28T17:35:35.4972481Z ##[endgroup]
+2026-10-28T17:35:35.5031160Z [command]/usr/bin/git log -1 --format=%H
+2026-10-28T17:35:35.5068108Z e406cbffe19e44521d1b87c0fd9b23db42fab20f
+2026-10-28T17:35:35.5075913Z ##[group]Removing auth
+2026-10-28T17:35:35.5080163Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-10-28T17:35:35.5130709Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-10-28T17:35:35.5366873Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-10-28T17:35:35.5404502Z http.https://github.com/.extraheader
+2026-10-28T17:35:35.5414746Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-10-28T17:35:35.5460624Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-10-28T17:35:35.5693868Z ##[endgroup]
+2026-10-28T17:35:35.5903633Z ##[group]Run node --version
+2026-10-28T17:35:35.5903999Z [36;1mnode --version[0m
+2026-10-28T17:35:35.5904204Z [36;1mpython3 --version[0m
+2026-10-28T17:35:35.5925386Z shell: /usr/bin/bash -e {0}
+2026-10-28T17:35:35.5925607Z ##[endgroup]
+2026-10-28T17:35:35.6783866Z v22.23.4
+2026-10-28T17:35:35.6816054Z Python 3.12.3
+2026-10-28T17:35:35.6858127Z ##[group]Run npm ci --prefix phase-a --ignore-scripts --no-audit --no-fund
+2026-10-28T17:35:35.6858623Z [36;1mnpm ci --prefix phase-a --ignore-scripts --no-audit --no-fund[0m
+2026-10-28T17:35:35.6858941Z [36;1mnpm test --prefix phase-a[0m
+2026-10-28T17:35:35.6876858Z shell: /usr/bin/bash -e {0}
+2026-10-28T17:35:35.6877068Z ##[endgroup]
+2026-10-28T17:35:36.9394178Z 
+2026-10-28T17:35:36.9395019Z added 1 package in 1s
+2026-10-28T17:35:37.0751938Z 
+2026-10-28T17:35:37.0752869Z > bark-phase-a-comparison@0.0.1 test
+2026-10-28T17:35:37.0753509Z > npm run build && node --test test/*.test.mjs
+2026-10-28T17:35:37.0754041Z 
+2026-10-28T17:35:37.1603903Z 
+2026-10-28T17:35:37.1604714Z > bark-phase-a-comparison@0.0.1 build
+2026-10-28T17:35:37.1605357Z > tsc -p tsconfig.json
+2026-10-28T17:35:37.1606528Z 
+2026-10-28T17:35:38.8534649Z TAP version 13
+2026-10-28T17:35:38.8916287Z # Subtest: exact integer amounts reject lossy, signed, fractional and exponent inputs
+2026-10-28T17:35:38.8934100Z ok 1 - exact integer amounts reject lossy, signed, fractional and exponent inputs
+2026-10-28T17:35:38.8959610Z   ---
+2026-10-28T17:35:38.8974309Z   duration_ms: 0.998852
+2026-10-28T17:35:38.8977046Z   type: 'test'
+2026-10-28T17:35:38.8977384Z   ...
+2026-10-28T17:35:38.8977969Z # Subtest: reservations consume principal plus fee exactly; failed reservations change no state
+2026-10-28T17:35:38.8979881Z ok 2 - reservations consume principal plus fee exactly; failed reservations change no state
+2026-10-28T17:35:38.8980558Z   ---
+2026-10-28T17:35:38.8980843Z   duration_ms: 1.346477
+2026-10-28T17:35:38.8981358Z   type: 'test'
+2026-10-28T17:35:38.8993782Z   ...
+2026-10-28T17:35:38.9004161Z # Subtest: mode, actor, account, expiry, policy and additional fields are independently enforced
+2026-10-28T17:35:38.9016283Z ok 3 - mode, actor, account, expiry, policy and additional fields are independently enforced
+2026-10-28T17:35:38.9023741Z   ---
+2026-10-28T17:35:38.9024155Z   duration_ms: 1.248683
+2026-10-28T17:35:38.9025816Z   type: 'test'
+2026-10-28T17:35:38.9026171Z   ...
+2026-10-28T17:35:38.9026823Z # Subtest: idempotent retry after interruption returns same result even after quote expiry; payload changes reject
+2026-10-28T17:35:38.9028021Z ok 4 - idempotent retry after interruption returns same result even after quote expiry; payload changes reject
+2026-10-28T17:35:38.9028737Z   ---
+2026-10-28T17:35:38.9029067Z   duration_ms: 0.632068
+2026-10-28T17:35:38.9029444Z   type: 'test'
+2026-10-28T17:35:38.9029750Z   ...
+2026-10-28T17:35:38.9030179Z # Subtest: corrupt or foreign persisted records are rejected before resume
+2026-10-28T17:35:38.9030852Z ok 5 - corrupt or foreign persisted records are rejected before resume
+2026-10-28T17:35:38.9031367Z   ---
+2026-10-28T17:35:38.9031683Z   duration_ms: 0.492531
+2026-10-28T17:35:38.9032032Z   type: 'test'
+2026-10-28T17:35:38.9032352Z   ...
+2026-10-28T17:35:38.9032975Z # Subtest: evidence states remain distinct and missing/stale/conflicting data never becomes a safety verdict
+2026-10-28T17:35:38.9034389Z ok 6 - evidence states remain distinct and missing/stale/conflicting data never becomes a safety verdict
+2026-10-28T17:35:38.9035039Z   ---
+2026-10-28T17:35:38.9035357Z   duration_ms: 0.329809
+2026-10-28T17:35:38.9035704Z   type: 'test'
+2026-10-28T17:35:38.9036010Z   ...
+2026-10-28T17:35:38.9444479Z # Subtest: pre-149 community route retains reviewed minima separately from subscription and trading
+2026-10-28T17:35:38.9445460Z ok 7 - pre-149 community route retains reviewed minima separately from subscription and trading
+2026-10-28T17:35:38.9446040Z   ---
+2026-10-28T17:35:38.9446283Z   duration_ms: 1.194242
+2026-10-28T17:35:38.9446635Z   type: 'test'
+2026-10-28T17:35:38.9446860Z   ...
+2026-10-28T17:35:38.9447283Z # Subtest: original source flags stay historical while current capsule records later provisional approval
+2026-10-28T17:35:38.9448014Z ok 8 - original source flags stay historical while current capsule records later provisional approval
+2026-10-28T17:35:38.9453597Z   ---
+2026-10-28T17:35:38.9454624Z   duration_ms: 0.187257
+2026-10-28T17:35:38.9455057Z   type: 'test'
+2026-10-28T17:35:38.9455388Z   ...
+2026-10-28T17:35:38.9466196Z # Subtest: seven exact strategy defaults remain distinct; budgets are not fee schedules or new authority
+2026-10-28T17:35:38.9467493Z ok 9 - seven exact strategy defaults remain distinct; budgets are not fee schedules or new authority
+2026-10-28T17:35:38.9468241Z   ---
+2026-10-28T17:35:38.9468578Z   duration_ms: 0.159777
+2026-10-28T17:35:38.9468958Z   type: 'test'
+2026-10-28T17:35:38.9469254Z   ...
+2026-10-28T17:35:38.9469858Z # Subtest: privacy is a first-class inherited policy, with unselected financial duration kept open
+2026-10-28T17:35:38.9483405Z ok 10 - privacy is a first-class inherited policy, with unselected financial duration kept open
+2026-10-28T17:35:38.9485873Z   ---
+2026-10-28T17:35:38.9486352Z   duration_ms: 0.895038
+2026-10-28T17:35:38.9486814Z   type: 'test'
+2026-10-28T17:35:38.9487488Z   ...
+2026-10-28T17:35:39.0782130Z # Subtest: interrupted process restores one reservation and one receipt without a second economic debit
+2026-10-28T17:35:39.0786846Z ok 11 - interrupted process restores one reservation and one receipt without a second economic debit
+2026-10-28T17:35:39.0787968Z   ---
+2026-10-28T17:35:39.0788599Z   duration_ms: 89.521713
+2026-10-28T17:35:39.0789127Z   type: 'test'
+2026-10-28T17:35:39.0789531Z   ...
+2026-10-28T17:35:39.0879923Z 1..11
+2026-10-28T17:35:39.0880618Z # tests 11
+2026-10-28T17:35:39.0881170Z # suites 0
+2026-10-28T17:35:39.0881578Z # pass 11
+2026-10-28T17:35:39.0881977Z # fail 0
+2026-10-28T17:35:39.0882382Z # cancelled 0
+2026-10-28T17:35:39.0882821Z # skipped 0
+2026-10-28T17:35:39.0883516Z # todo 0
+2026-10-28T17:35:39.0883966Z # duration_ms 247.845606
+2026-10-28T17:35:39.1035729Z ##[group]Run node --test phase-a/launchpad/overnight/workspace-index/index.test.mjs
+2026-10-28T17:35:39.1036194Z [36;1mnode --test phase-a/launchpad/overnight/workspace-index/index.test.mjs[0m
+2026-10-28T17:35:39.1054858Z shell: /usr/bin/bash -e {0}
+2026-10-28T17:35:39.1055075Z ##[endgroup]
+2026-10-28T17:35:39.1483792Z TAP version 13
+2026-10-28T17:35:39.4726263Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:39.4764302Z # Subtest: original evidence and explicitly updated active runtime assembly remain verified
+2026-10-28T17:35:39.4771905Z not ok 1 - original evidence and explicitly updated active runtime assembly remain verified
+2026-10-28T17:35:39.4772933Z   ---
+2026-10-28T17:35:39.4773930Z   duration_ms: 275.75744
+2026-10-28T17:35:39.4804160Z   type: 'test'
+2026-10-28T17:35:39.4805428Z   location: '/home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:4:1'
+2026-10-28T17:35:39.4806185Z   failureType: 'testCodeFailure'
+2026-10-28T17:35:39.4806607Z   error: |-
+2026-10-28T17:35:39.4807209Z     Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+2026-10-28T17:35:39.4808307Z     fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:39.4809067Z     
+2026-10-28T17:35:39.4809428Z   code: 'ERR_TEST_FAILURE'
+2026-10-28T17:35:39.4809831Z   stack: |-
+2026-10-28T17:35:39.4810236Z     genericNodeError (node:internal/errors:983:15)
+2026-10-28T17:35:39.4810758Z     wrappedFn (node:internal/errors:537:14)
+2026-10-28T17:35:39.4811287Z     checkExecSyncError (node:child_process:916:11)
+2026-10-28T17:35:39.4811800Z     execFileSync (node:child_process:952:15)
+2026-10-28T17:35:39.4812659Z     verifyAssembly (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+2026-10-28T17:35:39.4814275Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:5:15)
+2026-10-28T17:35:39.4815252Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:39.4815940Z     async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+2026-10-28T17:35:39.4816509Z   ...
+2026-10-28T17:35:39.6778158Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:39.6802430Z # Subtest: active runtime corruption is rejected, including admitted N27 and unchanged servers
+2026-10-28T17:35:39.6805180Z not ok 2 - active runtime corruption is rejected, including admitted N27 and unchanged servers
+2026-10-28T17:35:39.6807789Z   ---
+2026-10-28T17:35:39.6812057Z   duration_ms: 204.349371
+2026-10-28T17:35:39.6812568Z   type: 'test'
+2026-10-28T17:35:39.6813647Z   location: '/home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:7:1'
+2026-10-28T17:35:39.6815887Z   failureType: 'testCodeFailure'
+2026-10-28T17:35:39.6816529Z   error: |-
+2026-10-28T17:35:39.6817120Z     The input did not match the regular expression /ACTIVE_RUNTIME_CHANGED/. Input:
+2026-10-28T17:35:39.6818202Z     
+2026-10-28T17:35:39.6818947Z     'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+2026-10-28T17:35:39.6820196Z       "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+2026-10-28T17:35:39.6821076Z     
+2026-10-28T17:35:39.6821462Z   code: 'ERR_ASSERTION'
+2026-10-28T17:35:39.6821896Z   name: 'AssertionError'
+2026-10-28T17:35:39.6822319Z   expected:
+2026-10-28T17:35:39.6822683Z   actual:
+2026-10-28T17:35:39.6823213Z   error: |-
+2026-10-28T17:35:39.6824274Z     Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+2026-10-28T17:35:39.6825422Z     fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:39.6826187Z     
+2026-10-28T17:35:39.6826521Z   stack: |-
+2026-10-28T17:35:39.6826926Z     genericNodeError (node:internal/errors:983:15)
+2026-10-28T17:35:39.6827442Z     wrappedFn (node:internal/errors:537:14)
+2026-10-28T17:35:39.6827945Z     checkExecSyncError (node:child_process:916:11)
+2026-10-28T17:35:39.6828462Z     execFileSync (node:child_process:952:15)
+2026-10-28T17:35:39.6829342Z     verifyAssembly (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+2026-10-28T17:35:39.6830210Z     async waitForActual (node:assert:644:5)
+2026-10-28T17:35:39.6830730Z     async Function.rejects (node:assert:767:25)
+2026-10-28T17:35:39.6831673Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:9:3)
+2026-10-28T17:35:39.6832635Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:39.6833549Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:39.6834371Z   operator: 'rejects'
+2026-10-28T17:35:39.6842006Z   stack: |-
+2026-10-28T17:35:39.6842813Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:9:3)
+2026-10-28T17:35:39.6843900Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:39.6844610Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:39.6845238Z   ...
+2026-10-28T17:35:39.8844518Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:40.1018549Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:40.3172825Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:40.5207888Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:40.7116032Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:42.0168633Z # Subtest: current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests
+2026-10-28T17:35:42.0170050Z ok 3 - current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests
+2026-10-28T17:35:42.0170956Z   ---
+2026-10-28T17:35:42.0171364Z   duration_ms: 2337.188503
+2026-10-28T17:35:42.0171803Z   type: 'test'
+2026-10-28T17:35:42.0172189Z   ...
+2026-10-28T17:35:42.0172930Z # Subtest: index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks
+2026-10-28T17:35:42.0174215Z ok 4 - index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks
+2026-10-28T17:35:42.0175741Z   ---
+2026-10-28T17:35:42.0178655Z   duration_ms: 1.05928
+2026-10-28T17:35:42.0178952Z   type: 'test'
+2026-10-28T17:35:42.0179183Z   ...
+2026-10-28T17:35:42.0606679Z # Subtest: navigation server exposes only its read-only local projection with no proxy or credentials
+2026-10-28T17:35:42.0624545Z ok 5 - navigation server exposes only its read-only local projection with no proxy or credentials
+2026-10-28T17:35:42.0654071Z   ---
+2026-10-28T17:35:42.0673422Z   duration_ms: 42.738507
+2026-10-28T17:35:42.0676149Z   type: 'test'
+2026-10-28T17:35:42.0685174Z   ...
+2026-10-28T17:35:42.2879732Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:42.2904174Z # Subtest: selected response-supporting sources require exact membership, candidate and active bytes
+2026-10-28T17:35:42.2905900Z not ok 6 - selected response-supporting sources require exact membership, candidate and active bytes
+2026-10-28T17:35:42.2906764Z   ---
+2026-10-28T17:35:42.2907207Z   duration_ms: 229.444595
+2026-10-28T17:35:42.2907625Z   type: 'test'
+2026-10-28T17:35:42.2908295Z   location: '/home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:34:1'
+2026-10-28T17:35:42.2908995Z   failureType: 'testCodeFailure'
+2026-10-28T17:35:42.2909415Z   error: |-
+2026-10-28T17:35:42.2909941Z     The input did not match the regular expression /ACTIVE_RESPONSE_SOURCE_CHANGED/. Input:
+2026-10-28T17:35:42.2910536Z     
+2026-10-28T17:35:42.2911271Z     'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+2026-10-28T17:35:42.2912447Z       "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+2026-10-28T17:35:42.2913616Z     
+2026-10-28T17:35:42.2914013Z   code: 'ERR_ASSERTION'
+2026-10-28T17:35:42.2914476Z   name: 'AssertionError'
+2026-10-28T17:35:42.2914892Z   expected:
+2026-10-28T17:35:42.2915610Z   actual:
+2026-10-28T17:35:42.2915997Z   error: |-
+2026-10-28T17:35:42.2916726Z     Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+2026-10-28T17:35:42.2917978Z     fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:42.2918832Z     
+2026-10-28T17:35:42.2919204Z   stack: |-
+2026-10-28T17:35:42.2919640Z     genericNodeError (node:internal/errors:983:15)
+2026-10-28T17:35:42.2920179Z     wrappedFn (node:internal/errors:537:14)
+2026-10-28T17:35:42.2920721Z     checkExecSyncError (node:child_process:916:11)
+2026-10-28T17:35:42.2921273Z     execFileSync (node:child_process:952:15)
+2026-10-28T17:35:42.2922117Z     verifyAssembly (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+2026-10-28T17:35:42.2922930Z     async waitForActual (node:assert:644:5)
+2026-10-28T17:35:42.2923995Z     async Function.rejects (node:assert:767:25)
+2026-10-28T17:35:42.2924833Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:36:44)
+2026-10-28T17:35:42.2925704Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:42.2926315Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:42.2926886Z   operator: 'rejects'
+2026-10-28T17:35:42.2927281Z   stack: |-
+2026-10-28T17:35:42.2927998Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:36:44)
+2026-10-28T17:35:42.2928849Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:42.2929463Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:42.2930013Z   ...
+2026-10-28T17:35:42.4913561Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:42.4922077Z # Subtest: PS04 chart source additions are explicit while prior manifests stay immutable
+2026-10-28T17:35:42.4923743Z not ok 7 - PS04 chart source additions are explicit while prior manifests stay immutable
+2026-10-28T17:35:42.4924647Z   ---
+2026-10-28T17:35:42.4925218Z   duration_ms: 201.769016
+2026-10-28T17:35:42.4925673Z   type: 'test'
+2026-10-28T17:35:42.4926370Z   location: '/home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:40:1'
+2026-10-28T17:35:42.4927085Z   failureType: 'testCodeFailure'
+2026-10-28T17:35:42.4927503Z   error: |-
+2026-10-28T17:35:42.4928340Z     The input did not match the regular expression /ACTIVE_CHART_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/. Input:
+2026-10-28T17:35:42.4929502Z     
+2026-10-28T17:35:42.4930407Z     'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+2026-10-28T17:35:42.4931706Z       "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+2026-10-28T17:35:42.4932696Z     
+2026-10-28T17:35:42.4933630Z   code: 'ERR_ASSERTION'
+2026-10-28T17:35:42.4934146Z   name: 'AssertionError'
+2026-10-28T17:35:42.4934558Z   expected:
+2026-10-28T17:35:42.4934924Z   actual:
+2026-10-28T17:35:42.4935328Z   error: |-
+2026-10-28T17:35:42.4936039Z     Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+2026-10-28T17:35:42.4937235Z     fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:42.4938062Z     
+2026-10-28T17:35:42.4938411Z   stack: |-
+2026-10-28T17:35:42.4938827Z     genericNodeError (node:internal/errors:983:15)
+2026-10-28T17:35:42.4939313Z     wrappedFn (node:internal/errors:537:14)
+2026-10-28T17:35:42.4939808Z     checkExecSyncError (node:child_process:916:11)
+2026-10-28T17:35:42.4940304Z     execFileSync (node:child_process:952:15)
+2026-10-28T17:35:42.4941088Z     verifyAssembly (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+2026-10-28T17:35:42.4941872Z     async waitForActual (node:assert:644:5)
+2026-10-28T17:35:42.4942330Z     async Function.rejects (node:assert:767:25)
+2026-10-28T17:35:42.4943372Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:42:34)
+2026-10-28T17:35:42.4944337Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:42.4944951Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:42.4945499Z   operator: 'rejects'
+2026-10-28T17:35:42.4945870Z   stack: |-
+2026-10-28T17:35:42.4946602Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:42:34)
+2026-10-28T17:35:42.4947538Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:42.4948215Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:42.4948808Z   ...
+2026-10-28T17:35:42.6970748Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:42.6996693Z # Subtest: PS10 project context sources require exact dependency and consumer bindings
+2026-10-28T17:35:42.6997908Z not ok 8 - PS10 project context sources require exact dependency and consumer bindings
+2026-10-28T17:35:42.6998579Z   ---
+2026-10-28T17:35:42.6999245Z   duration_ms: 207.039805
+2026-10-28T17:35:42.6999642Z   type: 'test'
+2026-10-28T17:35:42.7000309Z   location: '/home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:46:1'
+2026-10-28T17:35:42.7001071Z   failureType: 'testCodeFailure'
+2026-10-28T17:35:42.7001521Z   error: |-
+2026-10-28T17:35:42.7002150Z     The input did not match the regular expression /ACTIVE_CONTEXT_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/. Input:
+2026-10-28T17:35:42.7006211Z     
+2026-10-28T17:35:42.7008917Z     'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+2026-10-28T17:35:42.7010486Z       "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+2026-10-28T17:35:42.7011609Z     
+2026-10-28T17:35:42.7012123Z   code: 'ERR_ASSERTION'
+2026-10-28T17:35:42.7012522Z   name: 'AssertionError'
+2026-10-28T17:35:42.7012932Z   expected:
+2026-10-28T17:35:42.7013486Z   actual:
+2026-10-28T17:35:42.7013820Z   error: |-
+2026-10-28T17:35:42.7014743Z     Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+2026-10-28T17:35:42.7016178Z     fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:42.7017234Z     
+2026-10-28T17:35:42.7017848Z   stack: |-
+2026-10-28T17:35:42.7018378Z     genericNodeError (node:internal/errors:983:15)
+2026-10-28T17:35:42.7019116Z     wrappedFn (node:internal/errors:537:14)
+2026-10-28T17:35:42.7019503Z     checkExecSyncError (node:child_process:916:11)
+2026-10-28T17:35:42.7019882Z     execFileSync (node:child_process:952:15)
+2026-10-28T17:35:42.7020580Z     verifyAssembly (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+2026-10-28T17:35:42.7021287Z     async waitForActual (node:assert:644:5)
+2026-10-28T17:35:42.7021644Z     async Function.rejects (node:assert:767:25)
+2026-10-28T17:35:42.7022396Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:48:43)
+2026-10-28T17:35:42.7023547Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:42.7024071Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:42.7024554Z   operator: 'rejects'
+2026-10-28T17:35:42.7024792Z   stack: |-
+2026-10-28T17:35:42.7025379Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:48:43)
+2026-10-28T17:35:42.7026133Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:42.7026646Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:42.7027099Z   ...
+2026-10-28T17:35:42.9064945Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:42.9082516Z # Subtest: beneficiary proposal sources are exact while original data and model remain immutable
+2026-10-28T17:35:42.9085469Z not ok 9 - beneficiary proposal sources are exact while original data and model remain immutable
+2026-10-28T17:35:42.9086025Z   ---
+2026-10-28T17:35:42.9086272Z   duration_ms: 208.725598
+2026-10-28T17:35:42.9086556Z   type: 'test'
+2026-10-28T17:35:42.9087092Z   location: '/home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:53:1'
+2026-10-28T17:35:42.9087717Z   failureType: 'testCodeFailure'
+2026-10-28T17:35:42.9088015Z   error: |-
+2026-10-28T17:35:42.9088555Z     The input did not match the regular expression /ACTIVE_COMPANION_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/. Input:
+2026-10-28T17:35:42.9089171Z     
+2026-10-28T17:35:42.9089745Z     'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+2026-10-28T17:35:42.9090832Z       "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+2026-10-28T17:35:42.9091565Z     
+2026-10-28T17:35:42.9091791Z   code: 'ERR_ASSERTION'
+2026-10-28T17:35:42.9092073Z   name: 'AssertionError'
+2026-10-28T17:35:42.9092356Z   expected:
+2026-10-28T17:35:42.9092579Z   actual:
+2026-10-28T17:35:42.9093582Z   error: |-
+2026-10-28T17:35:42.9094115Z     Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+2026-10-28T17:35:42.9095081Z     fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:42.9095688Z     
+2026-10-28T17:35:42.9095888Z   stack: |-
+2026-10-28T17:35:42.9096150Z     genericNodeError (node:internal/errors:983:15)
+2026-10-28T17:35:42.9096493Z     wrappedFn (node:internal/errors:537:14)
+2026-10-28T17:35:42.9096830Z     checkExecSyncError (node:child_process:916:11)
+2026-10-28T17:35:42.9097177Z     execFileSync (node:child_process:952:15)
+2026-10-28T17:35:42.9098011Z     verifyAssembly (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+2026-10-28T17:35:42.9098685Z     async waitForActual (node:assert:644:5)
+2026-10-28T17:35:42.9098999Z     async Function.rejects (node:assert:767:25)
+2026-10-28T17:35:42.9099703Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:55:45)
+2026-10-28T17:35:42.9100402Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:42.9100871Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:42.9101339Z   operator: 'rejects'
+2026-10-28T17:35:42.9101595Z   stack: |-
+2026-10-28T17:35:42.9102228Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:55:45)
+2026-10-28T17:35:42.9103177Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:42.9103723Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:42.9104197Z   ...
+2026-10-28T17:35:43.1084761Z # fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:43.1091521Z # Subtest: exact admitted studio runtime and compatibility source reject substitutions
+2026-10-28T17:35:43.1092531Z not ok 10 - exact admitted studio runtime and compatibility source reject substitutions
+2026-10-28T17:35:43.1093356Z   ---
+2026-10-28T17:35:43.1093700Z   duration_ms: 201.507853
+2026-10-28T17:35:43.1094117Z   type: 'test'
+2026-10-28T17:35:43.1094737Z   location: '/home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:60:1'
+2026-10-28T17:35:43.1095533Z   failureType: 'testCodeFailure'
+2026-10-28T17:35:43.1095957Z   error: |-
+2026-10-28T17:35:43.1100399Z     The input did not match the regular expression /ACTIVE_STUDIO_SOURCE_CHANGED/. Input:
+2026-10-28T17:35:43.1101014Z     
+2026-10-28T17:35:43.1101793Z     'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+2026-10-28T17:35:43.1103205Z       "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+2026-10-28T17:35:43.1104096Z     
+2026-10-28T17:35:43.1104438Z   code: 'ERR_ASSERTION'
+2026-10-28T17:35:43.1104865Z   name: 'AssertionError'
+2026-10-28T17:35:43.1105233Z   expected:
+2026-10-28T17:35:43.1105594Z   actual:
+2026-10-28T17:35:43.1105918Z   error: |-
+2026-10-28T17:35:43.1106639Z     Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+2026-10-28T17:35:43.1109505Z     fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+2026-10-28T17:35:43.1110397Z     
+2026-10-28T17:35:43.1110717Z   stack: |-
+2026-10-28T17:35:43.1111141Z     genericNodeError (node:internal/errors:983:15)
+2026-10-28T17:35:43.1111638Z     wrappedFn (node:internal/errors:537:14)
+2026-10-28T17:35:43.1112156Z     checkExecSyncError (node:child_process:916:11)
+2026-10-28T17:35:43.1112673Z     execFileSync (node:child_process:952:15)
+2026-10-28T17:35:43.1115176Z     verifyAssembly (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+2026-10-28T17:35:43.1116059Z     async waitForActual (node:assert:644:5)
+2026-10-28T17:35:43.1116596Z     async Function.rejects (node:assert:767:25)
+2026-10-28T17:35:43.1117448Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:62:71)
+2026-10-28T17:35:43.1118311Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:43.1119014Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:43.1119627Z   operator: 'rejects'
+2026-10-28T17:35:43.1120027Z   stack: |-
+2026-10-28T17:35:43.1121072Z     async TestContext.<anonymous> (file:///home/runner/work/BLOOM/BLOOM/phase-a/launchpad/overnight/workspace-index/index.test.mjs:62:71)
+2026-10-28T17:35:43.1122062Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-28T17:35:43.1122837Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-28T17:35:43.1123656Z   ...
+2026-10-28T17:35:43.1244289Z 1..10
+2026-10-28T17:35:43.1244634Z # tests 10
+2026-10-28T17:35:43.1244854Z # suites 0
+2026-10-28T17:35:43.1264064Z # pass 3
+2026-10-28T17:35:43.1264640Z # fail 7
+2026-10-28T17:35:43.1265005Z # cancelled 0
+2026-10-28T17:35:43.1265340Z # skipped 0
+2026-10-28T17:35:43.1265691Z # todo 0
+2026-10-28T17:35:43.1265993Z # duration_ms 3987.459305
+2026-10-28T17:35:43.1311347Z ##[error]Process completed with exit code 1.
+2026-10-28T17:35:43.1445841Z Post job cleanup.
+2026-10-28T17:35:43.2285556Z [command]/usr/bin/git version
+2026-10-28T17:35:43.2348129Z git version 2.56.0
+2026-10-28T17:35:43.2416160Z Temporarily overriding HOME='/home/runner/work/_temp/6acd6a38-ec87-4831-a8d1-26746a41ea45' before making global git config changes
+2026-10-28T17:35:43.2417320Z Adding repository directory to the temporary git global config as a safe directory
+2026-10-28T17:35:43.2418201Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/BLOOM/BLOOM
+2026-10-28T17:35:43.2534610Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-10-28T17:35:43.2610089Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-10-28T17:35:43.2947121Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-10-28T17:35:43.3054444Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-10-28T17:35:43.3592681Z Cleaning up orphan processes
+2026-10-28T17:35:43.3918715Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

@@ -1,0 +1,64 @@
+{
+  "date": "2026-10-28",
+  "source": "Owner-relayed TOKEN report and independent GitHub connector reads",
+  "source_message_id": "msg_01a184a1-150f-7092-bb68-6ca878c34a32",
+  "source_timestamp": "2026-10-28T22:28:31.631Z",
+  "report_identity": {
+    "login": "cffbarkman-oss",
+    "id": 312189392,
+    "evidence_level": "reported by TOKEN get_me; no raw token or transport trace supplied"
+  },
+  "documents": [
+    {
+      "repository_full_name": "cffbarkman-oss/BLOOM",
+      "path": "docs/bark/workflow-v2/AUTHORITY.md",
+      "ref": "b8c469d1d5a1a9f7406403a5d0e1f8867a357493",
+      "sha": "72b37c1be730c5aa11db7b831482c9998dbdc8a2",
+      "observed_sha": "72b37c1be730c5aa11db7b831482c9998dbdc8a2",
+      "match": true,
+      "observed_characters": 4017
+    },
+    {
+      "repository_full_name": "cffbarkman-oss/bark-research",
+      "path": "README.md",
+      "ref": "7f67981c1d038449305b614b1308242e18418998",
+      "sha": "88655cf66a7a9777b613141bdf6d8d4cd8501474",
+      "observed_sha": "88655cf66a7a9777b613141bdf6d8d4cd8501474",
+      "match": true,
+      "observed_characters": 1575
+    },
+    {
+      "repository_full_name": "cffbarkman-oss/bark-research",
+      "path": "RESEARCH-PROTOCOL.md",
+      "ref": "7f67981c1d038449305b614b1308242e18418998",
+      "sha": "64397cbc2964082919844f61aa3263bed197beb6",
+      "observed_sha": "64397cbc2964082919844f61aa3263bed197beb6",
+      "match": true,
+      "observed_characters": 2239
+    },
+    {
+      "repository_full_name": "cffbarkman-oss/bark-research",
+      "path": "TOKEN/README.md",
+      "ref": "7f67981c1d038449305b614b1308242e18418998",
+      "sha": "76d40fca7bc9e12016e54204a837ca8d87e0398e",
+      "observed_sha": "76d40fca7bc9e12016e54204a837ca8d87e0398e",
+      "match": true,
+      "observed_characters": 416
+    }
+  ],
+  "core_read": "Reported PASS, source hashes independently match",
+  "research_read": "Reported PASS, source hashes independently match",
+  "research_write": "UNTESTED",
+  "core_write_prohibition": "UNTESTED",
+  "file_commit_tool_absence": "Reported by agent; complete live tool catalogue not independently exported",
+  "account_role_vs_token": "Owner role flags do not establish the effective token scope. An owner identity can use restricted credentials; no new identity is required solely by these flags.",
+  "prepared_probe": "permission-tests/GROK-REF-PROBE-PREPARED.txt",
+  "probe_state": "Prepared only; owner dispatch needed; not sent or executed",
+  "enforcement_options": "GitHub fine-grained credentials or installation tokens can be scoped. Actual Grok connector support and removal of any broader credential route must be verified before choosing or granting a new integration.",
+  "official_sources": [
+    "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens",
+    "https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app",
+    "https://docs.github.com/en/rest/git/refs",
+    "https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md"
+  ]
+}

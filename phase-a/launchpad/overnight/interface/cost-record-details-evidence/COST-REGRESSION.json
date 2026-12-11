@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "scope": "N40_READ_ONLY_SNAPSHOT_COST_DISPLAY",
+  "checks": [
+    {
+      "name": "keyboard-expansion-preserves-consent-and-journal",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown-displays-reviewed-breakdown-without-paid-receipt",
+      "status": "PASS"
+    },
+    {
+      "name": "original-buy-and-failed-sell-receipts-use-recorded-asset-deltas",
+      "status": "PASS"
+    },
+    {
+      "name": "direct-eight-decimal-deposits-distinct-from-fees-and-unknown-setup-cost",
+      "status": "PASS"
+    },
+    {
+      "name": "read-only-inspection-and-reload-preserve-pending-state",
+      "status": "PASS"
+    },
+    {
+      "name": "missing-and-max-amount-vector-no-coercion-or-overflow",
+      "status": "PASS"
+    }
+  ],
+  "images": [],
+  "externalTransport": 0,
+  "newFinancialActions": false
+}

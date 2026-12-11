@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "scope": "PS01-C_SYNTHETIC_DISCOVERY_ONLY",
+  "checks": [
+    {
+      "name": "unfiltered-base",
+      "status": "PASS",
+      "detail": "Zero optional filters shows all three supported synthetic identities"
+    },
+    {
+      "name": "approved-and-composition",
+      "status": "PASS",
+      "detail": "Curve AND warning has explicit zero matches; exclusions do not delete identities"
+    },
+    {
+      "name": "duplicate-ticker-exact-identity",
+      "status": "PASS",
+      "detail": "Two ORCH results retain distinct network/fixture IDs; incomplete identity is read-only, not zero-priced"
+    },
+    {
+      "name": "wallet-bypasses-filters",
+      "status": "PASS",
+      "detail": "Observed wallet opens filtered identity with identical missing-evidence explanation and known fictional balance"
+    },
+    {
+      "name": "deep-link-and-preference-reload",
+      "status": "PASS",
+      "detail": "Exact network/identity hash and saved filter groups survive real reload"
+    },
+    {
+      "name": "clear-and-price-unknown-rule",
+      "status": "PASS",
+      "detail": "Clear removes all optional exclusions; explicit unavailable-price exclusion affects feed only"
+    },
+    {
+      "name": "preferences-preserve-pending-finances",
+      "status": "PASS",
+      "detail": "Filter changes do not alter pending intent, reserved amounts, balances, quote or receipt state"
+    },
+    {
+      "name": "responsive-accessible-context",
+      "status": "PASS",
+      "detail": "390×844 evidence, unknown-price state and named filter form preserve readable controls without horizontal overflow"
+    },
+    {
+      "name": "server-restart",
+      "status": "PASS",
+      "detail": "Saved preferences and same unresolved financial state replay under a fresh harness/browser"
+    },
+    {
+      "name": "unsupported-identity-fails-honestly",
+      "status": "PASS",
+      "detail": "Unsupported deep-link context does not fall back to a matching ticker or claim live resolution"
+    },
+    {
+      "name": "network-and-runtime",
+      "status": "PASS",
+      "detail": "Only literal-loopback assets/API; no browser runtime errors"
+    }
+  ],
+  "images": [],
+  "participants": 0,
+  "production": false
+}

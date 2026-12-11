@@ -1,0 +1,52 @@
+{
+  "schema": "BARK_DRIVER_PURE_PUBLIC_CI_VIEW_V1",
+  "status": "SOURCE_ONLY_NO_TASK_OR_RUNTIME",
+  "files": {
+    "pure/pilot_adapter.py": {
+      "sha256": "ec2fc85fffc32362ac57204840ea6b102ce83242e86a797e70a7f6b1d4bde723",
+      "bytes": 20145
+    },
+    "pure/codex_public_events.py": {
+      "sha256": "68fdff2a029455bff3d571713c8f9d9c72068d64956328dec12561b8943857a5",
+      "bytes": 7908
+    },
+    "pure/test_preparation.py": {
+      "sha256": "a5cae8abb9495490dacf52c1830e0b03cc85d604eabbc0273b78b750ca2f22bb",
+      "bytes": 22881
+    },
+    "driver/owner_driver.py": {
+      "sha256": "5db631ee5a451979bce6e3c8f7348bfca64ada56fc1f178a7bdc594cab8cbff1",
+      "bytes": 47033
+    },
+    "driver/test_driver.py": {
+      "sha256": "49511cb746b7a8a1224b439247fb70c9f199c039ee60f97d63ba73bdef508441",
+      "bytes": 41024
+    },
+    "driver/checkpoint_gate.py": {
+      "sha256": "18844b86a070e7a7bc546a1ff0e0e0bd48ac09008a6df19fb50d0dd6eccff105",
+      "bytes": 2913
+    },
+    "dependencies/bark_handoff.py": {
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+      "bytes": 19873
+    },
+    "dependencies/fixture_checks.py": {
+      "sha256": "9baffb9ae9f764a076daf8f8f3eb1290bf4f3bb855b8b54da45b5c20ed81ad02",
+      "bytes": 5767
+    },
+    "dependencies/proposal.json": {
+      "sha256": "ca0d1c78df182f633958a0abbabe32386f89ea238c18a60e3afa976350bb5078",
+      "bytes": 17391
+    },
+    "dependencies/owned_process_guard.py": {
+      "sha256": "319684d7bf58c3546bbe5224eb836ccef86a405586d54d4e1b501700b35c8229",
+      "bytes": 16601
+    }
+  },
+  "driver_tests": 28,
+  "pure_tests": 19,
+  "source_driver_manifest_sha256": "0624e001c48f7cb4a9be45992f7181d6165de1f66f0709515c4a3fca86f6cb69",
+  "source_pure_manifest_sha256": "fde38841dc0dda719b9c886d2dcbd2386633b2e98d645da5ab26ecf4bc37a2ee",
+  "auth_packet_reused_sha256": "cb1ea71d084ac031f429236970bcdf2cecf5783c53b31e85e0ab50da7283f9d7",
+  "actual_task_index_native_provider_key_or_private_state": false
+}

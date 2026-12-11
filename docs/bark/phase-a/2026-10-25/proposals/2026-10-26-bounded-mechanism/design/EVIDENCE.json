@@ -1,0 +1,293 @@
+{
+  "schema": "PS04_A01_PREPARATION_EVIDENCE_V1",
+  "as_of": "2026-10-26T12:05:37.779581+00:00",
+  "project_source_base": "278f9d33b4537faf34c113f966c05b02575ab34f",
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "85ffbd97bbf5bc8eea3a580dfccb1e9c9e63a4bf",
+      "sha256": "15bc1a36b41faec888855d08c44a988beb7b1e0faaac9c292031258bb38d5faf",
+      "bytes": 14318,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/received/PS04.txt",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "1fd31ad9f127fa84a1b0a714ff03c195b89760fb",
+      "sha256": "33854a353af1cf39e7a58af2bfd07c6e67a543c465f8d6ec47b683aae8f4c8db",
+      "bytes": 9428,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/RECEIPT.json",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "72434767e11638f2d62f4676498dfd7905b6d413",
+      "sha256": "44b09b378262bdbf12b297b4ecfc2eb5d3bcd2275b1eca78a3e40ce35f812362",
+      "bytes": 1399,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/OWNER-DECISIONS.md",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "41d2a79e6bc3e354e65b06a05ae64c2613019941",
+      "sha256": "39e771240e22fdf0217ab4d3f0dc08bade087e9618eb54e7e2f9b633e587eb40",
+      "bytes": 1480,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/RESPONSE.md",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "54fce855e72598765b6ef8e2c70e55fe67201acc",
+      "sha256": "147c7b2924cdaa25d977d270587f4b7de8b5922c32c260c50044011ab30642de",
+      "bytes": 48833,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/EVIDENCE.json",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "015330886126dcab3b0e7876b92df3eb1ca167e5",
+      "sha256": "56f3fdc03bc2f1dda3bf0484adc793107f46aec350da6b64162bfca363abf728",
+      "bytes": 3739,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/HOLDER-AND-SETTLEMENT-OPTIONS.md",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "bd6f6fe1a1d7968e199c15f682f8bf14dff96672",
+      "sha256": "5e104fa7deeb74659bc02224cdddb577e7ebcbb9e652b38ae7faa25d15e3e3ab",
+      "bytes": 11306,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "phase-a/launchpad/holder-comparison/SOURCE-EVIDENCE.json",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "0ba5218f395f2fe2eab4ffcd3767e55b9dcadb84",
+      "sha256": "110d704e21f4be6cf88bd53522bdafaf8e98f376d433ad4f7a32fa36ebf560e5",
+      "bytes": 16736,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "phase-a/launchpad/holder-comparison/DBC-INTERFACE-COMPARISON.json",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "f281c15027d6d0b129a96a79c61b94a8ce1019d0",
+      "sha256": "967f48dd86bb106de3a6fa108ecbc3d7f87851aba3cefb07e5e81ec866714ab2",
+      "bytes": 27800,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "4b68dc7b3cb4ddc2eeb9a3a7c39943462751d0fc",
+      "sha256": "7b9bed943d03e2f4bf6ddef36a96c2c1db95152e70fee2922909d7e0e156f525",
+      "bytes": 9025,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/CONFIGURATION-A-READINESS.md",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "ee84db38a19981329a8cc57baa179f9dda8f0b60",
+      "sha256": "5850b14cdd58052124b651bf58952a325bf0062726a1dc2e3b7015ee4af90878",
+      "bytes": 2921,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "3843d9ef8796cfa288d0700ecb6ec377729c338e",
+      "sha256": "e17d78e910fef119b116c7aa669a65e31281aca4135d4c604b3a1decf06de003",
+      "bytes": 15293,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-next-stage/SOURCE-OBSERVATIONS.json",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "1b0ac3d464c41931a59888cf9bc3573727fe61b3",
+      "sha256": "b667d8dcb54b8704de7adebf46c5cc98be382ee6846cbd36e66ee2c9d07f70eb",
+      "bytes": 4633,
+      "scope": "Existing project/authority/source-review input; no vendor execution"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/received/PS05.txt",
+      "revision": "c5727863f8271584e1dd6507581d6e4b037c79e1",
+      "git_blob": "bc2aeaa2240d2f4149dbfce91a148cd87cc64e29",
+      "sha256": "e80aa8ccd0b167783bdd6b035364625161e3b7d1710e7370c7f214a58fff5b9d",
+      "bytes": 3029,
+      "current_worktree_bytes_required": false,
+      "scope": "PS05 exact shared Git object; canonical root context not cherry-picked into exclusive author output"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/PS05-RECEIPT.json",
+      "revision": "c5727863f8271584e1dd6507581d6e4b037c79e1",
+      "git_blob": "8c7866d7ff5a8499f077872b2f87dc8c0c1d49ea",
+      "sha256": "37a016703816d58e7af0915a8506d90f1ce0cad11ea6083d163803e6f518fd5a",
+      "bytes": 939,
+      "current_worktree_bytes_required": false,
+      "scope": "PS05 exact shared Git object; canonical root context not cherry-picked into exclusive author output"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md",
+      "revision": "278f9d33b4537faf34c113f966c05b02575ab34f",
+      "git_blob": "b0232252998167e195fbe8da64fffeab77f84074",
+      "sha256": "f77872f0fb303790c7adcc75007f9a2e1ded83e48a62156fdc754eb6ad0b514e",
+      "bytes": 21729,
+      "scope": "Full approved first-release frontier source; historical completion statuses interpreted under later PS04/PS05 authority"
+    }
+  ],
+  "candidate_cache_root_provenance_only": "/workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/holder-comparison/.objects",
+  "nominated_candidates": [
+    {
+      "repository": "MeteoraAg/damm-v2",
+      "commit": "5398b5c7c534de014091132da37c6478cce671a8",
+      "role": "candidate1 protocol components only",
+      "status": "STOPPED_AS_COMPLETE_HOLDER"
+    },
+    {
+      "repository": "Squads-Protocol/v4",
+      "commit": "af94153ff77a28b6effe46b9c94baaa93742b48c",
+      "role": "candidate2 governance comparator only",
+      "status": "STOPPED_AS_SOLE_ENFORCEMENT"
+    }
+  ],
+  "supporting_client": {
+    "repository": "MeteoraAg/cp-amm-sdk",
+    "commit": "7ba4162ed925c609b6737010ecd73835edf7b2cd",
+    "package": "1.5.1",
+    "idl_metadata": "0.2.5",
+    "role": "candidate1 interface support, not third candidate"
+  },
+  "cached_text_observations": [
+    {
+      "repository": "damm-v2",
+      "source": "license.md",
+      "git_blob_sha1": "46610fa32e1ebfc60e61f8cd713019c35365b1b6",
+      "sha256": "f5fd01dfb4f78c449fbec7d1fccb3c428a05254c1799287735fba643147ea015",
+      "bytes": 4673,
+      "observation": "Pinned cached full text available/read as data; printed full-blob digest matches inherited receipt; no execution or source adoption."
+    },
+    {
+      "repository": "damm-v2",
+      "source": "programs/cp-amm/src/state/position.rs",
+      "git_blob_sha1": "f12c0605beefcb26ef7bb154d03c6584cab81aa2",
+      "sha256": "a911d15cc949331c46a5b258bf626ddfce11badcfe83033c03c044238485fe41",
+      "bytes": 21319,
+      "observation": "Pinned cached full text available/read as data; printed full-blob digest matches inherited receipt; no execution or source adoption."
+    },
+    {
+      "repository": "damm-v2",
+      "source": "programs/cp-amm/src/instructions/ix_claim_position_fee.rs",
+      "git_blob_sha1": "226f10817d1f40a6924cee2653e24cb3da0e15ae",
+      "sha256": "51cbb17b5f250c354b8fffe8a3f5333621fc37091fac413bb9a1b2fbefdc2510",
+      "bytes": 4258,
+      "observation": "Pinned cached full text available/read as data; printed full-blob digest matches inherited receipt; no execution or source adoption."
+    },
+    {
+      "repository": "cp-amm-sdk",
+      "source": "LICENSE",
+      "git_blob_sha1": "f3d292ff19c0b215e4871c1cec0d2ff70242687d",
+      "sha256": "c74e2ec3078823228742dba9f9e9b79ec0fffdb4bcdd79295130cf42b4ed1020",
+      "bytes": 1064,
+      "observation": "Pinned cached full text available/read as data; printed full-blob digest matches inherited receipt; no execution or source adoption."
+    },
+    {
+      "repository": "squads",
+      "source": "LICENSE",
+      "git_blob_sha1": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+      "bytes": 34523,
+      "observation": "Pinned cached full text available/read as data; printed full-blob digest matches inherited receipt; no execution or source adoption."
+    },
+    {
+      "repository": "squads",
+      "source": "programs/squads_multisig_program/src/utils/executable_transaction_message.rs",
+      "git_blob_sha1": "aaafea7f205e1f9693eb2924187bc9075929bf9a",
+      "sha256": "359d9ffa7a94be46482760eb936359be184b4ebfedbb4733b3933b012298c4a3",
+      "bytes": 13649,
+      "observation": "Pinned cached full text available/read as data; printed full-blob digest matches inherited receipt; no execution or source adoption."
+    },
+    {
+      "repository": "squads",
+      "source": "programs/squads_multisig_program/src/instructions/config_transaction_execute.rs",
+      "git_blob_sha1": "06851e1c5ee72e84d52eccb418c01282d3242f6d",
+      "sha256": "cea14a8043960c1d663a5187ed3071e51f06a844e3b030a6b609ec66a565e221",
+      "bytes": 10295,
+      "observation": "Pinned cached full text available/read as data; printed full-blob digest matches inherited receipt; no execution or source adoption."
+    },
+    {
+      "repository": "cp-amm-sdk",
+      "source": "src/idl/cp_amm.json",
+      "git_blob_sha1": "2a9ab1d5f48a485c946d786a5ea9d324d94752eb",
+      "sha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5",
+      "observation": "Cached pinned IDL parsed as interface data; metadata0.2.5 and selected account-role order inspected. Hash inherited from accepted interface receipt; no new full-IDL hash-control run or deployment proof."
+    }
+  ],
+  "accepted_unchanged_reviews": [
+    "79589e5615b69a8d6089972228ad6bef039628e2 finite migration arithmetic",
+    "f64c056a379505651fa709e12cc2bded3f7192f1 finite holder source comparison",
+    "cc052727516c853d2fd7beacb7e7062bae679930 supplied-receipt entitlement model; integrated6646dc4"
+  ],
+  "unchanged_financial_tests_rerun": false,
+  "new_upstream_fetch": false,
+  "vendor_program_or_SDK_executed": false,
+  "deployed_identity_verified": false,
+  "source_adopted_or_copied_into_implementation": false,
+  "qualified_reviewer": null,
+  "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+  "documentation_files": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/AUTHORITY-MANIFEST.json",
+      "sha256": "41d4a46a37c8a53e2d1cacb0cd0ac134f1da9a24456c02d62d6654314f02078c",
+      "bytes": 17098
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/COST-INPUTS.json",
+      "sha256": "33153884e12822a90c0e23928cd69407bc361ac8a74fd0c6e729df8d70d7695d",
+      "bytes": 16475
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/FRONTIER-DISPOSITION.md",
+      "sha256": "51e108b6bbd8cb3c46c331e5c58fb6f4b82840f16f2c8de3d49a85c9779e072c",
+      "bytes": 6639
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/MIGRATION-RECOVERY-UPGRADE.md",
+      "sha256": "bcf5b22fe0e3c92cbbdd22fc9ab27284224bf4da6dba459576ea7834354905ee",
+      "bytes": 10221
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PATH-INVARIANTS.md",
+      "sha256": "5b57271beedf03f10662e66a8e0fa79e1c648b53f9d128babbc30a5bbd54936c",
+      "bytes": 12091
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS05-DISPOSITION.md",
+      "sha256": "c7f52931d65377db0b4b5f703e43ddce69d8269acd8f0ff3aa262e508c20506c",
+      "bytes": 2037
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "sha256": "9ae9568d314c59975726d632a32f8fd803455f7130b56c6d9ab03e8fda034086",
+      "bytes": 6428
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/REUSE-AND-RIGHTS.md",
+      "sha256": "4d1348cc0662d149ef6baa13fe8fbbc45a59978b3182e8b7e97252e4a2c870b4",
+      "bytes": 6248
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/REVIEW-INPUTS.md",
+      "sha256": "caf78c9a32b3caada3473080b7f7627867fcd1d5ae105da9c33765bf10fa6172",
+      "bytes": 6628
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/TYPED-ACTIONS.md",
+      "sha256": "69371d5f83a192564bf94218ed443168b3e83fe92a92936a37bbbdbd5eadf905",
+      "bytes": 12728
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/VALIDATION-INITIAL-FAILURE.json",
+      "sha256": "41e925832d10258e55e1d5381369bf102dd1d5fcaf156056516bf44c960c0a6f",
+      "bytes": 648
+    }
+  ]
+}

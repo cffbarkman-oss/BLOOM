@@ -1,0 +1,14 @@
+{
+  "utc": "2026-11-07T13:11:54.469588+00:00",
+  "candidate_sha256": "141a713b699254f5ae45ac45a80b816c7027102ebb9bfd63d108849db426c122",
+  "tests": 7,
+  "errors": 0,
+  "failures": 0,
+  "skips": 0,
+  "success": true,
+  "forbidden_events": [],
+  "production_helpers_changed": false,
+  "real_process_or_model_or_provider_calls": false,
+  "log_sha256": "051be483910811a10c895f26d403782d9ed6545668729713b4a8c8a58f3f06d2",
+  "scope": "Seven focused synthetic checkpoint-preflight tests only; no full-suite or historical pilot replay"
+}

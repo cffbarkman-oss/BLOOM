@@ -1,0 +1,24 @@
+{
+  "scope": "PS10_MOBILE_KEYBOARD_REFLOW_TOUCH",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "320-focused-reflow",
+      "status": "PASS",
+      "detail": "One actual compact price pane, hidden desktop-only count control, no outer or active-frame horizontal overflow."
+    },
+    {
+      "name": "trusted-touch-focus",
+      "status": "PASS",
+      "detail": "Fixture selection followed by measured real CDP touch on Apply view changes only mobile focus; no physical-device claim."
+    },
+    {
+      "name": "tools-modal-keyboard-and-AX",
+      "status": "PASS",
+      "detail": "Named modal, inert outside context, actual Tab/ShiftTab boundary and Escape restore focus; 320px existing full editor has no outer overflow. AX is not human AT acceptance."
+    }
+  ],
+  "humanScreenReader": false,
+  "physicalNativeDevice": false,
+  "fullWcagConformance": false
+}

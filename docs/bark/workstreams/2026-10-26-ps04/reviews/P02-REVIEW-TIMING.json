@@ -1,0 +1,7 @@
+{
+  "conservative_start_utc": "2026-10-26T13:14:23.687426Z",
+  "actual_first_tool_utc": "2026-10-26T13:14:50.361227Z",
+  "component_stop_utc": "2026-10-26T13:20:59.179675+00:00",
+  "same_lease_hard_stop_utc": "2026-10-26T13:34:23.687426Z",
+  "combined_assembly_pending_separate_verdict": true
+}

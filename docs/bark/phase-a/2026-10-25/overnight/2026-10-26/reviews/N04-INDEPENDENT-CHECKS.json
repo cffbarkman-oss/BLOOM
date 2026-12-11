@@ -1,0 +1,17 @@
+{
+  "sourceSha256": "6b29441e2b266747868853c842f063d15119ffb2d385d4375f132060f060c34d",
+  "checks": [
+    "simultaneous groups cannot multiply parent exposure",
+    "sequential second group cannot reuse consumed parent exposure",
+    "cross-group late fill consumes only remaining shared parent exposure",
+    "distinct parents keep independent exposure budgets",
+    "unconfirmed sell proceeds cannot fund a buy",
+    "cancellation/revocation preserves partial fills and reservation until reconciliation",
+    "cross-intent receipt collision rejects atomically",
+    "integer-scaled limit enforced on every incremental fill, not average",
+    "inspect deeply detaches restored mutable book data"
+  ],
+  "passed": 9,
+  "networkCalls": 0,
+  "vendorExecution": false
+}

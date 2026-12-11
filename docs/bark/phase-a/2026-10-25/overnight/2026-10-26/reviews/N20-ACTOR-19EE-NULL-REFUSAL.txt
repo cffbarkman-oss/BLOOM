@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":86,"scriptId":"10","stackTrace":{"callFrames":[{"functionName":"","scriptId":"10","url":"","lineNumber":0,"columnNumber":86}]},"exception":{"type":"object","subtype":"error","className":"TypeError","description":"TypeError: Cannot read properties of null (reading 'actor')\n    at <anonymous>:1:87","objectId":"-4753402522712914420.2.2"}}
+    at Object.evaluate (file:///tmp/bark-n20-final/phase-a/launchpad/ui/browser.mjs:11:132)
+    at async file:///workspace/BARK-overnight-review/docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n20-actor-repro.mjs:4:1252 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

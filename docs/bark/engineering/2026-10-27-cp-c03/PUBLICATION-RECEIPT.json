@@ -1,0 +1,13 @@
+{
+  "commit": "f151009b3be0c7c810530bd1803a23c9178e84d0",
+  "connector_exact_gitblob_matches": {
+    "TASK.json": "53359759f512adff9fc673817154f7d5c20f0801",
+    "SOURCE.json": "db9df4649685e892c0d94f1a8834542624afc11f",
+    "INITIALIZATION.txt": "efc10f02ca4be67bff17371d33ad812300cdc9ef"
+  },
+  "source_sha256": "d65ef51e0263c1ba057866787f50ee95bc74e8457c4481ce2bf637a96a79193b",
+  "files": 44,
+  "source_bytes": 621533,
+  "local_execution": "NOT_STARTED; task-root launcher staging and actual receipt pending; no fabricated model/session",
+  "review": "Existing independent reviewer available after G2 finding disposition; later correction/P16 reviews serialized by WORKING"
+}

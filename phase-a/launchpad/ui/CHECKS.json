@@ -1,0 +1,992 @@
+{
+  "status": "12 local acceptance cases passed; independent UI review pending",
+  "coreRevision": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+  "nodeTests": {
+    "command": "node --test phase-a/launchpad/ui/*.test.mjs",
+    "passed": 8,
+    "failed": 0
+  },
+  "browser": {
+    "viewportPNGs": 6,
+    "comparisonPNG": true,
+    "scrolledPNGs": 1,
+    "externalRequests": 0,
+    "uncaughtExceptions": 0,
+    "consoleErrors": 0,
+    "allPNGsInspected": true
+  },
+  "preservedFiles": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/CHECKS.json",
+      "gitBlob": "bd52f7afda5cc2ee7029a3446b8b849611820a60"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/VISUAL-INSPECTION.json",
+      "gitBlob": "52d10dc5125c9a568baa6bdbbbefa9c171393bef"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/comparison.png",
+      "gitBlob": "e3079db2d1e34945501efb711fe7720a8e5cc7db"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/index.html",
+      "gitBlob": "63e0e5dab145d0efbb02bed3a742591107b90894"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/midnight-iris-desktop.png",
+      "gitBlob": "26a3007da53674550f094c259cbba3da7d50af87"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/midnight-iris-mobile.png",
+      "gitBlob": "7ab176d51b87968dd15c1feccff2815157ea16aa"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/obsidian-champagne-desktop.png",
+      "gitBlob": "207e6c26b495b53c09f9e7f38817355dcc937448"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/obsidian-champagne-mobile.png",
+      "gitBlob": "c3ac39b2fd964be8481191dd272347085556a5b5"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/paper-moon-slate-ivory-desktop.png",
+      "gitBlob": "c105f3f99296fe002f6f60eabef5a52c07046297"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/paper-moon-slate-ivory-mobile.png",
+      "gitBlob": "2f5fddbf4ef3ab657f5f1d509aaee44f518c5c29"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/previews/BROWSER-CHECK.json",
+      "gitBlob": "0197de4b30db9cc6be26ab5c8e3cf4db58120b4b"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/previews/gallery-desktop.png",
+      "gitBlob": "945ee5c8881ff4c5c84f13af58c6c339341ceac9"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/previews/gallery-mobile.png",
+      "gitBlob": "2f852f31b37d9bd3742bda8605dece50863e22da"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/previews/moon-desktop.png",
+      "gitBlob": "619316efda646989241b16c2d7db4e0456379b16"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/previews/moon-mobile.png",
+      "gitBlob": "6bd8febf5696dc4d6d15ba2a17b59a6a24efff6c"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/previews/orchard-desktop.png",
+      "gitBlob": "48523c78a4537996656082977e6720db70cbcfb9"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/previews/orchard-mobile.png",
+      "gitBlob": "5f0dc230d4dc5109ad23813929fcefbaf9e885f5"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/CHECKS.json",
+      "gitBlob": "a903580304c9c961c160b5ff21f506f0406802c1"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/VISUAL-INSPECTION.json",
+      "gitBlob": "7ad2abc73ae3f5aae81ba0fc1f2fad226245ce47"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/comparison.png",
+      "gitBlob": "56ffd488f9c6d0157d34812b25169cf3de72b732"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/desktop-viewport.png",
+      "gitBlob": "6db3800f2598d40ce929222a50db3e604122f24e"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/desktop-workspace.png",
+      "gitBlob": "4ddd4d544b429f80acccb281f6113afc17daa621"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/index.html",
+      "gitBlob": "823c6b892b6c00d8e2e1080d1488ab0958b05c4b"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-act-scrolled.png",
+      "gitBlob": "54b41ce39a7765583566cca52a755fbada819468"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-act-viewport.png",
+      "gitBlob": "bb1abad9e8ce8d6dba094aba4811c0caf67d02dd"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-act.png",
+      "gitBlob": "cc39e498fed5ebeafb8f443093348d6e3c8ecef5"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-expired-denial-scrolled.png",
+      "gitBlob": "0519cda0f064495969506e238f069e41a634a4b0"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-expired-denial.png",
+      "gitBlob": "ffe0107c17ec58764983c663f3f568413187ec53"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-investigate-scrolled.png",
+      "gitBlob": "d2ca427f6ea3528e80abcaff56d885f1b38c9a2d"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-investigate-viewport.png",
+      "gitBlob": "251a361d38ecc754f64700ef1b5615e2c6febae0"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-investigate.png",
+      "gitBlob": "58441053a985bd302a2a61cefa95dec35aca17be"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-planning-viewport.png",
+      "gitBlob": "2df65fcceff4df2d5c0ff7e4d80efcc3a2ae9fa1"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-planning.png",
+      "gitBlob": "2a1fa925b78118cefb5c59729e4c2019ad094bb1"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-portfolio-viewport.png",
+      "gitBlob": "cc16e8a6035999a6089158e381eb38328749f05e"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/workspace-previews/mobile-portfolio.png",
+      "gitBlob": "cc16e8a6035999a6089158e381eb38328749f05e"
+    },
+    {
+      "path": "phase-a/colour-study/README.md",
+      "gitBlob": "4dc582a83e74c59db7c3ee4ab2ca3e9bbca725fe"
+    },
+    {
+      "path": "phase-a/colour-study/generate.mjs",
+      "gitBlob": "9a3642b3590f5c3df60e3fd392582897f2d90dfd"
+    },
+    {
+      "path": "phase-a/colour-study/render-check.mjs",
+      "gitBlob": "c7867447ab934b5e2147fd6b2957887f7ac81376"
+    },
+    {
+      "path": "phase-a/colour-study/runtime/kernel.js",
+      "gitBlob": "72612f1e7d6ad036ace91926ea808feb5764c66d"
+    },
+    {
+      "path": "phase-a/colour-study/runtime/policies.js",
+      "gitBlob": "d3a14228808fe29fb7ca57ed9ae9e458e554614f"
+    },
+    {
+      "path": "phase-a/colour-study/tokens.json",
+      "gitBlob": "76b8788af3600953c4fa967bfc3be8210ba74b14"
+    },
+    {
+      "path": "phase-a/colour-study/variants/midnight-iris/art/gallery.svg",
+      "gitBlob": "8de87d1fe4f6d88618bcc51ec687d5d8d8ce66bf"
+    },
+    {
+      "path": "phase-a/colour-study/variants/midnight-iris/art/moon.svg",
+      "gitBlob": "eb05600584c974a192e3944d21dc8440b4869e4b"
+    },
+    {
+      "path": "phase-a/colour-study/variants/midnight-iris/art/orchard.svg",
+      "gitBlob": "1e818ed791af8dc104ad679340c2036d75ea0417"
+    },
+    {
+      "path": "phase-a/colour-study/variants/midnight-iris/index.html",
+      "gitBlob": "425a034b500a9b2fb8f8a7fe81988b7d6e17adb5"
+    },
+    {
+      "path": "phase-a/colour-study/variants/midnight-iris/study.css",
+      "gitBlob": "423652fe75144bef86317f5225c9e0d06c06ba3b"
+    },
+    {
+      "path": "phase-a/colour-study/variants/midnight-iris/study.js",
+      "gitBlob": "8e590459fe7b23027d0807179a2c3af4fa06725e"
+    },
+    {
+      "path": "phase-a/colour-study/variants/obsidian-champagne/art/gallery.svg",
+      "gitBlob": "e15e8231f178afef7946ae40411e9214120310c2"
+    },
+    {
+      "path": "phase-a/colour-study/variants/obsidian-champagne/art/moon.svg",
+      "gitBlob": "e3df2887345ba30ef678cf9578942ed6b34f02b3"
+    },
+    {
+      "path": "phase-a/colour-study/variants/obsidian-champagne/art/orchard.svg",
+      "gitBlob": "f9570ca57cbaa60a9b39c47091bf6d19e4072622"
+    },
+    {
+      "path": "phase-a/colour-study/variants/obsidian-champagne/index.html",
+      "gitBlob": "425a034b500a9b2fb8f8a7fe81988b7d6e17adb5"
+    },
+    {
+      "path": "phase-a/colour-study/variants/obsidian-champagne/study.css",
+      "gitBlob": "ada4b445145d1f812aea87de1769a63f335bcb9d"
+    },
+    {
+      "path": "phase-a/colour-study/variants/obsidian-champagne/study.js",
+      "gitBlob": "8e590459fe7b23027d0807179a2c3af4fa06725e"
+    },
+    {
+      "path": "phase-a/colour-study/variants/paper-moon-slate-ivory/art/gallery.svg",
+      "gitBlob": "b0c637bd42e2da283a68a5242aa16353d5931fd5"
+    },
+    {
+      "path": "phase-a/colour-study/variants/paper-moon-slate-ivory/art/moon.svg",
+      "gitBlob": "dff7ddbb048d6cea3da89c0834c1eaa8a209d539"
+    },
+    {
+      "path": "phase-a/colour-study/variants/paper-moon-slate-ivory/art/orchard.svg",
+      "gitBlob": "68a0580e54b22f10e1a3a606b5adb10d07eb8350"
+    },
+    {
+      "path": "phase-a/colour-study/variants/paper-moon-slate-ivory/index.html",
+      "gitBlob": "425a034b500a9b2fb8f8a7fe81988b7d6e17adb5"
+    },
+    {
+      "path": "phase-a/colour-study/variants/paper-moon-slate-ivory/study.css",
+      "gitBlob": "75a5a2ce7d4893f8ed1370a235250db4845b4d8a"
+    },
+    {
+      "path": "phase-a/colour-study/variants/paper-moon-slate-ivory/study.js",
+      "gitBlob": "8e590459fe7b23027d0807179a2c3af4fa06725e"
+    },
+    {
+      "path": "phase-a/launchpad/local/CHECKS.json",
+      "gitBlob": "8686e24c74b448be44fb87eb64855e08ef6e7dcc"
+    },
+    {
+      "path": "phase-a/launchpad/local/DEMO.json",
+      "gitBlob": "4e18794ee2311acb10fe0d0b3d0363afd814859d"
+    },
+    {
+      "path": "phase-a/launchpad/local/PROVENANCE.json",
+      "gitBlob": "889160f5734fce8bd34382348d173eeb6b5d510d"
+    },
+    {
+      "path": "phase-a/launchpad/local/SOURCE-CAPSULE.json",
+      "gitBlob": "b6890cdabe6d6f66147c9b5b187d84f04d02ed3b"
+    },
+    {
+      "path": "phase-a/launchpad/local/boundary.mjs",
+      "gitBlob": "ce4442a2e6211ffc373968c344d7c8dbea70bc61"
+    },
+    {
+      "path": "phase-a/launchpad/local/boundary.test.mjs",
+      "gitBlob": "3d5472feb997329754c3e844e99ab06e44afca4a"
+    },
+    {
+      "path": "phase-a/launchpad/local/contract.mjs",
+      "gitBlob": "ad82b3ebdcd1d5296086acaf6ab62fa6100b880d"
+    },
+    {
+      "path": "phase-a/launchpad/local/contract.test.mjs",
+      "gitBlob": "984d5df36196da403ae6029dfd867488d95c48bd"
+    },
+    {
+      "path": "phase-a/launchpad/local/demo.mjs",
+      "gitBlob": "3b8625eb45e1eefbe19d43c613791a3698f1a89f"
+    },
+    {
+      "path": "phase-a/launchpad/local/fixtures.mjs",
+      "gitBlob": "30882324574f4855beb601c32a2260c46d5a8270"
+    },
+    {
+      "path": "phase-a/launchpad/local/lifecycle.mjs",
+      "gitBlob": "780dcf28ccbde45c38d6d5944827fb13d05b3b50"
+    },
+    {
+      "path": "phase-a/launchpad/local/lifecycle.test.mjs",
+      "gitBlob": "f1d5bf0c94ab5bb244dd732134b722da10d8e2e7"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "gitBlob": "334822bd7bac3ea3e3f17329ad25a5a12989a37e"
+    },
+    {
+      "path": "phase-a/launchpad/local/provenance.mjs",
+      "gitBlob": "28ab116f23b7b87b294c2a57719e5f0ddb708f28"
+    },
+    {
+      "path": "phase-a/launchpad/local/provenance.test.mjs",
+      "gitBlob": "05e2e6fb41f785e94c0da85b259c7771a4f0d138"
+    },
+    {
+      "path": "phase-a/launchpad/local/verify.mjs",
+      "gitBlob": "ca7d43ccdfd3aa273a55b6d9dffc6109553cf7f4"
+    },
+    {
+      "path": "phase-a/public/art/gallery.svg",
+      "gitBlob": "4851dee556e327b28bdc88e5f2abdbe36cb6491a"
+    },
+    {
+      "path": "phase-a/public/art/moon.svg",
+      "gitBlob": "864d69c9ed0387b8c8577f7cb646b3f192596152"
+    },
+    {
+      "path": "phase-a/public/art/orchard.svg",
+      "gitBlob": "96c8ec1ad409e728cdadba095da577f2ff402f49"
+    },
+    {
+      "path": "phase-a/public/index.html",
+      "gitBlob": "425a034b500a9b2fb8f8a7fe81988b7d6e17adb5"
+    },
+    {
+      "path": "phase-a/public/study.css",
+      "gitBlob": "ce9a156c24cfef8a02fd764430afe583d38964f9"
+    },
+    {
+      "path": "phase-a/public/study.js",
+      "gitBlob": "8e590459fe7b23027d0807179a2c3af4fa06725e"
+    },
+    {
+      "path": "phase-a/workspace-study/README.md",
+      "gitBlob": "37ad7bf814a6e3d224a94fa365e58c33e9996fd6"
+    },
+    {
+      "path": "phase-a/workspace-study/build.mjs",
+      "gitBlob": "f9dd30c64d6eb51d0b15eb12ba68e547a441653f"
+    },
+    {
+      "path": "phase-a/workspace-study/check.mjs",
+      "gitBlob": "9e949dc5710adb6a43e11e999e4614ca0493f385"
+    },
+    {
+      "path": "phase-a/workspace-study/src/fixtures.js",
+      "gitBlob": "6d4aa71aa2dd1f4af94f72b440301445bdf48508"
+    },
+    {
+      "path": "phase-a/workspace-study/src/index.html",
+      "gitBlob": "c4eb27449791743c5e2b14acf99fbbf5e7c38f0e"
+    },
+    {
+      "path": "phase-a/workspace-study/src/orchard.svg",
+      "gitBlob": "f9570ca57cbaa60a9b39c47091bf6d19e4072622"
+    },
+    {
+      "path": "phase-a/workspace-study/src/receipt-display.jsx",
+      "gitBlob": "d1e7c713149b4ae70c61aa9d81ead708c51fefbd"
+    },
+    {
+      "path": "phase-a/workspace-study/src/workspace.css",
+      "gitBlob": "c367607b1ebd571ae2ad0fb48512a6cc99114a4f"
+    },
+    {
+      "path": "phase-a/workspace-study/src/workspace.jsx",
+      "gitBlob": "19e11051af2489d69d61c2447b379202393d21be"
+    }
+  ],
+  "pending": [
+    "Independent frozen UI review",
+    "Native-device/assistive-technology and production qualification"
+  ],
+  "settings": "existing context unchanged; effective model/effort/speed/ULTRAFAST unobservable",
+  "productionQualification": "UNQUALIFIED",
+  "independentReview": "PENDING",
+  "cleanup": "Runner finally closes browser/server and removes temporary profile; no persistent service",
+  "command": "node phase-a/launchpad/ui/check.mjs",
+  "checks": [
+    {
+      "id": "U01",
+      "status": "PASSED",
+      "evidence": "Actual keyboard draft/validation/review; native empty-name denial; escaped text; revision/disclosures retained."
+    },
+    {
+      "id": "U02",
+      "status": "PASSED",
+      "evidence": "Core-returned exact provisional fee/allocation/caps/rounding/recipient scope inspected; positive deduction remains core-denied."
+    },
+    {
+      "id": "U03",
+      "status": "PASSED",
+      "evidence": "Explicit keyboard checkbox/prepare produced exact core-validated unsigned plan;18null, networknone/signingNONE/provider null/emptyactualarrays."
+    },
+    {
+      "id": "U05",
+      "status": "PASSED",
+      "evidence": "Unknown graduation blocks retry/claim; actual replay returns original receipt/no second debit; explicit correlated reconciliation matches direct core."
+    },
+    {
+      "id": "U04",
+      "status": "PASSED",
+      "evidence": "Browser manual curve token/open/milestone/graduation/protected-successor path equals direct core at every operation. Direct6/8 paths separately parity-tested in Node and exercised below."
+    },
+    {
+      "id": "U06",
+      "status": "PASSED",
+      "evidence": "Actual claim excludes spent3MOCK-Q and protected25k quote;97unused claimed once; forced refund-plus-completion denied."
+    },
+    {
+      "id": "U08",
+      "status": "PASSED",
+      "evidence": "Core owed creator/cashback/referral/dust and protected pool snapshots survive recovery/migration/claim; no boost or reward payout capability."
+    },
+    {
+      "id": "U07",
+      "status": "PASSED",
+      "evidence": "Expired/revoked direct8 fixture disables via core availability; forced exact requests still core-denied; no state/private-unlock change."
+    },
+    {
+      "id": "U12",
+      "status": "PASSED",
+      "evidence": "UI responses are exact direct-core outputs; older response rejected without replacing state. Source browser performs display-string formatting only; immutable core parity covers both6/8decimal paths."
+    },
+    {
+      "id": "U10",
+      "status": "PASSED",
+      "evidence": "Actual keyboard form/checkbox/details/plan/step/reconcile/replay; target-heading/error focus and native dialog Tab/Escape/trigger restore verified; labels and live status exist."
+    },
+    {
+      "id": "U11",
+      "status": "PASSED",
+      "evidence": {
+        "measurements": [
+          {
+            "label": "desktop review",
+            "scrollY": 0,
+            "pageYOffset": 0,
+            "pageTop": 0,
+            "innerWidth": 1360,
+            "scrollWidth": 1360,
+            "context": {
+              "x": 0,
+              "y": 0,
+              "width": 1360,
+              "height": 119.5,
+              "bottom": 119.5
+            },
+            "banner": {
+              "x": 0,
+              "y": 0,
+              "width": 1360,
+              "height": 28,
+              "bottom": 28
+            },
+            "header": {
+              "x": 0,
+              "y": 28,
+              "width": 1360,
+              "height": 56,
+              "bottom": 84
+            },
+            "creator": "mock-creatorMOCK \u00b7 CURVE \u00b7 6 decimalslocalMock.v1 \u00b7 core d5d0aa6Clock 12:00 UTC \u00b7 NO LIVE ACCOUNT",
+            "primary": {
+              "x": 352,
+              "y": 790.890625,
+              "width": 661,
+              "height": 38,
+              "bottom": 828.890625
+            },
+            "nav": {
+              "x": 963.375,
+              "y": 153.9375,
+              "width": 371.625,
+              "height": 38,
+              "bottom": 191.9375
+            },
+            "formLabelSizes": [
+              12,
+              12,
+              12,
+              12,
+              12
+            ],
+            "importantSecondarySizes": [
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              11,
+              11,
+              11,
+              11,
+              11,
+              11
+            ]
+          },
+          {
+            "label": "mobile draft",
+            "scrollY": 0,
+            "pageYOffset": 0,
+            "pageTop": 0,
+            "innerWidth": 390,
+            "scrollWidth": 390,
+            "context": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 115,
+              "bottom": 115
+            },
+            "banner": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 23,
+              "bottom": 23
+            },
+            "header": {
+              "x": 0,
+              "y": 23,
+              "width": 390,
+              "height": 48,
+              "bottom": 71
+            },
+            "creator": "mock-creatorMOCK \u00b7 CURVE \u00b7 6 decimalslocalMock.v1 \u00b7 core d5d0aa6Clock 12:00 UTC \u00b7 NO LIVE ACCOUNT",
+            "primary": {
+              "x": 36,
+              "y": 695.1875,
+              "width": 318,
+              "height": 44,
+              "bottom": 739.1875
+            },
+            "nav": {
+              "x": 0,
+              "y": 775,
+              "width": 390,
+              "height": 69,
+              "bottom": 844
+            },
+            "formLabelSizes": [
+              12,
+              12,
+              12,
+              12,
+              12
+            ],
+            "importantSecondarySizes": []
+          },
+          {
+            "label": "mobile review",
+            "scrollY": 0,
+            "pageYOffset": 0,
+            "pageTop": 0,
+            "innerWidth": 390,
+            "scrollWidth": 390,
+            "context": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 115,
+              "bottom": 115
+            },
+            "banner": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 23,
+              "bottom": 23
+            },
+            "header": {
+              "x": 0,
+              "y": 23,
+              "width": 390,
+              "height": 48,
+              "bottom": 71
+            },
+            "creator": "mock-creatorMOCK \u00b7 CURVE \u00b7 6 decimalslocalMock.v1 \u00b7 core d5d0aa6Clock 12:00 UTC \u00b7 NO LIVE ACCOUNT",
+            "primary": {
+              "x": 37,
+              "y": 683,
+              "width": 316,
+              "height": 44,
+              "bottom": 727
+            },
+            "nav": {
+              "x": 0,
+              "y": 775,
+              "width": 390,
+              "height": 69,
+              "bottom": 844
+            },
+            "formLabelSizes": [],
+            "importantSecondarySizes": [
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12
+            ]
+          },
+          {
+            "label": "mobile unknown",
+            "scrollY": 0,
+            "pageYOffset": 0,
+            "pageTop": 0,
+            "innerWidth": 390,
+            "scrollWidth": 390,
+            "context": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 115,
+              "bottom": 115
+            },
+            "banner": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 23,
+              "bottom": 23
+            },
+            "header": {
+              "x": 0,
+              "y": 23,
+              "width": 390,
+              "height": 48,
+              "bottom": 71
+            },
+            "creator": "mock-creatorMOCK \u00b7 CURVE \u00b7 6 decimalslocalMock.v1 \u00b7 core d5d0aa6Clock 12:00 UTC \u00b7 NO LIVE ACCOUNT",
+            "primary": {
+              "x": 37,
+              "y": 513.09375,
+              "width": 316,
+              "height": 44,
+              "bottom": 557.09375
+            },
+            "nav": {
+              "x": 0,
+              "y": 775,
+              "width": 390,
+              "height": 69,
+              "bottom": 844
+            },
+            "formLabelSizes": [
+              12
+            ],
+            "importantSecondarySizes": [
+              12,
+              12,
+              12,
+              12,
+              12,
+              12
+            ]
+          }
+        ],
+        "touchSizes": [
+          {
+            "id": "reset",
+            "width": 72.140625,
+            "height": 44
+          },
+          {
+            "id": "BUTTON",
+            "width": 90.75,
+            "height": 54
+          },
+          {
+            "id": "BUTTON",
+            "width": 90.75,
+            "height": 54
+          },
+          {
+            "id": "BUTTON",
+            "width": 90.75,
+            "height": 54
+          },
+          {
+            "id": "BUTTON",
+            "width": 90.75,
+            "height": 54
+          },
+          {
+            "id": "SUMMARY",
+            "width": 316,
+            "height": 44
+          },
+          {
+            "id": "consent",
+            "width": 316,
+            "height": 44
+          },
+          {
+            "id": "prepare",
+            "width": 316,
+            "height": 44
+          }
+        ],
+        "computedGreenPaints": 0,
+        "renderedPixelAudits": [
+          {
+            "file": "desktop-review-viewport.png",
+            "width": 1360,
+            "height": 900,
+            "greenPixels": 0,
+            "bands": [
+              {
+                "name": "synthetic banner",
+                "top": 0,
+                "bottom": 28,
+                "brightPixels": 586
+              },
+              {
+                "name": "wordmark/header",
+                "top": 28,
+                "bottom": 84,
+                "brightPixels": 1060
+              },
+              {
+                "name": "creator/source/clock",
+                "top": 84,
+                "bottom": 119,
+                "brightPixels": 977
+              }
+            ]
+          },
+          {
+            "file": "desktop-recovery-viewport.png",
+            "width": 1360,
+            "height": 900,
+            "greenPixels": 0,
+            "bands": [
+              {
+                "name": "synthetic banner",
+                "top": 0,
+                "bottom": 28,
+                "brightPixels": 586
+              },
+              {
+                "name": "wordmark/header",
+                "top": 28,
+                "bottom": 84,
+                "brightPixels": 1060
+              },
+              {
+                "name": "creator/source/clock",
+                "top": 84,
+                "bottom": 119,
+                "brightPixels": 977
+              }
+            ]
+          },
+          {
+            "file": "mobile-draft-viewport.png",
+            "width": 390,
+            "height": 844,
+            "greenPixels": 0,
+            "bands": [
+              {
+                "name": "synthetic banner",
+                "top": 0,
+                "bottom": 23,
+                "brightPixels": 308
+              },
+              {
+                "name": "wordmark/header",
+                "top": 23,
+                "bottom": 71,
+                "brightPixels": 683
+              },
+              {
+                "name": "creator/source/clock",
+                "top": 71,
+                "bottom": 115,
+                "brightPixels": 526
+              }
+            ]
+          },
+          {
+            "file": "mobile-review-viewport.png",
+            "width": 390,
+            "height": 844,
+            "greenPixels": 0,
+            "bands": [
+              {
+                "name": "synthetic banner",
+                "top": 0,
+                "bottom": 23,
+                "brightPixels": 308
+              },
+              {
+                "name": "wordmark/header",
+                "top": 23,
+                "bottom": 71,
+                "brightPixels": 683
+              },
+              {
+                "name": "creator/source/clock",
+                "top": 71,
+                "bottom": 115,
+                "brightPixels": 526
+              }
+            ]
+          },
+          {
+            "file": "mobile-unknown-viewport.png",
+            "width": 390,
+            "height": 844,
+            "greenPixels": 0,
+            "bands": [
+              {
+                "name": "synthetic banner",
+                "top": 0,
+                "bottom": 23,
+                "brightPixels": 308
+              },
+              {
+                "name": "wordmark/header",
+                "top": 23,
+                "bottom": 71,
+                "brightPixels": 683
+              },
+              {
+                "name": "creator/source/clock",
+                "top": 71,
+                "bottom": 115,
+                "brightPixels": 526
+              }
+            ]
+          },
+          {
+            "file": "mobile-receipt-viewport.png",
+            "width": 390,
+            "height": 844,
+            "greenPixels": 0,
+            "bands": [
+              {
+                "name": "synthetic banner",
+                "top": 0,
+                "bottom": 23,
+                "brightPixels": 308
+              },
+              {
+                "name": "wordmark/header",
+                "top": 23,
+                "bottom": 71,
+                "brightPixels": 683
+              },
+              {
+                "name": "creator/source/clock",
+                "top": 71,
+                "bottom": 115,
+                "brightPixels": 526
+              }
+            ]
+          },
+          {
+            "file": "mobile-unknown-scrolled.png",
+            "width": 390,
+            "height": 844,
+            "greenPixels": 0,
+            "bands": [
+              {
+                "name": "synthetic banner",
+                "top": 0,
+                "bottom": 23,
+                "brightPixels": 308
+              },
+              {
+                "name": "wordmark/header",
+                "top": 23,
+                "bottom": 71,
+                "brightPixels": 683
+              },
+              {
+                "name": "creator/source/clock",
+                "top": 71,
+                "bottom": 115,
+                "brightPixels": 526
+              }
+            ]
+          }
+        ],
+        "pinnedScrolledContext": {
+          "scrollY": 220,
+          "pageYOffset": 220,
+          "pageTop": 220,
+          "contextY": 0,
+          "contextHeight": 115,
+          "contextText": "mock-creatorMOCK \u00b7 CURVE \u00b7 6 decimalslocalMock.v1 \u00b7 core d5d0aa6Clock 12:00 UTC \u00b7 NO LIVE ACCOUNT"
+        },
+        "renderOrderRegression": {
+          "beforeRelease": {
+            "stateVersion": 42,
+            "renderGeneration": 59,
+            "completedRenderGeneration": 58,
+            "completedVersion": 41,
+            "busy": false,
+            "interactions": 0,
+            "settled": false
+          },
+          "afterRelease": {
+            "stateVersion": 42,
+            "renderGeneration": 59,
+            "completedRenderGeneration": 59,
+            "completedVersion": 42,
+            "busy": false,
+            "interactions": 0,
+            "settled": true
+          },
+          "scrollAfterBarrier": 220,
+          "focusAfterBarrier": "resolution",
+          "heldFrameCount": "focus and completion frames explicitly held/released, no timeout increase"
+        }
+      }
+    },
+    {
+      "id": "U09",
+      "status": "PASSED",
+      "evidence": {
+        "requestCount": 50,
+        "externalRequests": 0,
+        "blockedExternal": 0,
+        "uncaughtExceptions": 0,
+        "consoleAPIErrors": 0,
+        "expectedRejectedRequestLogEntries": 3,
+        "securityOrCspErrors": 0,
+        "note": "Loopback requests only; no wallet/SDK/provider/storage/marketplace capability. HTTP/body/origin/token/method/path controls separately tested."
+      }
+    }
+  ],
+  "extraShots": [
+    {
+      "file": "mobile-unknown-scrolled.png",
+      "label": "Mobile unknown \u00b7 explicitly scrolled220px",
+      "scrollY": 220,
+      "pageYOffset": 220,
+      "pageTop": 220,
+      "contextY": 0,
+      "contextHeight": 115,
+      "contextText": "mock-creatorMOCK \u00b7 CURVE \u00b7 6 decimalslocalMock.v1 \u00b7 core d5d0aa6Clock 12:00 UTC \u00b7 NO LIVE ACCOUNT",
+      "sha256": "6b94122e59522f7a00f97ad19d596faaa16d0a3289b0dead32f72843119f4b15"
+    }
+  ],
+  "sourceHashesVerified": 26,
+  "preservedFileCount": 90,
+  "captureDiagnostic": "CAPTURE-DIAGNOSTIC.json; original encoded header pixels already present; no original defect inferred",
+  "latestMarketplaceScope": "Owner clarified token discovery/buying/selling; earlier research/tools/seller assumptions suspended; no marketplace implementation or changed token economics.",
+  "renderBarrierRegression": "RACE-REGRESSION.json: three fixed fresh runs, deterministic held-frame state/render/scroll ordering; all10artifact bytes unchanged"
+}

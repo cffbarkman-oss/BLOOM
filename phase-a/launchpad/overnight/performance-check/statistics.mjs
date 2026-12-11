@@ -1,0 +1,1 @@
+export function summary(values){if(!Array.isArray(values)||values.some(v=>!Number.isFinite(v)||v<0))throw Error('FINITE_NONNEGATIVE_SAMPLES_REQUIRED');const sorted=[...values].sort((a,b)=>a-b),n=sorted.length;return {count:n,median:n?(n%2?sorted[(n-1)/2]:(sorted[n/2-1]+sorted[n/2])/2):null,p95:n?sorted[Math.ceil(.95*n)-1]:null,max:n?sorted[n-1]:null};}

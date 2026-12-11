@@ -1,0 +1,37 @@
+{
+  "source": "CONTROL independent fixture",
+  "retrieved_at": "2026-11-01T19:00:00Z",
+  "scope": "two supplied tasks, no throughput claim",
+  "tasks": [
+    {
+      "id": "001",
+      "issue_url": "https://example.test/1",
+      "worker": "WORKING 1",
+      "model": "fixture",
+      "status": "Implementing",
+      "costs": [
+        {
+          "kind": "account-charge",
+          "currency": "USD",
+          "amount": "0.1",
+          "source": "receipt-A"
+        }
+      ]
+    },
+    {
+      "id": "002",
+      "issue_url": "https://example.test/2",
+      "worker": "WORKING 1",
+      "model": "fixture",
+      "status": "Blocked",
+      "costs": [
+        {
+          "kind": "account-charge",
+          "currency": "USD",
+          "amount": "0.2",
+          "source": "receipt-B"
+        }
+      ]
+    }
+  ]
+}

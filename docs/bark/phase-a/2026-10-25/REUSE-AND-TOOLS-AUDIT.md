@@ -1,0 +1,32 @@
+# Reuse-first and minimum-tool audit
+
+25 October 2026. This audit reuses the existing 38-repository inventory, source capsules, all 39 historical artifact groups and approved plan. It is not a new recovery package or a claim that every tree received a full source/security audit. The owner principle and classifications are in [the current overlay](OWNER-WORKSPACE-AND-ORCHESTRATION.md).
+
+## Actual decisions and evidence
+
+| Area | Current evidence and route | Qualified versus open |
+|---|---|---|
+| Large trading applications | A screened: pinned OpenTerminal, Blix, OpenTerminalUI and Dexterm; complete tree inventories with explicitly sampled source. Shared-key/float/ownership, live startup/vault/session and intelligence-boundary replacement costs documented. B/D selective workspace/receipt patterns recommended. | No whole-application fork award. Full trees are retrievable; unrun builds are not falsely called inaccessible. AGPL/reference-only and provider rights remain explicit. |
+| Charts/grid/React | C actual pinned chart/grid/React runtime; 306 package members, MIT/Apache notices and deterministic private builds; 18 grid assertions, 13 common scenarios and six finite feed states. | Local synthetic reuse qualified, full framework/native/performance/scalability/production rights unqualified. No custom chart/grid engine. |
+| UI/design systems and motion | Inventory includes Radix, shadcn, Motion, TanStack and graph tools. Current study uses qualified grid plus native button/select/details/dialog and original Bark composition (C/E). | No indiscriminate new UI library or animation graph. Exact screen/focus/touch checks required; native app and WCAG certification unrun. |
+| Chain/transaction/SDK/wallet components | Solana Kit/wallet-adapter/token, viem/wagmi, Helius, Raydium and other indexed sources; A06/Raydium provenance/license notes retained. | Research only here; no RPC, signing, adapter, custody or launchpad acceleration. Shared wallet/developer/bundle intelligence stays AstraSol-owned. |
+| Official data/APIs, analytics and AI research | Existing source/provider maps, rights/coverage contracts and historical model/service experiment packs available. Agent-kit/official docs are indexed. | No provider award, live data or paid inference experiment. Framework/API accessibility does not prove rights or quality; Bark may not duplicate shared reasoning/analytics. |
+| MCP/agent/orchestration | Reuse native collaboration, Git/GitHub and stdlib; thin task/receipt gates only (C/D/E). CLI help and actual schema inspected; SDK unresolved in project. | No new scheduler/service/provider; no automatic model/tier claim, no inherited-tool unloading or hard per-agent tool sandbox. |
+| Testing/security/observability/infra | Playwright, Vitest, k6, Temporal and Valkey indexed. Current checks reuse Node/Python/existing Chromium and deterministic local reports. | No paid CI, infrastructure or background observability service. Browser CSP/loopback and synthetic tests are not production security/load certification. |
+| Lawful competitor/REA/art study | REA source indexed; original Bark art and palette plus source-backed public pattern study. | No REA install, protected code/assets/backend access or psychological claims; no new tool is needed for current SVG/CSS/UI work. |
+
+The current UI recommendation is B/C qualified primitives plus D/E Bark-specific composition, exact permission/evidence boundaries and distinct mobile workflow. The selected palette and original experience justify E; original line count does not. Source pins, qualified conditions, remaining rights and all assessment dimensions are in [UI-STUDY.json](../../../../phase-a/evaluation/coordinator/reuse/UI-STUDY.json). [A02-STUDY.json](../../../../phase-a/evaluation/coordinator/reuse/A02-STUDY.json) and [ORCHESTRATION.json](../../../../phase-a/evaluation/coordinator/reuse/ORCHESTRATION.json) cover the other significant lanes.
+
+## Concrete gate repair
+
+At published `5fa2b2a`, the dispatcher checked routing/capacity but **did not require a reuse receipt**. Current repair is dated; it does not pretend the old code had this control. A human-reviewed UI record and acceptance were supplied before significant UI code; the stricter mechanical validation is added to dispatch and coordinator acceptance now.
+
+`validate_reuse.py` requires A–E candidates, a recommendation/rationale/proportionality, every assessment dimension, ownership declarations, qualified/open conditions and real source files at exact Git commits with matching SHA-256. Prior passing primitives cannot automatically pass new UI acceptance. `dispatch.py` requires that receipt for significant implementation/marked profiles; small/read-only tasks must give an explicit no-implementation reason or a justified existing record. `check_acceptance.py` validates registered significant tasks again and requires pinned review/check evidence before acceptance.
+
+Meaningful negative tests reject missing records, empty evidence/recommendation, missing security/ownership dimensions, invented classifications and hash drift. These checks verify actual evidence and declared completeness; they cannot judge every semantic tradeoff or mechanically prevent an agent/coordinator making a direct tool call. Coordinator classification, source review and independent acceptance remain mandatory.
+
+## Tool lifecycle and discovery
+
+Before this UI stage, existing package/source/tool capsules and actual host capabilities were reviewed; after speed/orchestration requirements changed, one bounded pass inspected native tool schemas, available plugin-management lifecycle interfaces, CLI help and SDK resolution. Existing tools cover acceptance, so no external plugin search/install was needed. The plugin-management skill prioritizes built-in/connected tools and restricts removal/permission changes to explicit targets. No removal or permission update was requested or performed.
+
+Task capsules record benefit, cost, compatibility, security/permissions, isolation, smoke verification, cached use and exit. The real lifecycle exercised here is verified cached local packages → private staged build → bounded loopback browser → assertions/screenshots → process/profile/build cleanup. Cached package bytes remain for reuse. MCP definitions remain inherited and visible; prompt-scoped tools and command allowlists are not an enforceable MCP visibility/removal mechanism. No global setting, OAuth scope, sandbox permission, new purchase or high-risk install is changed.

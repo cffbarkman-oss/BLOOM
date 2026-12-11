@@ -1,0 +1,146 @@
+{
+  "status": "pass",
+  "fixture_sha256": "71a46abb4c3066e48fa3fb876befc2882c248258c10d9ff331f3ec9e84c895f6",
+  "harness_sha256": "6c92935811f5aa869fe201322026f0859b20ebf38514328fb13ae1621d3180a6",
+  "runtime_harness_sha256": "888b18d3286e6a7bad8a3c8f0bb4861534b4ec79464366159236f9aff8894778",
+  "bundle_sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "package_review_sha256": "e424fe1da027ebe877673954cc1103bc51b8c853beb323509dc6befa6ab422d2",
+  "acceptance": [
+    "actual pinned library version",
+    "empty/setData/update append and replace",
+    "201 synthetic OHLC records",
+    "finite data coordinates",
+    "desktop/mobile resize and no overflow",
+    "visible TradingView notice/link",
+    "remove disposes canvas",
+    "no uncaught page exception",
+    "no external page request",
+    "cold and warm same-profile lifecycle"
+  ],
+  "recorded_at": "2026-10-25T19:27:23.153Z",
+  "started_at": "2026-10-25T19:27:22.348Z",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "iterations": [
+    {
+      "iteration": "cold_fresh_profile",
+      "sizes": [
+        {
+          "width": 1000,
+          "container": 968,
+          "canvas": 968,
+          "overflow": false,
+          "timeCoordinate": 454.00000000000006,
+          "priceCoordinate": 153.21739130434784
+        },
+        {
+          "width": 390,
+          "container": 358,
+          "canvas": 358,
+          "overflow": false,
+          "timeCoordinate": 149,
+          "priceCoordinate": 153.21739130434784
+        }
+      ],
+      "timings": [
+        {
+          "operation": "create_data_update_first_two_frames",
+          "milliseconds": 111
+        },
+        {
+          "operation": "resize_two_frames",
+          "milliseconds": 12.600000000558794
+        },
+        {
+          "operation": "resize_two_frames",
+          "milliseconds": 22.200000000186265
+        }
+      ],
+      "removed": {
+        "before": 7,
+        "after": 0
+      }
+    },
+    {
+      "iteration": "warm_same_profile",
+      "sizes": [
+        {
+          "width": 1000,
+          "container": 968,
+          "canvas": 968,
+          "overflow": false,
+          "timeCoordinate": 454.00000000000006,
+          "priceCoordinate": 153.21739130434784
+        },
+        {
+          "width": 390,
+          "container": 358,
+          "canvas": 358,
+          "overflow": false,
+          "timeCoordinate": 149,
+          "priceCoordinate": 153.21739130434784
+        }
+      ],
+      "timings": [
+        {
+          "operation": "create_data_update_first_two_frames",
+          "milliseconds": 27
+        },
+        {
+          "operation": "resize_two_frames",
+          "milliseconds": 20.100000000558794
+        },
+        {
+          "operation": "resize_two_frames",
+          "milliseconds": 25.90000000037253
+        }
+      ],
+      "removed": {
+        "before": 7,
+        "after": 0
+      }
+    }
+  ],
+  "page_requests": [
+    {
+      "path": "/",
+      "loopback": true
+    },
+    {
+      "path": "/chart.js",
+      "loopback": true
+    },
+    {
+      "path": "/harness.js",
+      "loopback": true
+    },
+    {
+      "path": "/favicon.ico",
+      "loopback": true
+    },
+    {
+      "path": "/",
+      "loopback": true
+    },
+    {
+      "path": "/chart.js",
+      "loopback": true
+    },
+    {
+      "path": "/harness.js",
+      "loopback": true
+    },
+    {
+      "path": "/favicon.ico",
+      "loopback": true
+    }
+  ],
+  "blocked_external_requests": [],
+  "page_exceptions": [],
+  "scope": "Private local synthetic chart primitive only. Timings describe two executions and frame waits, not comparative performance, device/native qualification or production acceptance. No production dependency award or redistribution clearance."
+}

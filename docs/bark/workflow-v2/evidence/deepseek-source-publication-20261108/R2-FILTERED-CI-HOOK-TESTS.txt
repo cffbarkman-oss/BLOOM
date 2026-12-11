@@ -1,0 +1,8 @@
+test_relocated_pure_and_driver_source_offline (test_bark_deepseek_preparation.DeepSeekDriverSourcePreparationTests.test_relocated_pure_and_driver_source_offline) ... ok
+test_relocated_exact_operational_auth_source_offline (test_bark_deepseek_preparation.OperationalAuthPreparationTests.test_relocated_exact_operational_auth_source_offline) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.335s
+
+OK
+

@@ -1,0 +1,424 @@
+{
+  "captured_at": "2026-10-25T23:07:50.180768+00:00",
+  "repository": "MeteoraAg/dynamic-bonding-curve",
+  "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+  "cache_read_only": "/workspace/BARK-launchpad-protocol-research/phase-a/launchpad/research/.objects/MeteoraAg__dynamic-bonding-curve",
+  "meaning": "Exact cached Git text excerpts; original full-file hashes/blob IDs verified; no SDK/program/vendor code executed; license evidence is not reuse clearance",
+  "sources": [
+    {
+      "source": "programs/dynamic-bonding-curve/src/constants.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/constants.rs",
+      "git_blob_sha1": "4101a9e232683d779b60c474c21612a369678a3c",
+      "source_sha256": "ebef96a8688c9b867111f7d55d75d5c3785c315ccf8efb238129fe54956470ed",
+      "source_bytes": 5303,
+      "excerpts": [
+        {
+          "lines": [
+            1,
+            7
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/constants.rs/1-7.txt",
+          "bytes": 190,
+          "sha256": "b1bd6d16514c92fc3641e99719daf860bde813e4b79d60cc88467d5badd73132"
+        },
+        {
+          "lines": [
+            58,
+            68
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/constants.rs/58-68.txt",
+          "bytes": 565,
+          "sha256": "6024f71a868a9be909f9cdc61374246f2128c6550bfa6fabdbd78784d7482c10"
+        },
+        {
+          "lines": [
+            72,
+            115
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/constants.rs/72-115.txt",
+          "bytes": 1520,
+          "sha256": "2bd16ca3d4cb79b14896957e406b3665e1d997a372da3f43f38c94999bcf5e5a"
+        }
+      ]
+    },
+    {
+      "source": "programs/dynamic-bonding-curve/src/migration_handler/mod.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/migration_handler/mod.rs",
+      "git_blob_sha1": "df3e74ff1928060827ac0662e09121676b5ace30",
+      "source_sha256": "a3af27af0c777c642aed86da6330f3065a9e0850f477409a7b4a37b15c615fc2",
+      "source_bytes": 3385,
+      "excerpts": [
+        {
+          "lines": [
+            17,
+            48
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/migration_handler/mod.rs/17-48.txt",
+          "bytes": 1077,
+          "sha256": "dd7f2c241914dbf2478e77adee93e42f4e7228420768530148919cd381e1d91a"
+        },
+        {
+          "lines": [
+            98,
+            119
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/migration_handler/mod.rs/98-119.txt",
+          "bytes": 650,
+          "sha256": "0714b995823f5f6822e8ad1607d34c61eb3dbfffa460f0d7dc394ad683371854"
+        }
+      ]
+    },
+    {
+      "source": "programs/dynamic-bonding-curve/src/migration_handler/compounding_liquidity.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/migration_handler/compounding_liquidity.rs",
+      "git_blob_sha1": "8e1d40a45060a155d37d211316ab0be0d50d1e5d",
+      "source_sha256": "b1cb823855a85cab7afeba983dd5f40a765939e2b7ee950d283aba1c2fe2de96",
+      "source_bytes": 8795,
+      "excerpts": [
+        {
+          "lines": [
+            13,
+            14
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/migration_handler/compounding_liquidity.rs/13-14.txt",
+          "bytes": 217,
+          "sha256": "69f33629fefc7ef25c641214bfa737fb0dd59e1438551b06e997bf32a73d930f"
+        },
+        {
+          "lines": [
+            51,
+            102
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/migration_handler/compounding_liquidity.rs/51-102.txt",
+          "bytes": 1718,
+          "sha256": "628f11b3b39ec0a4ce967e4ffa1f38c22d74019b4b196d6792852fc3e27ae625"
+        },
+        {
+          "lines": [
+            145,
+            201
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/migration_handler/compounding_liquidity.rs/145-201.txt",
+          "bytes": 2277,
+          "sha256": "6a06b5dc6b53d2a9bf03a7d284c11e1bce2223765ce85bca4a138c96e5a606af"
+        }
+      ]
+    },
+    {
+      "source": "programs/dynamic-bonding-curve/src/migration_handler/concentrated_liquidity.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/migration_handler/concentrated_liquidity.rs",
+      "git_blob_sha1": "ff565c8f753e0786249b0ceeb9cf3f32be1d6c6a",
+      "source_sha256": "de02dccfaf6c5d693b473af1686d8a7e9a62839b08553967d12d8d0512d4b566",
+      "source_bytes": 6791,
+      "excerpts": [
+        {
+          "lines": [
+            36,
+            61
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/migration_handler/concentrated_liquidity.rs/36-61.txt",
+          "bytes": 806,
+          "sha256": "88f090f01752c80efbcda194afd629824874680d62074bd528efa15300f2316c"
+        },
+        {
+          "lines": [
+            128,
+            155
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/migration_handler/concentrated_liquidity.rs/128-155.txt",
+          "bytes": 913,
+          "sha256": "dffcafd5194dc3b75d2b141dd4d25526a505af39b9a31d1d4fe24e2fcca278fc"
+        },
+        {
+          "lines": [
+            175,
+            203
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/migration_handler/concentrated_liquidity.rs/175-203.txt",
+          "bytes": 1037,
+          "sha256": "aa1fadb9a47376f3c4a485629b12c45996699cead3b29942e67a1142030a9c3c"
+        }
+      ]
+    },
+    {
+      "source": "programs/dynamic-bonding-curve/src/curve.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/curve.rs",
+      "git_blob_sha1": "93cf8202ded3a318a5cd1d9366a5da6ad6d61fe8",
+      "source_sha256": "885c635b6905d635d6937f7f6a51be81103100ed34ed361218a3750c7c6de240",
+      "source_bytes": 8578,
+      "excerpts": [
+        {
+          "lines": [
+            28,
+            77
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/curve.rs/28-77.txt",
+          "bytes": 1607,
+          "sha256": "6e06b8a05f981d027d00a163a179633c32fb1e4530918b7131e672e9e63e425a"
+        }
+      ]
+    },
+    {
+      "source": "programs/dynamic-bonding-curve/src/state/config.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/state/config.rs",
+      "git_blob_sha1": "d052cc36b0455990ddbc5ba90b9f0e4ef1aa12c2",
+      "source_sha256": "925627bcdbee7a12f31c65414a8d112b052f2ac1bbcc795fb7dec35824a063a2",
+      "source_bytes": 53836,
+      "excerpts": [
+        {
+          "lines": [
+            145,
+            225
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/state/config.rs/145-225.txt",
+          "bytes": 2545,
+          "sha256": "08a107b2118e6ad1f1c1b2b1db7da2ef87e7e8c127da0b742c3cb310e8c0022a"
+        },
+        {
+          "lines": [
+            637,
+            650
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/state/config.rs/637-650.txt",
+          "bytes": 532,
+          "sha256": "4f63518427a347864c2915461174039b054b547afce15f7ddf3b4f6864fb83d5"
+        },
+        {
+          "lines": [
+            706,
+            804
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/state/config.rs/706-804.txt",
+          "bytes": 3691,
+          "sha256": "47dd57442c2d71f05e399703b4766763f14db1a6f080c26efb268129499d86d0"
+        },
+        {
+          "lines": [
+            977,
+            988
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/state/config.rs/977-988.txt",
+          "bytes": 480,
+          "sha256": "2a3852464fbe5fcf8a5ef11d5293130f0e1f2f0ed60b1951bad360bd90a9375f"
+        },
+        {
+          "lines": [
+            1007,
+            1035
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/state/config.rs/1007-1035.txt",
+          "bytes": 1282,
+          "sha256": "8c5d2194c1184e30907c1d9cbc39d1436a0081fb85f20b05c3a5de79b1071a55"
+        },
+        {
+          "lines": [
+            1121,
+            1203
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/state/config.rs/1121-1203.txt",
+          "bytes": 3179,
+          "sha256": "6f2ee78b3752ec825c4319d056e9c11f191cdb4ca006a03b19dfe82c29f7472d"
+        }
+      ]
+    },
+    {
+      "source": "programs/dynamic-bonding-curve/src/utils/damm_v2_utils.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/utils/damm_v2_utils.rs",
+      "git_blob_sha1": "448b115451008f179c194deeba58a82dcd170e43",
+      "source_sha256": "d90f199fabe6bea76923c0e5aa18ee1c8264919c5ef184c0dbba51f259c28909",
+      "source_bytes": 8606,
+      "excerpts": [
+        {
+          "lines": [
+            52,
+            84
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/utils/damm_v2_utils.rs/52-84.txt",
+          "bytes": 1094,
+          "sha256": "1d5c1c88f726b527bfb9293a9e6b939987404ea3c6caf94a2c8ea2e11764662a"
+        }
+      ]
+    },
+    {
+      "source": "programs/dynamic-bonding-curve/src/instructions/partner/create_config/process_create_config.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/instructions/partner/create_config/process_create_config.rs",
+      "git_blob_sha1": "00bc96cedd9adbb3e3ee9c686ff36e837e1bdbc1",
+      "source_sha256": "0e8cf9c73c0f5607c2823ee0c13e2c5248d26d80dd3492f62597a59a8827243a",
+      "source_bytes": 31074,
+      "excerpts": [
+        {
+          "lines": [
+            90,
+            111
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/partner/create_config/process_create_config.rs/90-111.txt",
+          "bytes": 633,
+          "sha256": "98d324a1ab4ce10b8afb7949f4b3516634dc0d032188a7b2d4aea2fb9f69afbd"
+        },
+        {
+          "lines": [
+            500,
+            541
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/partner/create_config/process_create_config.rs/500-541.txt",
+          "bytes": 1756,
+          "sha256": "7c38eb316d7f2660d9d49b0d86af1466e4993ab708bfca0d47983effa7607bcc"
+        },
+        {
+          "lines": [
+            676,
+            719
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/partner/create_config/process_create_config.rs/676-719.txt",
+          "bytes": 2470,
+          "sha256": "2ec9ddc0821ab98908f252e1c7e6176935d4092d573dbc1be002bacb15146e01"
+        },
+        {
+          "lines": [
+            815,
+            825
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/partner/create_config/process_create_config.rs/815-825.txt",
+          "bytes": 378,
+          "sha256": "620927b93c4dc7a2010d3c61e0be321cbf052cc9e32ce355b8e66f1b2e86b4b5"
+        }
+      ]
+    },
+    {
+      "source": "programs/dynamic-bonding-curve/src/instructions/initialize_pool/ix_initialize_virtual_pool_with_spl_token.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/instructions/initialize_pool/ix_initialize_virtual_pool_with_spl_token.rs",
+      "git_blob_sha1": "6b0e2629e9225341826350a3e80a188dda46e5bf",
+      "source_sha256": "eb6da5d90632ced3f03bdaa0bebcba9db03971a1968287348a4532658653abe2",
+      "source_bytes": 9292,
+      "excerpts": [
+        {
+          "lines": [
+            270,
+            288
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/initialize_pool/ix_initialize_virtual_pool_with_spl_token.rs/270-288.txt",
+          "bytes": 586,
+          "sha256": "5e0d0d532f62c89dd14a65b2c08c94bb0aafad65807eebb6120a6b01cfde7a62"
+        }
+      ]
+    },
+    {
+      "source": "programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs",
+      "git_blob_sha1": "ad2d48c6d90c908a70311e6f21dd5ee1de233653",
+      "source_sha256": "93fcf24597791a7ab48b7b9aed8d5a8279272ad51ec9f4e02ff0f0e7d91ffb1f",
+      "source_bytes": 47374,
+      "excerpts": [
+        {
+          "lines": [
+            263,
+            313
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs/263-313.txt",
+          "bytes": 2541,
+          "sha256": "976614ab8e702d3e578c7915a914dee92520f5cc8d5b7eb351d6181b559279f5"
+        },
+        {
+          "lines": [
+            338,
+            358
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs/338-358.txt",
+          "bytes": 710,
+          "sha256": "6cfff59d9e9b32486a4c7db13564553df0e956c4e27d025a3004f00256a2b729"
+        },
+        {
+          "lines": [
+            695,
+            801
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs/695-801.txt",
+          "bytes": 3989,
+          "sha256": "1a48faf5a20a679a1da03de7dc6a5c26b97385f624c8a5482a482b3d1aabf31b"
+        },
+        {
+          "lines": [
+            857,
+            871
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs/857-871.txt",
+          "bytes": 569,
+          "sha256": "03bd13b77f5f790c628b3209faad7ec17770765a8af547a3ecaecd68ca51a33b"
+        },
+        {
+          "lines": [
+            953,
+            991
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs/953-991.txt",
+          "bytes": 1865,
+          "sha256": "34e254c166cb672f80244968d1347e13be84283fc583cb6a589053e1ffa2c963"
+        },
+        {
+          "lines": [
+            1122,
+            1168
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs/1122-1168.txt",
+          "bytes": 1849,
+          "sha256": "8dc102c34822e8bb8df7848d1e3699ed0f2a25bcd664330cf57e0049482c23ea"
+        }
+      ]
+    },
+    {
+      "source": "programs/dynamic-bonding-curve/src/state/virtual_pool.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/state/virtual_pool.rs",
+      "git_blob_sha1": "48b7e7a37ea3d7e8ebcc7899713043b9326dea71",
+      "source_sha256": "f1cda3d60eb49690b72db9edf3eb3c469429990b1d76d5d6dfa3c5d599ba57be",
+      "source_bytes": 45477,
+      "excerpts": [
+        {
+          "lines": [
+            251,
+            274
+          ],
+          "local": "source-excerpts/programs/dynamic-bonding-curve/src/state/virtual_pool.rs/251-274.txt",
+          "bytes": 804,
+          "sha256": "36408d288ee8cf7ab4ab5cd641d216a71ae5441f0c77ac08843f487ba03cb149"
+        }
+      ]
+    },
+    {
+      "source": "libs/damm-v2/src/lib.rs",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/libs/damm-v2/src/lib.rs",
+      "git_blob_sha1": "7188651a795554fd7b37d00ae788324633f071e7",
+      "source_sha256": "dbba504e78bf6e91062cc88b31562f5453224b3669dfdc021d8b5e8f87e45e11",
+      "source_bytes": 78,
+      "excerpts": [
+        {
+          "lines": [
+            1,
+            5
+          ],
+          "local": "source-excerpts/libs/damm-v2/src/lib.rs/1-5.txt",
+          "bytes": 78,
+          "sha256": "dbba504e78bf6e91062cc88b31562f5453224b3669dfdc021d8b5e8f87e45e11"
+        }
+      ]
+    },
+    {
+      "source": "license.md",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/license.md",
+      "git_blob_sha1": "f5a6ebe025fe809c646b3047fe18e8a79b668357",
+      "source_sha256": "7c18b1ee4004d443bca671bd8ca63c39914add8e0b29a7b6d0d4244ac0701420",
+      "source_bytes": 4701,
+      "excerpts": [
+        {
+          "lines": [
+            1,
+            54
+          ],
+          "local": "source-excerpts/license.md/1-54.txt",
+          "bytes": 4701,
+          "sha256": "7c18b1ee4004d443bca671bd8ca63c39914add8e0b29a7b6d0d4244ac0701420"
+        }
+      ]
+    }
+  ],
+  "selected_interface_sha256": "95b2d2e200f3540cdee6d311897cac65e82cdae7b0f80dfe3d6b8727b123b879"
+}

@@ -1,7 +1,8 @@
 {
   "name": "@bark/auth",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "API keys: issue, hash at rest, verify in constant time, scope.",
   "type": "module",
   "main": "./dist/src/index.js",

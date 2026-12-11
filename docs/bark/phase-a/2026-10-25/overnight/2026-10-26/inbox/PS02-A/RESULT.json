@@ -1,0 +1,70 @@
+{
+  "packet": "PS02-A",
+  "observed_utc": "2026-10-26T09:43:46.057995+00:00",
+  "received_source_path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/TASK-SUPPLY.md",
+  "received_sha256": "030c5e2e2f22bf3adf5c6375b31e4209e3340eb653570cbb743ffa5c9013e84f",
+  "received": true,
+  "incorporated_as": "N43",
+  "validated_scope": "Independent acceptance of bounded inert legacyinspection only",
+  "candidate": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
+  "independent_review": "d6810e0745bde3a8d68a3c0d495668bbb2b7ba67",
+  "report": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/LEGACY-DRAFT-INSPECTION-REPORT.md",
+  "exact_fixture": {
+    "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-LEGACY-UNICODE-JOURNAL.json",
+    "sha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98",
+    "retained_appearance_json_sha256": "069cc06bae6e49de6177f075b057d862a4dfe5a86465ac6bc8b653af00b15a23",
+    "body_hash_scope": "UTF8 JSON.stringify-equivalent retainedcurveappearance, no trailingnewline",
+    "log_sha256": "2e5127eea7cd91b0b3025969a1243888eee2938ba337e5bacfa7f93c123bafd4",
+    "manifest_sha256": "b734add26c8a3a10845e65fd52080d6d393b53f47cc6bc44fa7705e3bd7fb6d9"
+  },
+  "preview_evidence": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/normal-evidence-correction/full-regression/previews/derived-persisted-direct.png",
+      "sha256": "e183a4c3d4b9d5720d984ba14d8c1cde661921a77472ce681a896e799fcae6f8",
+      "provenance": "SEPARATELY_DERIVED_ACTUAL_PERSISTED_DIRECT"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/normal-evidence-correction/full-regression/previews/exact-curve-desktop.png",
+      "sha256": "7edfca9d137ee3a91d5a0d02b1dda1a723b14cfaed54e06296a65d1b7822be0c",
+      "provenance": "EXACT_INDEPENDENT_CURVE_PERSISTED"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/normal-evidence-correction/full-regression/previews/exact-curve-mobile.png",
+      "sha256": "6ad9613a3ab5ae921d8074be9cc3536feec016890692cbc128b94ae9a0e07cf5",
+      "provenance": "EXACT_INDEPENDENT_CURVE_PERSISTED"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/normal-evidence-correction/full-regression/previews/exact-curve-narrow.png",
+      "sha256": "c43595c06c908ed5856aa90d578e6777182317c31a660e6e27e73d1aca25cc6d",
+      "provenance": "EXACT_INDEPENDENT_CURVE_PERSISTED"
+    }
+  ],
+  "checks": {
+    "node": 48,
+    "focused_freshness_browser": 4,
+    "readonly_browser": 6,
+    "normal_draft_browser": 15,
+    "standard_legacy_load_http": 409,
+    "exact_retry_http": 200,
+    "inspection_journal_writes": 0,
+    "editor_preview_normal_metadata_mutation": false
+  },
+  "limitation": "Readonlyonly; no repair/standardimport/editorload. Normalwriteactivity invalidatesinspectionuntilsame-directoryreopen. Localreceiptnotauthagainstfullyforgedfirstresponse.",
+  "original_deadline_utc": "2026-10-26T11:43:19Z",
+  "new_spend_authorized": 0,
+  "stage_activation": false,
+  "combined_runtime_at_component_acceptance": "Pending finalN45sourcepins and source/navigationreview; N43componentacceptance separate",
+  "combined_runtime_acceptance": {
+    "candidate": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+    "review": "93ba11a68e73b84f0f66e4f24980cda2433f140f",
+    "scope": "Entrypoint/history/navigation/cleanup only"
+  },
+  "other_current_work_at_component_receipt": "N46boundedwalletsameactorresponseproof underoriginalwindow",
+  "current_continuation_state": "N43\u2013N47 accepted finite scopes; rootresponseassembly65837b/review9674ee accepted; readyfrontierclosedafterdocumentedchecks",
+  "latest_runtime_acceptance": {
+    "candidate": "65837b4146bc4b86f1200533773342be79478497",
+    "review": "9674ee34c71d1e776fc3e88eb1e65a5a70890c53",
+    "scope": "12entrypoints+9selectedresponsefiles/history/navigation/cleanup only"
+  },
+  "continuation_checkpoint": "../../CONTINUATION-EXECUTION-CHECKPOINT.json"
+}

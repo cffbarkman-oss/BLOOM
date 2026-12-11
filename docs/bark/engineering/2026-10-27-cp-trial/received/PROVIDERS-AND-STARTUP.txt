@@ -1,0 +1,43 @@
+CLAUDE CODE PREPARATION
+
+Roles:
+- Read-only independent review first: fresh context, frozen diff and sufficient dependencies/criteria; no author rationale initially where practical. Findings require file/line, severity, reproduction and requirement impact. Different model family is useful diversity, not security certification.
+- Implementation second: one unowned feature within the launchpad, no overlap with current chart/order/integrator leases.
+- Frontend: only approved design references, actual browser screenshots and interaction evidence; no unapproved aesthetic redesign or generated mockups replacing implementation.
+- Debug/security: bounded reproductions and permission analysis on fixtures. No production scanning, credential inspection or specialist-security signoff claims.
+
+Minimal dispatch proposal:
+Use existing official Claude CLI as a subprocess owned by WORKING's future admitted adapter; no additional SDK initially. CLI supports noninteractive prompt and structured output. Persist exact session ID rather than ambiguous "continue latest". Agent SDK remains an option when measured callback/stream-control needs justify its dependency and auth requirements.
+References: https://code.claude.com/docs/en/headless
+https://code.claude.com/docs/en/agent-sdk/overview
+
+Before any command below: WORKING authorizes the trial; provision a separate controlled runtime with vetted instructions, source snapshot read-only, result directory outside snapshot, explicit approved model, no inherited plugins/hooks/MCP/unrelated home. Verify pinned installed CLI accepts flags, effective tool inventory and no paid fallback. Do not install or log in now.
+For the first read-only review, coordinator supplies /task/TASK.json, /task/PROMPT.txt and source under /task/source; captures output under /results. The exact future invocation template is:
+  cd /task
+  claude --bare -p --model "$APPROVED_CLAUDE_MODEL" --tools "Read,Glob,Grep" --permission-mode dontAsk --strict-mcp-config --mcp-config '{"mcpServers":{}}' --disallowedTools 'mcp__*' --output-format json < /task/PROMPT.txt > /results/provider-result.json
+APPROVED_CLAUDE_MODEL must be resolved by WORKING before dispatch; empty/unapproved value blocks launch. This is a proposed recipe, NOT executed/validated locally. Bare mode changes discovery; explicitly include the approved instruction capsule in PROMPT.txt. Managed policy still needs inspection. Do not rely on allowedTools alone as a tool whitelist. No Bash/Edit/Write/agent tools in review. Confirm actual tool inventory, including connectors and managed settings.
+CLI reference: https://code.claude.com/docs/en/cli-reference
+
+In implementation trials, WORKING reserves a clean base and restricts writable paths through runtime policy; do not simply add unrestricted Bash. Permit only needed edit tools and coordinator-mediated test commands. Test commands execute code and therefore run separately with no secrets/network. Unknown permissions deny, not auto-approve. Provider process cancellation does not itself prove all child tools stopped; reconcile process tree and filesystem before recovery.
+Hooks may provide telemetry and reject invalid tool calls, but are defense in depth, not the filesystem boundary. PreToolUse does not cover all implicit context inclusion, and post-write hooks cannot prevent a write. No hook auto-accepts, auto-merges or expands permissions.
+https://code.claude.com/docs/en/hooks
+https://code.claude.com/docs/en/permissions
+
+Authentication/cost:
+Use only a verified permitted existing account route. Availability and allowance are unverified. The SDK documentation describes API-key setup and restrictions on offering claude.ai login/rate limits through third-party products. Do not assume an existing Claude subscription licenses this proposed SDK use, nor introduce API charges. If no permitted existing route is available, return the exact activation dependency. Client cost estimates and cumulative resumed-session totals must not be reported as actual bills or double-counted.
+
+GROK BOT PREPARATION
+
+Initial role: public-source technical research, competitor observations, open-source discovery and source-rights evidence. Deliver facts with direct primary-source links/date, uncertainty, version/license evidence and a bounded recommendation. Discovery does not authorize download/install/execution or admission of third-party code.
+
+Critical boundary: all Bots on an account share files, logins and the cloud computer; different screens/Bots/folders are not isolation. Do not place Bark code, private designs, tokens or private GitHub access there. Do not access unrelated existing experiments or enable local computer access. A prompt saying "do not read" is not a sandbox. If that account already exposes unrelated private resources, Stage B waits for an approved safe environment/account arrangement; no new account or paid plan is authorized now.
+https://docs.x.ai/grok-bot/computer-and-apps
+
+Supported UI handoff: open the intended Bot in the sidebar, paste public-only prompt and attach the public task capsule. Ask for a report and structured source table as attachments. Transcript tool activity and returned files provide evidence. Do not use public @bot-on-X dispatch for private tasks; no groups, routines or autonomous cross-Bot management.
+https://docs.x.ai/grok-bot/chat-and-collaboration
+https://docs.x.ai/grok-bot/files-and-results
+
+Unattended dispatch: NOT ESTABLISHED from the reviewed official Bot documentation. A public xAI inference API is not a Bot-control API. Do not build an unofficial bridge or promise automatic receipt polling. A future approved coordinator-operated UI path could remove owner copy/paste but needs observed UI support, session/result identity and duplicate-delivery testing. Until then this lane is not an unattended engineering dependency. No unsupported capability is a reason to slow Codex.
+Later coding requires an independently enforceable private environment, scoped data access, same ownership contract and all write gates. Current shared-account Bot setup does not qualify.
+
+Exact future prompts are in CLAUDE-START.txt and GROK-START.txt. Neither may be pasted into a live agent now.

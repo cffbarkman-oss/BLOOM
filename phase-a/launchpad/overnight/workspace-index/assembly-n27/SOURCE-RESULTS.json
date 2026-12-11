@@ -1,0 +1,12 @@
+{
+  "status": "SOURCE_INTEGRITY_VERIFIED_NOT_ACCEPTANCE",
+  "manifest": "RUNTIME-ASSEMBLY-N27.json",
+  "originalSources": 18,
+  "runtimeFiles": 12,
+  "changedCandidate": {
+    "task": "N27",
+    "commit": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+    "path": "phase-a/launchpad/overnight/interface/server.mjs"
+  },
+  "independentAcceptance": "PENDING N27, N28 AND CURRENT ASSEMBLY REVIEW; no old acceptance extended"
+}

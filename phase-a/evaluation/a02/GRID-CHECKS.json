@@ -1,0 +1,46 @@
+{
+  "kind": "actual-grid-local-checks",
+  "start_utc": "2026-10-25T19:41:24.610592+00:00",
+  "end_utc": "2026-10-25T19:41:26.528894+00:00",
+  "elapsed_seconds": 1.918304,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/a02/prepare-grid-package.py",
+        "--root",
+        "phase-a/evaluation/a02/.grid-package-review",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.080599,
+      "stdout_sha256": "48d9d9ae4b7702cd05d017916fec17c2ac0181fe6c133b1c89e88d91f259178f"
+    },
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/grid-runtime.mjs",
+        "phase-a/evaluation/a02/.grid-package-review",
+        "phase-a/evaluation/a02/.package-review",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/src/kernel.ts",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.836933,
+      "stdout_sha256": "a28a35b25cf98f4de48f6470297593d413ef8cfa55c7a99bfca1c5db25b8febf"
+    }
+  ],
+  "early_failed_harness_runs": 4,
+  "rework_categories": [
+    "pointer transition geometry race",
+    "Enter event text field",
+    "embedded SVG data classified as external"
+  ],
+  "fixture_self_review": "identity/account/layout now committed atomically; no observed mismatched DOM labels in exercised transitions",
+  "coordinator_review": "exact267 file hashes/version/license/script summaries accepted before execution; direct pinned esbuild only; no npm hooks",
+  "new_spend_usd": 0,
+  "upstream_app_startup": false,
+  "npm_or_system_install": false,
+  "tokens_provider_cost_model_effort_fast": "not observable",
+  "art_previews_changed": false
+}

@@ -1,0 +1,12 @@
+✔ unchanged accepted origin/context/route validators construct exact read-only selectors only (4.602234ms)
+✔ missing/unknown/stale/malformed project selectors cannot obtain an active handoff (0.8412ms)
+✔ external/credentials/path/query/deceptive/altered target data cannot choose a destination (1.624945ms)
+✔ reviewed harness setter is disconnected by default, GET-only and validates every explicit handle (68.670406ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 210.770089

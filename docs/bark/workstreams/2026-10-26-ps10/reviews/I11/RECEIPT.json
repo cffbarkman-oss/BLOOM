@@ -1,0 +1,179 @@
+{
+  "task": "PS10-I11",
+  "candidate": "a0bb766c805b749a0009de01af3f5c4343710616",
+  "savedEvidence": "29f6bf9e7902106e549c74eaff45ca00a5aa254c",
+  "verdict": "ACCEPTED_FINITE_LOCAL_COMPOSITION",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-27T17:09:01.827254196Z",
+  "acceptanceStopUtc": "2026-10-27T17:14:43.019356+00:00",
+  "checks": {
+    "command": "TMPDIR=/workspace/BARK-review-i07-temp node phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs --commit a0bb766c805b749a0009de01af3f5c4343710616 --boundary pending-support --output /workspace/BARK-review-i11-runtime --chart-bundle /workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js",
+    "exactSourcePins": 128,
+    "nodeTestsPass": 25,
+    "P17SourceChecker": "PASS",
+    "browserGroupsPass": 4,
+    "browserSourcePins": 16,
+    "studioHistoryTestsPass": 61,
+    "independentControlsPass": 10,
+    "allSavedStageHashesAnd128SourcePinsGitVerified": true,
+    "pngsDirectlyInspected": 1,
+    "downloads": 1,
+    "freshPngAndDownloadByteEqualSaved": true,
+    "allPriorManifestFilesUnchanged": 22,
+    "studioRuntimeSources": 2,
+    "studioVerificationSources": 9
+  },
+  "independentControlCommand": "TMPDIR=/workspace/BARK-review-i07-temp node docs/bark/workstreams/2026-10-26-ps10/reviews/I11/i11-controls.mjs /workspace/BARK-review-i11-a0 /workspace/BARK-review-i11-results/independent-fixed /workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js",
+  "initialOwnControlAttempt": {
+    "status": "FAIL_REVIEW_DIAGNOSTIC_ASSERTION",
+    "completedControls": 8,
+    "actualDriverGateRejected": true,
+    "preserved": true,
+    "correction": "Expected diagnostic string only; no product change"
+  },
+  "sourceWorktreeClean": true,
+  "limits": [
+    "Selected source inventory, not full transitive closure.",
+    "No exact retry or Reset exercised by I11; accepted component controls explicitly reused.",
+    "One desktop image plus separate390 browser state test; prior component mobile visual scope reused.",
+    "No full-WCAG/native/security-specialist/production/financial or hosted-CI qualification.",
+    "No merge, model/provider call, install, agent, implementation edit or configuration change. Effective model/effort/speed unobservable."
+  ],
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/REVIEW.md",
+      "sha256": "160b46811624379643aaa5163fe4bb4327c399a345f8a48304f1e9f3ccea5744",
+      "bytes": 5097
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/SOURCE-ARTIFACT-AUDIT.json",
+      "sha256": "afcbed11d8afeacc0c3ce6dd16f5021e138b8d1eb2bc997862a62c826bf0dc36",
+      "bytes": 2766
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/i11-controls.initial.mjs.txt",
+      "sha256": "90d3d5338d747d1df58a31df5212d5bc4348aeb48ea63683a57907724a15c053",
+      "bytes": 4920
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/i11-controls.mjs",
+      "sha256": "4d02c89dc6f517e933136cb467c223c42503535d4b0c8ab41c9312b07b8dea9d",
+      "bytes": 4863
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/independent-fixed/RESULTS.json",
+      "sha256": "2dabb9a361adf8c2800c2aba0c7c264dceafa7127553a4f3d6b6f973d3aa97a0",
+      "bytes": 3053
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/independent-fixed/driver-negative/CHECKS.json",
+      "sha256": "4e8db54459b47a7c6d474f2f3d5b9e19b3362b916b1c508e4ddf2bea56851ad4",
+      "bytes": 22567
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/independent-fixed/wrong-code/CHECKS.json",
+      "sha256": "91e60340c6244cfeb0ab66bebec273c2a1cd3134a5f046897dde55dd8d46469d",
+      "bytes": 10379
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/independent-fixed-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/independent-fixed-stdout.json",
+      "sha256": "2dabb9a361adf8c2800c2aba0c7c264dceafa7127553a4f3d6b6f973d3aa97a0",
+      "bytes": 3053
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/independent-initial/RESULTS.json",
+      "sha256": "9da8559b2627e18ff2a9237b02d5bd370b2b2cb506e1cc7177fdbc9bedf48a8a",
+      "bytes": 2989
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/independent-initial/driver-negative/CHECKS.json",
+      "sha256": "51fa46140c00f1abcfb6ea7b8a700a900dd33a717903b4e064f44996f224f264",
+      "bytes": 22567
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/independent-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/independent-stdout.json",
+      "sha256": "9da8559b2627e18ff2a9237b02d5bd370b2b2cb506e1cc7177fdbc9bedf48a8a",
+      "bytes": 2989
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/CHECKS.json",
+      "sha256": "f8bb3974e5e333833fe21c551819ca24ceea7cdece245cac3168d1b6c0d38085",
+      "bytes": 27804
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/node-stdout.txt",
+      "sha256": "29384c0242e0848126e9c3dd7a37e7433645d96f8946036b5115a2cf251c0be6",
+      "bytes": 2680
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/pending-source-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/pending-source-stdout.txt",
+      "sha256": "767c587ad93264b49f48109f6101ded3af2128c0b7244030be5f3353ca5dce1a",
+      "bytes": 629
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/pending-support/BROWSER-RESULTS.json",
+      "sha256": "de839ddb471d76218f4dc566b7df818ecae122fc4b24f4f49d3d083a848791d5",
+      "bytes": 5186
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/pending-support/desktop-indexed-pending-creator-support.png",
+      "sha256": "9710765db472b8faff0cfcc6b89b7cadb14bb566a31e571ddceff7f7667800ea",
+      "bytes": 197861
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/pending-support/download/Bark-SYNTHETIC-UNSENT-support-draft.json",
+      "sha256": "da1738f67e38878e05697624ef95acb0d5e622abb1d5353af1f6a84a2cc6ca08",
+      "bytes": 3424
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/pending-support-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/pending-support-stdout.txt",
+      "sha256": "54d9ab00e45f19241fb86bdd0d15b596e60528d049f358dfcef07fbc8e9537ad",
+      "bytes": 1209
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/studio-history-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/runtime/studio-history-stdout.txt",
+      "sha256": "b730b6234c6eb9308c39cede998c137b7ea1cad0330b80e56260a29f17127e23",
+      "bytes": 7025
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/wrapper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I11/wrapper-stdout.json",
+      "sha256": "614852d7880a78c63e40db4fa520d43ec0998060d078199dc4e8535de5f527cb",
+      "bytes": 469
+    }
+  ]
+}

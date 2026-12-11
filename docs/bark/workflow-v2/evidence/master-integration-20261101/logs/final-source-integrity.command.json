@@ -1,0 +1,36 @@
+{
+  "name": "final-source-integrity",
+  "command": [
+    "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/verify_integrity.py",
+    "after"
+  ],
+  "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+  "environment": {
+    "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_CONFIG_SYSTEM": "/dev/null",
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_NO_REPLACE_OBJECTS": "1",
+    "GIT_OPTIONAL_LOCKS": "0",
+    "GIT_CONFIG_COUNT": "2",
+    "GIT_CONFIG_KEY_0": "core.hooksPath",
+    "GIT_CONFIG_VALUE_0": "/dev/null",
+    "GIT_CONFIG_KEY_1": "core.fsmonitor",
+    "GIT_CONFIG_VALUE_1": "false"
+  },
+  "started_utc": "2026-11-01T20:41:32.489645+00:00",
+  "ended_utc": "2026-11-01T20:41:36.394022+00:00",
+  "exit_code": 0,
+  "stdout": "logs/final-source-integrity.stdout",
+  "stderr": "logs/final-source-integrity.stderr",
+  "stdout_sha256": "bb50656ccb4982ece7ca50651a1cc8743b3f2f28d1ab4b022394a6fc87fcc52c",
+  "stdout_bytes": 5144,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 0
+}

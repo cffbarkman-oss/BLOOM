@@ -1,0 +1,89 @@
+{
+  "scope": "AE01_AE05_CURRENT_CASE_MATRIX_NOT_PILOT_COMPLETION",
+  "asOfUtc": "2026-10-26T19:20:21.501386+00:00",
+  "actual": {
+    "attempt": "AE-T01-native-v1",
+    "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+    "turn": "01a17975-114f-7072-99da-623de339c943",
+    "configuredModel": "gpt-6.1-sol",
+    "configuredEffort": "xhigh",
+    "effectiveSpeed": null,
+    "modelResponsesCompleted": 0,
+    "taskToolActionsObserved": 0,
+    "usage": null,
+    "durationSeconds": 1751.689,
+    "streamErrorEvents": 35,
+    "status": "FAILED_TRANSPORT_SAFELY_STOPPED"
+  },
+  "cases": [
+    {
+      "id": "AE02-local-sdk",
+      "status": "PASS_LOCAL",
+      "evidence": "SDK-RESULTS.txt and corrected Node results",
+      "limit": "Official SDK synthetic transport only; no model inference"
+    },
+    {
+      "id": "AE02-native-tool-boundary",
+      "status": "PASS_NATIVE_COMMAND_ONLY",
+      "evidence": "MINIMAL-ROOT-CANARY-RESULT.json",
+      "limit": "Actual model-tool environment not run because transport denied"
+    },
+    {
+      "id": "AE02-actual-task",
+      "status": "BLOCKED_HOST_TRANSPORT",
+      "evidence": "CONNECT-HOST-STATUS.json",
+      "required": "Supported explicit trusted CLI egress to chatgpt.com:443; model tool network remains off"
+    },
+    {
+      "id": "AE03-local-store",
+      "status": "PASS_LOCAL",
+      "evidence": "STORE-CORRECTED-RESULTS.txt",
+      "limit": "19 isolated state/fault groups; not model recovery or host availability"
+    },
+    {
+      "id": "AE03-first-sql-cancel-order",
+      "status": "FAIL_RETAINED",
+      "evidence": "initial-actual-controller/ and original SQL snapshot",
+      "limit": "Loaded controller lacked SQL cancel before signal; canonical root intent was separately committed"
+    },
+    {
+      "id": "AE03-actual-safe-stop",
+      "status": "PASS_SCOPED_STOP",
+      "evidence": "AE04-SIGNAL-RESULT.json and AE04-RECONCILIATION.json",
+      "limit": "Own processes absent and turn_aborted; no task checkpoint/edit recovery"
+    },
+    {
+      "id": "AE03-corrected-controls",
+      "status": "PASS_LOCAL_ONLY",
+      "evidence": "CONTROL-CORRECTED-RESULTS.txt",
+      "limit": "12 focused controller groups; no second native model request"
+    },
+    {
+      "id": "AE03-real-interruption-resume",
+      "status": "BLOCKED_NOT_RUN",
+      "evidence": "Current runner hard gate and AFTER-STOP-JOURNAL-CHECKPOINT.json",
+      "limit": "Same session preserved/fence2; no checkpoint exists, no lost task edit invented"
+    },
+    {
+      "id": "AE03-disk-emergency-live-worker",
+      "status": "NOT_QUALIFIED",
+      "limit": "Local transactional rollback tested; actual model plus failed storage emergency requires further authorized qualification"
+    },
+    {
+      "id": "AE04-exact-review",
+      "status": "PENDING_INDEPENDENT_REVIEW",
+      "limit": "Root owns exact candidate/integrated review and finding closure; no self-acceptance"
+    },
+    {
+      "id": "AE05-real-successor-progression",
+      "status": "NOT_RUN_BLOCKED_HOST_TRANSPORT",
+      "evidence": "Referenced AE-T02 capsule, exact accepted P04/I02 sources",
+      "limit": "No model continuation/progression demonstrated"
+    },
+    {
+      "id": "AE05-permanent-adoption",
+      "status": "NOT_AUTHORIZED_NOT_RECOMMENDED_YET",
+      "limit": "Retain existing WORKING path until real task/recovery/progression and independent acceptance pass"
+    }
+  ]
+}

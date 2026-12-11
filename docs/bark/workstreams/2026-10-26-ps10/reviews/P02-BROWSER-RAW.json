@@ -1,0 +1,54 @@
+{
+  "scope": "PS10_P02_BROWSER_ES_MODULE_CONTRACT_ONLY",
+  "startedUtc": "2026-10-26T16:44:39.978Z",
+  "observed": {
+    "schema": "BARK_SELECTED_PROJECT_CONTEXT_V1",
+    "match": "MATCHED",
+    "requestRoundTrip": "[\"mock-solana\",\"mock-orchard\"]",
+    "rawFirst": {
+      "time": 1793016000,
+      "open": 2000000,
+      "high": 2000700,
+      "low": 1998300,
+      "close": 1998800,
+      "volume": 300
+    },
+    "chartFirst": {
+      "time": 1793016000,
+      "open": 20000,
+      "high": 20007,
+      "low": 19983,
+      "close": 19988,
+      "volume": 300
+    },
+    "chartScale": 10000,
+    "bookMatch": "UNMATCHED",
+    "bookAsset": "mock-base",
+    "permission": null,
+    "prearm": false,
+    "staleVersionRejected": true,
+    "unknownMatch": "UNKNOWN",
+    "echoBars": null,
+    "standalone": "UNBOUND_STANDALONE",
+    "fingerprint": "e42de488858af67e00fdda4aab3624747fe30fa0357d7f631a10da572cae894f"
+  },
+  "transport": {
+    "requests": [
+      "http://127.0.0.1:42197/",
+      "http://127.0.0.1:42197/context-contract/index.mjs",
+      "http://127.0.0.1:42197/chart-study/data.mjs",
+      "http://127.0.0.1:42197/interface/action-response.mjs",
+      "http://127.0.0.1:42197/context-contract/facts.mjs"
+    ],
+    "blocked": [],
+    "errors": [],
+    "consoleErrors": []
+  },
+  "status": "PASS",
+  "finishedUtc": "2026-10-26T16:44:40.519Z",
+  "cleanup": {
+    "browserClosed": true,
+    "serverClosed": true,
+    "noJournalOpened": true
+  }
+}

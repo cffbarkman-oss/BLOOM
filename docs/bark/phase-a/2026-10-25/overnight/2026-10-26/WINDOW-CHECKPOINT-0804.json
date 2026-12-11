@@ -1,0 +1,59 @@
+{
+  "observed_utc": "2026-10-26T08:04:13.070842+00:00",
+  "source_head": "4a1c43e6053d28e00657662b574288e832174f91",
+  "status": "IN_PROGRESS_NOT_COMPLETION",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "registered_tasks": 41,
+  "accepted_components": 37,
+  "remaining": [
+    {
+      "id": "N03",
+      "state": "in_progress",
+      "candidate": null,
+      "owner": "phase_a_routed_review",
+      "review_finding": null
+    },
+    {
+      "id": "N39",
+      "state": "changes_requested",
+      "candidate": "3521ad8399b23d9b485070c5f04ea0b519b7962f",
+      "owner": "overnight_journal",
+      "review_finding": "P3 active snapshot label remains matching after explicit refresh observes changed/deleted entry; current chart must remain intact, label must reconcile"
+    },
+    {
+      "id": "N40",
+      "state": "needs_review",
+      "candidate": "f78ce23df10af2226e8859ea626394262b197561",
+      "owner": "overnight_interface",
+      "review_finding": "Technical record identifiers moved into expandable details; original imagery retained; independent review pending"
+    },
+    {
+      "id": "N41",
+      "state": "paused_for_owner_review_fix",
+      "candidate": null,
+      "owner": "overnight_journal",
+      "review_finding": null
+    }
+  ],
+  "latest_full_node": {
+    "candidate": "61d4e5a7d9379accf9e54da98e1e22f2c1ddd273",
+    "passed": 418,
+    "files": 55,
+    "receipt": "ROOT-NODE-N39.txt",
+    "later_N40_not_in_that_run": true
+  },
+  "documentation_links": {
+    "files": 44,
+    "checked": 69,
+    "missing": []
+  },
+  "original_phase_a_unchanged": true,
+  "new_spend_authorized": 0,
+  "production": false,
+  "next": [
+    "Close N39 active-snapshot label finding",
+    "Review library manifest and N40 frozen display correction",
+    "Resume and freeze N41 optional fixture assistance after N39 fix",
+    "Run exact current assembly/source and browser evidence after all current changes"
+  ]
+}

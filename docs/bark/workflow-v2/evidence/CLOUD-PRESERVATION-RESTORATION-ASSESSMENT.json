@@ -1,0 +1,118 @@
+{
+  "status": "INDEPENDENT CLOUD PRESERVATION RESTORATION VERIFIED; NO CUTOVER",
+  "pinned_export_commit": "6718032159bb00547d43d1223a2b5a1bc5f9e800",
+  "branch": "migration/preservation-2026-10-28-working",
+  "repository": "cffbarkman-oss/BLOOM",
+  "transport_files_verified": 177,
+  "parts_verified": 165,
+  "artifacts": [
+    {
+      "name": "bark-all-local-history.bundle",
+      "bytes": 70312500,
+      "sha256": "2ab4414ddd7c225099c4ed148bed8d6f66492e3e342ec7c196914f202b4b9755"
+    },
+    {
+      "name": "bark-preserved-state.tar.gz",
+      "bytes": 46622387,
+      "sha256": "4b00d0b3aab265cfd2df365ec3dfbb75132a4022c355f11ab2e2300bcf7849ac"
+    }
+  ],
+  "restoration": {
+    "status": "PASS",
+    "pinned_preservation_commit": "6718032159bb00547d43d1223a2b5a1bc5f9e800",
+    "refs_verified": 199,
+    "required_commits_verified": 1275,
+    "git_objects_verified": 17635,
+    "formerly_missing_commits": [
+      {
+        "sha": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+        "type": "commit",
+        "bytes": 301,
+        "original_hash_verified": true
+      },
+      {
+        "sha": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+        "type": "commit",
+        "bytes": 303,
+        "original_hash_verified": true
+      },
+      {
+        "sha": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+        "type": "commit",
+        "bytes": 287,
+        "original_hash_verified": true
+      },
+      {
+        "sha": "f124407bd1107c58ee6906f845696759caa0aa5b",
+        "type": "commit",
+        "bytes": 313,
+        "original_hash_verified": true
+      },
+      {
+        "sha": "f146e762b055060d67b863a062251b2facd32ad5",
+        "type": "commit",
+        "bytes": 299,
+        "original_hash_verified": true
+      }
+    ],
+    "original_shallow_boundary_preserved": true,
+    "replacement_objects_disabled": true,
+    "backup": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/cloud-preservation-6718032159bb/restored-history.git",
+    "original_worktree_or_refs_changed": false,
+    "tasks_started": false,
+    "authority_transferred": false
+  },
+  "snapshots": {
+    "status": "PASS",
+    "snapshots_verified": 112,
+    "file_observations": 295466,
+    "unique_git_blobs_verified": 5151,
+    "unique_cas_objects_verified": 685,
+    "sqlite_read_only_comparisons": [
+      {
+        "backup": "sqlite/source-runtime.sqlite",
+        "generation_reported": 2,
+        "logical_dump_sha256": "9044de712b0d0439fa4a3740e409b55598123b15db3fcfb82614b96460e56241",
+        "logical_contents_equal": true
+      },
+      {
+        "backup": "sqlite/transfer-backup.sqlite",
+        "generation_reported": 2,
+        "logical_dump_sha256": "9044de712b0d0439fa4a3740e409b55598123b15db3fcfb82614b96460e56241",
+        "logical_contents_equal": true
+      }
+    ],
+    "controller_initialized": false,
+    "source_materialized_or_executed": false,
+    "authority_transferred": false
+  },
+  "remote_supplement": {
+    "heads": 9,
+    "overlay_files": 205,
+    "original_modes_verified": "100644 for all205files",
+    "full_reachable_objects": 14131,
+    "source": "Existing nonshallow Mac verification clone; all9tips already in verified Mac repository-3.bundle",
+    "detail": "evidence/cloud-recovery/OPERATOR-REMOTE-SUPPLEMENT-VERIFICATION.json"
+  },
+  "source_checks": {
+    "original_checker": "SOURCE_INTEGRITY_VERIFIED_NOT_ACCEPTANCE",
+    "original_checker_unchanged": true,
+    "workspace_contracts": {
+      "passed": 10,
+      "failed": 0,
+      "cache_used": "Only94originalobjects from pinned16078bytepack, not full cloudbundle"
+    },
+    "new_offline_recovery_rejection_tests": 4,
+    "hosted_CI": "Pending publication/execution of exact newhead"
+  },
+  "remaining": [
+    "Actual destination SDK generation4 journal snapshot/currentwriter evidence; ownerauthorizedpreservationmessage sent to continuation, in progress",
+    "Fresh externalwriter/automationquiescence and explicitoldauthorityfence",
+    "Reconcile leases/metadata/quarantinedcandidates before transfer",
+    "Operational CONTROL/workers/DeepSeek and realpilots/independentreview/cutover"
+  ],
+  "limits": "Original cloud history remains shallow at its exact preserved boundary; supplementary Mac history covers the nine named remote heads, not undiscovered/unprovided history. Generation2 source journal is historical and never substitutes for destination generation4.",
+  "tasks_replayed": false,
+  "source_controller_initialized": false,
+  "authority_transferred": false
+}

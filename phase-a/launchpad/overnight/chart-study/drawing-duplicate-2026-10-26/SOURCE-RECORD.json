@@ -1,0 +1,43 @@
+{
+  "task": "N36",
+  "base": "acd734899c6a55a9db44544e804a5adce0eed988",
+  "scope": "CH14 drawing duplication only; no schema or limit changes",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "840e2075085754a5493c69a7c1189a658d3c3d166cccd4d9531f3c13173e313e"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md",
+      "sha256": "040ead734bc5f2f6b399ea6d6d3b7542647d38d513761b91179fd5bc1ba285ad"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "f1ad426b11f8e592e68378f1e68acfa550280cc42024ce1bb17f86a097e417bd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "7e208a261579cfca062cb2272e66dd93fc3236579bb29ac8883b255eeb7ee9fa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "99b6f4d0edc9c18def47453755b43582ed76954d92efd56f1fddcb1e36571907"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "42d88959c8098a700afd4eb98da15745b87c03bd1bc7b2744dacdfa1611a2db4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "3b196888d45eccf25f17dfbd8bef96291eda49b5afbeb3235f651797dfe4706e"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    }
+  ]
+}

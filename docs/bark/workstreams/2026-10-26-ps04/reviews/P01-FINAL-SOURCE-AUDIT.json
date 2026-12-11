@@ -1,0 +1,14 @@
+{
+  "candidate": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+  "status": "PASS",
+  "runtime": 9,
+  "unchangedReuse": 9,
+  "historicalModifiedSources": 4,
+  "originalArtifactsAtFrozenGit": 40,
+  "originalArtifactsStillCurrent": 38,
+  "explicitSupersededSources": [
+    "phase-a/launchpad/overnight/chart-study/device-source.test.mjs",
+    "phase-a/launchpad/overnight/chart-study/device-workspace.js"
+  ],
+  "newCorrectionArtifacts": 15
+}

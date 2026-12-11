@@ -1,0 +1,1 @@
+{"exit_code": 0, "command": ["/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_bark_*.py", "-v"], "scope": "No real credentials/provider/GitHub; only disposablecrypto/fakeHTTP and ownedtemporarynonAIprocess"}

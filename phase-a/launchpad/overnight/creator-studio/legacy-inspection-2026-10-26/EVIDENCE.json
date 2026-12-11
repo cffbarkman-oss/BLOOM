@@ -1,0 +1,128 @@
+{
+  "task": "N43/PS02-A",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": {
+    "nodeTestsFinalRuntime": 44,
+    "focusedBrowserGroupsFinalRuntime": 6,
+    "captures": 4,
+    "earlierExistingBrowserRegressionGroups": {
+      "draft": 15,
+      "import": 11,
+      "assistance": 8
+    }
+  },
+  "regressionTimingAndScope": "Original existing checks and imports; output location only changed. Campaign completed before the final new-inspector-only focus refinement; final focused browser/unit results cover the current inspector. No shared legacy behavior changed afterward.",
+  "independentFixtureSha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98",
+  "retainedCurveAppearanceJsonSha256": "069cc06bae6e49de6177f075b057d862a4dfe5a86465ac6bc8b653af00b15a23",
+  "serverSha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d",
+  "commands": [
+    "node --test phase-a/launchpad/overnight/creator-studio/*.test.mjs phase-a/launchpad/overnight/creator-studio/{draft-admission,assistance-integration,legacy-inspection}-2026-10-26/*.test.mjs",
+    "node phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/browser-check.mjs"
+  ],
+  "files": [
+    {
+      "path": "BROWSER-RESULTS.json",
+      "sha256": "9583faf80cbe28c1213b950b7d71828ab20c040629f35a0e241de1d91745ea05"
+    },
+    {
+      "path": "DERIVED-DIRECT-PROVENANCE.json",
+      "sha256": "dc9f5a517a904622897b976e637762a7e73fa9385d2fe984ab642d0f92c66e2e"
+    },
+    {
+      "path": "INTEGRATION.json",
+      "sha256": "e42aef1f4540f03286b08debe52c96e55481158647d07c4a9b1147a975e875b0"
+    },
+    {
+      "path": "README.md",
+      "sha256": "d2144bbb0fc9e05ed5142dcae1d9c2f231eda8afdfad323599e4cf2f8927cde1"
+    },
+    {
+      "path": "REGRESSION-RUNNERS.json",
+      "sha256": "e380cbff1436d81923d892b77346131d84cae4ee8d719b39dd80c79d15f9a70d"
+    },
+    {
+      "path": "SOURCE-RECORD.json",
+      "sha256": "77ee9c1427602136b24ffd3fbddd5e8122efcc1f6928ac896792d6d0b25cc424"
+    },
+    {
+      "path": "UNIT-RESULTS.txt",
+      "sha256": "aed30c7a38eac74dcceff57b7fd9a4e7341659523601ce542cc8bb64e50c3565"
+    },
+    {
+      "path": "browser-check.mjs",
+      "sha256": "baa0d79e8b5c5f9c5f36ffd091520e92e605e2414354385d56052593ad651a7e"
+    },
+    {
+      "path": "inspection.test.mjs",
+      "sha256": "b08a39f96309468c3c4eff5e9799be019e902bc725f191a62e1fe25f60e81fa8"
+    },
+    {
+      "path": "previews/derived-persisted-direct.png",
+      "sha256": "e183a4c3d4b9d5720d984ba14d8c1cde661921a77472ce681a896e799fcae6f8"
+    },
+    {
+      "path": "previews/exact-curve-desktop.png",
+      "sha256": "7edfca9d137ee3a91d5a0d02b1dda1a723b14cfaed54e06296a65d1b7822be0c"
+    },
+    {
+      "path": "previews/exact-curve-mobile.png",
+      "sha256": "6ad9613a3ab5ae921d8074be9cc3536feec016890692cbc128b94ae9a0e07cf5"
+    },
+    {
+      "path": "previews/exact-curve-narrow.png",
+      "sha256": "c43595c06c908ed5856aa90d578e6777182317c31a660e6e27e73d1aca25cc6d"
+    },
+    {
+      "path": "regression-assistance/BROWSER-RESULTS.json",
+      "sha256": "dd6dbab3d8a7e752961b5668ddf96ed449cd8cfe5a243ab5958db3ec227839d9"
+    },
+    {
+      "path": "regression-assistance/previews/desktop.png",
+      "sha256": "6501506a45122cae9aad7b8414c71e57c796e034f3080a0b66fb37c8bb76f2e7"
+    },
+    {
+      "path": "regression-assistance/previews/mobile.png",
+      "sha256": "ca8051df9959ad5f8d72f09e5d980bfe6054898a1a70ed572356e10a9bf42166"
+    },
+    {
+      "path": "regression-assistance/previews/narrow.png",
+      "sha256": "213978940ca1801c9ffc5c9014ac6eb1dced32c2f6c5fba180a1ccf7df58cbaf"
+    },
+    {
+      "path": "regression-draft/draft-evidence/BROWSER-RESULTS.json",
+      "sha256": "498f111a95be876c0dc38c2ca5d2e629c8422ba68c8483a6494cb77bc370f783"
+    },
+    {
+      "path": "regression-draft/draft-evidence/desktop-unsaved-versus-saved.png",
+      "sha256": "eb823434d90a3e194fa738900ab95a78c60b15d47ba58affc11c70acd9ffc1c0"
+    },
+    {
+      "path": "regression-draft/draft-evidence/mobile-loaded-draft.png",
+      "sha256": "570f1b4dac323ea56d6121fc23b53f5d2d3cb45e9e006632644a9fc6d88fe4ca"
+    },
+    {
+      "path": "regression-draft/draft-evidence/mobile-unsaved-draft.png",
+      "sha256": "cf832b7a8109ea9408aff03566c76023f0afa4101b6473b2554dba8a6c1e0492"
+    },
+    {
+      "path": "regression-import/import-evidence/BROWSER-RESULTS.json",
+      "sha256": "a124215a0e858d70c59fa389a7266573c7f61fa44f51c29b1f4575def5a2f380"
+    },
+    {
+      "path": "regression-import/import-evidence/desktop-inspected-import.png",
+      "sha256": "e5970bda70c1bc00b71dca442a2b26f0d5022ea795f443c096185d323ab4891a"
+    },
+    {
+      "path": "regression-import/import-evidence/mobile-import-review.png",
+      "sha256": "8312530a4b3a4cde41460bcd6c0f94ecc60229e6719229625579ba9ec6678abd"
+    },
+    {
+      "path": "regression-import/import-evidence/narrow-import-review.png",
+      "sha256": "6417c23a60e8178f544229f1c2907dc975e9f4deffc9b7e8c74bcd584b69a084"
+    },
+    {
+      "path": "source.test.mjs",
+      "sha256": "9a2d15c787353a8e24a7be7b190d3c03c7d5d901991b8dfa9de082ceaf1ce740"
+    }
+  ]
+}

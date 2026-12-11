@@ -1,0 +1,18 @@
+{
+  "verdict": "PASS_CONTROL_REPORT_AND_88_REFERENCED_ARTIFACTS_PRESERVED",
+  "report_sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+  "report_bytes": 69309,
+  "artifact_count": 88,
+  "artifact_bytes": 2399927,
+  "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287",
+  "destination": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/task001-review-c86b277a3287",
+  "component_accepted": false,
+  "task_verdict": "NEEDS_CORRECTION",
+  "native_process_exit": {
+    "utc": "2026-11-01T19:35:14.670766+00:00",
+    "process_exit": 0,
+    "implementation_acceptance": "NOT_INFERRED_FROM_EXIT",
+    "V2_active": false
+  },
+  "V2_active": false
+}

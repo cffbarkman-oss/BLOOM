@@ -1,0 +1,16 @@
+{
+  "reviewer": "Independent migration verifier /root/history_verification",
+  "subject": "Revised direct HTTPS DeepSeek connection helper",
+  "verdict": "PASS_FOR_LOCAL_KEY_ENTRY",
+  "no_paid_call_by_reviewer": true,
+  "enforcement": [
+    "No agent or subprocess exists",
+    "Fixed official HTTPS endpoint with normal certificate verification",
+    "No tools; tool_choice=none",
+    "No proxies or redirects",
+    "Hidden-input echo fallback raises an error",
+    "Unique 0600 attempt receipts; no request headers, key or raw response/reasoning retained",
+    "Native CLI authentication and V2 activation explicitly remain pending"
+  ],
+  "local_helper_sha256": "72a710dec7618bf5634d0a699c407949a973d96457a08204c08ac4ef81761e9b"
+}

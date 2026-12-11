@@ -1,0 +1,35 @@
+# BARK — ORIGINAL T3 CODE WORKFLOW REQUIREMENT
+
+I want to clarify and reaffirm the original Bark engineering vision.
+
+The permanent implementation workflow should operate through actual WORKING implementer conversations inside T3 Code, across HP and netcup.
+
+PROMPTS prepares and coordinates assignments. CONTROL verifies admission, technical execution, reviews and integration.
+
+I want to be able to open each WORKING conversation inside T3 Code and see its actual implementation progress, communicate with it where appropriate and inspect its completed work.
+
+The current owner-operated standalone Terminal launchers are temporary qualification and bootstrap mechanisms. They must not silently become the permanent development workflow.
+
+## Required assessment
+
+Compare:
+
+1. Native T3 Code implementation conversations.
+2. Existing restricted standalone Codex and Claude Code execution.
+3. T3-integrated restricted execution that preserves actual implementation visibility and interaction.
+
+Identify what T3 Code actually supports, what we have verified, what remains unverified and which existing mechanisms can be reused.
+
+Coordinate directly with CONTROL.
+
+Assess how AUT-1 through AUT-8 should support the intended T3 Code workflow rather than automate an unintended separate development system.
+
+Preserve all existing engineering knowledge, specifications, reviews, qualifications and implementation artifacts.
+
+Do not initiate another comprehensive workflow redesign or make this assessment a prerequisite for the current corrections.
+
+Record this as a permanent owner requirement.
+
+HP remains our primary engineering headquarters, with netcup supplying additional implementation capacity. No additional server purchase.
+
+Prioritize high-quality engineering output, direct T3 Code visibility and minimal manual owner intervention.

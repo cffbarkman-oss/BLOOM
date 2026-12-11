@@ -1,0 +1,768 @@
+{
+  "CONTROL_transfer": false,
+  "V2_active": false,
+  "finite_integration_status": "Merged & Verified",
+  "github_signature_verified": true,
+  "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+  "hold_release": {
+    "proposal": "HOLD-RELEASE-CANDIDATE.json",
+    "scope": "Only the original and recovery PR24 additional merge critical window; existing old-WORKING/SDK/feature pauses and all other permissions remain.",
+    "source_holds_retained": true,
+    "status": "PREPARED_NOT_RELEASED"
+  },
+  "inputs": {
+    "independent_local": {
+      "bytes": 6716,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-local/REPORT.json",
+      "record": {
+        "interpretation": [
+          "Exact original admission/failure bytes remain. New admission is bound to seven exact originals, reviewed R4 source, request, proof and qualification. No other PR24 attempt record exists.",
+          "New STARTED records six checked premerge checks and approved sole App rule exception after successful initial/final policy preflight. Canonical hold digest matches and owner admission occurred inside its allowed window.",
+          "PUT-RESULT records merged=true and fade54570607e39a082b0918035d632498906709; COMPLETE agrees and records exactly one merge PUT.",
+          "At the verified adapter source, COMPLETE is created only after checking actual merged-commit SHA/tree/ordered parents, merged PR identity/App actor/closed state, integration ref and unchanged main. This is source-backed local completion evidence, not this reviewer independently querying GitHub.",
+          "COMPLETE explicitly leaves merged-head CI pending and writer hold unreleased; earlier PR-head CI cannot establish postmerge CI."
+        ],
+        "local_result": {
+          "V2_active": false,
+          "admitted_utc": "2026-11-08T02:20:37.004065+00:00",
+          "expected_ordered_parents": [
+            "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+            "f7cedc2fede5ad98fbd77130b1391348a19f5665"
+          ],
+          "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+          "human_review_id": 5815929826,
+          "main_expected": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+          "merge_commit": "fade54570607e39a082b0918035d632498906709",
+          "original_merge_PUTs": 0,
+          "original_operation": "pr24-reviewed-source-merge-20261108",
+          "previous_base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "recovery_merge_PUTs": 1,
+          "recovery_operation": "pr24-timezone-reconciled-merge-20261108",
+          "tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+          "writer_hold_released": false
+        },
+        "not_performed": [
+          "network read",
+          "authentication/key access",
+          "merge/retry",
+          "protected-record rewrite",
+          "hold release",
+          "CI claim",
+          "canonical changes"
+        ],
+        "observed_utc": "2026-11-08T02:24:15.689487+00:00",
+        "remaining_verification": [
+          "Independently read live GitHub commit/ordered parents/tree, PR closed/merged actor, integration ref at fade5457 and unchanged main, preserving those raw nonsecret responses.",
+          "Observe actual direct push CI executing the merged fade5457 commit; verify required jobs/checks successful at that exact checkout and distinguish other PR-head/synthetic runs.",
+          "After current refs and required postmerge checks agree, record explicit release of only the PR24 added hold, accounting for both retained original-operation hold and recovery hold. Preserve old WORKING/SDK/feature pauses and broader activation gates.",
+          "Reconcile canonical PR24 outcome/evidence and current acceptance narrowly after verification; do not infer thirteen-worker readiness, global CONTROL transfer or V2 activation."
+        ],
+        "schema": "BARK_PR24_R4_POSTMERGE_LOCAL_INDEPENDENT_REVIEW_V1",
+        "source_pins_verified": {
+          "adapter": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-r4-20261108/ref_fence_adapter.py",
+            "sha256": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698"
+          },
+          "bark_control_merge": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_merge.py",
+            "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+          },
+          "entry": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-r4-20261108/owner_entry.py",
+            "sha256": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548"
+          },
+          "recovery_entry": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-r4-20261108/recovery_entry.py",
+            "sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a"
+          },
+          "source_manifest": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-r4-20261108/MANIFEST.json",
+            "sha256": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f"
+          }
+        },
+        "source_records": {
+          "pr24-reviewed-source-merge-20261108.ADMITTED.json": {
+            "bytes": 1090,
+            "sha256": "344cbfb937995645d469d0682c7d4c7edd95bec74b5edc9202033a3971b341fe",
+            "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json",
+            "source_mode": "0o600"
+          },
+          "pr24-reviewed-source-merge-20261108.FAILURE.json": {
+            "bytes": 243,
+            "sha256": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93",
+            "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json",
+            "source_mode": "0o600"
+          },
+          "pr24-timezone-reconciled-merge-20261108.ADMITTED.json": {
+            "bytes": 2201,
+            "sha256": "802cda35ba92370a0f3970f002e57f8b539d258ff836f1a5b98455ed0d9e63cf",
+            "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-timezone-reconciled-merge-20261108.ADMITTED.json",
+            "source_mode": "0o600"
+          },
+          "pr24-timezone-reconciled-merge-20261108.COMPLETE.json": {
+            "bytes": 584,
+            "sha256": "165eca6d98ad6aaa985b81a774c687fa325a53f1d3f35ed3c2398bc01b1aba40",
+            "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-timezone-reconciled-merge-20261108.COMPLETE.json",
+            "source_mode": "0o600"
+          },
+          "pr24-timezone-reconciled-merge-20261108.PUT-RESULT.json": {
+            "bytes": 95,
+            "sha256": "c6e52413026ba8f4c70ab67ec77b4886a0264b27394e73a5d634c6af8891e370",
+            "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-timezone-reconciled-merge-20261108.PUT-RESULT.json",
+            "source_mode": "0o600"
+          },
+          "pr24-timezone-reconciled-merge-20261108.STARTED.json": {
+            "bytes": 926,
+            "sha256": "2292454f4191b79828392252e6856ea01ddd2c154ff3b5a313475cfb9810023c",
+            "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-timezone-reconciled-merge-20261108.STARTED.json",
+            "source_mode": "0o600"
+          }
+        },
+        "verdict": "PASS_SIX_RECORDS_AND_SINGLE_MERGE_SOURCE_CONSISTENT_POSTMERGE_CI_PENDING"
+      },
+      "sha256": "854166278c32fe425ae5756673ab077ce67c74e3f7b6198b142efdc885690b51"
+    },
+    "independent_remote_CI": {
+      "bytes": 18612,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/REPORT.json",
+      "record": {
+        "check_records": 6,
+        "ci_scope_limits": [
+          "Hosted CI is observed for the merged source snapshot; it is not actual worker model/authentication qualification.",
+          "Merged source contains original R3 ref-fence offline tests; the later owner R4 recovery package is separately evidenced and is not represented as hosted by this snapshot.",
+          "No product feature, release, operational CONTROL authority transfer or V2 activation is inferred.",
+          "Pull-request event jobs are recorded but direct-push checkout SHA proof is the basis for merged-head qualification."
+        ],
+        "github_signature_verified": true,
+        "hold": {
+          "old_host_runtime_quiescence_proven": false,
+          "release_conditions": [
+            "Root confirms this independent remote commit/CI proof against its local COMPLETE operation receipt.",
+            "Root verifies no uncertain merge effects remain and preserves the original failed no-PUT attempt plus corrected single-PUT result.",
+            "Root records a distinct merge-window hold release; this releases only the PR24 critical window, not paused development or any legacy writer.",
+            "Any next worker launch, old-writer retirement, access or activation remains governed by its own existing admission/approval rules."
+          ],
+          "released_by_this_review": false,
+          "remain_held_until_root_explicit_closeout": true
+        },
+        "inputs": [
+          {
+            "bytes": 458,
+            "file": "FINAL-INTEGRATION-REF.json",
+            "sha256": "5a569d52cca23e533ba9e4b9384b1efe9464d67ea1319233d8e3861be53fabbb"
+          },
+          {
+            "bytes": 339,
+            "file": "FINAL-MAIN-REF.json",
+            "sha256": "84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344"
+          },
+          {
+            "bytes": 21479,
+            "file": "FINAL-PR24.json",
+            "sha256": "830f657dbf0621893a1077e79c7c75d688c5124f8b38e9e71d2120c5734a9b74"
+          },
+          {
+            "bytes": 475,
+            "file": "FINAL-SOURCE-HEAD-REF.json",
+            "sha256": "3f5703e4923ade9e88b09a1625ae719bceb4736b974dd2b9cb4eee0889f90a71"
+          },
+          {
+            "bytes": 10892,
+            "file": "IMMUTABLE-SOURCE-READBACKS.json",
+            "sha256": "16c91d00673e307b211fbddc983993ca224383d47ba1c6e3289002508b9f3b7d"
+          },
+          {
+            "bytes": 458,
+            "file": "INTEGRATION-REF.json",
+            "sha256": "5a569d52cca23e533ba9e4b9384b1efe9464d67ea1319233d8e3861be53fabbb"
+          },
+          {
+            "bytes": 10968,
+            "file": "JOB-LOG-128601439471.json",
+            "sha256": "65f471b26fc06d59af9a5bcfa37550be5ab688385abaa091daae3fab152354b6"
+          },
+          {
+            "bytes": 82753,
+            "file": "JOB-LOG-128601439631.json",
+            "sha256": "8fad103f794bcd072e5f0fb9ba43e30a2b8f6bb9a5f946bb5d51652b2aa2a168"
+          },
+          {
+            "bytes": 38329,
+            "file": "JOB-LOG-128601439793.json",
+            "sha256": "659889b343eaa59bd83482f2187e7cc0cd1b87ac3e9dccff9d620e0b7c1ae4c5"
+          },
+          {
+            "bytes": 339,
+            "file": "MAIN-REF.json",
+            "sha256": "84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344"
+          },
+          {
+            "bytes": 21519,
+            "file": "MERGE-CHECKS.json",
+            "sha256": "b364c50db64723bea18b8352a58915367c01dc35c08af039df8f48c5f74eb78e"
+          },
+          {
+            "bytes": 7735,
+            "file": "MERGE-COMMIT-IDENTITY.json",
+            "sha256": "2a7352cf1b679154f95627896e1ce05308b89125cb5fe0ba47826571ee9e07c5"
+          },
+          {
+            "bytes": 3124,
+            "file": "MERGE-GIT-COMMIT.json",
+            "sha256": "e295d3be998028879f39a9fac17965206d00747c9c0b96d7070dc4a286149a9a"
+          },
+          {
+            "bytes": 54924,
+            "file": "MERGE-WORKFLOW-RUNS.json",
+            "sha256": "9d31fd8898911720d71a9188006c7e862a2d7f2c7df38fbd51cacd2932c9a2fe"
+          },
+          {
+            "bytes": 2824,
+            "file": "MERGED-bark-workflow-v2.yml",
+            "sha256": "85667fdc94808a2296ee98141f7cb07a075b16721c4374f542ec9297ad34ee8a"
+          },
+          {
+            "bytes": 426,
+            "file": "MERGED-quality.yml",
+            "sha256": "4c40b4aa2b5ceb1a92c893f9bda12738255f0212bc2b2dfa440eb027cb2e3a37"
+          },
+          {
+            "bytes": 6735,
+            "file": "MERGED-test_bark_deepseek_preparation.py",
+            "sha256": "e9bbe4fd6101b5d8c86eb5688af118c0cab82e52369c486936b393bf1966f06d"
+          },
+          {
+            "bytes": 21479,
+            "file": "PR24.json",
+            "sha256": "830f657dbf0621893a1077e79c7c75d688c5124f8b38e9e71d2120c5734a9b74"
+          },
+          {
+            "bytes": 475,
+            "file": "SOURCE-HEAD-REF.json",
+            "sha256": "3f5703e4923ade9e88b09a1625ae719bceb4736b974dd2b9cb4eee0889f90a71"
+          },
+          {
+            "bytes": 1879,
+            "file": "WORKFLOW-42438173491-JOBS.json",
+            "sha256": "4869c82a4358ed56ced6cd9aef30d30ddecc3fd8954a45dea0e29b5701410e38"
+          },
+          {
+            "bytes": 5042,
+            "file": "WORKFLOW-42438173557-JOBS.json",
+            "sha256": "e0fbb5edd42b148994c52c3d8ab9e86ff6da5756130af9f9bd01d2e90c988689"
+          },
+          {
+            "bytes": 1879,
+            "file": "WORKFLOW-42438177651-JOBS.json",
+            "sha256": "dd0934585628f0b9b291bc4390a4119b33127ebc2f3bbe56863e98e99791f37d"
+          },
+          {
+            "bytes": 5042,
+            "file": "WORKFLOW-42438177695-JOBS.json",
+            "sha256": "651d421162d20e9bfa6debb133f29cb186f37853d891451f7deced39352d53b6"
+          }
+        ],
+        "jobs": [
+          {
+            "completed_at": "2026-11-08T02:21:31Z",
+            "conclusion": "success",
+            "event": "pull_request",
+            "head_sha": "fade54570607e39a082b0918035d632498906709",
+            "html_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42438177651/job/128601452690",
+            "id": 128601452690,
+            "name": "Static artifact integrity",
+            "run_attempt": 1,
+            "run_id": 42438177651,
+            "started_at": "2026-11-08T02:21:21Z",
+            "status": "completed",
+            "steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 2
+              },
+              {
+                "conclusion": "success",
+                "name": "Check preserved documentation and mock artifacts",
+                "number": 3
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 6
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 7
+              }
+            ]
+          },
+          {
+            "completed_at": "2026-11-08T02:21:53Z",
+            "conclusion": "success",
+            "event": "pull_request",
+            "head_sha": "fade54570607e39a082b0918035d632498906709",
+            "html_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42438177695/job/128601452940",
+            "id": 128601452940,
+            "name": "Bark workflow contract and handoff",
+            "run_attempt": 1,
+            "run_id": 42438177695,
+            "started_at": "2026-11-08T02:21:21Z",
+            "status": "completed",
+            "steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 2
+              },
+              {
+                "conclusion": "success",
+                "name": "Historical source and approval integrity",
+                "number": 3
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete handoff and negative controls",
+                "number": 4
+              },
+              {
+                "conclusion": "success",
+                "name": "Collision-safe task records and review adjudication",
+                "number": 5
+              },
+              {
+                "conclusion": "success",
+                "name": "Pinned historical object recovery and rejection controls",
+                "number": 6
+              },
+              {
+                "conclusion": "success",
+                "name": "CONTROL App credential boundary (synthetic keys, no network calls)",
+                "number": 7
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 14
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 15
+              }
+            ]
+          },
+          {
+            "completed_at": "2026-11-08T02:22:33Z",
+            "conclusion": "success",
+            "event": "pull_request",
+            "head_sha": "fade54570607e39a082b0918035d632498906709",
+            "html_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42438177695/job/128601453022",
+            "id": 128601453022,
+            "name": "Bark accepted runtime contracts",
+            "run_attempt": 1,
+            "run_id": 42438177695,
+            "started_at": "2026-11-08T02:21:21Z",
+            "status": "completed",
+            "steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 2
+              },
+              {
+                "conclusion": "success",
+                "name": "Runtime versions",
+                "number": 3
+              },
+              {
+                "conclusion": "success",
+                "name": "Existing kernel and policy tests",
+                "number": 4
+              },
+              {
+                "conclusion": "success",
+                "name": "Restore pinned original historical objects offline",
+                "number": 5
+              },
+              {
+                "conclusion": "success",
+                "name": "Existing workspace integration contracts",
+                "number": 6
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 12
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 13
+              }
+            ]
+          },
+          {
+            "actual_checkout": {
+              "command_log_line": 101,
+              "log": "JOB-LOG-128601439471.json",
+              "sha": "fade54570607e39a082b0918035d632498906709",
+              "sha_log_line": 102
+            },
+            "completed_at": "2026-11-08T02:21:28Z",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "fade54570607e39a082b0918035d632498906709",
+            "html_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42438173491/job/128601439471",
+            "id": 128601439471,
+            "log_sha256": "e2369bb5aa32410474386f7ce6607cd08f3a1661c1edd83f490b528acaaad75a",
+            "log_utf8_bytes": 10727,
+            "name": "Static artifact integrity",
+            "node_summary_lines": [],
+            "reported_unittest_blocks": [],
+            "run_attempt": 1,
+            "run_id": 42438173491,
+            "started_at": "2026-11-08T02:21:17Z",
+            "status": "completed",
+            "steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 2
+              },
+              {
+                "conclusion": "success",
+                "name": "Check preserved documentation and mock artifacts",
+                "number": 3
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 6
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 7
+              }
+            ]
+          },
+          {
+            "actual_checkout": {
+              "command_log_line": 213,
+              "log": "JOB-LOG-128601439631.json",
+              "sha": "fade54570607e39a082b0918035d632498906709",
+              "sha_log_line": 214
+            },
+            "completed_at": "2026-11-08T02:21:46Z",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "fade54570607e39a082b0918035d632498906709",
+            "html_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42438173557/job/128601439631",
+            "id": 128601439631,
+            "log_sha256": "9d06092e59a8f936ac6f2312ed9ef5bc8dbb0738a69d8279f8940dc274e44860",
+            "log_utf8_bytes": 81912,
+            "name": "Bark workflow contract and handoff",
+            "node_summary_lines": [],
+            "reported_unittest_blocks": [
+              {
+                "seconds": 1.126,
+                "tests": 30
+              },
+              {
+                "seconds": 0.087,
+                "tests": 20
+              },
+              {
+                "seconds": 0.002,
+                "tests": 13
+              },
+              {
+                "seconds": 0.31,
+                "tests": 14
+              },
+              {
+                "seconds": 0.786,
+                "tests": 52
+              },
+              {
+                "seconds": 1.072,
+                "tests": 5
+              },
+              {
+                "seconds": 0.031,
+                "tests": 10
+              },
+              {
+                "seconds": 0.414,
+                "tests": 12
+              },
+              {
+                "seconds": 6.564,
+                "tests": 102
+              }
+            ],
+            "run_attempt": 1,
+            "run_id": 42438173557,
+            "started_at": "2026-11-08T02:21:17Z",
+            "status": "completed",
+            "steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 2
+              },
+              {
+                "conclusion": "success",
+                "name": "Historical source and approval integrity",
+                "number": 3
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete handoff and negative controls",
+                "number": 4
+              },
+              {
+                "conclusion": "success",
+                "name": "Collision-safe task records and review adjudication",
+                "number": 5
+              },
+              {
+                "conclusion": "success",
+                "name": "Pinned historical object recovery and rejection controls",
+                "number": 6
+              },
+              {
+                "conclusion": "success",
+                "name": "CONTROL App credential boundary (synthetic keys, no network calls)",
+                "number": 7
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 14
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 15
+              }
+            ]
+          },
+          {
+            "actual_checkout": {
+              "command_log_line": 213,
+              "log": "JOB-LOG-128601439793.json",
+              "sha": "fade54570607e39a082b0918035d632498906709",
+              "sha_log_line": 214
+            },
+            "completed_at": "2026-11-08T02:22:42Z",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "fade54570607e39a082b0918035d632498906709",
+            "html_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42438173557/job/128601439793",
+            "id": 128601439793,
+            "log_sha256": "1385fb4354ac06bdcd30f5c994cda3af088adaceb3ff560d9c24a82604d55750",
+            "log_utf8_bytes": 37730,
+            "name": "Bark accepted runtime contracts",
+            "node_summary_lines": [
+              "2026-11-08T02:21:30.5831626Z # tests 11",
+              "2026-11-08T02:21:30.5832941Z # pass 11",
+              "2026-11-08T02:21:30.5833480Z # fail 0",
+              "2026-11-08T02:21:30.5834040Z # cancelled 0",
+              "2026-11-08T02:21:30.5834627Z # skipped 0",
+              "2026-11-08T02:21:30.5835187Z # todo 0",
+              "2026-11-08T02:22:40.9866881Z # tests 10",
+              "2026-11-08T02:22:40.9868166Z # pass 10",
+              "2026-11-08T02:22:40.9868771Z # fail 0",
+              "2026-11-08T02:22:40.9869342Z # cancelled 0",
+              "2026-11-08T02:22:40.9869946Z # skipped 0",
+              "2026-11-08T02:22:40.9870516Z # todo 0"
+            ],
+            "reported_unittest_blocks": [],
+            "run_attempt": 1,
+            "run_id": 42438173557,
+            "started_at": "2026-11-08T02:21:17Z",
+            "status": "completed",
+            "steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 2
+              },
+              {
+                "conclusion": "success",
+                "name": "Runtime versions",
+                "number": 3
+              },
+              {
+                "conclusion": "success",
+                "name": "Existing kernel and policy tests",
+                "number": 4
+              },
+              {
+                "conclusion": "success",
+                "name": "Restore pinned original historical objects offline",
+                "number": 5
+              },
+              {
+                "conclusion": "success",
+                "name": "Existing workspace integration contracts",
+                "number": 6
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                "number": 12
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 13
+              }
+            ]
+          }
+        ],
+        "main_unchanged": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+        "merge_commit": "fade54570607e39a082b0918035d632498906709",
+        "merged_at": "2026-11-08T02:21:12Z",
+        "merged_by": "bark-control-cffbarkman-oss[bot]",
+        "nested_ci_evidence": {
+          "composition": [
+            {
+              "auth": 71
+            },
+            {
+              "driver_original": 28,
+              "pure_original": 19
+            },
+            {
+              "adapter_faults": 8
+            },
+            {
+              "command_binding_revised_driver": 30,
+              "command_binding_revised_pure": 19,
+              "command_encoding": 10
+            },
+            {
+              "ref_fence_R3": 20
+            }
+          ],
+          "native_provider_calls_qualified": false,
+          "nested_method_executions": 205,
+          "observed_outer_suite_count": 5,
+          "scope": "The exact merged test source asserts the returned nested run counts and successful results. Four corresponding outer tests are explicitly OK in the direct-push job log; the fifth benchmark-preparation outer test also passes. Nested logs are captured by the test, so their individual result lines are not externally printed.",
+          "unique_test_count_claimed": false
+        },
+        "observed_at_utc": "2026-11-08T02:25:55.266408+00:00",
+        "parents_ordered": [
+          "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "f7cedc2fede5ad98fbd77130b1391348a19f5665"
+        ],
+        "pr": 24,
+        "pull_request_runs": 2,
+        "push_runs": 2,
+        "review_actions": {
+          "access_changes": 0,
+          "auth_or_key_calls": 0,
+          "live_tests": 0,
+          "merge_attempts": 0,
+          "remote_reads_only": true,
+          "reruns": 0
+        },
+        "schema": "bark.pr24.independent-postmerge.v1",
+        "source_head_retained": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+        "tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+        "unique_required_check_names": [
+          "Bark accepted runtime contracts",
+          "Bark workflow contract and handoff",
+          "Static artifact integrity"
+        ],
+        "verdict": "PASS_PR24_REMOTE_MERGE_AND_ACTUAL_MERGED_HEAD_PUSH_CI",
+        "workflow_runs": 4
+      },
+      "sha256": "726fd41597938529dbc2523cc4991bddc120275571766a4b200d4a385935676b"
+    }
+  },
+  "limitations": [
+    "Hosted CI is observed for the merged source snapshot; it is not actual worker model/authentication qualification.",
+    "Merged source contains original R3 ref-fence offline tests; the later owner R4 recovery package is separately evidenced and is not represented as hosted by this snapshot.",
+    "No product feature, release, operational CONTROL authority transfer or V2 activation is inferred.",
+    "Pull-request event jobs are recorded but direct-push checkout SHA proof is the basis for merged-head qualification.",
+    "Local R4 owner source and tests are separately verified; this merged snapshot does not newly qualify R4 in hosted CI.",
+    "All requirement rows/statuses/stages are unchanged by this data update; no13worker orglobalV2operational claim.",
+    "Root must explicitly record release; this candidate itself changes no hold or source record."
+  ],
+  "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "merge_PUTs": {
+    "original": 0,
+    "recovery": 1
+  },
+  "merge_commit": "fade54570607e39a082b0918035d632498906709",
+  "merged_at": "2026-11-08T02:21:12Z",
+  "merged_by": "bark-control-cffbarkman-oss[bot]",
+  "new_task_allocation": false,
+  "operation_id": "pr24-timezone-reconciled-merge-20261108",
+  "original_operation_id": "pr24-reviewed-source-merge-20261108",
+  "parents_ordered": [
+    "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "f7cedc2fede5ad98fbd77130b1391348a19f5665"
+  ],
+  "postmerge_CI": {
+    "R4_owner_recovery_not_in_merged_source_snapshot": true,
+    "all_three_push_job_logs_checkout_exact_merge": true,
+    "checks": 6,
+    "direct_push_jobs": [
+      128601439471,
+      128601439631,
+      128601439793
+    ],
+    "direct_push_runs": [
+      42438173491,
+      42438173557
+    ],
+    "nested_method_executions": 205,
+    "not_unique_tests": true,
+    "runs": 4,
+    "verdict": "PASS_PR24_REMOTE_MERGE_AND_ACTUAL_MERGED_HEAD_PUSH_CI"
+  },
+  "prepared_utc": "2026-11-08T02:26:25.228833+00:00",
+  "production_release": false,
+  "requirement_status_changes": false,
+  "schema": "BARK_PR24_FINITE_MERGED_VERIFIED_OBSERVATIONS_V1",
+  "source_installation": false,
+  "task_001_or_002_rewrites": false,
+  "tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+  "worker_dispatch": false
+}

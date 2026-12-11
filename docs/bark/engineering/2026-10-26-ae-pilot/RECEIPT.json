@@ -1,0 +1,119 @@
+{
+  "packet_id": "AE-PILOT-01",
+  "source_commit": "5fe03b2530d4b7c35db02f028d4df035556f0b6f",
+  "packet_sha256": "b456241da6c2c58557f3dfdd6d7328f0f7c552360bf4fc5390fdbe2353ab4a66",
+  "verified_at": "2026-10-26T17:34:17.418766+00:00",
+  "files_verified": 26,
+  "status": "received_source_verified_admitted_AE01_AE05_only",
+  "extraction": "Normalized unique relative POSIX paths; all hashes verified before writing to previously absent owned directory",
+  "source_root": "docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2",
+  "supersedes": "AE-PLAN-01 planning-only status for AE01\u2013AE05 only",
+  "permanent_adoption": false,
+  "AE06_AE07": "NOT ACTIVATED",
+  "files": [
+    {
+      "path": "16-AUTONOMOUS-ENGINEERING-INFRASTRUCTURE.md",
+      "sha256": "46fa4ea0d951cf6cd8b0f1cc1a2499483fb36162b7d7d55ee0c14faaa8462ec1"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/WORKING-EXECUTION-PACKAGE.txt",
+      "sha256": "487fe94b8b1f262d952174c2e43fc50b1afc48d0b1cbb6668ea896d3defd53ae"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/OPERATING-CONTRACT.md",
+      "sha256": "9745c7b6302a20ebd9bf50de94482bd83e5a2e5f3aa6b07cc0528b9214cedb59"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/ROUTING-AND-MEASUREMENT.md",
+      "sha256": "dff8a3632500178886673e6b5856f76d394fa9dc4592ad9716059a0ceb9d6d34"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/TECHNOLOGY-MATRIX.md",
+      "sha256": "74564ff051f88c0b578f5cee11a82c3d9c8f4b09ae514d90d49ca845e0350ae9"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/SOURCE-INVENTORY.json",
+      "sha256": "a50a16f5ed3ad6647155c6d6b167f39d269deabb791a54839b74735ab0e8157f"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/OWNER-REQUEST.txt",
+      "sha256": "fcf7100ce76e953bc19675d0f09f3b391a92ddcdc5f712184bb67752c0878cb1"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/codex-sdk.md",
+      "sha256": "c3436a3de96a7bd71dfe529d63df8149e27d172b952497d3a5d46b5192751589"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/models.md",
+      "sha256": "77779d7adf13e05df5bf7fa82088ebbaa647d16682a91cea5cd3cad043474f8e"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/speed.md",
+      "sha256": "e965b9526b3df51923c175012e3860106e8e3a3599b49efd7d934245bd5cd85b"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/PACKAGE-VERSIONS.json",
+      "sha256": "f013376caeaf813c19e3977105b3a75586cd71035d208e6053e6be9b8941afcd"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/openai__codex/LICENSE",
+      "sha256": "d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/openai__codex/metadata.json",
+      "sha256": "129e8c9e43e0edb5fc0913f94a457411dc2658ee28fe552abffbacbed8d4d685"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/openai__codex/README.md",
+      "sha256": "ba4e1f69ff48386e72a9c5e1edaf76aad64a475c2d51af79ccba6d1128261ba7"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/openai__codex/package.json",
+      "sha256": "358eda5062b2d3cfbea4027067e58f607ea79d7ba69b17ac7da879d83a46d9ce"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/openai__codex/sdk/python/pyproject.toml",
+      "sha256": "abedd9d3f6e32761239dfa7bcb25094c3675176302e32ba16bfc064ea866e6f4"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/openai__codex/sdk/typescript/README.md",
+      "sha256": "bc454b26a6920efb1826912be6b6ba96348ab39d9f4e70078465deb586dbbfe7"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/openai__codex/sdk/typescript/package.json",
+      "sha256": "bc908b2ca2823217d19e56fc472b895b18a451a57411046b131992b34977b02c"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/openai__codex/sdk/typescript/src/threadOptions.ts",
+      "sha256": "7377dbe5e2dee65cf43005ae42bdf96c10f01a34d89ddc683c4a66e821901998"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/openai__codex/sdk/typescript/src/thread.ts",
+      "sha256": "21e5c7dc1c3047564750ecea5dfab8a47ab732488c5023e4e22adb01e874483f"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/sdk/typescript/package.json",
+      "sha256": "bc908b2ca2823217d19e56fc472b895b18a451a57411046b131992b34977b02c"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/sdk/typescript/src/threadOptions.ts",
+      "sha256": "7377dbe5e2dee65cf43005ae42bdf96c10f01a34d89ddc683c4a66e821901998"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/sdk/typescript/src/thread.ts",
+      "sha256": "21e5c7dc1c3047564750ecea5dfab8a47ab732488c5023e4e22adb01e874483f"
+    },
+    {
+      "path": "autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/sdk/typescript/src/turnOptions.ts",
+      "sha256": "796b2ed730d5aaaad6af4fb529c40cf4ecd1fdc5b5c2d7c7f364946baf23c378"
+    },
+    {
+      "path": "activation/OWNER-APPROVAL.txt",
+      "sha256": "dee474bc2bd2cbec98e59a7ca2f2954379879a8508faf2c9d86df382e1c4ead0"
+    },
+    {
+      "path": "activation/ACTIVATION.txt",
+      "sha256": "bc3b24cba653acfe4601740fa4162d95f1897d6a9222a683d4c48bbe57f6adc3"
+    }
+  ]
+}

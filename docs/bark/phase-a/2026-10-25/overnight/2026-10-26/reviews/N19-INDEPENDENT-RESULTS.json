@@ -1,0 +1,18 @@
+{
+  "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226",
+  "checks": [
+    "8 original source/runtime Git pins (blob/hash/length), historical owned pins and final clock-source/preservation overlay verified",
+    "1440 independent action/recipient/cost/time checks across both device locks and15/480/1440min envelopes; dry-runs consume no session/budget/activity, unlock cannot extend expiry",
+    "192 recovery action/recipient/factor/24h-boundary comparisons preserve narrow restriction, no risk resume and no operator clock/authority",
+    "existing independent exit survives sign-out/recovery without granting requested action; missing/shared path unknown; unlink cannot revive consumed proof; operator cannot mutate root/session/recovery",
+    "independently seeded actual frozen9b7e journal replays unchanged; exact legacy retry adds no bytes; tampered/fresh-legacy/stale-v2 errors remain clock-null; current v2 preserves old log prefix/user1000",
+    "seven failed/mismatched/stale actual actor-load responses retain matching prior context; valid operator commit hides user controls and all clock fields, browser loopback/no exceptions",
+    "second real restart preserves sanitized current projection and original user clock; all3 inspected saved views zero green"
+  ],
+  "modelSha256": "2ad9d9e6d425f3e60c758e30b5f3649017216ec5ff1dff3d4b96b81902ad2f4b",
+  "appSha256": "040794d0a6b36fef8b1bac8fe1f13fbf329c92c84bf00fe4eec44bc369502696",
+  "productionAuthentication": false,
+  "signing": false,
+  "actualWallets": 0,
+  "scope": "finite fictional policy inspection only"
+}

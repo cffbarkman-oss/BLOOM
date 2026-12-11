@@ -1,0 +1,129 @@
+{
+  "task": "I02-driver-keyboard-fix",
+  "state": "FROZEN_FOCUSED_REAL_COMBINED_RUN_PASS_ROOT_WRAPPER_REPIN_PENDING",
+  "runtimeBaseCommit": "1a0f7746a93b099595904555598082b9ae7dedf9",
+  "originalDriverSha256": "a27aad324b10b560d95461e6928aafaccc9710ae0f62db742358a90bd588447e",
+  "correctedDriverSha256": "5ad01450c0fddbe10e9616ea55c5f887c31759a23f9166285c361517fd5d6cb5",
+  "observedWorktreeCreatedUtc": "2026-10-26T18:16:30.969414+00:00",
+  "reviewReadyUtc": "2026-10-26T18:19:02.260531+00:00",
+  "diagnosis": "CDP Enter text payload omission; actual old event sequence lacks keypress/click",
+  "changedRuntimeFiles": [],
+  "changedSourceFiles": [
+    "phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs"
+  ],
+  "actualRunStatus": "PASS_CHANGED_PROJECT_JOURNEY_NOT_INDEPENDENT_ACCEPTANCE",
+  "actualRunStartedUtc": "2026-10-26T18:17:49.508Z",
+  "actualRunFinishedUtc": "2026-10-26T18:17:52.617Z",
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  },
+  "unchangedRuntimePins": [
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "4212ded81c5770b0d6d07e9a341f0eda7876dedddbf91cd3f95bd78716342463",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/browser.mjs",
+      "sha256": "6f9e610aa60cd3bafd789c15d2728ae56a5bef1fddb9443af0d209d61884a2e1",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "7991e384a7b513911ca8379717d78d1fd29ed79a53e09e487776d2e7bfa0a9df",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "0a7e5af3c7a10b3627e4af39d9c3575b2d79b9fb28b44b1aa031d103a9bf7826",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "45c2b3b90c936b235a7490cd597658783b405c67b690b16a3be3eef3f747ad0c",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "471b63568cef8bfbf13c871c31a8c8d2c6610408a5a8b1b69a096b1b17fcaf9e",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.js",
+      "sha256": "96b9b4543e33b84610c4d188feca06da38c05526b753a862d3374eace2ca7b6e",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.js",
+      "sha256": "dc7569aef78f0acd6bb8a58e25835ea3cf20347c913f17f562c76ca723f16052",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "c950f806c184fec1bb72ae041d1910cd48340e6da14a9eb1089d457986d7f270",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/app.js",
+      "sha256": "d3002013f471d8d16c9ceec303ffaa821bac0ae4593e6a6b83208f131c7bd138",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365",
+      "unchangedFrom": "1a0f7746a93b099595904555598082b9ae7dedf9"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/ACTUAL-RUN.txt",
+      "sha256": "8f959485962975506989d0e45239664c15010078a03f4cf7a4cecc0c21496ccc"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/DIAGNOSE.mjs",
+      "sha256": "3fa16dd12081a796b952dc28fc42415eedb9d0811e205f296ffec3dcc1d6f573"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/DIAGNOSIS-INITIAL-DRIVER-ERROR.txt",
+      "sha256": "1a33c5ac69c68c1131eebb4173c671544b373a2e989f4956eef1273916e67dc1"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/DIAGNOSIS.json",
+      "sha256": "4a05096058deb461735f960297276728d770846663698efaa06f3fe66ab2a0ea"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/REPORT.md",
+      "sha256": "8c7960916fd2760962e370c0dfc3b54e8064112c7c9792e512676c39a8e7d22f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/ROOT-BEFORE-BROWSER-RESULTS.json",
+      "sha256": "43dc69b0d9e3cd3d8502dc2f6b43d368e60b138f8ea76257a14a50101215d998"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/actual-browser/BROWSER-RESULTS.json",
+      "sha256": "6fd18007b74b7cf5a392c6dab93d77ebc0b2d26526b171c4b7a9aeb9e1439e43"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/actual-browser/desktop-mock-orchard-actual-chart.png",
+      "sha256": "e6005c5f0fe7eab943cb99fb4a38320029ea7dd655af7ae431eed75db424f4df"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/actual-browser/desktop-mock-orchard-unmatched-order-card.png",
+      "sha256": "0561a3046a4e1fcf382c5eb8270157bc4bb772591acc286ec7cfbdc49a44e49b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/actual-browser/mobile-echo-missing-no-fallback.png",
+      "sha256": "74f58a6229a04b1b520aaae129d2fcdbecbd5d9ee6def42c2ed3ccb06ab094c3"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/actual-browser/mobile-mock-lantern-actual-chart.png",
+      "sha256": "a03c70f3a6e9a38d8a3864f788bd6ca3b7412895bccb67429ab55bb708239c81"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/actual-browser/mobile-mock-lantern-unmatched-order-card.png",
+      "sha256": "9f1e0c07c368a3e077d20ec15b6ee6da1d0ab69abfb697e40f57656299d8d804"
+    }
+  ]
+}

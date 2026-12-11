@@ -1,0 +1,121 @@
+{
+  "schema": "PS04_CHART_DEVICE_WORKSPACE_SOURCE_OVERLAY_V1",
+  "baseCommit": "cc373574e5cb7d2c0ca8b8e38f51f7911cb55f14",
+  "admissionCommit": "248bb7c",
+  "runtime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "55dcf9ad21f2464d4d4906d5eb0744e6982299973d6e7884233a48582dcbf4d4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "e0cfc303d4e82fa9826270af1aa94abd2e32eca63f2a707ec4faf9f52e75ebf6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "d215eff8dda8fa0bad91ead155a06ec1f2d18affa0ef29712e06819137210631"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "0240b6707ab74db32ba2c2ab39a4a54c3288a8f5e1efe8e37ee018782472d7f2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "sha256": "72ea895f1643e2e33a58248b5a98c798786899ab4f76fcc5c2d246783960243a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
+      "sha256": "2db86a58296b90378c7dede489692b35266d531e7b8a9a20a5655bcf13bc06b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.html",
+      "sha256": "1fee5751aca44a230c3feeabc8a75f42d7a5f40c23772ee43405dcc4332fd5a6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.css",
+      "sha256": "b1f2df2c2551e8ed33de6b23fa5476bdeaf38798b0ae28d843254abdcb22fa61"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/pane.css",
+      "sha256": "bf46fcbde8945674a6922bddd918e414e59db6b813d60a89efa507316fd79666"
+    }
+  ],
+  "unchangedReuse": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "sha256": "92595781bfad8bd548657bc8b20929de7259ea2e5bdc864189ed75799530da54",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "sha256": "b668b9e33ec8d91ca5ee53884ee6d9896f48ce7a5924753153fa7d0a8c4592da",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/LICENSE.txt",
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt",
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/studies-browser-check.mjs",
+      "sha256": "71bfe0476518be84948652ad261b4f1a1a68af049a0bda3a98d4361bbed02634",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/size-compat-browser-check.mjs",
+      "sha256": "1a590c2ae41ee3f003f9a51ae1d60c4b8622d92b8e401007dbec1b9734221938",
+      "sourceCommit": "cc37357"
+    }
+  ],
+  "historicalModifiedSources": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "dce3fe4ea268ef7d1c7172effaafb4ed4f1cfdee32636df9b05156b4d8e4f874",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "5bff779a7867378d2a461cf23ef63222fd9f9d1a657fa8a21a1d2aa8980bcce4",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "77c56b03583693581aa7b90f4f0741190cbbfe5279a957a7465bb791c06f4e4c",
+      "sourceCommit": "cc37357"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "50c7df3ea1e3042edcd9cf1d96c833996d3af0da9cdf7370633bcbf9dced6d59",
+      "sourceCommit": "cc37357"
+    }
+  ],
+  "browserFixtureOverlays": {
+    "device-legacy-studies-check.mjs": "Historical v2 checker assertions normalized to accepted v4/defaultfalse locks; original numeric conditions retained",
+    "device-legacy-size-check.mjs": "Original65520v1 capacity retained; v4 schema overhead70075 and defaultfalse locks explicit"
+  },
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "newPackages": false,
+  "newRendererOrMathModel": false,
+  "newFinancialAuthority": false,
+  "independentAcceptance": "PENDING"
+}

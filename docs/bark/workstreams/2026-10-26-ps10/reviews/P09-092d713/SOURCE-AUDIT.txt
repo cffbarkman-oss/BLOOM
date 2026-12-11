@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "candidate": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+  "runtimeFiles": 5,
+  "testFiles": 2,
+  "unchangedSourceGitAndCurrentPins": 15,
+  "historicalModifiedSourceGitPins": 3,
+  "receiptArtifacts": 6,
+  "freshBrowserResultsAndPngBytesMatchSavedReceipt": true,
+  "browserGroups": 8,
+  "actualFileControls": [
+    "phase-a/launchpad/overnight/interface/creation-entry.mjs",
+    "phase-a/launchpad/overnight/creator-studio/model.mjs"
+  ],
+  "sourceRestored": true,
+  "scope": "P09_COMPONENT_SOURCE_AND_ARTIFACTS_ONLY"
+}

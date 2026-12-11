@@ -1,0 +1,47 @@
+{
+  "status": "Option 2 provisionally selected for modeling; Options 1 and 3 sensitivity cases; deterministic no-fee arithmetic only",
+  "cases": [
+    {
+      "net_quote_to_pool": 10000.0,
+      "supply": 1000000000.0,
+      "curve_sale": 800000000.0,
+      "pool_tokens": 200000000.0,
+      "virtual_token_start": 1066666666.6666666,
+      "virtual_quote_start": 3333.333333333332,
+      "initial_price": 3.124999999999999e-06,
+      "terminal_price": 4.9999999999999996e-05,
+      "initial_fdv": 3124.999999999999,
+      "terminal_fdv": 49999.99999999999,
+      "pool_marked_value": 20000.0,
+      "buy_1000_average_price_increase_pct": 9.999999999999964
+    },
+    {
+      "net_quote_to_pool": 25000.0,
+      "supply": 1000000000.0,
+      "curve_sale": 800000000.0,
+      "pool_tokens": 200000000.0,
+      "virtual_token_start": 1066666666.6666666,
+      "virtual_quote_start": 8333.33333333333,
+      "initial_price": 7.812499999999997e-06,
+      "terminal_price": 0.00012499999999999998,
+      "initial_fdv": 7812.499999999996,
+      "terminal_fdv": 124999.99999999997,
+      "pool_marked_value": 50000.0,
+      "buy_1000_average_price_increase_pct": 4.000000000000181
+    },
+    {
+      "net_quote_to_pool": 50000.0,
+      "supply": 1000000000.0,
+      "curve_sale": 800000000.0,
+      "pool_tokens": 200000000.0,
+      "virtual_token_start": 1066666666.6666666,
+      "virtual_quote_start": 16666.66666666666,
+      "initial_price": 1.5624999999999994e-05,
+      "terminal_price": 0.00024999999999999995,
+      "initial_fdv": 15624.999999999993,
+      "terminal_fdv": 249999.99999999994,
+      "pool_marked_value": 100000.0,
+      "buy_1000_average_price_increase_pct": 2.000000000000224
+    }
+  ]
+}

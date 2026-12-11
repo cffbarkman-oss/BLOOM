@@ -1,0 +1,71 @@
+{
+  "candidate": "ff98084bb1773e86e1adeb85be4fe442586ed435",
+  "fixture": "Actual frozen Echo route, native390/320mobile viewport; no source/CSS/DOM modifications",
+  "rows": [
+    {
+      "requestedWidth": 390,
+      "innerWidth": 402,
+      "clientWidth": 390,
+      "scrollWidth": 402,
+      "visualWidth": 390,
+      "status": "Chart unavailable: MISSING_DATA. PRICE_AND_DATASET_UNAVAILABLE_NOT_ZERO. No fallback dataset or zero price is shown.",
+      "statusRect": {
+        "x": 14,
+        "right": 376
+      },
+      "textRects": [
+        {
+          "x": 14,
+          "right": 268.625,
+          "width": 254.625
+        },
+        {
+          "x": 14,
+          "right": 402.265625,
+          "width": 388.265625
+        },
+        {
+          "x": 14,
+          "right": 314.59375,
+          "width": 300.59375
+        }
+      ],
+      "driverOraclePasses": true
+    },
+    {
+      "requestedWidth": 320,
+      "innerWidth": 402,
+      "clientWidth": 320,
+      "scrollWidth": 402,
+      "visualWidth": 320,
+      "status": "Chart unavailable: MISSING_DATA. PRICE_AND_DATASET_UNAVAILABLE_NOT_ZERO. No fallback dataset or zero price is shown.",
+      "statusRect": {
+        "x": 14,
+        "right": 306
+      },
+      "textRects": [
+        {
+          "x": 14,
+          "right": 268.625,
+          "width": 254.625
+        },
+        {
+          "x": 14,
+          "right": 402.265625,
+          "width": 388.265625
+        },
+        {
+          "x": 14,
+          "right": 259.453125,
+          "width": 245.453125
+        },
+        {
+          "x": 14,
+          "right": 64.703125,
+          "width": 50.703125
+        }
+      ],
+      "driverOraclePasses": true
+    }
+  ]
+}

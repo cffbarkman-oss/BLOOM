@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Incremental awards sum to Diamond",
+    "actual": "3500",
+    "expected": "3500",
+    "status": "passed_document_arithmetic_only"
+  },
+  {
+    "name": "Silver to Gold increment",
+    "actual": "400",
+    "expected": "400",
+    "status": "passed_document_arithmetic_only"
+  },
+  {
+    "name": "Diamond requires twelve complete 30 day blocks",
+    "actual": "360",
+    "expected": "360",
+    "status": "passed_document_arithmetic_only"
+  },
+  {
+    "name": "No cross-track pooling",
+    "actual": "200",
+    "expected": "200",
+    "status": "passed_document_arithmetic_only"
+  },
+  {
+    "name": "Illustrative return reverses without sum error",
+    "actual": "0.0",
+    "expected": "0",
+    "status": "passed_document_arithmetic_only"
+  },
+  {
+    "name": "Three plus two minus one percent compounds",
+    "actual": "4.009400",
+    "expected": "4.0094",
+    "status": "passed_document_arithmetic_only"
+  },
+  {
+    "name": "Paper lifetime milestone point cap",
+    "actual": "3500",
+    "expected": "3500",
+    "status": "passed_document_arithmetic_only"
+  },
+  {
+    "name": "Owner count illustration above million below ten million",
+    "actual": "True",
+    "expected": "True",
+    "status": "passed_document_arithmetic_only"
+  }
+]

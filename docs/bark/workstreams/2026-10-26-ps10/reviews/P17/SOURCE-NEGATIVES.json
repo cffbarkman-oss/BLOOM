@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "actualCurrentFileCorruptions": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "6e973fc3dd65229855e9eef012869dd728871b08a301c0c1828e798dffe4a94f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "9d04738fb781ee8473d91c593e07c60ee0a12610e46e9e17051f04e360a67538"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "7c2470f3a46ee902e9f5cf2bd58b5aaa671ad6986e0a88710fb67c9bfdd06c11"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/ARCHIVED-SUPPORT-EVIDENCE.json",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "3f95c81a7495ced3fd9f2159e6f37d7ae8568fdf35033b4da080e0eae8096c2a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/SOURCE-INTEGRATION.json",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "cf40d3becf24b885692d1d40d976a3a538fa7c5a7e026d88a90ab23b6398edf0"
+    }
+  ],
+  "restoredCheckerPass": true,
+  "finishedUtc": "2026-10-27T16:38:55.647427+00:00"
+}

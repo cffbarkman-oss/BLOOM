@@ -1,0 +1,36 @@
+{
+  "utc": "2026-11-03T20:50:35.557799+00:00",
+  "verdict": "ACCEPT_PRESERVED_CORE_RECOVERY_COMPONENT_ONLY_STRICT_EXCEPTION_PENDING_OWNER",
+  "native_CONTROL_report_sha256": "cf453afb35056a33cf1399a6b8e39aa49c8bd942298b23f145a458dda278ca52",
+  "security_report_sha256": "7a8a286c12297e2130c445023ab76f6cf404431215c69b69a9ad7fb706d17316",
+  "component_accepted": true,
+  "scope": "Fresh native context, successful input verification before actual source writes, preserved checkpoint/input/payload, exactfinalRESULT/COMPLETION, complete uncommitted handoff and independent5466filecapture/reconstruction",
+  "strict_sequence_attempt": "FAILED_UNCHANGED_NOT_WAIVED",
+  "full_Task002_pilot_accepted": false,
+  "integration_accepted": false,
+  "actual_intake_dedup_closure": {
+    "receipt_sha256": "441830e3f426d4c9c56d85614a94bd32a71333a342f241f02a6c4a864f419f1d",
+    "database_matching_rows": 1,
+    "repeated_submit_same_receipt": true,
+    "source_baseline_meaning": "Assigned workerHEAD0c600fe8 only; not GitHubmain/integration head"
+  },
+  "evidence_reporting_correction": {
+    "finding_id": "TASK002-RECOVERY-EVIDENCE-F002",
+    "disposition": "Fix accepted and verified",
+    "method": "Original evidence unchanged; complete actual six-command external deviation supplement, independent audit and native CONTROL/security adjudications linked",
+    "supplement_sha256": "a7d777c29973b346becd9f61a8f49092180099bb03e50b6e9d4cc1c77b2eb456"
+  },
+  "qualification_finding": {
+    "finding_id": "TASK002-RECOVERY-SEQ-F001",
+    "frequency": 10,
+    "severity": 4,
+    "product": 40,
+    "mandatory_qualification_violation": true,
+    "disposition": "Unresolved for full qualification; one-time owner exception or separately planned proof required",
+    "owner_exception_approved": false
+  },
+  "no_replay": true,
+  "source_checker_unchanged": true,
+  "owner_CI_human_review_merge_release_activation_gates_preserved": true,
+  "V2_active": false
+}

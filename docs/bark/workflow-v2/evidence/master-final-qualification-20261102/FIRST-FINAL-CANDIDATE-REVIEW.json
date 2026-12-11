@@ -1,0 +1,357 @@
+{
+  "version": 1,
+  "recorded_utc": "2026-11-02T09:50:19.114382+00:00",
+  "verdict": "BLOCKED",
+  "source_and_local_checks": "PASS_SCOPED_FINAL_CANDIDATE_SOURCE_STATIC_PYTHON_AND_INTEGRITY",
+  "decision_reason": "Draft CI is a permitted premerge step with a recorded unchanged local listener block. However, the MEDIUM-risk current publisher has no consumed independent technical/security specialist review bound to its exact changed size-limit implementation. The earlier review cannot qualify a different source hash, and CONTROL cannot invent specialist_review=PASS. Return this exact-source review gap to the operator before draft publication acceptance.",
+  "scope": "Finite Task001 plus migration source qualification only under existing restricted native CONTROL SolHigh profile. No global authority transfer, acceptance-store mutation or publication.",
+  "candidate": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-final-20261102",
+  "external_manifest": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/CANDIDATE-MASTER-FINAL-20261102-MANIFEST.json",
+  "external_manifest_sha256": "3842e1ad98acb0a222d819d6dfac365200f41b42ad4ce8bdc9ad67438934bb90",
+  "parent_commit": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+  "parent_tree": "4c361df8b637fe04b6f81df127cdf6e34028fc9b",
+  "candidate_tree": "6d6c174c49b187e95e34b88bd92b776dbf884c8d",
+  "counts": {
+    "approved_base_files": 5495,
+    "candidate_files": 5933,
+    "exact_changed_paths": 461,
+    "raw_changed_bytes": 28235986,
+    "worker_component_files": 3,
+    "separately_authorized_migration_changes": 458,
+    "paths_different_from_first_candidate": 159,
+    "source_check_commands_passed": 2,
+    "current_python_modules": 9,
+    "current_python_tests": 145,
+    "current_python_pass": 145,
+    "current_python_fail": 0,
+    "current_python_error": 0,
+    "current_python_skip": 0,
+    "publisher_tests": 35,
+    "task_record_and_matrix_tests": 20
+  },
+  "file_pins": {
+    "AGENTS.md": {
+      "mode": "100644",
+      "sha": "d5928262aed8f21d471aedd173fb83d7bb4d85ba",
+      "sha256": "e5fd9347518de0ae07816108ad6c128713f0703433729239d9dc7c897efe1dc6",
+      "bytes": 19032,
+      "posix_mode": "0o644"
+    },
+    "CLAUDE.md": {
+      "mode": "100644",
+      "sha": "0a7649b52c68ad24c85d90d53c14528b46ee71d2",
+      "sha256": "9ddb349eaf6d66feec9b197fa4025542ea2528d10358ec511d41d945e413f5fd",
+      "bytes": 13131,
+      "posix_mode": "0o644"
+    },
+    "scripts/bark_acceptance.py": {
+      "mode": "100644",
+      "sha": "877d3d2b0d510db85468353ec910de0660479549",
+      "sha256": "876e6d6f37ba9171816220ff24885ef4fb11171ec84a447d7eb44566a8f05e1f",
+      "bytes": 2828,
+      "posix_mode": "0o644"
+    },
+    "scripts/check_bark_workflow.py": {
+      "mode": "100644",
+      "sha": "c490b2bf0ac4ad1d0aa60194efac846b15aa2e12",
+      "sha256": "ba5b4845f6d59c7240c29c41f762a99c744e401630551fa25dc73b4696752fa8",
+      "bytes": 12507,
+      "posix_mode": "0o644"
+    },
+    "tests/test_bark_task_records.py": {
+      "mode": "100644",
+      "sha": "fdd248748bce4526c6189708ce2ea85113d46455",
+      "sha256": "fd3a64b5c728978568906e3e24359dc88049734a2996906e99f4bec8b7432427",
+      "bytes": 9009,
+      "posix_mode": "0o644"
+    },
+    "scripts/bark_control_publish.py": {
+      "mode": "100644",
+      "sha": "3f78b393a3ced2b3dce28c348155b4b4e341986b",
+      "sha256": "c5830a07fdb7db2aee9d58fddfc3ba6277db9afc539ac7823a657eb1c3c80d33",
+      "bytes": 25383,
+      "posix_mode": "0o644"
+    },
+    "tests/test_bark_control_publish.py": {
+      "mode": "100644",
+      "sha": "3eb996a8d608ed953a4eeb9cf69b58f4547d4a96",
+      "sha256": "8d863d3ada8497ba53f98fcb35b223642e10b6b1d32e4798f1ebab76c5496065",
+      "bytes": 34787,
+      "posix_mode": "0o644"
+    },
+    "scripts/bark_control_app.py": {
+      "mode": "100644",
+      "sha": "cf05eb663dc5f031e570ade51198803f276cc270",
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "bytes": 15866,
+      "posix_mode": "0o644"
+    },
+    "scripts/bark_handoff.py": {
+      "mode": "100644",
+      "sha": "c764ff5f5ede93fd9768d54fdb1c8120f3bcf279",
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+      "bytes": 19873,
+      "posix_mode": "0o644"
+    },
+    "scripts/bark_scorecard.py": {
+      "mode": "100644",
+      "sha": "9e802f486ca41e88f84a9e8144f14b693b2528b7",
+      "sha256": "7f38faad90eb2bde823484aca4ae143543892a7131874ec2f5a15e1b53422ae2",
+      "bytes": 10752,
+      "posix_mode": "0o644"
+    },
+    "tests/test_bark_scorecard.py": {
+      "mode": "100644",
+      "sha": "bf672856a72edf74038a2bf5e08a351f920c390a",
+      "sha256": "d2373056e6a0fafd3dd9f20a9974b54df93228ed153ac5657fc128a87eb240a1",
+      "bytes": 11233,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md": {
+      "mode": "100644",
+      "sha": "c1921ee554da5274c0de379776d7d9250621c9f5",
+      "sha256": "86d7f8d7ec0d34948fb5b43891ad5817eb0b1726c6f1047fae7411b2f20e356c",
+      "bytes": 3881,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/CURRENT-STATE.json": {
+      "mode": "100644",
+      "sha": "8779ff9f89d279f78b1cbe001040099e8302d591",
+      "sha256": "3be4cc864355e88ee13ee15a409fef3e9f463c9dfd6588bd379fa27e3535a582",
+      "bytes": 19311,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json": {
+      "mode": "100644",
+      "sha": "76f0e70a7e8f14c9220341a657dc2f343f02a382",
+      "sha256": "b7751511dc74b97650c36ca7bba7835c9e455429d9a564a2b509155c52ad1c8b",
+      "bytes": 2473921,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/DECISION-REGISTER.json": {
+      "mode": "100644",
+      "sha": "3c14ee1c441cc356b72afa38af1c01c4a9fc102d",
+      "sha256": "8db639665f785c34f90a11767acd11773bf716bfaf1d55af59f3d5db636ad00d",
+      "bytes": 19359,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/SOURCE-MANIFEST.json": {
+      "mode": "100644",
+      "sha": "6fbfcd918a2657d7d38f3e3c9e465147a356b11f",
+      "sha256": "c52d287adcf46a4596972882b668cc30e466624d3241112b6d67009caeeccff7",
+      "bytes": 12380,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/MIGRATION-LEDGER.json": {
+      "mode": "100644",
+      "sha": "409c014c5fcbbad1b78709ad4c3fee37fdd00f9a",
+      "sha256": "7c190cd1ef841de635df89d6ef2384c4515ff94bebd0075ad3fa67136165e9cd",
+      "bytes": 28857,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/SCORECARD.json": {
+      "mode": "100644",
+      "sha": "54857e47bbfe10abc66ee1c5fb58272057c9be95",
+      "sha256": "d9b7f32d2e74691c74fcf9e3a37069a61e575d5c37a838ff53963cce5bb2988e",
+      "bytes": 9759,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/tasks/TASK-001.json": {
+      "mode": "100644",
+      "sha": "1bdfb4af3ae55c05790a26f38b446183f25b1d82",
+      "sha256": "247a76eb7e62422cdfe5b4bc78beaf015a34e0b9a95ac05fc77f60706e4e614c",
+      "bytes": 9834,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json": {
+      "mode": "100644",
+      "sha": "c6b0f0b9be0aae18313915091e48c16b7cc4e1ad",
+      "sha256": "c779e7bfe015b2a606cb299eb9a70ffc97d8a566cc82ea8f396ab3c2df6e290a",
+      "bytes": 15928,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md": {
+      "mode": "100644",
+      "sha": "dc4804f7cb8953c6a927f965a5c200b816802a8a",
+      "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+      "bytes": 5373,
+      "posix_mode": "0o644"
+    },
+    "docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt": {
+      "mode": "100644",
+      "sha": "3122560255e05f79b655409165c979bd12da9454",
+      "sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2",
+      "bytes": 38325,
+      "posix_mode": "0o644"
+    }
+  },
+  "complete_file_pins": "source-inventory-after.json",
+  "exact_preimages_and_delta": "Externally pinned final manifest; delta-vs-first-candidate.json captures159paths. All old preimages and projected file membership verified against5495-file approved tree; all SHA1/SHA256/lengths/Git modes checked. Full POSIX modes captured before/after; archived new pack files may be0444 with Git100644. No symlinks/special modes accepted.",
+  "task_binding": {
+    "task": "001",
+    "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+    "implementor": "WORKING 1",
+    "base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "spec_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+    "ownership_epoch": 1,
+    "assignment_revision": 3,
+    "external_handoff_sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+    "accepted_component_review_sha256": "8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577",
+    "status": "CONTROL Review; component-accepted-integration-pending",
+    "external_authority": "Current shared canonical task/export bytes match candidate; dated canonical Issue16 corrected-ready readback independently carries external2484handoff/base/spec/revision3. Fresh remote readback is unavailable under this restricted no-network session. No package self-assertion substitutes for that pin.",
+    "component_exact_match": "All3files match the5462-file accepted reconstruction byte-for-byte and full mode; original worker source/snapshots match prior integrity records.",
+    "preserved_history": {
+      "original_handoff": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+      "original_review": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+      "TASK001-F001": "Original independent ordering failure retained; revision3 fix accepted and verified. No correction replay.",
+      "TASK001-F002": "Pre-existing missing-cost default-JSON Decimal serialization failure preserved/deferred to same Issue16 backlog under unchanged spec; not repaired or silently waived.",
+      "full_corrected_review_artifacts_verified": 128,
+      "prior_review_catalog_correction": "Original pre-catalog-correction report and corrected final log hash remain preserved."
+    }
+  },
+  "current_actual_checks": {
+    "results": "CURRENT-CHECK-RESULTS.json",
+    "corrected_raw_counts": "CURRENT-TEST-COUNT-AUDIT.json",
+    "module_counts": {
+      "test_bark_control_app": 12,
+      "test_bark_control_publish": 35,
+      "test_bark_deepseek_preparation": 1,
+      "test_bark_environments": 16,
+      "test_bark_handoff": 30,
+      "test_bark_review": 13,
+      "test_bark_scorecard": 14,
+      "test_bark_source_history": 4,
+      "test_bark_task_records": 20
+    },
+    "environment": "Each logs/*.command.json records exact argv/cwd/start/end/exit and nonsecret environment allowlist. Python3.12 bundled runtime with existing cryptography; no install, real keys, live server or network call. No inherited GIT_CONFIG_COUNT or global fsmonitor=false: local fixture fsmonitor rejection actually passed.",
+    "source": "scripts/check_bark_workflow.py exit0: source hashes,149exact owner decisions,31packages,6cross-checks,29workflow decisions with unchanged original28prefix, master557+10 and prior943unique clause/text/source mapping,62pinned evidence records, bounded secret-pattern scan. This is source integrity/coverage, not an all-behavior migration/security verdict.",
+    "static": "scripts/check-static.py exit0: preserved historical reviews/documents and seven HTML/PNG pairs. No visual/accessibility/product acceptance inferred.",
+    "diagnostics": [
+      {
+        "test": "test_replacement_refs_and_post_checkout_hook_cannot_change_preparation",
+        "diagnostics": "git: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-i7ISMjF0' (errno=Operation not permitted)\ngit: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-hSMBbf46' (errno=Operation not permitted)"
+      }
+    ],
+    "raw_test_summary": "Ran145tests; OK. Initial line parser counted144because xcrun cache denials interrupted one successful environment test line; count audit records16environment tests. No test rerun."
+  },
+  "code_review": {
+    "MASTER-VALIDATOR-COVERAGE": {
+      "disposition": "Fix accepted and verified for source-contract validation only",
+      "review": "Current helper rejects duplicate master/prior identities, missing/substituted stage gates, invalid master status/evidence/type, false full readiness with a blocked stage or incomplete prior clause, and full readiness without activation. Checker enforces exact557checkboxes+10stage rows+1510unique IDs and unchanged943prior outcomes/sources; seven added negative/positive matrix tests passed in current suite.",
+      "external_independent_review": "User attests an independent read-only reviewer accepted exact helper876e6d6f37ba9171816220ff24885ef4fb11171ec84a447d7eb44566a8f05e1f/checkerba5b4845f6d59c7240c29c41f762a99c744e401630551fa25dc73b4696752fa8/tasktestsfd3a64b5c728978568906e3e24359dc88049734a2996906e99f4bec8b7432427. Exact candidate bytes match; no separate durable report for that assertion was found inside the frozen candidate, so this report distinguishes owner-supplied review evidence from independently verified artifact provenance."
+    },
+    "publisher": {
+      "sha256": "c5830a07fdb7db2aee9d58fddfc3ba6277db9afc539ac7823a657eb1c3c80d33",
+      "test_source_sha256": "8d863d3ada8497ba53f98fcb35b223642e10b6b1d32e4798f1ebab76c5496065",
+      "risk": "MEDIUM",
+      "limits_bytes": {
+        "aggregate": 33554432,
+        "per_file": 4194304,
+        "response": 8388608,
+        "request_read": 67108864
+      },
+      "review": "Diff from first candidate adds only per-file and aggregate limits and increases protected request read bound. Fixed repository/routes, credential exclusions, exact preimages/fulltree/blob readback, App identity, new operation-bound branch/draft only, code qualification, one-shot uncertain-effect reconciliation and no-review/no-merge boundaries remain.35fake-client publication/recovery tests passed, including >8MiB aggregate positive and oversized per-file/aggregate negatives. No real transport or current App receipt was inspected.",
+      "bundle_fit": {
+        "raw_bytes": 28235986,
+        "base64_content_bytes": 37648472,
+        "largest_file_bytes": 3632504,
+        "request_limit_scope": "Content bytes fit current aggregate/per-file bounds; this is not a constructed/pinned protected request or proof of live API behavior."
+      },
+      "remaining_review_gap": "Preserved MASTER-PUBLISHER-ENTRYPOINT-EXTENSION-REVIEW-20261101 pins af878d982ded2c322f7d85fee671eb3bb0342302b0252400dbcb0055f9fc6589, not current c5830a07fdb7db2aee9d58fddfc3ba6277db9afc539ac7823a657eb1c3c80d33. Exact current independent technical/security review and code qualification remain required before protected draft acceptance/publication. Current CONTROL review is not a distinct specialist."
+    },
+    "root_overlays": "Both root overlays retain exactly2600-byte prepend and byte-identical historical suffix; unchanged from first candidate. Explicit inactive/manual dispatch/current reservation and separate merge/release/cutover gates retained.",
+    "matrix_and_summaries": {
+      "source_coverage": {
+        "checkboxes": 557,
+        "stage_acceptances": 10,
+        "prior_unique_clauses": 943,
+        "total_unique": 1510
+      },
+      "matrix_recorded_master_status_counts": {
+        "Verified": 287,
+        "Partially Verified": 192,
+        "Blocked": 84,
+        "Not Started": 4
+      },
+      "matrix_recorded_legacy_status_counts": {
+        "Partially Verified": 920,
+        "Verified": 9,
+        "Blocked": 14
+      },
+      "recorded_verdict": "NOT READY — MATERIAL FAILURES REMAIN",
+      "interpretation": "Recorded Verified labels are original scoped assessments, not newly proven behavior from documentation. Current-state and ledger current precedence retain corrected acceptance and interrupted draft adjudication. Earlier readiness/report/scorecard bodies retain dated rejected/pending observations; they are not current dispatch instructions or operational measurements."
+    }
+  },
+  "preserved_prior_execution": {
+    "evidence": "PRESERVATION-AND-COVERAGE-REVIEW.json",
+    "integration_catalog_files": 90,
+    "integration_preservation_files": 90,
+    "python": "136pass; prior environment15summary corrected by pinned raw-log audit to16; actual total136correct. Prior fixture override failure135/136preserved.",
+    "source_negative_controls": "9passed in prior evidence; not replayed.",
+    "workspace": {
+      "status": "BLOCKED_ENVIRONMENT_NOT_LOCAL_PASS",
+      "passed": 9,
+      "total": 10,
+      "test": "navigation server exposes only its read-only local projection with no proxy or credentials",
+      "actual_failure": "listen EPERM: operation not permitted127.0.0.1",
+      "approved_base": "Same unchanged test failed identically on approved base. Exact .github and all phase-a source match first candidate and base; old logs hash-verified.",
+      "rerun": false
+    },
+    "kernel": {
+      "unmodified_tsc_build": "PASS prior actual run",
+      "tests": 11,
+      "passed": 11,
+      "replayed": false,
+      "preservation_files": 52,
+      "generated_files_in_old_run": 8,
+      "old_candidate_planned_files_unchanged": 5781,
+      "process_exit": 1,
+      "closure": "Model stream disconnected after completed tests and before final decision. No prior acceptance inferred. Protected closure copied by operator; copied52files and hashes verify; protected source not accessed."
+    },
+    "historical_failure_limits": "Original first-run output-boundary/missing-runtime failures, Node OpenSSL startup denial, checker path-matching correction, xcrun denials, and failed non-AI unsupported wrapper remain in original evidence. Later exact default build closure resolves old output-boundary failure only; HTTP denial still unresolved locally."
+  },
+  "integrity_after": {
+    "status": "PASS",
+    "before": "integrity-before.json",
+    "after": "integrity-after.json",
+    "all_candidate_files_unchanged": 5933,
+    "full_bytes_and_posix_modes_unchanged": true,
+    "worker_source_and_original_snapshot_bytes_modes_unchanged": true,
+    "six_prior_git_index_head_records_unchanged": true,
+    "refs_unchanged_before_after": true,
+    "github_unchanged": true,
+    "phase_a_unchanged": true,
+    "generated_candidate_output": 0,
+    "protected_app_store_accessed": false,
+    "uncertainty": "No remote-state freshness or credential/receipt contents asserted; SQLite App/request/acceptance stores were never inspected. Git checks read existing metadata only."
+  },
+  "draft_CI_contract_adjudication": {
+    "environment_limit_alone_blocks_draft": false,
+    "contract_basis": [
+      "TASK-PROTOCOL.md CONTROL Review→PR/CI requires exact accepted handoff, base requalification and relevant integration checks; required exact-head CI and independent approval precede Merged & Verified.",
+      "Current finite qualification request explicitly permits premerge draft-CI assessment with a named unchanged environment-blocked listener and mandatory hosted gate.",
+      "CONTROL-APP.md typed publisher creates only a new branch/draftPR; publication does not qualify CI.",
+      "scripts/bark_control_publish.py acceptance() requires technical_review/tests PASS and specialist_review PASS for MEDIUM/HIGH; qualified_extension() rejects changed code without independently pinned qualification."
+    ],
+    "why_BLOCKED": "Runnable source/static/Python/integrity checks pass, and preserved kernel evidence is applicable to unchanged source; current publisher independent specialist evidence remains missing. No overall tests PASS or specialist PASS is manufactured. No protected acceptance receipt is created."
+  },
+  "next_gates": [
+    "Operator obtains independent read-only technical/security review bound to exact current publisher c5830a07fdb7db2aee9d58fddfc3ba6277db9afc539ac7823a657eb1c3c80d33 and test source8d863d3ada8497ba53f98fcb35b223642e10b6b1d32e4798f1ebab76c5496065, preserving any findings/corrections. Source changes require requalification; never replay Task001 launches or completed integration tests without a new justified need.",
+    "Only the separately reviewed typed publication route may later create qualified code/bundle/protected acceptance/request records and publish a draft with current exact source/destination leases. This report grants no publication operation or protected-store access.",
+    "Mandatory hosted checks at actual published head: Bark workflow contract and handoff; Bark accepted runtime contracts including the unchanged HTTP listener/full workspace test and kernel build; Static artifact integrity. Required push/PR event checks must pass; PR18/cbcd89ae results do not transfer.",
+    "Genuine eligible independent latest-head human approval, current base, stale-review dismissal/resolved conversations, separately authorized merge, merged-tree/postmerge verification and recovery evidence.",
+    "Task002/other workers remain held. All remaining migration pilots, security/domain appointments and effective cutover/activation gates remain; no global transfer, deploy or full-integration acceptance."
+  ],
+  "prohibited_actions_performed": false,
+  "source_edits": false,
+  "Git_or_GitHub_writes": false,
+  "credentials_used": false,
+  "network_or_policy_expanded": false,
+  "workers_or_chats_contacted": false,
+  "installs": false,
+  "protected_acceptance_created": false,
+  "publication_authorized_by_report": false,
+  "merged": false,
+  "full_integration_accepted": false,
+  "V2_active": false
+}

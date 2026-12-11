@@ -1,0 +1,14 @@
+    pub creator_trading_fee_percentage: u8,
+    /// token update authority
+    pub token_update_authority: u8,
+    /// migration fee percentage
+    pub migration_fee_percentage: u8,
+    /// creator migration fee percentage
+    pub creator_migration_fee_percentage: u8,
+    pub padding_2: [u8; 7],
+    /// swap base amount
+    pub swap_base_amount: u64,
+    /// migration quote threshold (in quote token)
+    pub migration_quote_threshold: u64,
+    /// migration base threshold (in base token)
+    pub migration_base_threshold: u64,

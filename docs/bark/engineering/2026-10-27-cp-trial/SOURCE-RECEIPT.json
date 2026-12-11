@@ -1,0 +1,89 @@
+{
+  "packet_id": "CP-TRIAL-01",
+  "packet_sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
+  "files": [
+    {
+      "file": "CLAUDE-START.txt",
+      "bytes": 1858,
+      "sha256": "f60b2e9304cabed840f1dbfa8fa9cd116a1060cf084fe8df71c20237ce355a9b",
+      "expected_sha256": "f60b2e9304cabed840f1dbfa8fa9cd116a1060cf084fe8df71c20237ce355a9b",
+      "matches": true
+    },
+    {
+      "file": "CONTRACT.txt",
+      "bytes": 5378,
+      "sha256": "7d5ac0f14e94d88476fa196f0c8b21027a3bdda0bb79f91b4763a3dcb9190424",
+      "expected_sha256": "7d5ac0f14e94d88476fa196f0c8b21027a3bdda0bb79f91b4763a3dcb9190424",
+      "matches": true
+    },
+    {
+      "file": "GROK-START.txt",
+      "bytes": 1562,
+      "sha256": "ae7f43ef522ec3f11b82822b96974db1348da6b39afb7c8124f6d5709c180039",
+      "expected_sha256": "ae7f43ef522ec3f11b82822b96974db1348da6b39afb7c8124f6d5709c180039",
+      "matches": true
+    },
+    {
+      "file": "HANDOFF-NOT-SENT.txt",
+      "bytes": 2464,
+      "sha256": "ffa3b57470339bdd056d1c8909137b31e0582c3e21f2110ee63d7c1373d2a4a4",
+      "expected_sha256": "ffa3b57470339bdd056d1c8909137b31e0582c3e21f2110ee63d7c1373d2a4a4",
+      "matches": true
+    },
+    {
+      "file": "OWNERSHIP-SNAPSHOT.txt",
+      "bytes": 4336,
+      "sha256": "2eb1a7eb297bd0029df0e3817c59404eabdfe21e8bdb32b2df3c4c83358cfc1f",
+      "expected_sha256": "2eb1a7eb297bd0029df0e3817c59404eabdfe21e8bdb32b2df3c4c83358cfc1f",
+      "matches": true
+    },
+    {
+      "file": "PROVIDERS-AND-STARTUP.txt",
+      "bytes": 6205,
+      "sha256": "66ec8e73ceb052638e22009a8cb6ef78f4bdc93d4f07256e1173a363789cbf33",
+      "expected_sha256": "66ec8e73ceb052638e22009a8cb6ef78f4bdc93d4f07256e1173a363789cbf33",
+      "matches": true
+    },
+    {
+      "file": "README.txt",
+      "bytes": 2878,
+      "sha256": "1885120c2f36fa50589bf54cb3e98cd5dcf35a353edf15192a730afd587eeb8f",
+      "expected_sha256": "1885120c2f36fa50589bf54cb3e98cd5dcf35a353edf15192a730afd587eeb8f",
+      "matches": true
+    },
+    {
+      "file": "RECOVERY.json",
+      "bytes": 1666,
+      "sha256": "468af8ce53b8c4880d8d774ae8c97c99ea6bbe13440e7f7972814564afcacac0",
+      "expected_sha256": "468af8ce53b8c4880d8d774ae8c97c99ea6bbe13440e7f7972814564afcacac0",
+      "matches": true
+    },
+    {
+      "file": "SOURCES.txt",
+      "bytes": 1824,
+      "sha256": "ed1cf1b2dd898592cc37c496f14ee5a842fc35dfa68ba1745426d69fedf6193a",
+      "expected_sha256": "ed1cf1b2dd898592cc37c496f14ee5a842fc35dfa68ba1745426d69fedf6193a",
+      "matches": true
+    },
+    {
+      "file": "TASK-TEMPLATE.json",
+      "bytes": 2418,
+      "sha256": "10e0d576fb16383ebbb7d79cdccb14d34ef583d3e9bce5cc77ff6c7f8490c8ec",
+      "expected_sha256": "10e0d576fb16383ebbb7d79cdccb14d34ef583d3e9bce5cc77ff6c7f8490c8ec",
+      "matches": true
+    },
+    {
+      "file": "VALIDATION-AND-ACTIVATION.txt",
+      "bytes": 6357,
+      "sha256": "a47e12b35f706644c493a0f56d1318e20512091a427c9e5c6644ecee542ae4b7",
+      "expected_sha256": "a47e12b35f706644c493a0f56d1318e20512091a427c9e5c6644ecee542ae4b7",
+      "matches": true
+    }
+  ],
+  "manifest_preserved": true,
+  "received_files": 11,
+  "expected_files": 11,
+  "status": "RECEIVED_HASH_CHECKED_NOT_DISPATCHED",
+  "transport_note": "Exact received source retained. Any hash mismatch is disclosed; no entity repair or invented original bytes.",
+  "all_hashes_match": true
+}

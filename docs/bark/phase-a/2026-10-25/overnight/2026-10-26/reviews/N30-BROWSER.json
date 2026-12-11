@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "scope": "N30_READ_ONLY_SYNTHETIC_POSITIONS",
+  "checks": [
+    {
+      "name": "initial-neutral-exact-and-separate-context",
+      "status": "PASS",
+      "detail": "Native keyboard nav opens five semantic cards:3trade balances and2separate observed rows;530 illustrative mark, unknown observed total, no gain color or journal write"
+    },
+    {
+      "name": "quote-identity-and-consent-preserved",
+      "status": "PASS",
+      "detail": "Inspecting Orchard while Lantern has a quote hides unmatched quote/consent; returning to Lantern retains exact review but requires fresh unchecked consent"
+    },
+    {
+      "name": "unknown-reservation-and-existing-recovery-route",
+      "status": "PASS",
+      "detail": "Pending quote reserved once, heldunchanged; navigating another identity keeps original pending asset explicit, then recovery link returns exact existing intent without action"
+    },
+    {
+      "name": "filter-independent-complete-row-visibility-and-320px",
+      "status": "PASS",
+      "detail": "Discovery excludes do not hide positions; keyboard details/identities/unknown-price caveat remain readable at320px"
+    },
+    {
+      "name": "real-reload-server-restart-preserves-pending",
+      "status": "PASS",
+      "detail": "Exact pending identity/reservation/positions and durablejournal bytes survive actual reload/server/browser restart"
+    },
+    {
+      "name": "failed-release-and-confirmed-full-sell",
+      "status": "PASS",
+      "detail": "Existing failure control releases reservation withoutdebit; fullsell haszeroavailable whilepending and recordedzero holding+exact confirmeddebit afterexisting reconciliation"
+    },
+    {
+      "name": "actual-confirmed-movements-and-existing-support-navigation",
+      "status": "PASS",
+      "detail": "Recorded buy/sell receipt deltas visible withoutcostbasis/profit; Activity/current support still works and inspectionadds nojournalwrites"
+    },
+    {
+      "name": "maximum-valid-units-and-identity-wrap",
+      "status": "PASS",
+      "detail": "Renderer vector preserves exact78-digit units and68-character identity at320px; missingmetadata blocks completevalue, reload restores unchanged acknowledged study"
+    }
+  ],
+  "images": [],
+  "financialActionsAdded": false,
+  "valuationFeedAdded": false,
+  "inspectionJournalWrites": false,
+  "externalTransport": 0
+}

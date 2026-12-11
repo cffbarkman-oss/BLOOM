@@ -1,0 +1,15 @@
+{
+  "status": "PASS_LOCAL_INTEGRATION_NOT_INDEPENDENT_ACCEPTANCE",
+  "integratedCodeCommit": "651c7e28944a1915a9a5e06121b525929df103d1",
+  "result": "/tmp/ps10-i02-corrected-replay/CHECKS.json",
+  "stages": [
+    {
+      "name": "node",
+      "exitCode": 0
+    },
+    {
+      "name": "browser",
+      "exitCode": 0
+    }
+  ]
+}

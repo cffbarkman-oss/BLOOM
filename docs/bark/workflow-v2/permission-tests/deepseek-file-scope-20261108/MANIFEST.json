@@ -1,0 +1,76 @@
+{
+  "expected_counts": [
+    71,
+    19,
+    30,
+    14
+  ],
+  "files": {
+    "adapted/test_driver.py": {
+      "bytes": 42452,
+      "sha256": "a8eaf84b529c75679f1dd434196cfe1f8aaa5c6b4e9cc86dc6d8cae4348ad545"
+    },
+    "adapted/test_operational_auth.py": {
+      "bytes": 51472,
+      "sha256": "3ad8d2d54a201d5c8a75376b6bd0a96e5c8bab99ec7dd78b13e0395700191310"
+    },
+    "source/DOCS-PROVENANCE.json": {
+      "bytes": 577,
+      "sha256": "3837c4c9eb28261fe0096054ccb954312d4beb87c6021bc753be71144595fa3b"
+    },
+    "source/MANIFEST.json": {
+      "bytes": 2091,
+      "sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f"
+    },
+    "source/OFFLINE-RESULT.json": {
+      "bytes": 316,
+      "sha256": "dc4469dc4082e0a26b7b18a9315e8c4d4dec40d7aa05b23fafa55d322541c54d"
+    },
+    "source/README.md": {
+      "bytes": 3578,
+      "sha256": "5cb0e0a8b14923700522cad27ce9d2b1209cbab962d985b33f4ffb36703ebc05"
+    },
+    "source/SOURCE-PINS.json": {
+      "bytes": 488,
+      "sha256": "378a14fca3b46c88b7408e444d00078491d0ab4ba2cc1c44a415e01146e27c0f"
+    },
+    "source/SOURCE.patch": {
+      "bytes": 2268,
+      "sha256": "de12fe2eb5279c711b65ba3800b6e6bf0d9e40fbfcd3881ff71c1c813084f64f"
+    },
+    "source/before/entry.py": {
+      "bytes": 18276,
+      "sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c"
+    },
+    "source/before/profiles.py": {
+      "bytes": 3284,
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+    },
+    "source/candidate/entry.py": {
+      "bytes": 18294,
+      "sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f"
+    },
+    "source/candidate/profiles.py": {
+      "bytes": 3808,
+      "sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e"
+    },
+    "source/fixtures/working-2.config.toml": {
+      "bytes": 3008,
+      "sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed"
+    },
+    "source/initial-test/OBSERVED-RESULT.json": {
+      "bytes": 290,
+      "sha256": "9e15a9e72cac2211686239ada7df8ab337cb11b4cfc08e65d67260acef5e30b2"
+    },
+    "source/initial-test/test_refinement.py": {
+      "bytes": 5460,
+      "sha256": "f497d3f0fef22abbfeab9f0742a345135f6df8475c9da6b8c834c7215f4538ca"
+    },
+    "source/test_refinement.py": {
+      "bytes": 5469,
+      "sha256": "a16a703fa315b4ad3e8b6beec493b604779f20a6b30319b99c190f9f536387b9"
+    }
+  },
+  "schema": "BARK_PUBLIC_OFFLINE_SOURCE_PACKET_V1",
+  "source_manifest_sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f"
+}

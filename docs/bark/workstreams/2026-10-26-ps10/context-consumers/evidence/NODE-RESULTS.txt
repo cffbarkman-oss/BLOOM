@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: accepted envelope binds exact request, accepted result version and entire current view
+ok 1 - accepted envelope binds exact request, accepted result version and entire current view
+  ---
+  duration_ms: 96.687641
+  type: 'test'
+  ...
+# Subtest: missing foreign action/payload/body/version/duplicate/accepted response cannot authenticate success
+ok 2 - missing foreign action/payload/body/version/duplicate/accepted response cannot authenticate success
+  ---
+  duration_ms: 54.082958
+  type: 'test'
+  ...
+# Subtest: exact duplicate after intervening action/restart retains original accepted version and current higher snapshot
+ok 3 - exact duplicate after intervening action/restart retains original accepted version and current higher snapshot
+  ---
+  duration_ms: 71.996806
+  type: 'test'
+  ...
+# Subtest: matched409 rejection is conclusive while named uncertain/closed errors are503 and cannot clear unknown
+ok 4 - matched409 rejection is conclusive while named uncertain/closed errors are503 and cannot clear unknown
+  ---
+  duration_ms: 56.342244
+  type: 'test'
+  ...
+# Subtest: strict plain-JSON action envelope rejects accessors and sparse arrays without evaluation
+ok 5 - strict plain-JSON action envelope rejects accessors and sparse arrays without evaluation
+  ---
+  duration_ms: 1.277413
+  type: 'test'
+  ...
+# Subtest: model journal source and original initial-state digest remain unchanged
+ok 6 - model journal source and original initial-state digest remain unchanged
+  ---
+  duration_ms: 16.150649
+  type: 'test'
+  ...
+# Subtest: pure extraction preserves accepted N44 verifier behavior and compatible creator reexports
+ok 7 - pure extraction preserves accepted N44 verifier behavior and compatible creator reexports
+  ---
+  duration_ms: 70.571129
+  type: 'test'
+  ...
+# Subtest: context links are exact role/literal-loopback fixed routes and canonical read-only request only
+ok 8 - context links are exact role/literal-loopback fixed routes and canonical read-only request only
+  ---
+  duration_ms: 3.345151
+  type: 'test'
+  ...
+# Subtest: unconfigured chart has no broken active link; missing duplicate identity stays exact and labels book boundary
+ok 9 - unconfigured chart has no broken active link; missing duplicate identity stays exact and labels book boundary
+  ---
+  duration_ms: 2.377155
+  type: 'test'
+  ...
+# Subtest: order document parser allows only canonical root plus one supported context envelope
+ok 10 - order document parser allows only canonical root plus one supported context envelope
+  ---
+  duration_ms: 2.978921
+  type: 'test'
+  ...
+# Subtest: runtime destinations stay outside journals, query admission stays outside action handling, aliases are fixed
+ok 11 - runtime destinations stay outside journals, query admission stays outside action handling, aliases are fixed
+  ---
+  duration_ms: 245.885556
+  type: 'test'
+  ...
+# Subtest: card keeps unavailable/unknown disposition and existing book recovery visible
+ok 12 - card keeps unavailable/unknown disposition and existing book recovery visible
+  ---
+  duration_ms: 0.521989
+  type: 'test'
+  ...
+# Subtest: related-study links are normalized literal-loopback roots of the expected role only
+ok 13 - related-study links are normalized literal-loopback roots of the expected role only
+  ---
+  duration_ms: 1.569944
+  type: 'test'
+  ...
+# Subtest: navigation does not invoke accessor fields or permit hidden/symbol data
+ok 14 - navigation does not invoke accessor fields or permit hidden/symbol data
+  ---
+  duration_ms: 0.268526
+  type: 'test'
+  ...
+# Subtest: order acknowledgement binds original tick; wrongbody/version/action never verifies
+ok 15 - order acknowledgement binds original tick; wrongbody/version/action never verifies
+  ---
+  duration_ms: 123.071359
+  type: 'test'
+  ...
+# Subtest: ACKed pending intent keeps revoke/cancel/partial/late-fill reconciliation and exact currenthigher retry
+ok 16 - ACKed pending intent keeps revoke/cancel/partial/late-fill reconciliation and exact currenthigher retry
+  ---
+  duration_ms: 123.867514
+  type: 'test'
+  ...
+# Subtest: old acknowledged order journal reopens without reset and original tick duplicate survives restart
+ok 17 - old acknowledged order journal reopens without reset and original tick duplicate survives restart
+  ---
+  duration_ms: 38.282175
+  type: 'test'
+  ...
+# Subtest: order typed uncertain dispatch is503; genuine stale409 verifies as rejection
+ok 18 - order typed uncertain dispatch is503; genuine stale409 verifies as rejection
+  ---
+  duration_ms: 30.158719
+  type: 'test'
+  ...
+# Subtest: order model, engine, journal and initial schema bytes stay at frozen proof base
+ok 19 - order model, engine, journal and initial schema bytes stay at frozen proof base
+  ---
+  duration_ms: 25.660638
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 565.441304

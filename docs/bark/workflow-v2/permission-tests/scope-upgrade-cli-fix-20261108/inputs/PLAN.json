@@ -1,0 +1,59 @@
+{
+  "V2_active": false,
+  "actual_apply": false,
+  "actual_public_dummy_scope_receipt": null,
+  "apply_order": [
+    "profiles.py",
+    "entry.py",
+    "installation.json"
+  ],
+  "before_apply_requirements": [
+    "Reviewed and published exact two-source revision with required CI/human review",
+    "Accepted actual public-dummy leaf policy result, then actual task-specific proof before model admission",
+    "Fresh exclusive no-worker/no-profile-writer maintenance hold",
+    "Recheck all nine installed source pins, eighteen external pins, current metadata and modes",
+    "Exclusive create-only staging/journal with exact before-images; refuse unknown state; metadata last"
+  ],
+  "compatibility_review_sha256": "5a12b52127ce73f1c9e3adfeb07739fb1849d707512e7172b6e37aa9cb0af0f3",
+  "interruption_rule": "Never rerun a consumed upgrade. Preserve exact before/after/staging/journal and reconcile. Any source/metadata mismatch fails pre-key checks. No model operation may run during replacement.",
+  "maintenance_hold": null,
+  "new_human_review_id": null,
+  "new_publication_head": null,
+  "new_same_head_CI_receipt": null,
+  "original_installer": "Consumed17-file create-only operation must not be rerun or repurposed.",
+  "schema": "BARK_MINIMAL_AUTH_SOURCE_UPGRADE_PLAN_V1",
+  "source_review_sha256": "7b993a00ead1d732f723c32f4543bb27604106b0706a1ac1272495f4c8a69ce3",
+  "status": "PREPARED_NOT_APPLIED",
+  "targets": [
+    {
+      "after_mode": 384,
+      "after_sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e",
+      "before_mode": 384,
+      "before_sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8",
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/profiles.py",
+      "payload": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/candidate/profiles.py"
+    },
+    {
+      "after_mode": 384,
+      "after_sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f",
+      "before_mode": 384,
+      "before_sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c",
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/entry.py",
+      "payload": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/candidate/entry.py"
+    },
+    {
+      "after_mode": 384,
+      "after_sha256": "87dc0e18956f48694d1dd3ae9f486ce77833010ae94da662789f95635e27c9ed",
+      "before_mode": 384,
+      "before_sha256": "a18918dcc4d06335fca6c4b09f820ee50073fe60fa16de7f232a68bded913cf7",
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/installation.json",
+      "payload": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/upgrade-plan/installation-after.json"
+    }
+  ],
+  "unchanged": [
+    "Other seven auth source files",
+    "All seven live role profiles",
+    "All eighteen external source/runtime/profile pins",
+    "No credentials, task bindings, resolver channels or runtime state created"
+  ]
+}

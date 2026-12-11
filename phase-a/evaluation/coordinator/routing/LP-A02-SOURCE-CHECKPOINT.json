@@ -1,0 +1,19 @@
+{
+  "task": "LP-A02",
+  "source_commit": "865e7831f6a39fbf469d38e1c9043255fc614ad9",
+  "integration_commit": "9b69fb4feca67f5cc5db796303dfa36438fcac0f",
+  "observed_at": "2026-10-25T22:13:05.057402+00:00",
+  "command": "node --test phase-a/launchpad/ui/*.test.mjs",
+  "exit": 0,
+  "groups_passed": 7,
+  "http_negative_cases": 17,
+  "scope": "Root reproduced curve/direct6/8decimal adapter-to-core parity, edit/digest/stale rejection, unknown/replay/reconcile, failure/claim, expiry/revocation, reset and HTTPguard tests. Browser/screenshots/independentUIreview pending.",
+  "old_core": "d5d0aa618e4afcd4278f29b98627244f8a763879 unchanged;19historical/14activeprovenance also passes",
+  "file_sha256": {
+    "phase-a/launchpad/ui/session.mjs": "d8703da31c2af90fad6eea70d4b8eb03c1ff339cda747949fa600cca6ae56115",
+    "phase-a/launchpad/ui/server.mjs": "594cc8be8011720c8621bc031cae224f87c4b868c05487d57d35c01f9eeb98a6",
+    "phase-a/launchpad/ui/session.test.mjs": "2b27d35bcd508a887eecfc436f88360c88ead5da326063f916a2946771f01941",
+    "phase-a/launchpad/ui/http.test.mjs": "134d6d98db674008ef018ce517230b23318046f7bb61dd41a07e949186ae929a"
+  },
+  "production": "UNQUALIFIED; no liveprovider/network/wallet/signing/funds"
+}

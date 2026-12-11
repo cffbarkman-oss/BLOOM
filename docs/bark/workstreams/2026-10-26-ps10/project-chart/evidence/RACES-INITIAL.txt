@@ -1,0 +1,46 @@
+STATE {
+  reader: {
+    generation: 4,
+    status: 'Bound synthetic chart ready. Fixed study anchor and generated closing price are shown separately; this is not market data.',
+    context: {
+      schema: 'BARK_SELECTED_PROJECT_CONTEXT_V1',
+      selection: [Object],
+      selectionKey: '["mock-solana","mock-lantern"]',
+      status: 'AVAILABLE_SYNTHETIC',
+      match: 'MATCHED',
+      reason: 'EXPLICIT_NEW_SYNTHETIC_DATASET',
+      project: [Object],
+      instrument: [Object],
+      dataset: [Object],
+      source: [Object],
+      authority: [Object]
+    },
+    digest: '1ded8dad3d056d5cbdd3595cf94fae541e903a88a77256734498d07db6c5288e',
+    visibleChart: true
+  },
+  child: {
+    blocked: false,
+    review: null,
+    key: 'bark.project-chart.presentation.v1:%7B%22instrumentId%22%3A%22bark.synthetic.mock-solana.mock-lantern.interface-quote.v1%22%2C%22datasetId%22%3A%22bark.synthetic.mock-lantern.minute.v1%22%2C%22datasetRevision%22%3A1%2C%22selectionKey%22%3A%22%5B%5C%22mock-solana%5C%22%2C%5C%22mock-lantern%5C%22%5D%22%2C%22contextDigest%22%3A%221ded8dad3d056d5cbdd3595cf94fae541e903a88a77256734498d07db6c5288e%22%2C%22displayPriceScale%22%3A10000%7D'
+  },
+  notice: 'Saved only this instrument and dataset revision. Standalone and other project saves unchanged.'
+}
+ERRORS []
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at file:///workspace/BARK-ps10-project-chart/phase-a/launchpad/overnight/chart-study/project-races-check.mjs:9:1207 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

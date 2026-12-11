@@ -1,0 +1,33 @@
+test_blocked_path_keeps_every_original_pr_identity_axis (independent_test_ref_fence_adapter.Tests) ... ok
+test_changed_live_rule_or_caller_scope_rejected (independent_test_ref_fence_adapter.Tests) ... ok
+test_missing_extra_or_bypassable_third_rule_blocks_before_put (independent_test_ref_fence_adapter.Tests) ... ok
+test_missing_owner_hold_or_start_receipt_failure_prevents_put (independent_test_ref_fence_adapter.Tests) ... ok
+test_non_ref_mergeability_states_are_not_exempt (independent_test_ref_fence_adapter.Tests) ... ok
+test_old_clean_predicate_rejects_ref_exemption_but_scoped_adapter_preserves_blocked_fact (independent_test_ref_fence_adapter.Tests) ... ok
+test_original_base_head_review_ci_automerge_checks_still_block (independent_test_ref_fence_adapter.Tests) ... ok
+test_other_bypass_actor_or_classic_weakening_rejected (independent_test_ref_fence_adapter.Tests) ... ok
+test_postmerge_tree_parents_actor_ref_and_main_remain_required (independent_test_ref_fence_adapter.Tests) ... ok
+test_proof_wrong_hash_or_stale_or_other_operation_rejected_before_put (independent_test_ref_fence_adapter.Tests) ... ok
+test_retarget_to_main_rejected_with_three_correct_rules (independent_test_ref_fence_adapter.Tests) ... ok
+test_server_denial_has_one_attempt_no_async_or_retry (independent_test_ref_fence_adapter.Tests) ... ok
+test_third_rule_scope_version_or_owner_proof_cannot_widen (independent_test_ref_fence_adapter.Tests) ... ok
+test_bundle_uses_original_qualification_and_protected_extra_proof (independent_test_owner_entry.Tests) ... ok
+test_missing_proof_extra_source_hash_or_past_attempt_refuses (independent_test_owner_entry.Tests) ... ok
+test_postkey_drift_preserves_admission_failure_and_never_merges (independent_test_owner_entry.Tests) ... ok
+test_prekey_drift_stops_without_admission_secret_or_authentication (independent_test_owner_entry.Tests) ... ok
+test_real_fixed_source_loader_binds_only_pinned_bytes_without_cache (independent_test_owner_entry.Tests) ... ok
+test_source_manifest_and_each_required_source_hash_are_checked (independent_test_owner_entry.Tests) ... ok
+test_success_calls_one_adapter_after_three_source_checks (independent_test_owner_entry.Tests) ... ok
+test_changed_microsecond_and_instant_rejected (independent_test_timestamp_repair.Tests) ... ok
+test_equivalent_precision_and_offsets_are_exact (independent_test_timestamp_repair.Tests) ... ok
+test_invalid_owner_timestamp_rejected_before_read (independent_test_timestamp_repair.Tests) ... ok
+test_missing_naive_malformed_or_excess_precision_rejects (independent_test_timestamp_repair.Tests) ... ok
+test_observed_both_samples_reject_old_and_accept_equal_instants (independent_test_timestamp_repair.Tests) ... ok
+test_original_merge_mutation_and_identity_guards_unchanged (independent_test_timestamp_repair.Tests) ... ok
+test_policy_phase_preserved_on_transport_failure (independent_test_timestamp_repair.Tests) ... ok
+test_reason_metadata_is_fixed_and_does_not_echo (independent_test_timestamp_repair.Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.081s
+
+OK

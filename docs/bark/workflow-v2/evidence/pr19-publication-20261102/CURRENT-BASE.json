@@ -1,0 +1,10 @@
+{
+  "ref": "refs/heads/workstreams/ps04-integration-2026-10-26",
+  "node_id": "REF_kwDOU3syaNoAMnJlZnMvaGVhZHMvd29ya3N0cmVhbXMvcHMwNC1pbnRlZ3JhdGlvbi0yMDI2LTEwLTI2",
+  "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/workstreams/ps04-integration-2026-10-26",
+  "object": {
+    "sha": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "type": "commit",
+    "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/d9d282f871a105c2c7944383d1fc9d46ab89f05c"
+  }
+}

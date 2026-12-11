@@ -1,0 +1,32 @@
+{
+  "source": "sources/PROMPTS-LATEST-STRATEGIC-RECONCILIATION-OWNER-SUPPLIED.txt",
+  "bytes": 45839,
+  "sha256": "3d2864491b595c77e0b96656127d569e28180045cc54e386f3df2291712ebe4d",
+  "prior_source": "sources/STAGE0-STRATEGIC-RECONCILIATION.txt",
+  "exact_duplicate": false,
+  "shared_contiguous_main_report_lines": 503,
+  "new_report_shared_block_start": 1,
+  "prior_source_shared_block_start": 334,
+  "classification": "Owner-supplied historical PROMPTS reply, including quoted earlier owner questions and assistant qualification; not a fresh product/workflow approval or current operational inventory",
+  "preserved_product_direction": [
+    "Home of DeFi long-term vision",
+    "Full standalone Solana launchpad first, token marketplace expansion next",
+    "149 exact owner decisions and later qualifications retained",
+    "Obsidian & Champagne; green for financial gains",
+    "Reuse and evidence-first quality; no arbitrary time caps, with permission/spending gates retained"
+  ],
+  "subsequent_source_reconciliation": {
+    "Workflow_V2_and_Opus_not_located": "Historical gap resolved by original owner approval bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce and retrieved proposal source; retain original report unchanged",
+    "DeepSeek_worker_not_adopted": "Historical planning limit superseded by explicit WORKING2 instruction509bcd92-06c5-49d3-80d5-94c2885dee0f; separate actual auth/pilot remains incomplete",
+    "activation_on_hold": "Current complete migration mandate permits only conditional cutover after gates; V2 remains inactive now. Historical quoted hold does not replace current mandate.",
+    "strategic_vs_operational": "Final PROMPTS clarification confirms only product-decision separation within recovered evidence, not complete uncommitted work or controller shutdown readiness"
+  },
+  "remaining_history_gaps": "Original missing-chat/attachment/specialist-contract coverage remains explicitly recorded; this secondary report cannot reconstruct it.",
+  "original_attachment_path": "/Users/charlesbarkman/.codex/attachments/05d41fc7-de37-42f0-8517-a22057dcca76/Pasted text.txt",
+  "owner_intro_provenance": {
+    "file": "rollout-2026-10-28T23-28-29-01a18374-7089-7a82-ac40-d7cb28ad1ce6_01a184a1-0bac-7412-9cf1-7896758ad005.jsonl",
+    "line": 4250,
+    "message_id": "msg_01a1883c-8904-7c73-acef-3824e2827e0b",
+    "timestamp": "2026-10-29T15:17:11.068Z"
+  }
+}

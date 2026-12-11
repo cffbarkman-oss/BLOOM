@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "controls": 8,
+  "rows": [
+    {
+      "name": "missing OHLC dependency",
+      "rejected": true
+    },
+    {
+      "name": "missing schema binding",
+      "rejected": true
+    },
+    {
+      "name": "duplicate runtime member",
+      "rejected": true
+    },
+    {
+      "name": "old uncorrected source pointer",
+      "rejected": true
+    },
+    {
+      "name": "actual current file reverted to 5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "rejected": true
+    },
+    {
+      "name": "actual current file reverted to e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "rejected": true
+    },
+    {
+      "name": "wrong declared code rejected before stages",
+      "error": "CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT phase-a/launchpad/overnight/chart-study/app.js\n+ actual - expected\n\n+ '62246b9c0a2f1cf1245ae6a069ebae7f27029e6a2bd78603baa9b16777ebcba5'\n- 'be42a6ff984c6d40d1c96d1c7e452f36a6b37467e5222d082f614b957d38d6e4'\n",
+      "rejected": true
+    },
+    {
+      "name": "invalid optional native mode rejected before browser",
+      "rejected": true
+    }
+  ],
+  "sourceBytesRestored": true
+}

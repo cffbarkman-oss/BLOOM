@@ -1,0 +1,1784 @@
+{
+  "base": "05b1170b33db31912e929329c7a41397e9f31212",
+  "status": "CONFIRMED_ORDER_RESPONSE_ACK_DISPLAY_GAP_SERVER_GUARDS_REMAIN",
+  "sourcePins": [
+    {
+      "path": "phase-a/launchpad/overnight/order-study/app.js",
+      "revision": "05b1170b33db31912e929329c7a41397e9f31212",
+      "sha256": "b725be57510b52b54a9602ef1319604bff42cf698f0b955f9dc244dd7a2be1a3",
+      "gitBlob": "1eff771908b04379491821e04a65a86d413d2676"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "revision": "05b1170b33db31912e929329c7a41397e9f31212",
+      "sha256": "cd2d06d34b6098cca7e7ba34adb85b0066af0d777542b1537811b6c0df1ed676",
+      "gitBlob": "f8a71793ddd0de2e0245d648b294f33db1783d8c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+      "revision": "05b1170b33db31912e929329c7a41397e9f31212",
+      "sha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e",
+      "gitBlob": "eb74ebe239ef218187226ab25b341480d25d41a7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/orders/index.mjs",
+      "revision": "05b1170b33db31912e929329c7a41397e9f31212",
+      "sha256": "6b29441e2b266747868853c842f063d15119ffb2d385d4375f132060f060c34d",
+      "gitBlob": "a70dca39b7a0ffbeca20a663993c7f6cdbd0c564"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "revision": "05b1170b33db31912e929329c7a41397e9f31212",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "gitBlob": "59209e7210a3b967c3840311c6ae15aca82a55f5"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "revision": "05b1170b33db31912e929329c7a41397e9f31212",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+      "gitBlob": "7253e1eeaae01e97edfce78e4d1475e18d6595b7"
+    }
+  ],
+  "positive": {
+    "ui": {
+      "snapshot": {
+        "schema": "manual-order-study.v1",
+        "version": 4,
+        "book": {
+          "mode": "OFFLINE_SYNTHETIC_ORDERS",
+          "version": 3,
+          "baseUnits": "100",
+          "quoteUnits": "10000",
+          "reservedBaseUnits": "0",
+          "reservedQuoteUnits": "100",
+          "orders": [
+            {
+              "blockedReason": null,
+              "condition": {
+                "direction": "below",
+                "priceUnits": "1000",
+                "type": "price"
+              },
+              "confirmation": "explicit-fast-single",
+              "confirmationState": null,
+              "expiresAt": null,
+              "filledUnits": "0",
+              "groupId": null,
+              "id": "mock-order-1-limit",
+              "limitPriceUnits": "1000",
+              "permissionVersion": "1",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteFilledUnits": "0",
+              "remainingUnits": "10",
+              "side": "buy",
+              "status": "triggered"
+            }
+          ],
+          "intents": [
+            {
+              "filledUnits": "0",
+              "id": "mock-intent-1",
+              "nonbroadcastable": true,
+              "orderId": "mock-order-1-limit",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteUnits": "0",
+              "receipts": [],
+              "resolved": false,
+              "status": "pending",
+              "tickId": "mock-tick-1"
+            }
+          ],
+          "groups": [],
+          "now": "101",
+          "lastTick": {
+            "assetId": "mock-base",
+            "chainUpdate": "1",
+            "id": "mock-tick-1",
+            "now": "101",
+            "observedAt": "101",
+            "priceUnits": "1000",
+            "quoteAssetId": "mock-quote",
+            "sequence": "1",
+            "supplyBasis": "circulating",
+            "supplyUnits": "100"
+          }
+        },
+        "context": {
+          "exposure": {
+            "contingentBuyBaseUnits": "10",
+            "contingentBuyQuoteUnits": "100",
+            "standaloneSellBaseUnits": "0",
+            "linked": [],
+            "semantics": "Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings."
+          },
+          "source": {
+            "status": "QUALIFIED_MANUAL_FIXTURE",
+            "observedAt": "101",
+            "now": "101",
+            "sequence": "1",
+            "supplyBasis": "circulating",
+            "supplyUnits": "100",
+            "priceUnits": "1000"
+          },
+          "legs": [],
+          "costStatus": "UNAVAILABLE_NOT_ZERO"
+        },
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "review": null,
+        "lastResult": {
+          "intents": [
+            "mock-intent-1"
+          ],
+          "kind": "tick-observed"
+        },
+        "mode": "MANUAL_SYNTHETIC_ORDER_STUDY",
+        "network": "none",
+        "signing": "NONE",
+        "journal": {
+          "durable": true,
+          "recovery": {
+            "staleWriterLockRecovered": false,
+            "tornTailDiscarded": false,
+            "recoveredUnacknowledgedRecords": 0
+          }
+        },
+        "navigation": null,
+        "duplicate": false
+      },
+      "notice": "tick observed",
+      "error": false,
+      "retry": false,
+      "visibleIntents": 1,
+      "ready": true
+    },
+    "durable": {
+      "book": {
+        "assetId": "mock-base",
+        "baseUnits": "100",
+        "groups": [],
+        "initialBase": "100",
+        "initialQuote": "10000",
+        "integrity": "1beb2333ab406fc8fbd540ce734e502d64de4f2f2be9790447e495a5ec073c81",
+        "intents": [
+          {
+            "filledUnits": "0",
+            "id": "mock-intent-1",
+            "nonbroadcastable": true,
+            "orderId": "mock-order-1-limit",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteUnits": "0",
+            "receipts": [],
+            "resolved": false,
+            "status": "pending",
+            "tickId": "mock-tick-1"
+          }
+        ],
+        "lastTick": {
+          "assetId": "mock-base",
+          "chainUpdate": "1",
+          "id": "mock-tick-1",
+          "now": "101",
+          "observedAt": "101",
+          "priceUnits": "1000",
+          "quoteAssetId": "mock-quote",
+          "sequence": "1",
+          "supplyBasis": "circulating",
+          "supplyUnits": "100"
+        },
+        "maxTickAge": "10",
+        "mode": "OFFLINE_SYNTHETIC_ORDERS",
+        "now": "101",
+        "orders": [
+          {
+            "blockedReason": null,
+            "condition": {
+              "direction": "below",
+              "priceUnits": "1000",
+              "type": "price"
+            },
+            "confirmation": "explicit-fast-single",
+            "confirmationState": null,
+            "expiresAt": null,
+            "filledUnits": "0",
+            "groupId": null,
+            "id": "mock-order-1-limit",
+            "limitPriceUnits": "1000",
+            "permissionVersion": "1",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteFilledUnits": "0",
+            "remainingUnits": "10",
+            "side": "buy",
+            "status": "triggered"
+          }
+        ],
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "priceScale": "100",
+        "quoteAssetId": "mock-quote",
+        "quoteUnits": "10000",
+        "requests": [
+          {
+            "digest": "b7fa566fdc6a8ab8b93aca231314eacbff412ae5e012881044b617031a120fa7",
+            "id": "mock-study-2-1",
+            "result": {
+              "kind": "order-added",
+              "orderId": "mock-order-1-limit",
+              "reservationPolicy": "contingent-until-trigger"
+            }
+          },
+          {
+            "digest": "415a477bf5a03e110843ad087f32efdf4d182beeb9e481f2e03529ebc2f2ff8d",
+            "id": "mock-study-3-1",
+            "result": {
+              "intents": [
+                "mock-intent-1"
+              ],
+              "kind": "tick-observed"
+            }
+          }
+        ],
+        "ticks": [
+          {
+            "digest": "1669b5720e5ed1107047ccf879bbdfd2783bb8d1c26423a15d2b4321d5aa9cfa",
+            "id": "mock-tick-1"
+          }
+        ],
+        "version": 3
+      },
+      "lastResult": {
+        "intents": [
+          "mock-intent-1"
+        ],
+        "kind": "tick-observed"
+      },
+      "review": null,
+      "schema": "manual-order-study.v1",
+      "version": 4
+    },
+    "durableView": {
+      "schema": "manual-order-study.v1",
+      "version": 4,
+      "book": {
+        "mode": "OFFLINE_SYNTHETIC_ORDERS",
+        "version": 3,
+        "baseUnits": "100",
+        "quoteUnits": "10000",
+        "reservedBaseUnits": "0",
+        "reservedQuoteUnits": "100",
+        "orders": [
+          {
+            "blockedReason": null,
+            "condition": {
+              "direction": "below",
+              "priceUnits": "1000",
+              "type": "price"
+            },
+            "confirmation": "explicit-fast-single",
+            "confirmationState": null,
+            "expiresAt": null,
+            "filledUnits": "0",
+            "groupId": null,
+            "id": "mock-order-1-limit",
+            "limitPriceUnits": "1000",
+            "permissionVersion": "1",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteFilledUnits": "0",
+            "remainingUnits": "10",
+            "side": "buy",
+            "status": "triggered"
+          }
+        ],
+        "intents": [
+          {
+            "filledUnits": "0",
+            "id": "mock-intent-1",
+            "nonbroadcastable": true,
+            "orderId": "mock-order-1-limit",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteUnits": "0",
+            "receipts": [],
+            "resolved": false,
+            "status": "pending",
+            "tickId": "mock-tick-1"
+          }
+        ],
+        "groups": [],
+        "now": "101",
+        "lastTick": {
+          "assetId": "mock-base",
+          "chainUpdate": "1",
+          "id": "mock-tick-1",
+          "now": "101",
+          "observedAt": "101",
+          "priceUnits": "1000",
+          "quoteAssetId": "mock-quote",
+          "sequence": "1",
+          "supplyBasis": "circulating",
+          "supplyUnits": "100"
+        }
+      },
+      "context": {
+        "exposure": {
+          "contingentBuyBaseUnits": "10",
+          "contingentBuyQuoteUnits": "100",
+          "standaloneSellBaseUnits": "0",
+          "linked": [],
+          "semantics": "Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings."
+        },
+        "source": {
+          "status": "QUALIFIED_MANUAL_FIXTURE",
+          "observedAt": "101",
+          "now": "101",
+          "sequence": "1",
+          "supplyBasis": "circulating",
+          "supplyUnits": "100",
+          "priceUnits": "1000"
+        },
+        "legs": [],
+        "costStatus": "UNAVAILABLE_NOT_ZERO"
+      },
+      "permission": {
+        "expiresAt": "1000",
+        "revoked": false,
+        "version": "1"
+      },
+      "review": null,
+      "lastResult": {
+        "intents": [
+          "mock-intent-1"
+        ],
+        "kind": "tick-observed"
+      },
+      "mode": "MANUAL_SYNTHETIC_ORDER_STUDY",
+      "network": "none",
+      "signing": "NONE"
+    }
+  },
+  "repro": {
+    "before": {
+      "schema": "manual-order-study.v1",
+      "version": 3,
+      "book": {
+        "mode": "OFFLINE_SYNTHETIC_ORDERS",
+        "version": 2,
+        "baseUnits": "100",
+        "quoteUnits": "10000",
+        "reservedBaseUnits": "0",
+        "reservedQuoteUnits": "0",
+        "orders": [
+          {
+            "blockedReason": null,
+            "condition": {
+              "direction": "below",
+              "priceUnits": "1000",
+              "type": "price"
+            },
+            "confirmation": "explicit-fast-single",
+            "confirmationState": null,
+            "expiresAt": null,
+            "filledUnits": "0",
+            "groupId": null,
+            "id": "mock-order-1-limit",
+            "limitPriceUnits": "1000",
+            "permissionVersion": "1",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteFilledUnits": "0",
+            "remainingUnits": "10",
+            "side": "buy",
+            "status": "open"
+          }
+        ],
+        "intents": [],
+        "groups": [],
+        "now": "100",
+        "lastTick": null
+      },
+      "context": {
+        "exposure": {
+          "contingentBuyBaseUnits": "10",
+          "contingentBuyQuoteUnits": "100",
+          "standaloneSellBaseUnits": "0",
+          "linked": [],
+          "semantics": "Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings."
+        },
+        "source": {
+          "status": "UNKNOWN_NO_OBSERVATION",
+          "observedAt": null,
+          "now": "100",
+          "sequence": null,
+          "supplyBasis": null,
+          "supplyUnits": null,
+          "priceUnits": null
+        },
+        "legs": [],
+        "costStatus": "UNAVAILABLE_NOT_ZERO"
+      },
+      "permission": {
+        "expiresAt": "1000",
+        "revoked": false,
+        "version": "1"
+      },
+      "review": null,
+      "lastResult": {
+        "kind": "order-added",
+        "orderId": "mock-order-1-limit",
+        "reservationPolicy": "contingent-until-trigger"
+      },
+      "mode": "MANUAL_SYNTHETIC_ORDER_STUDY",
+      "network": "none",
+      "signing": "NONE",
+      "journal": {
+        "durable": true,
+        "recovery": {
+          "staleWriterLockRecovered": false,
+          "tornTailDiscarded": false,
+          "recoveredUnacknowledgedRecords": 0
+        }
+      },
+      "navigation": null,
+      "duplicate": false
+    },
+    "beforeDurable": {
+      "book": {
+        "assetId": "mock-base",
+        "baseUnits": "100",
+        "groups": [],
+        "initialBase": "100",
+        "initialQuote": "10000",
+        "integrity": "6e5fcfbf97293b87441e2b3262988a447d5eb49f02575ac132cd524b87ffcdea",
+        "intents": [],
+        "lastTick": null,
+        "maxTickAge": "10",
+        "mode": "OFFLINE_SYNTHETIC_ORDERS",
+        "now": "100",
+        "orders": [
+          {
+            "blockedReason": null,
+            "condition": {
+              "direction": "below",
+              "priceUnits": "1000",
+              "type": "price"
+            },
+            "confirmation": "explicit-fast-single",
+            "confirmationState": null,
+            "expiresAt": null,
+            "filledUnits": "0",
+            "groupId": null,
+            "id": "mock-order-1-limit",
+            "limitPriceUnits": "1000",
+            "permissionVersion": "1",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteFilledUnits": "0",
+            "remainingUnits": "10",
+            "side": "buy",
+            "status": "open"
+          }
+        ],
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "priceScale": "100",
+        "quoteAssetId": "mock-quote",
+        "quoteUnits": "10000",
+        "requests": [
+          {
+            "digest": "b7fa566fdc6a8ab8b93aca231314eacbff412ae5e012881044b617031a120fa7",
+            "id": "mock-study-2-1",
+            "result": {
+              "kind": "order-added",
+              "orderId": "mock-order-1-limit",
+              "reservationPolicy": "contingent-until-trigger"
+            }
+          }
+        ],
+        "ticks": [],
+        "version": 2
+      },
+      "lastResult": {
+        "kind": "order-added",
+        "orderId": "mock-order-1-limit",
+        "reservationPolicy": "contingent-until-trigger"
+      },
+      "review": null,
+      "schema": "manual-order-study.v1",
+      "version": 3
+    },
+    "held": {
+      "snapshot": {
+        "schema": "manual-order-study.v1",
+        "version": 3,
+        "book": {
+          "mode": "OFFLINE_SYNTHETIC_ORDERS",
+          "version": 2,
+          "baseUnits": "100",
+          "quoteUnits": "10000",
+          "reservedBaseUnits": "0",
+          "reservedQuoteUnits": "0",
+          "orders": [
+            {
+              "blockedReason": null,
+              "condition": {
+                "direction": "below",
+                "priceUnits": "1000",
+                "type": "price"
+              },
+              "confirmation": "explicit-fast-single",
+              "confirmationState": null,
+              "expiresAt": null,
+              "filledUnits": "0",
+              "groupId": null,
+              "id": "mock-order-1-limit",
+              "limitPriceUnits": "1000",
+              "permissionVersion": "1",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteFilledUnits": "0",
+              "remainingUnits": "10",
+              "side": "buy",
+              "status": "open"
+            }
+          ],
+          "intents": [],
+          "groups": [],
+          "now": "100",
+          "lastTick": null
+        },
+        "context": {
+          "exposure": {
+            "contingentBuyBaseUnits": "10",
+            "contingentBuyQuoteUnits": "100",
+            "standaloneSellBaseUnits": "0",
+            "linked": [],
+            "semantics": "Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings."
+          },
+          "source": {
+            "status": "UNKNOWN_NO_OBSERVATION",
+            "observedAt": null,
+            "now": "100",
+            "sequence": null,
+            "supplyBasis": null,
+            "supplyUnits": null,
+            "priceUnits": null
+          },
+          "legs": [],
+          "costStatus": "UNAVAILABLE_NOT_ZERO"
+        },
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "review": null,
+        "lastResult": {
+          "kind": "order-added",
+          "orderId": "mock-order-1-limit",
+          "reservationPolicy": "contingent-until-trigger"
+        },
+        "mode": "MANUAL_SYNTHETIC_ORDER_STUDY",
+        "network": "none",
+        "signing": "NONE",
+        "journal": {
+          "durable": true,
+          "recovery": {
+            "staleWriterLockRecovered": false,
+            "tornTailDiscarded": false,
+            "recoveredUnacknowledgedRecords": 0
+          }
+        },
+        "navigation": null,
+        "duplicate": false
+      },
+      "notice": "order added",
+      "error": false,
+      "retry": false,
+      "visibleIntents": 0,
+      "ready": false
+    },
+    "actualAcceptedTick": {
+      "request": {
+        "requestId": "order-ui-413fa9f3-f7ee-4114-8cbf-3aa4824382d8",
+        "expectedVersion": 3,
+        "action": "tick",
+        "payload": {
+          "price": "10.00",
+          "supplyBasis": "circulating",
+          "stale": false
+        }
+      },
+      "status": 200,
+      "body": {
+        "schema": "manual-order-study.v1",
+        "version": 4,
+        "book": {
+          "mode": "OFFLINE_SYNTHETIC_ORDERS",
+          "version": 3,
+          "baseUnits": "100",
+          "quoteUnits": "10000",
+          "reservedBaseUnits": "0",
+          "reservedQuoteUnits": "100",
+          "orders": [
+            {
+              "blockedReason": null,
+              "condition": {
+                "direction": "below",
+                "priceUnits": "1000",
+                "type": "price"
+              },
+              "confirmation": "explicit-fast-single",
+              "confirmationState": null,
+              "expiresAt": null,
+              "filledUnits": "0",
+              "groupId": null,
+              "id": "mock-order-1-limit",
+              "limitPriceUnits": "1000",
+              "permissionVersion": "1",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteFilledUnits": "0",
+              "remainingUnits": "10",
+              "side": "buy",
+              "status": "triggered"
+            }
+          ],
+          "intents": [
+            {
+              "filledUnits": "0",
+              "id": "mock-intent-1",
+              "nonbroadcastable": true,
+              "orderId": "mock-order-1-limit",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteUnits": "0",
+              "receipts": [],
+              "resolved": false,
+              "status": "pending",
+              "tickId": "mock-tick-1"
+            }
+          ],
+          "groups": [],
+          "now": "101",
+          "lastTick": {
+            "assetId": "mock-base",
+            "chainUpdate": "1",
+            "id": "mock-tick-1",
+            "now": "101",
+            "observedAt": "101",
+            "priceUnits": "1000",
+            "quoteAssetId": "mock-quote",
+            "sequence": "1",
+            "supplyBasis": "circulating",
+            "supplyUnits": "100"
+          }
+        },
+        "context": {
+          "exposure": {
+            "contingentBuyBaseUnits": "10",
+            "contingentBuyQuoteUnits": "100",
+            "standaloneSellBaseUnits": "0",
+            "linked": [],
+            "semantics": "Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings."
+          },
+          "source": {
+            "status": "QUALIFIED_MANUAL_FIXTURE",
+            "observedAt": "101",
+            "now": "101",
+            "sequence": "1",
+            "supplyBasis": "circulating",
+            "supplyUnits": "100",
+            "priceUnits": "1000"
+          },
+          "legs": [],
+          "costStatus": "UNAVAILABLE_NOT_ZERO"
+        },
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "review": null,
+        "lastResult": {
+          "intents": [
+            "mock-intent-1"
+          ],
+          "kind": "tick-observed"
+        },
+        "mode": "MANUAL_SYNTHETIC_ORDER_STUDY",
+        "network": "none",
+        "signing": "NONE",
+        "journal": {
+          "durable": true,
+          "recovery": {
+            "staleWriterLockRecovered": false,
+            "tornTailDiscarded": false,
+            "recoveredUnacknowledgedRecords": 0
+          }
+        },
+        "navigation": null,
+        "duplicate": false
+      }
+    },
+    "injected": {
+      "status": 200,
+      "body": {
+        "schema": "manual-order-study.v1",
+        "version": 3,
+        "book": {
+          "mode": "OFFLINE_SYNTHETIC_ORDERS",
+          "version": 2,
+          "baseUnits": "100",
+          "quoteUnits": "10000",
+          "reservedBaseUnits": "0",
+          "reservedQuoteUnits": "0",
+          "orders": [
+            {
+              "blockedReason": null,
+              "condition": {
+                "direction": "below",
+                "priceUnits": "1000",
+                "type": "price"
+              },
+              "confirmation": "explicit-fast-single",
+              "confirmationState": null,
+              "expiresAt": null,
+              "filledUnits": "0",
+              "groupId": null,
+              "id": "mock-order-1-limit",
+              "limitPriceUnits": "1000",
+              "permissionVersion": "1",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteFilledUnits": "0",
+              "remainingUnits": "10",
+              "side": "buy",
+              "status": "open"
+            }
+          ],
+          "intents": [],
+          "groups": [],
+          "now": "100",
+          "lastTick": null
+        },
+        "context": {
+          "exposure": {
+            "contingentBuyBaseUnits": "10",
+            "contingentBuyQuoteUnits": "100",
+            "standaloneSellBaseUnits": "0",
+            "linked": [],
+            "semantics": "Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings."
+          },
+          "source": {
+            "status": "UNKNOWN_NO_OBSERVATION",
+            "observedAt": null,
+            "now": "100",
+            "sequence": null,
+            "supplyBasis": null,
+            "supplyUnits": null,
+            "priceUnits": null
+          },
+          "legs": [],
+          "costStatus": "UNAVAILABLE_NOT_ZERO"
+        },
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "review": null,
+        "lastResult": {
+          "kind": "order-added",
+          "orderId": "mock-order-1-limit",
+          "reservationPolicy": "contingent-until-trigger"
+        },
+        "mode": "MANUAL_SYNTHETIC_ORDER_STUDY",
+        "network": "none",
+        "signing": "NONE",
+        "journal": {
+          "durable": true,
+          "recovery": {
+            "staleWriterLockRecovered": false,
+            "tornTailDiscarded": false,
+            "recoveredUnacknowledgedRecords": 0
+          }
+        },
+        "navigation": null,
+        "duplicate": false
+      }
+    },
+    "afterWrongResponse": {
+      "snapshot": {
+        "schema": "manual-order-study.v1",
+        "version": 3,
+        "book": {
+          "mode": "OFFLINE_SYNTHETIC_ORDERS",
+          "version": 2,
+          "baseUnits": "100",
+          "quoteUnits": "10000",
+          "reservedBaseUnits": "0",
+          "reservedQuoteUnits": "0",
+          "orders": [
+            {
+              "blockedReason": null,
+              "condition": {
+                "direction": "below",
+                "priceUnits": "1000",
+                "type": "price"
+              },
+              "confirmation": "explicit-fast-single",
+              "confirmationState": null,
+              "expiresAt": null,
+              "filledUnits": "0",
+              "groupId": null,
+              "id": "mock-order-1-limit",
+              "limitPriceUnits": "1000",
+              "permissionVersion": "1",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteFilledUnits": "0",
+              "remainingUnits": "10",
+              "side": "buy",
+              "status": "open"
+            }
+          ],
+          "intents": [],
+          "groups": [],
+          "now": "100",
+          "lastTick": null
+        },
+        "context": {
+          "exposure": {
+            "contingentBuyBaseUnits": "10",
+            "contingentBuyQuoteUnits": "100",
+            "standaloneSellBaseUnits": "0",
+            "linked": [],
+            "semantics": "Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings."
+          },
+          "source": {
+            "status": "UNKNOWN_NO_OBSERVATION",
+            "observedAt": null,
+            "now": "100",
+            "sequence": null,
+            "supplyBasis": null,
+            "supplyUnits": null,
+            "priceUnits": null
+          },
+          "legs": [],
+          "costStatus": "UNAVAILABLE_NOT_ZERO"
+        },
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "review": null,
+        "lastResult": {
+          "kind": "order-added",
+          "orderId": "mock-order-1-limit",
+          "reservationPolicy": "contingent-until-trigger"
+        },
+        "mode": "MANUAL_SYNTHETIC_ORDER_STUDY",
+        "network": "none",
+        "signing": "NONE",
+        "journal": {
+          "durable": true,
+          "recovery": {
+            "staleWriterLockRecovered": false,
+            "tornTailDiscarded": false,
+            "recoveredUnacknowledgedRecords": 0
+          }
+        },
+        "navigation": null,
+        "duplicate": false
+      },
+      "notice": "order added",
+      "error": false,
+      "retry": false,
+      "visibleIntents": 0,
+      "ready": true
+    },
+    "durableAfterWrongResponse": {
+      "book": {
+        "assetId": "mock-base",
+        "baseUnits": "100",
+        "groups": [],
+        "initialBase": "100",
+        "initialQuote": "10000",
+        "integrity": "1beb2333ab406fc8fbd540ce734e502d64de4f2f2be9790447e495a5ec073c81",
+        "intents": [
+          {
+            "filledUnits": "0",
+            "id": "mock-intent-1",
+            "nonbroadcastable": true,
+            "orderId": "mock-order-1-limit",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteUnits": "0",
+            "receipts": [],
+            "resolved": false,
+            "status": "pending",
+            "tickId": "mock-tick-1"
+          }
+        ],
+        "lastTick": {
+          "assetId": "mock-base",
+          "chainUpdate": "1",
+          "id": "mock-tick-1",
+          "now": "101",
+          "observedAt": "101",
+          "priceUnits": "1000",
+          "quoteAssetId": "mock-quote",
+          "sequence": "1",
+          "supplyBasis": "circulating",
+          "supplyUnits": "100"
+        },
+        "maxTickAge": "10",
+        "mode": "OFFLINE_SYNTHETIC_ORDERS",
+        "now": "101",
+        "orders": [
+          {
+            "blockedReason": null,
+            "condition": {
+              "direction": "below",
+              "priceUnits": "1000",
+              "type": "price"
+            },
+            "confirmation": "explicit-fast-single",
+            "confirmationState": null,
+            "expiresAt": null,
+            "filledUnits": "0",
+            "groupId": null,
+            "id": "mock-order-1-limit",
+            "limitPriceUnits": "1000",
+            "permissionVersion": "1",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteFilledUnits": "0",
+            "remainingUnits": "10",
+            "side": "buy",
+            "status": "triggered"
+          }
+        ],
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "priceScale": "100",
+        "quoteAssetId": "mock-quote",
+        "quoteUnits": "10000",
+        "requests": [
+          {
+            "digest": "b7fa566fdc6a8ab8b93aca231314eacbff412ae5e012881044b617031a120fa7",
+            "id": "mock-study-2-1",
+            "result": {
+              "kind": "order-added",
+              "orderId": "mock-order-1-limit",
+              "reservationPolicy": "contingent-until-trigger"
+            }
+          },
+          {
+            "digest": "415a477bf5a03e110843ad087f32efdf4d182beeb9e481f2e03529ebc2f2ff8d",
+            "id": "mock-study-3-1",
+            "result": {
+              "intents": [
+                "mock-intent-1"
+              ],
+              "kind": "tick-observed"
+            }
+          }
+        ],
+        "ticks": [
+          {
+            "digest": "1669b5720e5ed1107047ccf879bbdfd2783bb8d1c26423a15d2b4321d5aa9cfa",
+            "id": "mock-tick-1"
+          }
+        ],
+        "version": 3
+      },
+      "lastResult": {
+        "intents": [
+          "mock-intent-1"
+        ],
+        "kind": "tick-observed"
+      },
+      "review": null,
+      "schema": "manual-order-study.v1",
+      "version": 4
+    },
+    "durableView": {
+      "schema": "manual-order-study.v1",
+      "version": 4,
+      "book": {
+        "mode": "OFFLINE_SYNTHETIC_ORDERS",
+        "version": 3,
+        "baseUnits": "100",
+        "quoteUnits": "10000",
+        "reservedBaseUnits": "0",
+        "reservedQuoteUnits": "100",
+        "orders": [
+          {
+            "blockedReason": null,
+            "condition": {
+              "direction": "below",
+              "priceUnits": "1000",
+              "type": "price"
+            },
+            "confirmation": "explicit-fast-single",
+            "confirmationState": null,
+            "expiresAt": null,
+            "filledUnits": "0",
+            "groupId": null,
+            "id": "mock-order-1-limit",
+            "limitPriceUnits": "1000",
+            "permissionVersion": "1",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteFilledUnits": "0",
+            "remainingUnits": "10",
+            "side": "buy",
+            "status": "triggered"
+          }
+        ],
+        "intents": [
+          {
+            "filledUnits": "0",
+            "id": "mock-intent-1",
+            "nonbroadcastable": true,
+            "orderId": "mock-order-1-limit",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteUnits": "0",
+            "receipts": [],
+            "resolved": false,
+            "status": "pending",
+            "tickId": "mock-tick-1"
+          }
+        ],
+        "groups": [],
+        "now": "101",
+        "lastTick": {
+          "assetId": "mock-base",
+          "chainUpdate": "1",
+          "id": "mock-tick-1",
+          "now": "101",
+          "observedAt": "101",
+          "priceUnits": "1000",
+          "quoteAssetId": "mock-quote",
+          "sequence": "1",
+          "supplyBasis": "circulating",
+          "supplyUnits": "100"
+        }
+      },
+      "context": {
+        "exposure": {
+          "contingentBuyBaseUnits": "10",
+          "contingentBuyQuoteUnits": "100",
+          "standaloneSellBaseUnits": "0",
+          "linked": [],
+          "semantics": "Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings."
+        },
+        "source": {
+          "status": "QUALIFIED_MANUAL_FIXTURE",
+          "observedAt": "101",
+          "now": "101",
+          "sequence": "1",
+          "supplyBasis": "circulating",
+          "supplyUnits": "100",
+          "priceUnits": "1000"
+        },
+        "legs": [],
+        "costStatus": "UNAVAILABLE_NOT_ZERO"
+      },
+      "permission": {
+        "expiresAt": "1000",
+        "revoked": false,
+        "version": "1"
+      },
+      "review": null,
+      "lastResult": {
+        "intents": [
+          "mock-intent-1"
+        ],
+        "kind": "tick-observed"
+      },
+      "mode": "MANUAL_SYNTHETIC_ORDER_STUDY",
+      "network": "none",
+      "signing": "NONE"
+    },
+    "afterNextActualTick": {
+      "snapshot": {
+        "error": "JOURNAL_STALE_VERSION",
+        "schema": "manual-order-study.v1",
+        "version": 4,
+        "book": {
+          "mode": "OFFLINE_SYNTHETIC_ORDERS",
+          "version": 3,
+          "baseUnits": "100",
+          "quoteUnits": "10000",
+          "reservedBaseUnits": "0",
+          "reservedQuoteUnits": "100",
+          "orders": [
+            {
+              "blockedReason": null,
+              "condition": {
+                "direction": "below",
+                "priceUnits": "1000",
+                "type": "price"
+              },
+              "confirmation": "explicit-fast-single",
+              "confirmationState": null,
+              "expiresAt": null,
+              "filledUnits": "0",
+              "groupId": null,
+              "id": "mock-order-1-limit",
+              "limitPriceUnits": "1000",
+              "permissionVersion": "1",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteFilledUnits": "0",
+              "remainingUnits": "10",
+              "side": "buy",
+              "status": "triggered"
+            }
+          ],
+          "intents": [
+            {
+              "filledUnits": "0",
+              "id": "mock-intent-1",
+              "nonbroadcastable": true,
+              "orderId": "mock-order-1-limit",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteUnits": "0",
+              "receipts": [],
+              "resolved": false,
+              "status": "pending",
+              "tickId": "mock-tick-1"
+            }
+          ],
+          "groups": [],
+          "now": "101",
+          "lastTick": {
+            "assetId": "mock-base",
+            "chainUpdate": "1",
+            "id": "mock-tick-1",
+            "now": "101",
+            "observedAt": "101",
+            "priceUnits": "1000",
+            "quoteAssetId": "mock-quote",
+            "sequence": "1",
+            "supplyBasis": "circulating",
+            "supplyUnits": "100"
+          }
+        },
+        "context": {
+          "exposure": {
+            "contingentBuyBaseUnits": "10",
+            "contingentBuyQuoteUnits": "100",
+            "standaloneSellBaseUnits": "0",
+            "linked": [],
+            "semantics": "Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings."
+          },
+          "source": {
+            "status": "QUALIFIED_MANUAL_FIXTURE",
+            "observedAt": "101",
+            "now": "101",
+            "sequence": "1",
+            "supplyBasis": "circulating",
+            "supplyUnits": "100",
+            "priceUnits": "1000"
+          },
+          "legs": [],
+          "costStatus": "UNAVAILABLE_NOT_ZERO"
+        },
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "review": null,
+        "lastResult": {
+          "intents": [
+            "mock-intent-1"
+          ],
+          "kind": "tick-observed"
+        },
+        "mode": "MANUAL_SYNTHETIC_ORDER_STUDY",
+        "network": "none",
+        "signing": "NONE",
+        "journal": {
+          "durable": true,
+          "recovery": {
+            "staleWriterLockRecovered": false,
+            "tornTailDiscarded": false,
+            "recoveredUnacknowledgedRecords": 0
+          }
+        },
+        "navigation": null
+      },
+      "notice": "journal stale version",
+      "error": true,
+      "retry": false,
+      "visibleIntents": 1,
+      "ready": true
+    },
+    "durableAfterNextActualTick": {
+      "book": {
+        "assetId": "mock-base",
+        "baseUnits": "100",
+        "groups": [],
+        "initialBase": "100",
+        "initialQuote": "10000",
+        "integrity": "1beb2333ab406fc8fbd540ce734e502d64de4f2f2be9790447e495a5ec073c81",
+        "intents": [
+          {
+            "filledUnits": "0",
+            "id": "mock-intent-1",
+            "nonbroadcastable": true,
+            "orderId": "mock-order-1-limit",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteUnits": "0",
+            "receipts": [],
+            "resolved": false,
+            "status": "pending",
+            "tickId": "mock-tick-1"
+          }
+        ],
+        "lastTick": {
+          "assetId": "mock-base",
+          "chainUpdate": "1",
+          "id": "mock-tick-1",
+          "now": "101",
+          "observedAt": "101",
+          "priceUnits": "1000",
+          "quoteAssetId": "mock-quote",
+          "sequence": "1",
+          "supplyBasis": "circulating",
+          "supplyUnits": "100"
+        },
+        "maxTickAge": "10",
+        "mode": "OFFLINE_SYNTHETIC_ORDERS",
+        "now": "101",
+        "orders": [
+          {
+            "blockedReason": null,
+            "condition": {
+              "direction": "below",
+              "priceUnits": "1000",
+              "type": "price"
+            },
+            "confirmation": "explicit-fast-single",
+            "confirmationState": null,
+            "expiresAt": null,
+            "filledUnits": "0",
+            "groupId": null,
+            "id": "mock-order-1-limit",
+            "limitPriceUnits": "1000",
+            "permissionVersion": "1",
+            "quantityUnits": "10",
+            "quoteBudgetUnits": "100",
+            "quoteFilledUnits": "0",
+            "remainingUnits": "10",
+            "side": "buy",
+            "status": "triggered"
+          }
+        ],
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "priceScale": "100",
+        "quoteAssetId": "mock-quote",
+        "quoteUnits": "10000",
+        "requests": [
+          {
+            "digest": "b7fa566fdc6a8ab8b93aca231314eacbff412ae5e012881044b617031a120fa7",
+            "id": "mock-study-2-1",
+            "result": {
+              "kind": "order-added",
+              "orderId": "mock-order-1-limit",
+              "reservationPolicy": "contingent-until-trigger"
+            }
+          },
+          {
+            "digest": "415a477bf5a03e110843ad087f32efdf4d182beeb9e481f2e03529ebc2f2ff8d",
+            "id": "mock-study-3-1",
+            "result": {
+              "intents": [
+                "mock-intent-1"
+              ],
+              "kind": "tick-observed"
+            }
+          }
+        ],
+        "ticks": [
+          {
+            "digest": "1669b5720e5ed1107047ccf879bbdfd2783bb8d1c26423a15d2b4321d5aa9cfa",
+            "id": "mock-tick-1"
+          }
+        ],
+        "version": 3
+      },
+      "lastResult": {
+        "intents": [
+          "mock-intent-1"
+        ],
+        "kind": "tick-observed"
+      },
+      "review": null,
+      "schema": "manual-order-study.v1",
+      "version": 4
+    },
+    "exactRetry": {
+      "status": 200,
+      "body": {
+        "schema": "manual-order-study.v1",
+        "version": 4,
+        "book": {
+          "mode": "OFFLINE_SYNTHETIC_ORDERS",
+          "version": 3,
+          "baseUnits": "100",
+          "quoteUnits": "10000",
+          "reservedBaseUnits": "0",
+          "reservedQuoteUnits": "100",
+          "orders": [
+            {
+              "blockedReason": null,
+              "condition": {
+                "direction": "below",
+                "priceUnits": "1000",
+                "type": "price"
+              },
+              "confirmation": "explicit-fast-single",
+              "confirmationState": null,
+              "expiresAt": null,
+              "filledUnits": "0",
+              "groupId": null,
+              "id": "mock-order-1-limit",
+              "limitPriceUnits": "1000",
+              "permissionVersion": "1",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteFilledUnits": "0",
+              "remainingUnits": "10",
+              "side": "buy",
+              "status": "triggered"
+            }
+          ],
+          "intents": [
+            {
+              "filledUnits": "0",
+              "id": "mock-intent-1",
+              "nonbroadcastable": true,
+              "orderId": "mock-order-1-limit",
+              "quantityUnits": "10",
+              "quoteBudgetUnits": "100",
+              "quoteUnits": "0",
+              "receipts": [],
+              "resolved": false,
+              "status": "pending",
+              "tickId": "mock-tick-1"
+            }
+          ],
+          "groups": [],
+          "now": "101",
+          "lastTick": {
+            "assetId": "mock-base",
+            "chainUpdate": "1",
+            "id": "mock-tick-1",
+            "now": "101",
+            "observedAt": "101",
+            "priceUnits": "1000",
+            "quoteAssetId": "mock-quote",
+            "sequence": "1",
+            "supplyBasis": "circulating",
+            "supplyUnits": "100"
+          }
+        },
+        "context": {
+          "exposure": {
+            "contingentBuyBaseUnits": "10",
+            "contingentBuyQuoteUnits": "100",
+            "standaloneSellBaseUnits": "0",
+            "linked": [],
+            "semantics": "Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings."
+          },
+          "source": {
+            "status": "QUALIFIED_MANUAL_FIXTURE",
+            "observedAt": "101",
+            "now": "101",
+            "sequence": "1",
+            "supplyBasis": "circulating",
+            "supplyUnits": "100",
+            "priceUnits": "1000"
+          },
+          "legs": [],
+          "costStatus": "UNAVAILABLE_NOT_ZERO"
+        },
+        "permission": {
+          "expiresAt": "1000",
+          "revoked": false,
+          "version": "1"
+        },
+        "review": null,
+        "lastResult": {
+          "intents": [
+            "mock-intent-1"
+          ],
+          "kind": "tick-observed"
+        },
+        "mode": "MANUAL_SYNTHETIC_ORDER_STUDY",
+        "network": "none",
+        "signing": "NONE",
+        "journal": {
+          "durable": true,
+          "recovery": {
+            "staleWriterLockRecovered": false,
+            "tornTailDiscarded": false,
+            "recoveredUnacknowledgedRecords": 0
+          }
+        },
+        "navigation": null,
+        "duplicate": true
+      }
+    },
+    "records": [
+      {
+        "hash": "c8b73c0d045e89eb7f135808e12604cc6e76dd11d72f53e98c2a7b86a9cfdac6",
+        "kind": "transition",
+        "previous": "f148d5313040eb1243b55f4d19cf9bca78965d7bf60a01f15fb0f6a0bd3ce7ba",
+        "request": {
+          "action": "review",
+          "expectedVersion": 1,
+          "payload": {
+            "confirmation": "explicit-fast-single",
+            "preset": "limit",
+            "quantity": "10",
+            "referencePrice": "10",
+            "siblingPolicy": "first-fill"
+          },
+          "requestId": "order-ui-8d626c09-7a3a-4e37-94ac-60d8b72acad6"
+        },
+        "schema": 1,
+        "sequence": 1,
+        "state": {
+          "book": {
+            "assetId": "mock-base",
+            "baseUnits": "100",
+            "groups": [],
+            "initialBase": "100",
+            "initialQuote": "10000",
+            "integrity": "5cf8aa87bd19a60ff92c8fe7f3b194b8111d870995d3a2bd2a74d3e9076f458c",
+            "intents": [],
+            "lastTick": null,
+            "maxTickAge": "10",
+            "mode": "OFFLINE_SYNTHETIC_ORDERS",
+            "now": "100",
+            "orders": [],
+            "permission": {
+              "expiresAt": "1000",
+              "revoked": false,
+              "version": "1"
+            },
+            "priceScale": "100",
+            "quoteAssetId": "mock-quote",
+            "quoteUnits": "10000",
+            "requests": [],
+            "ticks": [],
+            "version": 1
+          },
+          "lastResult": {
+            "kind": "review-only-no-orders-created"
+          },
+          "review": {
+            "confirmation": "explicit-fast-single",
+            "integrity": "8c7703c8d815d2265b3e5c5c077be9e3d8c5c009e75e1e0380000f1dd476377f",
+            "operations": [
+              {
+                "action": "add-order",
+                "payload": {
+                  "condition": {
+                    "direction": "below",
+                    "priceUnits": "1000",
+                    "type": "price"
+                  },
+                  "confirmation": "explicit-fast-single",
+                  "expiresAt": null,
+                  "groupId": null,
+                  "id": "mock-order-1-limit",
+                  "limitPriceUnits": "1000",
+                  "permissionVersion": "1",
+                  "quantityUnits": "10",
+                  "quoteBudgetUnits": "100",
+                  "side": "buy"
+                }
+              }
+            ],
+            "preset": "limit",
+            "quantityUnits": "10",
+            "referencePriceUnits": "1000",
+            "siblingPolicy": "first-fill",
+            "sourceIntegrity": "5cf8aa87bd19a60ff92c8fe7f3b194b8111d870995d3a2bd2a74d3e9076f458c"
+          },
+          "schema": "manual-order-study.v1",
+          "version": 2
+        }
+      },
+      {
+        "hash": "19669585bcac645921b93b46743debd71870262aeee25ece793f72486e56bd85",
+        "kind": "transition",
+        "previous": "c8b73c0d045e89eb7f135808e12604cc6e76dd11d72f53e98c2a7b86a9cfdac6",
+        "request": {
+          "action": "arm",
+          "expectedVersion": 2,
+          "payload": {
+            "confirm": true,
+            "reviewDigest": "8c7703c8d815d2265b3e5c5c077be9e3d8c5c009e75e1e0380000f1dd476377f"
+          },
+          "requestId": "order-ui-2bb8e017-f8ba-46e2-b9d8-ac1a5c32c69f"
+        },
+        "schema": 1,
+        "sequence": 2,
+        "state": {
+          "book": {
+            "assetId": "mock-base",
+            "baseUnits": "100",
+            "groups": [],
+            "initialBase": "100",
+            "initialQuote": "10000",
+            "integrity": "6e5fcfbf97293b87441e2b3262988a447d5eb49f02575ac132cd524b87ffcdea",
+            "intents": [],
+            "lastTick": null,
+            "maxTickAge": "10",
+            "mode": "OFFLINE_SYNTHETIC_ORDERS",
+            "now": "100",
+            "orders": [
+              {
+                "blockedReason": null,
+                "condition": {
+                  "direction": "below",
+                  "priceUnits": "1000",
+                  "type": "price"
+                },
+                "confirmation": "explicit-fast-single",
+                "confirmationState": null,
+                "expiresAt": null,
+                "filledUnits": "0",
+                "groupId": null,
+                "id": "mock-order-1-limit",
+                "limitPriceUnits": "1000",
+                "permissionVersion": "1",
+                "quantityUnits": "10",
+                "quoteBudgetUnits": "100",
+                "quoteFilledUnits": "0",
+                "remainingUnits": "10",
+                "side": "buy",
+                "status": "open"
+              }
+            ],
+            "permission": {
+              "expiresAt": "1000",
+              "revoked": false,
+              "version": "1"
+            },
+            "priceScale": "100",
+            "quoteAssetId": "mock-quote",
+            "quoteUnits": "10000",
+            "requests": [
+              {
+                "digest": "b7fa566fdc6a8ab8b93aca231314eacbff412ae5e012881044b617031a120fa7",
+                "id": "mock-study-2-1",
+                "result": {
+                  "kind": "order-added",
+                  "orderId": "mock-order-1-limit",
+                  "reservationPolicy": "contingent-until-trigger"
+                }
+              }
+            ],
+            "ticks": [],
+            "version": 2
+          },
+          "lastResult": {
+            "kind": "order-added",
+            "orderId": "mock-order-1-limit",
+            "reservationPolicy": "contingent-until-trigger"
+          },
+          "review": null,
+          "schema": "manual-order-study.v1",
+          "version": 3
+        }
+      },
+      {
+        "hash": "df682827f801e6837d19d32a760ec052d48103478f0274bd331ce38df32cfcb4",
+        "kind": "transition",
+        "previous": "19669585bcac645921b93b46743debd71870262aeee25ece793f72486e56bd85",
+        "request": {
+          "action": "tick",
+          "expectedVersion": 3,
+          "payload": {
+            "price": "10.00",
+            "stale": false,
+            "supplyBasis": "circulating"
+          },
+          "requestId": "order-ui-413fa9f3-f7ee-4114-8cbf-3aa4824382d8"
+        },
+        "schema": 1,
+        "sequence": 3,
+        "state": {
+          "book": {
+            "assetId": "mock-base",
+            "baseUnits": "100",
+            "groups": [],
+            "initialBase": "100",
+            "initialQuote": "10000",
+            "integrity": "1beb2333ab406fc8fbd540ce734e502d64de4f2f2be9790447e495a5ec073c81",
+            "intents": [
+              {
+                "filledUnits": "0",
+                "id": "mock-intent-1",
+                "nonbroadcastable": true,
+                "orderId": "mock-order-1-limit",
+                "quantityUnits": "10",
+                "quoteBudgetUnits": "100",
+                "quoteUnits": "0",
+                "receipts": [],
+                "resolved": false,
+                "status": "pending",
+                "tickId": "mock-tick-1"
+              }
+            ],
+            "lastTick": {
+              "assetId": "mock-base",
+              "chainUpdate": "1",
+              "id": "mock-tick-1",
+              "now": "101",
+              "observedAt": "101",
+              "priceUnits": "1000",
+              "quoteAssetId": "mock-quote",
+              "sequence": "1",
+              "supplyBasis": "circulating",
+              "supplyUnits": "100"
+            },
+            "maxTickAge": "10",
+            "mode": "OFFLINE_SYNTHETIC_ORDERS",
+            "now": "101",
+            "orders": [
+              {
+                "blockedReason": null,
+                "condition": {
+                  "direction": "below",
+                  "priceUnits": "1000",
+                  "type": "price"
+                },
+                "confirmation": "explicit-fast-single",
+                "confirmationState": null,
+                "expiresAt": null,
+                "filledUnits": "0",
+                "groupId": null,
+                "id": "mock-order-1-limit",
+                "limitPriceUnits": "1000",
+                "permissionVersion": "1",
+                "quantityUnits": "10",
+                "quoteBudgetUnits": "100",
+                "quoteFilledUnits": "0",
+                "remainingUnits": "10",
+                "side": "buy",
+                "status": "triggered"
+              }
+            ],
+            "permission": {
+              "expiresAt": "1000",
+              "revoked": false,
+              "version": "1"
+            },
+            "priceScale": "100",
+            "quoteAssetId": "mock-quote",
+            "quoteUnits": "10000",
+            "requests": [
+              {
+                "digest": "b7fa566fdc6a8ab8b93aca231314eacbff412ae5e012881044b617031a120fa7",
+                "id": "mock-study-2-1",
+                "result": {
+                  "kind": "order-added",
+                  "orderId": "mock-order-1-limit",
+                  "reservationPolicy": "contingent-until-trigger"
+                }
+              },
+              {
+                "digest": "415a477bf5a03e110843ad087f32efdf4d182beeb9e481f2e03529ebc2f2ff8d",
+                "id": "mock-study-3-1",
+                "result": {
+                  "intents": [
+                    "mock-intent-1"
+                  ],
+                  "kind": "tick-observed"
+                }
+              }
+            ],
+            "ticks": [
+              {
+                "digest": "1669b5720e5ed1107047ccf879bbdfd2783bb8d1c26423a15d2b4321d5aa9cfa",
+                "id": "mock-tick-1"
+              }
+            ],
+            "version": 3
+          },
+          "lastResult": {
+            "intents": [
+              "mock-intent-1"
+            ],
+            "kind": "tick-observed"
+          },
+          "review": null,
+          "schema": "manual-order-study.v1",
+          "version": 4
+        }
+      }
+    ],
+    "observations": {
+      "wrong200ClearsUncertainty": true,
+      "pendingIntentAndReservationHidden": true,
+      "nextTickRejectedStale": true,
+      "noSecondIntent": true,
+      "exactRetryDuplicate": true,
+      "noActualExecution": true
+    }
+  },
+  "transport": [
+    {
+      "case": "positive",
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "case": "mismatch",
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ],
+  "cleanup": {
+    "browserClosed": true,
+    "serverClosed": true,
+    "tempJournalsRemoved": true
+  }
+}

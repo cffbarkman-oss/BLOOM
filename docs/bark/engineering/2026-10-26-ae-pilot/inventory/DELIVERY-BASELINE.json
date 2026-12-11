@@ -1,0 +1,69 @@
+{
+  "status": "OBSERVED_BASELINE_NOT_PILOT_IMPROVEMENT",
+  "created_at": "2026-10-26T17:39:37.799224+00:00",
+  "task_register_sha256": "868cd170e707b833ac66166a04d8e33864a8a2cc0f34191c723caaf4e271b573",
+  "task_register_commit": "392652a",
+  "samples": [
+    {
+      "task_id": "PS10-P02",
+      "candidate": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+      "independent_review_commit": "e5b139afed0c7add668f71c8c0a4a6123c201875",
+      "requirement_refs": [
+        "PS09 identity mismatch",
+        "S05/S06/S08 readonlycontext",
+        "PS10 source grounding"
+      ],
+      "ready": "2026-10-26T16:19:01.866502+00:00",
+      "author_start": "2026-10-26T16:19:52Z",
+      "review_ready": "2026-10-26T16:42:08Z",
+      "review_start": "2026-10-26T16:43:51.083929Z",
+      "accepted": "2026-10-26T16:51:51.368797Z",
+      "integrated": null,
+      "precision_notes": null,
+      "review_queue_seconds": 103.083929,
+      "review_elapsed_seconds": 480.284868,
+      "ready_to_accepted_seconds": 1969.502295,
+      "active_model_time": null,
+      "integration_elapsed_seconds": null,
+      "material_findings": [],
+      "evidence_path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P02-FINAL-REVIEW.md"
+    },
+    {
+      "task_id": "PS10-P03",
+      "candidate": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
+      "independent_review_commit": "e3d15248c70e3c8a3e1eab93ea3dd4e4ca7102da",
+      "requirement_refs": [
+        "S05/S06/S08 context continuity and recovery"
+      ],
+      "ready": "2026-10-26T16:45:41.508147+00:00",
+      "author_start": "2026-10-26T16:46:13Z",
+      "review_ready": "2026-10-26T17:05:00Z",
+      "review_start": "2026-10-26T17:07:43.699666Z",
+      "accepted": "2026-10-26T17:20:22.523801Z",
+      "integrated": null,
+      "precision_notes": "Author-reported minute; exact evidence timestamp retained with candidate",
+      "review_queue_seconds": 163.699666,
+      "review_elapsed_seconds": 758.824135,
+      "ready_to_accepted_seconds": 2081.015654,
+      "active_model_time": null,
+      "integration_elapsed_seconds": null,
+      "material_findings": [],
+      "evidence_path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/EVIDENCE.json"
+    }
+  ],
+  "accepted_candidate_samples": 2,
+  "accepted_integrated_requirement_outcomes": 0,
+  "reason": "P02 dependency and P03 consumer candidates independently accepted; aggregate integration waits P01 material finding correction and I01 independent review",
+  "model_usage": null,
+  "model_speed": null,
+  "actual_billing": null,
+  "incremental_external_spend_authorized": 0,
+  "comparison_limits": [
+    "Two different task classes, no matched challenger; no speedup/statistical claim",
+    "Review intervals are observable elapsed review, not continuous inference activity",
+    "P03 minute precision is retained by source; derived seconds do not increase input precision",
+    "Existing isolated product test cases are not accepted requirement counts",
+    "No SDK/model task has run; no pilot usage or recovery benefit demonstrated"
+  ],
+  "generation_overhead_seconds": 0.00027976300043519586
+}

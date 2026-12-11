@@ -1,0 +1,45 @@
+✔ real prior N02 journal with pending trade replays unchanged and saves discovery preferences (144.79221ms)
+✔ zero optional filters excludes no supported fixture and clear all restores them (1.800784ms)
+✔ approved AND across groups and OR within selected values are explicit (0.490193ms)
+✔ missing price handling is explicit; absent data never becomes zero/safe (0.484434ms)
+✔ duplicate ticker requires exact network/identity; route lookup bypasses filters (0.415713ms)
+✔ preference edits add lazy state only and leave pending balances/permission context unchanged (3.075744ms)
+✔ filter data rejects unknown/duplicate fields without mutating input (0.464244ms)
+✔ exported preference arrays reject hidden, symbol, accessor and sparse members without invoking getters (0.437355ms)
+✔ journal-backed HTTP state survives harness restart with unknown trade; replay cannot double debit (159.580961ms)
+✔ creator direct plan and pending command restore without manufacturing a second attempt (155.765022ms)
+✔ host/origin/token/credentials/method and bounded-body controls reject requests (20.232327ms)
+✔ concurrent actions serialize; stale command cannot overwrite saved state (23.917446ms)
+✔ export is synthetic, token-protected, includes archive while corrupted log fails closed (27.095094ms)
+✔ creator delegates to unchanged accepted reducer and both paths remain distinct (7.40689ms)
+✔ buy then sell uses reviewed fixed quote, preserves exact balances, fees and one application (3.212606ms)
+✔ unknown blocks all new attempts, failed release changes no balance (1.717011ms)
+✔ expiry, tampered review, stale version and unavailable balance fail closed (0.964652ms)
+✔ archive refuses unresolved outcome and preserves reconciled history (1.194281ms)
+✔ input is decimal text bounded to synthetic assets and plain request fields (3.00444ms)
+✔ private save is lazy and never auto-applies; explicit apply copies existing rules only (6.590125ms)
+✔ manual edits are visibly customized; update never silently applies a newer version (2.952963ms)
+✔ delete retains effective feed/project/holding and retires ID; clear removes association and exclusions (2.620113ms)
+✔ ID/name/case-normalization/revision conflicts reject without modifying input (0.812308ms)
+✔ strict names/collection/rules reject hidden/accessor/sparse content and detach output (1.678425ms)
+✔ unrelated preset lifecycle preserves pending financial state and selected N14 support digest (4.492203ms)
+✔ journal exact/stale retries and restart preserve presets without replaying save twice (40.392168ms)
+✔ real frozen pre-preset journal with pending trade/support replays without reset or changed finance (47.386329ms)
+✔ maximum valid unbroken private name and ID retain exact bytes without trimming (0.435211ms)
+✔ missing creator records remain explicitly missing with no fabricated intent, fee or receipt (3.890916ms)
+✔ creator curve and direct source context/costs remain historical recorded values (22.457528ms)
+✔ creator unknown and reconciled histories retain one original operation and actual receipt links (44.696394ms)
+✔ trader review-only, submitted, unknown, confirmed and failed show recorded amounts without invented partial fills (3.390619ms)
+✔ allowlist excludes unrelated records, archived history, credentials, raw paths and arbitrary source properties (0.681014ms)
+✔ discrepancy redacts common secrets/paths/addresses but remains labeled unverified fictional text (0.433639ms)
+✔ selected evidence digest ignores unrelated changes but rejects updated outcomes, archive and missing selections (1.728207ms)
+✔ request accessors, unexpected fields and missing digest are rejected before evaluation (0.670238ms)
+✔ read-only server preview/export preserve journal bytes/state; stale export blocks and wrong paths/tokens deny (96.6932ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 638.219585

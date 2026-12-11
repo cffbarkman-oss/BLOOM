@@ -1,7 +1,7 @@
 {
   "name": "@bark/frontier-migration",
   "version": "0.1.0",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "description": "Provider-neutral synthetic migration coordination and fenced recovery.",
   "type": "module",
   "main": "./dist/src/index.js",

@@ -1,0 +1,9 @@
+{
+  "operation_id": "task-002-native-recovery-20261103-fresh-session",
+  "manual_owner_dispatch": true,
+  "utc": "2026-11-03T18:59:15.305032+00:00",
+  "phase": 2,
+  "base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "revision": 2,
+  "V2_active": false
+}

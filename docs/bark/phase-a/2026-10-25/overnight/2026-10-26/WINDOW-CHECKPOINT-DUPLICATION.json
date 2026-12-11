@@ -1,0 +1,15 @@
+{
+  "observed_utc": "2026-10-26T07:43:58.388252Z",
+  "state": "DRAWING_DUPLICATION_ACCEPTED_EDIT_LOCK_ACTIVE",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "accepted_components": 35,
+  "node_passed": 396,
+  "test_files": 49,
+  "node_receipt": "ROOT-NODE-N36.txt",
+  "active_implementation": [
+    "N37"
+  ],
+  "production": false,
+  "additional_spend_authorized": 0,
+  "model_cost_usage": null
+}

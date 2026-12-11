@@ -1,0 +1,17 @@
+{
+  "read_only_metadata_and_regular_bytes": true,
+  "no_execution": true,
+  "observed": {
+    "python3": {
+      "symlink": true,
+      "regular": false,
+      "bytes": 10
+    },
+    "python3.12": {
+      "symlink": false,
+      "regular": true,
+      "bytes": 18058560,
+      "sha256": "9d1335796350848c36dc2711a3298e096deebee18c85f1ab36edd8747fdf85eb"
+    }
+  }
+}

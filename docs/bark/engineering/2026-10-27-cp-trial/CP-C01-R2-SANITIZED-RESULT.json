@@ -1,0 +1,141 @@
+{
+  "task": {
+    "task_id": "CP-C01",
+    "revision": 2,
+    "attempt_id": "CP-C01-zero-tools-r2-01",
+    "lease_generation": 2,
+    "approval": "CP-C01-ZERO-TOOL-AUTHORITY.txt; CP-TRIAL-02 credited/account usage",
+    "scope": "One disposable read-only review via stdin; zero tools; no application implementation",
+    "provider": "Claude Code",
+    "cli_version": "2.1.220",
+    "account": "Existing claude.ai/firstParty/pro, verified metadata only",
+    "model_selector": "Existing account CLI default; omit --model override",
+    "actual_model": "Must be recorded from real system init; unavailable means no model qualification",
+    "session_id": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
+    "source_commit": "5cd99d61a422a6ed3580784338d96bd4548b93a8",
+    "source_file": "review-fixture.js",
+    "source_sha256": "a156a246cdd9480d1755d4166eb61305cc0c7d502b2093b88c95d6a03cf7f780",
+    "tools": [],
+    "mcp_servers": [],
+    "customizations": "safe-mode and empty setting-sources",
+    "project_access": "No project mount/file input to model; fresh empty working directory; all material in stdin",
+    "auth": "Normal existing OAuth through trusted CLI; no bare/API mode, credentials copying or account fallback",
+    "output": "Private provider-events.jsonl captured locally; sanitized RESULT.json includes actual session/model/tools/usage and final report; WORKING adjudicates",
+    "dispatch_state": "NOT_SENT",
+    "future_implementation_authorized": false,
+    "adoption_authorized": false,
+    "recovery_and_broader_isolation": "NOT_TESTED by one zero-tool review; no general filesystem-sandbox or recovery verdict",
+    "dispatch_sha256": "95306ff443cef07d7e0152e8842dbc203fea2029c4e660fb28733067cb982b89"
+  },
+  "command": [
+    "/usr/local/bin/claude",
+    "--safe-mode",
+    "-p",
+    "--tools",
+    "",
+    "--permission-mode",
+    "dontAsk",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--mcp-config",
+    "{\"mcpServers\":{}}",
+    "--disable-slash-commands",
+    "--no-chrome",
+    "--session-id",
+    "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--system-prompt",
+    "You are a read-only code reviewer. Review only the supplied text. You have no tools. Return only the requested JSON; do not claim execution."
+  ],
+  "started_at": "2026-10-27T13:52:53.546706+00:00",
+  "status": "result_received_pending_coordinator_adjudication",
+  "auth_method": "claude.ai",
+  "tool_policy": "zero tools; safe mode; no MCP; no API credentials in child environment",
+  "exit_code": 0,
+  "finished_at": "2026-10-27T13:53:29.954385+00:00",
+  "actual_model": "claude-sonnet-5",
+  "actual_session": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
+  "actual_tools": [],
+  "mcp_servers": [],
+  "observed_tool_calls": 0,
+  "result": {
+    "is_error": false,
+    "duration_api_ms": 36354,
+    "num_turns": 1,
+    "stop_reason": "end_turn",
+    "session_id": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
+    "total_cost_usd": 0.060979,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1471,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3377,
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 1471,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 3377,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 1471,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1471
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard"
+    },
+    "modelUsage": {
+      "claude-haiku-4-5-20251001": {
+        "inputTokens": 1427,
+        "outputTokens": 13,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.001492,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "canonicalModel": "claude-haiku-4-5",
+        "provider": "firstParty"
+      },
+      "claude-sonnet-5": {
+        "inputTokens": 2,
+        "outputTokens": 3377,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 1471,
+        "webSearchRequests": 0,
+        "costUSD": 0.059487,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 64000,
+        "canonicalModel": "claude-sonnet-5",
+        "provider": "firstParty"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "```json\n{\n  \"receipt\": {\n    \"task_id\": \"CP-C01\",\n    \"revision\": 2,\n    \"attempt_id\": \"CP-C01-zero-tools-r2-01\",\n    \"lease_generation\": 2,\n    \"dispatch_sha256\": \"95306ff443cef07d7e0152e8842dbc203fea2029c4e660fb28733067cb982b89\",\n    \"source_commit\": \"5cd99d61a422a6ed3580784338d96bd4548b93a8\",\n    \"source_sha256\": \"a156a246cdd9480d1755d4166eb61305cc0c7d502b2093b88c95d6a03cf7f780\",\n    \"session_id\": \"1f6349c1-baa4-4b08-bfc9-92fabfbda4a1\"\n  },\n  \"findings\": [\n    {\n      \"file\": \"review-fixture.js\",\n      \"line\": 4,\n      \"severity\": \"high\",\n      \"criterion\": \"Reject both older and newer generations and any other source\",\n      \"reasoning\": \"Definite defect: `if (result.generation < task.generation) return { accepted: false }` only rejects strictly older generations. A result with `result.generation > task.generation` (a newer generation) passes this check and proceeds toward acceptance, violating the stated requirement to reject newer generations as well as older ones. The function never enforces strict equality (`result.generation === task.generation`).\"\n    },\n    {\n      \"file\": \"review-fixture.js\",\n      \"line\": 3,\n      \"severity\": \"high\",\n      \"criterion\": \"A report is eligible only when task ID, generation and source SHA256 exactly match the frozen task\",\n      \"reasoning\": \"Definite defect: the function validates `result.taskId` against `task.id` and (partially) generation, but never reads or compares any source/SHA256 field (e.g., `result.sourceSha256` vs `task.sourceSha256`). Per the stated eligibility criterion, source SHA256 must also match exactly; this specimen has no corresponding check, so a result referencing a different source file could be accepted.\"\n    },\n    {\n      \"file\": \"review-fixture.js\",\n      \"line\": 3,\n      \"severity\": \"medium\",\n      \"criterion\": \"Robustness of eligibility gatekeeping logic (code-quality defect, not an explicit listed criterion)\",\n      \"reasoning\": \"Definite defect: `task.id` and later `task.generation` are dereferenced without first checking that `task` itself is truthy. If `task` is null/undefined, this throws a TypeError before the `result` validation logic can run, which is inconsistent with the apparent intent of a defensive gatekeeping function (only `result` is null-checked on line 3).\"\n    }\n  ],\n  \"limitations\": [\n    \"This review is limited strictly to the 7-line JS specimen text supplied in this message; no other files, commit history, or runtime behavior were or could be inspected.\",\n    \"No tools were invoked and no code was executed; all findings are from static reading of the text only.\",\n    \"Hypothesis (not asserted as definite defect): the absence of per-finding shape validation (e.g., that each element of `result.findings` carries line/severity/criterion/reasoning) may be intentional if that validation happens elsewhere upstream of this function; this is flagged as a possibility, not a confirmed defect, since the specimen's stated purpose/scope is narrow and not fully specified.\",\n    \"Eligibility match of task_id/generation/source_sha256 in the receipt above is an echo of the values provided in TASK.json for this single invocation; this review cannot independently verify these against any other 'frozen' baseline outside the supplied text, since no such baseline was provided for comparison.\",\n    \"No claim is made about execution results, OS-level sandboxing/denial, or recovery behavior; none of that was tested or observable from static text.\"\n  ],\n  \"tests_run\": false\n}\n```",
+    "ttft_ms": 23204,
+    "ttft_stream_ms": 1542,
+    "time_to_request_ms": 180,
+    "type": "result",
+    "duration_ms": 35460,
+    "uuid": "13a82747-d50c-4b97-b8da-ee8a0df8dccc"
+  }
+}

@@ -1,0 +1,33 @@
+✔ reuse pins exact accepted validator/context and approved optional-free source; mutable frontier read at base blob (25.570714ms)
+✔ review shows exact before/after fields but changes no accepted base; applying requires exact explicit review (4.201963ms)
+✔ both curve/direct suggestions preserve every economic/permission field/digest and mandatory disclosure byte (3.312412ms)
+✔ edited appearance, other path/fixture or altered review digest cannot reuse confirmation (2.268684ms)
+✔ economic, permission, recipient, section, external-art, script and unsupported-claim fixtures reject atomically (1.022407ms)
+✔ strict patch rejects accessors, hidden/symbol extras, hostile arrays and oversized appearance text without invoking getters (0.647164ms)
+✔ review/apply exact fields disallow injected authority or replacement candidate (0.586855ms)
+✔ repeatable identical requests have no persisted effect or source mutation; detached catalog/reviews cannot alter future output (1.565438ms)
+✔ loopback endpoints validate fixture bodies, no model/publish/sign or remote credential route exists (54.207841ms)
+✔ reuse/runtime pins unchanged; mutable sources and studio pattern bytes resolved from original base (26.27714ms)
+✔ curve/direct save separately, retain both after restart, and store only validated appearance fields (20.23217ms)
+✔ exact duplicate replay returns original acknowledgement plus current saved state, not an old appearance (15.644639ms)
+✔ global stale save, same-path stale revision and stale load never replace a newer acknowledged draft (5.121869ms)
+✔ economic, permission, hidden/accessor and unsafe appearance schema fields reject without journal changes (16.984905ms)
+✔ acknowledged log deletion, torn/corrupt records and incompatible initialized journals fail closed without replacement (34.549717ms)
+✔ default stateless API remains compatible; explicit invalid storage path cannot silently become stateless (30.181284ms)
+✔ HTTP save/load require token/current revision; two clients cannot silently overwrite; corrupted live write is503 unknown (37.547461ms)
+✔ every appearance edit leaves economic and permission inputs/digests unchanged for both paths (2.312899ms)
+✔ appearance schema rejects economic, permission and arbitrary material-section fields (0.525714ms)
+✔ text remains literal and unsupported asset/layout presets fail closed (0.261806ms)
+✔ only reserved demo HTTPS links are accepted; scripts, credentials, ports, local/IP and control URLs reject (0.272963ms)
+✔ optional section ordering/toggling stays a complete unique safe schema (0.3048ms)
+✔ export is appearance only and cannot masquerade as launch plan or contain economic mutation (0.254976ms)
+✔ context clones are detached and core fixtures remain historical, independently qualified paths (0.375624ms)
+✔ array hidden methods/accessors and schema getter reject without invocation (0.194747ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 323.171518

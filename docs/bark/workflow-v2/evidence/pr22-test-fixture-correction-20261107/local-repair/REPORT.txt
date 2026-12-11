@@ -1,0 +1,11 @@
+PR22 test-only fixture correction — 7 November 2026
+
+The unchanged recovery admission guard correctly rejected an obsolete synthetic test setup. The setup copied the current canonical Task002 record and reset only status/manual dispatch, leaving the newly completed reservation state. The two positive tests therefore failed as No current correction reservation. No runtime/helper permission or gate was incorrect or changed.
+
+The candidate replaces that dependency with an explicit fully synthetic version3 Task001-complete/Task002-admitted register, using the existing harmless gate fixture identity. Both frozen and current temporary records are hashed into the existing binding. All five original test method ASTs remain unchanged. Two new regressions make any read of the real authoritative export fail, and check that completed or unadmitted reservation states remain rejected even after updating temporary task/export/binding hashes.
+
+Observed checks: original5tests reproduce exactly2expectederrors; candidate7/7pass. Unchanged source integrity validator passes. Existing9CI Python suites pass with counts30,20,13,14,52,1,4,12,102 =248; the102publisher suite contains all33merge-interface controls. No skips, provider/model calls, real keys, dependency installs, GitHub mutation or production helper edits.
+
+One restricted environment run retained its genuine1error in the existing52test suite: the non-AI owned-process test could not read /bin/ps. That unchanged test had created two synthetic Python processes. Current start/executable/cwd/lineage were verified, a durable intent saved, identities rechecked immediately, exactlyoneSIGINT sent to that exactownedgroup, and both were observed absent. One process-metadata-enabled run then passed52/52 without skipping or weakening the guard. Preserve the restricted failure and cleanup as evidence, not as a hosted pass.
+
+This is a local candidate only. The original testfile, production dispatcher/helpers, authoritative task records and workflows remain untouched. New-head hosted CI and independent root review/publication gates remain pending. V2 remains inactive.

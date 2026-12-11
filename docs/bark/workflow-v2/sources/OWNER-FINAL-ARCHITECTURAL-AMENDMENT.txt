@@ -1,0 +1,360 @@
+# BARK WORKFLOW V2 — FINAL ARCHITECTURAL AMENDMENT\
+\
+\## Priority and authority\
+\
+This amendment is a later, owner-approved refinement of the previously prepared BARK WORKFLOW V2 completion directive.\
+\
+Read this amendment BEFORE executing that directive.\
+\
+Where the earlier directive specifies five implementation workers, older task identifiers, or an assumed DeepSeek harness, the instructions in this amendment supersede those provisions.\
+\
+All other previously approved requirements remain effective, particularly historical preservation, lossless migration, project isolation, CONTROL integration authority, independent verification, GitHub CI, human approval gates and recovery.\
+\
+This does not authorize restarting historical product-development tasks.\
+\
+There is no artificial model-usage budget, time ceiling or instruction to compromise implementation quality.\
+\
+\## 1. Expand the implementation architecture to 13 workers\
+\
+The approved target implementation pool now contains:\
+\
+\*\*Codex-based workers:\*\*\
+\
+\- WORKING 1 — GPT-6.1 Sol Medium.\
+\- WORKING 2 — DeepSeek V4.1 Flash-1017.\
+\- WORKING 3 — DeepSeek V4.1 Flash-1017.\
+\- WORKING 4 — DeepSeek V4.1 Flash-1017.\
+\- WORKING 5 — DeepSeek V4.1 Flash-1017.\
+\- WORKING 6 — DeepSeek V4.1 Flash-1017.\
+\
+\*\*Native Claude Code workers:\*\*\
+\
+\- CLAUDE 1 — Sonnet 5.5.\
+\- CLAUDE 2 — Sonnet 5.5.\
+\- CLAUDE 3 — Sonnet 5.5.\
+\- CLAUDE 4 — Sonnet 5.5.\
+\- CLAUDE 5 — Sonnet 5.5.\
+\- CLAUDE 6 — Sonnet 5.5.\
+\
+\*\*Specialist implementation worker:\*\*\
+\
+\- ASTRA SPECIALIST — GPT-6 Astra Medium, activated when a difficult approved engineering task warrants it.\
+\
+These 13 workers are distinct from PROMPTS, CONTROL, Opus 5.5 and Grok Bot.\
+\
+The Astra specialist is an implementor, not the main orchestrator or integration authority.\
+\
+\## 2. Prepare capacity now; activate progressively\
+\
+Do not start thirteen autonomous development sessions merely to satisfy the target worker count.\
+\
+During migration:\
+\
+1\. Update the authoritative architecture for thirteen possible workers.\
+2\. Establish reusable workspace, configuration, task and handoff templates.\
+3\. Verify the initial workers.\
+4\. Expand only after their integration tests pass.\
+5\. Test real parallelism and available resource capacity.\
+6\. Activate additional workers when genuine independent tasks and integration capacity support them.\
+\
+All thirteen environments must ultimately be individually verifiable, but don't require every worker to execute a real product feature merely to prove its setup.\
+\
+Ensure workers share the authoritative Bark context while maintaining separate execution state.\
+\
+Account for provider concurrency limits, Mac resources, API availability, model allowances, terminal sessions, testing resources and CONTROL review capacity.\
+\
+Do not invent work to occupy idle agents.\
+\
+\## 3. Benchmark DeepSeek Harness against Codex\
+\
+Before standardizing all five DeepSeek workers, perform an isolated technical comparison of:\
+\
+A. DeepSeek V4.1 Flash-1017 inside Codex CLI.\
+\
+B. DeepSeek V4.1 Flash-1017 inside the official DeepSeek Harness.\
+\
+Use the same approved model version, comparable reasoning settings, source baselines, tool permissions, tasks and acceptance criteria.\
+\
+Measure:\
+\
+\- Correctness.\
+\- Tests passed.\
+\- CONTROL review results.\
+\- Completion time.\
+\- Actual provider usage and cost.\
+\- Tool compatibility.\
+\- File handling.\
+\- Git/worktree behavior.\
+\- Security isolation.\
+\- Recovery.\
+\- Uncommitted handoff integrity.\
+\- Integration effort.\
+\
+Do not infer superiority solely from the model manufacturer's published benchmarks.\
+\
+If DeepSeek Harness delivers meaningfully better verified results while maintaining the same V2 authority and handoff rules, recommend or adopt it for the DeepSeek workers, within the approved architecture.\
+\
+If performance is comparable, prefer the simpler Codex configuration.\
+\
+Do not change WORKING 1 or CONTROL's native Codex environments.\
+\
+Do not add another orchestrator.\
+\
+Resolve the current legitimate DeepSeek HTTP402 billing/access blocker before claiming any real model execution has succeeded. Do not purchase credits or incur new financial commitments without applicable owner authorization.\
+\
+\## 4. Replace complex task identifiers\
+\
+Introduce simple, sequential, human-readable task numbers:\
+\
+001, 002, 003, 004, and so forth.\
+\
+Each task also receives a descriptive plain-English title.\
+\
+Example:\
+\
+001 — Launchpad Token Creation UI\
+\
+Use one authoritative, collision-safe number allocator.\
+\
+Do not let multiple agents independently invent the next task number.\
+\
+Store the GitHub Issue URL as the canonical technical record reference. The task number is its human-facing identifier.\
+\
+Use consistent task IDs in:\
+\
+\- PROMPTS assignments.\
+\- GitHub task records.\
+\- Worker handoffs.\
+\- Worktree/task references.\
+\- CONTROL reviews.\
+\- Integration commits and PR descriptions.\
+\- Test evidence.\
+\- Progress reports.\
+\
+Do not encode worker names, dates, revision numbers or controller internals into the task ID.\
+\
+Keep those details in task metadata.\
+\
+Retries and corrections remain associated with the original task number.\
+\
+Preserve all historical CP-C03/PS10 and similar identifiers as legacy evidence. Map them to new records without rewriting or erasing their original provenance.\
+\
+\## 5. PROMPTS is the single planning and development hub\
+\
+PROMPTS is the central authority for:\
+\
+\- Roadmap execution planning.\
+\- Development priorities.\
+\- Task decomposition.\
+\- Dependency management.\
+\- Task preparation and allocation.\
+\- Worker and model selection.\
+\- Design consistency.\
+\- Progress assessment.\
+\- Integration queue awareness.\
+\- Decision analysis and recording.\
+\- Recovery planning.\
+\- Reporting to the owner.\
+\
+All major product and architectural decisions pass through PROMPTS for classification and recording, while the owner remains final decision authority.\
+\
+PROMPTS must never independently claim that it approved an owner-reserved product decision.\
+\
+Grok and Opus produce proposals.\
+\
+Implementors carry out approved tasks.\
+\
+CONTROL verifies and integrates code.\
+\
+PROMPTS must use the latest authoritative GitHub task state, not stale conversation memory.\
+\
+\## 6. Create a simple, shared task lifecycle\
+\
+Implement the following minimum workflow statuses:\
+\
+\- Proposed.\
+\- Awaiting Owner Decision.\
+\- Ready.\
+\- Reserved.\
+\- Implementing.\
+\- Ready for CONTROL.\
+\- CONTROL Review.\
+\- Needs Correction.\
+\- PR / CI.\
+\- Merged & Verified.\
+\- Blocked.\
+\- Cancelled or Superseded.\
+\
+Track production release separately from merge completion.\
+\
+Every task has exactly one implementation owner and one authoritative GitHub task record.\
+\
+The record must include the exact base SHA, approved specification, file scope, dependencies, acceptance criteria, worker identity and handoff reference.\
+\
+\## 7. Manual prompt dispatch\
+\
+The owner will manually deliver PROMPTS-generated assignments to implementors.\
+\
+PROMPTS should normally provide concise, task-specific prompts referencing the authoritative GitHub issue and approved documentation.\
+\
+Do not generate enormous repetitive prompts when the relevant instructions are already stored in the worker's permanent context.\
+\
+Use longer task prompts only when the work genuinely requires them.\
+\
+PROMPTS must verify task ownership and dependencies before issuing any assignment.\
+\
+No agent may independently contact another agent's conversation unless specifically requested by the owner.\
+\
+\## 8. Mandatory worker verification\
+\
+Every worker must:\
+\
+1\. Confirm the assigned task and worktree.\
+2\. Confirm the current reservation and exact starting commit.\
+3\. Read approved specifications and relevant context.\
+4\. Check dependencies and permitted scope.\
+5\. Implement the task.\
+6\. Run relevant tests.\
+7\. Inspect failures and fix them within scope.\
+8\. Perform one complete final self-review.\
+9\. Verify every acceptance criterion or identify exceptions.\
+10\. Produce a complete uncommitted implementation handoff.\
+11\. Preserve all modified and untracked files.\
+12\. Report the observed test results and limitations.\
+13\. Submit through the authorized handoff mechanism.\
+14\. Stop without creating a commit, push, PR or merge.\
+\
+Do not claim that code is fully accepted merely because the worker's own tests pass.\
+\
+\## 9. Deterministic handoff and task-status system\
+\
+Implement or reuse one safe local handoff utility.\
+\
+It should capture complete uncommitted changes, validate their manifest and integrity, and record a durable submission for CONTROL.\
+\
+Prefer a minimal, permission-controlled non-AI integration for updating the corresponding GitHub task to Ready for CONTROL.\
+\
+This mechanism must not give ordinary workers unrestricted source-write or integration credentials.\
+\
+If an automatic GitHub status update cannot be implemented safely, use a documented manual owner/CONTROL fallback.\
+\
+Do not introduce unnecessary LLM calls or a continuously running agent merely to report status changes.\
+\
+The handoff must remain recoverable after chat interruption or worktree closure.\
+\
+\## 10. How CONTROL receives work\
+\
+CONTROL must use the shared task board and verified local handoff inbox as its intake queue.\
+\
+When a task enters Ready for CONTROL:\
+\
+\- Validate the handoff.\
+\- Capture the full implementation.\
+\- Review independently.\
+\- Perform relevant integration verification.\
+\- Accept, reject or request correction.\
+\- Create integration commits and PRs only after acceptance.\
+\- Verify CI, required approvals and merge conditions.\
+\- Confirm the merged result.\
+\- Update the authoritative task record.\
+\
+CONTROL must not rely on another AI conversation sending it a message.\
+\
+\## 11. How PROMPTS learns work is complete\
+\
+PROMPTS reads the shared GitHub task system.\
+\
+When requested by the owner, it retrieves:\
+\
+\- Newly submitted handoffs.\
+\- Tasks awaiting CONTROL.\
+\- Rejected implementations.\
+\- Active integration PRs.\
+\- Merged and verified tasks.\
+\- Worker availability.\
+\- Blockers and dependencies.\
+\- Current integration capacity.\
+\
+No direct WORKING-to-PROMPTS or CONTROL-to-PROMPTS chat messaging is required.\
+\
+Built-in GitHub automation may update issue/PR lifecycle statuses where reliable.\
+\
+Keep all model reasoning and worker allocation decisions under the approved PROMPTS process.\
+\
+\## 12. Strengthen the pilots for the expanded worker pool\
+\
+The migration pilot must now verify:\
+\
+\- Sol-powered WORKING 1.\
+\- DeepSeek through its selected harness.\
+\- At least one native Claude Code worker.\
+\- The Astra specialist's correct isolated model/workspace configuration.\
+\- Reproducible worker setup from templates.\
+\- A complete uncommitted handoff and CONTROL integration.\
+\- The shared task-status mechanism.\
+\- PROMPTS retrieval of current statuses.\
+\- Multiple independent parallel workers.\
+\- No overlapping task ownership.\
+\- Recovery after interruption.\
+\- No unauthorized worker commits or pushes.\
+\- No uncontrolled increase in CONTROL's integration backlog.\
+\
+Additional workers may use safe environment and handoff tests; do not manufacture product features solely for worker-count verification.\
+\
+Track performance by model and worker.\
+\
+\## 13. Preserve the existing ten-stage migration\
+\
+Keep the original ten stages.\
+\
+Update:\
+\
+\- Stage 1: Versioned worker roster and authority contracts.\
+\- Stage 2: Worker access and credential permissions.\
+\- Stage 3: Simple task IDs, shared status workflow and ownership rules.\
+\- Stage 4: CONTROL intake from thirteen possible implementors.\
+\- Stage 5: Worker templates, DeepSeek harness comparison and phased scaling.\
+\- Stage 7: Parallel, handoff, recovery and integration pilots.\
+\- Stage 8: Controlled activation according to verified readiness.\
+\- Stage 9: Throughput, correctness, provider cost, worker utilization and CONTROL capacity measurements.\
+\
+Do not recreate already completed infrastructure merely to implement this amendment.\
+\
+Preserve all earlier completed migration work.\
+\
+\## 14. Final acceptance\
+\
+Do not report the expanded workflow fully operational unless:\
+\
+\- The authoritative worker roster is installed.\
+\- Supported model configurations are verified.\
+\- Required permissions are enforced.\
+\- PROMPTS remains the sole planning hub.\
+\- Every worker has the agreed task and handoff contract.\
+\- CONTROL can receive and process worker submissions.\
+\- The task board reflects real status.\
+\- The expanded concurrency architecture passes its tests.\
+\- The previous migration's preservation, security, CI, review and recovery requirements are all still satisfied.\
+\
+Distinguish:\
+\
+\- Architecturally configured capacity.\
+\- Individually verified worker environments.\
+\- Currently active workers.\
+\- Proven concurrent capacity.\
+\- Blocked workers.\
+\
+Do not claim all thirteen are operational merely because thirteen worktree directories exist.\
+\
+\## FINAL INSTRUCTION\
+\
+Treat this as a binding amendment to the comprehensive Bark Workflow V2 migration directive that follows.\
+\
+Implement the complete workflow with a thirteen-worker target capacity, simple task IDs, PROMPTS-centered planning, CONTROL-centered integration, independent DeepSeek harness evaluation and a primarily manual coordination process supported by lightweight deterministic status automation.\
+\
+Preserve all previously approved safety, evidence, historical migration and integration requirements.\
+\
+Do not impose an arbitrary usage ceiling or compromise quality.\
+\
+Continue from actual verified migration state rather than repeating completed setup or restarting historical development tasks.
+

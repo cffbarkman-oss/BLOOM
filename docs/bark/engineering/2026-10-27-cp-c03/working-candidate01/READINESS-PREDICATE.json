@@ -1,0 +1,8 @@
+{
+  "status": "PASS_FOCUSED_CHECKER_READINESS_PREDICATE",
+  "validDisabledControlAccepted": true,
+  "validSafelyHandledOfferedControlAccepted": true,
+  "actualCandidateFailedStateRejected": true,
+  "newBrowserRun": false,
+  "limits": "Source-only checker refinement; original executed driver and raw failure are preserved separately."
+}

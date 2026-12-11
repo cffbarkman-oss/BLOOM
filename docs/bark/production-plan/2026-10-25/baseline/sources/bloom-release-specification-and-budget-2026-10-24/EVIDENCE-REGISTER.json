@@ -1,0 +1,44 @@
+[
+  {
+    "topic": "US interface versus portfolio manager",
+    "url": "https://www.sec.gov/newsroom/speeches-statements/staff-statement-regarding-broker-dealer-registration-certain-user-interfaces-utilized-prepare-staff-statement-regarding-broker-dealer-registration-certain-user-interfaces-utilized",
+    "observed": "2026-10-24",
+    "finding": "Limited nonbinding interface statement; not blanket approval of planned discretionary management",
+    "boundary": "Counsel must classify actual service/asset/entity."
+  },
+  {
+    "topic": "US futures API candidate",
+    "url": "https://docs.cdp.coinbase.com/coinbase-app/advanced-trade-apis/overview",
+    "observed": "2026-10-24",
+    "finding": "US futures and non-US Global Derivatives are distinct documented products",
+    "boundary": "Bloom eligibility, instrument/collateral list and distribution permissions not tested."
+  },
+  {
+    "topic": "Turnkey policy bypass",
+    "url": "https://docs.turnkey.com/features/policies/overview",
+    "observed": "2026-10-24",
+    "finding": "Root quorum can bypass policies",
+    "boundary": "Actual configured root owners and independent control must be audited."
+  },
+  {
+    "topic": "Relay Fast Fill",
+    "url": "https://docs.relay.link/features/fast-fill",
+    "observed": "2026-10-24",
+    "finding": "App-balance collateral can bear failed-origin-deposit loss",
+    "boundary": "Not selected for current external-risk-first architecture."
+  },
+  {
+    "topic": "Charts",
+    "url": "https://www.tradingview.com/charting-library-docs/latest/resources/Frequently-Asked-Questions/",
+    "observed": "2026-10-24",
+    "finding": "Consumer Premium and licensed chart products differ",
+    "boundary": "Private/paid/native license and unsupported features need exact agreement/build plan."
+  },
+  {
+    "topic": "Cash costs",
+    "url": null,
+    "observed": "2026-10-24",
+    "finding": "Bottom-up sensitivity allowances, not external quotations",
+    "boundary": "No statistically grounded expected total or full regulatory ceiling yet."
+  }
+]

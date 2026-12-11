@@ -1,0 +1,15 @@
+test_actual_reader_guard_and_pipe_source_bind_with_fake_syscalls (__main__.FifoAdapterTests.test_actual_reader_guard_and_pipe_source_bind_with_fake_syscalls) ... ok
+test_cleanup_close_failure_retains_transport_in_exception (__main__.FifoAdapterTests.test_cleanup_close_failure_retains_transport_in_exception) ... ok
+test_cleanup_reentry_never_unlinks_twice (__main__.FifoAdapterTests.test_cleanup_reentry_never_unlinks_twice) ... ok
+test_empty_malformed_or_oversized_input_is_not_delivered (__main__.FifoAdapterTests.test_empty_malformed_or_oversized_input_is_not_delivered) ... ok
+test_entry_or_parent_replacement_fails_identity (__main__.FifoAdapterTests.test_entry_or_parent_replacement_fails_identity) ... ok
+test_expired_lease_does_not_read (__main__.FifoAdapterTests.test_expired_lease_does_not_read) ... ok
+test_fifo_symlink_or_wrong_owner_rejected_before_read (__main__.FifoAdapterTests.test_fifo_symlink_or_wrong_owner_rejected_before_read) ... ok
+test_private_directory_mode_mismatch_closes_owned_fd (__main__.FifoAdapterTests.test_private_directory_mode_mismatch_closes_owned_fd) ... ok
+test_second_emission_regular_sink_and_wrong_bytes_fail (__main__.FifoAdapterTests.test_second_emission_regular_sink_and_wrong_bytes_fail) ... ok
+test_timeout_consumes_read_without_retry (__main__.FifoAdapterTests.test_timeout_consumes_read_without_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.007s
+
+OK

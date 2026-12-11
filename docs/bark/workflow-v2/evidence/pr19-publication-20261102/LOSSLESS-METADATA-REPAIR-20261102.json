@@ -1,0 +1,18 @@
+{
+  "utc": "2026-11-02T16:02:43.164907+00:00",
+  "id": "PR19-EVIDENCE-F001",
+  "frequency": 10,
+  "severity": 3,
+  "product": 30,
+  "mandatory_invariant": "Preserve exact source metadata and decision-relevant history",
+  "reproduction": "JSON.parse/JSON.stringify in V8 rounds integers beyond2^53; SDK mtime_ns1793049472619245364 became1793049472619245300 in the derived local copy.",
+  "original_source_unchanged": true,
+  "source_hashes_and_sizes_unchanged": true,
+  "rounded_preimage_sha256": "1af4991db455b7a8c5d9e236a733fdc308c68bd69f65ef13c8d286a54597d283",
+  "raw_source_artifact": "SDK-CURRENT-WRITER-ORIGINAL-TOOL-OUTPUT-20261102.json",
+  "fixed_receipt_sha256": "5af13ba99fc92c3b9e8c19a342dd7041ed9e1dac7b1154b5270511762f1ff65f",
+  "status": "REPAIRED_PENDING_INDEPENDENT_VERIFICATION",
+  "actual_host_checks_repeated": false,
+  "merge_attempted": false,
+  "V2_active": false
+}

@@ -1,0 +1,73 @@
+TASK002 — INDEPENDENT CHECKPOINT-GATE CORRECTION SOURCE / PACKAGE REVIEW
+Date: 2026-11-03. Reviewer: /root/history_verification.
+
+VERDICT: ACCEPT_EXACT_SOURCE_AND_PROPOSED_PACKAGE_FOR_NATIVE_CONTROL_QUALIFICATION.
+No remaining material source/security blocker was found in the frozen package below after the common/handoff dependency-pin repair. This is technical source/proposal acceptance only, not correction admission, owner dispatch, actual foreground interruption, recovery qualification or full Task002 acceptance. A separate native CONTROL source review, exact installed canonical/binding/private qualification checks and owner manual DISPATCH TASK002 CORRECTION remain gates. No native correction session has been launched by this review.
+
+PACKAGE / EXACT SHA256 PINS
+Directory: work/v2-local/control-capture/pilot-002/checkpoint-correction-20261103
+REVIEW-MANIFEST.json: 8ea4494460859aea6a9816370ab43a0336859d17539180d97a6b1f4b919ee699
+All10 frozen code copies equal current work/migration source bytes; all code/artifact lengths and hashes independently verified. Proposed task exactly equals Task002 in proposed frozen register.
+
+scripts/bark_checkpoint_continuation.py:
+454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1
+scripts/bark_checkpoint_gate.py:
+5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001
+scripts/bark_native_recovery.py:
+bf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202
+scripts/bark_manual_pilot.py:
+7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0
+scripts/bark_handoff.py:
+cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+scripts/bark_recovery_fixture.py:
+73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734
+scripts/bark_native_recovery_gate.py:
+0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac
+tests/test_bark_checkpoint_continuation.py:
+383fdbe34f8c92735a1e30c6796ad38186cad6c68f0f6460a124b4ef5f6c79d0
+tests/test_bark_native_recovery.py:
+ae10ef5872d5be6eab7cd8059772e512b6a21bf31d2d9d964236a6a2103aa1ee
+tests/test_bark_environments.py:
+8023a62e9250d59d64ac096854de3210a7e720db0f38565cf12bb6999bbd59e6
+
+PROPOSED-BINDING-SEED.json:
+557934dc65035ff3fba021450eb068c7bc686c33305166963b9264dc7058d6db
+PROPOSED-TASK-002-CORRECTION-R2.json:
+7f895c3c3ac8896a1e1d8efc18add782fd1baaf6dbe4312bd594bf0a18777ac4
+PROPOSED-CORRECTION-TASKS.json:
+858b7ceae24dfde290eb7b2b6145ba9b8d275575b518f2a165c1b14f8f250f5f
+CORRECTION-ASSIGNMENT.txt:
+19da45bf6d87508da918041de1a2e6e793587a7edfc7e686234c31004b5edb9b
+
+HISTORICAL RUNTIME FACTS, NOT A SUCCESSFUL FOREGROUND PILOT
+I read the nonsecret original WATCHER-COMPLETE receipt fbfd992bd240b4a3900788e3ef8215574c76f7c9079898da10d74087c096331a and ORIGINAL-JOB-EXIT-AND-PRESERVATION receipt103b3e12b012350ede695a33b18839a3af4bfdbe0a7b102bcd62f15009660fd5. Kernel gatePID37865 exited at13:54:48.823932Z, rawwait36608/decoded143; nativePID37742 exited at13:54:56.991566Z, raw0/decoded0. These are real kernel observations, not parent waitpid or guessed signal exit. Automatic backgrounding after600000ms is separately observed public client metadata. Signal sender/global termination cause is UNKNOWN; code143 does not establish it. Do not relabel this as known natural completion, an operator interrupt, or the required foreground pilot.
+
+The preservation receipt states all3 tracked PIDs absent and the same four0644 checkpoint files/source/index preserved. I did not make a fresh live process query. The reconciliation folder contains only watcher ready,2 kernel exits and watcher complete: no reconciliation/containment STARTED or interruption intent. Original proposal/containment were unexecuted. The old AttributeError/null-exit failure remains immutable history; the later real exits are additive. Four valid files/native Reads are component evidence; no qualified foreground interruption or fresh recovery occurred. This distinction is explicit in the proposal/assignment and must remain in later acceptance accounting.
+
+SAME-TASK / ASSIGNMENT BOUNDING
+Proposal preserves Issue17/Task002, CLAUDE2/nativeSonnet5.5, LOW harmless fixture, base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd, specb8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51, epoch1/revision2, original five-file source scope and all fixture data/identity. It changes the current failed-attempt Blocked/manual-reconciliation-pending state to PROPOSED Reserved/OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING and appends truthful exit/preservation evidence. No new allocator number, owner, source write replay or product decision is introduced.
+
+The new operation is fixed task-002-checkpoint-gate-correction-20261103, with nonce6aa40624e5d147f1aa1ec1f629449125 and own private/staging namespace. Assignment requires10 exact successful Read calls before Bash, including current authority/protocol, frozen task and external checkpoint pin, tracked spec and three harmless text checkpoint files. It deliberately does not text-Read payload.bin. It exposes only Read and one fixed foreground checkpoint-gate Bash invocation with the existing supported600000ms transport timeout. That timeout is not a model reasoning deadline. No Write/Edit, fixture recreation, original job replay, final handoff or automatic recovery is requested. This will be a distinct fresh correction session reading the existing incomplete checkpoint, not retroactive interruption of the original writing session.
+
+Checkpoint seed exactly matches prior independently verified CP SHA0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633 and preserved four-file hashes/modes. The seed is deliberately not a complete operational binding: installed expiry/hashes/executable fields and private qualification still must be constructed and checked. Proposed records are not current admission. At my marker-only check, no correction qualification/folder or recovery qualification existed.
+
+SOURCE / SECURITY CHECK
+The new gate verifies fixed operation/nonce, hash-bound frozen task, original base/spec/owner/model/risk/epoch/r2/scope, raw existing checkpoint digest, exact four-file membership/bytes/modes. It writes only advisory readiness/exit records in its own stage via the unchanged existing signal waiter. It cannot recreate source files or construct a binary payload. Its old/new source helpers remain read-only in the worker's migration context.
+
+Continuation preflight pins current dispatcher/parser/gate/binding and all executed helper dependencies; finite admission freshness; protected unused folder/qualification; absent own stage; exact unchanged native profile3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a; assignments/context/task/export; original kernel outcome receipt; exact official native/helper executables; canonical tasks equality, Task001 dependency, current finite reservation/manual tag; absence of originally tracked PIDs; source/index and existing checkpoint. Private qualification plus before/after-owner-phrase preflight prevents silent refresh/replay. Exclusive fsynced STARTED precedes native process launch.
+
+The native command exposes Read,Bash only, strict empty MCP, no settings-source expansion and only the fixed gate helper Bash allowance. Existing profile has autoAllowBashIfSandboxed:false and fail-closed filesystem/network rules. It remains the same OS profile; no new source-write tool or broader shell grant is added. Source write permissions in the underlying profile are not converted into a claim of per-file OS isolation; this command's tool restriction and fixed helper are the correction's narrower capability.
+
+Parent must observe an actual fresh Sonnet session,10 matched successful Reads before effects and one still-pending foreground gate; returned/backgrounded gate fails. Exact newly owned process/PGID/argv/birth/nonce and raw checkpoint are independently verified, then protected checkpoint pin/intent precede the unchanged existing SIGINT primitive. Post-signal fixture/source equality and actual native/observed-child outcomes remain necessary. Failure leaves records/no replay/no automatic kill or recovery; it is not pilot success. Existing interrupt function behavior was not changed by this package.
+
+ready_identity's only generalization is the two fixed original/correction operation and helper choices; arbitrary operation/helper reject. Its API permits crossed choices within those two approved sets, but actual fixed callers use the correct pair and each child helper rejects the wrong operation. This is a disclosed nonblocking internal API limitation, not evidence of a wider runnable helper/operation capability.
+
+FINDING TASK002-CORRECTION-F001 — MISSING TRANSITIVE TRUSTED-DEPENDENCY PINS
+Initial continuationf7e1f82d... omitted common/handoff hash checks even though common supplies raw/private_json and source_guard executes handoff Git/scope logic. A parser hash does not transitively freeze these dependencies. Frequency10 under exact injected byte drift (real incidence unknown), severity5/product50; mandatory immutable accepted-source invariant. Current454bf569... restores both binding SHA checks before execution. New regression mutates returned bytes for each dependency and verifies rejection before Popen; positive unchanged preparation also passes. FIX ACCEPTED AND VERIFIED. No actual malicious dependency or harm was observed. The earlier harmless fixture bool/float deferral remains unchanged, not reopened.
+
+ACTUAL INDEPENDENT TESTS / LIMITS
+I ran only test_bark_checkpoint_continuation.py under bundled Python3.12 -B: all5 tests PASS in0.087s. They cover read-only checkpoint preservation; approved/unknown helper/operation identity; live original PID and source/index/fixture byte/mode drift; stale admission, used state, canonical export/profile drift; and both trusted dependency byte-drift negatives. Synthetic fixture-only tests mock Popen/process observations; no native model or live process action occurred. I independently verified all frozen/current file bytes/artifacts and proposed task/register equality.
+
+The manifest records the separate operator48 composed tests PASS; I did not rerun that larger suite or claim native execution of it. No actual correction native transport/helper startup/foreground interrupt has run in this review. Existing prior genuine native waiter compatibility supports unchanged wait/signal mechanics only. Separate native CONTROL exact-source qualification and any resulting permitted deterministic checks remain pending, followed by current canonical admission/readback/complete binding/private q and explicit owner manual command. Later fresh recovery needs its own actual corrected-interruption adjudication and new binding/qualification/manual command. No full Task002/handoff/reconstruction/intake/integration/CI/human/merge/capacity or V2 activation accepted.
+
+Reviewer writes: this new report only. No source/task/index/lease/credential/qualification edits, live process queries/signals, provider/native model/worker calls, actual preflight/dispatch, GitHub or chat actions. No hidden reasoning inspected or copied.

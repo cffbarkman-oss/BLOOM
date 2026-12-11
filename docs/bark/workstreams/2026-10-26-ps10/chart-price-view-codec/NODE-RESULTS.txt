@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: derived schema overhead is exactly24 then31 bytes and never shrinks v1/v2 maximum capacity
+ok 1 - derived schema overhead is exactly24 then31 bytes and never shrinks v1/v2 maximum capacity
+  ---
+  duration_ms: 35.70818
+  type: 'test'
+  ...
+# Subtest: v2 enabled studies and v3 new settings round-trip; old schemas cannot smuggle new fields
+ok 2 - v2 enabled studies and v3 new settings round-trip; old schemas cannot smuggle new fields
+  ---
+  duration_ms: 0.741964
+  type: 'test'
+  ...
+# Subtest: canonical time/price anchors survive safe edit, hide, undo, redo and delete
+ok 3 - canonical time/price anchors survive safe edit, hide, undo, redo and delete
+  ---
+  duration_ms: 2.04132
+  type: 'test'
+  ...
+# Subtest: missing/nonfinite/out-of-history coordinates and same-time trend reject without mutation
+ok 4 - missing/nonfinite/out-of-history coordinates and same-time trend reject without mutation
+  ---
+  duration_ms: 0.478014
+  type: 'test'
+  ...
+# Subtest: presentation keeps supported controls/drawings only and rejects corrupt/unknown layouts
+ok 5 - presentation keeps supported controls/drawings only and rejects corrupt/unknown layouts
+  ---
+  duration_ms: 1.033503
+  type: 'test'
+  ...
+# Subtest: time mapping remains canonical across supported aggregation without rebasing anchors
+ok 6 - time mapping remains canonical across supported aggregation without rebasing anchors
+  ---
+  duration_ms: 4.138551
+  type: 'test'
+  ...
+# Subtest: new annotation after undo clears redo; visibility and selection affect no chart data
+ok 7 - new annotation after undo clears redo; visibility and selection affect no chart data
+  ---
+  duration_ms: 0.401222
+  type: 'test'
+  ...
+# Subtest: strict arrays and text data reject accessor or hidden payloads
+ok 8 - strict arrays and text data reject accessor or hidden payloads
+  ---
+  duration_ms: 0.440299
+  type: 'test'
+  ...
+# Subtest: coordinate mapping respects a real missing-bar gap instead of rebasing later anchors
+ok 9 - coordinate mapping respects a real missing-bar gap instead of rebasing later anchors
+  ---
+  duration_ms: 0.222538
+  type: 'test'
+  ...
+# Subtest: fractional annotation positions interpolate the admitted integer-only renderer API
+ok 10 - fractional annotation positions interpolate the admitted integer-only renderer API
+  ---
+  duration_ms: 0.391176
+  type: 'test'
+  ...
+# Subtest: local object bound rejects before creating an unexportable presentation
+ok 11 - local object bound rejects before creating an unexportable presentation
+  ---
+  duration_ms: 0.687583
+  type: 'test'
+  ...
+# Subtest: safe-integer annotation price formatting retains exact quotient and remainder
+ok 12 - safe-integer annotation price formatting retains exact quotient and remainder
+  ---
+  duration_ms: 0.362785
+  type: 'test'
+  ...
+# Subtest: v1 presentation explicitly upgrades to v5 with new studies off and prior drawing/control bytes retained
+ok 13 - v1 presentation explicitly upgrades to v5 with new studies off and prior drawing/control bytes retained
+  ---
+  duration_ms: 1.106451
+  type: 'test'
+  ...
+# Subtest: near-limit accepted v1 drawings upgrade, save/export/reimport with only fixed schema overhead
+ok 14 - near-limit accepted v1 drawings upgrade, save/export/reimport with only fixed schema overhead
+  ---
+  duration_ms: 31.546034
+  type: 'test'
+  ...
+# Subtest: v5 admits only explicit candles or ohlc presentation choice without changing source drawings
+ok 15 - v5 admits only explicit candles or ohlc presentation choice without changing source drawings
+  ---
+  duration_ms: 1.379775
+  type: 'test'
+  ...
+# Subtest: raw v1 through v4 retain exact controls and normalize only in memory to default candles
+ok 16 - raw v1 through v4 retain exact controls and normalize only in memory to default candles
+  ---
+  duration_ms: 1.508093
+  type: 'test'
+  ...
+# Subtest: v5 fixed overhead preserves every old raw bound and near-limit payload without truncation
+ok 17 - v5 fixed overhead preserves every old raw bound and near-limit payload without truncation
+  ---
+  duration_ms: 62.074674
+  type: 'test'
+  ...
+# Subtest: v5 retains strict arrays, corruption and the existing 1000-row rejection boundary
+ok 18 - v5 retains strict arrays, corruption and the existing 1000-row rejection boundary
+  ---
+  duration_ms: 0.887428
+  type: 'test'
+  ...
+# Subtest: real frozen v4 codec accepts the same maximum legacy raw bytes and matches normalized legacy content
+ok 19 - real frozen v4 codec accepts the same maximum legacy raw bytes and matches normalized legacy content
+  ---
+  duration_ms: 53.609369
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 247.485558

@@ -1,0 +1,33 @@
+// refer damm v2 code
+// https://github.com/MeteoraAg/damm-v2/blob/main/programs/cp-amm/src/state/vesting.rs#L49
+pub fn get_max_unlocked_liquidity_at_current_point(
+    vesting_parameters: &VestingParameters,
+    current_point: u64,
+) -> Result<u128> {
+    let cliff_point = get_vesting_cliff_point(vesting_parameters, current_point);
+    if current_point < cliff_point {
+        return Ok(0);
+    }
+
+    if vesting_parameters.period_frequency == 0 {
+        return Ok(vesting_parameters.cliff_unlock_liquidity);
+    }
+
+    let period = current_point
+        .safe_sub(cliff_point)?
+        .safe_div(vesting_parameters.period_frequency)?;
+
+    let period: u128 = period
+        .min(vesting_parameters.number_of_period.into())
+        .into();
+
+    let unlocked_liquidity = vesting_parameters
+        .cliff_unlock_liquidity
+        .safe_add(period.safe_mul(vesting_parameters.liquidity_per_period)?)?;
+
+    Ok(unlocked_liquidity)
+}
+
+fn get_vesting_cliff_point(vesting_parameters: &VestingParameters, current_point: u64) -> u64 {
+    vesting_parameters.cliff_point.unwrap_or(current_point)
+}

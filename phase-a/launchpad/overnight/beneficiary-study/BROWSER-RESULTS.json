@@ -1,0 +1,50 @@
+{
+  "status": "READ_ONLY_IMPLEMENTER_BROWSER_CHECKS_PASSED_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "read-only source-pinned API rejects mutation/cross-origin/query paths",
+    "five owed is visually distinct from its three-plus-two backing parts",
+    "pending/unknown stays reserved and unpaid; duplicate display events never duplicate rows",
+    "only confirmed synthetic payment reduces owed",
+    "future split preserves110/90 prior+future rights and unknown backing",
+    "unknown eligibility never becomes claim permission or an active claim button",
+    "linked correction and keyboard-accessible unsent support/appeal draft",
+    "AX labels, contextual help and explicit not-run pilot/device scope",
+    "desktop/mobile render without page overflow; neutral decorative palette",
+    "no external browser requests, uncaught exceptions or console/CSP errors"
+  ],
+  "shots": [
+    {
+      "file": "previews/desktop-owed.png",
+      "width": 1440,
+      "height": 1000,
+      "scenario": "owed",
+      "decorativeGreenPixels": 0,
+      "sha256": "fa9c671f24f6a5f8d564726cea9aa70d217d893c94f2df5180fcac07e4dade50"
+    },
+    {
+      "file": "previews/mobile-pending.png",
+      "width": 390,
+      "height": 844,
+      "scenario": "pending",
+      "decorativeGreenPixels": 0,
+      "sha256": "8555130e46ca1dc0048f7f786fdec604d8c2f4d273e4e2b41f1a5837102a8f21"
+    },
+    {
+      "file": "previews/desktop-prospective.png",
+      "width": 1440,
+      "height": 1000,
+      "scenario": "prospective",
+      "decorativeGreenPixels": 0,
+      "sha256": "0f043005cc7a80a9c27981fe88d8da832d6aa6912d2e5691d1f2d58923fddb4b"
+    }
+  ],
+  "modelTests": 9,
+  "sourceModelExecuted": false,
+  "accountingEngineAdded": false,
+  "externalRequests": 0,
+  "exceptions": 0,
+  "participantMetrics": "NOT_RUN",
+  "nativeDevices": "NOT_RUN",
+  "languages": "English only;16locale obligation retained",
+  "cleanup": "temporary browser/profile and loopback harness closed in finally"
+}

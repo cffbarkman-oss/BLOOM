@@ -1,0 +1,12 @@
+✔ selected partial/unknown/cancel-pending retains cumulative facts and missing per-receipt evidence without math/payment fiction (19.284499ms)
+✔ order/intent selection excludes unrelated rows, journals, context identities, tokens and unsupported request fields (6.172746ms)
+✔ selected digest ignores unrelated review advance but rejects changed selected status and wrong-source/body responses (17.034653ms)
+✔ server preview/export are read-only, reuse redactor and reject stale/unauthorized/action-shaped reads (85.61882ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 281.791681

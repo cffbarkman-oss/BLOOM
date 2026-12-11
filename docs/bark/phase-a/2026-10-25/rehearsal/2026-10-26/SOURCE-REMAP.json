@@ -1,0 +1,118 @@
+{
+  "date": "2026-10-26 Europe/Stockholm",
+  "status": "PLANNING_ONLY_DRAFT_NOT_RUN",
+  "supplied_basis": "cb3853d31ef93be5d9d332addf55dd391f3f7ff3 plus later owner consolidation",
+  "received_in": "This WORKING chat; no Mac access",
+  "purpose": "user comprehension; technical acceptance map remains canonical",
+  "adaptations": "Only source links remapped to existing canonical equivalents, plus Markdown list spacing; original proposal/copy/scenario substance retained",
+  "sources": [
+    {
+      "name": "first_release",
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/OWNER-RELEASE-BOUNDARIES-2026-10-26.md",
+      "sha256": "53f9310a42e02bde3acca90c5d0ff103ba9ce9f80ac87e2e0efe17394510e2a1"
+    },
+    {
+      "name": "consolidated_policy",
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md",
+      "sha256": "14b3bb4dc47def0f48c46e95cbef04768e277d861725be59f15cb63682b5d0e8"
+    },
+    {
+      "name": "next_stage",
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-next-stage/OWNER-DELIVERY-PROPOSAL.md",
+      "sha256": "f2962745f5372b277c08a82eaffbb1c29f8b06c5c189224d1bb1a2bc60bda6f5"
+    },
+    {
+      "name": "acceptance",
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+      "sha256": "8c2006e5aeb49367f3f325a4c5a5a7d827e84149747a701761b8e1d3f72d5a7a"
+    },
+    {
+      "name": "wallet",
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/02-WALLETS-AND-EXECUTION.md",
+      "sha256": "253a675b776b76bcb63e490a9b6958b4b5c8ea240652456b9970fabd3785c998"
+    },
+    {
+      "name": "launchpad",
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "sha256": "e55f34571ea21a13586a63a75a68293aa12e96a32e3230fa221d58d87d100bd6"
+    },
+    {
+      "name": "net_targets",
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/NET-TARGET-CLARIFICATION-2026-10-26.md",
+      "sha256": "59e88c33c575dff4993d3735e4c079018ec6c08c453b05de08f366868ace246a"
+    },
+    {
+      "name": "design",
+      "path": "docs/bark/phase-a/2026-10-25/OWNER-WORKSPACE-AND-ORCHESTRATION.md",
+      "sha256": "70fa45007c94a31dc9e9a944432586a692894f381cbcaa521b801a530786f192"
+    }
+  ],
+  "files": [
+    {
+      "path": "01-SOURCES-AND-CRITERIA.md",
+      "bytes": 6683,
+      "sha256": "ec83300c16a1fb2608c1444958b00c01d4614283b2ef03d8c3d92986207b56e7"
+    },
+    {
+      "path": "02-REHEARSAL-SCRIPTS.md",
+      "bytes": 11949,
+      "sha256": "f39ec3072edd8889e8a84ea5ccaa7a3c78aece30168928609268dadbd42605f6"
+    },
+    {
+      "path": "03-OBSERVATION-AND-SCORING.md",
+      "bytes": 6752,
+      "sha256": "f5fd716a4a3f3eff30653716fc0f8bde5d7eb094253d35d3b71ad3976696b908"
+    },
+    {
+      "path": "04-ONBOARDING-AND-HELP.md",
+      "bytes": 13788,
+      "sha256": "451e5c1e0d90a43bfb7c35b20c4cd5ca5cb2192c283ab4c676c72ee28d8879d0"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5096,
+      "sha256": "659df8d8bb26ecb2df281739c8c0e9a11a714bcb39f5053f94018a7b35c8e16e"
+    },
+    {
+      "path": "findings.csv",
+      "bytes": 237,
+      "sha256": "b8a8cccf9889c0daa41cc1752c5a9fcd09a022ca02ad142bc5c7e2c2acceecf5"
+    },
+    {
+      "path": "observations.csv",
+      "bytes": 319,
+      "sha256": "9dacebad4e0105e6ad5f28415820afc88fa0700a4fa5eec8d9a818ffb7e7b5b2"
+    }
+  ],
+  "csv_data_rows": {
+    "findings.csv": 0,
+    "observations.csv": 0
+  },
+  "sessions_or_exercises_run": 0,
+  "new_engineering_tasks": 0,
+  "technical_acceptance_matrix_modified": false,
+  "recruitment_appointment_publication_spending_or_stage_activation_authorized": false,
+  "draft_methods_copy_are_new_owner_product_rules": false,
+  "scenario_and_copy_sections": {
+    "creator": 6,
+    "trader": 6,
+    "onboarding_drafts": 8,
+    "help_drafts": 12
+  },
+  "preserved_criteria_source_lines": {
+    "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md": [
+      31,
+      39,
+      43,
+      45,
+      47
+    ],
+    "05-LAUNCHPAD-AND-COMMERCIAL.md": [
+      29,
+      31
+    ]
+  },
+  "wave_15_30_60_interpretation": "OWNER_CONFIRMED_CUMULATIVE_UNIQUE_15_30_60_FINAL_MIX_UNCHANGED",
+  "prior_packet_snapshot": "9aa93d409dfcf5f6c59ffbdaf57e25bb67fc601d",
+  "later_owner_resolution_source": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md"
+}

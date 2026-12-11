@@ -1,0 +1,50 @@
+{
+  "task": "PS10-P05",
+  "status": "FROZEN_IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "worktreeCreatedUtc": "2026-10-26T17:49:33.306928+00:00",
+  "firstImplementationWriteUtc": "2026-10-26T17:51:39.158760+00:00",
+  "reviewReadyUtc": "2026-10-26T17:56:45.620463+00:00",
+  "frozenP04Base": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+  "rootSuppliedP03Dependency": "2ed78c7334dd97f4d52e2fd560d3ce32cc771416",
+  "nodeChecks": 16,
+  "browserAcceptanceGroups": 7,
+  "separateBrowserFixtureSetupGroups": 1,
+  "sourceInventorySha256": "826f5b6116052f7495ca4e60caa28ede4fc5229545106acb43e053f50588434c",
+  "serverSha256": "45c2b3b90c936b235a7490cd597658783b405c67b690b16a3be3eef3f747ad0c",
+  "reportSha256": "a33e326da2420db61b4e8a0266605510175441ae30c6dd4d4de6d249a890c8f1",
+  "currentSourcePinsVerified": true,
+  "evidence": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/evidence/BROWSER-INITIAL.txt",
+      "sha256": "eaf8bf362248804b4156d3ed3fbb2d630c573a7c80939be318cad30d89a23e58"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/evidence/BROWSER-RESULTS.json",
+      "sha256": "a02109081721cf405a853509bb81432a08cd360e988c2656a67e4976adbe986e"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/evidence/NODE-FINAL.txt",
+      "sha256": "12077ee92e24fe61a4de73cab2c890d184a75d74b1bfa8d0264a081b8cc4b8f2"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/evidence/NODE-INITIAL.txt",
+      "sha256": "5c8d6a6428284891bb8abddf7e7d73ffd18fbcd4a094ccc8d03898ce11bd0ac1"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/evidence/handoff-desktop.png",
+      "sha256": "883e24615cb49e2aa53c2434b4e69eb717e8284a4903c7a40bf1ea8dd54b868b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/evidence/handoff-mobile-320.png",
+      "sha256": "a27ea9024a8c7f61718c0931b0c211de52d561e0ef51b87ff16649662fffb880"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/evidence/handoff-mobile-390.png",
+      "sha256": "9fb5b4e14ad63b92e8e8ed4230ca8256aaf19ac435990bdabab69ad223deadf0"
+    }
+  ],
+  "sourceP04Accepted": false,
+  "independentP05Accepted": false,
+  "newFinancialAuthority": false,
+  "newSpending": false
+}

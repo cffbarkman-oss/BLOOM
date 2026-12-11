@@ -1,0 +1,25 @@
+{
+  "V2_active": false,
+  "actual_API_key_merge_or_permission_changes": false,
+  "adapter_test_methods": 13,
+  "changes": "Require exactly three rules; new fixed immutable-other-ref rule/version/empty-bypass scope in proof and fresh read. Owner entry changes only pinned adapter hash.",
+  "independent_actual_configuration_review": {
+    "bytes": 2327,
+    "sha256": "1d679a45d7e7e6c824d4d134b5cd8998d473f3af2f497b62f8e385c2dff58444"
+  },
+  "new_rule_source": {
+    "bytes": 894,
+    "sha256": "77dcb614af9d310eeb5c87f940b773b1f5596797898dfdc3853210925e8ddfa3"
+  },
+  "owner_entry_test_methods": 7,
+  "prior_manifest": {
+    "bytes": 2903,
+    "sha256": "500ea010bc5270e0ed3c41790bdaf59bf3cc62e84995bfd3fd0412ed5013ab6a"
+  },
+  "prior_snapshot": {
+    "bytes": 4653,
+    "sha256": "37644468be6fd7a62fad287e589b2561a12950d8e4db711ad08ecec0f90aac81"
+  },
+  "revision": "R3_THIRD_IMMUTABLE_REF_RULE",
+  "utc": "2026-11-08T00:45:46.625554+00:00"
+}

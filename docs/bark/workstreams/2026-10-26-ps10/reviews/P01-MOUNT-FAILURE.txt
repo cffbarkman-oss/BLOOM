@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: A failed child must not make capture/snapshot of the prior valid workspace throw
++ actual - expected
+
++ `SecurityError: Failed to read a named property 'chartWorkspacePane' from 'Window': Blocked a frame with origin "http://127.0.0.1:35139" from accessing a cross-origin frame.`
+- null
+
+    at file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p01-failed-mount-retry.mjs:9:214 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: `SecurityError: Failed to read a named property 'chartWorkspacePane' from 'Window': Blocked a frame with origin "http://127.0.0.1:35139" from accessing a cross-origin frame.`,
+  expected: null,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

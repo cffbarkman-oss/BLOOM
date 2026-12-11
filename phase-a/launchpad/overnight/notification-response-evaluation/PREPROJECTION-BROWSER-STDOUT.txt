@@ -1,0 +1,34 @@
+{
+  "scope": "N47_TYPED_PREPROJECTION_CORRECTION",
+  "status": "PASS",
+  "checks": [
+    "Actual firstPOST, exact retry and refresh on same poisoned harness remain503/JOURNAL_WRITE_UNCERTAIN",
+    "UI retains last verified safe preferences and exact identity; replacement disabled, retry enabled"
+  ],
+  "outcomes": [
+    {
+      "path": "/api/action",
+      "status": 503,
+      "body": {
+        "error": "JOURNAL_WRITE_UNCERTAIN"
+      }
+    },
+    {
+      "path": "/api/action",
+      "status": 503,
+      "body": {
+        "error": "JOURNAL_WRITE_UNCERTAIN"
+      }
+    },
+    {
+      "path": "/api/view",
+      "status": 503,
+      "body": {
+        "error": "JOURNAL_WRITE_UNCERTAIN"
+      }
+    }
+  ],
+  "requestsIdentical": true,
+  "realNotifications": 0,
+  "externalTransport": 0
+}

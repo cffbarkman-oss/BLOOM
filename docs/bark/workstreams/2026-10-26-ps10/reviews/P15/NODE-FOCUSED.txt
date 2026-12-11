@@ -1,0 +1,23 @@
+✔ order acknowledgement binds original tick; wrongbody/version/action never verifies (131.442951ms)
+✔ ACKed pending intent keeps revoke/cancel/partial/late-fill reconciliation and exact currenthigher retry (165.554491ms)
+✔ old acknowledged order journal reopens without reset and original tick duplicate survives restart (64.976415ms)
+✔ order typed uncertain dispatch is503; genuine stale409 verifies as rejection (40.301646ms)
+✔ order model, engine, journal and initial schema bytes stay at frozen proof base (33.803347ms)
+✔ partial/unknown order reservation survives restart and exact HTTP retry cannot fill twice (211.658098ms)
+✔ order schema cannot silently replace an existing creator study journal (82.984255ms)
+✔ selected partial/unknown/cancel-pending retains cumulative facts and missing per-receipt evidence without math/payment fiction (27.621478ms)
+✔ order/intent selection excludes unrelated rows, journals, context identities, tokens and unsupported request fields (5.742485ms)
+✔ selected digest ignores unrelated review advance but rejects changed selected status and wrong-source/body responses (21.154645ms)
+✔ server preview/export are read-only, reuse redactor and reject stale/unauthorized/action-shaped reads (158.314067ms)
+✔ description response binding rejects genuinely older different-request draft and readonly preview survives server restart without append (6.302661ms)
+✔ linked selected exit keeps explicit shared-capacity reference without importing parent/sibling fill histories (7.225857ms)
+✔ P15 current runtime and reused readonly sources bind exact receipts; historical source remains verifiable (39.722081ms)
+✔ active support, server, model, journal and shared redactor corruption cannot be exempted (3.3586ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 587.494108

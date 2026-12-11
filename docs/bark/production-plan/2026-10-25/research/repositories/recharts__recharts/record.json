@@ -1,0 +1,64 @@
+{
+  "repo": "recharts/recharts",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "bb1a3751c683468b9349956c958413956acc92f1",
+  "truncated": false,
+  "files": 4932,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1084,
+      "sha256": "2d3aa48a8d1d3b93093680e8e68d3a64cfb590c3ade377ffcaefc69dac7c2ce5",
+      "url": "https://github.com/recharts/recharts/blob/bb1a3751c683468b9349956c958413956acc92f1/LICENSE"
+    },
+    {
+      "path": "omnidoc/confusing-defaults.spec.ts",
+      "bytes": 3592,
+      "sha256": "a505bc36c1cc0ddc58d2e72b1f4c56e48148643f80a59222a99e81e23dac31d7",
+      "url": "https://github.com/recharts/recharts/blob/bb1a3751c683468b9349956c958413956acc92f1/omnidoc/confusing-defaults.spec.ts"
+    },
+    {
+      "path": "omnidoc/cross-component-prop-comments.spec.ts",
+      "bytes": 6295,
+      "sha256": "38222914fa7eddf06ac1d1d44e6352e0ca2e5030e03f082161e6a6b677148639",
+      "url": "https://github.com/recharts/recharts/blob/bb1a3751c683468b9349956c958413956acc92f1/omnidoc/cross-component-prop-comments.spec.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 8789,
+      "sha256": "439a5af94098e2d7515b9f6d6c108781dfebf2795a97cfecc2626ad733e5b4ff",
+      "url": "https://github.com/recharts/recharts/blob/bb1a3751c683468b9349956c958413956acc92f1/package.json"
+    },
+    {
+      "path": "src/animation/AnimatedItems.tsx",
+      "bytes": 7534,
+      "sha256": "0bb5a83aa82004d31324bf617a20ffe057bd8bbfba33494768bbb72f1264f506",
+      "url": "https://github.com/recharts/recharts/blob/bb1a3751c683468b9349956c958413956acc92f1/src/animation/AnimatedItems.tsx"
+    },
+    {
+      "path": "src/animation/AnimationController.ts",
+      "bytes": 1444,
+      "sha256": "69f6ff9c7eac0f95dff39545550c8253cbfed905cf65ed7ba6a6d2f6603545d3",
+      "url": "https://github.com/recharts/recharts/blob/bb1a3751c683468b9349956c958413956acc92f1/src/animation/AnimationController.ts"
+    },
+    {
+      "path": "src/animation/AnimationControllerImpl.ts",
+      "bytes": 1482,
+      "sha256": "090b804f98b3a37e8f1793101d375f2e6303ed474938be862561a501d6d47952",
+      "url": "https://github.com/recharts/recharts/blob/bb1a3751c683468b9349956c958413956acc92f1/src/animation/AnimationControllerImpl.ts"
+    },
+    {
+      "path": "src/hooks.ts",
+      "bytes": 21032,
+      "sha256": "26807c0b218430cf7b0188d1b3f943d9da1a29256f5512316acffc1130b8a9f8",
+      "url": "https://github.com/recharts/recharts/blob/bb1a3751c683468b9349956c958413956acc92f1/src/hooks.ts"
+    },
+    {
+      "path": "src/index.ts",
+      "bytes": 12135,
+      "sha256": "d0c291c7cac7b3da033d6df60272009c9785434c3b2c48ae982675ee0ba45b09",
+      "url": "https://github.com/recharts/recharts/blob/bb1a3751c683468b9349956c958413956acc92f1/src/index.ts"
+    }
+  ]
+}

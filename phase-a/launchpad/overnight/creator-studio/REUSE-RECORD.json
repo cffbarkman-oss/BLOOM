@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-26",
+  "base": "41b24b8146d97ddfd240077ee4d866b72c534b7c",
+  "task": "N11 safe creator visual-studio preview",
+  "before_implementation_reuse_decision": "D: reuse existing exact core fixture identities, owned orchard SVG, approved CSS tokens and CDP harness; original minimal safe appearance schema/editor only. No framework/dependency/source search needed.",
+  "sources": [
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/SCREEN-STATE-DEVICE-MAP.json",
+      "sha256": "82364ee404b26f4a4afb7134b33e6ddb9f04906d396b55d49b03d79088fcfd97"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "sha256": "e55f34571ea21a13586a63a75a68293aa12e96a32e3230fa221d58d87d100bd6"
+    },
+    {
+      "path": "phase-a/launchpad/local/fixtures.mjs",
+      "sha256": "0d5ac441fb623e0df6f2bdc6869bbdfcaa4ce97f1f841073ee740bf3e3cef5fc"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/launchpad/ui/style.css",
+      "sha256": "2ff03bc53540681bb5db438c09aa38e6ac0eb0781454d11b36d29a41a9a3dad4"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    },
+    {
+      "path": "phase-a/workspace-study/src/orchard.svg",
+      "sha256": "c241d22d70efea029fce540c1398f1914a016364135ca26439042b6eb08803e5"
+    }
+  ],
+  "scope": "Display identity/narrative/links/roadmap/announcement, safe optional section order/layout/preset; immutable material disclosures; export appearance only",
+  "unreviewed_mechanics_or_financial_input_fields": false,
+  "new_packages_or_assets": false,
+  "claim": "Private synthetic preview, not publication or ConfigA qualification"
+}

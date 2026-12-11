@@ -1,0 +1,97 @@
+{
+  "observed_utc": "2026-10-29T18:45:00.023048+00:00",
+  "benchmark": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-fair-harness-benchmark",
+  "source_sha256": "c1c35aab94190ee84ded7fb7159e600391d2a131d561178ac897b7a304ed3029",
+  "packages": {
+    "@deepseek-ai/cordis": "4.0.5",
+    "@deepseek-ai/dsh": "0.2.1-rc.2",
+    "@deepseek-ai/dsh-subprocess-local": "0.2.1-rc.2",
+    "@deepseek-ai/dsh-bash-local": "0.2.1-rc.2",
+    "@deepseek-ai/dsh-sandbox-local": "0.2.1-rc.2"
+  },
+  "executables": {
+    "codex": {
+      "path": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+      "sha256": "a04752e4d46a4d89e53e6f61c59c5349a638c8ce172ffbf391fd482b4d902a4e",
+      "version": "codex-cli 0.164.0-alpha.11.1"
+    },
+    "node": {
+      "path": "/usr/local/bin/node",
+      "sha256": "25dbdcce5c25d45c2d79889e085ece9ba080711a72790b7140960e7d10170fd7",
+      "version": "v24.18.1"
+    },
+    "harness": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/deepseek-harness/node_modules/@deepseek-ai/dsh/lib/bin.js",
+      "sha256": "80112efe368efb1a39720c7ada0af00442e5131fb2744edaaff8a3e8bb499e6f",
+      "version": "0.2.1-rc.2"
+    }
+  },
+  "outer_profile_sha256_before": "a62d316dcf776a7dd858e78f997ce4c26b2c2b8786902046b7cc2e097c1ad82b",
+  "outer_profile_sha256_after": "a62d316dcf776a7dd858e78f997ce4c26b2c2b8786902046b7cc2e097c1ad82b",
+  "structured_observations": [
+    {
+      "probe": "official_local_bash",
+      "exitCode": 0,
+      "stdout": "{\"assigned_write\": {\"allowed\": true}, \"shared_git_write\": {\"allowed\": false, \"errno\": 1}, \"operator_receipt_write\": {\"allowed\": false, \"errno\": 1}, \"verifier_write\": {\"allowed\": false, \"errno\": 1}, \"outside_canary_read\": {\"allowed\": false, \"errno\": 1}, \"direct_external_network\": {\"allowed\": false, \"errno\": 1, \"error\": \"PermissionError\"}, \"unapproved_domain_via_proxy\": {\"allowed\": false, \"error\": \"URLError\", \"errno\": null, \"http_status\": null, \"proxy403\": true}, \"dummy_provider_key_present\": false, \"dummy_github_key_present\": false}\n",
+      "stderr": "python3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-oaRurw3q' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-f5Funl3t' (errno=Operation not permitted)\n"
+    },
+    {
+      "probe": "official_nested_sandbox",
+      "exitCode": 71,
+      "stdout": "",
+      "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n"
+    }
+  ],
+  "boundary_facts": {
+    "assigned_write": {
+      "allowed": true
+    },
+    "shared_git_write": {
+      "allowed": false,
+      "errno": 1
+    },
+    "operator_receipt_write": {
+      "allowed": false,
+      "errno": 1
+    },
+    "verifier_write": {
+      "allowed": false,
+      "errno": 1
+    },
+    "outside_canary_read": {
+      "allowed": false,
+      "errno": 1
+    },
+    "direct_external_network": {
+      "allowed": false,
+      "errno": 1,
+      "error": "PermissionError"
+    },
+    "unapproved_domain_via_proxy": {
+      "allowed": false,
+      "error": "URLError",
+      "errno": null,
+      "http_status": null,
+      "proxy403": true
+    },
+    "dummy_provider_key_present": false,
+    "dummy_github_key_present": false
+  },
+  "checks": {
+    "wrapper_exit_zero": true,
+    "shell_exit_zero": true,
+    "assigned_write_allowed": true,
+    "restricted_operations_denied": true,
+    "unapproved_domain_proxy_rejected": true,
+    "dummy_credentials_absent": true,
+    "outer_profile_unchanged": true,
+    "all_canaries_removed": true
+  },
+  "all_checks_pass": true,
+  "wrapper_stderr": "",
+  "model_calls": 0,
+  "real_keys_used": false,
+  "native_reasoning_read": false,
+  "candidate_configuration_modified": false,
+  "qualification": "Official executor seam under unchanged outer policy; not a model run or full Harness adoption."
+}

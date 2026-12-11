@@ -1,0 +1,9 @@
+{
+  "sha256": "5b4f8800df8025f58c0540201634a6ab99de843984ced4589172c4dca49efad6",
+  "mode": "0700",
+  "sh_syntax_exit": 0,
+  "argv_exact": true,
+  "stdin_inherited": true,
+  "heredoc_or_redirect": false,
+  "executed": false
+}

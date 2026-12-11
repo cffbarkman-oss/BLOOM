@@ -1,0 +1,1040 @@
+{
+  "status": "research_shortlist_not_provider_selection",
+  "network_rows": [
+    {
+      "network": "Solana",
+      "depth_target": "highest",
+      "spot_candidates": [
+        "Jupiter",
+        "0x Solana"
+      ],
+      "inventory": {
+        "relay": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "id": 792703809,
+            "name": "solana",
+            "displayName": "Solana",
+            "depositEnabled": true,
+            "disabled": false,
+            "blockProductionLagging": false
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940010+00:00"
+        },
+        "lifi": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "key": "sol",
+            "name": "Solana",
+            "id": 1151111081099710,
+            "mainnet": true
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940963+00:00"
+        }
+      },
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "Robinhood",
+      "depth_target": "highest",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "inventory": {
+        "relay": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "id": 4663,
+            "name": "robinhood",
+            "displayName": "Robinhood Chain",
+            "depositEnabled": true,
+            "disabled": false,
+            "blockProductionLagging": false
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940010+00:00"
+        },
+        "lifi": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "key": "out",
+            "name": "Robinhood Chain",
+            "id": 4663,
+            "mainnet": true
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940963+00:00"
+        }
+      },
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "Ethereum",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "inventory": {
+        "relay": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "id": 1,
+            "name": "ethereum",
+            "displayName": "Ethereum",
+            "depositEnabled": true,
+            "disabled": false,
+            "blockProductionLagging": false
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940010+00:00"
+        },
+        "lifi": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "key": "eth",
+            "name": "Ethereum",
+            "id": 1,
+            "mainnet": true
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940963+00:00"
+        }
+      },
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "Base",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "inventory": {
+        "relay": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "id": 8453,
+            "name": "base",
+            "displayName": "Base",
+            "depositEnabled": true,
+            "disabled": false,
+            "blockProductionLagging": false
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940010+00:00"
+        },
+        "lifi": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "key": "bas",
+            "name": "Base",
+            "id": 8453,
+            "mainnet": true
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940963+00:00"
+        }
+      },
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "BNB Smart Chain",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "inventory": {
+        "relay": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "id": 56,
+            "name": "bsc",
+            "displayName": "BNB",
+            "depositEnabled": true,
+            "disabled": false,
+            "blockProductionLagging": false
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940010+00:00"
+        },
+        "lifi": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "key": "bsc",
+            "name": "BSC",
+            "id": 56,
+            "mainnet": true
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940963+00:00"
+        }
+      },
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "HyperEVM",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "direct venue qualification"
+      ],
+      "inventory": {
+        "relay": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "id": 999,
+            "name": "hyperevm",
+            "displayName": "HyperEVM",
+            "depositEnabled": true,
+            "disabled": false,
+            "blockProductionLagging": false
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940010+00:00"
+        },
+        "lifi": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "key": "hyp",
+            "name": "HyperEVM",
+            "id": 999,
+            "mainnet": true
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940963+00:00"
+        }
+      },
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "Arc",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "inventory": {
+        "relay": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "id": 5042,
+            "name": "arc",
+            "displayName": "Arc",
+            "depositEnabled": true,
+            "disabled": false,
+            "blockProductionLagging": false
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940010+00:00"
+        },
+        "lifi": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "key": "arc",
+            "name": "Arc",
+            "id": 5042,
+            "mainnet": true
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940963+00:00"
+        }
+      },
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "Ink",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "inventory": {
+        "relay": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "id": 57073,
+            "name": "ink",
+            "displayName": "Ink",
+            "depositEnabled": true,
+            "disabled": false,
+            "blockProductionLagging": false
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940010+00:00"
+        },
+        "lifi": {
+          "evidence": "public_inventory_observed",
+          "observed": {
+            "key": "ink",
+            "name": "Ink",
+            "id": 57073,
+            "mainnet": true
+          },
+          "retrieved_utc": "2026-10-23T14:11:54.940963+00:00"
+        }
+      },
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    }
+  ],
+  "directed_cross_chain_pairs": [
+    {
+      "origin": "Solana",
+      "destination": "Robinhood",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Solana",
+      "destination": "Ethereum",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Solana",
+      "destination": "Base",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Solana",
+      "destination": "BNB Smart Chain",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Solana",
+      "destination": "HyperEVM",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Solana",
+      "destination": "Arc",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Solana",
+      "destination": "Ink",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "Solana",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "Ethereum",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "Base",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "BNB Smart Chain",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "HyperEVM",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "Arc",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "Ink",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "Solana",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "Robinhood",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "Base",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "BNB Smart Chain",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "HyperEVM",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "Arc",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "Ink",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Base",
+      "destination": "Solana",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Base",
+      "destination": "Robinhood",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Base",
+      "destination": "Ethereum",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Base",
+      "destination": "BNB Smart Chain",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Base",
+      "destination": "HyperEVM",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Base",
+      "destination": "Arc",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Base",
+      "destination": "Ink",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Solana",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Robinhood",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Ethereum",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Base",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "HyperEVM",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Arc",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Ink",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Solana",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Robinhood",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Ethereum",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Base",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "BNB Smart Chain",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Arc",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Ink",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Arc",
+      "destination": "Solana",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Arc",
+      "destination": "Robinhood",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Arc",
+      "destination": "Ethereum",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Arc",
+      "destination": "Base",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Arc",
+      "destination": "BNB Smart Chain",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Arc",
+      "destination": "HyperEVM",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Arc",
+      "destination": "Ink",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ink",
+      "destination": "Solana",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Network evidence does not establish pair/token/amount support. Across through 0x excludes Solana in inspected documentation."
+    },
+    {
+      "origin": "Ink",
+      "destination": "Robinhood",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ink",
+      "destination": "Ethereum",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ink",
+      "destination": "Base",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ink",
+      "destination": "BNB Smart Chain",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ink",
+      "destination": "HyperEVM",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    },
+    {
+      "origin": "Ink",
+      "destination": "Arc",
+      "candidate_interfaces": [
+        "Relay",
+        "LI.FI",
+        "Across direct comparison"
+      ],
+      "route_available": "unverified",
+      "qualification": "not_run",
+      "note": "Verify underlying dependencies; multiple interfaces may share one bridge."
+    }
+  ],
+  "evidence_limit": "Public documentation and two unauthenticated inventory GETs only. No quote benchmark, signing, simulation or transaction execution."
+}

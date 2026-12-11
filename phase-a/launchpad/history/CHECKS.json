@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "scope": "source/quotation/contract-integrity research checks only; no application or protocol acceptance",
+  "baseCommit": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+  "rules": 27,
+  "hashedSources": 37,
+  "exactQuotations": 64,
+  "explicitOwnerBindings": 28,
+  "templateFamilies": 9,
+  "specifiedOnlyInstances": 19,
+  "nullFieldsPerInstance": 18,
+  "negativeControls": [
+    "quotation mutation detected",
+    "message hash mutation detected"
+  ],
+  "verifiedArtifacts": {
+    "CAPSULE.json": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+    "EVIDENCE.json": "ada8f06a7f1803204bceaab4cb19a48aadb3afeb053a02fabe84e6209641475d",
+    "SOURCES.json": "83f5430771f004a43a06c2319b06fccffa51e510c362172c8085b1a108254ecd"
+  },
+  "applicationCodeCreated": false,
+  "externalRequests": 0,
+  "newSpendUSD": 0
+}

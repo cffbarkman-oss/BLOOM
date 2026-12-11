@@ -1,0 +1,25 @@
+{
+  "recorded_utc": "2026-11-01T20:07:37.143545+00:00",
+  "changes": [
+    {
+      "path": "AGENTS.md",
+      "source_commit": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+      "prior_sha256": "ac60b72e10821fb3b61ebcec2f23ff45f3c1cc95235a6b688432132bc4037902",
+      "prepared_sha256": "e5fd9347518de0ae07816108ad6c128713f0703433729239d9dc7c897efe1dc6",
+      "historical_body_exact_suffix": true,
+      "publication_pending": true,
+      "existing_worktrees_changed": false
+    },
+    {
+      "path": "CLAUDE.md",
+      "source_commit": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+      "prior_sha256": "85c62f0e4d7ea62046448f1de556001dec9dca47548dca797f95876615789142",
+      "prepared_sha256": "9ddb349eaf6d66feec9b197fa4025542ea2528d10358ec511d41d945e413f5fd",
+      "historical_body_exact_suffix": true,
+      "publication_pending": true,
+      "existing_worktrees_changed": false
+    }
+  ],
+  "authority_transfer": false,
+  "root_link_behavior_verified": false
+}

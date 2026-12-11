@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "purpose": "Lossless publication packaging of new immutable historical copies; no controller/queue/runtime changes",
+  "parent_sha": "e220c1f57da6da568202988886523119d2aa7138",
+  "records": [
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/before-task001-terminal-reconciliation/migration__docs__bark__workflow-v2__FINAL-ACCEPTANCE-REGISTER.json",
+      "original_bytes": 2502573,
+      "original_sha256": "d4dc93cb27406d6a3cb9dec050dace188567621894aabd0a420742fb2d63fbe4",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/d4dc93cb27406d6a3cb9dec050dace188567621894aabd0a420742fb2d63fbe4.gz.b64",
+      "payload_sha256": "d01dee10579c8292d4033c6dcbee5f1dc3841ed9fd8c3ba3608841e66e9769b2",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/REMOTE-TREE.json",
+      "original_bytes": 1985965,
+      "original_sha256": "757d1b6347df4e991b1d355243a7d18dfd7369d3aacd73e36f23de92232111c0",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/757d1b6347df4e991b1d355243a7d18dfd7369d3aacd73e36f23de92232111c0.gz.b64",
+      "payload_sha256": "dfdc5e5e799e12ee4160ca8d5860306f08888d9c61a4efe4c77afc0790083d12",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-preflight-stop-reconciliation/FINAL-ACCEPTANCE-REGISTER.json",
+      "original_bytes": 2499198,
+      "original_sha256": "3718e1b91f461374d491460ecb07726dda60b6b02133309f48c7a69fa4ddf24f",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/3718e1b91f461374d491460ecb07726dda60b6b02133309f48c7a69fa4ddf24f.gz.b64",
+      "payload_sha256": "6a00d210fddb5863c17c2424a6a9e48e1aaec6d4639cde2e6a8b4176323644fd",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-status-reconciliation/migration__docs__bark__workflow-v2__FINAL-ACCEPTANCE-REGISTER.json",
+      "original_bytes": 2476994,
+      "original_sha256": "5c72481873d24c7b8294e68dad6675d748e0b8e18752a0a0d9f06e0d25db97ba",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/5c72481873d24c7b8294e68dad6675d748e0b8e18752a0a0d9f06e0d25db97ba.gz.b64",
+      "payload_sha256": "0875a218ebb5a4780e3d62df4e678e6eaef148930236d7cc9b903f9452495117",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/BEFORE-ACTUAL-CORRECTION-FINAL-ACCEPTANCE-REGISTER.json",
+      "original_bytes": 2612822,
+      "original_sha256": "bc9956242b72293550a4dbfaf1a305a34e1f3e76f48052054fbdd964af8f8c82",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/bc9956242b72293550a4dbfaf1a305a34e1f3e76f48052054fbdd964af8f8c82.gz.b64",
+      "payload_sha256": "66fd9cd88c3490325e9b742d1a1bc8f354e55cdccf09d9049dc916e40d40f6e4",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/BEFORE-FINAL-ADMISSION-FINAL-ACCEPTANCE-REGISTER.json",
+      "original_bytes": 2601342,
+      "original_sha256": "830d255bb7b086355efbb239d3b373773497d7a396e6a705ee54ed3a5ef884fa",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/830d255bb7b086355efbb239d3b373773497d7a396e6a705ee54ed3a5ef884fa.gz.b64",
+      "payload_sha256": "546e4e7c5b1c220162bca7ae67b1a81c6f904275827d1bfed82a9d1732a5cbdb",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/before-current-planning-reconciliation/FINAL-ACCEPTANCE-REGISTER.json",
+      "original_bytes": 2600308,
+      "original_sha256": "ae69f937e20fc7f01b3fb1fc436edc50d5c5f799d3bc361ed9f2ffcd754c4b00",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/ae69f937e20fc7f01b3fb1fc436edc50d5c5f799d3bc361ed9f2ffcd754c4b00.gz.b64",
+      "payload_sha256": "e51c827cec7cb56b762f15d6397d01c29a5a680803f31b457f9b054577dd8be2",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/BEFORE-FRESH-RECOVERY-ADJUDICATION-FINAL-ACCEPTANCE-REGISTER.json",
+      "original_bytes": 2622596,
+      "original_sha256": "42fc8b8dc64b89233791f69225a389c6b785e2736268d1e9a334e8bf76d9a8db",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/42fc8b8dc64b89233791f69225a389c6b785e2736268d1e9a334e8bf76d9a8db.gz.b64",
+      "payload_sha256": "bf10205feb2db6749b6f5bdde21ef6cecaad274bb79b3d50a72f0404be7e0f6b",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/BEFORE-OWNER-EXCEPTION-FINAL-ACCEPTANCE-REGISTER.json",
+      "original_bytes": 2630623,
+      "original_sha256": "33dca178a0d387d6fc74193a391455fdbbdad70234666b660c84e3ee1b90eefa",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/33dca178a0d387d6fc74193a391455fdbbdad70234666b660c84e3ee1b90eefa.gz.b64",
+      "payload_sha256": "e512f74ff188c98873789f09f4b29720c761c408b7e5109c308e82dc6afa73ab",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/INTEGRATION-PARENT-TREE.json",
+      "original_bytes": 2376645,
+      "original_sha256": "4e1ae48d9a1e82527deb692141b28a98186d394a4e97853bdf54e673f3b7809f",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/4e1ae48d9a1e82527deb692141b28a98186d394a4e97853bdf54e673f3b7809f.gz.b64",
+      "payload_sha256": "1abb38144c4f01e4801bdc09db8d523e33370376ecef59c035d89c489811ca05",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/BEFORE-ACTUAL-FAILURE-FINAL-ACCEPTANCE-REGISTER.json",
+      "original_bytes": 2604723,
+      "original_sha256": "73d8c3faa5b576103bb761f668565621f3a54b853ba6959af36ff0ca6af31276",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/73d8c3faa5b576103bb761f668565621f3a54b853ba6959af36ff0ca6af31276.gz.b64",
+      "payload_sha256": "e0b91a64d8bce7de35a0b4c07a996dfcbab53ba01a3d120f83adf2aa90534882",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    },
+    {
+      "original_path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/BEFORE-CORRECTION-READY-FINAL-ACCEPTANCE-REGISTER.json",
+      "original_bytes": 2609484,
+      "original_sha256": "d81732ffa45363901a875af8e1397a5a4be11551fc465ba4736ee69107ea482c",
+      "original_mode": 420,
+      "payload_path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/d81732ffa45363901a875af8e1397a5a4be11551fc465ba4736ee69107ea482c.gz.b64",
+      "payload_sha256": "eac68d1cda79e221c21030d233e71072c74d95e1b9033f83ba2675b656e5117f",
+      "transport": "canonical base64 of standard gzip; mtime0",
+      "original_local_source_untouched": true
+    }
+  ],
+  "original_local_sources_untouched": true,
+  "roundtrip_all_records": "PASS exact original bytes and hashes; modes retained in manifest",
+  "not_packed": "Current canonical JSON, executable evidence-catalog inputs and all application source remain plain files"
+}

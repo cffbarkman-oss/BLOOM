@@ -1,0 +1,23 @@
+{
+  "utc": "2026-11-03T14:44:43.885544+00:00",
+  "verdict": "PASS_READ_ONLY_INSTALLED_CORRECTION_PREFLIGHT",
+  "operation_id": "task-002-checkpoint-gate-correction-20261103",
+  "task_id": "002",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+  "status": "Reserved",
+  "ownership_epoch": 1,
+  "assignment_revision": 2,
+  "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+  "binding_sha256": "a192a12a7147873eaf2934b49f9a230bd089d1ada0979d07a0faf4fa1ed204cb",
+  "qualification_sha256": "e59b2f342ef23e7131e937322c62a57239047a22d61379b85da4987db513712b",
+  "task_export_sha256": "61756537cf0fe2268274af5caa1fb4b154ee1ff442e3a64a6f57bbdac4795c04",
+  "admission_valid_until": "2026-11-03T20:44:42.215991+00:00",
+  "source_and_indexes_unchanged": true,
+  "old_tracked_pids_absent": true,
+  "new_operation_folder_empty": true,
+  "new_stage_absent": true,
+  "worker_started": false,
+  "original_foreground_attempt": "FAILED_NOT_QUALIFIED",
+  "recovery_qualified": false,
+  "V2_active": false
+}

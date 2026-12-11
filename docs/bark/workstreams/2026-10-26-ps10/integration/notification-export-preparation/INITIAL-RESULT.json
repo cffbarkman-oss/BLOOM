@@ -1,0 +1,7 @@
+{
+  "status": "FAIL_SOURCE_PREPARATION_NOT_PRODUCT_ACCEPTANCE",
+  "pass": 23,
+  "fail": 1,
+  "failure": "Root-generated changedCandidates new notification server row omitted sha256; positive source guard correctly failed CHANGED_CANDIDATE_HASH_MISMATCH. Negative cases not counted independently until valid baseline and corrected rerun.",
+  "correction": "Add same explicit runtime source SHA to successor declaration; update exact changed-task expectation N47\u2192P16. Prior manifests unchanged."
+}

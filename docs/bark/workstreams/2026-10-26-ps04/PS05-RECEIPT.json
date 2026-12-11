@@ -1,0 +1,24 @@
+{
+  "packet": "PS05",
+  "received_observed_utc": "2026-10-26T12:06:49.046213+00:00",
+  "source_path": "docs/bark/workstreams/2026-10-26-ps04/received/PS05.txt",
+  "source_sha256": "e80aa8ccd0b167783bdd6b035364625161e3b7d1710e7370c7f214a58fff5b9d",
+  "hash_scope": "ReceivedUTF8withfinalnewline; no senderhashsupplied",
+  "disposition": "Incorporatedclarification tocurrentPS04tasks; no duplicatetask/start/capreset",
+  "legal_work_owner": "owner/legalteam; ownerreportsnowhired",
+  "entity_or_live_clearance": null,
+  "qualified_Solana_security_reviewer": null,
+  "operators": null,
+  "caps_unchanged": {
+    "product_aggregate_hours": 4,
+    "architecture_aggregate_hours": 8,
+    "combined_hours": 12,
+    "candidate_subset_hours": 2,
+    "candidate_count_max": 2,
+    "outer_stop_utc": "2026-10-26T23:43:19Z"
+  },
+  "accounting_reset": false,
+  "new_workstream": false,
+  "legal_tasks_created": false,
+  "new_spend_permission": false
+}

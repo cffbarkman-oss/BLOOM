@@ -1,0 +1,17 @@
+{
+  "sourceSha256": "2a8e7493505009ed669dd257d984a1fcdd67ea03908c967e70f890ad8717e76c",
+  "checks": [
+    "actual CLI starts isolated studies; SIGTERM closes both listeners, releases locks and preserves acknowledged order journal",
+    "restart with exact optional renderer restores full states and bytes; SIGINT closes all three and preserves journals",
+    "failed optional-chart CLI startup prints no usable origins/path, releases writers and does not change existing journals",
+    "actual invalid/unknown CLI arguments start no services and preserve state",
+    "corrupt orders fail startup without replacement and creator writer/state remain recoverable"
+  ],
+  "signals": [
+    "SIGTERM",
+    "SIGINT"
+  ],
+  "literalLoopbackOnly": true,
+  "production": false,
+  "temporaryStorageOnly": true
+}

@@ -1,0 +1,40 @@
+{
+  "status": "PASS_ACTUAL_ESTABLISHED_WORKSPACE_JOURNEY_REVIEW_REQUIRED",
+  "checks": [
+    {
+      "name": "actual-desktop-established-eight-pane-restore",
+      "status": "PASS",
+      "detail": "Native index/chart/workspace entry, explicit source/count/review/save, non-noop restore with all target panes already mounted; native OHLC/studies/drawing/source/windows retained. No latency measurement."
+    },
+    {
+      "name": "device-context-and-frontdoor-reload",
+      "status": "PASS",
+      "detail": "390/320 explicit mobile source/view loads and actual front-door return to established desktop preserve all ten source-bound slots/windows and exact legacy/custom profile bytes."
+    },
+    {
+      "name": "readonly-isolation-and-source",
+      "status": "PASS",
+      "detail": "All launched journals/manifests and creator/order/community/other companion states unchanged; GET-only audits; exact consumed source stable; no browser/console/external errors."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "desktop-established-eight-restored.png",
+      "sha256": "9169cfe43ab00a7cebcdac25c7b24e1ed4b9f7dd72e4dae7b19e4c54bdc451c6"
+    },
+    {
+      "path": "mobile-390-explicit-reviewed-workspace.png",
+      "sha256": "11fddfcbd857a40d53268611247a770c96de909abb90b9ae9c13b4877199abf2"
+    },
+    {
+      "path": "mobile-320-explicit-reviewed-workspace.png",
+      "sha256": "9df8c1289186aa8730cd68c214d791f598303187b775b7764da5d102723a0273"
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

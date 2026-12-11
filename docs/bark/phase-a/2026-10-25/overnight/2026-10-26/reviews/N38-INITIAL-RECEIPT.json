@@ -1,0 +1,8 @@
+{
+  "candidate": "85da875d3bcad705da156ed3f4b0aceeb4360bca",
+  "status": "functional subset checked, screenshot P3 open",
+  "hashes": {
+    "n38-independent.mjs": "04b0c3a602fb3bfc5886960f90b7bd3801512307239f693dbd444233b0fc80ef",
+    "N38-INDEPENDENT-INITIAL.json": "1d6cee95a49f003f57703c59e2f4e5d7664f6f9c60e854db994f11551556cd89"
+  }
+}

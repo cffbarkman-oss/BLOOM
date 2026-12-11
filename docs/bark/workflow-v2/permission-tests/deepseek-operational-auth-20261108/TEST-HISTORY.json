@@ -1,0 +1,56 @@
+{
+  "development_first_run": {
+    "tests": 30,
+    "passed": 29,
+    "failed": 1,
+    "receipt": "OFFLINE-DEVELOPMENT-FIRST-FAILURE.txt",
+    "failure": "redactor readline released multiple EOF-buffered lines; fixed bounded output queue and suffix-prefix streaming"
+  },
+  "intermediate_run": {
+    "tests": 34,
+    "passed": 34,
+    "receipt": "OFFLINE-DEVELOPMENT-34-PASS.txt"
+  },
+  "final_run": {
+    "tests": 71,
+    "passed": 71,
+    "receipt": "OFFLINE-TESTS-R4.txt",
+    "scope": "offline public fake I/O/signals/process/HTTP/key entry and in-memory storage/failure telemetry; no actual effects"
+  },
+  "review_freeze_not_yet_announced": false,
+  "development_37_pass": {
+    "tests": 37,
+    "passed": 37,
+    "receipt": "OFFLINE-TESTS.txt",
+    "scope": "offline fake runtime/network/input; no native client, model, provider, credential or live permission change"
+  },
+  "R1_final_run": {
+    "tests": 40,
+    "passed": 40,
+    "receipt": "OFFLINE-TESTS-40.txt",
+    "scope": "offline fake runtime/network/input; no native client, model, provider, credential or live permission change"
+  },
+  "R2_development_failure": {
+    "tests": 53,
+    "errors": 1,
+    "receipt": "OFFLINE-R2-DEVELOPMENT-FIRST-RECEIPT.txt",
+    "reason": "Synthetic full-entry admission omitted worker; fixture corrected, not author runtime failure"
+  },
+  "R2_49_pass": {
+    "tests": 49,
+    "receipt": "OFFLINE-R2-DEVELOPMENT-49-PASS.txt"
+  },
+  "revision": "R4",
+  "R2_final_run": {
+    "tests": 53,
+    "passed": 53,
+    "receipt": "OFFLINE-TESTS-R2.txt",
+    "scope": "offline fake I/O/signals/process/HTTP/key entry; no actual native/provider/model/key/permission operation"
+  },
+  "R3_final_run": {
+    "tests": 67,
+    "passed": 67,
+    "receipt": "OFFLINE-TESTS-R3.txt",
+    "scope": "offline fake I/O/signals/process/HTTP/key entry and in-memory owned-home scanner; no actual key/native/model/provider/scan/permission operation"
+  }
+}

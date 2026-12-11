@@ -1,0 +1,62 @@
+{
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_app.py": {
+    "bytes": 15866,
+    "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_merge.py": {
+    "bytes": 25670,
+    "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish.py": {
+    "bytes": 26468,
+    "sha256": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py": {
+    "bytes": 19873,
+    "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/tests/test_bark_control_merge.py": {
+    "bytes": 32199,
+    "sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/owner-read-receipts/APP-CONTEXT-RESULT.json": {
+    "bytes": 8559,
+    "sha256": "6997241e189dff43a5f5635dc0da50fbf217cedec2de12e6bcc8a0ccdc97ca81"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/blocked-diagnosis-20261108/FRESH-CLASSIC-RULE-AND-MERGEBOX-OBSERVATION.json": {
+    "bytes": 1475,
+    "sha256": "e99589fc440cfff648e0e80166032958f3c58d59398f3b117d519d67736f2255"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/blocked-diagnosis-20261108/READONLY-API-0.json": {
+    "bytes": 2531,
+    "sha256": "6dfcde2a350ba05b270024f66646a3bf511b6c7a416440bf4fcc7d32245e5652"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/blocked-diagnosis-20261108/READONLY-API-1.json": {
+    "bytes": 2048,
+    "sha256": "3cfefc6be8bfbf240f6c991f6ff6fac6e3d8c85d04d0443bdcbca8d0c62d399b"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/blocked-diagnosis-20261108/READONLY-API-4.json": {
+    "bytes": 708,
+    "sha256": "44cdd5bce8ab5439a25ac5cfdf59c248466e4eb7c73cae62321362be6efb3985"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/blocked-diagnosis-20261108/READONLY-API-5.json": {
+    "bytes": 10214,
+    "sha256": "57cfd527f4bcc2c9945df9e02ba1fc2582f047164cb899e7ed39c37809f268a2"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/retarget-fence-review-20261108/ACTUAL-RULE-26780130.json": {
+    "bytes": 894,
+    "sha256": "77dcb614af9d310eeb5c87f940b773b1f5596797898dfdc3853210925e8ddfa3"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/retarget-fence-review-20261108/CREATE-READBACK.json": {
+    "bytes": 477,
+    "sha256": "8f997fbfb6cd195e3bf08d8d6bf90414596f25f014a47bf49479d02e909c7d07"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/retarget-fence-review-20261108/ROOT-POLICY-REVIEW.json": {
+    "bytes": 926,
+    "sha256": "0af576eee50ea7748c4cdb2ded3b8e6ccf44fc3b1fd85c8853848d8d69dce138"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/retarget-fence-review-20261108/postcreation-independent-review/REPORT.json": {
+    "bytes": 2327,
+    "sha256": "1d679a45d7e7e6c824d4d134b5cd8998d473f3af2f497b62f8e385c2dff58444"
+  }
+}

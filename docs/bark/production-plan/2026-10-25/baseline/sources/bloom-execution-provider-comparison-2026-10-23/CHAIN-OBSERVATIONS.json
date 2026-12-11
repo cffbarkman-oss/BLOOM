@@ -1,0 +1,132 @@
+[
+  {
+    "provider": "relay",
+    "url": "https://api.relay.link/chains",
+    "retrieved_utc": "2026-10-23T14:11:54.940010+00:00",
+    "http_status": 200,
+    "matched": [
+      {
+        "id": 1,
+        "name": "ethereum",
+        "displayName": "Ethereum",
+        "depositEnabled": true,
+        "disabled": false,
+        "blockProductionLagging": false
+      },
+      {
+        "id": 56,
+        "name": "bsc",
+        "displayName": "BNB",
+        "depositEnabled": true,
+        "disabled": false,
+        "blockProductionLagging": false
+      },
+      {
+        "id": 999,
+        "name": "hyperevm",
+        "displayName": "HyperEVM",
+        "depositEnabled": true,
+        "disabled": false,
+        "blockProductionLagging": false
+      },
+      {
+        "id": 4663,
+        "name": "robinhood",
+        "displayName": "Robinhood Chain",
+        "depositEnabled": true,
+        "disabled": false,
+        "blockProductionLagging": false
+      },
+      {
+        "id": 5042,
+        "name": "arc",
+        "displayName": "Arc",
+        "depositEnabled": true,
+        "disabled": false,
+        "blockProductionLagging": false
+      },
+      {
+        "id": 8453,
+        "name": "base",
+        "displayName": "Base",
+        "depositEnabled": true,
+        "disabled": false,
+        "blockProductionLagging": false
+      },
+      {
+        "id": 57073,
+        "name": "ink",
+        "displayName": "Ink",
+        "depositEnabled": true,
+        "disabled": false,
+        "blockProductionLagging": false
+      },
+      {
+        "id": 792703809,
+        "name": "solana",
+        "displayName": "Solana",
+        "depositEnabled": true,
+        "disabled": false,
+        "blockProductionLagging": false
+      }
+    ],
+    "total_chains": 59
+  },
+  {
+    "provider": "lifi",
+    "url": "https://li.quest/v1/chains?chainTypes=EVM,SVM",
+    "retrieved_utc": "2026-10-23T14:11:54.940963+00:00",
+    "http_status": 200,
+    "matched": [
+      {
+        "key": "eth",
+        "name": "Ethereum",
+        "id": 1,
+        "mainnet": true
+      },
+      {
+        "key": "sol",
+        "name": "Solana",
+        "id": 1151111081099710,
+        "mainnet": true
+      },
+      {
+        "key": "out",
+        "name": "Robinhood Chain",
+        "id": 4663,
+        "mainnet": true
+      },
+      {
+        "key": "bas",
+        "name": "Base",
+        "id": 8453,
+        "mainnet": true
+      },
+      {
+        "key": "hyp",
+        "name": "HyperEVM",
+        "id": 999,
+        "mainnet": true
+      },
+      {
+        "key": "bsc",
+        "name": "BSC",
+        "id": 56,
+        "mainnet": true
+      },
+      {
+        "key": "arc",
+        "name": "Arc",
+        "id": 5042,
+        "mainnet": true
+      },
+      {
+        "key": "ink",
+        "name": "Ink",
+        "id": 57073,
+        "mainnet": true
+      }
+    ],
+    "total_chains": 66
+  }
+]

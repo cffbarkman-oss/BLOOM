@@ -1,0 +1,140 @@
+{
+  "task": "PS10-P06",
+  "candidate": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
+  "status": "NOT_ACCEPTED_PENDING_P2_LATEST_NATIVE_PAN",
+  "firstToolUtc": "2026-10-26T18:54:19Z",
+  "findingCheckpointUtc": "2026-10-26T19:10:14.266876+00:00",
+  "finding": {
+    "severity": "P2",
+    "status": "OPEN",
+    "issue": "Pending manual display viewport restoration undoes newer trusted native horizontal pan",
+    "reproSha256": "93dabe7467fd524475f527b8da04e2cb586511a239d49ea70119243c99ef3476",
+    "initialExit": 1,
+    "positiveControls": [
+      "plain native wheel",
+      "held wheel without manual refresh"
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-BROWSER-REPLAY/RESULTS.json",
+      "sha256": "80900288e797400647c0fefa2a34fa0f491c44808639b55f8aa0eeebeeceb462",
+      "bytes": 4145
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-BROWSER-REPLAY/moss-1440.png",
+      "sha256": "4f36aa4fcf5bd7c0014ce7d4780c587b791d92cedce82780ab1413e8e70a4eef",
+      "bytes": 119947
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-BROWSER-REPLAY/moss-390.png",
+      "sha256": "354d82975f1d0bc80e69f665ada49489cbcbc575d1ba15da4e6c65902573989f",
+      "bytes": 75120
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-BROWSER-REPLAY/project-1440.png",
+      "sha256": "d1f3b7b75fc432fa90bfc18291dab296361432e1a82b105bfda5a60d22be219a",
+      "bytes": 121936
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-BROWSER-REPLAY/project-390.png",
+      "sha256": "72210ba4fe19e378ee85ced79935fcf0e6f9c9f9acb412a8abb779f26a8b209d",
+      "bytes": 74751
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-BROWSER-REPLAY-STDOUT.txt",
+      "sha256": "80900288e797400647c0fefa2a34fa0f491c44808639b55f8aa0eeebeeceb462",
+      "bytes": 4145
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-CORRECTED-REPRO/RESULTS.json",
+      "sha256": "86b60605fc42d7fc7757883a9383d3ec8e0b3aac0cd400fdf9d54c6941093e84",
+      "bytes": 954
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-CORRECTED-REPRO/viewport.png",
+      "sha256": "39af2d7f200f831fa7f8a2f9cf707d15b0bdf4a33f1479b5199b4c223f8c702a",
+      "bytes": 112917
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-CORRECTED-REPRO-STDOUT.txt",
+      "sha256": "86b60605fc42d7fc7757883a9383d3ec8e0b3aac0cd400fdf9d54c6941093e84",
+      "bytes": 954
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-INDEPENDENT-DRIVER-ERROR.txt",
+      "sha256": "0f910ce1dd5d0c310b9cf5abcee02382685e2cf6328358878b77f33f85e6c96f",
+      "bytes": 1102
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-INDEPENDENT-INTENT.json",
+      "sha256": "608e7dab9ab507a9d129afafab51b75d6db102a5b75c4d83c955ec24d9699c10",
+      "bytes": 2190
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-INDEPENDENT-INTENT.txt",
+      "sha256": "4bdb1de2bd0177e9e76e1ca92bd9f7e246613edbc8616414a90893fff0175179",
+      "bytes": 409
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-INDEPENDENT-PENDING-WHEEL-FIRST.txt",
+      "sha256": "f24e1a52592ae1b3ff96e771232a2fc4d88da7eabfba0dc74197ef316e1b9dd3",
+      "bytes": 440
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-ORIGINAL-REPRO/RESULTS.json",
+      "sha256": "7b89d663dd8ce1a79a53e5676561f75e87abbc5dbe7a9bbc27b8066b1362ab33",
+      "bytes": 1288
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-ORIGINAL-REPRO/viewport.png",
+      "sha256": "39af2d7f200f831fa7f8a2f9cf707d15b0bdf4a33f1479b5199b4c223f8c702a",
+      "bytes": 112917
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-ORIGINAL-REPRO-STDOUT.txt",
+      "sha256": "7b89d663dd8ce1a79a53e5676561f75e87abbc5dbe7a9bbc27b8066b1362ab33",
+      "bytes": 1288
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-P2-INITIAL.md",
+      "sha256": "30dd90d87d501ea182986c3a9ac42c4f4b1f4ae96f89a47d7a8974ed1bd71f94",
+      "bytes": 3294
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-SOURCE-RESOURCE-AUDIT.json",
+      "sha256": "e1858c420e8b3ee218dc69d84b28a278d4478329aaef1e654eeb031d55df4684",
+      "bytes": 1500
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-WHEEL-DIAGNOSTIC.json",
+      "sha256": "537d46e6da09cf776e3589c52b4283002c34e6de0e0405b35cff93811e54893b",
+      "bytes": 4095
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-WHEEL-ORDER-CONTROLS.json",
+      "sha256": "537d46e6da09cf776e3589c52b4283002c34e6de0e0405b35cff93811e54893b",
+      "bytes": 4095
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P06-WHEEL-ORDER-CONTROLS.txt",
+      "sha256": "0cb5aed995aa8bea62a6ff84fc9aa05086ce7e910aa66c49aca0556ccb483ede",
+      "bytes": 456
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p06-independent-intent.mjs",
+      "sha256": "1b58b932721f8fa589f473be26b418883afebd1935d5dcd9db0f5d1d1b83a508",
+      "bytes": 5899
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p06-source-resource-audit.mjs",
+      "sha256": "ddc62027c09027993ffa95a9b36ce65911d108cb1af5803218613be3caed4f08",
+      "bytes": 5817
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p06-wheel-order-controls.mjs",
+      "sha256": "93dabe7467fd524475f527b8da04e2cb586511a239d49ea70119243c99ef3476",
+      "bytes": 3849
+    }
+  ]
+}

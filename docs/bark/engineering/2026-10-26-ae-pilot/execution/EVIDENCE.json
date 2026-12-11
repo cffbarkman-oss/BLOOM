@@ -1,0 +1,435 @@
+{
+  "scope": "AE02_AE03_CORRECTED_OFFLINE_PILOT_HOST_TRANSPORT_BLOCKED",
+  "base": "99c37f9537dd8bbb7b10b43beb3104d9cb643f44",
+  "manualPreflightCommit": "93439b8931981c2907683d1ae8a2c1b9f969a0f2",
+  "reviewReadyUtc": "2026-10-26T19:24:22.409116+00:00",
+  "rootCancelIntent": "df7d500f819815e52ac8a8188c42a177c15e370c",
+  "dependency": {
+    "sdk": "@openai/codex-sdk@0.159.2",
+    "runtime": "Existing /opt/codex/bin/codex0.159.2",
+    "license": "Apache-2.0",
+    "sdkIntegrity": "sha512-rK84U6QFadh529yK9iMtwERN0rVviJ91hwvenA2RWoUi4wGnjYGZahEmoO8P/NPam+yHq8Nnkx5p3PccuF1H6w==",
+    "cliWrapperIntegrity": "sha512-SE13C3nZCYoVL569BdegoOl6vwjb7o2sXOo7ivwVzaVoY0cswwi0/6pIE0TyO/C0vIkQh3jslExitET7PBTfIg==",
+    "install": "Project-local, exact, ignore-scripts/omit-optional, root lock unchanged"
+  },
+  "sourceRights": "Official rust-v0.159.2 source snapshots for diagnosis; Apache-2.0 license retained; no new provider/controller source adoption",
+  "files": [
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/ACTUAL-FIRST-ATTEMPT-JOURNAL.json",
+      "sha256": "d517c26ba80855033568ce40a4ef27f0e11a0b6c0bb23c1e8dce4b3866311d10"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/ACTUAL-FIRST-PLAN.json",
+      "sha256": "ab49b1d047d780c44d7bd4d5f93c3d02c680c58b038a34d0830ddcbf72e26ac6"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/ACTUAL-PLAN.json",
+      "sha256": "ab49b1d047d780c44d7bd4d5f93c3d02c680c58b038a34d0830ddcbf72e26ac6"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/ACTUAL-START-RESULT.json",
+      "sha256": "4e93190f8c9aa4b41bc6236c2a42938dfaf30824eb301608dcf1c0bcf3bfb0a5"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/AE04-RECONCILIATION.json",
+      "sha256": "d89e3cf83784df27d9c05e81d9eec6c0389f9fc1c99d79c81412a27409a56ca3"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/AE04-SIGNAL-RESULT.json",
+      "sha256": "a569935866e63c14eb0914bbe3a9700658c454fb31726e98cd109af2b70b3c6b"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/AFTER-STOP-JOURNAL-CHECKPOINT.json",
+      "sha256": "a814c6697690061ed3793ea86894c50c22a6a7f5c2f2a0cf63890e8953aefd05"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CANCEL-DIAGNOSTIC-2.txt",
+      "sha256": "70885dad6b4cc35f9c97fe1bce286c60c36d91c034443efc2b9cd271dceeabde"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CANCEL-DIAGNOSTIC.txt",
+      "sha256": "dd434e0f972c535391446d559d97cab40eb92506a396480b9610abb2b82c7e01"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CANCEL-FIRST-RESULT.txt",
+      "sha256": "34ee937f34647c127b6ded4c30ddd0889119e41e56bc951daf8504c8822b9c0e"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CASE-MATRIX.json",
+      "sha256": "0ebf3537e67d7821c48c720af468d6e02fcd2f23d2ed08dc9dcf80fe61698d4b"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CLOSURE-TESTS.txt",
+      "sha256": "8e0aa5355548e09cd454c587fa52d70068e33359c633a7e0df6dc8c2e34dd302"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CONNECT-HOST-STATUS.json",
+      "sha256": "5a3395d16616c21631dc4c3a70124664419ef0c289df8c521d4911720c6bb68f"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CONTROL-CORRECTED-RESULTS.txt",
+      "sha256": "953b73aca3afd8f641a6a1a89e334e85382eb919f873db7abb2ad099edb5199c"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CONTROL-FIRST-FAILURE.json",
+      "sha256": "ad2157d1380ea4dcec868aca2f9a0f26198d983c0dc71e5242034f8046250dad"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CONTROL-RESULTS.txt",
+      "sha256": "eb69f43625e31c3d1465d576604dc2b21f4c49a7433bf289afa20e072e4ebd8a"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CORRECTED-NODE-RESULTS.txt",
+      "sha256": "414b7ffe80fd05ecf7b5793a7780967ec60f22b920f5fecff5cf24916c274b8b"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CORRECTED-PREPARATION-PLAN.json",
+      "sha256": "8f4ed156303f02a2fe571e639cb833a9aa4ded472de959aca4de46c62ab70f22"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CURRENT-RESULT.md",
+      "sha256": "ba31e37e0b45bc6a6d6cb8d21618e07373ce6ab4cac151f017f689b12c3cee3d"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/FINAL-NODE-RESULTS.txt",
+      "sha256": "e3b1dcdedf5c5cfe8def5b19f650adccd07bab9467f4ab8881e275c9bf38e829"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/FINAL-STORE-RESULTS.txt",
+      "sha256": "14128088d86a0ff01620be43c97251b9feff60200b1d14fe6ed3f7db9124282f"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/INSTALLED-DEPENDENCIES.json",
+      "sha256": "8e3838778614c0f53a4d200da17a2331a14d115a505c4524ab3c26417867adf8"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/LIVE-SELECTOR-PRESENCE.json",
+      "sha256": "cca2453ed7afe505542f72f15d690acc9311a175b86c66efdcec06c5ede74ae5"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/MINIMAL-BOUNDARY-RESULT.json",
+      "sha256": "4d724d3a262462329aa75c45685df9e21dae1115da38e81c0b597fa7ef68eeb2"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/MINIMAL-CLI-SUCCESSOR-RESULT.json",
+      "sha256": "cb9ef953d5915d7bb97c30afa962aad5f206dbac64967703f5b78c583688541d"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/MINIMAL-ROOT-CANARY-RESULT.json",
+      "sha256": "19cfc23a8c9033803da237ab92b844221b728fbf82b98f82fb2eeea9fd0ed4c9"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/NATIVE-BOUNDARY-RESULT.json",
+      "sha256": "22dff35068e5466d912a4d185a91515ae585c22862d249b36a598ca851a7aeda"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/NATIVE-OS-SUCCESSOR-RESULT.json",
+      "sha256": "d91fcf02d99e21d0fc2ae001403a9d0f8cb35dfc9e7a2c6aa5796868886f69fa"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/OWN-PROCESS-METADATA.json",
+      "sha256": "eccaf2ac6f34d568f12eb89349d9fe1150690ed4e971e1aa164606fe8320d3f3"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/OWN-SESSION-METADATA-ONE.json",
+      "sha256": "7e0c1ea64d5209f952acdf3e58167f5fddfeb948a31752181b121c5b13ae688f"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/OWN-SESSION-METADATA-SECOND.json",
+      "sha256": "ade881aeb69355a1bdbf0e74bf3769e15f32d6db3351602c5d3914b5dd7b54a8"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/PROVIDER-METADATA.json",
+      "sha256": "f983656f353bb0017d037e6eb06d4d45144c5dc591b1984195388b32a466339a"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/REPORT.md",
+      "sha256": "6e8e77e5ae61c53e72e7ad04bea62129c595a0bac333cd0a80bcf182638eb50e"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/ROUTE-CLOSURE-OUTPUT.txt",
+      "sha256": "fb7e67bc82661ca67fec3c1f23bbf09f1e9a50cc56e28ca7d092594063fa566a"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/ROUTING-SELECTOR-STRUCTURE.json",
+      "sha256": "935a2257c2994aef3f4baf19b6235a518e0c029c9516aa858800fe08b41b6601"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/RUNTIME-SELECTOR-PRESENCE.json",
+      "sha256": "7976293355ddbc1973c9a39071fc782b445d4e060cb0bee637d3b9940734c6a2"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/SDK-ARGV-AUDIT.json",
+      "sha256": "6e772071d4b6ccc087eb2920d0025f5c14afd07697f8ab8de01f8388049b14c1"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/SDK-ARGV-CORRECTED.json",
+      "sha256": "a59db3eb0129b0a1f57bb3c290a0c9e0ceebce89c04c9186bc1e523aa53494ae"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/SDK-ARGV-FINAL-CORRECTED.json",
+      "sha256": "2db70ce9b7954645aa28ecf9bdc96238f14ae7d568afc8abfc463bde4b9b925f"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/SDK-ARGV-FIRST-PROPOSED.json",
+      "sha256": "89f07f6fe398b4e2957d5c8390aaf155bf6cd8106ab8050756e9b633ca11fdab"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/SDK-FIRST-RESULT.txt",
+      "sha256": "a23c0e19c85a19d1b7b589cff5ea75a2cff4f70b12e67a301dc2e981722bb115"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/SDK-RESULTS.txt",
+      "sha256": "488e52db90b99311f3da925a65c71e450bb131f0797ec299831108c25e289f2f"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/STORE-CORRECTED-RESULTS.txt",
+      "sha256": "fed121c0d104d1dce86e934bd972222f0206fdddb48c76e2ef46553a1375cb85"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/STORE-RESULTS.txt",
+      "sha256": "041e22703a700d0b24ad7f6d946582d4cfb094187573f45dcc3c1edff3234e89"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/SYSTEM-MCP-METADATA.json",
+      "sha256": "d83b767e2f1fc06376813c1f981fb9a2f806ad92fab6b0b0dd6278c0a283bcde"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/TERMINAL-SESSION-METADATA.json",
+      "sha256": "b4e5091041d9e1c162d509c5a5eee8393bc911fe0e94308ba48e71062594a710"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/VERIFICATION-COMMANDS.json",
+      "sha256": "80dba8289569dc290baee88914e789e0624ec1f64db321cdd22dc5009dc54ee4"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/app-server-client-lib.rs",
+      "sha256": "99dd2644f72340b0f17ae06fd3130a1199b0c5c67865b1ec6b69289a00849dfe"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/cli-config-override.rs",
+      "sha256": "7edda8533dd3395b22214f140eb2c93a45b7dad2595635f57691099d408ce071"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/config-loader.rs",
+      "sha256": "0e3131c8186b391ecb425620bee2a8649d10364d062eee21a15d1cbe48dbbb0d"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/config-merge.rs",
+      "sha256": "d119f72f5bb56b295cab98a94e62fdfdb937463f32b7765049a6e62a7cf61b29"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/config-overrides.rs",
+      "sha256": "dbac7a6f68de31e74c11e9671fe0b1f68f8783c68cff5a9ba26348e0b5f86c0a"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/config-schema-0.159.2.json",
+      "sha256": "eda7251b7e46e0b9d0f3d8eef5dab451e11a55d723e2b802e152b7208045836a"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/exec-cli.rs",
+      "sha256": "6abb86feb8fac2a192b34a617634527d0747b6d7fa09ee4827c0dc95abbe2f75"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/exec-lib.rs",
+      "sha256": "48be5b8d89283f1fe338682d634ea3e73847ef1eb7c7626ca801002980527de1"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/exec-server-environment.rs",
+      "sha256": "da4c5ac295eeb9f55d94f7a39aa8c476560f07ccb745762a7989b6f81b7c2bec"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/exec-server-environment_provider.rs",
+      "sha256": "eaf79ed4e1f61c0f65a54a61027de0a1f025e766ff447e39236b68263f261da4"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/initial-actual-controller/RECEIPT.json",
+      "sha256": "1f6cfb7aead741aab42bf17b450cf03641d038136e36c3acd42de14f9e63d286"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/initial-actual-controller/journal-rpc.py",
+      "sha256": "9191871fee023aaa2b1aaafb87794eefe6adf7dd434403481d14db0f988b35ee"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/initial-actual-controller/model-runner.mjs",
+      "sha256": "98035479b82457e1588daa45744126893b30d8128077b1ef589b4352d808eb00"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/initial-actual-controller/native-cli.sh",
+      "sha256": "55784c5fc4ffdfc71f20c8cccb3035492d56ded70a6a658aa63cf87c81b3b8c8"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/initial-actual-controller/native-profile.mjs",
+      "sha256": "1e6098c44eca49cd4aa78b87865e0b144111d356faa68f1f050e1012549b60cb"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/initial-actual-controller/store.py",
+      "sha256": "ce3dfb5c8b331f7d424d83e71af2aee2efd8265d44b921443c3789ee44310173"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/mcp_cmd.rs",
+      "sha256": "6943c2416dc6a5333c12c91a46e4407610c3f55d64313a8c8e9f485994c59b78"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/minimal-cli-pass-probe.py",
+      "sha256": "a229b2da4490a94459b9a3d58ef87bc723d0738997992d1bbc1d5191779aa860"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/minimal-initial-probe.py",
+      "sha256": "d919d9a699c6e6f0d20a3ebc2f9a33eb7d714c8f36c55d54cd05bb91b1432b51"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/model-provider-info.rs",
+      "sha256": "05e44e6232eebebb27d487bd8c665f55f9d5ab08b3997519af7a464960e17f3e"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/native-initial-probe.py",
+      "sha256": "53034990db0836faed1a62d3f86cc36c2af20c21ce84cea82f771cec2fdc2ea5"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/permissions.rs",
+      "sha256": "cda9109f6a5405dbf2abbe7d53883b755419c5b6d0b3e7f5834c65710db3479a"
+    },
+    {
+      "path": "engineering/ae-pilot/.gitignore",
+      "sha256": "746f8300dbfb86aead48af612708cd1dce390a54322a7758e35204c7b56db27c"
+    },
+    {
+      "path": "engineering/ae-pilot/LICENSE.codex-sdk",
+      "sha256": "d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc"
+    },
+    {
+      "path": "engineering/ae-pilot/README.md",
+      "sha256": "2fa60a5e830ec9907349aa301bef043df40834a84753000f074acf6e5b9da141"
+    },
+    {
+      "path": "engineering/ae-pilot/THIRD-PARTY.md",
+      "sha256": "29b9bbe388cbf03d52aa739d98b49a5eedc215b56ee72dab825712eb78491a0e"
+    },
+    {
+      "path": "engineering/ae-pilot/isolation.mjs",
+      "sha256": "6c105a162246ed6fa5635c4da879a767c521a77e628db065610ea2cd247e388b"
+    },
+    {
+      "path": "engineering/ae-pilot/journal-rpc.py",
+      "sha256": "d49097b2c465b9e112f8cdb33652fea3d957431f7715dd04e9a66cfda2f0f2ea"
+    },
+    {
+      "path": "engineering/ae-pilot/journal.mjs",
+      "sha256": "66b854632fbc95717720c89dfd4e4ca0d025c1658f59107fb40076a22498e995"
+    },
+    {
+      "path": "engineering/ae-pilot/live-selector-presence.py",
+      "sha256": "0ce3e4ed3bc331749a7988e95813e8b0b78e6d2583ff9babd49f2ce5f2751680"
+    },
+    {
+      "path": "engineering/ae-pilot/minimal-boundary-probe.py",
+      "sha256": "4004a0753e05f86bedcc14b0188a1f9f5cba16922ffba2158f2a9902b2459490"
+    },
+    {
+      "path": "engineering/ae-pilot/model-control.mjs",
+      "sha256": "b3714e1881cc14a2c073c6dc0c906a1c1925d7bda90954aed0a20a4f81897842"
+    },
+    {
+      "path": "engineering/ae-pilot/model-runner.mjs",
+      "sha256": "9171e979e25029964bdea3626b1779da455684c9f349d493455290b187c7e294"
+    },
+    {
+      "path": "engineering/ae-pilot/native-boundary-os-probe.py",
+      "sha256": "8f290a7ddb62fdcd9955e0f3a7c32d93ecaec23c58ca0f88007bb7d90071b9e5"
+    },
+    {
+      "path": "engineering/ae-pilot/native-profile.mjs",
+      "sha256": "a327ffc1119e9e36d8ea2bc4466e5bfd0bb053f22079df79439f39b4ec62d52a"
+    },
+    {
+      "path": "engineering/ae-pilot/own-process-metadata.py",
+      "sha256": "591593cd9da65334545f9967db69359e4f7b23ceea262658348f4f517a91ec82"
+    },
+    {
+      "path": "engineering/ae-pilot/own-session-metadata.py",
+      "sha256": "a06e665ab16ffce34692a967311fecbdc2c3bfdc041f9684bfcdcac0e12e3b0f"
+    },
+    {
+      "path": "engineering/ae-pilot/own-session-second-metadata.py",
+      "sha256": "dd934d2f76db15420a8b49bd730063faebe8b8fe5e2fb39289649e37454280e6"
+    },
+    {
+      "path": "engineering/ae-pilot/package-lock.json",
+      "sha256": "8cc000143f616f59c112f5988370bcf892a2fb56f3102b9c8faccf62a4da6fc4"
+    },
+    {
+      "path": "engineering/ae-pilot/package.json",
+      "sha256": "42201d2f612a87960d7e31013a13d26d32d47152ec4252c9a757850aee4ce3ee"
+    },
+    {
+      "path": "engineering/ae-pilot/provider-metadata.py",
+      "sha256": "8fd8b7dce4619a6ad85a23419bb3d0ac7b3b444ad258e20e9d52e6c2f576ec35"
+    },
+    {
+      "path": "engineering/ae-pilot/reconcile-first-journal.py",
+      "sha256": "730d7f4b445d8b50b8cdcb01add8a2423e09c07c329a61e07ec7542d653d2b12"
+    },
+    {
+      "path": "engineering/ae-pilot/sdk-adapter.mjs",
+      "sha256": "1e6a77f27f98014f656fb1f94f940250dc4caaa68dcdf2be81243235582491ba"
+    },
+    {
+      "path": "engineering/ae-pilot/sdk-argv-audit.mjs",
+      "sha256": "79ec70ed6e99a3953d8c8ba4cf3fd29bade9d5f2e6cc1437221cff41aed61d4d"
+    },
+    {
+      "path": "engineering/ae-pilot/store.py",
+      "sha256": "7f3ecd290c50f14066f07385f84d9243a55f98d5cdd385f8fb46888256444082"
+    },
+    {
+      "path": "engineering/ae-pilot/system-mcp-metadata.py",
+      "sha256": "7b6b93a3f7967762f031183b6010ec82d9095b172c21e6b67126d3a205ed4879"
+    },
+    {
+      "path": "engineering/ae-pilot/tasks/route-closure/SUCCESSOR.json",
+      "sha256": "9211417138940091ade6c865baa00acc574aad68d9b24d97ec28c42808862041"
+    },
+    {
+      "path": "engineering/ae-pilot/tasks/route-closure/TASK.json",
+      "sha256": "fdd14eb5f7968cae005b452d7406f5cdf288175cc5786345538007a4dd3de729"
+    },
+    {
+      "path": "engineering/ae-pilot/tasks/route-closure/check.mjs",
+      "sha256": "214042885fe7170e9349d9880434dee46f90e06f20c6f6d8f55dcf74e8d14591"
+    },
+    {
+      "path": "engineering/ae-pilot/tasks/route-closure/closure.mjs",
+      "sha256": "a00e63d6f03184e86fff88aeb16cc23cf2c650af7c273d5bb1b2c62517a2f09e"
+    },
+    {
+      "path": "engineering/ae-pilot/tasks/route-closure/closure.test.mjs",
+      "sha256": "09fd943767754b150e4b9666ae077de148d11a36170ae326efd24a6fc235d4dd"
+    },
+    {
+      "path": "engineering/ae-pilot/tasks/route-closure/evidence/RESULTS.json",
+      "sha256": "fb7e67bc82661ca67fec3c1f23bbf09f1e9a50cc56e28ca7d092594063fa566a"
+    },
+    {
+      "path": "engineering/ae-pilot/test/control.test.mjs",
+      "sha256": "a7d1eaed03843b6eb0b5fdf57c86187cbc5e596dc8c31d580451a13bc061015a"
+    },
+    {
+      "path": "engineering/ae-pilot/test/sdk.test.mjs",
+      "sha256": "208bdd69bafe7c3c57fcc2d6fd5ee300469ec81abea0f78d8f4a0a9e1644789a"
+    },
+    {
+      "path": "engineering/ae-pilot/test/store_test.py",
+      "sha256": "67e4e44ee365d9306ce6a5f61a0624ed22e1669d3e79ccd06bf4f9bd81a77a6c"
+    },
+    {
+      "path": "engineering/ae-pilot/verify.mjs",
+      "sha256": "f589170cb556895cb0839e83452db86baa20062e9773ed92d393839887784732"
+    }
+  ],
+  "currentGate": "No second model request; explicit host permission pending",
+  "milestones": "Local candidate only; real task/recovery/progression blocked and independent review pending",
+  "noProductChanges": true,
+  "noGlobalSettingsChanges": true,
+  "noNewSpendingAuthorized": true
+}

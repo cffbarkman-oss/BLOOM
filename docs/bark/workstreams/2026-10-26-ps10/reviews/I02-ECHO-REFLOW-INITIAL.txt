@@ -1,0 +1,15 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Echo missing-state must reflow inside actual device width, rather than expanded innerWidth
+    at file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/i02-echo-reflow.mjs:1:2077 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

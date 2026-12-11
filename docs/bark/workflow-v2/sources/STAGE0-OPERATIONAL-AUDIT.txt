@@ -1,0 +1,229 @@
+Bark Workflow V2 migration audit
+Read-only inspection completed on 28 October 2026, approximately 17:17–17:22 CET. No migration or development was activated.
+
+The safest starting point is the published, independently reviewed product history, supplemented by preserved local metadata and separately quarantined external results. The current system is not sufficiently reconciled to transfer authority by simply opening a new CONTROL session.
+1. Current operational inventory
+Area	Verified state
+Coordinator	WORKING remains the recorded scheduling, ownership and local-integration authority. This session is performing only the requested audit.
+Local repository	/workspace/BARK-phase-a-2026-10-25, branch workstreams/ps04-integration-2026-10-26, HEAD d01a4aa3.
+Worktrees and branches	112 registered worktrees, 116 local branches, 96 remote branches enumerated.
+Tracked edits	None found in registered worktrees.
+Git operations	No merge, cherry-pick, rebase, revert, sequencer or index-lock markers found.
+Cloud agents	Only this coordinator appears in the current collaboration inventory.
+Processes	No product server, browser harness, Claude process, SDK worker or development scheduler observed on this host.
+Independent reviewer	Accessible reviewer thread is idle; latest inspected turn completed.
+SDK continuation	Idle and authentication-blocked; source WORKING remains relinquished.
+External Claude workspaces	Not directly accessible from this cloud session. New evidence is available through PROMPTS’s reconciliation, described below.
+V2 deployment	No versioned V2 operating contract or dedicated BARK – CONTROL implementation was found in the inspected repository. Your architecture approval is acknowledged, but its operational activation is not authorized.
+
+
+The latest accepted runtime remains I11, a0bb766c805b749a0009de01af3f5c4343710616. Current tracked runtime files show no difference from that composition.
+
+The [I11 receipt](/workspace/BARK-phase-a-2026-10-25/docs/bark/workstreams/2026-10-26-ps10/reviews/I11/RECEIPT.json) records 128 source pins, 25 integration tests, 61 history tests, four browser groups and ten independent controls. Its 27 listed review artifacts still match their recorded hashes. No tests were rerun.
+2. Completed versus incomplete work
+Last verified state before exhaustion
+The previous engineering turn failed at 18:40:41 CET on 27 October because of the usage limit.
+
+Before that failure:
+- P17 and CP-C02 had been independently accepted and composed into I11.
+- CP-C03’s original candidate had failed two browser criteria.
+- CP-C03 correction and CP-R01 review handoffs existed.
+- CP-C04’s eight-file task packet had been successfully published.
+- The coordinator was publishing the accompanying scheduling assessment.
+The final successful operation was creation of a GitHub blob for that assessment. No commit/ref update completed. The assessment remains an untracked local file.
+Current disposition
+Work	Disposition
+PS10 P01–P17	Recorded component, dependency, proof and integration outcomes preserved. P13 is a finite measurement proof.
+I01–I11	Accepted integrations within their recorded scopes.
+CP-C02 and H01	Accepted and incorporated into I11; original implementation lease closed. PR11 remains unmerged.
+CP-C01	Completed finite zero-tool review; no broader coding/recovery qualification.
+CP-C03 original candidate	74536f6d, unaccepted. Startup clock access and stale event-time findings remain the last cloud-verified defects.
+CP-C03 correction	External saved correction now reported by PROMPTS. It reports both fixes and 14 passing Node tests, but no browser or independent acceptance. Not published or imported here.
+CP-R01	External review result now reported completed by PROMPTS, against the original CP-C03 candidate. Not adjudicated or incorporated here.
+CP-C04	Published task packet; no verified execution result.
+CP-G01	No verified trial execution; public-context safety and reuse of existing research remain prerequisites.
+AE pilot	Preparation accepted; useful execution, interruption/recovery, output acceptance and successor progression remain unverified.
+Architecture/funding	Preparation exists; specialist verdict, funding and operational commitments remain unresolved.
+
+
+PROMPTS reports a saved CP-C03 correction patch hash:
+
+d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435
+
+That establishes a recoverable external artifact, not correctness. I could inspect PROMPTS’s report, but could not independently read the Mac files or establish when their execution occurred relative to usage exhaustion.
+
+Correction to my previous reconciliation: N48’s positive receipt-recovery gap was subsequently addressed by accepted PS04-P03, b3d34162, review 6a8c7b07. Current wallet app, HTML, server and recovery-module bytes match that accepted source. General recovery across changed journals/origins remains outside its finite scope; the entire item must not be migrated as unimplemented.
+3. Active, stale and unresolved ownership reservations
+Reservation	Current interpretation
+Root integration lease	WORKING still owns launcher, workspace-index and canonical registry/integration records. No handover has occurred.
+CP-C03 CP-C03-local-chart-clock-r1-01, generation 1	Preserve original local author ownership. Collect and reconcile the reported correction before any replacement writer.
+CP-C04 CP-C04-local-navigation-r1-01, generation 1	Reserved six-file interface/navigation boundary. Execution remains unverified; do not treat “ready” as permission to launch during the pause.
+CP-R01 CP-R01-clock-readonly-r1-01, generation 1	Read-only reservation. Queue says not started, but PROMPTS reports a completed result. Do not replay its reserved session.
+CP-C02	Closed following acceptance. Older terminal-summary references to an executing correction are stale.
+P17	Accepted; runtime lease released. Old “RUNNING” execution-summary text is stale.
+SDK pilot	Exclusive authority transferred to the separate continuation. Original local reservations/database are historical, not authority to redispatch.
+
+
+The [PS10 register](/workspace/BARK-phase-a-2026-10-25/docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json) has later task-specific outcomes alongside stale ready_successors, execution_checkpoint and terminal summaries. These require an explicit reconciliation during an authorized migration; they must not automatically generate V2 tasks.
+
+No overlapping active cloud writers were observed. External writer quiescence remains unverified.
+4. Existing CONTROL and automation responsibilities
+Three different meanings must remain separate
+Meaning	Evidence and distinction
+Historical CONTROL authority	[AGENTS.md (line 68)](/workspace/BARK-phase-a-2026-10-25/AGENTS.md:68) says “CONTROL integrates” and routes initial merge approval through CONTROL. Earlier priority rules also required checking AstraSol availability through CONTROL. These were historical cross-project arrangements.
+Subsequent Bark coordination authority	The [authority reconciliation (line 5)](/workspace/BARK-phase-a-2026-10-25/docs/bark/phase-a/2026-10-25/COORDINATOR-COMPLIANCE.md:5) assigns routine Bark scheduling, delegation, testing and local integration to WORKING. PROMPTS owns planning/major proposals; the owner retains material decisions, permissions and releases. It explicitly rejects CONTROL daily micromanagement and protected-resource access.
+Proposed dedicated BARK – CONTROL	Your new target names a Bark-specific integration session. It is not automatically the historical CONTROL, and cannot inherit its protected-project access, merge authority or other privileges merely by sharing the name. The exact activated operating contract is not available in the inspected repository.
+
+
+Separately, AUTOMATION-CONTROL-CENTER-PROPOSAL.md describes a Bark product feature for user-facing automation controls. It is not an engineering scheduler or coordinator appointment.
+Existing automation mechanisms
+- Queue guard: explicit local operations with register hashes, operation IDs, lease epochs and review binding. It does not launch workers or run a background scheduler.
+- Routing/reuse controls: dispatch preparation and validation mechanisms; not an independent management authority.
+- SDK controller: a separate experimental execution/recovery lane, not the adopted product coordinator.
+- GitHub Actions: an existing static artifact-integrity workflow. No workflow was executed or changed during this audit.
+- PROMPTS exception monitor: an external automation existed independently of this cloud process.
+The accessible PROMPTS history shows a monitor heartbeat and a completed automation_update operation with mode: delete for bark-quiet-exception-monitor. PROMPTS reported deleting it after the pause instruction. This audit did not delete or alter it. Its current scheduler registry was not directly accessible here.
+
+Therefore, absence of a scheduler process on this host must not be interpreted as proof that no external automation existed or ran.
+5. Repository, worktree and PR reconciliation
+Primary checkpoints
+Location	Checkpoint	Migration significance
+Published integration branch / PR10	d9d282f8	Contains reviewed product history and I11 acceptance evidence.
+Local coordinator branch	d01a4aa3	One unpublished documentation/register commit ahead of PR10. No additional runtime changes.
+Accepted runtime	a0bb766c	Exact finite I11 source baseline.
+CP-C04 handoff branch	7113229c	Published packet on a separate docs-only branch; unchanged.
+CP-C02 / PR11	f005eb86	Accepted source already incorporated through the reviewed integration path.
+CP-C03 / PR12	74536f6d	Original unaccepted candidate; reported local correction is not present here.
+CP-C03 cloud investigation	165afed0	Preserved failing browser evidence/checker.
+SDK continuation branch	f4c0a54c	Latest authentication diagnostic; unchanged since prior inspection.
+
+
+All PRs #5–#12 remain open, draft and unmerged:
+- #5–#8 preserve recovery, direction and planning history.
+- #9 contains the earlier offline foundation.
+- #10 contains the later integration history.
+- #11 and #12 are the Claude candidate deliveries.
+PR10–#12 currently report mergeable. This neither grants merge permission nor proves their eventual combined tree is accepted.
+
+Only three local branch heads are direct ancestors of the current root HEAD. Other retained branches are not automatically unfinished: many components were incorporated through cherry-picks or explicit source composition. Git ancestry alone cannot classify their task acceptance.
+Uncommitted local material
+Worktree	Content requiring preservation
+Coordinator	Untracked scheduling assessment; ego skill receipts; CP-R01 Python bytecode cache.
+/workspace/BARK-cp-c03-chart-clock	Untracked verification receipt and captured outputs.
+/workspace/BARK-ae-pilot	Historical SQLite state, backup/WAL/SHM files, transfer record, lock file and runtime preparation/canaries.
+External Mac	Reported CP-C03 correction patch/report and CP-R01 result; not independently exported here.
+
+
+No tracked partial application or conflict marker was found. No non-cache files in registered worktrees showed modification times after the earlier pause audit. This is observational evidence, not a continuous execution log.
+6. Instruction contradictions and migration risks
+AGENTS.md and CLAUDE.md
+Conflict or omission	Governing newer evidence
+Historical “CONTROL integrates” versus WORKING local integration	Explicit owner-source reconciliation assigns routine Bark integration to WORKING.
+AstraSol-first waiting gate	Later Bark-first approval supersedes that gate for Bark, while isolation remains intact.
+Five-day, overnight and PS04 time ceilings	PS10 removed the work-time ceilings. CLAUDE.md lacks AGENTS.md’s PS10 top-level notice.
+“Final palette open”	Obsidian & Champagne/Night Orchard was selected.
+Intelligence-first, launchpad much later	Launchpad-first standalone release ordering superseded it.
+Repository described as documentation/static mockups only	Actual local Node/browser applications and accepted integrations now exist.
+Preflight-only/no-implementation wording	Later bounded implementation authorizations existed; today’s explicit pause now prevents resumption.
+Older fixed context-count wording	Later approved staged Claude coding/review arrangements exist; availability alone does not authorize concurrency.
+Blanket dependency/no-install language	Narrow AE pilot and ego skill exceptions were explicitly approved, not general installation authority.
+Private handoff publication	Later assigned branches/draft PR publication was approved; merge/public release remained gated.
+“Continue automatically” instructions	Superseded for present operations by your read-only pause and non-activation instruction.
+
+
+No files were edited to resolve these.
+Principal risks of migrating now
+1. Two coordinators could acquire the same integration authority.
+2. Stale queue summaries could replay completed CP-C02/P17 work or CP-R01.
+3. Unpublished Mac corrections could be lost or overwritten.
+4. Selecting main, an old phase branch or a candidate PR as the baseline could discard accepted composition.
+5. Copying the old SDK source database as live state could resurrect relinquished ownership.
+6. Normal pilot-store initialization is not passive: its source increments generations and moves nonterminal attempts into reconciliation. It must not be used merely to inspect migration state.
+7. Historical instruction layers could restore old CONTROL priorities, caps or unsupported permission assumptions.
+8. Automated migration could overstate fixture, browser, accessibility or security acceptance.
+9. The full versioned V2 authority contract is not available here for an exact permission-by-permission comparison.
+7. Operations required to freeze or retire the old controller
+These are prerequisites for a later authorized change. None was performed.
+1. Approve the cutover contract: name the old and new authorities, exact transferred responsibilities, exclusions and effective cutover point.
+2. Inventory external executions: verify Mac authors, review sessions and destination pilot processes without assuming conversation inactivity equals process termination.
+3. Quiesce actual writers: let healthy work checkpoint, or use its approved cancellation protocol. Preserve intent before signalling; confirm child-process termination. Do not use broad process kills.
+4. Capture a consistent preservation set: refs/commits, tracked and untracked files, registers, guard sidecars, candidate patches, test receipts, session identities and pilot journals. Exclude credentials.
+5. Reconcile ambiguous deliveries: collect CP-C03 and CP-R01 results before issuing replacements. Classify every outbox entry rather than replaying it.
+6. Record an explicit old-authority freeze: prevent further old-controller admission and integration while retaining its records.
+7. Transfer exclusive leases: preserve IDs and provenance; fence stale writers/results. Do not treat lease age as proof of revocation.
+8. Activate BARK – CONTROL only under a separately approved operating contract. Merge/release authority must remain explicit.
+9. Retire old entrypoints or automations only after verified handover, with their previous configuration and recovery material preserved.
+There is no observed product scheduler daemon here requiring an immediate stop. Retirement is primarily an authority, reservation and state-handover operation, plus any independently verified external automation.
+8. Recovery and rollback requirements
+A migration must preserve:
+- Published d9d282f8, local d01a4aa3 and their exact delta.
+- Runtime a0bb766c, review 378c466e and all acceptance artifacts.
+- CP-C04 packet 7113229c.
+- Original CP-C03 failure evidence and the separately exported correction.
+- CP-R01’s actual result/session/dispatch identity.
+- Historical registers and guard checkpoint/pending files as a consistent set.
+- SDK source-relinquishment and destination ownership receipts.
+The audited transfer backup remains 53,248 bytes, SHA256:
+
+77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0
+
+The original source database remains generation 2 with its historical reconciling attempt and acknowledged outbox. Destination records describe later fencing and terminal failure. They are not interchangeable live copies.
+
+Rollback must:
+1. Quiesce/fence V2 before restoring any old writer.
+2. Preserve all work and operation IDs created after cutover.
+3. Reconcile acknowledgements and uncertain effects.
+4. Restore only the nominated authority/state snapshot.
+5. Avoid resetting Git, deleting worktrees or replaying execution merely to obtain the old appearance of state.
+A successful rollback must not silently resume feature development.
+9. Safest migration baseline
+Use a pinned baseline set, not a single mutable branch:
+- Published carrier: d9d282f871a105c2c7944383d1fc9d46ab89f05c.
+- Accepted runtime: a0bb766c805b749a0009de01af3f5c4343710616.
+- Independent review: 378c466e494803d60897de25424f91599cde51e6.
+- Preserved metadata delta: local d01a4aa3, reviewed separately before adoption.
+- Separate handoff packet: 7113229c.
+- Quarantined external results: CP-C03 correction and CP-R01 review, pending export and adjudication.
+- Separate blocked pilot: retain its destination ownership and failure history without activating it.
+This preserves accepted engineering while preventing unaccepted candidates and stale queue entries from becoming V2’s assumed truth.
+
+No files, task statuses, ownership records, configurations, processes or automations were changed. No tests, commits, pushes, merges, PR creation, worker messages or development dispatches occurred. I am stopping and awaiting owner authorization.
+
+
+17:22
+
+
+
+
+
+
+
+Confirm that: 
+1. Every unfinished implementation is accounted for, including uncommitted changes.
+2. Existing controller/scheduler behavior is understood, and you have an approved method to pause or retire it without losing work.
+3. The current approved product decisions are distinguished from older Bloom rules.
+
+
+
+
+
+
+
+17:44
+
+
+
+
+
+
+Worked for 5s
+
+
+
+
+
+
+1. All unfinished work visible in the inspected repositories, worktrees, queues and PRs is accounted for, including uncommitted files. External CP-C03 corrections and CP-R01 results are identified, but their exact Mac artifacts still require export and reconciliation. I cannot certify inaccessible or undisclosed work.
+2. The inspected controller behavior is understood, and a safe freeze/retirement procedure is documented. However, executing that procedure is not yet authorized. External process quiescence and the final authority-transfer contract must be verified before cutover; nothing has been paused, retired or activated by me.
+3. Yes. Current approved Bark decisions are distinguished from superseded Bloom rules. Conflicts concerning CONTROL authority, priorities, time caps, palette, implementation scope and publication permissions are identified. Historical files remain unchanged, and your present development pause governs.
+Development remains paused.

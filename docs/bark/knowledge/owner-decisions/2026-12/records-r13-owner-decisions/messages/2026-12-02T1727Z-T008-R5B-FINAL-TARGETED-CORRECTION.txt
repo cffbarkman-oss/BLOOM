@@ -1,0 +1,40 @@
+# BARK — T008 R5B FINAL TARGETED CORRECTION
+
+I accept CONTROL's adjudication of the r5a reviews.
+
+I authorize preparation of r5b, limited to the two required corrections.
+
+## Guard activation
+
+Bind guard activation to a direct child of the identified suite-command runner while retaining the existing test-context and exact executed-path checks.
+
+Demonstrate that a suite launching its own entry file as a legitimate CLI:
+
+- Retains exit status 0.
+- Preserves its expected behavior.
+- Produces no descendant guard records.
+- Leaves exactly one valid load attestation for the intended suite process.
+
+## Independent duplicate detection
+
+Start with an empty marker directory.
+
+Run the pristine suite, then duplicate a valid load record in the control fixture before verification.
+
+Demonstrate that the attestation check rejects the duplicate and that disabling that specific check loses the intended detection.
+
+## Preservation requirements
+
+Preserve the accepted nonzero-exit behavior and independent detection of caught errors and exit(256) cases.
+
+For the approved per-file fallback, check the initially empty marker directory once before the first invocation.
+
+Preserve items 3–5 byte-for-byte, all previously accepted specification layers, hosted-publication restrictions and WORKING 2's qualification.
+
+Before sealing, coordinate a combined feasibility check and focused adversarial self-review with CONTROL, including parent, child and descendant process identities.
+
+Deliver the exact sealed amendment and focused concurrence request directly to CONTROL through the existing communication route.
+
+Do not reopen the complete specification.
+
+Task 004 proceeds independently.

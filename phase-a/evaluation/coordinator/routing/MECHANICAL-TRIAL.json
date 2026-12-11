@@ -1,0 +1,84 @@
+{
+  "snapshot_commit": "e886352b31c9fd564956d8de7d404f21d699828f",
+  "source_snapshot": "/workspace/BARK-routing-trial-e886352",
+  "matched_cases": 8,
+  "prompt_sha256": "ccda257fde2ccb045972e3e1270318879751def895b4d9aee71baae6f683b0ef",
+  "controlled_axes": {
+    "reasoning_effort_requested_both": "medium",
+    "fork_turns_both": "none",
+    "prompt_and_source_snapshot": "same",
+    "speed": "not requested; no supported Fast field",
+    "model": "requested gpt-6.1-sol versus gpt-6-luna"
+  },
+  "observed_effective_settings": "not exposed by agent-creation/result interfaces; requested identities only",
+  "results": [
+    {
+      "agent": "/root/routing_baseline_mechanical",
+      "requested_model": "gpt-6.1-sol",
+      "correct_claim_verdicts": 8,
+      "correct_source_paths": 8,
+      "output": "MECHANICAL-BASELINE-OUTPUT.json"
+    },
+    {
+      "agent": "/root/routing_lighter_mechanical",
+      "requested_model": "gpt-6-luna",
+      "correct_claim_verdicts": 8,
+      "correct_source_paths": 8,
+      "output": "MECHANICAL-LIGHTER-OUTPUT.json",
+      "precision_note": "C07 observation says not a self-contained backup; verdict correct but less specifically states ignored-database exclusion than baseline"
+    }
+  ],
+  "telemetry": {
+    "tokens": null,
+    "provider_charges": null,
+    "effective_model": null,
+    "effort": null,
+    "Fast": null,
+    "comparable_model_latency": null,
+    "note": "Request files and result notifications are not provider latency; no timing/cost winner inferred"
+  },
+  "new_spend_usd": 0,
+  "policy_outcome": "Retain conservative default mapping. Lighter candidate passed one mechanical source-receipt set; not promoted broadly. No matched architecture/security trial is justified merely to add a context.",
+  "limits": [
+    "Small transparent mechanical fixture, not hidden generalization/security/architecture evidence",
+    "No extra provider/API or CLI inference calls; only explicitly authorized existing collaboration dispatches",
+    "No effective model/speed telemetry or measured economic advantage",
+    "Independent adjudication required before any promotion"
+  ],
+  "recorded_at": "2026-10-25T19:53:29.978112+00:00",
+  "collaboration_dispatches": 2,
+  "grading_rework": "Initial text-value grader recognized not but not the equivalent never in baselineC07; corrected negation control. Both factual verdicts already correct; no case expectation changed.",
+  "input_capsules": [
+    {
+      "path": "docs/bark/CURRENT-PLAN.json",
+      "sha256": "bfddf5d7fc1b66867a9a06baf00364556a802d1ec955282b812c4c575acb2ffb"
+    },
+    {
+      "path": "docs/bark/artifacts/2026-10-25/decision-history-supplement.zip",
+      "sha256": "4c843fc38423b7e7184315597481753af40aa62ae476285d505032009bbc162a"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/A04-COLOUR-REVIEW.md",
+      "sha256": "dd05b2837b1544184dfd11cd70cb31481ae5029b4b3b309d47dbdc48079220f5"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/HUB-AND-CONTEXT.md",
+      "sha256": "cf105d8175f175a01c6fff8bd124ca0c5235a09ee31de4d98e6eccfcf47ffdc5"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md",
+      "sha256": "3c48c0b26923bea343e7480b4aafaf7b0f4034b496b579d9b4f94f704adfae80"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/colour-previews/",
+      "kind": "sorted PNG name/hash map",
+      "files": 7,
+      "sha256": "dca3925634011c6fd29a92f8d87a3315db314c18a631c156767ee06d26df56fc"
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/routing/POLICY.json",
+      "sha256": "3907bc00e869bf495711ac8599aee7bfd71cfae166576a70c8e155cdb3de03b1"
+    }
+  ],
+  "cases_sha256": "d19d8c225d043cd96e527ec268b2c2c8b740b6f618f67769ec0e33f2db67e309"
+}

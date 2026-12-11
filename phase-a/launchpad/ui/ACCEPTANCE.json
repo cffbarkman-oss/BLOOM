@@ -1,0 +1,256 @@
+{
+  "schema": "Bark.LP-A02.acceptance-proposal.v1",
+  "status": "12_LOCAL_CASES_PASSED_INDEPENDENT_UI_REVIEW_PENDING",
+  "baseCommit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+  "implementationBlocked": false,
+  "screens": [
+    {
+      "id": "DRAFT",
+      "content": "fake project/creator, name/ticker/optional description, MOCK path, explicit6/8decimal token/quote fixture; provisional advanced inventory values; no required creator buy"
+    },
+    {
+      "id": "REVIEW",
+      "content": "core-returned fee/quote/allocation/protection/permission summary, unknown provider qualification and18null evidence; exact explicit consent and source digests"
+    },
+    {
+      "id": "PLAN",
+      "content": "readable nonbroadcastable semantic plan and rawJSON inspection/download; no signature/transaction bytes"
+    },
+    {
+      "id": "MOCK_LIFECYCLE",
+      "content": "manual one-step script; fake confirmed/failed/unknown scenario input; actual core stage and correlated receipts"
+    },
+    {
+      "id": "RECOVERY",
+      "content": "pending unknown versus known failure; explicit reconcile; remaining/spent/committed protected separation; eligible unused claim only"
+    },
+    {
+      "id": "RECEIPTS",
+      "content": "original/replay/related receipt IDs, command/config/review correlation and previous-digest chain; production limits"
+    }
+  ],
+  "layouts": {
+    "desktop": {
+      "viewport": [
+        1360,
+        900
+      ],
+      "composition": "dense three-region draft/summary, review/action, receipt layout",
+      "topChromeMaxPx": 140,
+      "primaryActionBottomMaxPx": 840,
+      "importantSecondaryLabelMinPx": 11,
+      "formLabelMinPx": 12,
+      "pageHorizontalOverflowPx": 0,
+      "evidenceDetails": "expand/collapse source/rawJSON; no hero area hiding action"
+    },
+    "mobile": {
+      "viewport": [
+        390,
+        844
+      ],
+      "composition": "separate Draft/Review/Simulate/Receipts task views; one current task rather than narrowed desktop columns",
+      "pinnedContextMaxPx": 128,
+      "primaryAction": "visible above bottom navigation in the initial current-task view, or explicitly focused/scroll-into-view after validation; long review retains labelled scrolled evidence",
+      "touchTargetMinPx": 44,
+      "formLabelMinPx": 12,
+      "pageHorizontalOverflowPx": 0,
+      "duplicateActHeadings": 0,
+      "keyboardAndSafeArea": "input/focus and safe bottom padding; no overlap with reserved navigation"
+    }
+  },
+  "visual": {
+    "palette": {
+      "bg": "#131319",
+      "surface": "#1e1e26",
+      "raised": "#27262f",
+      "ink": "#f2ede4",
+      "muted": "#b9b2a8",
+      "accent": "#d6ba89",
+      "loss": "#bd8289",
+      "financialPositive": "#74bd96"
+    },
+    "fonts": {
+      "display": "Georgia,serif",
+      "ui": "Arial,sans-serif"
+    },
+    "green": "only strict positive financial change; no gains modeled in this slice, token unused; success/positive quantities/quote/claim amounts neutral or champagne",
+    "icons": "reliable inlineSVG/nativecontrols, no colour emoji/font glyph boxes",
+    "oldAssets": "all existing source/art/colour/workspace previews byte-identical"
+  },
+  "trustContext": [
+    "SYNTHETIC \u00b7 LOCAL MOCK \u00b7 NO FUNDS OR TRANSACTION",
+    "fake creator/project",
+    "source/core revision and localMock policy",
+    "explicit artificial clock/expiry/outcome inputs",
+    "providerUNKNOWN/productionUNQUALIFIED",
+    "no actual signing/network/broadcast/funds"
+  ],
+  "cases": [
+    {
+      "id": "U01",
+      "historyCases": [
+        "H01",
+        "H02"
+      ],
+      "requiredResult": "Create/edit synthetic draft; curve/direct and6/8decimals explicit; required disclosures preserved; edit invalidates old review/consent/plan; no new supply/team/buy policy",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U01"
+    },
+    {
+      "id": "U02",
+      "historyCases": [
+        "H03",
+        "H04"
+      ],
+      "requiredResult": "Review displays core-returned allocation/net targets, quote basis/rates/provider accounting/rounding, units/decimals, cost/debit caps, recipient entitlements and provisional status; positive token deduction conflict rejected",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U02"
+    },
+    {
+      "id": "U03",
+      "historyCases": [
+        "H05",
+        "H12"
+      ],
+      "requiredResult": "Prepare only after explicit exact-digest mock consent; inspect/download unsigned semantic JSON; all18production fields null, signingNONE, provider null, networknone, empty actual address/transaction arrays, broadcastablefalse",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U03"
+    },
+    {
+      "id": "U04",
+      "historyCases": [
+        "H02",
+        "H06"
+      ],
+      "requiredResult": "Manually step both actual core paths; curve milestones/graduation distinct from explicit paired direct pool; one protected successor with same assets/principal and no private withdrawal",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U04"
+    },
+    {
+      "id": "U05",
+      "historyCases": [
+        "H05",
+        "H07"
+      ],
+      "requiredResult": "Unknown visibly pending; fresh retry/claim unavailable and core denies forced requests; exact replay returns original receipt/no second debit; explicit correlated reconciliation; generic/uncorrelated outcomes denied",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U05"
+    },
+    {
+      "id": "U06",
+      "historyCases": [
+        "H07",
+        "H08"
+      ],
+      "requiredResult": "Known failed fixture shows spent vs recoverable; only entitled unused/uncommitted budget claimed once; completed principal excluded; claim closes workflow and prevents refund-plus-completion",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U06"
+    },
+    {
+      "id": "U07",
+      "historyCases": [
+        "H05",
+        "H09"
+      ],
+      "requiredResult": "Missing/expired/changed/revoked agreement and wrong actor/command/configuration digests rejected by actual core even if browser controls are forced; no time expiry private unlock",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U07"
+    },
+    {
+      "id": "U08",
+      "historyCases": [
+        "H10",
+        "H11"
+      ],
+      "requiredResult": "Read-only core snapshots keep owed creator/holder/reward entitlements and protected principal separate from unused budget/support display; no payout/boost/trading action or end-to-end reward qualification inferred",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U08"
+    },
+    {
+      "id": "U09",
+      "historyCases": [
+        "H12",
+        "H13"
+      ],
+      "requiredResult": "Observe every browser/harness request: only owned loopback origin, no external SDK/provider/wallet/RPC/service; marketplace purpose untouched; no persistent account/storage/credentials",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U09"
+    },
+    {
+      "id": "U10",
+      "historyCases": [],
+      "requiredResult": "Keyboard-only draft\u2192review\u2192plan\u2192unknown/recovery\u2192receipt; labelled fields/errors, focus after view/error/details change, no keyboard trap; current step aria/current and live status announced without duplicate confirmations",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U10"
+    },
+    {
+      "id": "U11",
+      "historyCases": [],
+      "requiredResult": "Desktop/mobile bounds, readable labels, touch targets, no horizontal overflow, no obscured primary action, distinct mobile composition; computed paint colours and rendered pixels show no decorative/general-success green or missing glyphs",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U11"
+    },
+    {
+      "id": "U12",
+      "historyCases": [],
+      "requiredResult": "Thin adapter and direct core invocation on the same deterministic event sequence yield exactly equal returned plan/state/receipt/error semantics; stale/reordered browser responses cannot replace newer displayed revision; no browser accounting logic; all old source/art/preview bytes preserved",
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U12"
+    }
+  ],
+  "requiredArtifacts": [
+    {
+      "file": "desktop-review-viewport.png",
+      "viewport": [
+        1360,
+        900
+      ]
+    },
+    {
+      "file": "desktop-recovery-viewport.png",
+      "viewport": [
+        1360,
+        900
+      ]
+    },
+    {
+      "file": "mobile-draft-viewport.png",
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "mobile-review-viewport.png",
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "mobile-unknown-viewport.png",
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "mobile-receipt-viewport.png",
+      "viewport": [
+        390,
+        844
+      ]
+    }
+  ],
+  "artifactPolicy": {
+    "root": "phase-a/launchpad/ui/previews/ after approval",
+    "supplemental": "clearly labelled scrolled viewport captures with scroll offsets when needed; full pages optional with fixed-nav capture limit explained",
+    "viewer": "portable relative-path HTML + compact browser-rendered PNG; no raster editing",
+    "inspection": "all six actual viewport PNGs viewed; rendered comparison inspected; capture hash/viewport/scroll/state/core receipt correlation recorded",
+    "evidence": "source/build/core pins, exact commands/results, network audit, measured bounds, settings unknowns, preserved-byte check, cleanup and independent-review status"
+  },
+  "independentAcceptance": "new frozen UI candidate requires independent review; old23core tests/oldUI passes do not transfer; no production/native-device/accessibility certification",
+  "minimumExit": "all functional/negative/transport/visual cases pass or checkpoint accurately marks blocking failures; no misleading controls; independent review remains separately recorded",
+  "coordinatorApprovalCommit": "b8a1d3b3286dae4829cfc90b4569e56595596fbf",
+  "currentMarketplaceClarification": "Token discovery/buying/selling; prior research/tools applicability suspended. H13 is historical scope evidence, not current commerce policy. No marketplace implementation."
+}

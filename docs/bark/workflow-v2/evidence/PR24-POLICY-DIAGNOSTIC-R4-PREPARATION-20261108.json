@@ -1,0 +1,1568 @@
+{
+  "CONTROL_transfer": false,
+  "PR24_merge_established": false,
+  "R4_preparation": {
+    "actual_recovery_executed": false,
+    "additional_independent_composed_cases": 4,
+    "author_offline_test_methods": 43,
+    "changes": "Strict aware RFC3339 timestamp-to-instant comparison only; original structural/App/review/CI/one-PUT protections remain. Fixed safe first/final reason metadata. Separate fixed recovery admits only exact historical no-PUT records.",
+    "created_files": [
+      {
+        "bytes": 1089,
+        "mode": "0o600",
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-timezone-reconciled-merge-20261108.json",
+        "sha256": "d171dc8996ea00e8aebae42b6631267856a90b20514ae6072de9c472c36db82a"
+      },
+      {
+        "bytes": 3572,
+        "mode": "0o600",
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-timezone-reconciled-merge-20261108.ref-fence-proof.json",
+        "sha256": "a003a2085f620df488a030b58fb83226770276d35ff9700c56215e38561cea2d"
+      },
+      {
+        "bytes": 7132,
+        "mode": "0o600",
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-holds/pr24-timezone-reconciled-merge-20261108.json",
+        "sha256": "e64d12ed194e67d2de34ba653d5dd763c9b18c0391d431f5b1fc9f32b3da9bf4"
+      },
+      {
+        "bytes": 3280,
+        "mode": "0o600",
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-timezone-reconciled-merge-20261108.json",
+        "sha256": "0f4ad616834b3c65d113b67e0a23e263b045491b1160376a25c6855d78dbe236"
+      },
+      {
+        "bytes": 4457,
+        "mode": "0o600",
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-timezone-reconciled-merge-20261108.ref-fence.json",
+        "sha256": "bb5635d4db17024ee2d9eb8e65f3c647f15d3a6dd93a1c77c03b15bb9ddfc3ff"
+      }
+    ],
+    "independent_review_sha256": "9059715f2e64982e672e83e90b9b081393e5e85be24bfa1a6ec3b02dc68db3f4",
+    "prekey_observed_utc": "2026-11-08T02:14:00.491124+00:00",
+    "prekey_validation": "PASS_ACTUAL_PROTECTED_RECORDS_NO_AUTH",
+    "protected_records_created": 5,
+    "protected_records_mode": "0600",
+    "python": "Pinned regular Python3.12; offline mocks, no live auth/network",
+    "qualification_installed": true,
+    "ready_only_until": "2026-11-08T02:39:18.829000+00:00",
+    "recovery_operation": "pr24-timezone-reconciled-merge-20261108",
+    "source_manifest_sha256": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f",
+    "source_members": 37
+  },
+  "V2_active": false,
+  "actual_diagnostic": {
+    "App_bypass": {
+      "branch": "always",
+      "immutable": "never",
+      "tag": "never"
+    },
+    "R3_result": "REJECTED_OWNER_APP_VERSION_OR_CONTENT",
+    "branch_observed": "2026-11-07T19:47:00.296Z",
+    "branch_owner_expected": "2026-11-07T20:47:00.296+01:00",
+    "immutable_observed": "2026-11-08T00:42:12.455Z",
+    "immutable_owner_expected": "2026-11-08T01:42:12.455+01:00",
+    "limitation": "Current reproduction only; it does not recover the original failing response.",
+    "pairs_are_exactly_equal_instants": true,
+    "policy_GETs": 8,
+    "same_policy_metadata_in_both_samples": true,
+    "structural_fields_equal": [
+      "id",
+      "target",
+      "source",
+      "source_type",
+      "enforcement",
+      "conditions",
+      "rules"
+    ],
+    "utc": "2026-11-08T02:04:51.572213+00:00"
+  },
+  "assessment_scope": "New actual read-only diagnostic plus independently reviewed local R4 source; zero requirement/status/stage changes.",
+  "classic_observation_utc": "2026-11-08T02:09:18.829Z",
+  "hold": "Original owner-admitted hold remains retained; expiry is not release. No old worker restart or universal quiescence claim.",
+  "inputs": {
+    "R4_combined_offline_checks": {
+      "bytes": 1474,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-r4-20261108/independent-combined-review/CHECKS.json",
+      "record": {
+        "actual_effects": false,
+        "additional_composition_cases": [
+          "expired_hold",
+          "expired_proof",
+          "first_version_changed",
+          "final_version_changed"
+        ],
+        "author_tests": 43,
+        "outer_traps": [
+          "socket.socket",
+          "socket.create_connection",
+          "socket.socketpair",
+          "urllib.request.urlopen",
+          "urllib.request.OpenerDirector.open",
+          "subprocess.Popen",
+          "subprocess.run",
+          "subprocess.check_output",
+          "os.system",
+          "os.open",
+          "os.kill",
+          "builtins.input",
+          "getpass.getpass",
+          "sqlite3.connect",
+          "ctypes.CDLL"
+        ],
+        "python": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "python_sha256": "9d1335796350848c36dc2711a3298e096deebee18c85f1ab36edd8747fdf85eb",
+        "source_pins": {
+          "owner_entry.py": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548",
+          "recovery_entry.py": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a",
+          "ref_fence_adapter.py": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698",
+          "test_owner_entry.py": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013",
+          "test_recovery_entry.py": "56ac2ee5856cc06f46887471a487170c952491de5b79a41a906fbfad0c98bae3",
+          "test_ref_fence_adapter.py": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b",
+          "test_timestamp_repair.py": "b4f5a208dcd78b7a5ca1b6e20c98cef603e002e09c0dc7f1cac37cc316758542"
+        }
+      },
+      "sha256": "a5dc76a5d7a0ce2252649abafd664bdee58dfe8f325945a2f75638bc27bf2f08"
+    },
+    "R4_independent_combined_review": {
+      "bytes": 3470,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-r4-20261108/independent-combined-review/REPORT.json",
+      "record": {
+        "accepted_scope": [
+          "Branch/immutable version comparison uses exact aware instants, strict RFC3339 syntax, <=6 fraction digits and no unknown -00:00 offset. Other structural, review, CI, identity and one-PUT guards remain intact.",
+          "Fixed recovery operation cannot replay original operation. It binds seven exact historical record hashes and requires old merge_put_attempted=false plus no additional old/new attempt markers.",
+          "Original ordinary setup/publication/source/config/qualification/proof/hold validators remain; only the known-no-PUT attempt inventory rule is replaced.",
+          "Owner phrase MERGE PR24 is required, then own ADMITTED marker, existing scoped App authentication and complete source/protected-input recheck before preflight.",
+          "Composed recovery execute with actual R4 adapter uses8fixedpolicyreads and1constrainedfakePUT, newADMITTED/STARTED/PUT-RESULT/COMPLETE; original2records unchanged.",
+          "Independent expired hold/proof reject before secret entry. First/final one-microsecond rule changes reject before PUT, preserving ADMITTED/FAILURE and exact fixed policy phase.",
+          "0700POSIXwrapper preserves stdin; fixed regularPython3.12-I-B source+operation, no redirects/interpolation. Source/manifest/qualification checked before key/network.",
+          "Failure reason/stage whitelist excludes raw error messages, response bodies and credentials."
+        ],
+        "limits": [
+          "Prepared source acceptance only; final protected qualification records, fresh proof/hold, actual owner phrase and scoped App/live preflight remain required.",
+          "Current timestamp mismatch is reproduced; original historical failing response remains unavailable.",
+          "No actualAPI/key/provider/native/merge/accesschange/activation performed."
+        ],
+        "manifest_members_verified": 37,
+        "manifest_sha256": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f",
+        "preserved": {
+          "R3_adapter_entry_identical": true,
+          "old_attempts_untouched": true,
+          "original_seven_records_identical": true
+        },
+        "proof_files": {
+          "core_report": "../independent-core-review/REPORT.json",
+          "test_metadata": "CHECKS.json",
+          "test_output": "OFFLINE-RESULT.txt"
+        },
+        "review_harness_note": "A first final-readback loop also matched the preservation manifest, which is not an original protected record; it stopped before effects. Corrected explicit seven metadata paths all match.",
+        "reviewed_utc": "2026-11-08T02:12:33.183334+00:00",
+        "runtime": {
+          "python": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+          "sha256": "9d1335796350848c36dc2711a3298e096deebee18c85f1ab36edd8747fdf85eb"
+        },
+        "schema": "BARK_REF_FENCE_R4_COMBINED_INDEPENDENT_REVIEW_V1",
+        "tests": {
+          "additional_composed_negatives": [
+            "expired_hold",
+            "expired_proof",
+            "first_version_changed",
+            "final_version_changed"
+          ],
+          "all_passed": true,
+          "author_methods": 43,
+          "outer_live_effect_traps": [
+            "socket.socket",
+            "socket.create_connection",
+            "socket.socketpair",
+            "urllib.request.urlopen",
+            "urllib.request.OpenerDirector.open",
+            "subprocess.Popen",
+            "subprocess.run",
+            "subprocess.check_output",
+            "os.system",
+            "os.open",
+            "os.kill",
+            "builtins.input",
+            "getpass.getpass",
+            "sqlite3.connect",
+            "ctypes.CDLL"
+          ]
+        },
+        "verdict": "ACCEPT_SOURCE_AND_EXPLICIT_NO_PUT_RECOVERY_PREPARATION"
+      },
+      "sha256": "9059715f2e64982e672e83e90b9b081393e5e85be24bfa1a6ec3b02dc68db3f4"
+    },
+    "R4_source_manifest": {
+      "bytes": 6273,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-r4-20261108/MANIFEST.json",
+      "record": {
+        "R3_manifest_sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4",
+        "actual_auth_or_merge": false,
+        "actual_diagnostic_sha256": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6",
+        "files": {
+          "ACTUAL-POLICY-DIAGNOSTIC.json": {
+            "bytes": 12171,
+            "sha256": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6"
+          },
+          "ALL-OFFLINE-TESTS.txt": {
+            "bytes": 6460,
+            "sha256": "6ce3e8b6a41b1865b274f78696ac175e3da158bb7d2c1bf65bd1e3939133a771"
+          },
+          "CORE-SOURCE-RESULT.json": {
+            "bytes": 747,
+            "sha256": "e1438ff31700d8df7b0d0da1522e266dd436015af8e7b19439088a7b7f52af3f"
+          },
+          "README.md": {
+            "bytes": 2067,
+            "sha256": "28c53265fa3137fcd027e89a85c2b51b0a5d549794c8c7922dba518c68c29d4c"
+          },
+          "RECOVERY-DEVELOPMENT-RESULT.json": {
+            "bytes": 515,
+            "sha256": "e63515ca4e4de30155ccae8f76bfbd88ffe18cca81da5be0571672e4d311410f"
+          },
+          "RECOVERY-EXTRA-TEMPLATE.json": {
+            "bytes": 2389,
+            "sha256": "0ef55786e8a76d8316f4b2159dd6c61d9283f87f39b6296a31112207a8506bc1"
+          },
+          "RECOVERY-LAUNCHER-CHECK.json": {
+            "bytes": 226,
+            "sha256": "cf59ce737db0f15c923facc4ae9809479eb879d4a9263b70df8b60b399ac5c04"
+          },
+          "RECOVERY-OFFLINE-14.txt": {
+            "bytes": 1855,
+            "sha256": "32d2b1c8355b5c087eec814c055830e9fe4f8daa2da2061aef47868cf78df160"
+          },
+          "RECOVERY-OFFLINE-TESTS.txt": {
+            "bytes": 1983,
+            "sha256": "ce76ef297d682a8be83a76393ae8dffc59e6c8097d8e306347df3c678bb3571f"
+          },
+          "RECOVERY-README.md": {
+            "bytes": 1710,
+            "sha256": "677fdc398613021700d0b85e0c007356513960d0f26214c3b323f75224a3887b"
+          },
+          "TIMESTAMP-CHANGE.patch": {
+            "bytes": 10012,
+            "sha256": "bc1a1c8b168e9c6f4df7fc4491bd267cf1b6afd981ad1d43b19262a99e408e39"
+          },
+          "before/MANIFEST-R3.json": {
+            "bytes": 4001,
+            "sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4"
+          },
+          "before/owner_entry.py": {
+            "bytes": 8718,
+            "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f"
+          },
+          "before/ref_fence_adapter.py": {
+            "bytes": 14210,
+            "sha256": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5"
+          },
+          "before/test_owner_entry.py": {
+            "bytes": 8210,
+            "sha256": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013"
+          },
+          "before/test_ref_fence_adapter.py": {
+            "bytes": 11697,
+            "sha256": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b"
+          },
+          "independent-core-review/OFFLINE-RESULT.txt": {
+            "bytes": 3098,
+            "sha256": "ecacad57e6028ed7a9e3357d0db01db71c2c6b77edfab21e9d57077755191e9a"
+          },
+          "independent-core-review/REPORT.json": {
+            "bytes": 1960,
+            "sha256": "cc0e1ebd5966662f6af8446e18097bf4ec3b3906419657a29f9d6a64768e7c8f"
+          },
+          "merge-pr24-recovery.command": {
+            "bytes": 315,
+            "sha256": "5b4f8800df8025f58c0540201634a6ab99de843984ced4589172c4dca49efad6"
+          },
+          "owner_entry.py": {
+            "bytes": 8823,
+            "sha256": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548"
+          },
+          "recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json": {
+            "bytes": 1090,
+            "sha256": "344cbfb937995645d469d0682c7d4c7edd95bec74b5edc9202033a3971b341fe"
+          },
+          "recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json": {
+            "bytes": 243,
+            "sha256": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93"
+          },
+          "recovery-before/merge-holds/pr24-reviewed-source-merge-20261108.json": {
+            "bytes": 6406,
+            "sha256": "301a58e83c52883b43ad78958c1745aba4ef3553407e143cc7333e176c732f61"
+          },
+          "recovery-before/merge-qualifications/pr24-reviewed-source-merge-20261108.json": {
+            "bytes": 3237,
+            "sha256": "1bd1058445c6f9ed7c968e27c4c0431bfdb8bf0dba16f484ecf35400b50fad26"
+          },
+          "recovery-before/merge-qualifications/pr24-reviewed-source-merge-20261108.ref-fence.json": {
+            "bytes": 3434,
+            "sha256": "248817fb04c1306d200494fa9bb776f7f1caa882c37a739c83f7d82a3f0b24f1"
+          },
+          "recovery-before/merge-requests/pr24-reviewed-source-merge-20261108.json": {
+            "bytes": 1085,
+            "sha256": "ac6575e1807e995bd821f63692b0b7220cf1caa154c14ef931e6007c093d8476"
+          },
+          "recovery-before/merge-requests/pr24-reviewed-source-merge-20261108.ref-fence-proof.json": {
+            "bytes": 3568,
+            "sha256": "d9aaa3fb0949f5e4e2a6168bbf3f23631057f4a8183635d3d3d031e7aaa4e7b3"
+          },
+          "recovery-before/owner_entry_R3.py": {
+            "bytes": 8718,
+            "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f"
+          },
+          "recovery-development-initial/FIRST-TEST-RESULT.json": {
+            "bytes": 426,
+            "sha256": "58847f791ab74bf4045491f098d11024539a0aa7549ff16c2cbc3131da1a3c0a"
+          },
+          "recovery-development-initial/recovery_entry.py": {
+            "bytes": 13248,
+            "sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a"
+          },
+          "recovery-development-initial/test_recovery_entry.py": {
+            "bytes": 11727,
+            "sha256": "cd3e0c5b5ecd1f2b807bc9f88ba77262749fb15f492e684f1e266ccdd3e0d781"
+          },
+          "recovery_entry.py": {
+            "bytes": 13248,
+            "sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a"
+          },
+          "ref_fence_adapter.py": {
+            "bytes": 16326,
+            "sha256": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698"
+          },
+          "test_owner_entry.py": {
+            "bytes": 8210,
+            "sha256": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013"
+          },
+          "test_recovery_entry.py": {
+            "bytes": 14036,
+            "sha256": "56ac2ee5856cc06f46887471a487170c952491de5b79a41a906fbfad0c98bae3"
+          },
+          "test_ref_fence_adapter.py": {
+            "bytes": 11697,
+            "sha256": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b"
+          },
+          "test_timestamp_repair.py": {
+            "bytes": 5437,
+            "sha256": "b4f5a208dcd78b7a5ca1b6e20c98cef603e002e09c0dc7f1cac37cc316758542"
+          }
+        },
+        "revision": "R4_EXACT_INSTANT_AND_EXPLICIT_NO_PUT_RECOVERY",
+        "schema": "BARK_REF_FENCE_SYNC_MERGE_ADAPTER_SOURCE_V1",
+        "status": "SOURCE_PREPARED_NOT_INSTALLED_NOT_ADMITTED"
+      },
+      "sha256": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f"
+    },
+    "actual_diagnostic_independent_review": {
+      "bytes": 3629,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-preflight-failure-20261108/policy-probe-candidate/independent-actual-result-review/REPORT.json",
+      "record": {
+        "actions_performed": {
+          "actual_API_key_or_merge_calls": false,
+          "copy_safe_receipts": true,
+          "original_records_modified": false,
+          "read_only_source_result_validation": true
+        },
+        "comparison_results": [
+          {
+            "delta_microseconds": 0,
+            "observed": "2026-11-07T19:47:00.296Z",
+            "owner_expected": "2026-11-07T20:47:00.296+01:00",
+            "phase": "first",
+            "rule": "branch_rule",
+            "same_exact_instant": true,
+            "utc": "2026-11-07T19:47:00.296000+00:00"
+          },
+          {
+            "delta_microseconds": 0,
+            "observed": "2026-11-08T00:42:12.455Z",
+            "owner_expected": "2026-11-08T01:42:12.455+01:00",
+            "phase": "first",
+            "rule": "immutable_rule",
+            "same_exact_instant": true,
+            "utc": "2026-11-08T00:42:12.455000+00:00"
+          },
+          {
+            "delta_microseconds": 0,
+            "observed": "2026-11-07T19:47:00.296Z",
+            "owner_expected": "2026-11-07T20:47:00.296+01:00",
+            "phase": "final",
+            "rule": "branch_rule",
+            "same_exact_instant": true,
+            "utc": "2026-11-07T19:47:00.296000+00:00"
+          },
+          {
+            "delta_microseconds": 0,
+            "observed": "2026-11-08T00:42:12.455Z",
+            "owner_expected": "2026-11-08T01:42:12.455+01:00",
+            "phase": "final",
+            "rule": "immutable_rule",
+            "same_exact_instant": true,
+            "utc": "2026-11-08T00:42:12.455000+00:00"
+          }
+        ],
+        "finding": "Both current samples reproduce R3 OWNER_APP_VERSION_OR_CONTENT rejection. Branch and immutable timestamps use Z in the App projection and +01:00 in owner evidence but denote exactly the same instant. All seven structural comparison fields are true. Comparing these two authorized timestamp forms as parsed instants can correct the proven representational mismatch without accepting a different rule version.",
+        "limits": [
+          "This captures new diagnostic samples, not the original failed merge response. The original exact failing assertion remains unrecorded; this is a current reproduction and causal source observation, not complete historical forensic proof.",
+          "The result stores safe equality metadata and allowlisted timestamps, not raw policy response bodies. Independent evaluation uses the pinned reviewed diagnostic source to interpret those booleans.",
+          "No merge attempt, policy/access change, qualification/admission, source installation or V2 activation is credited. Fresh reads and source review remain necessary before any subsequent merge.",
+          "Timestamp normalization must reject missing/naive/invalid/changed instants and leave every other rule and App/classic-approval/CI check intact."
+        ],
+        "missing_bypass_actor_array": "Both response summaries report omitted arrays, a case explicitly allowed by unchanged R3 when separately pinned owner proof provides the actors. No claim arrays were independently read in this diagnostic.",
+        "observed_bypass": {
+          "branch_rule": "always",
+          "immutable_rule": "never",
+          "tag_rule": "never"
+        },
+        "policy_GETs_observed_successful": 8,
+        "reviewed_utc": "2026-11-08T02:08:49.704574+00:00",
+        "schema": "BARK_PR24_ACTUAL_POLICY_DIAGNOSTIC_INDEPENDENT_REVIEW_V1",
+        "source_result_sha256": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6",
+        "source_result_utc": "2026-11-08T02:04:51.572213+00:00",
+        "source_started_sha256": "af9fb8438a9d265017ea6b046c0b590365e7cbfef8d6ee4b24622b06831d8c0e",
+        "structural_fields_match": [
+          "id",
+          "target",
+          "source",
+          "source_type",
+          "enforcement",
+          "conditions",
+          "rules"
+        ],
+        "two_samples_identical_policy_metadata": true,
+        "verdict": "PASS_CURRENT_TIMESTAMP_REPRESENTATION_MISMATCH_REPRODUCED"
+      },
+      "sha256": "0fe7baa434aef39882a1a319a93e65925c6ef5700741a618651aa3210a99f297"
+    },
+    "actual_policy_diagnostic": {
+      "bytes": 12171,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-preflight-failure-20261108/policy-probe-candidate/owner-read-receipts/RESULT.json",
+      "record": {
+        "App_identity": {
+          "app_id": 5541072,
+          "app_slug": "bark-control-cffbarkman-oss",
+          "installation_id": 176882537,
+          "main_read_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+          "repository_id": 1400582760
+        },
+        "V2_active": false,
+        "credential_values_recorded": false,
+        "limits": "Observed current policy projection only; first/final are diagnostic passes without interleaved PR reads. Not historical failed-response recovery or merge qualification.",
+        "merge_attempted": false,
+        "operation": "PR24_POLICY_PROJECTION_DIAGNOSTIC",
+        "phases": {
+          "final": {
+            "comparison": {
+              "R3_policy_comparison": "REJECTED",
+              "error_type": "ValueError",
+              "reason_code": "OWNER_APP_VERSION_OR_CONTENT"
+            },
+            "policy": {
+              "branch_rule": {
+                "bypass_actors_count": null,
+                "bypass_actors_equals_expected": false,
+                "bypass_actors_present": false,
+                "bypass_actors_type": "null",
+                "bypass_field_present": true,
+                "bypass_field_type": "string",
+                "current_user_can_bypass": "always",
+                "expected_updated_at": "2026-11-07T20:47:00.296+01:00",
+                "field_comparisons": {
+                  "conditions": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "object"
+                  },
+                  "enforcement": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "id": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "integer"
+                  },
+                  "rules": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "array"
+                  },
+                  "source": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "source_type": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "target": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "equals_expected": false,
+                    "present": true,
+                    "type": "string"
+                  }
+                },
+                "response_type": "object",
+                "updated_at": "2026-11-07T19:47:00.296Z"
+              },
+              "immutable_rule": {
+                "bypass_actors_count": null,
+                "bypass_actors_equals_expected": false,
+                "bypass_actors_present": false,
+                "bypass_actors_type": "null",
+                "bypass_field_present": true,
+                "bypass_field_type": "string",
+                "current_user_can_bypass": "never",
+                "expected_updated_at": "2026-11-08T01:42:12.455+01:00",
+                "field_comparisons": {
+                  "conditions": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "object"
+                  },
+                  "enforcement": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "id": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "integer"
+                  },
+                  "rules": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "array"
+                  },
+                  "source": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "source_type": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "target": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "equals_expected": false,
+                    "present": true,
+                    "type": "string"
+                  }
+                },
+                "response_type": "object",
+                "updated_at": "2026-11-08T00:42:12.455Z"
+              },
+              "rulesets": {
+                "count": 3,
+                "exact_three_ids": true,
+                "response_type": "array",
+                "source_enforcement_match": true
+              },
+              "tag_rule": {
+                "bypass_actors_count": null,
+                "bypass_actors_equals_expected": false,
+                "bypass_actors_present": false,
+                "bypass_actors_type": "null",
+                "bypass_field_present": true,
+                "bypass_field_type": "string",
+                "current_user_can_bypass": "never",
+                "expected_updated_at": null,
+                "field_comparisons": {
+                  "conditions": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "object"
+                  },
+                  "enforcement": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "id": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "integer"
+                  },
+                  "rules": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "array"
+                  },
+                  "source": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "source_type": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "target": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "equals_expected": false,
+                    "present": true,
+                    "type": "string"
+                  }
+                },
+                "response_type": "object",
+                "updated_at": "2026-11-07T21:04:48.323Z"
+              }
+            },
+            "reads": [
+              {
+                "name": "final_rulesets",
+                "outcome": "READ"
+              },
+              {
+                "name": "final_branch_rule",
+                "outcome": "READ"
+              },
+              {
+                "name": "final_tag_rule",
+                "outcome": "READ"
+              },
+              {
+                "name": "final_immutable_rule",
+                "outcome": "READ"
+              }
+            ]
+          },
+          "first": {
+            "comparison": {
+              "R3_policy_comparison": "REJECTED",
+              "error_type": "ValueError",
+              "reason_code": "OWNER_APP_VERSION_OR_CONTENT"
+            },
+            "policy": {
+              "branch_rule": {
+                "bypass_actors_count": null,
+                "bypass_actors_equals_expected": false,
+                "bypass_actors_present": false,
+                "bypass_actors_type": "null",
+                "bypass_field_present": true,
+                "bypass_field_type": "string",
+                "current_user_can_bypass": "always",
+                "expected_updated_at": "2026-11-07T20:47:00.296+01:00",
+                "field_comparisons": {
+                  "conditions": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "object"
+                  },
+                  "enforcement": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "id": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "integer"
+                  },
+                  "rules": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "array"
+                  },
+                  "source": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "source_type": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "target": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "equals_expected": false,
+                    "present": true,
+                    "type": "string"
+                  }
+                },
+                "response_type": "object",
+                "updated_at": "2026-11-07T19:47:00.296Z"
+              },
+              "immutable_rule": {
+                "bypass_actors_count": null,
+                "bypass_actors_equals_expected": false,
+                "bypass_actors_present": false,
+                "bypass_actors_type": "null",
+                "bypass_field_present": true,
+                "bypass_field_type": "string",
+                "current_user_can_bypass": "never",
+                "expected_updated_at": "2026-11-08T01:42:12.455+01:00",
+                "field_comparisons": {
+                  "conditions": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "object"
+                  },
+                  "enforcement": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "id": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "integer"
+                  },
+                  "rules": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "array"
+                  },
+                  "source": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "source_type": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "target": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "equals_expected": false,
+                    "present": true,
+                    "type": "string"
+                  }
+                },
+                "response_type": "object",
+                "updated_at": "2026-11-08T00:42:12.455Z"
+              },
+              "rulesets": {
+                "count": 3,
+                "exact_three_ids": true,
+                "response_type": "array",
+                "source_enforcement_match": true
+              },
+              "tag_rule": {
+                "bypass_actors_count": null,
+                "bypass_actors_equals_expected": false,
+                "bypass_actors_present": false,
+                "bypass_actors_type": "null",
+                "bypass_field_present": true,
+                "bypass_field_type": "string",
+                "current_user_can_bypass": "never",
+                "expected_updated_at": null,
+                "field_comparisons": {
+                  "conditions": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "object"
+                  },
+                  "enforcement": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "id": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "integer"
+                  },
+                  "rules": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "array"
+                  },
+                  "source": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "source_type": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "target": {
+                    "equals_expected": true,
+                    "present": true,
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "equals_expected": false,
+                    "present": true,
+                    "type": "string"
+                  }
+                },
+                "response_type": "object",
+                "updated_at": "2026-11-07T21:04:48.323Z"
+              }
+            },
+            "reads": [
+              {
+                "name": "first_rulesets",
+                "outcome": "READ"
+              },
+              {
+                "name": "first_branch_rule",
+                "outcome": "READ"
+              },
+              {
+                "name": "first_tag_rule",
+                "outcome": "READ"
+              },
+              {
+                "name": "first_immutable_rule",
+                "outcome": "READ"
+              }
+            ]
+          }
+        },
+        "source_or_permissions_changed": false,
+        "utc": "2026-11-08T02:04:51.572213+00:00",
+        "verdict": "READ_ONLY_POLICY_RESPONSES_CAPTURED"
+      },
+      "sha256": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6"
+    },
+    "created_protected_records_independent_review": {
+      "bytes": 6385,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/postcreation-independent-review/REPORT.json",
+      "record": {
+        "V2_active": false,
+        "actual_source_snapshot": {
+          "adapter": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698",
+          "bark_control_app": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+          "bark_control_merge": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+          "bark_control_publish": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+          "bark_handoff": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+          "entry": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548",
+          "recovery_entry": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a",
+          "source_manifest": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f"
+        },
+        "authentication_or_key_or_network": false,
+        "created_files": [
+          {
+            "bytes": 1089,
+            "mode": "0o600",
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-timezone-reconciled-merge-20261108.json",
+            "sha256": "d171dc8996ea00e8aebae42b6631267856a90b20514ae6072de9c472c36db82a"
+          },
+          {
+            "bytes": 3572,
+            "mode": "0o600",
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-timezone-reconciled-merge-20261108.ref-fence-proof.json",
+            "sha256": "a003a2085f620df488a030b58fb83226770276d35ff9700c56215e38561cea2d"
+          },
+          {
+            "bytes": 7132,
+            "mode": "0o600",
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-holds/pr24-timezone-reconciled-merge-20261108.json",
+            "sha256": "e64d12ed194e67d2de34ba653d5dd763c9b18c0391d431f5b1fc9f32b3da9bf4"
+          },
+          {
+            "bytes": 3280,
+            "mode": "0o600",
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-timezone-reconciled-merge-20261108.json",
+            "sha256": "0f4ad616834b3c65d113b67e0a23e263b045491b1160376a25c6855d78dbe236"
+          },
+          {
+            "bytes": 4457,
+            "mode": "0o600",
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-timezone-reconciled-merge-20261108.ref-fence.json",
+            "sha256": "bb5635d4db17024ee2d9eb8e65f3c647f15d3a6dd93a1c77c03b15bb9ddfc3ff"
+          }
+        ],
+        "current_prekey_validation": "PASS with actual protectedrecords and strictly whitelisted nonsecret metadata reads",
+        "hold_released": false,
+        "merge_or_dispatch": false,
+        "new_admission_present": false,
+        "observed_utc": "2026-11-08T02:14:00.491124+00:00",
+        "old_attempt_records": [
+          "pr24-reviewed-source-merge-20261108.ADMITTED.json",
+          "pr24-reviewed-source-merge-20261108.FAILURE.json"
+        ],
+        "old_seven_records_unchanged": true,
+        "owner_entry_required": true,
+        "private_read_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/QUALIFIED-PUBLISHER.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/QUALIFIED-SETUP.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/SETUP-PROBE.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/acceptance/9d79fb9383f51ad52b895efce71fa6018d9ba458fd26096d6769c5d1bca8a327.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/app.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-holds/pr24-reviewed-source-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-holds/pr24-timezone-reconciled-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-reviewed-source-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-reviewed-source-merge-20261108.ref-fence.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-timezone-reconciled-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-timezone-reconciled-merge-20261108.ref-fence.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-reviewed-source-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-reviewed-source-merge-20261108.ref-fence-proof.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-timezone-reconciled-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-timezone-reconciled-merge-20261108.ref-fence-proof.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/publications/deepseek-auth-driver-source-20261108.COMPLETE.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/publications/deepseek-auth-driver-source-20261108.STARTED.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/requests/deepseek-auth-driver-source-20261108.json"
+        ],
+        "protective_record_mutation": false,
+        "ready_only_until": "2026-11-08T02:39:18.829000+00:00",
+        "schema": "BARK_RECOVERY_PROTECTED_CREATION_INDEPENDENT_READBACK_V1",
+        "source_manifest_sha256": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f",
+        "verdict": "PASS_EXACT_FIVE_RECORDS_AND_ACTUAL_PURE_PREKEY_LOAD"
+      },
+      "sha256": "e15b296c1275e5ed87b698f54db78c61e15cb48e184640bdb7b8a7d1fb233b44"
+    },
+    "diagnostic_source_review": {
+      "bytes": 4143,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-preflight-failure-20261108/policy-probe-candidate/independent-review/REPORT.json",
+      "record": {
+        "actual_probe_auth_network_native_run": false,
+        "credential_access": false,
+        "diagnostic_limits": [
+          "Empty/non-list inventory can yield vacuous source_enforcement_match=true. Interpret with response_type/count/exact_three_ids and R3 RULESET_INVENTORY rejection; it cannot qualify the operation.",
+          "Tag updated_at equality can compare two missing values; presence/type must be read alongside it, and no tag-version claim follows.",
+          "Two current samples do not recreate original failed responses or interleave PR/CI reads. Result is not merge qualification or permission to rerun."
+        ],
+        "hidden_entry": "Existing local CONTROL App-key passphrase entered by owner",
+        "launcher": {
+          "interpreter": "regular pinned python3.12 -I -B -c",
+          "mode": "0700",
+          "no_redirect_or_heredoc": true,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-preflight-failure-20261108/policy-probe-candidate/read-pr24-policy.command",
+          "shell": "#!/bin/sh; set -eu; exec exact reviewed argv",
+          "source_and_manifest_verified_before_execution": true,
+          "stdin_inherited": true
+        },
+        "merge_or_activation": false,
+        "offline_validation": {
+          "all_passed": true,
+          "author_tests": 17,
+          "independent_denial_redaction_cases": 4,
+          "launcher_exact_argv_parsed": true,
+          "launcher_python_payload_AST_parsed": true,
+          "outer_effect_traps": [
+            "socket.socket",
+            "socket.create_connection",
+            "socket.socketpair",
+            "urllib.request.urlopen",
+            "urllib.request.OpenerDirector.open",
+            "subprocess.Popen",
+            "subprocess.run",
+            "subprocess.check_output",
+            "os.system",
+            "os.open",
+            "os.kill",
+            "builtins.input",
+            "getpass.getpass",
+            "sqlite3.connect",
+            "ctypes.CDLL"
+          ],
+          "stable_existing_pins": 11
+        },
+        "original_attempt_records_unchanged": true,
+        "owner_phrase": "READ PR24 POLICY",
+        "pins": {
+          "LAUNCHER-MANIFEST.json": "08caa939574e5da4cac5d028ddd3452b5edcf0e669700a1e526628273fc74cf8",
+          "MANIFEST.json": "e8ef0840432d8dcaf49df7c78a563003eda2be7177e6c46642dfa54bf9e4f4a3",
+          "OWNER-LAUNCH-CANDIDATE.json": "7f9844543d02ed74a5e7fee8ebff7f1ae4a2eab6121ea2fb5c81effa24021d7f",
+          "read-pr24-policy.command": "a1f3d8905141ef412d003b4abeeebc29d8cd0145e672daf7f4f95183f3784188",
+          "read_policy.py": "40ffe587fdeec6799846240d77ab9d787fbf36751a5c9df24bad66d1343ed9cb"
+        },
+        "review_harness_note": "Initial launcher parser incorrectly flattened set -eu and exec into one argv; failed locally before any execution. Corrected validator checks three separate shell lines and exact exec argv. Candidate unchanged.",
+        "reviewed_utc": "2026-11-08T01:53:47.141345+00:00",
+        "schema": "BARK_PR24_FIXED_POLICY_PROBE_INDEPENDENT_REVIEW_V1",
+        "scope": [
+          "Exact unchanged FixedReadback authentication reuses CONTROL App, existing encrypted key and BLOOM-only short-lived token mint. No authentication/protected store is read by this review.",
+          "Four fixed authentication GETs and one existing token mint are separate from the maximum eight fixed policy GETs: collection, branch, tag and immutable rule, sampled twice. No merge/PR write route or general endpoint exists.",
+          "Unchanged R3 fresh_ref_fence evaluates each complete sample in memory; original source and policy assertions are not relaxed. Expired proof is pinned comparison data only, not a renewed merge admission.",
+          "Stored fields are presence/type/equality booleans, bounded ISO timestamp strings, predefined bypass enums/counts and fixed reason codes. Raw responses, unknown error strings, headers and credentials are excluded.",
+          "Source/interpreter/setup preflight occurs before owner prompt and repeats after hidden entry. Output directory is create-once after owner phrase, preserves marker/result on failure and is separate from original merge-attempt/protected records.",
+          "Network failure stops without retry. Token reference is cleared on success/failure; no universal memory-erasure claim."
+        ],
+        "source_access_or_authority_change": false,
+        "verdict": "ACCEPT_READ_ONLY_DIAGNOSTIC_SOURCE_AND_OWNER_LAUNCH"
+      },
+      "sha256": "45e6c79d3dfe416d9f2ac2e23ea6803351b6a9943f1682ed6121fe48f1cb13e3"
+    },
+    "final_qualified_binding_review": {
+      "bytes": 8619,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/final-binding-review/REPORT.json",
+      "record": {
+        "V2_active": false,
+        "all9cited_evidence_pins_verified": [
+          {
+            "bytes": 2083,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-independent-publication-verification-20261108/REPORT.json",
+            "sha256": "63f4ff9f4fe8de9a3ebf21d16cbdb1a743b347134853759271a72e894be94a11"
+          },
+          {
+            "bytes": 8858,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-hosted-ci-installation-readiness-20261108/CI-REPORT.json",
+            "sha256": "85e9fff1a3e0b1145650b288d7610dcde6a7d8b4a96493e68900c470e1d64f29"
+          },
+          {
+            "bytes": 2260,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-readiness-20261108/HUMAN-REVIEW-VERIFIED.json",
+            "sha256": "3e324902b81746715ae35cc9a85da53c4f2e8abf1b48b0cd9488fff41f25f5b4"
+          },
+          {
+            "bytes": 3470,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-r4-20261108/independent-combined-review/REPORT.json",
+            "sha256": "9059715f2e64982e672e83e90b9b081393e5e85be24bfa1a6ec3b02dc68db3f4"
+          },
+          {
+            "bytes": 1640,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/ROOT-TIME-EQUIVALENCE.json",
+            "sha256": "7561092458ec0cc1427b8d0ddb3cdb1049d829ea9c6995f024057093dfbeeae3"
+          },
+          {
+            "bytes": 6868,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/REPORT.json",
+            "sha256": "1ba48da5412ca459449d7a54110fc764aa4a30a2678a8bdb92730c6a674ce012"
+          },
+          {
+            "bytes": 1126,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/classic-protection/OBSERVATION.json",
+            "sha256": "da80d81ec590dbbe358e2312b8e3b06abac2706d7c26ba5ddb9c0f588da2caa4"
+          },
+          {
+            "bytes": 2543,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/PROCESS-METADATA-OBSERVATION.json",
+            "sha256": "62a8ebad9c6b3f996657be32fef587a8c6a886242e8b7e710af7b1e42444cd6f"
+          },
+          {
+            "bytes": 7634,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-merge-preparation-20261108/stopped-execution-independent-review/REPORT.json",
+            "sha256": "2be2791a6b8c70eaad69e64196f64636cc72b9ce0e1458cd2fe91971702083d9"
+          }
+        ],
+        "candidate_manifest_sha256": "2926f1e64739c614b8859b12276349b8a2a7697bcb3a1298b0a4fdf610a6c71e",
+        "credentials_or_key_contents_read": false,
+        "earliest_admission_deadline_utc": "2026-11-08T02:39:18.829000+00:00",
+        "five_records_sha256": {
+          "merge-holds/pr24-timezone-reconciled-merge-20261108.json": "e64d12ed194e67d2de34ba653d5dd763c9b18c0391d431f5b1fc9f32b3da9bf4",
+          "merge-qualifications/pr24-timezone-reconciled-merge-20261108.json": "0f4ad616834b3c65d113b67e0a23e263b045491b1160376a25c6855d78dbe236",
+          "merge-qualifications/pr24-timezone-reconciled-merge-20261108.ref-fence.json": "bb5635d4db17024ee2d9eb8e65f3c647f15d3a6dd93a1c77c03b15bb9ddfc3ff",
+          "merge-requests/pr24-timezone-reconciled-merge-20261108.json": "d171dc8996ea00e8aebae42b6631267856a90b20514ae6072de9c472c36db82a",
+          "merge-requests/pr24-timezone-reconciled-merge-20261108.ref-fence-proof.json": "a003a2085f620df488a030b58fb83226770276d35ff9700c56215e38561cea2d"
+        },
+        "limits": [
+          "This is a candidate byte-binding review, not installed protected admission.",
+          "Root must still perform exact create-only protected install/readback and preserve old records.",
+          "Actual future entry revalidates freshness and all source/old-record/attempt boundaries. No automatic retry."
+        ],
+        "normal_load_qualified_called": false,
+        "observed_utc": "2026-11-08T02:13:20.533716+00:00",
+        "operation_id": "pr24-timezone-reconciled-merge-20261108",
+        "original7records_unchanged": true,
+        "original_setup_publisher_acceptance_and_publication_checks": "PASS through unchanged validation using whitelisted real nonsecret metadata and uninstalled five-file in-memory overlay",
+        "owner_gate": "Still required for future actual entry. Original admitted hold retained; this review does not release it.",
+        "owner_phrase_or_authentication_or_merge": false,
+        "proof_and_hold_valid_at_review": true,
+        "protected_record_write": false,
+        "record_reads": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/QUALIFIED-PUBLISHER.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/QUALIFIED-SETUP.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/SETUP-PROBE.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/acceptance/9d79fb9383f51ad52b895efce71fa6018d9ba458fd26096d6769c5d1bca8a327.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/app.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-holds/pr24-reviewed-source-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-holds/pr24-timezone-reconciled-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-reviewed-source-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-reviewed-source-merge-20261108.ref-fence.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-timezone-reconciled-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-qualifications/pr24-timezone-reconciled-merge-20261108.ref-fence.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-reviewed-source-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-reviewed-source-merge-20261108.ref-fence-proof.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-timezone-reconciled-merge-20261108.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-requests/pr24-timezone-reconciled-merge-20261108.ref-fence-proof.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/publications/deepseek-auth-driver-source-20261108.COMPLETE.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/publications/deepseek-auth-driver-source-20261108.STARTED.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/requests/deepseek-auth-driver-source-20261108.json"
+        ],
+        "recovery_source_snapshot": {
+          "adapter": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698",
+          "bark_control_app": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+          "bark_control_merge": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+          "bark_control_publish": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+          "bark_handoff": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+          "entry": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548",
+          "recovery_entry": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a",
+          "source_manifest": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f"
+        },
+        "schema": "BARK_FINAL_RECOVERY_BINDING_REVIEW_V1",
+        "source_intent_changes": [
+          "operation_id"
+        ],
+        "verdict": "PASS_EXACT_FIVE_RECORD_CANDIDATE_WITH_IN_MEMORY_OVERLAY"
+      },
+      "sha256": "70656e2f023fd87281472b356b524c4c02a157a61e65120345c8a0f3162d3d6d"
+    },
+    "fresh_classic_observation": {
+      "bytes": 1126,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/classic-protection/OBSERVATION.json",
+      "record": {
+        "branch": "workstreams/ps04-integration-2026-10-26",
+        "checks": [
+          "Bark workflow contract and handoff",
+          "Bark accepted runtime contracts",
+          "Static artifact integrity"
+        ],
+        "checks_source_UI": "GitHub Actions",
+        "conversation_resolution": true,
+        "deletions": false,
+        "dismiss_stale_reviews": true,
+        "enforce_administrators": true,
+        "evidence": {
+          "AX.txt": "3106d5ef626821fb3ec90e1df934c0608952c51ed473815c333731c66936557a",
+          "CAPTURE.json": "2cc6ac6c5a6e6c023f5271589c0744972bf00bdaba1d8086077fb4bb6b3c0761",
+          "SCREEN.png": "31ab1face99877c728365332e05ac5a6c026333961f536ed7c622ece2fdcbc66"
+        },
+        "force_pushes": false,
+        "linear_history": false,
+        "lock_branch": false,
+        "observed_utc": "2026-11-08T02:09:18.829Z",
+        "require_last_push_approval": true,
+        "require_pull_request": true,
+        "require_signed_commits": false,
+        "require_status_checks": true,
+        "require_up_to_date": true,
+        "required_approvals": 1,
+        "required_deployments": false,
+        "rule_id": 85547333,
+        "settings_changed": false,
+        "url": "https://github.com/cffbarkman-oss/BLOOM/settings/branch_protection_rules/85547333"
+      },
+      "sha256": "da80d81ec590dbbe358e2312b8e3b06abac2706d7c26ba5ddb9c0f588da2caa4"
+    },
+    "fresh_independent_repository_observations": {
+      "bytes": 6868,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/REPORT.json",
+      "record": {
+        "PR": 24,
+        "Task003": false,
+        "V2_active": false,
+        "auto_merge_enabled": false,
+        "check_ids": [
+          128587559256,
+          128587558985,
+          128587558830,
+          128587551809,
+          128587550813,
+          128587550684
+        ],
+        "current_App_probe": {
+          "App_identity": {
+            "app_id": 5541072,
+            "app_slug": "bark-control-cffbarkman-oss",
+            "installation_id": 176882537,
+            "main_read_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+            "repository_id": 1400582760
+          },
+          "R3_rejection": "OWNER_APP_VERSION_OR_CONTENT",
+          "branch_bypass": "always",
+          "interpretation": "Current read-only diagnostic reproduces strict-string rejection despite matching UTC instants and other projected fields. The historical failed App response was not preserved, so this is not direct recovery of its exact assertion.",
+          "observed_utc": "2026-11-08T02:04:51.572213+00:00",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-preflight-failure-20261108/policy-probe-candidate/owner-read-receipts/RESULT.json",
+          "sha256": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6",
+          "tag_and_immutable_bypass": "never",
+          "timestamp_observations": [
+            {
+              "actual": "2026-11-07T19:47:00.296Z",
+              "all_other_projected_fields_match": true,
+              "expected": "2026-11-07T20:47:00.296+01:00",
+              "phase": "first",
+              "rule": "branch_rule",
+              "same_UTC_instant": true
+            },
+            {
+              "actual": "2026-11-08T00:42:12.455Z",
+              "all_other_projected_fields_match": true,
+              "expected": "2026-11-08T01:42:12.455+01:00",
+              "phase": "first",
+              "rule": "immutable_rule",
+              "same_UTC_instant": true
+            },
+            {
+              "actual": "2026-11-07T19:47:00.296Z",
+              "all_other_projected_fields_match": true,
+              "expected": "2026-11-07T20:47:00.296+01:00",
+              "phase": "final",
+              "rule": "branch_rule",
+              "same_UTC_instant": true
+            },
+            {
+              "actual": "2026-11-08T00:42:12.455Z",
+              "all_other_projected_fields_match": true,
+              "expected": "2026-11-08T01:42:12.455+01:00",
+              "phase": "final",
+              "rule": "immutable_rule",
+              "same_UTC_instant": true
+            }
+          ]
+        },
+        "draft": false,
+        "exact_head_approval": 5815929826,
+        "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+        "integration": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+        "local_processes": "Last bounded process evidence01:28:30 is historical; no new scan by this reviewer and no universal quiescence claim.",
+        "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+        "merged": false,
+        "new_merge_or_key_or_access_change": false,
+        "observed_utc": "2026-11-08T02:09:06.531578+00:00",
+        "open_integration_PRs": 5,
+        "original_hold": "Still retained after original owner admission; admission expiry does not release it. No protected record changed.",
+        "owner_rule_objects_and_versions_unchanged": [
+          26770475,
+          26773250,
+          26780130
+        ],
+        "raw_reads": {
+          "CHECKS.json": {
+            "bytes": 21573,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/CHECKS.json",
+            "sha256": "e84fe3adc808244ae974d31c117b3ea41115bcffd3d039c94a0436317a316434"
+          },
+          "HEAD-REF.json": {
+            "bytes": 475,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/HEAD-REF.json",
+            "sha256": "3f5703e4923ade9e88b09a1625ae719bceb4736b974dd2b9cb4eee0889f90a71"
+          },
+          "INTEGRATION-REF.json": {
+            "bytes": 458,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/INTEGRATION-REF.json",
+            "sha256": "81c519344a4de9a534ea6f767fbac69c4aef430bb3c016c9274e24e0e31b7912"
+          },
+          "MAIN-REF.json": {
+            "bytes": 339,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/MAIN-REF.json",
+            "sha256": "84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344"
+          },
+          "OPEN-PRS.json": {
+            "bytes": 90603,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/OPEN-PRS.json",
+            "sha256": "b67ff8e24ed6ae22e820dd926f202e6b32bd9a59d86076401f03a55440a03b47"
+          },
+          "PR24.json": {
+            "bytes": 20190,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/PR24.json",
+            "sha256": "cf31c5676742fdb8c0cd257f69ce006434ea43263b47b8ebd73652668c5ad767"
+          },
+          "REVIEWS.json": {
+            "bytes": 1643,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/REVIEWS.json",
+            "sha256": "d557c313f6cc5aaf8052bee4245448bfbce090a6b7e34a2637f41741a9cf5fb3"
+          },
+          "RULE-26770475.json": {
+            "bytes": 722,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/RULE-26770475.json",
+            "sha256": "93ca75cef27281cea4b2c438d402e92a8e527afa886aec854d4dbc7e647d7f38"
+          },
+          "RULE-26773250.json": {
+            "bytes": 644,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/RULE-26773250.json",
+            "sha256": "b321e89460eaaa69501e9bf6f6f13dacfc2583c65f7e44a1fbbad6d075a797f3"
+          },
+          "RULE-26780130.json": {
+            "bytes": 695,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/RULE-26780130.json",
+            "sha256": "75b29031cfd27ac25d453225af7af522cd63d3de05f742ab955df670f4fb7c9f"
+          },
+          "RULESET-COLLECTION.json": {
+            "bytes": 1418,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-policy-recovery-preparation-20261108/independent-observations/raw/RULESET-COLLECTION.json",
+            "sha256": "59ab1ffcc4ea123e72ce1bd80402979a83ac5a91214145f03a24bdcda9bf919b"
+          }
+        },
+        "remaining_freshness": "Root still needs fresh classic protection UI observation and final qualified recovery operation; this document is not executable admission.",
+        "schema": "BARK_PR24_POLICY_RECOVERY_INDEPENDENT_FACTS_V1",
+        "state": "open",
+        "verdict": "PASS_UNCHANGED_PR_REFS_CI_REVIEW_AND_OWNER_RULES"
+      },
+      "sha256": "1ba48da5412ca459449d7a54110fc764aa4a30a2678a8bdb92730c6a674ce012"
+    },
+    "last_independent_repository_readback": {
+      "bytes": 4243,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/REPORT.json",
+      "record": {
+        "V2_active": false,
+        "evidence": {
+          "CHECKS.json": {
+            "bytes": 21573,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/CHECKS.json",
+            "sha256": "e84fe3adc808244ae974d31c117b3ea41115bcffd3d039c94a0436317a316434"
+          },
+          "HEAD-REF.json": {
+            "bytes": 475,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/HEAD-REF.json",
+            "sha256": "3f5703e4923ade9e88b09a1625ae719bceb4736b974dd2b9cb4eee0889f90a71"
+          },
+          "INTEGRATION-REF.json": {
+            "bytes": 458,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/INTEGRATION-REF.json",
+            "sha256": "81c519344a4de9a534ea6f767fbac69c4aef430bb3c016c9274e24e0e31b7912"
+          },
+          "MAIN-REF.json": {
+            "bytes": 339,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/MAIN-REF.json",
+            "sha256": "84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344"
+          },
+          "PR24.json": {
+            "bytes": 20190,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/PR24.json",
+            "sha256": "cf31c5676742fdb8c0cd257f69ce006434ea43263b47b8ebd73652668c5ad767"
+          },
+          "REVIEWS.json": {
+            "bytes": 1643,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/REVIEWS.json",
+            "sha256": "d557c313f6cc5aaf8052bee4245448bfbce090a6b7e34a2637f41741a9cf5fb3"
+          }
+        },
+        "hold_disposition": "RETAIN_CURRENT_ADMITTED_HOLD; expiry is not release. No worker or integration restart by this reconciliation.",
+        "independent_GitHub_observation": {
+          "PR": 24,
+          "auto_merge": null,
+          "draft": false,
+          "exact_head_human_approval": 5815929826,
+          "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+          "integration": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+          "merged": false,
+          "state": "open",
+          "successful_check_ids": [
+            128587559256,
+            128587558985,
+            128587558830,
+            128587551809,
+            128587550813,
+            128587550684
+          ]
+        },
+        "limits": [
+          "Six successful checks and approval remain for the unchanged source head; this is not a successful merge.",
+          "Current repository state cannot by itself prove no HTTP write attempt; the no-write fact is separately operator-reported.",
+          "No claim of old-host shutdown or universal process quiescence.",
+          "No code fix, newtest, access/credential change or recovery execution performed here."
+        ],
+        "observed_utc": "2026-11-08T01:50:44.171439+00:00",
+        "operator_reported_attempt": {
+          "admitted_at": "2026-11-08T01:35:14Z",
+          "error_class": "ValueError",
+          "merge_write_attempted": false,
+          "phase": "MERGED_COMMIT",
+          "source": "Parent operator report; not inferred from GitHub state"
+        },
+        "recovery_preconditions": [
+          "Preserve original admission/failure/source evidence and its no-write classification; never clear markers or rerun the old command blindly.",
+          "Root and source author must finish the diagnosed source correction and independent review; this readback does not adjudicate the code fix.",
+          "Prepare a distinct reviewed recovery operation linked to the original stopped admission, preserving the same PR/head/base/approval if fresh reads still agree.",
+          "Freshen time-bounded policy and writer-hold evidence before the next admitted attempt; current hold stays in force until explicit operator release.",
+          "Run no merge or credential step until root has the complete reviewed recovery packet. Reconcile any changed ref, PR or approval rather than inferring unchanged state from this snapshot."
+        ],
+        "schema": "BARK_PR24_STOP_INDEPENDENT_STATE_READBACK_V1",
+        "verdict": "PASS_CURRENT_PR_AND_REFS_UNMERGED_UNCHANGED"
+      },
+      "sha256": "411248685b37dcdba106f8600893d7f307323ff9119c0112acacd5fb23040d23"
+    },
+    "original_stopped_operation_independent_review": {
+      "bytes": 7634,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-merge-preparation-20261108/stopped-execution-independent-review/REPORT.json",
+      "record": {
+        "actions": {
+          "credential_access": false,
+          "network": false,
+          "own_report_only": true,
+          "rerun": false,
+          "source_edit": false,
+          "state_mutation": false
+        },
+        "admission_observed": {
+          "admitted_utc": "2026-11-08T01:35:14.322822+00:00",
+          "owner_authorized_merge_and_prospective_hold": true,
+          "source_hashes_match_observed_source": true
+        },
+        "next_step": "Preserve this attempt unchanged. Independently review a source-only diagnostic/reconciliation candidate that names fixed policy phases and safe reason codes without relaxing any invariant; admit a later bounded read-only diagnosis separately before selecting an actual repair.",
+        "observed_utc": "2026-11-08T01:51:30.645530+00:00",
+        "operation_id": "pr24-reviewed-source-merge-20261108",
+        "phase_interpretation": {
+          "MERGED_COMMIT_is_not_proof_of_a_commit_read": true,
+          "cause": "The unchanged MergeClient.call uses MERGED_COMMIT as the fallback for any allowed GET whose path is absent from its original self.path map. All four added fixed ruleset paths fall into this fallback. A head commit read uses the named HEAD phase.",
+          "certain_boundary": "Preflight did not return; STARTED and merge PUT were not reached.",
+          "exact_assertion": "UNKNOWN: the failure record retains the exception class and generic phase but omits the safe condition code, path key, response projection and error message.",
+          "first_or_final_policy_refresh_unknown": true,
+          "not_established": [
+            "Which ruleset GET or invariant failed",
+            "That a pseudo merge commit was read",
+            "That initial PR/head/review/check reads were never reached",
+            "That updated_at representation caused the failure",
+            "That any policy boundary should be weakened"
+          ],
+          "why": "preflight invokes fresh_ref_fence both before the first PR read and after reviews, CI and open-PR reads. The saved label cannot identify which invocation reached the failed condition."
+        },
+        "pins": {
+          "HEAD-REF.json": {
+            "bytes": 475,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/HEAD-REF.json",
+            "sha256": "3f5703e4923ade9e88b09a1625ae719bceb4736b974dd2b9cb4eee0889f90a71"
+          },
+          "INTEGRATION-REF.json": {
+            "bytes": 458,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/INTEGRATION-REF.json",
+            "sha256": "81c519344a4de9a534ea6f767fbac69c4aef430bb3c016c9274e24e0e31b7912"
+          },
+          "MAIN-REF.json": {
+            "bytes": 339,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/MAIN-REF.json",
+            "sha256": "84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344"
+          },
+          "PR24.json": {
+            "bytes": 20190,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/PR24.json",
+            "sha256": "cf31c5676742fdb8c0cd257f69ce006434ea43263b47b8ebd73652668c5ad767"
+          },
+          "adapter": {
+            "bytes": 14210,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/ref_fence_adapter.py",
+            "sha256": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5"
+          },
+          "admission": {
+            "bytes": 1090,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json",
+            "sha256": "344cbfb937995645d469d0682c7d4c7edd95bec74b5edc9202033a3971b341fe"
+          },
+          "base": {
+            "bytes": 25670,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_merge.py",
+            "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+          },
+          "entry": {
+            "bytes": 8718,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/owner_entry.py",
+            "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f"
+          },
+          "failure": {
+            "bytes": 243,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json",
+            "sha256": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93"
+          },
+          "other_independent_report": {
+            "bytes": 4243,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/REPORT.json",
+            "sha256": "411248685b37dcdba106f8600893d7f307323ff9119c0112acacd5fb23040d23"
+          },
+          "root_remote": {
+            "bytes": 25064,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/ROOT-FRESH-REMOTE-READS.json",
+            "sha256": "9b4885124d9bb2c24cc3203c48eda109d3fc254a53149d9bf8f3385c1bed4f1b"
+          }
+        },
+        "protected_attempt_inventory": [
+          "pr24-reviewed-source-merge-20261108.ADMITTED.json",
+          "pr24-reviewed-source-merge-20261108.FAILURE.json"
+        ],
+        "remote_observation": {
+          "PR": 24,
+          "base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+          "limit": "Unchanged GitHub refs alone do not prove absence of an HTTP write; the saved client flag and source order supply the separate no-PUT evidence.",
+          "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+          "merged": false,
+          "source": "Fresh direct GitHub objects saved by root, independently parsed here; this reviewer made no network request. Separate saved independent readback agrees.",
+          "state": "open"
+        },
+        "saved_failure_exact": {
+          "V2_active": false,
+          "automatic_retry_allowed": false,
+          "credential_values_recorded": false,
+          "error_class": "ValueError",
+          "http_status": null,
+          "last_phase": "MERGED_COMMIT",
+          "merge_put_attempted": false,
+          "operation_id": "pr24-reviewed-source-merge-20261108"
+        },
+        "schema": "BARK_PR24_STOPPED_EXECUTION_INDEPENDENT_AUDIT_V1",
+        "scope_limits": [
+          "App authentication includes a separate credential-mint POST; merge_put_attempted=false does not mean zero HTTP POSTs of every kind. No authentication request count/body was examined.",
+          "No raw App ruleset response for the failing run or exception reason is preserved; prior sanitized App readback is not the failed run response.",
+          "The existing hold remains retained; expiration is not permission to restart writers.",
+          "No old-host shutdown, worker quiescence, successful merge, installer application, authority transfer or V2 activation is established."
+        ],
+        "source_order": [
+          "Owner phrase then exact ADMITTED marker, before hidden authentication.",
+          "App authentication then post-auth source/qualification reread; only then adapter.merge_once.",
+          "adapter.merge_once requires owner_authorized and writer_hold, completes preflight, rechecks writer_hold, writes STARTED, then calls one original synchronous merge PUT.",
+          "Base MergeClient sets write_attempted=True before any PUT I/O. Saved false therefore records no merge PUT attempt on this client.",
+          "No STARTED or PUT-RESULT or COMPLETE marker exists in this PR attempt directory."
+        ],
+        "verdict": "PASS_PREWRITE_STOP_CLASSIFICATION_EXACT_ASSERTION_UNRESOLVED"
+      },
+      "sha256": "2be2791a6b8c70eaad69e64196f64636cc72b9ce0e1458cd2fe91971702083d9"
+    }
+  },
+  "next_action": "Owner runs the fixed reviewed merge-pr24-recovery.command once, enters MERGE PR24 and the existing local App-key passphrase at the hidden prompt. Five protected records and current prekey validation are complete; the entry must freshly validate source/proof/hold, then perform the one separately qualified known-no-PUT recovery and verify its actual result. Preserve originals and stop on any error; do not replay old command.",
+  "original_operation": {
+    "exact_historical_failing_assertion": "UNKNOWN",
+    "known_merge_PUTs": 0,
+    "operation_id": "pr24-reviewed-source-merge-20261108",
+    "original_failed_response_captured": false,
+    "original_records_preserved": true,
+    "record": "evidence/PR24-PREWRITE-STOP-OBSERVATIONS-20261108.json"
+  },
+  "owner_entry_pending": true,
+  "permission_change": false,
+  "prepared_utc": "2026-11-08T02:15:12.813356+00:00",
+  "production_release": false,
+  "repository_last_observed": {
+    "PR": 24,
+    "check_ids": [
+      128587559256,
+      128587558985,
+      128587558830,
+      128587551809,
+      128587550813,
+      128587550684
+    ],
+    "draft": false,
+    "exact_head_approval": 5815929826,
+    "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+    "integration": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "merged": false,
+    "state": "open"
+  },
+  "repository_observation_utc": "2026-11-08T02:09:06.531578+00:00",
+  "requirement_status_changes": false,
+  "schema": "BARK_PR24_POLICY_DIAGNOSTIC_AND_R4_SOURCE_PREPARATION_V1",
+  "stage_changes": false,
+  "worker_dispatch": false
+}

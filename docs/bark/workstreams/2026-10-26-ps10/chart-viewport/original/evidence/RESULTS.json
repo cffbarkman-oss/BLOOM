@@ -1,0 +1,44 @@
+{
+  "status": "FAIL",
+  "startedUtc": "2026-10-26T18:26:32.014Z",
+  "appSha256": "471b63568cef8bfbf13c871c31a8c8d2c6610408a5a8b1b69a096b1b17fcaf9e",
+  "driverSha256": "e6eba61926d2cf20756a9a001367e498acc40e4ead75c61acfe36da7c30bc683",
+  "observations": {
+    "initial": {
+      "from": 1.4210854715202004e-14,
+      "to": 119
+    },
+    "zoomed": {
+      "from": 30.34500000000002,
+      "to": 88.655
+    },
+    "afterManualEmaToggle": {
+      "from": 1.4210854715202004e-14,
+      "to": 119
+    },
+    "zoomBeforeExplicitFit": {
+      "from": 17.850000000000023,
+      "to": 101.15
+    },
+    "afterExplicitFit": {
+      "from": 1.4210854715202004e-14,
+      "to": 119
+    },
+    "intervals": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "datasetCandlesUnchanged": true,
+    "sameIntervalWindowPreserved": false,
+    "explicitFitStillExpands": false
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "DELIBERATE_FIT_MUST_REMAIN_AVAILABLE",
+    "stack": "AssertionError [ERR_ASSERTION]: DELIBERATE_FIT_MUST_REMAIN_AVAILABLE\n    at file:///workspace/BARK-ps10-chart-viewport/phase-a/launchpad/overnight/chart-study/chart-viewport-repro.mjs:3:2243"
+  },
+  "finishedUtc": "2026-10-26T18:26:33.491Z",
+  "cleanup": "browser and loopback harness closed"
+}

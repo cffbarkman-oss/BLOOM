@@ -1,0 +1,39 @@
+{
+  "task": "PS04-P05_PS08_PURE_V2_CODEC",
+  "baseCommit": "a3e7174d60cd0f8d7ccbe08f3df6867df4b286df",
+  "observedAuthorStart": "2026-10-26T13:42:05Z",
+  "authorHardStop": "2026-10-26T14:01:34.186541Z",
+  "finalStop": "Reported separately to coordinator after freeze",
+  "newRuntimeIntegration": false,
+  "newStorageActionsOrNetwork": false,
+  "testCases": 13,
+  "unchangedSourceFilesVerified": 14,
+  "independentAcceptance": "PENDING",
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p04/ps08/NODE-RESULTS.txt",
+      "sha256": "2fcb6ee1e1dd768cdcbc154583f68566f707cae56956a25fdbb0f38c050564cb",
+      "bytes": 1485
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p04/ps08/README.md",
+      "sha256": "41f163c7621571064a7e2fdf837017eed1fe1a625b3e6c0ad36dc15e920b1b25",
+      "bytes": 5999
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p04/ps08/SOURCE-REUSE.json",
+      "sha256": "809a1956d58032b0424f058dbae253991525fdbf1b99ca5fb4aa4351c965ffb3",
+      "bytes": 3856
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+      "sha256": "9c7d08b9df8f287e7e0ea5705c33dd333b1cf596aaedc58d3b48b9bc60476e43",
+      "bytes": 3911
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.test.mjs",
+      "sha256": "6670058229ddfa9c79a6138ea09983010d3e4ee7e27f2b10b767ba5aee298646",
+      "bytes": 9628
+    }
+  ]
+}

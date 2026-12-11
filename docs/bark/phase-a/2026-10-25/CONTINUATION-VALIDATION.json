@@ -1,0 +1,336 @@
+{
+  "schema": 1,
+  "observed_at": "2026-10-25T21:58:17.386400+00:00",
+  "implementation_candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+  "coordinator_docs": "Working amendments over candidate; final commit pins these records",
+  "commands": [
+    {
+      "command": "node --test phase-a/launchpad/local/*.test.mjs",
+      "exit": 0,
+      "result": "23 passed; includes300 fee and50 recovery/property cases"
+    },
+    {
+      "command": "node phase-a/launchpad/local/verify.mjs",
+      "exit": 0,
+      "result": "19 historical source hashes,14 active hashes,current LP bindings,2 demos,13 cases pass; independent review pending"
+    },
+    {
+      "command": "python3 phase-a/launchpad/history/verify.py",
+      "exit": 0,
+      "result": "27 rules,37 sources,64 quotes,28 owner/proposal bindings,19 instances x18null fields;2 negative controls pass"
+    },
+    {
+      "command": "python3 phase-a/launchpad/research/collect_sources.py",
+      "exit": 0,
+      "result": "42 existing source samples verified; no capture/network/vendor execution"
+    },
+    {
+      "command": "python3 phase-a/launchpad/research/verify_evidence.py",
+      "exit": 0,
+      "result": "18 docs,4 policy files,6 tree inventories; source/interface conflicts retained"
+    },
+    {
+      "command": "python3 -m unittest discover -s phase-a/launchpad/research -p 'test_*.py' -v",
+      "exit": 0,
+      "result": "3 passed, including same-length mutation and path escape"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/routing/check_routing.py",
+      "exit": 0,
+      "result": "17 rejected negative cases; unchanged existing-context followup valid; fresh model selection blocked for unexpressible Ultrafast preservation"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/reuse/test_gates.py",
+      "exit": 0,
+      "result": "9 rejected negative cases incl wrong tool-task key, stale review, spend/permission and evidence drift"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/routing/test_grade_negative.py",
+      "exit": 0,
+      "result": "9 tampered model-trial receipts rejected"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/reuse/check_acceptance.py",
+      "exit": 0,
+      "result": "Registered significant-task reuse/tools/review/evidence checks pass; LP core not yet accepted"
+    },
+    {
+      "command": "python3 phase-a/evaluation/orchestration/test_guard.py",
+      "exit": 0,
+      "result": "24 passed including current-register state, real crash, partial write, CAS, stale candidate/source, cap and dependent progression"
+    },
+    {
+      "command": "python3 phase-a/evaluation/orchestration/demo.py",
+      "exit": 0,
+      "result": "Recorded actual-format disposable demo reproduced; simulated review not actual acceptance"
+    },
+    {
+      "command": "python3 phase-a/evaluation/orchestration/queue_guard.py ready --register docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+      "exit": 0,
+      "result": "Side-effect-free read succeeds; LP-A01 awaits independent review, unrelated completed tasks no longer stale palette-blocked"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/verify_hub.py",
+      "exit": 0,
+      "result": "Three original archives/manifests/extracted files,1053line attachment,1623messages/pre149/149/C/P/experiments and original clean checkout pass"
+    },
+    {
+      "command": "python3 phase-a/tools/handoff_check.py",
+      "exit": 0,
+      "result": "1094/237 manifested files;393 governance pairs;1270 mapped paths;231 restored sources and dirty status/diff exact"
+    },
+    {
+      "command": "python3 phase-a/tools/verify_sources.py",
+      "exit": 0,
+      "result": "1623 message hashes,5 exact-policy capsules,3 deterministic fixtures"
+    },
+    {
+      "command": "npm test (cwd phase-a)",
+      "exit": 0,
+      "result": "Existing strict TypeScript build and11 baseline tests including separate-process resume pass"
+    },
+    {
+      "command": "python3 scripts/check-static.py",
+      "exit": 0,
+      "result": "Historical reviewer hashes and7 historical HTML/PNG pairs preserved"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/preserved_slice.py",
+      "exit": 0,
+      "result": "Original operating bodies and13 reviewed browser/art/preview files unchanged; only intended checkpoint/dated amendment paths"
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0,
+      "result": "No whitespace errors in current authored working diff"
+    },
+    {
+      "command": "Local Markdown link checks in current README/result/external receipts",
+      "exit": 0,
+      "result": "27 paths resolve"
+    }
+  ],
+  "source_fingerprint": {
+    "phase-a/launchpad/local/CHECKS.json": "a4acaf2927e29ca47bafb6d03998099f0f967223b6a74d135639c328c6e77574",
+    "phase-a/launchpad/local/PROVENANCE.json": "063e25b160bec97bb0c230fb23a5ab3f614369440280360628842065353213e5",
+    "phase-a/evaluation/coordinator/routing/DRY-RUN-CHECKS.json": "0339d76bcaf1b19f57d630df450a993ed2d163ffd0a1a503d5a9c8df0c4ab7ff",
+    "phase-a/evaluation/coordinator/reuse/GATE-NEGATIVE-CHECKS.json": "cef8ab16f35baeedf805e64f7a0c8f41d750eb8a4ec7c490b77bdcd2fc091b70"
+  },
+  "review_status": "Current finite source/synthetic components independently accepted; actual holder/funding/settlement/production remains unqualified. Planning documents do not activate tasks.",
+  "production_rows": "100 unrun",
+  "qualification_suites": "16 unrun",
+  "coverage_cells": "280 unsampled",
+  "new_spend_usd": 0,
+  "engineering_days_observed": null,
+  "original_cap_engineering_days": 5,
+  "effective_model_effort_speed_cost": "unknown; no inferred zero costs or speed",
+  "pr_status_source": "GitHub connector read: PR5-9 open/draft/unmerged; gh GraphQL read returned403; Git push confirmed d5d0aa6",
+  "limits": "Commands verify bounded local synthetic behavior/source integrity only; no live protocol/security/financial/release qualification.",
+  "later_checks": [
+    {
+      "command": "python3 phase-a/evaluation/coordinator/reuse/test_gates.py",
+      "exit": 0,
+      "result": "State-independent premature-accept fixture corrected;9 negativecases pass and independent reviewer closed regression at8509"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/reuse/check_acceptance.py",
+      "exit": 0,
+      "result": "Matching candidate/task/evidence for5accepted significanttasks; LP-A02 gate record is separate proposednexttask"
+    },
+    {
+      "command": "validate_reuse.py LAUNCHPAD-UI.json + task/profile TOOL-CAPSULES binding",
+      "exit": 0,
+      "result": "26 exactGit sources and nativeforms/core/harness fit; no additionalpackages"
+    },
+    {
+      "command": "queue_guard apply claim LP-A02",
+      "exit": 0,
+      "result": "Rejected mismatched source first; registered d5source+capsule/CAS applied exactlyonce, epoch1; no externalexecution"
+    },
+    {
+      "command": "dispatch.py --interface followup --target night_orchard_colours --task-id LP-A02 ...",
+      "exit": 0,
+      "result": "Supported payload emitted then exact native followup accepted; no model/effort/speed fields"
+    }
+  ],
+  "checkpoint_2026_10_26": {
+    "observed_at_utc": "2026-10-26T01:02:38.349559+00:00",
+    "local_date": "2026-10-26 Europe/Stockholm",
+    "previous_published_content_checkpoint": "4211308393afe5195bc275f213d402e858d42f6c",
+    "commands": [
+      {
+        "command": "python3 phase-a/evaluation/coordinator/reuse/check_acceptance.py",
+        "exit": 0,
+        "stdout_sha256": "12364d5146136434daea33add90e969ea0cf45873e7e4f80d76697eea32bd93b"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/reuse/test_current_policy.py",
+        "exit": 0,
+        "stdout_sha256": "540fc270e9767d4ac076faf26f9ba237b2e8c7145e411b9334254550069bb932"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/check_dag.py",
+        "exit": 0,
+        "stdout_sha256": "1c8fbcd13ec34d863020035582d8f8ca08543d508a6792d10a3597b4bf458721"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/verify_hub.py",
+        "exit": 0,
+        "stdout_sha256": "4adc00db83dbef9d81178977a539d788c8804acb6d99f9c1865f7b08de828eaa"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/preserved_slice.py",
+        "exit": 0,
+        "stdout_sha256": "7211f701d1788d08ac667f6dba1de77687fa82543a40b359fba5ca2701d6cbfc"
+      },
+      {
+        "command": "python3 scripts/check-static.py",
+        "exit": 0,
+        "stdout_sha256": "0947d152b33a1bbf4ecffa07666ca5f93baef78ac21656f8121f2fdd8dacfc42"
+      },
+      {
+        "command": "python3 phase-a/launchpad/holder-comparison/check.py --cache-root phase-a/launchpad/holder-comparison/.objects --dbc-cache /workspace/BARK-launchpad-protocol-research/phase-a/launchpad/research/.objects/MeteoraAg__dynamic-bonding-curve",
+        "exit": 0,
+        "stdout_sha256": "04294b6182125f3403b00625c825e1d834146e2b85ced79c30729772c9c8d424"
+      },
+      {
+        "command": "python3 phase-a/launchpad/entitlement/check.py --verify --cache /workspace/BARK-launchpad-protocol-research/phase-a/launchpad/research/.objects/MeteoraAg__dynamic-bonding-curve",
+        "exit": 0,
+        "stdout_sha256": "298d8db7b0a75a662ee14d4e667e679bb45dbbc656ec83c7249324d60950a093"
+      },
+      {
+        "command": "git diff --exit-code cc052727516c853d2fd7beacb7e7062bae679930 -- phase-a/launchpad/entitlement docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md",
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "git diff --exit-code d8e28c5b4deca88d9e317fca6ff113417b461cda -- phase-a/launchpad/ui/previews",
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "git diff --check",
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "integration_tests_already_executed": {
+      "candidate": "cc052727516c853d2fd7beacb7e7062bae679930",
+      "integration": "6646dc4",
+      "supplied_tests_passed": 18,
+      "independent_groups": 7,
+      "adversarial_operations": 4000,
+      "results_sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882",
+      "source_scope": "supplied synthetic receipts only"
+    },
+    "documentation_checks": {
+      "local_links_verified": 79,
+      "broken_local_links": 0,
+      "former_Mac_reference_gap": "closed via full supplied text and reference page; original proposal hash unchanged",
+      "planning_CSVs": 6,
+      "data_rows": 0,
+      "manifest_receipts_verified": 5,
+      "production_values_kept_null": true,
+      "source_context_is_blanket_approval": false,
+      "draft_bloops_corrected_to_existing_Ruff": true,
+      "original_PROMPTS_receipt_contents_not_supplied": "Launch/qualification EVIDENCE.json are explicitly WORKING-generated from actual canonical checks, not claimed as transferred bytes"
+    },
+    "new_tasks_agents_exercises_hires_installs_financial_calls_or_stage_activation": false,
+    "original_cap_reset": false,
+    "engineering_days_consumed": null,
+    "effective_model_effort_speed_cost": "unobservable; no settings changes or new provider",
+    "source_model_reviews": "accepted for exact finite scopes; all live/deployed gates remain unrun"
+  },
+  "first_release_sequencing_documentation_checkpoint": {
+    "observed_at": "2026-10-26T01:46:45.967752+00:00",
+    "approval": "Option2 capable standalone release plus founding/cohort clarifications; planning only",
+    "canonical_assessment": "first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md",
+    "audit_G1_G2_G3": "RESOLVED_BY_EXPLICIT_OWNER_SEQUENCING_PACKAGE",
+    "engineering_queue": {
+      "nodes": 20,
+      "active": 0,
+      "ready": 0,
+      "blocked": 0,
+      "stop": "original authorized ready queue exhausted"
+    },
+    "guard_revision": 17,
+    "usage": "unknown; no cap reset or new allowance",
+    "commands": [
+      {
+        "command": "python3 phase-a/evaluation/coordinator/reuse/check_acceptance.py",
+        "exit": 0,
+        "result": "{\n  \"status\": \"passed\",\n  \"tasks\": [\n    {\n      \"id\": \"A02-EVAL\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"385aa483a3eabd56a00b4023e657081395e2aef9a3eb5a387a2ec9da79e0f5e5\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"ROUTING\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"b8b8d3abfeb7ec8b3bf209d9a21d1df67250f8a2975dfe9b8bc6656b429139ec\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"UI-WORKSPACE-STUDY\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"ad0a30f4e101c81c65f5ce6b8d552b4d59a3fa382bd066ab4d2756afe46d8be2\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"LP-A01\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"7fd6d86ac751331855f1c49cf84a636fa265658de23ff592f69ebe1108126790\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"QUEUE-GUARD\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"2960ccd4be52f28117a410b67f7484df1d6793c710292ac5605af8fd408c326c\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"LP-A02\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"028dc9a7ad97817c34c2f4633ada26534bfca08ca00d3888d9d35172c1a410d6\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"POLICY-APPLICABILITY\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"b8b8d3abfeb7ec8b3bf209d9a21d1df67250f8a2975dfe9b8bc6656b429139ec\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"LP-MIGRATION-MODEL\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"d28bee98f3b23f3ea8ef10b0a984aab3ab36cdb6a9e6336c4e039175578b9a06\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"LP-ENTITLEMENT-MODEL\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"dc628cb698a6333d4a6e9de3ba39289d466d9d2901a333256898c1cc204b6342\",\n      \"acceptance\": \"pinned review/evidence present\"\n    }\n  ],\n  \"limits\": \"Checks registered task receipts and source/evidence integrity. Cannot classify all possible code or prevent direct tool calls; coordinator and independent review enforce semantic scope.\"\n}"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/reuse/test_current_policy.py",
+        "exit": 0,
+        "result": "{\n  \"status\": \"passed\",\n  \"rejected\": [\n    \"stale_marketplace\",\n    \"store_near_term\",\n    \"trade_split\",\n    \"historical_capsule_tamper\",\n    \"effective_purpose\",\n    \"effective_LP02\",\n    \"coordinated_history_and_digest_rewrite\",\n    \"history_path_redirect\",\n    \"policy_symlink_escape\"\n  ],\n  \"scope\": \"Current cooperating dispatch/acceptance policy gate; no universal control over direct tool calls, historical permission or live execution\",\n  \"original_history_mutated\": false\n}"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/check_dag.py",
+        "exit": 0,
+        "result": "{\n  \"status\": \"passed\",\n  \"nodes\": 20,\n  \"acyclic\": true,\n  \"active_owners\": [],\n  \"ready\": [],\n  \"blocked\": [],\n  \"execution\": \"Read-only readiness report; no background automation, phase advancement or implicit authorization\"\n}"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/verify_hub.py",
+        "exit": 0,
+        "result": "{\n  \"status\": \"passed\",\n  \"reviewed_base\": \"01bb17c35157db3ecf5f5447fc977f98572bd710\",\n  \"hub\": \"/workspace/BARK\",\n  \"kind\": \"local_reference_hub_not_self_contained_backup\",\n  \"archives\": [\n    {\n      \"archive\": \"complete-plan.zip\",\n      \"sha256\": \"09b2a64af3dae5505373035fc3e37cafc7c05630f9ad06705285d27117a58fdb\",\n      \"manifest_sha256\": \"3a59a474603893a361eb3450b3e39e7ba1c638d25de48019b2fbd0be46a73298\",\n      \"extracted_files\": 667\n    },\n    {\n      \"archive\": \"decision-history-supplement.zip\",\n      \"sha256\": \"4c843fc38423b7e7184315597481753af40aa62ae476285d505032009bbc162a\",\n      \"manifest_sha256\": \"2d97b9fae6e625528ffdbf773664bab1b42b3f042f0e5e393d1b081d3e1061a4\",\n      \"extracted_files\": 1094\n    },\n    {\n      \"archive\": \"paused-mac-scaffold.zip\",\n      \"sha256\": \"a1a673e09b18403151520cbcfc297311dc86e08b4fc7a9ed17666a97fc21bfb4\",\n      \"manifest_sha256\": \"07c9f3b28af63a9c61208fe51867e6a1153a736bcbfa1a741130e42ab68a8c11\",\n      \"extracted_files\": 237\n    }\n  ],\n  \"owner_request\": {\n    \"lines\": 1053,\n    \"sha256\": \"d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43\",\n    \"semantic_review\": \"32 sections acknowledged in START-RECEIPT.json; hash checks do not re-review all history\"\n  },\n  \"messages\": 1623,\n  \"user_messages\": 607,\n  \"pre_149_user_messages\": 591,\n  \"historical_D01_D44\": \"accessible; original snapshot retained\",\n  \"149_C_P\": \"149 +11 C +31 P records accessible; exact current capsules remain rule-specific\",\n  \"current_owner_request_sha256\": \"5817b9a3cc6241d20f06c2e785312e5737bccdccd56c588e93da7a25ca9201eb\",\n  \"experiment_groups\": [\n    \"bloom-ai-experiment-extension-2026-10-23\",\n    \"bloom-execution-preflight-2026-10-21\",\n    \"bloom-model-evaluation-2026-10-21\",\n    \"bloom-model-evaluation-2026-10-21-reviewed\",\n    \"bloom-model-research-2026-10-21\",\n    \"bloom-remaining-checks-2026-10-21\",\n    \"bloom-service-evaluation-2026-10-21\"\n  ],\n  \"original_workspace\": \"unchanged head and clean status\",\n  \"mac_access\": \"not available; owner-reported snapshot only\",\n  \"limits\": \"Not a self-contained backup, database backup, production acceptance or blanket historical approval\"\n}"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/preserved_slice.py",
+        "exit": 0,
+        "result": "{\n  \"status\": \"passed\",\n  \"reviewed_base\": \"01bb17c35157db3ecf5f5447fc977f98572bd710\",\n  \"plan_base\": \"531557554966a3930994a5762107bfeeeb82c83b\",\n  \"intended_phase_a_and_operating_note_paths_only\": 603,\n  \"operating_instruction_original_bodies_preserved\": 2,\n  \"original_art_browser_source_and_preview_files_unchanged\": 13,\n  \"scope\": \"Preserves reviewed visual slice; kernel UTC fix, local mocks/evaluation, dated owner amendment/current pointer and operating links explicitly checked\"\n}"
+      },
+      {
+        "command": "python3 scripts/check-static.py",
+        "exit": 0,
+        "result": "Preserved documents, historical review hashes and seven HTML/PNG pairs verified.\nVisual correctness, accessibility, interaction and product decisions require separate review."
+      },
+      {
+        "command": "git diff --check",
+        "exit": 0,
+        "result": ""
+      },
+      {
+        "command": "git diff --exit-code cc052727516c853d2fd7beacb7e7062bae679930 -- phase-a/launchpad/entitlement docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md",
+        "exit": 0,
+        "result": ""
+      },
+      {
+        "command": "git diff --exit-code d8e28c5b4deca88d9e317fca6ff113417b461cda -- phase-a/launchpad/ui/previews",
+        "exit": 0,
+        "result": ""
+      }
+    ],
+    "planning_document_checks": {
+      "status": "passed",
+      "local_markdown_links": 122,
+      "json_files": 9,
+      "file_and_source_hashes": 61,
+      "current_manifest_receipts": [
+        "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/SOURCE-REMAP.json",
+        "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/SOURCE-REMAP.json",
+        "docs/bark/phase-a/2026-10-25/staffing/2026-10-26/SOURCE-REMAP.json",
+        "docs/bark/phase-a/2026-10-25/launch-communications/2026-10-26/EVIDENCE.json",
+        "docs/bark/phase-a/2026-10-25/proposals/protection-settlement-2026-10-26/EVIDENCE.json",
+        "docs/bark/phase-a/2026-10-25/first-release-audit/2026-10-26/EVIDENCE.json",
+        "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/VALIDATION.json"
+      ],
+      "empty_csv_registers": [
+        "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/findings.csv",
+        "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/observations.csv",
+        "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/findings.csv",
+        "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/action-log.csv",
+        "docs/bark/phase-a/2026-10-25/staffing/2026-10-26/cost-inputs.csv",
+        "docs/bark/phase-a/2026-10-25/staffing/2026-10-26/coverage-register.csv"
+      ],
+      "source_context_and_original_proposal_preserved": true,
+      "Ruffs_source_correction_present": true,
+      "hub_matches_canonical": true,
+      "limits": "Documentation/source integrity only; no sessions, qualification execution, production acceptance or stage activation"
+    },
+    "stage_or_qualification_implementation_activated": false,
+    "new_spending_or_financial_authority": false,
+    "finite_acceptance_is_production_acceptance": false
+  }
+}

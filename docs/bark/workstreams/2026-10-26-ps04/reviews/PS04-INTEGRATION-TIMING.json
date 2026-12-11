@@ -1,0 +1,12 @@
+{
+  "conservative_start_utc": "2026-10-26T13:14:23.687426+00:00",
+  "actual_first_tool_utc": "2026-10-26T13:14:50.361227+00:00",
+  "P02_component_stop_utc": "2026-10-26T13:20:59.179675+00:00",
+  "assembly_first_tool_utc": "2026-10-26T13:21:20Z",
+  "final_stop_utc": "2026-10-26T13:25:44.262700+00:00",
+  "conservative_elapsed_seconds": 680.575274,
+  "first_tool_to_stop_seconds": 653.901473,
+  "unchanged_hard_stop_utc": "2026-10-26T13:34:23.687426Z",
+  "stopped_early": true,
+  "successor_preparation": false
+}

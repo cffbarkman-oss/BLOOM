@@ -1,0 +1,112 @@
+{
+  "as_of": "2026-10-26",
+  "purpose": "Planning consolidation; amounts unknown, not zero",
+  "approved_coverage": "Option 2 hybrid",
+  "reserve_architecture": "Recommended dedicated Bark reserve plus replenishment; not newly approved",
+  "final_prices_approved": false,
+  "new_spending_authorized": false,
+  "hiring_authorized": false,
+  "stage_activated": false,
+  "planning_horizon": null,
+  "currency_basis": null,
+  "total_funding_requirement": null,
+  "additional_funding_requirement": null,
+  "rows": [
+    {
+      "id": "D",
+      "name": "Remaining delivery and qualification",
+      "amount": null,
+      "status": "unresolved monetary commitment",
+      "evidence_needed": "Complete first-release effort, review/fixes, compute and onboarding; exclude sunk or already-paid costs",
+      "evidence_responsibility": "WORKING supplies bounded delivery evidence; owner authorizes budget"
+    },
+    {
+      "id": "O",
+      "name": "Normal operations",
+      "amount": null,
+      "status": "unresolved monetary commitment",
+      "evidence_needed": "Qualified platform/service costs plus hybrid coverage, support, moderation, reconciliation and independent review over an explicit horizon",
+      "evidence_responsibility": "Technical cost evidence and later authorized matched coverage offers; owner funds"
+    },
+    {
+      "id": "W",
+      "name": "Setup and settlement working cash",
+      "amount": null,
+      "status": "unresolved monetary commitment",
+      "evidence_needed": "Actual payer, asset, account deposits, claims/conversion timing and recoverability; remove amounts counted in D/O",
+      "evidence_responsibility": "WORKING qualification and finance reconciliation"
+    },
+    {
+      "id": "R",
+      "name": "Additional compensation funding",
+      "amount": null,
+      "status": "unresolved monetary commitment",
+      "evidence_needed": "Distinct established/latent/routine/correlated exposures and accessible funding; reserve architecture remains recommended, not selected here",
+      "evidence_responsibility": "Exposure evidence plus finance/owner funding decision"
+    },
+    {
+      "id": "J",
+      "name": "Incremental incident response",
+      "amount": null,
+      "status": "unresolved monetary commitment",
+      "evidence_needed": "Excess callouts, specialist/review surge beyond funded O; no double-counted retainer hours",
+      "evidence_responsibility": "Coverage quotes and incident exposure evidence"
+    },
+    {
+      "id": "C",
+      "name": "Shortfall backing amounts already owed",
+      "amount": null,
+      "status": "unresolved monetary commitment",
+      "evidence_needed": "Reconcile creator, cashback, referral, restitution and other liabilities against assigned assets first",
+      "evidence_responsibility": "Finance reconciliation with qualified settlement evidence"
+    },
+    {
+      "id": "Q",
+      "name": "Other restricted funding",
+      "amount": null,
+      "status": "unresolved monetary commitment",
+      "evidence_needed": "Only actually applicable evidenced partner collateral/deposits/other required capital; do not assume applicability or zero",
+      "evidence_responsibility": "Responsible specialists supply applicability; owner approves"
+    },
+    {
+      "id": "A",
+      "name": "Accessible Bark funding",
+      "amount": null,
+      "status": "unresolved monetary commitment",
+      "evidence_needed": "Verified owned balances by asset/time/authority, allocated once to corresponding uses, net of unrelated restrictions",
+      "evidence_responsibility": "Owner and finance verification"
+    }
+  ],
+  "readiness": [
+    {
+      "id": "scope",
+      "status": "approved direction; completion not certified",
+      "evidence": "Approved sequence and unchanged feature/device/pilot acceptance"
+    },
+    {
+      "id": "mechanisms",
+      "status": "qualification directions selected; no fresh progress assertion",
+      "evidence": "WORKING concrete candidate, independent findings and closure"
+    },
+    {
+      "id": "economics",
+      "status": "provisional; not production tariff",
+      "evidence": "Qualified per-path collection, costs, exact entitlements and final approval"
+    },
+    {
+      "id": "coverage",
+      "status": "hybrid selected; people and funding unresolved",
+      "evidence": "Named primary/backup, calendars, skills, simultaneous response, independence and authorized readiness tests"
+    },
+    {
+      "id": "funding",
+      "status": "unverified",
+      "evidence": "Complete cost schedule, reserve decision/amount, funding source and accessible balances"
+    },
+    {
+      "id": "release",
+      "status": "not authorized by this package",
+      "evidence": "Full evidence-backed proposal with permissions and owner release approval"
+    }
+  ]
+}

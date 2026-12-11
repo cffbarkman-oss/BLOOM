@@ -1,0 +1,39 @@
+{
+  "schema": "PS04_P03_DOCUMENT_CHECK_V1",
+  "status": "PASS_DOCUMENTATION_ONLY",
+  "checked_at": "2026-10-26T12:44:38.905715+00:00",
+  "checks": [
+    {
+      "name": "precise-public-interface-comparison",
+      "status": "PASS_DOCUMENTATION_ONLY"
+    },
+    {
+      "name": "proof-limits-and-privacy-failure-contract",
+      "status": "PASS_DOCUMENTATION_ONLY"
+    },
+    {
+      "name": "narrow-future-code-boundary-not-implementation",
+      "status": "PASS_DOCUMENTATION_ONLY"
+    },
+    {
+      "name": "within-hard-stop",
+      "status": "PASS_DOCUMENTATION_ONLY"
+    },
+    {
+      "name": "exclusive-document-subtree",
+      "status": "PASS_DOCUMENTATION_ONLY"
+    },
+    {
+      "name": "no-browser-model-or-proof-rerun",
+      "status": "PASS_DOCUMENTATION_ONLY"
+    },
+    {
+      "name": "comparison-bytes-pinned",
+      "status": "PASS_DOCUMENTATION_ONLY"
+    }
+  ],
+  "sources_verified": 11,
+  "evidence_sha256": "a8fee4521ee7dccbb364797c96e5152a91d61f5b9e9fc1670c53ea54a1001f47",
+  "original_literal_check_failure": "VALIDATION-INITIAL-FAILURE.json",
+  "browser_model_or_security_tests_run": false
+}

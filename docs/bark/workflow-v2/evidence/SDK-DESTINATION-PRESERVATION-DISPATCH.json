@@ -1,0 +1,14 @@
+{
+  "status": "completed and independently verified",
+  "threadId": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+  "hostId": "durable",
+  "title": "Bark - SDK pilot continuation",
+  "owner_approval_message": "msg_01a1883b-07e8-7441-807e-55c1235512c7",
+  "request": "requests/SDK-DESTINATION-PRESERVATION-REQUEST.txt",
+  "request_sha256": "d71abb8c40b3de9e50beda99a4d323f8b138fbb84558505cd031dc59d5659468",
+  "target_preservation_turn": "01a1883b-8759-72a5-b216-8976551561b8",
+  "last_observation": "active/inProgress; not complete; no follow-up or retry sent",
+  "scope": "Preservation only; no SDK model inference, authentication repair, task replay or authority transfer",
+  "verified_export_commit": "629959bf7710d2f08ca64f46596b4ff872a6120d",
+  "verification": "SDK-DESTINATION-PRESERVATION-VERIFIED.json"
+}

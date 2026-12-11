@@ -1,0 +1,172 @@
+{
+  "status": "PASS_SOURCE_INTEGRITY_ONLY",
+  "stage": "before",
+  "planned_files": 5781,
+  "base_files": 5495,
+  "changes": 308,
+  "source_tree": "03fecfb2fe9e8abed18dbfcfcc2ec1077c39a574",
+  "base_tree": "4c361df8b637fe04b6f81df127cdf6e34028fc9b",
+  "external_manifest_sha256": "ab6bc2070ef21351be60e771661669c61a7f50c2c8276823006b5d5856ec920d",
+  "all_preimages_verified": true,
+  "all_planned_bytes_types_full_posix_modes_verified": true,
+  "generated": {
+    "phase-a/dist/kernel.d.ts": {
+      "mode": "100644",
+      "sha": "e59059dd6d07453a91292da04d412fa97e51b8f2",
+      "sha256": "3f586c57d1152af100148256e15cda0ea66e3b2d04cf592466744236fb8a492a",
+      "bytes": 3523,
+      "posix_mode": "0o644"
+    },
+    "phase-a/dist/kernel.js": {
+      "mode": "100644",
+      "sha": "72612f1e7d6ad036ace91926ea808feb5764c66d",
+      "sha256": "81aa14f44d304ec758ee2c9c84296e2d6977b02c1cee996a7f8631b691bca17b",
+      "bytes": 6209,
+      "posix_mode": "0o644"
+    },
+    "phase-a/dist/policies.d.ts": {
+      "mode": "100644",
+      "sha": "6b13e5d5441694b234032e664d3ff4318daaaff5",
+      "sha256": "86233937403f593ac28a9682df8b60442683b255fc3d77f81141728d4a715136",
+      "bytes": 12175,
+      "posix_mode": "0o644"
+    },
+    "phase-a/dist/policies.js": {
+      "mode": "100644",
+      "sha": "d3a14228808fe29fb7ca57ed9ae9e458e554614f",
+      "sha256": "b18e5fcf95fafbaca939bc35c802922ac69f52991858eb130348f344f090abce",
+      "bytes": 11994,
+      "posix_mode": "0o644"
+    }
+  },
+  "git_metadata": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/index": {
+      "sha256": "13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68",
+      "bytes": 788961,
+      "mode": 420,
+      "type": "file"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/HEAD": {
+      "sha256": "9c252d01336c6f52af6865dc535143b8afa6e3889acbd859be5aa93dee0319eb",
+      "bytes": 49,
+      "mode": 420,
+      "type": "file"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/worktrees/control/index": {
+      "sha256": "8ade68b29542862bc7bff1112d67cfe4c2a29fc7215fd06ea4a40573b56e6b76",
+      "bytes": 782479,
+      "mode": 420,
+      "type": "file"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/worktrees/control/HEAD": {
+      "sha256": "cabc8f9f5c3e0f10cabe18348c8697b17741ed2fc4d4124cdfb9af82e4da7056",
+      "bytes": 36,
+      "mode": 420,
+      "type": "file"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/worktrees/001/index": {
+      "sha256": "61485e0465ca346859c491b2565daa1335f850d3a7a259d6f8e1361771070127",
+      "bytes": 830811,
+      "mode": 420,
+      "type": "file"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/worktrees/001/HEAD": {
+      "sha256": "a4e84e83a9187f0cd2556d80b057e33a5d1ab95b61d03eb9ac4bf8206a26b4a7",
+      "bytes": 41,
+      "mode": 420,
+      "type": "file"
+    }
+  },
+  "worker_snapshots": {
+    "2484c04ebea5": {
+      "manifest": {
+        "sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+        "bytes": 1413493,
+        "mode": 420,
+        "type": "file"
+      },
+      "archive": {
+        "sha256": "e2b88e2996e56a9cd5d06e33b2004f6dd40adc5d8f3c0eb0d0a5bcc9929b692b",
+        "bytes": 96523510,
+        "mode": 420,
+        "type": "file"
+      },
+      "reconstructed_files": 5462,
+      "reconstruction_inventory_sha256": "182128090b46d1e06066c1fe7de5290b6e2bf66c1697effc35a5263d44db8864"
+    },
+    "c86b277a3287": {
+      "manifest": {
+        "sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+        "bytes": 1410757,
+        "mode": 420,
+        "type": "file"
+      },
+      "archive": {
+        "sha256": "bac22e8874b3339b798c5da8b8f1ea652fe251956b41084ce0e440a233d6737f",
+        "bytes": 96523092,
+        "mode": 420,
+        "type": "file"
+      },
+      "reconstructed_files": 5462,
+      "reconstruction_inventory_sha256": "dc122894ecf4a21ffac733bb264beefc12a61fc453279a66c5dd8872a51551be"
+    }
+  },
+  "live_worker_full_source_matches_corrected_submission": true,
+  "shared": {
+    "CURRENT-STATE.json": {
+      "sha256": "e5346baf4cfb02f25045814145e04a3866df7b23967f44e80fe7a43e586ff5ae",
+      "bytes": 17990,
+      "mode": 420,
+      "type": "file"
+    },
+    "AUTHORITY.md": {
+      "sha256": "15eee1a9a37660363c236941448e4fa7250685d2ab5f7e2e678945d8a8f11681",
+      "bytes": 4472,
+      "mode": 420,
+      "type": "file"
+    },
+    "TASK-PROTOCOL.md": {
+      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07",
+      "bytes": 8307,
+      "mode": 420,
+      "type": "file"
+    },
+    "REVIEW-PROTOCOL.md": {
+      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4",
+      "bytes": 3005,
+      "mode": 420,
+      "type": "file"
+    },
+    "tasks/CURRENT-TASK-EXPORT.json": {
+      "sha256": "c779e7bfe015b2a606cb299eb9a70ffc97d8a566cc82ea8f396ab3c2df6e290a",
+      "bytes": 15928,
+      "mode": 420,
+      "type": "file"
+    },
+    "tasks/TASK-001.json": {
+      "sha256": "247a76eb7e62422cdfe5b4bc78beaf015a34e0b9a95ac05fc77f60706e4e614c",
+      "bytes": 9834,
+      "mode": 420,
+      "type": "file"
+    }
+  },
+  "task_pins": {
+    "id": "001",
+    "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+    "implementor": "WORKING 1",
+    "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "specification": {
+      "path": "docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+      "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+      "version": "v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd"
+    },
+    "scope": [
+      "scripts/bark_scorecard.py",
+      "tests/test_bark_scorecard.py",
+      "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+    ],
+    "ownership_epoch": 1,
+    "assignment_revision": 3,
+    "last_review_sha256": "8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577"
+  }
+}

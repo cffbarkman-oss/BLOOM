@@ -1,0 +1,67 @@
+{
+  "schema": "BARK_ADDITIVE_RETARGET_REF_FENCE_DECISION_V1",
+  "status": "PREPARED_FOR_ROOT_INDEPENDENT_REVIEW_NOT_APPLIED",
+  "prepared_utc": "2026-11-08T00:40:06.564009+00:00",
+  "authorization_basis": "Existing owner standing authorization for necessary scoped Bark migration protections; actual UI action remains root-operated and subject to platform checks.",
+  "repository": "cffbarkman-oss/BLOOM",
+  "repository_id": 1400582760,
+  "operation": "Create exactly one additional temporary active branch ruleset",
+  "payload_file": "EXACT-RULESET-PAYLOAD.json",
+  "payload_sha256": "367a95fda70e1faba1ee14a5d24dd820f7bb9e6d1b642511fc02faa725b69a35",
+  "change": {
+    "include": [
+      "~ALL"
+    ],
+    "exclude": [
+      "refs/heads/workstreams/ps04-integration-2026-10-26"
+    ],
+    "rules": [
+      "update",
+      "deletion"
+    ],
+    "bypass_actors": []
+  },
+  "reason": "Existing global rule permits only CONTROL App to update refs but an old caller can still retarget PR metadata. Since merge PUT has no base CAS, make every other existing target immutable to CONTROL too; the exact integration target remains the sole mutable exception.",
+  "preserve_unchanged": {
+    "global_CONTROL_rule": 26770475,
+    "tag_freeze": 26773250,
+    "classic_main_rule": 84103803,
+    "classic_integration_rule": 85547333,
+    "Apps_credentials_repo_access": "All unchanged; no grant, revocation or account change."
+  },
+  "preconditions": [
+    "Independent review of this exact payload and retained before snapshots.",
+    "Fresh UI/API read confirms both existing rules and relevant classic protections unchanged.",
+    "No same-named ruleset already exists; if uncertain, read back rather than create duplicate.",
+    "Current merge/publisher source remains pinned and no competing authorized integration effect is admitted."
+  ],
+  "creation_and_readback_only": [
+    "Create the exact new rule once.",
+    "Read back its generated ID, active branch target, all/include pattern, sole exact integration exclusion, two rule types, and empty bypass list.",
+    "Confirm existing rules26770475/26773250 and classic protections remain unchanged.",
+    "No negative write probe, PR edit, commit, merge, branch deletion or activation is included in this creation step."
+  ],
+  "compatibility": [
+    "Existing publisher accepts only control/<operation> new branches and POST /git/refs; no update endpoint. Since new rule has no creation rule, initial source publication still works under existing App-only creation gate.",
+    "Published source branch repairs use a new operation/branch as current publisher already does. Existing control heads and history remain immutable.",
+    "Only intended integration ref can advance, and its existing review/CI/no-admin-bypass requirements still apply.",
+    "Main, historical and other control refs cannot advance even through CONTROL App while the new rule remains active.",
+    "Future branch cleanup or non-integration ref rollback is intentionally held and needs its own reviewed policy change."
+  ],
+  "recovery": [
+    "If create has ambiguous outcome, inspect rulesets by exact name/target/config before another attempt; do not duplicate or retry blindly.",
+    "If the rule is accepted with unexpected fields or breaks a reviewed operation, stop and preserve the actual rule ID/config/evidence.",
+    "Root may prepare a separately reviewed disable/delete of ONLY this new rule after reconciling effects. Never automatically relax it just to make a merge pass.",
+    "Keep both original rules and classic protections intact throughout rollback."
+  ],
+  "remaining_limits": [
+    "Readback validates configuration; actual enforcement is a separate qualification.",
+    "This does not resolve PR23 aggregate mergeable_state or weaken the clean predicate.",
+    "Repository administrators with rule-edit capability can change the rule; no claim of universal enforcement against admins.",
+    "Old-host processes and credentials remain unknown. This controls the known repository target risk without requiring lost-chat recovery."
+  ],
+  "source_policy_review": "POLICY-REVIEW.json",
+  "source_policy_review_sha256": "1465c7e57744633b1a3be8a2b43cb5af1780a0951d14de2c6fe8b6aaccc33a66",
+  "source_or_permission_change_performed": false,
+  "V2_active": false
+}

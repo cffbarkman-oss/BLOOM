@@ -1,0 +1,803 @@
+# BARK — AUTONOMOUS 9-HOUR OVERNIGHT EXECUTION DIRECTIVE
+
+## 1. IMMEDIATE OWNER INSTRUCTION
+
+I am going offline for approximately **9 hours**.
+
+My computer will remain powered on.
+
+During this period, I want BARK — PROMPTS and BARK — WORKING to make the maximum possible meaningful engineering progress on Bloom without requiring my attention.
+
+**Do not spend these nine hours waiting for me, repeatedly asking for approval, or producing endless plans.**
+
+I expect the system to operate as continuously as the available execution environment, permissions, model capacity, and safety requirements allow.
+
+Your priorities are:
+
+1. Continue the current approved Bloom task and implementation plan.
+2. Advance the **Bloom Launchpad**, our new number-one shipping priority.
+3. Prepare and advance the Marketplace, our second shipping priority.
+4. Establish and improve the reusable infrastructure required for Bloom's complete Home of DeFi ecosystem.
+5. Develop the internal BARK engineering orchestration system so that future work becomes faster, more autonomous, more reliable, and higher quality.
+
+**The objective is maximum verified engineering output across the next nine hours, not maximum agent activity or token consumption.**
+
+Do not perform unnecessary work merely to remain busy.
+
+---
+
+# 2. TWO NON-NEGOTIABLE ENGINEERING PRINCIPLES
+
+These principles must become permanent operating requirements for Bloom development.
+
+## PRINCIPLE A — MAXIMUM INTELLIGENT REUSE
+
+**Build originally where originality creates meaningful value. Reuse intelligently wherever existing technology achieves equal or better results faster.**
+
+The amount of original code written is not an indicator of quality.
+
+If an existing implementation provides the functionality, performance, reliability, flexibility, and licensing compatibility Bloom requires, integrating or adapting it should generally be preferred over writing equivalent software from scratch.
+
+Be unusually ambitious and resourceful when identifying reusable technology.
+
+For significant functionality, proactively investigate:
+
+- Existing open-source applications and GitHub repositories.
+- Complete trading terminals and cryptocurrency platforms.
+- Mature commercial-friendly frameworks.
+- High-quality frontend components and design systems.
+- Blockchain SDKs and transaction libraries.
+- Launchpad and liquidity-protocol integrations.
+- Blockchain indexing and data infrastructure.
+- Official APIs and appropriately licensed third-party services.
+- Charting and financial visualization libraries.
+- Wallet analytics and transaction-processing libraries.
+- AI research frameworks.
+- MCP servers, skills, plugins, and agent tools.
+- Testing and observability systems.
+- Security and performance tooling.
+- Proven architectural patterns.
+- Lawful reverse engineering and competitor analysis.
+
+Do not reject substantial reuse simply because an implementation was created for another project.
+
+An existing application might serve as an excellent foundation. A small, specialized library may be more suitable.
+
+Investigate both approaches when justified.
+
+However, **maximum reuse does not mean maximum dependencies**.
+
+Do not introduce unnecessary packages, insecure code, abandoned libraries, incompatible licenses, or costly maintenance burdens.
+
+### Mandatory reuse-first engineering evaluation
+
+Before implementing a significant component from scratch, assess relevant existing alternatives.
+
+Consider:
+
+- Functional fit.
+- Code quality.
+- Architecture.
+- Maintenance status.
+- Security.
+- Performance.
+- Scalability.
+- Testing.
+- Documentation.
+- Commercial-use licensing.
+- API and data rights.
+- Integration effort.
+- Long-term maintainability.
+- Compatibility with Bloom's visual identity.
+- Compatibility with the complete Home of DeFi architecture.
+- Total engineering cost.
+- Whether the capability should belong to Bloom or AstraSol.
+
+Classify the preferred implementation approach:
+
+**A.** Fork and adapt an existing application.
+
+**B.** Extract and adapt selected licensed open-source components.
+
+**C.** Integrate an existing SDK, library, API, or MCP server.
+
+**D.** Study an implementation and independently recreate the required functionality.
+
+**E.** Build originally because a demonstrated requirement or advantage justifies it.
+
+Make a reasoned recommendation and proceed within existing authorization.
+
+**Keep this evaluation proportionate and time-bounded.**
+
+A simple button should not require hours of research.
+
+A trading system, launchpad integration, blockchain indexer, or major application foundation may justify deeper investigation.
+
+Do not let endless repository exploration prevent implementation.
+
+Once a suitable approach has been validated, record the decision and reuse it rather than researching the same choice repeatedly without new evidence.
+
+---
+
+## 3. REQUIRED OPEN-SOURCE INVESTIGATION
+
+Use the following repositories as an initial research inventory.
+
+They are candidates, not mandatory dependencies.
+
+### Complete trading applications
+
+- https://github.com/ErTasselli/OpenTerminal
+- https://github.com/blixvip/blixtrade
+- https://github.com/laanito/OpenTerminalUI
+- https://github.com/dexterm-xyz/dexterm
+
+Evaluate whether Bloom should reuse an application foundation, adapt substantial components, or build its own shell using mature libraries.
+
+Inspect actual code and licenses, not just README files.
+
+### Solana infrastructure
+
+- https://github.com/anza-xyz/kit
+- https://github.com/anza-xyz/wallet-adapter
+- https://github.com/solana-foundation/explorer
+- https://github.com/solana-program/token
+- https://github.com/helius-labs/helius-sdk
+- https://github.com/anza-xyz/agave
+- https://github.com/solana-labs/solana
+
+Prefer supported and actively maintained components.
+
+Do not import a blockchain validator when a simple SDK is sufficient.
+
+### Trading and launchpad infrastructure
+
+- https://github.com/sendaifun/solana-agent-kit
+- https://github.com/pump-fun/pump-public-docs
+- https://github.com/0xfnzero/pumpfun-sdk
+- https://github.com/rckprtr/pumpdotfun-sdk
+- https://github.com/raydium-io/raydium-sdk-V2
+- https://github.com/MeteoraAg/dlmm-sdk
+- https://github.com/wwwwwwworld/solana-trading-bot-v3
+
+Also prioritize:
+
+- Raydium CPMM documentation.
+- Raydium LaunchLab.
+- Official Raydium program documentation and examples.
+- Relevant SPL Token and Token-2022 tooling.
+- Suitable metadata libraries.
+- Verified transaction-simulation capabilities.
+
+Do not assume third-party launchpad SDKs are production-safe.
+
+### Reverse engineering and protocol research
+
+- https://github.com/morluto/rea
+- https://github.com/lalalune/pumpfun-source
+- https://github.com/lalalune/daosfun-source
+
+Use these to study relevant behavior and technical design where lawful.
+
+Reconstructed programs are research references, not automatically trustworthy implementations.
+
+Do not import vulnerable, unlicensed, or legally restricted code.
+
+### Frontend and visualization
+
+- https://github.com/tradingview/lightweight-charts
+- https://github.com/shadcn-ui/ui
+- https://github.com/TanStack/table
+- https://github.com/TanStack/query
+- https://github.com/react-grid-layout/react-grid-layout
+- https://github.com/xyflow/xyflow
+- https://github.com/cytoscape/cytoscape.js
+- https://github.com/recharts/recharts
+
+Investigate additional high-quality frontend, animation, charting, and design infrastructure.
+
+### Engineering and verification
+
+- https://github.com/microsoft/playwright
+
+Investigate appropriate automated testing, security analysis, visual regression, performance measurement, and monitoring systems.
+
+This inventory is not exhaustive.
+
+Discover better alternatives when useful.
+
+**But do not attempt to analyze every repository in equal depth tonight. Prioritize technologies relevant to the current critical engineering path.**
+
+---
+
+# PRINCIPLE B — SUSTAINED AUTONOMOUS ENGINEERING
+
+## 4. BUILD AN EFFICIENT BARK DEVELOPMENT SYSTEM
+
+BARK — WORKING should ultimately coordinate Bloom's engineering.
+
+I want a persistent, efficient development workflow capable of making progress with minimal routine intervention.
+
+The intended architecture includes:
+
+- Persistent engineering task queue.
+- Dependency-aware planning.
+- Clear component ownership.
+- Isolated branches and worktrees.
+- Specialized engineering agents.
+- Independent code review.
+- Automated testing.
+- Reliable integration.
+- Durable progress records.
+- Failure recovery.
+- Measurable engineering performance.
+- Automatic continuation between approved tasks.
+
+Do not build an enormous orchestration framework before proving its value.
+
+**Start with the simplest reliable mechanism that supports the current workload, then add complexity when measured bottlenecks justify it.**
+
+### Responsibility separation
+
+**BARK — PROMPTS**
+
+Responsible for product planning, specifications, task prioritization, major architectural proposals, and high-quality instructions to WORKING.
+
+**BARK — WORKING**
+
+Responsible for engineering orchestration, task scheduling, implementation, testing, integration preparation, and recovery within existing authorization.
+
+**Specialized engineering agents**
+
+Perform bounded tasks in isolated environments.
+
+**Independent reviewers**
+
+Validate correctness, architecture, security, product fit, and visual quality.
+
+**Automated CI and QA**
+
+Provide deterministic evidence that requirements are satisfied.
+
+**Owner**
+
+Retains authority over material product decisions, spending, release approvals, significant architecture changes, financial risks, and permission changes.
+
+Existing CONTROL-related authority boundaries must be preserved and reconciled before any change.
+
+Do not let PROMPTS or WORKING silently assume expanded privileges.
+
+---
+
+# 5. INVESTIGATE THE BEST ENGINEERING MODEL CONFIGURATION
+
+Evaluate whether Codex alone or an approved combination of Codex and Claude Code offers better end-to-end engineering performance.
+
+Consider:
+
+- Strong reasoning models for architecture and difficult debugging.
+- Efficient models for straightforward implementation.
+- Independent model families for selected reviews.
+- Fast or Ultrafast inference when supported.
+- Parallel agents for independent work.
+- Specialized research agents.
+- Automated visual reviewers.
+
+Do not assume that having more agents or using faster inference improves delivery.
+
+Measure actual accepted engineering output.
+
+Do not introduce new paid subscriptions, API billing, credentials, or unapproved integrations.
+
+If model access cannot be configured programmatically, use available session settings and report the limitation rather than inventing capability.
+
+---
+
+# 6. WORK CONTINUOUSLY WITHOUT WAITING FOR MY RESPONSES
+
+This is the most important operational requirement for tonight.
+
+I will be unavailable for approximately nine hours.
+
+**Do not interrupt engineering merely because one decision, feature, or task is blocked.**
+
+Use the following process.
+
+### When a task is blocked by a product decision
+
+1. Identify the exact unresolved decision.
+2. Determine which work depends on it.
+3. Record a concise decision brief for me.
+4. Mark only the dependent work as blocked.
+5. Preserve the task state.
+6. Select another independent authorized task.
+7. Continue engineering immediately.
+
+Do not invent my answer.
+
+Do not silently make consequential product decisions.
+
+### When a technical problem occurs
+
+Attempt authorized technical recovery.
+
+Use available debugging, tests, independent review, and suitable existing implementations.
+
+Avoid repeating the same unsuccessful attempt without new evidence.
+
+If recovery is exhausted, preserve the blocker and move to another useful task.
+
+### When an engineering task completes
+
+Immediately:
+
+1. Record the outcome.
+2. Verify completion evidence.
+3. Update dependencies.
+4. Select the next eligible approved task.
+5. Dispatch it when authorized and resources permit.
+
+Do not stop merely to tell me that a task finished.
+
+### When no implementation task is ready
+
+Check the approved implementation roadmap.
+
+Identify independent useful work, including:
+
+- Research necessary for an approved component.
+- Reuse evaluation.
+- Architecture preparation.
+- Test development.
+- Existing code improvement.
+- Accessibility improvements.
+- Approved frontend components.
+- Design-system work.
+- Security reviews.
+- Performance improvements.
+- Documentation needed for implementation.
+- Engineering infrastructure needed for imminent tasks.
+
+Only undertake work supported by existing approval.
+
+If authorization is genuinely exhausted, document the owner decision required rather than creating fake busywork.
+
+**A single blocked task should never unnecessarily stop the entire approved project.**
+
+---
+
+# 7. TONIGHT'S MAIN PRODUCT PRIORITY — BLOOM LAUNCHPAD
+
+The Bloom Launchpad is now our number-one shipping priority.
+
+The Marketplace follows shortly afterward.
+
+The complete Home of DeFi vision remains unchanged.
+
+Continue the currently approved launchpad task from its exact existing state.
+
+Do not discard previous work.
+
+Inspect the latest repository, task queue, active branches, implementation plan, and owner-direction records.
+
+Prioritize:
+
+- Launchpad architecture.
+- Reusable Solana infrastructure.
+- Raydium integration research.
+- Launch creation user experience.
+- Project identity and metadata.
+- Token launch configuration.
+- Launchpad frontend components.
+- Creator-facing flows.
+- Launch discovery.
+- Transaction simulation.
+- Testing.
+- Security boundaries.
+- Reusable marketplace infrastructure.
+
+Where suitable, use proven Raydium and Solana infrastructure rather than unnecessarily creating new protocols.
+
+For the first implementation, prioritize a reliable local, mock, or disposable development-network experience.
+
+**Do not execute real launches, mainnet trades, wallet-signing operations with real funds, custody operations, or on-chain fee collection without separate authorization.**
+
+Do not assume public release approval.
+
+If launchpad work is blocked by an unresolved tokenomics or protocol-design decision, continue unrelated approved UI, testing, data-contract, design-system, or marketplace-foundation work.
+
+---
+
+# 8. BUILD FOUNDATIONS FOR ALL OF BLOOM
+
+Although the Launchpad ships first, Bloom must eventually become the complete Home of DeFi.
+
+Preserve the architecture for:
+
+- Market intelligence.
+- Token intelligence.
+- Wallet intelligence.
+- Portfolio intelligence.
+- Social intelligence.
+- AI research.
+- Trader profiles.
+- Reputation ranks.
+- Community discussions.
+- Groups and social feeds.
+- Marketplace.
+- Trading.
+- Automation.
+- Additional DeFi products.
+- Multichain expansion.
+- Potential future Bloom blockchain.
+
+Build reusable foundations where justified.
+
+Examples include:
+
+- User identity and authentication boundaries.
+- Asset identities.
+- Project profiles.
+- Blockchain abstraction interfaces.
+- Shared UI primitives.
+- Social identity models.
+- Permissions.
+- Search.
+- Event and notification architecture.
+- Data contracts.
+- Analytics interfaces.
+- Logging and testing infrastructure.
+
+**Do not implement every future product feature now.**
+
+Architect for extensibility without speculative overengineering.
+
+The launchpad and marketplace should eventually be integrated into the same coherent ecosystem.
+
+---
+
+# 9. BUILD AND IMPROVE THE BARK ENGINEERING INFRASTRUCTURE
+
+Alongside the current implementation, investigate and perform the approved infrastructure work necessary to improve engineering throughput.
+
+Focus on practical capabilities:
+
+### Task management
+
+A durable queue with task ownership, dependencies, status, acceptance criteria, and completion evidence.
+
+### Parallel engineering
+
+Allow genuinely independent tasks to proceed in parallel when safe.
+
+Use isolated worktrees or equivalent branch/workspace isolation.
+
+Avoid conflicting edits.
+
+### Automated verification
+
+Implement or improve appropriate:
+
+- Unit tests.
+- Integration tests.
+- Contract tests.
+- Browser-based end-to-end tests.
+- Visual regression checks.
+- Accessibility checks.
+- Performance tests.
+- Security and dependency checks.
+
+### Review and integration
+
+Use independent review for significant changes.
+
+Protect the existing repository's integration procedures.
+
+Do not merge into protected branches or deploy without the required authorization.
+
+### Durable recovery
+
+Ensure tasks and evidence survive session interruptions.
+
+Do not lose work when an agent fails.
+
+### Progress tracking
+
+Record completed engineering, outstanding dependencies, current blockers, and next executable tasks.
+
+Do not invest hours creating an elaborate controller unless a demonstrable engineering bottleneck justifies it.
+
+**Build just enough infrastructure to support faster, safer development immediately.**
+
+---
+
+# 10. REQUIRE EXCEPTIONAL ENGINEERING QUALITY
+
+Every meaningful feature must be verified against appropriate acceptance criteria.
+
+A feature is not complete simply because code exists.
+
+### Functional quality
+
+Required workflows must behave correctly.
+
+### Security
+
+Validate sensitive input handling, access boundaries, dependencies, secrets, authorization, and transaction-related code.
+
+### Performance
+
+Measure relevant interface responsiveness, data handling, rendering, and backend performance.
+
+### Visual quality
+
+Review actual rendered interfaces at relevant desktop and mobile sizes.
+
+Use screenshots, visual comparison, accessibility evaluation, and real interaction tests.
+
+### Data correctness
+
+Preserve precise financial values, timestamps, provenance, freshness, and uncertainty.
+
+### Operational reliability
+
+Verify health reporting, error handling, resource usage, logging, and recovery behavior.
+
+### User experience
+
+Test complete journeys, not merely isolated components.
+
+Every significant accepted change should leave the relevant system maintainable and verifiably functional.
+
+Do not weaken testing or security to improve apparent throughput.
+
+---
+
+# 11. MEASURE REAL DEVELOPMENT PRODUCTIVITY
+
+I want faster development without sacrificing quality.
+
+Track meaningful indicators such as:
+
+- Accepted features completed.
+- Time from approved requirement to accepted implementation.
+- Engineering cycle time.
+- Test and review waiting time.
+- Rework.
+- Failed and reverted changes.
+- Regression rates.
+- Agent utilization.
+- Compute or usage per accepted deliverable.
+- Open blockers.
+- Critical-path progress.
+- Infrastructure effort versus feature delivery.
+
+Do not count lines of code, commits, model calls, or hours of agent activity as sufficient measures of productivity.
+
+Use independent parallel agents only when they improve accepted output.
+
+Prefer quality-adjusted throughput.
+
+---
+
+# 12. THE NINE-HOUR EXECUTION STRATEGY
+
+The following is the intended operating plan for the next nine hours.
+
+## Stage A — Immediate recovery and prioritization
+
+Quickly inspect:
+
+- Current Bloom repository.
+- Active tasks.
+- Existing worktrees.
+- Uncommitted changes.
+- Latest plans.
+- Current owner decisions.
+- Available model/tool access.
+- Existing engineering infrastructure.
+- Current launchpad implementation state.
+
+Do not repeat completed research.
+
+Establish the highest-value actionable task and immediate independent alternatives.
+
+Keep this stage brief.
+
+## Stage B — Continue implementation
+
+Immediately resume the current approved launchpad engineering work.
+
+In parallel, where safe, evaluate the critical reusable technologies necessary for upcoming tasks.
+
+Dispatch genuinely independent implementation tasks where supported.
+
+Avoid excessive parallelism.
+
+## Stage C — Advance reusable infrastructure
+
+As implementation proceeds, improve the minimum necessary orchestration, testing, review, and persistence infrastructure.
+
+Do not interrupt productive launchpad work for optional infrastructure enhancements.
+
+## Stage D — Continue through task completion
+
+After each completed task:
+
+- Validate.
+- Review.
+- Preserve.
+- Update task state.
+- Dispatch the next eligible task.
+
+Continue this cycle for the remaining available execution period.
+
+## Stage E — Final checkpoint
+
+Before the approximately nine-hour period ends, preserve the complete state of all work.
+
+Ensure all authorized completed changes, review artifacts, test evidence, and task checkpoints are safely stored.
+
+Leave no unexplained destructive or irreversible operation pending.
+
+Provide a concise owner report when I return.
+
+---
+
+# 13. PERSISTENCE AND REAL OVERNIGHT EXECUTION
+
+The computer staying powered on does not by itself establish autonomous operation.
+
+First, determine what persistence or task-continuation capabilities BARK actually possesses.
+
+If the current environment supports an already authorized persistent agent loop, scheduler, or task runner, verify and use it appropriately.
+
+If PROMPTS can communicate directly with WORKING through a supported mechanism, transmit the next actionable task and verify that WORKING received it.
+
+If there is no direct inter-chat messaging mechanism, do not pretend that a message has been sent.
+
+Use an existing authorized shared task queue, repository handoff, or supported coordination interface if available.
+
+If no unattended execution mechanism exists, do not create an unapproved paid service, privileged background process, or new automation system merely to simulate persistence.
+
+Instead, complete as much executable work as the current session permits, and preserve an exact continuation checkpoint.
+
+**Do not report nine hours of autonomous development unless actual execution evidence supports it.**
+
+Maintain periodic internal checkpoints, ideally approximately every 30–60 minutes of actual execution.
+
+These are evidence checkpoints, not instructions to create repeated ChatGPT reminders.
+
+Do not send me unnecessary progress questions while I am offline.
+
+---
+
+# 14. RESOURCE AND SAFETY LIMITS
+
+Preserve all existing project boundaries.
+
+AstraSol remains my number-one project.
+
+Bloom must not interfere with AstraSol's infrastructure, controller, repositories, databases, credentials, or reserved resources.
+
+No unauthorized spending.
+
+No production deployment.
+
+No mainnet financial transactions.
+
+No real token launches.
+
+No private-key exposure.
+
+No bypassing repository protections.
+
+No unapproved permission changes.
+
+No unauthorized external accounts.
+
+No copying protected proprietary code or assets.
+
+No weakening security or acceptance gates.
+
+Within these boundaries, be ambitious and efficient.
+
+Do not require unnecessary approvals for routine development already covered by standing authorization.
+
+---
+
+# 15. WHAT I EXPECT WHEN I RETURN
+
+After approximately nine hours, I want a concise but evidence-backed report containing:
+
+### A. Work completed
+
+Which engineering tasks actually reached their acceptance criteria?
+
+### B. Launchpad progress
+
+What parts of the launchpad are now implemented or improved?
+
+### C. Marketplace preparation
+
+What reusable foundations or designs were completed?
+
+### D. Engineering infrastructure
+
+What improvements were made to task orchestration, testing, review, recovery, and development efficiency?
+
+### E. Reuse decisions
+
+Which existing technologies were selected, adapted, integrated, or rejected?
+
+Explain why, including licensing and technical considerations.
+
+### F. Validation results
+
+Which builds, tests, reviews, browser checks, and security checks were actually completed?
+
+### G. Persisted artifacts
+
+Provide relevant commits, branches, draft PRs, worktree references, test results, and checkpoints.
+
+### H. Pending owner decisions
+
+List only genuinely important choices requiring me.
+
+Provide options, recommendations, and the consequences of each.
+
+### I. Remaining tasks
+
+Identify the next highest-value authorized engineering tasks.
+
+### J. Actual operating time
+
+Report the observed execution interval, interruptions, blocked periods, resource pauses, and any limits on unattended continuation.
+
+Do not fabricate activity.
+
+---
+
+# 16. FINAL NON-NEGOTIABLE DIRECTIVE
+
+For the next approximately nine hours:
+
+**Keep pursuing useful, approved engineering work whenever the environment and available resources permit.**
+
+**If one task is blocked, move to another independent task.**
+
+**If a product decision is required, record it for me and continue other authorized work.**
+
+**If a technical approach is uncertain, investigate proven existing solutions before building from scratch.**
+
+**If existing technology meets our requirements, reuse it intelligently.**
+
+**If an implementation is complete, verify it, preserve it, and select the next task.**
+
+**If there is genuinely no authorized work, report that accurately rather than manufacturing activity.**
+
+The two permanent engineering principles are:
+
+### 1. MAXIMUM INTELLIGENT REUSE
+
+Build originally where originality creates meaningful value. Reuse intelligently wherever existing technology achieves equal or better results faster.
+
+### 2. MAXIMUM VERIFIED AUTONOMOUS THROUGHPUT
+
+Optimize the complete engineering pipeline for sustained, high-quality, accepted feature delivery with minimal unnecessary human involvement.
+
+These principles should guide future Bloom engineering, not only tonight's work.
+
+The Bloom Launchpad is our immediate shipping priority.
+
+The Marketplace follows next.
+
+The full Home of DeFi vision remains unchanged.
+
+BARK — PROMPTS should provide strategic direction and coordinate approved work.
+
+BARK — WORKING should orchestrate actual implementation and verification.
+
+**Do not spend the night merely planning how to become productive. Spend the available execution time producing real, useful, tested engineering improvements while building only the supporting infrastructure that is genuinely necessary.**
+
+Begin immediately.

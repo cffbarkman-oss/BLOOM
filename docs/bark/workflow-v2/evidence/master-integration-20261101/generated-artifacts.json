@@ -1,0 +1,31 @@
+{
+  "root": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101/phase-a/dist",
+  "source_publication_excluded": true,
+  "files": [
+    {
+      "path": "phase-a/dist/kernel.d.ts",
+      "bytes": 3523,
+      "mode": "0o644",
+      "sha256": "3f586c57d1152af100148256e15cda0ea66e3b2d04cf592466744236fb8a492a"
+    },
+    {
+      "path": "phase-a/dist/kernel.js",
+      "bytes": 6209,
+      "mode": "0o644",
+      "sha256": "81aa14f44d304ec758ee2c9c84296e2d6977b02c1cee996a7f8631b691bca17b"
+    },
+    {
+      "path": "phase-a/dist/policies.d.ts",
+      "bytes": 12175,
+      "mode": "0o644",
+      "sha256": "86233937403f593ac28a9682df8b60442683b255fc3d77f81141728d4a715136"
+    },
+    {
+      "path": "phase-a/dist/policies.js",
+      "bytes": 11994,
+      "mode": "0o644",
+      "sha256": "b18e5fcf95fafbaca939bc35c802922ac69f52991858eb130348f344f090abce"
+    }
+  ],
+  "public_runtime_created": false
+}

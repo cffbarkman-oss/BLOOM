@@ -1,0 +1,20 @@
+{
+  "scope": "Actual current UI source gap; existing validation/last-valid preview/export gate remain correct",
+  "rows": [
+    {
+      "path": "curve",
+      "error": "APPEARANCE_ROADMAP_LIMIT · Last valid preview remains visible; export is blocked.",
+      "ariaInvalid": null,
+      "describedBy": null,
+      "exportDisabled": true
+    },
+    {
+      "path": "direct",
+      "error": "APPEARANCE_ROADMAP_LIMIT · Last valid preview remains visible; export is blocked.",
+      "ariaInvalid": null,
+      "describedBy": null,
+      "exportDisabled": true
+    }
+  ],
+  "cleanup": true
+}

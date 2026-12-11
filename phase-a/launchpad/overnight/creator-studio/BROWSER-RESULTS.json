@@ -1,0 +1,42 @@
+{
+  "status": "IMPLEMENTER_CHECKS_PASSED_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "preview/export schema rejects economic injection; no publication endpoint; token/origin controls",
+    "literal text rendering and appearance edits cannot change economic/permission context",
+    "safe art/layout presets do not introduce assets or mechanics",
+    "all optional sections can hide while all material disclosures remain fixed and visible",
+    "keyboard section reordering changes safe content order only",
+    "invalid links block export and retain last valid preview; safe links do not navigate",
+    "undo restores appearance without changing original context",
+    "late preview response cannot replace newer accepted appearance or source context",
+    "delayed reset cannot overwrite newer accepted form/preview state",
+    "rejected reset is contained and preserves last valid appearance/context",
+    "direct funding remains separate; exported JSON is appearance only, not a launch plan",
+    "editor controls and mandatory disclosure region expose accessible names",
+    "desktop/mobile preview, neutral palette, local-only requests and no uncaught/CSP errors"
+  ],
+  "shots": [
+    {
+      "file": "previews/desktop.png",
+      "width": 1440,
+      "height": 1050,
+      "greenPixels": 0,
+      "sha256": "a96e37bb2e3ce364951fe18712b42d6547497a673f4304604cf110399b620151"
+    },
+    {
+      "file": "previews/mobile.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "fe909cc43202ab3e7abe4dc0b3c853a03c8ab20872d65ca70e2d7f0a8420af7e"
+    }
+  ],
+  "sourceEconomicDigest": "2366b6dace7d37836aecf96c2bd7da02accd147f48e8c32e970a088bd09952e2",
+  "sourcePermissionDigest": "51e60aa12d2824b1f9944f4009a3d312e7f3806b5ee531511b4fcb18e4bdd1db",
+  "externalRequests": 0,
+  "exceptions": 0,
+  "materialDisclosures": 5,
+  "financialMutationsOrPublication": false,
+  "nativeDevices": "NOT_RUN",
+  "cleanup": "temporary browser/profile and loopback server closed in finally"
+}

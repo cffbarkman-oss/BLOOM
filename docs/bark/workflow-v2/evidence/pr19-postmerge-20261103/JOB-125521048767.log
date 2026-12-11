@@ -1,0 +1,468 @@
+﻿2026-11-02T20:08:25.0014885Z Current runner version: '2.338.2'
+2026-11-02T20:08:25.0052023Z ##[group]Runner Image Provisioner
+2026-11-02T20:08:25.0053468Z Hosted Compute Agent
+2026-11-02T20:08:25.0054493Z Version: 20261021.618
+2026-11-02T20:08:25.0055981Z Commit: 21505ad2541d5be6135ed84fc33697146cf75b8e
+2026-11-02T20:08:25.0057448Z Build Date: 2026-10-21T00:45:21Z
+2026-11-02T20:08:25.0058626Z Worker ID: {a6ef3d3f-2764-427a-9d78-ed0d2bbc9bf0}
+2026-11-02T20:08:25.0059903Z Region: eastus
+2026-11-02T20:08:25.0061031Z Cloud: Azure
+2026-11-02T20:08:25.0062057Z ##[endgroup]
+2026-11-02T20:08:25.0064499Z ##[group]Operating System
+2026-11-02T20:08:25.0065810Z Ubuntu
+2026-11-02T20:08:25.0066795Z 24.04.5
+2026-11-02T20:08:25.0067713Z LTS
+2026-11-02T20:08:25.0068646Z ##[endgroup]
+2026-11-02T20:08:25.0069731Z ##[group]Runner Image
+2026-11-02T20:08:25.0070780Z Image: ubuntu-24.04
+2026-11-02T20:08:25.0071902Z Version: 20261025.353.1
+2026-11-02T20:08:25.0074075Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261025.353/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-02T20:08:25.0077315Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261025.353
+2026-11-02T20:08:25.0079052Z ##[endgroup]
+2026-11-02T20:08:25.0081085Z ##[group]GITHUB_TOKEN Permissions
+2026-11-02T20:08:25.0083932Z Contents: read
+2026-11-02T20:08:25.0085003Z Metadata: read
+2026-11-02T20:08:25.0086207Z ##[endgroup]
+2026-11-02T20:08:25.0089275Z Secret source: Actions
+2026-11-02T20:08:25.0090856Z Cache mode: write
+2026-11-02T20:08:25.0092077Z Prepare workflow directory
+2026-11-02T20:08:25.0569642Z Prepare all required actions
+2026-11-02T20:08:25.0639630Z Getting action download info
+2026-11-02T20:08:25.2677710Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-11-02T20:08:25.4913663Z Complete job name: Bark workflow contract and handoff
+2026-11-02T20:08:25.5869344Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-11-02T20:08:25.5870485Z with:
+2026-11-02T20:08:25.5870962Z   persist-credentials: false
+2026-11-02T20:08:25.5871502Z   fetch-depth: 0
+2026-11-02T20:08:25.5871996Z   repository: cffbarkman-oss/BLOOM
+2026-11-02T20:08:25.5876476Z   token: ***
+2026-11-02T20:08:25.5876943Z   ssh-strict: true
+2026-11-02T20:08:25.5877406Z   ssh-user: git
+2026-11-02T20:08:25.5877855Z   clean: true
+2026-11-02T20:08:25.5878326Z   sparse-checkout-cone-mode: true
+2026-11-02T20:08:25.5878913Z   fetch-tags: false
+2026-11-02T20:08:25.5879384Z   show-progress: true
+2026-11-02T20:08:25.5879845Z   lfs: false
+2026-11-02T20:08:25.5880275Z   submodules: false
+2026-11-02T20:08:25.5880742Z   set-safe-directory: true
+2026-11-02T20:08:25.5881528Z ##[endgroup]
+2026-11-02T20:08:25.9497766Z Syncing repository: cffbarkman-oss/BLOOM
+2026-11-02T20:08:25.9501471Z ##[group]Getting Git version info
+2026-11-02T20:08:25.9505764Z Working directory is '/home/runner/work/BLOOM/BLOOM'
+2026-11-02T20:08:25.9507911Z [command]/usr/bin/git version
+2026-11-02T20:08:26.1213823Z git version 2.56.0
+2026-11-02T20:08:26.1277707Z ##[endgroup]
+2026-11-02T20:08:26.1284779Z Temporarily overriding HOME='/home/runner/work/_temp/7bf101cc-0f9e-4896-8248-8b45cf66960e' before making global git config changes
+2026-11-02T20:08:26.1287781Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-02T20:08:26.1289897Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/BLOOM/BLOOM
+2026-11-02T20:08:26.1292901Z Deleting the contents of '/home/runner/work/BLOOM/BLOOM'
+2026-11-02T20:08:26.1294881Z ##[group]Initializing the repository
+2026-11-02T20:08:26.1296681Z [command]/usr/bin/git init /home/runner/work/BLOOM/BLOOM
+2026-11-02T20:08:26.1298607Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-02T20:08:26.1300859Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-02T20:08:26.1302979Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-02T20:08:26.1306140Z hint: call:
+2026-11-02T20:08:26.1307147Z hint:
+2026-11-02T20:08:26.1308312Z hint: 	git config --global init.defaultBranch <name>
+2026-11-02T20:08:26.1309687Z hint:
+2026-11-02T20:08:26.1311072Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-02T20:08:26.1312960Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-02T20:08:26.1314463Z hint:
+2026-11-02T20:08:26.1325777Z hint: 	git branch -m <name>
+2026-11-02T20:08:26.1327079Z hint:
+2026-11-02T20:08:26.1328547Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-02T20:08:26.1330692Z Initialized empty Git repository in /home/runner/work/BLOOM/BLOOM/.git/
+2026-11-02T20:08:26.1334115Z [command]/usr/bin/git remote add origin https://github.com/cffbarkman-oss/BLOOM
+2026-11-02T20:08:26.1339084Z ##[endgroup]
+2026-11-02T20:08:26.1341049Z ##[group]Disabling automatic garbage collection
+2026-11-02T20:08:26.1342571Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-02T20:08:26.1346124Z ##[endgroup]
+2026-11-02T20:08:26.1347808Z ##[group]Setting up auth
+2026-11-02T20:08:26.1349381Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-02T20:08:26.1353887Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-02T20:08:26.1533329Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-02T20:08:26.1537883Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-02T20:08:26.1944944Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-02T20:08:26.1948156Z ##[endgroup]
+2026-11-02T20:08:26.1949575Z ##[group]Fetching the repository
+2026-11-02T20:08:26.1951857Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-11-02T20:08:32.3080106Z From https://github.com/cffbarkman-oss/BLOOM
+2026-11-02T20:08:32.3095437Z  * [new branch]        claude/cp-c02-g2-candidate03 -> origin/claude/cp-c02-g2-candidate03
+2026-11-02T20:08:32.3097007Z  * [new branch]        claude/cp-c03-clock-review -> origin/claude/cp-c03-clock-review
+2026-11-02T20:08:32.3098511Z  * [new branch]        codex/static-workflow-checks -> origin/codex/static-workflow-checks
+2026-11-02T20:08:32.3101534Z  * [new branch]        control/control-authentication-recovery-20261031 -> origin/control/control-authentication-recovery-20261031
+2026-11-02T20:08:32.3103528Z  * [new branch]        control/task-001-publication-recovery-20261102 -> origin/control/task-001-publication-recovery-20261102
+2026-11-02T20:08:32.3105553Z  * [new branch]        docs/ae-pilot-approval-2026-10-26 -> origin/docs/ae-pilot-approval-2026-10-26
+2026-11-02T20:08:32.3107326Z  * [new branch]        docs/bark-production-strategy-2026-10-25 -> origin/docs/bark-production-strategy-2026-10-25
+2026-11-02T20:08:32.3108934Z  * [new branch]        docs/bloom-build-baseline-2026-10-23 -> origin/docs/bloom-build-baseline-2026-10-23
+2026-11-02T20:08:32.3110422Z  * [new branch]        docs/bloom-owner-direction-2026-10-19 -> origin/docs/bloom-owner-direction-2026-10-19
+2026-11-02T20:08:32.3111889Z  * [new branch]        docs/bloom-project-recovery-2026-10-19 -> origin/docs/bloom-project-recovery-2026-10-19
+2026-11-02T20:08:32.3113742Z  * [new branch]        docs/cp-c04-handoff-2026-10-27 -> origin/docs/cp-c04-handoff-2026-10-27
+2026-11-02T20:08:32.3115425Z  * [new branch]        engineering/ae-pilot-2026-10-26 -> origin/engineering/ae-pilot-2026-10-26
+2026-11-02T20:08:32.3116599Z  * [new branch]        main                    -> origin/main
+2026-11-02T20:08:32.3117676Z  * [new branch]        migration/codex-handoff -> origin/migration/codex-handoff
+2026-11-02T20:08:32.3119536Z  * [new branch]        migration/old-working-freeze-2026-10-29 -> origin/migration/old-working-freeze-2026-10-29
+2026-11-02T20:08:32.3121134Z  * [new branch]        migration/preservation-2026-10-28-working -> origin/migration/preservation-2026-10-28-working
+2026-11-02T20:08:32.3122886Z  * [new branch]        migration/preservation-sdk-destination-2026-10-29 -> origin/migration/preservation-sdk-destination-2026-10-29
+2026-11-02T20:08:32.3124617Z  * [new branch]        migration/protection-negative-2026-10-28 -> origin/migration/protection-negative-2026-10-28
+2026-11-02T20:08:32.3126411Z  * [new branch]        migration/workflow-v2-2026-10-28 -> origin/migration/workflow-v2-2026-10-28
+2026-11-02T20:08:32.3127896Z  * [new branch]        overnight/activity-history-2026-10-26 -> origin/overnight/activity-history-2026-10-26
+2026-11-02T20:08:32.3129717Z  * [new branch]        overnight/appearance-draft-2026-10-26 -> origin/overnight/appearance-draft-2026-10-26
+2026-11-02T20:08:32.3131505Z  * [new branch]        overnight/appearance-import-2026-10-26 -> origin/overnight/appearance-import-2026-10-26
+2026-11-02T20:08:32.3133282Z  * [new branch]        overnight/archived-support-2026-10-26 -> origin/overnight/archived-support-2026-10-26
+2026-11-02T20:08:32.3134770Z  * [new branch]        overnight/boost-study-2026-10-26 -> origin/overnight/boost-study-2026-10-26
+2026-11-02T20:08:32.3137000Z  * [new branch]        overnight/case-rehearsal-2026-10-26 -> origin/overnight/case-rehearsal-2026-10-26
+2026-11-02T20:08:32.3138690Z  * [new branch]        overnight/cash-statement-2026-10-26 -> origin/overnight/cash-statement-2026-10-26
+2026-11-02T20:08:32.3140322Z  * [new branch]        overnight/chart-common-2026-10-26 -> origin/overnight/chart-common-2026-10-26
+2026-11-02T20:08:32.3142169Z  * [new branch]        overnight/chart-drawings-2026-10-26 -> origin/overnight/chart-drawings-2026-10-26
+2026-11-02T20:08:32.3144036Z  * [new branch]        overnight/chart-library-2026-10-26 -> origin/overnight/chart-library-2026-10-26
+2026-11-02T20:08:32.3145977Z  * [new branch]        overnight/chart-studies-2026-10-26 -> origin/overnight/chart-studies-2026-10-26
+2026-11-02T20:08:32.3147607Z  * [new branch]        overnight/community-study-2026-10-26 -> origin/overnight/community-study-2026-10-26
+2026-11-02T20:08:32.3149212Z  * [new branch]        overnight/companion-contrast-2026-10-26 -> origin/overnight/companion-contrast-2026-10-26
+2026-11-02T20:08:32.3150812Z  * [new branch]        overnight/companion-index-2026-10-26 -> origin/overnight/companion-index-2026-10-26
+2026-11-02T20:08:32.3152445Z  * [new branch]        overnight/companion-integration-2026-10-26 -> origin/overnight/companion-integration-2026-10-26
+2026-11-02T20:08:32.3154044Z  * [new branch]        overnight/cost-breakdown-2026-10-26 -> origin/overnight/cost-breakdown-2026-10-26
+2026-11-02T20:08:32.3155865Z  * [new branch]        overnight/creation-assistance-2026-10-26 -> origin/overnight/creation-assistance-2026-10-26
+2026-11-02T20:08:32.3157780Z  * [new branch]        overnight/creator-appearance-handoff-2026-10-26 -> origin/overnight/creator-appearance-handoff-2026-10-26
+2026-11-02T20:08:32.3159499Z  * [new branch]        overnight/creator-studio-2026-10-26 -> origin/overnight/creator-studio-2026-10-26
+2026-11-02T20:08:32.3161211Z  * [new branch]        overnight/current-assembly-2026-10-26 -> origin/overnight/current-assembly-2026-10-26
+2026-11-02T20:08:32.3162875Z  * [new branch]        overnight/current-touch-2026-10-26 -> origin/overnight/current-touch-2026-10-26
+2026-11-02T20:08:32.3164453Z  * [new branch]        overnight/discovery-context-2026-10-26 -> origin/overnight/discovery-context-2026-10-26
+2026-11-02T20:08:32.3169377Z  * [new branch]        overnight/discovery-presets-2026-10-26 -> origin/overnight/discovery-presets-2026-10-26
+2026-11-02T20:08:32.3171400Z  * [new branch]        overnight/draft-admission-2026-10-26 -> origin/overnight/draft-admission-2026-10-26
+2026-11-02T20:08:32.3173263Z  * [new branch]        overnight/drawing-duplicate-2026-10-26 -> origin/overnight/drawing-duplicate-2026-10-26
+2026-11-02T20:08:32.3175629Z  * [new branch]        overnight/drawing-lock-2026-10-26 -> origin/overnight/drawing-lock-2026-10-26
+2026-11-02T20:08:32.3177569Z  * [new branch]        overnight/emulated-touch-2026-10-26 -> origin/overnight/emulated-touch-2026-10-26
+2026-11-02T20:08:32.3179675Z  * [new branch]        overnight/independent-review-2026-10-26 -> origin/overnight/independent-review-2026-10-26
+2026-11-02T20:08:32.3181684Z  * [new branch]        overnight/legacy-inspection-2026-10-26 -> origin/overnight/legacy-inspection-2026-10-26
+2026-11-02T20:08:32.3183570Z  * [new branch]        overnight/legacy-inspection-assembly-2026-10-26 -> origin/overnight/legacy-inspection-assembly-2026-10-26
+2026-11-02T20:08:32.3185605Z  * [new branch]        overnight/library-assembly-2026-10-26 -> origin/overnight/library-assembly-2026-10-26
+2026-11-02T20:08:32.3187285Z  * [new branch]        overnight/mock-beneficiaries-2026-10-26 -> origin/overnight/mock-beneficiaries-2026-10-26
+2026-11-02T20:08:32.3188805Z  * [new branch]        overnight/mock-chart-2026-10-26 -> origin/overnight/mock-chart-2026-10-26
+2026-11-02T20:08:32.3190247Z  * [new branch]        overnight/mock-interface-2026-10-26 -> origin/overnight/mock-interface-2026-10-26
+2026-11-02T20:08:32.3191703Z  * [new branch]        overnight/mock-journal-2026-10-26 -> origin/overnight/mock-journal-2026-10-26
+2026-11-02T20:08:32.3193339Z  * [new branch]        overnight/mock-order-ui-2026-10-26 -> origin/overnight/mock-order-ui-2026-10-26
+2026-11-02T20:08:32.3194886Z  * [new branch]        overnight/mock-orders-2026-10-26 -> origin/overnight/mock-orders-2026-10-26
+2026-11-02T20:08:32.3196878Z  * [new branch]        overnight/notification-response-2026-10-26 -> origin/overnight/notification-response-2026-10-26
+2026-11-02T20:08:32.3198838Z  * [new branch]        overnight/notification-study-2026-10-26 -> origin/overnight/notification-study-2026-10-26
+2026-11-02T20:08:32.3200500Z  * [new branch]        overnight/order-integration-2026-10-26 -> origin/overnight/order-integration-2026-10-26
+2026-11-02T20:08:32.3202061Z  * [new branch]        overnight/order-response-2026-10-26 -> origin/overnight/order-response-2026-10-26
+2026-11-02T20:08:32.3203744Z  * [new branch]        overnight/performance-observations-2026-10-26 -> origin/overnight/performance-observations-2026-10-26
+2026-11-02T20:08:32.3206031Z  * [new branch]        overnight/positions-study-2026-10-26 -> origin/overnight/positions-study-2026-10-26
+2026-11-02T20:08:32.3207626Z  * [new branch]        overnight/progression-study-2026-10-26 -> origin/overnight/progression-study-2026-10-26
+2026-11-02T20:08:32.3209458Z  * [new branch]        overnight/response-ack-check-2026-10-26 -> origin/overnight/response-ack-check-2026-10-26
+2026-11-02T20:08:32.3211471Z  * [new branch]        overnight/studio-assistance-2026-10-26 -> origin/overnight/studio-assistance-2026-10-26
+2026-11-02T20:08:32.3213520Z  * [new branch]        overnight/studio-assistance-assembly-2026-10-26 -> origin/overnight/studio-assistance-assembly-2026-10-26
+2026-11-02T20:08:32.3215606Z  * [new branch]        overnight/support-draft-2026-10-26 -> origin/overnight/support-draft-2026-10-26
+2026-11-02T20:08:32.3217365Z  * [new branch]        overnight/wallet-assembly-2026-10-26 -> origin/overnight/wallet-assembly-2026-10-26
+2026-11-02T20:08:32.3219255Z  * [new branch]        overnight/wallet-boundary-2026-10-26 -> origin/overnight/wallet-boundary-2026-10-26
+2026-11-02T20:08:32.3220912Z  * [new branch]        overnight/wallet-reload-2026-10-26 -> origin/overnight/wallet-reload-2026-10-26
+2026-11-02T20:08:32.3222543Z  * [new branch]        overnight/wallet-response-2026-10-26 -> origin/overnight/wallet-response-2026-10-26
+2026-11-02T20:08:32.3224300Z  * [new branch]        overnight/watchlist-2026-10-26 -> origin/overnight/watchlist-2026-10-26
+2026-11-02T20:08:32.3226144Z  * [new branch]        overnight/watchlist-assembly-2026-10-26 -> origin/overnight/watchlist-assembly-2026-10-26
+2026-11-02T20:08:32.3228472Z  * [new branch]        permission-probe/grok-core-deny-20261028-5c47e1 -> origin/permission-probe/grok-core-deny-20261028-5c47e1
+2026-11-02T20:08:32.3230555Z  * [new branch]        phase-a/bark-foundations-2026-10-25 -> origin/phase-a/bark-foundations-2026-10-25
+2026-11-02T20:08:32.3232554Z  * [new branch]        phase-a/entitlement-qualification-2026-10-25 -> origin/phase-a/entitlement-qualification-2026-10-25
+2026-11-02T20:08:32.3234795Z  * [new branch]        phase-a/launchpad-ui-proposal-2026-10-25 -> origin/phase-a/launchpad-ui-proposal-2026-10-25
+2026-11-02T20:08:32.3237211Z  * [new branch]        phase-a/migration-qualification-2026-10-25 -> origin/phase-a/migration-qualification-2026-10-25
+2026-11-02T20:08:32.3239218Z  * [new branch]        pilot/republish-native-preparation -> origin/pilot/republish-native-preparation
+2026-11-02T20:08:32.3241231Z  * [new branch]        planning/design-lab-intake-2026-10-27 -> origin/planning/design-lab-intake-2026-10-27
+2026-11-02T20:08:32.3243226Z  * [new branch]        review/ae-native-875-2026-10-26 -> origin/review/ae-native-875-2026-10-26
+2026-11-02T20:08:32.3244785Z  * [new branch]        review/ps10-product-2026-10-27 -> origin/review/ps10-product-2026-10-27
+2026-11-02T20:08:32.3246505Z  * [new branch]        transfer/ae-pilot-state-2026-10-26 -> origin/transfer/ae-pilot-state-2026-10-26
+2026-11-02T20:08:32.3248133Z  * [new branch]        workstreams/cp-c02-studio-feedback-2026-10-27 -> origin/workstreams/cp-c02-studio-feedback-2026-10-27
+2026-11-02T20:08:32.3250053Z  * [new branch]        workstreams/cp-c03-chart-clock-verification-2026-10-27 -> origin/workstreams/cp-c03-chart-clock-verification-2026-10-27
+2026-11-02T20:08:32.3251891Z  * [new branch]        workstreams/ps04-architecture-2026-10-26 -> origin/workstreams/ps04-architecture-2026-10-26
+2026-11-02T20:08:32.3253754Z  * [new branch]        workstreams/ps04-chart-assembly-2026-10-26 -> origin/workstreams/ps04-chart-assembly-2026-10-26
+2026-11-02T20:08:32.3255709Z  * [new branch]        workstreams/ps04-integration-2026-10-26 -> origin/workstreams/ps04-integration-2026-10-26
+2026-11-02T20:08:32.3257606Z  * [new branch]        workstreams/ps04-product-2026-10-26 -> origin/workstreams/ps04-product-2026-10-26
+2026-11-02T20:08:32.3259334Z  * [new branch]        workstreams/ps04-product-review-2026-10-26 -> origin/workstreams/ps04-product-review-2026-10-26
+2026-11-02T20:08:32.3260989Z  * [new branch]        workstreams/ps04-recovery-2026-10-26 -> origin/workstreams/ps04-recovery-2026-10-26
+2026-11-02T20:08:32.3262435Z  * [new branch]        workstreams/ps08-codec-2026-10-26 -> origin/workstreams/ps08-codec-2026-10-26
+2026-11-02T20:08:32.3264083Z  * [new branch]        workstreams/ps10-beneficiary-proposal-2026-10-26 -> origin/workstreams/ps10-beneficiary-proposal-2026-10-26
+2026-11-02T20:08:32.3266133Z  * [new branch]        workstreams/ps10-chart-runtime-2026-10-26 -> origin/workstreams/ps10-chart-runtime-2026-10-26
+2026-11-02T20:08:32.3267877Z  * [new branch]        workstreams/ps10-context-consumers-2026-10-26 -> origin/workstreams/ps10-context-consumers-2026-10-26
+2026-11-02T20:08:32.3269671Z  * [new branch]        workstreams/ps10-context-contract-2026-10-26 -> origin/workstreams/ps10-context-contract-2026-10-26
+2026-11-02T20:08:32.3271627Z  * [new branch]        workstreams/ps10-notification-export-2026-10-27 -> origin/workstreams/ps10-notification-export-2026-10-27
+2026-11-02T20:08:32.3273862Z  * [new branch]        workstreams/ps10-order-support-2026-10-27 -> origin/workstreams/ps10-order-support-2026-10-27
+2026-11-02T20:08:32.3275994Z  * [new branch]        workstreams/ps10-price-view-codec-2026-10-26 -> origin/workstreams/ps10-price-view-codec-2026-10-26
+2026-11-02T20:08:32.3277913Z  * [new branch]        workstreams/ps10-project-chart-2026-10-26 -> origin/workstreams/ps10-project-chart-2026-10-26
+2026-11-02T20:08:32.3279944Z  * [new branch]        workstreams/ps10-project-integration-driver-2026-10-26 -> origin/workstreams/ps10-project-integration-driver-2026-10-26
+2026-11-02T20:08:32.3282369Z  * [new branch]        workstreams/ps10-project-order-handoff-2026-10-26 -> origin/workstreams/ps10-project-order-handoff-2026-10-26
+2026-11-02T20:08:32.3284458Z  * [new branch]        workstreams/ps10-saved-chart-view-2026-10-26 -> origin/workstreams/ps10-saved-chart-view-2026-10-26
+2026-11-02T20:08:32.3286161Z  * [new branch]        workstreams/ps10-workspace-yield-2026-10-27 -> origin/workstreams/ps10-workspace-yield-2026-10-27
+2026-11-02T20:08:32.3287776Z [command]/usr/bin/git branch --list --remote origin/workstreams/ps04-integration-2026-10-26
+2026-11-02T20:08:32.3288745Z   origin/workstreams/ps04-integration-2026-10-26
+2026-11-02T20:08:32.3289921Z [command]/usr/bin/git rev-parse refs/remotes/origin/workstreams/ps04-integration-2026-10-26
+2026-11-02T20:08:32.3290471Z e220c1f57da6da568202988886523119d2aa7138
+2026-11-02T20:08:32.3291610Z ##[endgroup]
+2026-11-02T20:08:32.3292101Z ##[group]Determining the checkout info
+2026-11-02T20:08:32.3292601Z ##[endgroup]
+2026-11-02T20:08:32.3314137Z [command]/usr/bin/git sparse-checkout disable
+2026-11-02T20:08:32.3325973Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-02T20:08:32.3367702Z ##[group]Checking out the ref
+2026-11-02T20:08:32.3372139Z [command]/usr/bin/git checkout --progress --force -B workstreams/ps04-integration-2026-10-26 refs/remotes/origin/workstreams/ps04-integration-2026-10-26
+2026-11-02T20:08:33.1635784Z Switched to a new branch 'workstreams/ps04-integration-2026-10-26'
+2026-11-02T20:08:33.1641067Z branch 'workstreams/ps04-integration-2026-10-26' set up to track 'origin/workstreams/ps04-integration-2026-10-26'.
+2026-11-02T20:08:33.1716378Z ##[endgroup]
+2026-11-02T20:08:33.1777560Z [command]/usr/bin/git log -1 --format=%H
+2026-11-02T20:08:33.1818089Z e220c1f57da6da568202988886523119d2aa7138
+2026-11-02T20:08:33.1829021Z ##[group]Removing auth
+2026-11-02T20:08:33.1838272Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-02T20:08:33.1885014Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-02T20:08:33.2156544Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-02T20:08:33.2195969Z http.https://github.com/.extraheader
+2026-11-02T20:08:33.2226620Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-02T20:08:33.2251523Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-02T20:08:33.2509384Z ##[endgroup]
+2026-11-02T20:08:33.2727583Z ##[group]Run python3 scripts/check_bark_workflow.py
+2026-11-02T20:08:33.2728045Z [36;1mpython3 scripts/check_bark_workflow.py[0m
+2026-11-02T20:08:33.2752458Z shell: /usr/bin/bash -e {0}
+2026-11-02T20:08:33.2752738Z ##[endgroup]
+2026-11-02T20:08:33.7687857Z PASS: source hashes, 149 exact owner answers, 31 packages, 6 cross-checks, workflow provenance and bounded credential scan
+2026-11-02T20:08:33.7689554Z Does not establish completeness of inaccessible chats, effective agent permissions, hosted branch enforcement, product acceptance or activation.
+2026-11-02T20:08:33.7817457Z ##[group]Run python3 -m unittest discover -s tests -p 'test_bark_handoff.py' -v
+2026-11-02T20:08:33.7818099Z [36;1mpython3 -m unittest discover -s tests -p 'test_bark_handoff.py' -v[0m
+2026-11-02T20:08:33.7838146Z shell: /usr/bin/bash -e {0}
+2026-11-02T20:08:33.7838428Z ##[endgroup]
+2026-11-02T20:08:33.9287791Z test_archive_corruption_forbidden (test_bark_handoff.HandoffTests.test_archive_corruption_forbidden) ... ok
+2026-11-02T20:08:33.9586745Z test_assume_unchanged_cannot_hide_out_of_scope_edit (test_bark_handoff.HandoffTests.test_assume_unchanged_cannot_hide_out_of_scope_edit) ... ok
+2026-11-02T20:08:34.0188820Z test_capture_never_executes_candidate_fsmonitor (test_bark_handoff.HandoffTests.test_capture_never_executes_candidate_fsmonitor) ... ok
+2026-11-02T20:08:34.0740266Z test_changed_objective_risk_verification_rejected (test_bark_handoff.HandoffTests.test_changed_objective_risk_verification_rejected) ... ok
+2026-11-02T20:08:34.1290517Z test_complete_roundtrip (test_bark_handoff.HandoffTests.test_complete_roundtrip) ... ok
+2026-11-02T20:08:34.1744822Z test_control_review_pin_does_not_invalidate_worker_assignment (test_bark_handoff.HandoffTests.test_control_review_pin_does_not_invalidate_worker_assignment) ... ok
+2026-11-02T20:08:34.1964543Z test_dependency_cycle_forbidden (test_bark_handoff.HandoffTests.test_dependency_cycle_forbidden) ... ok
+2026-11-02T20:08:34.2186722Z test_duplicate_worker_forbidden (test_bark_handoff.HandoffTests.test_duplicate_worker_forbidden) ... ok
+2026-11-02T20:08:34.2487073Z test_environment_variants_forbidden (test_bark_handoff.HandoffTests.test_environment_variants_forbidden) ... ok
+2026-11-02T20:08:34.2762489Z test_external_symlink_forbidden (test_bark_handoff.HandoffTests.test_external_symlink_forbidden) ... ok
+2026-11-02T20:08:34.2937017Z test_interrupted_incomplete_snapshot_forbidden (test_bark_handoff.HandoffTests.test_interrupted_incomplete_snapshot_forbidden) ... ok
+2026-11-02T20:08:34.3303002Z test_late_untracked_file_rejects_capture (test_bark_handoff.HandoffTests.test_late_untracked_file_rejects_capture) ... ok
+2026-11-02T20:08:34.3477969Z test_mac_case_alias_scope_conflict (test_bark_handoff.HandoffTests.test_mac_case_alias_scope_conflict) ... ok
+2026-11-02T20:08:34.3857755Z test_main_advance_requires_requalification (test_bark_handoff.HandoffTests.test_main_advance_requires_requalification) ... ok
+2026-11-02T20:08:34.4236296Z test_manifest_corruption_forbidden (test_bark_handoff.HandoffTests.test_manifest_corruption_forbidden) ... ok
+2026-11-02T20:08:34.4614321Z test_missing_handoff_file_forbidden_even_with_resealed_archive (test_bark_handoff.HandoffTests.test_missing_handoff_file_forbidden_even_with_resealed_archive) ... ok
+2026-11-02T20:08:34.4809884Z test_missing_self_review_forbidden (test_bark_handoff.HandoffTests.test_missing_self_review_forbidden) ... ok
+2026-11-02T20:08:34.5336086Z test_overwrite_forbidden (test_bark_handoff.HandoffTests.test_overwrite_forbidden) ... ok
+2026-11-02T20:08:34.5596038Z test_ownership_conflict (test_bark_handoff.HandoffTests.test_ownership_conflict) ... ok
+2026-11-02T20:08:34.6105946Z test_replacement_commit_cannot_substitute_approved_tree (test_bark_handoff.HandoffTests.test_replacement_commit_cannot_substitute_approved_tree) ... ok
+2026-11-02T20:08:34.6478810Z test_secret_pattern_forbidden (test_bark_handoff.HandoffTests.test_secret_pattern_forbidden) ... ok
+2026-11-02T20:08:34.6787289Z test_skip_worktree_cannot_hide_out_of_scope_edit (test_bark_handoff.HandoffTests.test_skip_worktree_cannot_hide_out_of_scope_edit) ... ok
+2026-11-02T20:08:34.6966219Z test_snapshot_inside_worker_forbidden (test_bark_handoff.HandoffTests.test_snapshot_inside_worker_forbidden) ... ok
+2026-11-02T20:08:34.7362341Z test_staged_deletion_explicitly_preserved (test_bark_handoff.HandoffTests.test_staged_deletion_explicitly_preserved) ... ok
+2026-11-02T20:08:34.7742446Z test_stale_ownership_epoch_forbidden (test_bark_handoff.HandoffTests.test_stale_ownership_epoch_forbidden) ... ok
+2026-11-02T20:08:34.7933573Z test_unapproved_specification_change_forbidden (test_bark_handoff.HandoffTests.test_unapproved_specification_change_forbidden) ... ok
+2026-11-02T20:08:34.8211855Z test_untracked_out_of_scope_forbidden (test_bark_handoff.HandoffTests.test_untracked_out_of_scope_forbidden) ... ok
+2026-11-02T20:08:34.8388475Z test_unverified_dependency_forbidden (test_bark_handoff.HandoffTests.test_unverified_dependency_forbidden) ... ok
+2026-11-02T20:08:34.8771386Z test_valid_bound_submission (test_bark_handoff.HandoffTests.test_valid_bound_submission) ... ok
+2026-11-02T20:08:34.8976184Z test_wrong_base_forbidden (test_bark_handoff.HandoffTests.test_wrong_base_forbidden) ... ok
+2026-11-02T20:08:34.8977140Z 
+2026-11-02T20:08:34.8977700Z ----------------------------------------------------------------------
+2026-11-02T20:08:34.8978354Z Ran 30 tests in 1.010s
+2026-11-02T20:08:34.8978611Z 
+2026-11-02T20:08:34.8978764Z OK
+2026-11-02T20:08:34.9134674Z ##[group]Run python3 -m unittest discover -s tests -p 'test_bark_task_records.py' -v
+2026-11-02T20:08:34.9135794Z [36;1mpython3 -m unittest discover -s tests -p 'test_bark_task_records.py' -v[0m
+2026-11-02T20:08:34.9136398Z [36;1mpython3 -m unittest discover -s tests -p 'test_bark_review.py' -v[0m
+2026-11-02T20:08:34.9136948Z [36;1mpython3 -m unittest discover -s tests -p 'test_bark_scorecard.py' -v[0m
+2026-11-02T20:08:34.9137527Z [36;1mpython3 -m unittest discover -s tests -p 'test_bark_environments.py' -v[0m
+2026-11-02T20:08:34.9138161Z [36;1mpython3 -m unittest discover -s tests -p 'test_bark_deepseek_preparation.py' -v[0m
+2026-11-02T20:08:34.9160175Z shell: /usr/bin/bash -e {0}
+2026-11-02T20:08:34.9160437Z ##[endgroup]
+2026-11-02T20:08:34.9801827Z test_acceptance_criteria_are_not_optional (test_bark_task_records.CurrentContractTests.test_acceptance_criteria_are_not_optional) ... ok
+2026-11-02T20:08:34.9804551Z test_current_scope_overlap_rejected (test_bark_task_records.CurrentContractTests.test_current_scope_overlap_rejected) ... ok
+2026-11-02T20:08:34.9806738Z test_current_status_and_id (test_bark_task_records.CurrentContractTests.test_current_status_and_id) ... ok
+2026-11-02T20:08:34.9808724Z test_current_unmet_dependency_rejected (test_bark_task_records.CurrentContractTests.test_current_unmet_dependency_rejected) ... ok
+2026-11-02T20:08:34.9810846Z test_duplicate_canonical_issue_rejected (test_bark_task_records.CurrentContractTests.test_duplicate_canonical_issue_rejected) ... ok
+2026-11-02T20:08:34.9813028Z test_legacy_id_rejected_only_in_new_contract (test_bark_task_records.CurrentContractTests.test_legacy_id_rejected_only_in_new_contract) ... ok
+2026-11-02T20:08:34.9816375Z test_preserved_legacy_queue_cannot_enter_control_inbox (test_bark_task_records.CurrentContractTests.test_preserved_legacy_queue_cannot_enter_control_inbox) ... ok
+2026-11-02T20:08:34.9818913Z test_ready_for_control_requires_durable_pin (test_bark_task_records.CurrentContractTests.test_ready_for_control_requires_durable_pin) ... ok
+2026-11-02T20:08:34.9821433Z test_complete_source_bound_matrix_preserves_stage_gate (test_bark_task_records.MasterAcceptanceMatrixTests.test_complete_source_bound_matrix_preserves_stage_gate) ... ok
+2026-11-02T20:08:34.9824333Z test_duplicate_checkbox_or_legacy_identity_cannot_hide_a_contradiction (test_bark_task_records.MasterAcceptanceMatrixTests.test_duplicate_checkbox_or_legacy_identity_cannot_hide_a_contradiction) ... ok
+2026-11-02T20:08:34.9827345Z test_full_readiness_requires_actual_activation (test_bark_task_records.MasterAcceptanceMatrixTests.test_full_readiness_requires_actual_activation) ... ok
+2026-11-02T20:08:34.9829896Z test_missing_or_substituted_stage_acceptance_rejected (test_bark_task_records.MasterAcceptanceMatrixTests.test_missing_or_substituted_stage_acceptance_rejected) ... ok
+2026-11-02T20:08:34.9832210Z test_stage_status_and_proof_are_not_exempt (test_bark_task_records.MasterAcceptanceMatrixTests.test_stage_status_and_proof_are_not_exempt) ... ok
+2026-11-02T20:08:34.9834501Z test_verified_checkboxes_cannot_override_blocked_stage (test_bark_task_records.MasterAcceptanceMatrixTests.test_verified_checkboxes_cannot_override_blocked_stage) ... ok
+2026-11-02T20:08:34.9837253Z test_verified_master_cannot_discard_incomplete_prior_mandate (test_bark_task_records.MasterAcceptanceMatrixTests.test_verified_master_cannot_discard_incomplete_prior_mandate) ... ok
+2026-11-02T20:08:35.0545963Z test_concurrent_allocator_unique_and_durable (test_bark_task_records.TaskNumberTests.test_concurrent_allocator_unique_and_durable) ... ok
+2026-11-02T20:08:35.0596043Z test_issue_has_only_one_number (test_bark_task_records.TaskNumberTests.test_issue_has_only_one_number) ... ok
+2026-11-02T20:08:35.0647320Z test_number_does_not_wrap_at_999 (test_bark_task_records.TaskNumberTests.test_number_does_not_wrap_at_999) ... ok
+2026-11-02T20:08:35.0687109Z test_operation_replay_cannot_rebind_issue (test_bark_task_records.TaskNumberTests.test_operation_replay_cannot_rebind_issue) ... ok
+2026-11-02T20:08:35.0689753Z test_other_repository_rejected (test_bark_task_records.TaskNumberTests.test_other_repository_rejected) ... ok
+2026-11-02T20:08:35.0690638Z 
+2026-11-02T20:08:35.0706126Z ----------------------------------------------------------------------
+2026-11-02T20:08:35.0735842Z Ran 20 tests in 0.089s
+2026-11-02T20:08:35.0736340Z 
+2026-11-02T20:08:35.0736637Z OK
+2026-11-02T20:08:35.1354848Z test_current_disposition_must_match_history (test_bark_review.ReviewTests.test_current_disposition_must_match_history) ... ok
+2026-11-02T20:08:35.1357026Z test_duplicate_findings_rejected (test_bark_review.ReviewTests.test_duplicate_findings_rejected) ... ok
+2026-11-02T20:08:35.1361569Z test_durable_adjudication_cannot_be_removed_or_reopened (test_bark_review.ReviewTests.test_durable_adjudication_cannot_be_removed_or_reopened) ... ok
+2026-11-02T20:08:35.1363852Z test_financial_invariant_overrides_low_score (test_bark_review.ReviewTests.test_financial_invariant_overrides_low_score) ... ok
+2026-11-02T20:08:35.1366212Z test_fix_needs_verification (test_bark_review.ReviewTests.test_fix_needs_verification) ... ok
+2026-11-02T20:08:35.1368121Z test_high_risk_needs_specialist_and_human (test_bark_review.ReviewTests.test_high_risk_needs_specialist_and_human) ... ok
+2026-11-02T20:08:35.1370179Z test_low_noncritical_finding_deferred_without_rewrite (test_bark_review.ReviewTests.test_low_noncritical_finding_deferred_without_rewrite) ... ok
+2026-11-02T20:08:35.1372377Z test_reopen_directly_to_fix_also_requires_evidence (test_bark_review.ReviewTests.test_reopen_directly_to_fix_also_requires_evidence) ... ok
+2026-11-02T20:08:35.1374072Z test_reopen_requires_new_evidence (test_bark_review.ReviewTests.test_reopen_requires_new_evidence) ... ok
+2026-11-02T20:08:35.1375730Z test_risk_downgrade_rejected (test_bark_review.ReviewTests.test_risk_downgrade_rejected) ... ok
+2026-11-02T20:08:35.1377371Z test_scores_cannot_hide_incorrect_product (test_bark_review.ReviewTests.test_scores_cannot_hide_incorrect_product) ... ok
+2026-11-02T20:08:35.1379146Z test_serious_open_findings_block_acceptance (test_bark_review.ReviewTests.test_serious_open_findings_block_acceptance) ... ok
+2026-11-02T20:08:35.1381098Z test_unrelated_review_cannot_qualify_current_task (test_bark_review.ReviewTests.test_unrelated_review_cannot_qualify_current_task) ... ok
+2026-11-02T20:08:35.1382256Z 
+2026-11-02T20:08:35.1382695Z ----------------------------------------------------------------------
+2026-11-02T20:08:35.1383493Z Ran 13 tests in 0.002s
+2026-11-02T20:08:35.1383936Z 
+2026-11-02T20:08:35.1384244Z OK
+2026-11-02T20:08:35.2376181Z test_charge_sources_are_deterministic_without_mutation (test_bark_scorecard.ScorecardTests.test_charge_sources_are_deterministic_without_mutation) ... ok
+2026-11-02T20:08:35.3977260Z test_cli_missing_costs_preserves_existing_json_limitation (test_bark_scorecard.ScorecardTests.test_cli_missing_costs_preserves_existing_json_limitation) ... ok
+2026-11-02T20:08:35.5150532Z test_cli_modes_preserve_input (test_bark_scorecard.ScorecardTests.test_cli_modes_preserve_input) ... ok
+2026-11-02T20:08:35.5194672Z test_inert_deterministic_report_does_not_mutate_input (test_bark_scorecard.ScorecardTests.test_inert_deterministic_report_does_not_mutate_input) ... ok
+2026-11-02T20:08:35.5196877Z test_list_cost_is_not_account_cost (test_bark_scorecard.ScorecardTests.test_list_cost_is_not_account_cost) ... ok
+2026-11-02T20:08:35.5203976Z test_markdown_mixed_states_evidence_and_missing_data (test_bark_scorecard.ScorecardTests.test_markdown_mixed_states_evidence_and_missing_data) ... ok
+2026-11-02T20:08:35.5210086Z test_markdown_reuses_validation_and_actual_charge_arithmetic (test_bark_scorecard.ScorecardTests.test_markdown_reuses_validation_and_actual_charge_arithmetic) ... ok
+2026-11-02T20:08:35.5226507Z test_missing_decisions_reasons_and_empty_report (test_bark_scorecard.ScorecardTests.test_missing_decisions_reasons_and_empty_report) ... ok
+2026-11-02T20:08:35.5228796Z test_missing_post_merge_proof_rejected (test_bark_scorecard.ScorecardTests.test_missing_post_merge_proof_rejected) ... ok
+2026-11-02T20:08:35.5230272Z test_missing_samples_remain_null (test_bark_scorecard.ScorecardTests.test_missing_samples_remain_null) ... ok
+2026-11-02T20:08:35.5231576Z test_negative_duration_rejected (test_bark_scorecard.ScorecardTests.test_negative_duration_rejected) ... ok
+2026-11-02T20:08:35.5233019Z test_real_event_arithmetic_and_decimal_cost (test_bark_scorecard.ScorecardTests.test_real_event_arithmetic_and_decimal_cost) ... ok
+2026-11-02T20:08:35.5234512Z test_unfinished_review_is_not_rejection (test_bark_scorecard.ScorecardTests.test_unfinished_review_is_not_rejection) ... ok
+2026-11-02T20:08:35.5236276Z test_unknown_review_verdict_is_rejected (test_bark_scorecard.ScorecardTests.test_unknown_review_verdict_is_rejected) ... ok
+2026-11-02T20:08:35.5237144Z 
+2026-11-02T20:08:35.5237493Z ----------------------------------------------------------------------
+2026-11-02T20:08:35.5238110Z Ran 14 tests in 0.294s
+2026-11-02T20:08:35.5238451Z 
+2026-11-02T20:08:35.5238661Z OK
+2026-11-02T20:08:35.6164933Z test_correction_keeps_task_owner_epoch_scope_and_predecessor (test_bark_environments.CorrectionPilotGuardTests.test_correction_keeps_task_owner_epoch_scope_and_predecessor) ... ok
+2026-11-02T20:08:35.6326563Z test_correction_source_tampering_is_fenced_before_launch (test_bark_environments.CorrectionPilotGuardTests.test_correction_source_tampering_is_fenced_before_launch) ... ok
+2026-11-02T20:08:35.6375453Z test_new_operation_cannot_reuse_original_runtime_records (test_bark_environments.CorrectionPilotGuardTests.test_new_operation_cannot_reuse_original_runtime_records) ... ok
+2026-11-02T20:08:35.6380227Z test_unresolved_original_cannot_be_corrected (test_bark_environments.CorrectionPilotGuardTests.test_unresolved_original_cannot_be_corrected) ... ok
+2026-11-02T20:08:35.6386975Z test_agent_pipe_cannot_supply_manual_owner_dispatch (test_bark_environments.ManualPilotGuardTests.test_agent_pipe_cannot_supply_manual_owner_dispatch) ... ok
+2026-11-02T20:08:35.6394262Z test_existing_start_blocks_before_any_model_process (test_bark_environments.ManualPilotGuardTests.test_existing_start_blocks_before_any_model_process) ... ok
+2026-11-02T20:08:35.6399805Z test_metadata_symlinks_refused_before_read (test_bark_environments.ManualPilotGuardTests.test_metadata_symlinks_refused_before_read) ... ok
+2026-11-02T20:08:35.6402143Z test_model_network_and_capability_substitution_denied (test_bark_environments.ManualPilotGuardTests.test_model_network_and_capability_substitution_denied) ... ok
+2026-11-02T20:08:35.6404379Z test_no_scope_or_dependency_expansion (test_bark_environments.ManualPilotGuardTests.test_no_scope_or_dependency_expansion) ... ok
+2026-11-02T20:08:35.6406687Z test_only_current_finite_reservation_passes (test_bark_environments.ManualPilotGuardTests.test_only_current_finite_reservation_passes) ... ok
+2026-11-02T20:08:35.6459648Z test_postspawn_receipt_failure_interrupts_only_owned_worker (test_bark_environments.ManualPilotGuardTests.test_postspawn_receipt_failure_interrupts_only_owned_worker) ... ok
+2026-11-02T20:08:35.6507113Z test_postspawn_unstopped_child_is_recorded_as_running (test_bark_environments.ManualPilotGuardTests.test_postspawn_unstopped_child_is_recorded_as_running) ... ok
+2026-11-02T20:08:35.6509735Z test_source_freshness_blocks_launch_without_revoking_ownership (test_bark_environments.ManualPilotGuardTests.test_source_freshness_blocks_launch_without_revoking_ownership) ... ok
+2026-11-02T20:08:35.6518860Z test_state_is_exclusive_and_owner_only (test_bark_environments.ManualPilotGuardTests.test_state_is_exclusive_and_owner_only) ... ok
+2026-11-02T20:08:35.6520933Z test_wrong_owner_or_revision_is_rejected (test_bark_environments.ManualPilotGuardTests.test_wrong_owner_or_revision_is_rejected) ... ok
+2026-11-02T20:08:35.7287544Z test_replacement_refs_and_post_checkout_hook_cannot_change_preparation (test_bark_environments.PreparationIsolationTests.test_replacement_refs_and_post_checkout_hook_cannot_change_preparation) ... ok
+2026-11-02T20:08:35.7306679Z Task001: WORKING1 / native Sol Medium / LOW / three approved files. No commits, pushes, PRs, merge or activation.
+2026-11-02T20:08:35.7325750Z 
+2026-11-02T20:08:35.7326463Z Source freshness limit only; no model execution time limit. This command dispatches the reviewed PROMPTS assignment.
+2026-11-02T20:08:35.7345987Z ----------------------------------------------------------------------
+2026-11-02T20:08:35.7347083Z Task001: WORKING1 / native Sol Medium / LOW / three approved files. No commits, pushes, PRs, merge or activation.
+2026-11-02T20:08:35.7365653Z Ran 16 tests in 0.115s
+2026-11-02T20:08:35.7366558Z Source freshness limit only; no model execution time limit. This command dispatches the reviewed PROMPTS assignment.
+2026-11-02T20:08:35.7367737Z 
+2026-11-02T20:08:35.7385711Z OK
+2026-11-02T20:08:35.9216804Z test_changed_worker_template_cannot_widen_benchmark (test_bark_deepseek_preparation.BenchmarkPreparationTests.test_changed_worker_template_cannot_widen_benchmark) ... ok
+2026-11-02T20:08:35.9225640Z 
+2026-11-02T20:08:35.9231217Z ----------------------------------------------------------------------
+2026-11-02T20:08:35.9236225Z Ran 1 test in 0.080s
+2026-11-02T20:08:35.9255530Z 
+2026-11-02T20:08:35.9259184Z OK
+2026-11-02T20:08:35.9417210Z ##[group]Run python3 -m unittest discover -s tests -p 'test_bark_source_history.py' -v
+2026-11-02T20:08:35.9417904Z [36;1mpython3 -m unittest discover -s tests -p 'test_bark_source_history.py' -v[0m
+2026-11-02T20:08:35.9437720Z shell: /usr/bin/bash -e {0}
+2026-11-02T20:08:35.9437993Z ##[endgroup]
+2026-11-02T20:08:36.0007217Z test_changed_manifest_fails_before_destination_creation (test_bark_source_history.HistoricalSourceRecoveryTests.test_changed_manifest_fails_before_destination_creation) ... ok
+2026-11-02T20:08:36.0016900Z test_corrupt_pack_fails_before_destination_creation (test_bark_source_history.HistoricalSourceRecoveryTests.test_corrupt_pack_fails_before_destination_creation) ... ok
+2026-11-02T20:08:36.0027169Z test_existing_destination_is_preserved (test_bark_source_history.HistoricalSourceRecoveryTests.test_existing_destination_is_preserved) ... ok
+2026-11-02T20:08:36.0159787Z test_original_pack_restores_without_refs_or_checkout (test_bark_source_history.HistoricalSourceRecoveryTests.test_original_pack_restores_without_refs_or_checkout) ... ok
+2026-11-02T20:08:36.0161296Z 
+2026-11-02T20:08:36.0161805Z ----------------------------------------------------------------------
+2026-11-02T20:08:36.0162595Z Ran 4 tests in 0.018s
+2026-11-02T20:08:36.0163009Z 
+2026-11-02T20:08:36.0163292Z OK
+2026-11-02T20:08:36.0265761Z ##[group]Run python3 -m venv "$RUNNER_TEMP/bark-control-app-venv"
+2026-11-02T20:08:36.0266345Z [36;1mpython3 -m venv "$RUNNER_TEMP/bark-control-app-venv"[0m
+2026-11-02T20:08:36.0267178Z [36;1m"$RUNNER_TEMP/bark-control-app-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements-bark-control-app.txt[0m
+2026-11-02T20:08:36.0268254Z [36;1m"$RUNNER_TEMP/bark-control-app-venv/bin/python" -m unittest discover -s tests -p 'test_bark_control_app.py' -v[0m
+2026-11-02T20:08:36.0269237Z [36;1m"$RUNNER_TEMP/bark-control-app-venv/bin/python" -m unittest discover -s tests -p 'test_bark_control_publish.py' -v[0m
+2026-11-02T20:08:36.0287940Z shell: /usr/bin/bash -e {0}
+2026-11-02T20:08:36.0288214Z ##[endgroup]
+2026-11-02T20:08:39.6593496Z Collecting cryptography==50.0.2 (from -r requirements-bark-control-app.txt (line 3))
+2026-11-02T20:08:39.7086680Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-11-02T20:08:39.8722837Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 29.5 MB/s eta 0:00:00
+2026-11-02T20:08:40.0136352Z Collecting cffi==2.0.0 (from -r requirements-bark-control-app.txt (line 7))
+2026-11-02T20:08:40.0231654Z   Downloading cffi-2.0.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (219 kB)
+2026-11-02T20:08:40.0289607Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 219.6/219.6 kB 58.9 MB/s eta 0:00:00
+2026-11-02T20:08:40.0568310Z Collecting pycparser==3.0 (from -r requirements-bark-control-app.txt (line 12))
+2026-11-02T20:08:40.0661939Z   Downloading pycparser-3.0-py3-none-any.whl (48 kB)
+2026-11-02T20:08:40.0699520Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 48.2/48.2 kB 20.2 MB/s eta 0:00:00
+2026-11-02T20:08:40.0856695Z Installing collected packages: pycparser, cffi, cryptography
+2026-11-02T20:08:40.3396425Z Successfully installed cffi-2.0.0 cryptography-50.0.2 pycparser-3.0
+2026-11-02T20:08:40.6672377Z test_configuration_rejects_other_repo_owner_and_extra_grants (test_bark_control_app.ControlAppTests.test_configuration_rejects_other_repo_owner_and_extra_grants) ... ok
+2026-11-02T20:08:40.7503102Z test_encrypted_pkcs8_roundtrip_and_wrong_password (test_bark_control_app.ControlAppTests.test_encrypted_pkcs8_roundtrip_and_wrong_password) ... ok
+2026-11-02T20:08:40.7507457Z test_every_mutation_action_rejected_before_credentials (test_bark_control_app.ControlAppTests.test_every_mutation_action_rejected_before_credentials) ... ok
+2026-11-02T20:08:40.7509632Z test_fixed_token_scope_and_no_credential_in_result (test_bark_control_app.ControlAppTests.test_fixed_token_scope_and_no_credential_in_result) ... ok
+2026-11-02T20:08:40.7696944Z test_network_surface_rejects_mutations_and_unrelated_routes (test_bark_control_app.ControlAppTests.test_network_surface_rejects_mutations_and_unrelated_routes) ... ok
+2026-11-02T20:08:40.7717102Z test_no_tty_never_requests_key_or_password (test_bark_control_app.ControlAppTests.test_no_tty_never_requests_key_or_password) ... ok
+2026-11-02T20:08:40.7741640Z test_private_state_symlink_modes_and_overwrite (test_bark_control_app.ControlAppTests.test_private_state_symlink_modes_and_overwrite) ... ok
+2026-11-02T20:08:40.7775525Z test_real_key_entry_requires_current_completed_qualification (test_bark_control_app.ControlAppTests.test_real_key_entry_requires_current_completed_qualification) ... ok
+2026-11-02T20:08:40.7778037Z test_redirects_rejected_without_forwarding_credentials (test_bark_control_app.ControlAppTests.test_redirects_rejected_without_forwarding_credentials) ... ok
+2026-11-02T20:08:40.7796828Z test_replaced_file_rejected_before_content_read (test_bark_control_app.ControlAppTests.test_replaced_file_rejected_before_content_read) ... ok
+2026-11-02T20:08:40.8218839Z test_rs256_signature_and_bounded_claims (test_bark_control_app.ControlAppTests.test_rs256_signature_and_bounded_claims) ... ok
+2026-11-02T20:08:40.8226998Z test_wrong_app_installation_and_effective_scope_rejected (test_bark_control_app.ControlAppTests.test_wrong_app_installation_and_effective_scope_rejected) ... ok
+2026-11-02T20:08:40.8228576Z 
+2026-11-02T20:08:40.8229065Z ----------------------------------------------------------------------
+2026-11-02T20:08:40.8230271Z Ran 12 tests in 0.318s
+2026-11-02T20:08:40.8230766Z 
+2026-11-02T20:08:40.8231433Z OK
+2026-11-02T20:08:40.9360204Z test_actual_observed_service_signed_app_commit_is_accepted (test_bark_control_publish.IdentityTests.test_actual_observed_service_signed_app_commit_is_accepted) ... ok
+2026-11-02T20:08:40.9365024Z test_existing_app_committer_route_remains_supported (test_bark_control_publish.IdentityTests.test_existing_app_committer_route_remains_supported) ... ok
+2026-11-02T20:08:40.9367356Z test_raw_identity_spoofing_is_rejected (test_bark_control_publish.IdentityTests.test_raw_identity_spoofing_is_rejected) ... ok
+2026-11-02T20:08:40.9370188Z test_signature_payload_cannot_be_reused_for_other_source_or_message (test_bark_control_publish.IdentityTests.test_signature_payload_cannot_be_reused_for_other_source_or_message) ... ok
+2026-11-02T20:08:40.9372955Z test_unsigned_or_invalid_github_signing_is_rejected (test_bark_control_publish.IdentityTests.test_unsigned_or_invalid_github_signing_is_rejected) ... ok
+2026-11-02T20:08:40.9377004Z test_wrong_or_missing_app_author_and_service_identity_are_rejected (test_bark_control_publish.IdentityTests.test_wrong_or_missing_app_author_and_service_identity_are_rejected) ... ok
+2026-11-02T20:08:40.9442464Z test_acceptance_binds_exact_bundle_description_risk_and_base (test_bark_control_publish.PublicationTests.test_acceptance_binds_exact_bundle_description_risk_and_base) ... ok
+2026-11-02T20:08:40.9464784Z test_changed_code_or_absent_publisher_qualification_blocks (test_bark_control_publish.PublicationTests.test_changed_code_or_absent_publisher_qualification_blocks) ... ok
+2026-11-02T20:08:40.9587609Z test_cli_uncertain_write_cannot_replay_and_reconcile_is_read_only (test_bark_control_publish.PublicationTests.test_cli_uncertain_write_cannot_replay_and_reconcile_is_read_only) ... ok
+2026-11-02T20:08:40.9590210Z test_complete_accepted_deletion_preserves_other_files (test_bark_control_publish.PublicationTests.test_complete_accepted_deletion_preserves_other_files) ... ok
+2026-11-02T20:08:40.9600830Z test_credential_paths_and_payloads_never_reach_network (test_bark_control_publish.PublicationTests.test_credential_paths_and_payloads_never_reach_network) ... ok
+2026-11-02T20:08:40.9616655Z test_delete_and_case_rename_is_complete_and_allowed (test_bark_control_publish.PublicationTests.test_delete_and_case_rename_is_complete_and_allowed) ... ok
+2026-11-02T20:08:41.0808451Z test_evidence_bundle_can_exceed_response_limit_without_large_individual_blob (test_bark_control_publish.PublicationTests.test_evidence_bundle_can_exceed_response_limit_without_large_individual_blob) ... ok
+2026-11-02T20:08:41.0811385Z test_exact_binary_bundle_tree_app_identity_and_draft (test_bark_control_publish.PublicationTests.test_exact_binary_bundle_tree_app_identity_and_draft) ... ok
+2026-11-02T20:08:41.0850516Z test_forbidden_paths_refs_noops_and_duplicate_files (test_bark_control_publish.PublicationTests.test_forbidden_paths_refs_noops_and_duplicate_files) ... ok
+2026-11-02T20:08:41.0853005Z test_meaningful_executable_mode_change_is_preserved (test_bark_control_publish.PublicationTests.test_meaningful_executable_mode_change_is_preserved) ... ok
+2026-11-02T20:08:41.1063684Z test_metadata_route_mismatch_and_response_size_still_rejected (test_bark_control_publish.PublicationTests.test_metadata_route_mismatch_and_response_size_still_rejected) ... ok
+2026-11-02T20:08:41.1066978Z test_mid_publication_base_change_prevents_ref_creation (test_bark_control_publish.PublicationTests.test_mid_publication_base_change_prevents_ref_creation) ... ok
+2026-11-02T20:08:41.1072154Z test_only_named_nonexecutable_entrypoints_and_qualified_parent_added (test_bark_control_publish.PublicationTests.test_only_named_nonexecutable_entrypoints_and_qualified_parent_added) ... ok
+2026-11-02T20:08:41.5772831Z test_oversized_blob_and_aggregate_refused_before_network (test_bark_control_publish.PublicationTests.test_oversized_blob_and_aggregate_refused_before_network) ... ok
+2026-11-02T20:08:41.5783130Z test_owner_authored_commit_cannot_be_presented_as_app (test_bark_control_publish.PublicationTests.test_owner_authored_commit_cannot_be_presented_as_app) ... ok
+2026-11-02T20:08:41.5948094Z test_paginated_commit_read_returns_identity_never_partial_file_inventory (test_bark_control_publish.PublicationTests.test_paginated_commit_read_returns_identity_never_partial_file_inventory) ... ok
+2026-11-02T20:08:41.5953875Z test_preimage_or_stale_parent_stops_before_any_git_write (test_bark_control_publish.PublicationTests.test_preimage_or_stale_parent_stops_before_any_git_write) ... ok
+2026-11-02T20:08:41.5960783Z test_projected_case_and_file_directory_collisions_precede_all_writes (test_bark_control_publish.PublicationTests.test_projected_case_and_file_directory_collisions_precede_all_writes) ... ok
+2026-11-02T20:08:41.5968539Z test_reconciliation_requires_original_request_and_both_code_pins (test_bark_control_publish.PublicationTests.test_reconciliation_requires_original_request_and_both_code_pins) ... ok
+2026-11-02T20:08:41.6147924Z test_reviews_approvals_merges_releases_other_repos_denied (test_bark_control_publish.PublicationTests.test_reviews_approvals_merges_releases_other_repos_denied) ... ok
+2026-11-02T20:08:41.6180194Z test_shared_capture_guard_rejects_sensitive_name_before_read (test_bark_control_publish.PublicationTests.test_shared_capture_guard_rejects_sensitive_name_before_read) ... ok
+2026-11-02T20:08:41.6355515Z test_tree_and_pr_list_pagination_still_fail_closed (test_bark_control_publish.PublicationTests.test_tree_and_pr_list_pagination_still_fail_closed) ... ok
+2026-11-02T20:08:41.6360501Z test_uncertain_effect_has_one_attempt_no_retry (test_bark_control_publish.PublicationTests.test_uncertain_effect_has_one_attempt_no_retry) ... ok
+2026-11-02T20:08:41.6367992Z test_wrong_blob_bytes_or_incomplete_tree_never_creates_commit (test_bark_control_publish.PublicationTests.test_wrong_blob_bytes_or_incomplete_tree_never_creates_commit) ... ok
+2026-11-02T20:08:41.6475573Z test_already_completed_original_cannot_start_a_competing_recovery (test_bark_control_publish.RecoveryIntentTests.test_already_completed_original_cannot_start_a_competing_recovery) ... ok
+2026-11-02T20:08:41.6578363Z test_bound_recovery_loads_without_opening_credentials (test_bark_control_publish.RecoveryIntentTests.test_bound_recovery_loads_without_opening_credentials) ... ok
+2026-11-02T20:08:41.6856774Z test_changed_original_marker_or_journal_is_rejected (test_bark_control_publish.RecoveryIntentTests.test_changed_original_marker_or_journal_is_rejected) ... ok
+2026-11-02T20:08:41.7027915Z test_changed_repair_or_unqualified_recovery_code_is_rejected (test_bark_control_publish.RecoveryIntentTests.test_changed_repair_or_unqualified_recovery_code_is_rejected) ... ok
+2026-11-02T20:08:41.7125820Z test_normal_cli_rejects_recovery_intent_before_key_or_started_marker (test_bark_control_publish.RecoveryIntentTests.test_normal_cli_rejects_recovery_intent_before_key_or_started_marker) ... ok
+2026-11-02T20:08:41.8237449Z test_recovery_reads_original_request_above_old_16mib_bound_before_auth (test_bark_control_publish.RecoveryIntentTests.test_recovery_reads_original_request_above_old_16mib_bound_before_auth) ... ok
+2026-11-02T20:08:42.0993673Z test_changed_original_blob_tree_commit_message_or_destination_stops (test_bark_control_publish.RecoveryTests.test_changed_original_blob_tree_commit_message_or_destination_stops) ... ok
+2026-11-02T20:08:42.5264450Z test_reuse_preserved_commit_and_write_only_new_repair (test_bark_control_publish.RecoveryTests.test_reuse_preserved_commit_and_write_only_new_repair) ... ok
+2026-11-02T20:08:42.6107333Z test_unresolved_original_branch_or_pr_stops_recovery_before_writes (test_bark_control_publish.RecoveryTests.test_unresolved_original_branch_or_pr_stops_recovery_before_writes) ... ok
+2026-11-02T20:08:42.6109088Z 
+2026-11-02T20:08:42.6109880Z ----------------------------------------------------------------------
+2026-11-02T20:08:42.6111112Z Ran 39 tests in 1.676s
+2026-11-02T20:08:42.6111903Z 
+2026-11-02T20:08:42.6112269Z OK
+2026-11-02T20:08:42.6494813Z Post job cleanup.
+2026-11-02T20:08:42.7509559Z [command]/usr/bin/git version
+2026-11-02T20:08:42.7556075Z git version 2.56.0
+2026-11-02T20:08:42.7653935Z Temporarily overriding HOME='/home/runner/work/_temp/40b0cc4c-9767-4833-90b5-866dc70fc86a' before making global git config changes
+2026-11-02T20:08:42.7655427Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-02T20:08:42.7685039Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/BLOOM/BLOOM
+2026-11-02T20:08:42.7751642Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-02T20:08:42.7826210Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-02T20:08:42.8302485Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-02T20:08:42.8349478Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-02T20:08:42.9070429Z Cleaning up orphan processes
+2026-11-02T20:08:42.9419653Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

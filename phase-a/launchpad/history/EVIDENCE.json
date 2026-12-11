@@ -1,0 +1,1369 @@
+{
+  "schema": 1,
+  "conversationFileSha256": "52dcc9dea0c6c02747c69576de72ec871cf49a72ea415f31e86aafc7a398d34d",
+  "coverage": "Selected exact user and proposal texts only; complete available conversation is external read-only source, not copied wholesale. No inference that all 1623 messages received semantic review.",
+  "quotes": {
+    "L7567": {
+      "messageId": "L7567",
+      "role": "user",
+      "timestamp": "2026-10-22T12:20:46.329Z",
+      "sourceLine": 7567,
+      "messageSha256": "720df40b84c58e6857fa61cec270fbcfb9412f8f847d5ae0c9da46d3cd2feb8e",
+      "quote": "I completely agree with you, choose option 2: balanced launchpad economics\n",
+      "start": 0,
+      "end": 75
+    },
+    "L7560": {
+      "messageId": "L7560",
+      "role": "assistant",
+      "timestamp": "2026-10-22T12:18:48.874Z",
+      "sourceLine": 7560,
+      "messageSha256": "7412fff1cabaa4ce9d3eecba99b7bf840e308c149aadad2ea1f3e5f5011682ec",
+      "quote": "**Agreed. The AI’s objective is the user’s outcome within their mandate—not holding longer or trading more.** It should weigh the available evidence, expected return, risk, liquidity, costs and portfolio exposure, then choose the appropriate action.\n\nThat can mean an immediate partial sale, further sales weeks later, adding to a position, or exiting entirely. Your example illustrates that flexibility; it should never become a fixed schedule. I’ve recorded this clarification.\n\nFor **Bloom’s launchpad economics**, I recommend choosing the structure first, then setting rates after modeling the costs.\n\n| Option | How it works | Main tradeoff |\n|---|---|---|\n| **1. Minimal launchpad fees, funded mainly by subscriptions** | Bloom earns primarily from paid intelligence, automation and creator tools. Network and liquidity-provider costs still apply. | Attractive trading costs, but subscriptions must support the launchpad and its free users. Creator funding needs another source. |\n| **2. Balanced, bounded fees + paid services — recommended** | A transparent fee structure supports liquidity providers, optional creator funding and Bloom operations. Subscriptions provide additional revenue. | Supports a sustainable business, but transaction revenue creates an incentive that must remain separate from AI decisions. |\n| **3. Creator-configurable economic templates** | Creators choose among reviewed arrangements emphasizing liquidity, creator income or minimal fees. | More flexibility, but greater complexity and more opportunity for expensive or confusing launches. |\n\n**My recommendation is Option 2, with the following package:**\n\n- **Keep the combined trading cost central.** Show how much goes to liquidity providers, creators and Bloom. Separately disclose gas, external charges and estimated price impact. Avoid advertising a small headline fee while stacking additional charges underneath.\n- **Make creator funding optional and bounded.** A creator can select a disclosed funding arrangement within the approved fee structure. It should not become an unlimited surcharge.\n- **Separate paying liquidity providers from reinvesting into liquidity.** These serve different purposes. If fees are reinvested, users should understand who owns that liquidity and its withdrawal conditions. Initial liquidity also needs its own funding source.\n- **Give Bloom a sustainable revenue share.** Reliable infrastructure, intelligence and support need funding. Paid services should reduce reliance on trading volume, without assuming subscriptions alone will cover everything.\n- **Allow economically rational exits.** I recommend no penalty for selling shortly after buying and no fee mechanism designed to keep users trapped in a position. Normal disclosed transaction costs still apply.\n- **Keep commercial incentives out of AI decisions.** The AI should not favor a coin because Bloom or its creator earns more from it. Buying, holding and selling should each require a user-serving rationale.\n- **Leave buybacks, burns and holder distributions out of the initial commitment.** We should compare them against lower fees, liquidity and operating funding before choosing any allocation.\n\nThere are useful real-world references: Pump documents separate creator, protocol and liquidity-provider fee components; Uniswap’s Pools.trade describes a different arrangement involving liquidity compounding and optional creator fees. These demonstrate alternatives, but neither establishes the right economics for Bloom. [Pump fees](https://pump.fun/docs/fees), [Pools.trade design](https://blog.uniswap.org/pools-trade-a-new-way-to-launch-on-robinhood-chain)\n\n**Why Option 2 fits your direction:** it provides a way to fund creators and a high-quality platform while making the trader’s total cost explicit. It also leaves room for later customization once we understand which arrangements work.\n\nChoosing it would **not** approve percentages yet. Exact rates, allocation splits, liquidity ownership, creator payout conditions and subscription discounts would remain open. The separate Bloom marketing token’s fee split also remains a separate decision.\n\nI saved the [economics proposal](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/LAUNCHPAD-ECONOMICS-PROPOSAL.md), marked **awaiting your choice**. No implementation or spending occurred.\n\n- :codex-followup[Choose Option 2: balanced launchpad economics]{prompt=\"I choose Option 2: balanced, bounded launchpad fees plus paid services, including the proposed principles. Keep exact rates, allocation splits, liquidity ownership and creator payout conditions open until we review the economics. AI decisions must remain driven by the user's mandate and available evidence, without a preference for holding longer or trading more.\"}",
+      "start": 0,
+      "end": 4806
+    },
+    "L7909": {
+      "messageId": "L7909",
+      "role": "user",
+      "timestamp": "2026-10-22T13:43:20.481Z",
+      "sourceLine": 7909,
+      "messageSha256": "3f44bad30563032bb646d1b55b1cd0eec248960e637eccb46f42048bed6816f9",
+      "quote": "I approve the fee structure for further modeling, and also approve us checking back in on this when we have an expanded knowledge of Bloom's economics, and also potentially when we have more users, to then slightly up our fees.&#x20;\n\nAs for the leverage trading, i agree that we should investigate **both experiences**, using separate collateral for admitted memecoin positions and optional shared collateral where a provider can genuinely support it. See [https://10x.gg](https://10x.gg) for inspiration\n",
+      "start": 0,
+      "end": 506
+    },
+    "L9881": {
+      "messageId": "L9881",
+      "role": "user",
+      "timestamp": "2026-10-22T23:50:38.829Z",
+      "sourceLine": 9881,
+      "messageSha256": "a8ecf7f3bf1a88139cb5682c0fe5da9692e03b34de106cea91b5c00a87621cc5",
+      "quote": "Choose Option 2 and discuss multi-chain tokens\n",
+      "start": 0,
+      "end": 47
+    },
+    "L9874": {
+      "messageId": "L9874",
+      "role": "assistant",
+      "timestamp": "2026-10-22T23:50:05.878Z",
+      "sourceLine": 9874,
+      "messageSha256": "794b1f045fd97c7d4911aee6a8ad23835ece2eb0d58f55ae30845752018a7672",
+      "quote": "**Option 2 is recorded for live communication.** For launchpad creation, I recommend **Option 2: a guided creator studio with extensive visual customization and separately reviewed token mechanics.**\n\n| Option | Creator experience | Main trade-off |\n|---|---|---|\n| **1. Quick template launch** | Complete a short form and use a standard design and token configuration. | Fast, but insufficient alone for your customization ambition. |\n| **2. Guided creator studio — recommended** | Start from templates, customize the presentation, select networks and approved settings, then review and authorize the launch. | Combines accessibility with substantial creative control. |\n| **3. Extensible developer studio** | Option 2 plus custom contracts/modules and deeper integrations through a separate review process. | Greater technical flexibility, with significantly more security and compatibility work. |\n\nOption 2 would include a quick-launch path for simple projects and advanced editing for creators who want more control.\n\n**1. Create a project draft**\n\nAdd its name, ticker, description, artwork, links and creator profile. Save and preview it before spending anything onchain. Drafting would not deploy a token or reserve a contract address.\n\n**2. Design its identity**\n\nCreators could customize supported layouts, colors, typography, artwork, banners, motion and project sections—with desktop and mobile previews.\n\nThis should offer substantial artistic freedom. Bloom’s token identity, trading controls, fees, evidence labels and warnings would remain recognizable and could not be hidden or imitated by the design.\n\n**3. Choose one, several or all qualified launch networks**\n\nShow each network’s availability, costs and supported features. Bloom supporting trading on a network would not automatically mean its launchpad can deploy there.\n\nOne major choice remains open: whether a multi-chain launch creates **transferable representations of one token or separate tokens on each chain**. The creator should understand that distinction before launch; it must not become a hidden technical default.\n\n**4. Configure reviewed token settings**\n\nWhere supported by an approved template, the creator could configure supply and distribution, team allocations, vesting, retained administrative powers and liquidity arrangements.\n\nThese are categories to resolve—not approval of unrestricted settings. Bloom should explain who retains which powers and what can change later. Your sequencing remains **visual customization first, separately reviewed mechanics later**.\n\n**5. Review costs and funding**\n\nShow deployment costs, initial liquidity funding, provider charges and the applicable Bloom/creator fee structure once finalized.\n\nThe review should explain who supplies liquidity, who owns it and any withdrawal rights. Future trading fees cannot be treated as money already available to fund the launch.\n\n**6. Authorize the actual launch**\n\nPresent a readable summary of networks, supply relationships, token settings, recipients, permissions and costs. AI could help explain or prepare it, but deploying and spending would require explicit authorization.\n\nFor multi-chain launches, show progress separately on each chain. If one succeeds and another fails, Bloom should show that partial outcome and incurred costs—not claim everything completed or can automatically be rolled back.\n\n**7. Manage the project afterward**\n\nConnect verified deployed assets to their hub, profile and relevant B content. Creators could update supported visual content separately from contract settings. Publishing a token would not itself grant an “official verified” badge or favorable risk treatment.\n\nBoth desktop and mobile should support the complete qualified workflow through their own interfaces. Exact launchpad timing, networks, contracts, liquidity design and fees remain open.\n\nThe [creation proposal](/Users/charlesbarkman/Documents/Codex/2026-10-19/referenced-chatgpt-conversation-this-is-an/outputs/bloom-product-direction-2026-10-21/LAUNCHPAD-CREATION-EXPERIENCE-PROPOSAL.md) is saved locally and mirrored into Bloom’s documents, pending your choice. No implementation or token deployment has started.\n\n- :codex-followup[Choose Option 2 and discuss multi-chain tokens]{prompt=\"I choose Option 2: a guided creator studio with extensive visual customization, reviewed token settings and the proposed launch-review rules. Next, let’s decide the multi-chain token model—transferable representations of one token versus independent chain-specific tokens, including supply, liquidity and bridge implications. Explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 4660
+    },
+    "L9915": {
+      "messageId": "L9915",
+      "role": "user",
+      "timestamp": "2026-10-22T23:53:52.099Z",
+      "sourceLine": 9915,
+      "messageSha256": "3d06b8b773cc24b021c403a4ad314efecec249c9d490ab4cc04850f2a1a0c0e8",
+      "quote": "Choose Option 2 and discuss launch liquidity\n",
+      "start": 0,
+      "end": 45
+    },
+    "L9949": {
+      "messageId": "L9949",
+      "role": "user",
+      "timestamp": "2026-10-22T23:56:32.587Z",
+      "sourceLine": 9949,
+      "messageSha256": "2bd7e062c9af8730c7e9476a18a300fc723ea05870d8476a293ddc70e74dd20d",
+      "quote": "Choose Option 2 and discuss token allocation\n",
+      "start": 0,
+      "end": 45
+    },
+    "L9976": {
+      "messageId": "L9976",
+      "role": "user",
+      "timestamp": "2026-10-22T23:59:25.815Z",
+      "sourceLine": 9976,
+      "messageSha256": "6a59f550b1850e9b294486c9019518f5a779ea47a9a965a44e8ee8e1c2c43636",
+      "quote": "Choose Option 2 and discuss launch readiness\n",
+      "start": 0,
+      "end": 45
+    },
+    "L10002": {
+      "messageId": "L10002",
+      "role": "user",
+      "timestamp": "2026-10-23T00:05:00.679Z",
+      "sourceLine": 10002,
+      "messageSha256": "bfb951990a7eac1f751e46ca43cedcb320ee0f9ad19396a984a64d1632576d0e",
+      "quote": "Choose Option 1 and discuss launchpad delivery. However, its important that it is easy and fast to launch tokens, exactly like on pump.fun, we rather a coin gets launched but flaggeed with all warnings there could possibly be, then not launched\n",
+      "start": 0,
+      "end": 245
+    },
+    "L10029": {
+      "messageId": "L10029",
+      "role": "user",
+      "timestamp": "2026-10-23T00:10:36.376Z",
+      "sourceLine": 10029,
+      "messageSha256": "abc3bbc1b1a5ca799a42085a6fd584fcc6d4b0b9184fe11d32290763c7e64934",
+      "quote": "Yes, you are right, i completely agree. We should show supported concerns and uncertainty—not attach every imaginable warning indiscriminately. Can you explain the blockers to launching a coin right now? Because in Bloom there should be as musch freedom as possible to launch coins (exactly like in pump.fun), however, a coin that doesn't fill certain criteria does get flagged and warned.\n\nWhen that is done, i choose option 3 and define launchpad coverage\n",
+      "start": 0,
+      "end": 458
+    },
+    "L10078": {
+      "messageId": "L10078",
+      "role": "user",
+      "timestamp": "2026-10-23T00:18:16.311Z",
+      "sourceLine": 10078,
+      "messageSha256": "fd092a7aee97fa7a686a41f611505ee01c50fcdb9b041264a778fada215be884",
+      "quote": "Choose Option 2, with the long-term view and goal being to expand to option 3, then let's define the quick-launch preset\n",
+      "start": 0,
+      "end": 121
+    },
+    "L10103": {
+      "messageId": "L10103",
+      "role": "user",
+      "timestamp": "2026-10-23T00:21:39.296Z",
+      "sourceLine": 10103,
+      "messageSha256": "9cfb1463157ae737396d949efba22c64ec6886106ee3d16066efb906838c4e4d",
+      "quote": "I choose option 2, with AI assistance available without being a required step. Now let's compare numerical launch settings\n",
+      "start": 0,
+      "end": 123
+    },
+    "L10096": {
+      "messageId": "L10096",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:19:54.725Z",
+      "sourceLine": 10096,
+      "messageSha256": "ca4d288e9568244e02c32002ca7b7374c186858cbdf5fcecd3df1605b5d17f31",
+      "quote": "Recorded: **Option 2 for initial launchpad coverage, with expansion toward Option 3’s broader reviewed mechanics as the long-term goal.** That future expansion does not add new requirements to the first milestone.\n\nFor the **quick-launch preset**, I recommend **Option 2: a ready-to-use standard setup with optional editing**.\n\n| Option | Creator experience | Trade-off |\n|---|---|---|\n| **1. Fixed preset** | Enter token details, choose networks and launch with uniform economic settings. | Simplest, but ordinary changes require switching to the full studio. |\n| **2. Editable standard preset — recommended** | Start with visible defaults, change anything supported, then review and launch. | Fast for simple launches while preserving creator flexibility. |\n| **3. AI-guided setup** | Describe the project and have AI propose its configuration before approval. | More personalized, but adds conversation and complexity to routine creation. |\n\nWith Option 2, AI assistance remains available without being a required step.\n\n**My proposed default setup:**\n\n| Setting | Default | What creators can change |\n|---|---|---|\n| **Identity** | Name and ticker; a neutral placeholder if no artwork is supplied | Artwork, description, links and extensive visual customization |\n| **Networks** | Solana visibly preselected for a fresh launch; a launch opened from another network’s page uses that displayed network | One, several or all eight networks |\n| **Launch route** | Bonding curve, followed by graduation into a liquidity pool | Switch to a direct-funded pool |\n| **Supply** | Fixed global maximum, prefilled from an approved numerical template | Supported supply settings within reviewed templates |\n| **Reserved team allocation** | **Zero** | Add a disclosed allocation with the approved vesting structure |\n| **Ecosystem reserves** | None | Add supported reserves with disclosed purpose, control and release rules |\n| **Creator’s initial purchase** | **Off** | Explicitly choose an amount to buy |\n| **Token powers** | Standard approved authorities, without arbitrary creator minting or freezing | Only supported, reviewed alternatives |\n| **Presentation** | Standard token page and linked community structure | Open the full design studio |\n\nSolana as the initial selection would be a **convenience default**, not a reduction of Robinhood’s priority or the eight-network commitment. Creators always see and approve their selected networks.\n\nTwo details matter:\n\n- **Zero reserved team allocation does not mean zero creator ownership.** A creator can buy tokens, but that purchase is shown separately from a reserved allocation. We should never preselect a purchase simply to generate fees.\n- **We have not chosen the numerical economics yet.** Total supply, curve settings, graduation threshold, allocation limits and vesting durations remain open. This decision defines the preset’s structure.\n\nThe actual experience should feel like this:\n\n1. **Enter the basics:** name, ticker and optional artwork, with the selected networks already visible.\n2. **Customize if wanted:** open token settings or the visual studio without restarting.\n3. **Review and launch:** one compact summary shows the configuration, relevant warnings, fees, funding and optional purchase before authorization.\n\nFunding should distinguish **fees**, **liquidity capital** and **a token purchase**, so creators understand where their money goes. Optional research and AI-generated descriptions should not delay an otherwise valid launch.\n\nI recommend this because it gives first-time creators a short path while giving experienced creators meaningful control. The full studio and direct-pool route remain available.\n\nI saved your coverage approval and the [pending quick-launch proposal](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/QUICK-LAUNCH-PRESET-PROPOSAL.md) in both local documentation copies. No implementation has begun.\n\n- :codex-followup[Choose Option 2 and compare numerical launch settings]{prompt=\"I choose Option 2: the editable standard quick-launch preset, with those defaults and boundaries. Next, let’s compare coherent packages for the standard token supply, bonding curve and graduation settings—explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 4284
+    },
+    "L10140": {
+      "messageId": "L10140",
+      "role": "user",
+      "timestamp": "2026-10-23T00:25:14.169Z",
+      "sourceLine": 10140,
+      "messageSha256": "903ecb374ae6c4208763d77792b0e429fe9235f6b9ac181e459559b4800a2b7a",
+      "quote": "Choose Option 2 provisionally and discuss multi-chain liquidity\n",
+      "start": 0,
+      "end": 64
+    },
+    "L10133": {
+      "messageId": "L10133",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:24:25.363Z",
+      "sourceLine": 10133,
+      "messageSha256": "7ff612e70946f22b376914800a95eba85cbe11962a3d334a5d6c7b4b1a7a834f",
+      "quote": "**Recorded: Option 2 is approved, with AI assistance available but never required.**\n\nFor numerical settings, I recommend **Option 2 below as a provisional baseline to validate—not a final production configuration.** We should choose supply, curve pricing and graduation together so they produce a coherent launch.\n\nThe three packages share this proposed structure:\n\n- **1 billion tokens maximum globally**, across all selected chains combined.\n- **800 million sold through the curve** by graduation.\n- **200 million reserved for the graduation liquidity pool.**\n- **Zero reserved team tokens** in this default preset; the optional vested-team template needs a separately calculated allocation.\n- No automatic creator purchase.\n\nOne billion is a convenient denomination, not a way to create value. Using fewer tokens with proportionately higher prices would not make the project economically different.\n\n### Three numerical packages\n\nThese are **single-market calculations**, using dollar-valued quote assets for comparison. The actual funding asset remains undecided.\n\n| Setting | Option 1: Lower target | Option 2: Middle target | Option 3: Higher target |\n|---|---:|---:|---:|\n| **Real quote capital entering the pool at graduation** | $10,000 | **$25,000** | $50,000 |\n| Initial curve price per token | $0.000003125 | **$0.0000078125** | $0.000015625 |\n| Initial fully diluted valuation* | $3,125 | **$7,812.50** | $15,625 |\n| Token price at graduation | $0.00005 | **$0.000125** | $0.00025 |\n| Fully diluted valuation at graduation* | $50,000 | **$125,000** | $250,000 |\n| Average price impact of a subsequent $1,000 pool buy, before fees | 10% | **4%** | 2% |\n\n*Fully diluted valuation means token price multiplied by maximum supply. It is not cash backing or money everyone could withdraw.*\n\n**Option 1** needs less net buying demand to graduate, but produces thinner liquidity.\n\n**Option 2** provides a middle ground for testing: more depth than Option 1 without requiring Option 3’s funding level.\n\n**Option 3** supports larger trades with less price impact in this example, but requires twice Option 2’s net capital. That does not guarantee stronger demand or a better launch.\n\n**The creator does not need to deposit $25,000 upfront.** Buyers contribute capital while the curve operates. Graduation depends on usable reserves accumulating—not merely on trading volume. Buying and selling repeatedly cannot manufacture those reserves.\n\n### What the calculations establish—and leave open\n\nI calculated the curves so **the final curve price matches the opening pool price**. Graduation should not introduce an artificial price jump simply because the pricing mechanism changes.\n\nHowever, matching prices does not mean matching depth. The proposed pool is thinner than the curve immediately before graduation. These curves also give early buyers a substantial price advantage. Both effects need simulation, including concentrated buying, selling and sniping, before final approval.\n\nThe targets are **net amounts actually entering liquidity**. Migration expenses cannot quietly come out of that money while we keep advertising the same depth and opening price. Trading fees and migration funding still need reconciliation with Bloom’s existing fee model.\n\nCompetitor documentation reinforces why we should verify these details: Metaplex publishes a standard supply but currently leaves its numerical graduation target unspecified on its parameter page; Pump separately identifies creation costs and graduation charges. Neither establishes an optimal Bloom target. [Metaplex parameters](https://www.metaplex.com/docs/smart-contracts/genesis/bonding-curve-parameters), [Pump fees](https://pump.fun/docs/fees)\n\n**The biggest unresolved issue is multi-chain liquidity.** Splitting $25,000 equally across eight pools leaves only $3,125 of quote capital in each. In the same simplified model, a $1,000 local buy would then have **32% average price impact**, before fees.\n\nConsequently, selecting Option 2 should mean **adopting a modeling baseline**, while we next decide how liquidity and graduation work across chains. It should not mean promising that $25,000 delivers the illustrated depth on all eight networks.\n\nI saved the [comparison and calculations](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/NUMERICAL-LAUNCH-SETTINGS-COMPARISON.md) in both local documentation copies. No spending or implementation occurred.\n\n- :codex-followup[Choose Option 2 provisionally and discuss multi-chain liquidity]{prompt=\"I choose Option 2 as a provisional modeling baseline, with those supply, allocation and graduation figures subject to validation. Next, let’s decide how multi-chain launch liquidity and graduation should work—explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 4818
+    },
+    "L10173": {
+      "messageId": "L10173",
+      "role": "user",
+      "timestamp": "2026-10-23T00:28:46.045Z",
+      "sourceLine": 10173,
+      "messageSha256": "7c0ef6adf322a6c19b9c2f17e91fd053cdaa4bc28ad1744831a5305310895ecb",
+      "quote": "Choose Option 2 and discuss funding assets\n",
+      "start": 0,
+      "end": 43
+    },
+    "L10166": {
+      "messageId": "L10166",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:27:39.084Z",
+      "sourceLine": 10166,
+      "messageSha256": "e1a48998f886f22d4fc717db314a96f2427b3a842018600c9fe2b40e7dfbbeea",
+      "quote": "Recorded: **Option 2 is provisionally approved**—1 billion global tokens, the 80/20 curve-to-pool allocation and the illustrative $25,000 net liquidity target, subject to validation.\n\nFor multi-chain liquidity, **I recommend Option 2: one primary launch market, cross-chain access, and additional local pools when funded.** This keeps initial liquidity together while allowing participation from other networks.\n\nThe distinction to decide is: **does launching on several chains require a separate local market on each, or can users access a primary market through cross-chain transactions?**\n\n| Option | How it works | Main trade-off |\n|---|---|---|\n| **1. Local markets on every selected chain** | Each network gets its own funded curve or pool, with coordinated supply allocations. | Local execution, but divides capital and creates more pricing and graduation complexity. |\n| **2. Primary market + cross-chain access — recommended** | One primary curve graduates into one primary pool. Other networks access it through qualified routes; separately funded local pools can also exist. | Preserves initial depth, but remote trading depends on transfers and the primary market. |\n| **3. Coordinated liquidity across multiple markets** | Several networks execute locally, with systems coordinating inventory, settlement and rebalancing. | Potentially stronger local execution, but needs more capital and substantially more complex infrastructure. |\n\n**How Option 2 would feel**\n\nA creator selects their launch networks and approves a **primary market network**. For example, they could select Solana, Robinhood Chain and Base, with Solana as the primary market.\n\nThe proposed experience would be:\n\n- A Solana user trades directly against the primary curve.\n- A Base user authorizes a cross-chain purchase. The route moves or converts their payment, executes against the primary market, and delivers tokens to their selected destination.\n- Selling from another network follows a qualified return-and-execution route.\n- All purchases settle against the same initial curve and contribute to its actual reserves. Pending transfers do not count as completed funding.\n\nThis is a design target, not verified support. Cross-chain token standards provide transfer mechanisms, but that alone does not establish a working route into Bloom’s custom launch curve. [LayerZero’s technical reference](https://docs.layerzero.network/v2/concepts/technical-reference/oft-reference)\n\n**Graduation happens once for that initial curve.** When its conditions are satisfied, its earmarked reserves and token inventory move into the primary pool. Other networks then route to that pool rather than independently graduating another copy of the token.\n\n**Why I recommend this**\n\nWith our provisional example, keeping $25,000 of quote capital together preserves the modeled primary pool’s depth. Dividing it equally across eight pools would leave $3,125 per pool.\n\nHowever, remote users would pay applicable transfer/conversion costs and experience additional latency. **A deeper primary pool does not automatically mean the cheapest or fastest overall trade.** Bloom should compare the full route—including fees and minimum received amounts—rather than advertise only the pool’s price impact. Existing routing APIs expose those kinds of estimates, although we have not verified routes for Bloom. [LI.FI quote documentation](https://docs.li.fi/api-reference/get-a-quote-for-a-token-transfer)\n\n**Additional local pools remain possible**\n\nA creator, holders or a liquidity provider could contribute existing tokens and additional quote assets to establish a local pool on another network.\n\nI recommend that Bloom:\n\n- Keep the primary launch liquidity intact by default.\n- Require clear funding sources and liquidity ownership.\n- Avoid creating extra supply to populate additional chains.\n- Display each pool’s actual depth and withdrawal rights.\n- Route to local pools when they offer a better eligible execution outcome.\n\nThe main weakness is dependency: if the primary market becomes unavailable, users relying on it cannot execute there. A bridge interruption can also prevent remote access even while local trading continues.\n\n**This needs your explicit agreement on coverage:** Option 2 means every selected chain can support the token and qualified trading access; it does **not** mean every token automatically gets a funded local pool on every chain. Our eight-network launchpad target remains, including qualifying those networks to host primary markets.\n\nI saved the [pending multi-chain liquidity proposal](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/MULTICHAIN-LIQUIDITY-AND-GRADUATION-PROPOSAL.md) alongside your provisional numerical approval. No implementation or spending occurred.\n\n- :codex-followup[Choose Option 2 and discuss funding assets]{prompt=\"I choose Option 2: one primary launch market, qualified cross-chain access and optionally funded local pools, with those coverage boundaries. Next, let’s decide launch funding and quote assets—explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 5126
+    },
+    "L10199": {
+      "messageId": "L10199",
+      "role": "user",
+      "timestamp": "2026-10-23T00:32:28.307Z",
+      "sourceLine": 10199,
+      "messageSha256": "12e3b767b06483e15f3bedc8690e2bfa16bfda8377ed4e09049c963ba619b98e",
+      "quote": "Choose Option 2 and discuss liquidity ownership\n",
+      "start": 0,
+      "end": 48
+    },
+    "L10233": {
+      "messageId": "L10233",
+      "role": "user",
+      "timestamp": "2026-10-23T00:36:59.753Z",
+      "sourceLine": 10233,
+      "messageSha256": "0ab4080e80ababb8a909175fbee64d50173dde048bdc760be475420b664201f5",
+      "quote": "Choose Option 2 and discuss incomplete or abandoned launches\n",
+      "start": 0,
+      "end": 61
+    },
+    "L10226": {
+      "messageId": "L10226",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:34:51.403Z",
+      "sourceLine": 10226,
+      "messageSha256": "8a7498ed0ebffb47746fd19979303098385c08623abe87ded3b1dbdfb7877629",
+      "quote": "Recorded: **Option 2 for funding assets is approved**, including flexible supported payments, a verified USDC preference and reviewed native-asset alternatives.\n\nFor liquidity ownership, **I recommend Option 2: protect the core launch liquidity from personal withdrawal, while allowing tightly controlled migration.**\n\nThe distinction is between **collecting trading fees**, **removing the pool’s assets**, and **moving liquidity to another pool**. Those should be separate permissions.\n\nIn existing systems, possession of the liquidity-position token or NFT can carry withdrawal rights. Bloom therefore needs enforceable controls over that position—not just a “locked” label. [Uniswap’s ownership explanation](https://support.uniswap.org/hc/en-us/articles/20980786685069-Why-is-liquidity-position-ownership-represented-by-tokens-or-NFTs)\n\n| Option | What happens to core launch liquidity | Main trade-off |\n|---|---|---|\n| **1. Permanent, immovable lock** | Nobody can withdraw or migrate the protected position. | Simple restriction, but liquidity can become stranded in an obsolete or impaired pool. |\n| **2. Protected liquidity with controlled migration — recommended** | No personal withdrawal or scheduled unlock; restricted movement to qualified replacement liquidity is possible. | Preserves flexibility, but the migration powers need careful design and verification. |\n| **3. Disclosed timed lock** | Liquidity becomes withdrawable by its owner after a stated period. | Capital can eventually be recovered, but traders face a potential future liquidity withdrawal. |\n\n**Here is the ownership model I recommend under Option 2.**\n\n**Core launch liquidity**\n\nThe position created at graduation would sit under a restricted contract or equivalent reviewed mechanism. Neither the creator nor a single Bloom administrator could transfer it to their personal wallet.\n\nThere would be **no automatic unlock date**. The creator could not treat the quote assets accumulated through trading as revenue they can withdraw.\n\nFor a direct-funded launch, the person providing the core capital would explicitly accept these terms before committing it. We should not imply they can reclaim that capital later simply because they supplied it.\n\n**Trading fees**\n\nFee recipients could collect their allocated earnings under the eventual fee schedule. That would not give them permission to remove the underlying core liquidity.\n\nThe exact recipients and percentages remain part of our economics modeling. We also need to verify how each venue separates earned fees from the protected position.\n\n**Moving liquidity**\n\nMigration could be permitted for a qualified pool upgrade or necessary repair, subject to:\n\n- A verified destination and protection rules.\n- Independent approval, with public notice and a delay for ordinary migrations.\n- Limits on execution costs and losses.\n- Traceable movement and confirmation of the replacement position.\n\n“Migration” must not become a withdrawal loophole. Sending assets to an arbitrary wallet, an ineffective pool or a creator-controlled destination would not qualify. Exact approval roles, delays and emergency procedures remain open.\n\nRoutine creator launches would still use automated templates; these controls concern subsequent management of protected liquidity.\n\n**Additional liquidity**\n\nCreators, holders and professional liquidity providers could add **separate positions** with their own disclosed withdrawal rights. We should not automatically lock everyone’s added capital forever.\n\nBloom would distinguish:\n\n- Protected core liquidity.\n- Liquidity locked until a stated date.\n- Liquidity its provider can remove.\n\nA pool containing some protected liquidity should never be described as entirely locked.\n\n**One essential limitation:** protecting liquidity does not keep its dollar value constant. Ordinary trading changes the reserves, and selling can draw quote assets out. It does not guarantee a price floor or prevent a token from losing value.\n\nMy recommendation fits your trader-first direction: creators cannot simply withdraw the core launch position, while Bloom retains a carefully bounded way to maintain the market over time.\n\nI saved the [pending liquidity-ownership proposal](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/LIQUIDITY-OWNERSHIP-AND-PROTECTION-PROPOSAL.md) and your funding approval in both local documentation copies. No implementation or spending occurred.\n\n- :codex-followup[Choose Option 2 and discuss incomplete or abandoned launches]{prompt=\"I choose Option 2: protected core liquidity with controlled migration, separate fee rights and disclosed rights for additional liquidity providers. Next, let’s decide what happens when a launch never graduates, graduation fails or the project is abandoned—explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 4864
+    },
+    "L10258": {
+      "messageId": "L10258",
+      "role": "user",
+      "timestamp": "2026-10-23T00:42:11.115Z",
+      "sourceLine": 10258,
+      "messageSha256": "cd4da9143036e5af3048b58b3c905d8b77bbbcf0244f49a5ccfb9bfcbcf06cf5",
+      "quote": "Choose Option 2, however with the possibility of \"BOOSTING\" (exactly like pump.fun has) new trending projects (that fulfill certain requirements) using old, basically dead liquidity and discuss creator revenue and launch costs\n",
+      "start": 0,
+      "end": 227
+    },
+    "L10251": {
+      "messageId": "L10251",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:39:05.976Z",
+      "sourceLine": 10251,
+      "messageSha256": "ec3b3906ac19f142859f49c4e880028b84314313021dd2597a7886ca31af36eb",
+      "quote": "Recorded: **Option 2 for liquidity ownership is approved**—protected core liquidity, controlled migration, separate fee rights and disclosed rights for additional liquidity providers.\n\nFor incomplete or abandoned launches, **I recommend Option 2: no automatic expiry, continued trading where it works, and defined recovery procedures when something fails.**\n\nA token that has not attracted enough demand to graduate is different from a broken launch. A creator leaving is also different from the market becoming technically unusable.\n\n| Option | Approach | Trade-off |\n|---|---|---|\n| **1. Persistent markets, basic recovery** | Curves remain available indefinitely while functional; recovery relies mainly on underlying protocols. | Simple, but provides a weaker experience when operations get stuck. |\n| **2. Persistent markets with structured recovery — recommended** | No automatic expiry; distinguish low activity, creator departure and technical failures, with appropriate handling for each. | Preserves freedom while requiring reliable recovery tooling. |\n| **3. Time-limited launch campaigns** | A declared deadline triggers a predefined closure or settlement process. | Useful for some fundraising formats, but requires different economics and cannot automatically refund everyone’s original purchase price. |\n\n**Under Option 2, I propose the following treatment.**\n\n**If the coin never reaches graduation**\n\nIt can continue trading on its curve. There is no forced closure after 30 days, no requirement that the creator keep posting, and no automatic increase in fees because activity is low.\n\nPeople can buy and sell at the curve’s executable prices, subject to actual reserves and costs. Bloom would not secretly lower the target or change the supply to manufacture graduation.\n\nThis also leaves room for a community to revive a quiet coin later.\n\n**If graduation fails**\n\nBloom should show **“Graduation interrupted”**, identify the affected step and reconcile where the assets actually are before retrying.\n\n- If assets remain safely in the curve and the contracts permit it, restore curve trading.\n- If assets have already moved into migration, keep them under the approved restricted controls while completing or repairing the transition.\n- If the pool was created successfully but the interface missed the confirmation, recover that state instead of deploying or funding it twice.\n\nSome execution may need to pause during recovery. We should not promise uninterrupted selling when the same reserves are already committed elsewhere.\n\n**If the creator disappears**\n\nA functioning curve or pool continues operating. Creator departure does **not** unlock core liquidity or let Bloom take it.\n\nThe community can continue discussing and trading the token. Search, wallet visibility and historical records remain available. Any community takeover needs separate proof and permissions; it does not automatically transfer the creator’s account, fee entitlement or contract powers.\n\nLabels should describe evidence—for example, **“Last project update: 90 days ago”**—rather than calling something abandoned or fraudulent solely because it is quiet.\n\n**If a transaction or cross-chain transfer gets stuck**\n\nShow the actual state and available recovery action. Return unused assets where the mechanism permits, but do not promise that every completed transaction can be reversed or that spent network fees are recoverable.\n\nRecovery can depend on the transfer stage. For example, Wormhole documents cancellation for certain outbound queued transfers, while inbound queued transfers have a different completion process. [Wormhole transfer lifecycle](https://wormhole.com/docs/products/token-transfers/native-token-transfers/concepts/transfer-flow/)\n\n**Refunds need one clear distinction**\n\nAn unexecuted payment and a completed trade that subsequently loses value are different:\n\n- **Unexecuted funds:** recover or return them through the applicable mechanism.\n- **Completed purchase:** the holder owns tokens and can use available selling routes; lack of graduation does not create an original-price refund.\n- **Missing or inaccessible assets:** disclose the incident and reconcile actual claims and remaining assets. Do not invent a refund guarantee or distribute reserves arbitrarily.\n\nThis approach preserves your freedom-first launchpad: **low popularity does not close a market, and abandonment does not become a withdrawal loophole.**\n\nI saved the [pending lifecycle proposal](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/INCOMPLETE-AND-ABANDONED-LAUNCHES-PROPOSAL.md) and your liquidity-ownership approval in both local documentation copies. No implementation or spending occurred.\n\n- :codex-followup[Choose Option 2 and discuss creator revenue and launch costs]{prompt=\"I choose Option 2: persistent launches with structured recovery and those boundaries. Next, let’s compare creator revenue and launch costs together, including creation and graduation costs, creator fees, cashback, referrals and Bloom’s retained share—explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 5130
+    },
+    "L10306": {
+      "messageId": "L10306",
+      "role": "user",
+      "timestamp": "2026-10-23T00:46:49.153Z",
+      "sourceLine": 10306,
+      "messageSha256": "c7127d809e8c3dabb64827116000b228aabefe9247491c5180b8ebaad0deeef6",
+      "quote": "Choose Option 2 provisionally, however with the option to send the money to charities, back to the holders through specific tokens/stocks, and define boosting\n",
+      "start": 0,
+      "end": 159
+    },
+    "L10299": {
+      "messageId": "L10299",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:45:32.569Z",
+      "sourceLine": 10299,
+      "messageSha256": "de97740bf650dd2fdd345844d63a6f3ec0ac698367cd4d04f0f7d072bc42256f",
+      "quote": "**Recorded: Option 2 for persistent launches is approved, with boosting added as a capability to investigate.** The rules for reclaiming old liquidity remain open because they could change the protection we just agreed.\n\nThere is an important distinction in the Pump reference: its newsletter describes BOOST as redirecting funds associated with **graduation into buybacks and burns shortly afterward**. That does not establish that it withdraws liquidity from unrelated abandoned projects. I could access that description on a Pump-hosted preview page, but have not verified the contract mechanics. [Pump newsletter archive](https://a7fuia6icwv5xtoa.preview.pump.fun/pump-token)\n\nFor Bloom, your broader idea is worth investigating. However, **low activity does not necessarily mean liquidity is unused**: remaining holders may still depend on it to sell.\n\nI recommend keeping these possible funding sources open:\n\n- **Voluntarily contributed, withdrawable liquidity** from its rightful owner.\n- **Uncommitted Bloom funds or explicitly allocated fee revenue.**\n- **A future recyclable-liquidity template**, where the recycling conditions and remaining holders’ rights are disclosed before anyone participates.\n\nThat third route would be a deliberate exception to our protected-liquidity model. We should define it explicitly, rather than retroactively calling protected funds “dead.”\n\nFor the first boosting model, I recommend comparing **funded liquidity support** against buybacks and burns. Better trading depth is a more useful success measure than a brief price increase. Recipient requirements should examine genuine activity, concentration, contract powers and conflicts—not just trending volume. Neither mechanism guarantees lasting demand.\n\n### Creator revenue and launch costs\n\n**I recommend Option 2 provisionally**, continuing our existing middle fee model rather than adding a new boost surcharge.\n\nThese figures apply to a modeled **Bloom-native pool trade after graduation**, per executed buy or sell:\n\n| Allocation | Option 1: Lower fees | Option 2: Balanced | Option 3: More growth funding |\n|---|---:|---:|---:|\n| Service budget, before cashback/referrals | 0.40% | **0.60%** | 0.80% |\n| Creator | 0.03% | **0.03%** | 0.03% |\n| Liquidity-provider budget | 0.12% | **0.12%** | 0.12% |\n| Support/reinvestment fund | 0.05% | **0.05%** | 0.05% |\n| **Gross fee** | **0.60%** | **0.80%** | **1.00%** |\n| **After maximum modeled cashback** | **0.50%** | **0.65%** | **0.80%** |\n\nNetwork costs, external provider charges and price impact are additional. Actual venue costs must fit the model before these become live prices.\n\nThe **0.05% already appeared in our earlier reinvestment model**. Using it for an ecosystem boosting fund would require an explicit choice about its purpose—it would not be another charge on top.\n\nFor a **$1,000 trade under Option 2**, assuming maximum cashback, a direct referral and no provider deduction:\n\n| Recipient/purpose | Amount |\n|---|---:|\n| Trader cashback | $1.50 |\n| Referrer | $0.675 |\n| Bloom retained revenue, before operating costs | $3.825 |\n| Creator | $0.30 |\n| Liquidity providers | $1.20 |\n| Support fund | $0.50 |\n| **Total collected** | **$8.00** |\n\nThe creator rate deserves testing: **0.03% earns $300 per $1 million of qualifying trading volume**. Raising it would require reducing another allocation or increasing the total fee. We should not pretend it is already proven competitive.\n\n**For creation and graduation, I propose:**\n\n- **No extra Bloom creation markup:** charge actual disclosed deployment and setup costs.\n- **No flat graduation profit surcharge:** fund actual migration costs separately, preserving the provisional net liquidity target.\n- **A disclosed, bounded migration-cost reserve where needed**, with unused amounts handled according to the funder’s entitlement.\n- **No fee for a nonexistent LP:** before graduation, model omitting the 0.12% LP component. Option 2 would therefore be **0.68% gross on the curve**, or **0.53% after maximum modeled cashback**.\n\nThose phase-specific rates are new proposals, not finalized prices. Mobile and web would use the same base schedule for the same account, market and route.\n\nI recommend Option 2 because it preserves meaningful revenue for Bloom while funding creators, referrals and ecosystem support within a visible budget. **Retained revenue is not profit**, and boosting should spend only funds actually available after their obligations.\n\nI saved the [economics comparison](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/CREATOR-REVENUE-AND-LAUNCH-COSTS-PROPOSAL.md) and [boosting research direction](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/BOOSTING-AND-LIQUIDITY-RECYCLING-PROPOSAL.md). No implementation, spending or liquidity movement occurred.\n\n- :codex-followup[Choose Option 2 provisionally and define boosting]{prompt=\"I choose Option 2 provisionally for creator revenue and launch costs, including the proposed phase-specific fees and disclosed support fund. Next, let’s define boosting’s eligible funding sources, protections for remaining holders and recipient requirements—explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 5250
+    },
+    "L10332": {
+      "messageId": "L10332",
+      "role": "user",
+      "timestamp": "2026-10-23T00:47:34.783Z",
+      "sourceLine": 10332,
+      "messageSha256": "fcedf1e0555ad56fb3070ab47ea02c469f604df34270ccda429f67daa4dd3882",
+      "quote": "<send_user_message_question_reply>\n[{\"questionItemId\":\"[\\\"request_user_input_async\\\",\\\"call_177717c0791c4154856d8d721afa8f7b\\\",0]\",\"question\":\"Which revenue should a creator be able to redirect to charities or holders? I recommend their own creator-reward share; changing cashback, referral or ecosystem-fund allocations would be a separate choice.\",\"answer\":\"Creator-reward share\"}]\n</send_user_message_question_reply>\n",
+      "start": 0,
+      "end": 420
+    },
+    "L10354": {
+      "messageId": "L10354",
+      "role": "user",
+      "timestamp": "2026-10-23T09:01:22.195Z",
+      "sourceLine": 10354,
+      "messageSha256": "56e6e7fcdf63c55d0d47c5a46cd8fb82d3c2759fb2306540cca3696800555778",
+      "quote": "Choose Option 2 and define creator reward distributions\n",
+      "start": 0,
+      "end": 56
+    },
+    "L10344": {
+      "messageId": "L10344",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:49:48.440Z",
+      "sourceLine": 10344,
+      "messageSha256": "ad877b1f223e3d312b599b83ca0073b54b5ae68e89c1a3ca3bdd014da6db2d31",
+      "quote": "**Recorded: the economics package is provisionally approved, and creators may redirect their own reward share to charities or holders.** Cashback, referrals, liquidity allocations and the ecosystem support fund remain separate.\n\nFor holder rewards, we’ll preserve your intention to distribute specified **tokens or stocks**. Real shares and tokenized stock exposure need separate treatment: for example, Alpaca documents share rewards through brokerage-account transfers, which is different from sending a token to a wallet. No asset or provider is selected yet. [Alpaca’s securities-transfer documentation](https://docs.alpaca.markets/us/docs/funding-via-journals)\n\nFor **boosting**, I recommend **Option 2: fee-funded support plus voluntary, legitimately recoverable liquidity**.\n\n| Option | Funding sources | Main trade-off |\n|---|---|---|\n| **1. Fee-funded boosting only** | Disclosed support fees and separately approved Bloom funds | Simplest, but does not use your inactive-liquidity idea. |\n| **2. Fees + authorized liquidity recycling — recommended** | Option 1 plus contributed or withdrawable capital whose owner authorizes its reuse | Enables useful recycling while preserving existing rights. |\n| **3. Recyclable core-liquidity templates from launch** | Additionally allows a predefined portion of core liquidity to be reassigned under conditions disclosed before launch | Broader recycling, but changes the protection promise and requires a separate economic and contract design. |\n\n**Option 2 would work as follows.**\n\n**1. Establish that the source capital is actually available.**\n\nBloom checks who controls it, whether it can be withdrawn, and whether anyone already has a claim on it. “This coin barely trades” would not be enough.\n\nEven a voluntary withdrawal can hurt remaining holders. Before facilitating or rewarding that recycling, Bloom should assess the remaining market depth and consider a limited or staged withdrawal. Protected core liquidity, pending refunds and other people’s earned rewards would not become available merely through inactivity.\n\nOption 3 can remain a future extension: creators would explicitly choose a recyclable template before launch, and traders would see which portion could move and under what conditions.\n\n**2. Select projects that can benefit from additional liquidity.**\n\nI recommend assessing:\n\n- **Genuine demand:** activity beyond raw volume, with checks for wash trading.\n- **Token powers and concentration:** who can change the contract or sell large privileged allocations.\n- **Measurable benefit:** whether the proposed funding meaningfully improves execution.\n- **Conflicts:** creators and reviewers cannot approve support for their own related projects.\n- **Budget and feasibility:** an executable route, bounded allocation and clear use of funds.\n\nThese requirements govern **receiving ecosystem funding**, not permission to launch. A project could remain fully available on Bloom without qualifying for a boost.\n\n**3. Start with liquidity support rather than automatic buybacks.**\n\nThe fund would provide a capped liquidity position under a reviewed mechanism. The creator would not receive unrestricted cash.\n\nThat position could be **temporary and reusable**, with its duration and withdrawal terms disclosed. It must be clearly distinguished from the project’s protected core liquidity.\n\nAny recovered capital returns to the support fund under the published arrangement. Recovery is not guaranteed: liquidity provision can lose money, and acquiring the necessary tokens can itself affect prices.\n\n**4. Make support visible and measure useful outcomes.**\n\nA project would show that it received a boost, how much was deployed and the applicable liquidity terms. Support would not override risk labels or secretly buy organic feed ranking.\n\nSuccess should mean improved trading depth, lower price impact and genuine participation—including what remains after support ends. A brief price spike alone would not demonstrate success.\n\n**Charity and holder rewards remain a separate choice.** Your creator-share redirection does not automatically redirect the ecosystem boosting fund. We can next define creator splits, holder eligibility, payout assets and distribution costs together.\n\nI saved the [boosting options](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/BOOSTING-POLICY-OPTIONS.md) and [creator-reward direction](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/CREATOR-REWARD-DESTINATIONS-PROPOSAL.md) in both local documentation copies. No implementation or spending occurred.\n\n- :codex-followup[Choose Option 2 and define creator reward distributions]{prompt=\"I choose Option 2 for boosting: fee-funded support plus authorized voluntary liquidity recycling, with those holder protections and recipient requirements. Keep recyclable core-liquidity templates open for later review. Next, let’s define creator reward splits, holder eligibility and payout mechanics, including charities, tokens and stocks—explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 5106
+    },
+    "L10379": {
+      "messageId": "L10379",
+      "role": "user",
+      "timestamp": "2026-10-23T09:05:18.182Z",
+      "sourceLine": 10379,
+      "messageSha256": "50d5bf1d403d60529a879b71aab586c08e518f3f1869d5b360622287a1010bd8",
+      "quote": "Choose Option 2 and review launchpad readiness\n",
+      "start": 0,
+      "end": 47
+    },
+    "L10372": {
+      "messageId": "L10372",
+      "role": "assistant",
+      "timestamp": "2026-10-23T09:04:47.140Z",
+      "sourceLine": 10372,
+      "messageSha256": "f2e571ccde6b6d5a8289798cd28bd578e1d7f8efc9963e3fcb9432660b0e6728",
+      "quote": "Recorded: **Option 2 for boosting is approved**, including authorized funding sources, remaining-holder protections and recipient requirements.\n\nFor creator reward distributions, **I recommend Option 2: configurable splits, rewards based on holdings over time, and economical payouts in qualified assets.**\n\n| Option | Distribution model | Main trade-off |\n|---|---|---|\n| **1. Simple snapshot** | Split creator revenue between destinations; distribute the holder portion according to balances at one snapshot, in the original quote asset. | Simple, but users can acquire tokens just before the snapshot to capture rewards. |\n| **2. Holdings over time + flexible payouts — recommended** | Configurable splits, proportional rewards based on balances throughout each period, and supported token/stock payout options. | More accounting, but less dependence on a single exploitable snapshot. |\n| **3. Advanced creator-defined schemes** | Add custom tiers, loyalty multipliers, NFT conditions and reward baskets immediately. | More flexibility, but considerably more complexity and opportunities for farming. |\n\n**Under Option 2, creators choose where their own reward share goes.**\n\nThey could retain it, donate it, distribute it to holders, or combine those destinations. The percentages must total **100% of their creator entitlement**, not 100% of all trading fees.\n\nFor example—not a mandatory split:\n\n| Destination | Share | From $300 of creator rewards |\n|---|---:|---:|\n| Creator | 40% | $120 |\n| Charity | 20% | $60 |\n| Holders | 40% | $120 |\n\nCreators could also choose 100% charity or 100% holders. Published changes would affect future accrual after notice; they would not reclaim rewards already earned.\n\n**Holder rewards would reflect balance and time during the accounting period.**\n\nI suggest **24-hour accounting periods provisionally**. Someone holding 1,000 tokens for the entire period receives twice the weight of someone holding 1,000 for half the period, assuming both are eligible.\n\nThis would be proportional ownership-based distribution—not an equal reward per wallet. Larger holdings generally earn more.\n\nThere would be **no minimum holding duration or forfeiture on selling**. Selling stops further accrual on those tokens, but the person keeps rewards already earned. That preserves your principle that Bloom should not pressure users to hold when selling is the rational decision.\n\nEligibility would cover verifiable holdings across supported chains, including external wallets. We would exclude unsold inventories, burn addresses, bridge backing and unvested team allocations, and avoid counting the same economic tokens twice. Custodial, staking and liquidity positions need reliable beneficial-owner attribution before inclusion.\n\n**Payout assets would be flexible, with clear consent.**\n\nRewards would initially accrue in the asset actually earned—for example, USDC. A program could offer a specified qualified token or stock as its preferred payout, with conversion and delivery subject to recipient acceptance and eligibility.\n\nBloom should display:\n\n- Amount earned.\n- Conversion and distribution costs.\n- Actual token or share quantity acquired.\n- Whether it is pending, claimable or delivered.\n\nReal shares require an appropriate account and provider mechanism. Tokenized stock exposure must be identified separately. Alpaca’s documentation illustrates securities rewards through firm-to-user account transfers, including possible pending or rejected outcomes; it does not establish that Bloom already supports this. [Alpaca Journals API](https://docs.alpaca.markets/us/docs/funding-via-journals)\n\nI recommend retaining a disclosed **quote-asset claim alternative** when the preferred instrument cannot be received.\n\n**Daily accounting would not mean daily tiny transfers.**\n\nSmall earned balances should accumulate. Users could claim them, or opt into supported automatic payouts when economical. Costs and caps would be visible; an expensive batch could wait rather than consume most of the reward.\n\nFor charities, Bloom should distinguish money allocated from money actually delivered, verify the recipient and show net proceeds after processing costs.\n\nI saved the [pending distribution proposal](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/CREATOR-REWARD-DISTRIBUTION-MECHANICS-PROPOSAL.md) and your boosting approval in both local documentation copies. No implementation or spending occurred.\n\nAfter this choice, I recommend **consolidating the launchpad plan and remaining major dependencies**, rather than continuing into a long sequence of minor payout rules.\n\n- :codex-followup[Choose Option 2 and review launchpad readiness]{prompt=\"I choose Option 2 for creator reward distributions, with those split, eligibility, accrual and payout rules as provisional settings. Next, consolidate the launchpad plan: summarize approved decisions, provisional economics, unresolved major choices and technical dependencies before implementation planning.\"}",
+      "start": 0,
+      "end": 5022
+    },
+    "L10597": {
+      "messageId": "L10597",
+      "role": "user",
+      "timestamp": "2026-10-23T09:32:05.499Z",
+      "sourceLine": 10597,
+      "messageSha256": "f78aa3ee09a30a650c0a6adbd563bc0aff8ae77fd8aa766bd16d1584cc2d7e05",
+      "quote": "Great, fantastic work, i completely agree and approve. Review architecture and control boundaries\n",
+      "start": 0,
+      "end": 98
+    },
+    "L10649": {
+      "messageId": "L10649",
+      "role": "user",
+      "timestamp": "2026-10-23T09:38:15.396Z",
+      "sourceLine": 10649,
+      "messageSha256": "2e79eb81c37f50bbfb0ce2a64e6ebf012781fc71cf154b2163a1ec2d71384bb6",
+      "quote": "Option 2, however giving administrators as much power as possible, without them being able to do any damage to the users by e.g. rewriting old protections that users relied on etc\n",
+      "start": 0,
+      "end": 180
+    },
+    "L10775": {
+      "messageId": "L10775",
+      "role": "user",
+      "timestamp": "2026-10-23T09:50:37.715Z",
+      "sourceLine": 10775,
+      "messageSha256": "4b9c2f9f9bc500ca93f70e84ced57c218f569c4143bc124c286ef62dd269f2be",
+      "quote": "I choose Option 2 and compare provider/template combinations\n\nSide question, what is \"ecosystem support\"?\n",
+      "start": 0,
+      "end": 106
+    },
+    "L10768": {
+      "messageId": "L10768",
+      "role": "assistant",
+      "timestamp": "2026-10-23T09:49:20.537Z",
+      "sourceLine": 10768,
+      "messageSha256": "a9fce0bd4d9d91a297bdbae0faaf5d8d44a00b9438c77acc1b968e684059a31a",
+      "quote": "**The provisional settings balance mathematically, but graduation charges require a small adjustment to the original token allocation.** I recommend **Option 2: provider-specific presets that preserve the promised net liquidity and user protections**, with final prices approved after provider qualification.\n\nI saved the [full validation and calculations](</Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/FEE-INCLUSIVE-LAUNCH-SETTINGS-VALIDATION.md>).\n\n**What traders would pay**\n\nOur provisional curve-phase fee remains:\n\n| Component | Rate |\n|---|---:|\n| Bloom service | 0.60% |\n| Creator rewards | 0.03% |\n| Ecosystem support | 0.05% |\n| **Total** | **0.68%** |\n\nIf charged on the amount submitted, a **1,000 USDC purchase pays 6.80 in fees and puts 993.20 into the curve**, excluding gas and any conversion or bridging.\n\nAfter graduation, the earlier **0.80% total remains an illustration**: it assumes a 0.12% pool charge that must actually be available from the chosen venue. We should not promise that total across every network.\n\n**What Bloom retains**\n\nFor the same 1,000 fee-base units, using maximum modeled cashback, a direct referral and a provider taking 20% of the total curve fee:\n\n| Recipient | Amount |\n|---|---:|\n| Provider | 1.360 |\n| Trader cashback | 1.500 |\n| Referrer | 0.471 |\n| Creator | 0.300 |\n| Ecosystem support | 0.500 |\n| **Bloom, before operating costs** | **2.669** |\n\nThe provider deduction reflects a documented Meteora fee structure; implementing Bloom’s exact distributions still needs verification. [Meteora fee documentation](https://docs.meteora.ag/core-products/dbc/fees/overview).\n\nThat leaves revenue for Bloom, but **does not yet demonstrate profitability**. Infrastructure, data, automation, support and other costs must fit within retained trading revenue and subscription income.\n\n**Why the launch allocation needs adjusting**\n\nMeteora documents a 0.2% migration deduction affecting both tokens and quote liquidity. Simply applying it to our earlier example would leave **24,950 USDC and 199.6 million tokens** in the pool. [Migration documentation](https://docs.meteora.ag/core-products/dbc/migration-and-liquidity).\n\nOur adjusted analytical example instead preserves:\n\n- **One billion total tokens.**\n- **25,000 USDC and 200 million tokens actually entering the pool.**\n- Approximately **799.599 million tokens sold through the curve**, with **200.401 million reserved before migration charges**.\n\nUnder the modeled 0.68% input fee, uninterrupted buying would require approximately **25,221.61 USDC** to reach that outcome. With intervening sells, cumulative trading volume differs; graduation depends on net reserves.\n\nThese are proposed adjustments, **not newly approved production settings**.\n\nYour options are:\n\n1. **Keep the original numbers exactly.** Restrict providers to those that support them, or investigate custom infrastructure. This could increase engineering cost.\n2. **Preserve net outcomes; adapt the preset to qualified providers — recommended.** Explicitly account for charges and adjust provisional allocations without silently reducing promised liquidity.\n3. **Add provider costs to trader fees to preserve a chosen Bloom margin.** More predictable gross margins, but potentially higher user costs and still no profit guarantee.\n\nThe offline calculations passed 90 fee-allocation checks and the stated supply, reserve and price-continuity checks. Actual provider execution remains untested. Documents are mirrored locally; remote preservation remains unverified. No product implementation or spending occurred.\n\n- :codex-followup[Choose Option 2 and compare provider/template combinations]{prompt=\"I choose Option 2: preserve net liquidity and user protections through provider-specific presets. Keep the numerical adjustments provisional. Next, compare concrete provider/template combinations against these economics and our approved control boundaries. No implementation or spending.\"}",
+      "start": 0,
+      "end": 3990
+    },
+    "L10905": {
+      "messageId": "L10905",
+      "role": "user",
+      "timestamp": "2026-10-23T10:04:38.302Z",
+      "sourceLine": 10905,
+      "messageSha256": "f4abc7c583300ea17598dce4bcdb0f5e9d5e77615ca3d9caec9e045ba9473263",
+      "quote": "I approve the shortlist and prepare exact template specifications\n",
+      "start": 0,
+      "end": 66
+    },
+    "L10898": {
+      "messageId": "L10898",
+      "role": "assistant",
+      "timestamp": "2026-10-23T10:04:19.210Z",
+      "sourceLine": 10898,
+      "messageSha256": "73fd4b900894124b9f1161832bd802ef4267a8aa12f0b02a17ac8550789a5269",
+      "quote": "Your **Option 2 approval is recorded**: preserve net liquidity and user protections while adapting provisional settings to qualified providers.\n\n**“Ecosystem support” means the proposed fund for supporting eligible projects and their trading liquidity.** At the provisional **0.05%**, it receives **0.50 per 1,000 traded**—already included in the proposed fee, not added on top.\n\nUnder your approved boosting direction, it could fund transparent, limited liquidity support for qualifying projects. It would have its own accounting, selection criteria and reporting. It is separate from:\n\n- **Bloom’s operating revenue**, which funds infrastructure, development and expansion.\n- **Creator rewards**, which creators may redirect to approved charity or holder distributions.\n- **Protected project liquidity**, which cannot be taken to fund another project.\n\nIt does not guarantee projects higher prices or compensate trading losses. The rate and detailed operating settings remain provisional.\n\n**The provider comparison supports continuing with a hybrid approach.** No provider is yet fully qualified against all Bloom requirements.\n\n| Area | Recommended candidate to investigate | Main trade-off |\n|---|---|---|\n| **Solana** | **Meteora DBC → DAMM v2**, plus direct-funded DAMM pools | Flexible launch settings, but supply accounting, fee settlement and liquidity migration need exact validation. |\n| **Solana alternative** | **Raydium LaunchLab → CPMM**, plus direct-funded CPMM pools | Existing launch infrastructure; its separate fee components and provider-controlled settings need reconciliation. |\n| **Robinhood, Ethereum, Base, BNB, Arc and Ink** | **Existing Uniswap v4 pools with a narrowly scoped Bloom launch layer** | Flexible pool infrastructure, but Bloom’s launch and protection contracts would still need development and review. |\n| **Robinhood alternative** | **Pools.trade** | An existing launch experience, but its published product does not establish that Bloom can reuse it with our economics and controls. |\n| **HyperEVM** | **HyperSwap pool infrastructure with a Bloom launch layer** | A concrete candidate; exact contracts, fees and protection compatibility remain unverified. |\n\nThe six EVM deployments are listed in [Uniswap’s registry](https://developers.uniswap.org/docs/protocols/v4/deployments). [Pools.trade’s published design](https://blog.uniswap.org/pools-trade-a-new-way-to-launch-on-robinhood-chain) and [HyperSwap’s documentation](https://docs.hyperswap.exchange/docs/amm/protocol-concepts/constant-factor-amm/) support investigating those alternatives, without establishing complete Bloom compatibility.\n\nThree findings materially affect the choice:\n\n1. **A pool’s fee is not necessarily all paid to liquidity providers.** Meteora’s documented default protocol share means a **0.12% gross pool fee leaves 0.096% for LPs**. Our earlier wording needs that distinction. [DAMM fee documentation](https://docs.meteora.ag/core-products/damm-v2/fees/overview).\n\n2. **Permanent locking and controlled migration are different capabilities.** Some native locks prevent the principal from ever being withdrawn—including for a legitimate migration. We must qualify a mechanism that matches the protections you approved, rather than quietly surrendering migration capability. [Meteora position controls](https://docs.meteora.ag/core-products/damm-v2/nft-positions).\n\n3. **The earlier numerical model is not yet a provider-ready configuration.** Meteora has additional supply-buffer and curve-endpoint rules. My narrow source inspection found that the buffer can be capped by the curve’s capacity; we should validate that configuration rather than increase Bloom’s token supply. [Pinned source](https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/state/config.rs#L1007).\n\n**My recommendation is to qualify this shortlist before selecting vendors or final fees.** The next useful package is the exact candidate-template specifications: what each must do, which settings fit, what remains incompatible, and how those claims will be tested.\n\nSaved the [comparison, calculations and approval record](</Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/LAUNCHPAD-PROVIDER-TEMPLATE-COMPARISON.md>) in both local documentation copies. Earlier analytical artifacts remain unchanged. Remote preservation is unverified; no product implementation or spending occurred.\n\n- :codex-followup[Approve the shortlist and prepare exact template specifications]{prompt=\"I approve this shortlist for qualification, without selecting providers or final fees. Prepare the exact candidate-template specifications and validation plan, preserving all eight networks, our user protections and provisional economic targets. No implementation or spending.\"}",
+      "start": 0,
+      "end": 4858
+    },
+    "L10983": {
+      "messageId": "L10983",
+      "role": "user",
+      "timestamp": "2026-10-23T10:14:38.303Z",
+      "sourceLine": 10983,
+      "messageSha256": "8ce7ea160a5ef48f8046002df8d947b0cc37ebc827062a5803db7a07d3b86774",
+      "quote": "Great, I approve, let's review technical feasibility against the specifications\n",
+      "start": 0,
+      "end": 80
+    },
+    "L10976": {
+      "messageId": "L10976",
+      "role": "assistant",
+      "timestamp": "2026-10-23T10:14:06.976Z",
+      "sourceLine": 10976,
+      "messageSha256": "84f8535585af6866b52c298b044f11cbe2c4837be0c6a41cf10fa8427da385b6",
+      "quote": "Prepared and saved the [candidate template specification pack](</Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/launchpad-template-specifications-2026-10-23/README.md>). Your shortlist approval is recorded.\n\nThe pack includes:\n\n- **Nine candidate families**, with provider-specific configuration requirements.\n- **All eight networks and both launch paths**—16 required combinations.\n- Default and optional vested-team allocations—**32 coverage cases**.\n- Detailed fee accounting, supply constraints, liquidity protections, graduation and recovery behavior.\n- **21 acceptance scenarios**, including administrator misuse, failed migrations and partially completed multichain launches.\n\n**The behavioral specifications are concrete; live configurations remain unapproved.** Unknown contract addresses, final fees, vesting schedules and operating limits are explicitly unresolved rather than invented.\n\nDocumentation checks passed, including coverage, links and matching local copies. Earlier analytical artifacts remain unchanged. Provider integration tests have not run; no product implementation or spending occurred.\n\n**Next, I recommend a bounded technical feasibility review** against these specifications, starting with supply/final-trade behavior and protected-liquidity migration. That should produce concrete compatibility findings before provider selection and a scoped build proposal.\n\n- :codex-followup[Review technical feasibility against the specifications]{prompt=\"Perform the bounded read-only technical feasibility review against the candidate template specifications. Investigate supply and final-trade behavior, protected-liquidity migration and exact provider/deployment compatibility. Preserve all eight networks and approved protections; report concrete conflicts and alternatives. No implementation, spending or provider outreach.\"}",
+      "start": 0,
+      "end": 1882
+    },
+    "L11194": {
+      "messageId": "L11194",
+      "role": "user",
+      "timestamp": "2026-10-23T10:32:28.245Z",
+      "sourceLine": 11194,
+      "messageSha256": "8f42db8a432bf1ab003b5a00d78e156d5c71102233b087f0c433bfeb93b39d38",
+      "quote": "Choose Option 2 and compare exact configurations\n",
+      "start": 0,
+      "end": 49
+    },
+    "L11187": {
+      "messageId": "L11187",
+      "role": "assistant",
+      "timestamp": "2026-10-23T10:30:01.808Z",
+      "sourceLine": 11187,
+      "messageSha256": "7371a8e93211ae4d9165e9a0c5bee05e90b016d4ba8eddb44979443527ddf052",
+      "quote": "**I recommend Option 2: allow a disclosed, limited initial lock where a provider requires it, while keeping liquidity permanently protected against private withdrawal.** Where no native lock is required, protected migration can be available from the outset.\n\nHere, *migration* means moving a project’s core trading liquidity into a replacement pool on the same blockchain—for example, to replace faulty infrastructure. This is separate from the initial move from a launch curve into a trading pool.\n\nThe lock concerns the **pool’s liquidity position**, not traders’ personal wallets. It does not itself prevent ordinary buying and selling.\n\n| Option | How it works | Main advantage | Main drawback |\n|---|---|---|---|\n| **1. Protected migration available immediately** | From graduation onward, Bloom can move the core into a qualified replacement pool under strict controls. | Greatest flexibility for maintenance and emergency recovery. | Excludes providers with mandatory locks; likely requires more custom Solana financial code and security review. |\n| **2. Protected migration after a bounded initial lock — recommended** | Any required native lock expires on a disclosed schedule. Afterwards, the liquidity remains protected but becomes eligible for controlled migration. | Preserves access to existing launch infrastructure while retaining long-term flexibility. | Locked liquidity cannot be rescued through migration during that initial period. |\n| **3. Permanently immovable liquidity** | The core remains in its original pool indefinitely. | Strong restriction against removing liquidity. | Prevents moving that principal even if the original infrastructure becomes unsuitable. |\n\nMeteora currently requires **at least 10% of migrated liquidity to remain locked after one day**. That does **not** establish that all liquidity must be locked, or that everything can move exactly 24 hours later. The selected configuration determines the actual schedule. [Meteora’s configuration rules](https://docs.meteora.ag/core-products/dbc/launch-configurations).\n\n**Why I recommend Option 2**\n\nIt gives Bloom a practical route to reuse existing launch infrastructure without abandoning the ability to maintain protected pools later. Building a custom curve solely to eliminate an initial lock introduces its own implementation risks; immediate migration is useful, but does not automatically make the overall system safer.\n\nThe recommendation is conditional: **we should accept a lock only after reviewing its exact duration, affected fraction and emergency limitations.** An excessively restrictive configuration should fail qualification.\n\nUnder Option 2, I recommend these boundaries:\n\n- **No private withdrawal at any point.** Expiry permits controlled movement into another protected pool—not access to the money by creators or administrators.\n- **No unnecessary lock across every network.** Use provider-specific settings while preserving consistent protection.\n- **No retroactive extensions or weaker protections.** Users must be able to rely on the published terms.\n- **Controlled replacement.** Verify the destination, assets, price, minimum amounts received and transaction costs. Prefer a transaction that completes the entire move or reverses it.\n- **Honest emergency limits.** During a native lock, Bloom cannot promise to evacuate locked funds. Disabling Bloom’s own routes or warning users would not necessarily stop trading through external interfaces.\n- **Visible migration history.** Show the reason, affected pools, amounts, costs and resulting protection.\n\nFor example, if a problem appears before the native lock expires, Option 2 may prevent moving part of the core. After expiry, the controller could relocate eligible liquidity under the approved safeguards. Neither stage guarantees recovery from an exploit.\n\n**The next step after this choice should be one concrete configuration comparison:** the locked percentage, release schedule, emergency behavior and costs for the leading Solana route, alongside the other networks’ requirements. Exact settings remain open; implementation remains unstarted.\n\n- :codex-followup[Choose Option 2 and compare exact configurations]{prompt=\"I choose Option 2: provider-specific, bounded initial liquidity locks with permanent protection against private withdrawal. Exact durations and fractions remain subject to review. Compare concrete lock configurations, emergency limitations and costs next, preserving all eight networks and both launch paths. No implementation or spending.\"}",
+      "start": 0,
+      "end": 4542
+    },
+    "L11254": {
+      "messageId": "L11254",
+      "role": "user",
+      "timestamp": "2026-10-23T10:36:12.960Z",
+      "sourceLine": 11254,
+      "messageSha256": "64fa3af3a914c938421bc728db33e41b411151fd74600ce749c53e14cd917457",
+      "quote": "- Choose Candidate A and compare funding assets\n",
+      "start": 0,
+      "end": 48
+    },
+    "L11247": {
+      "messageId": "L11247",
+      "role": "assistant",
+      "timestamp": "2026-10-23T10:35:52.223Z",
+      "sourceLine": 11247,
+      "messageSha256": "4eb777158f4e9e6bf729626bf54716e2d51e43df56f89cee68f46f203d52fe1f",
+      "quote": "**Option 2 is recorded as approved. For the exact configuration, I recommend Candidate A: lock 11% for 25 hours, with the remaining 89% protected by Bloom’s controller.**\n\nThese are proposed settings for the Solana Meteora launch route—not a blanket restriction across all networks.\n\n| Candidate | Native lock | Eligible for protected migration before expiry* | Entire position eligible* |\n|---|---|---:|---|\n| **A — recommended** | **11% for 25 hours** | Approximately 89% | After 25 hours |\n| B | 11% for 48 hours | Approximately 89% | After 48 hours |\n| C | 100% for 48 hours | 0% | After 48 hours |\n\n\\*Eligibility still requires Bloom’s migration safeguards and functioning provider infrastructure. **None of these configurations allows private withdrawal.**\n\n**Why 11%, rather than 10%?** Meteora requires at least 10% locked at day one. In the inspected source, rounding converts a nominal 10% timed allocation into 999 basis points—just below the 1,000 required. An 11% allocation clears that calculation. Releasing everything exactly at 24 hours also fails the day-one check. These are source-based arithmetic findings; the complete configuration still needs provider testing. [Configuration rules](https://docs.meteora.ag/core-products/dbc/launch-configurations), [source calculation](https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/state/config.rs#L721).\n\n**Why Candidate A?** It satisfies that inspected constraint while limiting the period when liquidity cannot be relocated. Twenty-five hours is my proposed operational setting, not a proven optimal duration. We currently have no evidence that extending it to 48 hours provides enough benefit to justify the reduced emergency flexibility.\n\nUnder A:\n\n- The 11% releases together, 25 hours after the relevant migration timestamp—not token creation.\n- The other 89% remains protected from the outset. Moving it early would require a justified migration plan; it would not happen automatically.\n- After expiry, the released portion remains under the same protection.\n- Traders can continue trading while the liquidity position is locked, and locked liquidity can continue earning fees. [DAMM position rules](https://docs.meteora.ag/core-products/damm-v2/nft-positions).\n- If the pool encounters a problem during those 25 hours, Bloom cannot bypass the native lock to relocate that 11%.\n\n**Costs:** no additional percentage fee solely for choosing 48 rather than 25 hours was identified. Actual transaction costs remain unmeasured. All options still require the protected controller and security review.\n\nFor other qualified routes, I recommend **no additional native lock unless required**, with protected ownership from creation.\n\nSaved the [exact fields, alternatives and calculations](/Users/charlesbarkman/Documents/Codex/2026-10-19/referenced-chatgpt-conversation-this-is-an/outputs/bloom-product-direction-2026-10-21/LIQUIDITY-LOCK-CONFIGURATION-COMPARISON.md). No implementation or spending occurred.\n\n- :codex-followup[Choose Candidate A and compare funding assets]{prompt=\"Choose Candidate A provisionally: 11% native liquidity lock for 25 hours on the Meteora route, with all liquidity continuously protected against private withdrawal, subject to provider validation. Avoid unnecessary native locks on other routes. Next, compare launch quote and funding assets across all eight networks. No implementation or spending.\"}",
+      "start": 0,
+      "end": 3476
+    },
+    "L11358": {
+      "messageId": "L11358",
+      "role": "user",
+      "timestamp": "2026-10-23T10:43:51.639Z",
+      "sourceLine": 11358,
+      "messageSha256": "1d05827efa6e83e3730698755fd9ba38582a8085835e494fad05e65445b6a906",
+      "quote": "Choose Option 2 and discuss funding execution and recovery\n",
+      "start": 0,
+      "end": 59
+    },
+    "L11351": {
+      "messageId": "L11351",
+      "role": "assistant",
+      "timestamp": "2026-10-23T10:42:13.912Z",
+      "sourceLine": 11351,
+      "messageSha256": "e13a0126b5b1335d802bbbe705fc8f243c79281aabd40756039f64946e37f502",
+      "quote": "**Candidate A is now recorded as your provisional choice:** 11% locked for 25 hours, with the remaining 89% still protected against private withdrawal. Provider validation remains required.\n\nFor funding, I recommend **Option 2: a stablecoin-first network shortlist, with flexible payments and reviewed alternatives.**\n\nThe important distinction is:\n\n- **Payment asset:** what the user spends—for example SOL.\n- **Reserve asset:** what the launch actually holds—for example USDC after conversion.\n- **Gas:** the network transaction cost.\n\nUsers can therefore fund a launch with different approved assets without making its reserves a changing mixture of currencies.\n\n| Network | Preferred reserve candidate | Alternative to qualify |\n|---|---|---|\n| Solana | USDC | SOL |\n| Robinhood Chain | USDG | ETH |\n| Ethereum | USDC | ETH |\n| Base | USDC | ETH |\n| BNB Smart Chain | Stablecoin selection still open | BNB |\n| HyperEVM | USDC | HYPE |\n| Arc | USDC | No additional native alternative proposed |\n| Ink | USDC | ETH |\n\nCircle currently lists native USDC on those six networks. Robinhood documents USDG and WETH. These listings establish asset identity—not that Bloom’s proposed pools and funding routes are already qualified. [Circle registry](https://developers.circle.com/stablecoins/usdc-contract-addresses), [Robinhood contracts](https://docs.robinhood.com/chain/contracts/).\n\nFor **BNB**, I would compare USD1 against precisely identified bridged or pegged stablecoins before choosing. We need executable liquidity, conversion costs and issuer/bridge controls—not merely a familiar ticker.\n\nYour options are:\n\n1. **USDC with native-asset exceptions.** Use USDC on six networks, ETH on Robinhood and BNB on BNB Smart Chain. Fewer stablecoin issuers, but those exceptions introduce volatile reserve values.\n2. **Stablecoin-first shortlist — recommended.** Use the table above, keeping reviewed native-asset alternatives available before launch. This provides more consistent accounting while preserving flexibility.\n3. **Broader reserve selection immediately.** Offer several stablecoins and native assets per network. More choice, but more liquidity fragmentation, qualification work and complexity.\n\nUnder Option 2, I recommend these boundaries:\n\n- Show the full conversion/bridge cost and minimum amount received before approval.\n- Count only funds actually received in the correct reserve asset.\n- Fix the reserve asset before launch; changing it later requires the approved migration process.\n- Preserve the **25,000 USDC net-liquidity illustration** as USDC-denominated. Don’t silently reuse it for another asset or present it as the creator’s upfront launch cost.\n- Qualify cross-chain routes individually. CCTP does not provide USDC transport across all eight networks: its BNB support is for USYC, and Robinhood is not listed. [Circle transport coverage](https://developers.circle.com/cctp/concepts/supported-chains-and-domains).\n\n**My recommendation is Option 2**, followed by one combined decision on funding execution and recovery: expired quotes, delays, partial completion, refunds and asset/provider incidents.\n\nSaved the [full comparison](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/LAUNCH-FUNDING-ASSET-COMPARISON.md) and your approval in both local copies; preservation checks passed. No implementation or spending occurred.\n\n- :codex-followup[Choose Option 2 and discuss funding execution and recovery]{prompt=\"Choose Option 2 provisionally: the stablecoin-first network shortlist with flexible payments and reviewed native-asset alternatives. Keep BNB’s exact stablecoin, provider qualification and numerical presets open. Next, compare funding execution and recovery, including costs, delays, partial completion, refunds and asset/provider incidents. No implementation or spending.\"}",
+      "start": 0,
+      "end": 3842
+    },
+    "L11393": {
+      "messageId": "L11393",
+      "role": "user",
+      "timestamp": "2026-10-23T10:49:03.980Z",
+      "sourceLine": 11393,
+      "messageSha256": "6ea8458066db9ceace3fddcf1d9e7b7246219c0f8eb1834e4a6d2c10d970463a",
+      "quote": "Choose Option 2 and prepare the first-build package\n",
+      "start": 0,
+      "end": 52
+    },
+    "L11386": {
+      "messageId": "L11386",
+      "role": "assistant",
+      "timestamp": "2026-10-23T10:46:32.133Z",
+      "sourceLine": 11386,
+      "messageSha256": "b580fd102fd2a45f0f322911d1e0233dced9fdad5f89ec3921209325753357e7",
+      "quote": "**Option 2 is recorded:** the stablecoin-first funding shortlist is approved for qualification. BNB’s exact stablecoin and the provider routes remain open.\n\nFor execution and recovery, I recommend **Option 2: Bloom manages the process automatically within explicit user-approved limits.** Users should get a simple funding experience, with clear control when something materially changes.\n\n| Option | How it works | Main trade-off |\n|---|---|---|\n| **1. Guided manual recovery** | Bloom tracks problems and prepares recovery actions; users approve each step. | Clear control, but more interruptions. |\n| **2. Managed execution within limits — recommended** | Bloom completes and recovers eligible steps within the approved permissions and cost budget. | Convenient without giving open-ended spending authority. |\n| **3. Broader automatic recovery** | Users pre-authorize more alternative providers, return conversions and retry paths. | Fewer interruptions, but more complex permissions and potentially higher costs. |\n\nUnder **Option 2**, I propose the following.\n\n**Before funding**, Bloom shows what the user spends, what the launch should receive, the minimum acceptable receipt, total estimated costs, spending limits and expected duration. Conversion, bridge, network and Bloom charges remain inspectable.\n\nAn AI operating under an approved mandate can authorize these actions within that mandate. It does not need to interrupt the user for steps already permitted.\n\n**If a quote expires or costs change**, Bloom refreshes it. It proceeds only within the existing permission; a higher spending limit, new recipient or materially different route requires authorization.\n\n**If a transfer takes longer than expected**, Bloom continues tracking it and reports the delay. It must not spend again simply because a status service cannot find the transaction. Provider documentation explicitly distinguishes pending, partial and refunded outcomes; a success flag alone also does not establish the exact amount received. [LI.FI transaction tracking](https://docs.li.fi/introduction/user-flows-and-examples/status-tracking).\n\n**If only part succeeds**, Bloom preserves the completed steps and offers supported recovery choices:\n\n- Resume the remaining action within the approved limits.\n- Keep or claim the funds where they arrived.\n- Obtain a quote to convert or return them.\n\nFor example, if funding reaches Robinhood but the final conversion into USDG fails, Bloom shows the actual asset and location. It does not charge the original wallet again or pretend the launch has received USDG.\n\n**For refunds**, unused recoverable funds belong to their verified owner. Unearned Bloom charges should be reversed or credited where technically possible. Already-spent gas and completed provider services may remain costs; a return transfer may itself require gas and conversion. A completed trade losing value remains separate from an interrupted funding operation.\n\n**During a bridge, issuer or chain incident**, Bloom stops new funding through the affected route where warranted, preserves recovery tracking and keeps unaffected routes available where possible. It cannot silently convert protected reserves or substitute another stablecoin at assumed dollar parity.\n\n**For speed**, Bloom should choose among qualified routes using the user’s speed/cost preference. Displayed timing remains an estimate: even Circle distinguishes chain-dependent attestation timing from the rest of the transfer process. [Circle finality documentation](https://developers.circle.com/cctp/concepts/finality-and-block-confirmations).\n\nMy recommendation is **Option 2 with these boundaries**, leaving exact timeouts, retry budgets and provider-specific procedures for qualification.\n\nAfter this, I recommend **one consolidated first-build authorization package**—the first complete user journey, device deliverables, dependencies, costs and acceptance criteria—rather than another series of minor recovery decisions.\n\nSaved the [proposal and approval record](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/FUNDING-EXECUTION-AND-RECOVERY-PROPOSAL.md) in both local copies; preservation checks passed. No implementation or spending occurred.\n\n- :codex-followup[Choose Option 2 and prepare the first-build package]{prompt=\"Choose Option 2: managed funding execution and recovery within explicit user-approved limits, with the proposed boundaries. Prepare the consolidated first-build authorization package covering the first complete user journey, web/mobile deliverables, dependencies, costs and acceptance criteria. Preserve the full approved launch vision and keep unresolved choices explicit. Do not start implementation or spending.\"}",
+      "start": 0,
+      "end": 4739
+    },
+    "cashbackIntent": {
+      "messageId": "L7811",
+      "role": "user",
+      "timestamp": "2026-10-22T13:17:42.946Z",
+      "sourceLine": 7811,
+      "messageSha256": "2d622496e6d4347600a991391bbcbb09699316d8edc6dceaf7eefec1a90bff39",
+      "quote": "As for the fees, I think we should take into account the different ranks and how they gain the user in cashback, exactly like axiom has.",
+      "start": 0,
+      "end": 136
+    },
+    "marketplaceVote": {
+      "messageId": "L15204",
+      "role": "user",
+      "timestamp": "2026-10-24T12:07:00.799Z",
+      "sourceLine": 15204,
+      "messageSha256": "347abbc56609bf413bdf6a5d26a83313bc65164c10237424f3194a1a5586e1ca",
+      "quote": "ID 143 - Option 1",
+      "start": 3494,
+      "end": 3511
+    },
+    "cApproval": {
+      "messageId": "L15323",
+      "role": "user",
+      "timestamp": "2026-10-24T13:03:18.371Z",
+      "sourceLine": 15323,
+      "messageSha256": "e5e941d6e51a0f77ef10eb3901c54bc99f9ef828dfcea31327db76d3509bb9b6",
+      "quote": "As for C01, C02, C03, C04, C05, C06, C07, C08, C09, C10 and C11 i completely agree with all your recommendations to the fullest. I approve them all.",
+      "start": 27,
+      "end": 175
+    },
+    "planningDelegation": {
+      "messageId": "L15323",
+      "role": "user",
+      "timestamp": "2026-10-24T13:03:18.371Z",
+      "sourceLine": 15323,
+      "messageSha256": "e5e941d6e51a0f77ef10eb3901c54bc99f9ef828dfcea31327db76d3509bb9b6",
+      "quote": "As for Launch acceptance & design, Wallets & execution, Intelligence & AI, Social and competitions, Launchpad & commercial terms and Operations, investigate and explore different options and decide what the best decisions/details for all these directions are, staying inside our previous decisions and what Bloom is and what we want it to become.",
+      "start": 176,
+      "end": 522
+    },
+    "planningRatification": {
+      "messageId": "L15659",
+      "role": "user",
+      "timestamp": "2026-10-25T12:22:20.217Z",
+      "sourceLine": 15659,
+      "messageSha256": "216efff47f3ad3b3aadfe4d61817680e5173a9f3033650a8187125bbfa8d1e3d",
+      "quote": "As for the direction you selected for Launch acceptange & design, Wallets & execution, Intelligence & AI, Social & competitions, Launchpad & commercial terms and Operations, I completely agree with your selected approach and the planning pack",
+      "start": 2511,
+      "end": 2753
+    },
+    "pApproval": {
+      "messageId": "L15901",
+      "role": "user",
+      "timestamp": "2026-10-25T13:37:54.333Z",
+      "sourceLine": 15901,
+      "messageSha256": "30316723e430c8ddff90661f5ad76b74afdc52a8a49152b90934351859a973a5",
+      "quote": "As for ID P01 to P31 i completely agree with your recommendations on all points, the same goes for the six additional checks and your recommendations there.",
+      "start": 144,
+      "end": 300
+    },
+    "phaseAApproval": {
+      "messageId": "L16915",
+      "role": "user",
+      "timestamp": "2026-10-25T17:50:55.019Z",
+      "sourceLine": 16915,
+      "messageSha256": "f652715781ab442c37b6d6c0610cf38af1beef3984c42703460b04fdc56d2bc8",
+      "quote": "Fix that, then I authorize bounded Phase A in WORKING",
+      "start": 494,
+      "end": 547
+    },
+    "historyCorrection": {
+      "messageId": "L16937",
+      "role": "user",
+      "timestamp": "2026-10-25T17:54:02.588Z",
+      "sourceLine": 16937,
+      "messageSha256": "d08bb8e1ef08f22ed2670286f6e3a36c65d0986419259a0c05230c433efcca76",
+      "quote": "I did lots of decisions before the 149, remember?",
+      "start": 0,
+      "end": 49
+    },
+    "L7902": {
+      "messageId": "L7902",
+      "role": "assistant",
+      "timestamp": "2026-10-22T13:29:58.985Z",
+      "sourceLine": 7902,
+      "messageSha256": "2d239a6967b51a1c43f0cd391770e8dbc7fe176e204322492b17db888bb992eb",
+      "quote": "**I recommend a fee system that rewards rank and referrals while explicitly protecting Bloom’s retained revenue.** The earlier 0.10% Bloom allocation is now superseded as a recommendation. The replacement numbers below are proposals for modeling—not approved launch prices.\n\n**What Axiom shows us**\n\nAxiom’s published schedule implies a **1% gross trading fee**, with rank cashback reducing the user’s effective fee from **0.95% to 0.75%**. Its multiplier increases with trading volume. Bloom can adopt cashback while preserving your broader progression paths through community, live trading or paper trading. [Axiom fees](https://docs.axiom.trade/getting-started/fees/axiom-fees)\n\nAxiom also publishes **30%, 3% and 2% referral commissions** across three levels, calculated on net fees, plus a referred-user discount. Its documentation does not fully reconcile every possible discount combination, so we should not infer its exact retained profit. [Axiom referrals](https://docs.axiom.trade/getting-started/referral-program)\n\n**My proposed Bloom structure**\n\nStart by evaluating a **0.60% Bloom service fee per executed spot trade**, with these cashback bands:\n\n| Cashback entitlement | Effective Bloom fee | Cost on a $1,000 trade |\n|---|---:|---:|\n| 5% of the service fee | 0.570% | $5.70 |\n| 10% | 0.540% | $5.40 |\n| 15% | 0.510% | $5.10 |\n| 20% | 0.480% | $4.80 |\n| 25% | 0.450% | $4.50 |\n\nThese are proposed benefit bands; mapping them to Bloom’s ranks remains open. Paper achievements could qualify someone for a better rank benefit, but paper trades themselves would generate no cash refunds.\n\nFor referrals, I recommend:\n\n- **One direct referral level**, initially modeled at **15% of revenue remaining after cashback and mandatory execution-provider deductions**.\n- Up to **20% for separately evaluated partners**, rather than automatically granting that rate.\n- A referred newcomer could receive a **minimum 10% cashback entitlement**. Their higher rank benefit would replace it when applicable; the discounts would not stack.\n- Subscription discounts and promotions must fit the same tested reward budget. Paid subscription status remains separate from reputation.\n\nThis is simpler to explain and fund than a three-level referral structure.\n\n**What Bloom actually keeps**\n\nExecution infrastructure can take a material share. Jupiter’s current managed integration, for example, keeps **20% of an integrator’s fee**, without adding its separate platform fee in that arrangement. [Jupiter integration documentation](https://developers.jup.ag/docs/swap)\n\nOn a **$1,000 trade**, using the proposed 0.60% fee, highest cashback and standard referral:\n\n| Allocation | Amount |\n|---|---:|\n| Gross service fee | $6.00 |\n| Trader cashback | $1.50 |\n| Execution provider, assuming its 20% share | $1.20 |\n| Referrer | $0.495 |\n| **Bloom retains before remaining costs** | **$2.805** |\n\nThat leaves Bloom **0.2805% of traded value**. With the proposed higher partner commission, it retains **0.264%**. A direct route without that provider share retains more.\n\nThese are **revenues before operating costs**, not profit.\n\nThe service fee also excludes underlying market fees, gas and price impact. For illustration, retaining the earlier provisional **0.20% LP/creator/reinvestment budget** on a directly operated Bloom launch market would produce:\n\n- **0.80% combined fee before cashback**.\n- **0.65% after maximum cashback**, before gas and price impact.\n\nThat underlying allocation still needs validation. Bloom should also avoid charging its own launch-market and terminal fees twice for the same execution.\n\n**Why 0.60%, rather than immediately choosing the cheapest rate?**\n\nHere is a deliberately demanding comparison: maximum proposed cashback, maximum partner commission, a provider taking 20% of gross fees, and an additional hypothetical operating cost equal to 0.02% of volume.\n\n| Service fee candidate | Bloom retains after rewards/provider | Monthly trading volume needed to cover an illustrative $100,000 fixed budget |\n|---|---:|---:|\n| 0.40% | 0.176% | $64.1 million |\n| **0.60%** | **0.264%** | **$41.0 million** |\n| 0.80% | 0.352% | $30.1 million |\n\nThe cost assumptions are examples, not estimates of Bloom’s actual budget.\n\n**My recommendation is to model 0.60% first:** it offers a meaningful discount against Axiom’s published terminal fees while leaving more room for expansion. However, it is not automatically competitive for stablecoin conversions or major-asset swaps. Those need separate total-cost comparisons; Jupiter already publishes substantially cheaper routes for some use cases. [Jupiter fee structure](https://developers.jup.ag/docs/swap)\n\nWe cannot establish the optimal rate until we have realistic costs, customer usage and retention evidence.\n\n**Mobile, web and later price changes**\n\nI recommend **the same trading fee and account-wide cashback/referral benefits for the same trade on mobile and web**. Different interfaces and controls need not mean a mobile surcharge. Any extra funding or route costs should be visible separately.\n\nMobile does require specific review: Apple restricts cryptocurrency rewards for certain tasks, including encouraging downloads and posting to social networks. That matters to our community progression and referral design; we must verify the proposed implementation rather than assume competitors establish permission. Subscription billing is a separate issue. [Apple review guidelines](https://developer.apple.com/app-store/review/guidelines/)\n\nStart with a sustainable baseline and clearly bounded promotions. Revisit pricing when actual economics justify it. Under the illustrative assumptions above, cutting the base from 0.60% to 0.50% requires **22% more trading volume** merely to preserve contribution. More users alone do not prove a fee cut—or increase—is appropriate.\n\nSpot rewards also should not automatically carry into leverage: applicable European retail CFD rules prohibit trading incentives. [ESMA guidance](https://www.esma.europa.eu/press-news/esma-news/esma-reminds-firms-their-obligations-under-cfd-product-intervention-measures)\n\n**The leverage proposal, in plain language**\n\nI made the previous explanation more technical than necessary.\n\n**The proposal is: users trade inside Bloom, while an existing qualified trading venue provides the leveraged markets and handles collateral and liquidation.** Bloom supplies the experience, intelligence, AI controls and reporting.\n\nThere are two different ways users could commit their money:\n\n| Mode | What it means |\n|---|---|\n| **Separate money for one position** | Assign, for example, $200 to a position. At 2× leverage, it controls $400 of exposure. Other unpledged holdings are intended to remain outside that position’s collateral. |\n| **Several holdings backing positions together** | Explicitly pledge eligible assets into a shared collateral account. Each asset receives a risk-adjusted value, and those holdings collectively support positions. |\n\n**Your original idea is the second mode:** keep eligible holdings and use them to support longs or shorts without selling them first.\n\nThe important distinction is that *keeping them initially* does not guarantee keeping them throughout. Trading losses or falling collateral values can cause forced liquidation, including sale of pledged holdings.\n\nMy recommendation is to investigate **both experiences**, using separate collateral for admitted memecoin positions and optional shared collateral where a provider can genuinely support it. We have **not yet verified a provider that accepts every intended token from every supported chain**. One unified Bloom account cannot, by itself, make those assets usable collateral.\n\nThat broader ambition remains open. I am not treating this proposal as your approval to narrow it.\n\nI saved the [fee and rewards proposal](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/FEE-REWARDS-AND-GROWTH-MODEL.md) and [clearer leverage explanation](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/LEVERAGE-INTEGRATION-MODEL.md) in both local documentation copies. No implementation or spending occurred.\n\n- :codex-followup[Approve the fee structure for further modeling]{prompt=\"I approve the proposed rank cashback, direct referral and mobile/web fee structure for further modeling. Use 0.60% as a provisional modeling baseline, compare 0.40% and 0.80%, and keep final rates, rank mapping and product-specific schedules open. Continue evaluating both isolated and shared-collateral leverage without narrowing the original multichain ambition. Do not start implementation or spending.\"}",
+      "start": 0,
+      "end": 8673
+    },
+    "L9908": {
+      "messageId": "L9908",
+      "role": "assistant",
+      "timestamp": "2026-10-22T23:52:51.967Z",
+      "sourceLine": 9908,
+      "messageSha256": "295f86693d72ae94dfd2020458d9be57fd5ef58bc1f26177adb13eba1fe98cd4",
+      "quote": "**Option 2 is recorded for the creator studio.** For multi-chain tokens, I recommend **Option 2: one economic token across selected networks, governed by one declared global supply policy.**\n\n| Option | What creators launch | Main trade-off |\n|---|---|---|\n| **1. Independent tokens** | Separate tokens on each chain, each with its own supply and market. | Less dependence on cross-chain transfers, but fragmented assets—even if their names match. |\n| **2. One multi-chain token — recommended** | Recognized versions of the same token across selected chains, with transfers designed to preserve its global supply. | Clearer identity and intended interchangeability, but adds cross-chain security and operational dependencies. |\n| **3. Offer both models** | Creators choose independent tokens or one shared-supply token. | Maximum flexibility, with more complexity and potential confusion at launch. |\n\n**Option 2 best matches your vision of launching a project across one, several or all supported chains.** The creator chooses where the token exists; selecting more networks would not silently multiply its supply.\n\nFor illustration, imagine **1,000 tokens total**, distributed as 600 on Solana and 400 on Robinhood Chain. After a completed transfer of 50 tokens from Solana to Robinhood, the distribution becomes **550 and 450**. The example excludes fees and is not a proposed supply amount or confirmation of route availability.\n\nExisting frameworks describe mechanisms for this, including burning tokens on the source chain and minting on the destination, or locking backing tokens and issuing corresponding representations. LayerZero’s OFT documentation describes shared-supply transfers; Wormhole’s NTT documentation provides another implementation approach. **Neither provider is selected by this recommendation.** [LayerZero OFT reference](https://docs.layerzero.network/v2/concepts/technical-reference/oft-reference), [Wormhole NTT transfer flow](https://wormhole.com/docs/products/token-transfers/native-token-transfers/concepts/transfer-flow/)\n\nI recommend these product rules:\n\n**One identity, precise chain-specific details.** Bloom would group verified deployments under the same token family while showing each contract address, network and transfer status. A matching ticker would never be sufficient.\n\n**One supply policy, with transparent authority.** The creator must disclose global issuance rules and who retains minting, upgrade or transfer-related powers. Whether the token has a fixed supply or an approved issuance schedule remains a separate decision. Transfers themselves must not create extra economic units.\n\n**Separate liquidity and prices remain visible.** One token does **not** mean one liquidity pool or identical prices everywhere. Bloom should show each chain’s available liquidity, execution costs and price. Adding networks can spread a limited liquidity budget more thinly; it is not automatically better for traders.\n\n**Transfers have explicit pending and failure states.** Users should see when tokens have left the source but have not arrived at the destination. Bloom must avoid double-counting balances or blindly retrying issuance. Fees, timing, recovery options and dependencies should be clear.\n\n**Multi-chain launches are tracked per chain.** If some deployments succeed and others fail, Bloom shows the partial outcome. It should not claim the full launch completed or promise every completed action can be reversed.\n\n**Adding a chain later does not authorize additional supply.** Expansion would require qualified contracts, transfer connections and supply reconciliation. It would not automatically permit dilution.\n\nThe main trade-off is the added trust and operational dependency involved in cross-chain transfers. I recommend deciding the **shared-token product model now**, then independently comparing transfer mechanisms, providers and administrative controls before implementation.\n\nThe [multi-chain token proposal](/Users/charlesbarkman/Documents/Codex/2026-10-19/referenced-chatgpt-conversation-this-is-an/outputs/bloom-product-direction-2026-10-21/MULTICHAIN-TOKEN-MODEL-PROPOSAL.md) is saved locally and mirrored into Bloom’s documents, pending your choice. No contracts, supply amounts or providers have been selected.\n\n- :codex-followup[Choose Option 2 and discuss launch liquidity]{prompt=\"I choose Option 2: one economic token across selected networks with a declared global supply policy and the proposed transparency and transfer rules. Next, let’s decide launch liquidity and price formation—initial funding, pools versus launch curves, allocation across networks, liquidity control and any graduation path. Explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 4740
+    },
+    "L9942": {
+      "messageId": "L9942",
+      "role": "assistant",
+      "timestamp": "2026-10-22T23:56:11.110Z",
+      "sourceLine": 9942,
+      "messageSha256": "1b72df149879fa2f07f16aa71e2e623c84d70b75e09259e24db6a2938efbb3a6",
+      "quote": "**Option 2 is recorded for multi-chain tokens.** For launch liquidity, I recommend **Option 2: two reviewed paths—a launch curve that graduates into a pool, and a direct-pool launch for projects with funding ready.**\n\n| Option | How trading begins | Main trade-off |\n|---|---|---|\n| **1. Direct pools only** | The creator or a disclosed funding partner supplies the required liquidity before trading starts. | Straightforward, but requires more upfront capital. |\n| **2. Curve or direct pool — recommended** | Creators choose between a reviewed curve-based launch and a funded pool. | Accommodates different projects while keeping the available mechanisms understandable. |\n| **3. Broader launch toolkit** | Add auctions, liquidity-bootstrapping mechanisms and more custom designs from the outset. | Greater flexibility, but substantially more mechanics to review and explain. |\n\n**The curve path would help creators who cannot fund a substantial pool upfront.** Buyers contribute real assets, such as a supported stablecoin or network token, and receive tokens according to a published pricing formula. Buy/sell activity changes the curve’s price.\n\nWhen disclosed funding and readiness conditions are met, designated reserves move into a trading pool—often called **graduation**. Raydium’s LaunchLab provides an example of this general sequence, though its mechanics would not automatically fit Bloom’s multi-chain design. [Raydium documentation](https://github.com/raydium-io/raydium-docs-v1/blob/main/products/launchlab/overview.mdx)\n\nA curve does **not** create free liquidity: buyers provide capital. Bloom should distinguish actual reserves from virtual pricing parameters and displayed market cap.\n\n**The direct-pool path would suit already-funded projects.** Creators or identified liquidity partners supply the assets required by the chosen pool. Before launch, Bloom shows the initial pricing configuration, executable depth, ownership and withdrawal rights.\n\nFor the combined model, I recommend these rules:\n\n**1. Graduation depends on usable reserves and readiness.**  \nIt should not happen merely because a token displays an impressive market cap or trading volume. The required assets, migration costs and destination pool must actually be available. Exact thresholds and formulas remain open.\n\n**2. Multi-chain funding must reconcile.**  \nEach selected network needs an explicit token allocation and funding plan. The same reserve cannot fund several pools simultaneously.\n\nWe also cannot simply duplicate a single-chain curve across networks: incoming transferred tokens, sell eligibility, reserve accounting and graduation coordination need validation. Each chain should show its actual launch state.\n\n**3. Protect core launch liquidity from unilateral withdrawal.**  \nI recommend a reviewed, disclosed restriction on the creator withdrawing the core liquidity. Whether that means a timed lock, permanent restriction or tightly constrained management remains a separate choice.\n\nThis concerns liquidity-provider assets—not preventing holders from selling their tokens. A liquidity lock also does not make a token risk-free.\n\n**4. Show usable liquidity, not just headline totals.**  \nPool design matters. For example, concentrated liquidity can become inactive when prices leave its configured range. Bloom should display relevant depth and management conditions rather than imply every deposited dollar supports trading at the current price. [Uniswap documentation](https://developers.uniswap.org/docs/get-started/concepts/liquidity-providers/concentrated-liquidity)\n\n**5. Keep funding, fees and ownership distinct.**  \nCreator revenue, LP compensation, liquidity principal and reinvestment are different allocations. Future fees cannot fund a pool before those fees exist. Your approved fee-modeling direction remains; this decision would not approve new rates or stacked charges.\n\n**6. Bloom does not automatically become the financial backstop.**  \nThe launch review should identify who funds the liquidity. It would not imply Bloom must contribute treasury funds, support the price or rescue a failed launch.\n\nThis gives Bloom an accessible launch route and a funded-project route while preserving the trader-first principles you’ve chosen. Exact mechanisms, reserves, liquidity restrictions and failure handling remain open.\n\nThe [launch-liquidity proposal](/Users/charlesbarkman/Documents/Codex/2026-10-19/referenced-chatgpt-conversation-this-is-an/outputs/bloom-product-direction-2026-10-21/LAUNCH-LIQUIDITY-AND-PRICE-FORMATION-PROPOSAL.md) is saved locally and mirrored into Bloom’s documents, pending your choice. No funds have been committed or implementation started.\n\n- :codex-followup[Choose Option 2 and discuss token allocation]{prompt=\"I choose Option 2: reviewed launch-curve/graduation and direct-funded-pool paths, with the proposed funding, transparency and liquidity-control principles. Next, let’s decide token supply and allocation policy—creator/team holdings, public launch inventory, liquidity reserves, vesting and retained authorities. Explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 5143
+    },
+    "L9969": {
+      "messageId": "L9969",
+      "role": "assistant",
+      "timestamp": "2026-10-22T23:58:47.169Z",
+      "sourceLine": 9969,
+      "messageSha256": "ebb9a33ee83f2190df02b3558b31c89cb4b289798d6e294ff92e839b27759036",
+      "quote": "**Option 2 is recorded for launch liquidity.** For token allocation, I recommend **Option 2: a small menu of reviewed templates with bounded customization**, rather than one mandatory split for every project.\n\n| Option | Allocation model | Main trade-off |\n|---|---|---|\n| **1. One uniform template** | Every launch uses essentially the same distribution and authority rules. | Easy to compare, but restrictive for different project needs. |\n| **2. Reviewed, customizable templates — recommended** | Support community-led launches, vested team allocations and optional purpose-specific reserves within approved boundaries. | Useful flexibility with understandable, comparable disclosures. |\n| **3. Bespoke tokenomics** | Individually review custom distributions, emissions and administrative powers from launch. | Maximum flexibility, but much greater review burden and less consistency. |\n\nFor **Option 2**, I propose the following.\n\n**A fixed global maximum for the standard initial templates.**  \nCreators would declare the maximum supply, with no discretionary ability to inflate it later. More complex issuance policies could become separately reviewed templates. The exact supply number and initial circulating amount remain open.\n\n**Account for the entire allocation.**\n\n| Allocation | What Bloom should disclose |\n|---|---|\n| **Public launch inventory** | Tokens available through the curve or other approved distribution. |\n| **Pool/graduation inventory** | Tokens reserved for the applicable liquidity path. |\n| **Optional creator/team allocation** | Beneficiaries, amounts, vesting and retained control. |\n| **Optional community/ecosystem reserves** | Purpose, controllers and distribution conditions. |\n\nTokens moving from a curve into a pool must not be counted twice. Likewise, moving tokens between chains changes their location—not their allocation or global supply.\n\n**Allow zero team allocation, but require disclosure and vesting when one exists.**  \nCreators could choose a community-led template without reserved team tokens. A project needing team incentives could select a disclosed vested allocation.\n\nI recommend time-based release, potentially with an initial waiting period followed by gradual unlocking. Exact percentages and schedules should be modeled before approval. “Zero reserved team allocation” would not imply the creator cannot buy tokens elsewhere or owns none.\n\n**Make reserves purposeful and inspectable.**  \nA “community reserve” should identify who controls it and how it can be distributed. Calling team-controlled tokens community supply must not hide their actual control. This decision would not introduce a mandatory token allocation to Bloom.\n\n**Enforce vesting, and explain its limitations.**  \nBloom should show what is locked, claimable and already released. Moving between chains must not bypass the schedule. We also should not claim vesting prevents every sale of economic rights: some vesting contracts allow ownership transfer. [OpenZeppelin documentation](https://docs.openzeppelin.com/contracts/5.x/api/finance)\n\n**Separate creator powers from cross-chain transfer powers.**  \nI recommend excluding arbitrary creator minting and account-freezing from the standard template. But a cross-chain mechanism may still need restricted destination minting to match tokens removed or locked elsewhere. Bloom must disclose that accurately rather than claim all mint authority is revoked. [Solana authority documentation](https://solana.com/docs/tokens/basics/set-authority), [LayerZero OFT reference](https://docs.layerzero.network/v2/concepts/technical-reference/oft-reference)\n\nUpgrade, bridge-pause, metadata and withdrawal powers should each be visible, with their controllers and scope. A visual page edit must not silently change token economics.\n\n**Keep token vesting and liquidity restrictions distinct.**  \nLocking team tokens differs from restricting withdrawal of core pool liquidity. Neither should prevent ordinary holders from selling or be presented as proof that a token is safe.\n\nThis decision would establish the template policy. **Exact allocation percentages, supply amounts, vesting durations and authority configurations remain open**, to be assessed together with the two approved liquidity paths.\n\nThe [allocation proposal](/Users/charlesbarkman/Documents/Codex/2026-10-19/referenced-chatgpt-conversation-this-is-an/outputs/bloom-product-direction-2026-10-21/TOKEN-SUPPLY-ALLOCATION-AND-AUTHORITIES-PROPOSAL.md) is saved locally and mirrored into Bloom’s documents, pending your choice. No implementation has started.\n\n- :codex-followup[Choose Option 2 and discuss launch readiness]{prompt=\"I choose Option 2: reviewed allocation templates with bounded customization and the proposed supply, vesting, reserve and authority principles. Next, let’s decide launch admission and readiness—creator disclosures, automated checks, human review and conditions that block deployment—while preserving broad token visibility in Bloom’s trading and research surfaces. Explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 5091
+    },
+    "L9995": {
+      "messageId": "L9995",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:01:32.086Z",
+      "sourceLine": 9995,
+      "messageSha256": "9930d8cddb6bd1500a4bf903d581d81b77fa8394c1c50a75e38f98177eb1f729",
+      "quote": "**Option 2 is recorded for token allocation.** For launch readiness, I recommend **Option 2: review templates first, automate standard launch checks, and use human review for exceptions.**\n\nThis determines who can **deploy through Bloom’s launchpad**. It does not turn Bloom’s token search, wallet views or research into an approved-token whitelist.\n\n| Option | Review model | Main trade-off |\n|---|---|---|\n| **1. Automated launch checks only** | Standard launches proceed when automated requirements pass. | Fast, but poorly suited to disputed identities or ambiguous evidence. |\n| **2. Automated checks + targeted human review — recommended** | Qualified templates handle routine launches; material uncertainty goes to an appropriate reviewer. | Balances accessibility, consistency and scrutiny. |\n| **3. Human review of every launch** | Every creator application receives manual review before deployment. | Greater staffing and waiting times, without guaranteeing safety. |\n\nFor **Option 2**, I propose six rules.\n\n**1. Qualify the template before creators can use it.**  \nReview the actual contracts, supported settings, authorities, vesting, cross-chain configuration and liquidity behavior. Material code or configuration changes require reassessment. Using a reviewed library alone would not make the whole launch system “audited.”\n\n**2. Require clear creator disclosures.**  \nCreators should provide the project identity, relevant account authority, allocation, vesting, retained powers, liquidity rights, funding and fee terms. Claims about partnerships, audits or official representation must be supportable.\n\nA paid subscription, high rank or large following should not substitute for evidence. Public real-name disclosure would not be a universal product requirement; any legally required verification needs separate qualified review.\n\n**3. Separate blockers from warnings.**\n\n| Finding | Proposed treatment |\n|---|---|\n| Supply allocation does not reconcile | Block until corrected. |\n| Required authority, funding or vesting checks fail | Block the affected launch step. |\n| Essential cross-chain configuration is missing or unverified | Keep that deployment unavailable. |\n| Official identity or audit claim is materially disputed | Hold for review or correction. |\n| Optional research is missing | Show the limitation; do not invent a pass or automatically block. |\n| Token is speculative, meme-based or has few followers | Not a blocker by itself. |\n\nThis keeps the process focused on disclosed rules and actual readiness rather than whether Bloom likes the project.\n\n**4. Human review resolves exceptions—not failed technical requirements.**  \nReviewers could assess contradictory evidence, representation disputes and ambiguous findings. They could not waive broken supply accounting because a creator is popular or pays more. Creators should receive a clear reason and a practical correction/review path.\n\n**5. “Ready” still requires creator authorization.**  \nBefore signing, refresh changing balances, fees, permissions and route availability. Authorization must match the reviewed plan. Changing recipients, economics or administrative powers would require the affected checks again.\n\nThe interface should say **“Deployment checks completed”**, with scope and time—not “Safe token” or “Approved investment.”\n\n**6. Keep launchpad eligibility separate from token visibility.**  \nA token that fails Bloom’s deployment requirements could still be visible if it already exists on a supported network. Search, wallet views and direct pages retain the applicable evidence labels. Technical or legal execution restrictions remain separate from optional discovery filters.\n\nI recommend this because it allows straightforward launches to move efficiently while preventing critical uncertainty from being quietly treated as approval. Exact thresholds, review staffing, security requirements and turnaround times remain open.\n\nThe [launch-readiness proposal](/Users/charlesbarkman/Documents/Codex/2026-10-19/referenced-chatgpt-conversation-this-is-an/outputs/bloom-product-direction-2026-10-21/LAUNCH-ADMISSION-AND-READINESS-PROPOSAL.md) is saved locally and mirrored into Bloom’s documents, pending your choice. No implementation or actual token approval has occurred.\n\n- :codex-followup[Choose Option 2 and discuss launchpad delivery]{prompt=\"I choose Option 2: reviewed templates, automated standard launch checks and targeted human review for exceptions, with the proposed disclosure, blocking and visibility rules. Next, let’s decide launchpad delivery scope and sequencing—what the first integrated test must demonstrate and what is required for public release. Explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 4742
+    },
+    "L10022": {
+      "messageId": "L10022",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:07:13.116Z",
+      "sourceLine": 10022,
+      "messageSha256": "fd113cb9cedc2bfd21b533952dfde119b30158d9189f608f5482129cdd02fe3e",
+      "quote": "**Recorded: Option 1, with fast, easy and warning-first launches.** This replaces my recommendation for human exception review: standard launches should not enter a routine approval queue.\n\nSpeculative risk, limited history, unverified claims and missing optional research should generally produce **relevant warnings**, rather than prevent deployment. We should show supported concerns and uncertainty—not attach every imaginable warning indiscriminately.\n\nEssential deployment requirements still apply: the transaction needs funding and authorization, and its supply/settings must work within the approved template. Those failures should produce a precise fix, not a discretionary approval process.\n\nFor **launchpad delivery**, I recommend **Option 2: progressive internal checkpoints, with the complete agreed launchpad scope required for public release.**\n\n| Option | Delivery approach | Main trade-off |\n|---|---|---|\n| **1. Launchpad after Bloom’s main release** | Release intelligence, trading and social first; add token creation later. | More initial focus, but creators cannot launch through Bloom on day one. |\n| **2. Progressive integration, complete public scope — recommended** | Prove a working creation journey early, then expand and validate the full agreed launchpad package before public release. | Earlier practical feedback without quietly reducing the final product. |\n| **3. Complete scope in the first integrated test** | Require every agreed launch network, template and liquidity path before completing the first integrated launchpad milestone. | Tests broad functionality together, but delays feedback on the basic creation experience. |\n\nUnder **Option 2**, the sequence would be:\n\n**1. Make the quick-launch experience genuinely simple.**  \nStart with essential coin details, media, network selection and a reviewed preset. Generate disclosures from those settings, show relevant warnings and costs, then request explicit authorization. Put extensive design and advanced settings behind optional editing.\n\nPump.fun’s public creation page provides the compact-form reference you described. I inspected that page, but did not create a token or benchmark its speed. [Pump.fun creation page](https://pump.fun/create)\n\n**2. Prove one complete functional journey.**  \nIn an authorized test environment, demonstrate:\n\n**Create → automatic checks → warnings → authorize → deploy → token page/community → trading.**\n\nInclude a case that launches despite advisory warnings, and a genuinely invalid instruction that returns a clear correction. Static screens would not count as completion.\n\n**3. Expand to multi-chain creation and both liquidity paths.**  \nValidate shared supply, transfers, curve graduation, direct pools, vesting, customization and per-chain status. Test partial failures, retries and interrupted transfers—not just successful launches.\n\nThese narrower checkpoints would **not** replace the approved completed-alpha requirements or final launchpad scope.\n\n**4. Require the agreed package before public release.**  \nThe named launchpad networks, templates, both liquidity paths and creator controls must be ready. If something cannot qualify, it comes back as an explicit scope or timing decision rather than silently disappearing.\n\n**Speed should be measured at each stage.** Separate time spent filling the form, running checks, authorizing, deploying, indexing and becoming tradable. Optional verification and deeper analysis should not hold up an otherwise executable standard launch. Bloom should distinguish “submitted,” “deployed” and “trading-ready.”\n\nI recommend Option 2 because it lets us improve the fast creation experience early while still delivering the broader platform you want. It approves a sequence—not a rushed release, a deployment date or permission to start coding.\n\nThe revised admission decision and [delivery proposal](/Users/charlesbarkman/Documents/Codex/2026-10-19/referenced-chatgpt-conversation-this-is-an/outputs/bloom-product-direction-2026-10-21/LAUNCHPAD-DELIVERY-AND-SEQUENCING-PROPOSAL.md) are saved locally and mirrored into Bloom’s documents. No implementation has started.\n\n- :codex-followup[Choose Option 2 and define launchpad coverage]{prompt=\"I choose Option 2: progressive integrated launchpad checkpoints, with the complete agreed launchpad scope required at public release and fast, warning-first creation. Next, let’s define the day-one launchpad networks and template coverage, separately from the internal validation order. Explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 4574
+    },
+    "L10071": {
+      "messageId": "L10071",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:15:32.219Z",
+      "sourceLine": 10071,
+      "messageSha256": "c6401a9983d3f990317300990491b66efad7bd0b122125da448dd497cbea83b4",
+      "quote": "**Yes—Bloom should let people launch speculative, unproven coins quickly. Warnings should inform traders; they should not become a disguised project-approval process.**\n\nThese are the rules for the **planned launchpad**, rather than a claim that Bloom can deploy tokens today.\n\nThere are three distinct categories:\n\n| Category | Examples | What happens |\n|---|---|---|\n| **An instruction cannot execute correctly** | Missing signature, insufficient transaction funds, invalid parameters, contradictory supply accounting, unavailable required infrastructure | Stop the affected step, explain the exact problem and let the creator correct or retry it. |\n| **Settings fall outside Bloom’s supported templates** | Unreviewed custom contract mechanics, unrestricted minting outside the selected template, a reserved team allocation that bypasses its required vesting | Offer compatible settings. Supporting different mechanics requires qualifying another template. |\n| **The project carries risk or uncertainty** | Anonymous creator, few followers, concentrated ownership, limited liquidity, no established history, missing optional research | Allow the otherwise valid launch and display the relevant warnings or unknowns. |\n\n**The second category consists of product choices we previously agreed—not unavoidable blockchain restrictions.** Fixed supply, reviewed mechanics and vested reserved team allocations are part of that template design. They can be reconsidered explicitly, but I should not describe them as technical necessities.\n\nA few practical consequences:\n\n- **No routine human approval queue:** creators should not need to convince Bloom that their meme, artwork or project deserves to exist.\n- **No mandatory team allocation:** creators can choose the approved zero-reserved-team route.\n- **No badge requirement:** an unverified creator can launch; Bloom simply does not certify their identity or official standing.\n- **No arbitrary wealth requirement:** a direct-funded pool needs its actual initial assets. A bonding-curve launch need not require the creator to pre-fund an AMM pool, although setup and transaction costs still exist.\n- **No “all warnings cleared” condition:** relevant warnings can remain after successful launch. Applicable mandatory service restrictions still apply, without inventing blanket identity checks here.\n\nFor the quick-create experience, Pump’s current form provides a useful reference: name, ticker and media, with optional description and social links. That supports keeping Bloom’s basic path compact while putting customization behind optional controls. [Pump creation page](https://pump.fun/create)\n\nI’ve also recorded your **Option 3 delivery decision**: the first integrated launchpad milestone is complete only when the **full agreed launchpad scope** works. We can test components earlier, but a narrow demonstration does not count as completing that milestone.\n\nFor **launchpad coverage**, these are the meaningful options:\n\n| Option | Initial coverage | Main trade-off |\n|---|---|---|\n| **1. Core pair** | Solana and Robinhood Chain, with the agreed templates and both liquidity paths | Smaller initial scope; other launchpad networks arrive later. |\n| **2. Eight networks, standard mechanics — recommended** | Solana, Robinhood Chain, Ethereum, Base, BNB Smart Chain, HyperEVM, Arc and Ink | Broad coverage while keeping token mechanics within a defined, reviewed catalog. |\n| **3. Eight networks, expanded mechanics** | Option 2 plus additional reviewed distribution, reward or other token mechanisms | More flexibility immediately, with substantially more combinations to develop and verify. |\n\n**I recommend Option 2.** It preserves your broad multi-chain ambition, rich visual customization and fast creation without making every advanced token mechanism a prerequisite for delivery.\n\nUnder this proposal:\n\n- Creators select **one, several or all eight networks**.\n- Both **bonding curve → graduation** and **direct-funded pool** are coverage targets.\n- Multi-chain tokens follow the agreed **single global supply policy**.\n- Standard choices include **no reserved team allocation** or **a disclosed, vested team allocation**.\n- Bitcoin remains a separate feasibility candidate; the future Bloom blockchain remains a later addition.\n\n**This is a proposed coverage commitment, not verified technical support.** If a required network or combination cannot be delivered, we bring you the concrete scope/timing decision rather than silently removing it.\n\nYour approved clarification and delivery choice are saved in both local documentation copies; the [coverage proposal remains pending](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/LAUNCHPAD-NETWORK-AND-TEMPLATE-COVERAGE-PROPOSAL.md). No implementation has begun.\n\n- :codex-followup[Choose Option 2 and define the quick-launch preset]{prompt=\"I choose Option 2: eight-network launchpad coverage with reviewed standard templates and those boundaries. Next, let’s define the default quick-launch preset and which settings creators can edit—explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 5141
+    },
+    "L10192": {
+      "messageId": "L10192",
+      "role": "assistant",
+      "timestamp": "2026-10-23T00:30:57.904Z",
+      "sourceLine": 10192,
+      "messageSha256": "691f4815f44967b3707846a21282c7bca8968d2c3a050c35ef0ba6f161757d05",
+      "quote": "Recorded: **Option 2 is approved—one primary launch market, cross-chain access and optionally funded local pools**, with the coverage boundaries we discussed.\n\nFor funding assets, **I recommend Option 2: flexible payment assets, a USDC default where qualified, and optional reviewed native-asset pairs.**\n\nThere are two separate choices:\n\n- **What the trader pays with:** for example, SOL, ETH or a supported stablecoin.\n- **What the launch curve actually holds:** its *quote asset*, used to price the token and fund graduation.\n\nA trader could pay with SOL while the curve holds USDC, provided an authorized conversion route exists. That conversion has real costs.\n\n| Option | Reserve assets available to creators | Trade-off |\n|---|---|---|\n| **1. Stablecoin-only reserves** | A small reviewed stablecoin selection; traders can pay with other assets through conversion. | Easier comparisons, but excludes native-asset pairs. |\n| **2. Stablecoin default + native alternatives — recommended** | Prefer verified USDC; offer reviewed alternatives such as SOL on Solana or ETH on Ethereum. | Clear default while preserving creator choice and familiar trading pairs. |\n| **3. Broader quote-asset catalog** | More stablecoins, major tokens and selected volatile tokens from launch. | More flexibility, but substantially more liquidity, compatibility and risk assessment. |\n\nPump’s current creation page offers SOL and USDC pair choices, providing a useful reference for a simple native/stable selection. [Pump creation page](https://pump.fun/create)\n\n**How I propose Option 2 works**\n\n**For creators:** the quick-launch preset suggests issuer-native USDC where its exact deployment, launch route and pool are qualified. Creators can switch to another reviewed quote asset before launching.\n\nWe would not assume every chain supports the same USDC or silently substitute a bridged version. Circle publishes chain-specific contract addresses; Bloom still needs to qualify the actual route and pool. [Circle’s USDC registry](https://developers.circle.com/stablecoins/usdc-contract-addresses)\n\n**For traders:** Bloom accepts supported payment assets with usable routes. The confirmation shows:\n\n- What leaves their wallet.\n- Conversion, bridge, network and trading costs.\n- Expected tokens received and applicable minimum received.\n- Where execution happens and where the tokens arrive.\n\nPaying directly in the curve’s quote asset should avoid unnecessary conversion. Selling could similarly offer supported payout assets, with any additional conversion disclosed.\n\n**For the curve:** one launch uses one declared primary quote asset. Only that asset actually received counts toward reserves. Pending transfers and estimated dollar values do not count as settled funding.\n\n### What happens to the $25,000 graduation target?\n\nFor a USDC pair, I propose **25,000 USDC net entering the pool** as the working equivalent of our provisional baseline. Migration costs still need separate reconciliation.\n\nThat is a fixed token amount—not a guarantee of $25,000 market value if USDC deviates from its peg.\n\nFor a native-asset pair, the target should also be fixed in that asset **before trading starts**. For example, using a purely hypothetical SOL price:\n\n| Situation | Fixed graduation target | Dollar equivalent |\n|---|---:|---:|\n| SOL initially worth $200 | 125 SOL | $25,000 |\n| SOL later worth $100 | 125 SOL | $12,500 |\n| SOL later worth $300 | 125 SOL | $37,500 |\n\n**I would not move the target mid-launch to chase a dollar amount.** Creators and traders should know the curve’s terms in advance. Exact native-asset presets still need modeling.\n\nUSDC offers a more stable reference for assessing the token’s own price movement. Native pairs let creators choose exposure to their ecosystem’s asset, but both the token and its quote asset can change in dollar value. Neither choice guarantees good liquidity or profitable trading.\n\nMy recommendation preserves creator freedom while giving the quick-launch flow a clear default. It also keeps **payment flexibility separate from unrestricted reserve-asset selection**.\n\nI saved your approval and the [pending funding-assets proposal](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/product-decisions/2026-10-21/LAUNCH-FUNDING-AND-QUOTE-ASSETS-PROPOSAL.md) in both local documentation copies. No implementation or spending occurred.\n\n- :codex-followup[Choose Option 2 and discuss liquidity ownership]{prompt=\"I choose Option 2: flexible supported payment assets, a verified USDC default where qualified, and reviewed native-asset alternatives, with those denomination and conversion rules. Next, let’s decide liquidity ownership, withdrawal protection and permitted migration—explain the options and your recommendation before I choose.\"}",
+      "start": 0,
+      "end": 4776
+    },
+    "L10590": {
+      "messageId": "L10590",
+      "role": "assistant",
+      "timestamp": "2026-10-23T09:30:17.354Z",
+      "sourceLine": 10590,
+      "messageSha256": "2251a1ba79f23930b225751fd1ffb563b046b42d0eaa4e937a3cb5b4d63af4ad",
+      "quote": "Prepared the **eight-document [launchpad feasibility and planning pack](outputs/bloom-product-direction-2026-10-21/launchpad-feasibility-2026-10-23/README.md)**, covering all eight networks, provider candidates, architecture, economics, costs, delivery sequencing and acceptance criteria.\n\n**My recommendation:** reuse established infrastructure while building narrowly scoped Bloom contracts and accounting. The full launchpad has a credible path, but compatibility remains unproven—especially global supply, protected-liquidity migration and cross-chain recovery.\n\nOne concrete finding: Meteora’s documented migration deductions affect the provisional liquidity calculations, so we must reconcile provider costs before finalizing launch parameters. [Meteora documentation](https://docs.meteora.ag/core-products/dbc/migration-and-liquidity)\n\nThe pack groups remaining owner choices into four areas:\n\n- Architecture approach.\n- Supply and administrative controls.\n- Economic settings and provider trade-offs.\n- Stock-reward timing and eventual delivery authorization.\n\n**Preservation verified:** 92 matching source/mirror files, 139 valid relative links, checked arithmetic and a successfully restored checksum snapshot. Remote Git preservation remains unverified.\n\nNo implementation, spending or deployments occurred. AstraSol and CONTROL were untouched.\n\n- :codex-followup[Review architecture and control boundaries]{prompt=\"Let's review the recommended hybrid launchpad architecture and control boundaries, then validate the fee-inclusive launch settings. Keep this planning-only, without implementation or spending.\"}",
+      "start": 0,
+      "end": 1621
+    },
+    "L10642": {
+      "messageId": "L10642",
+      "role": "assistant",
+      "timestamp": "2026-10-23T09:36:42.542Z",
+      "sourceLine": 10642,
+      "messageSha256": "435adc07662f703e5697a971effc1c4f6ca3a351dcad189fb62f7e87128116ab",
+      "quote": "**Your approval settles the hybrid architecture direction:** Bloom will combine established infrastructure with its own carefully scoped contracts, coordination and accounting. The next choice is **how much control Bloom’s operators should retain over deployed launches.**\n\nI recommend **Option 2: protected core with constrained maintenance.**\n\n| Control model | Advantage | Main drawback |\n|---|---|---|\n| **1. Freeze almost everything after launch** | Very limited administrative powers | Bugs and failed integrations can become difficult to repair |\n| **2. Protect core rules while allowing bounded maintenance — recommended** | Supports repairs, qualified migrations and emergency response while restricting access to funds | Requires careful design and independent verification |\n| **3. Give administrators broad upgrade powers** | Maximum flexibility | Administrators could potentially rewrite protections users relied on |\n\nThe important finding is that **multiple approvers and a waiting period are not sufficient if those approvers can replace the rules themselves**. They provide oversight, but enforceable limits must also survive upgrades and changes to administrative roles. This follows from the capabilities described in [OpenZeppelin’s access-control documentation](https://docs.openzeppelin.com/contracts/5.x/access-control).\n\n**Under Option 2, responsibilities would work like this:**\n\n| Who | What they could do | Boundary |\n|---|---|---|\n| **Trader** | Authorize trades, create mandates and revoke future delegated access | Revocation cannot reverse an already executed trade |\n| **Creator** | Launch through reviewed templates, customize presentation and direct their future creator rewards | Cannot withdraw protected liquidity, arbitrarily inflate supply or reclaim earned holder rewards |\n| **AI** | Prepare actions and execute within explicit user permissions | Cannot expand its own permissions or administer Bloom’s contracts |\n| **Routine Bloom operators** | Maintain services, track transactions and retry eligible operations | Cannot redirect funds or manufacture balances |\n| **Maintenance approvers** | Approve qualified changes and restricted migrations | Cannot use upgrades to create a general withdrawal power |\n| **Emergency responders** | Pause specifically affected actions | Cannot use an emergency to withdraw liquidity, mint rescue supply or redirect rewards |\n\nThis administration would operate behind the scenes. **Ordinary valid launches would remain fast and automatic**, without a human approval queue.\n\nThree boundaries matter particularly:\n\n- **Liquidity protection:** creators and operators cannot privately withdraw the core position. A permitted migration must move it into a qualified replacement with enforceable limits and preserved protection. This protects control rights; it does not guarantee the token’s price or prevent trading losses.\n- **Emergency response:** pause the narrowest affected function. A bridge problem should not automatically stop an unaffected local market. Keep exits available where they remain sound, but do not promise that every incident permits immediate withdrawals.\n- **Existing commitments:** new templates should generally affect new launches. Existing launches may change only within their disclosed rules; already earned rewards cannot be rewritten retrospectively.\n\nFor multichain supply, I recommend **qualifying a fixed-supply original with backed representations first**. Moving 100 tokens would lock the originals and issue corresponding representations elsewhere. The provider and exact mechanism remain open: bridge verification and administrative powers still introduce dependencies that must be disclosed and tested.\n\nOne additional proposed boundary: **initial protected-core pool migrations should stay within the same chain**. Moving an entire liquidity position across chains needs a separate recovery design. This does **not** reduce the eight-network launch scope or ordinary cross-chain trading.\n\nI saved the [full architecture and controls review](/Users/charlesbarkman/Documents/Codex/2026-10-19/referenced-chatgpt-conversation-this-is-an/outputs/bloom-product-direction-2026-10-21/LAUNCHPAD-ARCHITECTURE-AND-CONTROLS-REVIEW.md), including the authority map and required verification. No implementation or spending occurred.\n\nAfter this choice, I recommend validating **fee-inclusive launch settings**, so the selected infrastructure preserves the promised net liquidity and Bloom’s economics.\n\n- :codex-followup[Choose Option 2 and validate launch economics]{prompt=\"I choose Option 2: protected core with constrained maintenance, including the proposed control boundaries and initial same-chain restriction for protected-core pool migrations. Keep exact contracts, providers, signers and timing open for validation. Next, validate the fee-inclusive launch settings. No implementation or spending yet.\"}",
+      "start": 0,
+      "end": 4914
+    },
+    "planningProvisionalContext": {
+      "messageId": "L15659",
+      "role": "user",
+      "quoteContext": "Embedded prior assistant-summary context expressly referenced by the user approval in this message; not independently presented as a new numerical choice",
+      "timestamp": "2026-10-25T12:22:20.217Z",
+      "sourceLine": 15659,
+      "messageSha256": "216efff47f3ad3b3aadfe4d61817680e5173a9f3033650a8187125bbfa8d1e3d",
+      "quote": "New numerical settings are provisional pilot specifications selected under your delegation; supplier capabilities, legal eligibility and performance still require evidence.",
+      "start": 536,
+      "end": 708
+    }
+  },
+  "bindings": [
+    {
+      "ownerChoice": "L7567",
+      "proposal": "L7560",
+      "meaning": "balanced launchpad structure",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L7909",
+      "proposal": "L7902",
+      "meaning": "fee structure for further modeling only",
+      "basis": "Explicit raw owner choice matched to the inspected raw proposal options and qualifications, with corroborating specification. Neither adjacency nor a filename grants separate approval."
+    },
+    {
+      "ownerChoice": "L9881",
+      "proposal": "L9874",
+      "meaning": "guided creator studio with reviewed mechanics",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L9915",
+      "proposal": "L9908",
+      "meaning": "one economic token model",
+      "basis": "Explicit raw owner choice matched to the inspected raw proposal options and qualifications, with corroborating specification. Neither adjacency nor a filename grants separate approval."
+    },
+    {
+      "ownerChoice": "L9949",
+      "proposal": "L9942",
+      "meaning": "curve/graduation plus direct-funded path",
+      "basis": "Explicit raw owner choice matched to the inspected raw proposal options and qualifications, with corroborating specification. Neither adjacency nor a filename grants separate approval."
+    },
+    {
+      "ownerChoice": "L9976",
+      "proposal": "L9969",
+      "meaning": "reviewed configurable allocation and authorities",
+      "basis": "Explicit raw owner choice matched to the inspected raw proposal options and qualifications, with corroborating specification. Neither adjacency nor a filename grants separate approval."
+    },
+    {
+      "ownerChoice": "L10002",
+      "proposal": "L9995",
+      "meaning": "fast warning-first admission",
+      "basis": "Explicit raw owner choice matched to the inspected raw proposal options and qualifications, with corroborating specification. Neither adjacency nor a filename grants separate approval."
+    },
+    {
+      "ownerChoice": "L10029",
+      "proposal": "L10022",
+      "meaning": "supported warnings and delivery scope",
+      "basis": "Explicit raw owner choice matched to the inspected raw proposal options and qualifications, with corroborating specification. Neither adjacency nor a filename grants separate approval."
+    },
+    {
+      "ownerChoice": "L10078",
+      "proposal": "L10071",
+      "meaning": "eight-network target with broader mechanics later",
+      "basis": "Explicit raw owner choice matched to the inspected raw proposal options and qualifications, with corroborating specification. Neither adjacency nor a filename grants separate approval."
+    },
+    {
+      "ownerChoice": "L10103",
+      "proposal": "L10096",
+      "meaning": "editable quick preset with optional AI",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10140",
+      "proposal": "L10133",
+      "meaning": "provisional numerical middle curve package",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10173",
+      "proposal": "L10166",
+      "meaning": "primary market with qualified remote access",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10199",
+      "proposal": "L10192",
+      "meaning": "flexible payments and fixed reserve asset",
+      "basis": "Explicit raw owner choice matched to the inspected raw proposal options and qualifications, with corroborating specification. Neither adjacency nor a filename grants separate approval."
+    },
+    {
+      "ownerChoice": "L10233",
+      "proposal": "L10226",
+      "meaning": "protected core with constrained migration",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10258",
+      "proposal": "L10251",
+      "meaning": "persistent markets and structured recovery",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10306",
+      "proposal": "L10299",
+      "meaning": "provisional creator/phase fee package",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10332",
+      "proposal": null,
+      "meaning": "creator share only may be redirected",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10354",
+      "proposal": "L10344",
+      "meaning": "fee-funded plus authorized voluntary boosting",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10379",
+      "proposal": "L10372",
+      "meaning": "creator share/time-weighted distribution",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10597",
+      "proposal": "L10590",
+      "meaning": "hybrid architecture planning pack",
+      "basis": "Explicit raw owner choice matched to the inspected raw proposal options and qualifications, with corroborating specification. Neither adjacency nor a filename grants separate approval."
+    },
+    {
+      "ownerChoice": "L10649",
+      "proposal": "L10642",
+      "meaning": "broad administration without rewriting protected rights",
+      "basis": "Explicit raw owner choice matched to the inspected raw proposal options and qualifications, with corroborating specification. Neither adjacency nor a filename grants separate approval."
+    },
+    {
+      "ownerChoice": "L10775",
+      "proposal": "L10768",
+      "meaning": "provider-aware net outcomes, provisional allocations",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10905",
+      "proposal": "L10898",
+      "meaning": "shortlist for qualification, not vendor appointment",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L10983",
+      "proposal": "L10976",
+      "meaning": "candidate template specs and read-only feasibility",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L11194",
+      "proposal": "L11187",
+      "meaning": "bounded native locks, continuous private-withdrawal protection",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L11254",
+      "proposal": "L11247",
+      "meaning": "Candidate A provisional DBC qualification target",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L11358",
+      "proposal": "L11351",
+      "meaning": "stablecoin-first qualification shortlist",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    },
+    {
+      "ownerChoice": "L11393",
+      "proposal": "L11386",
+      "meaning": "managed funding/recovery within explicit limits",
+      "basis": "Explicit owner option/choice wording with the identified raw proposal and its qualifications where bound; corroborating specification is not independent authority. A null proposal means the excerpt is not used alone to approve numerical details."
+    }
+  ],
+  "register149Rows": [
+    {
+      "id": "095",
+      "decision": "Final provider/template bindings on each chain",
+      "approved_direction": "Lead plus selected qualified alternatives",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "baseline/TECHNICAL-QUALIFICATION.md"
+      ],
+      "screen_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34"
+      ],
+      "acceptance_ids": [
+        "AC-S31",
+        "AC-S32",
+        "AC-S33",
+        "AC-S34"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P22",
+      "historical_approved_direction": "Lead plus selected qualified alternatives",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "096",
+      "decision": "BNB quote asset and exact asset representations elsewhere",
+      "approved_direction": "Qualified issuer-native stablecoin where viable",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "baseline/TECHNICAL-QUALIFICATION.md"
+      ],
+      "screen_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34"
+      ],
+      "acceptance_ids": [
+        "AC-S31",
+        "AC-S32",
+        "AC-S33",
+        "AC-S34"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P22",
+      "historical_approved_direction": "Qualified issuer-native stablecoin where viable",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "097",
+      "decision": "Cross-chain token supply and transfer technology",
+      "approved_direction": "Main transport plus separately qualified fallback",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "baseline/TECHNICAL-QUALIFICATION.md"
+      ],
+      "screen_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34"
+      ],
+      "acceptance_ids": [
+        "AC-S31",
+        "AC-S32",
+        "AC-S33",
+        "AC-S34"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P22",
+      "historical_approved_direction": "Main transport plus separately qualified fallback",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "098",
+      "decision": "Final fee-inclusive curve, supply and graduation parameters",
+      "approved_direction": "Provider-specific parameters preserving approved net outcomes",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "baseline/TECHNICAL-QUALIFICATION.md"
+      ],
+      "screen_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34"
+      ],
+      "acceptance_ids": [
+        "AC-S31",
+        "AC-S32",
+        "AC-S33",
+        "AC-S34"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P22",
+      "historical_approved_direction": "Provider-specific parameters preserving approved net outcomes",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "099",
+      "decision": "Optional team vesting caps and schedules",
+      "approved_direction": "Small reviewed preset set plus bounded customization",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SCREEN-STATE-DEVICE-MAP.md",
+        "baseline/CROSS-PRODUCT-EDGE-CASES.md"
+      ],
+      "screen_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35"
+      ],
+      "acceptance_ids": [
+        "AC-S31",
+        "AC-S32",
+        "AC-S33",
+        "AC-S34",
+        "AC-S35"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "X01",
+      "historical_approved_direction": "Small reviewed preset set plus bounded customization",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "100",
+      "decision": "Native-asset quote targets and funding thresholds",
+      "approved_direction": "Fixed-unit presets informed by market conditions before launch",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "baseline/TECHNICAL-QUALIFICATION.md"
+      ],
+      "screen_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34"
+      ],
+      "acceptance_ids": [
+        "AC-S31",
+        "AC-S32",
+        "AC-S33",
+        "AC-S34"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P22",
+      "historical_approved_direction": "Fixed-unit presets informed by market conditions before launch",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "101",
+      "decision": "Launch page and token visual customization breadth",
+      "approved_direction": "Configurable sections and original layouts",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SCREEN-STATE-DEVICE-MAP.md",
+        "baseline/CROSS-PRODUCT-EDGE-CASES.md"
+      ],
+      "screen_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35"
+      ],
+      "acceptance_ids": [
+        "AC-S31",
+        "AC-S32",
+        "AC-S33",
+        "AC-S34",
+        "AC-S35"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "X01",
+      "historical_approved_direction": "Configurable sections and original layouts",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "102",
+      "decision": "Migration windows, operational limits and recovery deadlines",
+      "approved_direction": "Provider/path-specific disclosed policies",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "baseline/TECHNICAL-QUALIFICATION.md"
+      ],
+      "screen_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34"
+      ],
+      "acceptance_ids": [
+        "AC-S31",
+        "AC-S32",
+        "AC-S33",
+        "AC-S34"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P22",
+      "historical_approved_direction": "Provider/path-specific disclosed policies",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "103",
+      "decision": "Boost eligibility, per-project amounts and support duration",
+      "approved_direction": "Evidence-scored recommendations with independent approval",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "baseline/DOMAIN-CONTRACTS.md"
+      ],
+      "screen_ids": [
+        "S35"
+      ],
+      "acceptance_ids": [
+        "AC-S35"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P23",
+      "historical_approved_direction": "Evidence-scored recommendations with independent approval",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "104",
+      "decision": "Creator payout cadence, minimum economical claims and costs",
+      "approved_direction": "Claims plus economical batches with disclosed cost caps",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SCREEN-STATE-DEVICE-MAP.md",
+        "baseline/CROSS-PRODUCT-EDGE-CASES.md"
+      ],
+      "screen_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35"
+      ],
+      "acceptance_ids": [
+        "AC-S31",
+        "AC-S32",
+        "AC-S33",
+        "AC-S34",
+        "AC-S35"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "X01",
+      "historical_approved_direction": "Claims plus economical batches with disclosed cost caps",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "105",
+      "decision": "Creator split changes, empty periods and programme termination",
+      "approved_direction": "Prospective changes with notice and protected accrued claims",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SCREEN-STATE-DEVICE-MAP.md",
+        "baseline/CROSS-PRODUCT-EDGE-CASES.md"
+      ],
+      "screen_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35"
+      ],
+      "acceptance_ids": [
+        "AC-S31",
+        "AC-S32",
+        "AC-S33",
+        "AC-S34",
+        "AC-S35"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "X01",
+      "historical_approved_direction": "Prospective changes with notice and protected accrued claims",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "106",
+      "decision": "Charity replacement and undeliverable allocated rewards",
+      "approved_direction": "Published replacement/return-to-beneficiary procedure",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "baseline/DOMAIN-CONTRACTS.md"
+      ],
+      "screen_ids": [
+        "S35"
+      ],
+      "acceptance_ids": [
+        "AC-S35"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P23",
+      "historical_approved_direction": "Published replacement/return-to-beneficiary procedure",
+      "reconciled_stage": "Phase F post-public-launch",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "107",
+      "decision": "Subscription tier structure and price points",
+      "approved_direction": "Free plus two clearly differentiated paid plans",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/COST-AND-CAPACITY.md",
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md"
+      ],
+      "screen_ids": [
+        "S35",
+        "S36"
+      ],
+      "acceptance_ids": [
+        "AC-S35",
+        "AC-S36"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P24",
+      "historical_approved_direction": "Free plus two clearly differentiated paid plans",
+      "reconciled_stage": "public_target_with_checkpoint_sequence",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "108",
+      "decision": "Final spot, launchpad, bridge and leverage fee schedule",
+      "approved_direction": "Current modeling candidates where sustainable",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/COST-AND-CAPACITY.md",
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md"
+      ],
+      "screen_ids": [
+        "S35",
+        "S36"
+      ],
+      "acceptance_ids": [
+        "AC-S35",
+        "AC-S36"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P24",
+      "historical_approved_direction": "Current modeling candidates where sustainable",
+      "reconciled_stage": "Phase D/E trading fees; Phase F launchpad fees; zero platform fee goal later",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "109",
+      "decision": "Rank-to-cashback schedule and other commercial benefits",
+      "approved_direction": "Measured rank bands with separately costed benefits",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/COST-AND-CAPACITY.md",
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md"
+      ],
+      "screen_ids": [
+        "S35",
+        "S36"
+      ],
+      "acceptance_ids": [
+        "AC-S35",
+        "AC-S36"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P24",
+      "historical_approved_direction": "Measured rank bands with separately costed benefits",
+      "reconciled_stage": "public_target_with_checkpoint_sequence",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "110",
+      "decision": "Referral rates, attribution and referred-user benefit",
+      "approved_direction": "Direct rate plus reviewed partner tier and capped welcome benefit",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/COST-AND-CAPACITY.md",
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md"
+      ],
+      "screen_ids": [
+        "S35",
+        "S36"
+      ],
+      "acceptance_ids": [
+        "AC-S35",
+        "AC-S36"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P24",
+      "historical_approved_direction": "Direct rate plus reviewed partner tier and capped welcome benefit",
+      "reconciled_stage": "public_target_with_checkpoint_sequence",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "111",
+      "decision": "Cashback/referral payout assets, timing and small balances",
+      "approved_direction": "Claim or economical batch with transparent conversion choice",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "current_contracts": [
+        "baseline/COST-AND-CAPACITY.md",
+        "baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md"
+      ],
+      "screen_ids": [
+        "S35",
+        "S36"
+      ],
+      "acceptance_ids": [
+        "AC-S35",
+        "AC-S36"
+      ],
+      "stage": "public_target_with_checkpoint_sequence",
+      "execution_status": "not_tested",
+      "closure_package": "P24",
+      "historical_approved_direction": "Claim or economical batch with transparent conversion choice",
+      "reconciled_stage": "public_target_with_checkpoint_sequence",
+      "governing_overlay": "01-RECONCILIATION.md"
+    },
+    {
+      "id": "143",
+      "decision": "Marketplace purpose and admission",
+      "approved_direction": "Curated research and tools",
+      "approval": "preserved; later explicit overlays govern",
+      "source_specification": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/LATER-INITIATIVES.md",
+      "current_contracts": [
+        "baseline/sources/bloom-product-plan-closure-2026-10-25/LATER-DETAILS.md"
+      ],
+      "screen_ids": [],
+      "acceptance_ids": [],
+      "stage": "later_approved_initiative",
+      "execution_status": "not_tested",
+      "closure_package": "L143",
+      "historical_approved_direction": "Curated research and tools",
+      "reconciled_stage": "later_approved_initiative",
+      "governing_overlay": "01-RECONCILIATION.md"
+    }
+  ],
+  "pOverlays": [
+    {
+      "id": "P22",
+      "source_ids": [
+        "095",
+        "096",
+        "097",
+        "098",
+        "100",
+        "102"
+      ],
+      "title": "Launchpad supply templates and migration",
+      "preserve": "Eight-chain target, primary market, canonical supply, protected LP and numerical baseline.",
+      "remaining_and_recommendation": "Pin contract versions, quote assets, transport, fee equations and migration recovery. Resolve the known 800m/200m deduction conflict without hidden supply/pool changes. Recommend compatible configuration or explicit cost reserve first; show exact alternatives if allocation must change. Freeze native-unit targets before deposits.",
+      "closure_stage": "Equations/action graphs now; exact final values after arithmetic/security/provider tests."
+    },
+    {
+      "id": "P23",
+      "source_ids": [
+        "103",
+        "106"
+      ],
+      "title": "Boosts and reward destinations",
+      "preserve": "Protected liquidity exclusion, creator-share limits, beneficiary rights and pilot boost rules.",
+      "remaining_and_recommendation": "Specify destination adapters, eligibility evidence, fund balances and undeliverable claims. Recommend retained pilot caps with explicit actual programme funding; costs/recipient qualification precede awards. Legal team reviews destination restrictions.",
+      "closure_stage": "Mechanics now; funding and production destinations after qualification."
+    },
+    {
+      "id": "P24",
+      "source_ids": [
+        "107",
+        "108",
+        "109",
+        "110",
+        "111",
+        "114",
+        "115"
+      ],
+      "title": "Prices fees rewards and billing",
+      "preserve": "Free/two-paid structure, provisional prices/rates, cashback/referrals and regional fairness.",
+      "remaining_and_recommendation": "Cost each product and heavy-user case, including models, providers, media, support, refunds and expiry obligations. Recommend keep pilot numbers as test inputs, preserve quality, and revise price/allowance explicitly if economics fail. Specify regional reductions/credits and transparent web/mobile differences.",
+      "closure_stage": "Billing/economics now; production price sheet after cost evidence and owner commitment."
+    },
+    {
+      "id": "P31",
+      "source_ids": [
+        "126"
+      ],
+      "title": "WORKING delivery authorization",
+      "preserve": "Planning here, preserved existing work and bounded checkpoints.",
+      "remaining_and_recommendation": "Reconcile actual checkout/checkpoint evidence before new build handoff. Recommend one integrated trader/creator slice with internal state and explicit synthetic external dependencies first, then qualified integrations; each milestone has acceptance, scope, cost/stop limits and owner start authorization.",
+      "closure_stage": "Plan now; no implementation starts from this review."
+    }
+  ],
+  "marketplaceLater": {
+    "id": "143",
+    "decision": "Marketplace purpose and admission",
+    "approved_direction": "Curated research and tools",
+    "details_to_finalize": "Curated research/tool categories, admission, quality review, creator rights and fees.",
+    "recommendation": "Start with curated research/tools, provenance, independent quality controls and clear refunds/removal.",
+    "timing": "Later initiative; not a newly introduced first-build or public-launch prerequisite"
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "path": "N42-AUDIT.json",
+    "sha256": "e11531e11c31535b72651c09ff73eeaefbc513d2165f713f9773ca761549c0d2"
+  },
+  {
+    "path": "N42-INDEPENDENT.json",
+    "sha256": "a13e8e1819ff429a60557f765e6fc998639526b352167120f9fb9671c02e263b"
+  },
+  {
+    "path": "N42-NODE.txt",
+    "sha256": "3ce9ea0331de8bdc24bc8343cb9bad919a22eaac13b76defe63121542512c714"
+  },
+  {
+    "path": "N42-REVIEW.md",
+    "sha256": "2d0fd419cb2dedd03f85006b745aa481ab76cbb9b2c4dbed073e8f87c4304aa4"
+  },
+  {
+    "path": "n42-independent.py",
+    "sha256": "ca029ba26a71a3a6f170654ce4371166d1ed013e0148f37b5a44a711a1b820cf"
+  }
+]

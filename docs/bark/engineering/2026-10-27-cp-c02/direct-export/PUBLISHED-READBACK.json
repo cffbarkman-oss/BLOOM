@@ -1,0 +1,13 @@
+{
+  "checked_utc": "2026-10-27T15:08:09.985361+00:00",
+  "immutable_commit": "c0a2cadd78fffbc2887ce06d4d9068d9103ea573",
+  "verification": "GitHub connector returned exact Git blob identities matching local committed files",
+  "files": {
+    "LOCAL-DIRECT-LEASE.json": "25eb1ff60f0132796ff784c4e5b95e4ccc3667ae",
+    "INITIALIZATION-LOCAL-G2.txt": "2c1a54ad9b2ce2b8120642908123dd695cb2ff53",
+    "CP-C02-WORKSPACE.json": "446dfe3528743915cf24da327e6eb610c48d6f00"
+  },
+  "provider_execution": "NOT_CONFIRMED; local start receipt pending",
+  "lease_id": "CP-C02-local-direct-r2-01",
+  "lease_generation": 2
+}

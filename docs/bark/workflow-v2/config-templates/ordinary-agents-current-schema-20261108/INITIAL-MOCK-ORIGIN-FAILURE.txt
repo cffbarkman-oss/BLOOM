@@ -1,0 +1,22 @@
+test_actual_five_deepseek_renders_preserve_disabled_agents (test_profiles.OrdinaryWorkerToggleTests.test_actual_five_deepseek_renders_preserve_disabled_agents) ... ERROR
+test_exact_seven_roles_and_byte_append (test_profiles.OrdinaryWorkerToggleTests.test_exact_seven_roles_and_byte_append) ... ok
+test_only_agent_policy_changes (test_profiles.OrdinaryWorkerToggleTests.test_only_agent_policy_changes) ... ok
+test_rendered_toml_retains_authoritative_toggle (test_profiles.OrdinaryWorkerToggleTests.test_rendered_toml_retains_authoritative_toggle) ... ok
+
+======================================================================
+ERROR: test_actual_five_deepseek_renders_preserve_disabled_agents (test_profiles.OrdinaryWorkerToggleTests.test_actual_five_deepseek_renders_preserve_disabled_agents)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-source-publication-20261108/ordinary-agent-toggle-candidate/test_profiles.py", line 49, in test_actual_five_deepseek_renders_preserve_disabled_agents
+    expected = module.render(original, role, common)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/source/profiles.py", line 10, in render
+    common.require(value['model_provider'] == 'deepseek' and value['model'] == common.MODEL and
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-source-publication-20261108/ordinary-agent-toggle-candidate/test_profiles.py", line 41, in require
+    raise ValueError(message)
+ValueError: Existing selected model/provider changed
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.011s
+
+FAILED (errors=1)

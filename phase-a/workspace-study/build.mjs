@@ -1,0 +1,25 @@
+/** Reviewed bytes only; adapted deterministic private staging. Supplied inputs remain read-only. */
+import {readFile,writeFile,mkdir,chmod} from 'node:fs/promises';
+import path from 'node:path';import {fileURLToPath} from 'node:url';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';
+export const here=path.dirname(fileURLToPath(import.meta.url)),repo=path.resolve(here,'../..');
+export const hash=data=>createHash('sha256').update(data).digest('hex');
+export const defaultGrid='/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.grid-package-review';
+export const defaultChart='/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review';
+export async function buildWorkspace({buildRoot,gridRoot=defaultGrid,chartRoot=defaultChart}){
+ const reviewRoot=path.join(repo,'phase-a/evaluation/a02');const grid=JSON.parse(await readFile(path.join(reviewRoot,'GRID-PACKAGE-REVIEW.json'),'utf8'));const chart=JSON.parse(await readFile(path.join(reviewRoot,'PRIMITIVE-PACKAGE-REVIEW.json'),'utf8'));
+ await mkdir(buildRoot);const inputs={};
+ async function stage(label,data,expected){assert(!path.isAbsolute(label)&&!label.split('/').includes('..'));const digest=hash(data);if(expected)assert.equal(digest,expected,'Reviewed input drift: '+label);const target=path.join(buildRoot,label);await mkdir(path.dirname(target),{recursive:true});await writeFile(target,data);assert.equal(hash(await readFile(target)),digest);inputs[label]=digest;return target;}
+ // Verify the complete reviewed package closure, including unexecuted member bytes.
+ let verified=0;
+ for(const pkg of grid.packages)for(const member of pkg.members){const raw=await readFile(path.join(gridRoot,member.path));assert.equal(hash(raw),member.sha256,member.path);verified++;if(pkg.role==='runtime')await stage(member.path,raw,member.sha256);}
+ for(const pkg of chart.packages)for(const member of pkg.members){const raw=await readFile(path.join(chartRoot,pkg.name,member.path));assert.equal(hash(raw),member.sha256,pkg.name+'/'+member.path);verified++;}
+ for(const name of ['workspace.jsx','fixtures.js','receipt-display.jsx'])await stage('src/'+name,await readFile(path.join(here,'src',name)));
+ const kernel=await readFile(path.join(repo,'phase-a/src/kernel.ts'));assert.equal(hash(kernel),'4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a');await stage('src/kernel.ts',kernel);await stage('src/policies.ts',await readFile(path.join(repo,'phase-a/src/policies.ts')));
+ const native=grid.packages.find(p=>p.name==='@esbuild/linux-x64');const member=native.members.find(m=>m.path.endsWith('/bin/esbuild'));const binary=await stage('tools/esbuild',await readFile(path.join(gridRoot,member.path)),member.sha256);await chmod(binary,0o700);assert.equal(execFileSync(binary,['--version'],{encoding:'utf8'}).trim(),'0.28.2');
+ execFileSync(binary,['src/workspace.jsx','--bundle','--platform=browser','--format=iife','--target=es2022','--define:process.env.NODE_ENV="production"','--alias:bark-kernel=./src/kernel.ts','--alias:bark-policy=./src/policies.ts','--legal-comments=linked','--log-level=error','--outfile=out/workspace.js','--metafile=out/build.json'],{cwd:buildRoot,env:{...process.env,NODE_PATH:''},encoding:'utf8'});
+ const bundle=await readFile(path.join(buildRoot,'out/workspace.js')),legal=await readFile(path.join(buildRoot,'out/workspace.js.LEGAL.txt')),metadata=await readFile(path.join(buildRoot,'out/build.json'));
+ assert(Object.keys(JSON.parse(metadata).inputs).every(p=>!path.isAbsolute(p)&&!p.startsWith('..')));
+ const css=Buffer.concat([await readFile(path.join(gridRoot,'node_modules/react-grid-layout/css/styles.css')),await readFile(path.join(gridRoot,'node_modules/react-resizable/css/styles.css')),await readFile(path.join(here,'src/workspace.css'))]);
+ const files=new Map([['/',{data:await readFile(path.join(here,'src/index.html')),type:'text/html'}],['/workspace.js',{data:bundle,type:'text/javascript'}],['/workspace.js.LEGAL.txt',{data:legal,type:'text/plain'}],['/workspace.css',{data:css,type:'text/css'}],['/chart.js',{data:await readFile(path.join(chartRoot,'lightweight-charts/package/dist/lightweight-charts.standalone.production.js')),type:'text/javascript'}],['/chart-LICENSE.txt',{data:await readFile(path.join(reviewRoot,'LIGHTWEIGHT-CHARTS-LICENSE.txt')),type:'text/plain'}],['/chart-NOTICE.txt',{data:await readFile(path.join(reviewRoot,'LIGHTWEIGHT-CHARTS-NOTICE.txt')),type:'text/plain'}],['/orchard.svg',{data:await readFile(path.join(here,'src/orchard.svg')),type:'image/svg+xml'}]]);
+ return {files,evidence:{bundleSha256:hash(bundle),legalSha256:hash(legal),metadataSha256:hash(metadata),kernelSha256:hash(kernel),packageMembersVerified:verified,gridReviewSha256:hash(await readFile(path.join(reviewRoot,'GRID-PACKAGE-REVIEW.json'))),chartReviewSha256:hash(await readFile(path.join(reviewRoot,'PRIMITIVE-PACKAGE-REVIEW.json'))),inputs:Object.fromEntries(Object.entries(inputs).sort()),scope:'Reviewed existing bytes; no install/hooks/network; only private copied esbuild binary chmod. Runtime packages remain private and uncommitted.'}};
+}

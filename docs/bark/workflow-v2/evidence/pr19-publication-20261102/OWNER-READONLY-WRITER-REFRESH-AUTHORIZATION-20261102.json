@@ -1,0 +1,23 @@
+{
+  "utc": "2026-11-02T15:47:10.628662+00:00",
+  "owner_authorization": "Authorize both read-only checks",
+  "authorization_source": "Direct human reply to call_fd89b35203e945a48ccf1166b7f74172",
+  "request_file": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/PR19-CLOUD-WRITER-REFRESH-REQUESTS.txt",
+  "request_sha256": "0a8f83ec4dfe5ed7cdb5bd38668e80245ad8504841c331c4123748e072b5db8d",
+  "destinations": [
+    {
+      "title": "Bark - WORKING",
+      "thread": "01a15396-0e3e-73da-aa5e-4201a6ed605d",
+      "host": "durable"
+    },
+    {
+      "title": "Bark - SDK pilot continuation",
+      "thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "host": "durable"
+    }
+  ],
+  "dispatch": "BOTH_ACCEPTED_BY_SEND_MESSAGE_TOOL",
+  "merge_authorized": false,
+  "writer_hold_confirmed": false,
+  "V2_active": false
+}

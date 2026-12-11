@@ -1,0 +1,82 @@
+{
+  "archive_sha256": "986de9db931c9ae08552a741f709c09fce589171be5f7e9884feb184c0d658e4",
+  "authority": "submitted; not accepted",
+  "changes": [
+    "fixture.py"
+  ],
+  "evidence": {
+    "limitations": [
+      "Fixture capture is not a live V3 intake assignment, operational CONTROL acceptance or Core integration.",
+      "Actual account charges unknown; provider telemetry is not billing evidence."
+    ],
+    "self_review_basis": "Preserved public worker completion reviews all three functions and limitations; this is reported self-review, not CONTROL acceptance",
+    "self_review_complete": true,
+    "tests": [
+      {
+        "command": "worker python3 tests.py",
+        "evidence": "Public completion SHA256 023386e3ad734c6d8f17e0d754132af386479d89bc8096903238d0c66ed45d9c",
+        "result": "pass"
+      },
+      {
+        "command": "separate trusted key-free verifier",
+        "evidence": "Original RESULT.json SHA256 80730252a631c07ef12969b416eae1cef4e7828753ddaf7c12b71afe2658e6ea",
+        "result": "9/9 pass"
+      }
+    ]
+  },
+  "files": [
+    {
+      "bytes": 1142,
+      "mode": 420,
+      "path": "SPEC.md",
+      "sha256": "1f916f38ca93ffe2e27096727a45a978081cb3ce110d194902073e8dd5a9dda6",
+      "type": "file"
+    },
+    {
+      "bytes": 2511,
+      "mode": 420,
+      "path": "fixture.py",
+      "sha256": "7b5091d0464255e7bb72fedea4142ebcdd4d3448fa6690ebe50f389f3b7b7869",
+      "type": "file"
+    },
+    {
+      "bytes": 1913,
+      "mode": 420,
+      "path": "tests.py",
+      "sha256": "f68518b1f54ccfa516d39f68586da088ce8e937865937588950d92ab00e3a3ee",
+      "type": "file"
+    }
+  ],
+  "task": {
+    "acceptance_evidence": [],
+    "approval_source": "Owner final architectural amendment, matched comparison; existing Core Issue14",
+    "assignment_revision": 1,
+    "base_commit": "6749e186b9ec5176e134a801cd88085f4d3e69cd",
+    "case_metadata": "codex",
+    "dependencies": [],
+    "fixture_only": true,
+    "human_owner": "owner",
+    "id": "001",
+    "implementor": "DeepSeekFlash/codex",
+    "integration_status": "not-integrated",
+    "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/14",
+    "not_a_live_allocator_assignment": true,
+    "objective": "Isolated benchmark preservation only; not a live V2 task assignment",
+    "ownership_epoch": 1,
+    "priority": "migration-verification",
+    "risk": "fixture-only",
+    "scope": [
+      "fixture.py"
+    ],
+    "specification": {
+      "path": "SPEC.md",
+      "sha256": "1f916f38ca93ffe2e27096727a45a978081cb3ce110d194902073e8dd5a9dda6"
+    },
+    "status": "implementing",
+    "title": "Matched DeepSeek harness qualification fixture",
+    "verification": [
+      "nine protected acceptance tests and independent code review"
+    ]
+  },
+  "version": 2
+}

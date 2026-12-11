@@ -1,0 +1,170 @@
+{
+  "thread_id": "01a1559a-f6cf-7830-9e2a-336c9ec4cfb3",
+  "scope": "Three original writing-block edit notices are preserved as attributed context, not independent product approvals. Twenty-three runtime/page/environment/global-guidance envelopes are indexed by hash rather than copied into Bark knowledge. Full raw retrieval remains preserved locally. No hidden reasoning/tools are included.",
+  "messages": [
+    {
+      "source_line": 410,
+      "timestamp": "2026-10-19T20:33:08.757Z",
+      "id": "msg_01a155de-3693-7b70-89e2-fa27cc6eb2d3",
+      "role": "user",
+      "phase": null,
+      "text": "<external_codex_apps_writing_block_edits>The user manually edited these writing blocks. Treat the following snapshots as the current versions of those blocks, superseding the earlier assistant output.\n[]</external_codex_apps_writing_block_edits>"
+    },
+    {
+      "source_line": 6731,
+      "timestamp": "2026-10-21T15:28:59.757Z",
+      "id": "msg_01a15f14-796d-7693-b137-841b497e94d7",
+      "role": "user",
+      "phase": null,
+      "text": "<external_codex_apps_writing_block_edits>The user manually edited these writing blocks. Treat the following snapshots as the current versions of those blocks, superseding the earlier assistant output.\n[]</external_codex_apps_writing_block_edits>"
+    },
+    {
+      "source_line": 15900,
+      "timestamp": "2026-10-25T13:37:54.326Z",
+      "id": "msg_01a17348-3495-7511-b05b-3b549adad442",
+      "role": "user",
+      "phase": null,
+      "text": "<external_codex_apps_writing_block_edits>The user manually edited these writing blocks. Treat the following snapshots as the current versions of those blocks, superseding the earlier assistant output.\n[]</external_codex_apps_writing_block_edits>"
+    }
+  ],
+  "excluded_nondecision_context": [
+    {
+      "source_line": 6,
+      "timestamp": "2026-10-19T19:19:45.354Z",
+      "sha256": "70a0692b08a1b88fdb0e547872f14f1ea4690154b01d72305546ce08e040e05a",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 166,
+      "timestamp": "2026-10-19T19:59:11.512Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 347,
+      "timestamp": "2026-10-19T20:08:24.909Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 1297,
+      "timestamp": "2026-10-19T22:01:07.912Z",
+      "sha256": "c81d622feae4d5f98da2702066d5e3cdb88adf6ce44b4d5b757e92ea3133917e",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 5011,
+      "timestamp": "2026-10-21T10:27:02.047Z",
+      "sha256": "628599900c525157c79703b0d4c8874fe29f81d94679c3c56f507c2bc5223c11",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 5015,
+      "timestamp": "2026-10-21T10:27:02.092Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 6466,
+      "timestamp": "2026-10-21T14:13:07.616Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 7173,
+      "timestamp": "2026-10-22T10:58:18.536Z",
+      "sha256": "af8d6f35643b8620b72a3766027a9d735acda7da86ebdf3921e8b065b6782ce6",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 7365,
+      "timestamp": "2026-10-22T11:39:36.454Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 7706,
+      "timestamp": "2026-10-22T12:56:55.492Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 8233,
+      "timestamp": "2026-10-22T14:14:16.896Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 8973,
+      "timestamp": "2026-10-22T18:20:51.114Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 9219,
+      "timestamp": "2026-10-22T22:10:20.317Z",
+      "sha256": "ce1c235de411227ea4cd1e0b89105fab7e44f527584c32e14490250a8df4577e",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 10352,
+      "timestamp": "2026-10-23T09:01:22.177Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 12524,
+      "timestamp": "2026-10-23T12:02:53.472Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 13445,
+      "timestamp": "2026-10-23T13:38:40.184Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 14956,
+      "timestamp": "2026-10-24T02:21:24.213Z",
+      "sha256": "88320aba14d6e0a5edb902db04f5ecf20b77e01982f58a438c4ef549b3a89dcf",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 15560,
+      "timestamp": "2026-10-24T22:21:03.159Z",
+      "sha256": "deb07de8d8f53ad7abaecc91338203c4224baec01702d1f48559d4a5b7cd8325",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 15564,
+      "timestamp": "2026-10-24T22:21:03.219Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 15657,
+      "timestamp": "2026-10-25T12:22:20.069Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 15787,
+      "timestamp": "2026-10-25T13:03:44.729Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 16173,
+      "timestamp": "2026-10-25T16:44:32.147Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    },
+    {
+      "source_line": 16608,
+      "timestamp": "2026-10-25T17:28:04.376Z",
+      "sha256": "fd02e491279cf3f5e7a5cf100143825b838ad36806ebb221e657bdc3efe61ef7",
+      "classification": "Runtime envelope or unrelated global guidance; not a Bark product statement"
+    }
+  ]
+}

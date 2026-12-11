@@ -1,0 +1,20 @@
+[
+  {
+    "source": "browser-check.mjs",
+    "originalSha256": "360f5aad4557b1edb341e4fc9e05818b20840ffae6c45e6fb2b2576974f1797c",
+    "executedSha256": "ddac8c0e77f071fe74a13caa0aaee38f568eac42ce871a7350a023806de80b81",
+    "onlyChange": "output directory constant here moved into separate N41 regression-studio"
+  },
+  {
+    "source": "draft-check.mjs",
+    "originalSha256": "3a653f2047186a58d7533643a348cde96774291af55d27e7b6ca59526554bf24",
+    "executedSha256": "049109b5bce58a90cccfb5c2e08307297233ce430415385175d8da5b92d64dac",
+    "onlyChange": "output directory constant here moved into separate N41 regression-draft"
+  },
+  {
+    "source": "import-check.mjs",
+    "originalSha256": "1452dc7cb8eed18207f80bf80fc3633bc8050ca7fbf7288a5d0e8a1e2686f2c9",
+    "executedSha256": "4a4ddfe562c5a35a1c1c41e9fd077ca96c9394126aa65931e92cca819a0faed5",
+    "onlyChange": "output directory constant here moved into separate N41 regression-import"
+  }
+]

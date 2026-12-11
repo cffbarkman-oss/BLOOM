@@ -1,0 +1,49 @@
+{
+  "candidate": "651c7e28944a1915a9a5e06121b525929df103d1",
+  "status": "PASS",
+  "negativeControls": 7,
+  "results": [
+    {
+      "name": "short code",
+      "status": 1,
+      "stages": "NOT_ENTERED",
+      "error": "AssertionError [ERR_ASSERTION]: EXACT_INTEGRATED_COMMIT_REQUIRED"
+    },
+    {
+      "name": "duplicate option",
+      "status": 1,
+      "stages": "NOT_ENTERED",
+      "error": "AssertionError [ERR_ASSERTION]: EXPLICIT_UNIQUE_OPTIONS_REQUIRED"
+    },
+    {
+      "name": "unknown option",
+      "status": 1,
+      "stages": "NOT_ENTERED",
+      "error": "AssertionError [ERR_ASSERTION]: EXPLICIT_UNIQUE_OPTIONS_REQUIRED"
+    },
+    {
+      "name": "relative output",
+      "status": 1,
+      "stages": "NOT_ENTERED",
+      "error": "AssertionError [ERR_ASSERTION]: EXPLICIT_ABSOLUTE_OUTPUT_AND_EXISTING_BUNDLE_REQUIRED"
+    },
+    {
+      "name": "unknown boundary",
+      "status": 1,
+      "stages": "NOT_ENTERED",
+      "error": "AssertionError [ERR_ASSERTION]: EXPLICIT_KNOWN_CHANGED_BOUNDARY_REQUIRED"
+    },
+    {
+      "name": "nonempty output is refused without replacement",
+      "status": 1,
+      "preservedSentinel": true
+    },
+    {
+      "name": "actual selected-file alteration rejected before tests",
+      "status": 1,
+      "stages": 0,
+      "error": "CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs\n+ actual - expected\n\n+ 'f06b42da43dad14400211f5700b327a746fadd629dd3758614a24c20d6cc78e9'\n- '5f9938cb8054817d8d9419104a3dca4995226d7507a29d16d883d298247ca6dd'\n"
+    }
+  ],
+  "scope": "CLI/evidence and exact selected-file controls only; mutated file was disposable and restored in finally"
+}

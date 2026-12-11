@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "status": "STOPPED_CURRENT_READY_FRONTIER_CLOSED",
+  "checkpoint_utc": "2026-10-26T10:54:52.425690+00:00",
+  "authorized_start_utc": "2026-10-26T02:43:19Z",
+  "original_deadline_utc": "2026-10-26T11:43:19Z",
+  "elapsed_window_seconds": 29493,
+  "unused_window_seconds": 2906,
+  "not_a_full_nine_hour_run": true,
+  "active_effort_and_inference_time": null,
+  "prior_stopped_checkpoint_preserved": "EXECUTION-CHECKPOINT.json at08:14:30UTC",
+  "continuation_packet": "inbox/PS02-A/RESULT.json",
+  "registered_nodes": 47,
+  "accepted_scoped_items": 46,
+  "review_coordination_complete": true,
+  "material_findings_open": 0,
+  "source_head_before_closure": "f6b2fc405de595697e170dd998ce301574e40a2c",
+  "latest_full_tests": {
+    "passed": 480,
+    "files": 70,
+    "failed": 0,
+    "skipped": 0,
+    "receipt": "ROOT-NODE-RESPONSE-CONTINUATION.txt",
+    "source_head": "e50026697db0352069a0f2df4586c300d90c3907"
+  },
+  "response_assembly": {
+    "candidate": "65837b4146bc4b86f1200533773342be79478497",
+    "review": "9674ee34c71d1e776fc3e88eb1e65a5a70890c53",
+    "node": 18,
+    "browser_groups": 7,
+    "independent_corruption_controls": 40
+  },
+  "touch": {
+    "flows": 5,
+    "trusted_taps": 25,
+    "trusted_scrolls": 22,
+    "non_touch_setups": 13,
+    "receipt": "phase-a/launchpad/overnight/mobile-check/response-continuation-20261026/RESULTS.json",
+    "physical_devices": "NOT_RUN"
+  },
+  "reflow": {
+    "surfaces": 12,
+    "states": 15,
+    "receipt": "ROOT-REFLOW-RESPONSE-CONTINUATION.json"
+  },
+  "accessibility": {
+    "surfaces": 13,
+    "states": 16,
+    "named_control_instances": 272,
+    "receipt": "ROOT-AX-RESPONSE-CONTINUATION.json",
+    "complete_certification": false
+  },
+  "source_integrity": "CONTINUATION-SOURCE-INTEGRITY.json",
+  "reviewer_files_matched": 655,
+  "matching_task_processes_at_audit": 0,
+  "new_packages": 0,
+  "additional_external_spend_authorized_usd": 0,
+  "actual_model_tool_runtime_cost": null,
+  "aggregate_effort": null,
+  "effective_model_speed": null,
+  "financial_Q1_Q6_activated": false,
+  "production_accepted": false,
+  "public_deployment": false,
+  "merge": false,
+  "frontier_reassessment": "CONTINUATION-FRONTIER-REASSESSMENT.md",
+  "next_actions": [
+    "Review private draftPR9 and exactcandidate/report/gallery evidence",
+    "Use existing boundedmechanism proposal for a separately admitted qualified architecture/dependency batch; no P1/P2/Q1\u2013Q6 execution now",
+    "Obtain actual provider/configuration/cost/funding/operator/eligibility evidence only under applicable future permissions; no rights/scope changes",
+    "A new concrete eligible gap supplied before originaldeadline may be assessed under same authority; no automatic restart/newclock"
+  ],
+  "documentation_preservation_continues_after_execution_checkpoint": true,
+  "elapsed_window_seconds_exact": 29493.42569,
+  "unused_window_seconds_exact": 2906.57431,
+  "integer_duration_rounding": "Integer elapsed/unused fields floored independently; fractional timestamp and exact seconds retained."
+}

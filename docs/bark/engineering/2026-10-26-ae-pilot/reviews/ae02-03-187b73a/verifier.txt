@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "AE02_AE03_CORRECTED_OFFLINE_PILOT_HOST_TRANSPORT_BLOCKED",
+  "runtime": "current worktree",
+  "files": 103,
+  "sqliteGroups": 19,
+  "nodeGroups": 18,
+  "routeClosureGroups": 4,
+  "negativeControls": 2,
+  "realModelTaskComplete": false,
+  "hostPermission": "PENDING",
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED"
+}

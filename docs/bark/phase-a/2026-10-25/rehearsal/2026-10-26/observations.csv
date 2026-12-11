@@ -1,0 +1,1 @@
+session_id,participant_id,build_ref,scenario_version,scenario_id,primary_role,experience_band,device,os_browser,language,accessibility_mode,route,environment,attempt_number,preassigned_critical,outcome,assistance_given,comprehension_question,comprehension_result,redacted_evidence_ref,elapsed_seconds,finding_ids,notes

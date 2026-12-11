@@ -1,0 +1,173 @@
+{
+  "schema": "PS04_A03_PS06_POLICY_OVERLAY_V1",
+  "frozen_design_base": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+  "authority_revision": "6223e00d1c92774ee2eb657a89b478d622b52af1",
+  "source": {
+    "path": "docs/bark/workstreams/2026-10-26-ps04/received/PS06.txt",
+    "sha256": "7bb74d648e47da3c8dede014214e2d8cab22d7a969bb13afcb8ad2d5cc1a01e9",
+    "bytes": 3840,
+    "mode": "Exact local Git object; no Mac access or shared ledger cherry-pick"
+  },
+  "source_receipt": {
+    "path": "docs/bark/workstreams/2026-10-26-ps04/PS06-RECEIPT.json",
+    "sha256": "1ab6771b8d7bd7cdca02b2f9a3a50a752cc3a35c57e6455f9bbdcaea2501040f",
+    "note": "Original pending-commit wording is historical; source and receipt are observed durable in authority_revision"
+  },
+  "received": true,
+  "durable": "Exact source in root authority commit; focused author overlay committed separately",
+  "admitted": "PS04-A03 design documentation only",
+  "policies": [
+    {
+      "id": "PS06-P1",
+      "status": "OWNER_APPROVED_ABSTRACT_POLICY",
+      "implementation": "NOT_IMPLEMENTED_OR_QUALIFIED"
+    },
+    {
+      "id": "PS06-P2",
+      "status": "OWNER_APPROVED_ABSTRACT_POLICY",
+      "implementation": "NOT_IMPLEMENTED_OR_QUALIFIED"
+    },
+    {
+      "id": "PS06-P3",
+      "status": "OWNER_APPROVED_ABSTRACT_POLICY",
+      "implementation": "NOT_IMPLEMENTED_OR_QUALIFIED"
+    },
+    {
+      "id": "PS06-P4",
+      "status": "OWNER_APPROVED_ABSTRACT_POLICY",
+      "implementation": "NOT_IMPLEMENTED_OR_QUALIFIED"
+    },
+    {
+      "id": "PS06-P5",
+      "status": "OWNER_APPROVED_ABSTRACT_POLICY",
+      "implementation": "NOT_IMPLEMENTED_OR_QUALIFIED"
+    },
+    {
+      "id": "PS06-P6",
+      "status": "OWNER_APPROVED_ABSTRACT_POLICY",
+      "implementation": "NOT_IMPLEMENTED_OR_QUALIFIED"
+    },
+    {
+      "id": "PS06-P7",
+      "status": "OWNER_APPROVED_ABSTRACT_POLICY",
+      "implementation": "NOT_IMPLEMENTED_OR_QUALIFIED"
+    },
+    {
+      "id": "PS06-P8",
+      "status": "OWNER_APPROVED_ABSTRACT_POLICY",
+      "implementation": "NOT_IMPLEMENTED_OR_QUALIFIED"
+    }
+  ],
+  "reviewer_preference": [
+    "Neodyme",
+    "Sec3 alternative"
+  ],
+  "qualified_reviewer": null,
+  "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+  "contact_source_disclosure_funding_or_appointment_authorized": false,
+  "runway_target_months": 3,
+  "runway_comparison_months": 6,
+  "reserve_B1": "SELECTED_PLANNING_DIRECTION",
+  "cash_amounts_assets_funding": null,
+  "qualified_security_review_performed": false,
+  "original_receipts": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/EVIDENCE.json",
+      "base_commit": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+      "sha256": "345eac973e98bc0ec80cf6061aa40280c86ab605d54c7a43f8fc459b338839fb",
+      "scope": "Unchanged historical receipt; not current successor validation"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/VALIDATION.json",
+      "base_commit": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+      "sha256": "882d9332a9f483f2501a85fa9282f133ad5fcc91a6b10fb98e3eed34eec6be53",
+      "scope": "Unchanged historical receipt; not current successor validation"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PREPARATION-RECEIPT.json",
+      "base_commit": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+      "sha256": "f35752357ff3c556f20d90494bacdf1dde849ec114809310594476f3897e3b79",
+      "scope": "Unchanged historical receipt; not current successor validation"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/VALIDATION-INITIAL-FAILURE.json",
+      "base_commit": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+      "sha256": "41e925832d10258e55e1d5381369bf102dd1d5fcaf156056516bf44c960c0a6f",
+      "scope": "Unchanged historical receipt; not current successor validation"
+    }
+  ],
+  "modified_documents": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/AUTHORITY-MANIFEST.json",
+      "base_sha256": "41d4a46a37c8a53e2d1cacb0cd0ac134f1da9a24456c02d62d6654314f02078c",
+      "current_sha256": "669312e6dcb5079d36f7b417980e23858097b8ba54238bbda40d6c1034fd2113",
+      "bytes": 17809,
+      "scope": "PS06 focused current policy wording/metadata; actual mechanics unqualified"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/COST-INPUTS.json",
+      "base_sha256": "33153884e12822a90c0e23928cd69407bc361ac8a74fd0c6e729df8d70d7695d",
+      "current_sha256": "3237c4648b9503ae1447575380451c54726859e524c2f1c337a0030dca7ba7ce",
+      "bytes": 17219,
+      "scope": "PS06 focused current policy wording/metadata; actual mechanics unqualified"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/MIGRATION-RECOVERY-UPGRADE.md",
+      "base_sha256": "bcf5b22fe0e3c92cbbdd22fc9ab27284224bf4da6dba459576ea7834354905ee",
+      "current_sha256": "f94a2317ba0c3a9c47416b85ddf69ef7eb26c3fa0548be60f767fdab2257e6ae",
+      "bytes": 11486,
+      "scope": "PS06 focused current policy wording/metadata; actual mechanics unqualified"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PATH-INVARIANTS.md",
+      "base_sha256": "5b57271beedf03f10662e66a8e0fa79e1c648b53f9d128babbc30a5bbd54936c",
+      "current_sha256": "63689885dbbda686eeb9c6e726eec396e4c365c966a45ec6917e6c9af0d0ad3e",
+      "bytes": 14316,
+      "scope": "PS06 focused current policy wording/metadata; actual mechanics unqualified"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "base_sha256": "9ae9568d314c59975726d632a32f8fd803455f7130b56c6d9ab03e8fda034086",
+      "current_sha256": "26819572ca54f4de875c1b991c46f23794df59c6bedd7bea7c6f3fdbc2dde78d",
+      "bytes": 9034,
+      "scope": "PS06 focused current policy wording/metadata; actual mechanics unqualified"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/REVIEW-INPUTS.md",
+      "base_sha256": "caf78c9a32b3caada3473080b7f7627867fcd1d5ae105da9c33765bf10fa6172",
+      "current_sha256": "fc602453a1e1f6d6e8b08b45fdf235022a1a4f4a879388eb6f6004f0424cf1bd",
+      "bytes": 7513,
+      "scope": "PS06 focused current policy wording/metadata; actual mechanics unqualified"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/TYPED-ACTIONS.md",
+      "base_sha256": "69371d5f83a192564bf94218ed443168b3e83fe92a92936a37bbbdbd5eadf905",
+      "current_sha256": "c3b8f3167f7dd5bd9c38dd1628e6b09f94e0fa7faede046038a53b091de6cfc5",
+      "bytes": 14204,
+      "scope": "PS06 focused current policy wording/metadata; actual mechanics unqualified"
+    }
+  ],
+  "new_documents": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS06-CROSSWALK.md",
+      "sha256": "586090b9268dbd3299cceb45f4ab14f9636bfae0e5a571363ad2380b66c777b7",
+      "bytes": 8751
+    }
+  ],
+  "observed_author_start_utc": "2026-10-26T12:23:58Z",
+  "conservative_ledger_start_utc": "2026-10-26T12:23:29.395631+00:00",
+  "document_checks_stop_utc": "2026-10-26T12:29:33.150826+00:00",
+  "observed_author_elapsed_seconds_ceiling": 336,
+  "conservative_ledger_elapsed_seconds_ceiling": 364,
+  "hard_stop_utc": "2026-10-26T12:43:29.395631+00:00",
+  "final_freeze_handoff_overhead": "Coordinator adds observed post-commit handoff time conservatively",
+  "caps_or_source_subset_reset": false,
+  "cached_candidate_phase_reopened": false,
+  "source_candidates_rechecked": false,
+  "financial_model_tests_rerun": false,
+  "legal_research_or_tasks": false,
+  "SDK_controller_provider_network_execution": false,
+  "actual_model_tool_cash_cost": null,
+  "new_external_spend_authorized_usd": 0,
+  "next_boundary": "Qualified reviewer appointment and exact existing mechanics/evidence inputs remain blocked; product continues independently under existing ownership/caps."
+}

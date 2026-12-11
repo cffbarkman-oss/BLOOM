@@ -1,0 +1,42 @@
+{
+  "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+  "rawUrlLength": 104,
+  "normalizedUrlLength": 744,
+  "normalizedError": "APPEARANCE_TEXT_INVALID",
+  "save": {
+    "status": 409,
+    "acknowledged": null
+  },
+  "retry": {
+    "status": 409,
+    "duplicate": null
+  },
+  "afterRestart": {
+    "storageVersion": 1,
+    "savedRevision": null,
+    "savedUrlLength": null,
+    "loadStatus": 409,
+    "loadError": "DRAFT_NO_SAVED_APPEARANCE"
+  },
+  "ui": {
+    "metadata": {
+      "enabled": true,
+      "version": 1,
+      "schema": "BARK_LOCAL_APPEARANCE_JOURNAL_V1",
+      "drafts": {
+        "curve": null,
+        "direct": null
+      },
+      "recovery": {
+        "staleWriterLockRecovered": false,
+        "tornTailDiscarded": false,
+        "recoveredUnacknowledgedRecords": 0
+      }
+    },
+    "saveDisabled": false,
+    "loadDisabled": true,
+    "status": "Saved draft information refreshed. Editor text was not replaced."
+  },
+  "journalSha256": "9c1e3214c45bbcd9aad7c64b47e26469ac6520a550e2d204370edd6482a50431",
+  "newWriteRejectedOrLoadable": true
+}

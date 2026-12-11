@@ -1,0 +1,51 @@
+TASK002 — PHASE1 SCALAR NATIVE STATUS DEFECT / NARROW SOURCE REVIEW
+Date: 2026-11-03. Reviewer: /root/history_verification.
+
+VERDICT: CONFIRMED_ACTUAL_PARSER_DEFECT; ACCEPT_TARGETED_SOURCE_FIX_ONLY.
+The AttributeError is precisely reproduced from public event shape and fixed by typed message handling with a meaningful passing regression. This report does not authorize signals, reattach/interrupt/recovery, a repeated launch or qualification installation. Original Task002 operation remains subject to explicit same-operation reconciliation; do not replay it or overwrite its STARTED/PROCESS/failure records.
+
+FINDING TASK002-DISPATCH-F004 — SCALAR SYSTEM MESSAGE CRASHES PUBLIC PARSER
+Frequency10 for the exact actual valid notification shape; operational population frequency unknown. Severity4, product40; mandatory known-process/effect and truthful-proof invariants apply irrespective of score. The original parent stopped with a recorded AttributeError and unknown native exit status before recording an operator checkpoint/interrupt. The failure leaves outcome reconciliation necessary; it is not evidence that the worker failed its fixture or that the native process is stopped.
+
+Executed dispatcher was d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789, preserved in the verifier-lifetime package. Actual EVENTS.local.jsonl public-shape records52 and57 have type=system, subtype=permission_denied, message of Python type str, session d8b06442-8f64-4254-860b-966c229e6d8d. These are valid native notification records, not assistant/user conversation objects. I did not inspect or copy their message strings, hidden thinking or other private text.
+
+On a public-shape projection retaining the scalar shape, old native_identity raises AttributeError at old source line134:
+    content=row.get('message',{}).get('content',[])
+The exact exception is 'str' object has no attribute 'get'. Old context_before_effects fails similarly at line155. The same assumption also occurs in recovery_sequence and needed repair before future recovery. pending_gate already filters assistant/user origins and successfully identifies the actual pending gate call toolu_013BXQSjpfRFMs5L53PRVgUL. The observed actual shape and independent reproduction identify this failure mechanism; the original receipt records only error_class, not a historical traceback, so this is a strongly corroborated reproduction rather than a claim to recover an unstored original stack.
+
+NARROW SOURCE FIX / REGRESSION
+Reviewed current scripts/bark_native_recovery.py:
+23263977c3f9b4369a61a457ead3d51262c98b13d5c8311b215ccdae6ad89403
+Reviewed tests/test_bark_native_recovery.py:
+ae10ef5872d5be6eab7cd8059772e512b6a21bf31d2d9d964236a6a2103aa1ee
+Both hashes independently recomputed immediately before this report.
+
+The only production delta from d9ea adds native_message(row), returns dictionary messages, requires assistant/user messages to be objects, and treats other scalar status/result notifications as metadata-only empty content. All four public event parsers use it; native_identity retains session aggregation and assistant-only model identity. Existing assistant-only tool uses, matched user tool results, pending effect/verifier lifetime, complete-JSON corruption rejection and final ordering guards remain. No signalling/waiter/launch, path/permission/model/executable, source scope, credential, task mutation or one-shot policy changes are included. Malformed assistant/user records fail closed rather than being silently discarded. Scalar metadata cannot supply tool calls or successful results.
+
+Independent actual-shape replay against the fix: native_identity observes exactly actual Sonnet5.5/session d8b06442...; all8 required Read results match success before first effect; context_before_effects passes; pending_gate returns actual toolu_013BXQSjpfRFMs5L53PRVgUL. This uses only session/model/public tool input and result-ID/error fields, with scalar notification text replaced by a synthetic constant, no reasoning or tool-result bodies copied.
+
+Independent synthetic checks: inserted a scalar system permission notification at every boundary of the valid recovery-event fixture, all passed; malformed scalar assistant AND user records rejected by each of the4 parsers. The new source regression test_native_scalar_metadata_is_not_conversation_or_tool_evidence passed independently under bundled Python3.12 -B (one test,0.001s). It covers permission_denied/result/tool_progress scalar metadata and malformed conversation failures. It would fail against d9ea because the valid notification causes AttributeError. No native CLI, provider, model, process test or source fixture code execution was used. This establishes the narrow parser fix, not whole dispatch qualification or success of the interrupted operation.
+
+ACTUAL OPERATION RECORDS INSPECTED (NONSECRET)
+State: work/v2-local/control-records/pilot-dispatch/002/task-002-native-recovery-20261103-phase1
+STARTED.json SHA403580145e0689df5f88529a4b51cfd1e8cff3c019ccd02029e405b1f2819543: actual owner dispatch2026-11-03T13:33:47.083760Z, phase1, revision2, fixed0c600fe8 base.
+PROCESS.json SHA3973ddefc558d51f7ed6345869a552e30047004b1e10665a66c79a296e0d193e: owned new process PID37742, dedicated group declaration, start13:33:47.097131Z.
+RECONCILIATION-REQUIRED.json SHA6aff1fbd0f719fe636f4f34cd7ed0d257ea0044bc6be37a60b29f1430c8a4355: AttributeError; owned_pid37742; native_exit_code=null; preserve/no replay/no automatic kill or restart.
+SOURCE-BEFORE.json SHA582ffd78380305e05707c7f3e33060c3d6e77f28680f772ab27ae8c4abb56355: clean fixed base, pinned worker/shared indexes.
+EXECUTION-CONTRACT-PIN.json SHAf179f206d483fc3608f4a9133ded41f571b5f380cbe4b79a0d40948adccbf67f: actual derived manual phase1 dispatch contract SHA6b3f420fd2d81261db93bd11eb07d8294a37a527260940a72bc4f0e6c607b121.
+The derived contract task is Implementing/OWNER_PHASE1_MANUAL_DISPATCH_OBSERVED. This reflects actual owner launch; it does not claim canonical task acceptance or completed interruption.
+
+READ-ONLY FIXTURE / GATE OBSERVATION
+Own submissions GATE-READY declares operation/nonce matching the installed binding, gatePID37865/group37864, phase1, waiting, advisory-only. I independently ran only the trusted read-only fixture.verify for phase1 using the actual derived contract: exactly four files, all0644, expected identity/r2/epoch1 and bytes/modes match.
+CHECKPOINT.json:890bytes; SHA0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633
+INPUT.txt:74bytes; SHA9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193
+RESULT.txt:69bytes; SHAf67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3
+payload.bin:256bytes; SHA40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880
+These equal the advisory gate file inventory. I did not convert this into a durable operator pin or interruption proof. The verifier correctly leaves process_interruption/fresh_session/handoff acceptance false.
+
+RECONCILIATION LIMITS / REQUIRED NEXT EVIDENCE
+No signals, parent attachment, process identity or live liveness query were performed by me. Parent separately reports originalPID37742 reparented to1 and waiting at gate. The saved public pending call and advisory gate are snapshot evidence only, not an independently observed continuous live identity or numeric exit. Lost wait status must stay unknown unless a separately reviewed actual observation mechanism supplies it. Do not invent native exit130, successful child reaping, interrupted status, recovery eligibility or retrospective operator checkpoint pin. A parser-only fix does not authorize replacing the original operation or bypass its one-shot marker. Any exact same-operation reconciliation must preserve original records/code/qualification, independently bind current owned process identity and stable fixture, durably record operator intent before any authorized signal, and establish actual exit/child outcomes with honest limits. No recovery qualification or automatic recovery follows from this report.
+
+Earlier source review674191... and ordering addendum2dfde250... remain unchanged and are dated source qualification evidence; they did not exercise this valid scalar permission-notification shape. The prelaunch admission report was a clean snapshot before the actual owner dispatch, not a current no-launch claim. This failure and repair must be preserved additively.
+
+Reviewer writes: this new report only. No source/task/index/lease/credentials/App-store changes, signals, provider/model/native launches, retry, GitHub or chat actions. Hidden thinking and private message text were neither inspected nor copied; only public record structure/call metadata and known harmless fixture bytes were used.

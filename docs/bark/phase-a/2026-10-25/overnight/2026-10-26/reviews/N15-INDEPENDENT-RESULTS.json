@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "8 original source/reuse pins, all16 original owned hashes/lengths and any current correction/preservation overlay verified; shared journal remains accepted ab4 bytes",
+    "72 independent source/audience/recipient-category/mute combinations; queue/delivery/render revocation and every actor safe projection pass",
+    "membership current/stale/absent, own recovery through mute with separate external opt-in and profile-independent public address checked",
+    "corrected event becomes unread once; repeated/reordered revisions preserve classification, read state and external history without second delivery or unauthorized ingress",
+    "real concurrent exact duplicates append once; distinct same-version requests accept one and reject one without clobber",
+    "actual lost successful preference response uses exact UI retry, returns current acknowledged projection and changes no journal bytes on duplicate",
+    "12 transport/raw-export/actor-body negatives leave persisted state unchanged",
+    "real server/browser lifecycle cleanup and restart preserve all4 projections; all3 inspected PNGs have zero green pixels"
+  ],
+  "appSha256": "d653f294ea16983d9d1af6b72b189345f2a30ab2c370d22a4917d64a3646c58d",
+  "modelSha256": "9aaa68f53c5469e5cca901c4161d383b37f0841840ba701b4f90c9a51725c4ef",
+  "productionAuthentication": false,
+  "realNotifications": 0,
+  "scope": "fictional local notification gates only; actor-failure finding reviewed separately"
+}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-kernel-and-draft-review-20261101/verify_evidence.py", line 153, in <module>
+    if sys.argv[1]=='before':prior();deps();source('before')
+                                            ^^^^^^^^^^^^^^^^
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-kernel-and-draft-review-20261101/verify_evidence.py", line 79, in source
+    archives=[f for f in sp.iterdir() if f.name!='MANIFEST.json'];assert len(archives)==1
+                                                                         ^^^^^^^^^^^^^^^^
+AssertionError

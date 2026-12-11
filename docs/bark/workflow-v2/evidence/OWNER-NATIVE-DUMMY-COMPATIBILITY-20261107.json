@@ -1,0 +1,286 @@
+{
+  "kind": "OWNER_ONE_SHOT_FINITE_NATIVE_DUMMY_COMPATIBILITY_NOT_REAL_AUTH_ADOPTION",
+  "recorded_utc": "2026-11-07T21:12:06.869401+00:00",
+  "owner_approval": {
+    "recorded_utc": "2026-11-07T19:44:47.007867+00:00",
+    "provenance": "Direct latest user async-question reply; no platform message ID supplied",
+    "question_call_id": "call_ad62f9f7cb38404c9aafe7ee70245bf4",
+    "answer_verbatim": "Approve one dummy test command",
+    "approved_scope": "One exact separately reviewed escalated dummy-only native compatibility command; no reusable prefix or standing permission, real key/provider/billing/profile change or rerun.",
+    "decision": "work/v2-local/control-capture/command-auth-native-preparation-20261107/DUMMY-RUN-DECISION.json",
+    "decision_sha256": "595a07ed272e70844fd12675314f24570385282f7704c44b87ba328b6fac59df",
+    "effects_not_implied": [
+      "Other access changes",
+      "Worker or provider dispatch",
+      "Merge",
+      "V2 activation"
+    ]
+  },
+  "execution_receipt": {
+    "utc": "2026-11-07T19:47:43.854055+00:00",
+    "exact_approved_command_executed_once": true,
+    "tool_exec_session_id": 45201,
+    "foreground_exit_code": 0,
+    "source_manifest_status_only_admission": true,
+    "result_path": "work/v2-local/control-capture/command-auth-native-preparation-20261107/RESULT.json",
+    "result_sha256": "737aae4aa917824ec246b48bb32fa8eca52364c9ff5f2c921d8af420caa257ff",
+    "automatic_retry": false,
+    "reusable_prefix_rule": false,
+    "standing_permission_request": false,
+    "private_credential_used": false,
+    "real_provider_or_model": false,
+    "V2_active": false
+  },
+  "result_source": {
+    "path": "work/v2-local/control-capture/command-auth-native-preparation-20261107/RESULT.json",
+    "bytes": 22432,
+    "sha256": "737aae4aa917824ec246b48bb32fa8eca52364c9ff5f2c921d8af420caa257ff"
+  },
+  "driver_scalar_receipt": {
+    "verdict": "PASS_FINITE_NATIVE_DUMMY_FIRST_HEADER_SECOND_CALLBACK_REFUSED",
+    "real_provider_or_model_called": false,
+    "actual_credentials_used": false,
+    "real_auth_route_adopted": false,
+    "V2_active": false,
+    "http": {
+      "matches": [
+        true
+      ],
+      "errors": []
+    },
+    "streams": [
+      {
+        "dummy_observed": false,
+        "fixed_error_observed": false,
+        "bytes": 489,
+        "sha256": "e175d89410c934be38578d0eb69ee5bb6866eb0f4d794f4bf2d1612483330c20",
+        "oversized": false
+      },
+      {
+        "dummy_observed": false,
+        "fixed_error_observed": false,
+        "bytes": 39,
+        "sha256": "1aa26269eb1cc57f86b235a03cda53c004edb5b1e9fc99d4da4f00843293d721",
+        "oversized": false
+      }
+    ],
+    "audits": [
+      {
+        "attempt": 1,
+        "callback_pid": 21654,
+        "close_failures": 0,
+        "fifo_read_calls": 1,
+        "fixture_id": "v2-completion-auth-r2-20261107",
+        "open_descriptor_count": 0,
+        "status": 0,
+        "stdout_bytes": 46,
+        "stdout_calls": 1,
+        "stdout_exact_dummy": true,
+        "complete_start_finish_binding": true
+      },
+      {
+        "attempt": 2,
+        "callback_pid": 21655,
+        "close_failures": 0,
+        "fifo_read_calls": 0,
+        "fixture_id": "v2-completion-auth-r2-20261107",
+        "open_descriptor_count": 0,
+        "status": 78,
+        "stdout_bytes": 0,
+        "stdout_calls": 0,
+        "stdout_exact_dummy": true,
+        "complete_start_finish_binding": true
+      }
+    ],
+    "channel_removed": true,
+    "driver_descriptors_closed": true,
+    "native_joined": true,
+    "artifact_scan_complete": true,
+    "actual_helper_process_termination_proven": false,
+    "process_memory_isolation_proven": false,
+    "native_exit": 1,
+    "callback_overflow": false,
+    "lifecycle_interrupted": false,
+    "external_files_unchanged": true,
+    "manual_reconciliation_hold_required": false,
+    "qualification_limits": [
+      "PUBLIC_FIXED_DUMMY_ONLY_NO_REAL_KEY_OR_PROVIDER",
+      "Native loopback first header,401 and observed second callback refusal only; no model execution",
+      "Driver owns exact native Popen object; callbacks are indirect native-owned processes, their termination/memory is not independently proved",
+      "No memory/environment/FFI/PID probe or private resolver/caller/pipe secrecy qualification",
+      "Runtime tool profile and filesystem denial are proposed only, not executed",
+      "Fixed private FIFO inode check is not atomic CAS against hostile same-UID mutation",
+      "Unknown constructors/joins/incomplete callback descriptor closure retain same foreground/channel; no kill/restart/replay",
+      "Source-only19offline fault tests with trapped actualruntime; original39-test R2 evidence retained unchanged",
+      "Fatal crash/SIGKILL/reboot/source drift/partial outcomes require manual reconciliation, marker never reset",
+      "No universal auxiliary-egress guarantee, real secret delivery, permission change, integration or activation"
+    ]
+  },
+  "reported_selected_artifact_count": 76,
+  "independent_original_post_execution_review": {
+    "utc": "2026-11-07T19:48:31.985384+00:00",
+    "verdict": "PASS_FINITE_NATIVE_DUMMY_RECEIPT_INDEPENDENTLY_VERIFIED_WITH_LIMITS",
+    "review_type": "Independent read-only scalar/receipt/source-pin/known-file metadata review; no native rerun, kill, network, permission or PID probe.",
+    "result_sha256": "737aae4aa917824ec246b48bb32fa8eca52364c9ff5f2c921d8af420caa257ff",
+    "result_bytes": 22432,
+    "authorization_admission": {
+      "owner_native_test_reply_bound_to_exact_decision": true,
+      "GitHub_rule_approval_not_used": true,
+      "only_MANIFEST_field_changed": "status",
+      "prepared_before_copy_and_admitted_started_hashes_match": true,
+      "13candidate_and11external_pins_still_match": true,
+      "approved_launch_sha256": "a1729a9fcfc848c538774f8251b4d4d2227fdca90d7c5f9a63373ea9c1ca1cab",
+      "admission_actual_execution_started_false": "Historical preparatory field written before launch; STARTED/NATIVE-STARTED/RESULT now record actual execution. Original admission receipt preserved."
+    },
+    "finite_observations": {
+      "driver_exit_reported_by_parent": 0,
+      "expected_native_exit_after_denial": 1,
+      "single_fixed_loopback_header_match": true,
+      "HTTP_errors": [],
+      "configured_origin": "http://127.0.0.1:52547",
+      "runtime_config_matches_exact_reviewed_template": true,
+      "first_callback": {
+        "status": 0,
+        "fifo_reads": 1,
+        "stdout_calls": 1,
+        "stdout_bytes": 46,
+        "exact_public_dummy": true
+      },
+      "second_callback": {
+        "status": 78,
+        "fifo_reads": 0,
+        "stdout_calls": 0,
+        "stdout_bytes": 0
+      },
+      "both_start_finish_bindings_and_descriptor_close_reports_match_original_receipts": true,
+      "native_owned_object_join_receipt_matches_started_identity": true,
+      "native_output_sizes": [
+        489,
+        39
+      ],
+      "native_fixed_error_text_observed": [
+        false,
+        false
+      ],
+      "fixed_error_text_limit": "Both false; the narrow classifier requires the configured fixed401/header/callback observations, not a claim that specific native error text was seen.",
+      "reported_selected_artifacts_scanned": 76,
+      "selected_artifact_types_sizes_match_current_metadata": true,
+      "reported_exact_dummy_in_selected_native_output_or_artifacts": false,
+      "FIFO_currently_absent": true,
+      "consumed_callback_and_started_markers_retained": true,
+      "manual_reconciliation_hold_required": false,
+      "actual_helper_process_termination_proven": false,
+      "process_memory_isolation_proven": false
+    },
+    "classification_review": "Observed scalar conditions satisfy the exact reviewed finite classifier: no latched dummy/extra-request/callback violations, two bound closed-descriptor audits with first delivery/second refusal, native exit1 joined, bounded complete drains, cleanup/pins/selected artifact scan. No qualifier overridden or inferred as true.",
+    "not_established": [
+      "Direct helper process termination, process-memory clearing or universal quiescence; callback completion/descriptor reports are finite self-reports.",
+      "Private caller or stdout-recipient identity; real OS permission/tool/private-path denial and same-user descriptor/task-port/memory isolation.",
+      "Universal auxiliary-egress denial; only the configured model origin and captured loopback observations are qualified.",
+      "No secrets anywhere: only the exact fixed public dummy was checked in the selected76artifact/twooutput scan recorded by the driver. Generated raw runtime databases/session contents were not interpreted or re-scanned by this review.",
+      "Atomic inode-CAS cleanup, fatal signal/crash/reboot safety or general durable recovery.",
+      "Real-key support or adoption, real provider/model/API billing, production/live-profile/GitHub changes.",
+      "Full DeepSeek2–6 worker qualification, end-to-end handoff/recovery/CONTROL integration, concurrency, CONTROL transfer or V2 activation."
+    ],
+    "review_activity": {
+      "metadata_and_approved_receipt_source_hash_reads_only": true,
+      "raw_runtime_database_or_session_content_read": false,
+      "classifier_or_driver_reexecuted": false,
+      "arbitrary_PID_queried": false,
+      "process_signalled": false,
+      "network_probe_or_listener": false,
+      "source_canon_access_or_frozen_packet_changed": false,
+      "V2_active": false
+    },
+    "receipt_pins": [
+      {
+        "path": "owner-execution/OWNER-APPROVAL.json",
+        "sha256": "22e8236e5b853ac3e34100d4da57d10310698e8d97cb40143d57cacfcf8f9330",
+        "bytes": 794
+      },
+      {
+        "path": "owner-execution/ADMISSION.json",
+        "sha256": "377af4192278346bb242d2a8de1b063ee5ad127a7c4d5dc065ce29613d5469c6",
+        "bytes": 552
+      },
+      {
+        "path": "owner-execution/MANIFEST-BEFORE-ADMISSION.json",
+        "sha256": "5d4d355cbc1d8c1546e159515b973a10aa2b46e3ad3d90f3899974a2f7a373dd",
+        "bytes": 6321
+      },
+      {
+        "path": "MANIFEST.json",
+        "sha256": "b1e7aaeada66dfe8c40d85bbe938a53bf84aeb1069a074a1ce4caa0bb8ae06e5",
+        "bytes": 6340
+      },
+      {
+        "path": "DUMMY-RUN-DECISION.json",
+        "sha256": "595a07ed272e70844fd12675314f24570385282f7704c44b87ba328b6fac59df",
+        "bytes": 3725
+      },
+      {
+        "path": "LAUNCH-REQUEST.txt",
+        "sha256": "a1729a9fcfc848c538774f8251b4d4d2227fdca90d7c5f9a63373ea9c1ca1cab",
+        "bytes": 2083
+      },
+      {
+        "path": "STARTED.json",
+        "sha256": "fdec296c0da4b0368965d5abc706806ca0a09890a9eb484fd72c020699a28389",
+        "bytes": 175
+      },
+      {
+        "path": "NATIVE-STARTED.json",
+        "sha256": "73b620518c51dc8f57b43499b942f79ddca9e822728298a62555c2a4af79fa5a",
+        "bytes": 216
+      },
+      {
+        "path": "RESULT.json",
+        "sha256": "737aae4aa917824ec246b48bb32fa8eca52364c9ff5f2c921d8af420caa257ff",
+        "bytes": 22432
+      }
+    ]
+  },
+  "independent_current_receipt_binding_review": {
+    "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/independent-review/TWO-RULE-EFFECTS-AND-DUMMY-EVIDENCE-REVIEW.json",
+    "bytes": 11906,
+    "sha256": "c2394ec63b7bf24d0186047640d384f9f93a2f10a5a151978c7acd1d3fc6116b"
+  },
+  "source_pins": [
+    {
+      "path": "work/v2-local/control-capture/command-auth-native-preparation-20261107/owner-execution/OWNER-APPROVAL.json",
+      "bytes": 794,
+      "sha256": "22e8236e5b853ac3e34100d4da57d10310698e8d97cb40143d57cacfcf8f9330"
+    },
+    {
+      "path": "work/v2-local/control-capture/command-auth-native-preparation-20261107/owner-execution/EXECUTION-RECEIPT.json",
+      "bytes": 591,
+      "sha256": "a3dcf38746c6cb89a63206ded87c7a710238241630d118ea382c8be012d19011"
+    },
+    {
+      "path": "work/v2-local/control-capture/command-auth-native-preparation-20261107/RESULT.json",
+      "bytes": 22432,
+      "sha256": "737aae4aa917824ec246b48bb32fa8eca52364c9ff5f2c921d8af420caa257ff"
+    },
+    {
+      "path": "work/v2-local/control-capture/command-auth-native-preparation-20261107/owner-execution-review/POST-EXECUTION-REVIEW.json",
+      "bytes": 5727,
+      "sha256": "c9aa55be0b870cd70668d50c7710265f5d5880310086ca3dbe795fb7a4501eca"
+    }
+  ],
+  "observed_native_dummy_runs": 1,
+  "observed_real_model_worker_sessions": 0,
+  "real_provider_model_API_billing_calls": 0,
+  "real_keys_used": false,
+  "real_auth_route_adopted": false,
+  "live_worker_profile_changes": false,
+  "same_user_private_channel_memory_and_actual_OS_tool_boundaries": "NOT_QUALIFIED",
+  "original_failed_environment_based_route": "FAILED_UNCHANGED; real DeepSeek2–6 admission remains blocked pending qualified repair/adoption",
+  "no_raw_runtime_database_private_channel_or_session_contents_copied": true,
+  "original_consumed_markers_and_failed_R1_preserved": true,
+  "automatic_retry_or_standing_permission": false,
+  "caller_denial_or_source_policy_qualification_from_this_test": false,
+  "full_worker_handoff_recovery_concurrency": "NOT_ESTABLISHED",
+  "CONTROL_transfer": false,
+  "V2_active": false,
+  "publication_state": "LOCAL_UNPUBLISHED; canonical application is tracked separately by the exact apply receipt"
+}

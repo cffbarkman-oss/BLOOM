@@ -1,0 +1,43 @@
+{
+  "task": "Launchpad-first official protocol/source/public-flow qualification",
+  "recorded_before_fetch_helper_code": true,
+  "implementation_base": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+  "owner_supersession": "Launchpad FIRST and Marketplace SECOND supersede older shipping Phase-F deferral; all retained Phase-A five-day/$0/no-live/no-production bounds persist",
+  "routes": [
+    {
+      "classification": "A",
+      "decision": "Do not adopt whole app or new financial protocol",
+      "basis": "Existing reviewed venue integration candidates first; no upstream app/SDK execution or custom AMM."
+    },
+    {
+      "classification": "B",
+      "decision": "Qualify exact official interfaces as source evidence only",
+      "basis": "CPMM/LaunchLab/DBC programs, SDK/IDL/builders/docs have separate pins/licenses; no adapter award."
+    },
+    {
+      "classification": "C",
+      "decision": "Reuse existing Git/Python standard library and public HTTP GET",
+      "basis": "No installed dependency, research browser extension or provider client needed."
+    },
+    {
+      "classification": "D",
+      "decision": "Study official documentation and accessible public launch-flow evidence",
+      "basis": "Do not accept terms, connect wallets, bypass gates or copy proprietary assets/backends."
+    },
+    {
+      "classification": "E",
+      "decision": "Only a minimal evidence capture/hash verifier",
+      "basis": "No launch code; original code is limited to reproducibility of selected text/JSON source artifacts."
+    }
+  ],
+  "minimum_tools": [
+    "Existing Git read-only pinned object fetch",
+    "Python standard library HTTP/hash/JSON/path handling",
+    "Existing shell for integrity checks; native browser only if necessary and no gate acceptance"
+  ],
+  "qualified_before_new_research": "24 inherited cp-swap/SDK source hashes checked; common protected-position and provider-template contracts read",
+  "production_gates": "Deployment/config/authorities and asset/fee/LP rights remain unverified without separately authorized chain evidence",
+  "effective_model_effort_speed": "Unobservable; same existing context/config; ULTRAFAST intent only",
+  "new_spend_usd": 0,
+  "new_packages": []
+}

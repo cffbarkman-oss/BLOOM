@@ -1,0 +1,158 @@
+{
+  "status": "PASS_LOCAL_EMULATION_INDEPENDENT_REVIEW_PENDING",
+  "fixtureIsolation": "One disposable browser. Only presentation keys explicitly saved by a completed scenario are removed after its restore/history assertions before the next case; no real user profile is used.",
+  "caseSelection": "all",
+  "appSha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9",
+  "driverSha256": "59ac8d0aba8ac2aace5ca3a2cde94992c945fce164509847268c13483ac23992",
+  "checks": [
+    {
+      "name": "same-interval-listed-scenarios",
+      "status": "PASS",
+      "detail": "Each listed scenario preserves actual zoom/native-pan windows on manual same-interval study/scale edits; values/drawings/history and visible study timestamp alignment remain exact. See scenarios for the precise exercised surfaces and input methods."
+    },
+    {
+      "name": "fit-interval-apply-and-latest-intent",
+      "status": "PASS",
+      "detail": "ExplicitFit, interval15 change and deliberate saved-presentation restore retain fit semantics; late preservation cannot override newerFit/zoom; persisted shape has no viewport field."
+    },
+    {
+      "name": "shared2-and8-pane-compatibility",
+      "status": "PASS",
+      "detail": "SelectedA retains toggle window in2/8 actual original panes; other/hidden/mobile presentations and workspace save slot unchanged."
+    }
+  ],
+  "scenarios": [
+    {
+      "kind": "MOSS",
+      "width": 1440,
+      "toggles": [
+        "sma",
+        "roc",
+        "ema",
+        "rsi",
+        "bollinger",
+        "macd"
+      ],
+      "panMethod": "native-horizontal-wheel-in-browser-emulation",
+      "zoomedRange": {
+        "from": 30.34500000000002,
+        "to": 88.655
+      },
+      "pannedRange": {
+        "from": 32.997843450479245,
+        "to": 91.30784345047923
+      },
+      "latestRange": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "status": "PASS"
+    },
+    {
+      "kind": "MOSS",
+      "width": 390,
+      "toggles": [
+        "sma",
+        "roc",
+        "ema",
+        "rsi",
+        "bollinger",
+        "macd"
+      ],
+      "panMethod": "native-horizontal-wheel-in-browser-emulation",
+      "zoomedRange": {
+        "from": 30.345000000000006,
+        "to": 88.655
+      },
+      "pannedRange": {
+        "from": 41.79796551724139,
+        "to": 100.10796551724138
+      },
+      "latestRange": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "status": "PASS"
+    },
+    {
+      "kind": "P04_PROJECT",
+      "width": 1440,
+      "toggles": [
+        "sma",
+        "roc",
+        "ema",
+        "rsi",
+        "bollinger",
+        "macd"
+      ],
+      "panMethod": "native-horizontal-wheel-in-browser-emulation",
+      "zoomedRange": {
+        "from": 30.34499999999999,
+        "to": 88.655
+      },
+      "pannedRange": {
+        "from": 33.099029850746255,
+        "to": 91.40902985074626
+      },
+      "latestRange": {
+        "from": 17.850000000000023,
+        "to": 101.15
+      },
+      "status": "PASS"
+    },
+    {
+      "kind": "P04_PROJECT",
+      "width": 390,
+      "toggles": [
+        "sma",
+        "roc",
+        "ema",
+        "rsi",
+        "bollinger",
+        "macd"
+      ],
+      "panMethod": "native-horizontal-wheel-in-browser-emulation",
+      "zoomedRange": {
+        "from": 30.345000000000006,
+        "to": 88.655
+      },
+      "pannedRange": {
+        "from": 43.11946153846154,
+        "to": 101.42946153846154
+      },
+      "latestRange": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "status": "PASS"
+    }
+  ],
+  "lastDrag": {
+    "x": 159,
+    "y": 437.421875,
+    "dx": 39,
+    "paneWidth": 260,
+    "totalWidth": 330,
+    "project": true,
+    "width": 390,
+    "beforeGesture": {
+      "from": 30.345000000000006,
+      "to": 88.655
+    },
+    "hit": {
+      "outer": "IFRAME",
+      "inner": "CANVAS"
+    },
+    "events": [
+      {
+        "type": "wheel",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 144,
+        "y": 660
+      }
+    ]
+  },
+  "cleanup": "browser and local harness closed",
+  "finishedUtc": "2026-10-26T19:22:06.711Z"
+}

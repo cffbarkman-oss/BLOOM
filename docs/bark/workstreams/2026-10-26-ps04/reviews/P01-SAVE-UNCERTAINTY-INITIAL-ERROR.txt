@@ -1,0 +1,15 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: A successful write followed by an unavailable confirmation read cannot claim saved bytes were retained unchanged
+    at file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps04/reviews/p01-save-uncertainty-repro.mjs:6:499 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

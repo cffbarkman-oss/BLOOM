@@ -1,0 +1,14 @@
+{
+  "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00",
+  "checks": [
+    "6 exact Git source pins,5 adapted pairs,10 initial owned files,46 old files and9 edge bindings verified; initial state digest unchanged",
+    "96 complete AND/OR/unknown matrices independently expected; save/apply/update/stale/delete/retired IDs preserve pending finance and selected support digest",
+    "Unicode compatibility-name conflicts, malformed/extra data and accessor arrays refuse without input mutation or getter execution",
+    "real simultaneous same-version HTTP saves produce one accepted definition; exact retry adds no event, real process-harness reopen preserves it",
+    "actual browser loses response after durable save; explicit same-request recheck adds no second event and preserves finance;320px no overflow/decorative green/errors/external transport"
+  ],
+  "ruleCases": 96,
+  "greenPixels": 0,
+  "financialEffect": false,
+  "sharing": false
+}

@@ -1,0 +1,172 @@
+{
+  "model": "claude-sonnet-5-5",
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "blockReadsOutsideWorkingDirectories": true,
+    "additionalDirectories": [
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions"
+    ],
+    "allow": [
+      "Edit(//Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/**)",
+      "Edit(//Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/**)"
+    ],
+    "deny": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(gh *)",
+      "Read(~/.codex/**)",
+      "Read(~/.ssh/**)",
+      "Edit(//Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": false,
+    "excludedCommands": [],
+    "filesystem": {
+      "denyRead": [
+        "/Users/charlesbarkman"
+      ],
+      "allowRead": [
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions"
+      ],
+      "denyWrite": [
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research"
+      ],
+      "allowWrite": [
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions"
+      ]
+    },
+    "network": {
+      "allowedDomains": []
+    },
+    "credentials": {
+      "envVars": [
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "ANTHROPIC_AUTH_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "BARK_GITHUB_CORE_READ_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "BARK_GITHUB_RESEARCH_WRITE_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "CLAUDE_CODE_OAUTH_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_APP_RUNTIME_CLI_PATH",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_APP_TOOLS_PIPE_PATH",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_CI",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_INTERNAL_ORIGINATOR_OVERRIDE",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_MCP_NODE_PATH",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_PERMISSION_PROFILE",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_SAGE_BACKFILL_TRACKER_TAB_REUSE",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_SESSION_ID",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_SHELL",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_TASK_WORKSPACE_VERIFYING_IDENTITY",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_TECTONIC_PATH",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_THREAD_ID",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_TOOL_CALL_ID",
+          "mode": "deny"
+        },
+        {
+          "name": "CODEX_VERSION",
+          "mode": "deny"
+        },
+        {
+          "name": "DEEPSEEK_API_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "GH_ENTERPRISE_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GH_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GITHUB_ENTERPRISE_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GITHUB_PERSONAL_ACCESS_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GITHUB_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "OPENAI_API_KEY",
+          "mode": "deny"
+        }
+      ]
+    }
+  },
+  "disableAllHooks": true,
+  "env": {
+    "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"
+  }
+}

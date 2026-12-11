@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Do not accept an old genuine receipt below the version/revision already observed by normal saved metadata
+
+true !== false
+
+    at file:///workspace/BARK-overnight-review/docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n43-stale-metadata-repro.mjs:14:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: true,
+  expected: false,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

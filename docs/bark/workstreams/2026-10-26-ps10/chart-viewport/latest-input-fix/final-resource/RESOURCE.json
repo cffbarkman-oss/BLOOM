@@ -1,0 +1,176 @@
+{
+  "status": "OBSERVED_NO_THRESHOLD",
+  "completedUtc": "2026-10-26T19:16:09.285Z",
+  "appSha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9",
+  "driverSha256": "a65e9ffe3dee6747d2082b579c5d97ceaded9de112f4c7142673592dc87f69c5",
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "scope": "Three fixed1440px standalone Moss same-interval MACD toggles after Fit/Zoom; firsttoggle warms optionalrendererlines. No forcedGC/GPU/process/native/production inference.",
+  "units": {
+    "elapsedMs": "Browserperformance.now action→existingsettled→twoanimationframes",
+    "metricDurations": "cumulativeCDPseconds withactualdeltas",
+    "heap": "JSbytes notprocessmemory"
+  },
+  "thresholds": null,
+  "rows": [
+    {
+      "repetition": 1,
+      "elapsedMs": 135.5,
+      "beforeRange": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "afterRange": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "macdVisible": true,
+      "elements": 2376,
+      "canvases": 28,
+      "before": {
+        "JSHeapUsedSize": 3976900,
+        "JSHeapTotalSize": 7602176,
+        "TaskDuration": 0.326901,
+        "ScriptDuration": 0.124779,
+        "LayoutDuration": 0.044239,
+        "LayoutCount": 34,
+        "RecalcStyleDuration": 0.027969,
+        "RecalcStyleCount": 60,
+        "Nodes": 4772,
+        "Documents": 6
+      },
+      "after": {
+        "JSHeapUsedSize": 3970412,
+        "JSHeapTotalSize": 9175040,
+        "TaskDuration": 0.450061,
+        "ScriptDuration": 0.161692,
+        "LayoutDuration": 0.059596,
+        "LayoutCount": 58,
+        "RecalcStyleDuration": 0.036325,
+        "RecalcStyleCount": 96,
+        "Nodes": 8742,
+        "Documents": 6
+      },
+      "delta": {
+        "JSHeapUsedSize": -6488,
+        "JSHeapTotalSize": 1572864,
+        "TaskDuration": 0.12315999999999999,
+        "ScriptDuration": 0.036913,
+        "LayoutDuration": 0.015357000000000003,
+        "LayoutCount": 24,
+        "RecalcStyleDuration": 0.008356000000000002,
+        "RecalcStyleCount": 36,
+        "Nodes": 3970,
+        "Documents": 0
+      }
+    },
+    {
+      "repetition": 2,
+      "elapsedMs": 102.09999999403954,
+      "beforeRange": {
+        "from": 30.345,
+        "to": 88.655
+      },
+      "afterRange": {
+        "from": 30.345,
+        "to": 88.655
+      },
+      "macdVisible": false,
+      "elements": 2376,
+      "canvases": 28,
+      "before": {
+        "JSHeapUsedSize": 4646000,
+        "JSHeapTotalSize": 9175040,
+        "TaskDuration": 0.474333,
+        "ScriptDuration": 0.167547,
+        "LayoutDuration": 0.059991,
+        "LayoutCount": 60,
+        "RecalcStyleDuration": 0.036366,
+        "RecalcStyleCount": 97,
+        "Nodes": 8744,
+        "Documents": 6
+      },
+      "after": {
+        "JSHeapUsedSize": 4444956,
+        "JSHeapTotalSize": 9699328,
+        "TaskDuration": 0.544415,
+        "ScriptDuration": 0.185117,
+        "LayoutDuration": 0.073718,
+        "LayoutCount": 63,
+        "RecalcStyleDuration": 0.041447,
+        "RecalcStyleCount": 99,
+        "Nodes": 12712,
+        "Documents": 6
+      },
+      "delta": {
+        "JSHeapUsedSize": -201044,
+        "JSHeapTotalSize": 524288,
+        "TaskDuration": 0.07008199999999998,
+        "ScriptDuration": 0.017570000000000002,
+        "LayoutDuration": 0.013727000000000003,
+        "LayoutCount": 3,
+        "RecalcStyleDuration": 0.005080999999999995,
+        "RecalcStyleCount": 2,
+        "Nodes": 3968,
+        "Documents": 0
+      }
+    },
+    {
+      "repetition": 3,
+      "elapsedMs": 101.79999999701977,
+      "beforeRange": {
+        "from": 39.091499999999996,
+        "to": 79.9085
+      },
+      "afterRange": {
+        "from": 39.091499999999996,
+        "to": 79.9085
+      },
+      "macdVisible": true,
+      "elements": 2376,
+      "canvases": 28,
+      "before": {
+        "JSHeapUsedSize": 4831132,
+        "JSHeapTotalSize": 9699328,
+        "TaskDuration": 0.565525,
+        "ScriptDuration": 0.189677,
+        "LayoutDuration": 0.074105,
+        "LayoutCount": 65,
+        "RecalcStyleDuration": 0.041487,
+        "RecalcStyleCount": 100,
+        "Nodes": 12714,
+        "Documents": 6
+      },
+      "after": {
+        "JSHeapUsedSize": 6751128,
+        "JSHeapTotalSize": 10223616,
+        "TaskDuration": 0.639033,
+        "ScriptDuration": 0.212664,
+        "LayoutDuration": 0.09193,
+        "LayoutCount": 68,
+        "RecalcStyleDuration": 0.047854,
+        "RecalcStyleCount": 102,
+        "Nodes": 16682,
+        "Documents": 6
+      },
+      "delta": {
+        "JSHeapUsedSize": 1919996,
+        "JSHeapTotalSize": 524288,
+        "TaskDuration": 0.0735079999999999,
+        "ScriptDuration": 0.02298699999999998,
+        "LayoutDuration": 0.017824999999999994,
+        "LayoutCount": 3,
+        "RecalcStyleDuration": 0.006366999999999998,
+        "RecalcStyleCount": 2,
+        "Nodes": 3968,
+        "Documents": 0
+      }
+    }
+  ]
+}

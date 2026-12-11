@@ -1,0 +1,9 @@
+{
+  "candidate": "58305bb1b95e96dc27607063de4e3e7568514120",
+  "evidenceFiles": 23,
+  "sourcePins": 14,
+  "unchangedDependencies": 3,
+  "actualStartupCorruptionsRejected": 3,
+  "runtimeFiles": 7,
+  "production": false
+}

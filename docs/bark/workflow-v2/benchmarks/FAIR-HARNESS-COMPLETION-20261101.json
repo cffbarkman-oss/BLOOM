@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-11-01T14:29:51Z",
+  "purpose": "Completed owner-run fair Harness continuation; comparative evidence, not full worker acceptance",
+  "approved_target": "DeepSeek V4.1 Flash-1017",
+  "observed_api_alias": "deepseek-flash",
+  "backend_build_limit": "Model listing is generic DeepSeek-V4.1-Flash; opaque backend build not independently observed.",
+  "baseline": "6749e186b9ec5176e134a801cd88085f4d3e69cd",
+  "codex": {
+    "source": "Original completed candidate; not rerun",
+    "elapsed_seconds": 66.922934542,
+    "process_exit": 0,
+    "protected_tests_passed": 9,
+    "worker_own_tests": "PASS",
+    "implementation_sha256": "7b5091d0464255e7bb72fedea4142ebcdd4d3448fa6690ebe50f389f3b7b7869",
+    "base_reconciliation": "Original base_unchanged:false is preserved; sanitized Git separately verified exact base without another model call",
+    "reported_usage": {
+      "input_tokens_including_cached": 108021,
+      "cached_input_tokens": 96640,
+      "output_tokens": 9662,
+      "total_tokens": 117683
+    },
+    "actual_provider_cost": null
+  },
+  "fair_harness": {
+    "version": "0.2.1-rc.2",
+    "elapsed_seconds": 121.53295025,
+    "process_exit": 0,
+    "protected_tests_passed": 9,
+    "protected_inputs_unchanged": true,
+    "base_unchanged": true,
+    "worker_own_tests": "BLOCKED_BY_NATIVE_BASH_FAILURE",
+    "file_tool_completed": 8,
+    "bash_calls": 10,
+    "bash_errors": {
+      "spawn_EPERM": 8,
+      "unavailable_danger_full_access_approval": 1,
+      "unavailable_background_job_controller": 1
+    },
+    "permission_expansion_granted": false,
+    "implementation_sha256": "3e06c3a4508729787123ba8de9a0bf7ee9efc82a65eb384fc9a16a66d22557dd",
+    "result_sha256": "a9aecafce90155afe124c16d67ac881ff5908f194da4a8d03aacd751d8160c34",
+    "events_sha256": "37b6bd2a649668922df0b17414ed1622d52fe63d54f34972ff90f20d258e5994",
+    "reported_usage": {
+      "step_end_events": 16,
+      "uncached_input_tokens": 4813,
+      "cache_read_tokens": 196352,
+      "output_tokens": 16984,
+      "total_tokens": 218149
+    },
+    "actual_provider_cost": null
+  },
+  "preservation": {
+    "path": "work/deepseek-fair-harness-benchmark/operator-evidence/fair-completion-preservation-20261101",
+    "manifest_sha256": "641d8021cc68f1731607a7a76a95f3fe23971685af37e1815d9b9ec7d398ece6",
+    "complete_fixture_files": 3,
+    "byte_and_mode_exact_restore": true,
+    "live_CONTROL_intake": false,
+    "commits_or_task_allocations": false
+  },
+  "independent_review": {
+    "reviewer": "/root/history_verification",
+    "verdict": "PREFER_CODEX_UNDER_CURRENT_V2_SETUP_FULL_WORKER_QUALIFICATION_PENDING",
+    "findings": [
+      {
+        "id": "DEEPSEEK-FAIR-HARNESS-SHELL-INTEGRATION",
+        "frequency": 10,
+        "severity": 4,
+        "product": 40,
+        "disposition": "Current Harness setup remains blocked; no paid retry or weaker boundary. Full-runtime cause not established by direct executor probe."
+      },
+      {
+        "id": "DEEPSEEK-HARNESS-DUPLICATE-REPLAY",
+        "frequency": 3,
+        "severity": 4,
+        "product": 12,
+        "disposition": "Quarantined comparison candidate, not adopted product code. Harness returns on any matching duplicate payload while ignoring conflicting duplicate records/numbers. Codex rejects inconsistencies. Original nine tests omit the case."
+      }
+    ],
+    "code_execution_or_tests_by_reviewer": false
+  },
+  "route_decision": {
+    "decision": "PREFER_CODEX_FOR_SUBSEQUENT_DEEPSEEK_WORKER_QUALIFICATION",
+    "authority": "Owner final architectural amendment: comparable results prefer simpler Codex; preserve same V2 authority/security/handoff rules.",
+    "reason": "Codex executed its own tests and handles inconsistent duplicate replay defensively; current Harness failed all Bash calls and showed no meaningful verified advantage. Timing is one sample and not a general performance benchmark.",
+    "no_harness_standardization": true,
+    "no_new_install_or_permission_or_financial_commitment": true
+  },
+  "limits": [
+    "Both candidates pass nine protected tests; that does not prove all acceptance or production correctness.",
+    "Prepared local Bash executor probe did not establish successful full Harness headless integration. Root cause remains unresolved.",
+    "Usage formats differ; reported tokens are not actual charges or controlled workflow cost comparison.",
+    "No real interruption/recovery comparison or operational integration effort measured.",
+    "Original Codex benchmark feature defaults retain their documented limit; final worker profiles must keep apps/plugins/multi_agent disabled and undergo live verification.",
+    "Harness dependency applicability/repair gates remain before any wider adoption.",
+    "No implementor admitted or launched by this verification; V2 remains inactive."
+  ]
+}

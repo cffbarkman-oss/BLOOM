@@ -1,0 +1,20 @@
+✔ source pins preserve approved nomination scope and historical proposed cap without selecting it (13.588441ms)
+✔ initial funding, cap, payment and activation are unavailable; protected and owed funds stay excluded (0.961397ms)
+✔ unknown evidence remains unknown and cannot support recommendation; needs-information and declined remain available (1.183995ms)
+✔ self, known conflict, unknown conflict and observer cannot review even when evidence is supplied (0.538494ms)
+✔ all supplied cards permit only fictional later-review recommendation and never funding or campaign award (0.336676ms)
+✔ unresolved critical discrepancy stays visible and cannot be overcome by other supplied cards (0.392178ms)
+✔ amendment preserves original evidence/reasons, same nomination identity and supersedes stale review (0.527387ms)
+✔ strict evidence fields, supplied references/details and request descriptors fail without mutation/getter execution (0.436474ms)
+✔ no funding, amount, cap, activation or duplicate-nomination action is accepted (0.579885ms)
+✔ public fictional projections are detached and contain no raw journal/token or numerical award cap (1.210234ms)
+✔ journal duplicate/reordered/restart requests preserve one nomination and current amended evidence (18.978666ms)
+✔ HTTP fixture role/body/origin gates deny financial routes and preserve fixed funding (56.597541ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.599816

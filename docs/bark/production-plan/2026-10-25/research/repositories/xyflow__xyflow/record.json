@@ -1,0 +1,64 @@
+{
+  "repo": "xyflow/xyflow",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "8523d8dd9f1551954bc221dccabd6a3119ef9e22",
+  "truncated": false,
+  "files": 962,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1073,
+      "sha256": "023119ac20fb1c8c9930abe0bcd196989a1960388529a96fc43cebf96f07c9ff",
+      "url": "https://github.com/xyflow/xyflow/blob/8523d8dd9f1551954bc221dccabd6a3119ef9e22/LICENSE"
+    },
+    {
+      "path": "examples/astro-xyflow/src/components/ReactFlowExample/CustomNode.tsx",
+      "bytes": 923,
+      "sha256": "a3f4e221497628a63c1211b4ce9c4adb48ba15fbd2dbaf57e3a63b46133f7259",
+      "url": "https://github.com/xyflow/xyflow/blob/8523d8dd9f1551954bc221dccabd6a3119ef9e22/examples/astro-xyflow/src/components/ReactFlowExample/CustomNode.tsx"
+    },
+    {
+      "path": "examples/astro-xyflow/src/components/ReactFlowExample/index.tsx",
+      "bytes": 2495,
+      "sha256": "e9d4e326b23eeda3ce0a8e041db629a8b097ac6246db338fc7346d5636cdc697",
+      "url": "https://github.com/xyflow/xyflow/blob/8523d8dd9f1551954bc221dccabd6a3119ef9e22/examples/astro-xyflow/src/components/ReactFlowExample/index.tsx"
+    },
+    {
+      "path": "examples/astro-xyflow/src/components/ReactFlowInitialExample/CustomNode.tsx",
+      "bytes": 569,
+      "sha256": "137ffdf92108568c31343c660ebc6d0cb3346134076679306a38aa8a688500a5",
+      "url": "https://github.com/xyflow/xyflow/blob/8523d8dd9f1551954bc221dccabd6a3119ef9e22/examples/astro-xyflow/src/components/ReactFlowInitialExample/CustomNode.tsx"
+    },
+    {
+      "path": "examples/react/src/examples/DevTools/DevTools/NodeInspector.tsx",
+      "bytes": 1534,
+      "sha256": "44ecd6ff5b96346561abdf56af6f805ce242952e24e79fc9cb1da431269b5c0e",
+      "url": "https://github.com/xyflow/xyflow/blob/8523d8dd9f1551954bc221dccabd6a3119ef9e22/examples/react/src/examples/DevTools/DevTools/NodeInspector.tsx"
+    },
+    {
+      "path": "examples/react/src/generic-tests/Flow.tsx",
+      "bytes": 1386,
+      "sha256": "9b55017243c2ed7f8978d9ecac6547f29b1c6d204e6bbba298f391196ef0ac9a",
+      "url": "https://github.com/xyflow/xyflow/blob/8523d8dd9f1551954bc221dccabd6a3119ef9e22/examples/react/src/generic-tests/Flow.tsx"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1487,
+      "sha256": "99f2d6211ef56a73f1eec9ed3aff7dcb1adcbaa048b3336d5d0505c0199bbe74",
+      "url": "https://github.com/xyflow/xyflow/blob/8523d8dd9f1551954bc221dccabd6a3119ef9e22/package.json"
+    },
+    {
+      "path": "packages/react/.eslintrc.js",
+      "bytes": 74,
+      "sha256": "687179d896ce99568b2729f3dd52c8d5de631757ce06024279f16945ebdebf5b",
+      "url": "https://github.com/xyflow/xyflow/blob/8523d8dd9f1551954bc221dccabd6a3119ef9e22/packages/react/.eslintrc.js"
+    },
+    {
+      "path": "packages/react/src/index.ts",
+      "bytes": 4613,
+      "sha256": "edde8309d17b8579b624561f31e0f33ec4629d29374af1332e55b41900106fa7",
+      "url": "https://github.com/xyflow/xyflow/blob/8523d8dd9f1551954bc221dccabd6a3119ef9e22/packages/react/src/index.ts"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "import_receipt_sha256": "e8cb7d2419a7f178a790cc7108f2d139ecbe270fd2588261738ab0e6b3d43a84",
+  "receipt": {
+    "utc": "2026-10-31T22:13:10.915079+00:00",
+    "encrypted_key_sha256": "2dd4389cf5830006832264db470aa3439d15e7b9a1ab7605c7d986816dca8ea6",
+    "public_key_sha256": "bc47c31de5bf18014130d105e8f6b986c02054eb4dc09f27a465e78d2457423c",
+    "passphrase_stored": false,
+    "GitHub_called": false,
+    "credential_values_recorded": false
+  },
+  "real_key_contents_read_by_operator": false,
+  "scope": "Existing nonsecret import metadata; actual encrypted bytes and unlock checked only in future owner process"
+}

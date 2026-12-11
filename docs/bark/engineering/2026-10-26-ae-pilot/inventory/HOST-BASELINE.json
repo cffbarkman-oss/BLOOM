@@ -1,0 +1,88 @@
+{
+  "id": "AE01",
+  "observed_at": "2026-10-26T17:35:28.624911+00:00",
+  "source_commit": "99c37f9537dd8bbb7b10b43beb3104d9cb643f44",
+  "host": {
+    "workspace": "/workspace",
+    "os": "Linux",
+    "machine": "x86_64",
+    "runtime": {
+      "node": "24.19.0",
+      "npm": "11.9.0",
+      "python": "3.12.14",
+      "codex_cli": "0.159.2"
+    },
+    "codex_path": "/opt/codex/bin/codex",
+    "auth_category": "Existing host-managed ChatGPT login, reported by codex login status; no credential content read/exported",
+    "persistent_disk": "Workspace exists across prior checkpoints; host-loss retention/backup guarantees not qualified",
+    "supervisor": "Current application/session only; no continuous process or desktop-closed availability qualified",
+    "namespace_probe": "bwrap unshare user/pid/net and minimal read-only OS mounts returned0; full adapter/auth boundary NOT YET qualified"
+  },
+  "network": {
+    "policy": "enforced restricted package-manager hosts; current observations ready",
+    "runtime_secret_bindings": [],
+    "outbound_identity_bindings": [],
+    "financial_network_calls": false
+  },
+  "current_owners": [
+    {
+      "id": "PS10-P01",
+      "owner": "overnight_journal",
+      "state": "in_independent_review",
+      "candidate": "96ac348d4415be917931950e287160dc57fb024f"
+    },
+    {
+      "id": "PS10-P03",
+      "owner": "overnight_interface",
+      "state": "consumer_independently_accepted_integration_pending",
+      "candidate": "cd29f2172e6c5171dfb7c94c9b762529399b27a9"
+    },
+    {
+      "id": "PS10-P04",
+      "owner": "overnight_journal",
+      "state": "implementation_against_frozen_runtime_acceptance_pending",
+      "candidate": null
+    },
+    {
+      "id": "PS10-I01",
+      "owner": "root",
+      "state": "local_validation_pass_component_review_pending",
+      "candidate": "ce8dba73c76cd5cbe7c0c30844969011ee920e9b"
+    }
+  ],
+  "existing_baseline": {
+    "lifecycle": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+    "activity": "docs/bark/workstreams/2026-10-26-ps10/ACTIVITY.json",
+    "exact_sha_local_entrypoint": "phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs",
+    "local_pass": "docs/bark/workstreams/2026-10-26-ps10/integration/runtime-01/CHECKS.json",
+    "code_sha": "ce8dba73c76cd5cbe7c0c30844969011ee920e9b",
+    "independent_integration_acceptance": "PENDING",
+    "ci": {
+      "workflow": ".github/workflows/quality.yml",
+      "command": "python3 scripts/check-static.py",
+      "hosted_execution": "UNVERIFIED",
+      "required_branch_checks": "UNKNOWN",
+      "settings_changed": false
+    },
+    "state": "Git-versioned approved tasks/receipts and coordinator-written JSON; not presently an atomic dispatch/outbox/lease database",
+    "app_session_ids": "Current collaboration runtime; not evidence of portable SDK session store"
+  },
+  "usage": {
+    "model": null,
+    "effort": null,
+    "speed": null,
+    "billing": null,
+    "incremental_spend_authorized": 0,
+    "inference_comparison": "NOT RUN"
+  },
+  "next": {
+    "AE02": "Reserved isolated worktree /workspace/BARK-ae-pilot; exact SDK compatibility/license/integrity and access enforcement before model dispatch",
+    "product": "P01 independent review and P04 reader implementation retained; P03 accepted, assembly local PASS pending review"
+  },
+  "limits": [
+    "No credential file contents inspected",
+    "No global runtime/settings change",
+    "No benchmark or increased concurrency",
+    "Host inventory does not qualify continuous recovery or financial execution"
+  ]
+}

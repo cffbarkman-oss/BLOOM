@@ -1,0 +1,825 @@
+{
+  "task": "N26_READ_ONLY_EXISTING_ACTIVITY",
+  "as_of": "2026-10-26T05:18:35.451180+00:00",
+  "base_commit": "085df2686228943a08ff7e2b4451e666a816a752",
+  "source_mapping": {
+    "S09": "Existing transaction intent/reservation/outcome/correlation; no fabricated clocks or financial result",
+    "S34": "Both creator paths and recovery/migration context; protected control remains unqualified",
+    "N26": "Read-only derived current/archive inspection, exact study identity, reset/pending warning; no archived support"
+  },
+  "sources": [
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "revision": "085df2686228943a08ff7e2b4451e666a816a752",
+      "git_blob": "eddf9a60fe56dae96c86010c082bc00540b2b346",
+      "sha256": "bc6aa5258ba96e2ea6dad68dfcb401156bbcd0aaaf9b313aca23c052dfb8f453",
+      "verification": "git show 085df2686228943a08ff7e2b4451e666a816a752:docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "revision": "085df2686228943a08ff7e2b4451e666a816a752",
+      "git_blob": "29dd9395e429f67edfee459564274c5be95d9133",
+      "sha256": "dee9935289a321f46093fb55ab2f1abaceaf5a3c175d4de5d09fa2b7ab8180c3",
+      "verification": "git show 085df2686228943a08ff7e2b4451e666a816a752:docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "current_worktree_bytes_required": false
+    },
+    {
+      "path": "phase-a/launchpad/ui/session.mjs",
+      "revision": "085df2686228943a08ff7e2b4451e666a816a752",
+      "git_blob": "86b75813f3bed51c75e210866c627f068b63fb9e",
+      "sha256": "d8703da31c2af90fad6eea70d4b8eb03c1ff339cda747949fa600cca6ae56115",
+      "verification": "git show 085df2686228943a08ff7e2b4451e666a816a752:phase-a/launchpad/ui/session.mjs",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/local/lifecycle.mjs",
+      "revision": "085df2686228943a08ff7e2b4451e666a816a752",
+      "git_blob": "780dcf28ccbde45c38d6d5944827fb13d05b3b50",
+      "sha256": "33dff427d75d46ac7b24cde5633b66d87008d25f0ea0347853b710b7d4f8eb9d",
+      "verification": "git show 085df2686228943a08ff7e2b4451e666a816a752:phase-a/launchpad/local/lifecycle.mjs",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/presets.mjs",
+      "revision": "085df2686228943a08ff7e2b4451e666a816a752",
+      "git_blob": "78d61224d3595698757533df95434444efeb04e1",
+      "sha256": "41f7f23e605a6632940f8539b00976b0a906a9a583f8d3ce531ccf60dfa8c199",
+      "verification": "git show 085df2686228943a08ff7e2b4451e666a816a752:phase-a/launchpad/overnight/interface/presets.mjs",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "revision": "085df2686228943a08ff7e2b4451e666a816a752",
+      "git_blob": "8b93f077583de490b0376850f50baccfb084acbd",
+      "sha256": "011385f2fd069c4c8a88aa8b2bda515a6245c71dec204201f294470d986ea6a5",
+      "verification": "git show 085df2686228943a08ff7e2b4451e666a816a752:phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "revision": "085df2686228943a08ff7e2b4451e666a816a752",
+      "git_blob": "960369be27000af7fed57e29347c4871ab026de7",
+      "sha256": "b87586019d573534fa9cee9c7964a6acae854ab1af7f25d655138d41a82e6306",
+      "verification": "git show 085df2686228943a08ff7e2b4451e666a816a752:phase-a/launchpad/overnight/interface/support-ui.js",
+      "current_worktree_bytes_required": true
+    }
+  ],
+  "initial_state_canonical_digest": "1a822dcff5efde41936a3b846a8375bb5bc4717c7aac6860d2d90ed32f955312",
+  "reducer_body_byte_identical_to_base": true,
+  "clock_rules": "Supplied creator UTC vs trader fixture ticks; quote issuance not actual preparation time; missing observations not reconstructed; no cross-lane chronology inferred",
+  "amounts": "Only supplied requested/recorded/reserved units, exact declared decimal formatting; no totals, pricing, payment or ledger calculation",
+  "checks": {
+    "node": {
+      "passed": 49,
+      "failed": 0,
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs"
+    },
+    "new_browser": {
+      "status": "PASS",
+      "scope": "N26_EXISTING_RECORD_READ_ONLY_ACTIVITY",
+      "checks": [
+        {
+          "name": "derived-both-paths-and-current-warning",
+          "status": "PASS",
+          "detail": "Current creator/trader unresolved paths visible; curve/direct archives retained; named read-only filter form"
+        },
+        {
+          "name": "filter-reset-no-hidden-pending",
+          "status": "PASS",
+          "detail": "View filters hide rows/studies only; two current pending warnings remain; reset restores all rows and focus"
+        },
+        {
+          "name": "existing-recovery-navigation-only",
+          "status": "PASS",
+          "detail": "Creator/trader links reach existing controls through active discovery exclusions without executing a recovery or changing identity"
+        },
+        {
+          "name": "keyboard-details-exact-unknown-context",
+          "status": "PASS",
+          "detail": "Native Enter expands current command IDs/amounts; recorded unknown cost and current reservation remain distinct"
+        },
+        {
+          "name": "archive-inspection-and-cross-study-identity",
+          "status": "PASS",
+          "detail": "Archived creator/trader details preserve failed/unknown/confirmed linkage and reused IDs without resume or archived support selection"
+        },
+        {
+          "name": "read-filter-expand-never-writes",
+          "status": "PASS",
+          "detail": "390px inspection/navigation/filters/details leave exact journal files, current finances and N23 rules/presets unchanged"
+        },
+        {
+          "name": "max-name-and-local-ID-320px",
+          "status": "PASS",
+          "detail": "Renderer vector retains full80-character name and68-character valid localID at320px without trimming/overflow or state writes"
+        },
+        {
+          "name": "reload-and-real-restart-read-only",
+          "status": "PASS",
+          "detail": "Actual reload/server/browser restart reproduces current/archived inspection without resetting old journals or presets"
+        }
+      ],
+      "images": [
+        "activity-desktop-current-unknown.png",
+        "activity-mobile-archive-details.png",
+        "activity-mobile-max-text-320.png"
+      ],
+      "journalBytesChangedByInspection": false,
+      "newLifecycle": false,
+      "archivedSupportImplemented": false,
+      "externalTransport": 0
+    },
+    "N02_browser": {
+      "status": "PASS",
+      "kind": "LOCAL_SYNTHETIC_UI_ONLY",
+      "checks": [
+        {
+          "name": "persistent-simulation-boundary",
+          "status": "PASS",
+          "details": "No wallet/provider controls or undisclosed live asset"
+        },
+        {
+          "name": "compound-save-validate-settlement",
+          "status": "PASS",
+          "details": "A held validation response keeps the outer form interaction unsettled"
+        },
+        {
+          "name": "direct-creator-reload",
+          "status": "PASS",
+          "details": "Actual form/review/consent/unknown event survives Page.reload"
+        },
+        {
+          "name": "held-review-disables-stale-consent",
+          "status": "PASS",
+          "details": "Delayed response cannot expose an enabled stale consent or submit control"
+        },
+        {
+          "name": "edit-invalidates-confirmation",
+          "status": "PASS",
+          "details": "Changing reviewed trade form requires a fresh review"
+        },
+        {
+          "name": "trader-unknown-blocks-retry",
+          "status": "PASS",
+          "details": "Review required; explicit consent; no second trade form while unresolved"
+        },
+        {
+          "name": "mobile-reload-reconciliation",
+          "status": "PASS",
+          "details": "390\u00d7844 reload and reconciliation preserve one applied debit"
+        },
+        {
+          "name": "dialog-accessible-name",
+          "status": "PASS",
+          "details": "Native accessibility tree exposes the archive dialog title"
+        },
+        {
+          "name": "archive-dialog-keyboard-cancel",
+          "status": "PASS",
+          "details": "Escape cancels without resetting study"
+        },
+        {
+          "name": "archive-requires-reconciliation",
+          "status": "PASS",
+          "details": "Archive blocked for unknown creator outcome, then preserves reconciled history"
+        },
+        {
+          "name": "keyboard-and-layout",
+          "status": "PASS",
+          "details": "Keyboard focus present; no horizontal overflow at desktop/mobile"
+        },
+        {
+          "name": "error-settlement-focus",
+          "status": "PASS",
+          "details": "Rejected input settles and focuses the current error without action"
+        },
+        {
+          "name": "server-restart",
+          "status": "PASS",
+          "details": "New server and browser restore exact version and archive from same directory"
+        },
+        {
+          "name": "network-and-console",
+          "status": "PASS",
+          "details": "Requests restricted to literal loopback; no runtime or console errors"
+        }
+      ],
+      "images": [],
+      "productionQualification": false,
+      "hostedCI": false,
+      "addedPackages": 0
+    },
+    "N10_browser": {
+      "status": "PASS",
+      "scope": "PS01-C_SYNTHETIC_DISCOVERY_ONLY",
+      "checks": [
+        {
+          "name": "unfiltered-base",
+          "status": "PASS",
+          "detail": "Zero optional filters shows all three supported synthetic identities"
+        },
+        {
+          "name": "approved-and-composition",
+          "status": "PASS",
+          "detail": "Curve AND warning has explicit zero matches; exclusions do not delete identities"
+        },
+        {
+          "name": "duplicate-ticker-exact-identity",
+          "status": "PASS",
+          "detail": "Two ORCH results retain distinct network/fixture IDs; incomplete identity is read-only, not zero-priced"
+        },
+        {
+          "name": "wallet-bypasses-filters",
+          "status": "PASS",
+          "detail": "Observed wallet opens filtered identity with identical missing-evidence explanation and known fictional balance"
+        },
+        {
+          "name": "deep-link-and-preference-reload",
+          "status": "PASS",
+          "detail": "Exact network/identity hash and saved filter groups survive real reload"
+        },
+        {
+          "name": "clear-and-price-unknown-rule",
+          "status": "PASS",
+          "detail": "Clear removes all optional exclusions; explicit unavailable-price exclusion affects feed only"
+        },
+        {
+          "name": "preferences-preserve-pending-finances",
+          "status": "PASS",
+          "detail": "Filter changes do not alter pending intent, reserved amounts, balances, quote or receipt state"
+        },
+        {
+          "name": "responsive-accessible-context",
+          "status": "PASS",
+          "detail": "390\u00d7844 evidence, unknown-price state and named filter form preserve readable controls without horizontal overflow"
+        },
+        {
+          "name": "server-restart",
+          "status": "PASS",
+          "detail": "Saved preferences and same unresolved financial state replay under a fresh harness/browser"
+        },
+        {
+          "name": "unsupported-identity-fails-honestly",
+          "status": "PASS",
+          "detail": "Unsupported deep-link context does not fall back to a matching ticker or claim live resolution"
+        },
+        {
+          "name": "network-and-runtime",
+          "status": "PASS",
+          "detail": "Only literal-loopback assets/API; no browser runtime errors"
+        }
+      ],
+      "images": [],
+      "participants": 0,
+      "production": false
+    },
+    "N23_browser": {
+      "status": "PASS",
+      "scope": "N23_PRIVATE_DISCOVERY_PRESETS_ONLY",
+      "checks": [
+        {
+          "name": "no-default-named-private-form",
+          "status": "PASS",
+          "detail": "No preset exists/applies by default; native AX private save form is named"
+        },
+        {
+          "name": "keyboard-save-safe-name-explicit-apply",
+          "status": "PASS",
+          "detail": "Native Enter saves literal name privately without applying; clear + explicit apply uses actual AND/OR/unknown rules"
+        },
+        {
+          "name": "customized-update-version-integrity",
+          "status": "PASS",
+          "detail": "Draft edits are visibly unsaved/customized; update makes v2 without auto-applying, explicit Apply adopts it"
+        },
+        {
+          "name": "name-conflict-preserves-definition",
+          "status": "PASS",
+          "detail": "Case-normalized conflicting private name refuses without adding a definition or version"
+        },
+        {
+          "name": "stale-apply-refreshes-without-silent-version-adoption",
+          "status": "PASS",
+          "detail": "Stale button refreshes/refuses; new saved definition requires a second explicit apply"
+        },
+        {
+          "name": "held-save-and-financial-boundaries",
+          "status": "PASS",
+          "detail": "Held save disables competing controls until settled; pending intent/balances/permissions unchanged"
+        },
+        {
+          "name": "search-wallet-evidence-bypass",
+          "status": "PASS",
+          "detail": "Preset/filter changes preserve duplicate-ticker exact search, read-only wallet identity and invariant labels"
+        },
+        {
+          "name": "N14-selected-support-evidence-survives",
+          "status": "PASS",
+          "detail": "Actual reviewed unsent support export remains valid after unrelated preset save; selected outcome and reservation unchanged"
+        },
+        {
+          "name": "restart-delete-clear-no-hidden-reset",
+          "status": "PASS",
+          "detail": "Real restart preserves definitions/customization/pending state; delete keeps effective rules/identity/holdings, clear explicitly removes exclusions"
+        },
+        {
+          "name": "max-unbroken-private-name-and-id-320px",
+          "status": "PASS",
+          "detail": "Maximum80-character unbroken name and87-character validID remain complete and wrap at320px without page overflow"
+        }
+      ],
+      "images": [],
+      "financialMutation": false,
+      "publicSharing": false,
+      "externalTransport": 0
+    },
+    "route_browser": {
+      "status": "PASS",
+      "scope": "N10_SECTION_ROUTE_REGRESSION",
+      "checks": [
+        {
+          "network": "mock-solana",
+          "section": "discovery-controls",
+          "status": "PASS",
+          "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+        },
+        {
+          "network": "mock-solana",
+          "section": "project-context",
+          "status": "PASS",
+          "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+        },
+        {
+          "network": "mock-solana",
+          "section": "wallet-context",
+          "status": "PASS",
+          "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+        },
+        {
+          "network": "unsupported",
+          "section": "discovery-controls",
+          "status": "PASS",
+          "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+        },
+        {
+          "network": "unsupported",
+          "section": "project-context",
+          "status": "PASS",
+          "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+        },
+        {
+          "network": "unsupported",
+          "section": "wallet-context",
+          "status": "PASS",
+          "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+        }
+      ]
+    },
+    "visual_inspection": "3 screenshots1440x1050/390x844/320x844 inspected; maximum-text renderer vector explicitly not journal evidence",
+    "read_only": "Exact state/files unchanged through view/filter/expand/navigation; event/manifest bytes unchanged after real restart, expected writer.lock metadata excluded from post-restart comparison",
+    "syntax_diff": "node --check app.js/activity.mjs/activity-ui.js and git diff --check pass"
+  },
+  "adapted_sources": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/README.md",
+      "base_sha256": "4e5aca7418df490d1b58e84adb8772acf0051e204b25658635328ca7800d862f",
+      "current_sha256": "6a9cb16275efa19de56b64fcdb61205403a42ea9b3321c498b351180d070f30a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "base_sha256": "10b4ccfa1404ee432da66cb524d03eba8c2667087987da346ee97d507a5caec4",
+      "current_sha256": "8bb98601425f3422c026c27f74af104552babe705c8707799eabab87edab1949"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "base_sha256": "a321bb45ff09dcd38b61a07fd93ed99672c4176b4e215bf21624929dd755064f",
+      "current_sha256": "a9fd5296f13f95a145fe0590035829521667c8c25013e115d7774151f80c2da0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "base_sha256": "c60198a39abc37b4b8f0d569ba1f1e0e566c3506dfbb974c6bc0919b5de53077",
+      "current_sha256": "2691a8484daa87d3b7094e4a57087b1c34fce8dd1779b3fc6b8030b896fe342d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/style.css",
+      "base_sha256": "ae398cbb6995b319e3fb961fa7886990ed5188208504950b73918c6fab8aa5aa",
+      "current_sha256": "bc802ed348cb4981beeb697700ae626dc38d327fb460be444538b65641526f3e"
+    }
+  ],
+  "new_owned_files": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/ACTIVITY-CHECKS.json",
+      "sha256": "9525e4f5290e00ce428c335c31774070747644213fb5bdac9356232b8d82afd0",
+      "bytes": 2188
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/activity-check.mjs",
+      "sha256": "ad7244643f119b22d6eff6a8b50cbda16bab0ee861d1f48d2d3f57ecefb971a4",
+      "bytes": 12503
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/activity-ui.js",
+      "sha256": "d54b03d001cc28bc05cd81c2b3c54a9812ca270b8f7343ac556077fdb5c1289b",
+      "bytes": 6741
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/activity.mjs",
+      "sha256": "4e53aca9e98bc875e9999de84edf91e965be21c64e0743eb355c75524dee868d",
+      "bytes": 9916
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/activity.test.mjs",
+      "sha256": "7ad38c95d69fc20fa6b28a4a3cbc0d06675dcbfb4afdf4d22141238fa3423091",
+      "bytes": 8922
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/activity-desktop-current-unknown.png",
+      "sha256": "6e9effa2d1b2b1f87a505f65b938cf092d2c3104eda57b6cb704f2fdd5747c0a",
+      "bytes": 107298
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/activity-mobile-archive-details.png",
+      "sha256": "9ee2e6593e73efe5058cccd144a5557dafc3b1603ebde3a6ab03e3319ff7f66f",
+      "bytes": 51611
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/activity-mobile-max-text-320.png",
+      "sha256": "092c7c0ed6062d5047e71a85c45800ab8b582cd9048c02b13f5c77081e6131cc",
+      "bytes": 42521
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/activity.html",
+      "sha256": "369e0c16dc259375c55e183dfb38f5537bca73ce5e8d374994281b8efc3026b0",
+      "bytes": 1788
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ACTIVITY-HISTORY-REPORT.md",
+      "sha256": "15985d007b3ebe5bcdf18ca66d5cee0d9c5108dc7b1f9c9fc68588f16e7894a9",
+      "bytes": 3855
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/CHECKS.json",
+      "sha256": "896b6b77c42ba3dee245c0bda9c11416f6e2c915addff450f9f8e250fe243aa3",
+      "bytes": 2702,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-CHECKS.json",
+      "sha256": "0ec1b8f2bb48bd27e099c7c6040de15c61e3aad44677b4d4828cc48c388b0c9b",
+      "bytes": 2358,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-EVIDENCE.json",
+      "sha256": "8f10afad4ad4a8475b3c1d9e059f7dfa96174a8ce93b9bcedd3d9d1a44a028f2",
+      "bytes": 4854,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-ROUTE-CHECKS.json",
+      "sha256": "ef480d45e37d1f9cedf52172021b55ee53aa5327226b3bf51526cfdcadd12a09",
+      "bytes": 1366,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-ROUTE-FIX.json",
+      "sha256": "77333293c2dc40353864b6ed9184f031c3633ed6bd19abeb7b0406c3ed15acbd",
+      "bytes": 729,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/EVIDENCE.json",
+      "sha256": "f2121f7802eef3ec5d458a58ced48b0ee52967eb983fc96fd54f7a591a54cb28",
+      "bytes": 4840,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-CHECKS.json",
+      "sha256": "fec9135d7fe87b3f5dbb880e0afd21ac87b4b98c482529982790e9bb396a9f5f",
+      "bytes": 2236,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-EVIDENCE.json",
+      "sha256": "d18c203f4caecb2cb8d6dae2da00341e5efa6166b67e9b5d4c7748a24f88dc6b",
+      "bytes": 27872,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-LONG-TEXT-CHECKS.json",
+      "sha256": "9c6d00fdda50c0b0b803e320ec718c47ad3dca95b45d64431c8d0ffd83c4b09a",
+      "bytes": 2388,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-LONG-TEXT-EVIDENCE.json",
+      "sha256": "4b051ebebc6547fe44ed6142fb2ef28cceec6e7508594a2df764c80281962383",
+      "bytes": 4996,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-CHECKS.json",
+      "sha256": "022b6639b2f4e1990880e00ee9d12e03922a90f99b205c0d755ba8ad2032789f",
+      "bytes": 2095,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-REUSE.json",
+      "sha256": "61daab1a0f4df20c8f922baa029cbb03622472a7e1ec2fe043d9504a31bbd783",
+      "bytes": 2309,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/WORKSPACE-CHECKS.json",
+      "sha256": "ae5f711eace5f420affb9bbab9a30c1c9ef7e4762e748bdafd825d1ac6245ac8",
+      "bytes": 1529,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/WORKSPACE-EVIDENCE.json",
+      "sha256": "57953da71b1fe31626c52887ad12c6c66b64b29688ea0b4e02b78bf9a54accd7",
+      "bytes": 8046,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/check.mjs",
+      "sha256": "72e3d949891048b889a3968b861c3a9707fb0bb5d17758f2ded701642cdd75c3",
+      "bytes": 10779,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/discovery-check.mjs",
+      "sha256": "cb2e9f7e11ad4f4c4f08eccadcebfc1464d7211bd65a099d12d8606e3d823d16",
+      "bytes": 8482,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/discovery-http.test.mjs",
+      "sha256": "459ada8330c1468187c5d98a092fc844d5b4bacc298786b764a2bb684dc207be",
+      "bytes": 3017,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/discovery-route-check.mjs",
+      "sha256": "5640f4c2489e17c3965336f10c23668c2e9a05f1025098b1bdb6c91853e53880",
+      "bytes": 2079,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/discovery-ui.js",
+      "sha256": "98aa657bb07589fcee400611ad00638f405de4a4a2e997b72ac5b0477dc04c11",
+      "bytes": 3668,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/discovery.mjs",
+      "sha256": "a5480ec7ab4b14e4e30e5610e4a05ef49adcb306903902ce4d443232591aa16c",
+      "bytes": 4715,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/discovery.test.mjs",
+      "sha256": "3e95692231c85172459469fe8402a4a9f718448cf2182b9cc2e72424fe32750f",
+      "bytes": 4131,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/http.test.mjs",
+      "sha256": "606bb0948fc212c87d1325ba79cac09d48b478789280454d68a8a54f6a79ed68",
+      "bytes": 5216,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/index.html",
+      "sha256": "51face75b853d9e6e9c71547a361ad9855bda8c830835b655fbcfae609685f70",
+      "bytes": 512,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.test.mjs",
+      "sha256": "36e89e6e168096b726fc6f1d7e1d05fb7de146c2a373533389cabcb91867a655",
+      "bytes": 4142,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/navigation.test.mjs",
+      "sha256": "d6462ee6a6809947288fb6190088a5af1580fefbc72190096ec358d735b7b6bd",
+      "bytes": 1371,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/presets-check.mjs",
+      "sha256": "fe8621dcd6b3266076c52d9a5b927e5aa8d3f42dca2ba82c4dbd33833949872e",
+      "bytes": 14379,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/presets-ui.js",
+      "sha256": "aa14ba28a17ee9c771270e93add3609837e71b61d6330129594e9a5bb9d02941",
+      "bytes": 3305,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/presets.mjs",
+      "sha256": "41f7f23e605a6632940f8539b00976b0a906a9a583f8d3ce531ccf60dfa8c199",
+      "bytes": 4265,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/presets.test.mjs",
+      "sha256": "d3b4e753e4aa06e94d288beaa45300a56840cff77c757d52872d775ab92e0864",
+      "bytes": 8603,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-creator-draft.png",
+      "sha256": "1f6fed460667ed18efbccc5c1014d1d7757efb77eb19c026d5ed3bc937553301",
+      "bytes": 121435,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-creator-unknown.png",
+      "sha256": "33bf06ddf3034dca937f4ad31220976ae6c414691830f4bace526f4def8b1267",
+      "bytes": 132469,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-direct-review.png",
+      "sha256": "25afd5dec8b81629daf1650f679500b146570bd94f07624b31c8c56624bf6a9b",
+      "bytes": 135972,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-explore.png",
+      "sha256": "4382900a502c86e8ad7a8734987297ba78129da1aab136eb72521ff7fdc9f0d0",
+      "bytes": 127685,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-trade-review.png",
+      "sha256": "a208cd1ddc168ef3be39526f92a86ebf0fdeaabd2f854624790bb74037872888",
+      "bytes": 153851,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-desktop-exact-search.png",
+      "sha256": "77e70154deacd2bf35bc94b9605701b941cdc32dc40e4e59459257d7a574d9df",
+      "bytes": 148156,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-mobile-evidence-context.png",
+      "sha256": "03e2da92145d6bc1d25e773399e46742da06c83288dc3e1be888e998488862db",
+      "bytes": 55055,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-mobile-filter-controls.png",
+      "sha256": "9469702b7691e2fb8166084e428bb2ef02a922bcc29f9cf9d522a691f6aa13f7",
+      "bytes": 43124,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery.html",
+      "sha256": "ee1a376390a246dd5ce73af7d00fe410eedddc8a1021234d48a35c54e2b00a26",
+      "bytes": 1008,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/index.html",
+      "sha256": "0e47654c971ceac25abfc35b3bfb6e4ca97969b37224eb6b3f9c24fc41fd46b0",
+      "bytes": 1411,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/mobile-activity-receipt.png",
+      "sha256": "e5f1a2fd4e65a67f2041b669d7bc8ef486fcf17c4bc31f2cdef858acdccd608d",
+      "bytes": 56633,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/mobile-trade-unknown.png",
+      "sha256": "490cde3d23efc34a41e711040ef2cec259337551de049f6643bba653feb71fd9",
+      "bytes": 54846,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-desktop-rules.png",
+      "sha256": "139e1d3a43cf0afc8414c2763408e5587d7d5b3e57fdf4b2379429d4aa44e670",
+      "bytes": 161369,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-customized.png",
+      "sha256": "b4b9be4c8ab5c76ef884e7681c0b9b039588f8dc48f9b9e3ede5a5e91c9d6d6d",
+      "bytes": 56986,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-max-text-320.png",
+      "sha256": "a7ecf9ed96ae043dcd20619457dc87b42ec56b66da384f0112a3fc08f0aa6581",
+      "bytes": 39835,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-restart-delete.png",
+      "sha256": "281e9e49ddd82da3f1794b0c412afbab2b584985cd7890bbc3fb82c959531117",
+      "bytes": 54396,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets.html",
+      "sha256": "c43af13f53dbfc2ec09de25329e1f1f6df7a789f234090385051d904e436dd78",
+      "bytes": 1671,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/support-desktop-unknown.png",
+      "sha256": "74cb4b749a784188d74b9414f09e49375a33dede27c08a9886c70f5d57bdddb4",
+      "bytes": 172853,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/support-mobile-confirmed.png",
+      "sha256": "a0d119ed499cc16554d079d64e57fb6cd4461340b97f58597c41af3149cb7b7d",
+      "bytes": 62436,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/support-mobile-evidence.png",
+      "sha256": "a0bbbcd76664e19a7036c0dd02cb4970c450e677aa17031e498fd3f3f0b105c8",
+      "bytes": 76375,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/workspace-desktop-remaining-exposure.png",
+      "sha256": "12329f98c063f42737ad3a93eb2b1eef94871bb6671a3b0f415d4d290818bd75",
+      "bytes": 126804,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/workspace-mobile-cancel-pending.png",
+      "sha256": "80e4e7946f8118c291c6bd9d894c1220bb6729bad7f3a21b472b76a5c68ae960",
+      "bytes": 57442,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/workspace.html",
+      "sha256": "60900394282c10c7767e7d589db292d684ee75573f5348b27071b05b894f567f",
+      "bytes": 847,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "09be626f249565d1c33444ce3c0e8eeab3a7d4b8e66591d32b3b70fb54bc9f0f",
+      "bytes": 1169,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-check.mjs",
+      "sha256": "be115137db0ff043ee64a30b99a5a8efb53a9b7294706e55c5ce1487aadd8107",
+      "bytes": 11314,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "sha256": "011385f2fd069c4c8a88aa8b2bda515a6245c71dec204201f294470d986ea6a5",
+      "bytes": 8580,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.test.mjs",
+      "sha256": "7320aaf2fb05dd2ee247ef2a0ee53f925d0df38d36c00bf1658defd3315a2f5a",
+      "bytes": 9194,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "sha256": "b87586019d573534fa9cee9c7964a6acae854ab1af7f25d655138d41a82e6306",
+      "bytes": 8516,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/workspace-browser.mjs",
+      "sha256": "2d21d2b42b320b17d6c57deab9fbee5e0ddd4a3f939b1dbfc0c4de48c59fba13",
+      "bytes": 4341,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/workspace-check.mjs",
+      "sha256": "cecc1cd18862c2a65af39d550a772b3ec0a7de19e5e6f62d518a36dd43186ac8",
+      "bytes": 6550,
+      "byte_identical_to_base": true
+    }
+  ],
+  "boundaries": {
+    "new_lifecycle_or_journal_model": false,
+    "financial_state_changed": false,
+    "archived_resume_or_support_selection": false,
+    "new_provider_dependency_or_spending": false,
+    "independent_review": "PENDING; finalacceptance depends onN23"
+  }
+}

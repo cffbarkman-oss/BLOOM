@@ -1,0 +1,83 @@
+    pub fn get_liquidity_distribution(&self, liquidity: u128) -> Result<LiquidityDistribution> {
+        let partner_permanent_locked_liquidity = safe_mul_div_cast_u128(
+            liquidity,
+            self.partner_permanent_locked_liquidity_percentage.into(),
+            100,
+            Rounding::Down,
+        )?;
+        let partner_vested_liquidity = safe_mul_div_cast_u128(
+            liquidity,
+            self.partner_liquidity_vesting_info
+                .vesting_percentage
+                .into(),
+            100,
+            Rounding::Down,
+        )?;
+        let partner_liquidity = safe_mul_div_cast_u128(
+            liquidity,
+            self.partner_liquidity_percentage.into(),
+            100,
+            Rounding::Down,
+        )?;
+        let creator_permanent_locked_liquidity = safe_mul_div_cast_u128(
+            liquidity,
+            self.creator_permanent_locked_liquidity_percentage.into(),
+            100,
+            Rounding::Down,
+        )?;
+        let creator_vested_liquidity = safe_mul_div_cast_u128(
+            liquidity,
+            self.creator_liquidity_vesting_info
+                .vesting_percentage
+                .into(),
+            100,
+            Rounding::Down,
+        )?;
+
+        let creator_liquidity = liquidity
+            .safe_sub(partner_liquidity)?
+            .safe_sub(partner_permanent_locked_liquidity)?
+            .safe_sub(partner_vested_liquidity)?
+            .safe_sub(creator_permanent_locked_liquidity)?
+            .safe_sub(creator_vested_liquidity)?;
+
+        Ok(LiquidityDistribution {
+            partner: LiquidityDistributionItem {
+                unlocked_liquidity: partner_liquidity,
+                permanent_locked_liquidity: partner_permanent_locked_liquidity,
+                vested_liquidity: partner_vested_liquidity,
+                permanent_locked_liquidity_percentage: self
+                    .partner_permanent_locked_liquidity_percentage,
+                liquidity_vesting_info: self.partner_liquidity_vesting_info,
+            },
+            creator: LiquidityDistributionItem {
+                unlocked_liquidity: creator_liquidity,
+                permanent_locked_liquidity: creator_permanent_locked_liquidity,
+                vested_liquidity: creator_vested_liquidity,
+                permanent_locked_liquidity_percentage: self
+                    .creator_permanent_locked_liquidity_percentage,
+                liquidity_vesting_info: self.creator_liquidity_vesting_info,
+            },
+        })
+    }
+
+    pub fn split_partner_and_creator_fee(&self, fee: u64) -> Result<PartnerAndCreatorSplitFee> {
+        // early return
+        if self.creator_trading_fee_percentage == 0 {
+            return Ok(PartnerAndCreatorSplitFee {
+                partner_fee: fee,
+                creator_fee: 0,
+            });
+        }
+        let creator_fee = safe_mul_div_cast_u64(
+            fee,
+            self.creator_trading_fee_percentage.into(),
+            100,
+            Rounding::Down,
+        )?;
+        let partner_fee = fee.safe_sub(creator_fee)?;
+        Ok(PartnerAndCreatorSplitFee {
+            partner_fee,
+            creator_fee,
+        })
+    }

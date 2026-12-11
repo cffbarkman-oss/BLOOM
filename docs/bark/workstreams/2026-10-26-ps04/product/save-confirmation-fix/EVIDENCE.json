@@ -1,0 +1,91 @@
+{
+  "scope": "PS04_P01_INDEPENDENT_SAVE_CORRECTIONS",
+  "priorImplementerCandidate": "aaf1ce1b1b7afa4303c3e3777a9e4eb84d13bf15",
+  "priorCanonicalCommit": "e324031",
+  "independentAcceptance": "PENDING",
+  "phaseStart": "2026-10-26T12:35:54Z",
+  "phaseHardStop": "2026-10-26T12:47:54Z",
+  "checks": {
+    "unchangedSaveUncertaintyReproExit": 0,
+    "unchangedHeldImportReproExit": 0,
+    "focusedBrowserGroups": 4,
+    "sourceIntegrityPassed": 1
+  },
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/FOCUSED-BROWSER-RESULTS.json",
+      "sha256": "dfc4fd3883522f0a9271e35dca77da92f5d004d4c5cc1836ae76c6e6fe9aa475",
+      "bytes": 1087
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/FOCUSED-BROWSER-STDOUT.json",
+      "sha256": "dfc4fd3883522f0a9271e35dca77da92f5d004d4c5cc1836ae76c6e6fe9aa475",
+      "bytes": 1087
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/IMPORT-RACE-REPRO-CORRECTED.json",
+      "sha256": "27321a7c4d21fb207ffe22ba56378aa7259924ccd3981c0d75cd07f7b68a3e77",
+      "bytes": 8596
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/INITIAL-IMPORT-RACE-ERROR.txt",
+      "sha256": "4161cad99a39833edc5df65d63c677defdd8f15c643d6ef720022ccc2dd6126f",
+      "bytes": 2131
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/INITIAL-IMPORT-RACE.json",
+      "sha256": "d49a2fafe0f3ac05c6a0806a4ebc9da55d4d00a3c9afdecce066f62b27a5bf7d",
+      "bytes": 8597
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/INITIAL-SAVE-UNCERTAINTY-ERROR.txt",
+      "sha256": "cb6e44642c2dc1fe4dab2ee287bb23772ae6334f309aba0ed4dc57bba90845dd",
+      "bytes": 491
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/INITIAL-SAVE-UNCERTAINTY.json",
+      "sha256": "c87b6c5243d281a72b6ac9339634fa195dd6c408ce60ddf6cd5938b692c349ff",
+      "bytes": 3979
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/README.md",
+      "sha256": "8f5db6609579a88c65b94de3013a0fb4345db4f28bccf0c63ffe4e6034b910a2",
+      "bytes": 4198
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/REVIEWER-REPRO-CORRECTED.json",
+      "sha256": "f3ea748ca03ce8f69c9b9e610bbedc324438f749f76c856976ca1c58adf38045",
+      "bytes": 4136
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/SOURCE-INTEGRITY.txt",
+      "sha256": "f6f9592d243388493e8558182f66091166962e82966240e307b833457ece6c19",
+      "bytes": 253
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/save-confirmation-fix/SOURCE-SAVE-CONFIRMATION.json",
+      "sha256": "fab84788618261ecca63908aeb9b30ae4d4f8241f5e65031062ec27f7596093a",
+      "bytes": 5401
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "a7bda3b58d6b7fa3d9d0ae732eee8f25685ff515d5b30b51f59f7a0b0f0cf150",
+      "bytes": 31117
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-save-confirmation-check.mjs",
+      "sha256": "98677ad9a173dcd531e56914fdbae77dfb62149058269eecdfa69e5b3402450d",
+      "bytes": 5762
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-source.test.mjs",
+      "sha256": "57d979f1c204d578e4f487654d2fb3da889a5ac57c05e72d6f3332a90ac22576",
+      "bytes": 1675
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "sha256": "267bc0ce3879bb418a904407f4178199d9065f0506f8ed58d5a3e1412968491e",
+      "bytes": 8321
+    }
+  ]
+}

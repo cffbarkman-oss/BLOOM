@@ -1,0 +1,11 @@
+{
+  "packet": "CP-TRIAL-02",
+  "sha256": "0fb304e524b9dfb8016a6ae183ebcfcab9cce4d7654f14a6d54645cf17a92526",
+  "received_utf8_with_final_newline": true,
+  "reported_credits": "Owner reports added credits; permitted available account usage authorized, actual balances/cost unknown",
+  "supersedes": "Only CP01 zero-additional-usage restriction for approved development/trials; no new accounts/services/credentials/network/global/financial/merge permissions",
+  "CP_C01": "Cloud CLI absent; owner-reported Mac binary not remotely verified. Local capsule prepared, no dispatch until boundary/transport/account gates.",
+  "CP_G01": "No supported Grok-specific dispatch or verified public-only account context available here. No inference or private data transfer.",
+  "SDK": "Await specialist support; no retry/auth/network changes",
+  "product": "P12 component accepted5ad3aa4d and P15 component accepted95c63438; I07 actual check running, P14/I08 existing owners resumed"
+}

@@ -1,0 +1,59 @@
+{
+  "status": "IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "task": "N22",
+  "results": [
+    "A01 displays150 rather than650; exact equation and only strictly positive financial result receives green",
+    "keyboard selector and semantic record table expose A02 with95 after included costs and withdrawal, not90 or a second gain addition",
+    "loss remains negative and flat zero remains neutral; neither is painted as a positive increase",
+    "included-wallet transfer displayed as context without inflating external deposit/withdrawal or PnL",
+    "missing mark/debt/conversion/scope/flow coverage and wrong asset/basis all showUnknown, never zero or profit",
+    "corrected ending mark retains original1600 and corrected1650 with explicit original/version/supersession lineage",
+    "identical ID is counted once; conflicting duplicate is visibly rejected without silently selecting an amount",
+    "export matches the exact displayed statement with integer strings/source pins and no mutation, secret or private filesystem path",
+    "desktop/390px table stays within its scroll region; loopback only, no exception/console/CSP errors or posting endpoint"
+  ],
+  "shots": [
+    {
+      "file": "previews/desktop-a02-withdrawal.png",
+      "width": 1440,
+      "height": 1050,
+      "greenPixels": 2098,
+      "outsideResult": 0,
+      "sha256": "d9b46eda357a4964a3c8ae759ecdfb2741490730a25b777d9516f4d0461ac216"
+    },
+    {
+      "file": "previews/mobile-flat-neutral.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "outsideResult": 0,
+      "sha256": "9df360fb37ab017c49c03b8c1d812ae4506be0168c8cbd56f23812ba98aacd53"
+    },
+    {
+      "file": "previews/mobile-unknown-debt.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "outsideResult": 0,
+      "sha256": "f93638bd63ff66bd5cfbff1ef47269358daf2699cb6defb5d6369e1554bed04b"
+    },
+    {
+      "file": "previews/mobile-correction-history.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "outsideResult": 0,
+      "sha256": "1f4dda8c00a215b4eb2bbf71f63a15daff422561a0d921bc1204034152119217"
+    }
+  ],
+  "modelHttpTests": 12,
+  "oldFinancialModelsRerun": false,
+  "realDataIngestion": false,
+  "financialPosting": false,
+  "rankAward": false,
+  "productionValuation": "UNQUALIFIED",
+  "nativeDevices": "NOT_RUN",
+  "participants": 0,
+  "additionalSpendAuthorized": 0,
+  "cleanup": "Browser/profile and read-only harness closed in finally; no persistent application state created"
+}

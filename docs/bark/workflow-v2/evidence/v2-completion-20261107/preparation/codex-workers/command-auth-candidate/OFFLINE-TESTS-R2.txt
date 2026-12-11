@@ -1,0 +1,25 @@
+test_401_followed_by_callback_has_no_refresh_or_fallback (__main__.LifecycleTests.test_401_followed_by_callback_has_no_refresh_or_fallback) ... ok
+test_cleanup_callback_interrupt_is_not_accepted (__main__.LifecycleTests.test_cleanup_callback_interrupt_is_not_accepted) ... ok
+test_cleanup_mismatch_does_not_delete_other_channel (__main__.LifecycleTests.test_cleanup_mismatch_does_not_delete_other_channel) ... ok
+test_empty_malformed_nonbytes_and_oversized_values_emit_nothing (__main__.LifecycleTests.test_empty_malformed_nonbytes_and_oversized_values_emit_nothing) ... ok
+test_expiry_clock_reversal_nan_and_boundary_emit_nothing (__main__.LifecycleTests.test_expiry_clock_reversal_nan_and_boundary_emit_nothing) ... ok
+test_expiry_during_channel_read_prevents_output (__main__.LifecycleTests.test_expiry_during_channel_read_prevents_output) ... ok
+test_interrupt_retains_child_and_refuses_early_cleanup (__main__.LifecycleTests.test_interrupt_retains_child_and_refuses_early_cleanup) ... ok
+test_one_native_callback_and_exact_join_allow_cleanup (__main__.LifecycleTests.test_one_native_callback_and_exact_join_allow_cleanup) ... ok
+test_output_callback_interrupt_is_uncertain_not_accepted (__main__.LifecycleTests.test_output_callback_interrupt_is_uncertain_not_accepted) ... ok
+test_partial_or_interrupted_output_consumes_operation (__main__.LifecycleTests.test_partial_or_interrupted_output_consumes_operation) ... ok
+test_read_callback_401_cannot_be_overwritten_or_emit (__main__.LifecycleTests.test_read_callback_401_cannot_be_overwritten_or_emit) ... ok
+test_read_callback_interrupt_cannot_be_overwritten_or_emit (__main__.LifecycleTests.test_read_callback_interrupt_cannot_be_overwritten_or_emit) ... ok
+test_recursive_cleanup_never_calls_remove_twice (__main__.LifecycleTests.test_recursive_cleanup_never_calls_remove_twice) ... ok
+test_reentrant_writer_callback_is_blocked (__main__.LifecycleTests.test_reentrant_writer_callback_is_blocked) ... ok
+test_regular_or_terminal_output_sink_refused_before_read (__main__.LifecycleTests.test_regular_or_terminal_output_sink_refused_before_read) ... ok
+test_second_callback_never_reads_or_emits (__main__.LifecycleTests.test_second_callback_never_reads_or_emits) ... ok
+test_summary_contains_no_payload_or_handles (__main__.LifecycleTests.test_summary_contains_no_payload_or_handles) ... ok
+test_unconfirmed_and_interrupted_cleanup_remain_reconciling (__main__.LifecycleTests.test_unconfirmed_and_interrupted_cleanup_remain_reconciling) ... ok
+test_wrong_channel_and_parent_inode_refuse_delivery (__main__.LifecycleTests.test_wrong_channel_and_parent_inode_refuse_delivery) ... ok
+test_wrong_child_identity_does_not_release_owned_handle (__main__.LifecycleTests.test_wrong_child_identity_does_not_release_owned_handle) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.010s
+
+OK

@@ -1,7 +1,7 @@
 {
   "name": "@bark/frontier-liquidity",
   "version": "0.1.0",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "description": "Synthetic fee-only controller custody and prefix verification.",
   "type": "module",
   "main": "./dist/src/index.js",

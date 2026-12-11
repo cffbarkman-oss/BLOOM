@@ -1,0 +1,115 @@
+{
+  "task": "PS10-I03",
+  "exactCode": "21766791f0ba0d14506aecf50ab281664a722ffd",
+  "savedEvidenceCommit": "bbbe58f670520f60b016b9f6fa03e90c424f91d2",
+  "verdict": "ACCEPTED_FINITE_LOCAL_INTEGRATION",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-26T19:47:56.641162250Z",
+  "stopUtc": "2026-10-26T19:53:00.919372+00:00",
+  "nodeChecks": 21,
+  "browserGroups": 5,
+  "viewportRecords": 2,
+  "sourcePins": 70,
+  "ownNegativeControls": 16,
+  "actualOldAppOracle": "EXPECTED_REJECTION_AND_RESTORED_SOURCE_PASS",
+  "screenshotsInspected": 6,
+  "savedPngsByteIdenticalToOwn": 6,
+  "fullComponentCampaignRepeated": false,
+  "qualification": "selected composition/source/navigation only",
+  "settingsChanged": false,
+  "effectiveSettings": "UNOBSERVABLE",
+  "files": [
+    {
+      "path": "ARTIFACT-AUDIT.json",
+      "sha256": "e0a41d8017efd066dd8403ca21340bb663d86b8842dcba4f49b227f28087df52"
+    },
+    {
+      "path": "REVIEW.md",
+      "sha256": "53161bf19be7480ad597d43d930e1855c9e4849196e022a0a7070538d9a99ec7"
+    },
+    {
+      "path": "i03-independent.mjs",
+      "sha256": "acff802fcb0b8e0f79488a634659c2de1cd45f04fcdad2b743253c440c5d51e8"
+    },
+    {
+      "path": "i03-oracle-negative-initial.py",
+      "sha256": "39201b9d2d9e0ed7aea3bdfc669e3ba4c925aa852b349eb7c7c4b8fe9d780333"
+    },
+    {
+      "path": "i03-oracle-negative.py",
+      "sha256": "f240353811cfdaa93ed4dd61e1ec33be79a475de3df386fb11a14e9c128a5de0"
+    },
+    {
+      "path": "independent.txt",
+      "sha256": "6630a4f8747c4a0029d8dd2f2828059b1446fe590e8e8a9a5a2000628ac1f044"
+    },
+    {
+      "path": "old-app-oracle-correct-audit/BROWSER-RESULTS.json",
+      "sha256": "c4fe2e81bdc879e8371b32ce4ea58e1bec9d84ebe46d2b1f93327852acf06908"
+    },
+    {
+      "path": "old-app-oracle-initial/BROWSER-RESULTS.json",
+      "sha256": "af2c7d6dd79bdeb868dcada9ef22317ef2c6abe4ecebf0f4c5de4ff467dc40f8"
+    },
+    {
+      "path": "oracle-negative-correct-audit.txt",
+      "sha256": "27f096f06a3bb4b68c9ff56453569518cf8607647225694929bc4a1c58cde7b0"
+    },
+    {
+      "path": "oracle-negative-initial.txt",
+      "sha256": "6046a795d6adf0a1d2755ee5300db2e429859c3041ce7e88ef57124807af5c9a"
+    },
+    {
+      "path": "runtime/CHECKS.json",
+      "sha256": "5e64d6040df22027bbaba5b470c2f93f9e1edead945a9b4e1c1917c516ed0419"
+    },
+    {
+      "path": "runtime/browser/BROWSER-RESULTS.json",
+      "sha256": "87aac35b84bcab3f54a68c18a31d374f36159af99820464147d89ed523db741d"
+    },
+    {
+      "path": "runtime/browser/desktop-mock-orchard-actual-chart.png",
+      "sha256": "eafb4d39679b59f6d39effab582af564912c96e2b0298f74ef45641fe5709574"
+    },
+    {
+      "path": "runtime/browser/desktop-mock-orchard-unmatched-order-card.png",
+      "sha256": "0561a3046a4e1fcf382c5eb8270157bc4bb772591acc286ec7cfbdc49a44e49b"
+    },
+    {
+      "path": "runtime/browser/mobile-320-echo-missing-no-fallback.png",
+      "sha256": "d9d92255467bf9debcdafcc795cde2cc477c77e6bff7e10491f1ddef2eaeea5a"
+    },
+    {
+      "path": "runtime/browser/mobile-echo-missing-no-fallback.png",
+      "sha256": "abb5901a24fb0c94d5f046dfdbe1239913f3fc8aad9228cd91df6f7fc04c81d9"
+    },
+    {
+      "path": "runtime/browser/mobile-mock-lantern-actual-chart.png",
+      "sha256": "6667a21ec7192e09843ad09f954eb347dc6cd40ed982638112e19d0962e4ad10"
+    },
+    {
+      "path": "runtime/browser/mobile-mock-lantern-unmatched-order-card.png",
+      "sha256": "9f1e0c07c368a3e077d20ec15b6ee6da1d0ab69abfb697e40f57656299d8d804"
+    },
+    {
+      "path": "runtime/browser-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "runtime/browser-stdout.txt",
+      "sha256": "c24840556ec4ddabae4b994ae1d116e674b7d69ae452bcfc5c75e67c8823de84"
+    },
+    {
+      "path": "runtime/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "runtime/node-stdout.txt",
+      "sha256": "0b8da938b55e86bcd5dbda2c2bd7dc1992ebfed112d489fa7bf1e4decd895f29"
+    },
+    {
+      "path": "wrapper-command.txt",
+      "sha256": "69287f4850c4f7b8becfdf0a80f83fac1a3eae268fb478f3ba3ba7dd3f20d4ae"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "status": "CONFIRMED_GENERIC_ACK_DISPLAY_GAP_SERVER_GUARDS_REMAIN",
+  "observations": {
+    "staleCoherent200ClaimsSaved": true,
+    "realPendingHidden": true,
+    "uncertaintyRetryAbsent": true,
+    "serverPreventsSecondAttempt": true,
+    "exactRetryReturnsSamePendingWithoutNewRecord": true,
+    "realTransaction": false,
+    "debitedBalancesUnchanged": true
+  },
+  "error": null
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "BARK_RETAINED_KEY_DELIVERY_PREPARATION_MANIFEST_V1",
+  "operation_id": "pr25-portable-ci-closeout-20261108",
+  "status": "PREPARED_UNADMITTED_SOURCE_ONLY",
+  "members": [
+    {
+      "path": "retained_key_publication.py",
+      "bytes": 17617,
+      "sha256": "1b931e16974c79b08745ab8e332bf9cae3d19b845dce779fa175ab1f882e4abd",
+      "mode": "0644"
+    },
+    {
+      "path": "test_retained_delivery.py",
+      "bytes": 24619,
+      "sha256": "7ba46b30b90fe43e9386d128e1c63bc5d716e1f9f66eb194b6995d3354dc1ad9",
+      "mode": "0644"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5217,
+      "sha256": "2ed68c7d75fedebbf0aa1ce51fbe0062acbbe0b1fad23aed9f0221b8fc09d950",
+      "mode": "0644"
+    },
+    {
+      "path": "GATE-TEMPLATE.json",
+      "bytes": 1014,
+      "sha256": "a30a30bc4a45a6b5b257f4613d77c55a3ffc44b9b180576ccce4b69f4334467b",
+      "mode": "0644"
+    },
+    {
+      "path": "KEY-METADATA-ONLY.json",
+      "bytes": 341,
+      "sha256": "0ad25d13ca2eb82320986a3ff5cb22debf5336dd219a532e3972d2e7ed84def3",
+      "mode": "0644"
+    },
+    {
+      "path": "SOURCE-PINS.json",
+      "bytes": 856,
+      "sha256": "04e93b5d284c9ee61a89d060cace61c7a1966717170702f558ec4dfbd6a60489",
+      "mode": "0644"
+    },
+    {
+      "path": "qualify-retained-key.command",
+      "bytes": 734,
+      "sha256": "110ac736d4b23981697aeed91750990ba1d370aec8509cf9527cf37a5446001e",
+      "mode": "0700"
+    },
+    {
+      "path": "publish-reviewed-draft.command",
+      "bytes": 729,
+      "sha256": "0178014c6a1aa21e325e7fefd41becaf42f2049dfb31e6ffb817fef818f620a8",
+      "mode": "0700"
+    },
+    {
+      "path": "OFFLINE-TESTS.txt",
+      "bytes": 5269,
+      "sha256": "93af6dca36801f082236b9607ca09c024fbd288b017dde323a317250aa678cbc",
+      "mode": "0644"
+    },
+    {
+      "path": "DEVELOPMENT-HISTORY.json",
+      "bytes": 994,
+      "sha256": "4019df3ca5d8ffd07622f7548c2ca7e5b348bd553595abc160946e52e653734a",
+      "mode": "0644"
+    },
+    {
+      "path": "RESULT.json",
+      "bytes": 698,
+      "sha256": "f86ce636573ac26c83bd447986a8a61c09e1d2523cb05bdf99640e1949535aa5",
+      "mode": "0644"
+    }
+  ],
+  "excluded_history": "development-initial and rejected-r1-fifo-open-race retain causal original sources, exact R1manifest and actual peer32-test reports.",
+  "actual_key_contents_read": false,
+  "actual_api_requests": 0,
+  "revision": "R2",
+  "changes": "Fixed FIFO substitution blocking with O_NONBLOCK; wipe unreturned buffer if descriptor close fails. Two new fake regression methods; no scope or account changes."
+}

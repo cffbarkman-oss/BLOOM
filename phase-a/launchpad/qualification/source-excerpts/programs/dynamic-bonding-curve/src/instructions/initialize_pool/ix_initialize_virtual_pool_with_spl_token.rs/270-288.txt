@@ -1,0 +1,19 @@
+
+    pool.initialize(
+        VolatilityTracker::default(),
+        ctx.accounts.config.key(),
+        ctx.accounts.creator.key(),
+        ctx.accounts.base_mint.key(),
+        ctx.accounts.base_vault.key(),
+        ctx.accounts.quote_vault.key(),
+        config.sqrt_start_price,
+        PoolType::SplToken.into(),
+        activation_point,
+        initial_base_supply,
+        PROTOCOL_LIQUIDITY_MIGRATION_FEE_BPS,
+    );
+
+    emit_cpi!(EvtInitializePool {
+        pool: ctx.accounts.pool.key(),
+        config: ctx.accounts.config.key(),
+        creator: ctx.accounts.creator.key(),

@@ -1,0 +1,13 @@
+✔ original four-slot and current ten-slot profiles preserve explicit OHLC independently and old raw ceilings (14.605992ms)
+✔ project binding keeps exact source and OHLC choice; legacy raw project bound is not widened (14.951618ms)
+✔ current-view envelopes retain exact windows and every hidden/visible price view (5.058908ms)
+✔ real v2 current-view library keeps 1MB old raw bodies/hashes; explicit v5 replacement cannot truncate or overrun quota (898.286197ms)
+✔ current-view budgets add exactly22 per retained nested presentation and legacy normalized size is unchanged (3.476104ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1035.87682

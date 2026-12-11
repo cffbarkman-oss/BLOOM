@@ -1,0 +1,55 @@
+{
+  "status": "PASS_CHANGED_ORDER_SUPPORT_COMPOSITION_NOT_INDEPENDENT_ACCEPTANCE",
+  "checks": [
+    {
+      "name": "actual-index-order-entry",
+      "status": "PASS",
+      "detail": "Native configured index link reaches the actually started separate order workbench, with no guessed/direct-origin entry or prearmed order."
+    },
+    {
+      "name": "configured-project-card-keeps-book-unmatched",
+      "status": "PASS",
+      "detail": "Actual creator Explore Orchard link preserves its canonical selected context, while the separate mock-base/mock-quote book remains unchanged and unmatched."
+    },
+    {
+      "name": "combined-partial-preview-reviewed-download",
+      "status": "PASS",
+      "detail": "Actual selected intent opens by native keyboard; redacted cumulative3/10 partial preview and exact reviewed local unsent download leave all journal/manifest/state bytes unchanged."
+    },
+    {
+      "name": "unknown-selected-order-support-390",
+      "status": "PASS",
+      "detail": "Reload preserves the same unknown partial intent and pending cancellation; native modal/order-intent selection and exact reviewed export keep missing receipt details unknown and all state unchanged."
+    },
+    {
+      "name": "unknown-selected-order-support-320",
+      "status": "PASS",
+      "detail": "Reload preserves the same unknown partial intent and pending cancellation; native modal/order-intent selection and exact reviewed export keep missing receipt details unknown and all state unchanged."
+    },
+    {
+      "name": "composition-isolation",
+      "status": "PASS",
+      "detail": "Only explicit original UI fixture setup changes the separate order journal. Support routes never dispatch or submit; all other started studies remain GET-only with no profile writes, external traffic or runtime errors."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "order-1440-partial-reviewed-unsent.png",
+      "sha256": "f50775d505762fd3c7b1b8ce842761b0ef749a6a9aaddcec7b168e669c0235b5"
+    },
+    {
+      "path": "order-390-unknown-selected-unsent.png",
+      "sha256": "8a48e14cc8c909cecb9b7aeff71c34e4dd2719194d08e3167dac997d5029b538"
+    },
+    {
+      "path": "order-320-unknown-selected-unsent.png",
+      "sha256": "cf9f969fff0eeb63c4cfba862cbb3542bf931026a5b18944a735a7e22e035f6f"
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

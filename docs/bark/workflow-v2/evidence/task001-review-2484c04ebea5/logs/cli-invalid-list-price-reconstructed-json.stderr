@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py", line 163, in <module>
+    print(json.dumps(measure(export),indent=2))
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py", line 54, in measure
+    require(cost.get('kind')=='account-charge' and cost.get('currency')=='USD' and cost.get('source'),'Only sourced actual account charges may be aggregated')
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py", line 13, in require
+    if not ok:raise ValueError(message)
+ValueError: Only sourced actual account charges may be aggregated

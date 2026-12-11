@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "originalProof": "698c2f9830a67691630171213814b35f196da25b",
+  "originalProofPreserved": true,
+  "currentReceipt": "ACTION-RESPONSE-EVIDENCE.json",
+  "browserGroups": 12,
+  "modelJournalInitialStateUnchanged": true,
+  "scope": "LOCAL_GENERIC_RESPONSE_BINDING_ONLY"
+}

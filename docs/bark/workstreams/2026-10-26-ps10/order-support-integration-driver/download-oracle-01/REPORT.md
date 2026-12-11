@@ -1,0 +1,11 @@
+# I08 download oracle correction
+
+The original root run on `cbc63c97a07c05ae76051d6b268f4ac2137791e9` failed on `ACTUAL_UNSENT_FILE_DOWNLOAD_REQUIRED`. Its raw result, stdout and screenshots remain in `integration/order-support-01/`; they are not relabelled.
+
+The failure is in the new integration driver. It treated a new download as a previously unseen filename. Chromium's explicitly permitted download mode reused the fixed requested filename in the same directory. The retained file is the second, revision7/order/unknown body, not the first revision5/intent/partial body. Its exact UTF-8 bytes equal the current reviewed body retained in the failure snapshot. `CAUSE-RECEIPT.json` binds both hashes, revisions, selections, original result and original driver source. This establishes completed second download despite the false missing-file assertion.
+
+Only the driver changes. Each explicit export now gets a new numbered evidence directory. It retains the actual original filename within that directory and verifies exact bytes against the previously reviewed body. No runtime, support routes, schema, model, journal, shared verifier, launcher or sourceguard changed. The original preparation receipt remains historical.
+
+The corrected focused I08 journey ran once against the exact same runtime. All6 integrated checks pass: actual configured index→order and Explore Orchard→unmatched order card; one explicit existing native UI fixture setup; selected partial intent preview/redaction/export; unknown/cancel-requested order and intent after390/320 reloads; exact reviewed downloads; unchanged other-study state and durable/profile bytes; support reads add no mutation; only started-loopback traffic; cleanup all true. Three actual downloaded files are retained separately. The new driver and every measured runtime dependency are pinned in `BROWSER-RESULTS.json`.
+
+This is author integration evidence pending independent acceptance and root's updated exact-source wrapper receipt. It does not extend P15 acceptance to staffed support, financial qualification, human assistive technology, native devices or complete WCAG. No broad model/source campaign was repeated; `node --check` and this one focused actual journey were used.

@@ -1,0 +1,667 @@
+{
+  "V2_active": false,
+  "archive_bytes": 168229,
+  "archive_file": "AUTH-SOURCE-HISTORY.tar.gz.b64",
+  "archive_sha256": "1b5a549627ec0fbe884eba994dd2ce7371038a0750fa399db12d6b2745c02e6b",
+  "automatic_execution": false,
+  "content_bytes": 612566,
+  "file_count": 108,
+  "files": [
+    {
+      "bytes": 1716,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/BINDING-TEMPLATE.json",
+      "sha256": "e852167e32c7bd418edd45da07f328fbc90b0839d9129d1b9252a80e01d46754"
+    },
+    {
+      "bytes": 4243,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/INSTALLATION-TEMPLATE.json",
+      "sha256": "f862a0544cb38728acd168c26fa837b3fc185c3434f6fe22066760b497762b78"
+    },
+    {
+      "bytes": 7283,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/MANIFEST.json",
+      "sha256": "25e19fce0a6dc7d3db86234cb94863d36aa2d266800bfb65db0315da06cabae5"
+    },
+    {
+      "bytes": 4210,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/OFFLINE-DEVELOPMENT-34-PASS.txt",
+      "sha256": "f0efaa330b7f4724582eebc11c24db6d4138d4c214f9bdb4cfeaf0d2c4ae624d"
+    },
+    {
+      "bytes": 4234,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/OFFLINE-DEVELOPMENT-FIRST-FAILURE.txt",
+      "sha256": "3d5459c74179749d8349a751aaeb2459f55f06f47f920ef43a6118848f33ee6e"
+    },
+    {
+      "bytes": 5016,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/OFFLINE-TESTS-40.txt",
+      "sha256": "5e1046b482c05240c29eecb8654ba684be40d9460b9b786cacc93f1fea30df67"
+    },
+    {
+      "bytes": 4588,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/OFFLINE-TESTS.txt",
+      "sha256": "e82b513364fad34cd70028b5593015eeb22fcdd3fe34b827b79f2c64b13c759a"
+    },
+    {
+      "bytes": 3901,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/OWNER-RUNBOOK.md",
+      "sha256": "188ed961713c3afc2b8ca680a7812bebdc82a11ceb7f97943d85853ece155a22"
+    },
+    {
+      "bytes": 10499,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/PROFILE-DIFFS.json",
+      "sha256": "fbfd9bb467a9a0db4ad66a95fcc7e8957c8a12c63541805b4477bf012db830e2"
+    },
+    {
+      "bytes": 1862,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/PROVIDER-DOCUMENTARY-REFRESH.json",
+      "sha256": "18940dd864c3c2a02cc760dc4079d059e1a0879a225cd8954cb6b19b66a810bc"
+    },
+    {
+      "bytes": 8140,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/README.md",
+      "sha256": "da3b99a59139a3e20d4561be6c6c08507f3bbd3844c914f2a9430dc23c6934fe"
+    },
+    {
+      "bytes": 250,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/SNAPSHOT-RECEIPT.json",
+      "sha256": "874c9b059d68a23feb66b9d89345259262669aeca5db07d2a87559750a116ece"
+    },
+    {
+      "bytes": 4407,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/SOURCE-PINS.json",
+      "sha256": "9345bc54d2d8dee512657fb154000235a984f01006e9189d8aa2607586f16155"
+    },
+    {
+      "bytes": 875,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/TEST-HISTORY.json",
+      "sha256": "082fa39558dad3456699a8d22c34bf516c5455e896ec9331cb53e531f8eb9bf1"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/before/working-2.config.toml",
+      "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/before/working-3.config.toml",
+      "sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/before/working-4.config.toml",
+      "sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/before/working-5.config.toml",
+      "sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/before/working-6.config.toml",
+      "sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8"
+    },
+    {
+      "bytes": 7237,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/source/common.py",
+      "sha256": "7d47195995a06d1c9cbcd9ec380b5f7a032d4eeed02622942599f189bdf35ad0"
+    },
+    {
+      "bytes": 12049,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/source/entry.py",
+      "sha256": "914146a0c29ca8116d1622bd1125b666142d62a996c83d83312d5f8a3ebac1ea"
+    },
+    {
+      "bytes": 11436,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/source/native_factory.py",
+      "sha256": "18b74ae46fde4a2c21cd2788fc5d8b6a27b82ee12e7622c992c06082ea3c7b02"
+    },
+    {
+      "bytes": 3284,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/source/profiles.py",
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+    },
+    {
+      "bytes": 1361,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/source/provider_identity.py",
+      "sha256": "7a95672decc6a41333273ed4cbd90714734c62f3ba3e49dd8a14c63c82b8bd9e"
+    },
+    {
+      "bytes": 5532,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/source/resolver.py",
+      "sha256": "6101caeca9d1141c004ffce0c18ec4ada5c4a7f362f6c6f27d294a75a7ec6a9f"
+    },
+    {
+      "bytes": 2067,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/source/storage.py",
+      "sha256": "ab76522eeb58eaba490d8efe7d7817e61bddee85c7c30a99e6b5d0645cb74f8a"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/templates/working-2.config.toml",
+      "sha256": "a09ac2e0604bf7b843ecedb4b8057ae912aec1be65a01373637cddfd1f08de2b"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/templates/working-3.config.toml",
+      "sha256": "e7c16abaa0cc75326582c57dd392e276765ae9182c77e1ec643bff38821739fc"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/templates/working-4.config.toml",
+      "sha256": "44d2fdaa62fdbdb7e48773c61f0ae791660ded7fe5079874db319b40b921e59a"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/templates/working-5.config.toml",
+      "sha256": "d84dd10ae52ef2b8ece9cc06d0c5c7ef4d4bfccb3f59d77d602c56411a97ebd2"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/templates/working-6.config.toml",
+      "sha256": "b53172cf25bed0f37efdfae0fa36993c048e5e22b2cd92d76ef3a8009a4b3713"
+    },
+    {
+      "bytes": 23275,
+      "mode": "0o644",
+      "path": "superseded-r1-accepted-binding-gap/test_operational_auth.py",
+      "sha256": "c00e0aa3890a7c704b553eacb18c4e50dcdff505971570951dd9abced7f08ead"
+    },
+    {
+      "bytes": 1716,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/BINDING-TEMPLATE.json",
+      "sha256": "e852167e32c7bd418edd45da07f328fbc90b0839d9129d1b9252a80e01d46754"
+    },
+    {
+      "bytes": 4243,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/INSTALLATION-TEMPLATE.json",
+      "sha256": "fa01cf3426d9f297ef762442d020df49bfd113afb31cd6d1985c72996e5724c0"
+    },
+    {
+      "bytes": 8113,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/MANIFEST.json",
+      "sha256": "f931a36cfebb41e6c84e3573a80dd31c6eaf1ce4223c546490e83483da7fbe75"
+    },
+    {
+      "bytes": 4210,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/OFFLINE-DEVELOPMENT-34-PASS.txt",
+      "sha256": "f0efaa330b7f4724582eebc11c24db6d4138d4c214f9bdb4cfeaf0d2c4ae624d"
+    },
+    {
+      "bytes": 4234,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/OFFLINE-DEVELOPMENT-FIRST-FAILURE.txt",
+      "sha256": "3d5459c74179749d8349a751aaeb2459f55f06f47f920ef43a6118848f33ee6e"
+    },
+    {
+      "bytes": 6412,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/OFFLINE-R2-DEVELOPMENT-49-PASS.txt",
+      "sha256": "2bd3f3e5ed054e7754e41b61176771cf2ee065529257cd445d3c472d23b3b0b5"
+    },
+    {
+      "bytes": 8096,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/OFFLINE-R2-DEVELOPMENT-FIRST-RECEIPT.txt",
+      "sha256": "f9a753e1acad07e9216cf3b3d8d08533d0290937f5d239ab1af40e495986b53b"
+    },
+    {
+      "bytes": 5016,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/OFFLINE-TESTS-40.txt",
+      "sha256": "5e1046b482c05240c29eecb8654ba684be40d9460b9b786cacc93f1fea30df67"
+    },
+    {
+      "bytes": 7050,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/OFFLINE-TESTS-R2.txt",
+      "sha256": "697075bf3450d18bedeb24d17d7db19bc0aff7f734908c56e91c92ecbf1ac073"
+    },
+    {
+      "bytes": 4588,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/OFFLINE-TESTS.txt",
+      "sha256": "e82b513364fad34cd70028b5593015eeb22fcdd3fe34b827b79f2c64b13c759a"
+    },
+    {
+      "bytes": 3901,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/OWNER-RUNBOOK.md",
+      "sha256": "188ed961713c3afc2b8ca680a7812bebdc82a11ceb7f97943d85853ece155a22"
+    },
+    {
+      "bytes": 10499,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/PROFILE-DIFFS.json",
+      "sha256": "fbfd9bb467a9a0db4ad66a95fcc7e8957c8a12c63541805b4477bf012db830e2"
+    },
+    {
+      "bytes": 1862,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/PROVIDER-DOCUMENTARY-REFRESH.json",
+      "sha256": "18940dd864c3c2a02cc760dc4079d059e1a0879a225cd8954cb6b19b66a810bc"
+    },
+    {
+      "bytes": 2395,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/R2-REVISION.md",
+      "sha256": "995562dfd4b07aa8abc9999c2cd0f3ccfcdb8af7380f576a1ba5535b071db0a0"
+    },
+    {
+      "bytes": 10227,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/README.md",
+      "sha256": "f9f3831720baa24293dfa6bb8300975f05262fb0f74fd10830d1d2242beccaa2"
+    },
+    {
+      "bytes": 250,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/SNAPSHOT-RECEIPT.json",
+      "sha256": "67f46c21d1d0bd37dd04e217d1a64b005fd3cac152941cc02049da22c3b71097"
+    },
+    {
+      "bytes": 4886,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/SOURCE-PINS.json",
+      "sha256": "330f15d3c510a08372624cf0f0735aa67538d272448e270342269262a6c95dda"
+    },
+    {
+      "bytes": 1444,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/TEST-HISTORY.json",
+      "sha256": "bdd21837acb45a1cd831afd307d0a878c548482ede6f5a8921c51b151638d224"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/before/working-2.config.toml",
+      "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/before/working-3.config.toml",
+      "sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/before/working-4.config.toml",
+      "sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/before/working-5.config.toml",
+      "sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/before/working-6.config.toml",
+      "sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8"
+    },
+    {
+      "bytes": 8334,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/source/common.py",
+      "sha256": "e488eb8fb02ad02765ed3a094cafd04646abf6221d5bd01444dfdaafa8eb6472"
+    },
+    {
+      "bytes": 14410,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/source/entry.py",
+      "sha256": "3231cef38d0edac2b1a8793a341c0126f53582f87471647086b1366a1b7143d4"
+    },
+    {
+      "bytes": 12723,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/source/native_factory.py",
+      "sha256": "140fb2eaddff36d2a71c5a4dfb9606a2c434f59aa36dd1c16a6abf4fed795c55"
+    },
+    {
+      "bytes": 3284,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/source/profiles.py",
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+    },
+    {
+      "bytes": 1361,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/source/provider_identity.py",
+      "sha256": "7a95672decc6a41333273ed4cbd90714734c62f3ba3e49dd8a14c63c82b8bd9e"
+    },
+    {
+      "bytes": 5532,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/source/resolver.py",
+      "sha256": "6101caeca9d1141c004ffce0c18ec4ada5c4a7f362f6c6f27d294a75a7ec6a9f"
+    },
+    {
+      "bytes": 2067,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/source/storage.py",
+      "sha256": "ab76522eeb58eaba490d8efe7d7817e61bddee85c7c30a99e6b5d0645cb74f8a"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/templates/working-2.config.toml",
+      "sha256": "a09ac2e0604bf7b843ecedb4b8057ae912aec1be65a01373637cddfd1f08de2b"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/templates/working-3.config.toml",
+      "sha256": "e7c16abaa0cc75326582c57dd392e276765ae9182c77e1ec643bff38821739fc"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/templates/working-4.config.toml",
+      "sha256": "44d2fdaa62fdbdb7e48773c61f0ae791660ded7fe5079874db319b40b921e59a"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/templates/working-5.config.toml",
+      "sha256": "d84dd10ae52ef2b8ece9cc06d0c5c7ef4d4bfccb3f59d77d602c56411a97ebd2"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/templates/working-6.config.toml",
+      "sha256": "b53172cf25bed0f37efdfae0fa36993c048e5e22b2cd92d76ef3a8009a4b3713"
+    },
+    {
+      "bytes": 34678,
+      "mode": "0o644",
+      "path": "superseded-r2-storage-observation-gap/test_operational_auth.py",
+      "sha256": "518a1e2d09cfe0f2bec3c0b8dfb62e9980a4538b78f212fb655f14fac3cfe1a4"
+    },
+    {
+      "bytes": 1716,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/BINDING-TEMPLATE.json",
+      "sha256": "e852167e32c7bd418edd45da07f328fbc90b0839d9129d1b9252a80e01d46754"
+    },
+    {
+      "bytes": 4437,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/INSTALLATION-TEMPLATE.json",
+      "sha256": "337dd98ef7f869a34d36beb281aa907e3e1b389c1fcd07ea2756f9674a57dcf5"
+    },
+    {
+      "bytes": 8850,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/MANIFEST.json",
+      "sha256": "2f34ccd4b2b39afe4b84214255485f758f7fb3dcf0687d067ec21e0dd4d0409a"
+    },
+    {
+      "bytes": 4210,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/OFFLINE-DEVELOPMENT-34-PASS.txt",
+      "sha256": "f0efaa330b7f4724582eebc11c24db6d4138d4c214f9bdb4cfeaf0d2c4ae624d"
+    },
+    {
+      "bytes": 4234,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/OFFLINE-DEVELOPMENT-FIRST-FAILURE.txt",
+      "sha256": "3d5459c74179749d8349a751aaeb2459f55f06f47f920ef43a6118848f33ee6e"
+    },
+    {
+      "bytes": 6412,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/OFFLINE-R2-DEVELOPMENT-49-PASS.txt",
+      "sha256": "2bd3f3e5ed054e7754e41b61176771cf2ee065529257cd445d3c472d23b3b0b5"
+    },
+    {
+      "bytes": 8096,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/OFFLINE-R2-DEVELOPMENT-FIRST-RECEIPT.txt",
+      "sha256": "f9a753e1acad07e9216cf3b3d8d08533d0290937f5d239ab1af40e495986b53b"
+    },
+    {
+      "bytes": 8712,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/OFFLINE-R3-DEVELOPMENT-64-PASS.txt",
+      "sha256": "e0c2a81c19f4702192a1f88c5bb49b3d664b0383cdb6055ca4f9b29df2aa0db2"
+    },
+    {
+      "bytes": 5016,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/OFFLINE-TESTS-40.txt",
+      "sha256": "5e1046b482c05240c29eecb8654ba684be40d9460b9b786cacc93f1fea30df67"
+    },
+    {
+      "bytes": 7050,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/OFFLINE-TESTS-R2.txt",
+      "sha256": "697075bf3450d18bedeb24d17d7db19bc0aff7f734908c56e91c92ecbf1ac073"
+    },
+    {
+      "bytes": 9204,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/OFFLINE-TESTS-R3.txt",
+      "sha256": "6d53d86099d385866fa20796148062d19fca800a924c3e650dec7147b4a1b84a"
+    },
+    {
+      "bytes": 4588,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/OFFLINE-TESTS.txt",
+      "sha256": "e82b513364fad34cd70028b5593015eeb22fcdd3fe34b827b79f2c64b13c759a"
+    },
+    {
+      "bytes": 4201,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/OWNER-RUNBOOK.md",
+      "sha256": "3c02fc6d725c3e9e2a0763bee88eaced344e81067b05625fe073cdd422d084c6"
+    },
+    {
+      "bytes": 10499,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/PROFILE-DIFFS.json",
+      "sha256": "fbfd9bb467a9a0db4ad66a95fcc7e8957c8a12c63541805b4477bf012db830e2"
+    },
+    {
+      "bytes": 1862,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/PROVIDER-DOCUMENTARY-REFRESH.json",
+      "sha256": "18940dd864c3c2a02cc760dc4079d059e1a0879a225cd8954cb6b19b66a810bc"
+    },
+    {
+      "bytes": 2395,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/R2-REVISION.md",
+      "sha256": "995562dfd4b07aa8abc9999c2cd0f3ccfcdb8af7380f576a1ba5535b071db0a0"
+    },
+    {
+      "bytes": 2739,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/R3-REVISION.md",
+      "sha256": "d2a7d7a13e653adfe8e19c7c0aa3a2de1feedf62abae6d85985973100680dfcf"
+    },
+    {
+      "bytes": 11638,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/README.md",
+      "sha256": "dcf5997eda642900b81062120a750a2cb3e26df0df1d9027a227c3b074243738"
+    },
+    {
+      "bytes": 250,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/SNAPSHOT-RECEIPT.json",
+      "sha256": "cbaf30b093eba2174026460431beac05282a6cd041d9374ed2615c7dcb4c2848"
+    },
+    {
+      "bytes": 4886,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/SOURCE-PINS.json",
+      "sha256": "330f15d3c510a08372624cf0f0735aa67538d272448e270342269262a6c95dda"
+    },
+    {
+      "bytes": 1702,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/TEST-HISTORY.json",
+      "sha256": "ac2aae2ad7e4de309d8397b28acb3b2896b85678cec17bc2f3de4cf7c991dbd3"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/before/working-2.config.toml",
+      "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/before/working-3.config.toml",
+      "sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/before/working-4.config.toml",
+      "sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/before/working-5.config.toml",
+      "sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958"
+    },
+    {
+      "bytes": 2982,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/before/working-6.config.toml",
+      "sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8"
+    },
+    {
+      "bytes": 8709,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/source/common.py",
+      "sha256": "36e224a372a627287d2ab917c9e29f657258604bb8703a46174ea6c621c5bb56"
+    },
+    {
+      "bytes": 15121,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/source/entry.py",
+      "sha256": "441fb788ca25974257228d183a6d60903c11f3a2ccb0970db9a3f34bdfa03a32"
+    },
+    {
+      "bytes": 14452,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/source/native_factory.py",
+      "sha256": "ca508cf284d42c9ded94400d6e82a453d5c3e16cd2b1d0a7ba2039265787ac75"
+    },
+    {
+      "bytes": 3284,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/source/profiles.py",
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+    },
+    {
+      "bytes": 1361,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/source/provider_identity.py",
+      "sha256": "7a95672decc6a41333273ed4cbd90714734c62f3ba3e49dd8a14c63c82b8bd9e"
+    },
+    {
+      "bytes": 5532,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/source/resolver.py",
+      "sha256": "6101caeca9d1141c004ffce0c18ec4ada5c4a7f362f6c6f27d294a75a7ec6a9f"
+    },
+    {
+      "bytes": 2067,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/source/storage.py",
+      "sha256": "ab76522eeb58eaba490d8efe7d7817e61bddee85c7c30a99e6b5d0645cb74f8a"
+    },
+    {
+      "bytes": 5567,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/source/storage_observation.py",
+      "sha256": "a24084ff0cbdca611df15d6d7de94e828e59e4f370ce1b2c8d905f0526b44796"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/templates/working-2.config.toml",
+      "sha256": "a09ac2e0604bf7b843ecedb4b8057ae912aec1be65a01373637cddfd1f08de2b"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/templates/working-3.config.toml",
+      "sha256": "e7c16abaa0cc75326582c57dd392e276765ae9182c77e1ec643bff38821739fc"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/templates/working-4.config.toml",
+      "sha256": "44d2fdaa62fdbdb7e48773c61f0ae791660ded7fe5079874db319b40b921e59a"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/templates/working-5.config.toml",
+      "sha256": "d84dd10ae52ef2b8ece9cc06d0c5c7ef4d4bfccb3f59d77d602c56411a97ebd2"
+    },
+    {
+      "bytes": 3612,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/templates/working-6.config.toml",
+      "sha256": "b53172cf25bed0f37efdfae0fa36993c048e5e22b2cd92d76ef3a8009a4b3713"
+    },
+    {
+      "bytes": 45870,
+      "mode": "0o644",
+      "path": "superseded-r3-failure-telemetry-gap/test_operational_auth.py",
+      "sha256": "3a84e14b6647bbe57349e61fa03e0090677d532a87decfdf5063fd0273961202"
+    }
+  ],
+  "folders": [
+    "superseded-r1-accepted-binding-gap",
+    "superseded-r2-storage-observation-gap",
+    "superseded-r3-failure-telemetry-gap"
+  ],
+  "raw_content_secret_scan": "PASS_EXISTING_HANDOFF_VALIDATOR",
+  "roundtrip": "ALL108_EXACT_BYTES_AND_MODES_RECONSTRUCTED",
+  "schema": "BARK_PUBLIC_SOURCE_HISTORY_ARCHIVE_V1"
+}

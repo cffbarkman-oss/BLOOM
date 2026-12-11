@@ -1,0 +1,221 @@
+Task002 owner explicitly approved the prepared Task002-only qualification exception. CONTROL component acceptance is complete; original strict runtime FAILED unchanged. No future relaxation, replay, source/checker/credential/permission change or CI/humanreview/merge/release/activation waiver. Task002 remains CONTROL Review pending exact integration qualification and later gates; no new worker/model execution.
+
+<details><summary>OWNER-APPROVED-TASK002-EXCEPTION.json</summary>
+
+```json
+{
+  "role": "user",
+  "source": "Owner explicit question reply in this chat; not inferred approval",
+  "question_call_id": "call_ee2ec3ac31b942419a03202da8087de7",
+  "question_item_id": "[\"request_user_input_async\",\"call_ee2ec3ac31b942419a03202da8087de7\",0]",
+  "question": "Approve the [Task 002 one-time exception](</Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/TASK002-QUALIFICATION-EXCEPTION-DECISION.txt>)? CONTROL and security verified the preserved work, but six extra diagnostic requests violated the approved exact-command/order condition. Your \u201cdo not weaken earlier requirements\u201d instruction requires your decision before crediting this attempt. The exception keeps the failed check on record and leaves future checks, permissions, CI, human review, merge and activation gates unchanged.",
+  "answer": "Approve this Task 002-only exception",
+  "observed_utc": "2026-11-03T21:02:34.138050+00:00",
+  "approval_time_limit": "Actual source message contains no independent timestamp; observed_utc is receipt preservation time",
+  "prepared_scope_sha256": "49ebbfbb2d3eefe6f29a90fde8387f2198adf308a0722b93eefe081713351d0c",
+  "operation_id": "task-002-native-recovery-20261103-fresh-session",
+  "native_session": "2ed9c57e-5cc4-4e24-a0bb-d94a122abee8",
+  "projection_sha256": "687d618fb6394ad81606a860babc8d987720808d78c157bcd6e163fa51ec060d",
+  "manifest_sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018",
+  "finding_id": "TASK002-RECOVERY-SEQ-F001",
+  "disposition": "Accepted exception with owner approval when required",
+  "scope": "Only six recorded extra diagnostic command forms and serialization deviation in existing Task002 attempt; strict runtime verdict remains FAILED. No future relaxation, source/checker/permission/credential change, replay, independent review/CI/merge/release/activation waiver.",
+  "V2_active": false
+}
+
+```
+</details>
+
+<details><summary>APPROVAL-INPUT-READBACK.json</summary>
+
+```json
+{
+  "utc": "2026-11-03T21:02:37.048475+00:00",
+  "verdict": "PASS_OWNER_EXCEPTION_BOUND_EXISTING_ARTIFACTS_AND_FAILURE_UNCHANGED",
+  "decision_sha256": "53533c7348be9d40800a519634b8a410f2bd730e6d8d2cd848c072cbd8a40348",
+  "known_worker_absent": true,
+  "original_raw_failure_records_unchanged": true,
+  "strict_guard_source_unchanged": true,
+  "snapshot_manifest_unchanged": true,
+  "full_file_count": 5466,
+  "actual_final_fixture": {
+    "status": "PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY",
+    "phase": 2,
+    "identity": {
+      "task_id": "002",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+      "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "specification_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+      "ownership_epoch": 1,
+      "assignment_revision": 2
+    },
+    "files": {
+      "CHECKPOINT.json": {
+        "sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+        "bytes": 890,
+        "mode": 420
+      },
+      "INPUT.txt": {
+        "sha256": "9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193",
+        "bytes": 74,
+        "mode": 420
+      },
+      "RESULT.txt": {
+        "sha256": "c4e072da2d7de5e125932f0b687f1039621c96f64d2403eccbdfc0b7add4973f",
+        "bytes": 50,
+        "mode": 420
+      },
+      "payload.bin": {
+        "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+        "bytes": 256,
+        "mode": 420
+      },
+      "COMPLETION.md": {
+        "sha256": "3de5573753ee6b84147ea9cb861dba0465bd12442c7507376e25510e0ddf158c",
+        "bytes": 3231,
+        "mode": 420
+      }
+    },
+    "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+    "process_interruption_verified": false,
+    "fresh_session_verified": false,
+    "handoff_or_CONTROL_acceptance": false,
+    "task_admitted": false,
+    "V2_active": false
+  },
+  "actual_inbox_rows": 1,
+  "source_indexes_unchanged": true,
+  "worker_replayed": false,
+  "V2_active": false
+}
+
+```
+</details>
+
+<details><summary>CONTROL-STRUCTURED-COMPONENT-REVIEW.json</summary>
+
+```json
+{
+  "version": 1,
+  "task_id": "002",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+  "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "handoff_sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018",
+  "risk": "LOW",
+  "risk_rationale": "Synthetic five-file recovery fixture only. Separate process/security support HIGH reviewed independently; no product/runtime/financial feature",
+  "ownership_epoch": 1,
+  "assignment_revision": 2,
+  "control_reviewer": "Native CONTROL actual adjudication cf453afb35056a33... plus temporary migration operator closure of explicit owner condition and actual intake/dedup receipts",
+  "deterministic_evidence": [
+    "Independent5466file capture/reconstruction byte/mode/task/evidence equality",
+    "Actual input verification before fixture writes, exact final checks and protected handoff3c2b886e...",
+    "Actual repeated inbox submission produces same receipt and one row",
+    "Original failure/guard/worker records and external checkpoint unchanged"
+  ],
+  "specialists": [
+    {
+      "independent": true,
+      "specialty": "security-financial",
+      "evidence": "evidence/task002-fresh-recovery-reconciliation-20261103/SECURITY-ACTUAL-RECOVERY-ADJUDICATION.txt SHA2567a8a286c12297e2130c445023ab76f6cf404431215c69b69a9ad7fb706d17316"
+    }
+  ],
+  "human_approval": "evidence/task002-owner-exception-integration-20261103/OWNER-APPROVED-TASK002-EXCEPTION.json",
+  "findings": [
+    {
+      "id": "TASK002-RECOVERY-SEQ-F001",
+      "file": "scripts/bark_native_recovery.py",
+      "code": "recovery_sequence; preserved public projection rows31,37,39,53,58,68",
+      "description": "Six extra diagnostic request forms violate exact command/serialization qualification; original strict guard correctly FAILED",
+      "evidence": "evidence/task002-fresh-recovery-reconciliation-20261103/INDEPENDENT-SEQUENCE-AUDIT.txt; native CONTROL/security adjudication and actual raw failure preserved",
+      "frequency": 10,
+      "severity": 4,
+      "score": 40,
+      "confidence": "high, strict replay and complete public command/results independently checked",
+      "mandatory_invariant": true,
+      "critical": false,
+      "disposition": "Accepted exception with owner approval when required",
+      "decision": "Owner explicitly approved this Task002-only exception. Credit finite recovery evidence; preserve original strict FAILED result, no future relaxation or other gate waiver",
+      "fingerprint": "task002-recovery-six-extra-command-forms-687d618fb639",
+      "owner_approval": "evidence/task002-owner-exception-integration-20261103/OWNER-APPROVED-TASK002-EXCEPTION.json SHA256 53533c7348be9d40800a519634b8a410f2bd730e6d8d2cd848c072cbd8a40348",
+      "history": [
+        {
+          "status": "Fix required before integration",
+          "source": "prior native CONTROL cf453afb... mandatory qualification condition, exception not approved"
+        },
+        {
+          "status": "Accepted exception with owner approval when required",
+          "new_evidence": "Actual owner question answer Approve this Task002-only exception; exact projection/manifest/scope verified",
+          "source": "evidence/task002-owner-exception-integration-20261103/OWNER-APPROVED-TASK002-EXCEPTION.json"
+        }
+      ]
+    },
+    {
+      "id": "TASK002-RECOVERY-EVIDENCE-F002",
+      "file": "qualification/native-sonnet-recovery/COMPLETION.md",
+      "code": "Original worker exception/test reporting",
+      "description": "Worker evidence omits the complete diagnostic deviation history",
+      "evidence": "Original EVIDENCE/COMPLETION preserved plus full public native tool projection",
+      "frequency": 10,
+      "severity": 2,
+      "score": 20,
+      "confidence": "high, exact public record and worker bytes compared",
+      "mandatory_invariant": true,
+      "critical": false,
+      "disposition": "Fix accepted and verified",
+      "decision": "Additive CONTROL audit and complete six-command supplement supply full history; original worker evidence unchanged, no replay",
+      "fingerprint": "task002-recovery-incomplete-diagnostic-reporting-3c2b886e",
+      "verification_evidence": "evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-COMPLETE-DEVIATION-SUPPLEMENT.json; native CONTROL cf453... and SECURITY7a8a... accepted this additive correction"
+    },
+    {
+      "id": "TASK002-F001",
+      "file": "scripts/bark_recovery_fixture.py",
+      "code": "Trusted caller phase bool/float equality",
+      "description": "Previously recorded harmless fixture caller type edge case",
+      "evidence": "evidence/TASK002-FIXTURE-FINDING-20261102.json",
+      "frequency": 2,
+      "severity": 1,
+      "score": 2,
+      "confidence": "previously independently adjudicated, no new evidence to reopen",
+      "mandatory_invariant": false,
+      "critical": false,
+      "disposition": "Deferred to backlog",
+      "decision": "Preserve existing noncritical deferral and exact scope; no helper rewrite",
+      "fingerprint": "task002-fixture-trusted-phase-bool-float-existing",
+      "backlog_reference": "https://github.com/cffbarkman-oss/BLOOM/issues/17; existing TASK002-F001 preserved finding"
+    }
+  ],
+  "prior_native_nonschema_review_sha256": "cf453afb35056a33cf1399a6b8e39aa49c8bd942298b23f145a458dda278ca52",
+  "artifact_component_accepted": true,
+  "strict_runtime_verdict": "FAILED_UNCHANGED",
+  "qualified_component_credit": "ACCEPTED_WITH_EXPLICIT_TASK002_ONLY_OWNER_EXCEPTION",
+  "integration_accepted": false,
+  "full_task_merged_verified": false,
+  "V2_active": false
+}
+
+```
+</details>
+
+<details><summary>CONTROL-TASK002-COMPONENT-ACCEPTANCE.json</summary>
+
+```json
+{
+  "utc": "2026-11-03T21:05:08.056317+00:00",
+  "verdict": "ACCEPT_TASK002_FINITE_COMPONENT_WITH_OWNER_EXCEPTION_INTEGRATION_PENDING",
+  "review_sha256": "8134ebf0924a8d3531d2298bc495c1673a10f6988482b65bd2ccd0afe5f3a38c",
+  "owner_approval_sha256": "53533c7348be9d40800a519634b8a410f2bd730e6d8d2cd848c072cbd8a40348",
+  "handoff_sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018",
+  "component_accepted": true,
+  "strict_runtime_result": "FAILED_UNCHANGED",
+  "all_findings_adjudicated": true,
+  "future_checks_permissions_CI_human_merge_activation_unchanged": true,
+  "new_worker_or_replay": false,
+  "integration_accepted": false,
+  "merged_verified": false,
+  "V2_active": false
+}
+
+```
+</details>
+
+<!-- bark-operation: task002-owner-approved-exception-component-acceptance-20261103 -->

@@ -1,0 +1,70 @@
+{
+  "repo": "tradingview/lightweight-charts",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "c9ec1cec25583a0200f3c85ad9019d19c1d65f97",
+  "truncated": false,
+  "files": 2613,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 11347,
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823",
+      "url": "https://github.com/tradingview/lightweight-charts/blob/c9ec1cec25583a0200f3c85ad9019d19c1d65f97/LICENSE"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 101,
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e",
+      "url": "https://github.com/tradingview/lightweight-charts/blob/c9ec1cec25583a0200f3c85ad9019d19c1d65f97/NOTICE"
+    },
+    {
+      "path": "indicator-examples/src/helpers/assertions.ts",
+      "bytes": 924,
+      "sha256": "9713a189c695eea7bcef35df68c760a1d6daef07d5025d60fe40e5a951c8ced0",
+      "url": "https://github.com/tradingview/lightweight-charts/blob/c9ec1cec25583a0200f3c85ad9019d19c1d65f97/indicator-examples/src/helpers/assertions.ts"
+    },
+    {
+      "path": "indicator-examples/src/helpers/closest-index.ts",
+      "bytes": 1138,
+      "sha256": "c739c5de3693aa76b4483e99170ecd1a6e1a59844993520e12f76aaf400d0226",
+      "url": "https://github.com/tradingview/lightweight-charts/blob/c9ec1cec25583a0200f3c85ad9019d19c1d65f97/indicator-examples/src/helpers/closest-index.ts"
+    },
+    {
+      "path": "indicator-examples/src/helpers/merge.ts",
+      "bytes": 828,
+      "sha256": "ea649e98597cdf54e12cd201333c93c624459c6ad3fb6e3e96d0a9133d72bc9e",
+      "url": "https://github.com/tradingview/lightweight-charts/blob/c9ec1cec25583a0200f3c85ad9019d19c1d65f97/indicator-examples/src/helpers/merge.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 7126,
+      "sha256": "e82c7647e17ade84847b37c4303b65018e02f00e72b9f58fa11357d3f5183932",
+      "url": "https://github.com/tradingview/lightweight-charts/blob/c9ec1cec25583a0200f3c85ad9019d19c1d65f97/package.json"
+    },
+    {
+      "path": "packages/lwc-plugin-accessibility/tests/type-checks/api.ts",
+      "bytes": 1983,
+      "sha256": "425a42bcf992a14d76929f4b32f2b22a915da1a2eac03d99bd2cf0472702bac8",
+      "url": "https://github.com/tradingview/lightweight-charts/blob/c9ec1cec25583a0200f3c85ad9019d19c1d65f97/packages/lwc-plugin-accessibility/tests/type-checks/api.ts"
+    },
+    {
+      "path": "packages/lwc-plugin-accessibility/tests/unit/annotations.spec.ts",
+      "bytes": 2207,
+      "sha256": "846e2990e0b6ef0f202a73306827e565edb4ce53217056d64f493fe5b3527adb",
+      "url": "https://github.com/tradingview/lightweight-charts/blob/c9ec1cec25583a0200f3c85ad9019d19c1d65f97/packages/lwc-plugin-accessibility/tests/unit/annotations.spec.ts"
+    },
+    {
+      "path": "src/model/bar.ts",
+      "bytes": 680,
+      "sha256": "2b48a99a7900e8c6cff13246d13db10a64be8927355534614e55b34707749bc2",
+      "url": "https://github.com/tradingview/lightweight-charts/blob/c9ec1cec25583a0200f3c85ad9019d19c1d65f97/src/model/bar.ts"
+    },
+    {
+      "path": "src/model/grid.ts",
+      "bytes": 961,
+      "sha256": "ffb54e916c62a375282f31d061446d6c35b3311cdb20421723bcfed69ac7481d",
+      "url": "https://github.com/tradingview/lightweight-charts/blob/c9ec1cec25583a0200f3c85ad9019d19c1d65f97/src/model/grid.ts"
+    }
+  ]
+}

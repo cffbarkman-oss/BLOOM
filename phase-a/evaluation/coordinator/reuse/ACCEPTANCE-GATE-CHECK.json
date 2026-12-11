@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "tasks": [
+    {
+      "id": "A02-EVAL",
+      "state": "in_progress",
+      "reuse_record_sha256": "385aa483a3eabd56a00b4023e657081395e2aef9a3eb5a387a2ec9da79e0f5e5",
+      "acceptance": "review+evidence required before accepted"
+    },
+    {
+      "id": "ROUTING",
+      "state": "in_progress",
+      "reuse_record_sha256": "5b451a4a53c7335bfd5ff08a0c1cc2cba19057a33bddd59ee572b665ee634bf4",
+      "acceptance": "review+evidence required before accepted"
+    },
+    {
+      "id": "UI-WORKSPACE-STUDY",
+      "state": "checkpointed_pending_review",
+      "reuse_record_sha256": "ad0a30f4e101c81c65f5ce6b8d552b4d59a3fa382bd066ab4d2756afe46d8be2",
+      "acceptance": "review+evidence required before accepted"
+    },
+    {
+      "id": "LP-A01",
+      "state": "in_progress",
+      "reuse_record_sha256": "d93db238eef58fc8760509ed6647f08b9d30442ce5d088d6175f91aa305c34f4",
+      "acceptance": "review+evidence required before accepted"
+    }
+  ],
+  "limits": "Checks registered task receipts and source/evidence integrity. Cannot classify all possible code or prevent direct tool calls; coordinator and independent review enforce semantic scope."
+}

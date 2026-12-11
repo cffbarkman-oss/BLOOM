@@ -1,0 +1,19 @@
+{
+  "packet": "PS08",
+  "received_utc": "2026-10-26T13:38:56Z",
+  "preserved_utc": "2026-10-26T13:40:35.970538+00:00",
+  "source_path": "docs/bark/workstreams/2026-10-26-ps04/received/PS08.txt",
+  "source_sha256": "23086f8b863484fd30cc25b919ae4c7d99db86ae52e7010f49247857f34a4cbe",
+  "expected_sender_hash": null,
+  "task": "PS04-P05",
+  "disposition": "ADMITTED: pure adjacent versioned workspace codec and explicit in-memory V1 compatibility; no V1 runtime integration",
+  "base": "a3e7174d60cd0f8d7ccbe08f3df6867df4b286df",
+  "equivalent_helper_search": "No accepted V2/desktop-count/conversion helper found in chart-study; existing device-workspace.mjs strict a/b-only validator inspected. P04 identified compatibility prerequisite.",
+  "ownership": "Existing author overnight_journal and independent reviewer idle; no active file lease; new exclusive codec files and p04/ps08 docs",
+  "actual_prior_product_seconds": 10885.86506,
+  "prior_reserved_closure_seconds": 30,
+  "residual_after_reserve_seconds": 3484.13494,
+  "batch_ceiling_seconds": 3000,
+  "cap_reset_or_transfer": false,
+  "financial_or_runtime_pane_activation": false
+}

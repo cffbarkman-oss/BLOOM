@@ -1,0 +1,49 @@
+{
+  "closure_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/PRIOR-RUN-CLOSURE.json",
+  "sha256": "0c82587d1a6b63b8decaadecf730fdba2a903a913b408e0c2e79d1fa17d1e01a",
+  "external_pin_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+  "external_pin_source_sha256": "22e5ed37ebc3eac5f476f9f236fa1e1389fccf5044d54a2629683b5c72268fa2",
+  "source_current_state_diff": "Only additive current_facts.integration_prior_run_readable_closure; candidate source unchanged",
+  "closure": {
+    "copied_utc": "2026-11-01T20:49:42.657125+00:00",
+    "operator": "Temporary owner-authorized migration operator; metadata-only readable closure copy",
+    "source_records": {
+      "STARTED.json": {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/pilot-dispatch/001/control-integration-master-20261101/STARTED.json",
+        "source_sha256": "a92b7a1d7b675010e3218959d801acbc9d8979007ab354116d470e43b4d19339",
+        "record": {
+          "utc": "2026-11-01T20:32:57.030830+00:00",
+          "task": "001",
+          "purpose": "FINITE_NATIVE_CONTROL_INDEPENDENT_INTAKE_REVIEW",
+          "manifest_sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+          "profile_sha256": "84b28d365dcae39af173f8486edbdc48a92b0e08cb57352bf158a754b28a4f9a",
+          "request_sha256": "795cf10d6fc5f47316e0f2d8251053b70b6e0af2149c0fb8f9a3095de8e049d2",
+          "global_authority_transfer": false
+        }
+      },
+      "PROCESS.json": {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/pilot-dispatch/001/control-integration-master-20261101/PROCESS.json",
+        "source_sha256": "a930e3941c18b9ccdb4fb12fdf33e9f20b151dd43aaf9df507ad692b880e3cfd",
+        "record": {
+          "pid": 60976,
+          "utc": "2026-11-01T20:32:57.037649+00:00"
+        }
+      },
+      "EXIT.json": {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/pilot-dispatch/001/control-integration-master-20261101/EXIT.json",
+        "source_sha256": "d00d5010a0722de515d09f2a942e00ebab6db6a71a02535f2582a4c956991632",
+        "record": {
+          "utc": "2026-11-01T20:41:48.026259+00:00",
+          "process_exit": 0,
+          "implementation_acceptance": "NOT_INFERRED_FROM_EXIT",
+          "V2_active": false
+        }
+      }
+    },
+    "no_credential_contents": true,
+    "permission_profile_unchanged": true,
+    "originals_preserved": true
+  },
+  "original_pid60976_liveness": false,
+  "liveness_probe": "os.kill(pid,0), no signal delivered"
+}

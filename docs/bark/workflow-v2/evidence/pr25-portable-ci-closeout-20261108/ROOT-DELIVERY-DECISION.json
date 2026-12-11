@@ -1,0 +1,29 @@
+{
+  "schema": "BARK_FIXED_EXISTING_APP_KEY_DELIVERY_DECISION_V1",
+  "operation_id": "pr25-portable-ci-closeout-20261108",
+  "status": "APPROVE_REVIEWED_DELIVERY_SUBJECT_TO_FINAL_ACCEPTED_BUNDLE_AND_PROTECTED_GATE",
+  "source_sha256": "1b931e16974c79b08745ab8e332bf9cae3d19b845dce779fa175ab1f882e4abd",
+  "source_manifest_sha256": "fa699940b685e2546ac2fa192669b969a31f8aef6ed83044ee69ea47adc0fbb2",
+  "owner_directive_sha256": "5faf6f469fe8751a76ebf70ea2098878697ca1786cc45e070311ae2bf0249f1e",
+  "authority_assessment_sha256": "ab533d5fd206888883ada268d33ea27759650801667c74a284c85378ea53e882",
+  "technical_review_sha256": "e3491ce6702da5da5fa01c40450ef2bcdb21b568b08806a6b559e48959f5b242",
+  "security_review_sha256": "b87fb10d28eaa62b37865f91813929e1e6528efdbd763e25786ffbf309096b5a",
+  "authorization_interpretation": "The owner's later direct request to perform remaining migration publication internally/on this Mac authorizes this reviewed trusted program to consume the retained original existing CONTROL App key for this one accepted draft. This is an alternative credential-delivery interface for this operation only. It supersedes the earlier private-passphrase-in-owner-Terminal requirement solely for this interface. The owner did not explicitly name the retained PEM; no such statement is inferred.",
+  "permitted_effects": [
+    "One fixed existing App authentication/read qualification, with exact imported public-key fingerprint match",
+    "After successful qualification and final bundle acceptance, one fixed draft publication through the unchanged qualified typed publisher"
+  ],
+  "constraints": [
+    "No generic key read or disclosure to tools, chat, models, logs, argv, environment, new files or workers",
+    "No new credential, grant, account, installation, broker or access expansion",
+    "No arbitrary operation, repository, ref update, merge, review, release or activation",
+    "Human GitHub approval remains human; implementor dispatch remains manual",
+    "No automatic retry after consumed intent or uncertain effects; preserve original journals",
+    "No claim of universal memory erasure or protection against a compromised same-user host"
+  ],
+  "actual_key_contents_read_at_this_decision": false,
+  "actual_public_fingerprint_verified_at_this_decision": false,
+  "actual_authentication_at_this_decision": false,
+  "actual_publication_at_this_decision": false,
+  "V2_active": false
+}

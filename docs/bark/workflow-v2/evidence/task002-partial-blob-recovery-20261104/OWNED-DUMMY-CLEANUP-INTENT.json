@@ -1,0 +1,22 @@
+{
+  "scope": "Cleanup only owned temporary non-AI unit-test group after restricted ps PermissionError; no real model/product worker",
+  "pid": 79303,
+  "creation_identity": "79303     1 79303 Wed Nov  4 15:48:14 2026     /Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 -B /private/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/tmp1jrpla48/work/synthetic-native.py",
+  "members": [
+    {
+      "pid": 79303,
+      "ppid": 1,
+      "pgid": 79303,
+      "command": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 -B /private/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/tmp1jrpla48/work/synthetic-native.py"
+    },
+    {
+      "pid": 79304,
+      "ppid": 79303,
+      "pgid": 79303,
+      "command": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 -B /private/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/tmp1jrpla48/work/migration/scripts/bark_native_recovery_gate.py --operation task-002-native-recovery-20261103-phase1 --nonce aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "signal": "SIGINT",
+  "group_guard": "Exact PID/start/PGID and unique temp-workspace command matches",
+  "V2_active": false
+}

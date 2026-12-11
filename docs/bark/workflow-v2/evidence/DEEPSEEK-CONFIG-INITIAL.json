@@ -1,0 +1,10 @@
+{
+  "requested_provider": "deepseek",
+  "requested_model": "deepseek-flash / DeepSeek-V4.1-Flash-1017",
+  "isolated_home": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/prepared-working-2-home",
+  "credential_present": false,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "Error loading config.toml:\n/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/prepared-working-2-home/config.toml:8:1: unknown configuration field `preferred_auth_method`\n  |\n8 | preferred_auth_method = \"apikey\"\n  | ^^^^^^^^^^^^^^^^^^^^^\n",
+  "meaning": "Offline/no-key configuration probe only; no authenticated DeepSeek capability or billing claim."
+}

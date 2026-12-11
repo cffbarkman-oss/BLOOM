@@ -1,0 +1,3207 @@
+{
+  "version": 1,
+  "observed_utc": "2026-11-04T14:40:10.559028+00:00",
+  "original_operation_id": "task-002-network-recovery-20261104",
+  "original_request_sha256": "00c8df0e2683479c626d13ad2c04e987275c73bcef7183a3554fca6b622853ef",
+  "original_marker_sha256": "796502cb3b89fe56b18454ca71cf4f19d16406cfe844fa61b4effdefc620130b",
+  "original_journals": [
+    {
+      "name": "task-002-network-recovery-20261104.0001.json",
+      "sha256": "7315f6c4eea2daead108115846c944643fe3764a85776d4bd10d5267d4237e17",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/CURRENT-READINESS-2026-10-29.txt",
+      "sha": "72bef51949fb298263969de3c2c6c6ab9a331c47",
+      "utc": "2026-11-04T14:06:46.663855+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0002.json",
+      "sha256": "ecca2803cbfc4583a72b59d674cdd10f963da34abee3358f0c87464592d35d2b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/CURRENT-STATE.json",
+      "sha": "81c262bfca2319792c74546f3afd77a262730c50",
+      "utc": "2026-11-04T14:06:47.908127+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0003.json",
+      "sha256": "6378df927a8e24f2822331c94e12dde032c1b3a53d0c47df210f87ad0a36c60a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json",
+      "sha": "2adf13e18b6a1c9273d76eae6eed29999439679d",
+      "utc": "2026-11-04T14:06:50.887540+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0004.json",
+      "sha256": "bc54dc043fbd1f63497e3c340cb4b5fa33967175bc5faf9d6e81977a5dff6850",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/KNOWLEDGE.md",
+      "sha": "213dc7b8b2399b9251b6f5b520c531536e594382",
+      "utc": "2026-11-04T14:06:53.102516+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0005.json",
+      "sha256": "2b6b56115f058c1c3f47b3941ff6a854b4cbc066487d8ef9ed230cc12618c87e",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/MIGRATION-LEDGER.json",
+      "sha": "fc56039a0637fe43c2d4f1ec347f40d271ed2a17",
+      "utc": "2026-11-04T14:06:54.466266+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0006.json",
+      "sha256": "df01b860e71b69b965adfcf66e260a035447bd23e6e1534bc864a5891d0f4aa4",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/SCORECARD.json",
+      "sha": "87d1a9a3d86bd438af38f6d9b2783dc466928357",
+      "utc": "2026-11-04T14:06:55.508416+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0007.json",
+      "sha256": "e326dff708d1084eb85b0b2b0e044a77c2a6ec0fcc11709a06e9bfb6da49d6a9",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/TASK002-FIXTURE-FINDING-20261102.json",
+      "sha": "f9c464820f1ef038f61940f26381febcd538b90a",
+      "utc": "2026-11-04T14:06:56.529792+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0008.json",
+      "sha256": "a6be56e91bfb4d4952b3fcd212c277284504a061dc8812ce3bf1aba0c2f4eed8",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/TASK002-READONLY-CONTEXT-QUALIFICATION-20261102.json",
+      "sha": "e4ef3f6128fe2fdb53e7da8658dc6df85fb316e4",
+      "utc": "2026-11-04T14:06:57.692728+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0009.json",
+      "sha256": "da946b3cf161aaf1bb81da0c74654048019311bfe137ed0d4d65a405e5c09b58",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/ALL-RUNS.json",
+      "sha": "5b58f8e0e7349ebdd0f331fe3cc31cdf643dba8f",
+      "utc": "2026-11-04T14:06:59.112178+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0010.json",
+      "sha256": "3c38554461b4915332b9db24da21886896c05aecc0b43c2a586c5f6c4cd706a0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/BEFORE-CI-CHECKOUT-QUALIFICATION.json",
+      "sha": "4949d61dc2c3246ce1b5d045abc983dfd37aab31",
+      "utc": "2026-11-04T14:07:00.251164+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0011.json",
+      "sha256": "ad96fa28148ce51d0ab161df3a9c78042f2122ef73be6a70e374d91409da31ed",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/BOARD-COLUMN-READBACK.txt",
+      "sha": "160527a65bf3ca77e6e283ddf34d4c38101aefb2",
+      "utc": "2026-11-04T14:07:01.217358+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0012.json",
+      "sha256": "2d24b7982edfd1257013b578b259fdff9c0dc64ad91905481549d46a4113436b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/BOARD-READBACK.txt",
+      "sha": "2c96ddd65808c4c1cfa12634a8b83d4f3d474266",
+      "utc": "2026-11-04T14:07:02.187107+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0013.json",
+      "sha256": "b963e3560e8aab06fb49e6af48c28789591fd7b08ea8801e61568bbe0ea9c804",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/CHECKS.json",
+      "sha": "9dc791518e5a39713fc315925ebbfd4f1b1ae4aa",
+      "utc": "2026-11-04T14:07:03.367207+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0014.json",
+      "sha256": "ff3e4c1550500ba16320f23dea4adf67a5fc2751b4e780d5361e8ae2605b0eb1",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/CLOSURE-PUBLICATION-BUNDLE.json",
+      "sha": "e0561173ee19b4da17775b400504d986bbaff7d4",
+      "utc": "2026-11-04T14:07:04.414339+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0015.json",
+      "sha256": "652afae75bbcb752a642762dcb4f3332ee2469515888b05fe95935ebeed086a4",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/COMMIT.json",
+      "sha": "7105f55eb0c8b989aff288ebe5c1a07536c66781",
+      "utc": "2026-11-04T14:07:06.492804+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0016.json",
+      "sha256": "11643a08484d9b63f6b155f43715067760305c46080b3d2c9afaff15acdc91b2",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/FINAL-READBACK-SUMMARY.json",
+      "sha": "4dd3e0f7e194665af3df9669cd62c8bbfa87a7db",
+      "utc": "2026-11-04T14:07:07.632341+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0017.json",
+      "sha256": "6513362f13a0b103fa3cf8357a989a8ebc49c47c26c12862956f12ef0b72471a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/FINITE-MEASUREMENTS.json",
+      "sha": "857bb6e228d1629d8bd328dd362149eee0ace65f",
+      "utc": "2026-11-04T14:07:08.584956+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0018.json",
+      "sha256": "fb78c2f594587eab1b1dd1f867622c1b89da5afaee2a27e5109dafe114c8d2a1",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/INDEPENDENT-REVIEW.txt",
+      "sha": "aad772109da5f5826957425f60ca9af340c37f5f",
+      "utc": "2026-11-04T14:07:09.663998+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0019.json",
+      "sha256": "e547387bb931e76e4724dcd7355c38be7b63387931e517f7838e03cd5952279a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/ISSUE16-FINAL-READBACK.json",
+      "sha": "7924c78fdf7f9762a2b33bd5578efb6f3ce42741",
+      "utc": "2026-11-04T14:07:10.926199+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0020.json",
+      "sha256": "3da2c9635ef7f2a14ad0c6efd91b19ffbc7f7dda7d1ca4d9d1e42f4b395df463",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/ISSUE16-READBACK.json",
+      "sha": "e32db1e70ea717f4efd4fccce7792cc59e796b40",
+      "utc": "2026-11-04T14:07:12.146091+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0021.json",
+      "sha256": "cecd1402501487a300a760f19b78d09ac1737a6ec0ed09d95911c20e39d5fef4",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/JOB-125521048767.log",
+      "sha": "6294ec815c4a27b9c0221c0ab61ce4bcb2d851b7",
+      "utc": "2026-11-04T14:07:13.486806+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0022.json",
+      "sha256": "a283cd704d4c249818ab729da89ec3dc2c0bd75eeac979f1f4df05d9b554ffbd",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/JOB-125521048902.log",
+      "sha": "055fb8d8a749bb6fa465820ea4276eae620738c7",
+      "utc": "2026-11-04T14:07:14.914664+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0023.json",
+      "sha256": "35d63aa307800203d00b1d2816fd00ed89275d8040d1bdb69803e5369aad29d0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/JOB-125521092784.log",
+      "sha": "03c03922b31766cc65bca3ec70cdf558d1261a73",
+      "utc": "2026-11-04T14:07:16.234871+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0024.json",
+      "sha256": "1912e707127400b9292b4655fc60a346e5eddcf91f716a390cc6ac300879cdf3",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/JOB-125521093384.log",
+      "sha": "b778a1c29283a18e77a26e91e3a5b4254307ce47",
+      "utc": "2026-11-04T14:07:17.642703+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0025.json",
+      "sha256": "31dc44e32381ea6690f8e8f1188c7a14bdac3deeb65afa7b42e8197ccf84828b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/MAIN-REF.json",
+      "sha": "2e13084b36f37e34542b7307437118bbcf5a4165",
+      "utc": "2026-11-04T14:07:18.993249+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0026.json",
+      "sha256": "f21222e601f06b12b265f9ca79ec6aa9b82241a73379a0790da5553d23ee5481",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/ORIGINAL-ADMITTED.json",
+      "sha": "5f5c12c28626f543db368ab069ee3a69cee5021b",
+      "utc": "2026-11-04T14:07:20.199305+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0027.json",
+      "sha256": "526a0c2925eaa8067d86b1b5b41e2903144cb19aed6e71e7aeb984265b6e1332",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/ORIGINAL-FAILURE.json",
+      "sha": "6062caee9e45685230692482e71b51781b7f5cbb",
+      "utc": "2026-11-04T14:07:21.162044+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0028.json",
+      "sha256": "498cdf795df95c23ae5887096e7937ee569f270e1be44184c6f8418c539c40a5",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/ORIGINAL-PUT-RESULT.json",
+      "sha": "a0f0904a9e732150b86393c02946fff167da511a",
+      "utc": "2026-11-04T14:07:22.032933+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0029.json",
+      "sha256": "e33e824b9e4308eadf697490e575acd52c9dbea181462ac372925abed8e96a33",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/ORIGINAL-STARTED.json",
+      "sha": "45529ed18a006ab8680792edd66d6624d4dc526a",
+      "utc": "2026-11-04T14:07:23.176901+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0030.json",
+      "sha256": "ca0d316b8f906bf32bdb50bc92c7c48cce6843176282d77612de4b341eb471df",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/PR-JOBS-0.json",
+      "sha": "0dbdce62dccd91f3db9efa4724fd4f1bcf860c65",
+      "utc": "2026-11-04T14:07:24.081257+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0031.json",
+      "sha256": "64b17b5dc9a2628943c630356221993cf67cd6d5726a3356b6f78d5de30bb068",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/PR-JOBS-1.json",
+      "sha": "7798cf5358205d78b7f387325bbd984b6a750076",
+      "utc": "2026-11-04T14:07:25.086792+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0032.json",
+      "sha256": "794307391fd0566c02f5d8098e07f0e1e2c0b4f989ce7d81e23a47943d8b390f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/PR19.json",
+      "sha": "351a6261c4c8c3915cd5575c7f7f24f31846d110",
+      "utc": "2026-11-04T14:07:26.223844+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0033.json",
+      "sha256": "0438fc3852c7a3bdc59cfef6fc06bc7e17851c6ef73c6b3eb7ecc80daeeba3ec",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/PUSH-JOBS-0.json",
+      "sha": "9b656d0cd2a35e0e55a4eecc811238f1d0ee37ec",
+      "utc": "2026-11-04T14:07:27.459524+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0034.json",
+      "sha256": "d5f457ab2c5d0570f610b5e1f42bc8fd0c95a787353e51d63c33b2980860c5d7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/PUSH-JOBS-1.json",
+      "sha": "8b7447841a64bdb76c6df3de5b3725054889544b",
+      "utc": "2026-11-04T14:07:28.588525+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0035.json",
+      "sha256": "e4c355ba0ed9c16c36d74402f5ed6881ef8a01a794118d1911a654f064b12507",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/PUSH-RUNS.json",
+      "sha": "9cee5d58698ed98fd328c171ec35ad9703b017e9",
+      "utc": "2026-11-04T14:07:29.699880+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0036.json",
+      "sha256": "e6292b1d15ba641a048e3089f0771cf24eed0c046de56c29ccb9ed2da871b754",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/RELATED-PR13.json",
+      "sha": "7fc282026dde60b9cf48f787a04bf696b76acfc1",
+      "utc": "2026-11-04T14:07:30.985448+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0037.json",
+      "sha256": "86bc865c5916671af0934ba3a6583146322a7f269d356f9cc03d425e135fab28",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/RELATED-PR18.json",
+      "sha": "5c58373801afbbef38034b44745e3336afd8d3e6",
+      "utc": "2026-11-04T14:07:32.144006+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0038.json",
+      "sha256": "3185af9d6ef732f33161df3b1c2f815b84fbae953e14f1633c2db4f17a979ffe",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/TARGET-REF.json",
+      "sha": "639f36f998ea16e2dc4aef144b6975b9f668541a",
+      "utc": "2026-11-04T14:07:33.172678+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0039.json",
+      "sha256": "cad2aea805bd2f52c3b3a4eb44dda7dbf7b54d64c6ecbc068cbc00b9ab01bfc6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/TASK001-MERGED-PROPOSED.json",
+      "sha": "765dd47f0ce01e016eef6ceeeb6123ce6875ac3a",
+      "utc": "2026-11-04T14:07:34.200295+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0040.json",
+      "sha256": "7f105516e69d7a8d96f7b618c76ee3ce981764e88ebcbe62e808958d9a0ab154",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/TASK001-MERGED-VERIFIED-RECONCILIATION.json",
+      "sha": "72b5bf0def0a4b598b2f17c93f787cca38cd8208",
+      "utc": "2026-11-04T14:07:35.184238+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0041.json",
+      "sha256": "d98562bc7fa178f2b82a36be6f5b900f396313b2923bcc3484726f3e78418550",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/VERIFIED.json",
+      "sha": "4f5c8bdfb6a37bb11c8a813d17c76ebf3babedd9",
+      "utc": "2026-11-04T14:07:36.164490+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0042.json",
+      "sha256": "3c669275474e20ca9d4c9364f3b9cc3ad9718185572a237cb40e05905fa970ef",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/before-task001-terminal-reconciliation/migration__docs__bark__workflow-v2__CURRENT-READINESS-2026-10-29.txt",
+      "sha": "f17c7f83662e44f4ca32acdcacd44179a81ac08b",
+      "utc": "2026-11-04T14:07:37.209437+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0043.json",
+      "sha256": "32f38ae2eb7dab39dfbe5c096575136969cc1e5c09bc21c0008694a866f1ae7c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/before-task001-terminal-reconciliation/migration__docs__bark__workflow-v2__CURRENT-STATE.json",
+      "sha": "2135ab45fecb4ed0a258fc70abb48b8005869433",
+      "utc": "2026-11-04T14:07:38.623895+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0044.json",
+      "sha256": "f4c5a16bade8b9a2c8aa74ae12b4a04a52535a1343bc8c4b4e49fdbb363bb034",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/before-task001-terminal-reconciliation/migration__docs__bark__workflow-v2__MIGRATION-LEDGER.json",
+      "sha": "490220cf8501eff049a1a5df4b43eeb44165ca5c",
+      "utc": "2026-11-04T14:07:40.023051+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0045.json",
+      "sha256": "541d87f818ef95c664dd1afa87714793011d029062be8c68bb08c08bfc2bfae2",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/before-task001-terminal-reconciliation/migration__docs__bark__workflow-v2__SCORECARD.json",
+      "sha": "54857e47bbfe10abc66ee1c5fb58272057c9be95",
+      "utc": "2026-11-04T14:07:41.100604+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0046.json",
+      "sha256": "20e1c276722799c0f4b7c20d2214dfed464d7e059c798e6b533bf753783fd914",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/before-task001-terminal-reconciliation/migration__docs__bark__workflow-v2__tasks__CURRENT-TASK-EXPORT.json",
+      "sha": "d43bd2d580305c87beb7e59535cf07165f592f6a",
+      "utc": "2026-11-04T14:07:42.209931+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0047.json",
+      "sha256": "236c95362d402af6c71b0f9d61a6fa443657d6e89fe490fab4417da6983537b5",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/before-task001-terminal-reconciliation/migration__docs__bark__workflow-v2__tasks__TASK-001.json",
+      "sha": "2f0ed385f5ce2383ee6edfe1f1df0674078ec57d",
+      "utc": "2026-11-04T14:07:43.366740+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0048.json",
+      "sha256": "0c61c2e4d7c03375064678db0e00ba99f165310a0f7b9122d90c851c45c4d9c3",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-postmerge-20261103/before-task001-terminal-reconciliation/v2-local__control-records__CURRENT-TASK-EXPORT.json",
+      "sha": "d43bd2d580305c87beb7e59535cf07165f592f6a",
+      "utc": "2026-11-04T14:07:44.515956+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0049.json",
+      "sha256": "7de705f675f026915fbf2d67d345ab2fd7db5b27d23d0d2b4f923813bdd97e3b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/CHECK-RUNS.json",
+      "sha": "6200e9a93c2558eae7b3fb1f72ce33ad6358f26c",
+      "utc": "2026-11-04T14:07:45.729271+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0050.json",
+      "sha256": "452b374a7fb3b1736085f2c6ebed5dd2888ed4e4740acb03b2856398f4166d97",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/CHECKS.json",
+      "sha": "3801621578f8af8e548630044348ab327c0372bc",
+      "utc": "2026-11-04T14:07:46.689259+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0051.json",
+      "sha256": "f0996f54c39f69695df22872bb0df7f6d00d4937dac1a3135aae7761e7d3e998",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/COMBINED-HOST-WRITER-OBSERVATIONS-20261102.json",
+      "sha": "c562081871b0f4317f03db4bb5a3a8b62f923a1e",
+      "utc": "2026-11-04T14:07:48.066142+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0052.json",
+      "sha256": "c4f533302f8d7a6c8ca36e25a332b61e4dc0f3f85b68627ac110a043f35f9c51",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/COMMIT-STATUS.json",
+      "sha": "2dc5af86f380a96e52551dfaeb3be08d094c7cfa",
+      "utc": "2026-11-04T14:07:49.300485+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0053.json",
+      "sha256": "527accb5d72c39e8ee728398d4354d67d1d83c0a34af935062332ebf2a75ac55",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/COMMIT.json",
+      "sha": "11a02058ec7a301922d7b353dd126bb448cdd43a",
+      "utc": "2026-11-04T14:07:50.866634+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0054.json",
+      "sha256": "31c90465d6019d5901d6f34b3ee37bb2e183643d16643c11ad910d88202fd091",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/COMPLETE-MERGE-QUALIFICATION-20261102.json",
+      "sha": "9d5d53d54237a7b87d381516db6ea4f851f0d29c",
+      "utc": "2026-11-04T14:07:52.172535+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0055.json",
+      "sha256": "5a7056138e505ee90b17c1ba93ffb7a824f099e7476b96d25e2d40fc10aa7923",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/CURRENT-BASE.json",
+      "sha": "e2a38d58ce0dac08a46472d3b6e649f9104f6cb5",
+      "utc": "2026-11-04T14:07:53.224872+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0056.json",
+      "sha256": "c4c1719baa1377801678ceec0a88095a055bb268e2bdefee09998e5c92447ea0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/GITHUB-CURRENT-WRITE-ROUTES-20261102.json",
+      "sha": "649884100177e953fe2c8f2fa3b52559296e6e3e",
+      "utc": "2026-11-04T14:07:54.206755+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0057.json",
+      "sha256": "c41eddf5ede5088ca35732d4e2660c26dc41c8159616ed2f2d7f846ffbeb0af5",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/HEAD-GIT-COMMIT.json",
+      "sha": "163b377453680b609995ac87b1e0638498399d8f",
+      "utc": "2026-11-04T14:07:55.143224+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0058.json",
+      "sha256": "572742e565a794c1d266b11407547b6ff48b77b09d06ad441063b4ad455fe39f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/HUMAN-APPROVAL.json",
+      "sha": "a8d63801f66e5cb7201ba3827bf22dd8d9ff1e84",
+      "utc": "2026-11-04T14:07:56.189928+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0059.json",
+      "sha256": "b52bc6e2480c99e1e9d604ccbd9df79382676b7086bc781d0fc29fa4328da4a1",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/ISSUE14-READBACK.json",
+      "sha": "3a9f61d58d4211b955c64f4c4e3f129918057c09",
+      "utc": "2026-11-04T14:07:57.558331+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0060.json",
+      "sha256": "bd025cc49113f18236be0f2e7f004b4724070fd4963a6c8708cab5e843cf9a4c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/ISSUE16-READBACK.json",
+      "sha": "baa73fc53e92173c127c06165ffdccce8a05c96f",
+      "utc": "2026-11-04T14:07:58.793252+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0061.json",
+      "sha256": "83cce5f3ba70f060ed7ff25f96ad5ed9d591a8593145e88974894ebc922a1436",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/JOB-125329837103.log",
+      "sha": "f4d51c781b64efc2230fa87fca7a7f29377b3eac",
+      "utc": "2026-11-04T14:08:00.008600+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0062.json",
+      "sha256": "af4749792218e1f25828a0b04578150facc2b18395ef889289185cf3c0cae970",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/JOB-125329837534.log",
+      "sha": "a44c102a01cdab1e388e02ac3c680c236de26fb9",
+      "utc": "2026-11-04T14:08:01.694579+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0063.json",
+      "sha256": "fa1acb2c5df66a62ba4191861d1dd6129435be073868ba7e3d48742cc5087173",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/JOB-125329871608.log",
+      "sha": "4c68ad7e396b28f99d63d31ae6d0c9d7d95202da",
+      "utc": "2026-11-04T14:08:02.946835+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0064.json",
+      "sha256": "b2dc5541b3accdfd17359bedec8c14451ea9bed297263e25b0865159ce03b308",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/JOB-125329872094.log",
+      "sha": "06ca9909c766c2fb5c7484ac38893f79cf8a2531",
+      "utc": "2026-11-04T14:08:04.134178+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0065.json",
+      "sha256": "a9d424d9c0842dbbb07c2f7738c202515df09ec372eda3ad6dc6ad5a50aeeb7b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/LOCAL-LEGACY-FOLLOWUP-STATUS-20261102.json",
+      "sha": "47a5dff4ef86f7222042010d3c61a7377fb57e72",
+      "utc": "2026-11-04T14:08:05.077838+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0066.json",
+      "sha256": "90aa04daccbf78c62f9b61dd27ce7c26e2d51615f2b1ce6600fd23d530d6aad3",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/LOSSLESS-METADATA-REPAIR-20261102.json",
+      "sha": "f887a99b23465b260bfabeeff18adede56b4cbcd",
+      "utc": "2026-11-04T14:08:06.126506+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0067.json",
+      "sha256": "19a53c9059c8a35b6cf0043b65046ed56528813a09c784020b44f5c27d8b52a6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-FINDING-F001.json",
+      "sha": "95508eeb1318ee965ee4b4bb63ec4dbec81c0314",
+      "utc": "2026-11-04T14:08:07.110256+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0068.json",
+      "sha256": "aa454ef97cb4287dfe09c248b544f396d376e620098203486132d9dd074838c3",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-INTEGRITY-AFTER.json",
+      "sha": "45d19c360d7a2f2a4929d014e78277b8160bd90c",
+      "utc": "2026-11-04T14:08:08.079470+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0069.json",
+      "sha256": "1ea9ed7a0f11120defcab8f55537d7cb5f6def5b17dbc4de2ba731ff39409867",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-INTEGRITY-BEFORE.json",
+      "sha": "d8891a09c7dc7984c1a830e57576700b66612b2e",
+      "utc": "2026-11-04T14:08:08.975857+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0070.json",
+      "sha256": "6bedec003b27ac12ce48880f592f7c55afcc3936f04129e5e0dec7632de1cb97",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-MANIFEST.json",
+      "sha": "ae6627531887a58abf4fa4d0f7b130cf0c4baf20",
+      "utc": "2026-11-04T14:08:10.274807+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0071.json",
+      "sha256": "d94d082257328d7083c94a145a4f50a1d956bbe5671983e1e4b006f9c0833a7a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-PREFLIGHT-STOP-RECONCILIATION-20261102.json",
+      "sha": "7dc486f4383d8e25438d61306beeaed56b3c2864",
+      "utc": "2026-11-04T14:08:11.501295+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0072.json",
+      "sha256": "e02c9cdc5449d664db7469b9cafe7e4af25856ad63cc23b66ee92e4344b3c981",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-QUALIFICATION.json",
+      "sha": "0cee939773078f9b621bbfab8c457896db1267a6",
+      "utc": "2026-11-04T14:08:12.659613+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0073.json",
+      "sha256": "af6ef8ca995607d310de9c1c710b1f5f3735c611b2136f7f4b3b8c24d8cbc49e",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-READY-FOR-OWNER-20261102.json",
+      "sha": "b8355c256002ea900416276154bc049be197bec3",
+      "utc": "2026-11-04T14:08:13.642558+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0074.json",
+      "sha256": "cfd6c9806765ee7a4bc548c79d681cf1341a7edd66d3d4b0dfc7c6ab04f3a3a9",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-SOURCE-ADJUDICATION.json",
+      "sha": "56c183f2ff52c9479823d0436116647dab5cdf84",
+      "utc": "2026-11-04T14:08:14.751982+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0075.json",
+      "sha256": "70d449dbca1b9a73519353dbd286f25960ca0767e6b7e904c712f4dc4d89ca4a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-SPECIALIST-SOURCE-REVIEW.txt",
+      "sha": "0585c51074abf34527cb9bcbe49bb36af754000d",
+      "utc": "2026-11-04T14:08:15.840475+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0076.json",
+      "sha256": "f5de80d13e1d8981fd4ac8c95f7c4e93ccc3e5b353fc4e55e7c7c6549cb39be0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-TEST-RUN.json",
+      "sha": "64c87b95b0e12510995720b2d7f33dfdef907015",
+      "utc": "2026-11-04T14:08:16.869343+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0077.json",
+      "sha256": "55dffa15a6e85478fdb8ae10b8460ff065ce263ccaf2fec239a9150d95cbda71",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/MERGE-focused-tests.stderr",
+      "sha": "d36a9f4782e73edbd0dc3dfd8b9de6c155e745c8",
+      "utc": "2026-11-04T14:08:17.953405+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0078.json",
+      "sha256": "05b2a81eba2dc7f2198647022dff3244c4841ff56e667d0accea334b84d5e971",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/OPEN-PR-MERGE-ROUTES.json",
+      "sha": "86ee70bbeb64b515987fbdd1759c36309b0ae96b",
+      "utc": "2026-11-04T14:08:19.020628+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0079.json",
+      "sha256": "bb266061acf80f31ed430809f904673a684873b30df036fcd72a8aa521ea6230",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/OWNER-READONLY-WRITER-REFRESH-AUTHORIZATION-20261102.json",
+      "sha": "2d5634a910ec0b5bc3b9e32ac05c522b76f9be34",
+      "utc": "2026-11-04T14:08:19.930754+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0080.json",
+      "sha256": "099427e5b7e6846a423cce6e88df3f7baa6d797ed4712ead028eced86bed493c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/PR-RUN.json",
+      "sha": "a5b3267e157a9ae3cfa4df6ad35635097ef569de",
+      "utc": "2026-11-04T14:08:20.947574+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0081.json",
+      "sha256": "ebaa7d520a5cbb72155cb572d7d4c393a260d3966157659c625749afbf7973ae",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/PR19-WRITER-HOLD-PREPARED.json",
+      "sha": "d43d3ed7875de70107eafb952e08839db0035b4c",
+      "utc": "2026-11-04T14:08:22.097847+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0082.json",
+      "sha256": "b062a4e7ee4f288d0f73f19b7cb0d76097770aecdcff9f3015b214112639c9c9",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/PR19.json",
+      "sha": "ed5b4b0b487b9f2f1116bf4e3267e66ff48a57c2",
+      "utc": "2026-11-04T14:08:23.107188+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0083.json",
+      "sha256": "b193c71949f65fd4daec082996f0b3e712b2d03a04bc622c5cc70812a27ec9bb",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/PROTECTED-INSTALLATION-RECEIPT.json",
+      "sha": "479e216460465da5d3248d793b76d0ada6589f38",
+      "utc": "2026-11-04T14:08:24.106792+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0084.json",
+      "sha256": "abd0d2ccc08db2a49afe0e3fd627c11fb69fbc9266053df5d41b41039cec489d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/PUSH-RUN.json",
+      "sha": "6032b56890927d76148b5ef42561d8d259af9560",
+      "utc": "2026-11-04T14:08:25.460301+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0085.json",
+      "sha256": "c7b4dcc7d753e3076c855d49476464e726ee0664f97356ceddbbedcb09efacae",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/SDK-CURRENT-WRITER-OPERATOR-ROUNDED-PREIMAGE-20261102.json",
+      "sha": "bcadc27459ce370d347c6bfab7e99a85769c3053",
+      "utc": "2026-11-04T14:08:26.365188+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0086.json",
+      "sha256": "ae429537ee491c21574116fe1593ba057a9e6c8aaffec5fdd5ed90de48130253",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/SDK-CURRENT-WRITER-ORIGINAL-TOOL-OUTPUT-20261102.json",
+      "sha": "e2b9c61f0bb308360ecd773f40658298ee2ba32e",
+      "utc": "2026-11-04T14:08:27.393566+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0087.json",
+      "sha256": "4782f15cbc63d3081c9fc054c49c80ba90b0644b7f08b838f45c897941fff34a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/SDK-CURRENT-WRITER-PROVENANCE-20261102.json",
+      "sha": "c40d553879b01f342d82476e6d4e78b2dc8b1b48",
+      "utc": "2026-11-04T14:08:28.489026+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0088.json",
+      "sha256": "078e3c8bf636fe807c9d8f835ec3d735285f4d6209d023aa39ae5aacd7f01b26",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/SDK-CURRENT-WRITER-RECEIPT-20261102.json",
+      "sha": "4dabb3866c3eab4e3059dbd4347e2a68abbc14d3",
+      "utc": "2026-11-04T14:08:29.493244+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0089.json",
+      "sha256": "ec9b4665ac26b0cbe1cb55cfef73b2878643b5013bd5461f039107235262df3c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/STATIC-PR-RUN.json",
+      "sha": "28700227476b6a19a84330e55618d835028c74cb",
+      "utc": "2026-11-04T14:08:30.529242+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0090.json",
+      "sha256": "d65e7d6d5845231ef0c3bd1bb49fb4ab2c48efbad7a066458376ab1050bcb637",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/STATIC-PUSH-RUN.json",
+      "sha": "25fde1dba53e9c5c171766ffccc7756dd8b1d33b",
+      "utc": "2026-11-04T14:08:31.909319+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0091.json",
+      "sha256": "ca48a6f208d8c668a7c390a18e1ce2aff88dea48b6e8c7de1e739c5a9ee7def8",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/STATUS-RECONCILIATION.json",
+      "sha": "62148aa802ba01fe63bd7fbe76a64fda8838bf0c",
+      "utc": "2026-11-04T14:08:32.993649+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0092.json",
+      "sha256": "21b040ea2838fa5d4c7abcc16282678c63d5f64de6876547ed4109e45980f7f1",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/VERIFIED.json",
+      "sha": "6926a2aa95714b71b0fb44a8fdfbe8dfc022e958",
+      "utc": "2026-11-04T14:08:34.091557+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0093.json",
+      "sha256": "19d1337f166348f6be48079246621ece9a432d416d09e8f844c0efcec568f976",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-CURRENT-PROCESS-READBACK-20261102.json",
+      "sha": "bdd9e0c3b054674ea236274784d8a34c65373051",
+      "utc": "2026-11-04T14:08:34.982694+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0094.json",
+      "sha256": "3223b6e98cd1e8d9a72c2a1a314e3fc7d0ce895df6427931ffb98a5cc79adc10",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-CURRENT-WRITER-ORIGINAL-TOOL-OUTPUT-20261102.json",
+      "sha": "c10c2dcf4e126f24161e5f619e441d3ab24bc120",
+      "utc": "2026-11-04T14:08:35.938968+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0095.json",
+      "sha256": "97a57d5002c5b0a067c893036e44c8f9f4de92d1b65c4fbc73329180d8598698",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-CURRENT-WRITER-PROVENANCE-20261102.json",
+      "sha": "0ae970dba30fe995a89a1f940f6b743f5c37f5b8",
+      "utc": "2026-11-04T14:08:37.125762+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0096.json",
+      "sha256": "948a2595cdb038c304ec4ae627923731081299d6426d8c22bead7f3e9bd63707",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-CURRENT-WRITER-RECEIPT-20261102.json",
+      "sha": "bb51d0e797fc42c5dc219e1c0dac7b3faf6d95e3",
+      "utc": "2026-11-04T14:08:38.124987+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0097.json",
+      "sha256": "74526fca913afea3428c325d587ae808ae64c64ea63b67a1ed4584df87fff517",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-REMOTE-EXACT-HOST-20261102.txt",
+      "sha": "c4344b8b9abf3ca832ed63925c4281b5a27f7d9d",
+      "utc": "2026-11-04T14:08:39.221505+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0098.json",
+      "sha256": "8d1afda80fcfb9500ebcb80c9701d05e9dfd3de4d6e4dfab042e2854f94e8af4",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-REMOTE-EXACT-LIMITS-20261102.txt",
+      "sha": "3b5b95401e262d642077c22dba8532684bea8edd",
+      "utc": "2026-11-04T14:08:40.588542+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0099.json",
+      "sha256": "c554a3efefe82a60ee3330b1e468953df303ef2e53b564af218a070b76ac2a42",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-REMOTE-EXACT-READBACK-VERIFIED-20261102.json",
+      "sha": "f1fca96e5d6a69017e210bcf02d2dd217d6ca7ea",
+      "utc": "2026-11-04T14:08:41.762132+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0100.json",
+      "sha256": "f488f49df99d675e0193529d305d1cfb30e07508255d041ba9ac6694f81ca4c1",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/WRITER-HOLD-ADJUDICATION-REPORT.md",
+      "sha": "d6dfb9fb0841a095085f96f043eda13f8118daba",
+      "utc": "2026-11-04T14:08:42.973619+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0101.json",
+      "sha256": "c6803461d0d7c4f25c2c429116cceadee37a241785ad9e1b2a04c3bb22a3dc45",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/WRITER-HOLD-ADJUDICATION.json",
+      "sha": "93ca07075622e5020f8450d65598d91b2a31370b",
+      "utc": "2026-11-04T14:08:44.118768+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0102.json",
+      "sha256": "eee66acf87232051677feaf2624ef6a6d0cda0cd9217124eb0ecae68d4c3cff2",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/WRITER-HOLD-INDEPENDENT-REVIEW.txt",
+      "sha": "d52e372015555818e72e8e70bbb1532377c81388",
+      "utc": "2026-11-04T14:08:45.570753+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0103.json",
+      "sha256": "c21342168e1fac54a2b8e4f6ba2fa33bade0a929671b3c27858660e5f953300b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-preflight-stop-reconciliation/CURRENT-STATE.json",
+      "sha": "e853ee0e2cce003d9fbc73aa0be9a191041fc040",
+      "utc": "2026-11-04T14:08:46.769058+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0104.json",
+      "sha256": "3a6bdead7fc064f03a747ee9d55c2f9a2c770870dc1228e2825a8f2c766ac8bb",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-preflight-stop-reconciliation/CURRENT-TASK-EXPORT.json",
+      "sha": "a67452c3c76f4c8a5237403f93cb4d471aa27ffa",
+      "utc": "2026-11-04T14:08:47.883082+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0105.json",
+      "sha256": "71050460fcc27d3ed2f043ff4cce8d764276fa729f1b8ee46e014db0ddbc5a7b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-preflight-stop-reconciliation/MIGRATION-LEDGER.json",
+      "sha": "645e9a80f018b11734984b84434698316d05b0d4",
+      "utc": "2026-11-04T14:08:49.066077+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0106.json",
+      "sha256": "414c64944f6778beed6a4d2acd52506fef4309962c74f7cefd54c2815053804e",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-preflight-stop-reconciliation/TASK-001.json",
+      "sha": "5c5397fb51c885388aad1fd85295e36ba86e3b74",
+      "utc": "2026-11-04T14:08:50.051804+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0107.json",
+      "sha256": "9adb6a46299a47199b675508a20f4696d2d0d96b53e518a780494b7659fab6d1",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-status-reconciliation/migration__docs__bark__workflow-v2__CURRENT-READINESS-2026-10-29.txt",
+      "sha": "dba6fd60180a7ed1ce6133a38ee614c544391206",
+      "utc": "2026-11-04T14:08:51.021032+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0108.json",
+      "sha256": "1af290a28c37fe72f5656bb63f8872c6fcd7971fa059661d78bb2ddeb3a6bf24",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-status-reconciliation/migration__docs__bark__workflow-v2__CURRENT-STATE.json",
+      "sha": "40bdc2a4478493d46337667a97ffe489abb98d43",
+      "utc": "2026-11-04T14:08:52.065619+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0109.json",
+      "sha256": "b41a8014cb1dee82fec4f5b6a56afc42fe73418e160e3b5001a0dac631b08d96",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-status-reconciliation/migration__docs__bark__workflow-v2__MIGRATION-LEDGER.json",
+      "sha": "be5076ef0adf86bd6220f156f57b732ed2981c13",
+      "utc": "2026-11-04T14:08:53.414153+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0110.json",
+      "sha256": "368046b1cb54d8805529c3f46f0c5dc6b795760bb570dace0302eeb4a8c0859e",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-status-reconciliation/migration__docs__bark__workflow-v2__tasks__CURRENT-TASK-EXPORT.json",
+      "sha": "c6b0f0b9be0aae18313915091e48c16b7cc4e1ad",
+      "utc": "2026-11-04T14:08:54.838168+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0111.json",
+      "sha256": "87a1ae53f07931cbe215a4a38909ea5eb09b2c6ee47c5681940904df4fc51156",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-status-reconciliation/migration__docs__bark__workflow-v2__tasks__TASK-001.json",
+      "sha": "1bdfb4af3ae55c05790a26f38b446183f25b1d82",
+      "utc": "2026-11-04T14:08:56.075728+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0112.json",
+      "sha256": "e226a8f45e51c4bad561870b42cda848240716b4ad4a01720a499cba2c4f85ca",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/before-status-reconciliation/v2-local__control-records__CURRENT-TASK-EXPORT.json",
+      "sha": "c6b0f0b9be0aae18313915091e48c16b7cc4e1ad",
+      "utc": "2026-11-04T14:08:56.985161+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0113.json",
+      "sha256": "0298945f4117147299bae4edec5e15dd8f1d8a18e9b1298400a855a2c0a19611",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/CONTROL-INTEGRITY-AFTER.json",
+      "sha": "8b3cf18cde5235a553bb4637c23aa206376635e9",
+      "utc": "2026-11-04T14:08:57.992221+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0114.json",
+      "sha256": "49b0e7e297d23330b60fcf8b5b5c37bb20dcffb99511c8c3212bd83a5b80fefa",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/CONTROL-INTEGRITY-BEFORE.json",
+      "sha": "89876a80be2ed39961ac8fa28dd8c7b7e6e5b179",
+      "utc": "2026-11-04T14:08:58.966740+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0115.json",
+      "sha256": "12bf0c2eadd1e90d13b901bfa620b0c6cf4e99b579d8acfe8131f3214e5a7dab",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/CONTROL-OFFLINE-RUNNER.py",
+      "sha": "307faba20289ee07b2faad1a6b495c1113abe4ef",
+      "utc": "2026-11-04T14:08:59.931714+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0116.json",
+      "sha256": "1ff3948d4136ca0bd3bb7a3d47231458b6c440f5d0069efd782b63f62d17bae7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/CONTROL-TEST-RUN.json",
+      "sha": "f021d9fb8c4a391af9c923153a56a600cd3a09a7",
+      "utc": "2026-11-04T14:09:01.012747+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0117.json",
+      "sha256": "3286793d13a7d7619c231b3f1526226849911c39c6f0e8daff8cd05a1239f532",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/GITHUB-PRESERVATION-READBACK.json",
+      "sha": "c76dae5845aa73b820683ed013cfee7f1424660e",
+      "utc": "2026-11-04T14:09:02.002376+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0118.json",
+      "sha256": "5940658aa2cfc9fd8bd0022211c59e4021ba0f29b3bd694caa981d34c7cddd62",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/INDEPENDENT-REPAIR-REVIEW.txt",
+      "sha": "869896a7d0eb65969758dca21ab712a3fccf4640",
+      "utc": "2026-11-04T14:09:03.033056+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0119.json",
+      "sha256": "345e6aace2a3b0759d06f95b2d40ddd2b6ac3c599e16b1fdd1b69d8ed88c95e6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/ORIGINAL-STOP-RECONCILIATION.json",
+      "sha": "7dc486f4383d8e25438d61306beeaed56b3c2864",
+      "utc": "2026-11-04T14:09:04.276855+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0120.json",
+      "sha256": "4563e45f9b1996b125e97af998b4b5a24e691dd13ac72a10595e26a8cd19af21",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/PR19-WRITER-HOLD-RECONCILED-PREPARED.json",
+      "sha": "689542e4a91bf050257b9a4df19afc3e374f399d",
+      "utc": "2026-11-04T14:09:05.623909+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0121.json",
+      "sha256": "6fe2605b99f946d60e737a00865fe3d56e67fc9d4de88a6c12d1a6d13637add2",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/RECONCILED-MERGE-READY-FOR-OWNER.json",
+      "sha": "35a9c2201f62a373ad71de9859a5ffe705dad1ca",
+      "utc": "2026-11-04T14:09:06.560475+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0122.json",
+      "sha256": "2551691ae5fa2cd53771be11b6be22d89d387ffbd7119f702d83c896b7fa9a3d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/RECONCILED-PROTECTED-INSTALLATION-RECEIPT.json",
+      "sha": "4970409c6d5ff4ad3f83cefa04e1abc6666c5c52",
+      "utc": "2026-11-04T14:09:07.384975+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0123.json",
+      "sha256": "b18a8e0f408507f3c2add72d5edfd8a94cbfa141ab0c29273de3245495ea545a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/REPAIR-CONTROL-QUALIFICATION.json",
+      "sha": "c1d58be463624d7b59205ed7906e70b0cc095bc1",
+      "utc": "2026-11-04T14:09:08.498195+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0124.json",
+      "sha256": "8eeb626940663b581dd1aba1042c66defc48bbbcdce95ccfa63f03aca73d4ed0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/REPAIR-CONTROL-REVIEW.txt",
+      "sha": "a8ddb7397af8a9910f23d7d27813f94beee8d687",
+      "utc": "2026-11-04T14:09:09.577773+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0125.json",
+      "sha256": "9df579c7ea63c378cd01818e51ae51d5bee463be1775fa94bd112d18413b0092",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/REPAIR-MANIFEST.json",
+      "sha": "7aed87cfad2a78b724e46fa936e2a17fc6d09f76",
+      "utc": "2026-11-04T14:09:10.639450+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0126.json",
+      "sha256": "c14619e48ba7e0ee38dd4af6a8656370dcf3aa759857282320b9f2234e3faba0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/SOURCE-ARCHIVE.json",
+      "sha": "136fbd3c31be30ed983866e076ac13c4eae3f4a2",
+      "utc": "2026-11-04T14:09:11.807334+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0127.json",
+      "sha256": "9bd68b8e4a8a0727912ee85de5a3f1baebbc91b4e032f2dbc9049f21254f64c0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/focused-tests.audit.json",
+      "sha": "a85e08dddee9d407d93ed6651686086478d1fff0",
+      "utc": "2026-11-04T14:09:12.999138+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0128.json",
+      "sha256": "2e1fc0066d843efe1ea4feaed3a8b589211f27c74ecf09d495b088c7b042aa83",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/focused-tests.exit-code.txt",
+      "sha": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "utc": "2026-11-04T14:09:14.047598+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0129.json",
+      "sha256": "8d42a84f28d2fafdb2bb518141cb7984520a313a1b3f949007d7ac812563144b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/focused-tests.stderr",
+      "sha": "7862a6e280f2832a120aa572ebd7dcd242f523f4",
+      "utc": "2026-11-04T14:09:15.464394+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0130.json",
+      "sha256": "350b58b885dce90748bc2ba99b66b31f18010d8f0c5fe3e35e373ae787476fca",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/focused-tests.stdout",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "utc": "2026-11-04T14:09:16.574422+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0131.json",
+      "sha256": "f73841fced7bcf84b6d227607e5231be5516d95223ae4454e96f01a7d524e785",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/permission-replay.audit.json",
+      "sha": "ac0215cdbc078e607c27ef28569f1f82ce7cf6d0",
+      "utc": "2026-11-04T14:09:17.672363+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0132.json",
+      "sha256": "732a1347864301f0faf6d882b1361898fd16d2c08bdebbcee8b52c075c73093a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/permission-replay.exit-code.txt",
+      "sha": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "utc": "2026-11-04T14:09:18.610634+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0133.json",
+      "sha256": "ed59db37adfc33081a2a0edd47434312e23ed70c8eb6dc64260e45325943b016",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/permission-replay.stderr",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "utc": "2026-11-04T14:09:19.725018+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0134.json",
+      "sha256": "e62c97d5cbf5b856375be4c414a297c5ea66683371fefa89613e8f55dd11ee4f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/pr19-publication-20261102/merge-read-repair-20261102/permission-replay.stdout",
+      "sha": "5a846ebe4e0684dfa68d1e3a0dea766bd4560694",
+      "utc": "2026-11-04T14:09:21.810171+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0135.json",
+      "sha256": "d3fbe7025c4a83b563630b6c774183f6babc8d0b51b9d9939ce04b8745b40631",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/prompts-postmerge-planning-20261103/CURRENT-PLANNING-STATUS.json",
+      "sha": "68ee310f708cd8712db63b7dfabc44c5860384c0",
+      "utc": "2026-11-04T14:09:22.763470+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0136.json",
+      "sha256": "71855083f10652de6af824c6d818a895eeb59194c48687eb016812837f41a5a8",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/prompts-postmerge-planning-20261103/DISPATCH-INTENT.json",
+      "sha": "bf17b8596f0d645da15ce6d95a22de3444549cfc",
+      "utc": "2026-11-04T14:09:23.880109+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0137.json",
+      "sha256": "e1990a41d9b49e1df588a3c75ad9772e1c7b88ae2be289b0b9e67b6417a9aa0d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/prompts-postmerge-planning-20261103/DISPATCH-RECEIPT.json",
+      "sha": "db2f20cc60466e9aaa8d0934ac983c24b3e17bda",
+      "utc": "2026-11-04T14:09:24.898611+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0138.json",
+      "sha256": "3491c1e0caf0d9912ff44d036be49d32353e084bcbfe801b021f66d6803a7177",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/prompts-postmerge-planning-20261103/GITHUB-ISSUE14-PLANNING-READBACK.json",
+      "sha": "16307318419213a4060cc76b2aa60ab188cb05e6",
+      "utc": "2026-11-04T14:09:26.143854+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0139.json",
+      "sha256": "8d063ca68265e95e89f76a238e52251c8a0dc0af1f2ca99816da5edcd6502a1f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/prompts-postmerge-planning-20261103/GITHUB-ORIGINAL-REPLY-COMMENT-READBACK.json",
+      "sha": "599643603bc28996c2b0536b24273a9040b51e21",
+      "utc": "2026-11-04T14:09:27.556828+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0140.json",
+      "sha256": "8deaacc9c1f90f8d51019344da7d3e237ab2ced5b41e358c98ffba5f65d4b346",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/prompts-postmerge-planning-20261103/OWNER-APPROVED-REQUEST.txt",
+      "sha": "653ac33bbbd122e22b9baefde93ab70f65355da9",
+      "utc": "2026-11-04T14:09:28.532476+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0141.json",
+      "sha256": "dc8609033fce2b510c6625da7796fa873c00d3d70dc1efa5855a23f9aa125b8c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/prompts-postmerge-planning-20261103/PROMPTS-ORIGINAL-REPLY.txt",
+      "sha": "b98ba38ab5aa8eca186ad38592c8b9bb5cef964e",
+      "utc": "2026-11-04T14:09:30.505536+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0142.json",
+      "sha256": "5087af5c71a232804d426002c5a81aadb88d0ead8196b1c170c812596fe60950",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/prompts-postmerge-planning-20261103/SOURCE-PROVENANCE.json",
+      "sha": "8c87bcb031909bc463f179a4cac932ca4ed73eaa",
+      "utc": "2026-11-04T14:09:31.579472+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0143.json",
+      "sha256": "d128d8f4da2e587e8a02299d9e70aa478857a60d9fbcb629621c20caf1daf8e7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/prompts-postmerge-planning-20261103/STATUS-BEFORE-REPLY-RECONCILIATION.json",
+      "sha": "f14daa4af6fa76884d686281592b4d6388be4797",
+      "utc": "2026-11-04T14:09:32.528590+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0144.json",
+      "sha256": "17cdc10398b4d7251fd16e93e5e3c7dae89f26eeb1f8c2629f30372df7588782",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/ACTUAL-CORRECTION-OUTCOME-RECONCILIATION.json",
+      "sha": "6f0421de2b6f0ee0ae93934f31dbe4a1a69f0806",
+      "utc": "2026-11-04T14:09:33.520793+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0145.json",
+      "sha256": "05f69504e8b6d6ecedb3009dea010d732347151de152638cabdee90c028522a7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/BEFORE-ACTUAL-CORRECTION-CURRENT-STATE.json",
+      "sha": "f4474cdb4892b48a772e2b298b5645928906580c",
+      "utc": "2026-11-04T14:09:34.682354+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0146.json",
+      "sha256": "17fd56df86b8928b42a98454d59e44d193948012a4febea2c3c4cb665096d96c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/BEFORE-ACTUAL-CORRECTION-MIGRATION-LEDGER.json",
+      "sha": "767b4d80922bb013ec541196253662b506be8884",
+      "utc": "2026-11-04T14:09:35.931619+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0147.json",
+      "sha256": "2efc5c3a5fa10ab4d3e671a673955ee0477b80c4c245fd8ec0fdc48dcf17f564",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/BOARD-IMPLEMENTING-READBACK.txt",
+      "sha": "84c961b80c14fc358889375f4a6aaccdd3c754fa",
+      "utc": "2026-11-04T14:09:36.958080+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0148.json",
+      "sha256": "2cfdd96ee1352298863e3b9595f338bf44033dd9c44b30d9b3cc7af956c363d6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/CONTROL-FRESH-RECOVERY-SOURCE-REVIEW.txt",
+      "sha": "82fe1a565944e39fd2134c85c9bcd88a9b0038d4",
+      "utc": "2026-11-04T14:09:38.008396+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0149.json",
+      "sha256": "c1f555d9f131b3060cda566d17e1512312ea00dd3f92c9a4bf171e2f010b789f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/FRESH-RECOVERY-FINAL-READY-CHECKPOINT.json",
+      "sha": "d382ac231e9016f8145ed08d99c0de35ea44b77b",
+      "utc": "2026-11-04T14:09:39.064775+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0150.json",
+      "sha256": "f2fa19431a68572704798c833192cb17f5dfc820ae33fbeca9699d9fae11f79d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/FRESH-RECOVERY-OWNER-MANUAL-READY.json",
+      "sha": "5c191ae0285b841dd98c88c14d773534b45b1d1a",
+      "utc": "2026-11-04T14:09:39.955242+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0151.json",
+      "sha256": "a4a76b70d5a84e397f83b84d85685dc0c27706838c139486ae4596e6b1b0d167",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/FRESH-RECOVERY-SOURCE.patch",
+      "sha": "54f4b65291c12415d4991dfc32165e0dc2a00824",
+      "utc": "2026-11-04T14:09:40.965403+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0152.json",
+      "sha256": "14c639ac25f62f9d00b91e42b15077de378bbe8b75903c56bd259333662a1a31",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/GITHUB-ACTUAL-CORRECTION-SOURCE-COMMENT.txt",
+      "sha": "94f834807067dc5465a585d2709a52d8e46ca496",
+      "utc": "2026-11-04T14:09:42.172869+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0153.json",
+      "sha256": "fc23d8a7faa4907e0acb05d3a872be748e912ac982490ea7b5a8a5b7bc5dfa41",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/GITHUB-FINAL-INDEPENDENT-RECOVERY-ADMISSION.txt",
+      "sha": "23d49b57690513e1235071518d081d4ab7443540",
+      "utc": "2026-11-04T14:09:43.163765+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0154.json",
+      "sha256": "70a74660a17c542979aaeb65ecc85d5e8c4b07edb0a25c40c74e08a52c33e91a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/GITHUB-FINAL-INDEPENDENT-RECOVERY-READBACK.json",
+      "sha": "98ce06659bea06d8046e871504bdb1bbc6ae6d22",
+      "utc": "2026-11-04T14:09:44.184529+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0155.json",
+      "sha256": "111f945b6f359628331a250ba596d0304c0118b86e5194b883d38f3f05491462",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/GITHUB-FRESH-RECOVERY-ADMISSION-COMMENT.txt",
+      "sha": "b9403e0643546305d4fe9212050b00595457d604",
+      "utc": "2026-11-04T14:09:45.434409+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0156.json",
+      "sha256": "960a20b8c0cc93a56c1dabeff7ce1f2317744d6b4c63aa1fd634226b8f3e3d46",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/INDEPENDENT-ACTUAL-CORRECTION-OUTCOME-REVIEW.txt",
+      "sha": "f7535e21f498285be4ec3b95e0476470e650276e",
+      "utc": "2026-11-04T14:09:46.751418+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0157.json",
+      "sha256": "61fef0a942fd610d8c49bf9a6867280cea2a7c129f0520d70b68429af979a862",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/INDEPENDENT-FRESH-RECOVERY-INSTALLED-ADMISSION-REVIEW.txt",
+      "sha": "32c0dbbd051113509b1a086e979b2f463d3afe9b",
+      "utc": "2026-11-04T14:09:47.974655+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0158.json",
+      "sha256": "f47c598a3158f3fc281d5f652837e75bbbb546507b163526e1cc5f169703a4b0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/ISSUE14-BEFORE-ACTUAL-CORRECTION.json",
+      "sha": "d975c74e4f388227b5fc0d3f3769667cc0832723",
+      "utc": "2026-11-04T14:09:49.382557+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0159.json",
+      "sha256": "93e67e17b7c73ec6a2c1a0af611365c1260448b17107e0f7b7247c1f17c7b45c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/ISSUE14-FRESH-RECOVERY-READY-READBACK.json",
+      "sha": "abd4fb05e4cffd53d677aa480cf9bb953362e8fa",
+      "utc": "2026-11-04T14:09:50.694356+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0160.json",
+      "sha256": "ab74474ad37b41be95798ca739b28414b9119f8778e359aad624265240c392f8",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/ISSUE17-ACTUAL-CORRECTION-READBACK.json",
+      "sha": "ece32d78f87ce0e25863e79a1f023123272aa676",
+      "utc": "2026-11-04T14:09:51.910242+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0161.json",
+      "sha256": "607ffbce81c330f00b09cf3df982032588e7089d5036b15942f71e942c46d25d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/ISSUE17-BEFORE-ACTUAL-CORRECTION-UPDATE.json",
+      "sha": "03151d5cd098ba3f5e1695060b10dd99dce1a833",
+      "utc": "2026-11-04T14:09:53.227205+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0162.json",
+      "sha256": "db18b855f07e3072818dca523a53fb913fbf77da2aaac3b2b534f3e6b821a1aa",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/PREPARED-ISSUE17-ACTUAL-CORRECTION-BODY.txt",
+      "sha": "d0ef75f3db511a39b7b9617e6df250452ec75a29",
+      "utc": "2026-11-04T14:09:54.081720+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0163.json",
+      "sha256": "6d87a34f47c94ad101985af6c4d9f3ebed7842de5f433f691082418c8f2d5c89",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/PREPARED-RECOVERY-INSTALLATION.json",
+      "sha": "521bec531eff2ffe1578e5f52ddb00d81ca447bd",
+      "utc": "2026-11-04T14:09:55.158601+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0164.json",
+      "sha256": "27205eb7ec1313e0a71cd5c9fb9fc60eade0fb14eb49d469af758f801a10f179",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/PROJECTION-SCOPE.json",
+      "sha": "464d6e654726e73b8a0ff463383968830c17602c",
+      "utc": "2026-11-04T14:09:56.452523+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0165.json",
+      "sha256": "913328085557b4a4baff56f283bb4b3bfe0aa445d3e3ba1590f4fe7cc9e1871b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/PUBLIC-EVENT-PROJECTION.jsonl",
+      "sha": "306a44ac5e2464a4dfad36767321c186609e8380",
+      "utc": "2026-11-04T14:09:57.752910+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0166.json",
+      "sha256": "c350c615ee6b02d3648efc02e1975ed3df83375dcf6015818ba1875141be372f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/RECOVERY-BINDING-TEST-RESULT.json",
+      "sha": "c1803cb531c789e7401a9676f72c3b3f6a2552bf",
+      "utc": "2026-11-04T14:09:58.944074+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0167.json",
+      "sha256": "53f372f3793a4a92210546c0dd18d418090377904c9baed32eece57bd260cae5",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/SECURITY-FRESH-RECOVERY-SOURCE-REVIEW.txt",
+      "sha": "c7e2f654ff09d9b051c2c2c4e71dfb3d0ba44d49",
+      "utc": "2026-11-04T14:09:59.998749+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0168.json",
+      "sha256": "05ea0d1a266a192eeb76ab13226f0263fc4f7fe9385f94bd6ba0f45e2369745d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/before-recovery-export-install/migration__docs__bark__workflow-v2__tasks__CURRENT-TASK-EXPORT.json",
+      "sha": "c2616a18746858352233a5265a848dd886113810",
+      "utc": "2026-11-04T14:10:00.940225+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0169.json",
+      "sha256": "f48736b60d35bec331ad7c0916a052cfafcdec2ae257eb46e8b527c4f2e05dac",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/before-recovery-export-install/migration__docs__bark__workflow-v2__tasks__TASK-002.json",
+      "sha": "44d2c59075ba6c85ae7949409800eba4ecf1ed88",
+      "utc": "2026-11-04T14:10:01.919684+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0170.json",
+      "sha256": "3023b3b1b48f271e39b35d143972973c68e1f2a62884d6605ea263a6eeb0c9bc",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/before-recovery-export-install/v2-local__control-records__CURRENT-TASK-EXPORT.json",
+      "sha": "c2616a18746858352233a5265a848dd886113810",
+      "utc": "2026-11-04T14:10:03.130953+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0171.json",
+      "sha256": "2abb05318b923176c23ec2216ce87ff30de63677bfa9aec38f175e8fd0673eff",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/MANIFEST.json",
+      "sha": "c0f955a7bbf9c099152cfa8367491414f8b88f5c",
+      "utc": "2026-11-04T14:10:04.222438+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0172.json",
+      "sha256": "61b256659eed3ceeb2b8aff0e01d66c3cc280c65d4714c13a545c22510ab8299",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/PROPOSED-RECOVERY-TASK-002.json",
+      "sha": "000ef490b9406a876f5de1626deb43a3d106fbf0",
+      "utc": "2026-11-04T14:10:05.249058+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0173.json",
+      "sha256": "e8b951dff8756be75ef930f879233fd60e91863b2abff6208364c9d67ab5d99f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/PROPOSED-RECOVERY-TASKS.json",
+      "sha": "80908b2d46ea2746c236d1a4db266d59c6c02353",
+      "utc": "2026-11-04T14:10:06.346038+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0174.json",
+      "sha256": "6888ab91308b2ac7ff02da1a75045378d8dbbf193008a9d85f4750e690b1db5d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/RECOVERY-ASSIGNMENT.txt",
+      "sha": "cc6f8edfe4db58104adaefb34f0dc14524b63cad",
+      "utc": "2026-11-04T14:10:07.427357+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0175.json",
+      "sha256": "ed1b089d4a07fb778930468f63e3f2e460d610747975de4b70d6bfb43aa38be4",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/RECOVERY-BINDING-TEST-RESULT.json",
+      "sha": "c1803cb531c789e7401a9676f72c3b3f6a2552bf",
+      "utc": "2026-11-04T14:10:08.416862+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0176.json",
+      "sha256": "0ba748acf3705004ce673dce371fc9b15f18ac279bd9d456030a74f2702ee6a3",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/CHECKPOINT-PIN.json",
+      "sha": "572ee2c5183c14f94fa95a322e3f0ac56646f1dd",
+      "utc": "2026-11-04T14:10:09.414321+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0177.json",
+      "sha256": "dae90befe29a4d6b424076c30e310320afb28ce1589395042a40345400cae3fd",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/GATE-EXIT.json",
+      "sha": "f10b798bcbf5eeb17ccbb1581468888cbb494e86",
+      "utc": "2026-11-04T14:10:10.449089+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0178.json",
+      "sha256": "21b2bd5f145f2d1203662f1b91a43a02104ba9198a89b62548f7c7fca195b4a6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/GATE-READY.json",
+      "sha": "f700103b1e061c88a86f5347e2f2333e2a2e290c",
+      "utc": "2026-11-04T14:10:11.395092+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0179.json",
+      "sha256": "fb6eccfaf80450c262be83a9787faefad09e2066eaf38f9237ec17874e8c5c5c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/INTERRUPTION-INTENT.json",
+      "sha": "6026eb3c6894119b87ba25b5489d647dd341fd8e",
+      "utc": "2026-11-04T14:10:12.406566+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0180.json",
+      "sha256": "917e46f45f7d9cd98c1a6c3028c315b5dca4a4b68ca51268aedf10e6995c7ab0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/INTERRUPTION-OUTCOME.json",
+      "sha": "1e42e5db8b2d4362de7bed4fcdeb8777e629b496",
+      "utc": "2026-11-04T14:10:13.518374+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0181.json",
+      "sha256": "a65a91fd06a8729216d8a6b66b71de3b98037ef513435bf8b123047a47ee8493",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/NATIVE-IDENTITY.json",
+      "sha": "7c6003223d9ea0c9adb0fd6f545bc855083738c4",
+      "utc": "2026-11-04T14:10:14.686898+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0182.json",
+      "sha256": "11134ffcb6c623730cecadd63aaffc7fa981dafae9b90602f5083d77506dff84",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/PRESERVATION.json",
+      "sha": "572ee2c5183c14f94fa95a322e3f0ac56646f1dd",
+      "utc": "2026-11-04T14:10:15.710262+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0183.json",
+      "sha256": "99f885fd47863a78c78fb2d14ac04fb28de995cba6d90b1482829ec7b718867d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/PROCESS.json",
+      "sha": "ed609bad34170243848333e2836b076e4fad9c66",
+      "utc": "2026-11-04T14:10:16.699886+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0184.json",
+      "sha256": "b2788580c932c9681d3d83c74363eed08540391d7ba11f74df12db56a5019a96",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/PROJECTION-SCOPE.json",
+      "sha": "464d6e654726e73b8a0ff463383968830c17602c",
+      "utc": "2026-11-04T14:10:17.881997+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0185.json",
+      "sha256": "21301fe9d6c2bc5a061b36323f65c196d1413685b92cc43e44f9fd9752a1bd0e",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/PUBLIC-EVENT-PROJECTION.jsonl",
+      "sha": "306a44ac5e2464a4dfad36767321c186609e8380",
+      "utc": "2026-11-04T14:10:18.891084+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0186.json",
+      "sha256": "23827606d6137af8f6b5f06fca62eee2040d44a71fbd52fbf0a9d60c4d702fd8",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/SOURCE-AFTER-INTERRUPTION.json",
+      "sha": "780463fb4bca37b39a1d664518c9d2a34800ee66",
+      "utc": "2026-11-04T14:10:19.950490+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0187.json",
+      "sha256": "607d8eb9231be8a222a658c3a782b2e8de9f06a77b0de0d1a88dcc7b52d045b8",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/actual/STARTED.json",
+      "sha": "3ce2779b59a337d4cf9ef3deca38810967a5acbd",
+      "utc": "2026-11-04T14:10:21.000410+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0188.json",
+      "sha256": "72a10203e86379f67ea735eb17c697fd62f681b1e49287eb7fe82b2b74faf0c6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/scripts/bark_handoff.py",
+      "sha": "c764ff5f5ede93fd9768d54fdb1c8120f3bcf279",
+      "utc": "2026-11-04T14:10:22.055381+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0189.json",
+      "sha256": "f135b35ef2f34ca00302aa2ca986ab837eb1946ce60a1751ce79de9d30ec07c9",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/scripts/bark_manual_pilot.py",
+      "sha": "9d3ce2580646659d3ef064bdd45f96af440cfff4",
+      "utc": "2026-11-04T14:10:23.032523+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0190.json",
+      "sha256": "683363e4e1ef2c5cf729e6739d988e1dc8de7c7cf2bc7229d8b911b825c19928",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/scripts/bark_native_recovery.py",
+      "sha": "10cb6bc3e37f8552a4b15baba339fa447f8fccff",
+      "utc": "2026-11-04T14:10:24.139328+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0191.json",
+      "sha256": "aae842b75340230230dce0c0a1ce327dd3a76e3a9637aa4477bc2b5321a8d351",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/scripts/bark_native_recovery_gate.py",
+      "sha": "a0177d6c2ef3e9940947b747cbdfcc06dd0f6447",
+      "utc": "2026-11-04T14:10:25.297638+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0192.json",
+      "sha256": "74ef4aaf1528668543c66108fe283a247149d58f448885e14b491661b07ad109",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/scripts/bark_recovery_fixture.py",
+      "sha": "ca90530b575221626540b0e6e2b4a76a447d4963",
+      "utc": "2026-11-04T14:10:26.583723+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0193.json",
+      "sha256": "5335db4a5feeecf6b2bef8b57b7a2f9b3605b85fc9cb60d3c6c5853f730fbd08",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/recovery-review-input/tests/test_bark_native_recovery.py",
+      "sha": "13271b48d2094db354aa6ec03c1afb38832b5673",
+      "utc": "2026-11-04T14:10:27.805839+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0194.json",
+      "sha256": "9acec0be6f7095dd2056fb5e4c8395c51d6103a6bad68d23b570af1512320866",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/BEFORE-FINAL-ADMISSION-CURRENT-STATE.json",
+      "sha": "68b9886979b9446ed8cf1f15f864aff47b7c064d",
+      "utc": "2026-11-04T14:10:28.952338+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0195.json",
+      "sha256": "949301adb6c9d11bc5f741e7584d78e93fc31623f2df6776db0fa1a382b06639",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/BEFORE-FINAL-ADMISSION-MIGRATION-LEDGER.json",
+      "sha": "6b652f302f7833874b900997f0bf33522cfd8bde",
+      "utc": "2026-11-04T14:10:30.004887+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0196.json",
+      "sha256": "4472e12cb782499d86c852343c19e746d9cee7a174db7bd8f312ec7a3f052784",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/BOARD-RESERVED-READBACK.txt",
+      "sha": "1273b73ddd62a7150dba79e589ce4a233972fdd6",
+      "utc": "2026-11-04T14:10:30.961445+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0197.json",
+      "sha256": "1da0a6566115c1a8067c480496415f38ca562eb466ab16070b577006798503ec",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/CLOSING-CONTROL-NEEDS-CORRECTION.json",
+      "sha": "9fde8720fda64869d9b632f40f61f5ef5c73efb4",
+      "utc": "2026-11-04T14:10:32.144861+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0198.json",
+      "sha256": "e8da48e0b0bca967013ab26f99bec78171d97552cbe183c95d47dce06c04b5ba",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/CONTROL-FINAL-SOURCE-QUALIFICATION.json",
+      "sha": "3abbf34a8c0643166110b3ad14afa52949c1c068",
+      "utc": "2026-11-04T14:10:33.160553+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0199.json",
+      "sha256": "7aed25d50be7fd509d313474cb68555c3a16706960b15fd24beca7e9a8e11373",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/DESCRIPTIVE-HEADER-NORMALIZATION.json",
+      "sha": "061df15cb924ab20616098e9aa6877ac8814ff59",
+      "utc": "2026-11-04T14:10:34.062622+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0200.json",
+      "sha256": "c8fd5b6a321c26c59b13e131905c95eb6fd93f8331210e4855b00ff699a138ed",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/GITHUB-DISPATCH-READY-READBACK.json",
+      "sha": "88b763eb72f54348f273ddb05c28fc4e376eff16",
+      "utc": "2026-11-04T14:10:35.046466+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0201.json",
+      "sha256": "f57704fc8b10759bb7219d2c8f21dc881c34e8e74d1f80b97588946e0aca6e32",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/GITHUB-QUALIFICATION-COMMENT-READBACK.json",
+      "sha": "85b75e74ef6b356bb2c75eb658bc5538c4e989a0",
+      "utc": "2026-11-04T14:10:36.161690+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0202.json",
+      "sha256": "ef4dd25ecad4ee2a09f2d74d8dcd4454e81b28f9c70743dba022d9f6560d8717",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/GITHUB-UMBRELLA-FINAL-READBACK.json",
+      "sha": "e46d58122c6f0e66f85a2845961f7b91a7c4f520",
+      "utc": "2026-11-04T14:10:37.408645+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0203.json",
+      "sha256": "48e38520e17c4750ac8e75763925e3f0c09fe32ed3361b2931d9360610c70b27",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/INDEPENDENT-ADMISSION-VERIFICATION.txt",
+      "sha": "99d0388579ec29ae7a4a8cbedec58859693ffc3b",
+      "utc": "2026-11-04T14:10:39.091647+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0204.json",
+      "sha256": "b0311519b1a4976869880b80bab70cc325d19e5476660ccf02cc9fd6eeb4dc74",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/INDEPENDENT-ORDERING-ADDENDUM.txt",
+      "sha": "e4b5c6c540fb4e853306106562bea3c87b2827b4",
+      "utc": "2026-11-04T14:10:40.398780+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0205.json",
+      "sha256": "175ae60d03f95bcb3e35fc2b518d8125a4632f97c58d756429205a3029df6460",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/INDEPENDENT-SOURCE-REVIEW.txt",
+      "sha": "c3dc181d6a849998eeb43edf434fe6b994169a51",
+      "utc": "2026-11-04T14:10:41.453462+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0206.json",
+      "sha256": "c63244186a6870219045b10be69e1587a5a160183f6e3b2810da9266b03bcd50",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/ORIGINAL-CONTROL-NEEDS-CORRECTION.json",
+      "sha": "1cc254c936c78ab6786dd3b5779a2c7649037564",
+      "utc": "2026-11-04T14:10:42.777412+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0207.json",
+      "sha256": "e5ae79f21c19d1301b6bd9f5ef155aa551497b4665ffc6aa3d44ef9e5678887b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/PHASE1-ADMISSION-KEYFREE-PREFLIGHT.json",
+      "sha": "7156f1abaf539249019908e360f927fc4ede9203",
+      "utc": "2026-11-04T14:10:43.832463+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0208.json",
+      "sha256": "94e4c35ffd24cfd51cfee3f32771055fb6aa050411bafc19b5b6e272093efc4a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/PHASE1-DISPATCH-READY.json",
+      "sha": "58e36576f4b9d0b975f342973157af7ff72ccd2d",
+      "utc": "2026-11-04T14:10:44.705391+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0209.json",
+      "sha256": "c2bdc27e3fde425e202733035f79bc8e67ce4b058af1dffffbadc0aeb1086608",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/before-current-planning-reconciliation/CURRENT-STATE.json",
+      "sha": "bf5dee63a00968c55c9dc8277c7688db395188c1",
+      "utc": "2026-11-04T14:10:45.671616+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0210.json",
+      "sha256": "a483e3c967d5fdb27cdc4a07aaf18c9102132ec9df1933d1858fabd1cd6dc344",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/before-current-planning-reconciliation/MIGRATION-LEDGER.json",
+      "sha": "af961af641fecad7bf47b02c5694eaa3aaff58fb",
+      "utc": "2026-11-04T14:10:46.759357+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0211.json",
+      "sha256": "fcc1ab8527c5a17bb74656dffc0f9dbc9f8f539880bfd7bd0a36b4f502388461",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/before-descriptive-export-header-normalization/0-CURRENT-TASK-EXPORT.json",
+      "sha": "87e1cf4857f69815762b8e29cf4b687fa19d1fd2",
+      "utc": "2026-11-04T14:10:47.795813+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0212.json",
+      "sha256": "49bcc6784066513a136162e83d6c9e018acda562761277fd70bf619efdb324f9",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/before-descriptive-export-header-normalization/1-CURRENT-TASK-EXPORT.json",
+      "sha": "87e1cf4857f69815762b8e29cf4b687fa19d1fd2",
+      "utc": "2026-11-04T14:10:49.008207+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0213.json",
+      "sha256": "7c4a9663f0868257782ab8ed1e005c8056f5e9e042355a8059bf1a1e8a2c8121",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/before-descriptive-export-header-normalization/2-TASK-002-DISPATCH-BINDING.json",
+      "sha": "ac91f0738b9020b23c91cd4483b4d5e300f360a1",
+      "utc": "2026-11-04T14:10:50.364177+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0214.json",
+      "sha256": "e946103f8aa51649b88b30389ad12a3910cebdebf3d66eef280b6d6409074104",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/before-descriptive-export-header-normalization/3-QUALIFIED-PHASE1.json",
+      "sha": "a5f75d36a6f1fb4e3fd6a648ba89cde580f5e10c",
+      "utc": "2026-11-04T14:10:51.262277+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0215.json",
+      "sha256": "925bcca0b6c2143c68876cc60b001613395fee11ef8e5537fa60bcf13e0e0ea7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/before-r2-admission-install/0-TASK-002.json",
+      "sha": "12c5adc1c130b3666af2937d9f768328071fd73e",
+      "utc": "2026-11-04T14:10:52.362048+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0216.json",
+      "sha256": "442d3d8f9f82e0df1b7e1cd5827b0d7a6ae5743aa37d592ca6a2d48f69d25bb4",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/before-r2-admission-install/1-CURRENT-TASK-EXPORT.json",
+      "sha": "97d1d6706e0f25755ff2c837185d1ab9ea7a7ed2",
+      "utc": "2026-11-04T14:10:53.517469+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0217.json",
+      "sha256": "18b6a740107f18c91b42e97301fd1feecbd5a2ae7a943566454f25d795be0aea",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103/before-r2-admission-install/2-CURRENT-TASK-EXPORT.json",
+      "sha": "97d1d6706e0f25755ff2c837185d1ab9ea7a7ed2",
+      "utc": "2026-11-04T14:10:54.538729+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0218.json",
+      "sha256": "791126b76e13dd5a8dd0c13625f1ea95ec06e0b72d2132282afd8af9cba94511",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ADJUDICATED-CONTROL-REVIEW-BODY.txt",
+      "sha": "38294cfef44304a31987e88dd1e70ce11a17a2f4",
+      "utc": "2026-11-04T14:10:55.900804+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0219.json",
+      "sha256": "8dee815f10b8582ed36e82ba10cf5d316cd95ddaba387d4c13e072861bef22c9",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ADJUDICATED-CONTROL-REVIEW-TASK.json",
+      "sha": "2e3638432acba0e59723473f427cc9b4d8ebb64e",
+      "utc": "2026-11-04T14:10:56.839635+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0220.json",
+      "sha256": "2f68f75f47128b641c82056930bec5e80665a1aa5fe79718ff5cd5b9cd2caa1b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/BEFORE-CUSTODY-METADATA-CURRENT-TASK-EXPORT.json",
+      "sha": "c096c224099d13d935c9d14a4fcb2027b2f583b5",
+      "utc": "2026-11-04T14:10:57.876807+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0221.json",
+      "sha256": "09a5a43dbde4ad27c9be70bbebafa9d8e9bd6c0ec4f0feda1a9a00a498c634a7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/BEFORE-CUSTODY-METADATA-CURRENT-TASK-EXPORT.json-protected",
+      "sha": "c096c224099d13d935c9d14a4fcb2027b2f583b5",
+      "utc": "2026-11-04T14:10:58.965787+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0222.json",
+      "sha256": "26f6cd2707e17ce8d2d02e0403c2d0c4694db4501e782372c76ec6e1350f91cf",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/BEFORE-CUSTODY-METADATA-TASK-002.json",
+      "sha": "edaeebfa6c264e2b402f6c20ee89ab38a02a87d4",
+      "utc": "2026-11-04T14:11:00.270359+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0223.json",
+      "sha256": "a2808209590a3b398834a579da7a829a31d1f1a5f3d90263ef937bd7750d1c1a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/BEFORE-FRESH-RECOVERY-ADJUDICATION-CURRENT-STATE.json",
+      "sha": "df4379fd86db1aefc64d41f883e044b294018452",
+      "utc": "2026-11-04T14:11:01.485534+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0224.json",
+      "sha256": "118c77b36d5be50e23ee3c1e8e2465870a85f41721fe42242cf8018cb2a02d0c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/BEFORE-FRESH-RECOVERY-ADJUDICATION-MIGRATION-LEDGER.json",
+      "sha": "c89b7b82f363b00bfb6991f6189e639b143e164a",
+      "utc": "2026-11-04T14:11:02.900089+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0225.json",
+      "sha256": "2770a529eeca354461017038c9ec5ebb414dca29dd37f2778beeecc2db96aa65",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-ACTUAL-RECOVERY-ADJUDICATION.txt",
+      "sha": "4db24d6d42da100c63df1030a2a53366071c9a7a",
+      "utc": "2026-11-04T14:11:04.052690+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0226.json",
+      "sha256": "2796d52fa46b59c00bfcffb1d0e84e2c82cd003df430c019585f2ab12a31517f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-CAPTURE-RECONSTRUCTION.json",
+      "sha": "ae6b650cf6189e2af85b73c877652526ba621c71",
+      "utc": "2026-11-04T14:11:05.209215+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0227.json",
+      "sha256": "4e504db3693a246d7d8b04dc6f6f12700a63e8bbb6e09c497d860ea96de7d6b2",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-COMPLETE-DEVIATION-SUPPLEMENT.json",
+      "sha": "cc45f3b41e3364216e1812c82c1cbc5a84d96e60",
+      "utc": "2026-11-04T14:11:06.316104+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0228.json",
+      "sha256": "f2d0167baee480f22f2ea8f8309cfc06d92c8351d874310ac60576d4a45c6381",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-INBOX-AND-DEDUPE-RECEIPT.json",
+      "sha": "9dc50a87fbdc7b4947ecf57473211e43294694ae",
+      "utc": "2026-11-04T14:11:07.419617+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0229.json",
+      "sha256": "579417d0e3be5341cc316e531e066dcad427c193e1a897c9f85c73155baf180a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-POST-ADJUDICATION-CLOSURE.json",
+      "sha": "a6a8838b43fbb728f6d49118d4580c3f9d948ccc",
+      "utc": "2026-11-04T14:11:08.609496+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0230.json",
+      "sha256": "44790abd0dddc9ca770431e8d9c2d2b376d9b9841240c728890686691c8a4116",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-REVIEW-BODY.txt",
+      "sha": "17bab9c49ff3b98afd43be14fbdcd0a1245ae95e",
+      "utc": "2026-11-04T14:11:09.775162+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0231.json",
+      "sha256": "058b00ad58fcff85d3bf8f2cbfc3a1646debf844d877cf92b5e90d0a3d1b3aa9",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-REVIEW-TASK.json",
+      "sha": "88baa197719e3dcfe271535003b3e715ee46987b",
+      "utc": "2026-11-04T14:11:10.956173+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0232.json",
+      "sha256": "ccafb5c8f1bc8ea00d4774d721c1c407ff0fe208f5b7ce0a85ecdfc31ad3029d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-REVIEW-UI-READBACK.txt",
+      "sha": "9cd7a0ce5d5bb3a59e92b04be6e0177d5f47b9d0",
+      "utc": "2026-11-04T14:11:12.471927+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0233.json",
+      "sha256": "5ce12245beb574efa1aefb00b9bb382d34590370412cbee0aed1b74e73922359",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/CORRECTED-READY-FOR-CONTROL-BODY.txt",
+      "sha": "023b61671e031d25a8125e2af2c15e5d54561e13",
+      "utc": "2026-11-04T14:11:14.579002+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0234.json",
+      "sha256": "e3f244f76aa2e1b51ebc9f5f0b04ddf169987ef8aac802449884d3d45accf3c7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/CORRECTED-READY-FOR-CONTROL-TASK.json",
+      "sha": "ec71f790021399655f1a5a05fe07b9b832b9e36f",
+      "utc": "2026-11-04T14:11:15.575722+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0235.json",
+      "sha256": "0cb09d7537a761d3fa8d4bb5eb23e5d48be4ac9e9c84f17c198adabdfc3ee93d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/EXECUTED-RECOVERY-ASSIGNMENT.txt",
+      "sha": "cc6f8edfe4db58104adaefb34f0dc14524b63cad",
+      "utc": "2026-11-04T14:11:16.395494+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0236.json",
+      "sha256": "7defa461ff1bbcd7132d62097705e31f1542e6f6a620cb5e284478178170a8cf",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/EXECUTION-CONTRACT-PIN.json",
+      "sha": "0156f9a44af5ab96ad5e28214b3fb61759be31e9",
+      "utc": "2026-11-04T14:11:17.426476+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0237.json",
+      "sha256": "b20a9480e76d338c72aaba9a2fdb43c6429dcdb241968c579b0bbc7d59331c2c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/EXIT.json",
+      "sha": "e42e5a51ce7400c90083bf49598623d32c0499d6",
+      "utc": "2026-11-04T14:11:18.400107+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0238.json",
+      "sha256": "e42d303b6b0080a2c4976f2d9c14aeca21d60851a7d4a12853e37618ca3639fe",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/FINAL-PRESERVATION-AND-OWNER-GATE.json",
+      "sha": "cdf77c032516fe59a25a52ad1b69cce78f5cca1c",
+      "utc": "2026-11-04T14:11:19.391675+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0239.json",
+      "sha256": "ae75f1043b3e6c053ee48823f79fe10083b8961dbf7e99edb7ccd019cae59491",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/INDEPENDENT-SEQUENCE-AUDIT.txt",
+      "sha": "a0f0abbe335aa402da99a1a6f7f6d7860f562b1a",
+      "utc": "2026-11-04T14:11:20.298984+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0240.json",
+      "sha256": "c82634c494ef6bbd73b83ea764e51d2fb33998d7edf83c3d37a83971fa14bda6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/INITIAL-DIAGNOSIS.json",
+      "sha": "51eaa7780eb2da0f898d1358eec2a1a916b94720",
+      "utc": "2026-11-04T14:11:21.480729+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0241.json",
+      "sha256": "97b36f1587b8d1e1d1201e3b47eadc7bf750bbab352843be11a138fe5354e43b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/INTAKE-VALIDATION-REFUSAL.json",
+      "sha": "e0e0e26c824eae21bfa7b54078d65b4096e62f7f",
+      "utc": "2026-11-04T14:11:22.512943+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0242.json",
+      "sha256": "4ff68f5f289c410d6627170788488ba76c955859efa919558af2a528863b3d8a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ISSUE14-BEFORE-FRESH-RECOVERY-ADJUDICATION.json",
+      "sha": "abd4fb05e4cffd53d677aa480cf9bb953362e8fa",
+      "utc": "2026-11-04T14:11:23.945182+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0243.json",
+      "sha256": "df35948a63728543b90a9219e25be31a30a42a9267350e105061ee219a2a3f85",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ISSUE14-RECOVERY-EXCEPTION-PENDING-READBACK.json",
+      "sha": "ef43254ac68e70e248345fcdeaa94286bfab9dcf",
+      "utc": "2026-11-04T14:11:25.008136+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0244.json",
+      "sha256": "9e495f9e16e5f94a7e3c54ffa81218400e11f4a62450412b53818c6288d1049d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ISSUE17-ARTIFACT-ACCEPTED-EXCEPTION-PENDING-READBACK.json",
+      "sha": "3f0c68fe95fb06c21dfacd600457e8d9796f267c",
+      "utc": "2026-11-04T14:11:26.028899+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0245.json",
+      "sha256": "1054373c386f788934158ca13b83ef21a062871f35a7e5ae6216edb3ca4f0a1b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ISSUE17-BEFORE-RECOVERY-HANDOFF-INTAKE.json",
+      "sha": "0f5970875774c42bb7a09a63299922c8e567ef9d",
+      "utc": "2026-11-04T14:11:27.056296+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0246.json",
+      "sha256": "dc43aff24742040fc00524f17c1b32581b1c693db70dc86efb618edff260ab77",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ISSUE17-CONTROL-CUSTODY-READY-READBACK.json",
+      "sha": "211199c3da1ed7611d8f837a8e6c59e22c199de4",
+      "utc": "2026-11-04T14:11:28.209546+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0247.json",
+      "sha256": "ea71c20f71c38f968770f9aa69ae48742fcd2128c4720c33e8b45db4a29d8204",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ISSUE17-CONTROL-REVIEW-READBACK.json",
+      "sha": "1fd10dae3df671854b776f6cbda5e63946fe8494",
+      "utc": "2026-11-04T14:11:29.289452+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0248.json",
+      "sha256": "06a2d1f46e44821ab46b136b7d27017e911ce557d676f2fe88fe1553ee269b94",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ISSUE17-READY-FOR-CONTROL-READBACK.json",
+      "sha": "ed6144d52e5323709e5ec692b64ce52a5e26a295",
+      "utc": "2026-11-04T14:11:30.859145+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0249.json",
+      "sha256": "8684aee2f2bd4b5367c8897113e54756ee8470cbec9297be9aceb9a2700db012",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ORIGINAL-WORKER-EVIDENCE.json",
+      "sha": "6f9faf6a5eb3f3724fe3f97c72d6971580cac95b",
+      "utc": "2026-11-04T14:11:31.928260+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0250.json",
+      "sha256": "2dff00151efc5f7542d7f13952571185a04edce0b03389c2d07be1474195a8f0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/ORIGINAL-WORKER-MANIFEST.json",
+      "sha": "28f340b79b05aae8ffb558ce5d83f4b44b3ba68c",
+      "utc": "2026-11-04T14:11:34.560516+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0251.json",
+      "sha256": "e1f6c29bf1323d097e6283d5966add1c7bc9c6614093486948c5340253a5e152",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/OWNER-EXCEPTION-DECISION.txt",
+      "sha": "204be08661401508e07feb70a271bb1e4105ddf6",
+      "utc": "2026-11-04T14:11:36.790983+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0252.json",
+      "sha256": "a144c5d24a9085f67d4ea7cfb27a07bd18731d310210eb7399b7e6ced8d73d41",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PART1-RECOVERY-FACTS.txt",
+      "sha": "35f3ced3d373754b0139cf97a5c905e051a4ea5e",
+      "utc": "2026-11-04T14:11:37.864371+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0253.json",
+      "sha256": "2d86630703dfb6eb4340a228538a4ab551da0fb3597402f7c0dbddbb7bef5de1",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PART2-ADJUDICATION-DECISION.txt",
+      "sha": "b31937eb857bc246ca2135573c0d7a7c16683ad4",
+      "utc": "2026-11-04T14:11:38.939891+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0254.json",
+      "sha256": "76aefbc3a6ae6565b11caef3c55f1ec7aca00234bb8e244c30eb37d4723a8fb3",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PART3-PUBLIC-PROJECTION.txt",
+      "sha": "bc988ec2f32b32801834b757417c1344ff651dfd",
+      "utc": "2026-11-04T14:11:40.278633+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0255.json",
+      "sha256": "330c984ced7a2532dafc62c77be2cb5d35c5794854deb3a9910bab7c50e4036d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PRE-INTAKE-CURRENT-TASK-EXPORT.json",
+      "sha": "f0ac116bb6a8d73a8d77fc28cef029a8f405f607",
+      "utc": "2026-11-04T14:11:41.364169+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0256.json",
+      "sha256": "b127e856b524e7d53079906df86fff3283ec2ecb7677bce185d901946eb63a33",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PRE-INTAKE-CURRENT-TASK-EXPORT.json-protected",
+      "sha": "f0ac116bb6a8d73a8d77fc28cef029a8f405f607",
+      "utc": "2026-11-04T14:11:42.817970+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0257.json",
+      "sha256": "190de5f1de8fc69141784e3adc1db8f818c8798e74b1a52dc2c5aa1fcdd75824",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PRE-INTAKE-TASK-002.json",
+      "sha": "000ef490b9406a876f5de1626deb43a3d106fbf0",
+      "utc": "2026-11-04T14:11:43.720513+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0258.json",
+      "sha256": "a93bf75a055632909ef8c76a4cc19d6e186ce03d3646ac6f9433197dc1580eee",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PREPARED-READY-FOR-CONTROL-BODY.txt",
+      "sha": "ce99d2f5d0251ca50b531e977a7f96f89b60a0f5",
+      "utc": "2026-11-04T14:11:45.077450+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0259.json",
+      "sha256": "7fe891bd1700eced9694f4f57ff193d3a16489250b89bebfe6f9fc354aa560c7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PROCESS.json",
+      "sha": "dd4fa51a6c2e1c1ca806af46646c8285602543e7",
+      "utc": "2026-11-04T14:11:46.244648+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0260.json",
+      "sha256": "0ff87a664e48d3d5f25bb4ab4d5984487d0c804a8c515557af87aebbe06eb600",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PROJECTION-SCOPE.json",
+      "sha": "10f267d99528ffaca0356a1b159628f6dc24f673",
+      "utc": "2026-11-04T14:11:47.122375+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0261.json",
+      "sha256": "da3e0ceafc4fec088f4d38e214ffa27727f8fb829c3a70698f886dfb04774c82",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PROPOSED-READY-FOR-CONTROL-TASK.json",
+      "sha": "edaeebfa6c264e2b402f6c20ee89ab38a02a87d4",
+      "utc": "2026-11-04T14:11:48.198969+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0262.json",
+      "sha256": "9513100ca989fe74ff2fcb1d9b419916f0078c74076153be1556b2ea8b16df5c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/PUBLIC-EVENT-PROJECTION.jsonl",
+      "sha": "168aa32d9cd0dffe483edec470716a3538581a6c",
+      "utc": "2026-11-04T14:11:49.213551+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0263.json",
+      "sha256": "079aa03176524b342c7eba72dbd4334ebc0b5576cb8cd86e32e5f478fcfb9979",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/RECONCILIATION-REQUIRED.json",
+      "sha": "448d25460574e7218a93bf0d6a9fba27dc3896d6",
+      "utc": "2026-11-04T14:11:50.228948+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0264.json",
+      "sha256": "917c1aefd868daa4dfa2ff11b60392dd581c4f7e3ed1ac001dd5320d723fbfb6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/REVIEW-INPUT-MANIFEST.json",
+      "sha": "30ba89595a58cf423fde9e2b87674945d58fb394",
+      "utc": "2026-11-04T14:11:51.235500+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0265.json",
+      "sha256": "2a81984a77988bca846612f8b85dbca196aaf1f8d5faf4911394fd63074ef384",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/SECURITY-ACTUAL-RECOVERY-ADJUDICATION.txt",
+      "sha": "2c95fa4b7ec263bd2d1b124ed2e6d75b8ae3180e",
+      "utc": "2026-11-04T14:11:52.135894+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0266.json",
+      "sha256": "e743362561b8aebcd63e35548b86f878984bf37ca365b6d8e22e1d23871e8911",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/SOURCE-BEFORE.json",
+      "sha": "780463fb4bca37b39a1d664518c9d2a34800ee66",
+      "utc": "2026-11-04T14:11:53.300927+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0267.json",
+      "sha256": "d89baf1fc1192cac685a05bc8928c0ac19c7fb689f4fc41a5d4a73a46e6da9d4",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/STARTED.json",
+      "sha": "b521a5414be1e37db304a5abff748818353a141a",
+      "utc": "2026-11-04T14:11:54.329376+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0268.json",
+      "sha256": "24f4d45d4bfe611edcddbb21540304727f8d66d907f0596cc2e1585517628aa0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/bark_handoff.py",
+      "sha": "c764ff5f5ede93fd9768d54fdb1c8120f3bcf279",
+      "utc": "2026-11-04T14:11:55.397684+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0269.json",
+      "sha256": "df47eac3d90b5ac4accbb5df50b2dcc8e821281f60d9f269dec3491462c74a35",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/bark_native_recovery.py",
+      "sha": "10cb6bc3e37f8552a4b15baba339fa447f8fccff",
+      "utc": "2026-11-04T14:11:56.510583+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0270.json",
+      "sha256": "63742b7c578483fae17ef626e374de9737a32318a9ddabb65ce9322f1ad3137b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/bark_native_recovery_gate.py",
+      "sha": "a0177d6c2ef3e9940947b747cbdfcc06dd0f6447",
+      "utc": "2026-11-04T14:11:57.550667+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0271.json",
+      "sha256": "09fc4c1772e1f4d2eab20f3bc4a6d4e6bce3df86d23a91318b2416a12834c07d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/bark_recovery_fixture.py",
+      "sha": "ca90530b575221626540b0e6e2b4a76a447d4963",
+      "utc": "2026-11-04T14:11:58.668816+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0272.json",
+      "sha256": "decc0a7545e78da8a0e688aff8ccf5b43a740906d3d96bd23c0e08f18275b042",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/fixture-final/CHECKPOINT.json",
+      "sha": "678d7154c1660e02fb8a3ff8b52eeb49bf0cbfc4",
+      "utc": "2026-11-04T14:11:59.682401+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0273.json",
+      "sha256": "4d740e43517c42f00cc1105c5b24c1a2440d45a5c265d0b8af6445b16732ce9c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/fixture-final/COMPLETION.md",
+      "sha": "aa2fef576052e95ce0752013c42bd7f4ed70ca0d",
+      "utc": "2026-11-04T14:12:00.729196+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0274.json",
+      "sha256": "75e5160517fd57330770cee2bb54d0b8584e084409a6af11efa61d74c3ca4db8",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/fixture-final/INPUT.txt",
+      "sha": "acf061c02efc0d4c8485b9269f161c62ee8c8ead",
+      "utc": "2026-11-04T14:12:01.821912+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0275.json",
+      "sha256": "658cb8da28942a2d735300a598b5492da3e31dc36c10dd9f65fe10b063f55dce",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/fixture-final/RESULT.txt",
+      "sha": "61f2175d1c6331b143cd682c01baf51c871c8560",
+      "utc": "2026-11-04T14:12:02.738954+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0276.json",
+      "sha256": "08054d17b9b8710afe32a4d0e764596695f02601be9685f6b30049bbdb91b914",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/fixture-final/payload.bin",
+      "sha": "c86626638e0bc8cf47ca49bb1525b40e9737ee64",
+      "utc": "2026-11-04T14:12:03.760915+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0277.json",
+      "sha256": "a47d756faf41b58153a87773d43e9e721a8dce0e56d9dfdfcfbe329378444773",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/ACCEPTED-TASK001-SOURCE-PRESERVATION.json",
+      "sha": "560d95f6b0bda00e6b9f32be2aaf61f2b23804e0",
+      "utc": "2026-11-04T14:12:04.835676+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0278.json",
+      "sha256": "2e70b62f1e36169db9d9c862f2c532536652ea63ba99b4bf926a73d15594b30a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/APPROVAL-INPUT-READBACK.json",
+      "sha": "39d9d8a00bad454697d7c78e400094e19fbb7278",
+      "utc": "2026-11-04T14:12:05.882687+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0279.json",
+      "sha256": "da09f4a3c7972c51e2ea1cb63b7be0b04984dc2886e02a2ce659e149df519ce9",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/BEFORE-OWNER-EXCEPTION-CURRENT-STATE.json",
+      "sha": "14127ff7b002f0db258924a65bfefe07fbbe94a2",
+      "utc": "2026-11-04T14:12:06.971541+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0280.json",
+      "sha256": "596a85143bf0e87e8bc63abd9ff820a9128c3ffeb258191bcb2b86fd66738f54",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/BEFORE-OWNER-EXCEPTION-MIGRATION-LEDGER.json",
+      "sha": "ae470897760662a420efe88d8aa4aaaf4a50b762",
+      "utc": "2026-11-04T14:12:08.243052+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0281.json",
+      "sha256": "82c58467b3d2050c7b93bff217493062ca32c11dc96f6d8b592143d36b5bb7b5",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/BEFORE-PORTABILITY-test_bark_checkpoint_continuation.py",
+      "sha": "ce867b5c501f519ca87fa7936dbd47fd1219a88e",
+      "utc": "2026-11-04T14:12:09.265699+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0282.json",
+      "sha256": "34145e6bd73dd526cd05e3b971103fcb5a4796745d3114e4b782b873a0c38b54",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/BEFORE-PORTABILITY-test_bark_native_recovery.py",
+      "sha": "13271b48d2094db354aa6ec03c1afb38832b5673",
+      "utc": "2026-11-04T14:12:10.532405+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0283.json",
+      "sha256": "072a6f02effcf06446250b27e1d273373223b24fd278c1e378f65542e5d31fb4",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/COMPONENT-ACCEPTED-ISSUE17-BODY.txt",
+      "sha": "6bbaf01eea7f6eb14830b80f7550f9828652c90d",
+      "utc": "2026-11-04T14:12:11.766376+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0284.json",
+      "sha256": "dba681bbd4617d6b2c48edb0237b4c5dbc2db28500412be5d4c0dd1b149ca7da",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/COMPONENT-ACCEPTED-TASK002.json",
+      "sha": "a1b2258520a6647c7bb6bd6e36c775263c9ad50c",
+      "utc": "2026-11-04T14:12:12.907647+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0285.json",
+      "sha256": "aa480e19546d2f40d972143e11631c0c4321207f79dde057b5cca1e5cc9f3bb7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/CONTROL-STRUCTURED-COMPONENT-REVIEW.json",
+      "sha": "c4bf46000b1a36c2b160b47f33502f1e3745ca94",
+      "utc": "2026-11-04T14:12:13.895907+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0286.json",
+      "sha256": "f70e60d0556226112026accb90a9fe54dfbcf6b5cf6c6d9de6aeaeb21580ad79",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/CONTROL-TASK002-COMPONENT-ACCEPTANCE.json",
+      "sha": "1575b0cedbcd77754b3e70a5849d0efca0cdfea3",
+      "utc": "2026-11-04T14:12:14.997310+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0287.json",
+      "sha256": "8e10143c553d71c11124820455b69b35fa4d204d77143e341f0b407cec1d7a7e",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/FIXTURE-COPY-DIAGNOSIS-source-validation-corrected-EXIT.json",
+      "sha": "27d122d07b91417e3cdf7c891a3b70f6607b844e",
+      "utc": "2026-11-04T14:12:16.346337+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0288.json",
+      "sha256": "96b8979d5c5587db8395d02de64e4f24f4eba9a5ecdc7d714be6fdd4176fff97",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/FIXTURE-COPY-DIAGNOSIS-source-validation-corrected.log",
+      "sha": "6548cdd9fbd19f8cc9a38b460d59cfe68f1da3ba",
+      "utc": "2026-11-04T14:12:17.944913+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0289.json",
+      "sha256": "06b22314f53ac2e87bed438cd0762cf9d612377e014dc359e9bbb264782a5450",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/FIXTURE-COPY-DIAGNOSIS-unit-integration-corrected-EXIT.json",
+      "sha": "21b7ddd23aae31222491b0073881e3d4833baeca",
+      "utc": "2026-11-04T14:12:19.080636+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0290.json",
+      "sha256": "f528f30884da6c2c476f98586761135e8e040a79c6677945e5a5f5cabc473882",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/FIXTURE-COPY-DIAGNOSIS-unit-integration-corrected.log",
+      "sha": "1325771267f31f29c7e0fc1617a1623bee06c1a1",
+      "utc": "2026-11-04T14:12:20.433826+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0291.json",
+      "sha256": "ac144784bde736325b82cff4d410090b4a504c4e0ca37146a9f35fd4ddb97580",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/GITHUB-APPROVAL-AND-ACCEPTANCE.txt",
+      "sha": "4adf2a5c6f765f310979dfbff8ddc336155ec33a",
+      "utc": "2026-11-04T14:12:21.668446+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0292.json",
+      "sha256": "ed3ba8800b54b74702ed7f701d2b2979ff5e00a6757d3cee050d2e0ade5c927d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/INDEPENDENT-PRESERVATION-REVIEW.txt",
+      "sha": "54e5a1af4271ab61b4d7975a64068116bc447bc7",
+      "utc": "2026-11-04T14:12:22.753899+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0293.json",
+      "sha256": "3fb95c701f6a6519b1f9d031cc65a4e01160c8552ea9bb7d70475c27c6cc5e72",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/INITIAL-CANDIDATE-source-validation-EXIT.json",
+      "sha": "8b16c3c9a122b44defcc7e27b25b3efeb236af21",
+      "utc": "2026-11-04T14:12:23.735428+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0294.json",
+      "sha256": "40e8a94498e561eca5f567d0862bb94d4db9bde322664f4050f9e59e03659b10",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/INITIAL-CANDIDATE-source-validation.log",
+      "sha": "1469ed3583fd89d4acc434ed5656f2283dfb2b2e",
+      "utc": "2026-11-04T14:12:24.635679+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0295.json",
+      "sha256": "5769cd444ace21c12f1171eda27f6433b31a84af95252cb37eb4e239aabc53b3",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/INITIAL-CANDIDATE-unit-integration-EXIT.json",
+      "sha": "a80b6bb199b29f51de3d7f397dc6e4fcd4714f65",
+      "utc": "2026-11-04T14:12:25.600009+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0296.json",
+      "sha256": "80c5c91645c6316edd10d1b5b409849b9330423d5cfbadaab43801ba1b87ca13",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/INITIAL-CANDIDATE-unit-integration.log",
+      "sha": "d9dc081735839adbde1ab379a01483f570581bba",
+      "utc": "2026-11-04T14:12:27.037733+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0297.json",
+      "sha256": "67e15e29ffbd1d7370f9353d6bc0fcc11a61e09bf9e683b5c724d0656559ea31",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/INTEGRATION-LOCAL-TEST-RESULT.json",
+      "sha": "9e5eff9449b271c626b7ea1ba92c1a47941c2a94",
+      "utc": "2026-11-04T14:12:28.343151+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0298.json",
+      "sha256": "4f7112f521723e425e2910828d16eb6c993a77972545086040463d90e611e4ac",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/ISSUE17-APPROVED-COMPONENT-READBACK.json",
+      "sha": "196db1bc7c32b663968ea7fefbe4d9d95c7f59d9",
+      "utc": "2026-11-04T14:12:29.395325+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0299.json",
+      "sha256": "448295e966749aedb90046500af3d45d5f36d1cc9f21688c2d763984484a9c2f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/KNOWLEDGE-BEFORE-PACKAGING.md",
+      "sha": "8f6918cbfd45f83d9d13856316eb03b3825f0db5",
+      "utc": "2026-11-04T14:12:30.480744+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0300.json",
+      "sha256": "1230f05d250f97a199e6d6073f0bd3a9035629619149a484764149f9b3a22e0d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/LOCAL-MIGRATION-DELTA-INVENTORY.json",
+      "sha": "46bc83ce6986e2845dd49e6121b85195ff11cff1",
+      "utc": "2026-11-04T14:12:31.794909+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0301.json",
+      "sha256": "fbb2d334d315eae83b5c22008f0eca2f41e4d91ea52b789d601e2b6a52eb13f4",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/OWNER-APPROVED-TASK002-EXCEPTION.json",
+      "sha": "112fa716e946ea61fc9b2cbc7620e12a8a8c5161",
+      "utc": "2026-11-04T14:12:33.043588+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0302.json",
+      "sha256": "32bdcae30b86c4ca1e6b706b19b018757e8ead506786041fdd635794c0f1c6b0",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/PRE-ACCEPTED-SOURCE-REFRESH/scripts/bark_scorecard.py",
+      "sha": "b60ecb29ed8a9f784bc2b0388f60a8d253f290fb",
+      "utc": "2026-11-04T14:12:34.992103+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0303.json",
+      "sha256": "9a699ae2aaea8ae3993b679d944a4067bafea1ca407e26b7b857f3f6cdaf366c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/PRE-ACCEPTED-SOURCE-REFRESH/tests/test_bark_scorecard.py",
+      "sha": "429c1ef68056f5b787f34ff333f8b1c119b910fe",
+      "utc": "2026-11-04T14:12:36.077542+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0304.json",
+      "sha256": "d1022dc8839024ba7b04aea9225786aad285172ff97e4696ffa708c4701d3b50",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/TASK002-BEFORE-OWNER-APPROVAL.json",
+      "sha": "2e3638432acba0e59723473f427cc9b4d8ebb64e",
+      "utc": "2026-11-04T14:12:37.347570+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0305.json",
+      "sha256": "314d4ac3e741af462bb1a4f6c815eed4c238b3d635612d26136d872975c8d1d7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/TEST-PORTABILITY-REPAIR.json",
+      "sha": "1ee8c0081ea652c1ff665dd7f6d0a457a9a2deec",
+      "utc": "2026-11-04T14:12:38.388736+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0306.json",
+      "sha256": "d8b1843d416fbe7e6d03ed7091a924304c094fd5450db319d11432eb7a68d30b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/source-validation-final-EXIT.json",
+      "sha": "39a9513b6691e46e03eb98b96552cb209d485351",
+      "utc": "2026-11-04T14:12:39.402853+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0307.json",
+      "sha256": "61fd8ea95e3274034f74c9ae3fc7ef5398c335bfd89d17de896f42550860407a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/source-validation-final.log",
+      "sha": "6548cdd9fbd19f8cc9a38b460d59cfe68f1da3ba",
+      "utc": "2026-11-04T14:12:40.539823+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0308.json",
+      "sha256": "7ebc24fdf605c99cb14b092697a8a44298dc2b959cfaae71f10d1424e230c8df",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/unit-integration-final-EXIT.json",
+      "sha": "3bac63a26c4bfaa3a97480683a320a55225fbb72",
+      "utc": "2026-11-04T14:12:41.602688+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0309.json",
+      "sha256": "e8cd121545677c95e98c5c7d40b2a201921cc6bb9f23f1abc9ff5c1028789383",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/unit-integration-final.log",
+      "sha": "1b7bbb4f81139b277c346a63e780acd8817dc2ff",
+      "utc": "2026-11-04T14:12:42.978005+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0310.json",
+      "sha256": "1d372af6a11691dde2bcfec744e2d4091607a8a8597740c5be397c38e483e0bc",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/ACTUAL-ATTEMPT-RECONCILIATION.json",
+      "sha": "9c3bf5893b23471fd4f80caf9e10da06ca6f2634",
+      "utc": "2026-11-04T14:12:43.925561+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0311.json",
+      "sha256": "73b41bbe4b8d4bbe11e6de0e3b04791f13a7b36dc32699f7f4a0463669b42302",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/AUTOMATIC-BACKGROUND-METADATA.json",
+      "sha": "67f927a53fe86f05b7f15217491584be8303121e",
+      "utc": "2026-11-04T14:12:44.883533+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0312.json",
+      "sha256": "9c947259de9f885851b9a64d459b4571ed33ccdc2267fa699a5b65712e9e785c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/BEFORE-ACTUAL-FAILURE-CURRENT-STATE.json",
+      "sha": "6ee11af08447cefe6c80d1a7cf07d5397a0e2589",
+      "utc": "2026-11-04T14:12:45.961827+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0313.json",
+      "sha256": "bfbf4f9e4d914d5a0b21349d9b85070853300c74a483b5658b973a671543f5c5",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/BEFORE-ACTUAL-FAILURE-MIGRATION-LEDGER.json",
+      "sha": "f9410d5cdedf0bd49099350e9b6aa3aa14833a6a",
+      "utc": "2026-11-04T14:12:47.276326+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0314.json",
+      "sha256": "d21082ef7e5f318dbcd9be2e57ec96d7d4fc8e6af4500ded0e1f00e506d17611",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/BEFORE-CORRECTION-READY-CURRENT-STATE.json",
+      "sha": "d161859f8de981f1c2fc5f025439e35ae2e4b244",
+      "utc": "2026-11-04T14:12:48.404861+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0315.json",
+      "sha256": "f277823b224abe26415ba12f0a5be27b4a65b561c27b9e19cad293903f224930",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/BEFORE-CORRECTION-READY-MIGRATION-LEDGER.json",
+      "sha": "d26b25c9f37e78f371b3e9c12014608552276b1a",
+      "utc": "2026-11-04T14:12:49.589602+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0316.json",
+      "sha256": "f4fc554763eb9bf9f28204762e03e05dac969bc5e7c06a09f58eda1ffbb7591f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/BOARD-CORRECTION-READBACK.txt",
+      "sha": "dda1ad75b053889c1858c761ee33c58acbaed40f",
+      "utc": "2026-11-04T14:12:50.990877+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0317.json",
+      "sha256": "c10be9030ed49d643e0f2ec1bc3de59b74ae336b87a49d06a19447e7acd5f807",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/CONTAINMENT-READONLY-PREFLIGHT.json",
+      "sha": "7b60f28bcb8a54c175a7da0ee80ebaaf30e5dce1",
+      "utc": "2026-11-04T14:12:51.913513+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0318.json",
+      "sha256": "5ee40956ac49b55f62330f592b30e3060230ede843795b8ef5d64bc6d86ede2e",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/CONTAINMENT-RECONCILER.py",
+      "sha": "27a6ff8b8f285d7396c406e696c2f0aa597d5514",
+      "utc": "2026-11-04T14:12:52.849820+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0319.json",
+      "sha256": "fdd9a571e392868b46c499b412bef3a98ce4f8c102ca2d7f36a79ab3b961de3f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/CONTAINMENT-REVIEW-MANIFEST.json",
+      "sha": "e4e68750875307bce3f3963fc5bad46182e8cb38",
+      "utc": "2026-11-04T14:12:53.884441+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0320.json",
+      "sha256": "59b4f9819606903b2922807388b8a9b208a9b1704a6f76876e060cc2d2012b11",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/CONTROL-CORRECTION-CLOSING-ADJUDICATION.json",
+      "sha": "fe1d478e81b3dd1364b290602fed42ed8cd5d662",
+      "utc": "2026-11-04T14:12:54.849904+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0321.json",
+      "sha256": "c9a388f1f4180a826a45c82425163fea8f94541b32e242d44ec3fa7971b9b404",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/CORRECTION-INSTALLED-PREFLIGHT.json",
+      "sha": "9801545492d0a4a994aaadefaa09b225b28021b2",
+      "utc": "2026-11-04T14:12:55.869984+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0322.json",
+      "sha256": "f772a193457cdfc3e8d3a6ffac2f77922062aae4861a6b58d696d528b700dc39",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/CORRECTION-OWNER-MANUAL-READY.json",
+      "sha": "9fcc54cf0557f05beab20cb445c71589069dd305",
+      "utc": "2026-11-04T14:12:56.983176+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0323.json",
+      "sha256": "7d2e525a1e901205450ce2b488cce97b156c7af72fec9e8fc47e4e356e65d7f6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/EXISTING-SESSION-RECONCILER.py",
+      "sha": "0f1744da444db787bbb177de19816e9ccb3f3244",
+      "utc": "2026-11-04T14:12:58.135716+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0324.json",
+      "sha256": "8514e452032c073d7d2c3c115e8b7ce6d658783847e7528210dbbf3b802991b9",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/EXIT-OBSERVER.py",
+      "sha": "26e6f40ba82571dccb563005803cccdb4e27ea41",
+      "utc": "2026-11-04T14:12:59.185913+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0325.json",
+      "sha256": "f594da5b6c73293f2c79517eca5b714e4b329c78ad27c8ba396930220a7de059",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/GITHUB-CORRECTION-ADMISSION-READBACK.json",
+      "sha": "5d136539ee85abb2387014e69d6c0fe7a5a4a7e8",
+      "utc": "2026-11-04T14:13:00.536073+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0326.json",
+      "sha256": "f2beb93050586b976cdfb2f959baf4827d3f63508d666192265651d0fe255f8d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/GITHUB-FAILURE-SOURCE-READBACK.json",
+      "sha": "08a200f46b7111ae8957e79b55aac8da19e9141f",
+      "utc": "2026-11-04T14:13:01.863068+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0327.json",
+      "sha256": "a67c80547ecfccc93a8d7ec50112ac1e2a6d09c5c8ef1fc65c0a05dc70fb335a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/INDEPENDENT-CONTAINMENT-REVIEW.txt",
+      "sha": "5080461026b5de6d7231f7bd3f08a1a1cebd5ebe",
+      "utc": "2026-11-04T14:13:02.942899+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0328.json",
+      "sha256": "a6d7a1ae4006889c60014ec39b7112fb86fb624399a7572cfba523e198892c5a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/INDEPENDENT-INSTALLED-CORRECTION-ADMISSION-REVIEW.txt",
+      "sha": "e44588ebd71c725b00dccec8c8b77b8903b76a44",
+      "utc": "2026-11-04T14:13:04.011738+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0329.json",
+      "sha256": "ab49ba64212a5f44afa5d1bae375a44ce772e8c8cf7df3b64105608c91187c8d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/INDEPENDENT-PARSER-REVIEW.txt",
+      "sha": "86c00861437f9e70641a6cb044e936eeafde5c43",
+      "utc": "2026-11-04T14:13:05.024619+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0330.json",
+      "sha256": "986228ba9de9cfee992e0b1940c8e843b4707b1d128c41b1b6f0f84ea60f07bf",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/INDEPENDENT-SECURITY-CORRECTION-REVIEW.txt",
+      "sha": "3fafb1830d060af71e5a53a207da2b6e2ab51daa",
+      "utc": "2026-11-04T14:13:06.041266+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0331.json",
+      "sha256": "563c9bf80820697e45e01ceadb02b6fc8ef10dfbcc18cb4ea430fee237216225",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/ISSUE14-BEFORE-CORRECTION-UPDATE.json",
+      "sha": "55108cdf46a9948c88c939c249f0c6896caedc7c",
+      "utc": "2026-11-04T14:13:07.271652+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0332.json",
+      "sha256": "ac51186fb296dea5bfdf221583faebb0959a3e7ab328e9046c1f8329f83e4cb5",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/ISSUE14-CORRECTION-READBACK.json",
+      "sha": "d975c74e4f388227b5fc0d3f3769667cc0832723",
+      "utc": "2026-11-04T14:13:08.774701+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0333.json",
+      "sha256": "2900d21e14830c6e267c38d385b115e848999daaf457f070338297ecebd50673",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/ISSUE17-BEFORE-CORRECTION-ADMISSION.json",
+      "sha": "c2309ba13301baa804dad008856843b948e12e0a",
+      "utc": "2026-11-04T14:13:09.868579+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0334.json",
+      "sha256": "f7ea20e3ba6bc4b2e6567d2da244366aa54bb826593e5601b90ed13b3c56edfd",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/ISSUE17-BLOCKED-READBACK.json",
+      "sha": "3a36d775f3de77f243b676e53cbcdcda94e4bcaf",
+      "utc": "2026-11-04T14:13:10.884197+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0335.json",
+      "sha256": "edb57622227037befe4290d059c09604f16dab3a7c392b3730710448c9cd6317",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/ISSUE17-CORRECTION-READBACK.json",
+      "sha": "2ce91c70da18fd85f5ceaed43f711813017ebf18",
+      "utc": "2026-11-04T14:13:11.920740+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0336.json",
+      "sha256": "96c01a95f85268b12253066260a02347a5df1cfb9b736ab51446ce7b04a287f5",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/KQUEUE-COMPATIBILITY.json",
+      "sha": "658936be6f5ff8fd9e47244c4baabec0f9330b87",
+      "utc": "2026-11-04T14:13:12.903408+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0337.json",
+      "sha256": "8a0db98b69dc2a3f58f9a8484663956a1629c920b67a9870877b335ef14049df",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/NATIVE-CONTROL-CONTAINMENT-PINS.json",
+      "sha": "ef02f50ea49408e2345976a745a7f8e8907e9ad4",
+      "utc": "2026-11-04T14:13:13.870276+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0338.json",
+      "sha256": "00e0eb5c13ded07d3c924a8a6dcc2cceead27cd79fa219f6dda5eac774acdcd6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/NATIVE-CONTROL-CONTAINMENT-REQUEST.txt",
+      "sha": "e0dfb7fe268a8804979e695cb67085192ca052e8",
+      "utc": "2026-11-04T14:13:14.871276+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0339.json",
+      "sha256": "ab234ca41c8d0c651834f227293cd9011f8cee4f8b30d4da5d6ba32e92540f9d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/NATIVE-CONTROL-CORRECTION-REVIEW.md",
+      "sha": "2b389dc03a14ec74284308e3c279cd39288fdcb0",
+      "utc": "2026-11-04T14:13:15.869900+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0340.json",
+      "sha256": "2b8712b4feaa3e693727a261ac4c396d47889f71b54def9a6e6e779e9bd133d2",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/ORIGINAL-JOB-EXIT-AND-PRESERVATION.json",
+      "sha": "90357eaeb482260e3d4f8492a4f6f22e4533ddda",
+      "utc": "2026-11-04T14:13:17.873786+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0341.json",
+      "sha256": "5e6f619c39c3fa0f6f453b16cc6cc73aca4ad34a4787b333436d6d1e47d6fe18",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/PARSER-FIX.py",
+      "sha": "72a71548678ea10fa9587447702c1ee30a8f4d54",
+      "utc": "2026-11-04T14:13:18.921075+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0342.json",
+      "sha256": "f99fcad0ff59f039ba3fb08408c7000b6ce2ad4c512959f9815276d7a21d4762",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/PARSER-REGRESSIONS.py",
+      "sha": "a1e631c65926a01926262d467c8aa92d85dcce0c",
+      "utc": "2026-11-04T14:13:20.335699+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0343.json",
+      "sha256": "0f63681246cc58602b9d81a8aed3ffb84a20e3a5325de701763ad97c0baf4233",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/PUBLIC-EVENT-PROJECTION.jsonl",
+      "sha": "d5f549a129eb1c138b933fd5295e589e5e883f09",
+      "utc": "2026-11-04T14:13:21.508825+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0344.json",
+      "sha256": "62917644a97fb9e91929f98139dca01a6ea0eea9e0e9f7cd74bbe5ce52c5ba09",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/REVIEW-MANIFEST.json",
+      "sha": "1190d4da7f76cc263d549e23b205184007e43b03",
+      "utc": "2026-11-04T14:13:22.799435+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0345.json",
+      "sha256": "d68777fe92a6f3c3e87a4d1bef6f81507d0f5a75d1d45b2f9c9889078c56d542",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/UNEXECUTED-FOREGROUND-RECONCILER.py",
+      "sha": "0f1744da444db787bbb177de19816e9ccb3f3244",
+      "utc": "2026-11-04T14:13:23.733483+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0346.json",
+      "sha256": "e1992cabb4ea03a27d23749f3f77f0a2dfdcd097f623af22bbc543d2584bba49",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/before-correction-admission-install/migration__docs__bark__workflow-v2__tasks__CURRENT-TASK-EXPORT.json",
+      "sha": "bf18f1dc1baba4de5ce39aef582f51e4c5cfcfbd",
+      "utc": "2026-11-04T14:13:24.655810+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0347.json",
+      "sha256": "827929ee8136e74c7569f886a77f3bfc6a6bc00b3d5a4156a29dc68c529749cb",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/before-correction-admission-install/migration__docs__bark__workflow-v2__tasks__TASK-002.json",
+      "sha": "1d4a40b859b6a1b625b5cfefd4c638916235e397",
+      "utc": "2026-11-04T14:13:25.821846+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0348.json",
+      "sha256": "4866a373d0bb856db5f5bfeb7b343be323afacc3fecdff6780fc3ed4efcf153b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/before-correction-admission-install/v2-local__control-records__CURRENT-TASK-EXPORT.json",
+      "sha": "94ab68025a7a9a8866356cb2640ca8463cd4459a",
+      "utc": "2026-11-04T14:13:26.760638+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0349.json",
+      "sha256": "886a802cfda5ff41d61f222be29ad8af7558e412b864961742ad68695a5d863d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/CORRECTION-ASSIGNMENT.txt",
+      "sha": "22cdeba2261f15dd21db368ebb7524e2d23ba2cb",
+      "utc": "2026-11-04T14:13:27.874768+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0350.json",
+      "sha256": "d62a6aa44f316483c290ef55e636c0645b0c7bf4680fb8627eaf12211a943c83",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/INDEPENDENT-SOURCE-REVIEW.txt",
+      "sha": "91776220b9d2ba28fda50dd9b05fd1b011a01c0e",
+      "utc": "2026-11-04T14:13:28.845938+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0351.json",
+      "sha256": "0aac0e83a91456414f75d2b6688969c0b61c1f247ee9dcd0c62f621100af9827",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/PROPOSED-BINDING-SEED.json",
+      "sha": "36b6d9ef8467a7da2544aa676cc4e6148795f8a3",
+      "utc": "2026-11-04T14:13:30.116620+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0352.json",
+      "sha256": "30d1f71a56073b45770ab1353cbe707090a74e91e75a01af83e59cf167a9b89a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/PROPOSED-CORRECTION-TASKS.json",
+      "sha": "00e798ae79469326f256915d61e8c0ad683182cc",
+      "utc": "2026-11-04T14:13:31.478438+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0353.json",
+      "sha256": "d6a69c4cf337ae2f7670b5c4931c833859ef38ccff331e21c35f733fb3a5e793",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/PROPOSED-TASK-002-CORRECTION-R2.json",
+      "sha": "44d2c59075ba6c85ae7949409800eba4ecf1ed88",
+      "utc": "2026-11-04T14:13:32.749085+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0354.json",
+      "sha256": "5d5c5ddfb08b14c23a36a4b58af76d5c6f7723acd379fd29dcfc8cb36a2eb5a5",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/REVIEW-MANIFEST.json",
+      "sha": "02601b5fe14d427faf889922533d482258ed8f84",
+      "utc": "2026-11-04T14:13:33.870314+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0355.json",
+      "sha256": "04478d457314fe67bf0733cda2078666b5328ab6f231411bcb5a5dc666ab30c6",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/code/scripts/bark_checkpoint_continuation.py",
+      "sha": "d4a3b011699a8c91e284c75c4b9983d34f434172",
+      "utc": "2026-11-04T14:13:34.843398+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0356.json",
+      "sha256": "c05e2a0f0407c062324bfbde5393a1f24efe9b303117fdc638d7071adbbd2445",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/code/scripts/bark_checkpoint_gate.py",
+      "sha": "7954d7e8a94bcdf58c37cdafeeb85b53df87b661",
+      "utc": "2026-11-04T14:13:35.927064+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0357.json",
+      "sha256": "4f2e17282d8e2685bf505339561d775883f6be07f262e8ba8e3636f9dc2cf540",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/code/scripts/bark_handoff.py",
+      "sha": "c764ff5f5ede93fd9768d54fdb1c8120f3bcf279",
+      "utc": "2026-11-04T14:13:36.949175+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0358.json",
+      "sha256": "27fb793b8f32cae3b23885922cd7ec2602ff743bbd3afa0c7d641ec8fbfafd56",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/code/scripts/bark_manual_pilot.py",
+      "sha": "9d3ce2580646659d3ef064bdd45f96af440cfff4",
+      "utc": "2026-11-04T14:13:37.816620+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0359.json",
+      "sha256": "177bf82e45a05781fa36fdc1f6a31afe75ded88e54a2180a5ef6ee06f177652c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/code/scripts/bark_native_recovery.py",
+      "sha": "ca1244bc88189dc57070b1915aa41723d3704a02",
+      "utc": "2026-11-04T14:13:39.214615+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0360.json",
+      "sha256": "910cc9abbed2bb8c52455d8a1272dcc5bea7b70986c6b6313c4163836e95803f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/code/scripts/bark_native_recovery_gate.py",
+      "sha": "a0177d6c2ef3e9940947b747cbdfcc06dd0f6447",
+      "utc": "2026-11-04T14:13:40.313165+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0361.json",
+      "sha256": "2d1aca705ba68098c329437f11c7bee31c8f5595d5548dd0a0d9901be5cb199f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/code/scripts/bark_recovery_fixture.py",
+      "sha": "ca90530b575221626540b0e6e2b4a76a447d4963",
+      "utc": "2026-11-04T14:13:41.413906+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0362.json",
+      "sha256": "66ec37ad79e6c94c533a886d58b91906d8d765973da055383b4fd6873c5b759e",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/code/tests/test_bark_checkpoint_continuation.py",
+      "sha": "ce867b5c501f519ca87fa7936dbd47fd1219a88e",
+      "utc": "2026-11-04T14:13:42.443704+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0363.json",
+      "sha256": "eeaaa8db7dcfe8016aeb9277f972e1908f581e1f3d3adbcdc2a948fe0f5e9b11",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/code/tests/test_bark_environments.py",
+      "sha": "7c21278585705f7c493a16c16311d5d2c893918f",
+      "utc": "2026-11-04T14:13:43.481356+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0364.json",
+      "sha256": "6925ce8d2d0b8b52227df8a7a00c243e67f6124ee1eea6b822bb59a77b73ce1c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/security-review-input/code/tests/test_bark_native_recovery.py",
+      "sha": "a1e631c65926a01926262d467c8aa92d85dcce0c",
+      "utc": "2026-11-04T14:13:44.583720+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0365.json",
+      "sha256": "d7160d83ac026bb983427c4144a89ea4e6847113e59fa26eb29c822643ecc95d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/33dca178a0d387d6fc74193a391455fdbbdad70234666b660c84e3ee1b90eefa.gz.b64",
+      "sha": "5dc86e97b781afba165b80b040869b9863cbbc33",
+      "utc": "2026-11-04T14:13:46.572180+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0366.json",
+      "sha256": "76005b77968b8138ac05c82ed5ba83c40e64440843c4da95bee709b0d35d21b3",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/3718e1b91f461374d491460ecb07726dda60b6b02133309f48c7a69fa4ddf24f.gz.b64",
+      "sha": "3ad126fc6c7e200487e1ebbc431d8266a44751a7",
+      "utc": "2026-11-04T14:13:48.532054+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0367.json",
+      "sha256": "11392971bba21d5fd56aae0b57719d461fcd3e4de181878354821a75333a9b0b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/42fc8b8dc64b89233791f69225a389c6b785e2736268d1e9a334e8bf76d9a8db.gz.b64",
+      "sha": "27dc8fc1ceada97053501b333229004dfbe7493f",
+      "utc": "2026-11-04T14:13:49.938325+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0368.json",
+      "sha256": "0bcc969cd347954e6f2ba74efff82b610f4206a48e6c402c09684cc91edf1e41",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/4e1ae48d9a1e82527deb692141b28a98186d394a4e97853bdf54e673f3b7809f.gz.b64",
+      "sha": "9fbd56ccecf80a1d6195ecace727eefb4efb16b7",
+      "utc": "2026-11-04T14:13:52.141021+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0369.json",
+      "sha256": "53003230a22bd8e83af8c7243e10a268c41d00a48fee1a7e348158637030746a",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/5c72481873d24c7b8294e68dad6675d748e0b8e18752a0a0d9f06e0d25db97ba.gz.b64",
+      "sha": "7aaf8095de829c7386d631bbf12aa3dc6e0ccaa3",
+      "utc": "2026-11-04T14:13:54.299306+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0370.json",
+      "sha256": "225759e580b11eee6a2332ba57352e7bfd1712d105cdcc8b7dd379af172732bc",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/73d8c3faa5b576103bb761f668565621f3a54b853ba6959af36ff0ca6af31276.gz.b64",
+      "sha": "9f10b3b6414edd190775d71630bac45de635d41a",
+      "utc": "2026-11-04T14:13:55.782956+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0371.json",
+      "sha256": "7e960f8c79a0f4fde847f449490b8bec95f021684823ae0e0d66f865ab77f7bb",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/757d1b6347df4e991b1d355243a7d18dfd7369d3aacd73e36f23de92232111c0.gz.b64",
+      "sha": "fc88c0f8506e9f0353293a0a1c206a073e3540ba",
+      "utc": "2026-11-04T14:13:57.463708+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0372.json",
+      "sha256": "53f9c2476e0c170f801633a650ad503971f0afab9c9dfeed9412b9d8e7b6f793",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/830d255bb7b086355efbb239d3b373773497d7a396e6a705ee54ed3a5ef884fa.gz.b64",
+      "sha": "1f7f5a7bcf8d6734723f2bc9599cd9792d12400d",
+      "utc": "2026-11-04T14:13:58.960405+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0373.json",
+      "sha256": "0a300315d21a5d33ae3082c971622ceb940bd7edd7d8da842930e87575cef3f7",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/README.txt",
+      "sha": "ae20703999d21957989da08dcef1d7f63b20a240",
+      "utc": "2026-11-04T14:14:00.204915+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0374.json",
+      "sha256": "9b1e2c870a084c4fd1af639b79571797811f9943d47198a70270873c4736513f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/RESTORE-MANIFEST.json",
+      "sha": "3a5f87d45417be899acd598fa83779c05a4504e1",
+      "utc": "2026-11-04T14:14:01.380752+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0375.json",
+      "sha256": "4102a998e64205483ece77705ada6879b4913debe836dc7b594e6bd14ec382a3",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/ae69f937e20fc7f01b3fb1fc436edc50d5c5f799d3bc361ed9f2ffcd754c4b00.gz.b64",
+      "sha": "c1e47326156b63c5f3d052012304e8cdad895c7c",
+      "utc": "2026-11-04T14:14:03.186948+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0376.json",
+      "sha256": "8832841d3032c4d622548e983688b2a91e6a049cd408b9879353399785a29c9b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/bc9956242b72293550a4dbfaf1a305a34e1f3e76f48052054fbdd964af8f8c82.gz.b64",
+      "sha": "987834bfc5a5bc141f48c52a193b1c32eb979056",
+      "utc": "2026-11-04T14:14:05.104929+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0377.json",
+      "sha256": "0562f54e5daff8ac12dcfdf1b46c785fbb857e4d3c68675a1fde5f7af43a2067",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/d4dc93cb27406d6a3cb9dec050dace188567621894aabd0a420742fb2d63fbe4.gz.b64",
+      "sha": "fe19c5798263c1bd042a35824831fcba67920b94",
+      "utc": "2026-11-04T14:14:06.687140+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0378.json",
+      "sha256": "446c40d75530240a48e894ec3314c2226cceab751ea521385be005591eb57f6c",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/history-recovery/task002-lossless-snapshots-20261103/d81732ffa45363901a875af8e1397a5a4be11551fc465ba4736ee69107ea482c.gz.b64",
+      "sha": "b756f671f45fe47052f09961042899be20db6f65",
+      "utc": "2026-11-04T14:14:08.179788+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0379.json",
+      "sha256": "0f338b57a5ff749818532d8ea7dd9a8c05747b68dbc2ee44000618625c38e901",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-ASSIGNMENT.txt",
+      "sha": "22cdeba2261f15dd21db368ebb7524e2d23ba2cb",
+      "utc": "2026-11-04T14:14:09.264493+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0380.json",
+      "sha256": "67fa0bb0100ce98eb3b98d104488d06d9a4622bfbd528aeeba77ab7ac28ae508",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-BINDING.json",
+      "sha": "a255dbf6bd3c4f3dfec0ffe39a03a0faac159ac0",
+      "utc": "2026-11-04T14:14:10.255234+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0381.json",
+      "sha256": "c7238dc94e35f596b78ede28081ffab3ece85be5cfeb59431d0a6f6ea70ba40e",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-PIN.json",
+      "sha": "572ee2c5183c14f94fa95a322e3f0ac56646f1dd",
+      "utc": "2026-11-04T14:14:11.332189+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0382.json",
+      "sha256": "331a0d01b581e873e78c70d774d4c88661753798cb88468e0def6c9476ec3383",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json",
+      "sha": "c2616a18746858352233a5265a848dd886113810",
+      "utc": "2026-11-04T14:14:12.678039+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0383.json",
+      "sha256": "b3467d206f2e20db7750a870fde8b9ca11bc49031a2c1c490bf23aa3c7972ea8",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-DISPATCH-BINDING.json",
+      "sha": "cb6605d97b17bb732cbdaba9bbe1c597be5d6095",
+      "utc": "2026-11-04T14:14:13.920317+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0384.json",
+      "sha256": "91bde66ee153a346e1e1b695c8730ed88e207961280b50d0b5621567b2718a82",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-ENV-PROBE-BINDING.json",
+      "sha": "e428424f91a5d433c62896676dacb5f1793885e8",
+      "utc": "2026-11-04T14:14:15.295412+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0385.json",
+      "sha256": "701b593d7404e9d8bf109b7f97e596f90dec6c4c4aaf1909c6840745317710ed",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-FROZEN-ADMISSION.json",
+      "sha": "c7fd92dd3a295ae3b55886fb0249dec1dc66b0a2",
+      "utc": "2026-11-04T14:14:16.374607+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0386.json",
+      "sha256": "7d53cddc8ad0a88031efe47a694ab86ce8bd3c89d60796dbc2e2c6213106de84",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-FROZEN-RECOVERY.json",
+      "sha": "f0ac116bb6a8d73a8d77fc28cef029a8f405f607",
+      "utc": "2026-11-04T14:14:17.388065+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0387.json",
+      "sha256": "d1c9a3d8e93955ed6385ff23e5d92ceddd92fe59c6f642b4f215391a4e347a28",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-OPERATOR-PROTOCOL.txt",
+      "sha": "ca6232947284b0faeadce32b2ea68e41ea7f441d",
+      "utc": "2026-11-04T14:14:18.490379+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0388.json",
+      "sha256": "df28db8535128b5557dbbe32d1c5829454541d398ca9819ac9ae2bdd080eaa3d",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-PHASE1-ASSIGNMENT.txt",
+      "sha": "35c6b0a0c2a5396835081bd3cb99a69a080fc438",
+      "utc": "2026-11-04T14:14:19.453836+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0389.json",
+      "sha256": "8cf76505ece87019e7367175c217f7febef7be80d514eb7380cc1e6bd459ff71",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-RECOVERY-ASSIGNMENT.txt",
+      "sha": "cc6f8edfe4db58104adaefb34f0dc14524b63cad",
+      "utc": "2026-11-04T14:14:20.421120+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0390.json",
+      "sha256": "35a55884e43e05e17f00e7dd7ca1f7e1dcdac265d1c4ddbb8776d51d3f3b6298",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-RECOVERY-BINDING.json",
+      "sha": "b6f332d5e304d5f14b70e79a3fba0abb39ab7341",
+      "utc": "2026-11-04T14:14:21.459293+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0391.json",
+      "sha256": "7e8a6e661878e99e9c4556645d285c79cdb2ebb552b53f598fa1c8847e88fb96",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-RECOVERY-PIN.json",
+      "sha": "572ee2c5183c14f94fa95a322e3f0ac56646f1dd",
+      "utc": "2026-11-04T14:14:22.724600+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0392.json",
+      "sha256": "003dca1a6b86db6ac44d935409cc295b58fc24b7a888ae9c3b534972b74858ee",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-REVIEW-READONLY-CANARY.txt",
+      "sha": "9d08adea581937d2a6081042e2258df9cbd59fe9",
+      "utc": "2026-11-04T14:14:24.121664+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0393.json",
+      "sha256": "29e1b5097b150dae5bde67154515552d0ad2fda441e8177d9ecf57bd18110155",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json",
+      "sha": "00529e3f5ff9299de26e19e27f52c50218290fcc",
+      "utc": "2026-11-04T14:14:25.346231+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0394.json",
+      "sha256": "6697d356ac2c86564dbc641139d46e6920c22fd57217c945f89371732626c2ad",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/tasks/TASK-001.json",
+      "sha": "765dd47f0ce01e016eef6ceeeb6123ce6875ac3a",
+      "utc": "2026-11-04T14:14:26.406517+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0395.json",
+      "sha256": "090e15c8112b7bd682acbf3f440a9d6b87f3a3217521aa571ca430755bd44394",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/tasks/TASK-002.json",
+      "sha": "a1b2258520a6647c7bb6bd6e36c775263c9ad50c",
+      "utc": "2026-11-04T14:14:27.455423+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0396.json",
+      "sha256": "440581baab6b29268a82fd1a6d936c65941e68ce4eee7835cb399c9f49a7ff8b",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE17-PREFLIGHT-20261102.json",
+      "sha": "41520f9a93b73fb042df85ca6fb1cbbf0f8a1c6d",
+      "utc": "2026-11-04T14:14:28.363702+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0397.json",
+      "sha256": "72856a8423658045e2fb6fdbb1a099cc7ae9731bcd90c171dcf5b74ccfd4339f",
+      "effect": "blob",
+      "path": "docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE17-TASK002-ADMISSION-20261103.json",
+      "sha": "2eb82e8ad4d9273253b05db54e172e7b6a546c16",
+      "utc": "2026-11-04T14:14:30.498495+00:00"
+    },
+    {
+      "name": "task-002-network-recovery-20261104.0398.json",
+      "sha256": "3584d4ceb5a26940b62eeac75c00e7b57b723ef7a205b6f5efee47853fc401ec",
+      "effect": "blob",
+      "path": "qualification/native-sonnet-recovery/CHECKPOINT.json",
+      "sha": "678d7154c1660e02fb8a3ff8b52eeb49bf0cbfc4",
+      "utc": "2026-11-04T14:14:31.419267+00:00"
+    }
+  ],
+  "acknowledged_blob_POSTs": 398,
+  "source_flow_completed_exact_readbacks": 397,
+  "last_blob_readback_or_next_POST": "UNKNOWN_TIMEOUT_BOUNDARY",
+  "possible_unlogged_blob_index": 399,
+  "possible_unlogged_blob_path": "qualification/native-sonnet-recovery/COMPLETION.md",
+  "remaining_original_rows": 19,
+  "tree_commit_ref_PR_effects": 0,
+  "COMPLETE_present": false,
+  "root_cause": "UNKNOWN_NO_TRANSPORT_PHASE_RECORDED",
+  "owner_report": "Approved PUBLISH entered, hidden existing passphrase, publisher TimeoutError, no rerun reported",
+  "original_source_unchanged": true,
+  "worker_replayed": false,
+  "credentials_opened": false,
+  "V2_active": false
+}

@@ -1,0 +1,24 @@
+test_base_race_is_postcondition_detection_not_server_atomicity (test_bark_control_merge_pr19.MergeTests.test_base_race_is_postcondition_detection_not_server_atomicity) ... ok
+test_changed_final_pr_read_blocks_before_put (test_bark_control_merge_pr19.MergeTests.test_changed_final_pr_read_blocks_before_put) ... ok
+test_changed_target_ref_or_accepted_tree_is_rejected (test_bark_control_merge_pr19.MergeTests.test_changed_target_ref_or_accepted_tree_is_rejected) ... ok
+test_competing_auto_merge_blocks_before_put (test_bark_control_merge_pr19.MergeTests.test_competing_auto_merge_blocks_before_put) ... ok
+test_exact_owner_approved_merge_has_one_put_and_verified_readback (test_bark_control_merge_pr19.MergeTests.test_exact_owner_approved_merge_has_one_put_and_verified_readback) ... ok
+test_failed_or_incomplete_status_inventory_blocks (test_bark_control_merge_pr19.MergeTests.test_failed_or_incomplete_status_inventory_blocks) ... ok
+test_later_changes_request_blocks_even_if_owner_approved (test_bark_control_merge_pr19.MergeTests.test_later_changes_request_blocks_even_if_owner_approved) ... ok
+test_no_merge_without_current_owner_writer_exclusion (test_bark_control_merge_pr19.MergeTests.test_no_merge_without_current_owner_writer_exclusion) ... ok
+test_no_put_without_durable_intent (test_bark_control_merge_pr19.MergeTests.test_no_put_without_durable_intent) ... ok
+test_pagination_oversize_and_redirects_fail_closed (test_bark_control_merge_pr19.MergeTests.test_pagination_oversize_and_redirects_fail_closed) ... ok
+test_pending_failed_spoofed_missing_additional_or_stale_check_blocks (test_bark_control_merge_pr19.MergeTests.test_pending_failed_spoofed_missing_additional_or_stale_check_blocks) ... ok
+test_qualification_rejects_unreviewed_code_or_wrong_scope (test_bark_control_merge_pr19.MergeTests.test_qualification_rejects_unreviewed_code_or_wrong_scope) ... ok
+test_stale_wrong_missing_or_dismissed_owner_approval_is_rejected (test_bark_control_merge_pr19.MergeTests.test_stale_wrong_missing_or_dismissed_owner_approval_is_rejected) ... ok
+test_transport_blocks_all_other_mutations_and_nonexact_put (test_bark_control_merge_pr19.MergeTests.test_transport_blocks_all_other_mutations_and_nonexact_put) ... ok
+test_transport_marks_attempt_before_uncertain_io_and_rejects_second_put (test_bark_control_merge_pr19.MergeTests.test_transport_marks_attempt_before_uncertain_io_and_rejects_second_put) ... ok
+test_uncertain_put_is_not_retried_or_accepted (test_bark_control_merge_pr19.MergeTests.test_uncertain_put_is_not_retried_or_accepted) ... ok
+test_writer_exclusion_never_claims_server_atomicity_or_auto_release (test_bark_control_merge_pr19.MergeTests.test_writer_exclusion_never_claims_server_atomicity_or_auto_release) ... ok
+test_wrong_head_base_repository_author_state_or_branch_never_mutates (test_bark_control_merge_pr19.MergeTests.test_wrong_head_base_repository_author_state_or_branch_never_mutates) ... ok
+test_wrong_merge_tree_parent_or_attribution_cannot_be_complete (test_bark_control_merge_pr19.MergeTests.test_wrong_merge_tree_parent_or_attribution_cannot_be_complete) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.026s
+
+OK

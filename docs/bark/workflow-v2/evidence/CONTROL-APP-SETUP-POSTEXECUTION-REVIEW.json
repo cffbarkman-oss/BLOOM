@@ -1,0 +1,18 @@
+{
+  "utc": "2026-10-29T20:40:39.610835+00:00",
+  "reviewer": "/root/history_verification",
+  "verdict": "PASS_SETUP_READ_ONLY_SCOPE",
+  "helper_sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+  "probe_sha256": "89d4b87f0ec4d4874034a8025c2f79b170f3bc73fce54a1f70bfbdf68a413502",
+  "actual_evidence_verified": [
+    "All10Codex profile hashes current and four opens deniedEPERM each",
+    "NativeSonnet2public tool result four denials; test settings current except automaticBash approval restriction",
+    "Positive parent controls before/after; exact dummy paths absent; cleanup complete",
+    "All6Sonnet andbothOpus shared generated settings statically deny credential/request paths"
+  ],
+  "limits": [
+    "Static comparison does not qualify untested native chats/ordinary launches",
+    "No actual App authentication/installation-wide scope/publishing/merge/humanreview eligibility tested"
+  ],
+  "credentials_accessed": false
+}

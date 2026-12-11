@@ -1,0 +1,9 @@
+file:///workspace/BARK-review-p14-b454/phase-a/launchpad/ui/browser.mjs:12
+ const wait=async expression=>{for(let n=0;n<240;n++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,25));}throw Error('Condition not met: '+expression);};
+                                                                                                                                         ^
+
+Error: Condition not met: nativeWheelEvents.length>0
+    at Object.wait (file:///workspace/BARK-review-p14-b454/phase-a/launchpad/ui/browser.mjs:12:138)
+    at async file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/P14/p14-native-future-pane.mjs:12:101
+
+Node.js v24.19.0

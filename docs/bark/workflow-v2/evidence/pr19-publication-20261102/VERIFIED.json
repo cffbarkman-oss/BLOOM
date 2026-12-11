@@ -1,0 +1,200 @@
+{
+  "observed_utc": "2026-11-02T14:33:58.703909+00:00",
+  "verdict": "VERIFIED_EXACT_APP_PR19_TREE_ANCESTRY_AND_HOSTED_CI",
+  "PR": "https://github.com/cffbarkman-oss/BLOOM/pull/19",
+  "head": "42401a20069c127773eeee896f30289d9263f1bb",
+  "tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+  "full_remote_leaf_tree_equal_to_independently_accepted_candidate": 5945,
+  "repair_files_equal": 14,
+  "commit_attribution": "APP_AUTHOR_GITHUB_VERIFIED_SERVICE_COMMITTER",
+  "source_parent_reused": "a59661231190f5da043d5e3364549e6db0fd066b",
+  "original_466_blob_writes_replayed": false,
+  "new_effects": {
+    "blob": 14,
+    "tree": 1,
+    "commit": 1,
+    "branch": 1,
+    "pr": 1
+  },
+  "CI_checks": [
+    {
+      "id": 125329872847,
+      "name": "Static artifact integrity",
+      "head_sha": "42401a20069c127773eeee896f30289d9263f1bb",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41461052885/job/125329872847",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2
+      }
+    },
+    {
+      "id": 125329872094,
+      "name": "Bark workflow contract and handoff",
+      "head_sha": "42401a20069c127773eeee896f30289d9263f1bb",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41461052842/job/125329872094",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2
+      }
+    },
+    {
+      "id": 125329871608,
+      "name": "Bark accepted runtime contracts",
+      "head_sha": "42401a20069c127773eeee896f30289d9263f1bb",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41461052842/job/125329871608",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2
+      }
+    },
+    {
+      "id": 125329837534,
+      "name": "Bark accepted runtime contracts",
+      "head_sha": "42401a20069c127773eeee896f30289d9263f1bb",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41461042108/job/125329837534",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2
+      }
+    },
+    {
+      "id": 125329837103,
+      "name": "Bark workflow contract and handoff",
+      "head_sha": "42401a20069c127773eeee896f30289d9263f1bb",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41461042108/job/125329837103",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2
+      }
+    },
+    {
+      "id": 125329836886,
+      "name": "Static artifact integrity",
+      "head_sha": "42401a20069c127773eeee896f30289d9263f1bb",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41461042098/job/125329836886",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2
+      }
+    }
+  ],
+  "workflow_runs": [
+    {
+      "id": 41461042108,
+      "event": "push",
+      "name": "Bark workflow verification",
+      "head": "42401a20069c127773eeee896f30289d9263f1bb"
+    },
+    {
+      "id": 41461052842,
+      "event": "pull_request",
+      "name": "Bark workflow verification",
+      "head": "42401a20069c127773eeee896f30289d9263f1bb"
+    },
+    {
+      "id": 41461042098,
+      "event": "push",
+      "name": "Bloom static quality",
+      "head": "42401a20069c127773eeee896f30289d9263f1bb"
+    },
+    {
+      "id": 41461052885,
+      "event": "pull_request",
+      "name": "Bloom static quality",
+      "head": "42401a20069c127773eeee896f30289d9263f1bb"
+    }
+  ],
+  "actual_test_logs": [
+    {
+      "job_id": 125329871608,
+      "kernel_pass": 11,
+      "workspace_pass": 10,
+      "HTTP_listener": "PASS_ACTUAL_HOSTED_EXECUTION",
+      "skipped": 0,
+      "sha256": "a8bcfe7042a611f756a898ac87ff0c5e3e630d31477695b2f10edce75b8e916d"
+    },
+    {
+      "job_id": 125329837534,
+      "kernel_pass": 11,
+      "workspace_pass": 10,
+      "HTTP_listener": "PASS_ACTUAL_HOSTED_EXECUTION",
+      "skipped": 0,
+      "sha256": "7e79adbc3493f8096f6d73dac938a1648c38f3330ffd6ed7c658ea1e4c9e9be8"
+    },
+    {
+      "job_id": 125329872094,
+      "suite_counts": [
+        30,
+        20,
+        13,
+        14,
+        16,
+        1,
+        4,
+        12,
+        39
+      ],
+      "python_total_pass": 149,
+      "sha256": "02231cf6283d02faf624aeae60a169927677861d69642ca7471f932d97b0d407"
+    },
+    {
+      "job_id": 125329837103,
+      "suite_counts": [
+        30,
+        20,
+        13,
+        14,
+        16,
+        1,
+        4,
+        12,
+        39
+      ],
+      "python_total_pass": 149,
+      "sha256": "f95ae0c8ec893492f21efac191d244dd203c0f02dd43008b413956fe1eb87774"
+    }
+  ],
+  "required_human_review": "PENDING",
+  "merged": false,
+  "production_release": false,
+  "V2_active": false,
+  "supersession": "OriginalFailedattempt and localHTTPdenial remain originalhistory. Recoverypublication and exact-head hostedHTTPnowpass. No finalmigration/readiness/merge claim.",
+  "artifact_hashes": {
+    "CHECKS.json": "d387a58779cf9ffaed5809bc998df420ddee3db5b7cf9c2e0cfd0bc48691bb88",
+    "COMMIT.json": "023eb0139699c402c299b294b15630b9b702cd7aacc5f967d5881e2b124c9545",
+    "JOB-125329837103.log": "f95ae0c8ec893492f21efac191d244dd203c0f02dd43008b413956fe1eb87774",
+    "JOB-125329837534.log": "7e79adbc3493f8096f6d73dac938a1648c38f3330ffd6ed7c658ea1e4c9e9be8",
+    "JOB-125329871608.log": "a8bcfe7042a611f756a898ac87ff0c5e3e630d31477695b2f10edce75b8e916d",
+    "JOB-125329872094.log": "02231cf6283d02faf624aeae60a169927677861d69642ca7471f932d97b0d407",
+    "PR-RUN.json": "eb06dd5d0e6375eb2124a4e8a781d2db27bbd88bb5749cb90c006626a1577e0c",
+    "PR19.json": "12e08072c1dd0241a2641a640e6450e4d39f4c1c7f31e2545d0d28a636364f4b",
+    "PUSH-RUN.json": "66bc837f180efaaa5c6f9b418d282305c266396c223900c7da877ffbc057b4ca",
+    "REMOTE-TREE.json": "757d1b6347df4e991b1d355243a7d18dfd7369d3aacd73e36f23de92232111c0",
+    "STATIC-PR-RUN.json": "fc546c2af3fa3338944499968353f283c1255d98e3498e3283576f4e662183e8",
+    "STATIC-PUSH-RUN.json": "ad4eeaf9a2aa29c7701a9eac0b481e78ce0456dfc494bceab50e6df3ac3a5bf0"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "captured_at": "2026-10-25T20:30:49.380124+00:00",
+  "source_repository": "cffbarkman-oss/BLOOM",
+  "read_only_root": "/workspace/BARK-phase-a-2026-10-25",
+  "source_git_head": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+  "implementation_base": "e597d6ae0a4f124ebb6089f06490921881d13325",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+      "sha256": "324ac2a03d512d95c8d0d03b8dd7b22656ac722dc14a93291bcec74cada96e89",
+      "bytes": 14615,
+      "observed_git_head": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "matches_head_blob": false
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/check_dag.py",
+      "sha256": "4570dbcff506d18a3a84f78c08fbbb650dc37387d2da110fc3885e1b4db666d0",
+      "bytes": 2142,
+      "observed_git_head": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "matches_head_blob": true
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/routing/POLICY.json",
+      "sha256": "fb05cd52703d4f6b0dd81bacbd23fb0db3b6a0679e8684b61cff95bb999367b9",
+      "bytes": 7802,
+      "observed_git_head": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "matches_head_blob": false
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/routing/dispatch.py",
+      "sha256": "3bec8949064d526c65e5239da0d7383d6ad6c619ecbc9e033d7caf4d847bc031",
+      "bytes": 4254,
+      "observed_git_head": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "matches_head_blob": false
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/routing/COLOUR-DISPATCH.json",
+      "sha256": "ea4a8bddb3bacc5ebfd2cd8250a667e394983429c580993cf2328ed003757837",
+      "bytes": 3032,
+      "observed_git_head": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "matches_head_blob": true
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/routing/REVIEW-DISPATCH.json",
+      "sha256": "690ea5184c9f73054b41ae7664a4ad3eebe976e202e7c2cc13fff0a508e3e6fc",
+      "bytes": 3252,
+      "observed_git_head": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "matches_head_blob": true
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/routing/DRY-RUN-CHECKS.json",
+      "sha256": "af1227149b7ccc00534d4cdc083d8b90e00ac08b5eda569d13e09e9472b617d6",
+      "bytes": 811,
+      "observed_git_head": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "matches_head_blob": false
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/reuse/ORCHESTRATION.json",
+      "sha256": "5b451a4a53c7335bfd5ff08a0c1cc2cba19057a33bddd59ee572b665ee634bf4",
+      "bytes": 6836,
+      "observed_git_head": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "matches_head_blob": false
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md",
+      "sha256": "3c48c0b26923bea343e7480b4aafaf7b0f4034b496b579d9b4f94f704adfae80",
+      "bytes": 3582,
+      "observed_git_head": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "matches_head_blob": true
+    }
+  ],
+  "register_copy": "fixtures/TASK-REGISTER.json",
+  "meaning": "Captured working-tree bytes are individually pinned; match flag distinguishes current head bytes from uncommitted amendments. No root file was changed.",
+  "uncommitted_reuse_source_copy": "fixtures/ORCHESTRATION-REUSE-SOURCE.json"
+}

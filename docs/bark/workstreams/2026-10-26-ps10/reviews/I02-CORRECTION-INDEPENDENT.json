@@ -1,0 +1,126 @@
+{
+  "candidate": "651c7e28944a1915a9a5e06121b525929df103d1",
+  "status": "PASS",
+  "positive": {
+    "manifest": "RUNTIME-ASSEMBLY-PS10-PROJECT.json",
+    "runtime": 12,
+    "chartSources": 28,
+    "responseSources": 10,
+    "contextSources": 13,
+    "predecessorManifests": 11
+  },
+  "negativeControls": 22,
+  "results": [
+    {
+      "name": "Current checked bytes: phase-a/launchpad/overnight/chart-study/project-order-handoff.js",
+      "status": "REJECTED_EXPECTED",
+      "error": "ACTIVE_CHART_SOURCE_CHANGED phase-a/launchpad/overnight/chart-study/project-order-handoff.js\n+ actual - expected\n\n+ '76a1259b8a7eca7cee8de6313666580212b3f2fe2adec063c6796f05b4318cb7'\n- 'dc7569aef78f0acd6bb8a58e25835ea3cf20347c913f17f562c76ca723f16052'\n"
+    },
+    {
+      "name": "Current checked bytes: phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "status": "REJECTED_EXPECTED",
+      "error": "ACTIVE_CONTEXT_SOURCE_CHANGED phase-a/launchpad/overnight/context-contract/facts.mjs\n+ actual - expected\n\n+ '09870bf4fa0c970c431aa4235dd021562e5cb810ffbb3f9d0965f015d2cb450e'\n- '4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf'\n"
+    },
+    {
+      "name": "Current checked bytes: phase-a/launchpad/overnight/interface/context-links.mjs",
+      "status": "REJECTED_EXPECTED",
+      "error": "ACTIVE_CONTEXT_SOURCE_CHANGED phase-a/launchpad/overnight/interface/context-links.mjs\n+ actual - expected\n\n+ 'f0a6090062758dee6aa3a993f2173126dccc3ec7d564f5aba26f4bc81dcb97a5'\n- 'f8bf73673500734736356852b76af563bcedaaa8b8bde061e8a7b4d22d249589'\n"
+    },
+    {
+      "name": "Current checked bytes: phase-a/launchpad/overnight/order-study/context-route.mjs",
+      "status": "REJECTED_EXPECTED",
+      "error": "ACTIVE_CONTEXT_SOURCE_CHANGED phase-a/launchpad/overnight/order-study/context-route.mjs\n+ actual - expected\n\n+ 'dd603e3256b4a9b0787c25b3d4252edada267287b4f1578d4a1243a0e1173030'\n- '8f360a313b401b30de5c8333faea9463fcd15539552ba60a44e0c857f696442b'\n"
+    },
+    {
+      "name": "remove corrected chart controller",
+      "status": "REJECTED_EXPECTED",
+      "error": "EXACT_CHART_SOURCES_REQUIRED\n+ actual - expected\n... Skipped lines\n\n  [\n    'phase-a/launchpad/overnight/chart-study/app.js',\n    'phase-a/launchpad/overnight/chart-study/common-studies.mjs',\n    'phase-a/launchpad/overnight/chart-study/data.mjs',\n    'phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs',\n...\n    'phase-a/launchpad/overnight/chart-study/project-order-handoff.js',\n-   'phase-a/launchpad/overnight/chart-study/project-order-handoff.mjs',\n    'phase-a/launchpad/overnight/chart-study/project-pane.css',\n    'phase-a/launchpad/overnight/chart-study/project-pane.js',\n    'phase-a/launchpad/overnight/chart-study/project-reader.mjs',\n    'phase-a/launchpad/overnight/chart-study/project.css',\n    'phase-a/launchpad/overnight/chart-study/project.html',\n"
+    },
+    {
+      "name": "duplicate project fact path",
+      "status": "REJECTED_EXPECTED",
+      "error": "EXACT_CONTEXT_SOURCES_REQUIRED\n+ actual - expected\n\n  [\n    'phase-a/launchpad/overnight/context-contract/facts.mjs',\n+   'phase-a/launchpad/overnight/context-contract/facts.mjs',\n    'phase-a/launchpad/overnight/context-contract/index.mjs',\n    'phase-a/launchpad/overnight/interface/app.js',\n    'phase-a/launchpad/overnight/interface/context-links.mjs',\n    'phase-a/launchpad/overnight/interface/context-style.css',\n    'phase-a/launchpad/overnight/interface/server.mjs',\n"
+    },
+    {
+      "name": "wrong exact I02 dependency",
+      "status": "REJECTED_EXPECTED",
+      "error": "EXACT_CHART_SOURCES_REQUIRED\n+ actual - expected\n... Skipped lines\n\n  [\n    'phase-a/launchpad/overnight/chart-study/app.js',\n    'phase-a/launchpad/overnight/chart-study/common-studies.mjs',\n    'phase-a/launchpad/overnight/chart-study/data.mjs',\n    'phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs',\n...\n    'phase-a/launchpad/overnight/chart-study/project-controls.js',\n+   'phase-a/launchpad/overnight/chart-study/project-order-handoff.js',\n+   'phase-a/launchpad/overnight/chart-study/project-order-handoff.mjs',\n    'phase-a/launchpad/overnight/chart-study/project-pane.css',\n    'phase-a/launchpad/overnight/chart-study/project-pane.js',\n    'phase-a/launchpad/overnight/chart-study/project-reader.mjs',\n    'phase-a/launchpad/overnight/chart-study/project.css',\n    'phase-a/launchpad/overnight/chart-study/project.html',\n"
+    },
+    {
+      "name": "wrong P02 candidate",
+      "status": "REJECTED_EXPECTED",
+      "error": "CONTEXT_CANDIDATE_MISMATCH\n+ actual - expected\n\n+ 'cd29f2172e6c5171dfb7c94c9b762529399b27a9'\n- 'eb23f220c08e28c89364b3ffd33b768e10f07e81'\n"
+    },
+    {
+      "name": "wrong consumer authority label",
+      "status": "REJECTED_EXPECTED",
+      "error": "CONTEXT_TASK_MISMATCH\n+ actual - expected\n\n+ 'PS10-P02'\n- 'PS10-P03'\n          ^\n"
+    },
+    {
+      "name": "changed receipt predecessor digest",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_GIT_CHANGED\n+ actual - expected\n\n+ 'f816996d4437b0e103475c468b5b103b1fd3d85b097f0879a115fa62558cdec1'\n- '0000000000000000000000000000000000000000000000000000000000000000'\n"
+    },
+    {
+      "name": "unknown selected runtime path",
+      "status": "REJECTED_EXPECTED",
+      "error": "EXACT_RUNTIME_SET_REQUIRED\n+ actual - expected\n... Skipped lines\n\n  [\n    'phase-a/launchpad/overnight/beneficiary-study/server.mjs',\n    'phase-a/launchpad/overnight/boost-study/server.mjs',\n    'phase-a/launchpad/overnight/cash-statement-study/server.mjs',\n    'phase-a/launchpad/overnight/chart-study/server.mjs',\n...\n    'phase-a/launchpad/overnight/creator-studio/server.mjs',\n+   'phase-a/launchpad/overnight/interface/not-a-server.mjs',\n    'phase-a/launchpad/overnight/interface/server.mjs',\n    'phase-a/launchpad/overnight/notification-study/server.mjs',\n    'phase-a/launchpad/overnight/order-study/server.mjs',\n    'phase-a/launchpad/overnight/progression-study/server.mjs',\n    'phase-a/launchpad/overnight/wallet-boundary-study/server.mjs'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-RECOVERY.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ '0b99a8d1e5f85659c24c0b9e17ea9104db0e16e55f6f18c81fac081c0f153a89'\n- 'f816996d4437b0e103475c468b5b103b1fd3d85b097f0879a115fa62558cdec1'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-RUNTIME.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ '84b08950734c8f2888628c29da6e59e46537c616d4922f0a0d66e6f6bea82d27'\n- '3f6c5946ba0b21d3e4bdca85f7995c601e575051fc856e1d4b7cfc1fcbc882dd'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS04-INTEGRATION.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ 'abf077f7a8fc67e85e5bd1ac9f37570bfa817fe2974ede401416b58e675e5761'\n- '1e1c5a49cb1d5cc99ed395cbdfe12d6cda0fea4939be5297f869218b9a1ed40a'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS04-CHART.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ 'fa0556d32bd6870435e2866e426367fc033b007f32077bfeab2b987afec90444'\n- 'b29497b8fe5249fdfd1e94f61f638d5ff7409253247da7ac3dd11789ffb2946f'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-RESPONSE.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ 'fa564e039dd61be868044671e81b94b5bc0b87300600ac21d83df78946e35414'\n- '8b73c861de7fa0012954ca2bad66882c4f93fb71f79e0860444be57d7cdd2614'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-CONTINUATION.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ '61651b3368aef07572b8992eee8ad8e7e48e8bfc1367c1a25b60b5fc77752094'\n- 'f6d9fb984f86490084f539756a50b78bc10e95433fe1ce8e164cd3c078cabdb8'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ 'ba23d6418be3e1a135cea40b95812f31ba3b868f55ad389af62d427fe6969926'\n- '59b81140ec5fcf6bd3717f5c8414fa9ab573f06debd79381ab6284bd678ebdc2'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-LIBRARY.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ 'ccc8316980900a99befdacaf150d002bc1fe94fc3203b52ea7cd210cab0098aa'\n- 'cb36d8638ba55ca3252e2c7df72af597aa4e6c326ec55fdc547af86350c05b71'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-WATCHLIST.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ '036773b4ba26f0b7ea7fcddb7a1c510e9b82a36e0324d4fe2dd464f30e5c30d3'\n- 'd91f4a2e3bb8da5596d221ad972758e51bf82ed78a08b842fd5c8a033635c35c'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-CURRENT.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ '279ab55865cd43c61c3dfdd4bdb20556baace316474f689e05b3e77e26987114'\n- '6aacde2e232cde3545755da88482772c3f2cfa93593e0dce7567e234e825c877'\n"
+    },
+    {
+      "name": "Preserved predecessor: phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-N27.json",
+      "status": "REJECTED_EXPECTED",
+      "error": "PREVIOUS_MANIFEST_BYTES_CHANGED\n+ actual - expected\n\n+ '6d957a5cd095d9751fbecd17022c86574705595d3fe5e0b3a0efee3ab19e78a4'\n- '5a379af3b940fdd49c27503dfd872271245b7af57627fc5bacbe1b0ac94c4b64'\n"
+    }
+  ],
+  "scope": "Exact selected source/history binding; no transitive closure or semantic review authentication claim"
+}

@@ -1,0 +1,1 @@
+First exact f83 fetch from local origin /workspace/BARK-phase-a-2026-10-25 returned exit128: not our ref. One exact published-source fetch succeeded, object available true. No native/model/configuration probe.

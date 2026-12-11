@@ -1,0 +1,34 @@
+{
+  "date": "2026-10-29",
+  "connection": "plugin:figma:figma",
+  "transport": "http",
+  "endpoint": "https://mcp.figma.com/mcp",
+  "plugin_version": "2.2.157",
+  "native_CLI": "2.1.312",
+  "model": "claude-opus-5-5",
+  "authenticated": true,
+  "whoami_calls": [
+    {
+      "id": "toolu_01PzWdtscE1fSD2zubt5bhEo",
+      "name": "mcp__plugin_figma_figma__whoami",
+      "input": {}
+    }
+  ],
+  "public_tool_results": [
+    {
+      "tool_use_id": "toolu_01PzWdtscE1fSD2zubt5bhEo",
+      "content": "{\"whoami\":{\"user_id\":\"1697378036286203954\",\"handle\":\"Charles Barkman\",\"email\":\"cffbarkman@gmail.com\",\"code_layers_enabled\":true,\"plans\":[{\"name\":\"Charles Barkman's team\",\"seat\":\"View\",\"tier\":\"starter\",\"key\":\"team::1697378037675606779\",\"role\":\"admin\",\"specs_enabled\":true,\"code_layers_enabled\":true}]},\"instructions\":\"For more details on rate limits and access, refer to https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/\"}",
+      "is_error": false
+    }
+  ],
+  "session_id": "3a70826b-affe-48c0-93ca-90635206ff0f",
+  "public_final": "I called the Figma `whoami` tool once and it succeeded.\n\n**Account**\n- Handle: Charles Barkman\n- Email: cffbarkman@gmail.com\n- User ID: 1697378036286203954\n- Code Layers enabled (account level): true\n\n**Plans** (1 returned)\n| Field | Value |\n|---|---|\n| Name | Charles Barkman's team |\n| Key | `team::1697378037675606779` |\n| Tier | starter |\n| Seat | View |\n| Role | admin |\n| Specs enabled | true |\n| Code Layers enabled | true |\n\n**Limits**\n- This shows that the MCP connection works and you're signed in. It does not show that the full design workflow is working. I didn't list, read or write any files, so file access, edit permissions and rate-limit headroom are untested.\n- Your seat on this plan is **View**, even though your role is admin. On a starter plan, a View seat usually means you can't edit files owned by that team. Writing to designs (for example with `use_figma`) may fail or be limited, so check that before relying on it.\n- The response didn't include rate-limit or usage numbers. It pointed to https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/ for details.\n\nI made no other tool calls, used no credentials, and made no commits or messages.",
+  "design_files_modified": false,
+  "limits": [
+    "Account-wide MCP read/write scope was explicitly approved by owner on the Figma consent screen, completed inSafari.",
+    "Identity/read result does not prove design write, quota headroom or the full design handoff.",
+    "Do not infer lack of editing solely from reported View seat; verify actual operation.",
+    "Initial CLI preflight failed prompt parsing before model result; corrected attempt is separate and preserved."
+  ],
+  "actual_account_cost": null
+}

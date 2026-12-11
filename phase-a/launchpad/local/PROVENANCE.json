@@ -1,0 +1,67 @@
+{
+  "schema": "Bark.LP-A01.provenance.v1",
+  "originalManifestSha256": "d4034b6a3648fc9e5fc8886ab5da794f4493927ac35fd7140d9a9b26659bcdfe",
+  "defaultSourceRevision": "8949299a539f388ab34cd5bf1b1a16b6a31ec273",
+  "sourceRevisionOverrides": {
+    "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json": "c53d363e1d320f277780c524f5372eef530f6700"
+  },
+  "policy": "original input byte hashes never silently refresh; current LP-specific tools and binding checked separately",
+  "activeSources": [
+    {
+      "path": "phase-a/launchpad/local/boundary.mjs",
+      "sha256": "c80040fa7ff716d667a37003012331594f5db00977384959e092faeef7011dd1"
+    },
+    {
+      "path": "phase-a/launchpad/local/boundary.test.mjs",
+      "sha256": "1ff268094563fc36e73015003400cc1e03f5eabb46cbf10158e199180bb00df2"
+    },
+    {
+      "path": "phase-a/launchpad/local/contract.mjs",
+      "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5"
+    },
+    {
+      "path": "phase-a/launchpad/local/contract.test.mjs",
+      "sha256": "67e25199dc4a2524b3d29f85e8a9bebb52442ad1804a5f6dcc0e8f59b800dcb1"
+    },
+    {
+      "path": "phase-a/launchpad/local/demo.mjs",
+      "sha256": "ac1fa2b0bfa4e3aa052bda343bcc1e22e221c5309a187ba9fbd500a021be1f47"
+    },
+    {
+      "path": "phase-a/launchpad/local/fixtures.mjs",
+      "sha256": "0d5ac441fb623e0df6f2bdc6869bbdfcaa4ce97f1f841073ee740bf3e3cef5fc"
+    },
+    {
+      "path": "phase-a/launchpad/local/lifecycle.mjs",
+      "sha256": "33dff427d75d46ac7b24cde5633b66d87008d25f0ea0347853b710b7d4f8eb9d"
+    },
+    {
+      "path": "phase-a/launchpad/local/lifecycle.test.mjs",
+      "sha256": "d6218317c00366c87040cdf5ad6b93160fe059f6f4267cf44e0bc00ae4ed18d7"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/launchpad/local/provenance.mjs",
+      "sha256": "6bd0252ab8e4a719e82e0d946acbaae808b4fa4d98f076972c63806f3107138a"
+    },
+    {
+      "path": "phase-a/launchpad/local/provenance.test.mjs",
+      "sha256": "a079a87ab78e3c671740d2d7d351dda210f94e187b58b6632b8259984c4caf16"
+    },
+    {
+      "path": "phase-a/launchpad/local/verify.mjs",
+      "sha256": "318147786bedd3272ad16fe5d4fe16921a9e77e909d7b1f56129a11f6a0119ad"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/LOCAL-VERTICAL-SLICE.md",
+      "sha256": "b0877a581e8c40399560944b0fde1650505e21805622ea1d6d159997b6d72f80"
+    },
+    {
+      "path": "phase-a/launchpad/local/DEMO.json",
+      "sha256": "1fb49cdd585ed5257d38a9cd2aaf2b53e244c1f90645be643ba6e3ce44cc0deb"
+    }
+  ]
+}

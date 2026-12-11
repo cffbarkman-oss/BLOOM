@@ -1,0 +1,17 @@
+{"label":"changed-current-app.js","rejected":true}
+{"label":"changed-current-project.css","rejected":true}
+{"label":"changed-current-server.mjs","rejected":true}
+{"label":"omit-app","rejected":true}
+{"label":"duplicate-chart-source","rejected":true}
+{"label":"wrong-chart-task","rejected":true}
+{"label":"wrong-composite-dependency","rejected":true}
+{"label":"wrong-composite-entry","rejected":true}
+{"label":"missing-predecessor","rejected":true}
+{"label":"old-predecessor-hash","rejected":true}
+{"label":"changed-preserved-RUNTIME-ASSEMBLY-PS10-PROJECT.json","rejected":true}
+{"label":"changed-preserved-RUNTIME-ASSEMBLY-PS10-RECOVERY.json","rejected":true}
+{"label":"unknown-boundary","rejected":true,"exitCode":1}
+{"label":"unknown-viewport-value","rejected":true,"exitCode":1}
+{"label":"duplicate-viewport-option","rejected":true,"exitCode":1}
+{"label":"wrong-exact-code","rejected":true,"exitCode":1}
+{"status":"PASS","controls":16,"composition":[{"path":"phase-a/launchpad/overnight/chart-study/app.js","source":"19bb626ba93c972a4a5ebcdf982c423b0feec778","sha256":"6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9"},{"path":"phase-a/launchpad/overnight/chart-study/project.css","source":"753d92a9181a42443f26d285101766c880d17214","sha256":"087765baae5d5f189e19e3776d22f1041800c550cd6aa0683f3581ea1713dfb2"},{"path":"phase-a/launchpad/overnight/chart-study/server.mjs","source":"753d92a9181a42443f26d285101766c880d17214","sha256":"45c2b3b90c936b235a7490cd597658783b405c67b690b16a3be3eef3f747ad0c"}],"scope":"I03_COMPOSITION_SOURCE_AND_CLI_ONLY"}

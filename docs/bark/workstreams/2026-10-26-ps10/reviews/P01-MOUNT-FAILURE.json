@@ -1,0 +1,243 @@
+{
+  "fixture": {
+    "description": "Existing native CDP helper fails exactly the first fixed /pane-c request via Fetch.failRequest; all later requests continue. Product URLs/source/timers unchanged.",
+    "failed": 1
+  },
+  "before": {
+    "device": "desktop",
+    "desired": "desktop",
+    "state": {
+      "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V2",
+      "revision": 0,
+      "desktop": {
+        "count": 2,
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "c": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "d": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "e": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "f": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "g": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "h": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      },
+      "mobile": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      }
+    },
+    "busy": false,
+    "dirty": true,
+    "saveUnknown": false,
+    "review": false,
+    "namedReview": false,
+    "tools": null,
+    "mounted": [
+      "a",
+      "b"
+    ]
+  },
+  "first": {
+    "snapshot": null,
+    "snapshotError": "SecurityError: Failed to read a named property 'chartWorkspacePane' from 'Window': Blocked a frame with origin \"http://127.0.0.1:35139\" from accessing a cross-origin frame.",
+    "status": "The action could not be confirmed. Keep the current views and review before trying again.",
+    "cFrames": [
+      {
+        "id": "v2-frame-c",
+        "path": "/pane-c",
+        "ready": false,
+        "error": "SecurityError"
+      }
+    ],
+    "allFrames": 4,
+    "v1": null,
+    "v2": null
+  },
+  "afterSave": {
+    "snapshot": null,
+    "snapshotError": "SecurityError: Failed to read a named property 'chartWorkspacePane' from 'Window': Blocked a frame with origin \"http://127.0.0.1:35139\" from accessing a cross-origin frame.",
+    "status": "The action could not be confirmed. Keep the current views and review before trying again.",
+    "cFrames": [
+      {
+        "id": "v2-frame-c",
+        "path": "/pane-c",
+        "ready": false,
+        "error": "SecurityError"
+      }
+    ],
+    "allFrames": 4,
+    "v1": null,
+    "v2": null
+  },
+  "retry": {
+    "snapshot": null,
+    "snapshotError": "SecurityError: Failed to read a named property 'chartWorkspacePane' from 'Window': Blocked a frame with origin \"http://127.0.0.1:35139\" from accessing a cross-origin frame.",
+    "status": "The action could not be confirmed. Keep the current views and review before trying again.",
+    "cFrames": [
+      {
+        "id": "v2-frame-c",
+        "path": "/pane-c",
+        "ready": false,
+        "error": "SecurityError"
+      }
+    ],
+    "allFrames": 4,
+    "v1": null,
+    "v2": null
+  }
+}

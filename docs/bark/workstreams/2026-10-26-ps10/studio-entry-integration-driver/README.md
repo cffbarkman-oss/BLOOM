@@ -1,0 +1,28 @@
+# I05 actual creator-to-studio launcher entry
+
+26 October 2026. Final driver `5e59da80256b993d9969ffc609a68071287f3514` against exact root launcher/runtime `3c09a651b4d0373a2fff53d4009a2f73638850f3`. Eight focused browser groups pass; six PNGs and raw results are preserved under `evidence/attempt-02`. Independent component and integration acceptance remain required. No existing runtime/model/reducer/journal, launcher, source checker or financial code was edited by this driver task. P09's exact component delta and root's exact assembly delta were cherry-picked only to assemble the requested test worktree.
+
+The actual minimal launcher starts no studio and exposes no active guessed link; manual creator editing remains available. The combined launcher starts the studio and community, and only its actual optional-handle wiring makes the creator entry available. The driver never invokes a setter. Missing handles/entry links fail explicitly.
+
+For **each saved curve and direct path**, the driver follows real workspace index→creator navigation at1440,390 and320 CSS pixels. The saved-family guide, actualAI-unconnected statement, free prewritten/manual help, and deliberate export→return→review→confirm language are asserted. The entry is exactly the started studio's fixed root, with no query, hash, path, draft or authority payload. It does not automatically select the studio's direct fixture: the studio remains its exact initial curve state even when the creator guide is direct-funded. No automatic preview/export/save/load/assistance review/apply/creator attachment occurs. Existing studio prewritten/manual labels remain visible, and no assistance receipt or export exists.
+
+Meaningful creator preservation uses explicit local test setup **before** each read-only baseline: the existing journal records `creator.save`, `creator.validate`, `creator.review` for that fixture family. These are supplied synthetic fixtures, not new mechanisms, a prepared plan, provider test, signing or funds. The raw receipt separates setup versions/actions from navigation. Every subsequent handoff preserves the saved draft, exact existing review and all launched durable journal/manifest bytes. Studio initial appearance/context also remains unchanged. There is no HTTP POST during this driver campaign; test setup is direct use of the already admitted local journal/reducer. Checked consent, unsaved-source-tab, wrong-path file import and fresh attachment-consent behavior are reused from P09's frozen component proof instead of rerunning N32/N41.
+
+Native Enter activates the actual index link. The exact targetblank studio href is followed via controlled `Page.navigate`; P09 separately proves native popup/source-tab retention. Read-only entry screenshots were inspected at desktop and narrow sizes. The320px direct guide and390px studio assistance panel visibly retain manual-return and prewritten-only disclosures. Geometry compares actual document clientWidth to configured width and asserts scrollWidth, so an expanded mobile innerWidth cannot conceal overflow. Chromium AX includes the named optional-help region. This is browser emulation, not physical devices, participants, human assistive technology or fullWCAG acceptance.
+
+The existing selected Orchard community handle remains wired to its canonical project/network selector. Existing chart and manual-order selectors also retain their actual handles and canonical context. This is a contract/link regression; it repeats no renderer, order, privacy or financial campaign. Observed per-origin localStorage snapshots are stable on revisits. All launched HTTP audits are GET-only; no private moderation fetch occurs. Browser blocked URLs, page exceptions and console errors are empty. Finally cleanup closes the browser/workspace and removes temporary synthetic data.
+
+## Exact execution and preservation
+
+```
+node phase-a/launchpad/overnight/workspace-index/studio-entry-integration-browser-check.mjs \
+  --runtime-commit 3c09a651b4d0373a2fff53d4009a2f73638850f3 \
+  --chart-bundle /workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js \
+  --output /absolute/new/empty/evidence-directory
+```
+
+Only the existing hash-admitted local renderer bundle is supplied; no download occurs. The driver verifies22 relevant files against the exact runtime Git object before startup, hashes itself separately and requires a new empty artifact directory. Root owns exact assembly/source-check successor and independent review; this is not a transitive whole-repository audit or a prototype/full-release completion claim.
+
+Initial source `f6d25ab1f5759c470519a0c17153b5abc07437bf` failed immediately in `attempt-01`: the driver looked for an explicit `[type=submit]` on an existing implicit-submit Save button. The raw exception, observed correct disconnected UI and successful cleanup are retained. `5e59da8` changes only that test selector to the existing form button. The separate successor run passes, with unchanged product/runtime bytes. No failure was discarded or attributed to product behavior.
+
+`EVIDENCE.json` records result/driver/runtime/source hashes and review-ready timestamp. Source/report base is root43f165d plus exact P09 delta092d713 (localda6e524), then root assembly3c09 (local92d81dc). Actual execution times, setup records and cleanup are in the raw result. No package, model/SDK/provider request, credentials, live financial action, new spending, public publication, deployment, merge or protected-project access occurred. Actual compute usage/cost is unmeasured. The unrelated SDK host capability is still unapplied; this product check makes no model request or claim about that gate.

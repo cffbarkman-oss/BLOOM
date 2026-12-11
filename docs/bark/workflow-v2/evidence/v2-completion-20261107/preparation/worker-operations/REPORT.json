@@ -1,0 +1,35 @@
+{
+  "created_utc": "2026-11-07T17:47:38.284003+00:00",
+  "scope": "NEW local worker operations runbook/checker/templates only. No live role/task/config/access creation or change.",
+  "artifacts": [
+    "OWNER-RUNBOOK.md",
+    "check_worker_setup.py",
+    "CHECKER-BINDINGS.json",
+    "admissions/ADMISSION-TEMPLATE.json"
+  ],
+  "reused_existing_utilities": [
+    "codex-workers/check_codex_worker_setup.py run()/git_metadata()",
+    "work/migration/scripts/bark_handoff.py check_tasks()/validate_file_bytes()"
+  ],
+  "no_second_allocator_inbox_scheduler": true,
+  "validation": {
+    "unittest_tests": 13,
+    "passed": 13,
+    "initial_test_fixture_failure_preserved": "INITIAL-TEST-FAILURE.json",
+    "fresh_current_configured_slots": 13,
+    "fresh_static_passes": 13,
+    "pinned_runtime_hashes_match": true,
+    "complete_current_runtime_qualifications_claimed": 0,
+    "safe_concurrent_capacity_claimed": 0,
+    "dispatch_allowed": false
+  },
+  "native_executables_invoked": false,
+  "model_provider_calls": 0,
+  "credentials_accessed": false,
+  "access_changed": false,
+  "new_worker_chats_or_worktrees_created": false,
+  "canonical_matrix_changed": false,
+  "GitHub_writes": 0,
+  "V2_active": false,
+  "remaining": "Owner/CONTROL source review of this helper. Actual individual qualification, DeepSeek credential repair/access decision, manual owner dispatch, runtime permission/handoff/recovery/concurrency proof and activation remain separately gated."
+}

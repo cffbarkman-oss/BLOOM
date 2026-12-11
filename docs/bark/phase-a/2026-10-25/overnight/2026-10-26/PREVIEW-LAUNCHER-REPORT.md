@@ -1,0 +1,9 @@
+# N16 optional accepted-preview launcher integration
+
+26 October 2026. Coordinator integration after N07/N08/N09/N11 acceptance. Before editing, inspected the existing bounded launcher and accepted beneficiary/studio harness APIs; reusing those functions avoids a new server, router, framework or dependency. No component source was copied or changed.
+
+`--include-previews` explicitly starts the existing read-only beneficiary and appearance-only studio alongside the two original durable studies. The default remains two studies. Each additional view has its own literal-loopback origin; the studio has its own request token. The launcher creates no shared wallet, balances, state or authority and no proxy. Charts remain optional and subject to the unchanged exact bundle hash. All handles use the existing joint cleanup path, including a later startup failure. The CLI retains its one-hour maximum and SIGINT/SIGTERM cleanup; no scheduler or persistent worker is added.
+
+Validation: six launcher tests and three existing cross-study integration tests pass. New checks cover explicit/unique options, four distinct origins, read-only action rejection, cross-token rejection, joint listener closure, invalid renderer failure and reopening the same journals. An actual CLI process started all four views, served their roots, exited zero on SIGTERM and left all four ports closed. The one-hour timeout was inspected but not waited out. See `PREVIEW-LAUNCHER-EVIDENCE.json` for source hashes and the actual CLI result.
+
+This integrates already accepted local views only. It does not run the financial entitlement model, qualify claims, publish anything or make an actual wallet connection. The immutable accepted entitlement result is read by the existing beneficiary view, under its existing hash check. No package, provider, privileged access or new external spend is involved. Independent review pending at this candidate.

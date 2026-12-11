@@ -1,0 +1,66 @@
+{
+  "status": "PASS_CHANGED_BENEFICIARY_PROPOSAL_COMPOSITION_NOT_ACCEPTANCE",
+  "checks": [
+    {
+      "name": "optional-preview-disconnected-index",
+      "status": "PASS",
+      "detail": "Actual index omits the beneficiary preview when not started; no manual start, guessed link, journal or storage write."
+    },
+    {
+      "name": "actual-beneficiary-proposal-entry-1440",
+      "status": "PASS",
+      "detail": "Native index link reaches actual started surface; blank draft, explicit template/review and native edit invalidation, UNKNOWN qualification/no operation, preserved source and other-study state."
+    },
+    {
+      "name": "actual-beneficiary-proposal-entry-390",
+      "status": "PASS",
+      "detail": "Native index link reaches actual started surface; blank draft, explicit template/review and native edit invalidation, UNKNOWN qualification/no operation, preserved source and other-study state."
+    },
+    {
+      "name": "actual-beneficiary-proposal-entry-320",
+      "status": "PASS",
+      "detail": "Native index link reaches actual started surface; blank draft, explicit template/review and native edit invalidation, UNKNOWN qualification/no operation, preserved source and other-study state."
+    },
+    {
+      "name": "readonly-composition-invariants",
+      "status": "PASS",
+      "detail": "All seven original cards, launched journal/manifest bytes, creator/order/community state unchanged; GET-only audits, no storage, no claim/payment route or private moderation request."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "index-390-no-unstarted-beneficiary-link.png",
+      "sha256": "f16f3ef29464f9c59969e2cc3055336833357382883495f36dcc283cd6aa0336"
+    },
+    {
+      "path": "beneficiary-1440-blank-unscheduled-draft.png",
+      "sha256": "40f8b87c4f52c2a196c78273889b97d6b88c235f80ad3d0312084537b8d09d3a"
+    },
+    {
+      "path": "beneficiary-1440-review-unknown-no-operation.png",
+      "sha256": "4b4a73a20311d9f558d98f87783ca1d8ff9e4fd7178ce3aee0d78a5deef7bd84"
+    },
+    {
+      "path": "beneficiary-390-blank-unscheduled-draft.png",
+      "sha256": "ad7d020a6ba3ee6a8ff26e18f27e18d62da056213d20759574d90e933f75df91"
+    },
+    {
+      "path": "beneficiary-390-review-unknown-no-operation.png",
+      "sha256": "35cf030802eccf7144f30890c5f2fe028c4794ca00f64ab3895657fddbc943f3"
+    },
+    {
+      "path": "beneficiary-320-blank-unscheduled-draft.png",
+      "sha256": "6c044a497d8b16886588cbcf39d2f5af7fe14f899da6e3cfe83dae6d4e85a0ac"
+    },
+    {
+      "path": "beneficiary-320-review-unknown-no-operation.png",
+      "sha256": "3fd3d68e3c9f09c534395abb716f2f7811028a638468fd95732341421fc536f1"
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

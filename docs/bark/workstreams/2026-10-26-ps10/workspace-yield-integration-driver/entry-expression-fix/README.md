@@ -1,0 +1,9 @@
+# I09 entry browser-expression correction
+
+The original root run at runtime `e139b88d6705458059d46a416db0beec846a3ab4` failed before the workspace entry: the driver’s single-quoted Node string consumed its nested CSS-attribute quote escapes. The emitted JavaScript had an invalid `document.querySelector` argument. `node --check` of the outer module could not detect this embedded expression defect. The original result is preserved exactly from root receipt `6c0cb54a` in `ORIGINAL-FAILURE.json`; it remains a failed browser run.
+
+The only driver change constructs the selector argument with `JSON.stringify` inside a template, matching its existing native-enter helper. No selector meaning, navigation fallback, fixture, runtime, source guard, launcher or product file changes.
+
+`check.mjs` extracts and invokes the actual driver entry/enter string-generation functions using stubbed transport. Every resulting evaluate/wait string is compiled by built-in `vm.Script` without executing browser/DOM expressions. Frozen `4c7fc1b` must throw SyntaxError; the corrected entry produces eight valid evaluate and three valid wait expressions. Module syntax also passes. These checks are not a successful browser journey or proof that DOM selectors exist. Root owns composition, actual rerun and independent review.
+
+The check helper’s first run had an incorrect documentation-relative repo path (retained stderr); a second run omitted URL from its mock VM globals. Both helper setup errors were corrected before the final passing check, without a browser/runtime change. Original preparation metadata retains the old driver hash as history; `SUCCESSOR.json` explicitly binds this corrected driver and focused evidence. No component campaigns, measurements, model/provider/financial calls or new resources occurred.

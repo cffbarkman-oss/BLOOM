@@ -1,0 +1,123 @@
+{
+  "status": "PASS",
+  "startedUtc": "2026-10-26T20:52:51.582Z",
+  "sources": [
+    {
+      "file": "app.js",
+      "sha256": "8cb7012256f2ae90eaf71b5aeb2cb525479a67c4bd8caef435ca45e5d70db0d4"
+    },
+    {
+      "file": "current-view.mjs",
+      "sha256": "a2e7252ae9bee0c88021f1c5f7cbf76043239323716e0dae8a4156e464fdc3aa"
+    },
+    {
+      "file": "current-view-ui.js",
+      "sha256": "cacdbaccda38153323971ae11c8e740b31fdcb42194a5b9a1c198150275de4d6"
+    },
+    {
+      "file": "library.mjs",
+      "sha256": "fc9b4d9abde558ad8770c8221a8e77371b307b169c24e4358ad16b388fa86bf1"
+    },
+    {
+      "file": "library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    },
+    {
+      "file": "workspace-v2.js",
+      "sha256": "f1b19d68c4d9db37d6a1a3d4bccd7cf14ac88a90bc0b41bb86da12f58725cf8d"
+    },
+    {
+      "file": "server.mjs",
+      "sha256": "065479f959d1586057abaadf40b35c2eb140d9b948f1a8b7ac6074a7be699627"
+    }
+  ],
+  "groups": [
+    {
+      "kind": "legacy-library-default-boundary",
+      "oldFormatVersion": 1,
+      "oldPresentationVersion": 4,
+      "loadStillFits": true,
+      "newViewKeyUntouched": true,
+      "literalNamesAndDeleteCancel": true
+    },
+    {
+      "kind": "explicit-load-held-frames-newer-trusted-wheel",
+      "loadedSync": {
+        "from": 30.345000000000006,
+        "to": 88.655
+      },
+      "immediate": {
+        "from": 32.97265822784811,
+        "to": 91.2826582278481
+      },
+      "late": [
+        {
+          "from": 32.97265822784811,
+          "to": 91.2826582278481
+        },
+        {
+          "from": 32.97265822784811,
+          "to": 91.2826582278481
+        },
+        {
+          "from": 32.97265822784811,
+          "to": 91.2826582278481
+        },
+        {
+          "from": 32.97265822784811,
+          "to": 91.2826582278481
+        }
+      ],
+      "events": [
+        {
+          "trusted": true,
+          "target": "CANVAS"
+        }
+      ],
+      "drawingsUnchanged": true,
+      "synchronousLoadMs": 42.3999999910593
+    },
+    {
+      "kind": "pending-native-zoom-save-capture",
+      "saved": {
+        "kind": "logical",
+        "interval": 1,
+        "from": 41.719158227848105,
+        "to": 82.53615822784809
+      },
+      "settled": {
+        "from": 41.719158227848105,
+        "to": 82.53615822784809
+      }
+    },
+    {
+      "kind": "reviewed-entry-changed",
+      "currentRetained": true
+    },
+    {
+      "kind": "older-file-read-new-save",
+      "interval": 1
+    },
+    {
+      "kind": "write-uncertain-reviewed-reread",
+      "initial": "Named layout action rejected; current chart retained. This write may have happened. Refresh, then review and load the verified saved snapshot before overwriting. Current chart retained.",
+      "storedEntryPreserved": true,
+      "overwriteBlockedUntilReviewedLoad": true
+    },
+    {
+      "kind": "quota-corrupt-preservation",
+      "savedBytesNotReplacedByQuota": true,
+      "corruptReadNoFallback": true
+    },
+    {
+      "kind": "bound-source-rejection-and320keyboard",
+      "wrongSourceRejected": true,
+      "candlesUnchanged": true,
+      "keyboardSave": true,
+      "accessibleNamesAndRoles": true,
+      "innerAndOuterReflow": true
+    }
+  ],
+  "finishedUtc": "2026-10-26T20:52:54.905Z",
+  "cleanup": "browser and loopback harness closed"
+}

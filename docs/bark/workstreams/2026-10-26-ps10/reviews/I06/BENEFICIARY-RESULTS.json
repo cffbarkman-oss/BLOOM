@@ -1,0 +1,318 @@
+{
+  "boundary": "I06_B_ACTUAL_WORKSPACE_UNSCHEDULED_BENEFICIARY_PROPOSAL",
+  "status": "PASS_CHANGED_BENEFICIARY_PROPOSAL_COMPOSITION_NOT_ACCEPTANCE",
+  "startedUtc": "2026-10-26T22:14:03.540Z",
+  "runtimeCommit": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "source": [
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "8d1eb0e3dabbbf196bf7c4e61477f02e8325f0633ce23a43cace417148c70c16"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/app.js",
+      "sha256": "c66e13d5768f7dd8797328b33129f4240494bcc987bf5d49ebaf51a26c76d70e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/server.mjs",
+      "sha256": "35c2e3de04f952a9dce42588d47501704e2e1e0df9727687e80f89c7390e18fa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/index.html",
+      "sha256": "5d17490362d393912c081ec3b1232ac0bfb6fe28d18f8a636528c62345d34d6c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/style.css",
+      "sha256": "e71671e3cc7a7eae401bc661e9fbfbae020936c65e3738d2fcf7d5054f1060e0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/browser.mjs",
+      "sha256": "6f9e610aa60cd3bafd789c15d2728ae56a5bef1fddb9443af0d209d61884a2e1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/app.js",
+      "sha256": "c34b4c48b088e5fffe0178c83c45dec7db36480bc6bb689c9d7ebb001d2d9a83"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "4ff45ee671711f770c8d88e2990e6e216ce55fd96edde6555c3f3c9998ffdd78"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/index.html",
+      "sha256": "5b36d5996182bae5ea4cbb28d149d2bcdc50d4330073e6ad9a1111a61606f053"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/style.css",
+      "sha256": "bba29a978c41c20c55989e093bd054aac90e41742f0a1ade7526cdc76cadab88"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/model.mjs",
+      "sha256": "7af8180cb36b870e15b5ee547147b53ddf2e38200ae99459ae280f13c108d854"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/proposal-form.mjs",
+      "sha256": "d0a41ea4c90347716130b8a61a1cbdac3060b15ee4f4f799a5c461750ecf59ca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/TRACEABILITY.json",
+      "sha256": "0627cd3c59193755744c3e7e378f781ef7420b5400dc70a055dadb335590e74d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "24a9e83764638e36a90e71666f22c4f931b757d999abf04513cb6e35b7457aba"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "e9d0faf6c57ff1a3731ce92a7fa113c49b5d71da5a03ac3e1b6570e5e5555d29"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "c950f806c184fec1bb72ae041d1910cd48340e6da14a9eb1089d457986d7f270"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sha256": "8655df8ca5d8c1ae2faf1d05f66a482f0ee50030bc536b370ef64d847e6c9d7b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/model.mjs",
+      "sha256": "87e982eee77cd57ebb8130d8d174397a11a9734126b9f279ef369cf3ec4db616"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    }
+  ],
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/beneficiary-proposal-integration-browser-check.mjs",
+    "sha256": "c6185a9b34377c303b7456e83371d1d8dba0f6fafd3a3750cb8cfc67a3233089"
+  },
+  "checks": [
+    {
+      "name": "optional-preview-disconnected-index",
+      "status": "PASS",
+      "detail": "Actual index omits the beneficiary preview when not started; no manual start, guessed link, journal or storage write."
+    },
+    {
+      "name": "actual-beneficiary-proposal-entry-1440",
+      "status": "PASS",
+      "detail": "Native index link reaches actual started surface; blank draft, explicit template/review and native edit invalidation, UNKNOWN qualification/no operation, preserved source and other-study state."
+    },
+    {
+      "name": "actual-beneficiary-proposal-entry-390",
+      "status": "PASS",
+      "detail": "Native index link reaches actual started surface; blank draft, explicit template/review and native edit invalidation, UNKNOWN qualification/no operation, preserved source and other-study state."
+    },
+    {
+      "name": "actual-beneficiary-proposal-entry-320",
+      "status": "PASS",
+      "detail": "Native index link reaches actual started surface; blank draft, explicit template/review and native edit invalidation, UNKNOWN qualification/no operation, preserved source and other-study state."
+    },
+    {
+      "name": "readonly-composition-invariants",
+      "status": "PASS",
+      "detail": "All seven original cards, launched journal/manifest bytes, creator/order/community state unchanged; GET-only audits, no storage, no claim/payment route or private moderation request."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "index-390-no-unstarted-beneficiary-link.png",
+      "sha256": "f16f3ef29464f9c59969e2cc3055336833357382883495f36dcc283cd6aa0336"
+    },
+    {
+      "path": "beneficiary-1440-blank-unscheduled-draft.png",
+      "sha256": "40f8b87c4f52c2a196c78273889b97d6b88c235f80ad3d0312084537b8d09d3a"
+    },
+    {
+      "path": "beneficiary-1440-review-unknown-no-operation.png",
+      "sha256": "4b4a73a20311d9f558d98f87783ca1d8ff9e4fd7178ce3aee0d78a5deef7bd84"
+    },
+    {
+      "path": "beneficiary-390-blank-unscheduled-draft.png",
+      "sha256": "ad7d020a6ba3ee6a8ff26e18f27e18d62da056213d20759574d90e933f75df91"
+    },
+    {
+      "path": "beneficiary-390-review-unknown-no-operation.png",
+      "sha256": "35cf030802eccf7144f30890c5f2fe028c4794ca00f64ab3895657fddbc943f3"
+    },
+    {
+      "path": "beneficiary-320-blank-unscheduled-draft.png",
+      "sha256": "6c044a497d8b16886588cbcf39d2f5af7fe14f899da6e3cfe83dae6d4e85a0ac"
+    },
+    {
+      "path": "beneficiary-320-review-unknown-no-operation.png",
+      "sha256": "3fd3d68e3c9f09c534395abb716f2f7811028a638468fd95732341421fc536f1"
+    }
+  ],
+  "journeys": [
+    {
+      "width": 1440,
+      "originRole": "ACTUALLY_STARTED_BENEFICIARIES",
+      "sourceId": "owed",
+      "sourceFingerprint": "05e6e09fc09c14d85858391075773a258a7a68eb9eb1434dc00f2b4bf517694b",
+      "blankOnEntry": true,
+      "operation": "NONE",
+      "eligibility": "UNKNOWN",
+      "notice": "NOT_STARTED",
+      "effectiveBoundary": "UNSCHEDULED",
+      "nativeEditInvalidatedReview": true,
+      "otherStatesUnchanged": true
+    },
+    {
+      "width": 390,
+      "originRole": "ACTUALLY_STARTED_BENEFICIARIES",
+      "sourceId": "owed",
+      "sourceFingerprint": "05e6e09fc09c14d85858391075773a258a7a68eb9eb1434dc00f2b4bf517694b",
+      "blankOnEntry": true,
+      "operation": "NONE",
+      "eligibility": "UNKNOWN",
+      "notice": "NOT_STARTED",
+      "effectiveBoundary": "UNSCHEDULED",
+      "nativeEditInvalidatedReview": true,
+      "otherStatesUnchanged": true
+    },
+    {
+      "width": 320,
+      "originRole": "ACTUALLY_STARTED_BENEFICIARIES",
+      "sourceId": "owed",
+      "sourceFingerprint": "05e6e09fc09c14d85858391075773a258a7a68eb9eb1434dc00f2b4bf517694b",
+      "blankOnEntry": true,
+      "operation": "NONE",
+      "eligibility": "UNKNOWN",
+      "notice": "NOT_STARTED",
+      "effectiveBoundary": "UNSCHEDULED",
+      "nativeEditInvalidatedReview": true,
+      "otherStatesUnchanged": true
+    }
+  ],
+  "reflow": [
+    {
+      "path": "index-390-no-unstarted-beneficiary-link.png",
+      "configuredWidth": 390,
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "path": "beneficiary-1440-blank-unscheduled-draft.png",
+      "configuredWidth": 1440,
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "path": "beneficiary-1440-review-unknown-no-operation.png",
+      "configuredWidth": 1440,
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "path": "beneficiary-390-blank-unscheduled-draft.png",
+      "configuredWidth": 390,
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "path": "beneficiary-390-review-unknown-no-operation.png",
+      "configuredWidth": 390,
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "path": "beneficiary-320-blank-unscheduled-draft.png",
+      "configuredWidth": 320,
+      "clientWidth": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320
+    },
+    {
+      "path": "beneficiary-320-review-unknown-no-operation.png",
+      "configuredWidth": 320,
+      "clientWidth": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320
+    }
+  ],
+  "transport": [
+    {
+      "stage": "without-previews",
+      "errors": [],
+      "consoleErrors": [],
+      "blocked": [],
+      "requests": [
+        "http://127.0.0.1:34955/",
+        "http://127.0.0.1:34955/style.css",
+        "http://127.0.0.1:34955/app.js",
+        "http://127.0.0.1:34955/api/index",
+        "http://127.0.0.1:34955/favicon.ico"
+      ]
+    },
+    {
+      "stage": "combined",
+      "errors": [],
+      "consoleErrors": [],
+      "blocked": [],
+      "requests": [
+        "http://127.0.0.1:37115/",
+        "http://127.0.0.1:37115/style.css",
+        "http://127.0.0.1:37115/app.js",
+        "http://127.0.0.1:37115/api/index",
+        "http://127.0.0.1:37115/favicon.ico",
+        "http://127.0.0.1:43861/",
+        "http://127.0.0.1:43861/style.css",
+        "http://127.0.0.1:43861/app.js",
+        "http://127.0.0.1:43861/proposal-form.mjs",
+        "http://127.0.0.1:43861/api/study",
+        "http://127.0.0.1:43861/favicon.ico",
+        "http://127.0.0.1:37115/",
+        "http://127.0.0.1:37115/style.css",
+        "http://127.0.0.1:37115/app.js",
+        "http://127.0.0.1:37115/api/index",
+        "http://127.0.0.1:37115/favicon.ico",
+        "http://127.0.0.1:43861/",
+        "http://127.0.0.1:43861/style.css",
+        "http://127.0.0.1:43861/app.js",
+        "http://127.0.0.1:43861/proposal-form.mjs",
+        "http://127.0.0.1:43861/api/study",
+        "http://127.0.0.1:43861/favicon.ico",
+        "http://127.0.0.1:37115/",
+        "http://127.0.0.1:37115/style.css",
+        "http://127.0.0.1:37115/app.js",
+        "http://127.0.0.1:37115/api/index",
+        "http://127.0.0.1:37115/favicon.ico",
+        "http://127.0.0.1:43861/",
+        "http://127.0.0.1:43861/style.css",
+        "http://127.0.0.1:43861/app.js",
+        "http://127.0.0.1:43861/proposal-form.mjs",
+        "http://127.0.0.1:43861/api/study",
+        "http://127.0.0.1:43861/favicon.ico"
+      ]
+    }
+  ],
+  "originalCardIds": [
+    "owed",
+    "pending",
+    "unknown",
+    "paid",
+    "prospective",
+    "eligibility",
+    "correction"
+  ],
+  "fullComponentCampaignRepeated": false,
+  "financialModelExecuted": false,
+  "qualifiedAdapter": false,
+  "participants": 0,
+  "physicalDevices": "NOT_RUN",
+  "humanAssistiveTechnology": "NOT_RUN",
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  },
+  "finishedUtc": "2026-10-26T22:14:06.001Z"
+}
