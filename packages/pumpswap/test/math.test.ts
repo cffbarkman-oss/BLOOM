@@ -17,6 +17,9 @@ const preReserves = {
   virtualQuote: event.virtualQuoteReserves,
 };
 
+/** A 0% configuration must quote exactly on every path (owner H17, 7 Dec 2026; F1 B, 8 Dec 2026). */
+const ZERO_FEES = { lpFeeBps: 0, protocolFeeBps: 0, coinCreatorFeeBps: 0 };
+
 test("reproduces the captured sell to the lamport", async (t) => {
   const quote = quoteSell(preReserves, event.baseAmountIn);
 
@@ -40,6 +43,45 @@ test("reproduces the captured sell to the lamport", async (t) => {
     const buy = quoteBuy(preReserves, 1_000_000_000n);
     assert.ok(k(buy.reservesAfter) >= k(preReserves));
     assert.ok(k(buy.reservesAfter) - k(preReserves) < effectiveQuote(buy.reservesAfter));
+  });
+
+  await t.test("a zero-fee sell of the captured size pays out the whole gross", () => {
+    const free = quoteSell(preReserves, event.baseAmountIn, ZERO_FEES);
+    assert.deepEqual(free.fees, { lp: 0n, protocol: 0n, coinCreator: 0n, total: 0n });
+    assert.equal(free.netQuote, free.grossQuote);
+    // the rates change the proceeds, not the curve leg or the base the pool takes in
+    assert.equal(free.grossQuote, event.quoteAmountOut);
+    assert.equal(free.reservesAfter.base, event.poolBaseTokenReserves + event.baseAmountIn);
+    // the seller keeps exactly what the captured sell paid in fees
+    assert.equal(free.netQuote - event.userQuoteAmountOut, event.lpFee + event.protocolFee + event.coinCreatorFee);
+
+    // characterization, not qualification: research-03 F4. At every rate this
+    // model takes the whole gross from the quote reserve, so the zero-fee sell
+    // leaves the reserves of the default-fee quote. On chain a sell leaves the
+    // LP fee in the pool (the event's quote out without LP fee is gross minus
+    // 16,830,862), so the real reserve after the captured sell is expected to
+    // be that much higher; no post-trade capture checks it. Adding the fee
+    // back changes quote behaviour, so it is a separate item.
+    assert.deepEqual(free.reservesAfter, quote.reservesAfter);
+  });
+
+  await t.test("what the trader receives floors, on a synthetic pool with a visible remainder", () => {
+    // Synthetic: 1,000 base against 1,000 quote, so 3 in prices
+    // 3 x 1,000 / 1,003 = 2.99 out on either side. Floor gives 2; a ceiling
+    // or round-to-nearest gives 3. (The captured remainder is only 0.12 of a
+    // unit, so the golden above cannot tell floor from round-to-nearest.)
+    const pool = { base: 1_000n, quote: 1_000n, virtualQuote: 0n };
+    const sell = quoteSell(pool, 3n, ZERO_FEES);
+    assert.equal(sell.grossQuote, 2n);
+    assert.equal(sell.reservesAfter.quote, 998n);
+    const buy = quoteBuy(pool, 3n, ZERO_FEES);
+    assert.equal(buy.baseOut, 2n);
+    assert.equal(buy.reservesAfter.base, 998n);
+
+    // the same depth reached through a negative virtual offset prices the same
+    const offset = { base: 1_000n, quote: 1_500n, virtualQuote: -500n };
+    assert.equal(quoteSell(offset, 3n, ZERO_FEES).grossQuote, 2n);
+    assert.equal(quoteBuy(offset, 3n, ZERO_FEES).baseOut, 2n);
   });
 });
 
@@ -96,6 +138,29 @@ test("virtual reserves are a large part of the effective depth", async (t) => {
       assert.throws(() => quoteBuyForBase(reserves, 1n), RangeError);
     }
   });
+
+  await t.test("one unit of effective depth is still priced, and a negative base is refused", () => {
+    // Synthetic: 1,000 real quote against a virtual offset of -999.
+    const thin = { base: 1_000_000n, quote: 1_000n, virtualQuote: -999n };
+    assert.equal(effectiveQuote(thin), 1n);
+    assert.equal(quoteSell(thin, 1_000_000n, ZERO_FEES).grossQuote, 0n);
+    assert.equal(quoteBuy(thin, 1_000n, ZERO_FEES).baseOut, 999_000n);
+    assert.equal(quoteBuyForBase(thin, 1n, ZERO_FEES), 1n);
+    assert.throws(() => quoteSell({ base: -1n, quote: 1_000n, virtualQuote: 0n }, 1n), RangeError);
+  });
+
+  await t.test("no buy size empties the base reserve", () => {
+    for (const reserves of [SHALLOW, preReserves]) {
+      for (const offered of [1n, 10n ** 9n, 10n ** 15n, 10n ** 21n, 10n ** 30n]) {
+        for (const fees of [DEFAULT_AMM_FEES, ZERO_FEES]) {
+          const quote = quoteBuy(reserves, offered, fees);
+          const label = "offered " + offered.toString();
+          assert.equal(quote.reservesAfter.base, reserves.base - quote.baseOut, label);
+          assert.ok(quote.reservesAfter.base >= 1n, label + ": the buy emptied the base reserve");
+        }
+      }
+    }
+  });
 });
 
 test("ignoring virtual depth would distort the quote badly", () => {
@@ -116,6 +181,11 @@ test("a buy followed by a sell never returns the input", () => {
   const sell = quoteSell(buy.reservesAfter, buy.baseOut);
   assert.ok(sell.netQuote < 1_000_000_000n, "round trip must lose money");
   assert.ok(sell.netQuote > 900_000_000n, "round trip should not lose a tenth");
+
+  // with every rate at 0 only the two floors cost anything: one lamport here
+  const freeBuy = quoteBuy(preReserves, 1_000_000_000n, ZERO_FEES);
+  const freeSell = quoteSell(freeBuy.reservesAfter, freeBuy.baseOut, ZERO_FEES);
+  assert.equal(freeSell.netQuote, 999_999_999n);
 });
 
 test("fees keep the LP share in the pool and skim the rest", () => {
@@ -134,6 +204,15 @@ test("fees keep the LP share in the pool and skim the rest", () => {
 test("spot price divides effective depth by base", () => {
   assert.equal(spotPrice(preReserves), Number(effectiveQuote(preReserves)) / Number(preReserves.base));
   assert.equal(spotPrice({ base: 0n, quote: 1n, virtualQuote: 0n }), 0);
+
+  // characterization, not qualification: research-03 F3. Every quote refuses
+  // a pool whose effective depth is zero or negative, but spotPrice guards only
+  // an empty base: zero depth reads as a price of 0 and negative depth as a
+  // negative price. No current caller shows that value: the CLI pool view
+  // (renderPool) computes it, then throws in quoteBuy before printing
+  // anything. A future direct caller would get the raw value.
+  assert.equal(spotPrice({ base: 1_000_000n, quote: 1_000n, virtualQuote: -1_000n }), 0);
+  assert.equal(spotPrice({ base: 1_000_000n, quote: 1_000n, virtualQuote: -5_000n }), -0.004);
 });
 
 function quoteGross(reserves: { base: bigint; quote: bigint; virtualQuote: bigint }, baseIn: bigint): bigint {

@@ -68,6 +68,18 @@ test("an event trigger fires only for an event after the order existed", () => {
   // CLAUDE-execution-003: another mint's migration is not this order's migration
   const foreign = evaluate(snipe, { mint: OTHER_MINT, now: 1_100, lastEvent: { kind: "migration", at: 1_050 } });
   assert.equal(foreign.decision, "refuse");
+  // research-02 F5: the runner's keeper input always says migrationSupport "unsupported"
+  // (packages/runner/src/market.ts), so the same migration, after the order existed, must not fire it there.
+  const unobservable = {
+    mint: MINT, now: 1_100, migrationSupport: "unsupported" as const, lastEvent: { kind: "migration" as const, at: 1_050 },
+  };
+  assert.deepEqual(evaluate(snipe, unobservable), { decision: "wait", reason: "market source cannot observe verified migration" });
+  // expiry is still decided before the gate, and the gate holds only migration orders
+  assert.equal(evaluate({ ...snipe, expiresAt: 1_050 }, unobservable).decision, "expire");
+  const graduation = order({ trigger: { kind: "event", event: "graduation" } });
+  assert.deepEqual(evaluate(graduation, { ...unobservable, lastEvent: { kind: "graduation", at: 1_050 } }), {
+    decision: "fire", reason: "graduation observed",
+  });
 });
 
 test("the wrong event kind does not fire", () => {

@@ -24,7 +24,7 @@
     },
     {
       "method": "getTransaction",
-      "params": ["synthetic-signature-c", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 0}],
+      "params": ["synthetic-signature-c", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 1}],
       "status": 200,
       "body": {"jsonrpc": "2.0", "id": 1, "result": {
         "slot": 14, "blockTime": null,
@@ -34,19 +34,19 @@
     },
     {
       "method": "getBlock",
-      "params": [14, {"commitment": "finalized", "transactionDetails": "signatures", "rewards": false, "maxSupportedTransactionVersion": 0}],
+      "params": [14, {"commitment": "finalized", "transactionDetails": "signatures", "rewards": false, "maxSupportedTransactionVersion": 1}],
       "status": 200,
       "body": {"jsonrpc": "2.0", "id": 1, "result": null}
     },
     {
       "method": "getTransaction",
-      "params": ["synthetic-signature-b", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 0}],
+      "params": ["synthetic-signature-b", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 1}],
       "status": 200,
       "body": {"jsonrpc": "2.0", "id": 1, "result": null}
     },
     {
       "method": "getTransaction",
-      "params": ["synthetic-signature-a2", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 0}],
+      "params": ["synthetic-signature-a2", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 1}],
       "status": 200,
       "body": {"jsonrpc": "2.0", "id": 1, "result": {
         "slot": 10, "blockTime": 1800000010,
@@ -56,13 +56,13 @@
     },
     {
       "method": "getBlock",
-      "params": [10, {"commitment": "finalized", "transactionDetails": "signatures", "rewards": false, "maxSupportedTransactionVersion": 0}],
+      "params": [10, {"commitment": "finalized", "transactionDetails": "signatures", "rewards": false, "maxSupportedTransactionVersion": 1}],
       "status": 200,
       "body": {"jsonrpc": "2.0", "id": 1, "result": {"signatures": ["synthetic-other-signature", "synthetic-signature-a1", "synthetic-signature-a2"]}}
     },
     {
       "method": "getTransaction",
-      "params": ["synthetic-signature-a1", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 0}],
+      "params": ["synthetic-signature-a1", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 1}],
       "status": 200,
       "body": {"jsonrpc": "2.0", "id": 1, "result": {
         "slot": 10, "blockTime": 1800000010,

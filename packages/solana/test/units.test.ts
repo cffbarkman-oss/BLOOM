@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  AmountError,
   applyBps,
+  BPS_DENOMINATOR,
   formatAmount,
   lamportsToSol,
   mulDivCeil,
@@ -30,11 +32,83 @@ test("converts SOL without floating point drift", () => {
   assert.equal(lamportsToSol(2_500_000_000n), 2.5);
 });
 
-test("rounds integer division in both directions", () => {
+test("rounds integer division in both directions", async (t) => {
   assert.equal(mulDivFloor(10n, 3n, 4n), 7n);
   assert.equal(mulDivCeil(10n, 3n, 4n), 8n);
   assert.equal(applyBps(1_000_000n, 100), 10_000n);
   assert.equal(applyBps(1n, 100, "ceil"), 1n);
+
+  const isAmountDivisionByZero = (error: unknown) =>
+    error instanceof AmountError && error.name === "AmountError" && error.message === "Division by zero";
+
+  await t.test("F13: a zero divisor throws AmountError, never the native BigInt RangeError", () => {
+    for (const mulDiv of [mulDivFloor, mulDivCeil]) {
+      assert.throws(() => mulDiv(10n, 3n, 0n), isAmountDivisionByZero);
+      // A zero numerator does not bypass the divisor guard.
+      assert.throws(() => mulDiv(0n, 0n, 0n), isAmountDivisionByZero);
+      assert.throws(() => mulDiv(-10n, 3n, 0n), isAmountDivisionByZero);
+    }
+  });
+
+  await t.test("F13: zero operands and exact quotients round the same in both directions", () => {
+    for (const mulDiv of [mulDivFloor, mulDivCeil]) {
+      assert.equal(mulDiv(0n, 3n, 4n), 0n);
+      assert.equal(mulDiv(10n, 0n, 4n), 0n);
+      assert.equal(mulDiv(12n, 3n, 4n), 9n);
+    }
+    // Smallest nonzero remainder.
+    assert.equal(mulDivFloor(1n, 1n, 3n), 0n);
+    assert.equal(mulDivCeil(1n, 1n, 3n), 1n);
+    assert.equal(mulDivFloor(2n, 1n, 3n), 0n);
+    assert.equal(mulDivCeil(2n, 1n, 3n), 1n);
+    // The intermediate product is exact well past u64 (no Number or u64 wrap).
+    const u64Max = (1n << 64n) - 1n;
+    assert.equal(mulDivFloor(u64Max, u64Max, u64Max), u64Max);
+    assert.equal(mulDivCeil(u64Max, u64Max, u64Max), u64Max);
+    assert.equal(mulDivFloor(u64Max, u64Max, 1n << 64n), u64Max - 1n);
+    assert.equal(mulDivCeil(u64Max, u64Max, 1n << 64n), u64Max);
+  });
+
+  await t.test("F13: negative operands are not rejected and round toward zero", () => {
+    // characterization, not qualification: F13. Both helpers document "non-negative
+    // operands" but do not enforce it. BigInt division truncates toward zero, so for a
+    // negative product "floor" rounds up and "ceil" overshoots by one.
+    // True values: floor(-7.5) = -8, ceil(-7.5) = -7.
+    assert.equal(mulDivFloor(-10n, 3n, 4n), -7n);
+    assert.equal(mulDivCeil(-10n, 3n, 4n), -6n);
+    assert.equal(mulDivFloor(10n, -3n, 4n), -7n);
+    assert.equal(mulDivFloor(10n, 3n, -4n), -7n);
+    assert.equal(mulDivCeil(10n, 3n, -4n), -6n);
+    // Two negative operands give a positive product and round normally.
+    assert.equal(mulDivFloor(-10n, -3n, 4n), 7n);
+    assert.equal(mulDivCeil(-10n, -3n, 4n), 8n);
+  });
+
+  await t.test("F13: applyBps keeps a 0 bps rate valid and rejects a negative rate", () => {
+    assert.equal(BPS_DENOMINATOR, 10_000n);
+    for (const rounding of ["floor", "ceil"] as const) {
+      assert.equal(applyBps(1_000_000n, 0, rounding), 0n);
+      assert.equal(applyBps(1_000_000n, 0n, rounding), 0n);
+      assert.equal(applyBps(0n, 100, rounding), 0n);
+      assert.equal(applyBps(1_234_567n, 10_000, rounding), 1_234_567n);
+      assert.throws(
+        () => applyBps(1_000_000n, -1, rounding),
+        (error: unknown) => error instanceof AmountError && error.message === "Basis points must be non-negative",
+      );
+      assert.throws(() => applyBps(1_000_000n, -1n, rounding), AmountError);
+    }
+    assert.equal(applyBps(1n, 100), 0n);
+    assert.equal(applyBps(9_999n, 1, "floor"), 0n);
+    assert.equal(applyBps(9_999n, 1, "ceil"), 1n);
+  });
+
+  await t.test("F13: applyBps does not reject a negative amount", () => {
+    // characterization, not qualification: F13. Only the rate is validated. Through the
+    // truncating mulDivCeil a negative amount can round to a positive result.
+    assert.equal(applyBps(-1_000_000n, 100), -10_000n);
+    assert.equal(applyBps(-1n, 100, "floor"), 0n);
+    assert.equal(applyBps(-1n, 100, "ceil"), 1n);
+  });
 });
 
 test("AUD-073: decimal strings preserve exact lamport units and reject excess precision", () => {

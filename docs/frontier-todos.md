@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**322 markers** (one row per occurrence, in file and line order).
+**327 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -217,12 +217,17 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/paper/test/records.synthetic.test.ts:116](../packages/paper/test/records.synthetic.test.ts#L116) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:81](../packages/paper/test/simulator.test.ts#L81) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:89](../packages/paper/test/simulator.test.ts#L89) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
-| [packages/projection/src/accounts.ts:156](../packages/projection/src/accounts.ts#L156) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
+| [packages/projection/src/accounts.ts:170](../packages/projection/src/accounts.ts#L170) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/projection/src/pipeline.ts:299](../packages/projection/src/pipeline.ts#L299) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/projection/src/privacy-view.ts:27](../packages/projection/src/privacy-view.ts#L27) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/projection/test/pipeline.synthetic.test.ts:253](../packages/projection/test/pipeline.synthetic.test.ts#L253) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
-| [packages/projection/test/projection.test.ts:164](../packages/projection/test/projection.test.ts#L164) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
+| [packages/projection/test/projection.test.ts:182](../packages/projection/test/projection.test.ts#L182) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
+| [packages/pumpfun/src/accounts.ts:152](../packages/pumpfun/src/accounts.ts#L152) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/pumpfun/src/accounts.ts:297](../packages/pumpfun/src/accounts.ts#L297) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/pumpfun/src/curve.ts:281](../packages/pumpfun/src/curve.ts#L281) | [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) | Q01, Q04 |
+| [packages/pumpfun/src/events.ts:316](../packages/pumpfun/src/events.ts#L316) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/pumpfun/test/account-layouts.synthetic.test.ts:135](../packages/pumpfun/test/account-layouts.synthetic.test.ts#L135) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/pumpfun/test/block0-events.synthetic.test.ts:125](../packages/pumpfun/test/block0-events.synthetic.test.ts#L125) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/pumpfun/test/curve.test.ts:25](../packages/pumpfun/test/curve.test.ts#L25) | [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) | Q01, Q04 |
 | [packages/pumpfun/test/watch.test.ts:51](../packages/pumpfun/test/watch.test.ts#L51) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/quote/src/harness.ts:2](../packages/quote/src/harness.ts#L2) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |

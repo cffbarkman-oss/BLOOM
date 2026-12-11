@@ -98,56 +98,98 @@ export function parseWorkflowYaml(source) {
  */
 const runnerLabels = Object.freeze(["self-hosted", "linux", "x64", "netcup"]);
 
+/** ci-03 (9 Dec 2026): a newer commit on a PR cancels that PR's older automatic
+ * run; a push to main (or, since ci-05, a manual dispatch) is never cancelled
+ * in progress. Pin the exact group and
+ * the event-conditional cancel: any other group, an unconditional
+ * `cancel-in-progress: true`, or a missing block fails the gate.
+ */
+const supersededRunConcurrency = () => ({
+  group: "ci-${{ github.event.pull_request.number || github.ref }}",
+  "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
+});
+
 export const historyPreflight = `test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'`;
 
-const run = (command, env) => env ? { run: command, env } : { run: command };
+/** ci-05 (owner pick Q3, 9 Dec 2026 late; CPU plan B, 10 Dec 2026). A trunk
+ * run is a push, a manual dispatch, or a pull request whose head branch is the
+ * trunk (#10, the trunk's own CI); every other run is a PR run. A trunk run
+ * does the work in all eight legs, with the advisory perf measurement. A PR run
+ * does it only in `build (22)` and `gates (22)`, without the measurement; the
+ * other six legs keep their check names and skip every step. A job-level `if:`
+ * cannot read `matrix`, and a skipped matrix job may not report the expanded
+ * check names, so each step carries the condition. Pin the run-kind flag, every
+ * step condition and the perf value: a leg without its condition, a gate that
+ * stops running on PRs, Node 22 dropped from PRs, a direct suite or Node 24
+ * dropped from trunk runs, or perf measured on the wrong runs fails the gate.
+ */
+const trunkBranch = "frontier/round3b-2026-12";
+const trunkRunFlag = "${{ (github.event_name != 'pull_request' || github.head_ref == '" + trunkBranch + "') && '1' || '0' }}";
+const onTrunkRun = "env.BARK_CI_TRUNK == '1'";
+const onTrunkRunOrNode22 = onTrunkRun + " || matrix.node == 22";
+/** A manual dispatch has neither a PR base nor a push `before`. An empty value
+ * would fail the commit-scope gate, so a dispatch compares with main, as a
+ * local run does. */
+const commitScopeBase = "${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}";
 
-function setup(version) {
+/** `when` is the step condition of an automatic job; dispatch lanes have none. */
+const run = (command, env, when) => ({ run: command, ...(when ? { if: when } : {}), ...(env ? { env } : {}) });
+
+function setup(version, when) {
+  const on = when ? { if: when } : {};
   return [
-    { uses: "actions/checkout@v4", with: { ref: "refs/heads/main", "fetch-depth": 0, "persist-credentials": false } },
-    { uses: "actions/checkout@v4", with: { ref: "${{ github.sha }}", "fetch-depth": 0, "persist-credentials": false } },
-    run(historyPreflight),
-    { uses: "actions/setup-node@v4", with: { "node-version": version, cache: "npm" } },
-    run("node scripts/lockfile-check.mjs"),
-    run("npm ci"),
-    run("npm run build"),
+    { uses: "actions/checkout@v4", ...on, with: { ref: "refs/heads/main", "fetch-depth": 0, "persist-credentials": false } },
+    { uses: "actions/checkout@v4", ...on, with: { ref: "${{ github.sha }}", "fetch-depth": 0, "persist-credentials": false } },
+    run(historyPreflight, undefined, when),
+    { uses: "actions/setup-node@v4", ...on, with: { "node-version": version, cache: "npm" } },
+    run("node scripts/lockfile-check.mjs", undefined, when),
+    run("npm ci", undefined, when),
+    run("npm run build", undefined, when),
   ];
 }
 
-function upload(name, path, automatic) {
+/** An automatic report uploads after a failure too, but only on a leg that did
+ * the work. A dispatch lane's upload fails when its file is missing. */
+function upload(name, path, when) {
   return {
     uses: "actions/upload-artifact@v4",
-    ...(automatic ? { if: "always()" } : {}),
-    with: { name, path, "if-no-files-found": automatic ? "warn" : "error", "retention-days": 7 },
+    ...(when ? { if: "always() && (" + when + ")" } : {}),
+    with: { name, path, "if-no-files-found": when ? "warn" : "error", "retention-days": 7 },
   };
 }
 
-function automaticJob(steps) {
+/** ci-04 (owner decision on #69, 9 Dec 2026): every gate runs after a red one,
+ * so the `gates` job gets 60 minutes; the other automatic jobs keep 30. */
+function automaticJob(when, steps, timeout = 30) {
   return {
     "runs-on": [...runnerLabels],
-    "timeout-minutes": 30,
+    "timeout-minutes": timeout,
     strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
-    steps: [...setup("${{ matrix.node }}"), ...steps],
+    steps: [...setup("${{ matrix.node }}", when), ...steps],
   };
 }
 
 function expectedAutomatic() {
+  const prWork = onTrunkRunOrNode22;
+  const trunkOnly = onTrunkRun;
   return {
     name: "CI",
-    on: { push: { branches: ["main"] }, pull_request: null },
+    on: { push: { branches: ["main"] }, pull_request: null, workflow_dispatch: null },
     permissions: { contents: "read" },
+    concurrency: supersededRunConcurrency(),
+    env: { BARK_CI_TRUNK: trunkRunFlag },
     jobs: {
-      build: automaticJob([run("npm run typecheck")]),
-      unit: automaticJob([run("npm test")]),
-      system: automaticJob([run("npm run test:system"), run("node scripts/e2e.mjs")]),
-      gates: automaticJob([
-        run("npm run check", { BARK_PERF_RUN: "1", BARK_COMMIT_SCOPE_BASE: "${{ github.event.pull_request.base.sha || github.event.before }}" }),
-        upload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", true),
-        upload("sbom-node-${{ matrix.node }}", "dist/sbom.cdx.json", true),
-        upload("status-node-${{ matrix.node }}", "docs/frontier/STATUS.md", true),
-        upload("open-node-${{ matrix.node }}", "docs/audit/OPEN.md", true),
-        upload("gate-summary-node-${{ matrix.node }}", "dist/gate-summary.json", true),
-      ]),
+      build: automaticJob(prWork, [run("npm run typecheck", undefined, prWork)]),
+      unit: automaticJob(trunkOnly, [run("npm test", undefined, trunkOnly)]),
+      system: automaticJob(trunkOnly, [run("npm run test:system", undefined, trunkOnly), run("node scripts/e2e.mjs", undefined, trunkOnly)]),
+      gates: automaticJob(prWork, [
+        run("npm run check", { BARK_PERF_RUN: "${{ env.BARK_CI_TRUNK }}", BARK_COMMIT_SCOPE_BASE: commitScopeBase }, prWork),
+        upload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", prWork),
+        upload("sbom-node-${{ matrix.node }}", "dist/sbom.cdx.json", prWork),
+        upload("status-node-${{ matrix.node }}", "docs/frontier/STATUS.md", prWork),
+        upload("open-node-${{ matrix.node }}", "docs/audit/OPEN.md", prWork),
+        upload("gate-summary-node-${{ matrix.node }}", "dist/gate-summary.json", prWork),
+      ], 60),
     },
   };
 }
@@ -179,21 +221,22 @@ function expectedOptional() {
           BARK_CAPTURE_ENABLED: "1", BARK_RPC_URL: "https://api.devnet.solana.com",
           BARK_CAPTURE_PROGRAM: "${{ inputs.program }}", BARK_CAPTURE_SIGNATURE: "${{ inputs.signature }}",
         }),
-        upload("capture-devnet", "dist/ci-capture/devnet/*.recorded.json", false),
+        upload("capture-devnet", "dist/ci-capture/devnet/*.recorded.json"),
       ]),
       drift: optionalJob("drift", [
         run("mkdir -p dist && node scripts/program-drift.mjs > dist/program-drift.json", {
           BARK_DRIFT_ENABLED: "1", BARK_DRIFT_DEVNET_RPC_URL: "https://api.devnet.solana.com",
           BARK_MAINNET_READ: "0", BARK_DRIFT_MAINNET_READ: "0",
         }),
-        upload("program-drift-devnet", "dist/program-drift.json", false),
+        upload("program-drift-devnet", "dist/program-drift.json"),
       ]),
     },
   };
 }
 
-/** Pin all fields, including absence of permissions, conditions, job dependencies,
- * deployment actions, command interpolation, and any other unreviewed steps.
+/** Pin all fields, including every step's exact condition and the absence of
+ * extra permissions, job-level conditions, job dependencies, deployment actions,
+ * command interpolation, and any other unreviewed steps.
  * Parsed mapping order is irrelevant; execution/array order is significant.
  */
 export function validateWorkflowSchema(kind, source) {

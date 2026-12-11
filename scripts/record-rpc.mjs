@@ -54,12 +54,12 @@ export function createRpcRecorder(fetchImpl, address) {
         return [account(target), { limit: config.limit, ...common,
           ...(config.before === undefined ? {} : { before: signature(config.before) }) }];
       case "getTransaction":
-        requireShape(config.encoding === "json" && config.maxSupportedTransactionVersion === 0);
-        return [signature(target), { encoding: "json", maxSupportedTransactionVersion: 0, ...common }];
+        requireShape(config.encoding === "json" && config.maxSupportedTransactionVersion === 1); // 0 gets -32015 for every v1 transaction
+        return [signature(target), { encoding: "json", maxSupportedTransactionVersion: 1, ...common }];
       case "getBlock":
         requireShape(slot(target) && config.transactionDetails === "signatures" && config.rewards === false &&
-          config.maxSupportedTransactionVersion === 0);
-        return [target, { ...common, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 0 }];
+          config.maxSupportedTransactionVersion === 1);
+        return [target, { ...common, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 1 }];
       case "getAccountInfo":
         requireShape(config.encoding === "base64");
         return [account(target), { encoding: "base64", ...common }];
@@ -89,10 +89,10 @@ export function createRpcRecorder(fetchImpl, address) {
         requireShape(record(result) && slot(result.slot) && blockTime(result.blockTime) && record(result.transaction) &&
           Array.isArray(result.transaction.signatures) && result.transaction.signatures.length <= 256 &&
           record(result.transaction.message) && Array.isArray(result.transaction.message.accountKeys) &&
-          result.transaction.message.accountKeys.length <= 1024);
+          result.transaction.message.accountKeys.length <= 1024 && (!has(result, "version") || ["legacy", 0, 1].includes(result.version)));
         requireShape(result.meta === null || (record(result.meta) && has(result.meta, "err")));
-        return {
-          slot: result.slot, blockTime: result.blockTime,
+        return { // only a known format label is kept, so a replay cannot pass an unknown format off as v0
+          slot: result.slot, blockTime: result.blockTime, ...(has(result, "version") ? { version: result.version } : {}),
           transaction: { signatures: result.transaction.signatures.map(signature), message: {
             accountKeys: result.transaction.message.accountKeys.map(account),
           } },

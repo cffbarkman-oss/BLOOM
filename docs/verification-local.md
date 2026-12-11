@@ -16,9 +16,10 @@ node scripts/e2e.mjs
 npm run check
 ```
 
-`scripts/check-all.mjs` (`npm run check`) runs the offline gate list in order, and stops at the first
-failure with the last twenty-five lines of output. `--from <gate>` resumes at a named gate for local
-iteration only. CI always runs the entire list.
+`scripts/check-all.mjs` (`npm run check`) runs the offline gate list in order and keeps going after a
+failure: each failing gate prints its last twenty-five lines of output, every gate runs, and the run
+exits 1 with a final `failed: <name>, ...` line (see [ci.md](ci.md)). `--from <gate>` starts at a named
+gate for local iteration only. CI always runs the entire list.
 
 The verification index expands the aggregate into its individual commands for the reference in
 [verification.md](verification.md). Its check rejects a workflow with missing, duplicated, extra or
@@ -60,21 +61,104 @@ opt-ins before invocation (including inherited `BARK_DEVNET_RPC`).
 
 ## Repository gate negative controls
 
-After a locked install and build, run the full offline mutation catalogue:
+The full mutation catalogue plants one synthetic violation for each gate in a
+disposable copy and requires the real gate command to reject it. Nothing runs
+it automatically, and there is no CI lane for it yet. Run it before every
+gate-changing merge and once a week on the trunk head. The
+[gate guide](gates.md#when-to-run-the-full-suite) defines both points, and its
+[open items](gates.md#open-items) list what the suite leaves out.
+
+### Run the full suite
+
+Start from a clean checkout of the commit the result is for:
 
 ```sh
+git status --short    # must print nothing: uncommitted files are copied too
+git rev-parse HEAD    # the commit the result belongs to
+node --version
+npm ci
+npm run build
 BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs
+```
+
+To run one case, name its gate exactly as in the guide's table:
+
+```sh
 BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs --gate "counts"
 ```
 
-The full run is opt-in: it executes the aggregate's commands against clean and
-mutated disposable copies, including complete test suites. The normal unit
-suite runs three lightweight controls plus case-catalogue and verdict tests.
+Before you start:
+
+- The run is opt-in and refuses without `BARK_GATE_MUTATIONS=1`. For each case
+  it runs the gate's real command twice in one disposable copy: once clean,
+  then once with the violation planted. That includes the complete unit and
+  system suites. The normal unit suite runs only the small default subset
+  named in the guide, plus case-catalogue and verdict tests.
+- Each case copies the working tree as it is at that moment, with
+  `node_modules` and the `dist` directory beside each package manifest. Build
+  first, and do not edit the checkout while the suite runs.
+- The gate commands in the copy read the checkout's Git history, so the
+  [base ref](#history-and-base-ref) must be present, as for `npm run check`.
+  No violation is planted in the checkout itself.
+- Each command gets a minimal environment and an empty home directory inside
+  the copy's temporary directory. `PATH`, `BARK_BASE_REF`,
+  `BARK_COMMIT_SCOPE_BASE` and `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` are
+  passed on. Live RPC, localnet and other extended-run settings are not, and
+  neither is `NODE_OPTIONS`.
+- The copies go to the system temporary directory, one at a time, and each is
+  removed when its case ends. A killed run can leave a
+  `bark-gate-mutation.synthetic.*` directory there; delete it.
+- Allow half an hour or more, and room for one copy in the temporary
+  directory. On netcup on 10 Dec 2026, on a busy host, a full run took about
+  half an hour and a copy was about 170 MB. That is an observation, not a
+  budget.
+
+### Read the result
+
+Each case prints one line, and the run ends with a summary line:
+
+```text
+CAUGHT counts (control=0, mutant=1)
+synthetic gate mutations: 1 caught, 0 advisory, 0 missed, 0 errors (1 cases)
+```
+
 A nonzero process exit alone does not establish a catch. A passing clean
 control, a completed mutated process, and its specific rejection diagnostic
-are required. The validator preflight is advisory rather than a failure gate.
-See [gate guarantees and mutation evidence](gates.md). Regenerate the gate
-guide after a manifest or case change with `node scripts/gate-mutations.mjs --write-docs`.
+are required.
+
+- `CAUGHT`: the clean run passed, and the mutated run was rejected with the
+  case's own diagnostic.
+- `ADVISORY`: the `validator` case only. That gate exits zero by design and
+  printed its `SKIPPED` line. It is not a rejection.
+- `MISSED`: the clean run passed, but the mutated run was accepted, or was
+  rejected with a different diagnostic. Find out which. If the gate accepts
+  the planted violation, the gate is broken and must be fixed. If the gate
+  still rejects it and only its wording changed, update the case's expected
+  text in a reviewed change. Never change a case so that it passes without the
+  gate rejecting the same violation.
+- `ERROR`: there is no verdict for that gate. The next line gives the reason:
+  - `clean control did not pass`: the gate failed on the unchanged copy
+    (`control=` shows its nonzero exit status), or it did not finish
+    (`control=unknown`: it reached the time limit or was killed). The last
+    lines of its output follow. Usual causes are a checkout that is not built,
+    a missing base ref, a build output that the copy does not include, or a
+    gate that is red at that commit. The case gives no evidence until the gate
+    passes on a clean tree.
+  - `mutated process did not complete`: the mutated run reached the time limit
+    or was killed. Run that gate alone with `--gate` when the host is less
+    busy.
+  - any other text: the copy could not be made, or the case could not plant
+    its violation because the file it edits has changed (for example
+    `synthetic mutation anchor missing`). A case that cannot plant its
+    violation is stale and needs a reviewed update.
+
+A run with a `MISSED` or `ERROR` line exits nonzero. Report the final summary
+line with the commit and the Node version. If you ran one gate again on its
+own, quote both outputs; do not fold them into one summary line. A run that
+stopped before its summary line is not a result.
+
+Regenerate the gate guide after a manifest, case or runner change with
+`node scripts/gate-mutations.mjs --write-docs`.
 
 ## History and base ref
 
@@ -99,9 +183,17 @@ to the configured base, and intermediate changed blobs on the branch (including 
 files). It does not scan all refs, unreachable history, ignored untracked files, or external
 stores. When the configured base is already HEAD (as on a main-branch push), that branch
 history range is empty; the current-tree scan still runs. This is not a retrospective scan
-of all main commits. Unknown binary content fails closed unless an exact approval exists. Its rules can
-miss credentials and can flag ordinary data. A passing scan does not certify the repository
-or a deployment as secret-free.
+of all main commits. Unknown binary content fails closed unless an exact approval exists.
+
+The shape catalogue includes Bark `bk_` keys, key-like hex assignments, 32/64-byte arrays,
+literal credential assignments with separator- or camelCase-prefixed names, credential-bearing
+URLs, and short base58 values only in key-like contexts. Public program IDs, mints and explicitly
+public key fields are not short base58 findings. Unlabelled 32-byte arrays, unassigned hex,
+dynamic source expressions, obvious placeholders and malformed or split URLs
+remain outside coverage; the
+[secret-scan runbook](runbooks/secret-scan.md#covered-shapes-and-residual-limits) lists these
+choices and their false-negative risks. The rules can miss credentials and can flag ordinary
+data. A passing scan does not certify the repository or a deployment as secret-free.
 
 Wave 3 prompt 56 exercises the actual gate commands in disposable synthetic directories:
 consistent dependency metadata declaring GPL and a noncommercial NOTICE each fail the
@@ -109,5 +201,7 @@ licence policy; a prohibited prospective environment file and an inert key-shape
 removed before branch HEAD each fail the secret policy. Clean controls pass, and failure
 diagnostics identify the policy violation rather than disclosing matching credential text.
 The history test reads synthetic Git objects via Git itself, without any Git write command or
-changes to the working repository's Git metadata. No restricted code or real credential is
-used. These checks pin four rejection cases, not independent security or licence review.
+changes to the working repository's Git metadata. Additional secret-shape controls generate
+fake keys, passwords, URLs and byte arrays at runtime, with negative controls for public and
+non-literal data. No restricted code or real credential is used. These checks pin the named
+rejection cases, not independent security or licence review.
