@@ -138,10 +138,22 @@ invoke-only row (section 6).
 
 ### 4.4 SDK packages
 
-An EVM SDK package is any installed npm package that is a dependency of the
-EVM package of B8, or that ships an EVM source file (section 4.1). B8 allows
-one: viem. Any other EVM SDK is an unreviewed dependency and fails the
-existing dependency gate until an owner decision adds it.
+An EVM SDK package is any installed npm package that is a **direct**
+dependency of the EVM package of B8 (listed in its manifest's `dependencies`,
+`peerDependencies` or `optionalDependencies`), or that ships an EVM source
+file (section 4.1). B8 allows one: viem. Any other EVM SDK is an unreviewed
+dependency and fails the existing dependency gate until an owner decision
+adds it. Each EVM SDK needs an `sdks` row (section 7.3).
+
+Transitive dependencies (for example viem's own dependencies) are not EVM
+SDKs because of that link alone, and need no `sdks` row. They are covered by:
+
+- the existing npm licence rules, unchanged: manifest, lock and installed
+  `license` fields against the allowlist, for every installed package; and
+- the EVM-source scan of section 7.3, which runs on every installed package,
+  direct or transitive. A transitive package that ships an EVM source file
+  becomes an EVM SDK under the second clause above, and so fails until an
+  owner decision adds it with an `sdks` row.
 
 ### 4.5 Out of scope
 
@@ -260,6 +272,39 @@ When an implementation changes (an upgrade), the row no longer matches the
 chain. The authority watcher pauses as owner pick D1 (9 Dec evening) says, and
 a new row needs Charlie's merge. The gate itself never calls the chain.
 
+### 6.1 How the gate finds pins (gap G-7)
+
+A pin made with human-readable signatures only (section 4.3) leaves no
+source, bytecode or ABI file in the tree, so the file rules of section 4
+cannot see it. The gate therefore reads the pins themselves:
+
+- **One pin file.** The EVM package of B8 keeps every `ContractPin` in one
+  machine-readable JSON file at a fixed path in that package (proposed
+  `pins.json` at the package root; the gate PR fixes the exact path as a
+  constant). Adapters load their pins from that file. When the EVM package
+  does not exist yet, this rule has nothing to read and passes. When the
+  package exists and the pin file is missing or is not valid JSON, the gate
+  fails.
+- **Every pin has a row.** For each pin, the `contracts` row with the same
+  `chain` plus `address` (address compared in lower case) must exist and have
+  posture `invoke-only`. A pin with no row fails. A pin whose row has posture
+  `unknown` fails (section 6: no pin, no call).
+- **Pin and row agree.** For a proxy pin, `proxy.implementation` must equal
+  the row's `implementation.address`. A pin with `verification.kind`
+  `unverified` fails unless its row uses the read-only exception of
+  section 6 item 1.
+- **No pins outside the file.** Any other non-Markdown file under the EVM
+  package's source directories that contains an EVM address literal
+  (`0x` plus exactly 40 hex digits) fails, so a pin cannot sit in code where
+  the gate does not look. The package's test directory is exempt (test
+  fixtures and local-fork addresses), and so is the pin file itself. Token
+  and pool addresses reached through a pinned contract (section 6) are
+  read at run time, not written in source.
+
+The gate checks presence and agreement only. The runtime code hash and the
+drift checks of the pin are the adapter's own pin test and its
+`checkPins` read (read-adapter spec section 3.3), not the licence gate.
+
 ## 7. The EVM register
 
 A new file, proposed as `docs/licences-evm.json`, created by the later gate
@@ -326,13 +371,19 @@ fails. A `source` or `bytecode` row whose class is not `allowed` fails.
 | `evmSources` | object from SPDX class to count for EVM source files shipped in the package (empty when none); every one must be `allowed` |
 | `decisions` | the owner decision that admits the package (`B8` for viem) |
 
-The gate reads every EVM source file in the installed package under 5.1
-(gap G-6). A package-level MIT never covers a BUSL or GPL file inside it.
+The gate reads every EVM source file in every installed package, direct or
+transitive, under 5.1 (gap G-6). A package-level MIT never covers a BUSL or
+GPL file inside it. A package that ships an EVM source file and has no `sdks`
+row fails (section 4.4).
 
 ## 8. Gate behaviour
 
-- **Fail closed.** Anything in section 4 that has no valid row fails. An
-  unreadable or invalid register fails. Unknown is never treated as allowed.
+- **Fail closed.** Anything in section 4 that has no valid row fails, and so
+  does any pin in the pin file without a valid `invoke-only` row
+  (section 6.1). An unreadable or invalid register or pin file fails. Unknown
+  is never treated as allowed.
+- **Inputs.** The gate finds artefacts by the file rules of section 4, SDKs
+  by section 4.4, and pins by the pin file of section 6.1.
 - **Order.** The EVM rules run before the retained-register and vendored
   `NOTICE` rules. A file that fails an EVM rule is not cleared by either.
   For a vendored `NOTICE` row on an EVM file, its `licence` must equal the
@@ -365,8 +416,14 @@ Synthetic fixtures only, built in a temporary directory like the existing
 combined-tree tests in `scripts/licence-s128.synthetic.test.mjs` (run in the
 "supply chain selftests" gate through `scripts/supply-chain.test.mjs`).
 Licence markers in fixtures are assembled from parts at run time, as that
-file already does, so the test file itself carries no licence line. The gate
-PR follows the repository's test-inventory rules for where the cases go.
+file already does, so the test file itself carries no licence line. The EVM
+detection markers of section 4 are assembled from parts at run time in the
+same way: `pragma solidity` and the Vyper version lines, the solc prologue
+hex and any long hex string, the ABI keys (`stateMutability`, a `type` next
+to `inputs`) and the bytecode keys (`bytecode`, `deployedBytecode`). So no
+test file the gate PR adds is itself an EVM artefact, and T-30 holds with
+those test files in the tree. The gate PR follows the repository's
+test-inventory rules for where the cases go.
 
 | # | Fixture | Expected |
 | --- | --- | --- |
@@ -399,7 +456,13 @@ PR follows the repository's test-inventory rules for where the cases go.
 | T-27 | A `.tgz` holding Solidity sources | fails under the existing archive rule, unchanged |
 | T-28 | Many EVM issues at once | all reported in one run, one line each, under `licence gate (EVM):` |
 | T-29 | An own workspace manifest with `UNLICENSED` (after lic-02) | unchanged by this gate (Q26) |
-| T-30 | The trunk tree as it is (no EVM artefacts) and an empty register | passes |
+| T-30 | The trunk tree as it is (no EVM artefacts), including the gate PR's own new test files, and an empty register | passes |
+| T-31 | An EVM package whose pin file has a pin (PancakeSwap v2 router shape, human-readable signatures only, no ABI file) and no `contracts` row for its `chain` plus `address` | fails (G-7) |
+| T-32 | T-31 with a row of posture `unknown`; then with an `invoke-only` row | fail, then pass |
+| T-33 | A proxy pin whose `proxy.implementation` differs from the row's `implementation.address`; a pin marked `unverified` whose row does not use the read-only exception | both fail |
+| T-34 | An EVM package with no pin file, and one whose pin file is not valid JSON; then no EVM package at all | fail, fail, then pass |
+| T-35 | A `.ts` file in the EVM package's source directory holding a 40-hex-digit address literal; the same file in its test directory | fail, then pass |
+| T-36 | A direct dependency of the EVM package other than viem; a transitive dependency of viem with an allowlisted `license`, no EVM source and no `sdks` row; the same transitive package shipping an MIT `.sol` file | fail, pass, fail (no `sdks` row) |
 
 ## 10. Open points
 
