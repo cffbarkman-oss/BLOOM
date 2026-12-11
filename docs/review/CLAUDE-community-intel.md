@@ -42,7 +42,7 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 
 ### CLAUDE-community-intel-002: no evidence scores as "low" risk
 
-**Fix status:** partly fixed in bark-recon #26 (a missing top-10 share no longer scores 0%); `assessRisk({})` still scores low, open.
+**Fix status:** partly fixed in bark-recon #26 (a missing top-10 share no longer scores 0%); `assessRisk({})` still scores low, and a creator with zero launches still gets a severity-0 creator history factor (`packages/market-intel/src/risk.ts:113-128`), open.
 
 - **Severity:** medium
 - **Location:** `packages/market-intel/src/risk.ts:80-81`, `packages/market-intel/src/risk.ts:164-165`, `packages/market-intel/src/dev.ts:102`
@@ -81,7 +81,7 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 
 ### CLAUDE-community-intel-005: the support secret screen accepts numbered or comma-separated seed phrases
 
-**Fix status:** partly fixed in bark-recon #26 (list-form seed phrases detected); a pasted transaction signature is still rejected, open.
+**Fix status:** partly fixed in bark-recon #26 (list-form seed phrases detected); a pasted transaction signature or address, and any twelve plain words, are still rejected (`packages/support/src/secrets.ts:9`, `:42`), open.
 
 - **Severity:** medium
 - **Location:** `packages/support/src/secrets.ts:9`, `packages/support/src/secrets.ts:18-35`, `packages/support/src/case.ts:184`
@@ -131,7 +131,7 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 
 ### CLAUDE-community-intel-009: token name and symbol accept zero-width and bidirectional controls
 
-**Fix status:** fixed in bark-recon #22.
+**Fix status:** partly fixed in bark-recon #22 (zero-width, bidi and variation-selector controls are rejected in name and symbol); the soft hyphen U+00AD and other default-ignorable characters still pass, and there is no length limit (`packages/project/src/validate.ts:15`, `:94`), open.
 
 - **Severity:** low
 - **Location:** `packages/project/src/validate.ts:89-95`, `packages/project/src/validate.ts:264-266`

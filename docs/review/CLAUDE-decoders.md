@@ -93,7 +93,7 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-005: PumpSwap trades carry no quote mint, so curve-to-AMM history breaks
 
-**Fix status:** fixed in bark-recon #18.
+**Fix status:** partly fixed in bark-recon #18 (PumpSwap trades carry `quoteMint`); `runMigrationScenario` still uses hand-written decoders with no `quoteMint` instead of the real decoders and captured bytes (`packages/integration/src/scenario.ts:304`, `:319`), open.
 
 - **Severity:** high
 - **Location:** `packages/pumpswap/src/decode-transaction.ts:23-31` (no `quoteMint` field), `packages/pumpswap/src/decode-transaction.ts:126-133`; masking test path `packages/integration/src/scenario.ts:301`, `:316`

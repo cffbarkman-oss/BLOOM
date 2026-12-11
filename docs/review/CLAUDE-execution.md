@@ -159,7 +159,7 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-007
 
-**Fix status:** partly fixed in bark-recon #39 (partial quotes and a missing height fail closed); `preview` still takes a separate `expectedOutAtQuote`, open.
+**Fix status:** partly fixed in bark-recon #39 (partial quotes and a missing height fail closed, and `receiveQuote` requires `0 < minOut <= expectedOut`); `preview` still takes a separate `expectedOutAtQuote`, and called on its own still accepts `minOut = 0` and a `minOut` above the expected output (`packages/orderentry/src/entry.ts:47-51`), open.
 
 **Severity:** medium
 
@@ -179,7 +179,7 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-008
 
-**Fix status:** partly fixed in bark-recon #39 (proposals are keyed by chat and user, the order is copied on entry, and confirmation re-reads the binding); the summary still does not name the unit of the amount, open.
+**Fix status:** partly fixed in bark-recon #39 (proposals are keyed by chat and user, the order is copied on entry, and confirmation re-reads the binding); the wallet binding is still keyed by chat alone (`walletFor(chatId)` in `packages/auth/src/telegram-binding.ts` and `packages/auth/src/binding-store-file.ts`, the only two implementations), so wired as `docs/recon/telegram-order-confirmation.md` describes, any group member's proposal resolves to the wallet the chat bound, open; the summary still does not name the unit of the amount, open.
 
 **Severity:** medium
 
@@ -292,6 +292,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-014
 
+**Fix status:** partly fixed in bark-recon #71 (`293d43ff`: unknown authority types are refused, `assembleTransaction` reads the header and verifies each signature, and `assertPlanOrder` compares against a regenerated plan); `scripts/validator-send.mjs:82` still makes the payer the pool owner, so `docs/write-path.md:34` still describes the creator's own token account, open.
+
 **Severity:** low
 
 **Location:** `packages/txbuilder/src/instructions.ts:139`, `packages/txbuilder/src/signer.ts:66-87`, `packages/txbuilder/src/launch-plan.ts:89-102`
@@ -311,6 +313,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 **Related seeds:** AUD-104
 
 ### CLAUDE-execution-015
+
+**Fix status:** fixed in bark-recon #71 (`293d43ff`).
 
 **Severity:** low
 
@@ -344,7 +348,7 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-017
 
-**Fix status:** fixed in bark-recon #23.
+**Fix status:** partly fixed in bark-recon #23 (`unknown-transition` also requires the lifecycle guard to refuse the retry, and the quote check is relabelled `clockPastScriptedExpiry`); `expired-quote` still compares two harness clock values with no product expiry check and still counts as a checked assertion (`packages/harness/src/lifecycle-actions.ts:181-190`), open.
 
 **Severity:** info
 

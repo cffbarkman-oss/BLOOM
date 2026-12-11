@@ -25,7 +25,7 @@
 
 ### CLAUDE-server-api-001
 
-**Fix status:** partly fixed in bark-recon #39 (one moderation view per list request instead of a journal replay per message and report); reports are still not de-duplicated or capped per reporter and message revision, open.
+**Fix status:** partly fixed in bark-recon #39 (one moderation view per list request instead of a journal replay per message and report); every moderation append still replays and validates the whole journal (`packages/messaging/src/moderation.ts:282-288`), and reports are still not de-duplicated or capped per reporter and message revision, open.
 
 **Severity:** high
 
@@ -129,7 +129,7 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 
 ### CLAUDE-server-api-006
 
-**Fix status:** fixed in bark-recon #28.
+**Fix status:** partly fixed in bark-recon #28 (mixed quote denominations are named in `missing`); `/wallets/:address` still returns one `realizedPnl` summed across quote assets (`packages/server/src/server.ts:980`), and totals per denomination need a schema change, open.
 
 **Severity:** medium (known residual of a partial audit item; still live on this route)
 
@@ -239,7 +239,7 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 
 ### CLAUDE-server-api-012
 
-**Fix status:** fixed in bark-recon #37.
+**Fix status:** partly fixed in bark-recon #37 (a per-owner send budget per tick, and an optional per-attempt `clock`); without `clock` every attempt is still signed with the tick's start time, and no caller or doc passes one (`docs/webhooks.md:133` says `runDue(now)`), open.
 
 **Severity:** low
 
