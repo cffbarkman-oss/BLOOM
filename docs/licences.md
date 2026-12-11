@@ -8,27 +8,35 @@ Missing, unknown, disallowed and compound declarations fail closed; a match is n
 opinion, source-code provenance review, deployed ABI qualification or release approval.
 The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.
 
+This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A its own
+manifests outside the protected paths (the root package.json, the other root npm workspaces and the own nested roots `docs/oracles/staged`, `engineering/ae-pilot`, `phase-a`)
+say `UNLICENSED` and `"private": true`. The own manifests under protected paths (`apps/web`,
+`packages/{auth,embedded,execution,launch,rewards,simulate,txbuilder,wallet}` and `packages/frontier-*`) still
+show their old field until a separate follow-up (lic-02c) changes them. The gate accepts `UNLICENSED` only for
+an own manifest that is private; an outside package, or an own manifest that is not private, still needs an allowed
+identifier. The table shows each manifest's field as it stands. Third-party packages keep their own licences.
+
 | Manifest/lock path | Package | Version | Licence | Installed path |
 | --- | --- | --- | --- | --- |
-| `package.json` | bark-recon | 0.1.0 | MIT | `root` |
-| `packages/alerts` | @bark/alerts | 0.1.0 | MIT | `node_modules/@bark/alerts` |
-| `packages/api` | @bark/api | 0.1.0 | MIT | `node_modules/@bark/api` |
-| `packages/api-client` | @bark/api-client | 0.1.0 | MIT | `node_modules/@bark/api-client` |
+| `package.json` | bark-recon | 0.1.0 | UNLICENSED | `root` |
+| `packages/alerts` | @bark/alerts | 0.1.0 | UNLICENSED | `node_modules/@bark/alerts` |
+| `packages/api` | @bark/api | 0.1.0 | UNLICENSED | `node_modules/@bark/api` |
+| `packages/api-client` | @bark/api-client | 0.1.0 | UNLICENSED | `node_modules/@bark/api-client` |
 | `packages/auth` | @bark/auth | 0.1.0 | MIT | `node_modules/@bark/auth` |
-| `packages/authenticity` | @bark/authenticity | 0.1.0 | MIT | `node_modules/@bark/authenticity` |
-| `packages/bags` | @bark/bags | 0.1.0 | MIT | `node_modules/@bark/bags` |
-| `packages/chart` | @bark/chart | 0.1.0 | MIT | `node_modules/@bark/chart` |
-| `packages/cli` | @bark/cli | 0.1.0 | MIT | `node_modules/@bark/cli` |
-| `packages/community` | @bark/community | 0.1.0 | MIT | `node_modules/@bark/community` |
-| `packages/compliance` | @bark/compliance | 0.1.0 | MIT | `node_modules/@bark/compliance` |
-| `packages/costs` | @bark/costs | 0.1.0 | MIT | `node_modules/@bark/costs` |
-| `packages/curve` | @bark/curve | 0.1.0 | MIT | `node_modules/@bark/curve` |
-| `packages/embed` | @bark/embed | 0.1.0 | MIT | `node_modules/@bark/embed` |
+| `packages/authenticity` | @bark/authenticity | 0.1.0 | UNLICENSED | `node_modules/@bark/authenticity` |
+| `packages/bags` | @bark/bags | 0.1.0 | UNLICENSED | `node_modules/@bark/bags` |
+| `packages/chart` | @bark/chart | 0.1.0 | UNLICENSED | `node_modules/@bark/chart` |
+| `packages/cli` | @bark/cli | 0.1.0 | UNLICENSED | `node_modules/@bark/cli` |
+| `packages/community` | @bark/community | 0.1.0 | UNLICENSED | `node_modules/@bark/community` |
+| `packages/compliance` | @bark/compliance | 0.1.0 | UNLICENSED | `node_modules/@bark/compliance` |
+| `packages/costs` | @bark/costs | 0.1.0 | UNLICENSED | `node_modules/@bark/costs` |
+| `packages/curve` | @bark/curve | 0.1.0 | UNLICENSED | `node_modules/@bark/curve` |
+| `packages/embed` | @bark/embed | 0.1.0 | UNLICENSED | `node_modules/@bark/embed` |
 | `packages/embedded` | @bark/embedded | 0.1.0 | MIT | `node_modules/@bark/embedded` |
-| `packages/eval` | @bark/eval | 0.1.0 | MIT | `node_modules/@bark/eval` |
-| `packages/evidence` | @bark/evidence | 0.1.0 | MIT | `node_modules/@bark/evidence` |
+| `packages/eval` | @bark/eval | 0.1.0 | UNLICENSED | `node_modules/@bark/eval` |
+| `packages/evidence` | @bark/evidence | 0.1.0 | UNLICENSED | `node_modules/@bark/evidence` |
 | `packages/execution` | @bark/execution | 0.1.0 | MIT | `node_modules/@bark/execution` |
-| `packages/frontier` | @bark/frontier | 0.1.0 | MIT | `node_modules/@bark/frontier` |
+| `packages/frontier` | @bark/frontier | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier` |
 | `packages/frontier-compliance` | @bark/frontier-compliance | 0.1.0 | MIT | `node_modules/@bark/frontier-compliance` |
 | `packages/frontier-curve` | @bark/frontier-curve | 0.1.0 | MIT | `node_modules/@bark/frontier-curve` |
 | `packages/frontier-e2e` | @bark/frontier-e2e | 0.1.0 | MIT | `node_modules/@bark/frontier-e2e` |
@@ -42,44 +50,44 @@ The frontier dependency register lists package declaration findings as needs-rev
 | `packages/frontier-settlement` | @bark/frontier-settlement | 0.1.0 | MIT | `node_modules/@bark/frontier-settlement` |
 | `packages/frontier-solana` | @bark/frontier-solana | 0.1.0 | MIT | `node_modules/@bark/frontier-solana` |
 | `packages/frontier-wallet` | @bark/frontier-wallet | 0.1.0 | MIT | `node_modules/@bark/frontier-wallet` |
-| `packages/harness` | @bark/harness | 0.1.0 | MIT | `node_modules/@bark/harness` |
-| `packages/i18n` | @bark/i18n | 0.1.0 | MIT | `node_modules/@bark/i18n` |
-| `packages/indexer` | @bark/indexer | 0.1.0 | MIT | `node_modules/@bark/indexer` |
-| `packages/integration` | @bark/integration | 0.1.0 | MIT | `node_modules/@bark/integration` |
-| `packages/labels` | @bark/labels | 0.1.0 | MIT | `node_modules/@bark/labels` |
+| `packages/harness` | @bark/harness | 0.1.0 | UNLICENSED | `node_modules/@bark/harness` |
+| `packages/i18n` | @bark/i18n | 0.1.0 | UNLICENSED | `node_modules/@bark/i18n` |
+| `packages/indexer` | @bark/indexer | 0.1.0 | UNLICENSED | `node_modules/@bark/indexer` |
+| `packages/integration` | @bark/integration | 0.1.0 | UNLICENSED | `node_modules/@bark/integration` |
+| `packages/labels` | @bark/labels | 0.1.0 | UNLICENSED | `node_modules/@bark/labels` |
 | `packages/launch` | @bark/launch | 0.1.0 | MIT | `node_modules/@bark/launch` |
-| `packages/ledger` | @bark/ledger | 0.1.0 | MIT | `node_modules/@bark/ledger` |
-| `packages/lifecycle` | @bark/lifecycle | 0.1.0 | MIT | `node_modules/@bark/lifecycle` |
-| `packages/market` | @bark/market | 0.1.0 | MIT | `node_modules/@bark/market` |
-| `packages/market-intel` | @bark/market-intel | 0.1.0 | MIT | `node_modules/@bark/market-intel` |
-| `packages/messaging` | @bark/messaging | 0.1.0 | MIT | `node_modules/@bark/messaging` |
-| `packages/notify` | @bark/notify | 0.1.0 | MIT | `node_modules/@bark/notify` |
-| `packages/orderentry` | @bark/orderentry | 0.1.0 | MIT | `node_modules/@bark/orderentry` |
-| `packages/orders` | @bark/orders | 0.1.0 | MIT | `node_modules/@bark/orders` |
-| `packages/paper` | @bark/paper | 0.1.0 | MIT | `node_modules/@bark/paper` |
-| `packages/pnl` | @bark/pnl | 0.1.0 | MIT | `node_modules/@bark/pnl` |
-| `packages/project` | @bark/project | 0.1.0 | MIT | `node_modules/@bark/project` |
-| `packages/projection` | @bark/projection | 0.1.0 | MIT | `node_modules/@bark/projection` |
-| `packages/pumpfun` | @bark/pumpfun | 0.1.0 | MIT | `node_modules/@bark/pumpfun` |
-| `packages/pumpswap` | @bark/pumpswap | 0.1.0 | MIT | `node_modules/@bark/pumpswap` |
-| `packages/quote` | @bark/quote | 0.1.0 | MIT | `node_modules/@bark/quote` |
+| `packages/ledger` | @bark/ledger | 0.1.0 | UNLICENSED | `node_modules/@bark/ledger` |
+| `packages/lifecycle` | @bark/lifecycle | 0.1.0 | UNLICENSED | `node_modules/@bark/lifecycle` |
+| `packages/market` | @bark/market | 0.1.0 | UNLICENSED | `node_modules/@bark/market` |
+| `packages/market-intel` | @bark/market-intel | 0.1.0 | UNLICENSED | `node_modules/@bark/market-intel` |
+| `packages/messaging` | @bark/messaging | 0.1.0 | UNLICENSED | `node_modules/@bark/messaging` |
+| `packages/notify` | @bark/notify | 0.1.0 | UNLICENSED | `node_modules/@bark/notify` |
+| `packages/orderentry` | @bark/orderentry | 0.1.0 | UNLICENSED | `node_modules/@bark/orderentry` |
+| `packages/orders` | @bark/orders | 0.1.0 | UNLICENSED | `node_modules/@bark/orders` |
+| `packages/paper` | @bark/paper | 0.1.0 | UNLICENSED | `node_modules/@bark/paper` |
+| `packages/pnl` | @bark/pnl | 0.1.0 | UNLICENSED | `node_modules/@bark/pnl` |
+| `packages/project` | @bark/project | 0.1.0 | UNLICENSED | `node_modules/@bark/project` |
+| `packages/projection` | @bark/projection | 0.1.0 | UNLICENSED | `node_modules/@bark/projection` |
+| `packages/pumpfun` | @bark/pumpfun | 0.1.0 | UNLICENSED | `node_modules/@bark/pumpfun` |
+| `packages/pumpswap` | @bark/pumpswap | 0.1.0 | UNLICENSED | `node_modules/@bark/pumpswap` |
+| `packages/quote` | @bark/quote | 0.1.0 | UNLICENSED | `node_modules/@bark/quote` |
 | `packages/rewards` | @bark/rewards | 0.1.0 | MIT | `node_modules/@bark/rewards` |
-| `packages/rpc` | @bark/rpc | 0.1.0 | MIT | `node_modules/@bark/rpc` |
-| `packages/runner` | @bark/runner | 0.1.0 | MIT | `node_modules/@bark/runner` |
-| `packages/search` | @bark/search | 0.1.0 | MIT | `node_modules/@bark/search` |
-| `packages/series` | @bark/series | 0.1.0 | MIT | `node_modules/@bark/series` |
-| `packages/server` | @bark/server | 0.1.0 | MIT | `node_modules/@bark/server` |
+| `packages/rpc` | @bark/rpc | 0.1.0 | UNLICENSED | `node_modules/@bark/rpc` |
+| `packages/runner` | @bark/runner | 0.1.0 | UNLICENSED | `node_modules/@bark/runner` |
+| `packages/search` | @bark/search | 0.1.0 | UNLICENSED | `node_modules/@bark/search` |
+| `packages/series` | @bark/series | 0.1.0 | UNLICENSED | `node_modules/@bark/series` |
+| `packages/server` | @bark/server | 0.1.0 | UNLICENSED | `node_modules/@bark/server` |
 | `packages/simulate` | @bark/simulate | 0.1.0 | MIT | `node_modules/@bark/simulate` |
-| `packages/solana` | @bark/solana | 0.1.0 | MIT | `node_modules/@bark/solana` |
-| `packages/stream` | @bark/stream | 0.1.0 | MIT | `node_modules/@bark/stream` |
-| `packages/support` | @bark/support | 0.1.0 | MIT | `node_modules/@bark/support` |
-| `packages/telemetry` | @bark/telemetry | 0.1.0 | MIT | `node_modules/@bark/telemetry` |
-| `packages/tokenpage` | @bark/tokenpage | 0.1.0 | MIT | `node_modules/@bark/tokenpage` |
+| `packages/solana` | @bark/solana | 0.1.0 | UNLICENSED | `node_modules/@bark/solana` |
+| `packages/stream` | @bark/stream | 0.1.0 | UNLICENSED | `node_modules/@bark/stream` |
+| `packages/support` | @bark/support | 0.1.0 | UNLICENSED | `node_modules/@bark/support` |
+| `packages/telemetry` | @bark/telemetry | 0.1.0 | UNLICENSED | `node_modules/@bark/telemetry` |
+| `packages/tokenpage` | @bark/tokenpage | 0.1.0 | UNLICENSED | `node_modules/@bark/tokenpage` |
 | `packages/txbuilder` | @bark/txbuilder | 0.1.0 | MIT | `node_modules/@bark/txbuilder` |
-| `packages/venues` | @bark/venues | 0.1.0 | MIT | `node_modules/@bark/venues` |
+| `packages/venues` | @bark/venues | 0.1.0 | UNLICENSED | `node_modules/@bark/venues` |
 | `packages/wallet` | @bark/wallet | 0.1.0 | MIT | `node_modules/@bark/wallet` |
-| `packages/wallet-tracking` | @bark/wallet-tracking | 0.1.0 | MIT | `node_modules/@bark/wallet-tracking` |
-| `packages/webhooks` | @bark/webhooks | 0.1.0 | MIT | `node_modules/@bark/webhooks` |
+| `packages/wallet-tracking` | @bark/wallet-tracking | 0.1.0 | UNLICENSED | `node_modules/@bark/wallet-tracking` |
+| `packages/webhooks` | @bark/webhooks | 0.1.0 | UNLICENSED | `node_modules/@bark/webhooks` |
 | `apps/web` | @bark/web | 0.1.0 | MIT | `node_modules/@bark/web` |
 | `node_modules/@types/node` | @types/node | 22.20.5 | MIT | `node_modules/@types/node` |
 | `node_modules/@types/react` | @types/react | 19.2.14 | MIT | `node_modules/@types/react` |
@@ -116,7 +124,8 @@ provenance; no SDK or programme implementation is thereby licensed for import.
 
 The gate also reads every file of the tree (Git-tracked and untracked files Git does not ignore), not only the
 root workspace. Each package.json outside the root workspaces is a nested npm root and needs an allow-listed
-licence and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile
+licence (or, for an own nested root listed above, `UNLICENSED` with `"private": true`)
+and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile
 declarations only; installed copies of nested roots are not inspected). A nested package.json with no lock
 and no dependency field at all (not even an empty one) declares nothing to lock and needs only the licence.
 Each Python requirement file (any
@@ -133,8 +142,9 @@ the root licence, sit in a vendored NOTICE directory, or be listed in the
 retained, not-shipped register `docs/licences-retained.json`. Anything else fails. The frontier dependency
 register's needs-review findings still describe the root workspace only.
 Archives (zip, jar, whl, gzip, tgz, bzip2, xz, 7z, rar, zstd and tar, by file name or by magic bytes) fail as
-`archive: contents not inspected`, also inside a vendored directory, unless the register lists them with a
-reason: the gate extracts nothing, so an archive could hide licence texts.
+`archive: contents not inspected`, also inside a vendored directory, unless the register lists each one by its
+exact path with a reason: the gate extracts nothing, so an archive could hide licence texts. A directory entry
+does not clear an archive below it.
 Not detected: a third-party excerpt that carries no licence text, licence header or licence declaration passes
 unregistered, also next to a flagged notice when the register entry names only that notice file. A green gate
 is therefore not proof that every retained excerpt is registered; register entries should cover whole source
@@ -145,7 +155,7 @@ archive passes on its register entry alone.
 
 | Manifest/lock path | Package | Version | Licence |
 | --- | --- | --- | --- |
-| `docs/oracles/staged/package.json` | @bark/oracles | 0.1.0 | MIT |
+| `docs/oracles/staged/package.json` | @bark/oracles | 0.1.0 | UNLICENSED |
 
 ### Python requirements
 
@@ -165,11 +175,11 @@ No Python requirement files.
 
 Third-party material kept for research or attribution and not shipped as a dependency. Only Charlie's merge
 changes `docs/licences-retained.json`. An entry needs an existing path (a directory entry ends with `/` and
-covers everything below it), a named licence (unknown fails closed), an https source and a reason. Listing is
-not a licence clearance: legal answers decide which retained items may stay (owner picks O7 and B9). An entry
-that covers a root workspace manifest, this register, an installable lock file (npm, Yarn, pnpm, Cargo, Go,
-Ruby, Composer, Pipfile, Poetry, uv, PDM, conda-lock) or a Python requirement file fails: those pin dependencies
-whose licences the gate must inspect.
+covers everything below it except archives, which need their own entry), a named licence (unknown fails
+closed), an https source and a reason. Listing is not a licence clearance: legal answers decide which
+retained items may stay (owner picks O7 and B9). An entry that covers a root workspace manifest, this
+register, an installable lock file (npm, Yarn, pnpm, Cargo, Go, Ruby, Composer, Pipfile, Poetry, uv, PDM,
+conda-lock) or a Python requirement file fails: those pin dependencies whose licences the gate must inspect.
 
 | Path | Licence | Source | Reason |
 | --- | --- | --- | --- |

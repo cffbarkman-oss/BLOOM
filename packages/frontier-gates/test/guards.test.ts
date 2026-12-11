@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createPublicKey, verify } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync, rmSync, symlinkSync, linkSync, readdirSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync, rmSync, symlinkSync, linkSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { encodeBase58, decodeBase58 } from "@bark/solana";
@@ -69,7 +70,7 @@ test("profile allow-list and deterministic Unicode mutation property", async t =
         `import {requireCluster} from "${moduleName}/cluster";
          await requireCluster({getGenesisHash:async()=>"${hash}"},"${target}","${local}" || undefined)`),
       `import {generateTestSigner} from "${moduleName}/keys"; generateTestSigner()`,
-      `import {requireAssumption} from "${moduleName}/decisions"; requireAssumption("ASSUME-Q01-CONFIG-A")`,
+      `import {requireAssumption} from "${moduleName}/decisions"; requireAssumption("DECISION-Q01-CURVE-R")`,
       `import {flagEnabled} from "${moduleName}/flags"; flagEnabled("F01")`,
     ];
     for (const script of scripts) {
@@ -104,9 +105,99 @@ test("disabled frontier roots expose only types", () => {
     if (unset.status !== 0) assert.match(unset.stderr, /OwnerDecisionPending/);
   }
 });
-test("owner decisions deny and registered assumptions carry their scope", () => {
+test("owner decisions deny and registered assumptions carry their scope", async t => {
   assert.throws(() => requireDecision("Q01"), OwnerDecisionPending);
-  const a = requireAssumption("ASSUME-Q01-CONFIG-A");
+  await t.test("owner answers and product directions preserve every operational fence", () => {
+    const approvals = [
+      ["procurement", "Q09", "D-19"], ["mainnet execution", "N6", "N6"],
+      ["custody", "Q02", "Q02"], ["public release", "Q02", "Q02"],
+      ["payments owner and independent approver", "Q06", "Q06"], ["approved fee sheet", "Q03", "Q03"],
+      ["counsel matrix", "Q05", "Q05"], ["Meteora legal", "N2", "N2"],
+    ];
+    const registerPath = new URL("../../../../docs/frontier/owner/decisions.json", import.meta.url);
+    const answers: {item?:number; qid?:string; id:string; retainedApprovals:string[]}[] =
+      JSON.parse(readFileSync(registerPath, "utf8")).decisions;
+    assert.equal(new Set(answers.map(answer => answer.id)).size, 28);
+    assert.deepEqual(answers.slice(0, 26).map(answer => answer.item), Array.from({length:26}, (_, i) => i+1));
+    const directions = answers.slice(18, 26).map((answer, i) => {
+      assert.equal(answer.id, "D-" + (19+i));
+      assert.deepEqual(answer.retainedApprovals, ["procurement", "mainnet execution", "custody", "public release"]);
+      return ["product direction", answer.qid, answer.id];
+    });
+    const report = new URL("../../../../scripts/frontier/blocking-questions.mjs", import.meta.url);
+    const generation = spawnSync(process.execPath, [fileURLToPath(report)], {encoding:"utf8"});
+    assert.equal(generation.status, 0, generation.stderr);
+    for (const profile of ["test", "localnet", "devnet", "production", "mainnet"]) {
+      const probe = child(`import assert from "node:assert/strict";
+        import { requireOwnerDecision, FrontierPendingError } from "@bark/frontier";
+        for (const [site, question, id] of ${JSON.stringify([...approvals, ...directions])}) {
+          assert.throws(() => requireOwnerDecision(question, site, id), FrontierPendingError);
+          await assert.rejects(async () => {
+            const { requireDecision } = await import("@bark/frontier-gates/decisions");
+            requireDecision(id);
+          }, {name: "OwnerDecisionPending"});
+        }`, { BARK_FRONTIER_PROFILE: profile });
+      assert.equal(probe.status, 0, probe.stderr);
+    }
+  });
+  await t.test("an unanswered owner row stays open and its assumptions keep resolving", () => {
+    // rev12-w-003, rev12-w-302, rev12-w-303: run the built reader and the report generator against
+    // a scratch copy of the registers, so the reviewed files are never edited by a test.
+    const repo = new URL("../../../../", import.meta.url);
+    const reviewed = JSON.parse(readFileSync(new URL("docs/frontier/owner/decisions.json", repo), "utf8"));
+    const open = reviewed.decisions.filter((row: {status:string}) => row.status !== "answered");
+    assert.deepEqual(open.map((row: {id:string; qid:string; status:string}) => [row.id, row.qid, row.status]),
+      [["D-21", "Q11", "unanswered"], ["D-25", "Q16", "unanswered"]]);
+    const published = readFileSync(new URL("docs/frontier/BLOCKING-QUESTIONS.md", repo), "utf8");
+    const openSection = published.slice(published.indexOf("\n## Open\n"));
+    for (const [id, qid] of [["D-21", "Q11"], ["D-25", "Q16"]]) {
+      assert.ok(!published.includes(". " + id + "\n"), id + " must not be published as an answer");
+      assert.ok(openSection.includes(id + " (" + qid + "): unanswered."), id + " must be listed as open");
+    }
+    const run = (edit: (q03: Record<string, unknown>) => void) => {
+      const scratch = mkdtempSync(join(tmpdir(), "bark-owner-record-"));
+      try {
+        for (const name of ["docs/frontier/owner", "packages/frontier-gates/dist", "scripts/frontier"]) mkdirSync(join(scratch, name), { recursive: true });
+        for (const name of ["decisions.json", "assumptions.json"]) cpSync(new URL("docs/frontier/" + name, repo), join(scratch, "docs/frontier", name));
+        cpSync(new URL("packages/frontier-gates/dist/src", repo), join(scratch, "packages/frontier-gates/dist/src"), { recursive: true });
+        cpSync(new URL("scripts/frontier/blocking-questions.mjs", repo), join(scratch, "scripts/frontier/blocking-questions.mjs"));
+        const record = structuredClone(reviewed);
+        edit(record.decisions.find((row: {id:string}) => row.id === "Q03"));
+        writeFileSync(join(scratch, "docs/frontier/owner/decisions.json"), JSON.stringify(record));
+        const reader = JSON.stringify(join(scratch, "packages/frontier-gates/dist/src/decisions.js"));
+        const assumptions = child(`import { requireAssumption, requireDecision } from ${reader};
+          for (const id of ["ASSUME-Q03-ZERO-FEE-PLANNING", "ASSUME-Q03-SYNTHETIC-FEE-SHEET", "DECISION-Q03-EARNED-CLAIMS"]) {
+            try { if (requireAssumption(id).status !== "assumed") process.exit(4); }
+            catch (error) { process.exit(error.name === "OwnerDecisionPending" ? 3 : 5); }
+          }
+          try { requireDecision("Q03"); process.exit(6); } catch (error) { if (error.name !== "OwnerDecisionPending") process.exit(7); }`, { BARK_FRONTIER_PROFILE: "test" });
+        const report = spawnSync(process.execPath, [join(scratch, "scripts/frontier/blocking-questions.mjs"), "--write"], { encoding: "utf8" });
+        const text = report.status === 0 ? readFileSync(join(scratch, "docs/frontier/BLOCKING-QUESTIONS.md"), "utf8") : "";
+        return { assumptions: assumptions.status, report: report.status, text };
+      } finally { rmSync(scratch, { recursive: true, force: true }); }
+    };
+    const answered = run(() => {});
+    assert.deepEqual([answered.assumptions, answered.report], [0, 0]);
+    assert.ok(answered.text.includes("\n### 5. Q03\n"));
+    // Owner pick D3: Q03 unanswered with a note. Assumptions resolve, no fence opens, the report lists it as open.
+    const unanswered = run(q03 => { q03.status = "unanswered"; q03.note = "Waits for an approved fee sheet."; });
+    assert.deepEqual([unanswered.assumptions, unanswered.report], [0, 0]);
+    assert.ok(!unanswered.text.includes("\n### 5. Q03\n"));
+    assert.ok(unanswered.text.slice(unanswered.text.indexOf("\n## Open\n")).includes("- Item 5, Q03: unanswered. Waits for an approved fee sheet."));
+    // Any other state refuses in the reader and stops the report.
+    for (const edit of [
+      (q03: Record<string, unknown>) => { q03.status = "unanswered"; },
+      (q03: Record<string, unknown>) => { q03.status = "unanswered"; q03.note = " "; },
+      (q03: Record<string, unknown>) => { q03.status = "pending"; q03.note = "x"; },
+      (q03: Record<string, unknown>) => { q03.date = ""; },
+      (q03: Record<string, unknown>) => { q03.source = "agent"; },
+    ]) {
+      const refused = run(edit);
+      assert.equal(refused.assumptions, 3);
+      assert.notEqual(refused.report, 0);
+    }
+  });
+  const a = requireAssumption("DECISION-Q01-CURVE-R");
   assert.equal(a.status,"assumed");
   assert.equal(a.profile,"test");
   for (const profile of ["localnet","devnet"]) {

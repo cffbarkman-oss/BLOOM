@@ -1,7 +1,8 @@
 {
   "name": "@bark/ledger",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs.",
   "type": "module",
   "main": "./dist/src/index.js",

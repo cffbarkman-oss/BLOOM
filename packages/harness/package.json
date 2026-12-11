@@ -1,7 +1,8 @@
 {
   "name": "@bark/harness",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Offline synthetic launchpad scenario harness and fixture checks; no execution authority.",
   "type": "module",
   "main": "./dist/src/index.js",

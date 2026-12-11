@@ -12,8 +12,28 @@ import { checkLockfile } from "./lockfile-check.mjs";
 // need review; never infer licence permission from a package name.
 export const ALLOWED_LICENCES = new Set(["MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "0BSD"]);
 
-function requireLicence(value, label) {
-  if (!ALLOWED_LICENCES.has(value)) throw new Error(label + ": missing or disallowed licence");
+// Owner pick Q26 A (10 Dec 2026): Bark's own code is all rights reserved (root
+// LICENSE) and its own manifests outside the protected paths say "UNLICENSED"
+// with "private": true (the manifests under protected paths keep their old field
+// until the follow-up lic-02c changes them). That
+// value is accepted only for an own manifest (the root package.json, a root npm
+// workspace, or a nested root listed below) that is itself private and says
+// UNLICENSED. Every outside package, and any own manifest that is not private,
+// still needs an allow-listed licence. The caller passes `own` only for an own
+// manifest; it is never inferred from a package name.
+export const OWN_LICENCE = "UNLICENSED";
+// Own nested npm roots, by exact directory only: no glob, no prefix, never
+// "any private nested root" (third-party copies are private too). A listed
+// directory that does not exist is never inspected, so it is ignored.
+export const OWN_NESTED_ROOTS = Object.freeze([
+  "docs/oracles/staged", // bark-recon's own staged oracle stub (lic-02)
+  "engineering/ae-pilot", // BLOOM bark-isolated-ae-pilot, BLOOM's own code (import-06 F1)
+  "phase-a", // BLOOM bark-phase-a-comparison, BLOOM's own code (import-06 F1)
+]);
+const ownUnlicensed = (own, value) => own !== undefined && value === OWN_LICENCE && isRecord(own) && own.private === true && own.license === OWN_LICENCE;
+
+function requireLicence(value, label, own) {
+  if (!ALLOWED_LICENCES.has(value) && !ownUnlicensed(own, value)) throw new Error(label + ": missing or disallowed licence");
 }
 
 // Review output must not echo arbitrary package metadata. Only bounded,
@@ -26,8 +46,8 @@ function describeDeclaration(value) {
   return "invalid or custom declaration";
 }
 
-function inspectDeclaration(issues, source, value) {
-  if (!ALLOWED_LICENCES.has(value)) issues.push(source + " licence: " + describeDeclaration(value) + " (not allow-listed)");
+function inspectDeclaration(issues, source, value, own) {
+  if (!ALLOWED_LICENCES.has(value) && !ownUnlicensed(own, value)) issues.push(source + " licence: " + describeDeclaration(value) + " (not allow-listed)");
 }
 
 /**
@@ -48,12 +68,12 @@ export function collectLicenceFindings(root) {
   };
   for (const [path, manifest] of manifests) {
     const issues = [];
-    inspectDeclaration(issues, "manifest", manifest.license);
+    inspectDeclaration(issues, "manifest", manifest.license, manifest);
     const entry = lock.packages[path];
     if (!isRecord(entry)) {
       issues.push("lockfile package declaration unavailable");
     } else {
-      inspectDeclaration(issues, "lockfile", entry.license);
+      inspectDeclaration(issues, "lockfile", entry.license, manifest);
       if (entry.license !== manifest.license) issues.push("manifest/lockfile licence mismatch");
     }
     if (path !== "" && !installed.has("node_modules/" + manifest.name)) issues.push("installed workspace manifest link unavailable");
@@ -254,7 +274,9 @@ function isManifestCopy(path) {
 }
 // Archive containers (T3 note, 10 Dec 2026). The gate extracts nothing, so an
 // archive can hide licence texts: each one, recognised by its name or by its
-// magic bytes, fails closed unless the register lists it with a reason.
+// magic bytes, fails closed unless the register lists it with a reason. Only an
+// entry for the archive's exact path clears it; a directory entry does not
+// (T3 t216-f, 11 Dec 2026: archives are listed one by one).
 const ARCHIVE = "archive: contents not inspected";
 const ARCHIVE_NAME = /\.(?:zip|jar|war|ear|aar|whl|egg|nupkg|vsix|xpi|gz|tgz|taz|bz2|tbz2?|xz|txz|lzma|7z|rar|zst|tzst|tar)$/i;
 const ARCHIVE_MAGIC = [
@@ -455,11 +477,14 @@ function inspectNestedRoot(root, dir, issues) {
     issues.push(dir + "/package.json: nested npm workspaces are not supported");
     return undefined;
   }
+  // Only the top manifest of a listed own nested root may say UNLICENSED;
+  // its locked packages are outside packages and stay strict.
+  const own = OWN_NESTED_ROOTS.includes(dir) ? manifest : undefined;
   // No lock and no dependency field (not even an empty one): only the
   // manifest licence is checked. The SBOM lists it from the manifest.
   if (!lexists(join(root, dir, "package-lock.json")) && LOCK_FREE_ABSENT.every((field) => manifest[field] === undefined)) {
     const finding = [];
-    inspectDeclaration(finding, "manifest", manifest.license);
+    inspectDeclaration(finding, "manifest", manifest.license, own);
     issues.push(...finding.map((text) => dir + "/package.json " + text));
     const top = { name: manifest.name, version: manifest.version, license: manifest.license };
     const lockless = { name: manifest.name, version: manifest.version, lockfileVersion: 3, packages: { "": top } };
@@ -476,7 +501,7 @@ function inspectNestedRoot(root, dir, issues) {
     return undefined;
   }
   const finding = [];
-  inspectDeclaration(finding, "manifest", manifest.license);
+  inspectDeclaration(finding, "manifest", manifest.license, own);
   issues.push(...finding.map((text) => dir + "/package.json " + text));
   const top = lock.packages[""];
   if (lock.name !== manifest.name || lock.version !== manifest.version || top.name !== manifest.name || top.version !== manifest.version || top.license !== manifest.license) {
@@ -598,6 +623,10 @@ export function inspectCombinedTree(root) {
       else if (INSTALLABLE_LOCK.test(name) || isRequirements(path, name)) {
         registerIssues.push(RETAINED_REGISTER + ": entry " + entry.path + " covers " + path + ", an installable lock or requirement file whose dependency licences the gate must inspect");
       } else if (name === "package.json" || isUnsupportedManifest(path, name)) retainedManifests.push({ path, entry: entry.path });
+      // A directory entry clears licence texts below it, never an archive.
+      if (entry.directory && (ARCHIVE_NAME.test(name) || carriesLicenceText(root, path) === ARCHIVE)) {
+        noticeIssues.push(path + ": " + ARCHIVE + " (directory entry " + entry.path + " does not clear an archive; list it by its exact path in " + RETAINED_REGISTER + " with a reason)");
+      }
       continue;
     }
     if (ROOT_MANIFEST.test(path)) continue;
@@ -651,8 +680,8 @@ export function checkLicences(root) {
   const installed = loadInstalled(root, manifests, workspaces);
   const rows = [];
   for (const [path, manifest] of manifests) {
-    requireLicence(manifest.license, path || "root");
-    requireLicence(lock.packages[path].license, path || "root lockfile");
+    requireLicence(manifest.license, path || "root", manifest);
+    requireLicence(lock.packages[path].license, path || "root lockfile", manifest);
     const linked = path === "" ? undefined : "node_modules/" + manifest.name;
     rows.push({ path: path || "package.json", name: manifest.name, version: manifest.version, licence: manifest.license, installed: linked ?? "root" });
   }
@@ -661,9 +690,12 @@ export function checkLicences(root) {
     const installation = installed.get(path);
     if (installation === undefined) throw new Error(path + ": missing locked package installation; run npm ci");
     const manifest = installation.manifest;
-    requireLicence(manifest.license, path);
+    // A workspace link (shape enforced by checkLockfile) points at an own
+    // manifest; every other lock entry is an outside package.
+    const own = entry.link === true ? manifests.get(entry.resolved) : undefined;
+    requireLicence(manifest.license, path, own);
     const declared = entry.link === true ? lock.packages[entry.resolved] : entry;
-    requireLicence(declared.license, path + " lockfile");
+    requireLicence(declared.license, path + " lockfile", own);
     if ((entry.link === true) !== installation.link || manifest.version !== declared.version || manifest.license !== declared.license) {
       throw new Error(path + ": installed package does not match lockfile");
     }
@@ -693,6 +725,13 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "Missing, unknown, disallowed and compound declarations fail closed; a match is not an independent legal",
     "opinion, source-code provenance review, deployed ABI qualification or release approval.",
     "The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.", "",
+    "This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A its own",
+    "manifests outside the protected paths (the root package.json, the other root npm workspaces and the own nested roots " + OWN_NESTED_ROOTS.map((dir) => "`" + dir + "`").join(", ") + ")",
+    "say `" + OWN_LICENCE + "` and `\"private\": true`. The own manifests under protected paths (`apps/web`,",
+    "`packages/{auth,embedded,execution,launch,rewards,simulate,txbuilder,wallet}` and `packages/frontier-*`) still",
+    "show their old field until a separate follow-up (lic-02c) changes them. The gate accepts `" + OWN_LICENCE + "` only for",
+    "an own manifest that is private; an outside package, or an own manifest that is not private, still needs an allowed",
+    "identifier. The table shows each manifest's field as it stands. Third-party packages keep their own licences.", "",
     "| Manifest/lock path | Package | Version | Licence | Installed path |",
     "| --- | --- | --- | --- | --- |",
     ...rows.map((row) => "| `" + row.path + "` | " + row.name + " | " + row.version + " | " + row.licence + " | `" + row.installed + "` |"), "",
@@ -707,7 +746,8 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "## Combined tree", "",
     "The gate also reads every file of the tree (Git-tracked and untracked files Git does not ignore), not only the",
     "root workspace. Each package.json outside the root workspaces is a nested npm root and needs an allow-listed",
-    "licence and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile",
+    "licence (or, for an own nested root listed above, `" + OWN_LICENCE + "` with `\"private\": true`)",
+    "and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile",
     "declarations only; installed copies of nested roots are not inspected). A nested package.json with no lock",
     "and no dependency field at all (not even an empty one) declares nothing to lock and needs only the licence.",
     "Each Python requirement file (any",
@@ -724,8 +764,9 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "retained, not-shipped register `" + RETAINED_REGISTER + "`. Anything else fails. The frontier dependency",
     "register's needs-review findings still describe the root workspace only.",
     "Archives (zip, jar, whl, gzip, tgz, bzip2, xz, 7z, rar, zstd and tar, by file name or by magic bytes) fail as",
-    "`archive: contents not inspected`, also inside a vendored directory, unless the register lists them with a",
-    "reason: the gate extracts nothing, so an archive could hide licence texts.",
+    "`archive: contents not inspected`, also inside a vendored directory, unless the register lists each one by its",
+    "exact path with a reason: the gate extracts nothing, so an archive could hide licence texts. A directory entry",
+    "does not clear an archive below it.",
     "Not detected: a third-party excerpt that carries no licence text, licence header or licence declaration passes",
     "unregistered, also next to a flagged notice when the register entry names only that notice file. A green gate",
     "is therefore not proof that every retained excerpt is registered; register entries should cover whole source",
@@ -746,11 +787,11 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "### Retained, not shipped", "",
     "Third-party material kept for research or attribution and not shipped as a dependency. Only Charlie's merge",
     "changes `" + RETAINED_REGISTER + "`. An entry needs an existing path (a directory entry ends with `/` and",
-    "covers everything below it), a named licence (unknown fails closed), an https source and a reason. Listing is",
-    "not a licence clearance: legal answers decide which retained items may stay (owner picks O7 and B9). An entry",
-    "that covers a root workspace manifest, this register, an installable lock file (npm, Yarn, pnpm, Cargo, Go,",
-    "Ruby, Composer, Pipfile, Poetry, uv, PDM, conda-lock) or a Python requirement file fails: those pin dependencies",
-    "whose licences the gate must inspect.", "",
+    "covers everything below it except archives, which need their own entry), a named licence (unknown fails",
+    "closed), an https source and a reason. Listing is not a licence clearance: legal answers decide which",
+    "retained items may stay (owner picks O7 and B9). An entry that covers a root workspace manifest, this",
+    "register, an installable lock file (npm, Yarn, pnpm, Cargo, Go, Ruby, Composer, Pipfile, Poetry, uv, PDM,",
+    "conda-lock) or a Python requirement file fails: those pin dependencies whose licences the gate must inspect.", "",
     ...tableOrNone(["| Path | Licence | Source | Reason |", "| --- | --- | --- | --- |"],
       retained.map((row) => "| `" + cell(row.path) + "` | " + cell(row.licence) + " | " + cell(row.source) + " | " + cell(row.reason) + " |"),
       "The register is empty."),

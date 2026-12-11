@@ -1,7 +1,8 @@
 {
   "name": "@bark/series",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched.",
   "type": "module",
   "main": "./dist/src/index.js",

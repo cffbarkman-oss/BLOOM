@@ -65,7 +65,9 @@ function component(path, entry, prefix = "") {
     name: parts.at(-1),
     version: entry.version,
     purl: `pkg:npm/${qualified}@${encodeURIComponent(entry.version)}`,
-    licenses: [{ expression: entry.license }],
+    // npm's "UNLICENSED" (Bark's own private manifests, owner pick Q26 A) is
+    // not an SPDX expression, so it is recorded as a named licence.
+    licenses: [entry.license === "UNLICENSED" ? { license: { name: "UNLICENSED" } } : { expression: entry.license }],
     ...(!root && !workspace ? { hashes: sriHashes(entry.integrity, label) } : {}),
     properties: [
       { name: "bark:npm:lockfile-path", value: full || "." },

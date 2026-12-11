@@ -1,0 +1,9 @@
+{
+  "findings": ["AUD-041", "AUD-042"],
+  "gate": "G11",
+  "status": "pending external reviewer",
+  "requirements": [
+    {"scope": "review", "required": "Sol cross-review and N7 independent review from a different model family. Sol and Astra together count as at most one reviewer. Name qualified human reviewers for authority, recovery and fund-moving boundaries."},
+    {"scope": "future delivery", "required": "After rebase, verify current authenticated inbox ownership, private idempotent delivery across crashes, and suppression of stale events. Obtain separate release authorization."}
+  ]
+}

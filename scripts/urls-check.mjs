@@ -43,7 +43,7 @@ export function urlInventory(files, read, appendixHosts, allow, owned = new Map(
       continue;
     }
     for (const match of read(file).matchAll(/https?:\/\/([^\s<>)\]"']+)/g)) {
-      const host = match[1].split("/")[0].split("?")[0].replace(/[.,)]+$/, "");
+      const host = match[1].split("/")[0].split("?")[0].replace(/[.,):`]+$/, "");
       if (host.length === 0) continue;
       if (!seen.has(host)) seen.set(host, new Set());
       seen.get(host).add(file);

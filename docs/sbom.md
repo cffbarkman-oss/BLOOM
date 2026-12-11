@@ -48,6 +48,11 @@ consumer reachable this way (for example, a standalone workspace) is
 explicitly marked `bark:npm:consumer-status` = `not-reached`, not assigned
 an invented consumer.
 
+Licences are SPDX expressions, except npm's `UNLICENSED`: Bark's own code is all
+rights reserved and its private manifests say `UNLICENSED` (owner pick Q26 A),
+which is not an SPDX identifier, so such a component carries a named licence
+(`{ "license": { "name": "UNLICENSED" } }`) instead of an expression.
+
 Lockfile development-only flags are retained as properties. Registry integrity
 digests are represented as CycloneDX hashes and as the original npm SRI string
 in `bark:npm:integrity`. Local root and workspace source records have no npm

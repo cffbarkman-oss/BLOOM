@@ -1,7 +1,10 @@
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 
-if (profile !== "test") requireDecision("Q03");
+// Fee rounding cites the recorded Q03 reply in every profile; outside the test profile the reply must
+// also be an answered owner decision. The F1 zero-fee planning assumption belongs to the curve engine.
+const earnedClaims = requireAssumption("DECISION-Q03-EARNED-CLAIMS");
+if (profile !== "test") requireDecision(earnedClaims.question);
 requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
 requireAssumption("ASSUME-Q05-DENY-EFFECTFUL");
 

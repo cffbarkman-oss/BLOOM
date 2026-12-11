@@ -3,7 +3,7 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import { profile } from "@bark/frontier-gates/profile";
 import type { ConsentReservationStore } from "@bark/frontier-fees";
 
-if (profile !== "test") requireDecision("Q01");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
 requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
 requireAssumption("ASSUME-Q06-UNASSIGNED");
 requireAssumption("ASSUME-Q08-ACID-STORE");

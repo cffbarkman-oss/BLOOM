@@ -10,7 +10,17 @@
  * It signs nothing.
  */
 
-import { requireOwnerDecision } from "@bark/frontier";
+import { FrontierPendingError, requireOwnerDecision } from "@bark/frontier";
+
+function deferExecution(site: string, checkDecision: () => void): never {
+  try {
+    checkDecision();
+  } catch (error) {
+    if (!(error instanceof FrontierPendingError)) throw error;
+  }
+  throw new FrontierPendingError(undefined, site, "Q14", "deferred (Q14)");
+}
+
 
 export type TriggerKind = "symbol" | "mint" | "creator";
 
@@ -30,7 +40,11 @@ export interface SniperConfig {
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export function validateSniperConfig(config: SniperConfig): string[] {
-  requireOwnerDecision("Q14", "validateSniperConfig");
+  return deferExecution(validateSniperConfig.name, () => requireOwnerDecision("Q14", "validateSniperConfig"));
+}
+
+/** Offline configuration diagnostics for research. */
+export function analyzeSniperConfig(config: SniperConfig): string[] {
   const problems: string[] = [];
   if (!Number.isFinite(config.buyAmountSol) || config.buyAmountSol <= 0) problems.push("buyAmountSol must be positive");
   if (!Number.isFinite(config.feeSol) || config.feeSol < 0) problems.push("feeSol cannot be negative");
@@ -65,7 +79,10 @@ export interface MultiBuyRequest {
 }
 
 export function planMultiBuy(request: MultiBuyRequest): MultiBuyPlan {
-  requireOwnerDecision("Q14", "planMultiBuy");
+  return deferExecution(planMultiBuy.name, () => requireOwnerDecision("Q14", "planMultiBuy"));
+}
+
+function modelMultiBuy(request: MultiBuyRequest): MultiBuyPlan {
   if (request.wallets.length === 0) throw new Error("multi buy needs at least one wallet");
   if (new Set(request.wallets).size !== request.wallets.length) throw new Error("multi buy wallets must be unique");
   const warnings: string[] = [];
@@ -128,7 +145,10 @@ export interface MigrationSnipePlan {
  * function says which rule fired so a reader can disagree with the rule rather than with a verdict.
  */
 export function planMigrationSnipe(event: MigrationEvent, config: MigrationSnipeConfig): MigrationSnipePlan {
-  requireOwnerDecision("Q14", "planMigrationSnipe");
+  return deferExecution(planMigrationSnipe.name, () => requireOwnerDecision("Q14", "planMigrationSnipe"));
+}
+
+function modelMigrationSnipe(event: MigrationEvent, config: MigrationSnipeConfig): MigrationSnipePlan {
   const reasons: string[] = [];
   if (!config.enabled) return { action: "skip", reasons: ["planner disabled"] };
   if (config.maxQuote <= 0n) throw new Error("maxQuote must be positive");
@@ -139,4 +159,12 @@ export function planMigrationSnipe(event: MigrationEvent, config: MigrationSnipe
   if (config.skipIfDevSold && event.devSold) reasons.push("creator recorded as sold");
   if (reasons.length > 0) return { action: "skip", reasons };
   return { action: "buy", reasons: ["liquidity and holder filters passed"], order: { mint: event.mint, venue: event.venue, quote: config.maxQuote } };
+}
+
+export function analyzeMultiBuy(request: MultiBuyRequest): readonly string[] {
+  return modelMultiBuy(request).warnings;
+}
+
+export function backtestMigrationSnipe(events: readonly MigrationEvent[], config: MigrationSnipeConfig): number {
+  return events.filter(event => modelMigrationSnipe(event, config).action === "buy").length;
 }

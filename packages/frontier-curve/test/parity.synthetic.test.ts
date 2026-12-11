@@ -10,16 +10,16 @@ test("both candidate paths exercise complete synthetic cohorts, three finishing 
     const rows = await generate(path);
     const report = runSynthetic(path, rows);
     assert.deepEqual(report.failures, []);
-    assert.deepEqual(report.count, { finalFills: 120, migrations: 40, negatives: 400 });
+    assert.deepEqual(report.count, { finalFills: 121, migrations: 40, negatives: 400 });
     const first = report.trades[0];
     // For S=2n, B=n, R=3n the ideal opening is (4n,3n). A debit
     // of 3n therefore receives exactly 2n on both models.
     assert.equal(first.idealNumerator, first.nativeReceipt * first.denominator);
     assert.equal(report.sells, 40);
-    assert.deepEqual(Object.values(report.perMode), [40, 40, 40]);
+    assert.deepEqual(Object.values(report.perMode), [40, 40, 41]);
     assert.equal(report.verdict, "synthetic-pass");
     if (path === "dbc-damm") assert(report.trades.some(row => row.nativeMinusIdealNumerator < 0n));
-    assert.equal(report.trades.length, path === "dbc-damm" ? 166 : 161);
+    assert.equal(report.trades.length, path === "dbc-damm" ? 168 : 163);
   }
 });
 

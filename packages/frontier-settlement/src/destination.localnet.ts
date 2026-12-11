@@ -4,7 +4,7 @@ import { profile } from "@bark/frontier-gates/profile";
 import { isDeepStrictEqual } from "node:util";
 import { DenyByDefaultFeeDestination, type FeeDestinationPort, type RightsContract } from "@bark/frontier-migration/destination";
 
-if (profile !== "test" || flagEnabled("F10")) requireDecision("Q01");
+if (profile !== "test" || flagEnabled("F10")) requireDecision(requireAssumption("ASSUME-SETTLEMENT-OPTION-3").question);
 
 // The port consumes a verified single-bank fixture receipt. It cannot authorize
 // a send, provider migration, or a successor with different rights.

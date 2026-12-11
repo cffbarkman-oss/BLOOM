@@ -265,3 +265,19 @@ test("SBOM lists a nested root without a lock only when it declares no dependenc
   assert.throws(() => generateSBOM(fixture(), { nested: [{ dir: "docs/staged", lock: { lockfileVersion: 3, packages: { "": { ...top, dependencies: {} } } }, lockless: true }] }),
     /docs\/staged: a nested npm root without a lock must declare no dependency/);
 });
+
+// Owner pick Q26 A: Bark's own manifests say UNLICENSED, which is npm's marker
+// and not an SPDX expression, so the SBOM records it as a named licence.
+test("SBOM records an own UNLICENSED manifest as a named licence, not an SPDX expression", () => {
+  const lock = fixture();
+  lock.packages[""].license = "UNLICENSED";
+  lock.packages["packages/one"].license = "UNLICENSED";
+  const lockless = { lockfileVersion: 3, packages: { "": { name: "@synthetic/oracles", version: "0.1.0", license: "UNLICENSED" } } };
+  const bom = generateSBOM(lock, { nested: [{ dir: "docs/oracles/staged", lock: lockless, lockless: true }] });
+  const named = [{ license: { name: "UNLICENSED" } }];
+  assert.deepEqual(bom.metadata.component.licenses, named);
+  assert.deepEqual(componentAt(bom, "packages/one").licenses, named);
+  assert.deepEqual(componentAt(bom, "docs/oracles/staged").licenses, named);
+  assert.deepEqual(componentAt(bom, "packages/two").licenses, [{ expression: "Apache-2.0" }]);
+  assert.deepEqual(componentAt(bom, "node_modules/helper").licenses, [{ expression: "MIT" }]);
+});

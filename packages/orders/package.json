@@ -1,7 +1,8 @@
 {
   "name": "@bark/orders",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Conditional orders: trigger evaluation for price, event, time and trailing stops.",
   "type": "module",
   "main": "./dist/src/index.js",

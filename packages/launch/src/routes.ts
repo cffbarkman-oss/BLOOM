@@ -126,6 +126,13 @@ export interface RoutedAmount {
  * unit as soon as its fractions add up to one, so repeated payouts pay exactly the whole units
  * earned. Until then the protocol amount holds the fraction; it is owed to the route, not
  * protocol revenue. A payout made without carries pays the same amounts as before.
+ *
+ * One exception, by owner decision (Charlie, 10 Dec 2026): a protocol route with a 0 bps share
+ * receives nothing, not what is left. What the other routes are not paid now is then paid to
+ * nobody. The amounts sum to less than the fee by exactly that much, it stays where the fee is
+ * held, and each route's `carry` records what that route is still owed. A payout never pays more
+ * than its own fee, so a later payout does not release that amount; with the carries passed in
+ * it stays below one unit per other route. Above 0 bps nothing changes.
  */
 export function routePayout(fee: bigint, routes: FeeRoute[], carry: Partial<Record<RouteId, bigint>> = {}): RoutedAmount[] {
   if (fee < 0n) throw new Error("fee cannot be negative");
@@ -146,7 +153,10 @@ export function routePayout(fee: bigint, routes: FeeRoute[], carry: Partial<Reco
     amounts.push({ id: route.id, amount, carry: owed - amount * BigInt(BPS) });
   }
   // the protocol takes what the other routes are not paid now, so the parts always sum exactly
-  amounts.push({ id: "protocol", amount: fee - distributed, carry: 0n });
+  // Owner decision (Charlie, 10 Dec 2026): only a protocol share above 0 bps takes it. At 0 bps the
+  // protocol takes nothing and that amount stays unpaid, owed to the other routes in their carries.
+  const protocolBps = routes.find((route) => route.id === "protocol")?.bps ?? 0;
+  amounts.push({ id: "protocol", amount: protocolBps > 0 ? fee - distributed : 0n, carry: 0n });
   return amounts;
 }
 

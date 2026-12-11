@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { createSessionState, RecoveryClock } from "./recovery-state.synthetic.js";
 import { TrustedClock } from "./clock.js";
 import { requireHook, type MatrixSource } from "@bark/frontier-compliance/hooks";
 import { profile } from "@bark/frontier-gates/profile";
@@ -17,6 +18,17 @@ export interface Version {
   readonly notice: bigint;
   readonly directions: readonly Direction[];
 }
+/** Resolved by the trusted fixture host, never taken from an operation or page request. */
+export interface LedgerActor {
+  readonly role: "holder" | "creator" | "operator" | "observer" | "period-verifier" |
+    "reservation" | "dispatcher" | "reconciler" | "expense-controller";
+  readonly subject: string;
+  readonly project: string;
+  readonly version: string;
+  readonly issued: bigint;
+  readonly expires: bigint;
+}
+
 export interface Policy {
   readonly synthetic: true;
   readonly project: string;
@@ -128,7 +140,7 @@ export const ledgerContract = Object.freeze({
 
 /** One isolated synthetic project, asset and vault. No RPC, dispatch or production storage. */
 export function openSimulation(input: Policy, source: (() => bigint) | TrustedClock, matrix?: MatrixSource) {
-  if (profile !== "test") requireDecision("Q03");
+  if (profile !== "test") requireDecision(requireAssumption("DECISION-Q03-EARNED-CLAIMS").question);
   requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
   requireAssumption("ASSUME-SETTLEMENT-OPTION-3");
   const clock = typeof source === "function" ? new TrustedClock(source) : source;
@@ -142,7 +154,6 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
   const budget = p.operatingBudget;
   if (budget !== undefined) check(budget.intent && budget.destination && typeof budget.maximum === "bigint" &&
     budget.maximum > 0n, "invalid operating budget");
-  let expenseApproved = false;
   const instructions = new Map(p.instructions.map(i => [i.id, i]));
   check(instructions.size === p.instructions.length && p.instructions.every(i => i.id && i.beneficiary && i.destination),
     "invalid instructions");
@@ -163,18 +174,9 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     check(typeof v.notice === "bigint" && v.notice >= previous.effective && v.effective >= v.notice + delay &&
       v.effective > previous.effective, "invalid notice");
   });
-  const effects = new Map<string, string>();
-  const faults: { effect: Delivery; reason: string }[] = [];
-  const lots: Lot[] = [];
-  const journal: Movement[] = [];
-  const receipts = new Map<string, Delivery>();
-  const released = new Set<string>();
-  const closes = new Map<bigint, string>();
-  const usedGrants = new Set<string>();
-  const handedOff = new Set<string>();
-  const claims = new Map<string, { grant: Grant; price: Price; request: ClaimRequest; parts: { lot: Lot; amount: Exact }[] }>();
-  let held = false;
-  function quarantine(reason: string): never { held = true; throw new Error(reason); }
+  const state = clock instanceof RecoveryClock ? clock.state : createSessionState();
+  const { effects, faults, lots, journal, receipts, released, closes, usedGrants, handedOff, claims } = state;
+  function quarantine(reason: string): never { state.held = true; throw new Error(reason); }
   /** True when qualified evidence says units left this session's vault (any malformed debit counts). */
   function debitsVault(e: Delivery) {
     return e.source === p.vault && e.sourceDebit !== 0n;
@@ -202,14 +204,14 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     if (units > 0n) journal.push({ id, fundClass, asset: p.asset, from, to, units });
   }
   function balance(fundClass: FundClass, bucket: Exclude<Bucket, "external">) {
-    check(!held, "custody unavailable");
+    check(!state.held, "custody unavailable");
     return journal.filter(m => m.fundClass === fundClass).reduce((n, m) =>
       n + (m.to === bucket ? m.units : 0n) - (m.from === bucket ? m.units : 0n), 0n);
   }
   function accrue(e: Earning) {
     const event = inspect("earning", e);
     if (event.duplicate) return;
-    check(!held && typeof e.occurrence === "bigint" && e.occurrence >= 0n && e.occurrence <= clock.highWaterMark, "earning held");
+    check(!state.held && typeof e.occurrence === "bigint" && e.occurrence >= 0n && e.occurrence <= clock.highWaterMark, "earning held");
     const value = exact(e.creator.numerator, e.creator.denominator);
     const version = versions.filter(v => v.effective <= e.occurrence).at(-1)!;
     const period = e.occurrence / duration * duration;
@@ -231,7 +233,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
   function collect(e: Collection) {
     const event = inspect("collection", e);
     if (event.duplicate) return;
-    check(!held && e.vault === p.vault && [e.creator, e.operating, e.restricted, e.referral].every(x => typeof x === "bigint" && x >= 0n) &&
+    check(!state.held && e.vault === p.vault && [e.creator, e.operating, e.restricted, e.referral].every(x => typeof x === "bigint" && x >= 0n) &&
       e.creator + e.operating + e.restricted + e.referral === e.grossDebit, "incomplete custody manifest");
     move(e.effectId, "beneficiary-liabilities", "external", "available", e.creator);
     move(e.effectId, "beneficiary-liabilities", "external", "referral", e.referral);
@@ -240,7 +242,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     event.commit();
   }
   function close(history: History & { project: string; mint: string; earningsComplete: boolean }) {
-    check(!held && history.project === p.project && history.mint === p.holderMint &&
+    check(!state.held && history.project === p.project && history.mint === p.holderMint &&
       history.earningsComplete === true && clock.highWaterMark >= history.end &&
       fingerprint([...history.excludedOwners].sort()) === fingerprint([...p.exclusions].sort()), "period unavailable");
     const weights = holderWeights(history, duration);
@@ -269,7 +271,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
   }
   function plan(r: ClaimRequest, price: Price, grant: Grant) {
     const t = clock.highWaterMark;
-    check(!held && r.synthetic === true && r.id && r.idempotencyKey && typeof r.amount === "bigint" && r.amount > 0n &&
+    check(!state.held && r.synthetic === true && r.id && r.idempotencyKey && typeof r.amount === "bigint" && r.amount > 0n &&
       r.projectId === p.project && sameAsset(r.assetOwed, p.asset) &&
       instructions.get(r.beneficiaryInstructionId)?.beneficiary === r.beneficiaryId &&
       r.conversionConsent.status === "unknown", "invalid claim");
@@ -345,7 +347,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
   }
   /** Prepare independent legs together. A failed reservation unwinds only this call's new locks. */
   function reserveBatch(legs: readonly { request: ClaimRequest; price: Price; grant: Grant }[]) {
-    check(!held && legs.length > 0, "empty or unavailable batch");
+    check(!state.held && legs.length > 0, "empty or unavailable batch");
     const keys = legs.map(l => l.request.idempotencyKey);
     check(new Set(keys).size === keys.length, "duplicate batch leg");
     const start = journal.length;
@@ -374,7 +376,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     const key = request.idempotencyKey;
     const c = claims.get(key);
     const t = clock.highWaterMark;
-    check(!held && c && !handedOff.has(key) && !released.has(key) && !receipts.has(key) &&
+    check(!state.held && c && !handedOff.has(key) && !released.has(key) && !receipts.has(key) &&
       fingerprint(c.request) === fingerprint(request) && fingerprint(c.grant) === fingerprint(grant) &&
       fingerprint(c.price) === fingerprint(price) && grant.issued <= t && t < grant.expires &&
       price.issued <= t && t < price.expires, "handoff unavailable");
@@ -384,7 +386,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     const e = fixtureDeliveryEvidence.read(observation);
     const event = inspect("delivery", e);
     if (event.duplicate) return;
-    check(!held, "custody unavailable");
+    check(!state.held, "custody unavailable");
     const claim = claims.get(e.claimKey);
     // A finalized debit of this vault that names no reservation is not authorized by this
     // ledger. Record it and hold the scope instead of refusing it unrecorded.
@@ -415,7 +417,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     const event = inspect("final-no-effect", e);
     if (event.duplicate) return;
     const claim = claims.get(e.claimKey);
-    check(e.exposure === "permanently-closed" && e.outcome === "verified-no-effect" && claim && !held && !receipts.has(e.claimKey) && !released.has(e.claimKey) &&
+    check(e.exposure === "permanently-closed" && e.outcome === "verified-no-effect" && claim && !state.held && !receipts.has(e.claimKey) && !released.has(e.claimKey) &&
       e.source === p.vault && e.destination === instructions.get(claim.request.beneficiaryInstructionId)!.destination &&
       e.sourceDebit === 0n && e.spendableCredit === 0n && e.otherDeltas.length === 0, "unresolved exposure");
     for (const part of claim.parts) part.lot.locked = minus(part.lot.locked, part.amount);
@@ -425,18 +427,18 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
   }
   function reserveExpenses(intent: string) {
     requireHook("expense-reserve", { intent, budget }, matrix);
-    check(!held && budget && intent === budget.intent, "unapproved expense intent");
-    if (expenseApproved) return;
+    check(!state.held && budget && intent === budget.intent, "unapproved expense intent");
+    if (state.expenseApproved) return;
     check(balance("bark-operating-money", "available") >= budget.maximum, "insufficient operating backing");
     move(intent, "bark-operating-money", "available", "reserved", budget.maximum);
-    expenseApproved = true;
+    state.expenseApproved = true;
   }
   function recordExpense(observation: Delivery) {
     const e = fixtureDeliveryEvidence.read(observation);
     const event = inspect("operating-expense", e);
     if (event.duplicate) return;
-    check(!held, "custody unavailable");
-    const reserved = budget !== undefined && expenseApproved && e.claimKey === budget.intent;
+    check(!state.held, "custody unavailable");
+    const reserved = budget !== undefined && state.expenseApproved && e.claimKey === budget.intent;
     // Same rule as settle: a vault debit outside the reserved budget is recorded and held.
     if (!reserved && debitsVault(e)) {
       faults.push({ effect: structuredClone(e), reason: "unexplained expense" });
@@ -458,7 +460,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     return structuredClone({
       ...ledgerContract, sourceJournalHead: createHash("sha256").update(fingerprint([p, journal])).digest("hex"),
       highWaterMark: clock.highWaterMark, clockIncidents: clock.incidents,
-      held, faults, handedOff: [...handedOff].sort(), consumedGrants: [...usedGrants].sort(), lots: [...lots].sort((a, b) => order(a.source, b.source) || order(a.instruction, b.instruction)),
+      held: state.held, faults, handedOff: [...handedOff].sort(), consumedGrants: [...usedGrants].sort(), lots: [...lots].sort((a, b) => order(a.source, b.source) || order(a.instruction, b.instruction)),
       journal, receipts: [...receipts.values()]
     });
   }
@@ -469,7 +471,67 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
       return operation(...args);
     };
   }
+  // The host retains the raw replay/diagnostic interface. Only the bound handle crosses
+  // the actor boundary. Re-resolve on each operation, including continuation pages.
+  function forActor(resolve: () => LedgerActor | undefined) {
+    function authorize(...roles: LedgerActor["role"][]) {
+      const t = clock.read();
+      const actor = resolve();
+      check(actor && roles.includes(actor.role) && typeof actor.subject === "string" && actor.subject &&
+        actor.project === p.project && actor.version === versions.filter(v => v.effective <= t).at(-1)?.id &&
+        typeof actor.issued === "bigint" && typeof actor.expires === "bigint" &&
+        actor.issued >= 0n && actor.issued <= t && t < actor.expires, "ledger authority unavailable");
+      return actor;
+    }
+    function allowed<A extends unknown[]>(role: LedgerActor["role"], operation: (...args: A) => void) {
+      return (...args: A) => { authorize(role); operation(...args); };
+    }
+    function observed<E extends Effect>(role: LedgerActor["role"], operation: (event: E) => void) {
+      return allowed(role, (event: E) => {
+        check(event.project === p.project && sameAsset(event.asset,p.asset), "observation outside project");
+        operation(event);
+      });
+    }
+    const label = { synthetic: true, profile: "test", project: p.project } as const;
+    function rows(actor: LedgerActor) {
+      return [...claims.values()].filter(({request}) =>
+        actor.role === "creator" || request.beneficiaryId === actor.subject).map(({request}) => {
+        const key = request.idempotencyKey;
+        const status = state.held ? "unavailable" : receipts.has(key) ? "delivery-observed" :
+          released.has(key) ? "released" : handedOff.has(key) ? "handed-off" : "reserved";
+        return { id: request.id, amount: request.amount, status };
+      });
+    }
+    return Object.freeze({
+      accrue: observed("observer", accrue), collect: observed("observer", collect),
+      close: allowed("period-verifier", close), reserve: allowed("reservation", reserve),
+      reserveBatch: allowed("reservation", reserveBatch), handoff: allowed("dispatcher", handoff),
+      settle: observed("reconciler", settle), release: observed("reconciler", release),
+      reserveExpenses: allowed("expense-controller", reserveExpenses),
+      recordExpense: observed("reconciler", recordExpense),
+      claimStatus(id: string) {
+        const actor = authorize("holder", "creator");
+        const row = rows(actor).find(claim => claim.id === id);
+        return { ...label, status: state.held ? "unavailable" : row?.status ?? "unknown" };
+      },
+      page(offset: number, limit: number) {
+        const actor = authorize("holder", "creator");
+        check(Number.isSafeInteger(offset) && offset >= 0 && Number.isSafeInteger(limit) &&
+          limit > 0 && limit <= 100, "invalid page");
+        const visible = rows(actor);
+        return { ...label, claims: visible.slice(offset, offset + limit),
+          next: offset + limit < visible.length ? offset + limit : null };
+      },
+      snapshot() {
+        const actor = authorize("holder", "creator", "operator");
+        if (actor.role === "operator") return { ...label, kind: "aggregate" as const,
+          claimCount: claims.size, reserved: state.held ? null : balance("beneficiary-liabilities", "reserved") };
+        return { ...label, kind: "claims" as const, claims: rows(actor) };
+      }
+    });
+  }
   return {
+    forActor,
     accrue: timed(accrue), collect: timed(collect), close: timed(close), canClaim: timed(canClaim),
     reserve: timed(reserve), reserveBatch: timed(reserveBatch), handoff: timed(handoff),
     settle: timed(settle), release: timed(release), reserveExpenses: timed(reserveExpenses),

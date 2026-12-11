@@ -1,7 +1,8 @@
 {
   "name": "@bark/messaging",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Private pull-only project rooms, gated channels, message requests and auditable DMs.",
   "type": "module",
   "main": "./dist/src/index.js",

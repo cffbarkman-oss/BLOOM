@@ -1,7 +1,8 @@
 {
   "name": "@bark/pumpfun",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface.",
   "type": "module",
   "main": "./dist/src/index.js",

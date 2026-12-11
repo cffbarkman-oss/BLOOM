@@ -1,14 +1,14 @@
-import test from "node:test";
+import test, { describe, it } from "node:test";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
-import { requireDecision } from "@bark/frontier-gates/decisions";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
-import { balanceHistory, checkHistory } from "./history.synthetic.js";
+import { balanceHistory, checkHistory, lane, serializeHistory, importHistory, projectClaim } from "./history.synthetic.js";
 import { createTestEngine, ExactRationalPolicy, ConservativeIntegerPolicy, adapters, digest, fees, Journal, ledger, migration, minimumGross, paths, Q, reconciliation as f4 } from "#ports";
 
-if (profile !== "test") requireDecision("Q01");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
 const label = { synthetic: true, profile: "test" } as const;
 const quoteAsset = { chain: "synthetic-localnet", assetId: "quote", decimals: 0 };
 const denomination = (id: string, chain = quoteAsset.chain) => JSON.stringify([chain, id, 0]);
@@ -19,6 +19,7 @@ const stages = ["curve", "quote", "consent", "matched", "ledger", "migration", "
 type Stage = typeof stages[number];
 
 interface Options {
+  createBook?: typeof ledger.openSimulation;
   mismatch?: boolean;
   planningCut?: "curve" | "quote";
   split?: { time: bigint; effective?: bigint };
@@ -44,7 +45,7 @@ function simulation(path: Path, column: Column, options: Options = {}) {
   fund(quote, { payer: 10000n, curve: 0n, service: 0n, creator: 0n, restricted: 0n, lp: 0n, "fee-vault": 0n,
     pool: 0n, "quote-fee": 0n, "dest-Alice": 0n, "dest-Bob": 0n });
   fund(networkCost, { operator: 8n, network: 0n });
-  const scope = { project, path, column: column === "adapter" ? column : column.name };
+  const scope = { ...lane, project, path, column: column === "adapter" ? column : column.name };
   const history = balanceHistory(genesis, scope);
   function predict() {
     if (column === "adapter") {
@@ -150,7 +151,7 @@ function simulation(path: Path, column: Column, options: Options = {}) {
   const asset = { ...quoteAsset, kind: "chainAsset" as const };
   const policy = { ...ledger.policy(), ...label, project, asset, vault: "fee-vault", holderMint: successor.binding.mint };
   const revision = { id: "v2", effective: options.split?.effective ?? 691200n, notice: 3600n, directions: [ledger.direction("Bob", 1000000n)] };
-  const book = ledger.openSimulation({ ...policy, versions: options.split ? [...policy.versions, revision] : policy.versions }, () => 700000n);
+  const book = (options.createBook ?? ledger.openSimulation)({ ...policy, versions: options.split ? [...policy.versions, revision] : policy.versions }, () => 700000n);
   function receipt() {
     const r = journal.receipt(intent.id);
     assert.ok(r?.synthetic && r.profile === profile && r.project === project, "matched receipt required");
@@ -241,8 +242,7 @@ function simulation(path: Path, column: Column, options: Options = {}) {
     assert.ok(settled?.synthetic && settled.project === project && settled.spendableCredit === earning.amount);
     assert.equal(settled.sourceDebit, settled.spendableCredit);
     history.record("claim", [{ from: settled.source, to: settled.destination, asset: quote, amount: settled.sourceDebit }]);
-    checkHistory(genesis, history.snapshot(), scope);
-    return Object.freeze({ ...label, project: settled.project, amount: settled.spendableCredit, status: "synthetic" as const });
+    return projectClaim(genesis, history.snapshot(), scope);
   }
   async function consentStage() {
     if (journal.state(project) !== "draft") return;
@@ -412,7 +412,7 @@ test("composition pins every participating workspace contract version", () => {
     ["curve", "model.synthetic", "2365b391e6589ed003a02ce4ed6ce9fc0d3b48713add8d233b1bd627cadbb8be"],
     ["fees", "store", "e496b8b94903d545fa0251710e3a41ab1f6675d9bdad1337a8b5d58d9de672f7"],
     ["reconcile", "journal.synthetic", "c0062d2027b179dc14fa3715c2fd138f5debbd7ac61f25602311892a60bb14ab"],
-    ["ledger", "session", "af780cd030a96efa98c89ca808773e5a35a5926b662a470480b50cfc70202a45"],
+    ["ledger", "session", "89634a790cc253c48c9126753c63a94a3218801976e313926ae72c6cd5fd9087"],
     ["ledger", "clock", "061e3be0bbb00e9ca154b3ab089eef968d006d4520963e414ae9ebb5b1fd9d4d"],
     ["migration", "coordinator.synthetic", "eaa698e5aea72b18876b72bdb578c372b204c716369eb4b8b8e01024c764ac81"],
     ["compliance", "hooks", "56228320bc1f3ac4a6d641cc8895457beca05ed8608833a3acf6c3a45920067c"],
@@ -433,5 +433,71 @@ test("package root and internal synthetic ports fail closed outside test", () =>
       { cwd: new URL("../../", import.meta.url), encoding: "utf8", env: { BARK_FRONTIER_PROFILE: selected } });
     assert.equal(p.status, 1);
     assert.match(p.stderr, /OwnerDecisionPending/);
+  }
+});
+
+describe("Detached composition boundaries", () => {
+  test("a detached synthetic snapshot refuses a non-synthetic import sink", async () => {
+    const s = simulation("dbc-damm", ExactRationalPolicy);
+    await s.run();
+    const destination = { ...s.scope, synthetic: false, profile: "devnet", lane: "rpc" };
+    assert.throws(() => checkHistory(s.genesis, s.history.snapshot(), destination), /synthetic sink required/);
+  });
+
+  test("every detached flow boundary retains its lane through serialization, import and status projection", async () => {
+    for (const path of paths) for (const column of columns) {
+      const s = simulation(path, column);
+      const status = await s.run();
+      const frames = s.history.snapshot();
+      for (let length = 1; length <= frames.length; length++) {
+        const prefix = frames.slice(0, length);
+        const wire = serializeHistory(s.genesis, prefix, s.scope);
+        const restored = importHistory(s.genesis, wire, s.scope);
+        assert.deepEqual(restored, prefix);
+        if (length === frames.length) assert.deepEqual(projectClaim(s.genesis, restored, s.scope), status);
+        else assert.throws(() => projectClaim(s.genesis, restored, s.scope), /unknown stage/);
+        for (const patch of [{ synthetic: false }, { profile: "localnet" }, { profile: "devnet" },
+          { profile: "mainnet" }, { lane: "recorded" }, { lane: "rpc" }, { lane: undefined }]) {
+          const destination = Object.assign({}, s.scope, patch) as typeof s.scope;
+          assert.throws(() => serializeHistory(s.genesis, prefix, destination), /synthetic sink required/);
+          assert.throws(() => importHistory(s.genesis, wire, destination), /synthetic sink required/);
+          assert.throws(() => projectClaim(s.genesis, restored, destination), /synthetic sink required/);
+          const foreign = JSON.parse(wire);
+          Object.assign(foreign[length - 1], patch);
+          assert.throws(() => importHistory(s.genesis, JSON.stringify(foreign), s.scope));
+        }
+      }
+    }
+  });
+});
+
+it("R3-G4-004 composed balance and F5 histories survive snapshot and tail writer loss", async () => {
+  const harness = await import(new URL("../../harness/recovery-harness.synthetic.mjs", import.meta.url).href);
+  for (const path of paths) {
+    const commands: { kind: string; args: unknown[] }[] = [];
+    let policy: Parameters<typeof ledger.openSimulation>[0];
+    const s = simulation(path, ExactRationalPolicy, { createBook(input, now) {
+      policy = input;
+      const book = ledger.openSimulation(input, now);
+      return new Proxy(book, { get(target, field) {
+        const method = Reflect.get(target, field);
+        if (!["accrue", "collect", "reserve", "handoff", "settle"].includes(String(field))) return method;
+        return (...args: unknown[]) => {
+          const result = method(...args);
+          commands.push(structuredClone({ kind: String(field), args }));
+          return result;
+        };
+      } });
+    } });
+    await s.consentStage();
+    s.observe();
+    const before = s.history.snapshot();
+    s.account();
+    const prefix = s.history.snapshot();
+    const split = commands.length;
+    s.graduate();
+    const status = s.claim();
+    await harness.exercise({ policy: policy!, genesis: s.genesis, scope: s.scope, commands, split,
+      before, prefix, complete: s.history.snapshot(), ledger: s.book.snapshot(), status });
   }
 });

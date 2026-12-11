@@ -26,7 +26,7 @@ const vaultOwner = derive(settlement,key(state));
 const loader = "BPFLoaderUpgradeab1e11111111111111111111111";
 const programData = derive(loader,key(controller)).address.toString();
 const session = await start({settlement:true,controller:{program:controller,authority:payer.publicKey},accounts:[
-  {address:project.publicKey,owner:controller,data:Buffer.alloc(224)},
+  {address:project.publicKey,owner:controller,data:Buffer.alloc(288)},
   {address:state,owner:settlement,data:Buffer.alloc(200)},mint(lp,100n),mint(asset,10n),
   token(principal,lp,project.publicKey,100n),token(position,lp,custody.address.toString(),0n),
   token(feeLot,asset,payer.publicKey,10n),token(fees,asset,custody.address.toString(),0n),token(intake,asset,intakeOwner.address.toString(),0n),
@@ -74,35 +74,41 @@ async function submit(stage,ix,expected=null) {
   }
   throw Error("local settlement confirmation timed out");
 }
-const deposit = units => control([rw(fees),rw(intake),meta(intakeOwner.address),meta(settlement),
-  rw(state),rw(vault),meta(vaultOwner.address)],[3,intakeOwner.bump,...u64(units)]);
-async function bank(commitment="confirmed") {
+const deposit = (units, vaultAuthority=vaultOwner.address) => control([rw(fees),rw(intake),meta(intakeOwner.address),meta(settlement),
+  rw(state),rw(vault),meta(vaultAuthority)],[3,intakeOwner.bump,...u64(units)]);
+async function bank(commitment="confirmed",includeProject=false) {
   const addresses = [state,fees,intake,vault,destination,position,principal];
+  if (includeProject) addresses.push(project.publicKey);
   const snapshot = await rpc("getMultipleAccounts",[addresses,{encoding:"base64",commitment,
     minContextSlot:stages.at(-1).slot}]);
   return snapshot.value.map((row,i)=>{
-    assert.equal(row.owner,i===0 ? settlement : TOKEN_PROGRAM);
+    assert.equal(row.owner,i===0 ? settlement : addresses[i]===project.publicKey ? controller : TOKEN_PROGRAM);
     return Buffer.from(row.data[0],"base64");
   });
 }
 try {
   await session.airdrop(payer.publicKey,1000000000n);
   await submit("seal controller",{programId:loader,keys:[rw(programData),sig(payer.publicKey)],data:Uint8Array.of(4,0,0,0)});
-  await submit("admit project",control([rw(position),meta(fees),meta(intake),rw(principal),
-    meta(lp),meta(asset),meta(intakeOwner.address)],[0,custody.bump,intakeOwner.bump,...u64(10n)]));
-  await submit("fund synthetic fee lot",{programId:TOKEN_PROGRAM,keys:[rw(feeLot),rw(fees),sig(payer.publicKey)],data:Uint8Array.of(3,...u64(10n))});
+  const launchAccounts = [rw(position),meta(fees),meta(intake),rw(principal),
+    meta(lp),meta(asset),meta(intakeOwner.address)];
+  await submit("seal project",control(launchAccounts,[0,custody.bump,intakeOwner.bump,...u64(10n)]));
+  await submit("admit synthetic-principal",control(launchAccounts,[4]));
+  await submit("fund synthetic-fee-lot",{programId:TOKEN_PROGRAM,keys:[rw(feeLot),rw(fees),sig(payer.publicKey)],data:Uint8Array.of(3,...u64(10n))});
   const owed = {...fx.asset,assetId:asset,decimals:0};
   const policy = {...fx.policy(),project:project.publicKey,asset:owed,vault,holderMint:lp,
     instructions:[{id:"Alice",beneficiary:creator,destination}]};
   const ledger = fx.openSimulation(policy,()=>1n);
+  const roleHandle = role => ledger.forActor(() => ({role, subject:"fixture-" + role,
+    project:project.publicKey, version:"v1", issued:0n, expires:2n}));
+  const observer = roleHandle("observer");
   const scope = {asset:owed,project:project.publicKey};
-  ledger.accrue({...fx.earning(10n),...scope});
+  observer.accrue({...fx.earning(10n),...scope});
   // Precompute the local fixture's reserved journal. Check its funding against the
   // bank before handoff. The fee lot itself was endowed at genesis.
-  ledger.collect({...fx.collection(10n),...scope,vault});
+  observer.collect({...fx.collection(10n),...scope,vault});
   const request = {...fx.claim(6n),projectId:project.publicKey,beneficiaryId:creator,assetOwed:owed};
   const grant = {...fx.grant(request),destination}, price = {...fx.price,asset:owed};
-  ledger.reserve(request,price,grant);
+  roleHandle("reservation").reserve(request,price,grant);
   const snapshot = ledger.snapshot();
   const [lot] = snapshot.lots;
   assert.equal(lot.locked.denominator,1n);
@@ -112,7 +118,6 @@ try {
   const root = hash("bark-f10-localnet-v1",key(state),journal,key(destination),key(creator),proof);
   const seal = settle([meta(destination),meta(creator)],[0,vaultOwner.bump,...journal,...root],true);
   const claim = settle([rw(destination),meta(creator)],[2,...proof]);
-  await submit("seal F5 commitment",seal);
   function balances(rows) { return rows.slice(1).map(data=>data.readBigUInt64LE(64)); }
   function recordBank(rows) {
     const [feeReserve,intakeUnits,vaultUnits,creatorUnits,protectedUnits] = balances(rows);
@@ -121,12 +126,20 @@ try {
       paid:rows[0].readBigUInt64LE(24)}).map(([field,value])=>[field,String(value)]));
   }
   async function refused(stage,ix,error) {
-    const before = await bank();
+    const before = await bank("confirmed",true);
     await submit(stage,ix,error);
-    const after = await bank();
+    const after = await bank("confirmed",true);
     assert.deepEqual(after,before,stage);
     recordBank(after);
   }
+  await submit("seal F5 commitment",seal);
+  await refused("settlement authority refusal rolls back fee collection",deposit(1n,destination),5);
+  const failed = await rpc("getTransaction",[stages.at(-1).signature,
+    {commitment:"confirmed",maxSupportedTransactionVersion:0}]);
+  const logs = failed.meta.logMessages;
+  const transferSucceeded = logs.indexOf("Program "+TOKEN_PROGRAM+" success");
+  assert.ok(transferSucceeded >= 0);
+  assert.ok(logs.findIndex(line=>line.startsWith("Program "+settlement+" failed:")) > transferSucceeded);
   await refused("double seal",seal,6);
   await refused("non-controller deposit",settle([rw(intake),sig(payer.publicKey)],[1,...u64(3n)]),8);
   await submit("deposit three",deposit(3n));
@@ -139,7 +152,7 @@ try {
   recordBank(funded);
   assert.deepEqual(balances(funded),[0n,0n,10n,0n,100n,0n]);
   await refused("altered claim",settle([rw(destination),meta(creator)],[2,...u64(0n),...u64(5n),...Buffer.alloc(32)]),11);
-  ledger.handoff(request,price,grant);
+  roleHandle("dispatcher").handoff(request,price,grant);
   await submit("pay creator",claim);
   recordBank(await bank());
   const paidTx = stages.at(-1);
@@ -162,7 +175,11 @@ try {
   assert.deepEqual([final[0].readBigUInt64LE(8),final[0].readBigUInt64LE(16),paid],[1n,vaultUnits,recipientCredit]);
   assert.equal(lot.earned.denominator,1n);
   assert.equal(lot.earned.numerator,vaultUnits+paid);
-  ledger.settle({...fx.delivery(recipientCredit),...fx.occurrence(paidTx.signature),...scope,source:vault,destination});
+  roleHandle("reconciler").settle({...fx.delivery(recipientCredit),...fx.occurrence(paidTx.signature),...scope,source:vault,destination});
+  assert.equal(ledger.balance("beneficiary-liabilities","available"),vaultUnits);
+  assert.equal(ledger.balance("beneficiary-liabilities","reserved"),0n);
+  assert.equal(roleHandle("operator").snapshot().reserved,0n);
+  assert.equal(roleHandle("creator").page(0,1).claims[0].status,"delivery-observed");
   const closed = ledger.snapshot();
   assert.equal(closed.receipts.length,1);
   assert.deepEqual(closed.lots[0].remaining,{numerator:vaultUnits,denominator:1n});
@@ -183,7 +200,7 @@ try {
   assert.equal(localFeeDestination(receipt,"devnet").assess(contract),"denied");
   assert.equal(port.assess(contract),"synthetic-bound");
   assert.equal(port.assess({...contract,successor:"other"}),"denied");
-  console.log(JSON.stringify({...evidence,controller,settlement,project:project.publicKey,state,feeMint:asset,
+  console.log(JSON.stringify({...evidence,lots:{principal:"synthetic-principal",fees:"synthetic-fee-lot"},controller,settlement,project:project.publicKey,state,feeMint:asset,
     vaultAccount:vault,creatorAccount:destination,stages,journal:journalHex,liabilities:String(lot.earned.numerator),
     vault:String(vaultUnits),paid:String(paid),qualification:false}));
 } finally {

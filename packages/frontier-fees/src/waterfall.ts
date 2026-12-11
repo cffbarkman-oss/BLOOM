@@ -24,6 +24,33 @@ function validate(sheet: FeeSheet) {
   check(ids.every(id => id.trim()) && new Set(ids).size === ids.length, "duplicate or empty charge");
 }
 
+/**
+ * Candidate rule, not approved (owner pick A2, 8 Dec 2026). Nothing selects it: priceTerms prices
+ * with `waterfall` below, the trunk's rule. A66 proposed it for Q03: every leg is priced on the same
+ * trade notional and floored. The rule is chosen with the zero-fee work (F1-F10). Stage order
+ * remains part of the reviewed sheet.
+ */
+export function notionalWaterfall(notional: bigint, sheet: FeeSheet) {
+  validate(sheet);
+  amount(notional);
+  sheet.stages.forEach(stageRate);
+  const rates = sheet.stages.flat();
+  const aggregate = notional * stageRate(rates) / denominator; // floor of the summed rates
+  const rows = rates.map(({ category, bps }) => {
+    const numerator = notional * bps;
+    return { category, exactUnits: { numerator, denominator }, units: numerator / denominator };
+  });
+  const floors = rows.reduce((sum, row) => sum + row.units, 0n);
+  // Only Bark's own positive-rate service row may take the rounding residual. A sheet without one
+  // (a 0% Bark fee) stays valid on every notional: the residual is then not charged at all, so the
+  // payer pays the sum of the floored legs and no recipient is paid above its own rate.
+  const service = rows.find(row => row.category === "service" && row.exactUnits.numerator > 0n);
+  const disclosedResidual = service ? aggregate - floors : 0n;
+  if (service) service.units += disclosedResidual;
+  const total = floors + disclosedResidual;
+  return { ...evidence, total, net: notional - total, rows, disclosedResidual };
+}
+
 /** Signed carry per charge category, in ten-thousandths of a base unit. Omitted categories carry nothing. */
 export type FeeCarry = Readonly<Record<string, bigint>>;
 

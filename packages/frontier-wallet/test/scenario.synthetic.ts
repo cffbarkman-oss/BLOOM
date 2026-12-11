@@ -11,6 +11,8 @@ import { WalletSession, type Chain } from "../src/session.js";
 import { FixtureReservation, provisionReservation } from "../src/reservation.js";
 import { devnetGenesis, fixtureBlockhash, type Version } from "../src/transaction.js";
 
+import { transferDisplay } from "../src/port.js";
+
 export function transferCandidate(version: Version, pub: Uint8Array, recentHashHex: string, amount: bigint) {
   const recipient = Buffer.alloc(32, 3);
   const quantity = Buffer.alloc(8);
@@ -23,7 +25,7 @@ export function transferCandidate(version: Version, pub: Uint8Array, recentHashH
 }
 
 export function scenario(version: Version = "legacy", override: Partial<ConsumedConsent> = {},
-  pair = generateKeyPairSync("ed25519"), local?: { genesis: string; blockhashHex: string; amount: bigint; fee: bigint }) {
+  pair = generateKeyPairSync("ed25519"), local?: { genesis: string; blockhashHex: string; amount: bigint; fee: bigint }, bindDisplay = false) {
   const chain: Chain = local ? "solana:localnet" : "solana:devnet";
   const recentHashHex = local?.blockhashHex ?? fixtureBlockhash;
   const amount = local?.amount ?? 90n;
@@ -55,11 +57,12 @@ export function scenario(version: Version = "legacy", override: Partial<Consumed
   const signProof = (data: Uint8Array) => sign(null, data, pair.privateKey);
   const { scope, token } = session.complete(proof, signProof(proof));
   const { recipient, message, unsigned } = transferCandidate(version, pub, recentHashHex, amount);
-  const c: ConsumedConsent = { synthetic: true, attempt: "attempt", operation: "transfer", consentId: "grant",
+  const draft: ConsumedConsent = { synthetic: true, attempt: "attempt", operation: "transfer", consentId: "grant",
     quoteHash: digest("synthetic fee quote"), reviewHash: digest("synthetic reviewed transfer"),
     messageDigest: digest(message), genesis: local?.genesis ?? devnetGenesis, recentHashHex, ...scope, issuedAt: 100, expiresAt: 130,
     lastValidHeight: 11n, asset: "SOL", decimals: 9, fee, maxDebit: amount + fee, minReceipt: amount,
     recipient: encodeBase58(recipient), ...override };
+  const c = bindDisplay ? { ...draft, reviewHash: digest(transferDisplay(draft, unsigned)) } : draft;
   const directory = mkdtempSync(join(tmpdir(), "bark-f9-"));
   provisionReservation(directory, c);
   const store = new FixtureReservation(directory, c);

@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { FileOrderStore } from "../src/order-store.js";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { FrontierPendingError } from "@bark/frontier";
+import { describe, test } from "node:test";
 import { OrderReconciler, OrderStateError, isTerminal } from "../src/order-state.js";
+
+process.env.BARK_FRONTIER_PROFILE = "test";
 
 const EXPIRY = 445_072_052n;
 
@@ -53,6 +60,7 @@ test("AUD-006: null lookups across the height deadline keep polling", () => {
 
   const pending = reconciler.applyChainStatus("req-1", null, 19n, 1_300);
   assert.equal(pending.state, "unknown-pending-reconciliation");
+  assert.equal(pending.history.at(-1)?.note, "Outcome unknown. Don't retry.");
   assert.equal(isTerminal(pending.state), false);
 
   const unknown = reconciler.applyChainStatus("req-1", null, 21n, 1_400);
@@ -265,7 +273,11 @@ test("AUD-151: a provisional error can reconcile to success", () => {
 
 test("AUD-157: repeated observations preserve the last transition and write count", () => {
   let saves = 0;
-  const r = new OrderReconciler({ persister: { save: () => { saves++; } } });
+  let snapshot: ReturnType<OrderReconciler["all"]> = [];
+  const r = new OrderReconciler({ persister: {
+    complete: true, all: () => structuredClone(snapshot),
+    save: record => { snapshot = [structuredClone(record)]; saves++; },
+  } });
   quoted(r);
   r.markSigned("req-1", "synthetic");
   r.markSubmitted("req-1");
@@ -281,7 +293,7 @@ test("AUD-007: failed saves leave registration and transition retryable", () => 
   let fail = true;
   const durable = new OrderReconciler();
   const r = new OrderReconciler({ persister: {
-    all: () => durable.all(),
+    complete: true, all: () => durable.all(),
     save(record) {
       if (fail) throw new Error("storage");
       durable.register({ requestId: record.requestId, now: record.createdAt, lastValidBlockHeight: record.lastValidBlockHeight });
@@ -299,7 +311,7 @@ test("AUD-007: failed saves leave registration and transition retryable", () => 
 test("AUD-007: uncertain acknowledgement fences new writes until durable recovery", () => {
   const snapshot: ReturnType<OrderReconciler["all"]> = [];
   const persister = {
-    all: () => structuredClone(snapshot),
+    complete: true, all: () => structuredClone(snapshot),
     save(record: (typeof snapshot)[number]) {
       snapshot.push(structuredClone(record));
       throw new Error("lost acknowledgement");
@@ -310,4 +322,90 @@ test("AUD-007: uncertain acknowledgement fences new writes until durable recover
   assert.throws(() => quoted(r, "other"), /recovery/);
   assert.equal(snapshot.length, 1);
   assert.throws(() => quoted(new OrderReconciler({ persister })), /already registered/);
+});
+
+const terms = { payer: "payer", destination: "destination", startSlot: 2, remainingQuantity: 9007199254740993n };
+const proof = {
+  synthetic: true, profile: "test", signature: "original", commitment: "finalized", slot: 9,
+  blockHeight: EXPIRY + 1n, status: null, historyFromSlot: 2,
+  payer: "payer", matchingDebit: false, destination: "destination", matchingCredit: false,
+} as const;
+
+function unknownOrder(r: OrderReconciler) {
+  r.register({ requestId: "r", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+  r.markSigned("r", "original");
+  r.markSubmitted("r");
+  r.applyChainStatus("r", null, EXPIRY + 1n);
+}
+
+describe("synthetic order recovery in the test profile", () => {
+  test("R3-G11-001: a supplied persister must attest complete, readable recovery", () => {
+    const save = () => assert.fail("construction must never write");
+    for (const persister of [{ save }, { complete: true, save }, { all: () => [], save },
+      { complete: false, all: () => [], save }, { complete: true, all: () => null!, save }]) {
+      assert.throws(() => new OrderReconciler({ persister }), /incomplete/);
+    }
+    const store = { complete: true, all: () => [], save };
+    const r = new OrderReconciler({ persister: store });
+    store.complete = false;
+    assert.throws(() => quoted(r), /incomplete/);
+  });
+
+  test("AUD-006: only complete order-bound finalized evidence releases an unknown outcome", () => {
+    const r = new OrderReconciler();
+    unknownOrder(r);
+    for (const patch of [{ status: undefined }, { status: {} }, { commitment: "confirmed" },
+      { signature: "other" }, { blockHeight: EXPIRY }, { payer: "other" }, { destination: "other" },
+      { matchingCredit: true }, { matchingDebit: true }, { matchingDebit: undefined },
+      { slot: 1 }, { historyFromSlot: 3 }]) {
+      assert.throws(() => r.reconcileAbsence("r", { ...proof, ...patch }), OrderStateError);
+    }
+    assert.throws(() => r.reconcileAbsence("r", { blockHeight: EXPIRY + 1n }), OrderStateError);
+    assert.throws(() => r.requestFreshConsent("r", 40n, Date.now() + 10000), OrderStateError);
+    assert.throws(() => r.markSigned("r", "retry"), OrderStateError);
+    assert.equal(r.inFlight()[0]?.replaceable, false);
+    assert.equal(r.reconcileAbsence("r", proof).state, "reconciled-absent");
+    assert.deepEqual(r.inFlight(), []);
+    quoted(r, "new-request");
+    assert.throws(() => r.markSigned("new-request", "original"), /signature already submitted/);
+  });
+
+  test("AUD-006: restart preserves the hold and release, and requires a fresh priced consent", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "a65-")), "orders.synthetic.json");
+    const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+    unknownOrder(open());
+    const r = open();
+    assert.equal(r.inFlight()[0]?.state, "unknown-pending-reconciliation");
+    r.reconcileAbsence("r", proof);
+    const restored = open();
+    const expires = Date.now() + 60_000;
+    assert.throws(() => restored.requestFreshConsent("r", 30n, Date.now() - 1), OrderStateError);
+    const first = restored.requestFreshConsent("r", 30n, expires);
+    const current = restored.requestFreshConsent("r", 40n, expires);
+    assert.equal(current.remainingQuantity, terms.remainingQuantity);
+    assert.equal(current.currentCost, 40n);
+    for (const old of ["original", "r", first.consentId]) {
+      assert.throws(() => restored.confirmFreshConsent("r", old), OrderStateError);
+    }
+    restored.confirmFreshConsent("r", current.consentId);
+    assert.throws(() => restored.confirmFreshConsent("r", current.consentId), OrderStateError);
+    assert.throws(() => open().requestFreshConsent("r", 40n, expires), OrderStateError);
+    assert.throws(() => restored.markSigned("r", "retry"), OrderStateError);
+  });
+
+  test("AUD-006: every recovery consent operation is fenced outside the test profile", () => {
+    try {
+      for (const profile of [undefined, "localnet", "devnet", "mainnet", "production"]) {
+        if (profile === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+        else process.env.BARK_FRONTIER_PROFILE = profile;
+        const r = new OrderReconciler();
+        assert.throws(() => r.register({ requestId: "r", lastValidBlockHeight: EXPIRY, recoveryTerms: terms }), FrontierPendingError);
+        assert.throws(() => r.reconcileAbsence("r", proof), FrontierPendingError);
+        assert.throws(() => r.requestFreshConsent("r", 1n, Date.now() + 1), FrontierPendingError);
+        assert.throws(() => r.confirmFreshConsent("r", "old"), FrontierPendingError);
+      }
+    } finally {
+      process.env.BARK_FRONTIER_PROFILE = "test";
+    }
+  });
 });

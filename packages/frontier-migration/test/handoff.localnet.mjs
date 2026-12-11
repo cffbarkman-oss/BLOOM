@@ -38,7 +38,7 @@ function curveMint(key,supply,decimals) {
   return account;
 }
 const session = await start({controller:{program,authority:payer},accounts:[
-  {address:state,owner:program,data:Buffer.alloc(224)},
+  {address:state,owner:program,data:Buffer.alloc(288)},
   curveMint(base,p.maxSupply,p.tokenDecimals),curveMint(quote,p.netQuoteTarget,p.quoteAsset.decimals),
   token(seller,base,payer,p.maxSupply),token(buyer,base,payer,0n),
   token(buyerQuote,quote,payer,p.netQuoteTarget),token(escrow,quote,payer,0n),
@@ -49,6 +49,7 @@ const session = await start({controller:{program,authority:payer},accounts:[
 const {rpc,evidence} = session;
 const elfSha256 = createHash("sha256").update(readFileSync(session.elf)).digest("hex");
 const trace = {...evidence,elfSha256,program,state,programData,payer,lp,base,quote,vault,successor,
+  lots:{principal:"synthetic-principal",fees:"synthetic-fee-lot"},
   deposits:{base:baseDeposit,quote:quoteDeposit},
   curve:"simulated-curve",transactions:[],restarts:[]};
 const ro = pubkey => ({pubkey,isWritable:false,isSigner:false});
@@ -97,7 +98,7 @@ async function accounts(addresses,minContextSlot,commitment="confirmed") {
 const custodyAccounts = [state,program,programData,lp,quote,vault,fees,intake,successor];
 const balances = [source,seller,buyer,buyerQuote,escrow,baseDeposit,quoteDeposit];
 const binding = {...evidence,program,binaryHash:elfSha256,state,principalMint:lp,feeMint:quote,
-  fees,intake,principal:100n,accrued:0n,initialFeeBalance:0n};
+  fees,intake,source,principal:100n,accrued:0n,initialFeeBalance:0n};
 function inspect(snapshot,position) {
   const proof = verifyPrefixes(binding,[{position,claimed:0n}],[{...snapshot,index:0}]);
   assert.equal(proof.coverage,"partial");
@@ -136,9 +137,10 @@ try {
   await submit("create-principal",await envelope([createAccount(payer,lp,3000000n,82n,TOKEN_PROGRAM),
     initializeMint(lp,0,payer,null),...newToken(source,lp,state),mintTo(lp,source,payer,100n),
     setAuthority(lp,payer,"mintTokens",null)]));
-  const admission = await submit("intake",await envelope([...newToken(vault,lp,authority),
-    controller([rw(vault),ro(fees),ro(intake),rw(source),ro(lp),ro(quote),ro(receiver.address.toString())],
-      [0,custody.bump,receiver.bump,...u64(0n)])]));
+  const launchAccounts = [rw(vault),ro(fees),ro(intake),rw(source),ro(lp),ro(quote),ro(receiver.address.toString())];
+  await submit("seal launch",await envelope([...newToken(vault,lp,authority),
+    controller(launchAccounts,[0,custody.bump,receiver.bump,...u64(0n)])]));
+  const admission = await submit("intake",await envelope([controller(launchAccounts,[4])]));
   const addresses = [...custodyAccounts,...balances];
   const initial = await accounts(addresses,admission);
   const {units:opening,proof:intakeProof} = inspect(initial,vault);
