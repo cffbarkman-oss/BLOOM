@@ -19,4 +19,4 @@ The package exports the contract as types. Signing stays behind the existing dec
 
 Custody approval must establish who controls generation and storage, who can access backups or export material, what happens on device loss, and who can initiate, challenge or cancel recovery. Provider selection requires evidence of these controls, deletion and incident response. No provider has been selected.
 
-G8 (F9 design) is **pending external reviewer**. N7 requires two independent reviewers, including a different model family, and qualified human review of authority, recovery and fund-moving boundaries. Sol and Astra together count as at most one reviewer. Synthetic evidence exercises the contract only.
+G8 (F9 design) is **pending external reviewer**. N7 requires two reviewers from different Claude models for critical work, and qualified human review of authority, recovery and fund-moving boundaries (owner decisions of 7 Dec 2026 16:14 and 8 Dec 2026 evening, section C, which dropped the earlier different-model-family requirement). Sol and Astra together count as at most one reviewer. Synthetic evidence exercises the contract only.

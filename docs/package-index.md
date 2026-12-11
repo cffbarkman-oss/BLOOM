@@ -568,7 +568,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/frontier-gates/flags` ([src/flags.ts](../packages/frontier-gates/src/flags.ts))
   - Declared: `anyFlagEnabled`, `flagEnabled`.
 - `@bark/frontier-gates/keys` ([src/keys.ts](../packages/frontier-gates/src/keys.ts))
-  - Declared: `generateTestSigner`, `loadDevnetSigner`.
+  - Declared: `generateTestSigner`, `loadDevnetSigner`, `loadPathSignerForTest`.
 - `@bark/frontier-gates/profile` ([src/profile.ts](../packages/frontier-gates/src/profile.ts))
   - Declared: `Profile`, `parseProfile`, `profile`.
 
