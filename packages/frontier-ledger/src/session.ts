@@ -142,7 +142,7 @@ export const ledgerContract = Object.freeze({
 export function openSimulation(input: Policy, source: (() => bigint) | TrustedClock, matrix?: MatrixSource) {
   if (profile !== "test") requireDecision(requireAssumption("DECISION-Q03-EARNED-CLAIMS").question);
   requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
-  requireAssumption("DECISION-SETTLEMENT-OPTION-3");
+  requireAssumption("ASSUME-SETTLEMENT-OPTION-3");
   const clock = typeof source === "function" ? new TrustedClock(source) : source;
   const p = structuredClone(input);
   check(p.synthetic === true && p.openingCustody === "verified-empty" && p.project && p.vault && p.holderMint && p.asset.kind === "chainAsset" &&

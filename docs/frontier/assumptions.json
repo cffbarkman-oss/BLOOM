@@ -194,18 +194,18 @@
     "supersedes": "DECISION-Q09-PROVIDER-EVALUATION"
   },
   {
-    "id": "DECISION-Q13-DARK-FIRST",
+    "id": "ASSUME-Q13-NIGHT-ORCHARD-DARK",
     "question": "Q13",
     "profiles": [
       "test",
       "localnet",
       "devnet"
     ],
-    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) D-23",
-    "assumed": "B, accessible dark-first responsive web and original art on key surfaces",
+    "source": "ui.md \u00a78 and UI-SPEC.md",
+    "assumed": "dark only, responsive web, placeholder art",
     "restriction": "Light mode and native apps not built",
     "decision": "D-23",
-    "supersedes": "ASSUME-Q13-NIGHT-ORCHARD-DARK"
+    "supersedes": "DECISION-Q13-DARK-FIRST"
   },
   {
     "id": "DECISION-Q14-INFORMATIONAL-ALERTS",
@@ -222,18 +222,18 @@
     "supersedes": "ASSUME-Q14-OFF"
   },
   {
-    "id": "DECISION-SETTLEMENT-OPTION-3",
+    "id": "ASSUME-SETTLEMENT-OPTION-3",
     "question": "Q01",
     "profiles": [
       "test",
       "localnet",
       "devnet"
     ],
-    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) SETTLEMENT",
-    "assumed": "A, Option 3 primary and Option 2 dormant",
+    "source": "Vision \u00a75A and onchain-settlement.md \u00a78",
+    "assumed": "Qualify segregated earned-fee settlement. Option 2 is the exactly funded fallback.",
     "restriction": "Synthetic qualification only. Devnet is the only public cluster before G8. Actual fee sheets require Q03.",
     "decision": "SETTLEMENT",
-    "supersedes": "ASSUME-SETTLEMENT-OPTION-3"
+    "supersedes": "DECISION-SETTLEMENT-OPTION-3"
   },
   {
     "id": "DECISION-Q03-EARNED-CLAIMS",

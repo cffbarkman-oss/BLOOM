@@ -44,7 +44,7 @@ export function requireAssumption(id: string) {
       || records.length !== 1 || records[0].status !== "unanswered" || records[0].source !== null
       || records[0].date !== null || answers.length !== 1 || !recorded(answers[0])
       || !(id.startsWith("ASSUME-" + row.question + "-") || id.startsWith("DECISION-" + row.question + "-")
-        || id === "DECISION-SETTLEMENT-OPTION-3" && row.question === "Q01")) {
+        || id === "ASSUME-SETTLEMENT-OPTION-3" && row.question === "Q01")) {
     throw new OwnerDecisionPending("Assumption unavailable");
   }
   return Object.freeze({ id, question: row.question, status: "assumed" as const, value: row.assumed,
