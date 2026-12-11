@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { migrationProblems, referenceSchemaProblems, repositoryProblems } from "./migrations-check.mjs";
+import { packageFrontiers } from "./package-sections.mjs";
 
 const ROOT = process.cwd();
 const results = [];
@@ -749,7 +750,7 @@ try {
   const good = example([marker("F1"), `${marker("F3")} ${marker("F17")}`]);
   const put = (file, contents) => writeFileSync(join(frontierFixture, file), contents);
   const get = file => readFileSync(join(frontierFixture, file), "utf8");
-  for (const dir of ["packages/example/dist", "scripts", "docs"]) mkdirSync(join(frontierFixture, dir), { recursive: true });
+  for (const dir of ["packages/example/dist", "packages/example/src", "scripts", "docs"]) mkdirSync(join(frontierFixture, dir), { recursive: true });
   put(source, good);
   put("packages/example/dist/ignored.synthetic.json", example([prefix + ")"]));
   const invoke = arg => spawnSync(process.execPath, [join(ROOT, "scripts/frontier-todos.mjs"), arg], {
@@ -759,11 +760,57 @@ try {
   const built = invoke("--write");
   if (built.status !== 0) throw new Error("frontier registry could not generate a valid fixture: " + built.stderr);
   const rendered = get(artifact);
-  record("frontier registry lists every marker", invoke("--check").status === 0 &&
-    rendered.includes("**3 markers**") && rendered.includes(`${source}:4`) &&
-    rendered.split(`${source}:5`).length === 3 && rendered.includes("Q01, Q03") &&
-    rendered.includes("F17: Disposition") && rendered.includes("unassigned"),
-  "every literal occurrence is counted, questions follow the item, and build output is ignored");
+  const rows = rendered.split("\n").filter(line => line.startsWith("| ["));
+  const sourceCell = `| [${source}](../${source}) | `;
+  record("frontier registry lists every marker", invoke("--check").status === 0 && rows.length === 3 &&
+    rendered.includes(sourceCell + "markers[0] | [F1: ") && rendered.includes(sourceCell + "markers[1] #1 | [F3: ") &&
+    rendered.includes(sourceCell + "markers[1] #2 | [F17: Disposition") && rendered.includes("Q01, Q03") &&
+    rendered.includes("unassigned"),
+  "every literal occurrence is listed by file and symbol, questions follow the item, and build output is ignored");
+  // Owner G3 (design B): no line numbers, #L links or totals anywhere in the register.
+  record("frontier registry pins no line numbers or totals", !/:\d+\]|#L\d+|\*\*\d+ markers\*\*/.test(rendered) &&
+    rows.every(row => /^\| \[[^\]:]+\]\(\.\.\/[^)#]+\) \| /.test(row)),
+  "rows are keyed by file and symbol; a line shift alone cannot change the document");
+  // Code sources: enclosing symbols, a comment above a declaration belongs to it,
+  // and RegExp.prototype.test is not a test title.
+  const code = "packages/example/src/client.synthetic.ts";
+  const codeSource = shift => "// synthetic: true\n" + shift + [
+    "export class Client {", "  request() {", `    // ${marker("F2")} synthetic`, "  }", "}",
+    `// ${marker("F4")} synthetic`, "export function standalone() {}",
+    `test("named", () => { /* ${marker("F6")} synthetic */ });`,
+    `const re = /x/.test("${marker("F7")}");`, "",
+  ].join("\n");
+  const moved = codeSource("").replace("export function standalone() {}", "export function other() {}");
+  put(code, codeSource(""));
+  invoke("--write");
+  const withCode = get(artifact);
+  const codeCell = `| [${code}](../${code}) | `;
+  record("frontier registry keys code markers by enclosing symbol", ["Client &gt; request | [F2: ", "standalone | [F4: ",
+    'test "named" | [F6: ', "(module) | [F7: "].every(text => withCode.includes(codeCell + text)),
+  "classes, members, functions and node:test titles name the row; other code is (module)");
+  put(code, codeSource("// unrelated\n\n// lines above\n"));
+  put(source, "\n\n" + good.replace("{", '{\n  "note": "unrelated line",'));
+  const shifted = invoke("--check");
+  record("frontier registry ignores unrelated line shifts", shifted.status === 0 && get(artifact) === withCode,
+    "inserting lines above markers leaves the register byte for byte unchanged");
+  put(code, moved);
+  const movedCheck = invoke("--check");
+  record("frontier registry rejects a marker moved to another function", movedCheck.status === 1 &&
+    movedCheck.stderr.includes("stale") && get(artifact) === withCode,
+  "moving a marker to another symbol changes its row, so the stale register fails");
+  put(code, codeSource("") + `// ${marker("F5")} synthetic\nexport function added() {}\n`);
+  const addedCheck = invoke("--check");
+  record("frontier registry rejects an added marker", addedCheck.status === 1 && addedCheck.stderr.includes("stale"),
+    "a new marker changes the register even without any line number or total");
+  // The README generator reads the same rows (per-package F-item counts, titles and designs).
+  const parsed = packageFrontiers(withCode).get("example");
+  record("frontier registry rows parse for package READMEs", parsed?.get("F1")?.count === 1 &&
+    parsed?.get("F2")?.count === 1 && parsed?.get("F7")?.count === 1 && parsed?.size === 7 &&
+    (() => { try { packageFrontiers(withCode.replace(`(../${code})`, "(../packages/other/x.ts)")); return false; } catch { return true; } })(),
+  "package-sections.mjs reads the symbol-keyed rows and refuses a mismatched link");
+  rmSync(join(frontierFixture, code));
+  put(source, good);
+  invoke("--write");
   for (const [name, invalid, diagnostic] of [
     ["missing item", prefix + ")", "missing or malformed F-item"],
     ["unknown item", marker("F18"), "unknown F-item F18"],
