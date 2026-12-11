@@ -497,6 +497,19 @@ test("combined tree: a renamed zip is caught by its magic bytes, other container
   text(v, "packages/frontier-synthetic/vendor/idl.zip", zipOf("idl.json", "{}"));
   v.write("packages/frontier-synthetic/vendor/NOTICE", { artifacts: [{ path: "idl.zip", source: "https://example.invalid/idl", version: "1.0.0", licence: "MIT" }] });
   assert.throws(() => licences.checkLicences(v.root), archiveIssue("packages/frontier-synthetic/vendor/idl.zip"));
+  // An archive named like a licence is still read for magic bytes: a root
+  // LICENSE or COPYING.txt holding a gzip or a zip fails, and so does a
+  // vendored LICENSE.gpl that the NOTICE inventory leaves out.
+  for (const [path, bytes] of [
+    ["LICENSE", gzipSync(tarOf("package/LICENSE", GPL_TEXT))],
+    ["COPYING.txt", zipOf("LICENSE", GPL_TEXT)],
+    ["packages/frontier-synthetic/vendor/LICENSE.gpl", zipOf("LICENSE", GPL_TEXT)],
+  ]) {
+    const g = fixture(t);
+    text(g, path, bytes);
+    if (path.includes("/vendor/")) g.write("packages/frontier-synthetic/vendor/NOTICE", { artifacts: [] });
+    assert.throws(() => licences.checkLicences(g.root), archiveIssue(path), path);
+  }
   // Plain text that only starts like a magic prefix is not an archive.
   const p = fixture(t);
   text(p, "docs/BZh.md", "BZh1 is a bzip2 block size.\n");

@@ -606,7 +606,10 @@ export function inspectCombinedTree(root) {
     else if (isUnsupportedManifest(path, name)) dependencyIssues.push(path + ": unsupported package manifest or lock file; its licences cannot be read");
     else if (isRequirements(path, name)) requirementFiles.push(path);
     else if (PYTHON_LICENCE_DATA.test(name)) licenceData.add(path);
-    const kind = ARCHIVE_NAME.test(name) ? ARCHIVE : namesLicence(path) ? "licence text or notice" : carriesLicenceText(root, path);
+    // Magic bytes are read before the name rule, so an archive named like a
+    // licence (a root LICENSE or a vendored LICENSE.gpl) still fails.
+    const content = ARCHIVE_NAME.test(name) ? ARCHIVE : carriesLicenceText(root, path);
+    const kind = content !== ARCHIVE && namesLicence(path) ? "licence text or notice" : content;
     if (kind === undefined) continue;
     // Archives fail even in a vendored directory: a NOTICE row cannot vouch
     // for contents the gate never reads.
