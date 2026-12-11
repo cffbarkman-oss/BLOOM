@@ -741,7 +741,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/frontier-gates/src/flags.ts` | `82596a5729c5709b-40041f692b249bfe-cb2ba0b849bea8e1-3b767403da379ccc` |
 | `nonstore` | `packages/frontier-localnet/src/harness.localnet.ts` | `fb687ddbb4220109-18e250be39c6c687-b85e05696acfb855-e0882bf185b9bed0` |
 | `nonstore` | `packages/frontier-localnet/src/selection.ts` | `58828ede25bd0a73-21071afc54ee08af-9cbbf019906bee83-31d6c73b5486b9da` |
-| `nonstore` | `packages/frontier-gates/src/keys.ts` | `fa2c89a2ff51b420-b369c8f057c1f375-d7ee96f3543668a0-948ba14f91f0528d` |
+| `nonstore` | `packages/frontier-gates/src/keys.ts` | `d416c956d93328a3-d4e6d5ff963bb0ac-e6bc81c258456a98-040ce67465dc236b` |
 | `execution` | `packages/frontier-reconcile/src/journal.synthetic.ts` | `59ad71b8167fdd46-e1ed9f3ba0577721-1ab6023ae8d27736-21ac3076087479d9` |
 | `nonstore` | `packages/frontier-reconcile/src/model.synthetic.ts` | `82eda85a442fa730-fe31a11e1d1cd73f-39f0e73a4115bb4c-2e1196bb18e5242e` |
 | `nonstore` | `scripts/frontier-reconcile-kit.synthetic.mjs` | `66cc424cf5bc8b1d-177747d15bdfcb41-19a6a274686e8d83-a24858d8cfa8c4f5` |
