@@ -111,3 +111,70 @@ provenance; no SDK or programme implementation is thereby licensed for import.
 | `packages/bags/idl/dbc-virtual-pool.json` | https://registry.npmjs.org/@meteora-ag/dynamic-bonding-curve-sdk/-/dynamic-bonding-curve-sdk-2.0.1.tgz | SDK 2.0.1 / IDL 0.2.2 | MIT |
 | `packages/venues/idl/raydium-cpmm-initialize.json` | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/cpmm/2026-10-30/raydium_cp_swap.json | 2026-10-30 | MIT |
 | `packages/venues/idl/raydium-launchlab-migration.json` | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json | 2026-09-09 | MIT |
+
+## Combined tree
+
+The gate also reads every file of the tree (Git-tracked and untracked files Git does not ignore), not only the
+root workspace. Each package.json outside the root workspaces is a nested npm root and needs an allow-listed
+licence and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile
+declarations only; installed copies of nested roots are not inspected). A nested package.json with no lock
+and no dependency field at all (not even an empty one) declares nothing to lock and needs only the licence.
+Each Python requirement file (any
+`.txt` whose name contains `requirements` or `constraints` in any case, and every `.txt` under a `requirements/`
+or `constraints/` directory; only upper-case prose with a prefix such as `X-REQUIREMENTS.txt` is not one) needs
+exact `name==version` pins with licence data in `<file>.licences.json`; a pin without licence data fails closed.
+Other package manifests and lock files (for example Cargo, Go, Ruby, Composer, Yarn, pnpm, pyproject, Pipfile,
+conda `environment.yml` or `conda-lock.yml`, and `.in` requirement sources) fail as unsupported.
+Every file that carries a licence text or notice (by its name, or by a phrase that only occurs in licence texts
+and licence headers, including the GNU per-file source header) or a licence declaration in a copied package
+manifest (`package.json.txt`, `Cargo.toml.txt`, `pyproject.toml.txt`, `setup.py.txt` and similar copies, or
+excerpts under a directory named like a manifest, with a `license` key, table, classifier or element) must be
+the root licence, sit in a vendored NOTICE directory, or be listed in the
+retained, not-shipped register `docs/licences-retained.json`. Anything else fails. The frontier dependency
+register's needs-review findings still describe the root workspace only.
+Archives (zip, jar, whl, gzip, tgz, bzip2, xz, 7z, rar, zstd and tar, by file name or by magic bytes) fail as
+`archive: contents not inspected`, also inside a vendored directory, unless the register lists them with a
+reason: the gate extracts nothing, so an archive could hide licence texts.
+Not detected: a third-party excerpt that carries no licence text, licence header or licence declaration passes
+unregistered, also next to a flagged notice when the register entry names only that notice file. A green gate
+is therefore not proof that every retained excerpt is registered; register entries should cover whole source
+directories, not only the flagged notice file. Archive contents and member names are never read; a registered
+archive passes on its register entry alone.
+
+### Nested npm roots
+
+| Manifest/lock path | Package | Version | Licence |
+| --- | --- | --- | --- |
+| `docs/oracles/staged/package.json` | @bark/oracles | 0.1.0 | MIT |
+
+### Python requirements
+
+No Python requirement files.
+
+### Licence texts and notices accounted outside the register
+
+| Path | Accounted as |
+| --- | --- |
+| `LICENSE` | first-party root licence |
+| `packages/bags/idl/LICENSE` | vendored NOTICE inventory |
+| `packages/bags/idl/NOTICE` | vendored NOTICE inventory |
+| `packages/venues/idl/LICENSE.raydium-docs-v1` | vendored NOTICE inventory |
+| `packages/venues/idl/NOTICE` | vendored NOTICE inventory |
+
+### Retained, not shipped
+
+Third-party material kept for research or attribution and not shipped as a dependency. Only Charlie's merge
+changes `docs/licences-retained.json`. An entry needs an existing path (a directory entry ends with `/` and
+covers everything below it), a named licence (unknown fails closed), an https source and a reason. Listing is
+not a licence clearance: legal answers decide which retained items may stay (owner picks O7 and B9). An entry
+that covers a root workspace manifest, this register, an installable lock file (npm, Yarn, pnpm, Cargo, Go,
+Ruby, Composer, Pipfile, Poetry, uv, PDM, conda-lock) or a Python requirement file fails: those pin dependencies
+whose licences the gate must inspect.
+
+| Path | Licence | Source | Reason |
+| --- | --- | --- | --- |
+| `packages/frontier-solana/LICENSE.raydium-docs-v1` | MIT | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/LICENSE | Licence notice kept next to the frontier decoder whose instruction layouts come from the raydium-docs-v1 IDLs (packages/frontier-solana/src/instruction-data.ts); the IDL files themselves are vendored with a NOTICE record under packages/venues/idl. Same text as packages/venues/idl/LICENSE.raydium-docs-v1. |
+
+Bare package manifests (package.json, pyproject.toml and similar copies) inside retained entries are not inspected as dependencies:
+
+None.

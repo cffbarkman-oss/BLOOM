@@ -658,7 +658,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |
 | `nonstore` | `scripts/ledger-refs-check.mjs` | `ce3e9ca833a0f544-0e72f2ab1c3c184f-ad8f11bf4fd07316-3944415c3b9aef62` |
-| `nonstore` | `scripts/licence-check.mjs` | `d9dfde99dcd41637-5d82a5f0777bffde-a10bfed9c67a6651-c029459b9f68f39d` |
+| `nonstore` | `scripts/licence-check.mjs` | `8f4f38e9b02fb50b-2a75335e39d9123b-5fde79004a5969cf-9030292b4efd3f6c` |
 | `nonstore` | `scripts/lifecycle-doc.mjs` | `3c0c665b6b408c4c-47abe04d5a19ee89-40fbc7eac72c73e3-5fb1a618a77d7e08` |
 | `alerts` | `scripts/liquidity-watch.mjs` | `d0bbd97d470657e9-9625059966cc4fa1-05348402ed3abdb8-c408c2647e87c188` |
 | `nonstore` | `scripts/map-check.mjs` | `d018794834ac07ff-8cac26763b859bc0-ef8e1124952020ab-2a06279beeca7754` |
@@ -690,7 +690,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `cli-cache` | `scripts/sample-launchpads.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-pools.mjs` | `08bfc6c4ed7d74a0-4aaf67f984625f71-c96672de6b0d9c17-96767a6737be6805` |
 | `cli-cache` | `scripts/sample-pump-launches.mjs` | `3b919bcbd8a8e031-ac6e60c22e6e3a41-0c8e06dfc34786be-bed0fed214b7adbe` |
-| `nonstore` | `scripts/sbom.mjs` | `12e5bf585c817f51-9478246bc0cc0783-7bbc2d67b6bfd316-27403ca73e26fa0e` |
+| `nonstore` | `scripts/sbom.mjs` | `2283dd258cc77318-bf7ed06813d8c8b0-19045b82df0bd88d-1b090065e0690d88` |
 | `eval-cache` | `scripts/score-authorities.mjs` | `a8803d18c08afee8-8e54fd1aa8393f73-32ecb54a38e4ffac-cf73ad2aace1d5dc` |
 | `eval-cache` | `scripts/score-combined.mjs` | `8fd3521d392dff2a-1c2c0cb6d7996415-66e96db0c963b108-f1ae4e23935345d2` |
 | `eval-cache` | `scripts/score-holders.mjs` | `543f8771d7ef723a-7705eaee49d5fefb-93cc3a26327649c5-dacf60e09e209cb6` |

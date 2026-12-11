@@ -6,9 +6,28 @@ CycloneDX 1.5 JSON to `dist/sbom.cdx.json` (ignored by Git). The aggregate
 check runs this generator locally and in CI. Nothing is uploaded; the operator
 decides whether and where an inventory should be shared.
 
-The inventory describes the locked npm workspace, not a specific deployed
-service or runtime subset. It contains the root application, each workspace
-member and all locked npm packages, including development-only packages.
+The inventory describes the locked npm workspace and the rest of the combined
+tree (owner pick O7, 9 Dec 2026), not a specific deployed service or runtime
+subset. It contains the root application, each workspace member and all locked
+npm packages, including development-only packages.
+
+It also contains every nested npm root the licence gate finds outside the root
+workspaces (for example BLOOM's `phase-a` and `engineering/ae-pilot` after the
+import) and every exact Python requirement pin. A nested root is an
+`application` component whose lock entries are listed under its directory
+(`npm:phase-a/node_modules/typescript`), each with the property
+`bark:npm:nested-root`; nested roots are consumer sources like workspaces.
+Python pins are `library` components with a `pkg:pypi` purl, the licence from
+the file's `<file>.licences.json`, the `--hash` digests as CycloneDX hashes,
+and the properties `bark:pypi:requirements-file` and
+`bark:pypi:licence-source`. The root application depends on every nested root
+and Python pin. Discovery, the retained-not-shipped register and the licence
+data rules are those of `scripts/licence-check.mjs` (see the
+[licence inventory](licences.md)); a nested root or pin without licence data,
+or an invalid register (including an entry that covers an installable lock or
+requirement file), makes generation fail. Material listed in
+`docs/licences-retained.json` is retained, not shipped, and is not in the
+inventory; neither are installed copies of nested roots (lock metadata only).
 Workspace symlinks resolve to the workspace component instead of duplicating
 it. Physical lockfile locations identify components, so multiple installed
 versions of the same package remain distinct. The dependency graph includes
