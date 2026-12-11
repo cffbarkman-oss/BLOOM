@@ -101,15 +101,64 @@ A file holds compiled bytecode when it is not Markdown and either:
 
 - it is JSON with a `bytecode`, `deployedBytecode` or `evm.bytecode` member
   (Foundry, Hardhat and solc output shapes); or
-- it contains a hex string of at least 200 hex digits that starts with the
-  solc prologue `6080604052` (with or without `0x`).
+- it contains a run of at least 200 hex digits (with or without `0x`, any
+  case) that starts with a solc free-memory prologue, matched by
+  `^(0x)?60[0-9a-f]{2}(80)?604052` on the run. This covers the plain form
+  `6080604052`, the immutables form `60a0604052` (and `60c0…`, `60e0…`) and
+  the via-IR form `60a080604052`. The run may sit anywhere in the file, for
+  example inside a JSON string or on a line of its own.
 
 Bytecode is a compiled copy of the whole verified bundle, so its class is
 the strictest class of any file in the bundle (one BUSL-1.1 library blocks
 it), and it follows the copy rules of section 5. The file extension alone
 is never the test: BLOOM main carries `.bin` files (Git index dumps and test
-payloads) that are not EVM bytecode and must not be flagged. Bytecode fetched at run time for a local fork (P6)
-is not in the tree and is out of scope.
+payloads) that are not EVM bytecode and must not be flagged. Bytecode
+fetched at run time for a local fork (P6) is not in the tree and is out of
+scope.
+
+Shapes the content rule does **not** detect, so the gate PR states them as
+known limits rather than claims:
+
+- the older solc prologue `6060604052` (solc before 0.4.22);
+- library runtime code, which starts `73` plus the library address and
+  `3014`;
+- Vyper, Huff and hand-written code, whose prologues differ;
+- bytecode split across strings or lines into runs shorter than 200
+  digits, or stored in any encoding other than hex (base64, raw bytes).
+
+A copy in one of these shapes is still a blocked copy under section 5; the
+gate just does not find it by content. Review of the file kinds and the
+paths in the combined-gate scope stays the backstop for them.
+
+#### 4.2.1 Bytecode already in BLOOM at the import pin
+
+BLOOM `main` at the import pin `53952039` carries seven runtime-bytecode
+dumps of deployed contracts, all under
+`docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/observed-runtime/`:
+
+| File | Prologue | Contract |
+| --- | --- | --- |
+| `hyperevm_hyperswap_v2_factory.hex` | `6080604052` | HyperSwap v2 factory (HyperEVM) |
+| `hyperevm_hyperswap_v2_router.hex` | `6080604052` | HyperSwap v2 router (HyperEVM) |
+| `hyperevm_v4_pool_manager.hex` | `60a080604052` | Uniswap v4 PoolManager (HyperEVM), BUSL-1.1 (N1) |
+| `hyperevm_v4_position_manager.hex` | `6080604052` | Uniswap v4 PositionManager (HyperEVM) |
+| `robinhood_pool_manager.hex` | `60a080604052` | Uniswap v4 PoolManager (Robinhood), BUSL-1.1 (N1) |
+| `robinhood_position_manager.hex` | `6080604052` | Uniswap v4 PositionManager (Robinhood) |
+| `robinhood_router.hex` | `6080604052` | router (Robinhood) |
+
+Every one is a run of more than 20,000 hex digits, so the widened rule
+above flags all seven. The two PoolManager dumps are the reason for the
+widening: the plain `6080604052` rule alone would miss exactly the
+BUSL-1.1 case. No row can clear them: their chains are outside the
+`chain` set of section 7.1, and a bytecode copy needs class `allowed` and
+an owner clearance (sections 5.2 and 7.2), which a BUSL-1.1 bundle can
+never have. Once the gate covers the combined tree (O7) these files turn
+it red with no data fix. Proposed handling: remove the seven files from
+BLOOM before the import, and keep the evidence as code hashes (the
+keccak256 of each dump) in the Markdown note that cites them. This spec
+does not add a bytecode exception; the choice is under "Needs Charlie's
+decision" below, and the gate PR needs the answer before it can pass on
+the combined tree (T-37).
 
 ### 4.3 ABI and interface data
 
@@ -138,12 +187,42 @@ invoke-only row (section 6).
 
 ### 4.4 SDK packages
 
+**The EVM package path is fixed.** The EVM package of B8 is the workspace
+at `packages/frontier-evm`, and the gate PR holds that path as a constant
+(`EVM_PACKAGE`). It must be an implementation workspace, because only those
+may declare an external runtime dependency (`isImplementationWorkspace` in
+`scripts/supply-chain-inventory.mjs`: `packages/frontier-*` or `apps/*`).
+Moving the package is a change to this spec and to the gate constant, not
+a choice the implementing PR makes. The package exists when
+`packages/frontier-evm/package.json` exists.
+
 An EVM SDK package is any installed npm package that is a **direct**
-dependency of the EVM package of B8 (listed in its manifest's `dependencies`,
-`peerDependencies` or `optionalDependencies`), or that ships an EVM source
-file (section 4.1). B8 allows one: viem. Any other EVM SDK is an unreviewed
-dependency and fails the existing dependency gate until an owner decision
-adds it. Each EVM SDK needs an `sdks` row (section 7.3).
+external dependency of the EVM package (listed in its manifest's
+`dependencies`, `peerDependencies` or `optionalDependencies`), or that ships
+an EVM source file (section 4.1). B8 allows one: viem. Each EVM SDK needs
+an `sdks` row (section 7.3); an EVM SDK with no row fails.
+
+The existing dependency gate does **not** stop a second EVM SDK:
+`scripts/dependency-check.mjs` accepts any external runtime dependency of
+an implementation workspace and leaves it to the lock and licence checks
+(the generated register and the licence allowlist). It is the `sdks`-row
+requirement of this gate that blocks an unreviewed EVM SDK until an owner
+decision adds a row.
+
+**No EVM SDK outside the EVM package.** The gate reads every workspace
+manifest and the root manifest, and fails when:
+
+- any manifest other than `packages/frontier-evm/package.json` declares
+  viem, or any package named in an `sdks` row, in `dependencies`,
+  `peerDependencies`, `optionalDependencies` or `devDependencies`. Each such
+  declaration is its own line, naming the manifest and the package; or
+- such a declaration exists anywhere while `packages/frontier-evm/package.json`
+  does not exist (the message names the fixed path, so a package at the
+  wrong path fails instead of passing with nothing checked).
+
+So an EVM package at another path (for example `apps/web` or a
+`packages/frontier-*` with another name) never makes the SDK, pin and
+address rules check nothing: its viem declaration fails here.
 
 Transitive dependencies (for example viem's own dependencies) are not EVM
 SDKs because of that link alone, and need no `sdks` row. They are covered by:
@@ -278,13 +357,15 @@ A pin made with human-readable signatures only (section 4.3) leaves no
 source, bytecode or ABI file in the tree, so the file rules of section 4
 cannot see it. The gate therefore reads the pins themselves:
 
-- **One pin file.** The EVM package of B8 keeps every `ContractPin` in one
-  machine-readable JSON file at a fixed path in that package (proposed
-  `pins.json` at the package root; the gate PR fixes the exact path as a
-  constant). Adapters load their pins from that file. When the EVM package
-  does not exist yet, this rule has nothing to read and passes. When the
-  package exists and the pin file is missing or is not valid JSON, the gate
-  fails.
+- **One pin file.** The EVM package (`packages/frontier-evm`, fixed in
+  section 4.4) keeps every `ContractPin` in one machine-readable JSON file
+  at a fixed path in that package (proposed `pins.json` at the package
+  root; the gate PR fixes the exact path as a constant). Adapters load their
+  pins from that file. When the package exists and the pin file is missing
+  or is not valid JSON, the gate fails. The rule passes with nothing to read
+  only when the package does not exist **and** no manifest declares viem or
+  an `sdks`-row package (section 4.4); a declaration with no package at the
+  fixed path already fails there.
 - **Every pin has a row.** For each pin, the `contracts` row with the same
   `chain` plus `address` (address compared in lower case) must exist and have
   posture `invoke-only`. A pin with no row fails. A pin whose row has posture
@@ -383,7 +464,8 @@ row fails (section 4.4).
   (section 6.1). An unreadable or invalid register or pin file fails. Unknown
   is never treated as allowed.
 - **Inputs.** The gate finds artefacts by the file rules of section 4, SDKs
-  by section 4.4, and pins by the pin file of section 6.1.
+  by section 4.4 (every workspace manifest and the root manifest, against
+  the fixed EVM package path), and pins by the pin file of section 6.1.
 - **Order.** The EVM rules run before the retained-register and vendored
   `NOTICE` rules. A file that fails an EVM rule is not cleared by either.
   For a vendored `NOTICE` row on an EVM file, its `licence` must equal the
@@ -403,9 +485,9 @@ Example diagnostics (wording may change; the class and path must appear):
 ```text
 licence gate (EVM):
 research/pancake/Router.sol.txt: EVM source with no SPDX line (missing): copy blocked, invoke only
-packages/evm/vendor/Vault.sol: EVM source GPL-2.0-or-later: copy blocked (P7); a NOTICE row cannot clear it
-packages/evm/abi/pool-manager.json: ABI without a row in docs/licences-evm.json
-packages/evm/abi/clanker-factory.json: ABI carries non-interface key devdoc
+packages/frontier-evm/vendor/Vault.sol: EVM source GPL-2.0-or-later: copy blocked (P7); a NOTICE row cannot clear it
+packages/frontier-evm/abi/pool-manager.json: ABI without a row in docs/licences-evm.json
+packages/frontier-evm/abi/clanker-factory.json: ABI carries non-interface key devdoc
 docs/licences-evm.json: contract bnb-tm1: invoke-only row for an unverified contract
 viem@<version>: SDK row has no licenceFile
 ```
@@ -419,8 +501,9 @@ Licence markers in fixtures are assembled from parts at run time, as that
 file already does, so the test file itself carries no licence line. The EVM
 detection markers of section 4 are assembled from parts at run time in the
 same way: `pragma solidity` and the Vyper version lines, the solc prologue
-hex and any long hex string, the ABI keys (`stateMutability`, a `type` next
-to `inputs`) and the bytecode keys (`bytecode`, `deployedBytecode`). So no
+hex in every form of 4.2 and any long hex string, the ABI keys
+(`stateMutability`, a `type` next to `inputs`) and the bytecode keys
+(`bytecode`, `deployedBytecode`). So no
 test file the gate PR adds is itself an EVM artefact, and T-30 holds with
 those test files in the tree. The gate PR follows the repository's
 test-inventory rules for where the cases go.
@@ -442,7 +525,7 @@ test-inventory rules for where the cases go.
 | T-13 | An ABI with a `devdoc` key; a Foundry-style artefact with `abi` and `bytecode` | fail (non-interface key), fail (bytecode) |
 | T-14 | A `.ts` file exporting an `as const` ABI literal with `stateMutability`, no row | fails |
 | T-15 | A `.ts` file using only human-readable signatures | passes with no artefact row |
-| T-16 | A fixture with a 200-hex-digit string starting `0x6080604052`; a JSON file with `deployedBytecode` | both fail as bytecode |
+| T-16 | 200-hex-digit runs starting `0x6080604052`, `60a0604052` (no `0x`, upper case) and `0x60a080604052`, each in its own file; a JSON file with `deployedBytecode`; a 199-digit run starting `6080604052`; a 200-digit run starting `6060604052` | the first four fail as bytecode; the last two pass (below the length, and a documented undetected shape of 4.2) |
 | T-17 | `.bin` files holding a Git index dump and random bytes | pass (extension alone is not bytecode) |
 | T-18 | A Markdown note with a fenced block holding `pragma solidity` | passes (Markdown is out of scope; pins the scope) |
 | T-19 | Register: an invoke-only row with no verification; a proxy row with no implementation; `spdx` counts not adding up to `fileCount`; a target licence not in `spdx`; an upper-case address; a duplicate `chain` plus `address`; chain `eip155:1`; empty `decisions`; an `http:` source; an artefact `path` that does not exist; an unknown top-level key | each fails with its own line |
@@ -460,9 +543,12 @@ test-inventory rules for where the cases go.
 | T-31 | An EVM package whose pin file has a pin (PancakeSwap v2 router shape, human-readable signatures only, no ABI file) and no `contracts` row for its `chain` plus `address` | fails (G-7) |
 | T-32 | T-31 with a row of posture `unknown`; then with an `invoke-only` row | fail, then pass |
 | T-33 | A proxy pin whose `proxy.implementation` differs from the row's `implementation.address`; a pin marked `unverified` whose row does not use the read-only exception | both fail |
-| T-34 | An EVM package with no pin file, and one whose pin file is not valid JSON; then no EVM package at all | fail, fail, then pass |
+| T-34 | An EVM package with no pin file, and one whose pin file is not valid JSON; then no EVM package at all and no manifest declaring viem | fail, fail, then pass |
 | T-35 | A `.ts` file in the EVM package's source directory holding a 40-hex-digit address literal; the same file in its test directory | fail, then pass |
 | T-36 | A direct dependency of the EVM package other than viem; a transitive dependency of viem with an allowlisted `license`, no EVM source and no `sdks` row; the same transitive package shipping an MIT `.sol` file | fail, pass, fail (no `sdks` row) |
+| T-37 | The combined tree at the BLOOM import pin: a fixture tree holding the seven `observed-runtime/*.hex` paths of 4.2.1 with synthetic content of the same prologue shapes (five `6080604052`, two `60a080604052`) and lengths, and an empty register; then the same tree with the seven files removed | seven failures, one line each naming the path and `bytecode`; then passes |
+| T-38 | `packages/frontier-evm` declaring viem with an `sdks` row; then viem also declared in `apps/web` (once in `dependencies`, once in `devDependencies`); then a `packages/frontier-other` declaring a package named in an `sdks` row in `peerDependencies` | pass; fail (two lines, naming `apps/web` and viem); fail |
+| T-39 | No `packages/frontier-evm`, and viem declared in `packages/frontier-chain` (an EVM package at the wrong path, with a `pins.json` that has pins); then no workspace declaring viem at all | fails, naming the missing fixed path and the stray declaration; then passes |
 
 ## 10. Open points
 
@@ -495,3 +581,12 @@ test-inventory rules for where the cases go.
   periphery files and the MIT v4-sdk as Uniswap references. Alternative:
   block BUSL-target ABIs until legal answers L1. Default here: allow, with a
   row that lists L1 and L2.
+- **The seven BLOOM `observed-runtime/*.hex` bytecode dumps (4.2.1).** They
+  are committed runtime bytecode of deployed contracts, two of them the
+  BUSL-1.1 Uniswap v4 PoolManager, on chains outside the register's chain
+  set. Under this spec no row can clear them, so the combined-tree gate
+  fails on them after the import (O7). Choice: remove them from BLOOM before
+  the import and keep the evidence as code hashes in the Markdown note, or
+  keep them under a new bytecode rule. Recommended: remove them. This spec
+  adds no bytecode exception, and the later gate PR needs the answer before
+  it can pass T-37 on the combined tree.
