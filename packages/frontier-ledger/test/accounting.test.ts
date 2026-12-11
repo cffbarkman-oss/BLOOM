@@ -270,6 +270,8 @@ test("§5a.3.7–9 duplicate facts, segregated backing and delivery exactly once
     const variants: Leg[] = [
       // A changed request carries its own matching grant, so only the key reuse can refuse it.
       ...requests.map(([label, changed]): Leg => ["request " + label, changed, price, grant(changed)]),
+      // The same changed request with the original grant: only the stored-request comparison refuses it.
+      ...requests.map(([label, changed]): Leg => ["request " + label + " with original grant", changed, price, approval]),
       ["grant id", r, price, { ...approval, id: "grant-other" }], ["grant destination", r, price, { ...approval, destination: "dest-Bob" }],
       ["grant issued", r, price, { ...approval, issued: 1n }], ["grant expires", r, price, { ...approval, expires: 9999999n }],
       ["price rate", r, { ...price, centsPerUnit: { numerator: 501n, denominator: 1n } }, approval],
@@ -546,7 +548,7 @@ test("§5a.3.12 restore binds every complete frame to the acknowledged checkpoin
       [{ kind: "accrue", args: [earning(2n)] }, "accepted"],
       [{ kind: "collect", args: [{ ...collection(2n), operating: 3n, grossDebit: 5n }] }, "accepted"],
       [{ kind: "reserveBatch", args: [legs] }, "accepted"],
-      [{ kind: "release", args: [closure(1n, "Bob", "close-Bob-debited")] }, "refused"],
+      [{ kind: "release", args: [closure(0n, "Bob", "close-Bob-bad", { destination: "dest-Alice" })] }, "refused"],
       [{ kind: "release", args: [closure(0n, "Bob", "close-Bob")] }, "accepted"],
       [{ kind: "reserveExpenses", args: ["fees"] }, "accepted"],
       [{ kind: "recordExpense", args: [fees] }, "accepted"],

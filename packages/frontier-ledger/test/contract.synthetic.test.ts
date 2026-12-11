@@ -96,6 +96,7 @@ test("failed batch rolls back only new reservations", () => {
   const changed = { ...alice.request, amount: 1n };
   for (const [label, conflict] of [
     ["request", { request: changed, price, grant: grant(changed) }],
+    ["request with original grant", { request: changed, price, grant: alice.grant }],
     ["grant", { ...alice, grant: { ...alice.grant, expires: alice.grant.expires - 1n } }],
     ["price", { ...alice, price: { ...price, issued: 1n } }],
   ] as const) {
