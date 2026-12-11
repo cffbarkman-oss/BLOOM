@@ -8,10 +8,12 @@ devnet address; nothing here is cleared for real funds.
 The signer runs `solana-keygen` and `solana` from one fixed directory, `/opt/bark/solana/bin`, and
 never looks them up on `PATH`. Before a binary is handed the open key file it must be a regular file
 reached through no symlink, and it and every directory above it must be owned by root or by the user
-running the signer and must not be group- or world-writable. The child process gets an empty
-environment, so the CLI finds its home directory from the account's passwd entry; an account with
-no such entry cannot sign (CLI 4.1.2 stops when it finds no home directory). To install, copy the two binaries from the Solana CLI release in use (4.1.2 is the
-version recorded in [DEPENDENCIES.md](DEPENDENCIES.md)), as root:
+running the signer and must not be group- or world-writable. The one exception is a sticky directory
+(such as `/tmp`) above the binary's own directory: only an entry's owner can replace it there, and
+that owner is checked too. The child process gets an empty environment, so the CLI finds its home
+directory from the account's passwd entry; an account with no such entry cannot sign (CLI 4.1.2
+stops when it finds no home directory). To install, copy the two binaries from the Solana CLI
+release in use (4.1.2 is the version recorded in [DEPENDENCIES.md](DEPENDENCIES.md)), as root:
 
 ```sh
 sudo install -d -m 0755 /opt/bark /opt/bark/solana /opt/bark/solana/bin

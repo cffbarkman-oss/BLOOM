@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createPublicKey, verify } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync, rmSync, symlinkSync, linkSync, readdirSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync, rmSync, symlinkSync, linkSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { encodeBase58, decodeBase58 } from "@bark/solana";
 import { parseProfile, profile as loadedProfile } from "../src/profile.js";
 import { flagEnabled } from "../src/flags.js";
@@ -243,14 +243,41 @@ test("test signer is ephemeral and keeps signing material outside serialization"
   const msg = Buffer.from("synthetic challenge");
   assert.ok(verify(null,msg,key,a.sign(msg)));
   assert.deepEqual(JSON.parse(JSON.stringify(a)),{publicKey:a.publicKey});
-  assert.throws(() => loadDevnetSigner("/unused"));
+  // loadDevnetSigner works in the devnet profile only: refused here (test) and in localnet, before any check.
+  assert.throws(() => loadDevnetSigner("/unused"), /^Error: Devnet profile required$/);
+  assert.equal(child(`import {loadDevnetSigner} from "${moduleName}/keys";
+    try{loadDevnetSigner("/unused")}catch(e){process.exit(e.message==="Devnet profile required"?4:5)}`,
+    {BARK_FRONTIER_PROFILE:"localnet"}).status,4);
   assert.equal(child(`import {generateTestSigner} from "${moduleName}/keys"; generateTestSigner()`,
     {BARK_FRONTIER_PROFILE:"localnet"}).status,1);
 });
+// The signer accepts a binary only when it and every directory above it are owned by root or this user
+// and none is group- or world-writable, except a sticky directory above the binary's own one. The
+// stand-ins live under a temporary root, so that root must pass the same rule. Returns the first
+// directory on the way up that does not.
+function untrustedAncestor(start: string): string | undefined {
+  const user = process.getuid!();
+  for (let at = start; ; at = dirname(at)) {
+    const stat = lstatSync(at);
+    if (!stat.isDirectory() || (stat.uid !== 0 && stat.uid !== user)
+        || ((stat.mode & 0o022) !== 0 && (stat.mode & 0o1000) === 0)) return at;
+    if (at === dirname(at)) return undefined;
+  }
+}
 test("path-only adapter confines external key access and suppresses canary diagnostics", async t => {
   // Stand-in binaries and a synthetic canary file only: no key file is created or read. The test-profile
   // entry point runs the same checks as loadDevnetSigner with these binaries (CLAUDE-wallet-authority-010).
-  const dir = realpathSync(mkdtempSync(join(tmpdir(),"bark-gates-")));
+  // A queue lane's TMPDIR can be group-writable and not sticky; then the stand-ins go under /tmp instead.
+  // When neither is trusted the subtests are skipped with the reason, except under GitHub Actions (CI),
+  // where that fails instead, so CI can never skip them unnoticed.
+  const root = [realpathSync(tmpdir()), "/tmp"].find(at => untrustedAncestor(at) === undefined);
+  if (root === undefined) {
+    const reason = `no trusted temporary root: ${untrustedAncestor(realpathSync(tmpdir()))} is writable by others and not sticky`;
+    assert.ok(process.env.GITHUB_ACTIONS === undefined, reason);
+    t.skip(reason);
+    return;
+  }
+  const dir = realpathSync(mkdtempSync(join(root,"bark-gates-")));
   t.after(() => rmSync(dir,{recursive:true,force:true}));
   const path = join(dir,"canary");
   const marker = "A01-synthetic-sensitive-canary";
@@ -268,7 +295,9 @@ test("path-only adapter confines external key access and suppresses canary diagn
   const sixtyFour = "1".repeat(64);
   for (const [name, out] of [["solana-keygen", approved], ["solana", sixtyFour]])
     writeFileSync(join(early,name),`#!/bin/sh\necho ${name} >> '${executed}'\necho '${out}'\n`,{mode:0o700});
-  const inherited = '[ -z "${HOME+x}${BARK_DEVNET_KEYPAIR+x}${BARK_FRONTIER_PROFILE+x}" ] || exit 5\n';
+  // The CLI child gets an empty environment: not even PATH, which the caller below does set, nor the
+  // signer configuration.
+  const inherited = '[ "$(/usr/bin/wc -c < /proc/$$/environ)" = 0 ] || exit 5\n';
   // Every stand-in outside `early` records its name before it does anything else, so a test can tell
   // which of them were started at all, and in which order.
   const ran = join(dir,"ran");
@@ -313,7 +342,10 @@ test("path-only adapter confines external key access and suppresses canary diagn
     assert.deepEqual([positive.status, JSON.parse(positive.stdout || "null")], [0, {publicKey:standIn.publicKey}]);
     const long = "long ".repeat(243); // 1215 bytes: above the 1212-byte bound of formats 0 and 1
     for (const [message, bytes] of [["Test Message", vector], ["Тестовое сообщение", encoded(1, "Тестовое сообщение")],
-      ["x".repeat(1212), encoded(0, "x".repeat(1212))], [long, encoded(2, long)]] as const) {
+      ["x".repeat(1212), encoded(0, "x".repeat(1212))], ["x".repeat(1213), encoded(2, "x".repeat(1213))],
+      // Format 0 is printable ASCII 0x20-0x7e only: DEL and a control character take format 1.
+      ["Test\x7f", encoded(1, "Test\x7f")], ["Test\x1f", encoded(1, "Test\x1f")],
+      [long, encoded(2, long)]] as const) {
       solanaPrints(signed(bytes));
       const accepted = run(signing(message));
       assert.deepEqual([accepted.status, accepted.stdout], [0, Buffer.from(standIn.sign(bytes)).toString("hex")]);
@@ -418,6 +450,29 @@ test("path-only adapter confines external key access and suppresses canary diagn
     assert.equal(executedBy(), false);
   });
 
+  await t.test("a binary owned by another user is refused, and no descriptor is left open", () => {
+    reset();
+    // The stand-ins and their directories belong to this user, so with any other uid they are refused
+    // before they are started. (Run as root, root ownership is accepted anyway, so this part needs a user.)
+    if (process.getuid!() !== 0) assert.deepEqual(outcome(`process.getuid=()=>${process.getuid!() + 1}; ${load()}`), [1]);
+    if (process.getuid!() !== 0) assert.deepEqual(outcome(`const s=${load()}; process.getuid=()=>${process.getuid!() + 1};
+      try{s.signOffchainMessage("Test Message");process.exit(3)}catch(e){process.exit(e.message==="Signer unavailable"?4:5)}`),
+      [4, "solana-keygen"]);
+    // The key file descriptor is closed when loading is refused (after it was opened) and by close().
+    const count = `(()=>readdirSync("/proc/self/fd").length)()`;
+    const descriptors = run(`import {readdirSync} from "node:fs";
+      ${load()}.close(); const before=${count};
+      for (const at of [${args(bin, join(dir,"absent"))}]) for (const pin of [${args(standIn.publicKey, other)}]) {
+        if (at === ${args(bin)} && pin === ${args(standIn.publicKey)}) continue;
+        try{loadPathSignerForTest(${args(path)}, at, pin); process.exit(2)}catch{}
+      }
+      if (${count} !== before) process.exit(3);
+      const s=${load()}; if (${count} !== before + 1) process.exit(4);
+      s.close(); if (${count} !== before) process.exit(5);
+      s.close(); if (${count} !== before) process.exit(6);`);
+    assert.equal(descriptors.status, 0, descriptors.stderr);
+  });
+
   await t.test("a signature that does not verify is refused", () => {
     reset();
     const stranger = generateTestSigner();
@@ -431,8 +486,9 @@ test("path-only adapter confines external key access and suppresses canary diagn
     }
     // Text the CLI would refuse or could not receive unchanged is refused before anything is run.
     solanaPrints(signed(vector));
+    // Only the load's solana-keygen runs: signing stops before the key check and before solana.
     for (const message of ["", "nul\0byte", "lone \ud800 surrogate", "x".repeat(65516)])
-      assert.equal(run(signing(message)).status,4);
+      assert.deepEqual(outcome(signing(message)), [4, "solana-keygen"]);
     assert.equal(run(signing("Test Message")).status,0);
   });
 
