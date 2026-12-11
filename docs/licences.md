@@ -8,11 +8,9 @@ Missing, unknown, disallowed and compound declarations fail closed; a match is n
 opinion, source-code provenance review, deployed ABI qualification or release approval.
 The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.
 
-This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A its own
-manifests outside the protected paths (the root package.json, the other root npm workspaces and the own nested roots `docs/oracles/staged`, `engineering/ae-pilot`, `phase-a`)
-say `UNLICENSED` and `"private": true`. The own manifests under protected paths (`apps/web`,
-`packages/{auth,embedded,execution,launch,rewards,simulate,txbuilder,wallet}` and `packages/frontier-*`) still
-show their old field until a separate follow-up (lic-02c) changes them. The gate accepts `UNLICENSED` only for
+This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A every own
+manifest (the root package.json, every root npm workspace, including those under protected paths, and the own nested roots `docs/oracles/staged`, `engineering/ae-pilot`, `phase-a`)
+says `UNLICENSED` and `"private": true`. The gate accepts `UNLICENSED` only for
 an own manifest that is private; an outside package, or an own manifest that is not private, still needs an allowed
 identifier. The table shows each manifest's field as it stands. Third-party packages keep their own licences.
 
@@ -22,7 +20,7 @@ identifier. The table shows each manifest's field as it stands. Third-party pack
 | `packages/alerts` | @bark/alerts | 0.1.0 | UNLICENSED | `node_modules/@bark/alerts` |
 | `packages/api` | @bark/api | 0.1.0 | UNLICENSED | `node_modules/@bark/api` |
 | `packages/api-client` | @bark/api-client | 0.1.0 | UNLICENSED | `node_modules/@bark/api-client` |
-| `packages/auth` | @bark/auth | 0.1.0 | MIT | `node_modules/@bark/auth` |
+| `packages/auth` | @bark/auth | 0.1.0 | UNLICENSED | `node_modules/@bark/auth` |
 | `packages/authenticity` | @bark/authenticity | 0.1.0 | UNLICENSED | `node_modules/@bark/authenticity` |
 | `packages/bags` | @bark/bags | 0.1.0 | UNLICENSED | `node_modules/@bark/bags` |
 | `packages/chart` | @bark/chart | 0.1.0 | UNLICENSED | `node_modules/@bark/chart` |
@@ -32,30 +30,30 @@ identifier. The table shows each manifest's field as it stands. Third-party pack
 | `packages/costs` | @bark/costs | 0.1.0 | UNLICENSED | `node_modules/@bark/costs` |
 | `packages/curve` | @bark/curve | 0.1.0 | UNLICENSED | `node_modules/@bark/curve` |
 | `packages/embed` | @bark/embed | 0.1.0 | UNLICENSED | `node_modules/@bark/embed` |
-| `packages/embedded` | @bark/embedded | 0.1.0 | MIT | `node_modules/@bark/embedded` |
+| `packages/embedded` | @bark/embedded | 0.1.0 | UNLICENSED | `node_modules/@bark/embedded` |
 | `packages/eval` | @bark/eval | 0.1.0 | UNLICENSED | `node_modules/@bark/eval` |
 | `packages/evidence` | @bark/evidence | 0.1.0 | UNLICENSED | `node_modules/@bark/evidence` |
-| `packages/execution` | @bark/execution | 0.1.0 | MIT | `node_modules/@bark/execution` |
+| `packages/execution` | @bark/execution | 0.1.0 | UNLICENSED | `node_modules/@bark/execution` |
 | `packages/frontier` | @bark/frontier | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier` |
-| `packages/frontier-compliance` | @bark/frontier-compliance | 0.1.0 | MIT | `node_modules/@bark/frontier-compliance` |
-| `packages/frontier-curve` | @bark/frontier-curve | 0.1.0 | MIT | `node_modules/@bark/frontier-curve` |
-| `packages/frontier-e2e` | @bark/frontier-e2e | 0.1.0 | MIT | `node_modules/@bark/frontier-e2e` |
-| `packages/frontier-fees` | @bark/frontier-fees | 0.1.0 | MIT | `node_modules/@bark/frontier-fees` |
-| `packages/frontier-gates` | @bark/frontier-gates | 0.1.0 | MIT | `node_modules/@bark/frontier-gates` |
-| `packages/frontier-ledger` | @bark/frontier-ledger | 0.1.0 | MIT | `node_modules/@bark/frontier-ledger` |
-| `packages/frontier-liquidity` | @bark/frontier-liquidity | 0.1.0 | MIT | `node_modules/@bark/frontier-liquidity` |
-| `packages/frontier-localnet` | @bark/frontier-localnet | 0.1.0 | MIT | `node_modules/@bark/frontier-localnet` |
-| `packages/frontier-migration` | @bark/frontier-migration | 0.1.0 | MIT | `node_modules/@bark/frontier-migration` |
-| `packages/frontier-reconcile` | @bark/frontier-reconcile | 0.1.0 | MIT | `node_modules/@bark/frontier-reconcile` |
-| `packages/frontier-settlement` | @bark/frontier-settlement | 0.1.0 | MIT | `node_modules/@bark/frontier-settlement` |
-| `packages/frontier-solana` | @bark/frontier-solana | 0.1.0 | MIT | `node_modules/@bark/frontier-solana` |
-| `packages/frontier-wallet` | @bark/frontier-wallet | 0.1.0 | MIT | `node_modules/@bark/frontier-wallet` |
+| `packages/frontier-compliance` | @bark/frontier-compliance | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-compliance` |
+| `packages/frontier-curve` | @bark/frontier-curve | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-curve` |
+| `packages/frontier-e2e` | @bark/frontier-e2e | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-e2e` |
+| `packages/frontier-fees` | @bark/frontier-fees | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-fees` |
+| `packages/frontier-gates` | @bark/frontier-gates | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-gates` |
+| `packages/frontier-ledger` | @bark/frontier-ledger | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-ledger` |
+| `packages/frontier-liquidity` | @bark/frontier-liquidity | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-liquidity` |
+| `packages/frontier-localnet` | @bark/frontier-localnet | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-localnet` |
+| `packages/frontier-migration` | @bark/frontier-migration | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-migration` |
+| `packages/frontier-reconcile` | @bark/frontier-reconcile | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-reconcile` |
+| `packages/frontier-settlement` | @bark/frontier-settlement | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-settlement` |
+| `packages/frontier-solana` | @bark/frontier-solana | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-solana` |
+| `packages/frontier-wallet` | @bark/frontier-wallet | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-wallet` |
 | `packages/harness` | @bark/harness | 0.1.0 | UNLICENSED | `node_modules/@bark/harness` |
 | `packages/i18n` | @bark/i18n | 0.1.0 | UNLICENSED | `node_modules/@bark/i18n` |
 | `packages/indexer` | @bark/indexer | 0.1.0 | UNLICENSED | `node_modules/@bark/indexer` |
 | `packages/integration` | @bark/integration | 0.1.0 | UNLICENSED | `node_modules/@bark/integration` |
 | `packages/labels` | @bark/labels | 0.1.0 | UNLICENSED | `node_modules/@bark/labels` |
-| `packages/launch` | @bark/launch | 0.1.0 | MIT | `node_modules/@bark/launch` |
+| `packages/launch` | @bark/launch | 0.1.0 | UNLICENSED | `node_modules/@bark/launch` |
 | `packages/ledger` | @bark/ledger | 0.1.0 | UNLICENSED | `node_modules/@bark/ledger` |
 | `packages/lifecycle` | @bark/lifecycle | 0.1.0 | UNLICENSED | `node_modules/@bark/lifecycle` |
 | `packages/market` | @bark/market | 0.1.0 | UNLICENSED | `node_modules/@bark/market` |
@@ -71,24 +69,24 @@ identifier. The table shows each manifest's field as it stands. Third-party pack
 | `packages/pumpfun` | @bark/pumpfun | 0.1.0 | UNLICENSED | `node_modules/@bark/pumpfun` |
 | `packages/pumpswap` | @bark/pumpswap | 0.1.0 | UNLICENSED | `node_modules/@bark/pumpswap` |
 | `packages/quote` | @bark/quote | 0.1.0 | UNLICENSED | `node_modules/@bark/quote` |
-| `packages/rewards` | @bark/rewards | 0.1.0 | MIT | `node_modules/@bark/rewards` |
+| `packages/rewards` | @bark/rewards | 0.1.0 | UNLICENSED | `node_modules/@bark/rewards` |
 | `packages/rpc` | @bark/rpc | 0.1.0 | UNLICENSED | `node_modules/@bark/rpc` |
 | `packages/runner` | @bark/runner | 0.1.0 | UNLICENSED | `node_modules/@bark/runner` |
 | `packages/search` | @bark/search | 0.1.0 | UNLICENSED | `node_modules/@bark/search` |
 | `packages/series` | @bark/series | 0.1.0 | UNLICENSED | `node_modules/@bark/series` |
 | `packages/server` | @bark/server | 0.1.0 | UNLICENSED | `node_modules/@bark/server` |
-| `packages/simulate` | @bark/simulate | 0.1.0 | MIT | `node_modules/@bark/simulate` |
+| `packages/simulate` | @bark/simulate | 0.1.0 | UNLICENSED | `node_modules/@bark/simulate` |
 | `packages/solana` | @bark/solana | 0.1.0 | UNLICENSED | `node_modules/@bark/solana` |
 | `packages/stream` | @bark/stream | 0.1.0 | UNLICENSED | `node_modules/@bark/stream` |
 | `packages/support` | @bark/support | 0.1.0 | UNLICENSED | `node_modules/@bark/support` |
 | `packages/telemetry` | @bark/telemetry | 0.1.0 | UNLICENSED | `node_modules/@bark/telemetry` |
 | `packages/tokenpage` | @bark/tokenpage | 0.1.0 | UNLICENSED | `node_modules/@bark/tokenpage` |
-| `packages/txbuilder` | @bark/txbuilder | 0.1.0 | MIT | `node_modules/@bark/txbuilder` |
+| `packages/txbuilder` | @bark/txbuilder | 0.1.0 | UNLICENSED | `node_modules/@bark/txbuilder` |
 | `packages/venues` | @bark/venues | 0.1.0 | UNLICENSED | `node_modules/@bark/venues` |
-| `packages/wallet` | @bark/wallet | 0.1.0 | MIT | `node_modules/@bark/wallet` |
+| `packages/wallet` | @bark/wallet | 0.1.0 | UNLICENSED | `node_modules/@bark/wallet` |
 | `packages/wallet-tracking` | @bark/wallet-tracking | 0.1.0 | UNLICENSED | `node_modules/@bark/wallet-tracking` |
 | `packages/webhooks` | @bark/webhooks | 0.1.0 | UNLICENSED | `node_modules/@bark/webhooks` |
-| `apps/web` | @bark/web | 0.1.0 | MIT | `node_modules/@bark/web` |
+| `apps/web` | @bark/web | 0.1.0 | UNLICENSED | `node_modules/@bark/web` |
 | `node_modules/@types/node` | @types/node | 22.20.5 | MIT | `node_modules/@types/node` |
 | `node_modules/@types/react` | @types/react | 19.2.14 | MIT | `node_modules/@types/react` |
 | `node_modules/@types/react-dom` | @types/react-dom | 19.2.3 | MIT | `node_modules/@types/react-dom` |

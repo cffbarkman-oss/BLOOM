@@ -1,7 +1,8 @@
 {
   "name": "@bark/frontier-localnet",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Test-only loopback validator lifecycle and synthetic SPL fixtures.",
   "type": "module",
   "main": "./dist/src/index.js",
