@@ -1,0 +1,63 @@
+{
+  "V2_active": false,
+  "assignment_sha256": null,
+  "auth": {
+    "documentary_mapping_sha256": null,
+    "endpoint": "https://api.deepseek.com/responses",
+    "existing_api_billing_only": true,
+    "identity_before_fixture_effects": true,
+    "identity_calls": 1,
+    "native_sessions": 1,
+    "proposal_id": "PROMPTS-DS-CODEX-QUALIFICATION-20261106",
+    "standing_authorization_recorded": true
+  },
+  "base_commit": null,
+  "base_tree": null,
+  "context_pin_sha256": null,
+  "driver_plan": {
+    "current_task_boundary": {
+      "effective_profile_sha256": null,
+      "evidence_sha256": null,
+      "independently_accepted": false,
+      "runtime_sha256": null,
+      "worktree_root": null
+    },
+    "documentary_mapping_sha256": null,
+    "gate_nonce": null,
+    "gate_source_sha256": "18844b86a070e7a7bc546a1ff0e0e0bd48ac09008a6df19fb50d0dd6eccff105",
+    "initial_fixture_manifest_sha256": null,
+    "phase_one": null,
+    "protected_initial_sha256": null,
+    "source_plan_reviewed": false,
+    "source_review_sha256": null,
+    "task_export_sha256": null,
+    "test_command_sha256": null
+  },
+  "effective_profile_sha256": null,
+  "issue_url": null,
+  "model_alias": "deepseek-flash",
+  "model_intent": "DeepSeek-V4.1-Flash-1017",
+  "operation_id": null,
+  "ownership_epoch": null,
+  "phase": "phase_one",
+  "profile_sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+  "proposal_sha256": "ca0d1c78df182f633958a0abbabe32386f89ea238c18a60e3afa976350bb5078",
+  "provider": "deepseek",
+  "reasoning": "high",
+  "reservation_id": null,
+  "runtime_sha256": "58a91f6ea19bea477ae3a2ec48d619f0039afe75d3476260747e11d201fa7cea",
+  "schema": "BARK_DEEPSEEK_PILOT_BINDING_V1",
+  "scope": [
+    "qualification/deepseek-codex-roundtrip/notes.txt",
+    "qualification/deepseek-codex-roundtrip/payload.bin",
+    "qualification/deepseek-codex-roundtrip/tool.sh",
+    "qualification/deepseek-codex-roundtrip/obsolete.txt",
+    "qualification/deepseek-codex-roundtrip/test_fixture.py",
+    "qualification/deepseek-codex-roundtrip/SELF-REVIEW.txt"
+  ],
+  "specification_sha256": "ca0d1c78df182f633958a0abbabe32386f89ea238c18a60e3afa976350bb5078",
+  "status": "PREPARED_NOT_ADMITTED",
+  "task_id": null,
+  "worker": "WORKING 2",
+  "worktree_root": null
+}

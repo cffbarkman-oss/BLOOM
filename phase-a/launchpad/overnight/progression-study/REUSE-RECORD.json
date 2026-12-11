@@ -1,0 +1,42 @@
+{
+  "task": "N17",
+  "base": "9e1f6b156e1dbd4ab67fec4a9a15685d147b99bd",
+  "scope": "Read-only static synthetic supplied-evidence comparison and retained-status view; no award, ingestion, clock or financial action",
+  "authority": "Social consolidated approval supersedes historical pending proposal header; standalone sequencing places paper later",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "8647243fe9e1bf3dd588803fe7240e2534a5f32f557472b1cb0412b350ecb9a9"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-social-specification-2026-10-23/SOCIAL-SPECIFICATION.md",
+      "sha256": "7a4b5f9176b6bb60bbaa5163a6245a9834a3d62d03eaa8fb46ecf7d398669594"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-social-specification-2026-10-23/OPERATING-RULES.md",
+      "sha256": "f9efc6272c7647b8b26743057288a94e20407fd623f26436f63a86611baa8e56"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-achievement-thresholds-2026-10-23/PROPOSAL.md",
+      "sha256": "9e87bb39e9186d412e3219b829717dc8ef94aa05a2d37bd806f87b27a1166a3c"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+      "sha256": "546c3abd8ca60671341326d3d755715ac37472098244c5259cc62e4714abdebf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "5d43bbc72deea23324ea154468b9bc5b6f806f090aa4e68b90aba49fc6b2f6d2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/style.css",
+      "sha256": "76505bc78340be65faf2050fc7adbf40228219212ec6ce4a48cae4afe11e87fa"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    }
+  ],
+  "reuse": "Existing Node loopback server/CDP patterns and accepted Obsidian palette; no package or new artwork",
+  "sourceUse": "Original local wrapper, existing repository instructions and fixture patterns only"
+}

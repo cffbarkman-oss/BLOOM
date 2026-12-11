@@ -1,0 +1,10 @@
+{
+  "operation_id": "task-002-native-recovery-20261103-fresh-session",
+  "error_class": "ValueError",
+  "owned_pid": 44431,
+  "native_exit_code": 0,
+  "outcome": "RECONCILIATION_REQUIRED_NO_REPLAY",
+  "automatic_kill_or_restart": false,
+  "preserve_all_files": true,
+  "V2_active": false
+}

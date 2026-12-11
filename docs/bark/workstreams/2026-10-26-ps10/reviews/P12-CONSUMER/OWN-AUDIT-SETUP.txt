@@ -1,0 +1,1 @@
+Initial reviewer audit stopped before mutation: KeyError shots for final-device report. Device PNG is pinned in EVIDENCE.files; corrected audit uses optional per-report shot list and still verifies all40 manifest entries. This was an audit setup error, not a product failure.

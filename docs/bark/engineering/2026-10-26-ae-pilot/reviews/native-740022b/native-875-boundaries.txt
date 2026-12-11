@@ -1,0 +1,5 @@
+{"case":"held-inspect","status":"PASS","sdkConstructions":0,"stubStreamCalls":0,"state":"cancel_requested","effect":"pending","realModelOrNativeCalls":0}
+{"case":"sync-thread-cancel","status":"PASS","sdkConstructions":1,"stubStreamCalls":0,"state":"cancel_requested","effect":"pending","realModelOrNativeCalls":0}
+{"case":"held-sending","status":"PASS","sdkConstructions":1,"stubStreamCalls":0,"state":"cancel_requested","effect":"sending","realModelOrNativeCalls":0}
+{"case":"held-resume","status":"PASS","sdkConstructions":1,"stubStreamCalls":0,"state":"cancel_requested","effect":"sending","realModelOrNativeCalls":0}
+{"case":"ordinary-resume","status":"PASS","sdkConstructions":1,"stubStreamCalls":1,"state":"checks","effect":"acknowledged","realModelOrNativeCalls":0}

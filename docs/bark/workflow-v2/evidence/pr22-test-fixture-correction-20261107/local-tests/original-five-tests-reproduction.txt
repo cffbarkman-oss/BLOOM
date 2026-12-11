@@ -1,0 +1,38 @@
+test_correction_ready_identity_accepts_only_fixed_operation_and_helper (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_correction_ready_identity_accepts_only_fixed_operation_and_helper) ... ERROR
+test_executed_common_and_handoff_dependency_byte_drift_is_rejected (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_executed_common_and_handoff_dependency_byte_drift_is_rejected) ... ok
+test_live_original_process_and_source_drift_block_before_launch (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_live_original_process_and_source_drift_block_before_launch) ... ok
+test_readonly_positive_preserves_checkpoint_and_all_original_files (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_readonly_positive_preserves_checkpoint_and_all_original_files) ... ERROR
+test_stale_or_duplicate_stage_contract_drift_and_profile_expansion_block (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_stale_or_duplicate_stage_contract_drift_and_profile_expansion_block) ... ok
+
+======================================================================
+ERROR: test_correction_ready_identity_accepts_only_fixed_operation_and_helper (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_correction_ready_identity_accepts_only_fixed_operation_and_helper)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr22-publication-20261107/ci-fixture-repair/isolated-repository/tests/test_bark_checkpoint_continuation.py", line 72, in test_correction_ready_identity_accepts_only_fixed_operation_and_helper
+    self.assertEqual(c.r.ready_identity(ready,process,table,c.preflight()[2],b['nonce'],command,command,
+                                                            ^^^^^^^^^^^^^
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr22-publication-20261107/ci-fixture-repair/isolated-repository/scripts/bark_checkpoint_continuation.py", line 47, in preflight
+    r.require(task['status']=='Reserved' and task['manual_owner_dispatch']=='OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING' and
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr22-publication-20261107/ci-fixture-repair/isolated-repository/scripts/bark_native_recovery.py", line 43, in require
+    if not ok:raise ValueError(message)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: No current correction reservation
+
+======================================================================
+ERROR: test_readonly_positive_preserves_checkpoint_and_all_original_files (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_readonly_positive_preserves_checkpoint_and_all_original_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr22-publication-20261107/ci-fixture-repair/isolated-repository/tests/test_bark_checkpoint_continuation.py", line 78, in test_readonly_positive_preserves_checkpoint_and_all_original_files
+    self.assertEqual(c.preflight()[2]['id'],'002')
+                     ^^^^^^^^^^^^^
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr22-publication-20261107/ci-fixture-repair/isolated-repository/scripts/bark_checkpoint_continuation.py", line 47, in preflight
+    r.require(task['status']=='Reserved' and task['manual_owner_dispatch']=='OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING' and
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr22-publication-20261107/ci-fixture-repair/isolated-repository/scripts/bark_native_recovery.py", line 43, in require
+    if not ok:raise ValueError(message)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: No current correction reservation
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.151s
+
+FAILED (errors=2)

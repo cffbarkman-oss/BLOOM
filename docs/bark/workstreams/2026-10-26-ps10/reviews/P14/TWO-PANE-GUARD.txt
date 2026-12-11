@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "applied": [
+    "a"
+  ],
+  "newerAppliedAAndFutureHBothRetained": true,
+  "otherSixCompleteWorkingStatesRestored": true,
+  "mobileProfilesRetained": true,
+  "storageExact": true,
+  "dirty": true,
+  "scope": "Two programmatic child-control edits while parent busy; not trusted gestures or timing measurement."
+}

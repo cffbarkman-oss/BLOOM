@@ -1,0 +1,33 @@
+{
+  "verdict": "ACCEPT_EXACT_THREE_FILE_TEST_APPEND_AND_CI_PORTABILITY_CANDIDATE",
+  "source_manifest_sha256": "18d0e90e3ceb7fdf4184dfd224779205a222f9643c0a16e6ec2c8277f838e982",
+  "source_unchanged": true,
+  "original_merge_test_method_ASTs_identical": 33,
+  "existing_publisher_test_methods_unchanged": 39,
+  "existing_continuation_tests_unchanged": 30,
+  "existing_composed_baseline": 69,
+  "all_existing_publisher_AST_except_additive_load_tests_preserved": true,
+  "optional_missing_merge_summary_controls_weakened": false,
+  "fixtures_synthetic_only": true,
+  "actual_CAP_private_reads_added": false,
+  "preserved_observed_result_tests": [
+    69,
+    33,
+    102,
+    102
+  ],
+  "reviewer_tests_rerun": false,
+  "reviewer_candidate_modules_imported": false,
+  "reviewer_network_or_provider_calls": false,
+  "reviewer_keys_or_credentials_read": false,
+  "workflow_or_permissions_changed": false,
+  "Linux_or_GitHub_CI_executed_by_reviewer": false,
+  "OS_enforced_reviewer_isolation_claimed": false,
+  "findings": [],
+  "remaining_gates": [
+    "Actual exact-source GitHub/Linux CI",
+    "Required human review and separately authorized integration merge/postmerge",
+    "Existing real-key credential isolation and all broader Workflow V2 acceptance gates"
+  ],
+  "V2_active": false
+}

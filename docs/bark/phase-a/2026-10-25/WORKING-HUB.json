@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "kind": "local_reference_hub_not_self_contained_backup",
+  "repository": "cffbarkman-oss/BLOOM",
+  "authority": "Private Git repository; docs/bark/CURRENT-PLAN.json plus dated owner authorizations",
+  "reviewed_base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+  "active_repository": "/workspace/BARK-phase-a-2026-10-25",
+  "hub": "/workspace/BARK",
+  "references": {
+    "production-plan": "/workspace/bark-preflight-2026-10-25.iiT7ms/extracted/bark-production-implementation-strategy-2026-10-25",
+    "decision-history": "/workspace/bark-preflight-2026-10-25.iiT7ms/complete-history-receipt/decision-history-supplement",
+    "paused-scaffold": "/workspace/bark-preflight-2026-10-25.iiT7ms/complete-history-receipt/paused-mac-scaffold",
+    "restored-scaffold-reference": "/workspace/bark-preflight-2026-10-25.iiT7ms/complete-history-receipt/restored-mac-reference"
+  },
+  "original_workspace": {
+    "path": "/workspace/BLOOM",
+    "head": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+    "must_remain_unchanged": true
+  },
+  "mac_hub": {
+    "path": "/Users/charlesbarkman/Documents/Codex/BARK",
+    "status": "owner-reported snapshot; inaccessible from this environment; not independently verified",
+    "reported_review_base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+    "reported_git_blobs": 507,
+    "reported_source_evidence_files": 2518,
+    "latest_reported_snapshot": {
+      "commit": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "reported_checked_git_blobs": 680,
+      "source": "PROMPTS owner delegation; snapshot preserved locally according to sender",
+      "verification_by_WORKING": "Not remotely accessed or independently verified; no automatic sync claim"
+    }
+  },
+  "refresh_policy": "HUB-AND-CONTEXT.md",
+  "receipt": "HUB-VERIFICATION.json",
+  "continuation_owner_request": {
+    "path": "docs/bark/phase-a/2026-10-25/OWNER-REQUEST-CONTINUATION.txt",
+    "sha256": "5817b9a3cc6241d20f06c2e785312e5737bccdccd56c588e93da7a25ca9201eb",
+    "source": "Two explicit owner delegations received in this WORKING chat on2026-10-25; text preserved without delegation markup"
+  },
+  "comparison_viewer": "docs/bark/phase-a/2026-10-25/COMPARISON-VIEWER.html",
+  "owner_overlays": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/OWNER-STYLE-AND-ROUTING.md",
+      "sha256": "52a21d56a96211b77053ca914cc962921ab1b886bb5b9f87667b1e5404317235"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/OWNER-STYLE-CORRECTION.md",
+      "sha256": "a24e92644e6688439261da939aa1a525788caca5a42a3cc62307befa8fd6cb4f"
+    }
+  ],
+  "current_visual_state": "NightOrchard/ObsidianChampagne approved; correctedterminalUIcheckpoint abf0883 preserved; launchpadfirst",
+  "published_preview_checkpoint": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
+  "preview_state": "Historical colour comparison preserved; owner selected NightOrchard/ObsidianChampagne; no palette-choice blocker",
+  "current_owner_direction": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
+  "published_workspace_checkpoint": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+  "feature_order": [
+    "Launchpad initialSolana",
+    "Token marketplace: discovery, buying and selling",
+    "HomeofDeFiecosystem"
+  ],
+  "local_launchpad_status": "Finite core/UI, current-policy gate, migration arithmetic, holder-source comparison and supplied-receipt entitlement model independently accepted for exact scopes; actual holder/funding/settlement/deployment/cost qualification remains open",
+  "marketplace_context": "Token marketplace second; integratedrecovery/support Option2withinexistingpermissions; far-future research/tools store separate, priorformats/sellerchoices/provisional15/85planning only",
+  "current_policy_overlay": "docs/bark/amendments/2026-10-25-launchpad-first/EFFECTIVE-LAUNCHPAD-POLICY.json",
+  "compensation": "Complete consolidated Option2 provisional pilot received; explicitly allocated Bark operating funding direction, no funds/reserve/cap/payment or broader implementation authority",
+  "first_standalone_release_approval": "docs/bark/amendments/2026-10-25-launchpad-first/OWNER-RELEASE-BOUNDARIES-2026-10-26.md",
+  "provisional_configuration": "ConfigurationAprovider-awarenet-target/.68hypothesis; notold800mfixtureDBCacceptance",
+  "latest_qualification_checkpoint": "f511cabbcd23a0bfe2566342143f79adc12f42ef",
+  "consolidated_policy": "docs/bark/amendments/2026-10-25-launchpad-first/CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md",
+  "planning_only_packets": {
+    "next_stage": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-next-stage/WORKING-FEASIBILITY-RESPONSE.md",
+    "user_rehearsal": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/README.md",
+    "incident_tabletop": "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/README.md",
+    "all_execution_status": "NOT_ACTIVATED_NOT_RUN_NO_NEW_ENGINEERING_TASKS",
+    "staffing_brief": "docs/bark/phase-a/2026-10-25/staffing/2026-10-26/README.md",
+    "launch_communications": "docs/bark/phase-a/2026-10-25/launch-communications/2026-10-26/README.md",
+    "protection_settlement_qualification": "docs/bark/phase-a/2026-10-25/proposals/protection-settlement-2026-10-26/README.md",
+    "first_release_audit": "docs/bark/phase-a/2026-10-25/first-release-audit/2026-10-26/README.md"
+  },
+  "selected_qualification_direction": {
+    "source": "docs/bark/amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md",
+    "protection": "Option2",
+    "settlement": "Option3",
+    "fallback": "settlementOption2",
+    "qualification_or_stage_activated": false
+  },
+  "supplied_source_context": "docs/bark/phase-a/2026-10-25/source-context/2026-10-26/README.md",
+  "first_release_sequencing_approval": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+  "first_release_delivery_assessment": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md",
+  "founding_and_cohorts": "Live history from standalone release; paper qualification with separate account; cumulative15/30/60unique participants, no sessions authorized",
+  "bounded_mechanism_funding_response": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/RESPONSE.md",
+  "funding_coverage_received": {
+    "receipt": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/RECEIPT.json",
+    "operating_coverage": "Option2 hybrid approved direction only",
+    "reserve_selection": "not approved by similarly numbered coverage option",
+    "funding_total": null,
+    "engineering_queue": "exhausted, unchanged; no new qualification tests/tasks"
+  },
+  "new_offline_development_window": {
+    "authority": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/OWNER-AUTHORIZATION.md",
+    "register": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/TASK-REGISTER.json",
+    "status": "ACTIVE_NEW_SEPARATE_LOCAL_WINDOW",
+    "deadline_utc": "2026-10-26T11:43:19Z",
+    "old_Phase_A_register_unchanged": true,
+    "financial_qualification_or_new_spending": false
+  }
+}

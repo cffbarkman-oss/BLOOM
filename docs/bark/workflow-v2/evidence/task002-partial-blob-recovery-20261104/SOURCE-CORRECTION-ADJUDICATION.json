@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "finding": "PBR-001",
+  "description": "Hardcoded397reuses confused prior completed checks with distinct object and row actions; duplicate boundarySHA also occurs earlier and10unloggedrows share proven objects",
+  "frequency": 10,
+  "severity": 2,
+  "product": 20,
+  "mandatory_invariant": true,
+  "scope": "Reporting/accounting for fixed deterministic accepted payload, not measured production frequency",
+  "independent_report_sha256": "7a56afa0df9433bc8d498f1de3641733f995ddbb1b8193a242f4d3da7eff3721",
+  "original_inspected_source_sha256": "d3f46ce57b44a7620c65fda958f28088bf88d5a7763df9110ea361afad57a822",
+  "corrected_source_sha256": "8926c9ff432f06b5c8082524e17b5b9807f7115c022d06d1c914e2f95f25b4d2",
+  "change": "Prior397completedchecks remain provenance; actual historical row/cache/live reads/newPOSTs derive from observed actions. BoundarySHA removed fromhistoricalcache and verified liveonce beforetree; duplicatesreuse exactsame-invocationlive proof. State repinned? no: originaljournal/request/codepins unchanged; checked again afterownerprompt andafterauth.",
+  "verification": "57focusedtests PASS including duplicateboundarySHA/derivedcounter regression, no repeat knownPOST, wrongstate/code/missingextraorchangedjournals, no secrets/otherrepo/merge/review routes",
+  "status": "IMPLEMENTED_TESTED_AWAITING_FINAL_HIGH_SOURCE_REVIEW",
+  "future_gates_unchanged": true,
+  "V2_active": false
+}

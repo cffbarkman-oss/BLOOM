@@ -1,0 +1,564 @@
+{
+  "as_of": "2026-10-23",
+  "repo": {
+    "id": "1400582760",
+    "name": "BLOOM",
+    "owner": {
+      "login": "cffbarkman-oss",
+      "id": 312189392,
+      "type": "User",
+      "avatar_url": "https://avatars.githubusercontent.com/u/312189392?v=4",
+      "url": "https://api.github.com/users/cffbarkman-oss"
+    },
+    "repository_full_name": "cffbarkman-oss/BLOOM",
+    "permissions": {
+      "admin": true,
+      "maintain": true,
+      "pull": true,
+      "push": true,
+      "triage": true
+    },
+    "allow_auto_merge": false,
+    "allow_merge_commit": true,
+    "allow_rebase_merge": true,
+    "allow_squash_merge": true,
+    "allow_update_branch": false,
+    "clone_url": "https://github.com/cffbarkman-oss/BLOOM.git",
+    "size": 1575,
+    "default_branch": "main",
+    "git_commits_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits{/sha}",
+    "git_refs_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs{/sha}",
+    "git_url": "git://github.com/cffbarkman-oss/BLOOM.git",
+    "master_branch": null,
+    "visibility": "private",
+    "archived": false,
+    "is_code_search_indexed": null
+  },
+  "pull_requests": [
+    {
+      "number": 5,
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "base": "main",
+      "base_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+      "head": "docs/bloom-project-recovery-2026-10-19",
+      "head_sha": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "url": "https://github.com/cffbarkman-oss/BLOOM/pull/5"
+    },
+    {
+      "number": 6,
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "base": "docs/bloom-project-recovery-2026-10-19",
+      "base_sha": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "head": "docs/bloom-owner-direction-2026-10-19",
+      "head_sha": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "url": "https://github.com/cffbarkman-oss/BLOOM/pull/6"
+    }
+  ],
+  "branches": [
+    {
+      "name": "codex/static-workflow-checks",
+      "commit": {
+        "sha": "24f8a96146cd51db55b8adeef521e6419b5e48a0",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/commits/24f8a96146cd51db55b8adeef521e6419b5e48a0"
+      },
+      "protected": false
+    },
+    {
+      "name": "docs/bloom-owner-direction-2026-10-19",
+      "commit": {
+        "sha": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/commits/bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07"
+      },
+      "protected": false
+    },
+    {
+      "name": "docs/bloom-project-recovery-2026-10-19",
+      "commit": {
+        "sha": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/commits/0bb590d00f89e3e3a8db6b87b18c6898a38c9bea"
+      },
+      "protected": false
+    },
+    {
+      "name": "main",
+      "commit": {
+        "sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/commits/a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f"
+      },
+      "protected": true
+    },
+    {
+      "name": "migration/codex-handoff",
+      "commit": {
+        "sha": "e9f87e1c6dadd84e03c11362f0eeba7c2e640209",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/commits/e9f87e1c6dadd84e03c11362f0eeba7c2e640209"
+      },
+      "protected": false
+    }
+  ],
+  "selected_tree": {
+    "sha": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+    "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+    "tree": [
+      {
+        "path": ".github",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "99e1fed784ef7d0d5051850692b1542fe8b40615",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/99e1fed784ef7d0d5051850692b1542fe8b40615"
+      },
+      {
+        "path": ".github/workflows",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "3b655f1a8ed87118bebf34d44fd6108b29be68a6",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/3b655f1a8ed87118bebf34d44fd6108b29be68a6"
+      },
+      {
+        "path": ".github/workflows/quality.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "17f5c5d0398d9bb755345d462005d14226a21789",
+        "size": 426,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/17f5c5d0398d9bb755345d462005d14226a21789"
+      },
+      {
+        "path": ".gitignore",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "559a0589529c5bc20293c43bde2533af93b9be89",
+        "size": 63,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/559a0589529c5bc20293c43bde2533af93b9be89"
+      },
+      {
+        "path": "AGENTS.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e26d92a2839460be499753355e6a0e3f3f27198c",
+        "size": 4537,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/e26d92a2839460be499753355e6a0e3f3f27198c"
+      },
+      {
+        "path": "CLAUDE.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f9e2f9cd7401978c97738e2e12ba92e02015586d",
+        "size": 5204,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/f9e2f9cd7401978c97738e2e12ba92e02015586d"
+      },
+      {
+        "path": "docs",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "b530e0c947154fd6cd78c92331fec88b8110895f",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/b530e0c947154fd6cd78c92331fec88b8110895f"
+      },
+      {
+        "path": "docs/DECISIONS.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ba150357c895c4b8c4c46ed41225a9dbe65619bb",
+        "size": 37990,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/ba150357c895c4b8c4c46ed41225a9dbe65619bb"
+      },
+      {
+        "path": "docs/FOUNDATION.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9abab87f240c235a161c289e98b02635afcc77c1",
+        "size": 19070,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/9abab87f240c235a161c289e98b02635afcc77c1"
+      },
+      {
+        "path": "docs/MIGRATION_HANDOFF.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3e30b1907a2ea5ab970ed95298ba4a091e242ca7",
+        "size": 6586,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/3e30b1907a2ea5ab970ed95298ba4a091e242ca7"
+      },
+      {
+        "path": "docs/OWNER_DIRECTION_2026-10-19.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "61314b7cd2e674ad80f32fc6c13afb1251d44885",
+        "size": 10972,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/61314b7cd2e674ad80f32fc6c13afb1251d44885"
+      },
+      {
+        "path": "docs/PARALLEL_WORK.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9f8762def14782a049927908d18289e5d85338da",
+        "size": 6597,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/9f8762def14782a049927908d18289e5d85338da"
+      },
+      {
+        "path": "docs/TOKEN_PAGE_SPEC.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e8fdd9f54a9e104574e5c75d7691928f5b193bb3",
+        "size": 52004,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/e8fdd9f54a9e104574e5c75d7691928f5b193bb3"
+      },
+      {
+        "path": "docs/TOKEN_PAGE_WIREFRAME.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8b3aa5ef4caf0617c0605a4fa392d76b4cc47343",
+        "size": 55249,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/8b3aa5ef4caf0617c0605a4fa392d76b4cc47343"
+      },
+      {
+        "path": "docs/recovery",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "b1aef775044332c6c2930660f61f318f79d7d864",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/b1aef775044332c6c2930660f61f318f79d7d864"
+      },
+      {
+        "path": "docs/recovery/2026-10-19",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "f7cfb468d9b1269172f08d5b9d75de9ba290fb2d",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/f7cfb468d9b1269172f08d5b9d75de9ba290fb2d"
+      },
+      {
+        "path": "docs/recovery/2026-10-19/01_RECOVERY_REPORT.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ff349caa56fb74fe9ef86595db54a3206208937c",
+        "size": 20606,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/ff349caa56fb74fe9ef86595db54a3206208937c"
+      },
+      {
+        "path": "docs/recovery/2026-10-19/02_HISTORICAL_DECISION_REGISTER.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "056986cc719b2f477ac73da69caeab2569db4262",
+        "size": 25752,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/056986cc719b2f477ac73da69caeab2569db4262"
+      },
+      {
+        "path": "docs/recovery/2026-10-19/03_COMPLETE_PRODUCT_VISION.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "19cb7b6c458c1ac3fd06f6f7c0543fbbb6d04994",
+        "size": 49299,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/19cb7b6c458c1ac3fd06f6f7c0543fbbb6d04994"
+      },
+      {
+        "path": "docs/recovery/2026-10-19/04_COMPLETE_SCREEN_AND_UX_BLUEPRINT.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "848c382391690e71ccb0c934a80365a0a21273dc",
+        "size": 36244,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/848c382391690e71ccb0c934a80365a0a21273dc"
+      },
+      {
+        "path": "docs/recovery/2026-10-19/05_TECHNICAL_ARCHITECTURE.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "385ebd3abcf5cf4237d4783e7182c88fa01f9765",
+        "size": 27211,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/385ebd3abcf5cf4237d4783e7182c88fa01f9765"
+      },
+      {
+        "path": "docs/recovery/2026-10-19/06_BUSINESS_AND_COMPETITIVE_STRATEGY.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cba0e1d4d348c89e07bfdae6af4bad446873cb1c",
+        "size": 23100,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/cba0e1d4d348c89e07bfdae6af4bad446873cb1c"
+      },
+      {
+        "path": "docs/recovery/2026-10-19/07_PRODUCT_DECISIONS_FOR_OWNER.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0e02718d8d5d14c12db83f16475fe874a2bf579a",
+        "size": 35579,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/0e02718d8d5d14c12db83f16475fe874a2bf579a"
+      },
+      {
+        "path": "docs/recovery/2026-10-19/08_DEVELOPMENT_ROADMAP.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "893744ec0300baceba8af0dcc529e571d3393658",
+        "size": 25682,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/893744ec0300baceba8af0dcc529e571d3393658"
+      },
+      {
+        "path": "docs/recovery/2026-10-19/09_HISTORICAL_SOURCE_INDEX.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c5d6733ebd58e5c0bc16c5126f94fe761337cd41",
+        "size": 18536,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/c5d6733ebd58e5c0bc16c5126f94fe761337cd41"
+      },
+      {
+        "path": "docs/recovery/2026-10-19/10_EXECUTIVE_OVERVIEW.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "10a734225e906e4ecc6cb5064792e6676585d4dc",
+        "size": 10306,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/10a734225e906e4ecc6cb5064792e6676585d4dc"
+      },
+      {
+        "path": "docs/reviews",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "c1b094b25747ab00bff8cd25825da07a4868a2e6",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/c1b094b25747ab00bff8cd25825da07a4868a2e6"
+      },
+      {
+        "path": "docs/reviews/TAB5_VISUAL_REVIEW.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f6a9bec0d2081b60fcf3efed1d173c8c04570aa7",
+        "size": 11889,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/f6a9bec0d2081b60fcf3efed1d173c8c04570aa7"
+      },
+      {
+        "path": "docs/reviews/TAB6_INTERFACE_REVIEW.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9e0212421b99afe736840775e5e7cf0f96e7bd40",
+        "size": 20170,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/9e0212421b99afe736840775e5e7cf0f96e7bd40"
+      },
+      {
+        "path": "docs/visual-review",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "5ff9fd9330ecef3a38206c0132e776863ae2e721",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/5ff9fd9330ecef3a38206c0132e776863ae2e721"
+      },
+      {
+        "path": "docs/visual-review/VISUAL_CONCEPT.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9e67276c241ba9553ac002dfa6a13d488896b817",
+        "size": 18163,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/9e67276c241ba9553ac002dfa6a13d488896b817"
+      },
+      {
+        "path": "docs/visual-review/assistant-locked.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "de8dec66bbfcd66b9068fee6b69cbcba10bcdf12",
+        "size": 5619,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/de8dec66bbfcd66b9068fee6b69cbcba10bcdf12"
+      },
+      {
+        "path": "docs/visual-review/assistant-locked.png",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e33c211d5de482b2e124d048ee54254336e4def0",
+        "size": 81342,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/e33c211d5de482b2e124d048ee54254336e4def0"
+      },
+      {
+        "path": "docs/visual-review/assistant-panel-desktop.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cd523cfb3982d82cbf1594b69da153a2b843df93",
+        "size": 12007,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/cd523cfb3982d82cbf1594b69da153a2b843df93"
+      },
+      {
+        "path": "docs/visual-review/assistant-panel-desktop.png",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "08ea2c36120ecddecdf11f3328773bf40cf6b02a",
+        "size": 143872,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/08ea2c36120ecddecdf11f3328773bf40cf6b02a"
+      },
+      {
+        "path": "docs/visual-review/assistant-panel-mobile.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "27bffe1db4f5c6466f0c1e1263f23a58baa7b392",
+        "size": 6670,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/27bffe1db4f5c6466f0c1e1263f23a58baa7b392"
+      },
+      {
+        "path": "docs/visual-review/assistant-panel-mobile.png",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "eba5ec9701f53bb810cc5beeb32b6dfbb463b167",
+        "size": 73326,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/eba5ec9701f53bb810cc5beeb32b6dfbb463b167"
+      },
+      {
+        "path": "docs/visual-review/desktop-mockup.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9941f29bf72b19878e5d9bd0ee78c6f48837c696",
+        "size": 18771,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/9941f29bf72b19878e5d9bd0ee78c6f48837c696"
+      },
+      {
+        "path": "docs/visual-review/desktop-mockup.png",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c67af5a4d2ce2ef503eaa879ec366d296f1bb539",
+        "size": 374970,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/c67af5a4d2ce2ef503eaa879ec366d296f1bb539"
+      },
+      {
+        "path": "docs/visual-review/mobile-mockup.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8740c67648f2fe0527a356d90f6dcee8f8b98253",
+        "size": 17947,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/8740c67648f2fe0527a356d90f6dcee8f8b98253"
+      },
+      {
+        "path": "docs/visual-review/mobile-mockup.png",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "bd414d7e9840222dbba245cc3600d13056d325d5",
+        "size": 276078,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/bd414d7e9840222dbba245cc3600d13056d325d5"
+      },
+      {
+        "path": "docs/visual-review/sparse-coverage-example.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "87dabf91288d58f1cb5f62f1269a69ed2f16f9c2",
+        "size": 11542,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/87dabf91288d58f1cb5f62f1269a69ed2f16f9c2"
+      },
+      {
+        "path": "docs/visual-review/sparse-coverage-example.png",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d31da7d385b809787ce857573d557f1cce438a63",
+        "size": 213773,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/d31da7d385b809787ce857573d557f1cce438a63"
+      },
+      {
+        "path": "docs/visual-review/stale-conflicting-example.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "979748f4e48e4e51afd21fac585c3e3055639e80",
+        "size": 11997,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/979748f4e48e4e51afd21fac585c3e3055639e80"
+      },
+      {
+        "path": "docs/visual-review/stale-conflicting-example.png",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b23321b29fec362abeca2bd54cd45250c5504914",
+        "size": 241562,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/b23321b29fec362abeca2bd54cd45250c5504914"
+      },
+      {
+        "path": "scripts",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "ccf3114752dd69bfe21f18600403694306c10002",
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/ccf3114752dd69bfe21f18600403694306c10002"
+      },
+      {
+        "path": "scripts/check-static.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "73dc22977663bc9c830ddfb4b07586dd62e58a52",
+        "size": 1604,
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/blobs/73dc22977663bc9c830ddfb4b07586dd62e58a52"
+      }
+    ],
+    "truncated": false
+  },
+  "remote_instructions": {
+    "agents": {
+      "content": "# Bloom operating instructions for Codex\n\nRead `CLAUDE.md`, `docs/FOUNDATION.md`, `docs/DECISIONS.md` and `docs/MIGRATION_HANDOFF.md` before work. Preserve the existing product and safety rules in CLAUDE.md; references to Claude as implementer now apply to Codex. Charles remains the decision authority. The original file is retained as historical guidance, not discarded during migration.\n\n**Owner clarification \u2014 2026-10-19:** also read [current owner direction](docs/OWNER_DIRECTION_2026-10-19.md). Home of DeFi and Option B (Intelligence + Social Foundation) are confirmed strategy; implementation is not authorized. Bloom-owned community profiles/publishing/groups/chats/reputation/moderation are distinct from AstraSol-owned social intelligence. Community reputation, verified performance and paid subscription are separate. AI access/packaging is reopened; earlier free-summary/premium-only wording and locked mockups are historical, not current policy. Preserve the Assistant's research-only boundary and approved token-page behavior. Historical AstraSol maturity descriptions are not current readiness evidence. This bounded documentation authorization does not establish a fresh CONTROL waiting state; do not message other chats or change CONTROL.\n\n## Priority and isolation\n\nAstraSol is the absolute first priority. Bloom development is permitted only during a freshly confirmed genuine AstraSol waiting/data-collection period with no useful AstraSol work. An old waiting statement is insufficient. Obtain current priority state from CONTROL; do not inspect or modify the AstraSol repository, services or experiment to determine it. Pause Bloom when AstraSol becomes actionable, preserving current progress without expanding scope.\n\nThe approved repository/context preservation task is distinct from continuing Bloom feature work. This migration does not authorize scaffolding, live integrations, dependencies, deployment, an intelligence launch or autonomous ongoing work. FootballOS is outside the AstraSol/Bloom automation.\n\n## Product and decision boundaries\n\nBloom owns its human-facing UX, specifications and mock interfaces. Do not duplicate AstraSol-owned discovery, market, smart-wallet, social, risk/safety, historical/outcome, reasoning, temporal or regime intelligence. Future sharing requires stable validated capability, a real second consumer and explicit authorization; do not refactor AstraSol early for Bloom.\n\nKeep synthetic data visibly labeled. Missing evidence never implies safety. Keep fact, interpretation, risk and prediction distinct; cite available evidence and explain coverage/freshness limits. Attribution confidence is not a clean developer-history claim. Unavailable and unknown are distinct. Preserve the approved section order and risk-coverage semantics.\n\nMaterial product decisions go to Charles. Final brand/visual approval, grading methodology, premium pricing/packaging/access, immature engine ownership, source-match and developer-history methods, shared-intelligence timing, roadmap detail and launch criteria remain unresolved. Do not treat the static locked Assistant state as an approved pricing/access policy. Preserve the specified Assistant no-execution boundary.\n\nNo paid provisioning, deployment, custody, live trading, signing or access to seed phrases/private keys is authorized. Explain precise user decisions and provide copy-paste instructions when needed; use actual observed option numbers rather than inventing UI choices.\n\n## Coordination and review\n\nUse bounded tasks, one owner per edited file and isolated branches/workspaces for future implementation. CONTROL integrates; Charles reviews material product/architecture choices. Initially, merges require Charles's approval through CONTROL and deployment remains separate.\n\nThe delivered Tab 5 and Tab 6 review documents are historical artifacts: preserve them byte-for-byte. Their findings concern earlier revisions. `docs/DECISIONS.md` records subsequent reconciliation; the pending/not-opened status in `docs/PARALLEL_WORK.md` is stale, not an instruction to restart completed reviews.\n\nThis repository currently contains documentation and static HTML/PNG mockups, not an application. Do not invent build/test scripts or install an app framework during environment setup. Verify file integrity, document consistency and visual artifacts as appropriate. Review mock disclosures, unknown/unavailable states, coverage denominators, confidence language, evidence and interaction limitations as well as appearance.\n",
+      "encoding": "utf-8",
+      "sha": "e26d92a2839460be499753355e6a0e3f3f27198c",
+      "display_url": "https://github.com/cffbarkman-oss/BLOOM/blob/bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07/AGENTS.md",
+      "display_title": "AGENTS.md"
+    },
+    "claude": {
+      "content": "# CLAUDE.md \u2014 Bloom Operating Rules\n\nThese rules are durable. They govern every session working in this repository. If a request conflicts with a rule below, stop and surface the conflict rather than resolving it silently.\n\n**Dated owner clarification \u2014 2026-10-19:** [OWNER_DIRECTION_2026-10-19.md](docs/OWNER_DIRECTION_2026-10-19.md) supersedes only the product/access statements it identifies. The destination is Home of DeFi, beginning with Solana memecoins; Option B considers account/trader-identity/social foundations early without requiring a full social network for the first useful launch. Bloom's own community is distinct from AstraSol-owned social intelligence. AI access/packaging is unresolved; older premium/free descriptions and images are historical. The Assistant remains research-only. The AstraSol maturity statement in \u00a74 is dated context, not current readiness. All priority, isolation, non-duplication, evidence and no-execution rules remain. This documentation task grants no feature authority or fresh CONTROL waiting state.\n\n## 1. Priority and attention\n\nAstraSol is the user's #1 priority, always. Bloom work is permitted only during genuine AstraSol waiting or data-collection periods when there is no useful AstraSol work available. If the user reports actionable AstraSol work, stop Bloom work immediately and leave a brief checkpoint describing exactly where things were left. Never assume standing permission for unattended, ongoing Bloom work \u2014 each extended session should be initiated deliberately.\n\n## 2. Repository isolation from AstraSol\n\nDo not inspect, read, modify, import from, or refactor the AstraSol repository or any of its files. Do not interact with AstraSol's running processes, terminal tabs, or sessions. All Bloom files live exclusively in this folder (`~/Documents/Codex/BLOOM`). Treat the AstraSol codebase as opaque and off-limits, even for \"just checking\" or reference purposes.\n\n## 3. No duplication of AstraSol-owned intelligence\n\nThe following domains are AstraSol-owned and must not be independently re-implemented inside Bloom:\n\n- Discovery\n- Market data\n- Smart wallet intelligence\n- Social intelligence\n- Risk / safety intelligence\n- Historical / outcome data\n- AI / reasoning intelligence\n- Temporal intelligence\n- Market-regime intelligence\n\nBloom may consume these later via a shared **Astra Intelligence** layer, but only once they are stable within AstraSol, actually needed by both consumers, and explicitly authorized by the user. Never copy-paste parallel implementations of these domains \"just for Bloom\" \u2014 if Bloom needs the capability now, mock it and label the mock, rather than building a shadow version.\n\n## 4. Respect AstraSol's validation gate\n\nAstraSol is currently in V3.0 prospective measurement / correctness validation. V3.1 is gated on AstraSol's own data-quality results. This status is context for Bloom's planning (e.g., don't assume AstraSol capabilities are further along than they are) \u2014 it is not permission to work on AstraSol, and it does not change any rule above. Do not treat substantial AstraSol infrastructure as if it were already prospectively validated intelligence just because the infrastructure exists.\n\n## 5. What Bloom is\n\nBloom is the human-facing \"Home of Memecoins.\" Its eventual vision spans: discovery, market data, wallet intelligence, developer reputation, bundle/insider analysis, social context, AI research, risk, execution, portfolio, marketplace, and launchpad. AstraSol remains the autonomous trading consumer of whatever intelligence eventually becomes shared. Bloom and AstraSol are sibling products, not a shared codebase.\n\n## 6. Build order and honesty about data state\n\nStart with a focused Solana token intelligence experience. Launchpad functionality comes much later. Where real intelligence is unavailable, use clearly labeled mocks and interfaces \u2014 never silently substitute a mock for a live result. Two specific failure modes are forbidden:\n\n- Missing evidence must never render as a clean/safe result. Absence of data is a distinct UI state from \"checked and safe.\"\n- Mock data must never appear indistinguishable from live data. Every mock must be visibly labeled as such in any UI or output.\n\n## 7. Decision authority\n\nChatGPT Work controls product direction, architecture, and review for Bloom. Claude Code's role is to implement approved, bounded tasks. Stop and ask when a material product decision is required, and state the exact decision needed in plain terms. Routine documentation work and locally-scoped implementation choices within an already-approved task do not require repeated confirmation.\n\n## 8. Hard constraints \u2014 no exceptions\n\n- No paid services, subscriptions, or provisioning of paid infrastructure.\n- No deployment.\n- No custody of funds.\n- No live trading.\n- No wallet signing.\n- No access to seed phrases or private keys, under any circumstance.\n- Do not change global Claude settings or broaden permissions beyond what the current task requires.\n- Do not install dependencies or scaffold the application during foundation/documentation work. Dependency installation and scaffolding require an explicit, separate approved task.\n",
+      "encoding": "utf-8",
+      "sha": "f9e2f9cd7401978c97738e2e12ba92e02015586d",
+      "display_url": "https://github.com/cffbarkman-oss/BLOOM/blob/bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07/CLAUDE.md",
+      "display_title": "CLAUDE.md"
+    }
+  },
+  "working_thread": {
+    "id": "01a15396-0e3e-73da-aa5e-4201a6ed605d",
+    "title": "Bloom - WORKING",
+    "host": "durable",
+    "status_observed": "idle",
+    "latest_user_instruction": "Preserve work, keep PRs 5/6 unmerged drafts and hold implementation. Wait for explicitly relayed decisions.",
+    "current_cloud_worktree_inspected": false
+  },
+  "environment": {
+    "os": "macOS 26.3.1",
+    "arch": "arm64",
+    "ram_bytes": 8589934592,
+    "available_disk_gib_approx": 74,
+    "node": "24.18.1",
+    "npm": "11.16.0",
+    "git": "2.50.1",
+    "xcode_active_path": "/Library/Developer/CommandLineTools",
+    "xcodebuild_usable": false,
+    "simctl_available": false,
+    "standard_xcode_app_present": false,
+    "android_studio_standard_path_present": false,
+    "android_sdk_standard_path_present": false,
+    "java_runtime_available": false,
+    "postgres_on_path": false,
+    "docker_or_podman_on_path": false,
+    "pnpm_shim_present": true,
+    "pnpm_version_probe": "timed out after 10 seconds; not validated",
+    "git_transport": "Read-only ls-remote failed HTTP 403; connector access works but local Git authentication is not ready.",
+    "cocoapods_on_path": false,
+    "homebrew_on_path": false,
+    "ruby_on_path": true
+  },
+  "package_metadata": {
+    "next": "16.4.2",
+    "expo": "58.0.17",
+    "expo_recommended_react": "19.3.0",
+    "expo_recommended_react_native": "0.88.0",
+    "expo_recommended_web": "~0.21.4",
+    "expo_dev_client": "~58.0.14",
+    "expo_router": "~58.0.25",
+    "typescript_latest_observed": "7.0.2",
+    "pnpm_latest_observed": "12.15.0",
+    "note": "metadata compatibility only; no install/build/lockfile or security validation. Use SDK-matched React rather than unrelated latest patch."
+  },
+  "comparisons": [
+    {
+      "from": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+      "status": "ahead",
+      "ahead_by": 2,
+      "behind_by": 0,
+      "total_commits": 2,
+      "isError": false
+    },
+    {
+      "from": "24f8a96146cd51db55b8adeef521e6419b5e48a0",
+      "status": "ahead",
+      "ahead_by": 3,
+      "behind_by": 0,
+      "total_commits": 3,
+      "isError": false
+    },
+    {
+      "from": "e9f87e1c6dadd84e03c11362f0eeba7c2e640209",
+      "status": "ahead",
+      "ahead_by": 6,
+      "behind_by": 0,
+      "total_commits": 6,
+      "isError": false
+    }
+  ]
+}

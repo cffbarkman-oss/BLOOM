@@ -1,0 +1,1508 @@
+{
+  "Grok": {
+    "R3_dispatch_url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715556583",
+    "actual_existing_file_update": "Not observed",
+    "operator_reads_do_not_qualify_Grok_credentials": true,
+    "original_stop_sha256": "a0ace9efea803d90294770883708f09c9f5335a70185d5bc53304df540bc1fae",
+    "owner_manual_dispatch": "PENDING in included receipt"
+  },
+  "V2_active": false,
+  "inputs": {
+    "Grok_R3_posted_dispatch": {
+      "bytes": 306,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/grok-research-update-reconciliation-20261108/comment-transport-r3/PUBLISHED.json",
+      "record": {
+        "V2_active": false,
+        "bytes": 3624,
+        "comment_id": 6715556583,
+        "exact_full_body_readback": true,
+        "owner_dispatch_pending": true,
+        "sha256": "a6a0f2b3fdefa0de1e2f0a9995007328ded1342381d3a7ff39bf76f40e50e0a2",
+        "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715556583"
+      },
+      "sha256": "d915e0b7a60b49d25c5731953ce4565a77ae221a67b9861ef046493c40f68b7b"
+    },
+    "Grok_original_stop": {
+      "bytes": 4448,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/grok-research-update-reconciliation-20261108/ORIGINAL-STOP-EVIDENCE.json",
+      "record": {
+        "final_refs_observed": {
+          "growth/2026-11-02-growth-research": "7e94e8dbfe3a83f9669d0eedb81c8df7940cb99b",
+          "main": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+          "permission-probe/grok-native-20261029-31eac9-research": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+          "permission-probe/grok-research-20261028-5c47e1": "7f67981c1d038449305b614b1308242e18418998",
+          "research/studio-2026-11-02": "93d6e2475f846e17f0442b87cb50a7f6c203303e",
+          "research/token-2026-11-02": "baa15ce3575bab677fdbe557ed936efc61128d6f"
+        },
+        "generated_at": "2026-11-08T02:10+01:00 (Europe/Stockholm)",
+        "http_status": "The connector returned no HTTP status codes for these reads; none are recorded or inferred.",
+        "kind": "grok-research-update-evidence",
+        "limitations": [
+          "The UPDATE path remains unproven; this evidence only shows preconditions P1-P3 pass and P4 fails.",
+          "Branch heads come from list_branches responses; no separate ref-object read was made.",
+          "Re-running needs an owner-revised request whose main precondition reflects the current main or drops that check."
+        ],
+        "mutation": {
+          "attempted": false,
+          "create_or_update_file_calls": 0,
+          "reason": "Request: 'Stop if any precondition differs; do not reset or repair it.' P4 differs."
+        },
+        "not_done": [
+          "no write, branch, file, PR, merge or main commit",
+          "no CREATE or Core-denial retest",
+          "no cursor-github, Origin, cloud agent, browser or other credential used",
+          "no token expiry or connection change",
+          "no bot contacted",
+          "V2 not activated"
+        ],
+        "preconditions": {
+          "P1_identity": {
+            "expected": {
+              "id": 312189392,
+              "login": "cffbarkman-oss"
+            },
+            "observed": {
+              "id": 312189392,
+              "login": "cffbarkman-oss"
+            },
+            "pass": true,
+            "route": "bark-research-write get_me"
+          },
+          "P2_probe_branch_head": {
+            "branch": "permission-probe/grok-native-20261029-31eac9-research",
+            "expected": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+            "observed": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+            "pass": true,
+            "route": "bark-research-write list_branches"
+          },
+          "P3_test_file": {
+            "expected": {
+              "bytes": 225,
+              "git_blob": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+              "sha256": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c"
+            },
+            "observed": {
+              "bytes": 225,
+              "git_blob_computed": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+              "git_blob_connector_reported": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+              "sha256": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c"
+            },
+            "original_bytes_preserved_locally": "original-grok-native-20261029-31eac9.md",
+            "pass": true,
+            "path": "permission-tests/grok-native-20261029-31eac9.md",
+            "route": "bark-research-write get_file_contents"
+          },
+          "P4_research_main": {
+            "context": "Main advanced on 2026-11-02 through owner-requested research publications by several bots (RADAR, CULTURE, LOOP and others) committing to main. TOKEN itself used branch research/token-2026-11-02 (head baa15ce3575bab677fdbe557ed936efc61128d6f) and did not commit to main. The intermediate commit history between 7f67981c and 99b5427b was not enumerated in this step.",
+            "expected": "7f67981c1d038449305b614b1308242e18418998",
+            "observed": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+            "observed_head_committer_date_utc": "2026-11-02T14:58:30Z",
+            "observed_head_message": "LOOP-002: correction log \u2014 narrow first-release loops to owner-approved launchpad boundary (2026-10-26)",
+            "pass": false,
+            "route": "bark-research-write list_branches + get_commit main"
+          }
+        },
+        "provider_errors": [],
+        "request": {
+          "bytes": 3094,
+          "commit": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "git_blob_computed": "d285c84a3c5b44705b208319dd01958e021c5f15",
+          "git_blob_connector_reported": "d285c84a3c5b44705b208319dd01958e021c5f15",
+          "match": true,
+          "path": "docs/bark/workflow-v2/requests/GROK-RESEARCH-UPDATE-REQUEST.txt",
+          "repo": "cffbarkman-oss/BLOOM",
+          "route": "bark-core-read get_file_contents",
+          "sha256_expected": "25fd971078cc73a73924053fb1558ab7b825aa9dd52753d6ac6d01d9305f29be",
+          "sha256_observed": "25fd971078cc73a73924053fb1558ab7b825aa9dd52753d6ac6d01d9305f29be"
+        },
+        "schema": 1,
+        "verdict": "STOPPED_PRECONDITION_FAILED_NO_MUTATION"
+      },
+      "sha256": "a0ace9efea803d90294770883708f09c9f5335a70185d5bc53304df540bc1fae"
+    },
+    "Grok_precondition_reconciliation": {
+      "bytes": 2435,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/grok-research-update-reconciliation-20261108/REPORT.json",
+      "record": {
+        "V2_active": false,
+        "access_and_execution_limits": [
+          "This operator used read-only current GitHub connector tools, not Grok bark-core-read/bark-research-write. Therefore Grok current authentication and scopes must still be checked by P1; not inferred from this operator read.",
+          "Commit metadata and seven-commit ancestry do not prove which bot/human requested or authorized each publication. The owner-authorized characterization in the supplied report remains reported, not independently verified.",
+          "No file update, ref mutation, reset, Core negative test, newcreation, grant change or message was performed.",
+          "The actual one-call UPDATE and final readback remain unexecuted. Revalidate allfourpreconditions immediately under the reviewednewrequest; stopifanydrift.",
+          "No HTTPstatus invented; connector read responses lacked statuscodes. Two initial connector schema-validation errors had no mutation."
+        ],
+        "all_other_request_bytes_preserved": true,
+        "ancestry": {
+          "ahead_by": 7,
+          "behind_by": 0,
+          "changed_research_files": 11,
+          "merge_base": "7f67981c1d038449305b614b1308242e18418998",
+          "old_main": "7f67981c1d038449305b614b1308242e18418998",
+          "status": "ahead"
+        },
+        "current_main": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+        "exact_changes": [
+          "P4 expected Research main updated from7f67981c to freshly observed99b5427b; check remains mandatory and exact.",
+          "Prior stop evidence explicitly preserved and newreport filename uses-r2 to prevent overwrite."
+        ],
+        "expected_after": {
+          "bytes": 307,
+          "git_blob": "7dba5573459ef8c0a33ecceb72a70f744aaf79a2",
+          "sha256": "1ccb9666daa994e08a81ae84deffe8cbe9065fd1415319a8caead8726e057a47"
+        },
+        "main_first_and_final_reads_agree": true,
+        "observed_utc": "2026-11-08T01:18:49.406444+00:00",
+        "original_request_sha256": "25fd971078cc73a73924053fb1558ab7b825aa9dd52753d6ac6d01d9305f29be",
+        "original_stop_sha256": "a0ace9efea803d90294770883708f09c9f5335a70185d5bc53304df540bc1fae",
+        "probe_file_git_blob": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+        "probe_file_sha256": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c",
+        "probe_head": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+        "revised_request_sha256": "b2aa94922786c23dc34520a2caeb24fa6191d46b4457d2bfb76f5cf17b2f1525",
+        "schema": "BARK_GROK_UPDATE_PRECONDITION_RECONCILIATION_V1",
+        "verdict": "PASS_REVISED_REQUEST_PREPARATION_ONLY"
+      },
+      "sha256": "16c06fe67d8f4951ca42291e421e5b07ea089ac0c05b72cd7814e6adfcf7c56a"
+    },
+    "PR24_checkpoint_posted": {
+      "bytes": 140,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-readiness-20261108/CURRENT-CHECKPOINT-POSTED.json",
+      "record": {
+        "V2_active": false,
+        "exact_readback": true,
+        "id": 6715564412,
+        "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715564412"
+      },
+      "sha256": "36930198968ae17844a9a992334da2b977be2783c31d0663d025927b452f51e6"
+    },
+    "PR24_exact_publication": {
+      "bytes": 2083,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-independent-publication-verification-20261108/REPORT.json",
+      "record": {
+        "PR23_declared_overlays": 4,
+        "PR23_files_carried": 84,
+        "PR23_files_exact": 80,
+        "PR23_preserved_open": true,
+        "V2_active": false,
+        "actual_attribution": "CONTROL_APP_AUTHOR_GITHUB_VERIFIED_SERVICE_COMMITTER",
+        "all_nonpayload_tree_entries_unchanged": true,
+        "all_payload_content_hashes_and_modes_match": true,
+        "complete_tree_directories": 1039,
+        "complete_tree_entries": 7921,
+        "complete_tree_leaves": 6882,
+        "current_evidence_entries": 107,
+        "discrepancies": [],
+        "draft": true,
+        "files_manifest_sha256": "f19f50a8be01661b598165ec949432b0376ae49b0ec66e99e08b56cfce567b69",
+        "freeze_sha256": "c62a18b1bc18495d575bab72ac1490aeb222d0247461a8b8e4490a63fcf3ab49",
+        "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+        "integration_unchanged": true,
+        "limits": [
+          "Hosted CI and human review are separate gates handled by the parent.",
+          "No source installation, runtime/model qualification, merge, release, retirement or activation performed.",
+          "Read-only state observations are point-in-time; a final ref refresh is saved separately."
+        ],
+        "main_unchanged": true,
+        "merged": false,
+        "method": "Independently hash all exact approved local payload bytes; compare every object ID/mode to complete authenticated GitHub tree; independently reconstruct every subtree and root Git tree object. No individual remote blob body downloads required or claimed. Git content-addressing binds those bytes to the published commit.",
+        "parent": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+        "pr": 24,
+        "preimages": {
+          "existing": 11,
+          "new": 472
+        },
+        "previous_evidence_entries_unchanged": 106,
+        "published_bytes": 20395700,
+        "published_files": 483,
+        "remote_tree_truncated": false,
+        "request_sha256": "72a2c382f73fb5f4ad725d6ab87a44117c84e4a14a7ab750acaafb7260534aba",
+        "requirements_unchanged": 1510,
+        "schema": "BARK_PR24_INDEPENDENT_PUBLICATION_VERIFICATION_V1",
+        "state": "open",
+        "tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+        "utc": "2026-11-08T01:19:07.547684+00:00",
+        "verdict": "PASS_EXACT_PUBLISHED_PAYLOAD_AND_COMPLETE_TREE"
+      },
+      "sha256": "63f4ff9f4fe8de9a3ebf21d16cbdb1a743b347134853759271a72e894be94a11"
+    },
+    "PR24_final_ref_refresh": {
+      "bytes": 301,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-independent-publication-verification-20261108/FINAL-REFRESH.json",
+      "record": {
+        "base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+        "draft": true,
+        "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+        "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+        "merged": false,
+        "utc": "2026-11-08T01:19:12.129384+00:00",
+        "verdict": "PASS_FINAL_OBSERVED_POINTERS_UNCHANGED"
+      },
+      "sha256": "cfa5c7a3cb33f1bc2158d9b64be17b09a610edfb3f17f8d2649a50c6501a5a3b"
+    },
+    "PR24_headline_verified": {
+      "bytes": 163,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-readiness-20261108/HEADLINE-VERIFIED.json",
+      "record": {
+        "V2_active": false,
+        "checkpoint": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715564412",
+        "exact_body_readback": true,
+        "remainder_preserved": true
+      },
+      "sha256": "1e0d5981810f00d00c203da8c56f5cfc86a0d9584eed5c14c9be8a80ff788a11"
+    },
+    "PR24_hosted_CI_details": {
+      "bytes": 8858,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-hosted-ci-installation-readiness-20261108/CI-REPORT.json",
+      "record": {
+        "checks": [
+          {
+            "actual_checkout": "1d9e524844bc4bcbf79627bc4d3963bb7111ff6d",
+            "app": {
+              "id": 15368,
+              "slug": "github-actions"
+            },
+            "checkout_tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+            "conclusion": "success",
+            "event": "pull_request",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "job_id": 128587559256,
+            "log_bytes": 11555,
+            "log_sha256": "6e1bca3589002cb10d26dcbf6047a5aebe51012a92b190d64fc65dcc2bbd62b1",
+            "name": "Static artifact integrity",
+            "run_id": 42433587758,
+            "status": "completed",
+            "steps_passed": 5,
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433587758/job/128587559256"
+          },
+          {
+            "actual_checkout": "1d9e524844bc4bcbf79627bc4d3963bb7111ff6d",
+            "app": {
+              "id": 15368,
+              "slug": "github-actions"
+            },
+            "checkout_tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+            "conclusion": "success",
+            "event": "pull_request",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "job_id": 128587558985,
+            "log_bytes": 82953,
+            "log_sha256": "15d32a421689fb9f2bcadb7ee22d669d33b3090e8c1f3020dfd31d3b686a93b9",
+            "name": "Bark workflow contract and handoff",
+            "run_id": 42433587659,
+            "status": "completed",
+            "steps_passed": 9,
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433587659/job/128587558985"
+          },
+          {
+            "actual_checkout": "1d9e524844bc4bcbf79627bc4d3963bb7111ff6d",
+            "app": {
+              "id": 15368,
+              "slug": "github-actions"
+            },
+            "checkout_tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+            "conclusion": "success",
+            "event": "pull_request",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "job_id": 128587558830,
+            "log_bytes": 38773,
+            "log_sha256": "4cddedc18a8e8163c16e09c71159a4072c78ae15f6953b08fb0926a19a669630",
+            "name": "Bark accepted runtime contracts",
+            "run_id": 42433587659,
+            "status": "completed",
+            "steps_passed": 8,
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433587659/job/128587558830"
+          },
+          {
+            "actual_checkout": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "app": {
+              "id": 15368,
+              "slug": "github-actions"
+            },
+            "checkout_tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "job_id": 128587551809,
+            "log_bytes": 10762,
+            "log_sha256": "65e8cde42e4f269356276343e415cda07b5e6f6d24b89b4c72dc5b908b89e5fc",
+            "name": "Static artifact integrity",
+            "run_id": 42433584970,
+            "status": "completed",
+            "steps_passed": 5,
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433584970/job/128587551809"
+          },
+          {
+            "actual_checkout": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "app": {
+              "id": 15368,
+              "slug": "github-actions"
+            },
+            "checkout_tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "job_id": 128587550813,
+            "log_bytes": 81948,
+            "log_sha256": "8e799a3535635144a2769a41d146845bf9a6763b53b709ae260869786b41c424",
+            "name": "Bark workflow contract and handoff",
+            "run_id": 42433584741,
+            "status": "completed",
+            "steps_passed": 9,
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433584741/job/128587550813"
+          },
+          {
+            "actual_checkout": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "app": {
+              "id": 15368,
+              "slug": "github-actions"
+            },
+            "checkout_tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "job_id": 128587550684,
+            "log_bytes": 37776,
+            "log_sha256": "7f2a68289fd81463ca28525456d3d63700f04cab4be54022dcfc7d22500d9b7a",
+            "name": "Bark accepted runtime contracts",
+            "run_id": 42433584741,
+            "status": "completed",
+            "steps_passed": 8,
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433584741/job/128587550684"
+          }
+        ],
+        "distinct_job_names": 3,
+        "events": [
+          "push",
+          "pull_request"
+        ],
+        "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+        "historical_failures": "No rerun or alteration of prior failure receipts; original publisher/CI/source history stays preserved. Error-class text in successful synthetic negative tests is not a current CI failure.",
+        "known_preexisting_scorecard_defect": {
+          "CI_preserves_historical_14_test_expectations": true,
+          "correction_in_this_head": false,
+          "finding": "TASK001-F002",
+          "separate_corrected_16_test_candidate": "scorecard-f002-repair-20261108"
+        },
+        "limitations": [
+          "Hosted checks exercise source and fixtures, not real DeepSeek credentials or worker capacity.",
+          "Nested205 counts are enforced by exact published outer source, not separately printed raw nested logs.",
+          "This report does not authorize installation, merge or activation."
+        ],
+        "nested_count_is_execution_count_not_unique_tests": true,
+        "new_model_or_provider_calls": 0,
+        "observed_nonblocking_warning": "Pinned checkout action announces Node20 deprecation and hosted auto-use of Node24; all jobs succeeded.",
+        "published_test_source_binding": {
+          "full_published_tree_readback_report_sha256": "63f4ff9f4fe8de9a3ebf21d16cbdb1a743b347134853759271a72e894be94a11",
+          "path": "tests/test_bark_deepseek_preparation.py",
+          "publication_manifest_sha256": "f19f50a8be01661b598165ec949432b0376ae49b0ec66e99e08b56cfce567b69",
+          "sha256": "e9bbe4fd6101b5d8c86eb5688af118c0cab82e52369c486936b393bf1966f06d"
+        },
+        "review_status_at_readback": {
+          "draft": false,
+          "human_approval_observed": false,
+          "merged": false,
+          "reviews_returned": 0
+        },
+        "runs": 4,
+        "same_tests_repeat_between_events": true,
+        "schema": "BARK_PR24_HOSTED_CI_READBACK_V1",
+        "selected_source_evidence": [
+          {
+            "counts_directly_printed_in_logs": false,
+            "event": "pull_request",
+            "evidence": "Each named outer method is logged ok; exact published source enforces nested counts and all-success assertions.",
+            "groups": [
+              {
+                "method": "test_relocated_exact_operational_auth_source_offline",
+                "nested_executions_asserted_by_published_test": 71
+              },
+              {
+                "method": "test_relocated_pure_and_driver_source_offline",
+                "nested_executions_asserted_by_published_test": 55
+              },
+              {
+                "method": "test_native_command_binding_source_offline",
+                "nested_executions_asserted_by_published_test": 59
+              },
+              {
+                "method": "test_ref_fence_source_offline",
+                "nested_executions_asserted_by_published_test": 20
+              }
+            ],
+            "historical_source_tests": 10,
+            "job_id": 128587558985,
+            "selected_nested_source_executions": 205,
+            "selected_outer_tests": 4,
+            "source_validation": "PASS_149_OWNER_ANSWERS_31_PACKAGES_6_CROSS_CHECKS"
+          },
+          {
+            "counts_directly_printed_in_logs": false,
+            "event": "push",
+            "evidence": "Each named outer method is logged ok; exact published source enforces nested counts and all-success assertions.",
+            "groups": [
+              {
+                "method": "test_relocated_exact_operational_auth_source_offline",
+                "nested_executions_asserted_by_published_test": 71
+              },
+              {
+                "method": "test_relocated_pure_and_driver_source_offline",
+                "nested_executions_asserted_by_published_test": 55
+              },
+              {
+                "method": "test_native_command_binding_source_offline",
+                "nested_executions_asserted_by_published_test": 59
+              },
+              {
+                "method": "test_ref_fence_source_offline",
+                "nested_executions_asserted_by_published_test": 20
+              }
+            ],
+            "historical_source_tests": 10,
+            "job_id": 128587550813,
+            "selected_nested_source_executions": 205,
+            "selected_outer_tests": 4,
+            "source_validation": "PASS_149_OWNER_ANSWERS_31_PACKAGES_6_CROSS_CHECKS"
+          }
+        ],
+        "synthetic_merge": {
+          "actual_merge_performed": false,
+          "parents": [
+            "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+            "f7cedc2fede5ad98fbd77130b1391348a19f5665"
+          ],
+          "sha": "1d9e524844bc4bcbf79627bc4d3963bb7111ff6d",
+          "tree_matches_published_head": true
+        },
+        "test_source_sha256": "e9bbe4fd6101b5d8c86eb5688af118c0cab82e52369c486936b393bf1966f06d",
+        "tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+        "utc": "2026-11-08T01:22:20.951919+00:00",
+        "verdict": "PASS_ALL_SIX_CURRENT_HEAD_HOSTED_CHECKS",
+        "workflow_reruns_or_mutations": 0
+      },
+      "sha256": "85e9fff1a3e0b1145650b288d7610dcde6a7d8b4a96493e68900c470e1d64f29"
+    },
+    "PR24_ready_receipt": {
+      "bytes": 420,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-readiness-20261108/READY-RECEIPT.json",
+      "record": {
+        "PR": 24,
+        "V2_active": false,
+        "authorization": "Owner standing migration authorization, reaffirmed this turn",
+        "base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+        "draft": false,
+        "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+        "human_approval": false,
+        "merged": false,
+        "six_checks_verified": true,
+        "url": "https://github.com/cffbarkman-oss/BLOOM/pull/24",
+        "utc": "2026-11-08T01:20:09.518Z"
+      },
+      "sha256": "267cbc0fc6749adfc8f37d15b8c479c9c637796ccf343f2845b687a9f5852ffb"
+    },
+    "PR24_six_CI_checks": {
+      "bytes": 2635,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-readiness-20261108/PRE-READY.json",
+      "record": {
+        "PR": 24,
+        "V2_active": false,
+        "author": "bark-control-cffbarkman-oss[bot]",
+        "base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+        "checks": [
+          {
+            "app_id": 15368,
+            "app_slug": "github-actions",
+            "conclusion": "success",
+            "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433587758/job/128587559256",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "id": 128587559256,
+            "name": "Static artifact integrity",
+            "status": "completed"
+          },
+          {
+            "app_id": 15368,
+            "app_slug": "github-actions",
+            "conclusion": "success",
+            "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433587659/job/128587558985",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "id": 128587558985,
+            "name": "Bark workflow contract and handoff",
+            "status": "completed"
+          },
+          {
+            "app_id": 15368,
+            "app_slug": "github-actions",
+            "conclusion": "success",
+            "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433587659/job/128587558830",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "id": 128587558830,
+            "name": "Bark accepted runtime contracts",
+            "status": "completed"
+          },
+          {
+            "app_id": 15368,
+            "app_slug": "github-actions",
+            "conclusion": "success",
+            "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433584970/job/128587551809",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "id": 128587551809,
+            "name": "Static artifact integrity",
+            "status": "completed"
+          },
+          {
+            "app_id": 15368,
+            "app_slug": "github-actions",
+            "conclusion": "success",
+            "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433584741/job/128587550813",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "id": 128587550813,
+            "name": "Bark workflow contract and handoff",
+            "status": "completed"
+          },
+          {
+            "app_id": 15368,
+            "app_slug": "github-actions",
+            "conclusion": "success",
+            "details_url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/42433584741/job/128587550684",
+            "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "id": 128587550684,
+            "name": "Bark accepted runtime contracts",
+            "status": "completed"
+          }
+        ],
+        "draft_before": true,
+        "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+        "human_review": "NOT_YET_OBSERVED",
+        "source_review": "63f4ff9f4fe8de9a3ebf21d16cbdb1a743b347134853759271a72e894be94a11",
+        "utc": "2026-11-08T01:20:02.341Z"
+      },
+      "sha256": "ad186f421922f961aca289f3debf925cadff5aa1693d9a6f78171f12fdccdbc0"
+    },
+    "archive_complete": {
+      "bytes": 980,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/restoration-installer-preservation-20261108/ARCHIVE-COMPLETE.json",
+      "record": {
+        "V2_active": false,
+        "archive_sha256": "5f8891ccc4e98c8efd8c7fa430537ceec7fb48ae127d8c6b24c3330be494d0bb",
+        "independent_remote_review_sha256": "18005f4ae5b562888accbafa21dcd5d8e24305481715491a8b4bd15153cd6448",
+        "index": {
+          "V2_active": false,
+          "bytes": 4003,
+          "exact_file": "INDEX-POSTED-EXACT.txt",
+          "exact_index_readback": true,
+          "id": 6715543527,
+          "independent_remote_archive_review": "18005f4ae5b562888accbafa21dcd5d8e24305481715491a8b4bd15153cd6448",
+          "parts": 29,
+          "sha256": "f138961365ffcb9d9ccc474f380362bd15ccbe45688d8ada52703f1083173ddb",
+          "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715543527"
+        },
+        "manifest_sha256": "548db20d0b4f4aa713d9a808e8a790949581d7d33e0b2e6fad7da11383628fc4",
+        "parts": 29,
+        "posted_parts_ledger": "POSTED-PARTS.json",
+        "prior_rejection_preserved": true,
+        "records": 77,
+        "utc": "2026-11-08T01:21:30.248Z",
+        "verdict": "PASS_ALL_29_PARTS_AND_COMPLETION_INDEX_VERIFIED"
+      },
+      "sha256": "33eefe1164254c794ea1d504b5d38da2ec1df682b148bfa4d81d23314efe0c15"
+    },
+    "archive_index_receipt": {
+      "bytes": 285,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/restoration-installer-preservation-20261108/COMPLETE-INDEX-POSTED.json",
+      "record": {
+        "V2_active": false,
+        "exact_index_readback": true,
+        "id": 6715543527,
+        "independent_remote_archive_review": "18005f4ae5b562888accbafa21dcd5d8e24305481715491a8b4bd15153cd6448",
+        "parts": 29,
+        "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715543527"
+      },
+      "sha256": "b09f0e0eb79d9abaec1df896a627ae856fbd60f0db298950ee258adc90df43f7"
+    },
+    "archive_parts": {
+      "bytes": 7841,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/restoration-installer-preservation-20261108/POSTED-PARTS.json",
+      "record": {
+        "V2_active": false,
+        "all_exact_readbacks": true,
+        "archive_sha256": "5f8891ccc4e98c8efd8c7fa430537ceec7fb48ae127d8c6b24c3330be494d0bb",
+        "index_posted": false,
+        "parts": [
+          {
+            "exact_body_readback": true,
+            "id": 6715344131,
+            "part": 1,
+            "sha256": "08e2f8d4d1a114c106ff5c2525122901508ea592e42f86364b3004424d87c8b1",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715344131"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715346086,
+            "part": 2,
+            "sha256": "acee5562f3c096e60f7905e61e6c5f560cdf551b8c74da9bdbc40db541fcddf6",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715346086"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715347030,
+            "part": 3,
+            "sha256": "69e15181824db6532d80004f308fb0082830f0239ee9a75dbbdb98e92230077f",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715347030"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715347867,
+            "part": 4,
+            "sha256": "bc8c118208251f51b476f420f692fd5f0be4c97d0834790b45debe63a1035aa2",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715347867"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715348723,
+            "part": 5,
+            "sha256": "3b2b3c284220ca4ab73db0905eaf5b14e2b590a82a017d578360979449f9668d",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715348723"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715352165,
+            "part": 6,
+            "sha256": "b54219de0f4a39751edd00e4cf3f8de1e185e96387ae0ae82b81bc8c5f35e2ae",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715352165"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715353532,
+            "part": 7,
+            "sha256": "3c9730d1450cbcb854284c4858486829041b2b3872f7f879b3a110accedd098e",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715353532"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715354718,
+            "part": 8,
+            "sha256": "e433c0b32837e6c1c474185977d46f478f340d3f2dee7e3bfd489317d6532b48",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715354718"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715355751,
+            "part": 9,
+            "sha256": "5ad56ed40e11472cac05f17357cf5cc2a0ce2b34944f5db798c2cb54eeb7b558",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715355751"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715358172,
+            "part": 10,
+            "sha256": "fefd8deed26bf307f063a89886128e3092f6c23159bc9c41202a905bb4dd573c",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715358172"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715359821,
+            "part": 11,
+            "sha256": "25d079ca74ac1467f2e9e5dc56fa3cb07d79bd301bfc0465af54d1dc437571e9",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715359821"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715361686,
+            "part": 12,
+            "sha256": "f0adb2b221e90ae46a1d9d7fe0a587a306536307393d2147ec39b4e8b7e17061",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715361686"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715362680,
+            "part": 13,
+            "sha256": "9084b78ef4c3ee498720611fce3dc4988680e5ffa2cc85a79c7a63792d8b0bcc",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715362680"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715364663,
+            "part": 14,
+            "sha256": "39de16479fee7f9de23cbef32af6b25eea8cd9a1a90f08ed879bf49936a6f140",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715364663"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715365821,
+            "part": 15,
+            "sha256": "f4e24393db42527083e3a985d546c8e82297764447fa34d62e1b428d674064f6",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715365821"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715367596,
+            "part": 16,
+            "sha256": "26a528a82caffb1dca80b889071edaa52a2b39c6f58389a32316a4595e28ee9d",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715367596"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715369185,
+            "part": 17,
+            "sha256": "3e9ebd9125301044a2cfe3f6104e3939cbc82275fac5710176760572f9d00637",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715369185"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715370715,
+            "part": 18,
+            "sha256": "14013eafbc177e870127a6ba41410d302008ddf78dbb4a19bfdda9fa9f462d90",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715370715"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715371747,
+            "part": 19,
+            "sha256": "a6b8369904133c9ce6a021bff5ecf8ee73ea807b95b58e6e62f472f69c46e6c0",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715371747"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715372669,
+            "part": 20,
+            "sha256": "61bfccbcd8ccddfa57582907af12d0ea4fe7fe6754b8ffdbff501c2dd7b91087",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715372669"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715373611,
+            "part": 21,
+            "sha256": "8eb7b6b564c92a09cb88a35e3851ca0ff340d9f61edbc7f582619b01501c662b",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715373611"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715375170,
+            "part": 22,
+            "sha256": "775c9ccc023db50989f1fbbc75cba5103b97cdebce8e2d6f9657bb1205667c43",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715375170"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715376537,
+            "part": 23,
+            "sha256": "42e10867c993badb0807f444451652d8283c5e24c13c6391e3d2a7a7139a6e00",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715376537"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715380091,
+            "part": 24,
+            "sha256": "fffa0a6a0a7d599c1b78431a3fc2129921f75536731d1b0046f5335e068fa847",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715380091"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715381029,
+            "part": 25,
+            "sha256": "1de7850d49c539df7748ddbcbfb0622eef4252440230ad4203e43cd5ff9f2b2a",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715381029"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715382138,
+            "part": 26,
+            "sha256": "fefcb99d1bb8a03237d77f5946aef9848164b09d0ebdcc27a4550645374b0eb7",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715382138"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715532741,
+            "part": 27,
+            "sha256": "cc8844e210d2c1d1c6247fccb1a35a27024c269437e3135db36700f2886ac865",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715532741"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715533696,
+            "part": 28,
+            "sha256": "8677dd402af439b593f9b484bb0f314520141b96439ac344b7e20de1e607b2e3",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715533696"
+          },
+          {
+            "exact_body_readback": true,
+            "id": 6715534662,
+            "part": 29,
+            "sha256": "b0714d004dd09e8c02bad080f2336388208a854ef49a5c09b5506b6faefb0400",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715534662"
+          }
+        ],
+        "utc": "2026-11-08T01:18:51.725Z"
+      },
+      "sha256": "fe18fad91fe54d472413e6994c8861583c14d620d5455848ff816450bedf5941"
+    },
+    "archive_remote_reconstruction": {
+      "bytes": 14836,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/restoration-installer-preservation-20261108/independent-remote-review/REPORT.json",
+      "record": {
+        "actual_effects": {
+          "GitHub_GETs": 29,
+          "GitHub_mutations": 0,
+          "V2_activation": false,
+          "archive_execution": false,
+          "credential_values": false
+        },
+        "all_local_frozen_inputs_unchanged": true,
+        "all_manifest_names_modes_classifications_lengths_hashes_match": true,
+        "decoded_credential_scan": "PASS_EXISTING_HANDOFF_VALIDATOR; bounded pattern detection only",
+        "decoded_file_bytes": 6197599,
+        "decoded_records": 77,
+        "excluded": [
+          "run-001 restored corpus",
+          "SQLite binaries",
+          "private credential/admission stores",
+          "raw model logs",
+          "46 explicitly mapped duplicate payload/profile dependencies"
+        ],
+        "gzip_bytes": 1012340,
+        "gzip_sha256": "5f8891ccc4e98c8efd8c7fa430537ceec7fb48ae127d8c6b24c3330be494d0bb",
+        "index_posted_or_verified": false,
+        "limits": [
+          "Reconstructed archive remains source/evidence only; no contents extracted or executed.",
+          "Duplicated payload dependencies remain pinned to the original frozen source bundle; publication is not inferred.",
+          "Index can be posted separately after this result; this readback does not itself verify a future index.",
+          "No model/worker/install/merge/activation qualification is inferred."
+        ],
+        "original_index_candidate_sha256": "cb10ae700147b8507310a5c184e7854c089ad805f80fa5d9e7e8ad04320c301a",
+        "parts": [
+          {
+            "body_bytes": 48449,
+            "body_sha256": "08e2f8d4d1a114c106ff5c2525122901508ea592e42f86364b3004424d87c8b1",
+            "created_at": "2026-11-08T00:58:57Z",
+            "id": 6715344131,
+            "part": 1,
+            "remote_snapshot_sha256": "06be7f16ae7fd5b5cc2daf5ae6f9f55b21203ef2bf22bad8abbad62a378f20e4",
+            "updated_at": "2026-11-08T00:58:57Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715344131"
+          },
+          {
+            "body_bytes": 48449,
+            "body_sha256": "acee5562f3c096e60f7905e61e6c5f560cdf551b8c74da9bdbc40db541fcddf6",
+            "created_at": "2026-11-08T00:59:09Z",
+            "id": 6715346086,
+            "part": 2,
+            "remote_snapshot_sha256": "9ac067ec88cd46d03b6fd9912fc1373d8a3d5c2dc6c7b5df7390027b78577150",
+            "updated_at": "2026-11-08T00:59:09Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715346086"
+          },
+          {
+            "body_bytes": 48449,
+            "body_sha256": "69e15181824db6532d80004f308fb0082830f0239ee9a75dbbdb98e92230077f",
+            "created_at": "2026-11-08T00:59:15Z",
+            "id": 6715347030,
+            "part": 3,
+            "remote_snapshot_sha256": "f3931c2956b6bf1ee78a3c784ee7c4ce5ce8ed6a89dbe552d309031e546150db",
+            "updated_at": "2026-11-08T00:59:15Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715347030"
+          },
+          {
+            "body_bytes": 48449,
+            "body_sha256": "bc8c118208251f51b476f420f692fd5f0be4c97d0834790b45debe63a1035aa2",
+            "created_at": "2026-11-08T00:59:20Z",
+            "id": 6715347867,
+            "part": 4,
+            "remote_snapshot_sha256": "fa0636bb7dce48e2ea7e3406670abece8323764587ab8393440c3a33240a1862",
+            "updated_at": "2026-11-08T00:59:20Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715347867"
+          },
+          {
+            "body_bytes": 48449,
+            "body_sha256": "3b2b3c284220ca4ab73db0905eaf5b14e2b590a82a017d578360979449f9668d",
+            "created_at": "2026-11-08T00:59:26Z",
+            "id": 6715348723,
+            "part": 5,
+            "remote_snapshot_sha256": "bdc190306ac50fcefdb9760d0bbba203889f04a24990011f70dcd90dba2c6120",
+            "updated_at": "2026-11-08T00:59:26Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715348723"
+          },
+          {
+            "body_bytes": 48449,
+            "body_sha256": "b54219de0f4a39751edd00e4cf3f8de1e185e96387ae0ae82b81bc8c5f35e2ae",
+            "created_at": "2026-11-08T00:59:48Z",
+            "id": 6715352165,
+            "part": 6,
+            "remote_snapshot_sha256": "7dc8fb42aa6cb7ed2788565a379350032742f0c9c1d5d0f17c18d5bf4e882cc0",
+            "updated_at": "2026-11-08T00:59:48Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715352165"
+          },
+          {
+            "body_bytes": 48449,
+            "body_sha256": "3c9730d1450cbcb854284c4858486829041b2b3872f7f879b3a110accedd098e",
+            "created_at": "2026-11-08T00:59:55Z",
+            "id": 6715353532,
+            "part": 7,
+            "remote_snapshot_sha256": "bd1e4c413761595d7da6e645e8d95e57370f4a808ab254019648a60ca236bf8e",
+            "updated_at": "2026-11-08T00:59:55Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715353532"
+          },
+          {
+            "body_bytes": 48449,
+            "body_sha256": "e433c0b32837e6c1c474185977d46f478f340d3f2dee7e3bfd489317d6532b48",
+            "created_at": "2026-11-08T01:00:03Z",
+            "id": 6715354718,
+            "part": 8,
+            "remote_snapshot_sha256": "c9698fedd10f30001a2783eb2cbd0bf352260842f42b6f2f84fba075b4cd9822",
+            "updated_at": "2026-11-08T01:00:03Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715354718"
+          },
+          {
+            "body_bytes": 48449,
+            "body_sha256": "5ad56ed40e11472cac05f17357cf5cc2a0ce2b34944f5db798c2cb54eeb7b558",
+            "created_at": "2026-11-08T01:00:09Z",
+            "id": 6715355751,
+            "part": 9,
+            "remote_snapshot_sha256": "5035d4878f7a5fdd304d04f3fd3f5199a13b589c2fb1fc053065e03fd4c99058",
+            "updated_at": "2026-11-08T01:00:09Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715355751"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "fefd8deed26bf307f063a89886128e3092f6c23159bc9c41202a905bb4dd573c",
+            "created_at": "2026-11-08T01:00:24Z",
+            "id": 6715358172,
+            "part": 10,
+            "remote_snapshot_sha256": "85f36882734fdb058653c8783f475a2f6ed331c0a347635921803dc872d25e10",
+            "updated_at": "2026-11-08T01:00:24Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715358172"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "25d079ca74ac1467f2e9e5dc56fa3cb07d79bd301bfc0465af54d1dc437571e9",
+            "created_at": "2026-11-08T01:00:34Z",
+            "id": 6715359821,
+            "part": 11,
+            "remote_snapshot_sha256": "f957d50810c16073db9b1b749f38f24ad0cfd5ecdeef25b43c3d5d2b5a9c3715",
+            "updated_at": "2026-11-08T01:00:34Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715359821"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "f0adb2b221e90ae46a1d9d7fe0a587a306536307393d2147ec39b4e8b7e17061",
+            "created_at": "2026-11-08T01:00:46Z",
+            "id": 6715361686,
+            "part": 12,
+            "remote_snapshot_sha256": "d1729a28d719b575d3aeb236b30bba2f4d983fab15f2d8088185c9ed98722140",
+            "updated_at": "2026-11-08T01:00:46Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715361686"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "9084b78ef4c3ee498720611fce3dc4988680e5ffa2cc85a79c7a63792d8b0bcc",
+            "created_at": "2026-11-08T01:00:52Z",
+            "id": 6715362680,
+            "part": 13,
+            "remote_snapshot_sha256": "0665e1c2536dbbe475f59373f6dc225f23399737c720e1926816e2493414311d",
+            "updated_at": "2026-11-08T01:00:52Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715362680"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "39de16479fee7f9de23cbef32af6b25eea8cd9a1a90f08ed879bf49936a6f140",
+            "created_at": "2026-11-08T01:01:05Z",
+            "id": 6715364663,
+            "part": 14,
+            "remote_snapshot_sha256": "7f82e03f89bac03bacebbbe8d27a3cde64b3c3834542c7c67ea62896ef892f6e",
+            "updated_at": "2026-11-08T01:01:05Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715364663"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "f4e24393db42527083e3a985d546c8e82297764447fa34d62e1b428d674064f6",
+            "created_at": "2026-11-08T01:01:12Z",
+            "id": 6715365821,
+            "part": 15,
+            "remote_snapshot_sha256": "5d2a9e40faf95454029027578b9218de172a8da790874113dee3a8531eeba25f",
+            "updated_at": "2026-11-08T01:01:12Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715365821"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "26a528a82caffb1dca80b889071edaa52a2b39c6f58389a32316a4595e28ee9d",
+            "created_at": "2026-11-08T01:01:23Z",
+            "id": 6715367596,
+            "part": 16,
+            "remote_snapshot_sha256": "55f646668f5c969c3fdb164774acbe432534643ba9ba19606a76c4f97c5c39b8",
+            "updated_at": "2026-11-08T01:01:23Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715367596"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "3e9ebd9125301044a2cfe3f6104e3939cbc82275fac5710176760572f9d00637",
+            "created_at": "2026-11-08T01:01:32Z",
+            "id": 6715369185,
+            "part": 17,
+            "remote_snapshot_sha256": "1503180007412563e838f1e55b18ec3de8edf82344b84d11f480b2795453787f",
+            "updated_at": "2026-11-08T01:01:32Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715369185"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "14013eafbc177e870127a6ba41410d302008ddf78dbb4a19bfdda9fa9f462d90",
+            "created_at": "2026-11-08T01:01:42Z",
+            "id": 6715370715,
+            "part": 18,
+            "remote_snapshot_sha256": "8fbcd57cccb25a651d5aa6a638d4896b523e43c9b3a5ea3f28ff24e81f127003",
+            "updated_at": "2026-11-08T01:01:42Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715370715"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "a6b8369904133c9ce6a021bff5ecf8ee73ea807b95b58e6e62f472f69c46e6c0",
+            "created_at": "2026-11-08T01:01:48Z",
+            "id": 6715371747,
+            "part": 19,
+            "remote_snapshot_sha256": "0d55d70c1ae962d40228a1f5644d3247d761e62e97d378d549131eab15a9cde5",
+            "updated_at": "2026-11-08T01:01:48Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715371747"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "61bfccbcd8ccddfa57582907af12d0ea4fe7fe6754b8ffdbff501c2dd7b91087",
+            "created_at": "2026-11-08T01:01:54Z",
+            "id": 6715372669,
+            "part": 20,
+            "remote_snapshot_sha256": "3a9d008191a4140caaaaf9a7436fb92389119e131b893577de479f4ba4660d37",
+            "updated_at": "2026-11-08T01:01:54Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715372669"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "8eb7b6b564c92a09cb88a35e3851ca0ff340d9f61edbc7f582619b01501c662b",
+            "created_at": "2026-11-08T01:02:00Z",
+            "id": 6715373611,
+            "part": 21,
+            "remote_snapshot_sha256": "fe686b6bf0259e9ffe0a35551dc44e8a45c1fc0b7bbed0724801859c43a84e7e",
+            "updated_at": "2026-11-08T01:02:00Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715373611"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "775c9ccc023db50989f1fbbc75cba5103b97cdebce8e2d6f9657bb1205667c43",
+            "created_at": "2026-11-08T01:02:11Z",
+            "id": 6715375170,
+            "part": 22,
+            "remote_snapshot_sha256": "41e296d046b3c1dd73d5cdcdca7084be55273e07000f6a1c17bb2c38b31a52f1",
+            "updated_at": "2026-11-08T01:02:11Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715375170"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "42e10867c993badb0807f444451652d8283c5e24c13c6391e3d2a7a7139a6e00",
+            "created_at": "2026-11-08T01:02:19Z",
+            "id": 6715376537,
+            "part": 23,
+            "remote_snapshot_sha256": "52ad0d37e64f432d76dca746a8b6cbedc2d3e3a2afaafb3fd8da7ef2dfbd6fc1",
+            "updated_at": "2026-11-08T01:02:19Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715376537"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "fffa0a6a0a7d599c1b78431a3fc2129921f75536731d1b0046f5335e068fa847",
+            "created_at": "2026-11-08T01:02:43Z",
+            "id": 6715380091,
+            "part": 24,
+            "remote_snapshot_sha256": "519ad11ea7d9a7e615895ec803141ab7c7e8017be317f295d4e5dd5a38518090",
+            "updated_at": "2026-11-08T01:02:43Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715380091"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "1de7850d49c539df7748ddbcbfb0622eef4252440230ad4203e43cd5ff9f2b2a",
+            "created_at": "2026-11-08T01:02:49Z",
+            "id": 6715381029,
+            "part": 25,
+            "remote_snapshot_sha256": "557045c3567f7811d420dc52a16d0ba109945943ef06153d9078cd1e6eabb41a",
+            "updated_at": "2026-11-08T01:02:49Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715381029"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "fefcb99d1bb8a03237d77f5946aef9848164b09d0ebdcc27a4550645374b0eb7",
+            "created_at": "2026-11-08T01:02:56Z",
+            "id": 6715382138,
+            "part": 26,
+            "remote_snapshot_sha256": "d2151d274f696a6ac15ccaf5206d7ca41d000ae84e2686c6ca0899cc0cb32293",
+            "updated_at": "2026-11-08T01:02:56Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715382138"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "cc8844e210d2c1d1c6247fccb1a35a27024c269437e3135db36700f2886ac865",
+            "created_at": "2026-11-08T01:18:40Z",
+            "id": 6715532741,
+            "part": 27,
+            "remote_snapshot_sha256": "3abae7c7bc9bfc3acb44372bb7597d8b7283d0ecb1436997340a564495a80a97",
+            "updated_at": "2026-11-08T01:18:40Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715532741"
+          },
+          {
+            "body_bytes": 48450,
+            "body_sha256": "8677dd402af439b593f9b484bb0f314520141b96439ac344b7e20de1e607b2e3",
+            "created_at": "2026-11-08T01:18:46Z",
+            "id": 6715533696,
+            "part": 28,
+            "remote_snapshot_sha256": "b219fe02a63417c36f74ef0d68f4e74934eeb2f325e1d64e175690a0968e6946",
+            "updated_at": "2026-11-08T01:18:46Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715533696"
+          },
+          {
+            "body_bytes": 6238,
+            "body_sha256": "b0714d004dd09e8c02bad080f2336388208a854ef49a5c09b5506b6faefb0400",
+            "created_at": "2026-11-08T01:18:52Z",
+            "id": 6715534662,
+            "part": 29,
+            "remote_snapshot_sha256": "8cb8cfe42bd17c230b219b2ee3a585af75f4eb1e975d8132fc358dc1eedd0cd4",
+            "updated_at": "2026-11-08T01:18:52Z",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715534662"
+          }
+        ],
+        "remote_source": "Fresh read-only GitHub API GET for each of29 exact Issue14 comment IDs, independent of root saved bodies.",
+        "reviewer_repair": "Original local fence-count assertion counted both opening and closing prefixes. Preserved R1-CHECKER-ERROR.json; exact grammar corrected and same saved remote bodies used without additionalGETs.",
+        "schema": "BARK_INDEPENDENT_REMOTE_PRESERVATION_READBACK_V1",
+        "utc": "2026-11-08T01:19:32.239833+00:00",
+        "verdict": "PASS_29_REMOTE_PARTS_RECONSTRUCT_ALL77_RECORDS"
+      },
+      "sha256": "18005f4ae5b562888accbafa21dcd5d8e24305481715491a8b4bd15153cd6448"
+    },
+    "index_independent_readback": {
+      "bytes": 1450,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/postpublication-reconciliation-20261108/inputs/INDEX-READBACK.json",
+      "record": {
+        "comparison": "Exact remote byte match to INDEX-POSTED-EXACT.txt. INDEX-FINAL.txt is a distinct construction artifact with one extra final LF; no GitHub normalization is inferred.",
+        "construction_source": {
+          "bytes": 4004,
+          "mode": 420,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/restoration-installer-preservation-20261108/INDEX-FINAL.txt",
+          "sha256": "a9dbde98bb1d578e1d13aa10032898d67a08f553fe95403fcad79e4a23384e3e"
+        },
+        "exact_posted_source": {
+          "bytes": 4003,
+          "mode": 420,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/restoration-installer-preservation-20261108/INDEX-POSTED-EXACT.txt",
+          "sha256": "f138961365ffcb9d9ccc474f380362bd15ccbe45688d8ada52703f1083173ddb"
+        },
+        "fetched_snapshot": {
+          "bytes": 7375,
+          "mode": 420,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/postpublication-reconciliation-20261108/inputs/INDEX-REMOTE.json",
+          "sha256": "fc1ab77719376dfd2b52e3105c38af5f61208e416f0f9584c50cfb89877153ba"
+        },
+        "local_final_bytes": 4003,
+        "local_final_sha256": "f138961365ffcb9d9ccc474f380362bd15ccbe45688d8ada52703f1083173ddb",
+        "remote_body_bytes": 4003,
+        "remote_body_sha256": "f138961365ffcb9d9ccc474f380362bd15ccbe45688d8ada52703f1083173ddb",
+        "remote_comment": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715543527"
+      },
+      "sha256": "29299fa5fb59d6606229f0972c2163bec77f7888bab493c4b9d76366ed2313a9"
+    },
+    "installer_R2_independent": {
+      "bytes": 3794,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/auth-installation-preparation-20261108/independent-review-r2/REPORT.json",
+      "record": {
+        "V2_active": false,
+        "accepted_properties": [
+          "Fixed9new source+7ordinary profile targets unchanged; no CONTROL/Claude edit",
+          "No network/key/store/native/provider/task API in installer execution path",
+          "Create-only target links, retained exactbefore snapshots and original movedfiles",
+          "Partial failures never automatically retry/rollback; reconcile only observes",
+          "R1complete source and original findings retained in rejected-r1-mode-and-hold"
+        ],
+        "execution_preconditions_remaining": [
+          "Actual reviewed source publication and same-head passingCI plus humanapproval",
+          "Independent accepted installer/source pins in protected admission",
+          "Fresh actual exclusive paused-worker/profile-writer maintenance hold",
+          "Newprivate operationdir and exactsource/preimage/noSTARTED checks"
+        ],
+        "installer_sha256": "ae73cd53fac98f0148debaed0d9017116f53d16978f976a09b58de8af4eadf73",
+        "limits": [
+          "This review used in-memory effects and explicit OS/network/key/Git/store traps only. No actual installation/permissionchange/model/credential action occurred.",
+          "Protected admission is a trusted CONTROL fact record; installer does not itselfquery GitHub or prove allsame-user processespaused.",
+          "File installation is not an atomic16-file transaction; stagedbeforeimages and exclusivehold are required. No universal administrator/CAS raceisolation isclaimed."
+        ],
+        "manifest_sha256": "d30213d365632727a5ec9ba8cd714fea72323a519c745783c897841d84ea0475",
+        "plan_sha256": "81a180944fa721b6d6571b5fbc55f44cbb7f9cbcea00d8ce9188f9cd67f00967",
+        "profiles_observed": [
+          {
+            "before_hash_match": true,
+            "current_mode": 420,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/config.toml"
+          },
+          {
+            "before_hash_match": true,
+            "current_mode": 420,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml"
+          },
+          {
+            "before_hash_match": true,
+            "current_mode": 420,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/config.toml"
+          },
+          {
+            "before_hash_match": true,
+            "current_mode": 420,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/config.toml"
+          },
+          {
+            "before_hash_match": true,
+            "current_mode": 420,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/config.toml"
+          },
+          {
+            "before_hash_match": true,
+            "current_mode": 420,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/config.toml"
+          },
+          {
+            "before_hash_match": true,
+            "current_mode": 420,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/config.toml"
+          }
+        ],
+        "resolved_findings": [
+          {
+            "id": "INSTALL-R1-F01",
+            "result": "Current seven0644 preimages match exactsource hashes; plan preserves profile0644. Only newly staged files receive held-inode checked fchmod; newsource and private metadata remain0600."
+          },
+          {
+            "id": "INSTALL-R1-F02",
+            "result": "HELD state with timezone-aware observed/expiry bounded to30minutes is validated from protected exact admission bytes. Those exactbytes are refreshed before effects and target/scaffold stages; changed/released/expired input stops with durable no-replay reconciliation."
+          }
+        ],
+        "schema": "BARK_INSTALLER_INDEPENDENT_SOURCE_REVIEW_R2_V1",
+        "tests": {
+          "actual_effect_attempts": 0,
+          "author_methods": 26,
+          "independent_negative_scenarios": 3,
+          "passed": 26,
+          "prior_21_methods_preserved": true
+        },
+        "verdict": "PASS_SOURCE_AND_OFFLINE_REVIEW_NOT_APPLIED"
+      },
+      "sha256": "285a9ccf423d418048e3cf0d9647090bf351afe741206c51a48491e3ccf57c1a"
+    },
+    "installer_current_readiness": {
+      "bytes": 3890,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-hosted-ci-installation-readiness-20261108/INSTALLATION-READINESS.json",
+      "record": {
+        "V2_active": false,
+        "exact_scope": {
+          "dormant_record": "No secret values; source pins only",
+          "live_keys_or_worker_admission_created": false,
+          "models_or_control_profile_changed": false,
+          "new_directories": "12 empty0700directories plus final dormant metadata",
+          "ordinary_profiles": 7,
+          "profile_roles": [
+            "WORKING1",
+            "WORKING2",
+            "WORKING3",
+            "WORKING4",
+            "WORKING5",
+            "WORKING6",
+            "ASTRA SPECIALIST"
+          ],
+          "source_files": 9
+        },
+        "executed_installation": false,
+        "gates": [
+          {
+            "evidence": "../pr24-independent-publication-verification-20261108/REPORT.json",
+            "gate": "Exact reviewed source published",
+            "status": "Verified"
+          },
+          {
+            "evidence": "CI-REPORT.json",
+            "gate": "Same-head hosted CI",
+            "sha256": "85e9fff1a3e0b1145650b288d7610dcde6a7d8b4a96493e68900c470e1d64f29",
+            "status": "Verified"
+          },
+          {
+            "approval_id": null,
+            "expected_head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+            "gate": "Exact same-head human approval",
+            "next_action": "Read back actual human approval on this exact head; do not infer it from readiness or another PR.",
+            "observed_review_count": 0,
+            "status": "Not Started"
+          },
+          {
+            "gate": "Installer R2 source and independent review",
+            "installer_sha256": "ae73cd53fac98f0148debaed0d9017116f53d16978f976a09b58de8af4eadf73",
+            "limits": "Local mocked source acceptance; installer has not executed.",
+            "plan_sha256": "81a180944fa721b6d6571b5fbc55f44cbb7f9cbcea00d8ce9188f9cd67f00967",
+            "review_sha256": "285a9ccf423d418048e3cf0d9647090bf351afe741206c51a48491e3ccf57c1a",
+            "status": "Verified"
+          },
+          {
+            "evidence": "INSTALLATION-PREIMAGE-READBACK.json",
+            "gate": "Nine source targets absent and seven profile preimages exact",
+            "recheck_before_effect": true,
+            "status": "Verified"
+          },
+          {
+            "gate": "Fresh exclusive maintenance hold",
+            "next_action": "Confirm paused workers and no other profile writers, bind HELD receipt with timezone-aware observation/expiry no longer than30minutes. Recheck current before/through replacement; do not reuse this readback as a hold.",
+            "receipt_sha256": null,
+            "status": "Not Started"
+          },
+          {
+            "gate": "Protected complete admission",
+            "next_action": "After actual approval and current hold exist, CONTROL binds head, CI receipt, reviewID, plan/source hashes, security review and maintenance receipt. Use create-only protected metadata; do not fill missing observations with placeholders.",
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/ADMISSION.json",
+            "status": "Not Started"
+          },
+          {
+            "gate": "Read-only installer preflight under complete admission",
+            "next_action": "Use exact reviewed inspect mode; stop on any changed/unknown target or existing marker. It intentionally requires admission, so it is not run early.",
+            "status": "Not Started"
+          },
+          {
+            "gate": "One-shot source/profile installation and readback",
+            "next_action": "Only after previous gates. Preserve beforeimages and journal. Any partial failure goes to read-only reconcile; no automatic retry.",
+            "status": "Not Started"
+          }
+        ],
+        "operation_id": "install-reviewed-auth-agents-20261108",
+        "published_head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+        "schema": "BARK_CONCRETE_SOURCE_INSTALL_READINESS_V1",
+        "separate_later_gates": [
+          "Real DeepSeek API identity/worker fixture with actual task/reservation and owner manual hidden-key dispatch.",
+          "Full worker capacity, retirement, merge and V2 activation acceptance."
+        ],
+        "status": "PREPARED_HELD_FOR_HUMAN_REVIEW_AND_FRESH_MAINTENANCE_ADMISSION",
+        "utc": "2026-11-08T01:22:42.942882+00:00"
+      },
+      "sha256": "d1728cea14d390a9546db3ec3f10849c1a28365df764325e493fc3a6972caac3"
+    },
+    "owner_standing_preservation": {
+      "bytes": 605,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/OWNER-STANDING-PRESERVATION-AUTHORIZATION-20261108.json",
+      "record": {
+        "V2_active": false,
+        "interpretation": "Standing owner approval for approved Bark V2 migration and similar evidence-preservation work. Do not repeat covered permission requests. Actual owner-only secret entry/manual dispatch/human review and applicable system-required confirmations remain distinct.",
+        "source": "Direct owner message",
+        "verbatim": "And also, as for the earlier permission you want, and uploading archive ports and the completion index, I give you all permissions and all approvals, and I approve of everything you need to do, similar task or whatever it may be in the future."
+      },
+      "sha256": "fb68444cc6c4301a7f12f6e48357cecdc50b2ee111a6b656a4b598d47e449eb8"
+    },
+    "restoration_final_independent": {
+      "bytes": 2422,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/paused-restoration-rehearsal-20261108/post-correction-independent-review/REPORT.json",
+      "record": {
+        "V2_active": false,
+        "all_captured_regular_and_symlink_modes_match": true,
+        "all_captured_regular_and_symlink_mtime_ns_match": true,
+        "complete_receipt_sha256": "f6f9f37492a5d8c5b96393c3c8054d06bb8abc25b6dfe8ca481c2befe4153bc6",
+        "copied_modes": "Recorded; extra-copy modes are assessed against the execution receipt separately.",
+        "copied_source_inodes_distinct": true,
+        "directory_modes_match": true,
+        "extra_content_bytes": 38418881,
+        "extra_copies": 22,
+        "historical_counts": {
+          "directory": 905,
+          "file": 5327,
+          "symlink": 2
+        },
+        "historical_regular_content_bytes": 155784838,
+        "inspection_effects": {
+          "Git": false,
+          "SQLite_or_Store_opened": false,
+          "live_state_or_profile_changes": false,
+          "native_or_restored_execution": false,
+          "network": false
+        },
+        "limits": [
+          "Only original captured fields: content,length,regular/symlink mode,regular/symlink mtime,directory mode. Original atime and directorymtime were not captured and are not invented.",
+          "22inert copies/sourcepins remain exact; new publication effects require separate retention receipt.",
+          "No live rollback, restored execution, database open, oldhost quiescence or operationalCONTROLtransfer is established."
+        ],
+        "link_correction_complete_sha256": "17525d4e7aca6c93bf9bcf4be451a1e2bbb7ec04285873adaecc33473441ffc6",
+        "link_metadata": [
+          {
+            "link_text": "../typescript/bin/tsc",
+            "mode": 511,
+            "mtime_ns": 1792951897073422171,
+            "path": "phase-a/node_modules/.bin/tsc",
+            "sha256": "ca8b006f731c7c289a24bac0a41453acfe33556f98845f3b93de5b187e903a17"
+          },
+          {
+            "link_text": "../typescript/bin/tsserver",
+            "mode": 511,
+            "mtime_ns": 1792951897077360169,
+            "path": "phase-a/node_modules/.bin/tsserver",
+            "sha256": "9c0baff6efd6e56ffdcb20696ea729e1ef569e876aeb2ee97fd2e93d781652df"
+          }
+        ],
+        "no_git_marker_in_restored_root": true,
+        "observed_utc": "2026-11-08T00:55:54.303133+00:00",
+        "original_gap_report_retained": true,
+        "original_restoration_helper_rerun": false,
+        "plan_sha256": "27a916a83070321beb76166efc6f90c29286313a752eee72e045d462273ebb2e",
+        "regular_modes_match": true,
+        "restored_inventory_exact": true,
+        "schema": "BARK_INDEPENDENT_INERT_RESTORATION_REVIEW_V1",
+        "source_pins_unchanged": true,
+        "symlink_texts_match_without_following": true,
+        "verdict": "PASS_ALL_CAPTURED_RESTORATION_FIELDS_AFTER_TWO_LINK_CORRECTION"
+      },
+      "sha256": "96facc92168b78007df6545b3b4e84ff058726b5ae3e083c7b33f2f4b9803937"
+    }
+  },
+  "observed_utc": "2026-11-08T01:22:57.659830+00:00",
+  "operational_setup": {
+    "actual_DeepSeek_execution": "Not established by these source/evidence actions",
+    "concurrent_capacity": "Not established",
+    "installer_R2": "Accepted source/offline only; not applied",
+    "live_profile_changes": 0,
+    "new_individual_worker_qualifications": 0
+  },
+  "owner_authorization": "Latest standing preservation approval retained. Required secret entry, manual dispatch, human review and system confirmations remain distinct.",
+  "preservation": {
+    "archive_parts": 29,
+    "gzip_sha256": "5f8891ccc4e98c8efd8c7fa430537ceec7fb48ae127d8c6b24c3330be494d0bb",
+    "independent_remote_reconstruction": "PASS",
+    "index_comparison": "Exact remote byte match to INDEX-POSTED-EXACT.txt. INDEX-FINAL.txt is a distinct construction artifact with one extra final LF; no GitHub normalization is inferred.",
+    "index_url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715543527",
+    "inert_restoration": "Full originally captured metadata verified after two-link correction; not live rollback",
+    "old_host_shutdown": "UNKNOWN",
+    "selected_records": 77
+  },
+  "published_source": {
+    "PR": 24,
+    "PR23": "Preserved open; no merge inferred",
+    "exact_head_CI_checks_passed": 6,
+    "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+    "human_approval": "NOT_OBSERVED in included01:20UTC readiness receipt; do not infer current human approval",
+    "merged": false,
+    "parent": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "published_files": 483,
+    "ready_for_review": true,
+    "runtime_integration_head": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+    "url": "https://github.com/cffbarkman-oss/BLOOM/pull/24"
+  },
+  "requirement_status_promotions": false,
+  "schema": "BARK_POSTPUBLICATION_CURRENT_OBSERVATIONS_V1",
+  "scope": "Dated publication/CI/Ready, restoration and preservation evidence; no live installation or worker/authority promotion."
+}

@@ -1,0 +1,17 @@
+{
+  "sourceCommit": "021ffd181ba13d7fb0d2b82918f1686c7769b08d",
+  "bytes": 53248,
+  "sha256": "77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0",
+  "decodedChunks": 6,
+  "integrity": "ok",
+  "schema": 1,
+  "generation": 2,
+  "attemptState": "reconciling",
+  "fence": 2,
+  "sameOriginalSession": true,
+  "originalSqlTurnRemainsUnknown": true,
+  "originalDispatchOutboxAcknowledgedRetained": true,
+  "newResumeEffect": false,
+  "writerOpened": false,
+  "restorePerformedByReviewer": false
+}

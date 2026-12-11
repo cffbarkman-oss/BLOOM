@@ -1,0 +1,72 @@
+{
+  "date": "2026-10-23",
+  "status": "Illustrations only; not provider quotes or tested configurations",
+  "convention": "Separate Bloom 0.68% first, then venue fee on remaining input; ignore other fees, rounding and price impact. Other collection orders/bases produce different amounts. No duplicate creator charges.",
+  "post_graduation": [
+    {
+      "scenario": "DAMM illustrative gross 0.12%",
+      "gross_input": "1000",
+      "bloom_controlled_fee": "6.8000",
+      "pool_input": "993.2000",
+      "pool_fee": "1.19184000",
+      "combined_fee": "7.99184000",
+      "combined_pct": "0.79918400",
+      "pool_protocol_fee": "0.238368000",
+      "remaining_pool_fee": "0.953472000"
+    },
+    {
+      "scenario": "DAMM illustrative net LP 0.12%",
+      "gross_input": "1000",
+      "bloom_controlled_fee": "6.8000",
+      "pool_input": "993.2000",
+      "pool_fee": "1.48980000",
+      "combined_fee": "8.28980000",
+      "combined_pct": "0.82898000",
+      "pool_protocol_fee": "0.297960000",
+      "remaining_pool_fee": "1.191840000"
+    },
+    {
+      "scenario": "Raydium documented example 0.25%",
+      "gross_input": "1000",
+      "bloom_controlled_fee": "6.8000",
+      "pool_input": "993.2000",
+      "pool_fee": "2.48300000",
+      "combined_fee": "9.28300000",
+      "combined_pct": "0.92830000",
+      "pool_protocol_fee": "0.3972800000",
+      "remaining_pool_fee": "2.0857200000"
+    },
+    {
+      "scenario": "Uniswap v4 proposed 0.12%, protocol excluded pending inspection",
+      "gross_input": "1000",
+      "bloom_controlled_fee": "6.8000",
+      "pool_input": "993.2000",
+      "pool_fee": "1.19184000",
+      "combined_fee": "7.99184000",
+      "combined_pct": "0.79918400",
+      "pool_protocol_fee": "0E-8",
+      "remaining_pool_fee": "1.19184000"
+    },
+    {
+      "scenario": "HyperSwap constant-product documented 0.30%, split unverified",
+      "gross_input": "1000",
+      "bloom_controlled_fee": "6.8000",
+      "pool_input": "993.2000",
+      "pool_fee": "2.9796000",
+      "combined_fee": "9.7796000",
+      "combined_pct": "0.9779600",
+      "pool_protocol_fee": null,
+      "remaining_pool_fee": null
+    }
+  ],
+  "solana_curve_comparison": {
+    "meteora_provider_20pct_total_fee_bloom_retained_per_1000": "2.669",
+    "raydium_hypothetical_protocol_0_25pct_absorbed_bloom_retained_per_1000": "1.700",
+    "raydium_protocol_rate": "0.25% is an assumption for sensitivity, not a fetched live GlobalConfig"
+  },
+  "dbc_buffer_stress": {
+    "uncapped_required_pre_supply": "1199899799.599198396793587174",
+    "interpretation": "Not a required final configuration: source clamps buffer to full-curve capacity. Finite terminal curve and rounding must be tested without increasing global supply."
+  },
+  "checks": "Fee conservation verified for five illustrative sequential-input scenarios"
+}

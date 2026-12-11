@@ -1,0 +1,46 @@
+{
+  "repo": "wwwwwwworld/solana-trading-bot-v3",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "b93782848dff0c259360ca17eeb0a7018ad898a0",
+  "truncated": false,
+  "files": 47,
+  "samples": [
+    {
+      "path": "LICENSE.md",
+      "bytes": 2654,
+      "sha256": "95bf34e4886fb4d08843bc5e1d831fc53fef861a69d402a7b72eb3ea6679e945",
+      "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/blob/b93782848dff0c259360ca17eeb0a7018ad898a0/LICENSE.md"
+    },
+    {
+      "path": "bot.ts",
+      "bytes": 14084,
+      "sha256": "b9e045ed914851e4c6780d88596a63e2ba08c4e658fcbda400d5308dbc108ba3",
+      "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/blob/b93782848dff0c259360ca17eeb0a7018ad898a0/bot.ts"
+    },
+    {
+      "path": "helpers/wallet.ts",
+      "bytes": 960,
+      "sha256": "5fd908285721a76c173627209eef00bd8161450a4b976ca067a8e8203a219619",
+      "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/blob/b93782848dff0c259360ca17eeb0a7018ad898a0/helpers/wallet.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 930,
+      "sha256": "0cc0d51aa9e9758a16d830d2aafe70c918028a74e4aad238e5f10416d28a60e6",
+      "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/blob/b93782848dff0c259360ca17eeb0a7018ad898a0/package.json"
+    },
+    {
+      "path": "transactions/jito-rpc-transaction-executor.ts",
+      "bytes": 4832,
+      "sha256": "a85dac83ed48c610078f73d78ffd73b4d15994edf5b2754a2effac6b8ef70311",
+      "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/blob/b93782848dff0c259360ca17eeb0a7018ad898a0/transactions/jito-rpc-transaction-executor.ts"
+    },
+    {
+      "path": "transactions/warp-transaction-executor.ts",
+      "bytes": 2048,
+      "sha256": "c80ab88f47dd720ea93736c8ccb356766bf79fe1ff5059e5494b91c63be38f7b",
+      "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/blob/b93782848dff0c259360ca17eeb0a7018ad898a0/transactions/warp-transaction-executor.ts"
+    }
+  ]
+}

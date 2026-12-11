@@ -1,0 +1,45 @@
+{
+  "candidate": "8b84bfda441ae870296fab0c1234e1b6ce1eb140",
+  "artifacts": [
+    {
+      "path": "PS04-INTEGRATION-BROWSER-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "PS04-INTEGRATION-BROWSER.json",
+      "sha256": "189beb132a87de99180061deabe85238cd13371910c391fe326ff8be72df8737"
+    },
+    {
+      "path": "PS04-INTEGRATION-INDEPENDENT-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "PS04-INTEGRATION-INDEPENDENT.json",
+      "sha256": "e6ec1c1b9418955e5754dbf8377428b1afb47489ad9393a6b7dd09002a531dd4"
+    },
+    {
+      "path": "PS04-INTEGRATION-NODE.txt",
+      "sha256": "eec35b1483c19bc2512477130270a3119c18a169ce851a5567136b9d487efdfd"
+    },
+    {
+      "path": "PS04-INTEGRATION-REVIEW.md",
+      "sha256": "6e2e8da1e67b92a987a4a111ce37920fd9f9c24ebfeebc3f2694dadb46cd85c7"
+    },
+    {
+      "path": "PS04-INTEGRATION-SOURCE-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "PS04-INTEGRATION-SOURCE.json",
+      "sha256": "38e33bebb7fd302fa2bdd0cd416942b10ed46568e9a7ed6e807505cea6f4cb13"
+    },
+    {
+      "path": "PS04-INTEGRATION-TIMING.json",
+      "sha256": "5c245ab7e1fc1a0b3c171fb99c9348880a641157167cac5f381c4c9209848c20"
+    },
+    {
+      "path": "ps04-integration-independent.mjs",
+      "sha256": "806f0663cc4511bc7a5b1a28f4069119fa9e07ae59fe8f3bf8b5f4251f3a083d"
+    }
+  ]
+}

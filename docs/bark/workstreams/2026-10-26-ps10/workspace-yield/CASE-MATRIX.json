@@ -1,0 +1,74 @@
+{
+  "scope": "P14_PRODUCT_ONLY_FINITE_LOCAL",
+  "candidateCode": "0af42147a155a80e18994e904453fb94c3bd8799",
+  "groups": [
+    {
+      "case": "future",
+      "status": "PASS",
+      "evidence": "final-controls/RESULTS.json"
+    },
+    {
+      "case": "applied",
+      "status": "PASS",
+      "evidence": "final-controls/RESULTS.json"
+    },
+    {
+      "case": "hidden",
+      "status": "PASS",
+      "evidence": "final-controls/RESULTS.json"
+    },
+    {
+      "case": "failure",
+      "status": "PASS",
+      "evidence": "final-controls/RESULTS.json"
+    },
+    {
+      "case": "preparation",
+      "status": "PASS",
+      "evidence": "final-controls/RESULTS.json"
+    },
+    {
+      "case": "device",
+      "status": "PASS",
+      "evidence": "final-controls/RESULTS.json"
+    },
+    {
+      "case": "geometry",
+      "status": "PASS",
+      "evidence": "final-controls/RESULTS.json"
+    },
+    {
+      "case": "P10 unchanged rejection/latest input",
+      "status": "PASS_3_GROUPS",
+      "evidence": "p10-unchanged/RESULTS.json"
+    },
+    {
+      "case": "P12 unchanged device/current-view compatibility",
+      "status": "PASS_3_GROUPS",
+      "evidence": "p12-device-unchanged/RESULTS.json"
+    },
+    {
+      "case": "Matched baseline/candidate probe pair",
+      "status": "OBSERVATIONS_RECORDED_NO_PERFORMANCE_VERDICT",
+      "evidence": "COMPARISON.json"
+    },
+    {
+      "case": "Cold/new-mount responsiveness improvement",
+      "status": "NOT_IMPLEMENTED_EXISTING_BEHAVIOR_RETAINED"
+    },
+    {
+      "case": "Physical device/production/p95/CH22 qualification",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "Independent engineering acceptance",
+      "status": "REQUIRED_NOT_SELF_ACCEPTED"
+    }
+  ],
+  "runtimeChanged": [
+    "phase-a/launchpad/overnight/chart-study/workspace-v2.js"
+  ],
+  "serverChanged": false,
+  "noNewDependencies": true,
+  "financialAuthorityChanged": false
+}

@@ -1,0 +1,12 @@
+{
+  "scope": "RETAINED_SANITIZED_EVIDENCE_ONLY",
+  "uniqueInventory": 103,
+  "durationRecomputed": 1751.689,
+  "errorEventsRecomputed": 35,
+  "noCompletionOrUsage": true,
+  "oldSQLCancelFalsePreserved": true,
+  "fence2SameSessionReconciliation": true,
+  "retainedMinimalCanaryAudit": "PASS_RETAINED_NOT_RERUN",
+  "argvPositionAndLegacyOverrideExclusion": "PASS_RETAINED",
+  "noNewNativeModelRequest": true
+}

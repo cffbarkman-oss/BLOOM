@@ -1,0 +1,64 @@
+{
+  "repo": "TanStack/query",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "7151c20f6f78de92697e92df63260ee986246b15",
+  "truncated": false,
+  "files": 4427,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1079,
+      "sha256": "a405ee70c632bb938acb7ac5f210e814409b3760ea9d2329d8ed8ffcfd11a0e7",
+      "url": "https://github.com/TanStack/query/blob/7151c20f6f78de92697e92df63260ee986246b15/LICENSE"
+    },
+    {
+      "path": "examples/angular/auto-refetching/src/app/app.component.ts",
+      "bytes": 364,
+      "sha256": "b658f062b1f53c80eb6444bfb13ff300fab858afa696f5d77e6127bd0880b9bf",
+      "url": "https://github.com/TanStack/query/blob/7151c20f6f78de92697e92df63260ee986246b15/examples/angular/auto-refetching/src/app/app.component.ts"
+    },
+    {
+      "path": "examples/angular/auto-refetching/src/app/app.config.ts",
+      "bytes": 743,
+      "sha256": "079bf0904476cffc1feddee874b32ac51d70bc66c89aeb40ac8fd3d3606a1081",
+      "url": "https://github.com/TanStack/query/blob/7151c20f6f78de92697e92df63260ee986246b15/examples/angular/auto-refetching/src/app/app.config.ts"
+    },
+    {
+      "path": "examples/angular/auto-refetching/src/app/components/auto-refetching.component.ts",
+      "bytes": 1218,
+      "sha256": "3b82c8253cf3bc9378656b207e4e0a7dba801c3471290bfdc4ea5f3fc363cb7d",
+      "url": "https://github.com/TanStack/query/blob/7151c20f6f78de92697e92df63260ee986246b15/examples/angular/auto-refetching/src/app/components/auto-refetching.component.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 3468,
+      "sha256": "d36a325a01ccce54627a29cfa2f3e8ea613af23396a4fe8dcaefe8da76fac03a",
+      "url": "https://github.com/TanStack/query/blob/7151c20f6f78de92697e92df63260ee986246b15/package.json"
+    },
+    {
+      "path": "packages/angular-query-experimental/src/__tests__/infinite-query-options.test-d.ts",
+      "bytes": 10293,
+      "sha256": "e47db1408131f0c53751e1647287b710b7ba53889d92ff2fde7ea122c3b7d50e",
+      "url": "https://github.com/TanStack/query/blob/7151c20f6f78de92697e92df63260ee986246b15/packages/angular-query-experimental/src/__tests__/infinite-query-options.test-d.ts"
+    },
+    {
+      "path": "packages/angular-query-experimental/src/__tests__/infinite-query-options.test.ts",
+      "bytes": 633,
+      "sha256": "34ab3ac669f0f56601bbeb9376472b3eb882394b9cc8bac0d210a06e29d043e4",
+      "url": "https://github.com/TanStack/query/blob/7151c20f6f78de92697e92df63260ee986246b15/packages/angular-query-experimental/src/__tests__/infinite-query-options.test.ts"
+    },
+    {
+      "path": "packages/query-core/src/index.ts",
+      "bytes": 1971,
+      "sha256": "57aa200f506f0c61fa73bb96ce6a5503408cfd0e95d19a272502c041b16e306b",
+      "url": "https://github.com/TanStack/query/blob/7151c20f6f78de92697e92df63260ee986246b15/packages/query-core/src/index.ts"
+    },
+    {
+      "path": "packages/query-core/src/query.ts",
+      "bytes": 33445,
+      "sha256": "7a713feaa613ae89cbb2aea2461166192520a22576c753a772275f970ab8fac1",
+      "url": "https://github.com/TanStack/query/blob/7151c20f6f78de92697e92df63260ee986246b15/packages/query-core/src/query.ts"
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "prior_registry": "../launchpad-template-specifications-2026-10-23/TEMPLATE_REGISTRY.json",
+  "no_original_instances_replaced": true,
+  "instances": [
+    {
+      "id": "solana-S1",
+      "network": "solana",
+      "family_id": "S1",
+      "role": "required_lead",
+      "assessment": "conditional_native_lock",
+      "reason": "Source supports finite endpoint and partial input; numerical acceptance pending. Mandatory native timed lock prevents whole-core movement during lock; permanent lock never satisfies it.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "solana-S3M",
+      "network": "solana",
+      "family_id": "S3M",
+      "role": "required_lead",
+      "assessment": "plausible_custom_protection",
+      "reason": "Direct DAMM avoids DBC mandatory lock; own protected owner/controller needs implementation and review.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "robinhood-E1C",
+      "network": "robinhood",
+      "family_id": "E1C",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency, new curve/escrow/controller/reward settlement; per-chain source/state/asset qualification open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "robinhood-E1D",
+      "network": "robinhood",
+      "family_id": "E1D",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency; protected position holder, initialization-race and amount proofs open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "ethereum-E1C",
+      "network": "ethereum",
+      "family_id": "E1C",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency, new curve/escrow/controller/reward settlement; per-chain source/state/asset qualification open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "ethereum-E1D",
+      "network": "ethereum",
+      "family_id": "E1D",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency; protected position holder, initialization-race and amount proofs open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "base-E1C",
+      "network": "base",
+      "family_id": "E1C",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency, new curve/escrow/controller/reward settlement; per-chain source/state/asset qualification open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "base-E1D",
+      "network": "base",
+      "family_id": "E1D",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency; protected position holder, initialization-race and amount proofs open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "bnb_smart_chain-E1C",
+      "network": "bnb_smart_chain",
+      "family_id": "E1C",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency, new curve/escrow/controller/reward settlement; per-chain source/state/asset qualification open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "bnb_smart_chain-E1D",
+      "network": "bnb_smart_chain",
+      "family_id": "E1D",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency; protected position holder, initialization-race and amount proofs open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "hyperevm-H1C",
+      "network": "hyperevm",
+      "family_id": "H1C",
+      "role": "required_lead",
+      "assessment": "version_binding_gap",
+      "reason": "Official V2 addresses and code found; published artifact runtime mismatch; fee/control source unresolved.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "hyperevm-H1D",
+      "network": "hyperevm",
+      "family_id": "H1D",
+      "role": "required_lead",
+      "assessment": "version_binding_gap",
+      "reason": "Same deployment gap; direct route skips curve but not custody/accounting qualification.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "arc-E1C",
+      "network": "arc",
+      "family_id": "E1C",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency, new curve/escrow/controller/reward settlement; per-chain source/state/asset qualification open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "arc-E1D",
+      "network": "arc",
+      "family_id": "E1D",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency; protected position holder, initialization-race and amount proofs open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "ink-E1C",
+      "network": "ink",
+      "family_id": "E1C",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency, new curve/escrow/controller/reward settlement; per-chain source/state/asset qualification open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "ink-E1D",
+      "network": "ink",
+      "family_id": "E1D",
+      "role": "required_lead",
+      "assessment": "plausible_custom_components",
+      "reason": "Existing v4 dependency; protected position holder, initialization-race and amount proofs open.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "solana-S2",
+      "network": "solana",
+      "family_id": "S2",
+      "role": "alternative",
+      "assessment": "documented_migration_conflict",
+      "reason": "Graduated LP goes to platform lock/burn; no reviewed whole-core migration mechanism. Provider signer/config dependencies remain.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "solana-S3R",
+      "network": "solana",
+      "family_id": "S3R",
+      "role": "alternative",
+      "assessment": "plausible_custom_protection",
+      "reason": "Direct CPMM requires protected LP holder; do not use irreversible fee-key lock if migration is required.",
+      "live_enabled": false,
+      "qualification_passed": false
+    },
+    {
+      "id": "robinhood-R1",
+      "network": "robinhood",
+      "family_id": "R1",
+      "role": "alternative",
+      "assessment": "documented_product_mismatch",
+      "reason": "Published permanent locking and differing launch lifecycle; reusable supported interface not established.",
+      "live_enabled": false,
+      "qualification_passed": false
+    }
+  ],
+  "new_candidates_not_selected": [
+    "HyperEVM external curve to Uniswap v4",
+    "HyperEVM direct Uniswap v4"
+  ],
+  "coverage_counts": {
+    "required_lead_instances": 16,
+    "required_lead_allocation_cells": 32,
+    "alternative_instances": 3,
+    "directed_remote_primary_pairs": 56,
+    "curve_and_graduated_pair_phase_cells": 112,
+    "these_counts_are_test_plan_not_results": true
+  },
+  "provider_acceptance_tests_executed": 0
+}

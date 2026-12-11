@@ -1,0 +1,34 @@
+{
+  "knownFiveLineCountError": {
+    "value": "One\nTwo\nThree\nFour\nFive",
+    "invalid": "true",
+    "note": "Too many roadmap lines. Keep roadmap to 4 or fewer non-blank lines, then continue editing.",
+    "noteHidden": false,
+    "exportDisabled": true
+  },
+  "actualNativeResetPreviewPending": {
+    "value": "Share the project story\nGather community feedback\nReview the next milestone",
+    "count": 3,
+    "invalid": "true",
+    "note": "Too many roadmap lines. Keep roadmap to 4 or fewer non-blank lines, then continue editing.",
+    "noteHidden": false,
+    "exportDisabled": true
+  },
+  "lastValidatedContextRetained": true,
+  "scope": "Actual native Reset replaces fields from existing initial endpoint before held preview; no fabricated model or file contents."
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: RESET_NEW_FIELDS_PENDING_MUST_CLEAR_OBSOLETE_COUNT_MARKING
+    at file:///workspace/BARK-overnight-review/docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-02/c02-reset-pending.mjs:5:1778 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'true',
+  expected: 'true',
+  operator: 'notStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

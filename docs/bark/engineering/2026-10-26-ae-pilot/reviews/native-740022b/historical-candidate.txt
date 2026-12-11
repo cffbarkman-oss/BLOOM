@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: engineering/ae-pilot/journal-rpc.py
++ actual - expected
+
++ 'a710b834b1ccff73434cf560aa5a036e98efc60f00e58e30b4cee410895b620b'
+- 'd49097b2c465b9e112f8cdb33652fea3d957431f7715dd04e9a66cfda2f0f2ea'
+
+    at file:///tmp/bark-native-740-review/engineering/ae-pilot/verify.mjs:3:485 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'a710b834b1ccff73434cf560aa5a036e98efc60f00e58e30b4cee410895b620b',
+  expected: 'd49097b2c465b9e112f8cdb33652fea3d957431f7715dd04e9a66cfda2f0f2ea',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

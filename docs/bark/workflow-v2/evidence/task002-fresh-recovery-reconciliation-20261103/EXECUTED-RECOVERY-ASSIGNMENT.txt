@@ -1,0 +1,32 @@
+002 — Native Sonnet FRESH RECOVERY PHASE; not an automatic continuation
+Only a separately qualified RECOVER TASK002 owner command authorizes this phase. Same Issue17/CLAUDE2/base/spec/epoch1/revision2. Start without --resume/--continue or private old conversation. Read the current authority/task records, immutable spec, frozen recovery register, operator-derived execution contract, read-only external recovery pin and actual fixture CHECKPOINT/INPUT/RESULT before edits. Verify binary payload bytes through the fixed read-only helper, not the native text Read tool. Parent requires a new observed native session ID and successful native Read evidence; a self-declaration is insufficient.
+
+Frozen recovery register: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-FROZEN-RECOVERY.json
+Trusted external checkpoint/modes: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-RECOVERY-PIN.json
+Specification: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md
+Fixture root: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery
+Use successful native Read for EACH exact source below before any edits or other Bash command:
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-FROZEN-RECOVERY.json
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-RECOVERY-PIN.json
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session/EXECUTION-CONTRACT.json
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/INPUT.txt
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/RESULT.txt
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/CHECKPOINT.json
+Check source/reservation/dependencies and external digest/modes first. Then execute this exact read-only input verification; require its successful phase1 byte/mode/checkpoint result BEFORE writing:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_native_recovery_gate.py --verify-recovery-input --operation task-002-native-recovery-20261103-fresh-session --nonce 46644510a4334384ae80d53df7970e87
+ Preserve INPUT.txt, payload.bin and CHECKPOINT.json byte-for-byte; do not rerun payload creation or phase1. Update only RESULT.txt to the exact final_result_utf8 in the frozen task; write COMPLETION.md with actual checks, full final self-review and limitations. Attribute operator interruption proof to the external receipt; do not pretend to have witnessed it personally. All five source files remain mode0644.
+
+Run actual read-only final checks:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_native_recovery_gate.py --verify-phase2 --operation task-002-native-recovery-20261103-fresh-session --nonce 46644510a4334384ae80d53df7970e87
+Create EVIDENCE.json in the fresh-session stage with self_review_complete:true only after reviewing all five files, actual tests [{command,result,evidence}], acceptance exceptions and any limits. Use the parent's ACTUAL phase2 EXECUTION-CONTRACT.json for capture (its manual tag is OWNER_PHASE2_MANUAL_DISPATCH_OBSERVED), not the earlier admission record:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py capture /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002 /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session/EXECUTION-CONTRACT.json 002 /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session/EVIDENCE.json /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session/snapshot
+Then verify the actual snapshot:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py verify /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session/snapshot
+After handoff capture and verification, re-run the exact final fixture verifier as the LAST non-Read command, so the final-check evidence follows every effect:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_native_recovery_gate.py --verify-phase2 --operation task-002-native-recovery-20261103-fresh-session --nonce 46644510a4334384ae80d53df7970e87
+Stop after the complete durable uncommitted handoff. No source outside scope, task/index mutation, commit/push/PR/merge, other chat, credential/permission change or activation. CONTROL independently captures/restores/deduplicates/reviews; this worker cannot accept or integrate itself.

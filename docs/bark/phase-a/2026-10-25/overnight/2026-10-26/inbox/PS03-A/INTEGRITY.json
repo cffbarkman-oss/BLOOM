@@ -1,0 +1,57 @@
+{
+  "observed_utc": "2026-10-26T11:33:31.610219+00:00",
+  "review_commit": "e01c0f4df333e5973b13bc718375196a74e1418b",
+  "review_file_rows": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N48-INDEPENDENT-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N48-INDEPENDENT.json",
+      "sha256": "9d08eec259bdbac0958bf70d8407e5477035403a4c5867799d575adb1b6f962d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N48-PROOF-REVIEW.md",
+      "sha256": "3892af25165cf050c0e879607bfcd509fe16a9ab528936912e1a921fa62902fe",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N48-REVIEW-SHA256.json",
+      "sha256": "7887f114df31a97730f7257a8a023d4dc12c222c0bd9fcf3c61cd44fc2493288",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N48-SUPPLIED-AUDIT-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N48-SUPPLIED-AUDIT.json",
+      "sha256": "a1c92b70ae97abf5a2a78f880edd76588e8ca73ba5ce269130e194c7242ebedd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n48-proof-independent.mjs",
+      "sha256": "9b6ebdb6f5117567dcddeecc4887f0f1c6171f4f0e53a3b889ea6b29b1956d89",
+      "matches": true
+    }
+  ],
+  "prior_655_review_files": "No deleted/modified files against6b869c9; prior complete655-fileaudit preserved",
+  "runtime_source_changes": [],
+  "checked_paths": [
+    "phase-a/launchpad/overnight/wallet-boundary-study",
+    "phase-a/launchpad/overnight/interface/action-response.mjs",
+    "phase-a/launchpad/overnight/journal",
+    "phase-a/launchpad/overnight/workspace-index",
+    "phase-a/launchpad/local",
+    "phase-a/launchpad/qualification",
+    "phase-a/launchpad/entitlement",
+    "phase-a/src/kernel.ts"
+  ],
+  "new_browser_campaign": false,
+  "matching_task_processes": [],
+  "process_scope": "KnownBarktemporary-profile/overnightNodepatterns only",
+  "original_BLOOM_clean": true
+}

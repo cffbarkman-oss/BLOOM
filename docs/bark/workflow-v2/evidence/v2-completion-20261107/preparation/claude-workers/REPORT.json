@@ -1,0 +1,44 @@
+{
+  "GitHub_writes": 0,
+  "V2_active": false,
+  "findings": [
+    {
+      "action": "Use existing absolute pinned launcher; no install needed.",
+      "id": "CLAUDE-PATH-001",
+      "observed": "Generic PATH Claude is 2.1.220; approved project binary is 2.1.312 and matches recorded Task002 bytes.",
+      "severity": "Dispatch reproducibility gap"
+    },
+    {
+      "action": "Do not rerun. Exact candidate difference and owner approval before ANY access change.",
+      "id": "CLAUDE-REFRESH-002",
+      "observed": "Existing environment generator rewrites live context/settings and permissions; not a read-only refresh.",
+      "severity": "Access-change gate"
+    },
+    {
+      "action": "Preserve old finite evidence; actual current effective configuration/boundary/handoff observations required.",
+      "id": "CLAUDE-EVIDENCE-003",
+      "observed": "All six live profile hashes differ from historical probe-specific profiles.",
+      "severity": "Current qualification gap"
+    }
+  ],
+  "format": "BARK_CLAUDE_WORKER_SETUP_AUDIT_V1",
+  "locally_finished": [
+    "Six current static profile/context/runtime manifests",
+    "Six clean dormant branch/base/common-Git readbacks",
+    "Six individually bound non-executable launch-spec candidates",
+    "Safe progressive individual/handoff/recovery/parallel qualification plan"
+  ],
+  "model_calls": 0,
+  "no_live_settings_context_roster_changes": true,
+  "observed_utc": "2026-11-07T17:40:29.374613+00:00",
+  "old_operations_replayed": false,
+  "operational_authority_transfer": false,
+  "remaining_owner_or_authority_steps": [
+    "Current PROMPTS canonical task/base/spec/dependencies/sole reservation and independent source binding",
+    "Owner approval before ANY access change",
+    "Manual owner dispatch of reviewed guarded native qualification",
+    "Secure owner authentication interaction if existing native auth needs it; not checked",
+    "Actual model/boundary/handoff/CONTROL review and parallel/resource evidence"
+  ],
+  "result": "SIX_EXISTING_STATIC_SETUPS_REUSED_WITHOUT_LIVE_CHANGE"
+}

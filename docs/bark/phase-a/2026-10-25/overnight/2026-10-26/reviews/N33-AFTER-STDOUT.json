@@ -1,0 +1,75 @@
+{
+  "phase": "after",
+  "results": [
+    {
+      "folder": "beneficiary-study",
+      "viewports": [
+        {
+          "width": 1440,
+          "checked": 90,
+          "failures": 0,
+          "minFaint": 5.3749
+        },
+        {
+          "width": 390,
+          "checked": 90,
+          "failures": 0,
+          "minFaint": 5.3749
+        },
+        {
+          "width": 320,
+          "checked": 90,
+          "failures": 0,
+          "minFaint": 5.3749
+        }
+      ]
+    },
+    {
+      "folder": "creator-studio",
+      "viewports": [
+        {
+          "width": 1440,
+          "checked": 93,
+          "failures": 0,
+          "minFaint": 5.1809
+        },
+        {
+          "width": 390,
+          "checked": 92,
+          "failures": 0,
+          "minFaint": 5.1809
+        },
+        {
+          "width": 320,
+          "checked": 92,
+          "failures": 0,
+          "minFaint": 5.1809
+        }
+      ]
+    },
+    {
+      "folder": "community-study",
+      "viewports": [
+        {
+          "width": 1440,
+          "checked": 47,
+          "failures": 0,
+          "minFaint": 5.3749
+        },
+        {
+          "width": 390,
+          "checked": 47,
+          "failures": 0,
+          "minFaint": 5.3749
+        },
+        {
+          "width": 320,
+          "checked": 47,
+          "failures": 0,
+          "minFaint": 5.3749
+        }
+      ]
+    }
+  ],
+  "shots": 6
+}

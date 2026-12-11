@@ -1,0 +1,18 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r8: owner decision message to HP PROMPTS, 2026-12-02T1342Z. Append after supplement r7 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T13:42Z",
+   "title": "PERMANENT MINIMAL OWNER INTERVENTION REQUIREMENT",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T1342Z-PERMANENT-MINIMAL-OWNER-INTERVENTION-REQUIREMENT.txt",
+   "original_sha256": "b4f0656b3d37b8bbedb615424543f00f5109ca93e1ee7e64ce75cf1915a7620c",
+   "published_sha256": "b4f0656b3d37b8bbedb615424543f00f5109ca93e1ee7e64ce75cf1915a7620c",
+   "redactions": [],
+   "status": "current (permanent requirement)",
+   "supersession_note": "Classifies the current manual migration procedures (status changes, token entry, receipt relay, terminal commands, manual coordination) as temporary. Does not by itself amend the manual-dispatch rule in AUTHORITY.md and TASK-PROTOCOL.md; that needs an owner-approved text (P-1)."
+  }
+ ]
+}

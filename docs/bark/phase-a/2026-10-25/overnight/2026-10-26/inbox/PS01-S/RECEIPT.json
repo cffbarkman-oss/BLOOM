@@ -1,0 +1,15 @@
+{
+  "packet": "PS01-S",
+  "source": "Owner-authorized PROMPTS supplied inspection note; not independently fetched or run by WORKING",
+  "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-S/REUSE-NOTE.md",
+  "sha256": "2b2b795222cc2c01bfb360cd1599e59ad39c4fa8be6eb14dd59351d2089d7b17",
+  "expected_hash_supplied": null,
+  "pin": "a161bf149e2265b2db79a443afc5c42fcfacc0a0",
+  "category": "D source reference; C future tool only after admission",
+  "disposition": "DEFERRED_NO_CURRENT_UI_OR_MOCK_BLOCKER",
+  "tool_component_admitted": false,
+  "commands_executed": 0,
+  "deployment_path_warning": "test.rs TypeScript/package.json branch invokes deploy; no commands permitted by this note",
+  "new_tasks_agents_or_permissions": false,
+  "deadline_unchanged": "2026-10-26T11:43:19Z"
+}

@@ -1,0 +1,91 @@
+TAP version 13
+# Subtest: official matched SDK parses isolated synthetic events; no model/auth/host tree exposed
+not ok 1 - official matched SDK parses isolated synthetic events; no model/auth/host tree exposed
+  ---
+  duration_ms: 69.702598
+  type: 'test'
+  location: '/workspace/BARK-ae-pilot/engineering/ae-pilot/test/sdk.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'reconciling'
+    - 'checks'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'checks'
+  actual: 'reconciling'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/BARK-ae-pilot/engineering/ae-pilot/test/sdk.test.mjs:12:215)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: synthetic failed stream remains failed rather than completed/retried
+not ok 2 - synthetic failed stream remains failed rather than completed/retried
+  ---
+  duration_ms: 62.912317
+  type: 'test'
+  location: '/workspace/BARK-ae-pilot/engineering/ae-pilot/test/sdk.test.mjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'reconciling'
+    - 'failed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'failed'
+  actual: 'reconciling'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/BARK-ae-pilot/engineering/ae-pilot/test/sdk.test.mjs:13:238)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: SDK resume parameter uses same explicit fixture session with no inference continuity claim
+not ok 3 - SDK resume parameter uses same explicit fixture session with no inference continuity claim
+  ---
+  duration_ms: 63.581447
+  type: 'test'
+  location: '/workspace/BARK-ae-pilot/engineering/ae-pilot/test/sdk.test.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'fixture-known-session'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'fixture-known-session'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/BARK-ae-pilot/engineering/ae-pilot/test/sdk.test.mjs:14:305)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: model execution is blocked even if caller asserts an unqualified safe flag
+ok 4 - model execution is blocked even if caller asserts an unqualified safe flag
+  ---
+  duration_ms: 4.044428
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 279.448311

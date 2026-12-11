@@ -1,0 +1,34 @@
+✔ profile sign-in and same-email collision never establish linked wallet control or merge (2.454469ms)
+✔ fresh matched link needs current profile and wallet context; consumed proof cannot replay (0.48206ms)
+✔ stale/wrong-wallet proof and changed profile context cannot link (0.651951ms)
+✔ one enrolled device needs distinct trusted-factor fixture and current account context (0.822453ms)
+✔ approved8h default example and15min–24h bounds retain explicit scope (1.737702ms)
+✔ mobile5/desktop15 inactivity exact boundary and unlock retain same envelope (2.043082ms)
+✔ expiry and revocation cannot be revived by unlock or negative clock advance (0.490133ms)
+✔ dry-run scope denies new recipient/withdraw/approval/recovery/root/expansion and wrong asset/chain/cost (0.662747ms)
+✔ policy checks consume no authority, budgets, balance or activity time (0.47472ms)
+✔ unlink revokes future linked delegation and preserves history/unresolved outcomes and unrelated mandate (0.832488ms)
+✔ manual session expiry/signout never silently cancel separately valid standing mandate (0.358779ms)
+✔ same compromised channel and unknown recovery factors cannot satisfy24h exception (0.749695ms)
+✔ verified independent strong-factor exception removes restriction only, never grants signing or resumes risk (0.285221ms)
+✔ existing uncompromised independent exit remains distinct from newly recovered authority (0.341033ms)
+✔ missing or shared-vendor recovery paths remain unknown, not qualified (0.277299ms)
+✔ operator cannot override any root/factor/session action and sees no private account/history (0.530403ms)
+✔ context changes invalidate current manual grant; no automatic email association or merge (0.226664ms)
+✔ clock overflow, extra/action accessors and stale version reject without mutation (0.326602ms)
+✔ exit/restriction inspection does not authorize the selected action or create a root permission (0.305941ms)
+✔ recovered24h restriction is not silently expanded to a blanket trading/action freeze (0.242518ms)
+✔ safe projections omit private state; operator sees no account, wallets or attributed history (80.065049ms)
+✔ actor/body token origin credentials and body limits stay scoped (23.967774ms)
+✔ exact earlier clock retry after later action returns current time and cannot rewind (33.496941ms)
+✔ real reopen preserves lock, exact envelope, standing validity and unresolved history (68.699164ms)
+✔ recovered-credential restriction/revocation survives restart; operator cannot waive it (41.335679ms)
+✔ stale action refuses with current safe projection and broken journal preserves bytes (18.857114ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.976834

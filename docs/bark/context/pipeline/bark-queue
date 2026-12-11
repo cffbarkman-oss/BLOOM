@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Launch independent bark-pipeline runs from the live context queue."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+LIVE = Path("/home/bark/bark-context")
+QUEUE = LIVE / "QUEUE.md"
+PROJECT = "/home/bark/code/BLOOM"
+INTEGRATION = "workstreams/ps04-integration-2026-10-26"
+SESSION_CAP = 60
+MAX_CONCURRENT = 2
+TZ = ZoneInfo("Europe/Stockholm")
+
+ENV = os.environ.copy()
+ENV["PATH"] = os.path.expanduser("~/.local/bin") + ":" + ENV.get("PATH", "")
+ENV["XDG_RUNTIME_DIR"] = f"/run/user/{os.getuid()}"
+
+
+def run(args, cwd=None, check=True, input_text=None):
+    return subprocess.run(
+        args,
+        cwd=cwd,
+        env=ENV,
+        text=True,
+        input=input_text,
+        capture_output=True,
+        check=check,
+    )
+
+
+def now_label():
+    return datetime.now(TZ).strftime("%Y-%m-%d %H:%M %Z")
+
+
+def session_pct():
+    proc = run(["claude", "-p", "/usage", "--output-format", "json"], check=False)
+    if proc.returncode != 0:
+        raise SystemExit(f"claude /usage failed: {proc.stderr or proc.stdout}")
+    data = json.loads(proc.stdout)
+    text = data.get("result") or ""
+    m = re.search(r"Current session:\s*(\d+)%", text)
+    w = re.search(r"Current week.*?:\s*(\d+)%", text)
+    reset = re.search(r"resets\s+([^\n]+)", text)
+    return {
+        "session": int(m.group(1)) if m else None,
+        "week": int(w.group(1)) if w else None,
+        "reset": reset.group(1).strip() if reset else "",
+        "raw": text,
+    }
+
+
+def running_pipeline_count():
+    proc = run(["t3", "workflow", "list", "--json"], check=False)
+    if proc.returncode != 0 or not (proc.stdout or "").strip():
+        return 0, []
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return 0, []
+    items = data if isinstance(data, list) else data.get("runs") or data.get("items") or []
+    if isinstance(items, dict):
+        items = items.get("runs") or [items]
+    active = []
+    for r in items if isinstance(items, list) else []:
+        if not isinstance(r, dict):
+            continue
+        st = r.get("status") or ""
+        title = str(r.get("title") or r.get("workflow") or r.get("key") or "")
+        if st in ("running", "waiting", "paused") and "bark-pipeline" in title:
+            # owner-merge waits still occupy a run; count them so we do not pile on
+            if r.get("detail") == "owner-merge":
+                continue
+            active.append(r)
+    return len(active), active
+
+
+def parse_queue(text: str):
+    """Parse markdown tables with an ID column and Status column."""
+    rows = []
+    header = None
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            header = None
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not cells or set(cells[0]) == {"-"} or cells[0].lower() in {"id", "---"}:
+            if cells and cells[0].lower() == "id":
+                header = [c.lower() for c in cells]
+            continue
+        if not header:
+            continue
+        rec = dict(zip(header, cells + [""] * (len(header) - len(cells))))
+        if rec.get("id"):
+            rows.append(rec)
+    return rows
+
+
+def write_queue_status(item_id: str, status: str, run_pr: str | None = None):
+    text = QUEUE.read_text()
+    out = []
+    for line in text.splitlines():
+        cells_probe = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
+        if cells_probe and cells_probe[0] == item_id:
+            cells = cells_probe
+            # ID, Status, Risk, Seats, Independent of, Task, Run / PR
+            if len(cells) >= 2:
+                cells[1] = status
+            if run_pr and len(cells) >= 7:
+                cells[6] = run_pr
+            line = "| " + " | ".join(cells) + " |"
+        out.append(line)
+    QUEUE.write_text("\n".join(out) + "\n")
+
+
+def launch_item(row):
+    item_id = row["id"]
+    task = row.get("task (one line)") or row.get("task") or ""
+    risk = row.get("risk") or "STANDARD"
+    seats = row.get("seats") or "sol, opus"
+    payload = {
+        "task": (
+            f"Implement {item_id} from the Bark context pack backlog/queue. "
+            f"{task} Open a NEW draft pull request against {INTEGRATION} "
+            "at the current tip. New git worktree. Do not merge, do not push to "
+            "main or integration, do not approve owner-merge, no money paths. "
+            "Avoid stacking. If chart-study pins change, add a new chained "
+            "RUNTIME-ASSEMBLY and record the 4 Dec 13:32 standing rule."
+        ),
+        "issueUrl": "",
+        "context": (
+            f"Queue item {item_id}. Classify as {risk} and set reviewerSeats to "
+            f"\"{seats}\". Read /home/bark/bark-context/ first. Draft only."
+        ),
+    }
+    key = f"bark-{datetime.now(TZ).strftime('%Y-%m-%d')}-{item_id.lower().replace('_','-')}"
+    proc = run(
+        ["t3", "workflow", "start", "--json", "--key", key, "--input", json.dumps(payload), "bark-pipeline"],
+        check=False,
+        cwd=PROJECT,
+    )
+    if proc.returncode != 0:
+        return None, proc.stdout + proc.stderr
+    data = json.loads(proc.stdout)
+    run_id = (data.get("run") or {}).get("runId") or ""
+    return {"key": key, "runId": run_id}, proc.stdout
+
+
+def cmd_status():
+    usage = session_pct()
+    n, active = running_pipeline_count()
+    print(f"time: {now_label()}")
+    print(f"session: {usage['session']}%  week: {usage['week']}%  cap: {SESSION_CAP}%  reset: {usage['reset']}")
+    print(f"active pipeline runs (excluding owner-merge waits): {n}/{MAX_CONCURRENT}")
+    for r in active:
+        print(" ", r.get("runId"), r.get("status"), r.get("detail"), r.get("title"))
+    if QUEUE.exists():
+        rows = parse_queue(QUEUE.read_text())
+        print("queue:")
+        for row in rows:
+            print(f"  {row.get('id')}\t{row.get('status')}\t{row.get('task (one line)') or row.get('task')}")
+    else:
+        print("no live QUEUE.md")
+    return 0
+
+
+def cmd_launch():
+    usage = session_pct()
+    session = usage["session"]
+    print(f"time: {now_label()}  session: {session}%  week: {usage['week']}%")
+    if session is None:
+        raise SystemExit("could not parse session usage; not launching")
+    if session > SESSION_CAP:
+        print(f"not launching: session {session}% is above {SESSION_CAP}%")
+        return 0
+    n, active = running_pipeline_count()
+    slots = max(0, MAX_CONCURRENT - n)
+    if slots == 0:
+        print(f"not launching: already {n} active runs")
+        return 0
+    rows = parse_queue(QUEUE.read_text())
+    # Only the Active table's queued items that are not already running.
+    launched = 0
+    occupied_ids = {row.get("id") for row in rows if (row.get("status") or "").lower() == "running"}
+    # Independence: do not launch two items that are not listed as independent
+    # of each other if one is already running or just launched this call.
+    running_or_launched = set(occupied_ids)
+    queued = [r for r in rows if (r.get("status") or "").lower() == "queued"]
+    for row in queued:
+        if launched >= slots:
+            break
+        if session_pct()["session"] > SESSION_CAP:
+            print("stopping further launches: session now above cap")
+            break
+        item_id = row["id"]
+        indep = row.get("independent of") or ""
+        if running_or_launched:
+            ok = all(other in indep for other in running_or_launched) or not running_or_launched
+            # also allow if the running set is a subset of the independence list
+            names = {p.strip() for p in re.split(r"[,/]| and ", indep) if p.strip()}
+            if running_or_launched and not running_or_launched.issubset(names):
+                print(f"skip {item_id}: not independent of {running_or_launched}")
+                continue
+        result, raw = launch_item(row)
+        if not result:
+            print(f"failed to start {item_id}: {raw}")
+            continue
+        running_or_launched.add(item_id)
+        launched += 1
+        ref = f"{result['runId']} ({result['key']})"
+        write_queue_status(item_id, "running", ref)
+        print(f"started {item_id}: {ref}")
+    if launched == 0:
+        print("nothing launched")
+    return 0
+
+
+def cmd_retarget():
+    """Point open PRs at integration when their base branch has been merged."""
+    proc = run(
+        [
+            "gh", "pr", "list",
+            "--repo", "cffbarkman-oss/BLOOM",
+            "--state", "open",
+            "--limit", "50",
+            "--json", "number,title,isDraft,baseRefName,headRefName,url",
+        ]
+    )
+    prs = json.loads(proc.stdout)
+    changed = 0
+    for pr in prs:
+        base = pr.get("baseRefName") or ""
+        # Only auto-retarget feature-branch stacks (feat/*). Leave the
+        # historical docs / phase-a / workstreams stack (#5-#10) alone.
+        if base in ("main", INTEGRATION) or not base.startswith("feat/"):
+            continue
+        # If the base is a feature branch whose PR is merged, retarget.
+        head_of_base = base
+        base_pr = run(
+            ["gh", "pr", "list", "--repo", "cffbarkman-oss/BLOOM", "--head", f"cffbarkman-oss:{head_of_base}",
+             "--state", "merged", "--json", "number,state,mergedAt"],
+            check=False,
+        )
+        merged = []
+        if base_pr.returncode == 0 and (base_pr.stdout or "").strip():
+            merged = json.loads(base_pr.stdout)
+        if not merged:
+            print(f"leave #{pr['number']} base={base} (base PR not merged or not found)")
+            continue
+        edit = run(
+            ["gh", "pr", "edit", str(pr["number"]), "--repo", "cffbarkman-oss/BLOOM", "--base", INTEGRATION],
+            check=False,
+        )
+        if edit.returncode == 0:
+            print(f"retargeted #{pr['number']} {pr['url']} -> {INTEGRATION}")
+            changed += 1
+        else:
+            print(f"failed to retarget #{pr['number']}: {edit.stderr}")
+    print(f"retargeted {changed} PR(s)")
+    return 0
+
+
+def main():
+    cmd = (sys.argv[1] if len(sys.argv) > 1 else "status").lower()
+    if cmd == "status":
+        return cmd_status()
+    if cmd in ("launch", "start"):
+        return cmd_launch()
+    if cmd == "retarget":
+        return cmd_retarget()
+    print("usage: bark-queue status|launch|retarget")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

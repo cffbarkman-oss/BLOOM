@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "N21_LEGACY_SIZE_COMPATIBILITY_CORRECTION",
+  "legacyBytes": 65520,
+  "upgradedBytes": 65544,
+  "drawings": 300,
+  "checks": [
+    "65,520-byte v1 actual startup restore keeps all 300 drawings and original saved bytes",
+    "explicit Save and actual reload preserve 65,544-byte v2 without truncation",
+    "exact compact export reimports at a new server origin with all drawings and controls"
+  ],
+  "financialEffect": false,
+  "newPackages": false
+}

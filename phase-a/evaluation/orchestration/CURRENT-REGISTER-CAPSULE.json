@@ -1,0 +1,25 @@
+{
+  "captured_at": "2026-10-25T21:36:32.646013+00:00",
+  "source_root": "/workspace/BARK-phase-a-2026-10-25",
+  "source_path": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+  "observed_git_head": "7cab13ffd82d78e244d043c51b74838301d3c2ae",
+  "matches_head_blob": true,
+  "source_sha256": "bc986071cb20f220b87e6935c08f62b9d9c5b2373b2404caca12c2d679878da0",
+  "bytes": 19219,
+  "snapshot": "fixtures/TASK-REGISTER-CURRENT.json",
+  "states": [
+    "accepted",
+    "checkpointed_pending_review",
+    "complete",
+    "in_progress",
+    "waiting"
+  ],
+  "baseline_implementation_commit": "1e850165a8885b633ed6cbbcbba9a743afd179eb",
+  "baseline_cli_exit": 2,
+  "baseline_cli_response": {
+    "status": "rejected",
+    "reason": "Unknown task state",
+    "execution": "none"
+  },
+  "meaning": "Exact read-only working-tree capture; Git match flag is evidence, not assumed current-head authority. Reproduction used disposable file. No root write."
+}

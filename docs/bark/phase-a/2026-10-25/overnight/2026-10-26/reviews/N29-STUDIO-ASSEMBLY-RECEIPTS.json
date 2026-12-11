@@ -1,0 +1,11 @@
+{
+  "candidate": "9a88155b817608f8dcdb3e57ef67c86dc1ac45f8",
+  "originalArtifacts": 7,
+  "runtimePinChanges": [
+    "phase-a/launchpad/overnight/creator-studio/server.mjs"
+  ],
+  "capturesByteIdenticalToPreviouslyInspectedLibraryImages": 4,
+  "metadataAndTranscriptMatch": true,
+  "unknownFlagsReject": 2,
+  "production": false
+}

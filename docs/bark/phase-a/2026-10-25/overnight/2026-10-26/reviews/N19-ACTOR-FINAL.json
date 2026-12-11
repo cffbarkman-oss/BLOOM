@@ -1,0 +1,18 @@
+{
+  "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226",
+  "result": {
+    "selected": "mock-user",
+    "hash": "#actor=mock-user",
+    "projectedActor": "mock-user",
+    "account": {
+      "epoch": 1,
+      "method": "email-fixture",
+      "signedIn": true
+    },
+    "walletCount": 2,
+    "userControlsVisible": true,
+    "status": "Refused locally; no replacement, override or automatic retry. INDEPENDENT_ACTOR_LOAD_503"
+  },
+  "passed": true,
+  "productionAuthentication": false
+}

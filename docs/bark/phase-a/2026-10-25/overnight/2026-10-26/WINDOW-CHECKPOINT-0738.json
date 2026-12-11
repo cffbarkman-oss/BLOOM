@@ -1,0 +1,15 @@
+{
+  "observed_utc": "2026-10-26T07:37:54.883967Z",
+  "source_head": "032090ae7835344aa9dd63bdafeb949edc4e66ea",
+  "state": "N35_CORRECTION_FROZEN_REVIEW_PENDING",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "accepted_components": 33,
+  "node_passed": 390,
+  "test_files": 47,
+  "node_receipt": "ROOT-NODE-N35-ALIGNED.txt",
+  "pending": "N35 independent closure",
+  "blocked_follow_on": "N36 waitsN35acceptance",
+  "new_packages": 0,
+  "new_spend_authorized": 0,
+  "production": false
+}

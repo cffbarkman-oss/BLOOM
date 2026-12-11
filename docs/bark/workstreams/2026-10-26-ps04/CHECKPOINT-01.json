@@ -1,0 +1,21 @@
+{
+  "observed_utc": "2026-10-26T12:01:09.601845+00:00",
+  "status": "FIRST_CONCRETE_CHECKPOINT",
+  "product_selected": "PS04-P01CH17/S07/S41two-pane/focused-mobile/deviceprofiles",
+  "walkthrough": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
+  "architecture_preparation_owner": "overnight_interface",
+  "architecture_qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+  "reserve_B1": "Selectedplanningdirection;3/6monthrunwayinputsunknown",
+  "charged_seconds": {
+    "product": 1705.20369,
+    "architecture": 1768.20369
+  },
+  "remaining_seconds": {
+    "product": 12694.79631,
+    "architecture": 27031.79631
+  },
+  "combined_charged_seconds": 3473.40738,
+  "cached_candidate_subset_charged_seconds": 89,
+  "ready_successor": "PS04-P02dependencyblockedbyP01acceptance; selectactualremaininggapthen",
+  "counting_note": "Initialmixedrootreceipt/admissionintervalschargedinfulltoeachlaneasconservativeover-count; simultaneouscontributorsseparately. Notpreciseactiveeffort orcash."
+}

@@ -1,0 +1,76 @@
+{
+  "date": "2026-10-26 Europe/Stockholm",
+  "status": "PLANNING_ONLY_ALL_PUBLIC_CLAIMS_HELD",
+  "receipt_origin": "WORKING-generated canonical remap/verification receipt. Original PROMPTS EVIDENCE.json was referenced but its content was not supplied; no claim of byte identity to that unavailable receipt.",
+  "supplied_repository_snapshot": "9aa93d409dfcf5f6c59ffbdaf57e25bb67fc601d",
+  "review_register_at_snapshot_sha256": "e17d78e910fef119b116c7aa669a65e31281aca4135d4c604b3a1decf06de003",
+  "accepted_finite_candidates": [
+    "f64c056a379505651fa709e12cc2bded3f7192f1",
+    "cc052727516c853d2fd7beacb7e7062bae679930"
+  ],
+  "production_mechanisms_qualified": false,
+  "files": [
+    {
+      "path": "01-READINESS-AND-COMMITMENTS.md",
+      "sha256": "3da3ac1544310c56da0248e4b4e955aa65bf63d152d52c835664ab9d7b12a178",
+      "bytes": 8600
+    },
+    {
+      "path": "02-CLAIMS-CHECKLIST.md",
+      "sha256": "22a738ba2c6bc8dfb99f85a042236cf01dde3ef91fcb487eaa6c5e27d24a7f09",
+      "bytes": 7297
+    },
+    {
+      "path": "03-DRAFT-COMMUNICATIONS.md",
+      "sha256": "0f9433f5d037c90d4824c11fe35b7eed44c8e6616307a36dbe4b5db8e09ae2f1",
+      "bytes": 4905
+    },
+    {
+      "path": "README.md",
+      "sha256": "66bc87e36dc1470b284f4bbf73e859524540083671aec9ded2f011b6d6cbaa9d",
+      "bytes": 3062
+    }
+  ],
+  "transferred_source_context": {
+    "path": "docs/bark/phase-a/2026-10-25/source-context/2026-10-26/MARKETPLACE-INITIAL-SCOPE-2026-10-25.md",
+    "received_text_sha256": "ee39e00f105e20b948c753fcf3adacabeae65866e6e4ddd2b5853505f8284954",
+    "lines": 288,
+    "all_required_sections_present": [
+      "Recovered existing decisions",
+      "Evidence inspected",
+      "Remaining gaps only",
+      "Current terminology and supersession",
+      "First standalone launchpad release",
+      "Provider and launch-configuration qualification comparison",
+      "Fee-inclusive configuration comparison",
+      "Configuration A provisionally approved",
+      "Configuration A test review at c3af872",
+      "Protection and exact settlement follow-up",
+      "Protection and settlement options",
+      "Transaction-dispute package",
+      "Consolidated dispute and compensation policy",
+      "C. First-release commitment review"
+    ],
+    "Mac_filesystem_or_bytes_independently_accessed": false,
+    "consolidated_A_B_wording_matches_remote_canonical_policy": true
+  },
+  "adaptations": [
+    {
+      "kind": "source links",
+      "change": "Mac-relative links remapped to existing canonical docs; original full source context remains separate and unchanged"
+    },
+    {
+      "kind": "existing naming supersession",
+      "supplied_draft_phrase": "Bark; token marketplace; bloops where relevant; selected Obsidian & Champagne",
+      "effective_phrase": "Bark; token marketplace; Ruffs where relevant; selected Obsidian & Champagne",
+      "authority": "docs/bark/production-plan/2026-10-25/OWNER-REQUEST.txt lines597-607, original SHA d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43",
+      "previous_effective_phrase": "Bark; token marketplace; Ruff where relevant; selected Obsidian & Champagne",
+      "prior_singular_version_preserved_commit": "9a06fb95908ab16aac5b49a454a0d46ff5219bda"
+    }
+  ],
+  "new_engineering_tasks": 0,
+  "publication_recruitment_spending_or_stage_activation_authorized": false,
+  "public_launch_date": null,
+  "later_owner_selection": "docs/bark/amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md",
+  "later_first_release_sequencing": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md"
+}

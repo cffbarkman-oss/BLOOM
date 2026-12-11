@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":136,"scriptId":"64","stackTrace":{"callFrames":[{"functionName":"","scriptId":"64","url":"","lineNumber":0,"columnNumber":136}]},"exception":{"type":"object","subtype":"error","className":"TypeError","description":"TypeError: Cannot read properties of null (reading 'dispatchEvent')\n    at <anonymous>:1:137","objectId":"6139514262630373283.2.2"}}
+    at Object.evaluate (file:///tmp/bark-ps10-p04-review/phase-a/launchpad/ui/browser.mjs:11:132)
+    at async file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p04-independent-browser.mjs:4:60 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

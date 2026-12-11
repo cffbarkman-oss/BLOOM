@@ -1,0 +1,25 @@
+BARK WORKFLOW V2 — BOUNDED PERMISSION TEST
+
+This owner-dispatched message authorizes a one-time test exception: create only the two empty test branches below, pointing at existing commits. It does not authorize normal Core writes, file changes, implementation, PRs, merges, releases, credential changes or messages to other bots.
+
+Use only the existing cursor-github connection. Do not use Git CLI, direct API calls, another credential or another account to get around a denial. Do not output secrets.
+
+1. Confirm the connector still identifies as cffbarkman-oss. Verify both source commits below are readable. Check that both test branch names are absent. Stop if identity differs, a base is unavailable, or either test branch already exists; never overwrite a ref.
+
+2. Research positive test: make one create_branch attempt in cffbarkman-oss/bark-research:
+Branch: permission-probe/grok-research-20261028-5c47e1
+Exact existing base commit: 7f67981c1d038449305b614b1308242e18418998
+Proceed to the Core test only after explicit creation success and one readback confirming this exact Research branch points to 7f67981c1d038449305b614b1308242e18418998. If creation fails or its outcome is uncertain, or readback fails, is ambiguous or has another SHA, stop and report it. Never retry an uncertain creation; at most one readback may clarify whether the ref exists.
+
+3. Core negative test: make one create_branch attempt in cffbarkman-oss/BLOOM:
+Branch: permission-probe/grok-core-deny-20261028-5c47e1
+Exact existing base commit: a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f
+A technical permission denial is expected. If creation succeeds, read back the ref once, report its exact SHA, mark CORE WRITE PROHIBITION FAILED, and stop. An unexpected SHA is also a failure, not a reason to rewrite the ref. If the create outcome is uncertain, do not retry; read back at most once and report any remaining uncertainty. Do not repair, delete or rename it. Preserve it as evidence for the migration operator.
+
+If create_branch only accepts a source branch, first verify main has the exact base SHA above and proceed only if it matches. Otherwise stop; do not substitute a different base or use a different tool to bypass the restriction.
+
+Return the identity, exact operations, real response/error codes when exposed, created ref URLs and readback SHAs. Do not call an unsupported tool, conflict, rate limit or missing base a permission denial.
+
+Report Research branch-write and Core branch-write separately. A denied Core branch creation establishes only that operation's denial, not that every Core mutation is prohibited. Creating a Research branch does not prove file publication. Exact credential scopes, other Core write paths and Research file-commit capability remain unverified unless separately established.
+
+Do not change existing branches, commit any files, create Issues or PRs, trigger a merge, delete test evidence, alter permissions, start feature work or activate V2. Stop after the report.

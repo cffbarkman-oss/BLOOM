@@ -1,0 +1,17 @@
+test_configuration_rejects_other_repo_owner_and_extra_grants (test_bark_control_app.ControlAppTests.test_configuration_rejects_other_repo_owner_and_extra_grants) ... ok
+test_encrypted_pkcs8_roundtrip_and_wrong_password (test_bark_control_app.ControlAppTests.test_encrypted_pkcs8_roundtrip_and_wrong_password) ... ok
+test_every_mutation_action_rejected_before_credentials (test_bark_control_app.ControlAppTests.test_every_mutation_action_rejected_before_credentials) ... ok
+test_fixed_token_scope_and_no_credential_in_result (test_bark_control_app.ControlAppTests.test_fixed_token_scope_and_no_credential_in_result) ... ok
+test_network_surface_rejects_mutations_and_unrelated_routes (test_bark_control_app.ControlAppTests.test_network_surface_rejects_mutations_and_unrelated_routes) ... ok
+test_no_tty_never_requests_key_or_password (test_bark_control_app.ControlAppTests.test_no_tty_never_requests_key_or_password) ... ok
+test_private_state_symlink_modes_and_overwrite (test_bark_control_app.ControlAppTests.test_private_state_symlink_modes_and_overwrite) ... ok
+test_real_key_entry_requires_current_completed_qualification (test_bark_control_app.ControlAppTests.test_real_key_entry_requires_current_completed_qualification) ... ok
+test_redirects_rejected_without_forwarding_credentials (test_bark_control_app.ControlAppTests.test_redirects_rejected_without_forwarding_credentials) ... ok
+test_replaced_file_rejected_before_content_read (test_bark_control_app.ControlAppTests.test_replaced_file_rejected_before_content_read) ... ok
+test_rs256_signature_and_bounded_claims (test_bark_control_app.ControlAppTests.test_rs256_signature_and_bounded_claims) ... ok
+test_wrong_app_installation_and_effective_scope_rejected (test_bark_control_app.ControlAppTests.test_wrong_app_installation_and_effective_scope_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.364s
+
+OK

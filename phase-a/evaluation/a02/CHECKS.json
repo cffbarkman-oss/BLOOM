@@ -1,0 +1,33 @@
+{
+  "stage": "final local evidence checks, not total task or comparative candidate delivery time",
+  "start_utc": "2026-10-25T19:20:56.041581+00:00",
+  "end_utc": "2026-10-25T19:20:57.177715+00:00",
+  "elapsed_seconds": 1.136145,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/a02/source-audit.py",
+        "--research-root",
+        "/workspace/BARK/production-plan/research/repositories"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.036262,
+      "stdout": "A02 source audit passed: 35 original samples + 10 capsule files verified; two pinned inventories; no upstream execution"
+    },
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/kernel-portability.mjs",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/node_modules/typescript/lib/tsc.js"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.099797,
+      "stdout": "A02 portability passed: 3 modes, 60 exact reservations/receipts/resumes/replays, identical outputs without Node runtime APIs"
+    }
+  ],
+  "spend_new_usd": 0,
+  "tokens_provider_cost_model_effort_fast": "not observable; no estimates",
+  "upstream_executed": false,
+  "packages_installed": false
+}

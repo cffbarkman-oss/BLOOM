@@ -1,0 +1,50 @@
+[
+  {
+    "path": "N43-FINAL-CORRECTION-BROWSER.json",
+    "sha256": "2f8003289dd7d1f798a90984ed3df630bf149a9a4a770f2d1769242894228ef7"
+  },
+  {
+    "path": "N43-FINAL-DRAFT-REGRESSION.json",
+    "sha256": "498f111a95be876c0dc38c2ca5d2e629c8422ba68c8483a6494cb77bc370f783"
+  },
+  {
+    "path": "N43-FINAL-EVIDENCE.json",
+    "sha256": "fc87ea00676cbcb8aab6c4da977e68dec0978a996b4d6d6645e52019a4623b5e"
+  },
+  {
+    "path": "N43-FINAL-FRESHNESS-INDEPENDENT.json",
+    "sha256": "0d3b687f5c5e1583eba407a9c3e0534494982d56c0959a15583ab349a4d9a79b"
+  },
+  {
+    "path": "N43-FINAL-INDEPENDENT.json",
+    "sha256": "53b1170b7cfec596a784986d963e3d059dd847f3d6c60af8e5dc47d6d06e4277"
+  },
+  {
+    "path": "N43-FINAL-NODE.txt",
+    "sha256": "f5cfd5ab008be5b1f31ba3f2549aea963d743352985cff60c583340f64a0e3e7"
+  },
+  {
+    "path": "N43-FINAL-READONLY-BROWSER.json",
+    "sha256": "da251a1c6c4a24c36cd06f8d61f7403a9dac74853ed23c37a86cfb3f71297212"
+  },
+  {
+    "path": "N43-FINAL-REPRO-ERROR.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "N43-FINAL-REPRO.json",
+    "sha256": "a5b60b777337e1ab71180cda8159fe20b2335bb1d34a5f83d43bb587cf4a3aad"
+  },
+  {
+    "path": "N43-FINAL-REVIEW.md",
+    "sha256": "248da7b27ef5a41ff7230d3a033b55e79b7932e0ad44cd5df35bbc8992269ae2"
+  },
+  {
+    "path": "n43-final-evidence.py",
+    "sha256": "9565c713d4d2722eb1a43ffcd36428fdb6ea4a9e9196b5ecc595fce46cf93e87"
+  },
+  {
+    "path": "n43-freshness-independent.mjs",
+    "sha256": "6a32677dc2dec45598aff31f01534e21bfb89cdf0212c93be4b61acf09dcd220"
+  }
+]

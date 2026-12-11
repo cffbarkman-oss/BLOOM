@@ -1,0 +1,69 @@
+{
+  "task": "N41",
+  "base": "e58f374844226b4235c21435c725ad3a0ea354e4",
+  "status": "independent review pending",
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "3e48d49cbd5ed1ff5dec6043f2db5091e022befc554f3ebc89b8640f4eb719c1",
+      "before": "b66b4023e0f37d27e0b82fa6d25d4f4af10fc9c303888ec93aceb16371af1985"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "9d911dceea3267d0276cad232d4ef8a4d5d31d122af44781b10e25570e8fdd21",
+      "before": "a4ae4eb895be463dc46f3326c0486944d472831574e39ddfeda38b70d47b44a4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-ui.js",
+      "sha256": "cf57e4205e2cea6b798c219dfaacc5dd619d0073dcc0f9c2ccbeed34e29f63b9",
+      "before": null
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-contract.mjs",
+      "sha256": "4b005859a555bf0878f731cb3887492500b63efcbdd617affaf3d4240f940586",
+      "before": null
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-catalogue.mjs",
+      "sha256": "37d4440531a69ae5dc1407494ae22122b06f7bf0e7bc538f43dddcc2baf9cb07",
+      "before": null
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "90c43e4639ff3d5f9fc0417f126fe87bd7391d161fa5adc3e98bbb95bb185718",
+      "before": "81015f17a5893a1294e3d210927e72d7dcbb68ae3310023ceb55dddabcf0e61e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/style.css",
+      "sha256": "c128a6741feadd485fc79c51c84a6a5254bd7995ab08945e8be776294465bd06",
+      "before": "90aa235c6cd4f24ac6a8006b056306c1669ea5b8ebddf71477fb31454991300d"
+    }
+  ],
+  "sourceRecordSha256": "cf3cc3e12cb993fb8cb23c0bc091f9643ae6960b1e8a529943d99b40efbef433",
+  "unchangedDependencies": [
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/model.mjs",
+      "sha256": "7cd2773ab2c318fe8052432ae31c8f1fe3f5008cff19c0f5938c3012ad473e0d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+    }
+  ],
+  "compatibilityTests": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-admission-2026-10-26/runtime-check.mjs",
+      "before": "2c66b222636eee282fa6aa850a74f3a6110e396f5445bb326223f16d9095317c",
+      "sha256": "c883e4232034f0082d595c1e92fcb33a71c47ba85c1ffa5113b398eec3507233"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-admission-2026-10-26/admission.test.mjs",
+      "before": "41334d6c3a3f882aa7de8fcc3e9e5e44c4af53852c6cf0dc7d5d4981a973a91e",
+      "sha256": "86893d2f130c25c2c240d35b6075dfe26250331c4b9eeb8f7f52aa937e3ff3e0"
+    }
+  ]
+}

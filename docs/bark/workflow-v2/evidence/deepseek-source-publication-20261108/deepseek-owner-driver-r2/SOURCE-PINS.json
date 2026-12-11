@@ -1,0 +1,98 @@
+{
+  "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex": {
+    "bytes": 267754128,
+    "sha256": "58a91f6ea19bea477ae3a2ec48d619f0039afe75d3476260747e11d201fa7cea"
+  },
+  "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3": {
+    "bytes": 18058560,
+    "sha256": "9d1335796350848c36dc2711a3298e096deebee18c85f1ab36edd8747fdf85eb"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py": {
+    "bytes": 19873,
+    "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_review.py": {
+    "bytes": 7809,
+    "sha256": "1843c82930ac105fe375badbd257eb1ad42108451bc9298691c7a2914b629d02"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_task_records.py": {
+    "bytes": 5098,
+    "sha256": "9f05f2143a6ce3caf64c93365c0b1dc9c9e71a358744b07a21faa2fb04fd39f2"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/MANIFEST.json": {
+    "bytes": 2949,
+    "sha256": "fde38841dc0dda719b9c886d2dcbd2386633b2e98d645da5ab26ecf4bc37a2ee"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/codex_public_events.py": {
+    "bytes": 7908,
+    "sha256": "68fdff2a029455bff3d571713c8f9d9c72068d64956328dec12561b8943857a5"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/pilot_adapter.py": {
+    "bytes": 20145,
+    "sha256": "ec2fc85fffc32362ac57204840ea6b102ce83242e86a797e70a7f6b1d4bde723"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/test_preparation.py": {
+    "bytes": 22881,
+    "sha256": "a5cae8abb9495490dacf52c1830e0b03cc85d604eabbc0273b78b750ca2f22bb"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/NEXT-PILOT-HARNESS-GAP-AUDIT.txt": {
+    "bytes": 10446,
+    "sha256": "f08846b29319acc693f1d9fff615200e13834c1a57691d2365c82340c5b1079a"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/pilot-candidate/fixture_checks.py": {
+    "bytes": 5767,
+    "sha256": "9baffb9ae9f764a076daf8f8f3eb1290bf4f3bb855b8b54da45b5c20ed81ad02"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/unallocated-fixture-preparation/publication-candidate/files/docs/bark/workflow-v2/pilots/DEEPSEEK-CODEX-ROUNDTRIP-PROPOSAL.json": {
+    "bytes": 17391,
+    "sha256": "ca0d1c78df182f633958a0abbabe32386f89ea238c18a60e3afa976350bb5078"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/MANIFEST.json": {
+    "bytes": 9241,
+    "sha256": "cb1ea71d084ac031f429236970bcdf2cecf5783c53b31e85e0ab50da7283f9d7"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/PROVIDER-DOCUMENTARY-REFRESH.json": {
+    "bytes": 1862,
+    "sha256": "18940dd864c3c2a02cc760dc4079d059e1a0879a225cd8954cb6b19b66a810bc"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/source/common.py": {
+    "bytes": 8709,
+    "sha256": "36e224a372a627287d2ab917c9e29f657258604bb8703a46174ea6c621c5bb56"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/source/entry.py": {
+    "bytes": 18276,
+    "sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/source/native_factory.py": {
+    "bytes": 14452,
+    "sha256": "ca508cf284d42c9ded94400d6e82a453d5c3e16cd2b1d0a7ba2039265787ac75"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/source/profiles.py": {
+    "bytes": 3284,
+    "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/source/provider_identity.py": {
+    "bytes": 1361,
+    "sha256": "7a95672decc6a41333273ed4cbd90714734c62f3ba3e49dd8a14c63c82b8bd9e"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/source/resolver.py": {
+    "bytes": 5532,
+    "sha256": "6101caeca9d1141c004ffce0c18ec4ada5c4a7f362f6c6f27d294a75a7ec6a9f"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/source/storage.py": {
+    "bytes": 2067,
+    "sha256": "ab76522eeb58eaba490d8efe7d7817e61bddee85c7c30a99e6b5d0645cb74f8a"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/source/storage_observation.py": {
+    "bytes": 5567,
+    "sha256": "a24084ff0cbdca611df15d6d7de94e828e59e4f370ce1b2c8d905f0526b44796"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/run_candidate.py": {
+    "bytes": 16601,
+    "sha256": "319684d7bf58c3546bbe5224eb836ccef86a405586d54d4e1b501700b35c8229"
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml": {
+    "bytes": 2982,
+    "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "packet": "PS12",
+  "preserved_utc": "2026-10-26T16:38:21.347962+00:00",
+  "source_path": "docs/bark/workstreams/2026-10-26-ps10/received/PS12.txt",
+  "source_sha256": "564fe7a5cf9b184bbd32de02cae082a3161fc2bfa6da04dcfae535b7b4e37a8c",
+  "expected_sender_hash": null,
+  "disposition": "Applied within ordinary task acceptance/integration; lifecycle fields and exact-code local checks owned byroot; actual2/8 browser measurement added toP01 existingcampaign",
+  "existing_CI": ".github/workflows/quality.yml runs python3 scripts/check-static.py on push/pull_request; structural historical-artifact check, not app acceptance",
+  "hosted_runs_or_required_checks": "No new inference from limited empty queries; workflow enablement/required-branch policy/cost not established by source inspection",
+  "new_hosted_settings_or_services": false,
+  "new_benchmark": false
+}

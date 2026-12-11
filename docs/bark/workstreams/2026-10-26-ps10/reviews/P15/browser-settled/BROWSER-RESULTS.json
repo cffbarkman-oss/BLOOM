@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "start": "2026-10-27T13:30:19.635Z",
+  "stop": "2026-10-27T13:30:22.128Z",
+  "scope": "Selected synthetic order evidence; browser/AX emulation only, not participant/native-device/WCAG acceptance",
+  "fixtureSetup": "Direct accepted journal actions before navigation and explicitly labelled later fixture/control actions",
+  "checks": [
+    {
+      "name": "native-open-preview-readonly",
+      "status": "PASS",
+      "detail": "Native Enter opens selected intent; supplied partial 3/10 remains partial, no payment inferred; journal/state identical."
+    },
+    {
+      "name": "accessible-modal",
+      "status": "PASS",
+      "detail": "Native named dialog/buttons exposed in Chromium AX tree; not a screen-reader user test."
+    },
+    {
+      "name": "redacted-exact-reviewed-download",
+      "status": "PASS",
+      "detail": "Actual local browser file bytes equal reviewed JSON including captured revision; export revalidation adds no journal writes."
+    },
+    {
+      "name": "late-selection-close-export-fences",
+      "status": "PASS",
+      "detail": "Held old preview after selection and held export after close are ignored; closed dialog clears private text and returns focus."
+    },
+    {
+      "name": "unrelated-advance-exact-export",
+      "status": "PASS",
+      "detail": "Unrelated scenario review advance permits selected-evidence export while preserving the reviewed captured revision and all state."
+    },
+    {
+      "name": "selected-change-refresh-is-not-financial-adoption",
+      "status": "PASS",
+      "detail": "Selected changed evidence rejects export409; explicit read refresh exposes unknown/cancel-requested reservation without adopting live state or mutating journal."
+    },
+    {
+      "name": "responsive-390-320",
+      "status": "PASS",
+      "detail": "Native dialog wraps at configured390/320 client width; long IDs, summary and complete JSON remain scrollable in their containers."
+    },
+    {
+      "name": "request-content-replay-rejected",
+      "status": "PASS",
+      "detail": "Prior genuine draft response for a different description cannot become the current reviewed export."
+    },
+    {
+      "name": "held-refresh-reopen-fence",
+      "status": "PASS",
+      "detail": "Held earlier read cannot replace newly reopened order selection or produce a reviewed draft."
+    },
+    {
+      "name": "forged-source-same-revision-conflict",
+      "status": "PASS",
+      "detail": "Wrong source draft and conflicting same-revision selected body fail closed with download disabled; no effect on book."
+    },
+    {
+      "name": "native-escape-clear-focus",
+      "status": "PASS",
+      "detail": "Native Escape clears the ephemeral modal and returns to a support control."
+    },
+    {
+      "name": "pending-request-preserved",
+      "status": "PASS",
+      "detail": "Fixture action response deliberately unverified: readonly support refresh/preview leaves live snapshot and exact pending request intact; existing exact retry proves same body and no duplicate mutation."
+    },
+    {
+      "name": "runtime-transport",
+      "status": "PASS",
+      "detail": "Literal-loopback only, no browser exceptions/console errors, support routes used only read-only POSTs; action POSTs above explicitly fixture/control setup."
+    }
+  ],
+  "failure": null,
+  "cleanup": {
+    "browser": true,
+    "harness": true,
+    "directory": true
+  }
+}

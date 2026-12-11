@@ -1,0 +1,17 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":0,"scriptId":"3","stackTrace":{"callFrames":[{"functionName":"","scriptId":"3","url":"","lineNumber":0,"columnNumber":0}]},"exception":{"type":"object","subtype":"error","className":"ReferenceError","description":"ReferenceError: workspaceIndexProbe is not defined\n    at <anonymous>:1:1","objectId":"2724864416004612545.2.2"}}
+    at evaluate (file:///workspace/BARK-ps10-project-driver-fix/phase-a/launchpad/overnight/workspace-index/browser.mjs:14:132)
+    at async Object.wait (file:///workspace/BARK-ps10-project-driver-fix/phase-a/launchpad/overnight/workspace-index/browser.mjs:15:58)
+    at async file:///workspace/BARK-ps10-project-driver-fix/docs/bark/workstreams/2026-10-26-ps10/project-integration-driver/keyboard-fix/DIAGNOSE.mjs:3:222 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

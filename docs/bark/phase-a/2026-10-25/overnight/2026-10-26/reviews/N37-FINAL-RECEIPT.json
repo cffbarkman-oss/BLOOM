@@ -1,0 +1,13 @@
+{
+  "candidate": "82fc201411af99c920927ab6e51578769d74fc9f",
+  "focusP3": "CLOSED",
+  "unchangedModelSchemaDataServerPaint": true,
+  "originalThreeCapturesIdentical": true,
+  "correctionEvidencePins": 12,
+  "hashes": {
+    "n37-locked-selection-repro.mjs": "b8b0638d40fb1f707540c3e875b27bbc92ebb745efcfe838ae49539d127f373f",
+    "N37-FOCUS-FINAL.json": "b2eb27285a8f39755975924a2dcb9459b7a7f36e97f5b3e583719a59df31b042",
+    "n37-independent.mjs": "ac14ab25fbfdf22dd8bff67ffd28dcd75f5d2e6c1106f913c82a1500e5b6d70e",
+    "N37-INDEPENDENT-INITIAL.json": "87e39130e065e705d6f4db81fb933a829a498895b6733ffe6a91a44342a61c67"
+  }
+}

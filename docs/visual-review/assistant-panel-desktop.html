@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Bloom — Assistant Open Panel (Desktop, Compact)</title>
+<style>
+  :root{
+    --bg-0:#0b0c12; --surface:#181a24; --surface-2:#20232f;
+    --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.16);
+    --text-0:#f5f6fa; --text-1:#b7bccb; --text-2:#7d8296;
+    --violet:#8b5cf6; --teal:#22d3ee; --pink:#ec4899; --green:#34d399;
+    --amber:#f6a609; --amber-soft:rgba(246,166,9,.14); --teal-soft:rgba(34,211,238,.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg-0);}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--text-0);}
+  .mock-banner{position:relative;background:#121318;padding:10px 16px;text-align:center;}
+  .mock-banner::before,.mock-banner::after{content:"";position:absolute;left:0;right:0;height:5px;
+    background:repeating-linear-gradient(135deg,var(--amber) 0 10px,#121318 10px 20px);}
+  .mock-banner::before{top:0;} .mock-banner::after{bottom:0;}
+  .mock-banner span{color:#ffc857;font-weight:800;letter-spacing:.08em;font-size:12px;}
+  .label-strip{text-align:center;padding:8px 14px;background:var(--surface-2);color:var(--text-1);
+    font-size:11px;font-weight:700;letter-spacing:.03em;border-bottom:1px solid var(--border);}
+
+  .layout{display:grid;grid-template-columns:1fr 420px;height:800px;}
+  .page-side{padding:22px 26px;overflow:hidden;position:relative;}
+  .page-side::after{content:"";position:absolute;top:0;right:0;width:60px;height:100%;
+    background:linear-gradient(90deg,transparent,var(--bg-0));pointer-events:none;}
+  .dim-note{font-size:10.5px;color:var(--text-2);margin-bottom:14px;font-style:italic;}
+  .brand{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+  .brand svg{width:22px;height:22px;}
+  .brand .wordmark{font-size:15px;font-weight:800;background:linear-gradient(135deg,var(--violet),var(--teal));
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;position:relative;
+    overflow:hidden;margin-bottom:14px;}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;}
+  .card-body{padding:14px 18px;}
+  .identity-name{font-size:17px;font-weight:800;}
+  .identity-name .sym{color:var(--text-1);font-weight:600;font-size:12px;margin-left:6px;}
+  .assessment{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:10px 16px;
+    border:1.5px dashed var(--border-strong);border-radius:13px;color:var(--text-1);}
+  .assessment .icon{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--text-2);
+    display:flex;align-items:center;justify-content:center;font-size:10px;font-style:italic;font-family:Georgia,serif;}
+  .assessment .txt{font-size:11.5px;font-weight:600;}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .card-market::before{background:linear-gradient(90deg,var(--teal),transparent);}
+  .card-risk::before{background:linear-gradient(90deg,var(--violet),transparent);}
+  .card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12.5px;font-weight:800;}
+  .card-head svg{width:15px;height:15px;}
+  .card-market .card-head svg{color:var(--teal);} .card-risk .card-head svg{color:var(--violet);}
+  .mini{font-size:11px;color:var(--text-1);margin-bottom:5px;}
+  .mini b{color:var(--text-0);}
+  .flagv{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:9px;font-weight:700;padding:2px 7px;
+    border-radius:6px;background:var(--surface-2);border:1px solid var(--border-strong);}
+  .flagv.unk{color:var(--amber);border-color:rgba(246,166,9,.45);background:var(--amber-soft);}
+  .flagrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:10.5px;color:var(--text-1);}
+
+  /* Assistant panel */
+  .panel{background:#101219;border-left:1px solid var(--border-strong);display:flex;flex-direction:column;height:100%;}
+  .panel-head{padding:16px 18px;border-bottom:1px solid var(--border);}
+  .panel-head-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .panel-title{display:flex;align-items:center;gap:8px;}
+  .panel-title svg{width:18px;height:18px;color:var(--violet);}
+  .panel-title .t{font-size:13.5px;font-weight:800;}
+  .panel-title .badge{font-size:8px;font-weight:800;letter-spacing:.05em;color:#0b0c12;
+    background:linear-gradient(135deg,var(--violet),var(--teal));border-radius:999px;padding:2px 7px;margin-left:4px;}
+  .panel-close{font-size:16px;color:var(--text-2);}
+  .context-indicator{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);
+    border-radius:10px;padding:7px 10px;font-size:10.5px;color:var(--text-1);margin-bottom:10px;}
+  .context-indicator .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);flex-shrink:0;}
+  .scope-toggle{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px;}
+  .scope-toggle .opt{flex:1;text-align:center;font-size:10px;font-weight:700;padding:6px 8px;border-radius:7px;color:var(--text-2);}
+  .scope-toggle .opt.active{background:var(--surface-2);color:var(--text-0);}
+
+  .panel-body{flex:1;overflow:hidden;padding:14px 18px;display:flex;flex-direction:column;gap:12px;}
+  .suggest-label{font-size:9.5px;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;font-weight:700;}
+  .suggest-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .suggest-chip{font-size:10.5px;background:var(--surface);border:1px solid var(--border);border-radius:999px;
+    padding:6px 11px;color:var(--text-1);}
+
+  .convo{display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+  .convo-label{font-size:9.5px;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;font-weight:700;
+    border-top:1px solid var(--border);padding-top:12px;}
+  .msg{border-radius:13px;padding:10px 13px;font-size:11.5px;line-height:1.55;}
+  .msg.user{background:var(--surface-2);align-self:flex-end;max-width:85%;color:var(--text-0);}
+  .msg.bot{background:var(--surface);border:1px solid var(--border);color:var(--text-1);}
+  .msg.bot .lbl{font-size:9px;color:var(--violet);font-weight:800;letter-spacing:.04em;margin-bottom:5px;}
+  .msg .cite{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:9.5px;color:var(--text-2);margin-top:7px;}
+
+  .panel-input{padding:12px 16px 16px;border-top:1px solid var(--border);}
+  .input-row{display:flex;gap:8px;}
+  .input-row input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:11px;
+    padding:10px 13px;color:var(--text-0);font-size:11.5px;}
+  .input-row button{background:linear-gradient(135deg,var(--violet),var(--teal));border:none;border-radius:11px;
+    padding:0 16px;color:#0b0c12;font-weight:800;font-size:11.5px;}
+  .input-footnote{font-size:9px;color:var(--text-2);margin-top:8px;line-height:1.5;}
+</style>
+</head>
+<body>
+  <div class="mock-banner"><span>⚠ MOCK PROTOTYPE — SYNTHETIC DATA — NOT FOR TRADING ⚠</span></div>
+  <div class="label-strip">STATIC DESIGN PROPOSAL — BLOOM ASSISTANT, DESKTOP OPEN PANEL STATE (not implemented)</div>
+
+  <div class="layout">
+    <div class="page-side">
+      <div class="dim-note">— token page continues behind the panel; essential fields stay visible, not obscured —</div>
+      <div class="brand">
+        <svg viewBox="0 0 48 48"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><g fill="url(#g1)"><ellipse cx="24" cy="14" rx="7" ry="11"/><ellipse cx="24" cy="34" rx="7" ry="11"/><ellipse cx="14" cy="24" rx="11" ry="7"/><ellipse cx="34" cy="24" rx="11" ry="7"/></g><circle cx="24" cy="24" r="5" fill="#0b0c12"/></svg>
+        <span class="wordmark">bloom</span>
+      </div>
+      <div class="card card-identity">
+        <div class="card-body">
+          <div class="identity-name">$WOOFCOIN <span class="sym">WOOF</span></div>
+        </div>
+      </div>
+      <div class="assessment"><span class="icon">i</span><span class="txt">Not rated — methodology pending</span></div>
+      <div class="pair">
+        <div class="card card-market">
+          <div class="card-body">
+            <div class="card-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>Market</div>
+            <div class="mini">Price: <b>$0.0042</b> mock · 12s*</div>
+            <div class="mini">Liquidity: <b>$184,000</b> mock · 12s*</div>
+          </div>
+        </div>
+        <div class="card card-risk">
+          <div class="card-body">
+            <div class="card-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/></svg>Risk</div>
+            <div class="flagrow"><span>Mint authority revoked</span><span class="flagv">TRUE</span></div>
+            <div class="flagrow"><span>LP locked</span><span class="flagv unk">UNKNOWN</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-top">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"/></svg>
+            <span class="t">Bloom Assistant</span><span class="badge">PREMIUM</span>
+          </div>
+          <span class="panel-close">✕</span>
+        </div>
+        <div class="context-indicator"><span class="dot"></span>Chatting about <b>$WOOFCOIN (WOOF)</b> — current page</div>
+        <div class="scope-toggle">
+          <div class="opt active">This token</div>
+          <div class="opt">Broader market question</div>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="suggest-label">Try asking</div>
+        <div class="suggest-chips">
+          <div class="suggest-chip">What do you think of this coin?</div>
+          <div class="suggest-chip">Grade this coin 1–100</div>
+          <div class="suggest-chip">Find 10 coins that started like this one</div>
+          <div class="suggest-chip">Explain the risk flags</div>
+        </div>
+
+        <div class="convo-label">Example conversation (illustrative, synthetic)</div>
+        <div class="convo">
+          <div class="msg user">Grade this coin from 1–100 and explain why.</div>
+          <div class="msg bot">
+            <div class="lbl">BLOOM ASSISTANT · MOCK</div>
+            I can't give you a 1–100 grade — Bloom doesn't have an approved grading methodology yet, which is why this page shows "Not rated — methodology pending." I won't invent a score that contradicts that.
+            <br><br>
+            Here's what's actually on the page: mint authority is revoked (observation), freeze authority is present (observation), and LP-lock status plus source-match verification are both unresolved — not "safe," just unknown. That's a mix of resolved and unresolved signals, not a verdict, and not a prediction about price or returns.
+            <div class="cite">sources: Risk section (fetched 12s ago, mock) · confidence: n/a — not an inference</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-input">
+        <div class="input-row">
+          <input type="text" placeholder="Ask about $WOOFCOIN or the broader market…" readonly />
+          <button>Send</button>
+        </div>
+        <div class="input-footnote">Research and conversation only — no trades, no wallet signing, no automation can be activated here. Answers use mock data in this prototype and will cite evidence, freshness, and coverage gaps when real.</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

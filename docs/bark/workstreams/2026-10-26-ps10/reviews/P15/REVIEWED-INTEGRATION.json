@@ -1,0 +1,93 @@
+{
+  "schema": "BARK_ORDER_SUPPORT_RUNTIME_1",
+  "task": "PS10-P15",
+  "base": "84a5c7d90cb5529ffd500ac08f156b51d70ddc3e",
+  "assessment": "4d58624359adca6b37644222ea9f31e4224e6c32",
+  "preparedUtc": "2026-10-27T13:15:30.335157+00:00",
+  "status": "AUTHOR_FROZEN_CANDIDATE_PENDING_INDEPENDENT_REVIEW",
+  "readonlySources": [
+    {
+      "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+      "sha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/orders/index.mjs",
+      "sha256": "6b29441e2b266747868853c842f063d15119ffb2d385d4375f132060f060c34d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "sha256": "bc1d932452daf873f22e61fc3cedbe2a9cbcb793e98a761579062cb8054b1e0f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "sha256": "1e1e082762934a82254153289091a015b14e2610490534f8da324cc1a50aa249"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-card.mjs",
+      "sha256": "481c805995a16d902892edaa686c10af5042d491ddea8e8ce9eb9b8dd810698a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-route.mjs",
+      "sha256": "8f360a313b401b30de5c8333faea9463fcd15539552ba60a44e0c857f696442b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/index.html",
+      "sha256": "dfe8dbfb35885bd4d73115b3725d771b732a69167a2417a14456f14b553f06ab"
+    }
+  ],
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/order-study/app.js",
+      "sha256": "3c95110c8a890945dbcc4f5506b746156955cdcc2010d843d411ad37fa39bfbc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "77dc8a9f7e57122416b4b5c358730722674e8718eb059576702a0e093b8a02fb"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/style.css",
+      "sha256": "eb46d6a27ea84706c4e24d57ebd1e6afd209f5f737b9b42aa09bfc5108b834e0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/support-ui.js",
+      "sha256": "590ef43524719003f5861de3d12e73733bc0c7b2b496865c7cc3445eb9d12037"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/support-evidence.mjs",
+      "sha256": "dc2ceefd820d8d060407c7097995163db28973b0d3fdcea12dbf3fa62a584bd7"
+    }
+  ],
+  "tests": [
+    {
+      "path": "phase-a/launchpad/overnight/order-study/support-evidence.test.mjs",
+      "sha256": "ac8afa59f801165b0607234c6dbc26a5d8bce60dde720f88f8359b3b939a9fcf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/support-source.test.mjs",
+      "sha256": "eb5f69e8ec49b226125f2770b34fff9763d4193be17a8de1a53ca46223152f7b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/support-browser-check.mjs",
+      "sha256": "7ce4cd11cfaabf03657821c36834bc3aa514d6a6c080eb6ac903896d8b8fda92"
+    }
+  ],
+  "routes": {
+    "POST /api/support-preview": "Token/origin gated selected allowlisted read, not action dispatch",
+    "POST /api/support-export": "Fresh selected-evidence revalidation, not case submission"
+  },
+  "validation": "Current runtime hashes bind browser-final13 groups. NODE-RESULTS12 groups, NODE-ADDITIONAL6 groups (5 overlap plus linked exit), SOURCE-CHECKS2 groups =15 distinct focused Node groups; no broad financial model campaign. Model/journal/redactor/projection/contracts unchanged at base.",
+  "measuredBrowser": "2026-10-27T13:16:06.180Z",
+  "resourceCost": "Unknown; no new packages or spending. Existing model/runtime usage not asserted free."
+}

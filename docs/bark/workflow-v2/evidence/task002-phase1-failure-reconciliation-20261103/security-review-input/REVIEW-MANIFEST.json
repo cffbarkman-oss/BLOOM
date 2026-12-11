@@ -1,0 +1,67 @@
+{
+  "utc": "2026-11-03T14:07:20.256378+00:00",
+  "code": {
+    "scripts/bark_native_recovery.py": {
+      "sha256": "bf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202",
+      "bytes": 35250
+    },
+    "scripts/bark_checkpoint_gate.py": {
+      "sha256": "5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001",
+      "bytes": 2444
+    },
+    "scripts/bark_checkpoint_continuation.py": {
+      "sha256": "454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1",
+      "bytes": 8322
+    },
+    "scripts/bark_manual_pilot.py": {
+      "sha256": "7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0",
+      "bytes": 15022
+    },
+    "scripts/bark_handoff.py": {
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+      "bytes": 19873
+    },
+    "scripts/bark_recovery_fixture.py": {
+      "sha256": "73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734",
+      "bytes": 5504
+    },
+    "scripts/bark_native_recovery_gate.py": {
+      "sha256": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+      "bytes": 9703
+    },
+    "tests/test_bark_checkpoint_continuation.py": {
+      "sha256": "383fdbe34f8c92735a1e30c6796ad38186cad6c68f0f6460a124b4ef5f6c79d0",
+      "bytes": 7324
+    },
+    "tests/test_bark_native_recovery.py": {
+      "sha256": "ae10ef5872d5be6eab7cd8059772e512b6a21bf31d2d9d964236a6a2103aa1ee",
+      "bytes": 29121
+    },
+    "tests/test_bark_environments.py": {
+      "sha256": "8023a62e9250d59d64ac096854de3210a7e720db0f38565cf12bb6999bbd59e6",
+      "bytes": 17171
+    }
+  },
+  "artifacts": {
+    "PROPOSED-BINDING-SEED.json": {
+      "sha256": "557934dc65035ff3fba021450eb068c7bc686c33305166963b9264dc7058d6db",
+      "bytes": 3670
+    },
+    "PROPOSED-TASK-002-CORRECTION-R2.json": {
+      "sha256": "7f895c3c3ac8896a1e1d8efc18add782fd1baaf6dbe4312bd594bf0a18777ac4",
+      "bytes": 6716
+    },
+    "CORRECTION-ASSIGNMENT.txt": {
+      "sha256": "19da45bf6d87508da918041de1a2e6e793587a7edfc7e686234c31004b5edb9b",
+      "bytes": 3082
+    },
+    "PROPOSED-CORRECTION-TASKS.json": {
+      "sha256": "858b7ceae24dfde290eb7b2b6145ba9b8d275575b518f2a165c1b14f8f250f5f",
+      "bytes": 21732
+    }
+  },
+  "operator_test_count": 48,
+  "actual_correction_worker_started": false,
+  "original_job_quiescent": true,
+  "V2_active": false
+}

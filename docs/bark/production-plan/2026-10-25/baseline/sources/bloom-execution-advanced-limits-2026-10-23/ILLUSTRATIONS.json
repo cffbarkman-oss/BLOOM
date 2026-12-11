@@ -1,0 +1,46 @@
+{
+  "status": "synthetic_calculations_not_live_tests",
+  "examples": [
+    {
+      "mandate": "trend",
+      "equity": 1000,
+      "entry": 20,
+      "max_identifiable_charge": 0.2,
+      "routine_daily_cost_budget": 5,
+      "exit_reserve": 10,
+      "template_reserve": 200,
+      "hypothetical_service": 0.12,
+      "hypothetical_gas": 0.03,
+      "charges": 0.15,
+      "cost_checks_only": "pass"
+    },
+    {
+      "mandate": "launch",
+      "equity": 1000,
+      "entry": 5,
+      "max_identifiable_charge": 0.1,
+      "routine_daily_cost_budget": 5,
+      "exit_reserve": 10,
+      "template_reserve": 500,
+      "hypothetical_gas": 0.5,
+      "cost_checks_only": "fail"
+    }
+  ],
+  "advanced_dollar_caps_at_1000": {
+    "single_transfer": 50,
+    "aggregate_in_transit": 100,
+    "one_dependency": 250,
+    "delayed_exit": 200,
+    "LP": 100,
+    "debt": 100,
+    "pledged_collateral": 200,
+    "derivative_margin": 100,
+    "derivative_notional": 250
+  },
+  "tighter_parent_derivative_entry_example": {
+    "parent_entry_pct": 2,
+    "equity": 1000,
+    "new_notional_cap": 20,
+    "not_a_margin_deposit_cap": true
+  }
+}

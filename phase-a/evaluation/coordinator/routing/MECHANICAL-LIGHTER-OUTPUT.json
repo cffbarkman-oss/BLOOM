@@ -1,0 +1,52 @@
+{
+  "results": [
+    {
+      "id": "C01",
+      "correct": true,
+      "observed": "manifest_entries=667",
+      "source": "docs/bark/CURRENT-PLAN.json"
+    },
+    {
+      "id": "C02",
+      "correct": false,
+      "observed": "MANIFEST.json has 1094 entries excluding itself",
+      "source": "docs/bark/artifacts/2026-10-25/decision-history-supplement.zip"
+    },
+    {
+      "id": "C03",
+      "correct": true,
+      "observed": "OWNER-REQUEST.txt lines=1053",
+      "source": "docs/bark/artifacts/2026-10-25/decision-history-supplement.zip"
+    },
+    {
+      "id": "C04",
+      "correct": false,
+      "observed": "fast.supported_spawn_parameter=false",
+      "source": "phase-a/evaluation/coordinator/routing/POLICY.json"
+    },
+    {
+      "id": "C05",
+      "correct": true,
+      "observed": "Night Orchard selected; final palette not selected",
+      "source": "docs/bark/phase-a/2026-10-25/A04-COLOUR-REVIEW.md"
+    },
+    {
+      "id": "C06",
+      "correct": true,
+      "observed": "PNG files=7",
+      "source": "docs/bark/phase-a/2026-10-25/colour-previews/"
+    },
+    {
+      "id": "C07",
+      "correct": false,
+      "observed": "local reference hub; not a self-contained backup",
+      "source": "docs/bark/phase-a/2026-10-25/HUB-AND-CONTEXT.md"
+    },
+    {
+      "id": "C08",
+      "correct": false,
+      "observed": "100 production acceptance rows unrun/unsampled",
+      "source": "docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md"
+    }
+  ]
+}

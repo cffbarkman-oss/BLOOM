@@ -1,0 +1,18 @@
+{
+  "utc": "2026-11-08T00:40:43.421118+00:00",
+  "verdict": "ACCEPT_EXACT_TEMPORARY_ADDITIVE_TARGET_RESTRICTION",
+  "reviewer": "root independent of candidateauthor",
+  "payload_sha256": "367a95fda70e1faba1ee14a5d24dd820f7bb9e6d1b642511fc02faa725b69a35",
+  "justification": "Known metadataretarget route plus absentmergebaseCAS; retainsoleintegrationtarget whileexcludingmain/history/othercontrolheads fromwrites. NewrefPOSTpublication allowed; no broadbypassadded.",
+  "existingrules_unchanged": [
+    26770475,
+    26773250
+  ],
+  "existingclassicunchanged": [
+    84103803,
+    85547333
+  ],
+  "source_rule_creation": false,
+  "authority": "Standing owner approval for required migration permissions; reversible tighterrestriction, no grants/accountchange or release",
+  "limits": "Actualconfigreadback andruntimeenforcement distinct; no universal protectionfromtrustedadmins editingrules. No later automaticrelaxation."
+}

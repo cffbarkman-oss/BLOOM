@@ -1,0 +1,44 @@
+{
+  "status": "PASS_SELECTED_COMPOSITION_CONTROLS_ONLY",
+  "candidate": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "controls": [
+    {
+      "name": "companion task cross-wire",
+      "status": "REJECTED"
+    },
+    {
+      "name": "foreign source path alias",
+      "status": "REJECTED"
+    },
+    {
+      "name": "coordinated companion candidate alias",
+      "status": "REJECTED"
+    },
+    {
+      "name": "coordinated held714 chart substitution",
+      "status": "REJECTED"
+    },
+    {
+      "name": "actual current source corruption phase-a/launchpad/overnight/chart-study/workspace-v2.js",
+      "status": "REJECTED"
+    },
+    {
+      "name": "actual current source corruption phase-a/launchpad/overnight/beneficiary-study/proposal-form.mjs",
+      "status": "REJECTED"
+    },
+    {
+      "name": "wrong frozen code rejects before any stage",
+      "status": "REJECTED",
+      "exit": 1
+    },
+    {
+      "name": "occupied evidence output cannot be replaced",
+      "status": "REJECTED",
+      "exit": 1
+    }
+  ],
+  "actualFileCorruptions": 2,
+  "currentSourceRestored": true,
+  "wrongCodeStages": 0,
+  "componentCampaignOrFinancialModelRerun": false
+}

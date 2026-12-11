@@ -1,0 +1,115 @@
+{
+  "status": "FAIL",
+  "fixtureIsolation": "One disposable browser. Only presentation keys explicitly saved by a completed scenario are removed after its restore/history assertions before the next case; no real user profile is used.",
+  "caseSelection": "all",
+  "appSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "driverSha256": "296e4e0869e1a6663671ba4cf3a4ccc954ffcbf60e4964572a0fd8be447bf53b",
+  "checks": [],
+  "scenarios": [
+    {
+      "kind": "MOSS",
+      "width": 1440,
+      "toggles": [
+        "sma",
+        "roc",
+        "ema",
+        "rsi",
+        "bollinger",
+        "macd"
+      ],
+      "panMethod": "native-pointer-drag",
+      "zoomedRange": {
+        "from": 30.34500000000002,
+        "to": 88.655
+      },
+      "pannedRange": {
+        "from": 29.065950479233244,
+        "to": 87.37595047923323
+      },
+      "latestRange": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "status": "PASS"
+    }
+  ],
+  "lastDrag": {
+    "x": 160,
+    "y": 437.78125,
+    "dx": 43.5,
+    "paneWidth": 290,
+    "totalWidth": 360,
+    "project": false,
+    "width": 390,
+    "beforeGesture": {
+      "from": 30.345000000000006,
+      "to": 88.655
+    },
+    "hit": {
+      "outer": "CANVAS",
+      "inner": "CANVAS"
+    },
+    "events": [
+      {
+        "type": "pointermove",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 160,
+        "y": 437.78125
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 160,
+        "y": 437.78125
+      },
+      {
+        "type": "pointermove",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 164.35000610351562,
+        "y": 437.78125
+      },
+      {
+        "type": "pointermove",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 181.75,
+        "y": 437.78125
+      },
+      {
+        "type": "pointermove",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 203.5,
+        "y": 437.78125
+      },
+      {
+        "type": "pointerup",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 203.5,
+        "y": 437.78125
+      }
+    ]
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "{\"beforeGesture\":{\"from\":30.345000000000006,\"to\":88.655},\"panned\":{\"from\":30.345000000000006,\"to\":88.655}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"beforeGesture\":{\"from\":30.345000000000006,\"to\":88.655},\"panned\":{\"from\":30.345000000000006,\"to\":88.655}}\n    at file:///workspace/BARK-ps10-chart-viewport/phase-a/launchpad/overnight/chart-study/chart-viewport-browser-check.mjs:11:2145"
+  },
+  "last": {
+    "url": "http://127.0.0.1:35169/",
+    "viewport": {
+      "w": 390,
+      "h": 1000
+    },
+    "root": {
+      "from": 30.345000000000006,
+      "to": 88.655
+    }
+  },
+  "cleanup": "browser and local harness closed",
+  "finishedUtc": "2026-10-26T18:43:50.522Z"
+}

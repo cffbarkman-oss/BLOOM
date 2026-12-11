@@ -1,0 +1,21 @@
+{
+  "packet": "CP-TRIAL-03",
+  "sha256": "71dda41becacae466d427757b301f38983ed70fcd5f87f28d69cb7ae057c24cc",
+  "local_metadata_source": "Owner/PROMPTS verified; not execution on this cloud host",
+  "local_cli": "/usr/local/bin/claude",
+  "version": "2.1.220",
+  "auth_metadata": {
+    "loggedIn": true,
+    "authMethod": "claude.ai",
+    "apiProvider": "firstParty",
+    "subscriptionType": "pro"
+  },
+  "remaining_allowance": null,
+  "credentials_transferred": false,
+  "model_calls": 0,
+  "next_action": "One-time owner metadata preflight using frozen capsule and CP-C01-LOCAL-PREFLIGHT.py; never starts inference",
+  "cloud_to_local_supported_transport": "UNAVAILABLE_IN_THIS_SESSION",
+  "runtime_boundary": "UNVERIFIED: file modes and signed-in CLI are insufficient",
+  "grok": "Reuse incoming consolidated existing research before any optional trial; no duplicate research dispatch",
+  "future_implementation": "Requires separate bounded owner authorization and actual isolation/trial acceptance; not activated"
+}

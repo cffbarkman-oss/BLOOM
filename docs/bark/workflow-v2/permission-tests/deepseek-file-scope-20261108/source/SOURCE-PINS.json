@@ -1,0 +1,11 @@
+{
+  "before_installed": {
+    "entry.py": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c",
+    "profiles.py": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+  },
+  "candidate": {
+    "entry.py": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f",
+    "profiles.py": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e"
+  },
+  "role_baseline_sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed"
+}

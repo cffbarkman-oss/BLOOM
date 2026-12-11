@@ -1,0 +1,867 @@
+# BARK WORKFLOW V2 — MASTER IMPLEMENTATION & ACCEPTANCE CHECKLIST
+
+**Status:** Owner-approved target architecture  
+**Purpose:** Verify that every approved component, permission, integration, operating rule, safety mechanism and recovery capability has actually been implemented.
+
+## INSTRUCTIONS TO THE MIGRATION WORKER
+
+This checklist is the master acceptance contract for Bark Workflow V2.
+
+Read it alongside:
+
+1. BARK WORKFLOW V2 — Final Completion, Integration, Verification and Activation Mandate.
+2. BARK WORKFLOW V2 — Final Architectural Amendment (13 implementors).
+3. BARK WORKFLOW V2 — Final CONTROL, Review & Code-Quality Amendment.
+4. All subsequent owner-approved instructions.
+5. Existing migration ledgers, readiness reports, implementation receipts and historical reconciliation records.
+
+**Precedence:** Later owner-approved instructions supersede earlier conflicting provisions. Preserve all non-conflicting requirements.
+
+Do not assume a requirement has been completed merely because it appears in a plan, document, configuration file or earlier agent report.
+
+For **every checklist item**, establish:
+
+- Status: Verified / Partially Verified / Blocked / Failed / Not Started.
+- Evidence: Exact file, commit, PR, test result, screenshot, log or provider confirmation.
+- What was actually tested.
+- Any remaining work.
+- Whether owner authorization is required.
+- The next safe action.
+
+Mark an item complete only when its intended behavior has been verified.
+
+**Do not impose an arbitrary model-usage ceiling or time limit. Do not sacrifice quality for faster completion.** New external financial commitments and sensitive authorization changes still require appropriate owner approval.
+
+Continue through independently authorized migration work without unnecessarily stopping for repeated confirmations.
+
+Do not resume old Bark product-development tasks automatically.
+
+Do not interfere with AstraSol or unrelated projects.
+
+---
+
+# STAGE 0 — AUDIT, PRESERVATION AND OLD-WORKFLOW HANDOVER
+
+## 0A. Historical and operational audit
+
+- [ ] Read the original PROMPTS strategic reconciliation completely.
+- [ ] Read the original WORKING operational audit completely.
+- [ ] Read the current migration readiness report and all newer updates.
+- [ ] Inventory every relevant Mac development directory.
+- [ ] Inventory relevant cloud development environments.
+- [ ] Identify the actual repositories and their owners.
+- [ ] Inventory Git branches, refs, commits, stashes and worktrees.
+- [ ] Identify all tracked, untracked and unpublished changes.
+- [ ] Inventory open and historical PRs.
+- [ ] Inventory active and historical task reservations.
+- [ ] Identify running development agents, controllers and schedulers.
+- [ ] Identify interrupted or incomplete operations.
+- [ ] Identify old automation jobs that could restart unexpectedly.
+- [ ] Distinguish historical reports from current independently verified observations.
+
+## 0B. Preserve previous engineering
+
+- [ ] Preserve the accepted I11 implementation and its evidence.
+- [ ] Preserve the accepted runtime and source baseline.
+- [ ] Preserve the published integration carrier and unpublished metadata.
+- [ ] Investigate the five previously reported missing source commits.
+- [ ] Recover available commits while preserving their original identities and provenance.
+- [ ] Preserve missing-commit reports where original objects cannot be recovered.
+- [ ] Reconcile CP-C03 and its corrected implementation.
+- [ ] Reconcile CP-R01 review evidence.
+- [ ] Reconcile CP-C04's actual execution status.
+- [ ] Classify historical PRs individually; do not merge them indiscriminately.
+- [ ] Preserve local patches, screenshots, binaries, test receipts and external results.
+- [ ] Preserve relevant controller databases, journals and ownership records.
+- [ ] Produce a backup manifest with hashes and source locations.
+- [ ] Verify backups can be read and restored safely.
+- [ ] Confirm no accepted implementation was lost.
+- [ ] Do not silently accept previously rejected or unverified code.
+
+## 0C. Controller handover
+
+- [ ] Identify all historical CONTROL roles and their actual privileges.
+- [ ] Identify the old WORKING coordinator's integration responsibilities.
+- [ ] Document precisely which responsibilities move to new BARK – CONTROL.
+- [ ] Identify all existing leases, queued tasks and outstanding operations.
+- [ ] Prevent completed or rejected old tasks from being replayed.
+- [ ] Safely checkpoint or quiesce old processes where applicable.
+- [ ] Fence old controller admission and integration authority.
+- [ ] Verify no competing controller remains able to integrate code.
+- [ ] Preserve a complete rollback procedure.
+- [ ] Verify rollback cannot silently restart development.
+- [ ] Record the exact authority-transfer event and effective state.
+
+**Stage 0 acceptance:** Every significant historical artifact and unfinished task is accounted for; the new workflow cannot accidentally collide with or restart the old system.
+
+---
+
+# STAGE 1 — COMPLETE BARK KNOWLEDGE AND CONTEXT MIGRATION
+
+## 1A. Preserve the complete product vision
+
+- [ ] Original Bloom vision preserved.
+- [ ] Bloom-to-Bark evolution documented.
+- [ ] Complete Home of DeFi vision preserved.
+- [ ] Solana-first initial strategy explicit.
+- [ ] Complete standalone launchpad defined as first delivery priority.
+- [ ] Token marketplace expansion preserved as the next major product stage.
+- [ ] Broader trading terminal roadmap preserved.
+- [ ] Market, token, wallet, portfolio and social intelligence preserved.
+- [ ] AI Assistant and AI execution/management ambitions preserved.
+- [ ] Wallet, portfolio, orders and accounting requirements preserved.
+- [ ] Social, community, media and progression features preserved.
+- [ ] Creator economy, rewards and commercial models preserved.
+- [ ] Cross-chain, DeFi and later asset-market initiatives preserved.
+- [ ] Future API, developer, institutional and team-product opportunities preserved where previously approved.
+- [ ] Future Bark blockchain and marketing-token initiatives preserved with their separate qualification status.
+- [ ] Future functionality is not misrepresented as implemented or approved for production.
+
+## 1B. Preserve decisions and specifications
+
+- [ ] All 149 original owner decisions preserved with their detailed contents.
+- [ ] C01–C11 approved clarifications preserved.
+- [ ] P01–P31 qualification packages preserved.
+- [ ] All six cross-product checks preserved.
+- [ ] Later owner amendments included.
+- [ ] Launchpad protection and token-mechanics decisions preserved.
+- [ ] Financial accounting, settlement and claims policies preserved.
+- [ ] Exact numerical values and conditions preserved.
+- [ ] Product journeys and screen specifications preserved.
+- [ ] Current technical architecture and its alternatives documented.
+- [ ] Approved architecture separated from candidate technologies.
+- [ ] Accepted implementation linked to applicable specifications.
+- [ ] Historical decisions classified as approved, provisional, proposed or superseded.
+- [ ] Original evidence and dates retained.
+- [ ] Unresolved owner decisions remain explicit.
+- [ ] No historical approval is fabricated.
+
+## 1C. Visual and creative continuity
+
+- [ ] Latest approved Obsidian & Champagne direction preserved.
+- [ ] Green remains reserved for financial gains under the currently approved direction.
+- [ ] Earlier palettes and concepts retained as historical references, not current defaults.
+- [ ] Dense desktop layout principles preserved.
+- [ ] Purpose-designed mobile experience preserved.
+- [ ] Motion, accessibility, responsive behavior and original-art requirements preserved.
+- [ ] Grok Design Lab research and existing images indexed.
+- [ ] Opus can retrieve the authoritative design direction.
+
+## 1D. Project memory and context
+
+- [ ] GitHub contains current authoritative product knowledge.
+- [ ] Historical source archives are indexed.
+- [ ] Relevant old conversations and research preserved where accessible.
+- [ ] Missing historical material recorded as explicit gaps.
+- [ ] Existing documents reused instead of creating competing versions.
+- [ ] AGENTS.md points Codex to current rules.
+- [ ] CLAUDE.md points Claude Code to the same current rules.
+- [ ] Old conflicting instructions remain historically accessible but no longer govern V2.
+- [ ] Fresh Codex sessions can retrieve authoritative context.
+- [ ] Fresh Claude Code sessions can retrieve the same context.
+- [ ] PROMPTS can retrieve current GitHub state.
+- [ ] Opus can retrieve approved design and product knowledge.
+- [ ] Grok can read authorized project material.
+- [ ] No agent relies exclusively on private conversation memory.
+- [ ] Context retrieval uses relevant documents rather than indiscriminately loading everything.
+
+**Stage 1 acceptance:** A new authorized agent can reconstruct Bark's current vision, decisions, roadmap, architecture, approved design and development rules without needing the original chat conversation.
+
+---
+
+# STAGE 2 — TWO PRIVATE GITHUB REPOSITORIES AND PERMISSIONS
+
+## 2A. Repository architecture
+
+- [ ] Existing private BLOOM repository retained as Bark Core.
+- [ ] Original Git history preserved.
+- [ ] Separate private Bark Research repository exists.
+- [ ] Both repositories have clear, non-overlapping purposes.
+- [ ] Product decisions have one authoritative location.
+- [ ] Research files do not become approved requirements automatically.
+- [ ] Research is linked to the decisions and tasks it informs.
+- [ ] No unnecessary duplicate repositories were created.
+
+## 2B. Permissions
+
+- [ ] Owner has Admin permissions on both repositories.
+- [ ] Colleague has approved development access to Core.
+- [ ] Colleague can read Research.
+- [ ] PROMPTS can read authoritative code, plans and task state.
+- [ ] Opus can read approved Core and Research material.
+- [ ] Opus can write to designated design-artifact locations through approved mechanisms.
+- [ ] WORKING 1 has appropriate code-reading and scoped implementation access.
+- [ ] WORKING 2–6 have appropriately restricted access.
+- [ ] CLAUDE 1–6 have appropriately restricted access.
+- [ ] Astra Specialist has appropriate on-demand permissions.
+- [ ] CONTROL has integration-branch and PR authority.
+- [ ] Grok can read authorized Core material.
+- [ ] Grok can create and update Research artifacts.
+- [ ] Grok cannot modify Core.
+- [ ] Grok cannot access AstraSol through Bark credentials.
+- [ ] Production secrets are unavailable to unauthorized agents.
+- [ ] GitHub restrictions are enforced through actual identities, credentials and permissions.
+
+## 2C. Real permission tests
+
+- [ ] Grok Core read test passes.
+- [ ] Grok Research write test passes.
+- [ ] Grok unauthorized Core write is rejected.
+- [ ] Unrelated repository access is rejected where not authorized.
+- [ ] Worker unauthorized push attempts are blocked.
+- [ ] CONTROL authorized integration operation succeeds.
+- [ ] Protected main cannot be bypassed by ordinary worker credentials.
+- [ ] Actual access-test evidence saved.
+
+**Stage 2 acceptance:** The intended permissions work in practice, including prohibited operations being rejected.
+
+---
+
+# STAGE 3 — PROMPTS, TASK OWNERSHIP AND DEVELOPMENT BOARD
+
+## 3A. PROMPTS is the central planning hub
+
+- [ ] PROMPTS is explicitly established as Bark's chief planning authority.
+- [ ] Owner remains final product authority.
+- [ ] All material product decisions are routed through PROMPTS for classification and recording.
+- [ ] PROMPTS owns roadmap execution planning.
+- [ ] PROMPTS owns dependency-aware task decomposition.
+- [ ] PROMPTS owns worker/model allocation.
+- [ ] PROMPTS preserves design and architectural consistency.
+- [ ] PROMPTS tracks active development and CONTROL's integration queue.
+- [ ] PROMPTS distinguishes proposed, implemented, merged and released functionality.
+- [ ] PROMPTS prepares successor tasks when requested.
+- [ ] PROMPTS never invents artificial work to fill available worker sessions.
+- [ ] PROMPTS does not independently communicate with other agent chats.
+- [ ] Owner manually delivers PROMPTS-generated task instructions.
+- [ ] PROMPTS reads authoritative GitHub state before producing new assignments.
+
+## 3B. Simple task IDs
+
+- [ ] Human-facing task IDs use 001, 002, 003, etc.
+- [ ] Every task also has a descriptive plain-English title.
+- [ ] GitHub Issue URL is the canonical technical reference.
+- [ ] A collision-safe task-number allocator exists.
+- [ ] Workers cannot independently invent task numbers.
+- [ ] Task IDs remain stable through revisions and corrections.
+- [ ] Historical CP-C03/PS10-style IDs are retained as legacy references.
+- [ ] Tasks can be located easily by the owner, PROMPTS, workers and CONTROL.
+
+## 3C. One authoritative task record
+
+Every task must contain:
+
+- [ ] Unique task ID and title.
+- [ ] Approved objective.
+- [ ] Responsible human.
+- [ ] One implementation owner.
+- [ ] Priority.
+- [ ] Approved specification and version.
+- [ ] Exact starting commit SHA.
+- [ ] File or module scope.
+- [ ] Dependencies.
+- [ ] Ownership reservation.
+- [ ] Risk classification.
+- [ ] Acceptance criteria.
+- [ ] Required tests.
+- [ ] Worker handoff location.
+- [ ] CONTROL review status.
+- [ ] PR and CI references.
+- [ ] Final verification evidence.
+
+## 3D. Task lifecycle
+
+- [ ] Proposed.
+- [ ] Awaiting Owner Decision.
+- [ ] Ready.
+- [ ] Reserved.
+- [ ] Implementing.
+- [ ] Ready for CONTROL.
+- [ ] CONTROL Review.
+- [ ] Needs Correction.
+- [ ] PR / CI.
+- [ ] Merged & Verified.
+- [ ] Blocked.
+- [ ] Cancelled or Superseded.
+- [ ] Production Released is a separate classification.
+
+These states must have explicit transition rules and appropriate authorization.
+
+## 3E. No-overlap system
+
+- [ ] No two workers can simultaneously claim the same task.
+- [ ] Ownership reservations are durable.
+- [ ] File-scope conflicts are checked before dispatch.
+- [ ] Dependencies must be satisfied before work begins.
+- [ ] Shared API contracts are defined before dependent parallel work.
+- [ ] Shared migrations and configuration files have coordinated ownership.
+- [ ] Workers cannot expand scope without authorization.
+- [ ] Stale tasks cannot be replayed.
+- [ ] Completed work cannot be reassigned as if unfinished.
+
+**Stage 3 acceptance:** PROMPTS can prepare and assign a task without duplicated ownership, and all actors can identify its current state from the same GitHub record.
+
+---
+
+# STAGE 4 — ONE CONTROL WITH SPECIALIZED REVIEW CAPABILITIES
+
+## 4A. Exclusive integration authority
+
+- [ ] Dedicated BARK – CONTROL session exists.
+- [ ] CONTROL is distinct from historical CONTROL and old WORKING coordinator authority.
+- [ ] CONTROL uses the approved Codex model and reasoning configuration.
+- [ ] CONTROL has a stable local integration workspace.
+- [ ] CONTROL reads current project instructions and approved decisions.
+- [ ] CONTROL has access to the handoff inbox.
+- [ ] CONTROL can inspect worker worktrees.
+- [ ] CONTROL is the sole authoritative source-code integrator.
+- [ ] CONTROL does not independently allocate new product work.
+- [ ] CONTROL cannot bypass independent approval or CI.
+- [ ] CONTROL does not deploy to production without authorization.
+
+## 4B. Deterministic handoff intake
+
+- [ ] Handoff task ID verified.
+- [ ] Worker ownership verified.
+- [ ] Base SHA verified.
+- [ ] Approved specification verified.
+- [ ] Tracked-file changes captured.
+- [ ] Untracked files captured.
+- [ ] Binary files, deletions and renames captured.
+- [ ] File manifests and hashes generated.
+- [ ] Worker self-review preserved.
+- [ ] Tests and known limitations preserved.
+- [ ] Handoff captured outside disposable worktrees.
+- [ ] Missing or incomplete handoffs rejected.
+- [ ] Handoff inbox and GitHub status remain consistent.
+
+## 4C. Specialist review capabilities
+
+- [ ] CODE REVIEWER role configured.
+- [ ] CODE REVIEWER examines correctness, logic, edge cases, regressions, tests and maintainability.
+- [ ] SECURITY & FINANCIAL REVIEWER role configured.
+- [ ] SECURITY REVIEWER examines authorization, wallet safety, financial arithmetic, settlement, transaction states and security boundaries.
+- [ ] FRONTEND & UX REVIEWER role configured.
+- [ ] FRONTEND REVIEWER examines design consistency, responsiveness, accessibility, motion, browser behavior and performance.
+- [ ] Specialist reviewers have effective read-only or appropriately sandboxed access.
+- [ ] Specialist reviewers cannot merge or independently change approved scope.
+- [ ] CONTROL selects review depth according to risk.
+- [ ] Multiple reviews may operate in parallel where beneficial.
+- [ ] Review findings are consolidated rather than duplicated.
+
+## 4D. Exact bug-scoring rule
+
+The following sentence must appear verbatim in the applicable review instructions:
+
+**"Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone."**
+
+Verify:
+
+- [ ] Exact sentence present.
+- [ ] Every material finding receives a frequency score of 1–10.
+- [ ] Every material finding receives a severity score of 1–10.
+- [ ] Frequency × severity calculated consistently.
+- [ ] Confidence and reproduction evidence recorded separately.
+- [ ] Ordinary noncritical findings scoring below 5 are generally filed and deferred.
+- [ ] A score of 5 or higher triggers assessment, not automatic rewriting.
+- [ ] Critical security and financial invariants override ordinary score-based deferral.
+- [ ] Violations of mandatory acceptance requirements cannot be dismissed through subjective scoring.
+- [ ] Findings without sufficient evidence are classified as unverified.
+- [ ] Scores cannot be manipulated to conceal problems.
+
+## 4E. Prevent endless review/rewrite loops
+
+- [ ] Review findings receive stable identifiers.
+- [ ] Confirmed defects are distinguished from speculative concerns.
+- [ ] Previously adjudicated findings are not repeatedly reopened without new evidence.
+- [ ] Corrections are proportional to actual risk.
+- [ ] Optional stylistic preferences are not treated as blocking bugs.
+- [ ] Reviewers avoid implementing unrequested speculative functionality.
+- [ ] Repeated review disagreement is escalated rather than endlessly cycled.
+- [ ] Relevant critical defects must still be corrected regardless of review-round count.
+
+Include this principle in applicable guidance:
+
+**"Do not design for rare or future cases nobody asked about."**
+
+This must not override realistic failure handling, approved requirements or mandatory security and financial protections.
+
+## 4F. On-demand Opus Code Architect
+
+- [ ] BARK – CODE ARCHITECT (OPUS) defined as a separate role.
+- [ ] Uses native Claude Code with Opus 5.5 where supported.
+- [ ] Has a dedicated isolated coding workspace.
+- [ ] Can inspect the assigned code, tests and specifications.
+- [ ] Receives specific, justified repair or restructuring assignments.
+- [ ] May correct difficult verified defects.
+- [ ] May improve architecture or maintainability where benefits are demonstrable.
+- [ ] Does not rewrite every implementation by default.
+- [ ] Cannot introduce unapproved product features.
+- [ ] Cannot commit, push, merge or deploy.
+- [ ] Every Opus correction returns to CONTROL for independent verification.
+- [ ] Its interventions and outcomes are measured.
+
+## 4G. CONTROL integration responsibilities
+
+- [ ] Validate the complete handoff.
+- [ ] Inspect implementation independently.
+- [ ] Compare against approved specification.
+- [ ] Detect regressions and integration conflicts.
+- [ ] Run required integration tests.
+- [ ] Apply small authorized integration fixes.
+- [ ] Return larger problems through the approved correction process.
+- [ ] Revalidate against the latest target branch.
+- [ ] Create authoritative integration commits.
+- [ ] Create or update integration PRs.
+- [ ] Verify GitHub CI.
+- [ ] Obtain required independent approvals.
+- [ ] Merge only when permitted.
+- [ ] Verify post-merge code and task state.
+- [ ] Preserve integration evidence and recovery records.
+
+**Stage 4 acceptance:** CONTROL can reliably accept or reject complete handoffs, delegate relevant read-only reviews, apply the bug policy correctly, and integrate without competing authority.
+
+---
+
+# STAGE 5 — ALL 13 IMPLEMENTATION WORKERS
+
+## 5A. Final roster
+
+**Codex and DeepSeek**
+
+- [ ] WORKING 1 — GPT-6.1 Sol Medium.
+- [ ] WORKING 2 — DeepSeek V4.1 Flash-1017.
+- [ ] WORKING 3 — DeepSeek V4.1 Flash-1017.
+- [ ] WORKING 4 — DeepSeek V4.1 Flash-1017.
+- [ ] WORKING 5 — DeepSeek V4.1 Flash-1017.
+- [ ] WORKING 6 — DeepSeek V4.1 Flash-1017.
+
+**Claude Code**
+
+- [ ] CLAUDE 1 — Sonnet 5.5.
+- [ ] CLAUDE 2 — Sonnet 5.5.
+- [ ] CLAUDE 3 — Sonnet 5.5.
+- [ ] CLAUDE 4 — Sonnet 5.5.
+- [ ] CLAUDE 5 — Sonnet 5.5.
+- [ ] CLAUDE 6 — Sonnet 5.5.
+
+**Specialist**
+
+- [ ] ASTRA SPECIALIST — GPT-6 Astra Medium, on demand.
+
+For each environment distinguish:
+
+- Configured.
+- Authenticated.
+- Individually tested.
+- Ready for assigned work.
+- Currently active.
+- Proven safe under concurrency.
+- Blocked.
+
+Do not equate thirteen directories with thirteen operational agents.
+
+## 5B. Common worker requirements
+
+- [ ] Dedicated local worktree or equivalent isolated execution workspace.
+- [ ] Correct actual model identity verified.
+- [ ] Relevant model/provider authentication verified.
+- [ ] Authoritative project context accessible.
+- [ ] Bark Research accessible.
+- [ ] Task ownership checks required before editing.
+- [ ] Exact task base SHA recorded.
+- [ ] No overlapping implementation authority.
+- [ ] Appropriate terminal and test tools operational.
+- [ ] Relevant test data and ports isolated.
+- [ ] Worker cannot independently integrate code.
+- [ ] Worker handoff works without committing.
+- [ ] Worker recovery works after interruption.
+- [ ] Worker permissions tested rather than assumed.
+
+## 5C. DeepSeek-specific requirements
+
+- [ ] Existing HTTP402 blocker correctly diagnosed.
+- [ ] DeepSeek account/API access resolved legitimately.
+- [ ] Real API call verified.
+- [ ] DeepSeek V4.1 Flash-1017 confirmed as the actual model.
+- [ ] Codex configuration isolated from WORKING 1.
+- [ ] DeepSeek credentials secured.
+- [ ] Codex custom-provider compatibility tested.
+- [ ] Official DeepSeek Harness evaluated separately.
+- [ ] Both harnesses benchmarked using comparable task baselines.
+- [ ] Functional correctness compared.
+- [ ] CONTROL acceptance and review effort compared.
+- [ ] Execution time and provider usage compared.
+- [ ] Recovery, security and handoff integrity compared.
+- [ ] Final harness decision recorded with evidence.
+- [ ] Chosen harness works with the same V2 task/handoff contract.
+- [ ] Five DeepSeek worker environments can be configured reproducibly.
+- [ ] API concurrency and provider limits accounted for.
+- [ ] No separate DeepSeek planning/integration controller created.
+
+## 5D. Mandatory worker completion procedure
+
+Every implementation worker must:
+
+- [ ] Read the assigned task.
+- [ ] Verify assignment, reservation and worktree.
+- [ ] Verify the approved specification and base SHA.
+- [ ] Check file scope and dependencies.
+- [ ] Inspect relevant existing code and research.
+- [ ] Implement only the approved functionality.
+- [ ] Run appropriate tests during development.
+- [ ] Correct defects within assigned scope.
+- [ ] Perform one complete final self-review.
+- [ ] Check every acceptance criterion.
+- [ ] Report tests that could not run.
+- [ ] Report unresolved limitations.
+- [ ] Preserve all uncommitted changes.
+- [ ] Generate a complete durable handoff.
+- [ ] Submit through the authorized handoff mechanism.
+- [ ] Stop without committing, pushing, creating a PR, merging or deploying.
+
+**Stage 5 acceptance:** Each worker can perform its assigned role and submit complete, recoverable code without bypassing CONTROL.
+
+---
+
+# STAGE 6 — GROK BOT AND OPUS CREATIVE ARCHITECT
+
+## 6A. Eight Grok specialists
+
+- [ ] CULTURE role and research storage.
+- [ ] STUDIO role and research storage.
+- [ ] GROWTH role and research storage.
+- [ ] LOOP role and research storage.
+- [ ] TOKEN role and research storage.
+- [ ] RADAR role and research storage.
+- [ ] Design Lab role and research storage.
+- [ ] Reuse Research role and research storage.
+- [ ] Shared eight-bot group instructions preserved.
+- [ ] Original research materials migrated where available.
+- [ ] Research source references retained.
+- [ ] Research duplication identified and handled.
+
+## 6B. Grok integration
+
+- [ ] Grok GitHub connection authenticated.
+- [ ] Core read permission verified.
+- [ ] Research write permission verified.
+- [ ] Unauthorized Core write rejected.
+- [ ] Research can be retrieved by Opus.
+- [ ] Research can be retrieved by PROMPTS.
+- [ ] Research can be retrieved by implementors.
+- [ ] Research reports contain dates, sources and confidence.
+- [ ] Proposals are clearly distinguished from approved decisions.
+- [ ] Shared Grok cloud-computer security boundaries accounted for.
+- [ ] No access to unrelated protected systems.
+- [ ] No autonomous development dispatch from research bots.
+
+## 6C. Opus Creative Architect
+
+- [ ] Separate BARK – CREATIVE ARCHITECT role.
+- [ ] Uses Opus 5.5 in its approved native Claude environment.
+- [ ] Bark Core project context available.
+- [ ] Bark Research available.
+- [ ] Existing frontend components inspectable.
+- [ ] Figma authentication completed.
+- [ ] Figma MCP capabilities verified through real operations where authorized.
+- [ ] Browser or visual-preview capability tested.
+- [ ] Approved design direction correctly loaded.
+- [ ] Editable design artifacts possible where supported.
+- [ ] Dedicated scratch/prototype workspace.
+- [ ] No production code integration authority.
+
+## 6D. Required design handoff
+
+- [ ] Information architecture and user journey.
+- [ ] Desktop layouts.
+- [ ] Mobile and responsive layouts.
+- [ ] Design tokens and typography.
+- [ ] Reusable component specifications.
+- [ ] Interactions and navigation behavior.
+- [ ] Animations, duration and easing.
+- [ ] Loading states.
+- [ ] Empty states.
+- [ ] Error and unavailable states.
+- [ ] Accessibility and reduced-motion behavior.
+- [ ] Approved Figma references.
+- [ ] Exact design/specification version.
+- [ ] Objective visual acceptance criteria.
+- [ ] Owner approval for major changes.
+- [ ] Implementor can retrieve and understand handoff without Opus's private chat.
+
+**Stage 6 acceptance:** Grok's research and Opus's approved designs can pass through PROMPTS into implementation without losing their sources or requiring direct chat-to-chat messages.
+
+---
+
+# STAGE 7 — REAL END-TO-END TESTS
+
+## 7A. Complete feature lifecycle pilot
+
+- [ ] Select one genuine, approved, low-risk Bark task.
+- [ ] PROMPTS verifies current roadmap and dependencies.
+- [ ] Task receives simple sequential ID.
+- [ ] Task is reserved for one worker.
+- [ ] Worker receives manually delivered prompt.
+- [ ] Worker reads approved specification.
+- [ ] Worker implements and performs scoped tests.
+- [ ] Worker completes final self-review.
+- [ ] Worker creates complete uncommitted handoff.
+- [ ] Handoff status becomes Ready for CONTROL.
+- [ ] CONTROL retrieves the real handoff.
+- [ ] CONTROL verifies the entire changed-file set.
+- [ ] CONTROL performs independent review.
+- [ ] Relevant specialist review executes when required.
+- [ ] Findings are scored and adjudicated.
+- [ ] Required corrections are verified.
+- [ ] CONTROL creates integration commit and PR.
+- [ ] GitHub CI runs real checks.
+- [ ] Independent approval is enforced.
+- [ ] Authorized merge occurs.
+- [ ] Post-merge verification succeeds.
+- [ ] Task becomes Merged & Verified.
+- [ ] PROMPTS retrieves the updated status from GitHub.
+- [ ] New agent session can reconstruct the full task history.
+
+## 7B. Additional required pilots
+
+- [ ] DeepSeek through Codex pilot.
+- [ ] DeepSeek Harness comparison.
+- [ ] Native Claude Code pilot.
+- [ ] Astra Specialist environment and on-demand assignment pilot.
+- [ ] Opus Code Architect bounded correction pilot.
+- [ ] Opus Creative Architect design-handoff pilot.
+- [ ] Grok research-to-specification pilot.
+- [ ] Two-worker independent parallel development pilot.
+- [ ] Broader concurrency/resource test.
+- [ ] Duplicate reservation rejection test.
+- [ ] Stale base-commit rejection test.
+- [ ] Missing handoff artifact rejection test.
+- [ ] Untracked and binary file transfer test.
+- [ ] Failed CI rejection test.
+- [ ] Unauthorized merge/push rejection test.
+- [ ] Low-severity bug deferral test.
+- [ ] Critical security/financial bug escalation test.
+- [ ] Repeated review finding deduplication test.
+- [ ] Interrupted-session recovery test.
+- [ ] Rollback/recovery test.
+- [ ] CONTROL bottleneck measurement test.
+
+**Stage 7 acceptance:** The actual system works, including failure cases. Written descriptions, mocked connections and unexecuted test plans do not qualify.
+
+---
+
+# STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION
+
+- [ ] All required previous stages accepted.
+- [ ] Historical implementation preserved.
+- [ ] Old controller fenced or retired correctly.
+- [ ] No competing integration authorities.
+- [ ] PROMPTS is the central planning hub.
+- [ ] CONTROL is the exclusive integration authority.
+- [ ] Reviewer roles cannot bypass CONTROL.
+- [ ] Opus Code Architect cannot self-approve its changes.
+- [ ] Opus Creative Architect cannot independently authorize implementation.
+- [ ] Grok cannot independently dispatch coding work.
+- [ ] All workers obey scoped assignments.
+- [ ] Current active task ownership is accurate.
+- [ ] All significant owner approval gates respected.
+- [ ] Administrative activation recorded.
+- [ ] No historical feature work automatically resumed.
+- [ ] No unauthorized production deployment.
+- [ ] No live trading or financial execution enabled by migration.
+- [ ] Owner receives a clear activation and readiness report.
+
+**Stage 8 acceptance:** V2 has exactly one governing planning process, one integration authority and verified operating boundaries. Normal feature work starts only through approved PROMPTS assignments.
+
+---
+
+# STAGE 9 — MEASUREMENT AND OPTIMIZATION
+
+## 9A. Development performance
+
+- [ ] Accepted tasks per period measured.
+- [ ] Assignment-to-integration time measured.
+- [ ] First-pass CONTROL acceptance measured.
+- [ ] Rework rate measured.
+- [ ] CI failure rate measured.
+- [ ] Post-merge regression rate measured.
+- [ ] Tasks blocked by dependencies tracked.
+- [ ] Duplicate-task attempts tracked.
+- [ ] Scope collisions tracked.
+- [ ] Productive parallel work measured.
+- [ ] Worker availability and utilization measured.
+- [ ] Artificial task creation discouraged.
+
+## 9B. CONTROL performance
+
+- [ ] Handoff queue age measured.
+- [ ] CONTROL review time measured.
+- [ ] Specialist-review usage measured.
+- [ ] Review findings and repeat findings tracked.
+- [ ] Opus Code Architect interventions tracked.
+- [ ] Correction effectiveness tracked.
+- [ ] Integration throughput compared with worker output.
+- [ ] Bottleneck conditions identified.
+- [ ] Additional review coordinators considered only if evidence justifies them.
+- [ ] One exclusive final integration authority preserved.
+
+## 9C. Model and provider performance
+
+- [ ] Sol implementation outcomes recorded.
+- [ ] DeepSeek implementation outcomes recorded.
+- [ ] Claude Sonnet implementation outcomes recorded.
+- [ ] Astra Specialist outcomes recorded.
+- [ ] Actual provider usage and financial costs measured.
+- [ ] Cost per accepted task measured.
+- [ ] DeepSeek harness comparison retained.
+- [ ] Model allocation adjusted only through approved decisions.
+- [ ] Provider failures and recovery measured.
+- [ ] No model is declared superior without comparable evidence.
+
+## 9D. Owner dashboard
+
+- [ ] Current active tasks visible.
+- [ ] Available worker capacity visible.
+- [ ] Ready backlog visible.
+- [ ] CONTROL queue visible.
+- [ ] Blocked work visible.
+- [ ] Pending owner decisions visible.
+- [ ] Open PR/CI status visible.
+- [ ] Recently merged work visible.
+- [ ] Production release status separate.
+- [ ] Current migration/operational health visible.
+
+**Stage 9 acceptance:** The system produces trustworthy operational measurements rather than relying on agent activity or subjective progress reports.
+
+---
+
+# CROSS-CUTTING REQUIREMENTS — APPLY TO EVERY STAGE
+
+## Communication and coordination
+
+- [ ] No unauthorized direct chat-to-chat messages.
+- [ ] PROMPTS prepares instructions when the owner requests them.
+- [ ] Owner manually dispatches worker assignments.
+- [ ] Workers report through durable task/handoff records.
+- [ ] CONTROL receives work through the shared queue.
+- [ ] PROMPTS observes CONTROL results through GitHub.
+- [ ] Inactive chats are not falsely described as continuously monitoring other agents.
+- [ ] Lightweight deterministic status automation is preferred over recurring LLM supervision.
+- [ ] Every automation has explicit authority, idempotency and recovery behavior.
+
+## Security and permissions
+
+- [ ] No agent receives broader privileges than required.
+- [ ] Worktree isolation is not mistaken for credential isolation.
+- [ ] GitHub permissions are enforced.
+- [ ] Production credentials are segregated.
+- [ ] No secrets or seed phrases in repositories or prompts.
+- [ ] Financial and signing authority remains deterministic and explicitly controlled.
+- [ ] External model providers receive only authorized project data.
+- [ ] Sensitive changes have required independent review.
+- [ ] Test and preview environments do not access unauthorized production systems.
+- [ ] New external financial commitments require appropriate owner authorization.
+
+## Reliability and engineering quality
+
+- [ ] All tasks are tied to actual approved requirements.
+- [ ] Correctness is prioritized over unnecessary refactoring.
+- [ ] Security and financial invariants cannot be dismissed through low bug scores.
+- [ ] No speculative features are introduced by reviewers.
+- [ ] Meaningful bugs are not ignored merely to accelerate merging.
+- [ ] Tests reflect actual behavior, not only document integrity.
+- [ ] Review evidence is preserved.
+- [ ] Workers may fix their own bugs within scope.
+- [ ] CONTROL can reject insufficient implementations.
+- [ ] Reviewer disagreements have a defined resolution path.
+- [ ] Stale changes are retested after integration.
+- [ ] Merge and deployment remain separate decisions.
+
+## Recovery and historical continuity
+
+- [ ] Every important action has a durable record.
+- [ ] No completed operation is blindly replayed after interruption.
+- [ ] Chat usage exhaustion cannot silently destroy task state.
+- [ ] Uncommitted changes survive session termination through verified snapshots.
+- [ ] Worker state is reconstructable independently of chat memory.
+- [ ] CONTROL state is reconstructable independently of chat memory.
+- [ ] PROMPTS can recover the approved roadmap and active task states.
+- [ ] Previous accepted engineering remains recoverable.
+- [ ] Rollback preserves work created after migration.
+- [ ] Historical source and decision provenance are maintained.
+
+## Owner and colleague
+
+- [ ] Owner has final strategic authority.
+- [ ] Colleague has a separate authorized development identity.
+- [ ] No sharing of the owner's privileged credentials.
+- [ ] Both humans use one authoritative task register.
+- [ ] Both can review relevant work under approved permissions.
+- [ ] Human review requirements can actually be satisfied by distinct identities.
+- [ ] Collaborator work cannot bypass task reservations.
+- [ ] Owner decisions are recorded before they govern future agent tasks.
+
+---
+
+# FINAL ACCEPTANCE PACKAGE
+
+Produce a final auditable report with:
+
+- [ ] Current ten-stage status table.
+- [ ] Requirement-by-requirement verification matrix.
+- [ ] Historical preservation coverage and missing-source report.
+- [ ] Actual repository and permission inventory.
+- [ ] Current task board and ownership-state report.
+- [ ] CONTROL readiness and integration authority evidence.
+- [ ] Thirteen-worker roster with individual readiness status.
+- [ ] DeepSeek harness comparison and resulting decision.
+- [ ] Opus Creative and Code Architect verification.
+- [ ] Grok integration verification.
+- [ ] Specialist reviewer and bug-scoring verification.
+- [ ] Full end-to-end pilot evidence.
+- [ ] CI, PR, review and merge receipts.
+- [ ] Recovery and rollback verification.
+- [ ] Actual workflow performance measurements.
+- [ ] Remaining blockers and required owner actions.
+- [ ] Security and operational risk register.
+- [ ] Links to all authoritative instructions and specifications.
+- [ ] Final readiness verdict.
+
+## FINAL READINESS VERDICT
+
+Use exactly one of:
+
+**FULLY VERIFIED AND OPERATIONAL**
+
+All mandatory requirements have been tested and passed, and the approved worker capacity has been verified at its documented readiness level.
+
+**PARTIALLY OPERATIONAL — SPECIFIC BLOCKERS REMAIN**
+
+The core workflow works, but some required workers, integrations, permissions, approvals or acceptance tests remain incomplete.
+
+**NOT READY — MATERIAL FAILURES REMAIN**
+
+Critical preservation, ownership, integration, security or recovery requirements have failed.
+
+Do not use the first verdict if required capabilities remain untested.
+
+Distinguish individually configured workers from simultaneous proven execution capacity.
+
+## FINAL INSTRUCTION
+
+Audit the actual Bark Workflow V2 implementation against this entire checklist.
+
+For each missing or partially implemented requirement, determine whether it can be safely completed under existing authorization.
+
+Implement missing requirements where authorized, verify them and record actual evidence.
+
+Do not duplicate infrastructure that already exists and works.
+
+Do not abandon unfinished requirements because they are difficult.
+
+Do not impose an artificial usage budget or time ceiling.
+
+Do not restart unrelated historical development or bypass approval gates.
+
+**Bark Workflow V2 is complete only when the complete research → planning → design → implementation → worker self-review → durable handoff → CONTROL review → specialist review where appropriate → integration → GitHub CI → independent approval → merge → recovery and measurement process functions correctly.**

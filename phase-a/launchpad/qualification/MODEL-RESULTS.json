@@ -1,0 +1,117 @@
+{
+  "meaning": "SYNTHETIC arithmetic/source boundary; no provider config, runtime acceptance or selected economic change",
+  "decimals": {
+    "base": "6",
+    "quote": "6",
+    "status": "illustrative, not production selection"
+  },
+  "old_gross_inventory": {
+    "base_fee": "400000000000",
+    "quote_fee": "50000000",
+    "optional_quote_fee": "0",
+    "base_net": "199600000000000",
+    "quote_net": "24950000000"
+  },
+  "approved_net_target_recalibration": {
+    "supply_max": "1000000000000000",
+    "base_gross_minimal": "200400801603206",
+    "quote_gross_minimal": "25050100200",
+    "sale_allocation": "799599198396794",
+    "net_result": {
+      "base_fee": "400801603206",
+      "quote_fee": "50100200",
+      "optional_quote_fee": "0",
+      "base_net": "200000000000000",
+      "quote_net": "25000000000"
+    },
+    "naive_base_ceil_gross": "200400801603207",
+    "base_gross_ideal_rational": {
+      "numerator": "100000000000000000",
+      "denominator": "499"
+    }
+  },
+  "concentrated_synthetic_price_fixture": {
+    "sqrt_price": "206240868561779742",
+    "result": {
+      "base_fee": "400000008329",
+      "quote_fee": "50000000",
+      "optional_quote_fee": "0",
+      "base_net": "199599999991671",
+      "quote_net": "24950000000"
+    },
+    "warning": "Price selected for formula isolation; no full curve/configuration or available exact preset proven"
+  },
+  "transfer_adjustment_example": {
+    "base_deposit": "2437500000",
+    "quote_deposit": "4875000000",
+    "base_surplus": "0",
+    "quote_surplus": "75000000"
+  },
+  "trading_no_host": {
+    "amount_excluding_fee": "993200000",
+    "total_fee": "6800000",
+    "protocol": "1360000",
+    "native_host": "0",
+    "native_creator": "0",
+    "partner": "5440000"
+  },
+  "trading_native_host": {
+    "amount_excluding_fee": "993200000",
+    "total_fee": "6800000",
+    "protocol": "1088000",
+    "native_host": "272000",
+    "native_creator": "0",
+    "partner": "5440000"
+  },
+  "native_creator_precision": {
+    "needed_percentage": {
+      "numerator": "375",
+      "denominator": "68"
+    },
+    "at_5_percent": "272000",
+    "at_6_percent": "326400",
+    "exact_native_split_qualified": false
+  },
+  "preserved_waterfall": {
+    "total": "6800000",
+    "provider": "1360000",
+    "creator": "300000",
+    "support": "500000",
+    "cashback": "1500000",
+    "direct_referral": "471000",
+    "operating_before_other_costs": "2669000"
+  },
+  "postgraduation_sensitivities_not_selected": {
+    "12bps_pool_after_68bps_charge": {
+      "initial_curve_style_charge": "6800000",
+      "pool_input": "993200000",
+      "pool_fee": "1191840",
+      "total_user_charge": "7991840",
+      "pool_protocol": "238368",
+      "LP_fee_income_before_compounding": "953472",
+      "warning": "Hypothetical sequential charging basis; LP income is not Bark operating margin; not proof fees are collectable on external trades"
+    },
+    "15bps_higher_pool_fee_UNAPPROVED": {
+      "initial_curve_style_charge": "6800000",
+      "pool_input": "993200000",
+      "pool_fee": "1489800",
+      "total_user_charge": "8289800",
+      "pool_protocol": "297960",
+      "LP_fee_income_before_compounding": "1191840",
+      "warning": "Hypothetical sequential charging basis; LP income is not Bark operating margin; not proof fees are collectable on external trades"
+    }
+  },
+  "candidate_a": {
+    "lock_10pct_day_one_bps": "999",
+    "lock_11pct_day_one_bps": "1099",
+    "lock_11pct_at_expiry_bps": "0",
+    "distribution_example_liquidity_1001": {
+      "partner_unlocked": "890",
+      "partner_vested": "110",
+      "creator_unlocked_residual": "1"
+    },
+    "expiry_authorizes_private_withdrawal": false,
+    "protected_holder_or_whole_core_migration_qualified": false
+  },
+  "all_production_acceptance": "NOT RUN"
+}

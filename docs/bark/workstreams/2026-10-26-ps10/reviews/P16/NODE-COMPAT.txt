@@ -1,0 +1,22 @@
+✔ nested adapter accepts safe request-bound response and returns detached projection (8.70679ms)
+✔ different request identity, action, actor and payload are rejected even with genuine prior ACK (4.078184ms)
+✔ view/status/accepted/current/duplicate integrity is verified before adoption (20.747377ms)
+✔ verified deterministic rejection is distinct from uncertain HTTP outcomes (19.46591ms)
+✔ missing envelope/accessor and symbol surprises reject without executing them (0.95624ms)
+✔ HTTP ACK binds safe current and accepted projection versions; exact retry survives intervening action and real restart (172.220141ms)
+✔ prior same-reader genuine ACK cannot bind a later preference action (77.410721ms)
+✔ actual storage uncertainty is HTTP503 unknown, never verified rejection/safe ACK (32.78685ms)
+✔ only safe actor projections are exposed; raw journal export does not exist (176.149002ms)
+✔ actor binding, origin, credentials and body boundaries are retained (51.36643ms)
+✔ durable restart preserves source prefs, pending queue, membership and read state (152.050836ms)
+✔ exact retry after later action does not repeat delivery or regress current view (70.643581ms)
+✔ stale request refuses with current safe projection rather than replaying permissions (28.933426ms)
+✔ broken acknowledged journal blocks reopening and preserves directory bytes (32.644586ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 670.083177

@@ -1,7 +1,7 @@
 {
   "name": "@bark/frontier-solana",
   "version": "0.1.0",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "description": "Read-only Raydium instruction-data fixtures for F6 qualification.",
   "type": "module",
   "main": "./dist/src/index.js",

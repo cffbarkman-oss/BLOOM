@@ -1,0 +1,212 @@
+{
+  "kind": "SOURCE_AUDIT_WITH_PRESERVED_FINITE_HISTORY",
+  "utc": "2026-11-07T17:37:48.575696+00:00",
+  "axes": [
+    {
+      "slot": "working-1",
+      "existing_recorded_readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": true,
+        "interruption_recovery_tested": false,
+        "integration_accepted": true,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "existing_environment_verified": false,
+      "existing_active": false,
+      "existing_os_boundary_verified": true,
+      "source_record_only_not_current_process_audit": true,
+      "current_static_configuration": "VERIFIED_STATIC_ONLY",
+      "unapplied_candidate_static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "candidate_install_review_required": false,
+      "credential_admission": "CURRENT_RUNTIME_QUALIFICATION_NOT_ESTABLISHED_BY_THIS_AUDIT",
+      "current_runtime_model_auth_handoff_recovery_tests_executed": false,
+      "safe_concurrent_capacity_established": false,
+      "live_profile_changed": false
+    },
+    {
+      "slot": "working-2",
+      "existing_recorded_readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "existing_environment_verified": false,
+      "existing_active": false,
+      "existing_os_boundary_verified": false,
+      "source_record_only_not_current_process_audit": true,
+      "current_static_configuration": "VERIFIED_STATIC_ONLY",
+      "unapplied_candidate_static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "candidate_install_review_required": false,
+      "credential_admission": "BLOCKED_ALL_EQUIVALENT_DEEPSEEK_ENV_ROUTES",
+      "current_runtime_model_auth_handoff_recovery_tests_executed": false,
+      "safe_concurrent_capacity_established": false,
+      "live_profile_changed": false
+    },
+    {
+      "slot": "working-3",
+      "existing_recorded_readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "existing_environment_verified": false,
+      "existing_active": false,
+      "existing_os_boundary_verified": true,
+      "source_record_only_not_current_process_audit": true,
+      "current_static_configuration": "FAILED",
+      "unapplied_candidate_static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [
+        "catalog base_instructions role mismatch",
+        "catalog model_messages.instructions_template role mismatch"
+      ],
+      "candidate_install_review_required": true,
+      "credential_admission": "BLOCKED_ALL_EQUIVALENT_DEEPSEEK_ENV_ROUTES",
+      "current_runtime_model_auth_handoff_recovery_tests_executed": false,
+      "safe_concurrent_capacity_established": false,
+      "live_profile_changed": false
+    },
+    {
+      "slot": "working-4",
+      "existing_recorded_readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "existing_environment_verified": false,
+      "existing_active": false,
+      "existing_os_boundary_verified": true,
+      "source_record_only_not_current_process_audit": true,
+      "current_static_configuration": "FAILED",
+      "unapplied_candidate_static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [
+        "catalog base_instructions role mismatch",
+        "catalog model_messages.instructions_template role mismatch"
+      ],
+      "candidate_install_review_required": true,
+      "credential_admission": "BLOCKED_ALL_EQUIVALENT_DEEPSEEK_ENV_ROUTES",
+      "current_runtime_model_auth_handoff_recovery_tests_executed": false,
+      "safe_concurrent_capacity_established": false,
+      "live_profile_changed": false
+    },
+    {
+      "slot": "working-5",
+      "existing_recorded_readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "existing_environment_verified": false,
+      "existing_active": false,
+      "existing_os_boundary_verified": true,
+      "source_record_only_not_current_process_audit": true,
+      "current_static_configuration": "FAILED",
+      "unapplied_candidate_static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [
+        "catalog base_instructions role mismatch",
+        "catalog model_messages.instructions_template role mismatch"
+      ],
+      "candidate_install_review_required": true,
+      "credential_admission": "BLOCKED_ALL_EQUIVALENT_DEEPSEEK_ENV_ROUTES",
+      "current_runtime_model_auth_handoff_recovery_tests_executed": false,
+      "safe_concurrent_capacity_established": false,
+      "live_profile_changed": false
+    },
+    {
+      "slot": "working-6",
+      "existing_recorded_readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "existing_environment_verified": false,
+      "existing_active": false,
+      "existing_os_boundary_verified": true,
+      "source_record_only_not_current_process_audit": true,
+      "current_static_configuration": "FAILED",
+      "unapplied_candidate_static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [
+        "catalog base_instructions role mismatch",
+        "catalog model_messages.instructions_template role mismatch"
+      ],
+      "candidate_install_review_required": true,
+      "credential_admission": "BLOCKED_ALL_EQUIVALENT_DEEPSEEK_ENV_ROUTES",
+      "current_runtime_model_auth_handoff_recovery_tests_executed": false,
+      "safe_concurrent_capacity_established": false,
+      "live_profile_changed": false
+    },
+    {
+      "slot": "astra-specialist",
+      "existing_recorded_readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "existing_environment_verified": false,
+      "existing_active": false,
+      "existing_os_boundary_verified": true,
+      "source_record_only_not_current_process_audit": true,
+      "current_static_configuration": "VERIFIED_STATIC_ONLY",
+      "unapplied_candidate_static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "candidate_install_review_required": false,
+      "credential_admission": "CURRENT_RUNTIME_QUALIFICATION_NOT_ESTABLISHED_BY_THIS_AUDIT",
+      "current_runtime_model_auth_handoff_recovery_tests_executed": false,
+      "safe_concurrent_capacity_established": false,
+      "live_profile_changed": false
+    }
+  ],
+  "qualification_inference_forbidden": "Static pass, configured capacity and recorded historical booleans are not complete runtime qualification.",
+  "task_assignment": null,
+  "complete_environments_verified_by_this_audit": 0,
+  "access_changes": false,
+  "V2_active": false
+}

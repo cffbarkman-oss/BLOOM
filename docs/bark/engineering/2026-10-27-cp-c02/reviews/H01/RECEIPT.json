@@ -1,0 +1,93 @@
+{
+  "task": "CP-C02-H01",
+  "candidate": "f124407bd1107c58ee6906f845696759caa0aa5b",
+  "sourceCandidate": "f005eb86a8c79cb21ae935d8f4f785b61cd4dce1",
+  "appliedSource": "058284296150ceb880289edc94f99a3ca44219b7",
+  "predecessor": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "verdict": "ACCEPTED_BOUNDED_SOURCE_TEST_COMPATIBILITY",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-27T16:45:59.759531201Z",
+  "acceptanceStopUtc": "2026-10-27T16:49:34.413031+00:00",
+  "checks": {
+    "recordedExactSuite": {
+      "tests": 61,
+      "pass": 61,
+      "fail": 0,
+      "skipped": 0,
+      "originalTests": 53,
+      "newControls": 8,
+      "command": "NODE-COMMAND.json"
+    },
+    "independent": {
+      "command": "TMPDIR=/workspace/BARK-review-i07-temp node docs/bark/engineering/2026-10-27-cp-c02/reviews/H01/h01-independent.mjs /workspace/BARK-review-h01-f124 /workspace/BARK-review-h01-results/independent",
+      "actualFileMutationsRejected": 43,
+      "injectedGitByteMutationsRejected": 6,
+      "returnedActualRuntimeRows": 13,
+      "detachedBufferAndUtf8PositiveControls": true,
+      "restoredReaderPass": true
+    },
+    "immutableChecks": {
+      "activeRuntimeFiles": 2,
+      "dependencies": 21,
+      "historicalReceipts": 12,
+      "historicalAndCurrentAdapterIdentities": 5,
+      "originalImportContractUnchanged": true,
+      "originalFailedRunArtifactsPreserved": 3
+    }
+  },
+  "cleanSourceWorktree": true,
+  "limits": [
+    "Source/test compatibility only.",
+    "Behavior acceptance is prior review69b91bdd, reused without browser rerun.",
+    "Combined integration not accepted by this receipt.",
+    "No full transitive closure, production/security/native/full-WCAG or financial acceptance.",
+    "No provider/model call, install, new agent or settings change; effective configuration unobservable."
+  ],
+  "artifacts": [
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/H01/NODE-61.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/H01/NODE-61.stdout.txt",
+      "sha256": "32b7a8a020af26e58b06154edc527cd169ea15715400dd5d3a226ff21d320e76",
+      "bytes": 7033
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/H01/NODE-COMMAND.json",
+      "sha256": "738cfd407244450a25edfcefe0bb2166c680be1c137fb58089d6a922c07a3e1f",
+      "bytes": 1348
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/H01/REVIEW.md",
+      "sha256": "3c96d82a14608c00394b481bee96ec1b4e3c250783579b51e447341f3764e5f8",
+      "bytes": 4438
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/H01/SOURCE-AUDIT.json",
+      "sha256": "cda3779f869e2bdcbd56faafa47314e85716f08de113cc28f42271f79e572315",
+      "bytes": 2288
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/H01/h01-independent.mjs",
+      "sha256": "8ff5651ee5fdb81cf390bffa9a28f39d58b9bcb70ecde55cc9c797c1a457c89b",
+      "bytes": 4935
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/H01/independent/RESULTS.json",
+      "sha256": "b4299fa5e4b9f50670606a15772972ba6a3aa7c4d1f32a03a4bba1f3c8b4256d",
+      "bytes": 17655
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/H01/independent-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/H01/independent-stdout.json",
+      "sha256": "b4299fa5e4b9f50670606a15772972ba6a3aa7c4d1f32a03a4bba1f3c8b4256d",
+      "bytes": 17655
+    }
+  ]
+}

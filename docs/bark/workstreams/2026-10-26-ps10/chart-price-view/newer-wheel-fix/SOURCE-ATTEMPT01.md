@@ -1,0 +1,3 @@
+# Source checker construction failure retained
+
+The first new successor-checker run failed on `current-view-source.test.mjs`: expected old P10 hash `4f1b521b0635ad9b77f2e907ca2b0f8269da6402e3ab8f85248e5bc0111afffb`, actual accepted successor hash `10b040acc56f575bbccd39ea993de9e44814589334616bddc32361b959a00e80`. The new checker mistakenly let the original P10 map prevent the already-accepted e8 overlay from replacing that expected pin. Corrected map precedence matches the frozen5e original checker: original P10, then e8, then explicit P12. No runtime/test/artifact byte was changed to satisfy an old pin. This is checker construction rework, not a product test pass or a new application defect.

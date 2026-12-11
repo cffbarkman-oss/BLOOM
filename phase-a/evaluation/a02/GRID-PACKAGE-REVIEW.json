@@ -1,0 +1,1793 @@
+{
+  "reviewed_at": "2026-10-25T19:30:40.646777+00:00",
+  "status": "read-only exact package bytes; nothing installed/executed",
+  "upstream_lock_sha256": "ea53b5ddb62cf7f8180bc81ae72e4d00b81e7fe8e127926cbf728f528f5a3f87",
+  "runtime_packages": 14,
+  "build_packages": 2,
+  "packages": [
+    {
+      "name": "clsx",
+      "version": "2.1.1",
+      "tarball_url": "https://registry.npmjs.org/clsx/-/clsx-2.1.1.tgz",
+      "integrity": "sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==",
+      "tarball_bytes": 3936,
+      "tarball_sha256": "6320104b491ca645120e8f99589ce663ff1fb337ba80066719a011bd95320303",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/clsx/license"
+      ],
+      "scripts": {
+        "build": "node bin",
+        "test": "uvu -r esm test"
+      },
+      "dependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/clsx/license",
+          "bytes": 1104,
+          "sha256": "9a9edad7baae52622bddf3c15b2ef8a33d2c89f2d25408ad13e8a7481c6b0c97"
+        },
+        {
+          "path": "node_modules/clsx/dist/clsx.js",
+          "bytes": 397,
+          "sha256": "a2ba9f4c5fe36617aa930a5269bd910a2cafc7066398835d63cf3733f5c0651a"
+        },
+        {
+          "path": "node_modules/clsx/dist/clsx.min.js",
+          "bytes": 543,
+          "sha256": "232113196916be666253d1565e76e6924d82e4309bb877f0e44c07c73c32e665"
+        },
+        {
+          "path": "node_modules/clsx/dist/lite.js",
+          "bytes": 161,
+          "sha256": "37f4dd277cfc6fb8852e1829c611bf71cfd8f662869d29cabbe87ae72037018b"
+        },
+        {
+          "path": "node_modules/clsx/package.json",
+          "bytes": 1192,
+          "sha256": "a5e616b9883177fb47c1fca22b6a4ab42be1c3ed6ffae8595a5c7d88630eeec2"
+        },
+        {
+          "path": "node_modules/clsx/readme.md",
+          "bytes": 4003,
+          "sha256": "6c0057ca6bc7cc39a2ba857e114929168ce65daaa5ddb2242b40bc4de6dc573a"
+        },
+        {
+          "path": "node_modules/clsx/dist/clsx.mjs",
+          "bytes": 388,
+          "sha256": "d949e5cdbfebc76a6642b1901095e900fc3f2262d8dc0373aa44850a9bc75522"
+        },
+        {
+          "path": "node_modules/clsx/dist/lite.mjs",
+          "bytes": 152,
+          "sha256": "0dfb332606c719dd391e7a197be0707c4ac73ae315b04eeca93a4289fac4faa5"
+        },
+        {
+          "path": "node_modules/clsx/clsx.d.mts",
+          "bytes": 278,
+          "sha256": "c57b441e0c0a9cbdfa7d850dae1f8a387d6f81cbffbc3cd0465d530084c2417d"
+        },
+        {
+          "path": "node_modules/clsx/clsx.d.ts",
+          "bytes": 337,
+          "sha256": "ef73bcfef9907c8b772a30e5a64a6bd86a5669cba3d210fcdcc6b625e3312459"
+        }
+      ]
+    },
+    {
+      "name": "fast-equals",
+      "version": "4.0.3",
+      "tarball_url": "https://registry.npmjs.org/fast-equals/-/fast-equals-4.0.3.tgz",
+      "integrity": "sha512-G3BSX9cfKttjr+2o1O22tYMLq0DPluZnYtq1rXumE1SpL/F/SLIfHx08WYQoWSIpeMYf8sRbJ8++71+v6Pnxfg==",
+      "tarball_bytes": 31493,
+      "tarball_sha256": "0fb66ed3ba94dfa1b92c02b8b0df91b9f027b81cb1b2b264ac9b5c67017d428a",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/fast-equals/LICENSE"
+      ],
+      "scripts": {
+        "benchmark": "npm run dist && node benchmark/index.js",
+        "build": "NODE_ENV=production rollup -c",
+        "dev": "NODE_ENV=development webpack serve --progress --config=webpack/webpack.config.js",
+        "dist": "rimraf dist && npm run build",
+        "format": "prettier **/*.ts --write",
+        "lint": "eslint src/*.ts",
+        "lint:fix": "npm run lint -- --fix",
+        "start": "npm run dev",
+        "prepublish": "if in-publish; then npm run prepublish:compile; fi",
+        "prepublish:compile": "npm run typecheck && npm run lint && npm run test && npm run dist",
+        "release": "release-it",
+        "release:beta": "release-it --config=.release-it.beta.json",
+        "test": "NODE_PATH=. jest",
+        "test:coverage": "npm test -- --coverage",
+        "test:watch": "npm test -- --watch",
+        "typecheck": "tsc --noEmit"
+      },
+      "dependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/fast-equals/.prettierrc",
+          "bytes": 52,
+          "sha256": "e51419e8206a0a5493e85ef1f4dea080982dc9187992bb253220a93d0784f6b2"
+        },
+        {
+          "path": "node_modules/fast-equals/LICENSE",
+          "bytes": 1069,
+          "sha256": "f70545fce49626ae2659adc8a526f2355c77afa2fb8b6ca1363090db8a14ef6f"
+        },
+        {
+          "path": "node_modules/fast-equals/dist/fast-equals.cjs.js",
+          "bytes": 16984,
+          "sha256": "f16774455290e4e91695158fc0e56c82dfc5f529cee52c3a0d931dc499cd8a97"
+        },
+        {
+          "path": "node_modules/fast-equals/dist/fast-equals.esm.js",
+          "bytes": 16721,
+          "sha256": "afbd364758a96dd93ac74c4499ef189286111622219d2a4b569afe3610eb73b0"
+        },
+        {
+          "path": "node_modules/fast-equals/dist/fast-equals.js",
+          "bytes": 18162,
+          "sha256": "51fce985c31315ebbb97bad1a55ba4116d513d235cfdaa04bdf585000b1ae596"
+        },
+        {
+          "path": "node_modules/fast-equals/dist/fast-equals.min.js",
+          "bytes": 3432,
+          "sha256": "8e88ea9c3a6759de9d80fe37cbafddd8fc0eb297429ac05df6147c1ea1879f8a"
+        },
+        {
+          "path": "node_modules/fast-equals/.release-it.beta.json",
+          "bytes": 200,
+          "sha256": "a1afdbf2eaf92fb1bd849bab4aa054936a7a536103f4e371ac4756d8287e8e0a"
+        },
+        {
+          "path": "node_modules/fast-equals/.release-it.json",
+          "bytes": 140,
+          "sha256": "eb1f3e043293e617c120084b5d7b4b152fdd3f9700e3153ed7f37cdfe7a0a376"
+        },
+        {
+          "path": "node_modules/fast-equals/package.json",
+          "bytes": 2903,
+          "sha256": "b9d0d8cd964f9835d7916d939e6cb7ba977686cc8eae93fc77296f1a5b856db9"
+        },
+        {
+          "path": "node_modules/fast-equals/dist/fast-equals.cjs.js.map",
+          "bytes": 29021,
+          "sha256": "45836591d24c6a54a86ea1f4df8340231cfcfb4210d60711db8719b5c2f85b54"
+        },
+        {
+          "path": "node_modules/fast-equals/dist/fast-equals.esm.js.map",
+          "bytes": 29011,
+          "sha256": "8b42ed78731ce9256484fe3733deebee8b495bf4a111f8e659e07f4ed5fc4ab2"
+        },
+        {
+          "path": "node_modules/fast-equals/dist/fast-equals.js.map",
+          "bytes": 29025,
+          "sha256": "b63252d2b5b6d510a9759dfbd205a711512251a231c9401d305b018ea36a7e68"
+        },
+        {
+          "path": "node_modules/fast-equals/dist/fast-equals.mjs.map",
+          "bytes": 29008,
+          "sha256": "bcf4f7bdfada02e66ac6bb93d1faad74f6332d95b9bc72ca24483749d2fdcb98"
+        },
+        {
+          "path": "node_modules/fast-equals/BUILD.md",
+          "bytes": 748,
+          "sha256": "02ad19bd72a756bf8f61e94a48371d0c0c68fd502114d2ecfddfa860bfae0493"
+        },
+        {
+          "path": "node_modules/fast-equals/CHANGELOG.md",
+          "bytes": 7476,
+          "sha256": "88ba611d4bd6b88b209463a89627c62372aed94d2dcaadae5b18c78d6cc207a3"
+        },
+        {
+          "path": "node_modules/fast-equals/recipes/explicit-property-check.md",
+          "bytes": 868,
+          "sha256": "c489fc1e6e31c2e9ad5b1142fa6f3a6ecb8d2af22c6bc041018208eda1558d1b"
+        },
+        {
+          "path": "node_modules/fast-equals/recipes/legacy-circular-equal-support.md",
+          "bytes": 1874,
+          "sha256": "a8babe79968838dcb64ed5aa37a1ce3cd63a640a2ab13707998a8b89a32ed442"
+        },
+        {
+          "path": "node_modules/fast-equals/recipes/legacy-regexp-support.md",
+          "bytes": 1090,
+          "sha256": "c3342423581ace04e508f1b68916f0cdda88d6753e252f634beb1a1412f7c64b"
+        },
+        {
+          "path": "node_modules/fast-equals/recipes/non-standard-properties.md",
+          "bytes": 1108,
+          "sha256": "dd2440c07ce6de21f68550f73a7258d2a938e66b760cae243d4e6aa608def4f3"
+        },
+        {
+          "path": "node_modules/fast-equals/README.md",
+          "bytes": 12539,
+          "sha256": "687596335acbf08ed58e70e889c14d75f8d18e4f8275b6165ff67b53480b21da"
+        },
+        {
+          "path": "node_modules/fast-equals/recipes/strict-property-descriptor-check.md",
+          "bytes": 1302,
+          "sha256": "ea55cadfbf3e88f262cd18c9e76b4bd298f4683fdb00b30ec7a99bc343df11fe"
+        },
+        {
+          "path": "node_modules/fast-equals/recipes/using-meta-in-comparison.md",
+          "bytes": 809,
+          "sha256": "efde3d5aa4c40331a53f4bb4236ed4caa834054f5983b18fff4c359d96e353ac"
+        },
+        {
+          "path": "node_modules/fast-equals/dist/fast-equals.mjs",
+          "bytes": 16718,
+          "sha256": "f529b217cae4ca3c6749f7d04bff5d9ea0320a126dc4aaeb6c731181b6d24bb0"
+        },
+        {
+          "path": "node_modules/fast-equals/src/arrays.ts",
+          "bytes": 922,
+          "sha256": "74540453cd1edce6bc883ac300ac0c9a127aa33e9b12ca64de8fd05030ebcdb2"
+        },
+        {
+          "path": "node_modules/fast-equals/src/comparator.ts",
+          "bytes": 5472,
+          "sha256": "12e342cbd8ead621062b739b8f2f29f715ce1054cdc90fac7ddfce63fca06449"
+        },
+        {
+          "path": "node_modules/fast-equals/src/dates.ts",
+          "bytes": 332,
+          "sha256": "6c7cab0045eae74e598fce3e66dfeb23b7e09e608f271ecc34a61ef750c59f3a"
+        },
+        {
+          "path": "node_modules/fast-equals/index.d.ts",
+          "bytes": 1961,
+          "sha256": "cdffa46360c7b8fdbebfa5a77683461098b14dcf5420113162744ca428943b82"
+        },
+        {
+          "path": "node_modules/fast-equals/src/index.ts",
+          "bytes": 4008,
+          "sha256": "cc2c5144f1bca8bca3861c6150ad41093eb40301a7902167b0df8e15f892d2ba"
+        },
+        {
+          "path": "node_modules/fast-equals/src/maps.ts",
+          "bytes": 1601,
+          "sha256": "52fd2e617c40a2580bca2e7da596bf905b5756561f1be310953306745d470ebb"
+        },
+        {
+          "path": "node_modules/fast-equals/src/objects.ts",
+          "bytes": 1457,
+          "sha256": "c2e8d8b64835be976034764345630757a63b3a82176cfa66579df1582d57c9eb"
+        },
+        {
+          "path": "node_modules/fast-equals/src/regexps.ts",
+          "bytes": 405,
+          "sha256": "6e22338e95dbcd847f08a54dc5cb9739b9f1f83502ba3e2a7fe33431d3625634"
+        },
+        {
+          "path": "node_modules/fast-equals/src/sets.ts",
+          "bytes": 1478,
+          "sha256": "bc421fe4c59af3aa963af38ed87ab2520432a0afd301e559495fad5b4513b0ad"
+        },
+        {
+          "path": "node_modules/fast-equals/src/utils.ts",
+          "bytes": 2545,
+          "sha256": "995e07e80c6e1d6fd857d9fc6d05db27925d78d3436f3b052b681481a75f9900"
+        }
+      ]
+    },
+    {
+      "name": "js-tokens",
+      "version": "4.0.0",
+      "tarball_url": "https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz",
+      "integrity": "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==",
+      "tarball_bytes": 6542,
+      "tarball_sha256": "d884c7a2d8adb5568c1272d92b4f9c62707f4226cf9e7b22e7b957c7361e3c53",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/js-tokens/LICENSE"
+      ],
+      "scripts": {
+        "test": "mocha --ui tdd",
+        "esprima-compare": "node esprima-compare ./index.js everything.js/es5.js",
+        "build": "node generate-index.js",
+        "dev": "npm run build && npm test"
+      },
+      "dependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/js-tokens/package.json",
+          "bytes": 649,
+          "sha256": "47345931827b3e26db9fe690abb81f856a0d040cbca8af1e69711a64cd58ce0d"
+        },
+        {
+          "path": "node_modules/js-tokens/CHANGELOG.md",
+          "bytes": 4481,
+          "sha256": "79291b8c4832938501fb03ef4673fd4d4ff476216605ae412bf21973e69df6e1"
+        },
+        {
+          "path": "node_modules/js-tokens/index.js",
+          "bytes": 1448,
+          "sha256": "b6f81c0531fc09be2f8a26059a5cb9f47150e550471da0ace5705a26d3c6268e"
+        },
+        {
+          "path": "node_modules/js-tokens/LICENSE",
+          "bytes": 1103,
+          "sha256": "2213d91c606205c71eb051a199478cdc2adde945893404d7f1421436dd6d5cc1"
+        },
+        {
+          "path": "node_modules/js-tokens/README.md",
+          "bytes": 7388,
+          "sha256": "21ef7d86f3372ba08c924f07b9611a9eca0101f80fc177abe9dbd3e507f2c388"
+        }
+      ]
+    },
+    {
+      "name": "loose-envify",
+      "version": "1.4.0",
+      "tarball_url": "https://registry.npmjs.org/loose-envify/-/loose-envify-1.4.0.tgz",
+      "integrity": "sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==",
+      "tarball_bytes": 2842,
+      "tarball_sha256": "1218830a93538a4f730d530138e945ea6a65b45e099ee7a9ea538a05141babdc",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/loose-envify/LICENSE"
+      ],
+      "scripts": {
+        "test": "tap test/*.js"
+      },
+      "dependencies": {
+        "js-tokens": "^3.0.0 || ^4.0.0"
+      },
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/loose-envify/package.json",
+          "bytes": 809,
+          "sha256": "8c2e27dae366396ced36fe0f7c6d35d71a1440fd8e82df5f2005a5297888a0d4"
+        },
+        {
+          "path": "node_modules/loose-envify/cli.js",
+          "bytes": 356,
+          "sha256": "6c656109d637b5b3488d6c7ec911fb773b6f97e3ad44355aa0e143f56a596e89"
+        },
+        {
+          "path": "node_modules/loose-envify/custom.js",
+          "bytes": 83,
+          "sha256": "d5ff96773c0361dfa19b6abfc151a0b6933e4b3e22be4f6123853019b51f9ec8"
+        },
+        {
+          "path": "node_modules/loose-envify/index.js",
+          "bytes": 72,
+          "sha256": "4f69358a355fe134166716d787d47e6f6ceb7edd6a4ed271e8cca6533d822441"
+        },
+        {
+          "path": "node_modules/loose-envify/LICENSE",
+          "bytes": 1100,
+          "sha256": "4eb7543b08d955a6d23fcc224601d43ff566e775be918805e26210d7f6eb4893"
+        },
+        {
+          "path": "node_modules/loose-envify/loose-envify.js",
+          "bytes": 791,
+          "sha256": "6bb457be810953557b1e2dc697efb5a72ea8091fb49da840c18f4af84e27903c"
+        },
+        {
+          "path": "node_modules/loose-envify/README.md",
+          "bytes": 1071,
+          "sha256": "aa0fd3195adec32cb17d9b65498bc921eb38398cac07e091a2df097028eacdc9"
+        },
+        {
+          "path": "node_modules/loose-envify/replace.js",
+          "bytes": 1532,
+          "sha256": "9a6e83da6f2ca08a5f88064181e8cdbff71086767dcd440e423e6e14b7a571ba"
+        }
+      ]
+    },
+    {
+      "name": "object-assign",
+      "version": "4.1.1",
+      "tarball_url": "https://registry.npmjs.org/object-assign/-/object-assign-4.1.1.tgz",
+      "integrity": "sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg==",
+      "tarball_bytes": 2675,
+      "tarball_sha256": "782d726a263ba7b26cced612af97b80035516df4b0cd788524e7b2cebc4e29ed",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/object-assign/license"
+      ],
+      "scripts": {
+        "test": "xo && ava",
+        "bench": "matcha bench.js"
+      },
+      "dependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/object-assign/package.json",
+          "bytes": 764,
+          "sha256": "5990bbffa235fc675debd925d50f6c3f48a2b4526d8c9f7555cadec9029d0d7f"
+        },
+        {
+          "path": "node_modules/object-assign/index.js",
+          "bytes": 2108,
+          "sha256": "e02cb9714ef6e561e971fe400644330212f07ca86120587199470d8b759a4b7c"
+        },
+        {
+          "path": "node_modules/object-assign/license",
+          "bytes": 1119,
+          "sha256": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c"
+        },
+        {
+          "path": "node_modules/object-assign/readme.md",
+          "bytes": 1502,
+          "sha256": "3261c0b6a6fb04216942dcf3d71e57fe0be681c1a816b1a5941dac9f81cf862d"
+        }
+      ]
+    },
+    {
+      "name": "prop-types",
+      "version": "15.8.1",
+      "tarball_url": "https://registry.npmjs.org/prop-types/-/prop-types-15.8.1.tgz",
+      "integrity": "sha512-oj87CgZICdulUohogVAR7AjlC0327U4el4L6eAvOqCeudMDVU0NThNaV+b9Df4dXgSP1gXMTnPdhfe/2qDH5cg==",
+      "tarball_bytes": 22651,
+      "tarball_sha256": "1c739eb05d8a462c286a4e9dd02f2ce5485c6fa3529244e9ff9b13a3671aa557",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/prop-types/LICENSE"
+      ],
+      "scripts": {
+        "pretest": "npm run lint",
+        "lint": "eslint .",
+        "test": "npm run tests-only",
+        "tests-only": "jest",
+        "umd": "NODE_ENV=development browserify index.js -t loose-envify --standalone PropTypes -o prop-types.js",
+        "umd-min": "NODE_ENV=production browserify index.js -t loose-envify -t uglifyify --standalone PropTypes  -p bundle-collapser/plugin -o | uglifyjs --compress unused,dead_code -o prop-types.min.js",
+        "build": "yarn umd && yarn umd-min",
+        "prepublish": "not-in-publish || yarn build"
+      },
+      "dependencies": {
+        "loose-envify": "^1.4.0",
+        "object-assign": "^4.1.1",
+        "react-is": "^16.13.1"
+      },
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/prop-types/LICENSE",
+          "bytes": 1080,
+          "sha256": "f657f99d3fb9647db92628e96007aabb46e5f04f33e49999075aab8e250ca7ce"
+        },
+        {
+          "path": "node_modules/prop-types/checkPropTypes.js",
+          "bytes": 3868,
+          "sha256": "294b20ef03d559d6e4fc8731fd50a616eda29070d46db6a7c0ccc338269a5d9c"
+        },
+        {
+          "path": "node_modules/prop-types/factory.js",
+          "bytes": 768,
+          "sha256": "ff450516d1c40708e30124909d949607e8838e4b60ed05f436a706d453133bc1"
+        },
+        {
+          "path": "node_modules/prop-types/factoryWithThrowingShims.js",
+          "bytes": 1639,
+          "sha256": "29540b7e3c2bf11ac0331d69b90d67bca66d234056e61e6b538d7e3a2b4c5819"
+        },
+        {
+          "path": "node_modules/prop-types/factoryWithTypeCheckers.js",
+          "bytes": 22716,
+          "sha256": "a9cdbdea0bc4e98e3d854201c18e3c81dbc89cc00d7e61c1fa53a643510b29a8"
+        },
+        {
+          "path": "node_modules/prop-types/lib/has.js",
+          "bytes": 70,
+          "sha256": "0616d1a60c9127617ddbd10386bb664a02be3bd46b7321319c166e8e585c73e2"
+        },
+        {
+          "path": "node_modules/prop-types/index.js",
+          "bytes": 710,
+          "sha256": "441834c833751da7e8b3c6185d95130b99b6757cb48373c8f8939a86f9637051"
+        },
+        {
+          "path": "node_modules/prop-types/prop-types.js",
+          "bytes": 48333,
+          "sha256": "5a24e9b72f5d33eee14cbe2035717a7c92fbb51727bbf9a9944f4ed1ed6ef7e0"
+        },
+        {
+          "path": "node_modules/prop-types/prop-types.min.js",
+          "bytes": 1722,
+          "sha256": "e653471aba824786aee5dce1bcb5a86ed30c8518d346d2ace0460a5633a9cbdb"
+        },
+        {
+          "path": "node_modules/prop-types/lib/ReactPropTypesSecret.js",
+          "bytes": 314,
+          "sha256": "c826b66b47220c8e4571bf54d56b4904b6d6061187400c969b040262311000a5"
+        },
+        {
+          "path": "node_modules/prop-types/package.json",
+          "bytes": 1656,
+          "sha256": "96aa387585c686397a80616d6a563759576e9b9fac1f80d57874aa4ee4730a2c"
+        },
+        {
+          "path": "node_modules/prop-types/README.md",
+          "bytes": 11661,
+          "sha256": "d16e39e91848a1d7321539bc2fd8e30a9ab719a2b66ec89fcc44108f022d4ed1"
+        }
+      ]
+    },
+    {
+      "name": "react",
+      "version": "19.3.0",
+      "tarball_url": "https://registry.npmjs.org/react/-/react-19.3.0.tgz",
+      "integrity": "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog==",
+      "tarball_bytes": 26394,
+      "tarball_sha256": "5a4024110c49476e1538a70fd65b9e59d038fcc280b78eb933c24e10453afbf9",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/react/LICENSE"
+      ],
+      "scripts": {},
+      "dependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/react/LICENSE",
+          "bytes": 1088,
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+        },
+        {
+          "path": "node_modules/react/compiler-runtime.js",
+          "bytes": 412,
+          "sha256": "5c00456a0180b7b6b2366348f7218b0ea2c3a85c7fefe24c18533ed54126f601"
+        },
+        {
+          "path": "node_modules/react/index.js",
+          "bytes": 186,
+          "sha256": "60caffdecbdc5db3bc4ec4e83df9488345ccb271d07533b9210bf5750918d97e"
+        },
+        {
+          "path": "node_modules/react/jsx-dev-runtime.js",
+          "bytes": 218,
+          "sha256": "486589120a962721c8281b5acec2f6d49e60ce5f9d908cc814ddfe71c6163ace"
+        },
+        {
+          "path": "node_modules/react/jsx-dev-runtime.react-server.js",
+          "bytes": 244,
+          "sha256": "29cbe21640848ed3e8aebfdc47af7ff24eddcaea57b29f98958dc2c3e8fd279d"
+        },
+        {
+          "path": "node_modules/react/jsx-runtime.js",
+          "bytes": 210,
+          "sha256": "b392951a77d0a2e6a6bd017e49d768481ae5b63c4109c6c31f622cf7b2433edc"
+        },
+        {
+          "path": "node_modules/react/jsx-runtime.react-server.js",
+          "bytes": 236,
+          "sha256": "47346212fa0ec5c7f3a9ab36c658cdce7bb02d4f66f00aa5e11cadc0ee258853"
+        },
+        {
+          "path": "node_modules/react/cjs/react-compiler-runtime.development.js",
+          "bytes": 1090,
+          "sha256": "7ae8fa77a54c404572cba7065e14fe599a3d8cc0b68d34d649d8acc776e4e096"
+        },
+        {
+          "path": "node_modules/react/cjs/react-compiler-runtime.production.js",
+          "bytes": 463,
+          "sha256": "f7d518f5c043cd008514b4fd8c665a9d2fa5686bd36c6e7d44d78187c0438700"
+        },
+        {
+          "path": "node_modules/react/cjs/react-compiler-runtime.profiling.js",
+          "bytes": 462,
+          "sha256": "821fc2969277b5bc7814965e0ac07f815aafb3880d8bca31bcb53ce5d875edd3"
+        },
+        {
+          "path": "node_modules/react/cjs/react-jsx-dev-runtime.development.js",
+          "bytes": 12420,
+          "sha256": "e2a2cafea5a317645d75aaad7ca10ac2ed07c178a162a7a675f17b38c6915dd8"
+        },
+        {
+          "path": "node_modules/react/cjs/react-jsx-dev-runtime.production.js",
+          "bytes": 387,
+          "sha256": "ba9b367119971ed746925a600256d342eb4cc3f2389de013f61e36ff1f3594a5"
+        },
+        {
+          "path": "node_modules/react/cjs/react-jsx-dev-runtime.profiling.js",
+          "bytes": 386,
+          "sha256": "c89fe850b7e66b6e1a10496321ea9d778a64512960d01dccf49ff0fd5d256b20"
+        },
+        {
+          "path": "node_modules/react/cjs/react-jsx-dev-runtime.react-server.development.js",
+          "bytes": 14009,
+          "sha256": "cb9e0b05ed482d79a1389e562cef51cc3470cc1646cdee1d200a1414769fd0df"
+        },
+        {
+          "path": "node_modules/react/cjs/react-jsx-dev-runtime.react-server.production.js",
+          "bytes": 1316,
+          "sha256": "c56f744270c8cd4d733575757eaf48de91edfa04d0f5e01ef5043bf9848263b3"
+        },
+        {
+          "path": "node_modules/react/cjs/react-jsx-runtime.development.js",
+          "bytes": 13032,
+          "sha256": "706e324b21fcd94fb728da71b374694d0727d0baee4126011cea583f54e09106"
+        },
+        {
+          "path": "node_modules/react/cjs/react-jsx-runtime.production.js",
+          "bytes": 976,
+          "sha256": "1e46f15002696985e80c61d47aaa30dabb03c954270a690f5f7dfbbacfa9002b"
+        },
+        {
+          "path": "node_modules/react/cjs/react-jsx-runtime.profiling.js",
+          "bytes": 975,
+          "sha256": "27b2fb3d04f9878687ab58717172592650e256de727e910366340be87e0f8352"
+        },
+        {
+          "path": "node_modules/react/cjs/react-jsx-runtime.react-server.development.js",
+          "bytes": 14005,
+          "sha256": "cde93bd719461c3a4c4bd5f68ed5a854525a79930f70071c893c6455deff54a7"
+        },
+        {
+          "path": "node_modules/react/cjs/react-jsx-runtime.react-server.production.js",
+          "bytes": 1312,
+          "sha256": "44bdd0dbbf51d5d49ac46ece12e919151c7f27b7f5b174790c4ca6aef0b6a1eb"
+        },
+        {
+          "path": "node_modules/react/cjs/react.development.js",
+          "bytes": 49165,
+          "sha256": "97bef56f30daa05320514ea220d7d03eb765635519ff2d5650c4887772aa5767"
+        },
+        {
+          "path": "node_modules/react/cjs/react.production.js",
+          "bytes": 18040,
+          "sha256": "6b28feb9dbe9781ab1e1b64dea7b29a7c70f03d2dc10eaa966363053d8a9b4e5"
+        },
+        {
+          "path": "node_modules/react/cjs/react.react-server.development.js",
+          "bytes": 31610,
+          "sha256": "fa524524548e8843f983aa83c561d85eae324bdcde54402b425f342242a75fa3"
+        },
+        {
+          "path": "node_modules/react/react.react-server.js",
+          "bytes": 212,
+          "sha256": "ced6f228807a193b8a0ec436304b96ca44492bae8899c3e84c2a88162843dc14"
+        },
+        {
+          "path": "node_modules/react/cjs/react.react-server.production.js",
+          "bytes": 13809,
+          "sha256": "e4a5f60506155dae5b5b6d781a6d81c0b8c0cee4aa1e3206afb5058791e915c0"
+        },
+        {
+          "path": "node_modules/react/package.json",
+          "bytes": 1242,
+          "sha256": "6e003e4e9ed25afa7fdd55613f8aa877cefa9b359d9c13f81ee704030248e24e"
+        },
+        {
+          "path": "node_modules/react/README.md",
+          "bytes": 1158,
+          "sha256": "faf7a5814bedadb9ecabcb8cf727a3477696bb0d3a5b57d5433110aa6094b85e"
+        }
+      ]
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.0",
+      "tarball_url": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.0.tgz",
+      "integrity": "sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==",
+      "tarball_bytes": 1409226,
+      "tarball_sha256": "dbeffb1e6cdbbbba07f799da4635333d0e20c210a32278dded85441ec4cb6a17",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/react-dom/LICENSE"
+      ],
+      "scripts": {},
+      "dependencies": {
+        "scheduler": "^0.28.0"
+      },
+      "optionalDependencies": {},
+      "peerDependencies": {
+        "react": "^19.3.0"
+      },
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/react-dom/LICENSE",
+          "bytes": 1088,
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+        },
+        {
+          "path": "node_modules/react-dom/client.js",
+          "bytes": 1373,
+          "sha256": "00e348ab3d6bc2eef908345d0bc4e008c95bcfecec060dfda5c4967953761396"
+        },
+        {
+          "path": "node_modules/react-dom/client.react-server.js",
+          "bytes": 101,
+          "sha256": "93fc36199826bbc50a5c79944653a6685bd3acfb9f80b587110804e92c1c964b"
+        },
+        {
+          "path": "node_modules/react-dom/index.js",
+          "bytes": 1359,
+          "sha256": "ba1a3e33489f868371561777607e3ee5091df0f7ea3f1a10f789d6b86e4c1505"
+        },
+        {
+          "path": "node_modules/react-dom/profiling.js",
+          "bytes": 1378,
+          "sha256": "8ce82daa2079581a9127bdcf2947ec4c2c87a0f12aa5db04f80a0de650e12eea"
+        },
+        {
+          "path": "node_modules/react-dom/profiling.react-server.js",
+          "bytes": 104,
+          "sha256": "aec5671628a9cd521026187569e2bd33e60783ab5b4b4fe6bb05ee1dbbd921a5"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-client.development.js",
+          "bytes": 1182785,
+          "sha256": "c10b5e5ad37ca22c88b58bf4ada9a3b655ab79934c0b5cc6bad26f42c774584f"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 625168,
+          "sha256": "8a8147c1cebdb19d82fd11bdb76391be9b20d00edf67cc8e8b30f44e850ce693"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-profiling.development.js",
+          "bytes": 1199917,
+          "sha256": "98cd96a073ddff85aaa7d900d26be6d908a885bca90d8652ed457c729097c046"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-profiling.profiling.js",
+          "bytes": 699916,
+          "sha256": "8a7db04afbb35f04c8eb05e352397409ae8878b96b2619cda49b7ebcbec63528"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server-legacy.browser.development.js",
+          "bytes": 421786,
+          "sha256": "dbb08ceb2375abe0d46ed0579ff2541da49937b0097a3057fbcaaa1fbf19badf"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server-legacy.browser.production.js",
+          "bytes": 258822,
+          "sha256": "5528f58d28f5e035dccbf0ebec7e593ed0b97cebae830b838756c27c100a8caa"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js",
+          "bytes": 421783,
+          "sha256": "14b43d302d520ad3ee2c8199a285e3858e7b7f34be9020beb315e7d8030bcb84"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server-legacy.node.production.js",
+          "bytes": 264184,
+          "sha256": "bb015a96ed358f4054869f91ba8741b00e28b720cda5a40ec8d4a8bbc36ab50c"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server.browser.development.js",
+          "bytes": 451470,
+          "sha256": "7fcd669e6094719222ad340aca3c0266c54598af92e983a1e0dc2c9725a7bf90"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server.browser.production.js",
+          "bytes": 286554,
+          "sha256": "3e201e0287f8b51028ce52684551b32ef8fa970766a51095e6a46bdbdb55a605"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server.bun.development.js",
+          "bytes": 399427,
+          "sha256": "ea265c53e966d645d69614405730fd15643a6a3ba16f157839ef4798126181f5"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server.bun.production.js",
+          "bytes": 287481,
+          "sha256": "7788965c961f704b5a33be0360ecd5c90f72fca254e6caa4b9a44ba11a2b8ba2"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server.edge.development.js",
+          "bytes": 452252,
+          "sha256": "ebc6faffef703916a2d78a9230177983f5d5b255621525d7aead57d069233e8f"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server.edge.production.js",
+          "bytes": 292617,
+          "sha256": "44700ca18ec5fc8a3594d291fef11041f19f48a9ec643bc7f5749fd9189ec80d"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server.node.development.js",
+          "bytes": 458095,
+          "sha256": "d680cbb2844e9cf2465f108dcfdad717ce370be57d37a8039db6181431f13697"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-server.node.production.js",
+          "bytes": 300544,
+          "sha256": "26b08a8d2fea78cec643ec611b55eaa5d32bfb73e82b8a4d4a9888fc51ace46d"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-test-utils.development.js",
+          "bytes": 793,
+          "sha256": "a691b913756753dd769c1559b8efbd3d8157feb4c9368d2cb4b79eba67441841"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom-test-utils.production.js",
+          "bytes": 686,
+          "sha256": "d41ce0bee80299c8330fc080936da31afa5f307dfe4912bc8a6c68f9f566d344"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom.development.js",
+          "bytes": 18481,
+          "sha256": "e4ca31557a0d93a3750438e2f78905d0ce39eff1391a6ff6df12de3a2c332f11"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom.production.js",
+          "bytes": 7326,
+          "sha256": "fd016e2c887f97b82f466ca435ae259d08cf7d4e7fef37e087963336d4770c01"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom.react-server.development.js",
+          "bytes": 14614,
+          "sha256": "c6d4d2d243ca23f890f0bd5f23e679fd7d7ac88361a1eb975458942d3fa73480"
+        },
+        {
+          "path": "node_modules/react-dom/react-dom.react-server.js",
+          "bytes": 220,
+          "sha256": "cdd8a1f284daf7eff271da65863c2e504bda04fd33c3cb89ad17ed952488d811"
+        },
+        {
+          "path": "node_modules/react-dom/cjs/react-dom.react-server.production.js",
+          "bytes": 5227,
+          "sha256": "1c5935e317543d9b58874e4be12a6a73093f5215d35f99abea64948b6d147ddc"
+        },
+        {
+          "path": "node_modules/react-dom/server.browser.js",
+          "bytes": 563,
+          "sha256": "f759460eb3571d5bf1e1a9e5ef7cb033ec5c67f25d64a6bbf5a9ac43bd25831a"
+        },
+        {
+          "path": "node_modules/react-dom/server.bun.js",
+          "bytes": 677,
+          "sha256": "05b36175a0a2a46ffe70e9fda56a6481f10ffd42172ad2d795b82f6b0b167fbe"
+        },
+        {
+          "path": "node_modules/react-dom/server.edge.js",
+          "bytes": 561,
+          "sha256": "a631527404b0a7bbe10aa79db04852196fd7fd88a056c1bb84cf1a1885e1e934"
+        },
+        {
+          "path": "node_modules/react-dom/server.js",
+          "bytes": 58,
+          "sha256": "8a05db291adfdedb4e9509e524e4f499adec95f6ffb6b8d2e04ea73aa2950684"
+        },
+        {
+          "path": "node_modules/react-dom/server.node.js",
+          "bytes": 669,
+          "sha256": "f2dd93f6f91f983cd91232098d4ac55578596d33d680d7cb9438ea3b0a611b4b"
+        },
+        {
+          "path": "node_modules/react-dom/server.react-server.js",
+          "bytes": 101,
+          "sha256": "0b18f1c65dae3eed74e6341930d31cc68f946afb75427b1fdc65fce26b5177f3"
+        },
+        {
+          "path": "node_modules/react-dom/static.browser.js",
+          "bytes": 319,
+          "sha256": "34433b7ad1306a49a8c34995f505586fe0752acc0d7c94d2f8f53a1654e7cae0"
+        },
+        {
+          "path": "node_modules/react-dom/static.edge.js",
+          "bytes": 313,
+          "sha256": "82f7d5be1d84db14a79291edef511d1a008ddbf62822d5969865f203a4fb79dc"
+        },
+        {
+          "path": "node_modules/react-dom/static.js",
+          "bytes": 58,
+          "sha256": "2ed52da7c38592c3e0677b6a87ac08c3e74a365597ae7165b79231d446f11c31"
+        },
+        {
+          "path": "node_modules/react-dom/static.node.js",
+          "bytes": 445,
+          "sha256": "39e134ed6dc903d8972b3ae5e2aa21a8772c6a53fed34457f4dc07f6b315727b"
+        },
+        {
+          "path": "node_modules/react-dom/static.react-server.js",
+          "bytes": 101,
+          "sha256": "53220a11ec9a9212e3372912f4f704c6c6e12dea2ee008ea01f4f4690936892a"
+        },
+        {
+          "path": "node_modules/react-dom/test-utils.js",
+          "bytes": 216,
+          "sha256": "9fe1733413e1437d8602ed78ee14e932bebc8b4193657d2430f42ff0fc529cc1"
+        },
+        {
+          "path": "node_modules/react-dom/package.json",
+          "bytes": 3054,
+          "sha256": "136d4af63de473392ea79d6a21932b0ed9eb37fe518ce70f4621250f3d79e9bb"
+        },
+        {
+          "path": "node_modules/react-dom/README.md",
+          "bytes": 1096,
+          "sha256": "80589e00067a57cb9b4fbc618afe7aff06ff1fec7b2840dda1c1165d8bd35080"
+        }
+      ]
+    },
+    {
+      "name": "react-draggable",
+      "version": "4.7.1",
+      "tarball_url": "https://registry.npmjs.org/react-draggable/-/react-draggable-4.7.1.tgz",
+      "integrity": "sha512-wa3tzfFnYt3yaZLuyU58fl1TNunfWfBekDgWhZA1+gb2jnp42wZ0ymuopR6M5kqDYmm4hKmzGlcKWjZf3Zb6RQ==",
+      "tarball_bytes": 126036,
+      "tarball_sha256": "7be4e78a187f77145f69e1cf22e530eb50712cda9a2b171582549015ca385263",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/react-draggable/LICENSE"
+      ],
+      "scripts": {
+        "test": "vitest run --reporter=verbose",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage",
+        "test:ui": "vitest --ui",
+        "test:browser": "yarn build && vitest run --config vitest.browser.config.js",
+        "test:all": "yarn test && yarn test:browser",
+        "dev": "make dev",
+        "build": "make clean build",
+        "build-example": "mkdir -p example/build/web && cp build/web/react-draggable.min.js example/build/web/ && sed -i.bak 's|../build/web/react-draggable|build/web/react-draggable|g' example/index.html && rm -f example/index.html.bak",
+        "lint": "make lint",
+        "typecheck": "tsc --noEmit"
+      },
+      "dependencies": {
+        "clsx": "^2.1.1",
+        "prop-types": "^15.8.1"
+      },
+      "optionalDependencies": {},
+      "peerDependencies": {
+        "react": ">= 16.3.0",
+        "react-dom": ">= 16.3.0"
+      },
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/react-draggable/CHANGELOG.md",
+          "bytes": 25971,
+          "sha256": "c90af39d9336c617c3734bc8c49b6ff67f61212da089db6c6086bb371a334479"
+        },
+        {
+          "path": "node_modules/react-draggable/LICENSE",
+          "bytes": 1111,
+          "sha256": "6de5c13fa4cb2cef3d111d6f43ef4958aa1b9ea3f6f623200dfe1300a8e1d3d4"
+        },
+        {
+          "path": "node_modules/react-draggable/README.md",
+          "bytes": 9134,
+          "sha256": "c9b0a921e08373045de9de094af848be8fb604b246aa3a7e5b7231ea4baf752e"
+        },
+        {
+          "path": "node_modules/react-draggable/package.json",
+          "bytes": 2921,
+          "sha256": "0f8c7b7c8fcbb71feada5ada4e40582b3b6e480f5bb687f77a9178a7a8fe7510"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/Draggable-BLPL18PC.d.mts",
+          "bytes": 3918,
+          "sha256": "c0fab739a2bc2f29f9c6c99312f4def091d540ed234e932f6478b0eef5f04753"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/Draggable-BLPL18PC.d.ts",
+          "bytes": 3918,
+          "sha256": "c0fab739a2bc2f29f9c6c99312f4def091d540ed234e932f6478b0eef5f04753"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/Draggable.d.mts",
+          "bytes": 142,
+          "sha256": "8c51e06582bd8aea01c62ecdfbf93a7401abcb432b0e95eb8015d3e0b1dc9dc6"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/Draggable.d.ts",
+          "bytes": 141,
+          "sha256": "42617f6beb59645f673230ffc60c33997ac5484bf722488602450221ca1b6970"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/Draggable.js",
+          "bytes": 38170,
+          "sha256": "496dd2c047f56f0e24add7925b7e7b7c23eb74525257ce032dc1f36fb2f58b7e"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/Draggable.js.map",
+          "bytes": 73510,
+          "sha256": "305a51fd2de720ba5bf5c6074016091183b078081cde9300ee96ca6e7433a960"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/Draggable.mjs",
+          "bytes": 159,
+          "sha256": "b88c8523c69af6a0e72fca1744ec5ce63b39c1a13f82d852d9778c18a960e332"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/Draggable.mjs.map",
+          "bytes": 71,
+          "sha256": "cba81f7ad4d5b1b629bf43823f1082e73a10d0c3114c937515e7f8c1047629b3"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/chunk-ACOTSM7X.mjs",
+          "bytes": 35732,
+          "sha256": "b76988c201f7f529c48a0ce52a25bf124f309b64c7931eb672c8111321d36098"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/chunk-ACOTSM7X.mjs.map",
+          "bytes": 73144,
+          "sha256": "e26545873ee6428cf5ffab612a29454de2789040706dbf11c4308017fa5fdedf"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/cjs.d.mts",
+          "bytes": 369,
+          "sha256": "901f2d49295af7a98a2335b6a3becd55b830ecf8313dee5def7c52b61bd986d4"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/cjs.d.ts",
+          "bytes": 367,
+          "sha256": "c8a693c15ab107ad261bcfafafb1e3139e3e42ac089978a3d986add7d6f8e089"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/cjs.js",
+          "bytes": 343,
+          "sha256": "195934344f022c82969479b25b69cb5b1d1cafd176968f2731cecf5626f349ef"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/cjs.js.map",
+          "bytes": 77059,
+          "sha256": "f4fff557541a343f3c44dd967f972126cb09f9c2afe65181201f8ce41112dd60"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/cjs.mjs",
+          "bytes": 199,
+          "sha256": "8f0cc1522d4304cd99052dffb6ae8884e46421da5afe071ba0f5596db98e051b"
+        },
+        {
+          "path": "node_modules/react-draggable/build/cjs/cjs.mjs.map",
+          "bytes": 3620,
+          "sha256": "c65c0c785883405a9b8488f38758d21d53af8266e822d95f526d3e434cf0a64f"
+        },
+        {
+          "path": "node_modules/react-draggable/build/web/react-draggable.min.js",
+          "bytes": 45300,
+          "sha256": "39c5074b71b503be7501653e6af843f5cab0e660cfa024fa04951a0424bda23c"
+        },
+        {
+          "path": "node_modules/react-draggable/build/web/react-draggable.min.js.map",
+          "bytes": 83024,
+          "sha256": "d702647581b67a509c41dcb7d5510a23637285e53b11ed003894d5d31a44b5e8"
+        }
+      ]
+    },
+    {
+      "name": "react-grid-layout",
+      "version": "1.5.4",
+      "tarball_url": "https://registry.npmjs.org/react-grid-layout/-/react-grid-layout-1.5.4.tgz",
+      "integrity": "sha512-AyScMfqhgRfie9ECXddQeaYmTuNlomDj9SIryF/+vtiwXS6IsxX3cI6CCWbSRXqbAePHW397nPxvnekO5gViPg==",
+      "tarball_bytes": 132134,
+      "tarball_sha256": "27a017adeeac52042e880ea8fcf097837e788e11b61a5367f5c254d47af7d067",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/react-grid-layout/LICENSE"
+      ],
+      "scripts": {
+        "lint": "make lint",
+        "test": "make test",
+        "build": "make build",
+        "build-example": "make build-example",
+        "view-example": "make view-example",
+        "dev": "make dev",
+        "prepublishOnly": "make build",
+        "validate": "npm ls",
+        "flow": "flow",
+        "fmt": "prettier --write .",
+        "fmt:check": "prettier --check ."
+      },
+      "dependencies": {
+        "clsx": "^2.1.1",
+        "fast-equals": "^4.0.3",
+        "prop-types": "^15.8.1",
+        "react-draggable": "^4.4.6",
+        "react-resizable": "^3.0.5",
+        "resize-observer-polyfill": "^1.5.1"
+      },
+      "optionalDependencies": {},
+      "peerDependencies": {
+        "react": ">= 16.3.0",
+        "react-dom": ">= 16.3.0"
+      },
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/react-grid-layout/.browserslistrc",
+          "bytes": 22,
+          "sha256": "205c86174eb22bc760ffe043a2cb9c519065c006506f9de1f65a8ad61947f072"
+        },
+        {
+          "path": "node_modules/react-grid-layout/.eslintignore",
+          "bytes": 39,
+          "sha256": "ddc3af9e7c2b6036504555101fa12864cc37d47ac52d1ec5055994d793f36aa3"
+        },
+        {
+          "path": "node_modules/react-grid-layout/.flowconfig",
+          "bytes": 300,
+          "sha256": "60b2175f4e6217d1f2ab0f542fcc5c2ca6fdba2038a874faaeb18f9ead9950fe"
+        },
+        {
+          "path": "node_modules/react-grid-layout/.prettierignore",
+          "bytes": 39,
+          "sha256": "a4c690c5b722a2b1ff289fb2c43a06fdb0911981270e2aaa84eed4d3f155e6b1"
+        },
+        {
+          "path": "node_modules/react-grid-layout/.prettierrc",
+          "bytes": 374,
+          "sha256": "80b68f902cd8c49b620650924f249012639fb9592573640af69c23a83be26bea"
+        },
+        {
+          "path": "node_modules/react-grid-layout/LICENSE",
+          "bytes": 1078,
+          "sha256": "3883d1bc08d302413bf1b7a65e4f699f8aa68f96a5b71df3f9a0262a76a65c17"
+        },
+        {
+          "path": "node_modules/react-grid-layout/css/styles.css",
+          "bytes": 2731,
+          "sha256": "9bd88e7563e53c6bf16cbf4d440abc8ff853a1703896b8f61964756c346d6425"
+        },
+        {
+          "path": "node_modules/react-grid-layout/index.js.flow",
+          "bytes": 264,
+          "sha256": "a20ca2bb49338c683ec7d9ad668a5976e621a15409ec74e885b34e47c6b3c177"
+        },
+        {
+          "path": "node_modules/react-grid-layout/.babelrc.js",
+          "bytes": 458,
+          "sha256": "e7117debb517081f10087399e8f9054584f6ac211096b2739aab021d896af99e"
+        },
+        {
+          "path": "node_modules/react-grid-layout/build/calculateUtils.js",
+          "bytes": 6108,
+          "sha256": "5589c959b703a99e003ce6793d1a336f9d79cdd0a2a228abeee5d6d05a063887"
+        },
+        {
+          "path": "node_modules/react-grid-layout/lib/calculateUtils.js",
+          "bytes": 5711,
+          "sha256": "4af5a57e6116d918f83bca7075b23fe52f330ef46c5ef166583e324a00d5c6fa"
+        },
+        {
+          "path": "node_modules/react-grid-layout/build/fastRGLPropsEqual.js",
+          "bytes": 1382,
+          "sha256": "ac77653bba8ec60dba4801d6076d2b3ef3f9a1fb8bd6644db0744e676b0536a4"
+        },
+        {
+          "path": "node_modules/react-grid-layout/lib/fastRGLPropsEqual.js",
+          "bytes": 1385,
+          "sha256": "70df60bc4655c8a3445fa8939106f42d675fb6b1439e106a39e30f6f3f8258f3"
+        },
+        {
+          "path": "node_modules/react-grid-layout/build/GridItem.js",
+          "bytes": 22699,
+          "sha256": "4012b700cb69071488e7d8483bf5f70c139dc12a1f114a792141cc2b0b629981"
+        },
+        {
+          "path": "node_modules/react-grid-layout/index.js",
+          "bytes": 417,
+          "sha256": "439760d8b4d96394838cfe7863d1e914afff1ea036120c43dbc54b6c5e2c3967"
+        },
+        {
+          "path": "node_modules/react-grid-layout/dist/react-grid-layout.min.js",
+          "bytes": 82440,
+          "sha256": "2a94bfbf65b9d5ee7ab2876d14cee90f81456ab2484efb587d4071a2c41fe146"
+        },
+        {
+          "path": "node_modules/react-grid-layout/build/ReactGridLayout.js",
+          "bytes": 26038,
+          "sha256": "41ad780ce549d92e7c20e481df9df7631d064b255a85fdf374b9332ae768cd7c"
+        },
+        {
+          "path": "node_modules/react-grid-layout/build/ReactGridLayoutPropTypes.js",
+          "bytes": 7938,
+          "sha256": "8404ef1b89a7bf303bc0518d2b3afd9a441f3c63a44217a1e93de3323b86f5cc"
+        },
+        {
+          "path": "node_modules/react-grid-layout/lib/ReactGridLayoutPropTypes.js",
+          "bytes": 7206,
+          "sha256": "75d01e686d858bffb363121fb110c39908b2e866e5ed16a8b47cf6751ae5602e"
+        },
+        {
+          "path": "node_modules/react-grid-layout/build/ResponsiveReactGridLayout.js",
+          "bytes": 13462,
+          "sha256": "1deb71cc0ecca031bcb37b9d4c2bf62774dabccf87eb014b27f955b48974939d"
+        },
+        {
+          "path": "node_modules/react-grid-layout/build/responsiveUtils.js",
+          "bytes": 4044,
+          "sha256": "6a1d8826c56bbffc809e5377463da3316a09461872fc8b689aa933015e3dc027"
+        },
+        {
+          "path": "node_modules/react-grid-layout/lib/responsiveUtils.js",
+          "bytes": 3704,
+          "sha256": "541158225d140f5024a430afba6e1a2e1d5dea0182621796b38c76c55e72f015"
+        },
+        {
+          "path": "node_modules/react-grid-layout/build/utils.js",
+          "bytes": 31316,
+          "sha256": "5f3fa63f489b1c594c87832a76177f2e59b5eeb338ea9c3674367269976f8b8c"
+        },
+        {
+          "path": "node_modules/react-grid-layout/lib/utils.js",
+          "bytes": 27762,
+          "sha256": "6d58db1fcd91a83d05632e15d9c7c9f3bf9c6f9e49dc834ef65acb14e64dc482"
+        },
+        {
+          "path": "node_modules/react-grid-layout/build/components/WidthProvider.js",
+          "bytes": 5654,
+          "sha256": "266cd57bd1f972424b1e2dac2c5a336493f5ba9fb9ec2eb76153a8c016017c7b"
+        },
+        {
+          "path": "node_modules/react-grid-layout/package.json",
+          "bytes": 3790,
+          "sha256": "3fc2fad3e3c62315a218348092e51ac740e8242c2931b587297938b299e9237d"
+        },
+        {
+          "path": "node_modules/react-grid-layout/lib/GridItem.jsx",
+          "bytes": 19829,
+          "sha256": "b0a7e0c49abbd002ac67b4fc7548f50a6458307d6b44c3b3c151bd28438a6c99"
+        },
+        {
+          "path": "node_modules/react-grid-layout/lib/ReactGridLayout.jsx",
+          "bytes": 22603,
+          "sha256": "47a8880cc2ab108fcbc0a68aaa26704883c37c7294d4790ebf8fe33258d03550"
+        },
+        {
+          "path": "node_modules/react-grid-layout/lib/ResponsiveReactGridLayout.jsx",
+          "bytes": 9989,
+          "sha256": "0842823cdc220b54ab63bbc5aec31e96c66ba5f38447f56c4ae12603ed703600"
+        },
+        {
+          "path": "node_modules/react-grid-layout/lib/components/WidthProvider.jsx",
+          "bytes": 2870,
+          "sha256": "35fcea254ad354264f06a0658221c3a5a1d3daca75a89c28f71c97799b4aabec"
+        },
+        {
+          "path": "node_modules/react-grid-layout/dist/react-grid-layout.min.js.map",
+          "bytes": 109569,
+          "sha256": "130dd7ef71bf0bc0f04d265e3d684f2603ab46e903ed1804901a7493e9dad94a"
+        },
+        {
+          "path": "node_modules/react-grid-layout/CHANGELOG.md",
+          "bytes": 37733,
+          "sha256": "383eceaffcb53dcf98e5931a8d7abe7882dcf0d363e98dcc5e4db6d032ec4fef"
+        },
+        {
+          "path": "node_modules/react-grid-layout/README.md",
+          "bytes": 25077,
+          "sha256": "15d97b0a96b4f38cecd617a782a2f7ada533b0dd5dc1ee1fbdf65d3454b6aa16"
+        }
+      ]
+    },
+    {
+      "name": "react-is",
+      "version": "16.13.1",
+      "tarball_url": "https://registry.npmjs.org/react-is/-/react-is-16.13.1.tgz",
+      "integrity": "sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==",
+      "tarball_bytes": 5463,
+      "tarball_sha256": "0bdbb5d473ddc13e850987f3937666e261b6a3a8fcaffddd8195953ff0faee8f",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/react-is/LICENSE"
+      ],
+      "scripts": {},
+      "dependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/react-is/package.json",
+          "bytes": 530,
+          "sha256": "06784c4340af9853928c519791684487b83076b3c84e8de6ba5f240e33700b71"
+        },
+        {
+          "path": "node_modules/react-is/build-info.json",
+          "bytes": 168,
+          "sha256": "b4ac406c33019facb17bf89bb4b0b1b7af520deefb1d49d7acb95f9f2ab93c7c"
+        },
+        {
+          "path": "node_modules/react-is/index.js",
+          "bytes": 196,
+          "sha256": "d34fce01b963097a8d649b95e20aa17a63e4105b54adcce7d7daf1c8524b434e"
+        },
+        {
+          "path": "node_modules/react-is/LICENSE",
+          "bytes": 1086,
+          "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+        },
+        {
+          "path": "node_modules/react-is/README.md",
+          "bytes": 2378,
+          "sha256": "c255107ea9a45a3938ac6d0738032e5bdbcc2719fce4d5e9199fdee86a0d2e5d"
+        },
+        {
+          "path": "node_modules/react-is/cjs/react-is.development.js",
+          "bytes": 6980,
+          "sha256": "f3d39ada5515b4ae30399fe48786c5d49a5760d4b036e04773d7f3c26e256a01"
+        },
+        {
+          "path": "node_modules/react-is/cjs/react-is.production.min.js",
+          "bytes": 2554,
+          "sha256": "edea7246e3282e6bcfc3589a31f512343212dced2eb0f789da3e4903060b6d5d"
+        },
+        {
+          "path": "node_modules/react-is/umd/react-is.development.js",
+          "bytes": 7487,
+          "sha256": "6d32337545d1d12ae207370b6b65aa662ff195d4693dad6adeb69354b676e163"
+        },
+        {
+          "path": "node_modules/react-is/umd/react-is.production.min.js",
+          "bytes": 2575,
+          "sha256": "092e3b681fad365a891751ed760b1807cadcb99ed8c4019142b87c2180a33233"
+        }
+      ]
+    },
+    {
+      "name": "react-resizable",
+      "version": "3.2.0",
+      "tarball_url": "https://registry.npmjs.org/react-resizable/-/react-resizable-3.2.0.tgz",
+      "integrity": "sha512-3NKQ0SLZV7rs3LQHeXlOzDSRQfFrkX6TVet77/Qk03zqiZyee37b7N8/gwDJAA8UUjRz7PdWCCy49hcso45SMQ==",
+      "tarball_bytes": 13430,
+      "tarball_sha256": "e2d4a17f59f8701de19c010d02e83b876db431acf50a93253b2f43e2152153e3",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/react-resizable/LICENSE"
+      ],
+      "scripts": {
+        "lint": "eslint lib/ __tests__/ setupTests/; flow",
+        "test": "jest --coverage",
+        "unit": "jest --watch --verbose",
+        "build": "bash build.sh",
+        "build-example": "webpack",
+        "dev": "webpack serve --open",
+        "prepublishOnly": "npm run build",
+        "preversion": "npm run lint",
+        "version": "git add CHANGELOG.md",
+        "postversion": "git push && git push --tags",
+        "flow": "flow"
+      },
+      "dependencies": {
+        "prop-types": "15.x",
+        "react-draggable": "^4.5.0"
+      },
+      "optionalDependencies": {},
+      "peerDependencies": {
+        "react": ">= 16.3",
+        "react-dom": ">= 16.3"
+      },
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/react-resizable/LICENSE",
+          "bytes": 1083,
+          "sha256": "dfbf6bbccb9fe67c1cf0d7721605ab81b2f2adce68ee4becf02292d899d0001c"
+        },
+        {
+          "path": "node_modules/react-resizable/css/styles.css",
+          "bytes": 1562,
+          "sha256": "08fba77b2ebcdb6d82519998bbdaf4690a4cc235d26c51aeccd70f9a4158192d"
+        },
+        {
+          "path": "node_modules/react-resizable/build/propTypes.js.flow",
+          "bytes": 4653,
+          "sha256": "6614534e4d13565de7443bde3fe47f2658de144dd5ece78075f60704b9415a1b"
+        },
+        {
+          "path": "node_modules/react-resizable/build/Resizable.js.flow",
+          "bytes": 9744,
+          "sha256": "d9188198efd2363fb96dda00c6bc4a978baa4d7943621008ba3f1ee59d335f26"
+        },
+        {
+          "path": "node_modules/react-resizable/build/ResizableBox.js.flow",
+          "bytes": 3116,
+          "sha256": "18c045a9bacef626acb8f188116c916411859287e4d99c03079282681324b0e3"
+        },
+        {
+          "path": "node_modules/react-resizable/build/utils.js.flow",
+          "bytes": 537,
+          "sha256": "c102383cd51e4330c2049b12175a2e1bf9093dc3b64aa1ee8a0c81e000dd9a0a"
+        },
+        {
+          "path": "node_modules/react-resizable/index.js",
+          "bytes": 285,
+          "sha256": "c7327efc588fa0dbbe7e4564e01652f0d90f285bb1dc74db87751b16b5868b3c"
+        },
+        {
+          "path": "node_modules/react-resizable/build/propTypes.js",
+          "bytes": 4017,
+          "sha256": "e188ca6e3ad033f6479385fe5a80d8fe4ed2785a3f17753a2ba158c59e3646a6"
+        },
+        {
+          "path": "node_modules/react-resizable/build/Resizable.js",
+          "bytes": 13466,
+          "sha256": "e8cf3c0b7f9ea595af46ab42dc5a4b50febd52f56ea647ec2c994d1b6fb702b2"
+        },
+        {
+          "path": "node_modules/react-resizable/build/ResizableBox.js",
+          "bytes": 6205,
+          "sha256": "e02aa4c22cfca2f7832f96ee2cb27e94aa105b083f25040037b48ac1afdb5c98"
+        },
+        {
+          "path": "node_modules/react-resizable/build/utils.js",
+          "bytes": 1960,
+          "sha256": "7285af983af815a745cce3cef2aa553bdf83f523a15bb8bfd20ec2e4d4f5aac6"
+        },
+        {
+          "path": "node_modules/react-resizable/package.json",
+          "bytes": 2400,
+          "sha256": "fd4e4f478878d2db119b7f0a467704806dbcc7f64e67f41200d8667ed2645421"
+        },
+        {
+          "path": "node_modules/react-resizable/README.md",
+          "bytes": 7261,
+          "sha256": "0400cbcd1cd32961fac4e6e8e56e5719e9b63b6f20698888f1395e2f64f28326"
+        }
+      ]
+    },
+    {
+      "name": "resize-observer-polyfill",
+      "version": "1.5.1",
+      "tarball_url": "https://registry.npmjs.org/resize-observer-polyfill/-/resize-observer-polyfill-1.5.1.tgz",
+      "integrity": "sha512-LwZrotdHOo12nQuZlHEmtuXdqGoOD0OhaxopaNFxWzInpEgaLWoVuAMbTzixuosCx2nEG58ngzW3vxdWoxIgdg==",
+      "tarball_bytes": 32739,
+      "tarball_sha256": "40fcbb21fabb32098277c04b9afce8b1f0d45a0c37ae9bd968482dc59076fa8d",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/resize-observer-polyfill/LICENSE"
+      ],
+      "scripts": {
+        "build": "rollup -c && cpy src/index.js.flow dist --rename=ResizeObserver.js.flow",
+        "test": "npm run test:lint && npm run test:spec",
+        "test:ci": "npm run test:lint && npm run test:spec:sauce && npm run test:spec:node",
+        "test:ci:pull": "npm run test:lint && karma start --browsers Firefox && npm run test:spec:node",
+        "test:lint": "node ./node_modules/eslint/bin/eslint.js \"**/*.js\" --ignore-pattern \"/dist/\"",
+        "test:spec": "karma start --browsers Chrome && npm run test:spec:node",
+        "test:spec:sauce": "karma start --sauce=windows && karma start --sauce=linux && karma start --sauce=osx",
+        "test:spec:node": "npm run build && node tests/node/index.js",
+        "test:spec:custom": "karma start --no-browsers",
+        "test:spec:native": "karma start --no-browsers --native"
+      },
+      "dependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/resize-observer-polyfill/package.json",
+          "bytes": 2450,
+          "sha256": "c4ae0c7a3684661179b5fda9db8f9fa45b2f0ad1840c43812374c1e1df5a3894"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/LICENSE",
+          "bytes": 1097,
+          "sha256": "49fad6f35ac45600d018ee56051c63e52103820d97d5ad512fe7018ec395b3df"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/README.md",
+          "bytes": 5577,
+          "sha256": "823efdbd9eb1bb25df2827beee54e97fe635d0b07f81097902299b3d1f8c938e"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/dist/ResizeObserver.es.js",
+          "bytes": 33654,
+          "sha256": "254d4c205d23246382b2769794ea377aa6c904790d357d6b2e285e9a128f6d73"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/dist/ResizeObserver.global.js",
+          "bytes": 30919,
+          "sha256": "9220821a37146b6ce57a059a56001ab035a4f67da4c734c5aef119c7cd9c6399"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/dist/ResizeObserver.js",
+          "bytes": 37581,
+          "sha256": "2290b5c60e0cdc62851fb687800237273ac53797595b1b133860c4f1386de378"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/dist/ResizeObserver.js.flow",
+          "bytes": 688,
+          "sha256": "5c89470bb3197719beb61206b5ee48399b310ec1394f96584c63b0a37242777f"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/index.d.ts",
+          "bytes": 978,
+          "sha256": "fa568c7bfcdf1afa0682346783ad4def442ac4a0661238118423d55c28dbad81"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/index.js",
+          "bytes": 328,
+          "sha256": "d1ed2d49e057dc0089a31125fa5f9ff0e31243064fa987e2d356864a8359c49d"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/index.js.flow",
+          "bytes": 688,
+          "sha256": "5c89470bb3197719beb61206b5ee48399b310ec1394f96584c63b0a37242777f"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/ResizeObservation.js",
+          "bytes": 1856,
+          "sha256": "04c767d53cbe54ec108386d6f45774ec008eca94b0466ca6d8900e6afad6fa3d"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/ResizeObserver.js",
+          "bytes": 1626,
+          "sha256": "165685d4a1c51e8506674a826e6472dae631fdecc15f2e286d58c52e0591bef9"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/ResizeObserverController.js",
+          "bytes": 7005,
+          "sha256": "bb31f6474f2c25de98a8e8c33e6c644548d14fd63902d11f961f4f6fa6a2d9a1"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/ResizeObserverEntry.js",
+          "bytes": 1368,
+          "sha256": "39517d4c4dfaf5d3354d7eb48ab04807281916d09714030a74c060b3c45925a8"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/ResizeObserverSPI.js",
+          "bytes": 5820,
+          "sha256": "97bfa6cf69cb68f070dc38a0e7246430f1abb96190c889d933f60cb8e253063a"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/shims/es6-collections.js",
+          "bytes": 2685,
+          "sha256": "34d602e5dfb38d9a922784bfc4224aeb2055d5315d36783e2df2c7e7ab5ace77"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/shims/global.js",
+          "bytes": 459,
+          "sha256": "3d651fcfdcb4ebd53d295c796b0e1164b0b17e892850dcaabbc94a6970ec7e5e"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/shims/requestAnimationFrame.js",
+          "bytes": 635,
+          "sha256": "0e44ac0b4609c8bbe4c0a67d93fa654f96d11192bc17b82d93b5bc458c45df17"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/utils/defineConfigurable.js",
+          "bytes": 551,
+          "sha256": "c6516bdff6a7985746c9782924990485c53c3baffc1b39c008510192d92d612a"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/utils/geometry.js",
+          "bytes": 8302,
+          "sha256": "aa9418cc6bb2bf20518489180ed5c74916f1a4d72c68fc16a374ee9db577c903"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/utils/getWindowOf.js",
+          "bytes": 619,
+          "sha256": "7266766ba295c5cc28a4ffca325f9bea84f69e7318ac137c8b83f92233fbf701"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/utils/isBrowser.js",
+          "bytes": 210,
+          "sha256": "b2a57ad4cc1263f6667224fbc1fa956f50e7575d86817fde4248c0dd64f7553d"
+        },
+        {
+          "path": "node_modules/resize-observer-polyfill/src/utils/throttle.js",
+          "bytes": 2224,
+          "sha256": "2a01f393951268893ab3375c7bd8b9f55facad33e9c4518610c74b9faf4a20ee"
+        }
+      ]
+    },
+    {
+      "name": "scheduler",
+      "version": "0.28.0",
+      "tarball_url": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
+      "integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==",
+      "tarball_bytes": 10011,
+      "tarball_sha256": "302995d590e3c0a11eeb40d1d0f299c1df1800135d599d85cdd5faeb614f32d6",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/scheduler/LICENSE"
+      ],
+      "scripts": {},
+      "dependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "runtime",
+      "members": [
+        {
+          "path": "node_modules/scheduler/LICENSE",
+          "bytes": 1088,
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+        },
+        {
+          "path": "node_modules/scheduler/index.js",
+          "bytes": 194,
+          "sha256": "145965504d60007bc25486ab930b0367867dcd5d579ccd343c148d69349a7cfb"
+        },
+        {
+          "path": "node_modules/scheduler/index.native.js",
+          "bytes": 208,
+          "sha256": "f1c2fea33a9252ccba1f7c7a9310ea7c0e82f3cff1bc7c693ff153bd54175b25"
+        },
+        {
+          "path": "node_modules/scheduler/cjs/scheduler-unstable_mock.development.js",
+          "bytes": 13687,
+          "sha256": "de31e2407f585fd6ba00efd420485bff8b84aa6ea3ebcb870289214d27ca34b8"
+        },
+        {
+          "path": "node_modules/scheduler/cjs/scheduler-unstable_mock.production.js",
+          "bytes": 11990,
+          "sha256": "d49069c9cfea586989b09fe16fa2b7ebdf064fd60fb7c932e9a3799f7e95cabf"
+        },
+        {
+          "path": "node_modules/scheduler/cjs/scheduler-unstable_post_task.development.js",
+          "bytes": 4639,
+          "sha256": "34171513f5d7662f42d42c479445c2536cc02161c245b0f5083ef595f88f0e20"
+        },
+        {
+          "path": "node_modules/scheduler/cjs/scheduler-unstable_post_task.production.js",
+          "bytes": 3974,
+          "sha256": "88e667020933b71752478d18e3f94271e9e8eb44d6dfff95ba014b06b47329be"
+        },
+        {
+          "path": "node_modules/scheduler/cjs/scheduler.development.js",
+          "bytes": 12144,
+          "sha256": "646eb671c8585382baff16daf92fe16a4cdd10dcf1a363c58b2ae1f6bf3a2b8d"
+        },
+        {
+          "path": "node_modules/scheduler/cjs/scheduler.native.development.js",
+          "bytes": 12327,
+          "sha256": "26401a9da7b51e0db1f506c5d1e8579081302460212d007593acdd8c5968570b"
+        },
+        {
+          "path": "node_modules/scheduler/cjs/scheduler.native.production.js",
+          "bytes": 10869,
+          "sha256": "f6e15b1a0f7912a8dbae536f037b9c059026742f3dfe740b37bd03fc7d816d65"
+        },
+        {
+          "path": "node_modules/scheduler/cjs/scheduler.production.js",
+          "bytes": 10181,
+          "sha256": "679adff761d31e9426604f80c0e99be44a3e6f4c6834b0218ecf0312a67c171f"
+        },
+        {
+          "path": "node_modules/scheduler/unstable_mock.js",
+          "bytes": 222,
+          "sha256": "152be57d0705d6043d06bda4a5b35e7c03e4cbb2b4caf3d4ae6592db3f4c5bf8"
+        },
+        {
+          "path": "node_modules/scheduler/unstable_post_task.js",
+          "bytes": 232,
+          "sha256": "2aa725364b0efa1772c01cd978ac888b655711645768bdcf5e885a0c4e435ef2"
+        },
+        {
+          "path": "node_modules/scheduler/package.json",
+          "bytes": 558,
+          "sha256": "06290718f22bcd93f29eaa1ac8d2ec9a7592ba4fec12bf1230e7cdd9a871b324"
+        },
+        {
+          "path": "node_modules/scheduler/README.md",
+          "bytes": 346,
+          "sha256": "e2f3a22fb7e2e18f19e9ba386b925ad23b30db03caa031c3059941367a097225"
+        }
+      ]
+    },
+    {
+      "name": "esbuild",
+      "version": "0.28.2",
+      "tarball_url": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
+      "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
+      "tarball_bytes": 34207,
+      "tarball_sha256": "e045f94c235c7adc50e77ba2a579c7bec41b496b6b47c3a7845f7c1e19959a88",
+      "license": "MIT",
+      "license_paths": [
+        "node_modules/esbuild/LICENSE.md"
+      ],
+      "scripts": {
+        "postinstall": "node install.js"
+      },
+      "dependencies": {},
+      "optionalDependencies": {
+        "@esbuild/aix-ppc64": "0.28.2",
+        "@esbuild/android-arm": "0.28.2",
+        "@esbuild/android-arm64": "0.28.2",
+        "@esbuild/android-x64": "0.28.2",
+        "@esbuild/darwin-arm64": "0.28.2",
+        "@esbuild/darwin-x64": "0.28.2",
+        "@esbuild/freebsd-arm64": "0.28.2",
+        "@esbuild/freebsd-x64": "0.28.2",
+        "@esbuild/linux-arm": "0.28.2",
+        "@esbuild/linux-arm64": "0.28.2",
+        "@esbuild/linux-ia32": "0.28.2",
+        "@esbuild/linux-loong64": "0.28.2",
+        "@esbuild/linux-mips64el": "0.28.2",
+        "@esbuild/linux-ppc64": "0.28.2",
+        "@esbuild/linux-riscv64": "0.28.2",
+        "@esbuild/linux-s390x": "0.28.2",
+        "@esbuild/linux-x64": "0.28.2",
+        "@esbuild/netbsd-arm64": "0.28.2",
+        "@esbuild/netbsd-x64": "0.28.2",
+        "@esbuild/openbsd-arm64": "0.28.2",
+        "@esbuild/openbsd-x64": "0.28.2",
+        "@esbuild/openharmony-arm64": "0.28.2",
+        "@esbuild/sunos-x64": "0.28.2",
+        "@esbuild/win32-arm64": "0.28.2",
+        "@esbuild/win32-ia32": "0.28.2",
+        "@esbuild/win32-x64": "0.28.2"
+      },
+      "peerDependencies": {},
+      "role": "build-tool",
+      "members": [
+        {
+          "path": "node_modules/esbuild/bin/esbuild",
+          "bytes": 9350,
+          "sha256": "183d6ead2dbc3af51aec767d5395f86fe54fbbc2d2aa8e54feb4e31d76a62f7e"
+        },
+        {
+          "path": "node_modules/esbuild/install.js",
+          "bytes": 11773,
+          "sha256": "612294e278914443bdcf81cb17f54afec34dbdd2ebd999a6ee187912320cc315"
+        },
+        {
+          "path": "node_modules/esbuild/lib/main.js",
+          "bytes": 97463,
+          "sha256": "61ec0ba144ff93f4bf0e96ad6fab6f430ede0aa13e27ace8063ed63ba416b3cd"
+        },
+        {
+          "path": "node_modules/esbuild/package.json",
+          "bytes": 3980,
+          "sha256": "9d0bc453f4e791553c4cc2298ba023b409241fd9801e494741666eb0f6051490"
+        },
+        {
+          "path": "node_modules/esbuild/LICENSE.md",
+          "bytes": 1069,
+          "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+        },
+        {
+          "path": "node_modules/esbuild/README.md",
+          "bytes": 175,
+          "sha256": "6d481cd60ec3c679e5e395f547ab4221147f35642894f6b95a8df38fd25c87bd"
+        },
+        {
+          "path": "node_modules/esbuild/lib/main.d.ts",
+          "bytes": 23551,
+          "sha256": "e078310f23f0ccfa28a6ac81b5fad81f27150e921f92ab6e648caab42e2d9a14"
+        }
+      ]
+    },
+    {
+      "name": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "tarball_url": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz",
+      "integrity": "sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==",
+      "tarball_bytes": 4741809,
+      "tarball_sha256": "9573bb2233aab0f9ea7647d5cca9726113cc1768de61d66b17267f4db84488f6",
+      "license": "MIT",
+      "license_paths": [],
+      "scripts": {},
+      "dependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "role": "build-tool",
+      "members": [
+        {
+          "path": "node_modules/@esbuild/linux-x64/bin/esbuild",
+          "bytes": 11427952,
+          "sha256": "e1698a3d5c6c0798fee4fd3b5cc816651f460c63d390a7a26ea4beb0b1884100"
+        },
+        {
+          "path": "node_modules/@esbuild/linux-x64/package.json",
+          "bytes": 372,
+          "sha256": "a3924c1835c7849adeb3d82ac24525da0d4190607b60d05265dc6746bde2ddb8"
+        },
+        {
+          "path": "node_modules/@esbuild/linux-x64/README.md",
+          "bytes": 141,
+          "sha256": "3b0ebdffe92e5b77c948c4ac0bf4bc4a38803b15405d0425b517705221c27a2f"
+        }
+      ]
+    }
+  ]
+}

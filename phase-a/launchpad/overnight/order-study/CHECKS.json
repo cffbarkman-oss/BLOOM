@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "scope": "MANUAL_SYNTHETIC_ORDER_WORKBENCH",
+  "checks": [
+    {
+      "name": "isolated-boundary",
+      "status": "PASS",
+      "detail": "Persistent offline/manual/no signing notice"
+    },
+    {
+      "name": "keyboard-focus",
+      "status": "PASS",
+      "detail": "Native Tab reaches an interactive control"
+    },
+    {
+      "name": "named-accessible-regions",
+      "status": "PASS",
+      "detail": "Native AX tree exposes named scenario form and intent region"
+    },
+    {
+      "name": "delayed-review-guard",
+      "status": "PASS",
+      "detail": "Pending review disables stale consent and keeps compound interaction unsettled"
+    },
+    {
+      "name": "review-and-consent",
+      "status": "PASS",
+      "detail": "Review alone creates no order; explicit confirmation required"
+    },
+    {
+      "name": "two-observations-and-replay",
+      "status": "PASS",
+      "detail": "Exact tick replay cannot satisfy a second observation"
+    },
+    {
+      "name": "partial-reservation",
+      "status": "PASS",
+      "detail": "Cumulative4/10 fill changes balances once; remaining6 keeps60quote reserved"
+    },
+    {
+      "name": "unknown-reload",
+      "status": "PASS",
+      "detail": "Unknown outcome and its reservation survive a real page reload"
+    },
+    {
+      "name": "cancel-after-partial",
+      "status": "PASS",
+      "detail": "Request cancel cannot release unknown exposure; reconciliation preserves fill"
+    },
+    {
+      "name": "bracket-shared-exposure",
+      "status": "PASS",
+      "detail": "Confirmed parent fill caps both exits; first partial exit requests sibling cancellation"
+    },
+    {
+      "name": "stale-input-rejection",
+      "status": "PASS",
+      "detail": "Stale tick changes no persisted state and settles with visible error"
+    },
+    {
+      "name": "server-restart",
+      "status": "PASS",
+      "detail": "New harness/browser restore linked partial fill and reserved7base"
+    },
+    {
+      "name": "network-and-runtime",
+      "status": "PASS",
+      "detail": "Literal-loopback requests only; no browser errors"
+    }
+  ],
+  "images": [
+    "desktop-partial-reservation.png",
+    "mobile-unknown-state.png",
+    "desktop-linked-bracket.png"
+  ],
+  "production": false,
+  "addedPackages": 0
+}

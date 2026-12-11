@@ -1,0 +1,15 @@
+{
+  "recorded_utc": "2026-11-07T17:47:06.085655+00:00",
+  "observed_date": "2026-11-07",
+  "observed_by": "root read-only sysctl hw.memsize/hw.logicalcpu/hw.physicalcpu and df -Pk work/v2-local tool results this turn",
+  "memory_bytes": 8589934592,
+  "logical_cpus": 8,
+  "physical_cpus": 8,
+  "available_disk_KiB": 32550496,
+  "disk_used_percent": 84,
+  "scope": "Point-in-time host capacity metadata only; no model/native worker load generated",
+  "static_implementor_slots": 13,
+  "proven_concurrent_model_workers": 0,
+  "rule": "Expand through measured real independent work and CONTROL review capacity; do not infer 13 simultaneous workers from directories or impose an invented permanent concurrency cap.",
+  "access_changed": false
+}

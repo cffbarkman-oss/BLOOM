@@ -1,0 +1,33 @@
+{
+  "utc": "2026-11-07T22:42:39.288447+00:00",
+  "kind": "PUBLIC_PRIMARY_DOCUMENTARY_REFRESH_NO_PROVIDER_API_CALL",
+  "requested_model": "DeepSeek-V4.1-Flash-1017",
+  "api_alias": "deepseek-flash",
+  "verdict": "CURRENT_OFFICIAL_DOCUMENTATION_MAPPING_MATCHES_APPROVED_MODEL",
+  "sources": [
+    {
+      "url": "https://api-docs.deepseek.com/updates/",
+      "locator": "2026-10-17 DeepSeek-V4.1-Flash-1017 Update",
+      "fact": "Provider says deepseek-flash serves the updated1017model; API calling method unchanged."
+    },
+    {
+      "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "locator": "Model Details and footnote1",
+      "fact": "Table labels deepseek-flash model versionDeepSeek-V4.1-Flash-1017 and ResponsesAPI support."
+    },
+    {
+      "url": "https://api-docs.deepseek.com/api/list-models/",
+      "locator": "GET /models schema/example",
+      "fact": "Liveauthenticatedmodelmetadata can expose alias/displayname/capabilities; example displayname is broadV4.1Flash, so do not require a fabricated literal1017snapshot endpoint."
+    }
+  ],
+  "limitations": [
+    "Public provider-documentary mapping only; no authenticated API call, internalweights/build attestation or individualworker qualification.",
+    "Current-response/session model identity must be bound before fixture writes in the actual admittedpilot; aliasconfiguration alone is not actualreturnedmetadata.",
+    "If a separate no-tool identity phase precedesnativeworker call, exactcallsequence and existingAPIbilling scope belongin thefiniteadmission. Do not rerunbenchmark or silentlysubstitute models."
+  ],
+  "source_gate": "Usecurrentdocumentarymappingwithactualreturnedalias/native-session facts. Opaque immutable backendattestation is not assumed available.",
+  "API_requests_or_model_calls": 0,
+  "credentials_accessed": false,
+  "V2_active": false
+}

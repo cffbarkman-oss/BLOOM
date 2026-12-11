@@ -1,0 +1,19 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r14: owner decision message to HP PROMPTS, 2026-12-02T1954Z. Append after supplement r13 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T19:54Z",
+   "title": "STANDING INTER-AGENT COMMUNICATION AUTHORIZATION",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T1954Z-STANDING-INTER-AGENT-COMMUNICATION-AUTHORIZATION.txt",
+   "original_sha256": "530f3fc3f6eabe363b24bc76dd4fc7b07bc499cbc096198c91b77bc4c828ac19",
+   "published_sha256": "530f3fc3f6eabe363b24bc76dd4fc7b07bc499cbc096198c91b77bc4c828ac19",
+   "redactions": [],
+   "status": "current",
+   "permanent": true,
+   "supersession_note": "Permanent. Grants PROMPTS and HP CONTROL standing direct communication on routine Bark engineering, through the existing T3 and verified shared-packet mechanisms. Agent messages cannot impersonate owner decisions, grant protected authority or authorize operations outside existing permissions; owner-reserved actions remain with the owner. Also: send the Task 004 e2/r6 concurrence directly; continue AUT-1 for reliable communication, acknowledgements and artifact delivery; approve T008 r5b 311ca9b9…9d9db and its bounded revision 2 implementation direction; Task 004 r6 proceeds independently; no reservation, dispatch or publication outside existing authority rules. Narrows the earlier rule 'no direct agent-chat contact without specific owner authorization' for PROMPTS and HP CONTROL routine engineering only."
+  }
+ ]
+}

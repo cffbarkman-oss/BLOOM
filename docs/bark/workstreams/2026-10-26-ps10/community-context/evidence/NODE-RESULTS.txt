@@ -1,0 +1,166 @@
+TAP version 13
+# Subtest: community deliberately extends the same strict local role validator, old roles and paths unchanged
+ok 1 - community deliberately extends the same strict local role validator, old roles and paths unchanged
+  ---
+  duration_ms: 3.786783
+  type: 'test'
+  ...
+# Subtest: one canonical project selector rejects actor/extra/duplicate/missing/stale identity input
+ok 2 - one canonical project selector rejects actor/extra/duplicate/missing/stale identity input
+  ---
+  duration_ms: 1.632236
+  type: 'test'
+  ...
+# Subtest: binding is only exact admitted project/network, explicitly not asset or executing instrument
+ok 3 - binding is only exact admitted project/network, explicitly not asset or executing instrument
+  ---
+  duration_ms: 2.471494
+  type: 'test'
+  ...
+# Subtest: current public response actor/project/version and visitor capabilities bind before view adoption
+ok 4 - current public response actor/project/version and visitor capabilities bind before view adoption
+  ---
+  duration_ms: 2.332239
+  type: 'test'
+  ...
+# Subtest: runtime handoff configuration stays out of creator journal; no active disconnected link
+ok 5 - runtime handoff configuration stays out of creator journal; no active disconnected link
+  ---
+  duration_ms: 101.198722
+  type: 'test'
+  ...
+# Subtest: server validates canonical project scope against public source before token/app, no mutation or query bypass
+ok 6 - server validates canonical project scope against public source before token/app, no mutation or query bypass
+  ---
+  duration_ms: 51.804987
+  type: 'test'
+  ...
+# Subtest: public reading/discussion needs no holdings, rank or payment
+ok 7 - public reading/discussion needs no holdings, rank or payment
+  ---
+  duration_ms: 3.083416
+  type: 'test'
+  ...
+# Subtest: announcement requires both current project-control proof and role; account recovery is insufficient
+ok 8 - announcement requires both current project-control proof and role; account recovery is insufficient
+  ---
+  duration_ms: 1.049637
+  type: 'test'
+  ...
+# Subtest: conflicting control pauses only announcements and fences stale role snapshots
+ok 9 - conflicting control pauses only announcements and fences stale role snapshots
+  ---
+  duration_ms: 0.511003
+  type: 'test'
+  ...
+# Subtest: removed announcement role cannot use recovered identity or unchanged control proof
+ok 10 - removed announcement role cannot use recovered identity or unchanged control proof
+  ---
+  duration_ms: 0.467529
+  type: 'test'
+  ...
+# Subtest: public projection omits reporter/evidence/private notes and restricted original text
+ok 11 - public projection omits reporter/evidence/private notes and restricted original text
+  ---
+  duration_ms: 0.944753
+  type: 'test'
+  ...
+# Subtest: private projection enforces actual fixture role and project scope
+ok 12 - private projection enforces actual fixture role and project scope
+  ---
+  duration_ms: 0.307013
+  type: 'test'
+  ...
+# Subtest: creator cannot moderate criticism or alter warnings/financial rights
+ok 13 - creator cannot moderate criticism or alter warnings/financial rights
+  ---
+  duration_ms: 1.609924
+  type: 'test'
+  ...
+# Subtest: author corrections retain revision history and cannot restore restricted content
+ok 14 - author corrections retain revision history and cannot restore restricted content
+  ---
+  duration_ms: 0.852206
+  type: 'test'
+  ...
+# Subtest: original decision maker cannot review appeal even when holding reviewer role
+ok 15 - original decision maker cannot review appeal even when holding reviewer role
+  ---
+  duration_ms: 4.282324
+  type: 'test'
+  ...
+# Subtest: appeal is author-scoped, pending duplicates reject and stale appeal cannot erase a newer restriction
+ok 16 - appeal is author-scoped, pending duplicates reject and stale appeal cannot erase a newer restriction
+  ---
+  duration_ms: 1.196514
+  type: 'test'
+  ...
+# Subtest: projection clones do not expose writable source state
+ok 17 - projection clones do not expose writable source state
+  ---
+  duration_ms: 0.551813
+  type: 'test'
+  ...
+# Subtest: journal retries/restart preserve one post and one private report without public leakage
+ok 18 - journal retries/restart preserve one post and one private report without public leakage
+  ---
+  duration_ms: 43.885009
+  type: 'test'
+  ...
+# Subtest: existing announcement corrections recheck current control rather than inheriting old permission
+ok 19 - existing announcement corrections recheck current control rather than inheriting old permission
+  ---
+  duration_ms: 0.535229
+  type: 'test'
+  ...
+# Subtest: context links are exact role/literal-loopback fixed routes and canonical read-only request only
+ok 20 - context links are exact role/literal-loopback fixed routes and canonical read-only request only
+  ---
+  duration_ms: 3.582887
+  type: 'test'
+  ...
+# Subtest: unconfigured chart has no broken active link; missing duplicate identity stays exact and labels book boundary
+ok 21 - unconfigured chart has no broken active link; missing duplicate identity stays exact and labels book boundary
+  ---
+  duration_ms: 2.231851
+  type: 'test'
+  ...
+# Subtest: order document parser allows only canonical root plus one supported context envelope
+ok 22 - order document parser allows only canonical root plus one supported context envelope
+  ---
+  duration_ms: 3.003638
+  type: 'test'
+  ...
+# Subtest: runtime destinations stay outside journals, query admission stays outside action handling, aliases are fixed
+ok 23 - runtime destinations stay outside journals, query admission stays outside action handling, aliases are fixed
+  ---
+  duration_ms: 142.340502
+  type: 'test'
+  ...
+# Subtest: card keeps unavailable/unknown disposition and existing book recovery visible
+ok 24 - card keeps unavailable/unknown disposition and existing book recovery visible
+  ---
+  duration_ms: 0.389914
+  type: 'test'
+  ...
+# Subtest: related-study links are normalized literal-loopback roots of the expected role only
+ok 25 - related-study links are normalized literal-loopback roots of the expected role only
+  ---
+  duration_ms: 1.671124
+  type: 'test'
+  ...
+# Subtest: navigation does not invoke accessor fields or permit hidden/symbol data
+ok 26 - navigation does not invoke accessor fields or permit hidden/symbol data
+  ---
+  duration_ms: 0.311639
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 329.270937

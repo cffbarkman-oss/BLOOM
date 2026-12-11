@@ -1,0 +1,149 @@
+{
+  "recorded_utc": "2026-11-01T19:40:47.169572+00:00",
+  "verdict": "VERIFIED_NATIVE_CONTROL_NEEDS_CORRECTION",
+  "task": "001",
+  "native_session": "01a19894-7b14-7d40-b4cf-a087bb7a31fb",
+  "observed_native_metadata": {
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/control",
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "approval_policy": "never",
+    "permission_profile": {
+      "type": "managed",
+      "file_system": {
+        "type": "restricted",
+        "entries": [
+          {
+            "path": {
+              "type": "path",
+              "path": "/Library/Developer/CommandLineTools"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001"
+            },
+            "access": "write"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app"
+            },
+            "access": "deny"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/pilot-001-intake"
+            },
+            "access": "write"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/task-index.sqlite"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/control/tmp"
+            },
+            "access": "write"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/control"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "special",
+              "value": {
+                "kind": "minimal"
+              }
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/.codex/tmp/arg0-macos/codex-arg0OkmDEL"
+            },
+            "access": "read"
+          }
+        ]
+      },
+      "network": "restricted"
+    }
+  },
+  "review_source": "evidence/task001-review-c86b277a3287/CONTROL-REVIEW.json",
+  "review_sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+  "captured_reconstructed_files": 5462,
+  "focused_tests_passed": 13,
+  "independent_checks": {
+    "passed": 5,
+    "failed": 1
+  },
+  "component_accepted": false,
+  "findings": [
+    "TASK001-F001 required same-task correction",
+    "TASK001-F002 pre-existing default JSON limitation, separately scoped backlog"
+  ],
+  "correction": {
+    "same_task": true,
+    "epoch": 1,
+    "revision": 3,
+    "owner_dispatch_pending": true,
+    "original_operation_preserved": true
+  },
+  "merge_or_V2_activation": false
+}

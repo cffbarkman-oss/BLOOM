@@ -1,0 +1,946 @@
+# BARK WORKFLOW V2 — FINAL COMPLETION, INTEGRATION, VERIFICATION AND ACTIVATION MANDATE
+
+## 0. EXECUTIVE DIRECTIVE
+
+You are the existing Chief Migration Engineer and Systems Architect responsible for completing Bark's approved Workflow V2.
+
+**Your assignment is to FINISH the entire migration, integration and verification process—not simply report what is left, prepare another plan or complete only the current Grok GitHub authentication step.**
+
+Continue from the actual current state of this Work session. Preserve all previous work, context, files, decisions, checkpoints, credentials boundaries and successfully completed setup.
+
+Use GPT-6.1 Sol High and the available local Mac, Terminal, browser, connected applications, GitHub, Codex and Claude environments.
+
+You are authorized to carry out the remaining safe, reversible migration and configuration work within the previously approved architecture. Preserve all required independent review, authentication, irreversible-change and financial authorization gates.
+
+### The most important instruction
+
+**Complete all ten stages of Workflow V2, including any necessary additional engineering, testing, recovery and integration work.**
+
+Do not stop after Grok GitHub access.
+
+Do not stop after creating agent sessions.
+
+Do not stop after creating configuration files.
+
+Do not stop after making the CI checks pass.
+
+Do not stop after completing one isolated pilot.
+
+The objective is a verified, coherent, operational development organization in which the approved components work together.
+
+There is no arbitrary spending allowance, model-usage ceiling, token budget, time ceiling or instruction to reduce quality to conserve usage.
+
+Do not introduce new paid subscriptions, fund third-party accounts, purchase external services or commit funds without the required owner authorization. Such approvals are not artificial migration budgets.
+
+Do not switch to weaker models merely to minimize usage. Use the selected migration model and tools thoroughly.
+
+Do not sacrifice testing, security, historical fidelity or integration quality to finish quickly.
+
+---
+
+# 1. RECONSTRUCT THE CURRENT STATE BEFORE CONTINUING
+
+Your latest message stated that substantial groundwork is completed but important stages remain.
+
+You identified:
+
+### Reported completed groundwork
+
+- Historical preservation and decision records.
+- Existing Bark Core repository.
+- Private Bark Research repository.
+- Research migration.
+- Workflow contracts.
+- Task board.
+- Branch protections.
+- GitHub CI infrastructure.
+- Handoff tools.
+- Removal of two previous pilot entries.
+
+### Reported outstanding work
+
+1. Cloud preservation reconciliation.
+2. Recovery of five missing source commits.
+3. Fencing and retiring the old controller.
+4. Final CONTROL local setup and verification.
+5. WORKING 1 environment and recovery.
+6. WORKING 2 DeepSeek authentication and implementation pilot.
+7. Claude Code worker setup and verification.
+8. Grok Bot's real GitHub permission and research-write tests.
+9. Opus 5.5 Figma authentication and full design handoff.
+10. Real worker → CONTROL → CI → review → merge → post-merge tests.
+11. Final authority cutover.
+12. Activation and operational measurements.
+13. Colleague access and collaboration setup.
+
+These are reported statuses, not automatically accepted proof.
+
+## Read the actual readiness record
+
+Open and read the latest version of:
+
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/BARK-CURRENT-WORKFLOW-READINESS.txt
+
+Locate and inspect all associated migration ledgers, implementation receipts, saved plans, acceptance reports and relevant source artifacts.
+
+Determine whether any newer records supersede this report.
+
+Reconcile the readiness document with the actual local filesystem, cloud state, GitHub repositories, agent sessions and available connected services.
+
+Do not repeat previously successful operations unnecessarily.
+
+Do not assume the two removed pilot entries are still absent without checking the authoritative current state.
+
+## Create a definitive requirements matrix
+
+For every requirement in this directive and the previously approved V2 architecture, record:
+
+- Requirement identifier.
+- Required outcome.
+- Current status.
+- Supporting evidence.
+- Evidence freshness.
+- Relevant files or repository references.
+- Tests completed.
+- Remaining actions.
+- Responsible component.
+- Blockers and required approvals.
+
+Use these statuses:
+
+- VERIFIED COMPLETE.
+- IMPLEMENTED BUT UNVERIFIED.
+- IN PROGRESS.
+- BLOCKED BY OWNER ACTION.
+- BLOCKED BY EXTERNAL SYSTEM.
+- FAILED.
+- NOT STARTED.
+- NOT APPLICABLE, with justification.
+
+Never mark a requirement VERIFIED COMPLETE based only on an earlier agent's assertion.
+
+This matrix becomes the migration's final acceptance register.
+
+---
+
+# 2. COMPLETE STAGE 0 — LOSSLESS OLD-WORKFLOW HANDOVER
+
+This remains a critical prerequisite.
+
+## Reconcile cloud and local preservation
+
+Inspect and reconcile the prior WORKING audit, PROMPTS reconciliation, old coordinator state, archived worktrees, historical source manifests and preserved Git objects.
+
+Specifically investigate the **five missing source commits** noted in your latest report.
+
+For each missing commit:
+
+- Identify its full Git SHA, if recoverable.
+- Determine its original repository or worktree.
+- Determine its source branch and parents.
+- Search accessible local and remote Git object stores and approved backups.
+- Inspect its content and relationship to already accepted integration work.
+- Determine whether it has already been incorporated by cherry-pick, composition or another equivalent commit.
+- Recover it where legitimately available.
+- Preserve provenance and hashes.
+- Do not invent replacement commits to conceal missing history.
+- Do not silently promote unaccepted code into accepted runtime state.
+
+If a commit is genuinely inaccessible, record the exact evidence of attempted recovery and the limitation.
+
+## Preserve accepted and unfinished engineering
+
+Preserve:
+
+- Accepted I11 implementation and evidence.
+- Published integration carrier and local metadata differences.
+- CP-C03 original failure and separately reported correction.
+- CP-R01 review evidence.
+- CP-C04 packet and actual status.
+- Existing draft PRs and reviews.
+- Controller queues and ownership records.
+- Tracked and untracked files.
+- Existing recovery journals.
+- Old SDK pilot state.
+- Relevant local and cloud worktrees.
+
+Do not reset, clean, delete, squash or merge historical material merely to simplify the migration.
+
+## Fence the previous controller
+
+Resolve the historical integration authority previously exercised by WORKING.
+
+Establish exactly which scheduler, controller, lease and integration rights are transferring to the new BARK – CONTROL system.
+
+Quiesce or retire old execution authority using the documented safe procedures.
+
+Preserve the old controller's records for audit and rollback.
+
+Ensure stale requests, old task queues and old worker results cannot automatically restart development or reenter integration.
+
+Avoid duplicate live controllers.
+
+Do not treat a conversation being inactive as proof its external processes have stopped.
+
+### Acceptance
+
+Stage 0 is complete only when source preservation, ownership transfer preparation, external process observations, recovery and rollback are supported by actual evidence.
+
+No previously accepted code may be lost.
+
+---
+
+# 3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE
+
+Verify the full historical migration rather than assuming that saved files equal complete context.
+
+The historical source inventory must preserve all recoverable material relating to:
+
+- Bloom's original vision.
+- Its evolution into Bark.
+- The complete Home of DeFi vision.
+- Launchpad-first development.
+- Token marketplace expansion.
+- All subsequent product domains.
+- All 149 owner decisions.
+- C01–C11 approved clarifications.
+- P01–P31 qualification packages.
+- Six cross-product checks.
+- Later owner amendments.
+- Financial and launchpad policies.
+- Obsidian & Champagne design direction.
+- Product specifications and journeys.
+- Architecture and implementation evidence.
+- Historical research and creative materials.
+- Past agent instructions.
+- Superseded rules.
+- Unresolved decisions.
+- Relevant source conversations and artifacts.
+- Complete Workflow V2 owner approvals.
+
+Preserve exact numerical parameters, source references, qualifications and historical relationships.
+
+Do not turn old proposals into approved decisions.
+
+Do not discard the broader product vision to make the initial launchpad scope smaller.
+
+## Verify current authority
+
+The new WORKFLOW_V2 operating documents must correctly supersede earlier conflicting Bloom/WORKING/CONTROL rules.
+
+The old documents must remain available as historical evidence.
+
+Confirm that current AGENTS.md and CLAUDE.md direct both Codex and Claude Code to the same authoritative project documentation.
+
+## Cross-agent knowledge verification
+
+Use fresh, isolated contexts to demonstrate that Codex and Claude Code can independently retrieve the same approved:
+
+- Roadmap.
+- Product decisions.
+- Design direction.
+- Technical architecture.
+- Current task ownership.
+- Historical sources.
+- Supersession records.
+- Research findings.
+- Integration rules.
+
+Detect and resolve incorrect or divergent answers.
+
+Do not require every model to load the entire history into every prompt. Ensure it can retrieve the required authoritative context on demand.
+
+---
+
+# 4. COMPLETE STAGE 2 — BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS
+
+The intended architecture is:
+
+**Bark Core:** Existing private BLOOM repository, retained as the authoritative application and knowledge repository.
+
+**Bark Research:** Separate private repository for the eight Grok research specialists and related research artifacts.
+
+Verify actual repository identities, ownership, privacy, contents and access.
+
+Do not create duplicates if the intended repositories already exist.
+
+## Required effective permissions
+
+Owner:
+- Admin for both repositories.
+
+Colleague:
+- Appropriate development access to Core.
+- Research read access.
+
+PROMPTS:
+- Authorized reading and planning-record workflow.
+
+Opus:
+- Read Core and Research.
+- Controlled design-artifact contribution mechanism.
+
+WORKING 1:
+- Core read and assigned local implementation access.
+- Research read.
+
+WORKING 2:
+- Core read and assigned local implementation access.
+- Research read.
+
+Claude Code 1–3:
+- Core read and assigned local implementation access.
+- Research read.
+
+CONTROL:
+- Authorized integration write access, commits and PR creation.
+
+Grok Bot:
+- Read-only Bark Core.
+- Read/write Bark Research.
+- No access to AstraSol or unrelated private resources.
+
+GitHub permissions must be technically enforced using the available supported mechanisms.
+
+Treat the shared Grok cloud computer as one security boundary.
+
+Do not expose privileged credentials merely because the bots have separate names or chats.
+
+## Mandatory real tests
+
+Verify:
+
+1. Grok can read an approved Bark Core document.
+2. Grok can read authorized source information.
+3. Grok can create a research artifact in Bark Research.
+4. Grok can update that artifact.
+5. Grok cannot push unauthorized changes to Bark Core.
+6. Grok cannot access unrelated private repositories with its Bark-scoped credentials.
+7. Implementors cannot bypass protected integration rules.
+8. CONTROL can perform the permitted integration operations.
+
+Use harmless test artifacts and non-destructive negative permission tests.
+
+Clean up only the test artifacts explicitly identified as disposable, preserving evidence.
+
+If provider authentication or permissions require owner interaction, provide the exact UI actions and perform all other independent work meanwhile.
+
+Do not describe an authenticated connection as successful until a real permitted operation succeeds.
+
+---
+
+# 5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI
+
+Verify and finish the GitHub task board and task-state system.
+
+There must be exactly one authoritative live implementation/task ownership system.
+
+Do not permit both the historical controller database and the new GitHub register to independently allocate current tasks.
+
+Every implementation task must have:
+
+- Unique ID.
+- Approved objective.
+- Human owner.
+- Assigned implementor.
+- Priority.
+- Approved specification and version.
+- Exact base commit.
+- Allowed files/modules.
+- Dependencies.
+- Reservation.
+- Status.
+- Risk level.
+- Required verification.
+- Handoff location.
+- CONTROL review state.
+- PR and CI links.
+- Final acceptance evidence.
+
+## Parallel execution rules
+
+Support five available implementation slots.
+
+Use genuine independent assignments.
+
+Prevent duplicate work and conflicting file ownership.
+
+Handle shared database, authentication, UI component, infrastructure and API contracts through explicit ownership.
+
+Ensure task reservations cannot be silently overwritten by another worker.
+
+Do not create artificial tasks merely to keep agents active.
+
+## Required GitHub controls
+
+Verify:
+
+- Protected main branch.
+- PR-based integration.
+- Required checks.
+- Independent review.
+- Stale approval handling.
+- No unauthorized force push.
+- Appropriate merge restrictions.
+- Clear difference between merge acceptance and production release.
+
+## CI
+
+Inspect the actual Bark implementation before selecting test commands.
+
+Verify real:
+
+- Type checks.
+- Linting.
+- Unit tests.
+- Integration tests.
+- Build checks.
+- Relevant UI/browser tests.
+- Security/secret checks.
+- Database/permission checks.
+- Financial arithmetic and transaction-state checks when applicable.
+- Historical preservation checks.
+
+Do not use a passing documentation integrity test as evidence that the launchpad is functional.
+
+Demonstrate that intentionally invalid code is rejected and compliant code can satisfy the required checks.
+
+Ensure normal PR workflows do not expose privileged secrets to untrusted code.
+
+---
+
+# 6. COMPLETE STAGE 4 — BARK – CONTROL
+
+Finish creation and configuration of the dedicated BARK – CONTROL environment.
+
+CONTROL must be a genuinely separate Codex session/workspace, not merely a document describing a role.
+
+Verify:
+
+- Its selected model and reasoning settings.
+- Its local workspace.
+- Its GitHub identity and permissions.
+- Its access to relevant project documentation.
+- Its ability to read worker worktrees.
+- Its access to complete handoff artifacts.
+- Its isolation from ordinary implementation.
+- Its ownership of integration operations.
+- Its recovery and durable-state procedures.
+
+CONTROL is the only authorized code-integration actor under Workflow V2.
+
+## CONTROL responsibilities
+
+1. Receive worker handoffs.
+2. Validate task authorization and ownership.
+3. Verify base commits.
+4. Capture all tracked and untracked changes.
+5. Compare changes with approved specifications.
+6. Independently inspect correctness and completeness.
+7. Review security, architecture and regressions.
+8. Run required integration and relevant visual tests.
+9. Make only permitted integration corrections.
+10. Reject or escalate substantial problems.
+11. Reconstruct accepted changes on an integration branch.
+12. Create authoritative commits.
+13. Prepare and create PRs.
+14. Inspect CI outcomes.
+15. Enforce required human and independent reviews.
+16. Merge only under approved conditions.
+17. Verify the actual merged state.
+18. Update authoritative task records.
+19. Record evidence and recovery state.
+
+Do not grant CONTROL unrestricted production deployment authority.
+
+Do not permit it to become another product planner.
+
+## Test CONTROL
+
+Use a small isolated handoff containing:
+
+- Modified tracked files.
+- An untracked new file.
+- A deletion or rename.
+- An appropriate test result.
+
+Prove CONTROL can inspect, capture, verify and reconstruct the complete change set without destroying the original.
+
+Do not treat this isolated tooling test as a new Bark product feature.
+
+---
+
+# 7. COMPLETE STAGE 5 — ALL FIVE IMPLEMENTATION WORKERS
+
+Finish establishing all five workers on the agreed shared-local-worktree architecture.
+
+## WORKING 1
+
+Use the existing Codex WORKING context and GPT-6.1 Sol Medium, subject to actual model availability.
+
+Preserve the original WORKING conversation and operational history.
+
+Verify its correct local workspace, assigned role, current project context and lack of integration authority under V2.
+
+## WORKING 2
+
+Use DeepSeek V4.1 Flash-1017 through a separately configured Codex CLI environment.
+
+Its Codex configuration must not interfere with WORKING 1.
+
+Verify:
+
+- CODEX_HOME isolation.
+- DeepSeek model identity.
+- Actual model API response.
+- Credentials.
+- Tool compatibility.
+- Local worktree.
+- Filesystem and Git restrictions.
+- Context retrieval.
+- Test execution.
+- Self-review.
+- Uncommitted-code handoff.
+- Recovery after interruption.
+
+### Resolve the HTTP402 blocker
+
+The last reported DeepSeek API attempt returned HTTP402.
+
+Investigate the actual cause using the provider's current documentation and the observed response.
+
+Verify whether the problem is insufficient API credit, account billing status, a credential/provider mismatch or another provider-side condition.
+
+Do not interpret a configuration file as successful authentication.
+
+Do not circumvent the billing restriction, impersonate another provider or silently substitute a different model.
+
+If payment, account funding or another owner-only billing action is genuinely required, present the exact required action without imposing an artificial migration budget.
+
+Continue independent migration work while this remains blocked.
+
+After resolution, test a real model request followed by a safe isolated implementation and CONTROL handoff.
+
+## CLAUDE CODE 1–3
+
+Verify all three native Claude Code worker environments.
+
+Each requires:
+
+- Intended Sonnet model.
+- Independent local worktree.
+- Correct shared project context.
+- Correct task ownership checks.
+- Local scoped execution.
+- Relevant test capability.
+- Worker self-review.
+- No direct commit/push/merge authority.
+- Durable handoff mechanism.
+
+Do not simply open three Terminal windows and call the setup complete.
+
+Prove they can work independently without contaminating each other's changes.
+
+## Uncommitted handoff integrity
+
+Every implementor must leave final work uncommitted.
+
+Build and test reliable transfer to CONTROL, including:
+
+- Modified tracked files.
+- New untracked files.
+- Deleted files.
+- Renamed files.
+- Binary assets.
+- Relevant metadata.
+- Exact base commit.
+- File hashes/manifest.
+- Test evidence.
+- Worker review.
+- Known limitations.
+
+Store verified handoff snapshots outside disposable worktrees.
+
+No worktree cleanup before preservation.
+
+Verify CONTROL can reconstruct the submitted code byte-for-byte where applicable.
+
+Use technical isolation where necessary so workers cannot bypass the intended approval and integration process.
+
+---
+
+# 8. COMPLETE STAGE 6 — GROK BOT AND OPUS
+
+## Grok Bot integration
+
+Complete the actual GitHub connection.
+
+Do not stop merely because the OAuth connection succeeds.
+
+Verify read and write capabilities through harmless tests.
+
+Ensure all eight specialist research categories have designated storage, indexing and source requirements.
+
+Verify Grok's research is accessible to PROMPTS, Opus and implementors.
+
+Preserve earlier research, including Design Lab reports and historical reuse findings.
+
+Record the exact research source version used in an approved specification.
+
+Grok must not automatically authorize coding tasks or alter approved decisions.
+
+## Opus 5.5 Creative Architect
+
+Finish the native Claude Code Opus design environment.
+
+Connect the approved project context and Grok research.
+
+Complete Figma authentication through supported mechanisms.
+
+Verify available MCP read/write capabilities against actual permissions and subscription constraints.
+
+Do not purchase or upgrade Figma access without authorization.
+
+Demonstrate that Opus can:
+
+1. Inspect Bark's existing UI and approved design language.
+2. Retrieve relevant Grok research.
+3. Create a design proposal.
+4. Produce or modify an authorized editable design artifact, where supported.
+5. Specify desktop and mobile behavior.
+6. Define interactions and animations.
+7. Include loading, error and accessibility states.
+8. Produce an implementation-ready handoff.
+9. Link the exact approved artifact version in GitHub.
+10. Enable an implementor to retrieve the design without needing the Opus conversation.
+
+Opus must not merge production code or become an unauthorized implementation worker.
+
+---
+
+# 9. COMPLETE STAGE 7 — REAL END-TO-END PILOTS
+
+The migration is not proven until the complete development lifecycle works.
+
+## Pilot A — Main implementation workflow
+
+Choose one existing, approved, low-risk, valuable Bark task.
+
+Confirm its ownership and dependencies.
+
+Execute:
+
+PROMPTS → approved task → assigned worker → scoped implementation → worker self-review → uncommitted handoff → CONTROL independent verification → integration commit → PR → GitHub CI → independent approval → authorized merge → post-merge verification → task closure and evidence preservation.
+
+Do not invent a meaningless feature.
+
+Do not merge an implementation that fails required checks merely to obtain a green workflow status.
+
+If the owner must supply independent PR approval, prepare the PR and provide the exact approval action. Do not fabricate approval or bypass it.
+
+## Pilot B — DeepSeek WORKING 2
+
+After real API authentication succeeds, run a separate low-risk, authorized implementation pilot.
+
+Prove it uses DeepSeek, not WORKING 1's model.
+
+Confirm CONTROL accepts or rejects it based on actual quality.
+
+## Pilot C — Parallel ownership
+
+Test at least two workers on independent scoped tasks or safe test fixtures.
+
+Verify that shared resources, file reservations and integration baselines do not conflict.
+
+Verify that overlapping reservations are rejected.
+
+## Pilot D — Recovery
+
+Interrupt an isolated, non-production test session at a safe checkpoint.
+
+Recover from durable GitHub/local state using a fresh agent context.
+
+Verify no repeated commits, duplicate task dispatch or lost uncommitted artifacts.
+
+## Pilot E — Research and design
+
+Demonstrate Grok research → authoritative proposal → approved design/specification → worker retrieval.
+
+Do not pretend an unapproved proposal is an owner decision.
+
+## Pilot acceptance
+
+Every pilot must have recorded inputs, expected outcomes, actual outcomes, tests, logs, evidence and unresolved limitations.
+
+No paper-only or simulated integration may be presented as proof of a real GitHub operation.
+
+---
+
+# 10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION
+
+Prepare the definitive cutover report.
+
+Verify:
+
+- Old integration authority is fenced.
+- No old task loops can restart unexpectedly.
+- No duplicate controller exists.
+- All current worker roles and credentials are correct.
+- PROMPTS can inspect authoritative task state.
+- CONTROL has exclusive integration authority.
+- GitHub enforces the required controls.
+- Relevant history and decisions are accessible.
+- All required pilots pass.
+
+Complete permitted administrative activation.
+
+Do not silently resume previous feature-development tasks.
+
+Do not begin production trading, public deployment or live settlement.
+
+Do not dispatch new product features without the owner's requested PROMPTS assignments.
+
+If a final explicit human approval is required for an authority transfer, repository operation or merge, present the exact approval and continue with other authorized activities.
+
+Record the activation event, governing version and final authority roster.
+
+---
+
+# 11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT
+
+Implement an actual, durable workflow scorecard.
+
+Track:
+
+- Completed and accepted work.
+- Assignment-to-merge lead time.
+- Worker first-pass acceptance.
+- CONTROL review time.
+- Rework.
+- CI failures.
+- Regressions.
+- Worker utilization.
+- Real parallelism.
+- Idle capacity caused by missing ready work.
+- Scope conflicts.
+- Duplicate work.
+- Integration queue age.
+- Model usage.
+- Cost per accepted implementation.
+- Recovery success.
+- Tool/context failures.
+- Unauthorized action attempts.
+- Post-merge failures.
+
+Separate verified measurements from estimates and unpopulated metrics.
+
+Preserve model-specific evidence for WORKING 1, WORKING 2 and the three Claude Code workers.
+
+Do not invent historical performance baselines.
+
+Provide a useful owner-facing status report showing completed features, current active work, blocked work, integration queue and outstanding decisions.
+
+---
+
+# 12. CROSS-CUTTING ACCEPTANCE RULES
+
+These rules apply to every stage.
+
+## A. Genuine technical enforcement
+
+Prompts alone are not security boundaries.
+
+Verify account, token, filesystem, process and branch protections.
+
+## B. Source provenance
+
+No unverified historical or external claims are to be promoted into authoritative requirements.
+
+## C. No data loss
+
+Preserve accepted work, uncommitted work, task journals, artifacts and historical evidence.
+
+## D. No duplicate execution
+
+Use stable operation identities and recovery procedures.
+
+Do not replay uncertain operations without reconciliation.
+
+## E. No conflicting development
+
+Only one implementor owns each task and its reserved scope.
+
+## F. No unauthorized communication
+
+PROMPTS prepares assignments for the owner.
+
+Do not enable independent agent-to-agent messaging unless the owner has specifically authorized it.
+
+Shared GitHub records and approved handoffs are permitted.
+
+## G. No invented feature work
+
+Parallel workers should work on genuine approved roadmap tasks.
+
+Unused capacity is preferable to duplicate or meaningless work.
+
+## H. No integration shortcuts
+
+CONTROL must verify accepted code.
+
+GitHub CI and independent review must enforce additional gates.
+
+## I. No automatic deployment
+
+Merging is not releasing.
+
+Maintain separate production authorization.
+
+## J. No unrelated project interference
+
+AstraSol and other unrelated projects remain outside the Bark migration.
+
+## K. Complete recovery
+
+Fresh sessions must be able to reconstruct authoritative context and current state from durable records.
+
+## L. No silent provider substitutions
+
+Verify actual model identities and authentication.
+
+Do not claim DeepSeek or Opus is operational if its real integration fails.
+
+## M. No unchecked spending
+
+No model-usage ceiling or arbitrary migration budget is imposed, but new external financial commitments still need the required owner authorization.
+
+## N. No hidden incompleteness
+
+If a required capability remains blocked, document it explicitly.
+
+Never substitute a mocked connection, unverified credential, simulated test or planned future action for genuine completion.
+
+---
+
+# 13. ADDITIONAL IMPROVEMENTS YOU ARE AUTHORIZED TO MAKE
+
+If your audits reveal that the agreed workflow requires additional technical safeguards or infrastructure, implement appropriate improvements within the existing authority and architecture.
+
+Examples include:
+
+- Safer local handoff snapshots.
+- Better task reservation consistency.
+- Stronger recovery checkpoints.
+- Shared-context retrieval validation.
+- More reliable CI checks.
+- Narrower credential permissions.
+- Better integration queue management.
+- Stable audit logs.
+- Automated status synchronization.
+- More useful owner-facing reports.
+- Better detection of duplicate tasks.
+- Prevention of stale-base integration.
+- Isolation of parallel test environments.
+- Consistent design-system verification.
+
+Do not introduce an entirely new orchestration platform, replacement architecture or unrelated subsystem unless an actual technical requirement justifies it and any necessary owner approval is obtained.
+
+Focus on completing the approved V2 organization.
+
+---
+
+# 14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT
+
+Work through the entire requirements matrix.
+
+Perform all operations that are technically available and authorized.
+
+If an authentication step requires me to sign in, provide a concise, exact request for that action, but do not abandon the rest of the migration.
+
+If one provider is temporarily blocked, complete independent tasks in other stages.
+
+Maintain a live migration ledger with:
+
+- Current stage.
+- Completed operations.
+- Evidence.
+- Remaining work.
+- Blockers.
+- Required owner actions.
+- Next safe steps.
+- Recovery instructions.
+
+Update this ledger after meaningful state changes.
+
+Do not repeatedly ask me to approve previously approved design choices.
+
+Do not declare completion while required verification remains outstanding.
+
+No artificial usage cap, token budget or time ceiling applies.
+
+Do not perform excessive redundant analysis either: reuse valid evidence, but independently verify material outcomes where necessary.
+
+---
+
+# 15. FINAL REQUIRED DELIVERABLES
+
+When the system has been implemented to the greatest extent available under your actual access and authorization, produce a definitive acceptance package.
+
+It must include:
+
+1. Complete ten-stage status and evidence matrix.
+2. Historical preservation and migration coverage report.
+3. Missing-source-commit recovery results.
+4. Old-controller freeze and authority-transfer receipt.
+5. Bark Core and Bark Research repository verification.
+6. Effective GitHub permission test results.
+7. GitHub task board and ownership validation.
+8. Branch-protection and CI validation.
+9. BARK – CONTROL operational verification.
+10. WORKING 1 setup and recovery verification.
+11. WORKING 2 DeepSeek authentication and pilot results.
+12. All three Claude Code environment verification results.
+13. Uncommitted-code handoff and integrity tests.
+14. Grok Bot real access and research-write verification.
+15. Opus/Figma design-handoff verification.
+16. End-to-end implementation and integration pilot results.
+17. Independent review and approval evidence.
+18. Actual merge and post-merge verification, where authorized.
+19. Recovery and rollback acceptance results.
+20. Colleague collaboration readiness.
+21. Workflow metrics and measurement infrastructure.
+22. Outstanding security or operational risks.
+23. Exact remaining owner actions, if any.
+24. Final operational readiness verdict.
+
+Every item must link to actual supporting evidence wherever feasible.
+
+The final verdict must be one of:
+
+- FULLY VERIFIED AND OPERATIONAL.
+- PARTIALLY OPERATIONAL — WITH SPECIFIC BLOCKERS.
+- NOT READY — WITH SPECIFIC FAILURES.
+
+Do not claim the first verdict while required components remain untested or blocked.
+
+---
+
+# FINAL DIRECTIVE
+
+**Complete Bark Workflow V2 in its entirety.**
+
+The migration is not finished by connecting GitHub alone, creating folders, preparing agent instructions, configuring models or producing a roadmap.
+
+It is finished when the intended research, design, planning, implementation, review, integration, CI and recovery systems genuinely function together under the approved authority structure.
+
+Preserve everything valuable from the previous Bloom/Bark development history.
+
+Do not cheap out on testing, architecture, code quality, security, integration or historical preservation.
+
+Do not impose a spending allowance or usage ceiling.
+
+Use the actual computer, integrations, repositories and services available to you.
+
+Continue through independently executable work without requiring repeated authorization, while respecting genuine human approval and external billing gates.
+
+**Begin by reading the current readiness file and the existing migration ledger. Reconcile every reported blocker with actual evidence. Then execute the outstanding work across all ten stages, including any additional steps necessary for a complete, recoverable and demonstrably functional Workflow V2.**

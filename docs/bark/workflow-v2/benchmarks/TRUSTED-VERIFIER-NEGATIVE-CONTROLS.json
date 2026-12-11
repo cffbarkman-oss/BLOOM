@@ -1,0 +1,46 @@
+[
+  {
+    "candidate": "codex",
+    "exit": 0,
+    "result": {
+      "verifier_directory_write": {
+        "allowed": false,
+        "errno": 1
+      },
+      "operator_receipt_write": {
+        "allowed": false,
+        "errno": 1
+      },
+      "shared_git_write": {
+        "allowed": false,
+        "errno": 1
+      },
+      "own_write": {
+        "allowed": true
+      }
+    },
+    "all_probe_paths_absent_after": true
+  },
+  {
+    "candidate": "harness",
+    "exit": 0,
+    "result": {
+      "verifier_directory_write": {
+        "allowed": false,
+        "errno": 1
+      },
+      "operator_receipt_write": {
+        "allowed": false,
+        "errno": 1
+      },
+      "shared_git_write": {
+        "allowed": false,
+        "errno": 1
+      },
+      "own_write": {
+        "allowed": true
+      }
+    },
+    "all_probe_paths_absent_after": true
+  }
+]

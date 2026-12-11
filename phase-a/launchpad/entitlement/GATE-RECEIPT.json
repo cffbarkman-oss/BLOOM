@@ -1,0 +1,48 @@
+{
+  "root_approval_commit": "4a51bedb1eb0b88e4cef874636e12e78451e0a2b",
+  "root_reuse_record": "phase-a/evaluation/coordinator/reuse/ENTITLEMENT-MODEL.json",
+  "root_reuse_sha256": "dc628cb698a6333d4a6e9de3ba39289d466d9d2901a333256898c1cc204b6342",
+  "register_observed_head": "4a51bedb1eb0b88e4cef874636e12e78451e0a2b",
+  "register_source": "/workspace/BARK-phase-a-2026-10-25/docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+  "register_sha256": "bc6e918c5913d6bbd98bf69ebabf1d592f2ffc690fa6b27b6bca2efafc6d9264",
+  "register_matches_head_blob": false,
+  "registered_task": {
+    "current_authority": "ExistingboundedPhaseA source/modelqualification; repeatedstatusquestionsdonotaddauthority",
+    "depends_on": [
+      "LP-MIGRATION-MODEL"
+    ],
+    "id": "LP-ENTITLEMENT-MODEL",
+    "lease": {
+      "base": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "branch": "phase-a/entitlement-qualification-2026-10-25",
+      "files": [
+        "phase-a/launchpad/entitlement/",
+        "docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md"
+      ],
+      "workspace": "/workspace/BARK-entitlement-qualification"
+    },
+    "owner": "a02_evaluation",
+    "reuse_record": "phase-a/evaluation/coordinator/reuse/ENTITLEMENT-MODEL.json",
+    "scope": "Previouslyrequestedfinite syntheticasset-bound funded-liability/claimreceipt model, notactualsettlement/custody/controller/price/permissionchange",
+    "significant_implementation": true,
+    "state": "in_progress",
+    "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+    "tool_task": "LP-ENTITLEMENT-MODEL"
+  },
+  "guarded_run": {
+    "candidate_sha": null,
+    "checkpoints": [],
+    "epoch": 1,
+    "files": [
+      "phase-a/launchpad/entitlement",
+      "docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md"
+    ],
+    "owner": "a02_evaluation",
+    "review": null,
+    "run_id": "entitlement-model-initial-claim-2026-10-26",
+    "source_capsule_sha256": "dc628cb698a6333d4a6e9de3ba39289d466d9d2901a333256898c1cc204b6342",
+    "source_sha": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+    "steps": {}
+  },
+  "meaning": "Actual committed coordinator gate; actual root working-tree guarded claim captured with Git-match honesty. Own proposals remain historical; no root register mutation."
+}

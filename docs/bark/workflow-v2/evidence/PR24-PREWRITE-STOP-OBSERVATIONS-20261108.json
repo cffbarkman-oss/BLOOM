@@ -1,0 +1,529 @@
+{
+  "V2_active": false,
+  "admitted_utc": "2026-11-08T01:35:14.322822+00:00",
+  "assessment_scope": "Failed operation observation only; not a new global failed requirement or V2 acceptance verdict",
+  "checkpoint_text": {
+    "content_utf8": "Bark Workflow V2 \u2014 PR24 pre-merge stop reconciled (8 November 2026)\n\nThe owner invoked the reviewed operation pr24-reviewed-source-merge-20261108. Preserve its ADMITTED and FAILURE receipts unchanged. The result was ValueError, last_phase MERGED_COMMIT, merge_put_attempted=false. No automatic retry is authorized and the original operation must not be replayed.\n\nIndependent source inspection confirms that the transport uses MERGED_COMMIT as a fallback label for added ruleset reads. The adapter reads these rules twice during preflight. That label does not prove a merge, a commit read, which refresh failed, or the exact failed assertion. The receipt lacks the underlying assertion. The actual cause remains unverified pending a separately reviewed, read-only CONTROL App observation; no protection is being weakened to bypass the failure.\n\nIndependent GitHub reads after the stop confirm:\n- PR24 remains Ready, open and unmerged; auto-merge is disabled.\n- PR24 head is f7cedc2fede5ad98fbd77130b1391348a19f5665.\n- Integration remains c244949cb062e4c7956a6a8fa7dca19c0331742b.\n- Main remains a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f.\n- All six existing checks (three required names across two events) remain successful, and owner approval 5815929826 remains bound to the exact head.\n- The three owner-visible rules retain their exact approved scope, contents and versions. This is not fresh CONTROL App permission evidence.\n\nOnly the admission and failure records exist for this operation; the adapter creates STARTED only after successful preflight, before a merge PUT. The client sets its write-attempt flag to true before PUT I/O; the saved flag remained false. Together with independent remote reads, these support a pre-write stop with no observed integration effect. Authentication may have issued its normal short-lived App token; no credential values are recorded or republished.\n\nThe owner-admitted writer hold remains active. Admission expiry does not release it. Historical source and failed-operation receipts remain preserved. The repair will add precise, bounded diagnostics before any new reviewed recovery operation. Main, production, worker dispatch, CONTROL transfer and V2 activation remain unchanged.\n\nLocal evidence:\n- work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/REPORT.json \u2014 SHA256 411248685b37dcdba106f8600893d7f307323ff9119c0112acacd5fb23040d23.\n- work/v2-local/control-capture/pr24-merge-preparation-20261108/stopped-execution-independent-review/REPORT.json \u2014 SHA256 2be2791a6b8c70eaad69e64196f64636cc72b9ce0e1458cd2fe91971702083d9.\n\nThis checkpoint is evidence, not final Workflow V2 acceptance.\n",
+    "published_url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715846931",
+    "sha256": "dd5cec28fabbdb9eca64c384fb55c3682165729a1ca252a1e63aeda3e921075c",
+    "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/ISSUE14-STOP-CHECKPOINT.txt"
+  },
+  "current_repository": {
+    "PR": 24,
+    "checks_successful": 6,
+    "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+    "human_approval": 5815929826,
+    "integration": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "state": "Ready/open/unmerged"
+  },
+  "failure": {
+    "V2_active": false,
+    "automatic_retry_allowed": false,
+    "credential_values_recorded": false,
+    "error_class": "ValueError",
+    "http_status": null,
+    "last_phase": "MERGED_COMMIT",
+    "merge_put_attempted": false,
+    "operation_id": "pr24-reviewed-source-merge-20261108"
+  },
+  "hold": "OWNER_ADMITTED_HOLD_RETAINED; expiry never releases it; no old command retry or worker restart.",
+  "inputs": {
+    "independent_remote_readback": {
+      "bytes": 4243,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/REPORT.json",
+      "record": {
+        "V2_active": false,
+        "evidence": {
+          "CHECKS.json": {
+            "bytes": 21573,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/CHECKS.json",
+            "sha256": "e84fe3adc808244ae974d31c117b3ea41115bcffd3d039c94a0436317a316434"
+          },
+          "HEAD-REF.json": {
+            "bytes": 475,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/HEAD-REF.json",
+            "sha256": "3f5703e4923ade9e88b09a1625ae719bceb4736b974dd2b9cb4eee0889f90a71"
+          },
+          "INTEGRATION-REF.json": {
+            "bytes": 458,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/INTEGRATION-REF.json",
+            "sha256": "81c519344a4de9a534ea6f767fbac69c4aef430bb3c016c9274e24e0e31b7912"
+          },
+          "MAIN-REF.json": {
+            "bytes": 339,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/MAIN-REF.json",
+            "sha256": "84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344"
+          },
+          "PR24.json": {
+            "bytes": 20190,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/PR24.json",
+            "sha256": "cf31c5676742fdb8c0cd257f69ce006434ea43263b47b8ebd73652668c5ad767"
+          },
+          "REVIEWS.json": {
+            "bytes": 1643,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/REVIEWS.json",
+            "sha256": "d557c313f6cc5aaf8052bee4245448bfbce090a6b7e34a2637f41741a9cf5fb3"
+          }
+        },
+        "hold_disposition": "RETAIN_CURRENT_ADMITTED_HOLD; expiry is not release. No worker or integration restart by this reconciliation.",
+        "independent_GitHub_observation": {
+          "PR": 24,
+          "auto_merge": null,
+          "draft": false,
+          "exact_head_human_approval": 5815929826,
+          "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+          "integration": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+          "merged": false,
+          "state": "open",
+          "successful_check_ids": [
+            128587559256,
+            128587558985,
+            128587558830,
+            128587551809,
+            128587550813,
+            128587550684
+          ]
+        },
+        "limits": [
+          "Six successful checks and approval remain for the unchanged source head; this is not a successful merge.",
+          "Current repository state cannot by itself prove no HTTP write attempt; the no-write fact is separately operator-reported.",
+          "No claim of old-host shutdown or universal process quiescence.",
+          "No code fix, newtest, access/credential change or recovery execution performed here."
+        ],
+        "observed_utc": "2026-11-08T01:50:44.171439+00:00",
+        "operator_reported_attempt": {
+          "admitted_at": "2026-11-08T01:35:14Z",
+          "error_class": "ValueError",
+          "merge_write_attempted": false,
+          "phase": "MERGED_COMMIT",
+          "source": "Parent operator report; not inferred from GitHub state"
+        },
+        "recovery_preconditions": [
+          "Preserve original admission/failure/source evidence and its no-write classification; never clear markers or rerun the old command blindly.",
+          "Root and source author must finish the diagnosed source correction and independent review; this readback does not adjudicate the code fix.",
+          "Prepare a distinct reviewed recovery operation linked to the original stopped admission, preserving the same PR/head/base/approval if fresh reads still agree.",
+          "Freshen time-bounded policy and writer-hold evidence before the next admitted attempt; current hold stays in force until explicit operator release.",
+          "Run no merge or credential step until root has the complete reviewed recovery packet. Reconcile any changed ref, PR or approval rather than inferring unchanged state from this snapshot."
+        ],
+        "schema": "BARK_PR24_STOP_INDEPENDENT_STATE_READBACK_V1",
+        "verdict": "PASS_CURRENT_PR_AND_REFS_UNMERGED_UNCHANGED"
+      },
+      "sha256": "411248685b37dcdba106f8600893d7f307323ff9119c0112acacd5fb23040d23"
+    },
+    "original_admission": {
+      "bytes": 1090,
+      "mode": 384,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json",
+      "record": {
+        "V2_active": false,
+        "admitted_utc": "2026-11-08T01:35:14.322822+00:00",
+        "extra_qualification_sha256": "248817fb04c1306d200494fa9bb776f7f1caa882c37a739c83f7d82a3f0b24f1",
+        "operation_id": "pr24-reviewed-source-merge-20261108",
+        "owner_authorized_merge_and_prospective_hold": true,
+        "owner_phrase": "MERGE PR24",
+        "pr_number": 24,
+        "ref_fence_proof_sha256": "d9aaa3fb0949f5e4e2a6168bbf3f23631057f4a8183635d3d3d031e7aaa4e7b3",
+        "request_sha256": "ac6575e1807e995bd821f63692b0b7220cf1caa154c14ef931e6007c093d8476",
+        "source_hashes": {
+          "adapter": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5",
+          "bark_control_app": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+          "bark_control_merge": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+          "bark_control_publish": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+          "bark_handoff": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+          "entry": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f",
+          "source_manifest": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4"
+        }
+      },
+      "sha256": "344cbfb937995645d469d0682c7d4c7edd95bec74b5edc9202033a3971b341fe"
+    },
+    "original_failure": {
+      "bytes": 243,
+      "mode": 384,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json",
+      "record": {
+        "V2_active": false,
+        "automatic_retry_allowed": false,
+        "credential_values_recorded": false,
+        "error_class": "ValueError",
+        "http_status": null,
+        "last_phase": "MERGED_COMMIT",
+        "merge_put_attempted": false,
+        "operation_id": "pr24-reviewed-source-merge-20261108"
+      },
+      "sha256": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93"
+    },
+    "owner_rule_comparison": {
+      "bytes": 1760,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/OWNER-RULES-COMPARISON.json",
+      "record": {
+        "App_context_qualification": false,
+        "limits": "These are owner/current-connector projections. They do not prove what the failed CONTROL App request returned or which assertion failed. Tag version uses the separately preserved owner response because protected proof embeds only branch and immutable-other-ref objects.",
+        "matches": [
+          {
+            "baseline": "protected exact proof",
+            "bypass_actors_unchanged": true,
+            "full_owner_object_equal": true,
+            "id": 26770475,
+            "updated_at": "2026-11-07T20:47:00.296+01:00"
+          },
+          {
+            "baseline": "protected exact proof",
+            "bypass_actors_unchanged": true,
+            "full_owner_object_equal": true,
+            "id": 26780130,
+            "updated_at": "2026-11-08T01:42:12.455+01:00"
+          },
+          {
+            "baseline": "separate saved pre-attempt owner tag response (not embedded in protected proof)",
+            "bypass_actors_unchanged": true,
+            "full_owner_object_equal": true,
+            "id": 26773250,
+            "updated_at": "2026-11-07T22:04:48.323+01:00"
+          }
+        ],
+        "mutation": false,
+        "observed_utc": "2026-11-08T01:52:07.483814+00:00",
+        "pins": {
+          "work/v2-local/control-capture/pr24-merge-preparation-20261108/raw/RULE-26773250-TOOL-RESULT.json": "f46261ffd8358796951dcb2050fde474a3dfd6a8e1e8e22a0edd5b1b02a72b81",
+          "work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/OWNER-RULES-FRESH.json": "b1917c092530aa99fd58fc02ddbccee663134f62650c1b93673b1105aad3d89a",
+          "work/v2-local/control-records/control-app/merge-requests/pr24-reviewed-source-merge-20261108.ref-fence-proof.json": "d9aaa3fb0949f5e4e2a6168bbf3f23631057f4a8183635d3d3d031e7aaa4e7b3"
+        },
+        "schema": "BARK_OWNER_RULE_RECONCILIATION_V1",
+        "verdict": "PASS_ALL_THREE_OWNER_VISIBLE_RULES_UNCHANGED"
+      },
+      "sha256": "396732b6460bbacb80b92772d18ed5fc5c876aa9809be352e8f059fb74295052"
+    },
+    "owner_rules_fresh": {
+      "bytes": 3304,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/OWNER-RULES-FRESH.json",
+      "record": {
+        "observation_type": "Current root connector identity; not CONTROL App context",
+        "rules": [
+          {
+            "_links": {
+              "html": {
+                "href": "https://github.com/cffbarkman-oss/BLOOM/rules/26770475"
+              },
+              "self": {
+                "href": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26770475"
+              }
+            },
+            "bypass_actors": [
+              {
+                "actor_id": 5541072,
+                "actor_type": "Integration",
+                "bypass_mode": "always"
+              }
+            ],
+            "conditions": {
+              "ref_name": {
+                "exclude": [],
+                "include": [
+                  "~ALL"
+                ]
+              }
+            },
+            "created_at": "2026-11-07T20:47:00.115+01:00",
+            "current_user_can_bypass": "never",
+            "enforcement": "active",
+            "id": 26770475,
+            "name": "Bark V2 CONTROL-only branch ref fence",
+            "node_id": "RRS_lACqUmVwb3NpdG9yec5TezJozgGYfCs",
+            "rules": [
+              {
+                "type": "deletion"
+              },
+              {
+                "type": "creation"
+              },
+              {
+                "type": "update"
+              }
+            ],
+            "source": "cffbarkman-oss/BLOOM",
+            "source_type": "Repository",
+            "target": "branch",
+            "updated_at": "2026-11-07T20:47:00.296+01:00"
+          },
+          {
+            "_links": {
+              "html": {
+                "href": "https://github.com/cffbarkman-oss/BLOOM/rules/26773250"
+              },
+              "self": {
+                "href": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26773250"
+              }
+            },
+            "bypass_actors": [],
+            "conditions": {
+              "ref_name": {
+                "exclude": [],
+                "include": [
+                  "~ALL"
+                ]
+              }
+            },
+            "created_at": "2026-11-07T22:04:48.289+01:00",
+            "current_user_can_bypass": "never",
+            "enforcement": "active",
+            "id": 26773250,
+            "name": "Bark V2 migration tag ref freeze",
+            "node_id": "RRS_lACqUmVwb3NpdG9yec5TezJozgGYhwI",
+            "rules": [
+              {
+                "type": "deletion"
+              },
+              {
+                "type": "creation"
+              },
+              {
+                "type": "update"
+              }
+            ],
+            "source": "cffbarkman-oss/BLOOM",
+            "source_type": "Repository",
+            "target": "tag",
+            "updated_at": "2026-11-07T22:04:48.323+01:00"
+          },
+          {
+            "_links": {
+              "html": {
+                "href": "https://github.com/cffbarkman-oss/BLOOM/rules/26780130"
+              },
+              "self": {
+                "href": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26780130"
+              }
+            },
+            "bypass_actors": [],
+            "conditions": {
+              "ref_name": {
+                "exclude": [
+                  "refs/heads/workstreams/ps04-integration-2026-10-26"
+                ],
+                "include": [
+                  "~ALL"
+                ]
+              }
+            },
+            "created_at": "2026-11-08T01:42:12.422+01:00",
+            "current_user_can_bypass": "never",
+            "enforcement": "active",
+            "id": 26780130,
+            "name": "Bark V2 migration immutable non-integration refs",
+            "node_id": "RRS_lACqUmVwb3NpdG9yec5TezJozgGYoeI",
+            "rules": [
+              {
+                "type": "deletion"
+              },
+              {
+                "type": "update"
+              }
+            ],
+            "source": "cffbarkman-oss/BLOOM",
+            "source_type": "Repository",
+            "target": "branch",
+            "updated_at": "2026-11-08T01:42:12.455+01:00"
+          }
+        ]
+      },
+      "sha256": "b1917c092530aa99fd58fc02ddbccee663134f62650c1b93673b1105aad3d89a"
+    },
+    "published_checkpoint": {
+      "bytes": 294,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/PUBLISHED.json",
+      "record": {
+        "V2_active": false,
+        "bytes": 2661,
+        "comment_author": "cffbarkman-oss",
+        "exact_body_match": true,
+        "id": 6715846931,
+        "sha256": "dd5cec28fabbdb9eca64c384fb55c3682165729a1ca252a1e63aeda3e921075c",
+        "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715846931"
+      },
+      "sha256": "25b90074e92e95de24bff2bd3ac1666c3b5221c473322be234a3cb76a835a1cf"
+    },
+    "status_checkpoint_review": {
+      "bytes": 2188,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/CHECKPOINT-REVIEW.json",
+      "record": {
+        "GitHub_mutation": false,
+        "V2_active": false,
+        "accepted_claims": [
+          "Operation admitted; only ADMITTED and FAILURE records exist; STARTED/PUT-result/COMPLETE absent.",
+          "Saved merge_put_attempted=false plus unchanged source sets flag true before PUT I/O supports no merge PUT attempt on that client.",
+          "PR24 open/unmerged and exact head/base/main,6successfulchecks and approval retained in independent remote readback.",
+          "MERGED_COMMIT fallback does not identify a commit read, first/final rules refresh or exact assertion.",
+          "Authentication is separate and may have minted a normal token; no claim of zero HTTPPOSTs or no credential activity.",
+          "All3owner-visible rule objects/versions unchanged; no fresh App bypass inference.",
+          "Owner-admitted hold retained despite expiry; no restart or V2activation."
+        ],
+        "checkpoint_bytes": 2661,
+        "checkpoint_sha256": "dd5cec28fabbdb9eca64c384fb55c3682165729a1ca252a1e63aeda3e921075c",
+        "observed_utc": "2026-11-08T01:52:07.485777+00:00",
+        "owner_rules_comparison_sha256": "396732b6460bbacb80b92772d18ed5fc5c876aa9809be352e8f059fb74295052",
+        "protective_record_mutation": false,
+        "rejected_wording_corrected": "Previous sentence incorrectly called false the value set before PUT. Exact current wording says the client sets true before PUT I/O and saved value remained false.",
+        "schema": "BARK_PR24_STOP_CHECKPOINT_REVIEW_V1",
+        "source_pins": {
+          "work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/ISSUE14-STOP-CHECKPOINT.txt": "dd5cec28fabbdb9eca64c384fb55c3682165729a1ca252a1e63aeda3e921075c",
+          "work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/REPORT.json": "411248685b37dcdba106f8600893d7f307323ff9119c0112acacd5fb23040d23",
+          "work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93",
+          "work/v2-local/control-records/control-app/merge-requests/pr24-reviewed-source-merge-20261108.ref-fence-proof.json": "d9aaa3fb0949f5e4e2a6168bbf3f23631057f4a8183635d3d3d031e7aaa4e7b3"
+        },
+        "verdict": "PASS_EXACT_STATUS_CHECKPOINT"
+      },
+      "sha256": "f40771fdc1fcd7c66f59f11ab493c7c0322b138346c69f2b9d695cb2fec6e594"
+    },
+    "stopped_execution_independent_review": {
+      "bytes": 7634,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-merge-preparation-20261108/stopped-execution-independent-review/REPORT.json",
+      "record": {
+        "actions": {
+          "credential_access": false,
+          "network": false,
+          "own_report_only": true,
+          "rerun": false,
+          "source_edit": false,
+          "state_mutation": false
+        },
+        "admission_observed": {
+          "admitted_utc": "2026-11-08T01:35:14.322822+00:00",
+          "owner_authorized_merge_and_prospective_hold": true,
+          "source_hashes_match_observed_source": true
+        },
+        "next_step": "Preserve this attempt unchanged. Independently review a source-only diagnostic/reconciliation candidate that names fixed policy phases and safe reason codes without relaxing any invariant; admit a later bounded read-only diagnosis separately before selecting an actual repair.",
+        "observed_utc": "2026-11-08T01:51:30.645530+00:00",
+        "operation_id": "pr24-reviewed-source-merge-20261108",
+        "phase_interpretation": {
+          "MERGED_COMMIT_is_not_proof_of_a_commit_read": true,
+          "cause": "The unchanged MergeClient.call uses MERGED_COMMIT as the fallback for any allowed GET whose path is absent from its original self.path map. All four added fixed ruleset paths fall into this fallback. A head commit read uses the named HEAD phase.",
+          "certain_boundary": "Preflight did not return; STARTED and merge PUT were not reached.",
+          "exact_assertion": "UNKNOWN: the failure record retains the exception class and generic phase but omits the safe condition code, path key, response projection and error message.",
+          "first_or_final_policy_refresh_unknown": true,
+          "not_established": [
+            "Which ruleset GET or invariant failed",
+            "That a pseudo merge commit was read",
+            "That initial PR/head/review/check reads were never reached",
+            "That updated_at representation caused the failure",
+            "That any policy boundary should be weakened"
+          ],
+          "why": "preflight invokes fresh_ref_fence both before the first PR read and after reviews, CI and open-PR reads. The saved label cannot identify which invocation reached the failed condition."
+        },
+        "pins": {
+          "HEAD-REF.json": {
+            "bytes": 475,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/HEAD-REF.json",
+            "sha256": "3f5703e4923ade9e88b09a1625ae719bceb4736b974dd2b9cb4eee0889f90a71"
+          },
+          "INTEGRATION-REF.json": {
+            "bytes": 458,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/INTEGRATION-REF.json",
+            "sha256": "81c519344a4de9a534ea6f767fbac69c4aef430bb3c016c9274e24e0e31b7912"
+          },
+          "MAIN-REF.json": {
+            "bytes": 339,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/MAIN-REF.json",
+            "sha256": "84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344"
+          },
+          "PR24.json": {
+            "bytes": 20190,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/independent-readback/PR24.json",
+            "sha256": "cf31c5676742fdb8c0cd257f69ce006434ea43263b47b8ebd73652668c5ad767"
+          },
+          "adapter": {
+            "bytes": 14210,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/ref_fence_adapter.py",
+            "sha256": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5"
+          },
+          "admission": {
+            "bytes": 1090,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json",
+            "sha256": "344cbfb937995645d469d0682c7d4c7edd95bec74b5edc9202033a3971b341fe"
+          },
+          "base": {
+            "bytes": 25670,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_merge.py",
+            "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+          },
+          "entry": {
+            "bytes": 8718,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/owner_entry.py",
+            "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f"
+          },
+          "failure": {
+            "bytes": 243,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json",
+            "sha256": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93"
+          },
+          "other_independent_report": {
+            "bytes": 4243,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/REPORT.json",
+            "sha256": "411248685b37dcdba106f8600893d7f307323ff9119c0112acacd5fb23040d23"
+          },
+          "root_remote": {
+            "bytes": 25064,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-prewrite-stop-reconciliation-20261108/ROOT-FRESH-REMOTE-READS.json",
+            "sha256": "9b4885124d9bb2c24cc3203c48eda109d3fc254a53149d9bf8f3385c1bed4f1b"
+          }
+        },
+        "protected_attempt_inventory": [
+          "pr24-reviewed-source-merge-20261108.ADMITTED.json",
+          "pr24-reviewed-source-merge-20261108.FAILURE.json"
+        ],
+        "remote_observation": {
+          "PR": 24,
+          "base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+          "limit": "Unchanged GitHub refs alone do not prove absence of an HTTP write; the saved client flag and source order supply the separate no-PUT evidence.",
+          "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+          "merged": false,
+          "source": "Fresh direct GitHub objects saved by root, independently parsed here; this reviewer made no network request. Separate saved independent readback agrees.",
+          "state": "open"
+        },
+        "saved_failure_exact": {
+          "V2_active": false,
+          "automatic_retry_allowed": false,
+          "credential_values_recorded": false,
+          "error_class": "ValueError",
+          "http_status": null,
+          "last_phase": "MERGED_COMMIT",
+          "merge_put_attempted": false,
+          "operation_id": "pr24-reviewed-source-merge-20261108"
+        },
+        "schema": "BARK_PR24_STOPPED_EXECUTION_INDEPENDENT_AUDIT_V1",
+        "scope_limits": [
+          "App authentication includes a separate credential-mint POST; merge_put_attempted=false does not mean zero HTTP POSTs of every kind. No authentication request count/body was examined.",
+          "No raw App ruleset response for the failing run or exception reason is preserved; prior sanitized App readback is not the failed run response.",
+          "The existing hold remains retained; expiration is not permission to restart writers.",
+          "No old-host shutdown, worker quiescence, successful merge, installer application, authority transfer or V2 activation is established."
+        ],
+        "source_order": [
+          "Owner phrase then exact ADMITTED marker, before hidden authentication.",
+          "App authentication then post-auth source/qualification reread; only then adapter.merge_once.",
+          "adapter.merge_once requires owner_authorized and writer_hold, completes preflight, rechecks writer_hold, writes STARTED, then calls one original synchronous merge PUT.",
+          "Base MergeClient sets write_attempted=True before any PUT I/O. Saved false therefore records no merge PUT attempt on this client.",
+          "No STARTED or PUT-RESULT or COMPLETE marker exists in this PR attempt directory."
+        ],
+        "verdict": "PASS_PREWRITE_STOP_CLASSIFICATION_EXACT_ASSERTION_UNRESOLVED"
+      },
+      "sha256": "2be2791a6b8c70eaad69e64196f64636cc72b9ce0e1458cd2fe91971702083d9"
+    }
+  },
+  "next_action": "Complete independently reviewed bounded diagnostics for exact App response/assertion and prepare a separately qualified recovery operation. Preserve original attempt and protections; no blind retry or relaxed gate.",
+  "observed_utc": "2026-11-08T01:52:40.130690+00:00",
+  "operation_id": "pr24-reviewed-source-merge-20261108",
+  "outcome": "ORIGINAL_OWNER_OPERATION_STOPPED_BEFORE_MERGE_PUT; ROOT_CAUSE_UNRESOLVED",
+  "owner_rules": "All three current owner-visible objects/scopes/versions match prior owner evidence; branch and immutable objects compare protected proof, tag compares separate pre-attempt owner response. This is not fresh CONTROL App permission evidence.",
+  "phase_limit": "MERGED_COMMIT is also a fallback label for the added ruleset reads. It does not establish a commit read, which refresh failed or the exact assertion. No timestamp/App-policy cause is inferred.",
+  "requirement_status_changes": false,
+  "schema": "BARK_PR24_PREWRITE_STOP_OBSERVATIONS_V1",
+  "source_order_facts": "Only ADMITTED and FAILURE records exist. STARTED is written after successful preflight and before PUT. The client sets write_attempted=true before PUT I/O; saved false supports no merge PUT attempt on this client. Authentication is separate and may have issued a normal token."
+}

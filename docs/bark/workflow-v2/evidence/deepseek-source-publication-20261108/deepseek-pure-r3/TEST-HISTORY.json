@@ -1,0 +1,46 @@
+{
+  "initial_attempt": {
+    "tests": 15,
+    "exit_code": 1,
+    "errors": 1,
+    "failing_test": "test_partial_utf8_or_json_waits_but_corrupt_completed_frame_closes_gate",
+    "cause": "Synthetic JSON encoder used ensure_ascii=True, so raw UTF8 character was absent from intended split test. No source/parser/runtime failure inferred.",
+    "raw_log_file_preserved": false,
+    "tool_receipt": "02fff5"
+  },
+  "correction": "Test encode now uses ensure_ascii=False, exercising an actual split multibyte character.",
+  "final_attempt": {
+    "tests": 15,
+    "exit_code": 0,
+    "errors": 0,
+    "failures": 0,
+    "log": "OFFLINE-TESTS.txt",
+    "log_sha256": "dfa5cfeabfd2770b43078def7ee493582fd53d29e220a0d4399ae852654cbee6",
+    "tool_receipt": "8a2065"
+  },
+  "actual_native_model_provider_or_task_operations": 0,
+  "R2_specification_prompt_binding_fix": {
+    "reason": "Immutable approved specification and actual executable prompt are distinct source identities; handoff must bind both.",
+    "tests": 15,
+    "exit_code": 0,
+    "log": "OFFLINE-TESTS-R2.txt",
+    "log_sha256": "bd78c2e737a378bf291d3afad31c8ba68ad1ca9f326cb2c5420d7118d71ad6cd",
+    "crossed_or_stale_regressions": [
+      "Task specification replaced by prompt hash",
+      "Stale task specification",
+      "Prompt receipt replaced by specification hash",
+      "Stale prompt receipt",
+      "Stale binding specification"
+    ],
+    "actual_runtime_calls": 0
+  },
+  "R3_phase_specific_recovery_and_full_preimage_binding": {
+    "tests": 19,
+    "exit_code": 0,
+    "log": "OFFLINE-TESTS-R3.txt",
+    "log_sha256": "b2da0b22daffac9d1d8d115c1077f9a0fd476cc1621a8c4564d81bc2fcd6e7f2",
+    "pre_usage17_log_preserved": "OFFLINE-TESTS-R3-PRE-USAGE.txt",
+    "cases": "Legitimate changed approved prompt/plan/op succeeds; unapproved phase pin and immutable drift reject; malformed/checkpoint phase/schema/manifest/owned/session fields reject; outside-scope extra/changed preimages reject; usage missing stays UNKNOWN and boolean/negative/unbounded counters reject.",
+    "actual_runtime_calls": 0
+  }
+}

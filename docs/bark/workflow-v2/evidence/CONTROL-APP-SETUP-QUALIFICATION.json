@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "utc": "2026-10-29T20:40:39.612040+00:00",
+  "helper_sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+  "probe_sha256": "89d4b87f0ec4d4874034a8025c2f79b170f3bc73fce54a1f70bfbdf68a413502",
+  "independent_review": "PASS_SETUP_READ_ONLY_SCOPE",
+  "review_sha256": "8d9cbc4b48f5c80387ed558e94df04638c15298c2aff22c4e8fc8a9624ed1541",
+  "scope": "Authentication/read helper only; no publication/merge/review/release operations enabled"
+}

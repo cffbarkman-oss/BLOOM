@@ -1,0 +1,12 @@
+{
+  "status": "PASS_SOURCE_ONLY",
+  "pure_tests": 19,
+  "driver_tests": 30,
+  "original_driver_methods_retained": 28,
+  "new_composed_wrapped_driver_methods": 2,
+  "encoding_tests": 9,
+  "actual_runtime_calls": 0,
+  "actual_provider_calls": 0,
+  "real_key_used": false,
+  "V2_active": false
+}

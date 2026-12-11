@@ -1,0 +1,52 @@
+    pub fn get_migration_protocol_fees(
+        deposit_base_amount: u64,
+        deposit_quote_amount: u64,
+        migration_fee_bps: u16,
+    ) -> Result<(u64, u64)> {
+        let base_fee_amount = safe_mul_div_cast_u64(
+            deposit_base_amount,
+            migration_fee_bps.into(),
+            BASIS_POINT_MAX,
+            Rounding::Down,
+        )?;
+        let quote_fee_amount = safe_mul_div_cast_u64(
+            deposit_quote_amount,
+            migration_fee_bps.into(),
+            BASIS_POINT_MAX,
+            Rounding::Down,
+        )?;
+        Ok((base_fee_amount, quote_fee_amount))
+    }
+}
+
+impl MigrationHandler for CompoundingLiquidity {
+    fn get_initial_pool_information(
+        &self,
+        base_amount: u64,
+        quote_amount: u64,
+        // _migration_sqrt_price: u128,
+    ) -> Result<InitialPoolInformation> {
+        let (sqrt_price, total_liquidity) =
+            calculate_compounding_initial_sqrt_price_and_liquidity(base_amount, quote_amount)
+                .ok_or_else(|| PoolError::MathOverflow)?;
+
+        let distributable_liquidity =
+            total_liquidity.safe_sub(DAMM_V2_COMPOUNDING_DEAD_LIQUIDITY)?;
+        Ok(InitialPoolInformation {
+            sqrt_price,
+            distributable_liquidity,
+            dead_liquidity: DAMM_V2_COMPOUNDING_DEAD_LIQUIDITY, // compounding locks dead liquidity in pool
+        })
+    }
+
+    fn get_migration_protocol_fees(
+        &self,
+        deposit_base_amount: u64,
+        deposit_quote_amount: u64,
+        migration_fee_bps: u16,
+    ) -> Result<(u64, u64)> {
+        Self::get_migration_protocol_fees(
+            deposit_base_amount,
+            deposit_quote_amount,
+            migration_fee_bps,
+        )

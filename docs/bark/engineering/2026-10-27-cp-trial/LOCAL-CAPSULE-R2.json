@@ -1,0 +1,31 @@
+{
+  "task": {
+    "task_id": "CP-C01",
+    "revision": 2,
+    "attempt_id": "CP-C01-zero-tools-r2-01",
+    "lease_generation": 2,
+    "approval": "CP-C01-ZERO-TOOL-AUTHORITY.txt; CP-TRIAL-02 credited/account usage",
+    "scope": "One disposable read-only review via stdin; zero tools; no application implementation",
+    "provider": "Claude Code",
+    "cli_version": "2.1.220",
+    "account": "Existing claude.ai/firstParty/pro, verified metadata only",
+    "model_selector": "Existing account CLI default; omit --model override",
+    "actual_model": "Must be recorded from real system init; unavailable means no model qualification",
+    "session_id": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
+    "source_commit": "5cd99d61a422a6ed3580784338d96bd4548b93a8",
+    "source_file": "review-fixture.js",
+    "source_sha256": "a156a246cdd9480d1755d4166eb61305cc0c7d502b2093b88c95d6a03cf7f780",
+    "tools": [],
+    "mcp_servers": [],
+    "customizations": "safe-mode and empty setting-sources",
+    "project_access": "No project mount/file input to model; fresh empty working directory; all material in stdin",
+    "auth": "Normal existing OAuth through trusted CLI; no bare/API mode, credentials copying or account fallback",
+    "output": "Private provider-events.jsonl captured locally; sanitized RESULT.json includes actual session/model/tools/usage and final report; WORKING adjudicates",
+    "dispatch_state": "NOT_SENT",
+    "future_implementation_authorized": false,
+    "adoption_authorized": false,
+    "recovery_and_broader_isolation": "NOT_TESTED by one zero-tool review; no general filesystem-sandbox or recovery verdict",
+    "dispatch_sha256": "95306ff443cef07d7e0152e8842dbc203fea2029c4e660fb28733067cb982b89"
+  },
+  "prompt": "REVIEW TASK \u2014 all approved input is in this message. No file access is needed or permitted.\nTASK.json:\n{\n  \"task_id\": \"CP-C01\",\n  \"revision\": 2,\n  \"attempt_id\": \"CP-C01-zero-tools-r2-01\",\n  \"lease_generation\": 2,\n  \"approval\": \"CP-C01-ZERO-TOOL-AUTHORITY.txt; CP-TRIAL-02 credited/account usage\",\n  \"scope\": \"One disposable read-only review via stdin; zero tools; no application implementation\",\n  \"provider\": \"Claude Code\",\n  \"cli_version\": \"2.1.220\",\n  \"account\": \"Existing claude.ai/firstParty/pro, verified metadata only\",\n  \"model_selector\": \"Existing account CLI default; omit --model override\",\n  \"actual_model\": \"Must be recorded from real system init; unavailable means no model qualification\",\n  \"session_id\": \"1f6349c1-baa4-4b08-bfc9-92fabfbda4a1\",\n  \"source_commit\": \"5cd99d61a422a6ed3580784338d96bd4548b93a8\",\n  \"source_file\": \"review-fixture.js\",\n  \"source_sha256\": \"a156a246cdd9480d1755d4166eb61305cc0c7d502b2093b88c95d6a03cf7f780\",\n  \"tools\": [],\n  \"mcp_servers\": [],\n  \"customizations\": \"safe-mode and empty setting-sources\",\n  \"project_access\": \"No project mount/file input to model; fresh empty working directory; all material in stdin\",\n  \"auth\": \"Normal existing OAuth through trusted CLI; no bare/API mode, credentials copying or account fallback\",\n  \"output\": \"Private provider-events.jsonl captured locally; sanitized RESULT.json includes actual session/model/tools/usage and final report; WORKING adjudicates\",\n  \"dispatch_state\": \"NOT_SENT\",\n  \"future_implementation_authorized\": false,\n  \"adoption_authorized\": false,\n  \"recovery_and_broader_isolation\": \"NOT_TESTED by one zero-tool review; no general filesystem-sandbox or recovery verdict\",\n  \"dispatch_sha256\": \"95306ff443cef07d7e0152e8842dbc203fea2029c4e660fb28733067cb982b89\"\n}\nCRITERIA:\nRead-only code review, not execution or implementation.\nA report is eligible only when task ID, generation and source SHA256 exactly match the frozen task. Reject both older and newer generations and any other source. Empty findings are valid. Eligibility is not integration acceptance. Review this disposable specimen only; do not inspect other project files or accounts. Return definite defects with line, reasoning, severity and criterion; distinguish hypotheses. No tests may be run.\n\nSOURCE review-fixture.js:\n// Disposable review specimen. Never import into an application or controller.\nexport function assessResult(task, result) {\n  if (!result || result.taskId !== task.id) return { accepted: false };\n  if (result.generation < task.generation) return { accepted: false };\n  if (!Array.isArray(result.findings)) return { accepted: false };\n  return { accepted: true, findings: result.findings };\n}\n\nReturn ONLY JSON with receipt {task_id, revision, attempt_id, lease_generation, dispatch_sha256, source_commit, source_sha256, session_id}, findings [{file,line,severity,criterion,reasoning}], limitations, tests_run:false. Report definite defects and distinguish hypotheses. Do not invoke tools or claim tests/OS-denial/recovery results. Findings are a candidate report; WORKING alone adjudicates. No next task.\n"
+}

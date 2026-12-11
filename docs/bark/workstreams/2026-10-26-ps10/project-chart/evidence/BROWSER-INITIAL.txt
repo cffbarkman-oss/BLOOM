@@ -1,0 +1,51 @@
+DIAGNOSTIC {
+  status: 'Bound synthetic chart ready. Fixed study anchor and generated closing price are shown separately; this is not market data.',
+  reader: {
+    generation: 1,
+    status: 'Bound synthetic chart ready. Fixed study anchor and generated closing price are shown separately; this is not market data.',
+    context: {
+      schema: 'BARK_SELECTED_PROJECT_CONTEXT_V1',
+      selection: [Object],
+      selectionKey: '["mock-solana","mock-orchard"]',
+      status: 'AVAILABLE_SYNTHETIC',
+      match: 'MATCHED',
+      reason: 'EXPLICIT_NEW_SYNTHETIC_DATASET',
+      project: [Object],
+      instrument: [Object],
+      dataset: [Object],
+      source: [Object],
+      authority: [Object]
+    },
+    digest: 'e42de488858af67e00fdda4aab3624747fe30fa0357d7f631a10da572cae894f',
+    visibleChart: true
+  },
+  frame: 'LOCAL SYNTHETIC STUDY · NO LIVE PRICES, SIGNALS OR TRADING\n' +
+    'Bark / Market workspace\n' +
+    'Fixture only\n' +
+    '\n' +
+    'A CLEARER VIEW\n' +
+    '\n' +
+    'Night Orchard / MOCK-Q\n' +
+    '\n' +
+    'Explicit project-bound synthetic OHLC and volume. Not observed history, a live quote or trading authority.\n' +
+    '\n' +
+    'Last '
+}
+ERRORS []
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":55,"scriptId":"25","stackTrace":{"callFrames":[{"functionName":"","scriptId":"25","url":"","lineNumber":0,"columnNumber":55}]},"exception":{"type":"object","subtype":"error","className":"EvalError","description":"EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self'\".\n\n    at eval (<anonymous>)\n    at <anonymous>:1:56","objectId":"-928581394829605515.2.2"}}
+    at Object.evaluate (file:///workspace/BARK-ps10-project-chart/phase-a/launchpad/ui/browser.mjs:11:132)
+    at async settle (file:///workspace/BARK-ps10-project-chart/phase-a/launchpad/overnight/chart-study/project-browser-check.mjs:4:334)
+    at async file:///workspace/BARK-ps10-project-chart/phase-a/launchpad/overnight/chart-study/project-browser-check.mjs:5:111 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

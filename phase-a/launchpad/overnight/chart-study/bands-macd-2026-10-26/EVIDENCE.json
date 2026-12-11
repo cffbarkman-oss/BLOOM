@@ -1,0 +1,64 @@
+{
+  "task": "N35",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "base": "1f30b0972905b21244f8c5793a047f07843fb190",
+  "commands": [
+    "node --test phase-a/launchpad/overnight/chart-study/*.test.mjs phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/*.test.mjs",
+    "node phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/browser-check.mjs /absolute/path/to/already-admitted/lightweight-charts.standalone.production.js",
+    "node --test phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/source.test.mjs"
+  ],
+  "results": {
+    "nodeTests": 39,
+    "failures": 0,
+    "browserGroups": 7,
+    "geometrySamples": 8,
+    "screenshots": 3,
+    "finalManifestVerification": "pass; active hashes plus mutation negative controls"
+  },
+  "files": [
+    {
+      "path": "SOURCE-RECORD.json",
+      "sha256": "4b29e29f6613986798e988121f6fba056a4d91eb5a842cb0449c7d2bb0327587"
+    },
+    {
+      "path": "INTEGRATION.json",
+      "sha256": "6d4d2d6dae9ca1da78935430ab1ac183404f0fb16140fecbbd0ba424832cd7d5"
+    },
+    {
+      "path": "UNIT-RESULTS.txt",
+      "sha256": "a943e3ba2787927e411ea00c6f5ce6bd064d74e2401fdaa5735747a481886b3c"
+    },
+    {
+      "path": "BROWSER-RESULTS.json",
+      "sha256": "433e12823aaabbfd09b62476e263e08196bb198d773ef804498f84ecc3c52dec"
+    },
+    {
+      "path": "studies.test.mjs",
+      "sha256": "0419aa4547d05cc6f4dc4e3a2e0c504945bef8d1c7ad978a2eabcf0d38623d84"
+    },
+    {
+      "path": "presentation.test.mjs",
+      "sha256": "c092d8657b2d0418dacd3a44bb7340f4dbcb2b47aee5c8efb297f4d72b57be81"
+    },
+    {
+      "path": "source.test.mjs",
+      "sha256": "a59c8df3003e811a9aca30b0114d7d87954549b05219da7f411f82a465d34e67"
+    },
+    {
+      "path": "browser-check.mjs",
+      "sha256": "aa8dfb307509896e0ec65f8907976cfa21f763b629a07099d9c7f5fac74fae57"
+    },
+    {
+      "path": "previews/desktop-bands-and-macd.png",
+      "sha256": "fbdea85a9c5abaf802f494f89f4f6c7bd31c8c8535749fad184163ffb0863f5b"
+    },
+    {
+      "path": "previews/mobile-macd.png",
+      "sha256": "a905094a07949d0c9c8b4621a4b19ddab4fcd419c30d2e9972d6e01ae93e10a9"
+    },
+    {
+      "path": "previews/narrow-warmup-status.png",
+      "sha256": "d64a245922145626de51a63bca5f3432929245a3cc36b288921f890ce47adf0f"
+    }
+  ]
+}

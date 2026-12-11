@@ -1,0 +1,30 @@
+{
+  "candidate": "4b0829aa28445c925b639d2af7199f3ae00f7c22",
+  "verdict": "ACCEPTED_FINITE_RETAINED_PROOF",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-26T19:57:57.510552349Z",
+  "stopUtc": "2026-10-26T20:00:43.718508+00:00",
+  "newBrowserRuns": 0,
+  "retainedCorrectedRuns": 1,
+  "retainedScenarios": 3,
+  "currentImagesInspected": 3,
+  "receiptArtifactsVerified": 12,
+  "runtimeSourcePins": 10,
+  "ownProofControls": 8,
+  "settingsChanged": false,
+  "effectiveSettings": "UNOBSERVABLE",
+  "files": [
+    {
+      "path": "AUDIT.txt",
+      "sha256": "2bc556ec2dad7c102d918b5217e81735682046e5ea1670ed237f0d5559e3b334"
+    },
+    {
+      "path": "REVIEW.md",
+      "sha256": "30c77a88c2d255ce8d4839cc2cbbfd247a01531bb0469a15cc871e2abeda8381"
+    },
+    {
+      "path": "p07-proof-audit.py",
+      "sha256": "4a32bf08d5e9e4994af028941e691461ebceee9c702db598c43b35126f2c43b4"
+    }
+  ]
+}

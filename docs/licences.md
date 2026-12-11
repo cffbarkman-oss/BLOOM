@@ -8,11 +8,9 @@ Missing, unknown, disallowed and compound declarations fail closed; a match is n
 opinion, source-code provenance review, deployed ABI qualification or release approval.
 The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.
 
-This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A its own
-manifests outside the protected paths (the root package.json, the other root npm workspaces and the own nested roots `docs/oracles/staged`, `engineering/ae-pilot`, `phase-a`)
-say `UNLICENSED` and `"private": true`. The own manifests under protected paths (`apps/web`,
-`packages/{auth,embedded,execution,launch,rewards,simulate,txbuilder,wallet}` and `packages/frontier-*`) still
-show their old field until a separate follow-up (lic-02c) changes them. The gate accepts `UNLICENSED` only for
+This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A every own
+manifest (the root package.json, every root npm workspace, including those under protected paths, and the own nested roots `docs/oracles/staged`, `engineering/ae-pilot`, `phase-a`)
+says `UNLICENSED` and `"private": true`. The gate accepts `UNLICENSED` only for
 an own manifest that is private; an outside package, or an own manifest that is not private, still needs an allowed
 identifier. The table shows each manifest's field as it stands. Third-party packages keep their own licences.
 
@@ -22,7 +20,7 @@ identifier. The table shows each manifest's field as it stands. Third-party pack
 | `packages/alerts` | @bark/alerts | 0.1.0 | UNLICENSED | `node_modules/@bark/alerts` |
 | `packages/api` | @bark/api | 0.1.0 | UNLICENSED | `node_modules/@bark/api` |
 | `packages/api-client` | @bark/api-client | 0.1.0 | UNLICENSED | `node_modules/@bark/api-client` |
-| `packages/auth` | @bark/auth | 0.1.0 | MIT | `node_modules/@bark/auth` |
+| `packages/auth` | @bark/auth | 0.1.0 | UNLICENSED | `node_modules/@bark/auth` |
 | `packages/authenticity` | @bark/authenticity | 0.1.0 | UNLICENSED | `node_modules/@bark/authenticity` |
 | `packages/bags` | @bark/bags | 0.1.0 | UNLICENSED | `node_modules/@bark/bags` |
 | `packages/chart` | @bark/chart | 0.1.0 | UNLICENSED | `node_modules/@bark/chart` |
@@ -32,30 +30,30 @@ identifier. The table shows each manifest's field as it stands. Third-party pack
 | `packages/costs` | @bark/costs | 0.1.0 | UNLICENSED | `node_modules/@bark/costs` |
 | `packages/curve` | @bark/curve | 0.1.0 | UNLICENSED | `node_modules/@bark/curve` |
 | `packages/embed` | @bark/embed | 0.1.0 | UNLICENSED | `node_modules/@bark/embed` |
-| `packages/embedded` | @bark/embedded | 0.1.0 | MIT | `node_modules/@bark/embedded` |
+| `packages/embedded` | @bark/embedded | 0.1.0 | UNLICENSED | `node_modules/@bark/embedded` |
 | `packages/eval` | @bark/eval | 0.1.0 | UNLICENSED | `node_modules/@bark/eval` |
 | `packages/evidence` | @bark/evidence | 0.1.0 | UNLICENSED | `node_modules/@bark/evidence` |
-| `packages/execution` | @bark/execution | 0.1.0 | MIT | `node_modules/@bark/execution` |
+| `packages/execution` | @bark/execution | 0.1.0 | UNLICENSED | `node_modules/@bark/execution` |
 | `packages/frontier` | @bark/frontier | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier` |
-| `packages/frontier-compliance` | @bark/frontier-compliance | 0.1.0 | MIT | `node_modules/@bark/frontier-compliance` |
-| `packages/frontier-curve` | @bark/frontier-curve | 0.1.0 | MIT | `node_modules/@bark/frontier-curve` |
-| `packages/frontier-e2e` | @bark/frontier-e2e | 0.1.0 | MIT | `node_modules/@bark/frontier-e2e` |
-| `packages/frontier-fees` | @bark/frontier-fees | 0.1.0 | MIT | `node_modules/@bark/frontier-fees` |
-| `packages/frontier-gates` | @bark/frontier-gates | 0.1.0 | MIT | `node_modules/@bark/frontier-gates` |
-| `packages/frontier-ledger` | @bark/frontier-ledger | 0.1.0 | MIT | `node_modules/@bark/frontier-ledger` |
-| `packages/frontier-liquidity` | @bark/frontier-liquidity | 0.1.0 | MIT | `node_modules/@bark/frontier-liquidity` |
-| `packages/frontier-localnet` | @bark/frontier-localnet | 0.1.0 | MIT | `node_modules/@bark/frontier-localnet` |
-| `packages/frontier-migration` | @bark/frontier-migration | 0.1.0 | MIT | `node_modules/@bark/frontier-migration` |
-| `packages/frontier-reconcile` | @bark/frontier-reconcile | 0.1.0 | MIT | `node_modules/@bark/frontier-reconcile` |
-| `packages/frontier-settlement` | @bark/frontier-settlement | 0.1.0 | MIT | `node_modules/@bark/frontier-settlement` |
-| `packages/frontier-solana` | @bark/frontier-solana | 0.1.0 | MIT | `node_modules/@bark/frontier-solana` |
-| `packages/frontier-wallet` | @bark/frontier-wallet | 0.1.0 | MIT | `node_modules/@bark/frontier-wallet` |
+| `packages/frontier-compliance` | @bark/frontier-compliance | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-compliance` |
+| `packages/frontier-curve` | @bark/frontier-curve | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-curve` |
+| `packages/frontier-e2e` | @bark/frontier-e2e | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-e2e` |
+| `packages/frontier-fees` | @bark/frontier-fees | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-fees` |
+| `packages/frontier-gates` | @bark/frontier-gates | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-gates` |
+| `packages/frontier-ledger` | @bark/frontier-ledger | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-ledger` |
+| `packages/frontier-liquidity` | @bark/frontier-liquidity | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-liquidity` |
+| `packages/frontier-localnet` | @bark/frontier-localnet | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-localnet` |
+| `packages/frontier-migration` | @bark/frontier-migration | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-migration` |
+| `packages/frontier-reconcile` | @bark/frontier-reconcile | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-reconcile` |
+| `packages/frontier-settlement` | @bark/frontier-settlement | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-settlement` |
+| `packages/frontier-solana` | @bark/frontier-solana | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-solana` |
+| `packages/frontier-wallet` | @bark/frontier-wallet | 0.1.0 | UNLICENSED | `node_modules/@bark/frontier-wallet` |
 | `packages/harness` | @bark/harness | 0.1.0 | UNLICENSED | `node_modules/@bark/harness` |
 | `packages/i18n` | @bark/i18n | 0.1.0 | UNLICENSED | `node_modules/@bark/i18n` |
 | `packages/indexer` | @bark/indexer | 0.1.0 | UNLICENSED | `node_modules/@bark/indexer` |
 | `packages/integration` | @bark/integration | 0.1.0 | UNLICENSED | `node_modules/@bark/integration` |
 | `packages/labels` | @bark/labels | 0.1.0 | UNLICENSED | `node_modules/@bark/labels` |
-| `packages/launch` | @bark/launch | 0.1.0 | MIT | `node_modules/@bark/launch` |
+| `packages/launch` | @bark/launch | 0.1.0 | UNLICENSED | `node_modules/@bark/launch` |
 | `packages/ledger` | @bark/ledger | 0.1.0 | UNLICENSED | `node_modules/@bark/ledger` |
 | `packages/lifecycle` | @bark/lifecycle | 0.1.0 | UNLICENSED | `node_modules/@bark/lifecycle` |
 | `packages/market` | @bark/market | 0.1.0 | UNLICENSED | `node_modules/@bark/market` |
@@ -71,24 +69,24 @@ identifier. The table shows each manifest's field as it stands. Third-party pack
 | `packages/pumpfun` | @bark/pumpfun | 0.1.0 | UNLICENSED | `node_modules/@bark/pumpfun` |
 | `packages/pumpswap` | @bark/pumpswap | 0.1.0 | UNLICENSED | `node_modules/@bark/pumpswap` |
 | `packages/quote` | @bark/quote | 0.1.0 | UNLICENSED | `node_modules/@bark/quote` |
-| `packages/rewards` | @bark/rewards | 0.1.0 | MIT | `node_modules/@bark/rewards` |
+| `packages/rewards` | @bark/rewards | 0.1.0 | UNLICENSED | `node_modules/@bark/rewards` |
 | `packages/rpc` | @bark/rpc | 0.1.0 | UNLICENSED | `node_modules/@bark/rpc` |
 | `packages/runner` | @bark/runner | 0.1.0 | UNLICENSED | `node_modules/@bark/runner` |
 | `packages/search` | @bark/search | 0.1.0 | UNLICENSED | `node_modules/@bark/search` |
 | `packages/series` | @bark/series | 0.1.0 | UNLICENSED | `node_modules/@bark/series` |
 | `packages/server` | @bark/server | 0.1.0 | UNLICENSED | `node_modules/@bark/server` |
-| `packages/simulate` | @bark/simulate | 0.1.0 | MIT | `node_modules/@bark/simulate` |
+| `packages/simulate` | @bark/simulate | 0.1.0 | UNLICENSED | `node_modules/@bark/simulate` |
 | `packages/solana` | @bark/solana | 0.1.0 | UNLICENSED | `node_modules/@bark/solana` |
 | `packages/stream` | @bark/stream | 0.1.0 | UNLICENSED | `node_modules/@bark/stream` |
 | `packages/support` | @bark/support | 0.1.0 | UNLICENSED | `node_modules/@bark/support` |
 | `packages/telemetry` | @bark/telemetry | 0.1.0 | UNLICENSED | `node_modules/@bark/telemetry` |
 | `packages/tokenpage` | @bark/tokenpage | 0.1.0 | UNLICENSED | `node_modules/@bark/tokenpage` |
-| `packages/txbuilder` | @bark/txbuilder | 0.1.0 | MIT | `node_modules/@bark/txbuilder` |
+| `packages/txbuilder` | @bark/txbuilder | 0.1.0 | UNLICENSED | `node_modules/@bark/txbuilder` |
 | `packages/venues` | @bark/venues | 0.1.0 | UNLICENSED | `node_modules/@bark/venues` |
-| `packages/wallet` | @bark/wallet | 0.1.0 | MIT | `node_modules/@bark/wallet` |
+| `packages/wallet` | @bark/wallet | 0.1.0 | UNLICENSED | `node_modules/@bark/wallet` |
 | `packages/wallet-tracking` | @bark/wallet-tracking | 0.1.0 | UNLICENSED | `node_modules/@bark/wallet-tracking` |
 | `packages/webhooks` | @bark/webhooks | 0.1.0 | UNLICENSED | `node_modules/@bark/webhooks` |
-| `apps/web` | @bark/web | 0.1.0 | MIT | `node_modules/@bark/web` |
+| `apps/web` | @bark/web | 0.1.0 | UNLICENSED | `node_modules/@bark/web` |
 | `node_modules/@types/node` | @types/node | 22.20.5 | MIT | `node_modules/@types/node` |
 | `node_modules/@types/react` | @types/react | 19.2.14 | MIT | `node_modules/@types/react` |
 | `node_modules/@types/react-dom` | @types/react-dom | 19.2.3 | MIT | `node_modules/@types/react-dom` |
@@ -156,10 +154,25 @@ archive passes on its register entry alone.
 | Manifest/lock path | Package | Version | Licence |
 | --- | --- | --- | --- |
 | `docs/oracles/staged/package.json` | @bark/oracles | 0.1.0 | UNLICENSED |
+| `engineering/ae-pilot/package.json` | bark-isolated-ae-pilot | 0.0.1 | UNLICENSED |
+| `engineering/ae-pilot/node_modules/@openai/codex` | @openai/codex | 0.159.2 | Apache-2.0 |
+| `engineering/ae-pilot/node_modules/@openai/codex-darwin-arm64` | @openai/codex | 0.159.2-darwin-arm64 | Apache-2.0 |
+| `engineering/ae-pilot/node_modules/@openai/codex-darwin-x64` | @openai/codex | 0.159.2-darwin-x64 | Apache-2.0 |
+| `engineering/ae-pilot/node_modules/@openai/codex-linux-arm64` | @openai/codex | 0.159.2-linux-arm64 | Apache-2.0 |
+| `engineering/ae-pilot/node_modules/@openai/codex-linux-x64` | @openai/codex | 0.159.2-linux-x64 | Apache-2.0 |
+| `engineering/ae-pilot/node_modules/@openai/codex-sdk` | @openai/codex-sdk | 0.159.2 | Apache-2.0 |
+| `engineering/ae-pilot/node_modules/@openai/codex-win32-arm64` | @openai/codex | 0.159.2-win32-arm64 | Apache-2.0 |
+| `engineering/ae-pilot/node_modules/@openai/codex-win32-x64` | @openai/codex | 0.159.2-win32-x64 | Apache-2.0 |
+| `phase-a/package.json` | bark-phase-a-comparison | 0.0.1 | UNLICENSED |
+| `phase-a/node_modules/typescript` | typescript | 5.9.3 | Apache-2.0 |
 
 ### Python requirements
 
-No Python requirement files.
+| Requirements file | Package | Version | Licence | Licence source |
+| --- | --- | --- | --- | --- |
+| `requirements-bark-control-app.txt` | cryptography | 50.0.2 | Apache-2.0 | https://github.com/pyca/cryptography/blob/4dda5c7fe4ae71b8925f2551910a0ef959df9c7a/pyproject.toml |
+| `requirements-bark-control-app.txt` | cffi | 2.0.0 | MIT | https://github.com/python-cffi/cffi/blob/6366c01d84e9a78e7e85f12ebe9760ba5d19b6d3/pyproject.toml |
+| `requirements-bark-control-app.txt` | pycparser | 3.0 | BSD-3-Clause | https://github.com/eliben/pycparser/blob/77de509f0268f44ee587b5a4d9f0d680e269fcae/pyproject.toml |
 
 ### Licence texts and notices accounted outside the register
 
@@ -183,8 +196,53 @@ conda-lock) or a Python requirement file fails: those pin dependencies whose lic
 
 | Path | Licence | Source | Reason |
 | --- | --- | --- | --- |
+| `docs/bark/artifacts/2026-10-25/complete-plan.zip` | Bark first-party (all rights reserved) with third-party excerpts under their own licences | https://github.com/cffbarkman-oss/BLOOM/blob/0d9f7ac101ba3b3ef990f7e9950587114e6579c7/docs/bark/artifacts/2026-10-25/complete-plan.zip | Zip of Bark's 25 Oct 2026 production plan, inspected offline 11 Dec 2026: 668 members, Bark plan documents and JSON records. research/repositories/ holds file excerpts of 38 third-party repositories with their licence texts: MIT (22), Apache-2.0 (7), BSD-3-Clause (valkey), GPL-3.0 (Raydium SDK V2), AGPL-3.0 (dexterm, k6), Ms-PL (solana-trading-bot-v3); 4 have no licence file (dlmm-sdk, daosfun-source, pumpfun-source, pump-public-docs). No nested archive, no node_modules. |
+| `docs/bark/artifacts/2026-10-25/decision-history-supplement.zip` | Bark first-party (all rights reserved) with third-party excerpts under their own licences | https://github.com/cffbarkman-oss/BLOOM/blob/531557554966a3930994a5762107bfeeeb82c83b/docs/bark/artifacts/2026-10-25/decision-history-supplement.zip | Zip of Bark's decision history and earlier Bloom packs to 25 Oct 2026, inspected offline 11 Dec 2026: 1,095 members. raydium/ holds source snapshots with licence texts of raydium-amm, raydium-clmm and raydium-cp-swap (Apache-2.0) and the Raydium SDK V2 (GPL-3.0), plus raydium-cpi (no licence file) and their Cargo.toml and package.json manifests. No nested archive, no node_modules. |
+| `docs/bark/artifacts/2026-10-25/paused-mac-scaffold.zip` | All rights reserved (Bark first-party) | https://github.com/cffbarkman-oss/BLOOM/blob/531557554966a3930994a5762107bfeeeb82c83b/docs/bark/artifacts/2026-10-25/paused-mac-scaffold.zip | Zip of Bark's paused Bloom checkpoint-1 scaffold, inspected offline 11 Dec 2026: 238 members. working-tree/ (Bark's own apps and packages; a package-lock.json lists 599 npm packages as metadata only, no package code), UNCOMMITTED.patch and history.bundle (a git bundle of BLOOM's own history to 081590ca, 23 Oct 2026). No licence text in the members or in the bundle's head tree. |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/AE-PILOT-01.json` | Apache-2.0 | https://github.com/openai/codex/blob/970111f6cb62cc02fe36a82ea7d71b37a2889c97/LICENSE | Bark's own AE-PILOT-01 transport packet (owner-approved isolated pilot, 26 Oct 2026). Of its 26 embedded files, the openai/codex LICENSE, manifests and SDK sources (at 970111f6 and rust-v0.164.0) are Apache-2.0 third-party material; the rest is Bark first-party. Research record, not shipped. |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/sdk/typescript/package.json` | Apache-2.0 | https://github.com/openai/codex/blob/6aaac694803004a63c6f393d153c96d22521a6b9/sdk/typescript/package.json | Copy of @openai/codex-sdk's package.json at tag rust-v0.164.0 (commit 6aaac694; bytes match, read 11 Dec 2026); declares Apache-2.0. Research copy for the AE pilot, never installed; listed so it is not read as a nested npm root. |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/LICENSE` | Apache-2.0 | https://github.com/openai/codex/blob/970111f6cb62cc02fe36a82ea7d71b37a2889c97/LICENSE | openai/codex LICENSE at 970111f6 (sha256 matches the capture's metadata.json). Kept with the AE pilot's research copies of codex files. |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/package.json` | Apache-2.0 | https://github.com/openai/codex/blob/970111f6cb62cc02fe36a82ea7d71b37a2889c97/package.json | Copy of the openai/codex monorepo root package.json at 970111f6 (sha256 matches metadata.json). It has no version or licence field; the repository licence is Apache-2.0. Research copy, never installed; listed so it is not read as a nested npm root. |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/sdk/python/pyproject.toml` | Apache-2.0 | https://github.com/openai/codex/blob/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/python/pyproject.toml | Copy of the codex Python SDK pyproject.toml at 970111f6 (sha256 matches metadata.json); declares license = Apache-2.0 (line 11). Research copy, never installed. |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/sdk/typescript/package.json` | Apache-2.0 | https://github.com/openai/codex/blob/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/typescript/package.json | Copy of @openai/codex-sdk's package.json at 970111f6 (sha256 matches metadata.json); declares Apache-2.0 (line 17). Research copy, never installed; listed so it is not read as a nested npm root. |
+| `docs/bark/knowledge/licences/base-venues.md` | All rights reserved (Bark first-party) | https://github.com/cffbarkman-oss/BLOOM/blob/539520391e13d49e01e28cf3bb03902fb4f3d718/docs/bark/knowledge/licences/base-venues.md | Bark's own licence survey of Base venues (9 Dec 2026). Flagged because it quotes SPDX-License-Identifier lines (line 30) and names the Business Source License (line 138). It holds no third-party licence text. |
+| `docs/bark/legal/QUESTION-PACK-2026-12-09.md` | All rights reserved (Bark first-party) | https://github.com/cffbarkman-oss/BLOOM/blob/539520391e13d49e01e28cf3bb03902fb4f3d718/docs/bark/legal/QUESTION-PACK-2026-12-09.md | Bark's own legal question pack (9 Dec 2026). Flagged because it quotes one SPDX-License-Identifier line (line 343). It holds no third-party licence text. |
+| `docs/bark/recon-import/LEGAL-BRIEF.md` | All rights reserved (Bark first-party) | https://github.com/cffbarkman-oss/BLOOM/blob/539520391e13d49e01e28cf3bb03902fb4f3d718/docs/bark/recon-import/LEGAL-BRIEF.md | Bark's own legal brief for the recon import (9 Dec 2026). Flagged because it quotes the MIT permission sentence. It holds no third-party licence text. |
+| `docs/bark/recon-import/NOTICE-DRAFT.md` | All rights reserved (Bark first-party) | https://github.com/cffbarkman-oss/BLOOM/blob/539520391e13d49e01e28cf3bb03902fb4f3d718/docs/bark/recon-import/NOTICE-DRAFT.md | Bark's own draft NOTICE for a later release (not in force). Flagged because it quotes Meteora's Required Notice line (line 95). It holds no third-party licence text. |
+| `docs/bark/workflow-v2/benchmarks/FAIR-RUN-20261101/complete-fixture.tar.gz` | All rights reserved (Bark first-party) | https://github.com/cffbarkman-oss/BLOOM/blob/a59661231190f5da043d5e3364549e6db0fd066b/docs/bark/workflow-v2/benchmarks/FAIR-RUN-20261101/complete-fixture.tar.gz | Gzip tar of a Bark workflow-v2 benchmark fixture, inspected offline 11 Dec 2026: 3 members (SPEC.md, fixture.py, tests.py), a synthetic migration-qualification task written for Bark. No licence text, no third-party material, no nested archive. |
+| `docs/bark/workflow-v2/benchmarks/codex-handoff/files.tar.gz` | All rights reserved (Bark first-party) | https://github.com/cffbarkman-oss/BLOOM/blob/e007e07f331ca27e14aee02917aea0f6b0bf1184/docs/bark/workflow-v2/benchmarks/codex-handoff/files.tar.gz | Gzip tar of a Bark workflow-v2 benchmark fixture, inspected offline 11 Dec 2026: 3 members (SPEC.md, fixture.py, tests.py), a synthetic migration-qualification task written for Bark. No licence text, no third-party material, no nested archive. |
+| `docs/bark/workflow-v2/benchmarks/harness-handoff/files.tar.gz` | All rights reserved (Bark first-party) | https://github.com/cffbarkman-oss/BLOOM/blob/e007e07f331ca27e14aee02917aea0f6b0bf1184/docs/bark/workflow-v2/benchmarks/harness-handoff/files.tar.gz | Gzip tar of a Bark workflow-v2 benchmark fixture, inspected offline 11 Dec 2026: 3 members (SPEC.md, fixture.py, tests.py), a synthetic migration-qualification task written for Bark. No licence text, no third-party material, no nested archive. |
+| `docs/bark/workstreams/2026-10-26-ps10/reuse/dockview-c26490bf/source/LICENCE.md.txt` | MIT | https://github.com/dockview/dockview/blob/c26490bfb23e059ba00b19b7a85cf3caf5824fd9/LICENCE.md | dockview monorepo LICENCE.md at c26490bf (git blob and bytes match, read 11 Dec 2026): MIT for dockview-core and the other open packages; dockview-enterprise is proprietary and no part of it is retained. Reuse study evidence (ps10), not shipped. |
+| `docs/bark/workstreams/2026-10-26-ps10/reuse/dockview-c26490bf/source/packages/dockview-core/LICENCE.md.txt` | MIT | https://github.com/dockview/dockview/blob/c26490bfb23e059ba00b19b7a85cf3caf5824fd9/packages/dockview-core/LICENCE.md | dockview-core LICENCE.md at c26490bf (bytes match, read 11 Dec 2026). Reuse study evidence (ps10), not shipped. |
+| `docs/bark/workstreams/2026-10-26-ps10/reuse/dockview-c26490bf/source/packages/dockview-core/package.json.txt` | MIT | https://github.com/dockview/dockview/blob/c26490bfb23e059ba00b19b7a85cf3caf5824fd9/packages/dockview-core/package.json | Copy of dockview-core's package.json at c26490bf (bytes match, read 11 Dec 2026); declares MIT (line 44). Reuse study evidence, never installed. |
+| `docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062/source/LICENSE.txt` | MIT | https://github.com/lalalune/pumpfun-source/blob/507ac0627ec477eb9c822d3e3068c84f2945e571/LICENSE | MIT licence of lalalune/pumpfun-source at 507ac062, a reverse-engineered reconstruction of pump.fun programs (not official source); the grant is the reconstructor's. Upstream unavailable (HTTP 404 on 11 Dec 2026); bytes match FETCH-RECEIPT.json; Wayback 2026-11-01 shows MIT. Legal question 8 (B9). |
+| `engineering/ae-pilot/LICENSE.codex-sdk` | Apache-2.0 | https://registry.npmjs.org/@openai/codex-sdk/-/codex-sdk-0.159.2.tgz | Apache-2.0 text shipped as package/LICENSE in the @openai/codex-sdk 0.159.2 npm tarball (sha256 matches, read 11 Dec 2026), kept beside the isolated AE pilot adapter (THIRD-PARTY.md). |
 | `packages/frontier-solana/LICENSE.raydium-docs-v1` | MIT | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/LICENSE | Licence notice kept next to the frontier decoder whose instruction layouts come from the raydium-docs-v1 IDLs (packages/frontier-solana/src/instruction-data.ts); the IDL files themselves are vendored with a NOTICE record under packages/venues/idl. Same text as packages/venues/idl/LICENSE.raydium-docs-v1. |
+| `phase-a/evaluation/a02/LIGHTWEIGHT-CHARTS-LICENSE.txt` | Apache-2.0 | https://registry.npmjs.org/lightweight-charts/-/lightweight-charts-5.2.1.tgz | TradingView Lightweight Charts 5.2.1 LICENSE (package/LICENSE in the npm tarball; sha256 matches, read 11 Dec 2026). Kept for the a02 chart evaluation, which used a locally admitted build; not redistributed. |
+| `phase-a/evaluation/a02/LIGHTWEIGHT-CHARTS-NOTICE.txt` | Apache-2.0 | https://github.com/tradingview/lightweight-charts/blob/b2ce010e4ad59f6556c9ed60e2b2b30feccdd2d1/NOTICE | TradingView Lightweight Charts NOTICE at b2ce010e, the gitHead of npm release 5.2.1 (bytes match, read 11 Dec 2026). Apache-2.0 attribution kept with the a02 chart evaluation. |
+| `phase-a/evaluation/a02/quarantine/ErTasselli__OpenTerminal/LICENSE.txt` | MIT | https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/LICENSE | OpenTerminal LICENSE at aed097c6 (bytes match, read 11 Dec 2026). Quarantined source-feasibility capsule for the a02 evaluation; upstream code never executed or installed. |
+| `phase-a/evaluation/a02/quarantine/blixvip__blixtrade/LICENSE.txt` | MIT | https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/LICENSE | blixtrade LICENSE at f37ddcc8; sha256 matches SOURCE-CAPSULE.json. Upstream unavailable (HTTP 404 on 11 Dec 2026). Quarantined source-feasibility capsule for the a02 evaluation; upstream code never executed or installed. |
+| `phase-a/evaluation/coordinator/routing/HISTORICAL-DISPATCH-NOTICE.md` | All rights reserved (Bark first-party) | https://github.com/cffbarkman-oss/BLOOM/blob/539520391e13d49e01e28cf3bb03902fb4f3d718/phase-a/evaluation/coordinator/routing/HISTORICAL-DISPATCH-NOTICE.md | Bark's own 25 Oct 2026 note on historical dispatch evidence. Flagged only because its file name contains NOTICE; no licence content. |
+| `phase-a/launchpad/holder-comparison/source-excerpts/cp-amm-sdk/LICENSE/1-21.txt` | MIT | https://github.com/MeteoraAg/cp-amm-sdk/blob/7ba4162ed925c609b6737010ecd73835edf7b2cd/LICENSE | Meteora cp-amm-sdk LICENSE at 7ba4162e, lines 1-21 (bytes match, read 11 Dec 2026). Holder-comparison research excerpt, not shipped. |
+| `phase-a/launchpad/holder-comparison/source-excerpts/damm-v2/license.md/1-54.txt` | Meteora Noncommercial Licence | https://github.com/MeteoraAg/damm-v2/blob/5398b5c7c534de014091132da37c6478cce671a8/license.md | Meteora DAMM v2 license.md at 5398b5c7, lines 1-54 (bytes match, read 11 Dec 2026): a custom noncommercial licence with no SPDX id. Holder-comparison research excerpt, not shipped; Meteora copies stay held for legal (6 Dec #6). |
+| `phase-a/launchpad/holder-comparison/source-excerpts/squads/LICENSE/1-661.txt` | AGPL-3.0 | https://github.com/Squads-Protocol/v4/blob/af94153ff77a28b6effe46b9c94baaa93742b48c/LICENSE | Squads v4 LICENSE at af94153f, GNU AGPL v3 full text (bytes match, read 11 Dec 2026; GitHub reports AGPL-3.0). Holder-comparison research excerpt, not shipped. |
+| `phase-a/launchpad/overnight/chart-study/notices/LICENSE.txt` | Apache-2.0 | https://registry.npmjs.org/lightweight-charts/-/lightweight-charts-5.2.1.tgz | Lightweight Charts 5.2.1 LICENSE (package/LICENSE in the npm tarball; sha256 matches, read 11 Dec 2026). Notice kept beside the chart-study harness (REUSE-RECEIPT.json); the bundle itself is not redistributed. |
+| `phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt` | Apache-2.0 | https://github.com/tradingview/lightweight-charts/blob/b2ce010e4ad59f6556c9ed60e2b2b30feccdd2d1/NOTICE | Lightweight Charts NOTICE at b2ce010e, the gitHead of npm release 5.2.1 (bytes match, read 11 Dec 2026). Attribution kept beside the chart-study harness (REUSE-RECEIPT.json). |
+| `phase-a/launchpad/overnight/chart-study/notices/UPSTREAM-README.md` | Apache-2.0 | https://registry.npmjs.org/lightweight-charts/-/lightweight-charts-5.2.1.tgz | Lightweight Charts 5.2.1 README (package/README.md in the npm tarball; sha256 matches, read 11 Dec 2026). Flagged because it carries the Apache-2.0 licence header. Kept beside the chart-study harness. |
+| `phase-a/launchpad/qualification/source-excerpts/license.md/1-54.txt` | Meteora Non-commercial Licence | https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/license.md | Meteora dynamic-bonding-curve license.md at 91e696ee, lines 1-54 (bytes match, read 11 Dec 2026): a custom non-commercial licence with no SPDX id. Qualification research excerpt, not shipped; the DBC copy stays held for legal (6 Dec #6). |
+| `phase-a/launchpad/research/SDK-NPM-METADATA.json` | GPL-3.0 | https://registry.npmjs.org/@raydium-io/raydium-sdk-v2/0.2.74-alpha | npm registry metadata of Raydium's SDK V2 package, version 0.2.74-alpha (equal to the registry document, read 11 Dec 2026). Flagged because its licenseText field carries the GPL-3.0 text. Research record; the package is not installed. |
+| `phase-a/launchpad/research/public-docs/raydium-upgrade-notice.txt` | No licence granted upstream | https://github.com/raydium-io/raydium-docs/blob/09d705ffc044430a6d6aa888f096f176df7077af/public/launchpad_creator_fee_upgrade/raydium_launchpad_creator_fee_upgrade.md | Raydium LaunchLab creator-fee upgrade notice from raydium-io/raydium-docs at 09d705ff (bytes match, read 11 Dec 2026). The repository has no LICENSE and GitHub's licence field is null (read 11 Dec 2026). Research evidence, not shipped; legal question 9 (B9). |
+| `phase-a/launchpad/research/sources/MeteoraAg__dynamic-bonding-curve/license.md.txt` | Meteora Non-commercial Licence | https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/license.md | Meteora dynamic-bonding-curve license.md at 91e696ee (sha256 matches SOURCE-MANIFEST.json and upstream, read 11 Dec 2026): a custom non-commercial licence with no SPDX id. Research excerpt, not shipped; held for legal (6 Dec #6). |
+| `phase-a/launchpad/research/sources/raydium-io__raydium-cp-swap/LICENSE.txt` | Apache-2.0 | https://github.com/raydium-io/raydium-cp-swap/blob/f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5/LICENSE | raydium-cp-swap LICENSE at f4b9b263 (sha256 matches SOURCE-MANIFEST.json and upstream, read 11 Dec 2026). Research excerpt, not shipped. |
+| `phase-a/launchpad/research/sources/raydium-io__raydium-sdk-V2-demo/package.json.txt` | GPL-3.0 | https://github.com/raydium-io/raydium-sdk-V2-demo/blob/003d9045830033e5ef4178d6db129d83f93e1c7f/package.json | Copy of the Raydium SDK V2 demo's package.json at 003d9045 (bytes match, read 11 Dec 2026). It declares GPL-3.0 (line 5); the repository has no LICENSE file and GitHub's licence field is null, so GPL-3.0 is declared only. Research excerpt, never installed. |
+| `phase-a/launchpad/research/sources/raydium-io__raydium-sdk-V2/LICENSE.txt` | GPL-3.0 | https://github.com/raydium-io/raydium-sdk-V2/blob/e2e8bcd865189c994682a9477ec8eaf1e2da8aaf/LICENSE | Raydium SDK V2 LICENSE at e2e8bcd8, GNU GPL v3 full text (sha256 matches SOURCE-MANIFEST.json and upstream, read 11 Dec 2026). Research excerpt, not shipped. |
+| `phase-a/launchpad/research/sources/raydium-io__raydium-sdk-V2/package.json.txt` | GPL-3.0 | https://github.com/raydium-io/raydium-sdk-V2/blob/e2e8bcd865189c994682a9477ec8eaf1e2da8aaf/package.json | Copy of the Raydium SDK V2 package.json at e2e8bcd8 (bytes match, read 11 Dec 2026); declares GPL-3.0 (line 5). Research excerpt, never installed. |
 
 Bare package manifests (package.json, pyproject.toml and similar copies) inside retained entries are not inspected as dependencies:
 
-None.
+| Manifest | Retained entry |
+| --- | --- |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/sdk/typescript/package.json` | `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/sdk/typescript/package.json` |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/package.json` | `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/package.json` |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/sdk/python/pyproject.toml` | `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/sdk/python/pyproject.toml` |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/sdk/typescript/package.json` | `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/sdk/typescript/package.json` |

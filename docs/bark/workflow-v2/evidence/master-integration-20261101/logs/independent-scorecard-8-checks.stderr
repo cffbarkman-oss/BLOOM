@@ -1,0 +1,13 @@
+test_1296_task_AND_sample_permutations_preserve_measure_and_multiplicity (__main__.IndependentChecks.test_1296_task_AND_sample_permutations_preserve_measure_and_multiplicity) ... ok
+test_base_validation_equivalence_representative_invalid_exports (__main__.IndependentChecks.test_base_validation_equivalence_representative_invalid_exports) ... ok
+test_inert_payload_all_presented_fields_and_no_forged_sections (__main__.IndependentChecks.test_inert_payload_all_presented_fields_and_no_forged_sections) ... ok
+test_missing_and_sourced_zero_cost_usage_remain_distinct (__main__.IndependentChecks.test_missing_and_sourced_zero_cost_usage_remain_distinct) ... ok
+test_no_io_or_network_calls_during_report (__main__.IndependentChecks.test_no_io_or_network_calls_during_report) ... ok
+test_original_F001_reproduces_only_in_revision2 (__main__.IndependentChecks.test_original_F001_reproduces_only_in_revision2) ... ok
+test_structured_sources_are_canonical_inert_and_not_deduplicated (__main__.IndependentChecks.test_structured_sources_are_canonical_inert_and_not_deduplicated) ... ok
+test_timing_queue_review_arithmetic_unchanged (__main__.IndependentChecks.test_timing_queue_review_arithmetic_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.384s
+
+OK

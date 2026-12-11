@@ -1,0 +1,788 @@
+[
+  {
+    "name": "focused-14",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_bark_scorecard.py"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:03.105255+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/focused-14.stdout",
+    "stderr": "logs/focused-14.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "4f56b7268db484641a7c1f45528cd8f4c55ee53b6e7c867da45fbc20aaa06889",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "independent-8",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/independent_checks.py"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:03.901369+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/independent-8.stdout",
+    "stderr": "logs/independent-8.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "1d6ed186ea6ca390c3ec28b4a646fc5e85fe3eea4777f56cb5e3d7f086f50106",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-valid-base-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/base/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/valid.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:04.767291+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-valid-base-default.stdout",
+    "stderr": "logs/cli-valid-base-default.stderr",
+    "stdout_sha256": "edaa67e8eb2e58d63fe87d229361e4ecd4e80780f3de1679618b18f61e4fead8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-valid-revision2-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/valid.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:04.875471+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-valid-revision2-default.stdout",
+    "stderr": "logs/cli-valid-revision2-default.stderr",
+    "stdout_sha256": "edaa67e8eb2e58d63fe87d229361e4ecd4e80780f3de1679618b18f61e4fead8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-valid-revision2-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/valid.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:04.978492+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-valid-revision2-json.stdout",
+    "stderr": "logs/cli-valid-revision2-json.stderr",
+    "stdout_sha256": "edaa67e8eb2e58d63fe87d229361e4ecd4e80780f3de1679618b18f61e4fead8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-valid-revision2-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/valid.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:05.082505+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-valid-revision2-markdown.stdout",
+    "stderr": "logs/cli-valid-revision2-markdown.stderr",
+    "stdout_sha256": "39cf1836a6843c346f01cd153dfa1af2e0d3eb3139fa94526874bdd5ce23556f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-valid-reconstructed-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/valid.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:05.184656+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-valid-reconstructed-default.stdout",
+    "stderr": "logs/cli-valid-reconstructed-default.stderr",
+    "stdout_sha256": "edaa67e8eb2e58d63fe87d229361e4ecd4e80780f3de1679618b18f61e4fead8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-valid-reconstructed-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/valid.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:05.289387+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-valid-reconstructed-json.stdout",
+    "stderr": "logs/cli-valid-reconstructed-json.stderr",
+    "stdout_sha256": "edaa67e8eb2e58d63fe87d229361e4ecd4e80780f3de1679618b18f61e4fead8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-valid-reconstructed-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/valid.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:05.390566+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-valid-reconstructed-markdown.stdout",
+    "stderr": "logs/cli-valid-reconstructed-markdown.stderr",
+    "stdout_sha256": "39cf1836a6843c346f01cd153dfa1af2e0d3eb3139fa94526874bdd5ce23556f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-missing-cost-base-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/base/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/missing-cost.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:05.496275+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-missing-cost-base-default.stdout",
+    "stderr": "logs/cli-missing-cost-base-default.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "57a311cc6a0d4b75d94dd523d3cb8898cd81406b4d5b84ac1160ab52496c347e",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-missing-cost-revision2-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/missing-cost.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:05.599321+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-missing-cost-revision2-default.stdout",
+    "stderr": "logs/cli-missing-cost-revision2-default.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "bab424041c636d8e247ff819a001afd2ec712946117d6ef43b654399a95fb4e4",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-missing-cost-revision2-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/missing-cost.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:05.700732+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-missing-cost-revision2-json.stdout",
+    "stderr": "logs/cli-missing-cost-revision2-json.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "bab424041c636d8e247ff819a001afd2ec712946117d6ef43b654399a95fb4e4",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-missing-cost-revision2-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/missing-cost.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:05.803957+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-missing-cost-revision2-markdown.stdout",
+    "stderr": "logs/cli-missing-cost-revision2-markdown.stderr",
+    "stdout_sha256": "b36c9c49067bb2cf0c8af50ae5382a7ad456d240e04a2d1abddb0815addd49bf",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-missing-cost-reconstructed-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/missing-cost.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:05.905333+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-missing-cost-reconstructed-default.stdout",
+    "stderr": "logs/cli-missing-cost-reconstructed-default.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "10050f5e0a5528748fbdc0d4f9d3435fe2a502afc47b0d73cbc9bc19751fcb68",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-missing-cost-reconstructed-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/missing-cost.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:06.007094+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-missing-cost-reconstructed-json.stdout",
+    "stderr": "logs/cli-missing-cost-reconstructed-json.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "10050f5e0a5528748fbdc0d4f9d3435fe2a502afc47b0d73cbc9bc19751fcb68",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-missing-cost-reconstructed-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/missing-cost.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:06.109649+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-missing-cost-reconstructed-markdown.stdout",
+    "stderr": "logs/cli-missing-cost-reconstructed-markdown.stderr",
+    "stdout_sha256": "b36c9c49067bb2cf0c8af50ae5382a7ad456d240e04a2d1abddb0815addd49bf",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-empty-base-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/base/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/empty.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:06.212697+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-empty-base-default.stdout",
+    "stderr": "logs/cli-empty-base-default.stderr",
+    "stdout_sha256": "600923f414351ca39ab5c9f0f1494c46b063d5cd079436a3dac2c0dd26e140b9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-empty-revision2-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/empty.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:06.313071+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-empty-revision2-default.stdout",
+    "stderr": "logs/cli-empty-revision2-default.stderr",
+    "stdout_sha256": "600923f414351ca39ab5c9f0f1494c46b063d5cd079436a3dac2c0dd26e140b9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-empty-revision2-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/empty.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:06.414922+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-empty-revision2-json.stdout",
+    "stderr": "logs/cli-empty-revision2-json.stderr",
+    "stdout_sha256": "600923f414351ca39ab5c9f0f1494c46b063d5cd079436a3dac2c0dd26e140b9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-empty-revision2-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/empty.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:06.516078+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-empty-revision2-markdown.stdout",
+    "stderr": "logs/cli-empty-revision2-markdown.stderr",
+    "stdout_sha256": "91979f778a8dc5fb92ce536548d2b36c74053d48f01bf675dfe11b7698457bec",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-empty-reconstructed-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/empty.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:06.617146+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-empty-reconstructed-default.stdout",
+    "stderr": "logs/cli-empty-reconstructed-default.stderr",
+    "stdout_sha256": "600923f414351ca39ab5c9f0f1494c46b063d5cd079436a3dac2c0dd26e140b9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-empty-reconstructed-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/empty.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:06.719415+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-empty-reconstructed-json.stdout",
+    "stderr": "logs/cli-empty-reconstructed-json.stderr",
+    "stdout_sha256": "600923f414351ca39ab5c9f0f1494c46b063d5cd079436a3dac2c0dd26e140b9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-empty-reconstructed-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/empty.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:06.820830+00:00",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-empty-reconstructed-markdown.stdout",
+    "stderr": "logs/cli-empty-reconstructed-markdown.stderr",
+    "stdout_sha256": "91979f778a8dc5fb92ce536548d2b36c74053d48f01bf675dfe11b7698457bec",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-invalid-list-price-base-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/base/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/invalid-list-price.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:06.923060+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-invalid-list-price-base-default.stdout",
+    "stderr": "logs/cli-invalid-list-price-base-default.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "baa5e34c7a5f9c29fc3fc33d45807a7e97ac94b83eea6f6437c6320705775fcf",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-invalid-list-price-revision2-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/invalid-list-price.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:07.023240+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-invalid-list-price-revision2-default.stdout",
+    "stderr": "logs/cli-invalid-list-price-revision2-default.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "07756a5f85e0e22430972185bcdfcd2772fc742338c5263ed6de60f67e7bb02c",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-invalid-list-price-revision2-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/invalid-list-price.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:07.124068+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-invalid-list-price-revision2-json.stdout",
+    "stderr": "logs/cli-invalid-list-price-revision2-json.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "07756a5f85e0e22430972185bcdfcd2772fc742338c5263ed6de60f67e7bb02c",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-invalid-list-price-revision2-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/revision2/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/invalid-list-price.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:07.224922+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-invalid-list-price-revision2-markdown.stdout",
+    "stderr": "logs/cli-invalid-list-price-revision2-markdown.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "65f80913256d2f6686979e1edd2098b85dd0395eee803a47c36b703f8fb8a821",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-invalid-list-price-reconstructed-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/invalid-list-price.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:07.327097+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-invalid-list-price-reconstructed-default.stdout",
+    "stderr": "logs/cli-invalid-list-price-reconstructed-default.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "20f311d491c0f65ffbd96e0c631c658a118b4bb56b6faf02710e445542f1066f",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-invalid-list-price-reconstructed-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/invalid-list-price.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:07.428435+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-invalid-list-price-reconstructed-json.stdout",
+    "stderr": "logs/cli-invalid-list-price-reconstructed-json.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "20f311d491c0f65ffbd96e0c631c658a118b4bb56b6faf02710e445542f1066f",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  },
+  {
+    "name": "cli-invalid-list-price-reconstructed-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/invalid-list-price.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/reconstructed",
+    "started_utc": "2026-11-01T20:18:07.531129+00:00",
+    "exit_code": 1,
+    "expected_exit": 1,
+    "expected_exit_matches": true,
+    "stdout": "logs/cli-invalid-list-price-reconstructed-markdown.stdout",
+    "stderr": "logs/cli-invalid-list-price-reconstructed-markdown.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "5ce4066f0d33aa7552ccc9ecadd37b04220a5a0e749295e78f56010c8b0c97a3",
+    "profile": "Existing restricted native CONTROL profile; no escalation or unrestricted execution",
+    "environment_overrides": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp",
+      "TEMP": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tmp"
+    }
+  }
+]

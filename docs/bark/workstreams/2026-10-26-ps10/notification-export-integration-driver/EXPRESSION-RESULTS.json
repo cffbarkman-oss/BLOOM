@@ -1,0 +1,58 @@
+{
+  "status": "PASS_I10_GENERATED_ENTRY_AND_EXPORT_CONTROL_EXPRESSIONS",
+  "driverSha256": "61f697d9e5da02e693ee87c6f66fb71452ed45194684c0bb4767bbda9166280a",
+  "generatedExpressions": [
+    {
+      "kind": "wait",
+      "expression": "window.workspaceIndexProbe?.ready"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "document.querySelector(\"[data-study=\\\"notifications\\\"]\")?.href??null"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "(()=>{const e=document.querySelector(\"[data-study=\\\"notifications\\\"]\");if(!e||e.disabled||!e.getClientRects().length)throw Error('VISIBLE_ENABLED_I10_CONTROL_REQUIRED');e.scrollIntoView({block:'center'});e.focus();})()"
+    },
+    {
+      "kind": "wait",
+      "expression": "window.notificationStudy?.ready&&window.notificationExportProbe"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "notificationStudy.whenSettled()"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "location.href"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "notificationStudy.snapshot().actorId"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "notificationExportProbe.snapshot()"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "(()=>{const e=document.querySelector(\"#notification-export-preview\");if(!e||e.disabled||!e.getClientRects().length)throw Error('VISIBLE_ENABLED_I10_CONTROL_REQUIRED');e.scrollIntoView({block:'center'});e.focus();})()"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "(()=>{const e=document.querySelector(\"#notification-export-review\");if(!e||e.disabled||!e.getClientRects().length)throw Error('VISIBLE_ENABLED_I10_CHECKBOX_REQUIRED');e.scrollIntoView({block:'center'});e.focus();})()"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "(()=>{const e=document.querySelector(\"#notification-export-download\");if(!e||e.disabled||!e.getClientRects().length)throw Error('VISIBLE_ENABLED_I10_CONTROL_REQUIRED');e.scrollIntoView({block:'center'});e.focus();})()"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "notificationExportProbe.whenSettled()"
+    }
+  ],
+  "invalidNestedQuoteRejected": true,
+  "browserRun": false,
+  "runtimeEdit": false,
+  "limits": "Mocked transport; browser strings parsed but DOM not executed. Full driver parses each generated evaluate/wait expression before actual transport; source proof does not certify selector availability or runtime behavior."
+}

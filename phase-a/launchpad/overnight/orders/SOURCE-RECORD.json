@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-26",
+  "base_commit": "52fb47d5b066d58b571c9abcfe24fa18e6e0d917",
+  "approach": "C/D: reuse admitted amount, validation, immutable JSON/hash primitives; original bounded pure orchestration only",
+  "sources": [
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/DOMAIN-CONTRACTS.md",
+      "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec",
+      "relevant_lines": [
+        21,
+        25,
+        29
+      ]
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/02-WALLETS-AND-EXECUTION.md",
+      "sha256": "253a675b776b76bcb63e490a9b6958b4b5c8ea240652456b9970fabd3785c998",
+      "relevant_lines": [
+        45,
+        47,
+        49
+      ]
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d",
+      "relevant_lines": null
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+      "relevant_lines": null
+    }
+  ],
+  "runtime": "Node built-ins and previously admitted core; no new dependency",
+  "tests": "29 node:test cases including 100 varied-quantity conservation sequences, cross-group parent-exposure and detached-view regressions",
+  "independent_review": "pending",
+  "production_qualification": false,
+  "no_new_fees_permissions_or_customer_order_cap": true
+}

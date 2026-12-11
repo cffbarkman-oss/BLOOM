@@ -1,0 +1,37 @@
+{
+  "scope": "Bounded review of the 53 recorded runtime files and direct imports/served assets only",
+  "runtimeCommit": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+  "missingBefore": [
+    {
+      "path": "phase-a/src/kernel.ts",
+      "via": "phase-a/launchpad/local/primitives.mjs",
+      "kind": "static runtime import",
+      "furtherProjectImports": [],
+      "actualSha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+      "pinnedSha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+    },
+    {
+      "path": "phase-a/workspace-study/src/orchard.svg",
+      "via": [
+        "phase-a/launchpad/overnight/interface/server.mjs",
+        "phase-a/launchpad/overnight/creator-studio/server.mjs",
+        "phase-a/launchpad/overnight/order-study/server.mjs"
+      ],
+      "kind": "explicit locally served asset",
+      "actualSha256": "c241d22d70efea029fce540c1398f1914a016364135ca26439042b6eb08803e5",
+      "pinnedSha256": "c241d22d70efea029fce540c1398f1914a016364135ca26439042b6eb08803e5"
+    }
+  ],
+  "alreadyCoveredHttpAliases": [
+    {
+      "virtualPath": "/appearance.mjs",
+      "actualPath": "phase-a/launchpad/overnight/creator-studio/appearance.mjs"
+    },
+    {
+      "virtualPath": "/import-contract.mjs",
+      "actualPath": "phase-a/launchpad/overnight/creator-studio/import-contract.mjs"
+    }
+  ],
+  "noNewGeneralScanner": true,
+  "productFilesChanged": false
+}

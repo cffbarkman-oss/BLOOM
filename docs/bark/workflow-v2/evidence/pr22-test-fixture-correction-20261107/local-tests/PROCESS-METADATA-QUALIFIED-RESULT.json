@@ -1,0 +1,26 @@
+{
+  "utc": "2026-11-07T13:12:02.287069+00:00",
+  "argv": [
+    "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_bark_environments.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "counts": [
+    52
+  ],
+  "log_sha256": "14ab3b95eb2fd1c3ac120225ee29851c735de9d7b49a1eb3318cff64d40f133b",
+  "original_restricted_run_preserved": true,
+  "purpose": "Unchanged52unit tests require ps metadata for owned synthetic non-AI process group",
+  "no_guard_skipped_or_disabled": true,
+  "credential_environment_forwarded": false,
+  "native_model_or_provider_invoked": false,
+  "V2_active": false
+}

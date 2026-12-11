@@ -1,0 +1,53 @@
+{
+  "task": "N24",
+  "base": "6e519ec2f95236e3fac30f1b4752212e4908b319",
+  "scope": "Explicit-directory validated appearance persistence only, distinct curve/direct slots; default stateless preview unchanged",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "62a3bd80bdfa89fa127d376f429489eb13b1aa7785f4faf4319509f7b0d35341"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "f59dfed795c12ddc6ebc805f6434da0a8e567c2cdc721d41f1c5b17962a22a13"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "ca78cb117cd2f2150fa18c044c5e67d836c2d07b97e1fafc4fc5b43447d60d2a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "a3427e7838f0b124fbe8abd04f21f5f8c997f424b1a34764a1bc544841b76628"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "fbb39168beba9bfaf81bb4c69b31ceceedd9a1ede96ec2a88f0c5355f1bdd88e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/style.css",
+      "sha256": "c021b18749d018b84d28f5443f8ec3dc520e3b38b08b2f8d233579ed90af31bf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/REUSE-RECORD.json",
+      "sha256": "2ce081db94ee82554312fa6f94b714869e8264093ea8cb348d8ee854277b3fd7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+      "sha256": "bc14638141ede270bbe250e8b94c8940904b9726a8a7e88db927997646b71ecb"
+    }
+  ],
+  "runtimeHeldUnchanged": [
+    "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+    "phase-a/launchpad/overnight/creator-studio/model.mjs"
+  ],
+  "historicalReceipts": "N11/N18 hashes preserved; earlier server/app/style pattern reads resolve original Git base rather than rewriting source receipts",
+  "exclusions": "No economics, permissions, launch plans, secret fields, publication, database, new package, caller-owned launcher or actual financial history."
+}

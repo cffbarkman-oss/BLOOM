@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "refs": 199,
+  "symbolic_refs": 0,
+  "orphans_verified": 13,
+  "shallow_boundaries": 1,
+  "original_required_commits": 1275,
+  "five_target_commits_manifested": {
+    "092d7130b4d7f85bff19539df7b6d1f0046e173e": true,
+    "19bb626ba93c972a4a5ebcdf982c423b0feec778": true,
+    "716b1945732b48d275b8f4b4d82d619e81dd61c2": true,
+    "f124407bd1107c58ee6906f845696759caa0aa5b": true,
+    "f146e762b055060d67b863a062251b2facd32ad5": true
+  },
+  "git_replacement_refs": [],
+  "tasks_started": false
+}

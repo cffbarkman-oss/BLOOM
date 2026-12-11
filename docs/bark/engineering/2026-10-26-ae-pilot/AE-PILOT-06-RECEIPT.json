@@ -1,0 +1,38 @@
+{
+  "packet": "AE-PILOT-06",
+  "received_utc": "2026-10-26T19:53:57.991753+00:00",
+  "source_channel": "Owner-authorized PROMPTS delegation; full text supplied in current WORKING conversation",
+  "source_path": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-06.txt",
+  "sha256": "31ae13d71e90a0ce0e327c3dbd79d30b815d2ba8fa3c853ed100043c05779e63",
+  "bytes": 2481,
+  "byte_convention": "UTF-8 received body preserved with final LF; no independent upstream manifest/hash supplied",
+  "received": true,
+  "durable": "Version-controlled in accompanying commit",
+  "incorporated": true,
+  "owner_network_approval": true,
+  "host_configuration_applied": false,
+  "supersedes": "Pending owner approval for trusted CLI chatgpt.com:443 HTTPS/WSS only",
+  "preserved": "Worker tools network disabled; same existing account/model/resources and all financial, spend, global settings, deployment and merge boundaries",
+  "canonical_task_ids": [
+    "AE01",
+    "AE02",
+    "AE03",
+    "AE04",
+    "AE05",
+    "AE-T01",
+    "AE-T02"
+  ],
+  "does_not_activate": [
+    "AE06",
+    "AE07",
+    "permanent adoption"
+  ],
+  "configuration_evidence": "NETWORK-READINESS-AE06.json",
+  "blocker": "Enforced restricted revision269 lacks chatgpt.com; no supported configuration-apply control exposed to this session",
+  "action": "Owner/admin adds exactly chatgpt.com:443 HTTPS/WSS to this managed environment through supported settings, preserving existing policy. Root rechecks enforced observation before one corrected admitted attempt.",
+  "no_model_retry": true,
+  "no_proxy_bypass": true,
+  "no_global_or_local_policy_edit": true,
+  "independent_controller_correction_candidate": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
+  "controller_correction_review": "PENDING; separate prerequisite before any dispatch"
+}

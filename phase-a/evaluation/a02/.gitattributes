@@ -1,0 +1,2 @@
+# Exact upstream text snapshot retains its original final blank line.
+quarantine/blixvip__blixtrade/web/src/pages/coin/QuickTrade.tsx.txt whitespace=-blank-at-eof

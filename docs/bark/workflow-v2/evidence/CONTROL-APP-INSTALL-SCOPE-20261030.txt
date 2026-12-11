@@ -1,0 +1,61 @@
+Browser tab: 13, Title: "Installing Bark CONTROL cffbarkman-oss", URL: "https://github.com/apps/bark-control-cffbarkman-oss/installations/new/permissions?target_id=312189392&target_type=User".
+1 AXWebArea Installing Bark CONTROL cffbarkman-oss, URL: github.com/apps/bark-control-cffbarkman-oss/installations/new/permissions?target_id=312189392&target_type=User
+	2 container
+		3 link Description: Skip to content, Value: github.com/apps/bark-control-cffbarkman-oss/installations/new/permissions?target_id=312189392&target_type=User#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 button Open quick search dialog, type / to search
+			8 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			9 pop up button Open user navigation menu
+				10 image User avatar
+	11 container
+		12 heading Install Bark CONTROL cffbarkman-oss, Value: 2
+			13 text Install 
+			14 link Description: Bark CONTROL cffbarkman-oss, Value: github.com/apps/bark-control-cffbarkman-oss
+		15 text Install on your personal account cffbarkman-oss
+		16 image @cffbarkman-oss
+		17 text for these repositories:
+		18 Repository access
+			19 text Repository access
+			20 radio button (settable, integer) Description: All repositories, Value: 0, ID: install_target_all
+			21 text This applies to all current and future repositories owned by the resource owner. Also includes public repositories (read-only).
+			22 radio button (settable, integer) Description: Only select repositories, Value: 1, ID: install_target_selected
+			23 text Select at least one repository. Also includes public repositories (read-only).
+		50 container
+			51 pop up button (collapsed) Select repositories, Secondary Actions: Expand
+				52 text Select repositories
+			53 text Selected 1 repository.
+			54 button Remove BLOOM
+			55 container Description: cffbarkman-oss/BLOOM, ID: selected-repository-1400582760-link
+				56 text cffbarkman-oss
+				57 text /
+				58 text BLOOM
+		24 text with these permissions:
+		25 content list
+			26 container
+				27 text Read  access to actions, checks, and metadata
+			28 container
+				29 text Read  and  write  access to code, issues, and pull requests
+		30 button Install
+		31 link Description: Cancel, Value: github.com/apps/bark-control-cffbarkman-oss
+	32 container
+		33 heading Footer, Value: 2
+			34 text Footer
+		35 link Description: GitHub Homepage, Value: github.com/
+		36 text © 2026 GitHub, Inc.
+		37 container Footer
+			38 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				39 text Footer navigation
+			40 content list Footer navigation
+				41 link Description: Terms, Value: docs.github.com/site-policy/github-terms/github-terms-of-service
+				42 link Description: Privacy, Value: docs.github.com/site-policy/privacy-policies/github-privacy-statement
+				43 link Description: Security, Value: github.com/security
+				44 link Description: Status, Value: githubstatus.com/
+				45 link Description: Community, Value: github.community/
+				46 link Description: Docs, Value: docs.github.com/
+				47 link Description: Contact, Value: support.github.com/?tags=dotcom-footer
+				48 button Manage cookies
+				49 button Do not share my personal information
+
+The focused UI element is 51 pop up button (collapsed) Select repositories, Secondary Actions: Expand

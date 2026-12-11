@@ -1,0 +1,47 @@
+{
+  "task": "N44_GENERIC_ACTION_RESPONSE_INVESTIGATION",
+  "base": "41d778244918d2ff6fe4bb1cba010b58eb01aa9e",
+  "as_of": "2026-10-26T08:42:54.098874+00:00",
+  "status": "CONFIRMED_LOCAL_DISPLAY_ACK_GAP_RUNTIME_UNCHANGED",
+  "files": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/RESPONSE-ACK-INVESTIGATION.md",
+      "sha256": "f604127107c1e42e0234c8ef6870f2aeffecc81e20863cea4aa054d8f4743c8f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/response-binding-evaluation/AUDIT.json",
+      "sha256": "947e44b550214ce89157b182ac6bd0865244c24e22aab408d924bf18794463c5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/response-binding-evaluation/RESULTS.json",
+      "sha256": "2f6ef7089361fdb3d20d48b6ad65f43c39cd0382f45ed0d7a18def4e521cf68f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/response-binding-evaluation/audit.mjs",
+      "sha256": "e0d33af7ba86cc2ece5236164f1a09eb4250e60e47bf0f318b212cff66775fce"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/response-binding-evaluation/mismatched-200-stale-success.png",
+      "sha256": "2063285dc45e737eca7ef6002ddf4f8e4d5220ec65d09ec2239b85d37c0c41f4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/response-binding-evaluation/positive-real-pending.png",
+      "sha256": "3873e0f133a4792443d0003dcb7597054eceae526b94ba50d7ffa359a3880e3a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/response-binding-evaluation/repro.mjs",
+      "sha256": "a40b3922f0625f5ad7935fcaf671ddf729ccc1e06704333c7242b4680ae68658"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/response-binding-evaluation/second-attempt-stale-guard-restores-pending.png",
+      "sha256": "36c89519deac1f23221f9812639942f17194a9780b687b4a2b0d94cbb6b2e424"
+    }
+  ],
+  "actualBrowserCases": {
+    "positiveControls": 1,
+    "injectedMismatchCases": 1
+  },
+  "newRuntimeCode": false,
+  "backendDoubleDebitObserved": false,
+  "productionSafetyQualified": false
+}

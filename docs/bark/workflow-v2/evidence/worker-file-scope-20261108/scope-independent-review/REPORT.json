@@ -1,0 +1,27 @@
+{
+  "P02_assessment": "This corrects the declared write allowlist, but P02 is not technically verified by source rendering or these pure tests. Existing whole-worktree policy could not prove unrelated-write denial.",
+  "additional_scope_vectors": 3,
+  "author_tests": 14,
+  "manifest_sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f",
+  "members_verified": 13,
+  "new_grants_checked": 7,
+  "not_performed": [
+    "profile/source installation",
+    "OS/native permission test",
+    "provider/model/key call",
+    "task admission",
+    "GitHub mutation",
+    "activation"
+  ],
+  "originals_unchanged": true,
+  "required_next_gate": "Actual current-native public dummy test with this exact effective profile must prove in-scope edits, binary write, create both new leaves, chmod/delete and out-of-scope existing/new sibling/temp/rename refusal. Preserve unchanged private/Git/network evidence only where profile applicability remains exact; no actual private value probe.",
+  "reviewed_utc": "2026-11-08T02:30:40.032204+00:00",
+  "schema": "BARK_TASK003_SIX_FILE_PROFILE_SOURCE_REVIEW_V1",
+  "scope_preservation": [
+    "Old dormant own-worktree grant removed only for an admitted task root.",
+    "Existing approved context and TMP grants, network=false, agent restrictions, auth settings and baseprofile bytes retained.",
+    "Missing, extra, duplicate, traversal, absolute or reordered scope and invalid root fail; no parent directory write fallback."
+  ],
+  "source_changes": "profiles.render makes task root read-only and only six common.SCOPE leaves writable; entry supplies the already validated binding.scope; all other entry AST unchanged.",
+  "verdict": "ACCEPT_SOURCE_PREPARATION_PENDING_ACTUAL_NATIVE_PUBLIC_PROOF"
+}

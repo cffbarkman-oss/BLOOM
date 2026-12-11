@@ -1,0 +1,32 @@
+✔ safe event/transport projection retains status/host/port only and never reasoning/URL/path/token content (2.616377ms)
+✔ first CONNECT403 is durably visible and commits cancellation intent/outbox BEFORE AbortSignal (80.90533ms)
+✔ two equivalent unclassified transport errors stop repeat loop without accepting the task (45.450391ms)
+✔ turn.failed persists failed state and nonzero terminal result; duplicate failure cannot reapply (55.678377ms)
+✔ stream end without terminal event persists reconciliation and never returns completion (56.65637ms)
+✔ duplicate completion is inert; conflicting same-turn result invalidates completion and cannot be accepted (78.787804ms)
+✔ a restarted controller cannot repeat a previously pending cancel signal blindly (53.545379ms)
+✔ operational connection/idle deadlines use observable activity and do not impose a work duration cap (1.378472ms)
+✔ known actual local subprocess tree is terminal before verification passes; no unknown process is killed (255.028217ms)
+✔ the real runner refuses a second model request while host transport permission is pending (36.673757ms)
+✔ same-session recovery refuses absent/mismatched/nonterminal evidence before any new call (0.439568ms)
+✔ corrected event-loop binding handles streamed failure without inventing task success (42.562663ms)
+✔ completion is provisional until actual stream closure and then permits exact freeze (53.375468ms)
+✔ late failure, fatal error, foreign session/turn and thrown stream cannot preserve completion (191.969439ms)
+✔ post-closure event misuse invalidates checks rather than retaining cached success (49.780693ms)
+{"scope":"FIXTURE_ONLY_OS_BOUNDARY","denied":true,"network":"ECONNREFUSED","hostHomeVisible":false,"hostWorkspaceVisible":false,"networkNamespaces":"net:[4026532393]","realOutsideCanaryPresent":true,"modelExecuted":false}
+✔ official matched SDK parses isolated synthetic events; no model/auth/host tree exposed (216.862528ms)
+✔ synthetic failed stream remains failed rather than completed/retried (126.107139ms)
+✔ SDK resume parameter uses same explicit fixture session with no inference continuity claim (135.707222ms)
+✔ model execution is blocked even if caller asserts an unqualified safe flag (0.432097ms)
+{"scope":"FIXTURE_ONLY_CANCEL","parentPid":456945,"descendantPids":[456946,456947,456954],"allObservedNonExecuting":true,"modelExecuted":false}
+✔ AbortSignal plus isolated PID namespace terminates fixture descendants before cancellation release (867.812602ms)
+✔ a forged fixture descriptor cannot route the SDK into the real host CLI (0.354522ms)
+✔ late synthetic errors and foreign terminal identities cannot freeze the fixture attempt (176.183062ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1635.77772

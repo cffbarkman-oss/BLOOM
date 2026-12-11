@@ -1,0 +1,87 @@
+{
+  "observed_utc": "2026-10-26T06:21:03.844523Z",
+  "state": "ACTIVE_WITH_FIX_REVIEW_AND_FINAL_ASSEMBLY_PENDING",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "source_head": "f9fed6ac4f44488ea5f9b322332836a8a955f7a1",
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N14",
+    "N15",
+    "N16",
+    "N17",
+    "N18",
+    "N19",
+    "N20",
+    "N21",
+    "N22",
+    "N23",
+    "N25",
+    "N26"
+  ],
+  "review_pending": [
+    {
+      "id": "N24",
+      "state": "needs_review",
+      "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b"
+    },
+    {
+      "id": "N27",
+      "state": "changes_requested",
+      "candidate": "afb32c21cc240175ac761cc2f609b89394809e6d"
+    },
+    {
+      "id": "N28",
+      "state": "needs_review",
+      "candidate": "cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d"
+    },
+    {
+      "id": "N29",
+      "state": "needs_review",
+      "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463"
+    },
+    {
+      "id": "N30",
+      "state": "needs_review",
+      "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc"
+    },
+    {
+      "id": "N31",
+      "state": "needs_review",
+      "candidate": "39f3fd8f7ecb192aa686b94b339411624f8c85d8"
+    }
+  ],
+  "active_implementation_tasks": [
+    "N32"
+  ],
+  "last_full_passing_assembly": {
+    "receipt": "WINDOW-CHECKPOINT-0530.json",
+    "passed": 310,
+    "files": 34
+  },
+  "current_full_assembly_check": "Pending explicit final companion runtime binding after N32 freeze; N24 and N27 fixes have targeted tests but independent closure is pending. No new full-assembly pass claimed.",
+  "targeted_current_checks": {
+    "N24_final_619a_studio_import_export_admission": 43,
+    "N27_afb_interface": 66,
+    "N31_provenance": 2
+  },
+  "register_structural_check": "PASS:32 tasks,24 accepted; not a proof of runtime/security/authorization",
+  "new_packages_installed": 0,
+  "additional_external_services_purchased": false,
+  "inference_usage_and_cost": null,
+  "effective_model_speed": null,
+  "original_phase_a_unchanged": true,
+  "production_qualification": false,
+  "receipt_does_not_stop_or_extend_window": true
+}

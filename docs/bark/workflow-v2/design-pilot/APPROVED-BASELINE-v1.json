@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "design_version": "CreatorStudio roadmap bounded design v1",
+  "utc_recorded": "2026-10-30T12:07:29.681475+00:00",
+  "status": "OWNER_APPROVED_DESIGN_ONLY",
+  "owner_decision": "V2-28",
+  "owner_message_id": "01a18cb0-a12d-72d2-b1b7-0cbcb55e222d",
+  "approval_question": "call_09ed37e145e54cc28eaa60b90c9396e0",
+  "exact_owner_answer": "Approve the bounded design scope",
+  "approved_deltas": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5"
+  ],
+  "implementation_assigned": false,
+  "merged": false,
+  "V2_active": false,
+  "files": [
+    {
+      "path": "design-pilot/APPROVED-ROADMAP-DESIGN-v1.md",
+      "bytes": 5892,
+      "sha256": "b5c40a5996e6721d97c9b08092c93bacac24782e9d166b7ed87f95e3ecaf741c"
+    },
+    {
+      "path": "requests/DESIGN-PILOT-APPROVAL-SCOPE.txt",
+      "bytes": 2922,
+      "sha256": "ed1df4ea661a6e6c0fab048d0ce74d9abbd929519cd95f0c509022431e031135"
+    },
+    {
+      "path": "sources/OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json",
+      "bytes": 2060,
+      "sha256": "db659a06037ed5bcd76eec88d5eef88af6e2883b73fa89358b0704a714340344"
+    },
+    {
+      "path": "design-pilot/CREATOR-ROADMAP-PROPOSAL-SPEC.md",
+      "bytes": 11244,
+      "sha256": "08507d1206fc24ef033b7ee74445ec11ad25923ca7bf4cd811cd7ab913bad20c"
+    },
+    {
+      "path": "design-pilot/NATIVE-COMPOSITION-1.png",
+      "bytes": 197846,
+      "sha256": "168afeb5e786383f7a4f601f2272f0e095aac9b229e2a728ada880d69107f2bb"
+    },
+    {
+      "path": "design-pilot/NATIVE-COMPOSITION-2.png",
+      "bytes": 79805,
+      "sha256": "687cc07f9a921938b97b0e738f22fdf65de7ac12f97f7d5e299b8e90c8a58589"
+    },
+    {
+      "path": "design-pilot/NATIVE-COMPOSITION-3.png",
+      "bytes": 138144,
+      "sha256": "2ad37796f7e363cc30abffad08291bf479883f6484c541d4fc78c8a8062a5a74"
+    }
+  ],
+  "immutable_reference_rule": "Use the actual Core commit containing this exact manifest plus the specification SHA in any task. Do not substitute the mutable Figma URL.",
+  "qualification": "Owner approval recorded; independent scope review, exact remote readback and fresh approved-version retrieval remain pending."
+}

@@ -1,0 +1,1493 @@
+[
+  {
+    "id": "001",
+    "decision": "Initial tester mix",
+    "approved_direction": "Active traders plus beginners and creators",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Cohort size, experience mix, networks, countries and recruitment criteria.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "002",
+    "decision": "Private-alpha access",
+    "approved_direction": "Invite cohort, then controlled waitlist",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Admission waves, concurrent-user capacity, feedback channels and exit criteria.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "003",
+    "decision": "User-value success measures",
+    "approved_direction": "Accuracy, comprehension, repeat usefulness and costs",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Exact task measures, comprehension scoring, repeat-use observation period and acceptance thresholds; no guaranteed user profit.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "004",
+    "decision": "Exact intelligence benchmark and comparator set",
+    "approved_direction": "Reference tasks plus matched competitor comparisons; investigate whether an independent external benchmark programme is also needed.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Comparator names, matched tasks, holdouts, scoring, independence and release/public-claim gates.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P01"
+  },
+  {
+    "id": "005",
+    "decision": "Device and accessibility acceptance conditions",
+    "approved_direction": "Representative low/mid/high devices and assistive use; investigate whether a broad hardware laboratory programme is also needed.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Minimum supported OS/browser/device matrix, accessibility standard, physical-device coverage, network and thermal/battery tests.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P01"
+  },
+  {
+    "id": "006",
+    "decision": "If a promised launch capability cannot qualify",
+    "approved_direction": "Replace the dependency while preserving scope",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Dependency replacement window, fallback qualification and when the owner must choose delay versus an explicit scope amendment.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "007",
+    "decision": "Initial interface and support languages",
+    "approved_direction": "Broad multilingual launch and support with automated support through qualified external software or a bot; exact supplier and language list remain open.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Launch language list, critical-flow translation validation, support supplier, human escalation and per-language coverage.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P04"
+  },
+  {
+    "id": "008",
+    "decision": "Final visual identity, palette and typography",
+    "approved_direction": "Compare original cohesive directions, then select",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Present actual visual directions; palette, font rights, component states and selected identity remain to approve.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P02"
+  },
+  {
+    "id": "009",
+    "decision": "Art, mascots and roadmap presentation",
+    "approved_direction": "Original art on key surfaces with subtle continuity",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Original mascot/art concepts, placement, asset rights, budgets and production standards.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P02"
+  },
+  {
+    "id": "010",
+    "decision": "Final names for B, ranks and leagues",
+    "approved_direction": "Bloom-themed names tested for clarity",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Exact names and trademark/clarity review; do not rename Bloops or the platform silently.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P02"
+  },
+  {
+    "id": "011",
+    "decision": "Navigation and primary destinations",
+    "approved_direction": "Entity-led navigation plus configurable workspaces",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Navigation map, primary destinations, mobile/desktop differences and tested route labels.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "012",
+    "decision": "Default density on each device",
+    "approved_direction": "Adaptive density with advanced controls one step away. The owner queried its equivalence to onboarding presets; that added behavior remains to clarify.",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Automatic versus user-selected density; whether optional onboarding presets should also be present.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "013",
+    "decision": "Charting implementation and rights",
+    "approved_direction": "Licensed advanced charting combined with a qualified open-source base/custom advanced tools; division of responsibility remains open.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Division of work between licensed and open-source charting, exact products, compatibility and rights.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P03",
+    "latest_instruction": "Extensive behavioral reverse engineering and independently written code; TradingView Trading Platform functional reference. Rights clearance handed to legal team; no source copying or supplier award."
+  },
+  {
+    "id": "014",
+    "decision": "Exact launch chart and analysis toolkit",
+    "approved_direction": "Advanced overlays plus a broad specialist toolkit across supported markets; exact launch depth/timing needs clarification.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Specialist tools required at initial launch versus qualified availability by network/market.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P03"
+  },
+  {
+    "id": "015",
+    "decision": "Workspace sharing and customization",
+    "approved_direction": "Personal layouts plus shareable permission-safe templates",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Template schema, permission stripping, publishing/revocation and version compatibility.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "016",
+    "decision": "Trade cards, overlays and video replays",
+    "approved_direction": "Evidence-linked cards, overlays and generated replays",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Card/replay formats, verifiable accounting, privacy redaction, render limits and attribution.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "017",
+    "decision": "Accessibility and visual effects defaults",
+    "approved_direction": "Rich effects by default with clearly available accessibility modes",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "01-LAUNCH-ACCEPTANCE-AND-DESIGN.md",
+    "prior_next_specification_for_trace_only": "Rich default effects subject to accessibility settings and measured latency; exact effects remain to design.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "018",
+    "decision": "Exact sign-in methods offered initially",
+    "approved_direction": "Passkey, selected social/email entry and wallet entry",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Exact social/email providers, account linking, collision handling and sign-in qualification.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "019",
+    "decision": "Wallet implementation supplier",
+    "approved_direction": "Compare both on identical requirements before selection",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Matched Privy/Turnkey qualification, written workload pricing and supplier award; no supplier selected.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P05"
+  },
+  {
+    "id": "020",
+    "decision": "Independent backup methods",
+    "approved_direction": "Those plus a qualified offline recovery kit",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Qualified hardware/device methods, offline kit design, user onboarding and recovery tests.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P05"
+  },
+  {
+    "id": "021",
+    "decision": "Provider-outage exit mechanism",
+    "approved_direction": "Multiple qualified independent control paths",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Independent exit path dependencies, tools, chain support, failure drills and instruction availability.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P05"
+  },
+  {
+    "id": "022",
+    "decision": "Fast-session duration and device scope",
+    "approved_direction": "Editable bounded durations with device-specific scope",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Exact durations, enrollment checks, scopes, revocation and device limits.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "023",
+    "decision": "Recovery changes and withdrawal step-up timing",
+    "approved_direction": "Event-specific controls based on qualified threats",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Events that trigger checks, exact waiting periods, notification routes and independently qualified exceptions.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P05"
+  },
+  {
+    "id": "024",
+    "decision": "Multiple profiles, account merging and unique-person benefits",
+    "approved_direction": "Stable primary profile with controlled account recovery/merge",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Duplicate-account resolution, identity proof, account merge effects and reward/competition eligibility.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "025",
+    "decision": "Encrypted-message backup and device recovery",
+    "approved_direction": "Optional user-controlled encrypted backup",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Backup provider/storage, key derivation, device enrollment, expiry, deletion and lost-key experience.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P05"
+  },
+  {
+    "id": "026",
+    "decision": "Fiat on-ramp and cash-out inclusion in the earlier funding choice",
+    "approved_direction": "Qualified partner fiat routes in eligible regions",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Regions, fiat assets, payment rails, providers, limits, charges, chargebacks and settlement expectations.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P06"
+  },
+  {
+    "id": "027",
+    "decision": "Exact source package for each field/network",
+    "approved_direction": "Primary plus independent checks/fallbacks for material fields",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Provider/field/network rights and coverage matrix, independent checks, fallback and freshness evidence.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P07"
+  },
+  {
+    "id": "028",
+    "decision": "Historical depth to purchase and reconstruct",
+    "approved_direction": "Maximum obtainable history across all eight chains",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Maximum obtainable history definition, source rights, archive depth, useful raw versus indexed storage and spend envelope.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P07"
+  },
+  {
+    "id": "029",
+    "decision": "Numerical freshness and outage limits",
+    "approved_direction": "Field/action-specific measured limits",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Field/action freshness percentiles, stale thresholds, unknown-state handling and outage acceptance.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P08"
+  },
+  {
+    "id": "030",
+    "decision": "Source disagreement and valuation precedence",
+    "approved_direction": "Hierarchy plus independent corroboration for material conflicts",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Designated sources, material-conflict thresholds, corrected valuations and historical restatements.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P08"
+  },
+  {
+    "id": "031",
+    "decision": "Meaning of an optional token grade",
+    "approved_direction": "Research completeness/confidence grading combined with separate explainable characteristic scores; no safety promise.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Separate completeness/confidence and characteristic measures, methodology, validation, uncertainty and labels.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P08"
+  },
+  {
+    "id": "032",
+    "decision": "Developer identity and attribution depth",
+    "approved_direction": "Direct roles plus clearly evidenced probabilistic links, with selected components of a broader confidence-labelled relationship graph; those components are not yet specified.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Which broader relationship-graph components to add and what inference/identity boundaries apply.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P09"
+  },
+  {
+    "id": "033",
+    "decision": "Developer-history outcome classifications",
+    "approved_direction": "Defined outcomes with evidence/uncertainty plus a validated comparative developer reputation model.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Comparative developer model inputs, peer groups, minimum evidence, appeal/correction and release validation.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P09"
+  },
+  {
+    "id": "034",
+    "decision": "Bundle, insider and manipulation detection standard",
+    "approved_direction": "Signals plus validated hypotheses with clear confidence",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Evidence definitions, false-positive/negative evaluation, thresholds, labels and alert/launch consequences.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P09"
+  },
+  {
+    "id": "035",
+    "decision": "Exact filter presets and numerical cutoffs",
+    "approved_direction": "Approved broad catalogue with measured editable defaults",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Exact preset catalogue, each cutoff and combination semantics without hiding searched/wallet-held assets.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "036",
+    "decision": "Program/source-match feature meaning",
+    "approved_direction": "Narrow reproducible-code/authority check where applicable",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "What code/authority is checked, reproducibility scope, unsupported cases and wording that avoids safety certification.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P09"
+  },
+  {
+    "id": "037",
+    "decision": "Historical similarity or started-like-this research",
+    "approved_direction": "Explainable multi-factor matching with failed-project history",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Matching metrics, failure-inclusive dataset, minimum sample, lookahead controls and explanation format.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P09"
+  },
+  {
+    "id": "038",
+    "decision": "Additional intelligence alert channels and rules",
+    "approved_direction": "In-app/push, optional email/digests, and qualified messaging/webhook integrations.",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "First external messaging/webhook integrations, content redaction, delivery SLAs and channel entitlements.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "039",
+    "decision": "Early data-qualification scope",
+    "approved_direction": "Access checks, small capability study, then bounded collection",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Access/rights qualification; then concrete collector ownership, sample, retention and separately approved cost cap before collection.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P07"
+  },
+  {
+    "id": "040",
+    "decision": "Final route/provider combinations by network",
+    "approved_direction": "Main route plus genuinely independent qualified fallback",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Provider/route award per action/network, shared upstream dependencies, compatibility and fallback evidence.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P10"
+  },
+  {
+    "id": "041",
+    "decision": "Measured speed and failure acceptance contract",
+    "approved_direction": "Same-chain/cross-chain stage-specific targets preserving the ambition",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Submission/fill/receipt/finality clocks, route cohorts, p50/p95/p99 targets, failure denominator and sample plan.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P10"
+  },
+  {
+    "id": "042",
+    "decision": "Manual-trading execution defaults",
+    "approved_direction": "Market/action-specific editable presets",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Exact slippage, price-impact, tip, deadline and MEV settings per market/action; preserve approved protection rules.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P10"
+  },
+  {
+    "id": "043",
+    "decision": "Market-cap and percentage order-trigger definitions",
+    "approved_direction": "Explicit reference, supply basis and confirmation rules",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Circulating/fully diluted supply basis, reference prices, snapshots, threshold crossing, depeg/rebase and stale data.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "044",
+    "decision": "Editing and composition of approved conditional order types",
+    "approved_direction": "Unified editor with linked-order and expiry presets",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Unified order editor, supported linked actions, expiry presets and validation without dropping approved order types.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "045",
+    "decision": "Partial fills and remaining order handling",
+    "approved_direction": "User-visible partial fills with editable expiry/remainder policy",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Fill accounting, cancellation races, dust/minimums, remainder expiry and fees.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "046",
+    "decision": "Capacity under very large order counts",
+    "approved_direction": "Costed adaptive scheduling without hidden paid priority",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Load tests, fair scheduling, resource ceilings and overload UX; keep unlimited-order ambition and reveal physical limits.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P10"
+  },
+  {
+    "id": "047",
+    "decision": "Cross-chain gas funding and sponsorship",
+    "approved_direction": "User-funded by default; explicit bounded sponsorship offers",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Gas reserve targets, funding consent, sponsorship eligibility, subsidy cap and depletion recovery.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P10"
+  },
+  {
+    "id": "048",
+    "decision": "Copy sizing, minimum trades and cash allocation defaults",
+    "approved_direction": "Editable fixed/proportional presets with cost-aware skip rules",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Source allocations, cash buffers, minimum economical trades, rounding, skip policy and rebalancing thresholds.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "049",
+    "decision": "Copy-source qualification and late/unobservable signals",
+    "approved_direction": "Defined evidence thresholds, stale-signal rules and clear gaps",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Minimum observable source evidence, discovery labels, stale-signal cutoff and inaccessible-position handling.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P11"
+  },
+  {
+    "id": "050",
+    "decision": "Exact leverage providers and exchange-account partner",
+    "approved_direction": "Primary and backup where genuine independence exists",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Provider/region/product award, optional exchange-account terms, dependencies and failure/exit paths.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P12"
+  },
+  {
+    "id": "051",
+    "decision": "Exact launch market and memecoin collateral lists",
+    "approved_direction": "Evidence-led list with no arbitrary count target",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Named markets/collateral, admission evidence, ongoing re-review and delisting treatment.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P12"
+  },
+  {
+    "id": "052",
+    "decision": "Collateral haircuts, concentration and liquidation buffers",
+    "approved_direction": "Provider parameters plus justified Bloom protections",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Exact haircuts, concentration caps, liquidation buffers and changing-provider-risk treatment.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P12"
+  },
+  {
+    "id": "053",
+    "decision": "Cross-chain shared-collateral experience",
+    "approved_direction": "Unified overview; shared collateral only where genuinely supported",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Provider-backed shared collateral scope, transfer delays, valuation, isolated position limits and guarantees not assumed.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P12"
+  },
+  {
+    "id": "054",
+    "decision": "Liquidation and stressed-position assistance",
+    "approved_direction": "Optional preauthorized protection within bounded authority",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Exact protective actions, triggers, precedence, costs and per-user authorization.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P12"
+  },
+  {
+    "id": "055",
+    "decision": "Exact admitted lending, staking and LP implementations",
+    "approved_direction": "Several qualified implementations with defined substitution",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "02-WALLETS-AND-EXECUTION.md",
+    "prior_next_specification_for_trace_only": "Protocol list, action versions, permissions, capital caps, substitution and failure/exit qualification.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P13"
+  },
+  {
+    "id": "056",
+    "decision": "Executable strategy rules inside each approved family",
+    "approved_direction": "Validated parameter ranges plus mandate-bound AI adaptation",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Entry/exit/reallocation rules, admissible parameters and interactions inside approved families; preserve approved numerical limits.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P14"
+  },
+  {
+    "id": "057",
+    "decision": "Models and serving infrastructure after evaluation",
+    "approved_direction": "External APIs plus selected self-hosted models where justified",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Model eligibility, workload quality/cost results, privacy, hosting economics and later evaluation timing.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P15"
+  },
+  {
+    "id": "058",
+    "decision": "Saved assistant memory beyond conversation history",
+    "approved_direction": "Rich opt-in long-term contextual memory",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Memory data classes, opt-in scope, visible edits, review/expiry, deletion and relationship to existing 90-day chat default.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "059",
+    "decision": "Automatic trade feedback timing and depth",
+    "approved_direction": "Concise automatic review, deeper analysis on request, and optional scheduled summaries/lessons.",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Automatic review triggers, concise template, deep-analysis allowances and optional summary/lesson schedules.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "060",
+    "decision": "Numerical AI work allowances and overage behavior",
+    "approved_direction": "Understandable task budgets with cost protection",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Task allowance numbers by plan, costly-action previews, hard stops, retries and top-up behavior.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P15"
+  },
+  {
+    "id": "061",
+    "decision": "Paid automation maintenance duration after expiry",
+    "approved_direction": "Strategy-specific funded maintenance and disclosed endpoint",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Funded maintenance duration by strategy, notification dates, exit endpoint and obligations after expiry.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P15"
+  },
+  {
+    "id": "062",
+    "decision": "Paper-fill calibration and uncertainty display",
+    "approved_direction": "Quote-informed fills with calibrated costs/delay and uncertainty",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Size-aware fills, spread/slippage/gas, failed orders, latency calibration, historical gaps and reported uncertainty.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P16"
+  },
+  {
+    "id": "063",
+    "decision": "Performance comparison benchmarks",
+    "approved_direction": "Strategy-appropriate published benchmarks",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "03-INTELLIGENCE-AND-AI.md",
+    "prior_next_specification_for_trace_only": "Benchmark set by strategy, time window, costs, risk exposure and cashflow matching.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P16"
+  },
+  {
+    "id": "064",
+    "decision": "Licensed X acquisition arrangement",
+    "approved_direction": "Direct access plus rights-cleared specialist sources",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Direct and specialist X contracts, permitted display/processing, latency access, deletion compliance and commercial quote.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P17"
+  },
+  {
+    "id": "065",
+    "decision": "X relevance, freshness and overload thresholds",
+    "approved_direction": "Measured relevance gates and topic-specific priorities",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Relevance thresholds, topic prioritization, lag, duplicates, overloaded feeds and correction handling.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P17"
+  },
+  {
+    "id": "066",
+    "decision": "Discover ranking weights and personalization detail",
+    "approved_direction": "Explainable relevance/freshness/usefulness ranking",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Published ranking factors, personalization controls, cold start and measured usefulness/manipulation resistance.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "067",
+    "decision": "Bloop, thesis and attachment limits",
+    "approved_direction": "Format-specific limits with useful free publishing",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Exact text/media/file limits, storage entitlements, accessibility formats and costs.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "068",
+    "decision": "How theses and rich media use existing posting allowances",
+    "approved_direction": "Each published object counts once",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Define one published object for thread/reply/repost/attachment cases while preserving approved caps.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "069",
+    "decision": "Existing DM after friendship ends",
+    "approved_direction": "Keep accepted conversation; preserve block/restrict controls",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Accepted-thread persistence after unfriend, notices and restriction behavior; new requests remain governed by approved rules.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "070",
+    "decision": "Read receipts, typing and presence defaults",
+    "approved_direction": "On for friends with opt-out",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Which presence states are on for friends, per-contact/global opt-out and behavior after relationship changes.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "071",
+    "decision": "Blocked users sharing a public group or event",
+    "approved_direction": "Hide interaction plus clear co-presence controls",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Reply/mention/invite/voice behavior, co-presence notice and moderator boundaries in shared spaces.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "072",
+    "decision": "Public follower and following counts",
+    "approved_direction": "User-selectable count visibility",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Default visibility of counts, settings, cache deletion and effect on private relationships.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "073",
+    "decision": "Community content and anti-spam policy detail",
+    "approved_direction": "Clear content rules, automated triage and human appeals",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Detailed content taxonomy, report severity, spam controls, response targets and appeals using existing governance rules.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P18"
+  },
+  {
+    "id": "074",
+    "decision": "Sponsored placements and advertising",
+    "approved_direction": "Also disclosed promoted content with strict ranking boundaries",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Allowed paid surfaces, labels, targeting, frequency caps, buyer checks and separation from objective intelligence/execution.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P18"
+  },
+  {
+    "id": "075",
+    "decision": "Author disclosures and automated thesis outcome labels",
+    "approved_direction": "Structured disclosures and narrowly defined outcome labels",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Disclosure fields, outcome definitions, edits/retractions, time horizons and manipulation tests.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "076",
+    "decision": "Rights granted for native content, remixes and platform promotion",
+    "approved_direction": "Delivery rights plus explicit opt-in promotional/reuse permissions",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Exact delivery license, optional promotional consent, revocation and compatible third-party rights.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "077",
+    "decision": "Holder-room thresholds and recognized holding forms",
+    "approved_direction": "Direct plus individually qualified locked/staked/bridged forms",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Minimum holdings, valuation/snapshot rules, qualifying representations, lending/staking and borrowed-asset abuse.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P18"
+  },
+  {
+    "id": "078",
+    "decision": "Holder eligibility validity and refresh defaults",
+    "approved_direction": "Event-driven checks plus bounded refresh/expiry",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Refresh/expiry numbers, transfer/reorg handling, membership revocation and privacy-preserving proofs.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P18"
+  },
+  {
+    "id": "079",
+    "decision": "Official asset, country and rank-community capacities",
+    "approved_direction": "Expandable capacities tied to moderation and costs",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Official-room capacity tiers, staffing ratios and expansion gates without silently altering member-created group rules.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P18"
+  },
+  {
+    "id": "080",
+    "decision": "Media provider and deployment model",
+    "approved_direction": "Managed media service with tested portability initially; long-term goal of Bloom-operated infrastructure.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Managed provider and portability acceptance now; future Bloom operation needs equivalent reliability/privacy and sustainable cost proof.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P19"
+  },
+  {
+    "id": "081",
+    "decision": "Call, stage and livestream capacity/quality allowances",
+    "approved_direction": "Separate costed packages by format and plan",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Participant/concurrency/bandwidth/quality limits, pricing, overload and geographic delivery.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P19"
+  },
+  {
+    "id": "082",
+    "decision": "Transcription, translation, summaries and replay entitlements",
+    "approved_direction": "Qualified opt-in processing with clear free/paid allowances",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Supported languages, recording/processing consent, plan allowances, provider eligibility and retention.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P19"
+  },
+  {
+    "id": "083",
+    "decision": "General pins, organizer tools and official-room permissions detail",
+    "approved_direction": "Role-scoped configurable controls within platform limits",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Pin counts, duration, permissions, announcements and organizer actions within approved ownership rules.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "084",
+    "decision": "League activation when eligible entrants are insufficient",
+    "approved_direction": "Activate at approved platform threshold with transparent vacancies/limited exchanges",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Vacancy display, minimum eligible exchanges and initialization for live/paper series under the approved platform threshold.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "085",
+    "decision": "League calendar timezone and cutoff",
+    "approved_direction": "UTC calendar months",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "UTC month start/end and exact cutoff inclusion, delayed data and finalization handling.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "086",
+    "decision": "Ties and inactive/vacant league places",
+    "approved_direction": "Published deterministic tie rules and eligible backfill",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Deterministic tie order, inactivity definition, eligible backfill and disclosure.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "087",
+    "decision": "Team and multi-stage tournament scoring",
+    "approved_direction": "Event-selectable published aggregation and eligibility",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Team size, aggregation, member changes, stages and event-frozen scoring templates.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "088",
+    "decision": "Overlapping competitions and eligible trading scope",
+    "approved_direction": "Overlap only with distinct accounts/rules and explicit attribution",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Which overlapping events permit distinct account attribution and whether regular league results include eligible tournament results.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "089",
+    "decision": "Minimum participant disclosure",
+    "approved_direction": "Those plus strategy/mode and necessary result evidence",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Minimum result/strategy disclosure, private-wallet protection, consent and verification evidence accessible only to authorized reviewers.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "090",
+    "decision": "Prize amounts, assets and funding envelope",
+    "approved_direction": "Budgeted prize tiers with verified funding before entry",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Prize inventory, funding source, amount by event, custody/escrow if needed and confirmed funding before entry.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P20"
+  },
+  {
+    "id": "091",
+    "decision": "Paid special tournaments and entry-fee treatment",
+    "approved_direction": "Region-qualified events with fixed disclosed fees and prizes",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Jurisdiction/product eligibility, fixed fees/prizes, cancellation/refunds and organizer obligations.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P20"
+  },
+  {
+    "id": "092",
+    "decision": "Prize claim, dispute and failed-delivery deadlines",
+    "approved_direction": "Event-class timelines with protected earned entitlements",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Exact claim/dispute/deadline schedules and handling failed or unavailable payout recipients.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "093",
+    "decision": "Promotion of provisional progression settings to production",
+    "approved_direction": "Calibrate prospectively with explicit approval of changes",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Pilot analysis, fairness/abuse evidence, prospective amendment approval and protection of already earned rights.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P21"
+  },
+  {
+    "id": "094",
+    "decision": "Sponsor and cross-group organizer control",
+    "approved_direction": "Scoped joint roles and frozen published event rules",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "04-SOCIAL-AND-COMPETITIONS.md",
+    "prior_next_specification_for_trace_only": "Joint organizer/sponsor permissions, financial responsibility, conflict rules and immutable published event terms.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "095",
+    "decision": "Final provider/template bindings on each chain",
+    "approved_direction": "Lead plus selected qualified alternatives",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Exact contracts/configurations, versions, chain availability, provider economics and binding feasibility.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P22"
+  },
+  {
+    "id": "096",
+    "decision": "BNB quote asset and exact asset representations elsewhere",
+    "approved_direction": "Qualified issuer-native stablecoin where viable",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Canonical identifiers, backing/redeemability, supported representations and depeg treatment; no asset award inferred.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P22"
+  },
+  {
+    "id": "097",
+    "decision": "Cross-chain token supply and transfer technology",
+    "approved_direction": "Main transport plus separately qualified fallback",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Transport technology, supply invariant, message verification, failover activation and replay/double-mint prevention.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P22"
+  },
+  {
+    "id": "098",
+    "decision": "Final fee-inclusive curve, supply and graduation parameters",
+    "approved_direction": "Provider-specific parameters preserving approved net outcomes",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Fee-inclusive supply/curve/graduation calculations and exact final parameter approval before financial implementation.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P22"
+  },
+  {
+    "id": "099",
+    "decision": "Optional team vesting caps and schedules",
+    "approved_direction": "Small reviewed preset set plus bounded customization",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Vesting choices, maximum allocations, cliffs/linear schedules and clearly published rights.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "100",
+    "decision": "Native-asset quote targets and funding thresholds",
+    "approved_direction": "Fixed-unit presets informed by market conditions before launch",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Native-unit presets, prelaunch conversion reference, funding thresholds and no postlaunch hidden target movement.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P22"
+  },
+  {
+    "id": "101",
+    "decision": "Launch page and token visual customization breadth",
+    "approved_direction": "Configurable sections and original layouts",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Layout components, media limits, original asset rights, security rules and accessibility.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "102",
+    "decision": "Migration windows, operational limits and recovery deadlines",
+    "approved_direction": "Provider/path-specific disclosed policies",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Provider-specific timeouts, retries, recovery deadlines, reserved funds and owner/creator notices.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P22"
+  },
+  {
+    "id": "103",
+    "decision": "Boost eligibility, per-project amounts and support duration",
+    "approved_direction": "Evidence-scored recommendations with independent approval",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Eligibility metrics, per-project funding bounds, duration, conflict reviews and use of only authorized funds.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P23"
+  },
+  {
+    "id": "104",
+    "decision": "Creator payout cadence, minimum economical claims and costs",
+    "approved_direction": "Claims plus economical batches with disclosed cost caps",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Claim minimums, batch cadence, cost caps and carry-forward of small earned balances.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "105",
+    "decision": "Creator split changes, empty periods and programme termination",
+    "approved_direction": "Prospective changes with notice and protected accrued claims",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Notice period, prospective effective dates, beneficiary rights, empty intervals and programme termination; fixed-only template not selected.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "106",
+    "decision": "Charity replacement and undeliverable allocated rewards",
+    "approved_direction": "Published replacement/return-to-beneficiary procedure",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Fallback destination eligibility, replacement verification, beneficiary entitlements and unresolved-delivery timetable.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P23"
+  },
+  {
+    "id": "107",
+    "decision": "Subscription tier structure and price points",
+    "approved_direction": "Free plus two clearly differentiated paid plans",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Two paid plan names, exact prices, included capabilities/allowances and free-quality guarantees.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P24"
+  },
+  {
+    "id": "108",
+    "decision": "Final spot, launchpad, bridge and leverage fee schedule",
+    "approved_direction": "Current modeling candidates where sustainable",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Final rates and revenue waterfall per product including provider costs, cashback/referrals and fee-change notice.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P24"
+  },
+  {
+    "id": "109",
+    "decision": "Rank-to-cashback schedule and other commercial benefits",
+    "approved_direction": "Measured rank bands with separately costed benefits",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Rank band cashback percentages, costed perks and preservation of separate reputation/subscription concepts.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P24"
+  },
+  {
+    "id": "110",
+    "decision": "Referral rates, attribution and referred-user benefit",
+    "approved_direction": "Direct rate plus reviewed partner tier and capped welcome benefit",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Referral attribution window, rates, partner admission, welcome benefit and anti-self-referral rules.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P24"
+  },
+  {
+    "id": "111",
+    "decision": "Cashback/referral payout assets, timing and small balances",
+    "approved_direction": "Claim or economical batch with transparent conversion choice",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Payout assets, minimums, cadence, conversion consent, tax records and small-balance rights.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P24"
+  },
+  {
+    "id": "112",
+    "decision": "Free/paid copy-source counts and advanced allowances",
+    "approved_direction": "Measured source/workflow allowances by plan",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Exact copy-source counts, advanced workflow entitlements and fair costed resource limits.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "113",
+    "decision": "Copy-leader compensation",
+    "approved_direction": "No leader payments initially",
+    "source_detail_status": "delegated_pilot_detail_specified",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "No initial leader compensation selected; any later paid-leader scheme requires a new decision and follower-fee protections.",
+    "disposition": "Specified approved pilot detail; preserve and include in integrated acceptance, not a new choice",
+    "closure_package": "X01"
+  },
+  {
+    "id": "114",
+    "decision": "Trials, discounts, annual plans and refunds",
+    "approved_direction": "Limited trial and clear monthly/annual offers",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Trial duration, monthly/annual prices, cancellation/refund conditions and abuse controls.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P24"
+  },
+  {
+    "id": "115",
+    "decision": "Web/mobile subscription billing and pricing differences",
+    "approved_direction": "Same entitlements; transparent channel-dependent prices where permitted",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Country/store payment rules, channel prices, equal entitlements, disclosure and regional qualification.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P24"
+  },
+  {
+    "id": "116",
+    "decision": "Operating entity, first regions and product eligibility",
+    "approved_direction": "Simultaneous global launch with regional variants, fullest permitted experience including qualified nonfinancial variant; hybrid operating approach, legal team to determine actual permissions",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Entity jurisdiction, first admitted regions, product eligibility matrix and legal/provider qualification.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P25"
+  },
+  {
+    "id": "117",
+    "decision": "Age, identity and customer verification requirements",
+    "approved_direction": "Adults for financial services, separately assessed younger nonfinancial access, combined with region/product-specific age tiers; exact permitted tiers remain open.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Exact age tiers, permitted nonfinancial younger-user experiences, assurance/consent and limits by jurisdiction.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P25"
+  },
+  {
+    "id": "118",
+    "decision": "Financial and tax-export product",
+    "approved_direction": "Reconciled exports and qualified tax-tool integrations",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Export formats, reconciled tax inputs, integrations, corrections and no unsupported tax-outcome guarantees.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P26"
+  },
+  {
+    "id": "119",
+    "decision": "Jurisdiction-specific financial record retention and residency",
+    "approved_direction": "Product/region-specific schedules with strict access separation",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "05-LAUNCHPAD-AND-COMMERCIAL.md",
+    "prior_next_specification_for_trace_only": "Actual legal schedules, storage jurisdictions, deletion exceptions and access controls by product/region.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P25"
+  },
+  {
+    "id": "120",
+    "decision": "Production hosting, regions and data residency",
+    "approved_direction": "Primary region plus qualified regional execution/failover",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "06-OPERATIONS-AND-READINESS.md",
+    "prior_next_specification_for_trace_only": "Regions, cloud/database/search stack, redundancy, execution proximity and residency constraints; no blanket stack replacement.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P27"
+  },
+  {
+    "id": "121",
+    "decision": "Build and operating budgets, reserves and stop limits",
+    "approved_direction": "Costed milestone envelopes plus operating contingency. Report expected costs while preserving Bloom quality; no numerical budget or spend limit selected.",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "06-OPERATIONS-AND-READINESS.md",
+    "prior_next_specification_for_trace_only": "Quality-preserving work breakdown, actual build/operating/prize/principal budgets, contingency and stop limits; no numeric ceiling approved.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P28"
+  },
+  {
+    "id": "122",
+    "decision": "Independent acceptance and security review ownership",
+    "approved_direction": "Named independent reviewer plus targeted external audits",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "06-OPERATIONS-AND-READINESS.md",
+    "prior_next_specification_for_trace_only": "Named reviewer, independence/conflicts, audited scope, evidence requirements and release responsibility.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P29"
+  },
+  {
+    "id": "123",
+    "decision": "Always-on incident, moderation and recovery staffing",
+    "approved_direction": "Defined human coverage with specialist escalation",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "06-OPERATIONS-AND-READINESS.md",
+    "prior_next_specification_for_trace_only": "Human coverage hours, specialist escalation, incidents, abuse/recovery exceptions, supplier contracts and costed staffing.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P29"
+  },
+  {
+    "id": "124",
+    "decision": "Administrative keys, financial change delays and approvals",
+    "approved_direction": "Risk-tiered approvals with independent financial safeguards",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "06-OPERATIONS-AND-READINESS.md",
+    "prior_next_specification_for_trace_only": "Signers, quorum, role scopes, delays, emergency authorities and non-rewriteable user protections.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P29"
+  },
+  {
+    "id": "125",
+    "decision": "AstraSol shared-capability ownership and service contracts",
+    "approved_direction": "Versioned shared service contracts with isolated quotas",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "06-OPERATIONS-AND-READINESS.md",
+    "prior_next_specification_for_trace_only": "Versioned contracts, owners, isolated quotas/costs and separate AstraSol approval for any consuming integration.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P30"
+  },
+  {
+    "id": "126",
+    "decision": "Exact first WORKING authorization and rollout controls",
+    "approved_direction": "One bounded milestone with explicit stop/acceptance gates",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "06-OPERATIONS-AND-READINESS.md",
+    "prior_next_specification_for_trace_only": "Specific next WORKING milestone, scope, acceptance, stop gates and explicit start authorization; planning hold remains.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P31"
+  },
+  {
+    "id": "127",
+    "decision": "Automation availability, recovery and support service targets",
+    "approved_direction": "Workflow-specific targets with tested recovery",
+    "source_detail_status": "delegated_baseline_plus_qualification_required",
+    "source_specification": "06-OPERATIONS-AND-READINESS.md",
+    "prior_next_specification_for_trace_only": "Availability/error budgets, recovery objectives, on-call service and tested workflow-specific targets.",
+    "disposition": "Approved baseline; residual specification/qualification/commitment in closure package",
+    "closure_package": "P27"
+  },
+  {
+    "id": "128",
+    "decision": "Bloom blockchain purpose and economic justification",
+    "approved_direction": "Trading settlement focus",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Demonstrated settlement benefit, benchmarks versus existing chains and economic go/no-go; later-stage scope.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L128"
+  },
+  {
+    "id": "129",
+    "decision": "Bloom blockchain architecture",
+    "approved_direction": "Qualified Ethereum L2 design",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Qualified Ethereum L2 stack, settlement/data-availability, proof/security model and exit rights; not a vendor selection.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L129"
+  },
+  {
+    "id": "130",
+    "decision": "Bloom blockchain governance, security and funding model",
+    "approved_direction": "Staged governance decentralization after security/economic qualification",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Governance stages, security prerequisites, treasury budgets, validator/sequencer economics and accountable control.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L130"
+  },
+  {
+    "id": "131",
+    "decision": "Relationship between blockchain economics and the marketing token",
+    "approved_direction": "Keep the tokens/economics separate",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Separate economics preserved; no automatic conversion, claim or value linkage between tokens.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L131"
+  },
+  {
+    "id": "132",
+    "decision": "Separate marketing-token launch timing",
+    "approved_direction": "Staged community initiative before deciding issuance terms",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Community campaign phases and later issuance decision; no token launch authorized now.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L132"
+  },
+  {
+    "id": "133",
+    "decision": "Marketing-token utility and holder promises",
+    "approved_direction": "Specific qualified utility that preserves fair core access",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Exact utility, eligibility, disclosures and fair-access boundaries subject to financial/legal qualification.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L133"
+  },
+  {
+    "id": "134",
+    "decision": "Marketing-token supply, allocation and treasury control",
+    "approved_direction": "Disclosed vested allocations and bounded treasury control",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Supply, vesting, distributions, treasury signers and published financial rights.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L134"
+  },
+  {
+    "id": "135",
+    "decision": "Marketing-token creator-fee allocation",
+    "approved_direction": "Adaptive disclosed operations/burn split",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Operations reserve target, burn/operations formula, reporting and permitted prospective changes.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L135"
+  },
+  {
+    "id": "136",
+    "decision": "Bitcoin asset and launchpad model",
+    "approved_direction": "Both as distinct products with separate rights and risks",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Native and represented Bitcoin products, exact protocols, issuer/bridge rights and separate qualification.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L136"
+  },
+  {
+    "id": "137",
+    "decision": "Additional-network expansion order",
+    "approved_direction": "Parallel qualification of a small prioritized group",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Network shortlist, selection metrics, qualified shared capabilities, staffing and expansion order.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L137"
+  },
+  {
+    "id": "138",
+    "decision": "Custom strategy builder and more complex combinations",
+    "approved_direction": "Reviewed templates plus bounded user composition",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Composition language, template review, permissions, testing and marketplace boundaries.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L138"
+  },
+  {
+    "id": "139",
+    "decision": "Encrypted private communities and migration of old history",
+    "approved_direction": "Opt-in migration with explicit history and feature treatment",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Migration consent, key transitions, old-history treatment, membership changes and feature parity.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L139"
+  },
+  {
+    "id": "140",
+    "decision": "Reviewed token-mechanics catalogue",
+    "approved_direction": "Reviewed catalogue with explicit distinct rights",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Mechanism list, rights, financial/security analysis and review acceptance for each.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L140"
+  },
+  {
+    "id": "141",
+    "decision": "Future explicitly recyclable core-liquidity template",
+    "approved_direction": "Separate opt-in template with predefined holder protections",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Separate opt-in future template, holders' predefined rights, recycling trigger, consent and security/economic review; existing protected LP unchanged.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L141"
+  },
+  {
+    "id": "142",
+    "decision": "Stock/tokenized-instrument creator rewards",
+    "approved_direction": "Partner-delivered stock rewards in eligible regions",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Broker/partner, instruments, eligible regions, beneficiaries, custody and payout costs.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L142"
+  },
+  {
+    "id": "143",
+    "decision": "Marketplace purpose and admission",
+    "approved_direction": "Curated research and tools",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Curated research/tool categories, admission, quality review, creator rights and fees.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L143"
+  },
+  {
+    "id": "144",
+    "decision": "Commercial API and licensed data exports",
+    "approved_direction": "Qualified developer API with quotas",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Licensed fields, permitted redistribution, API scopes, quotas, privacy and prices.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L144"
+  },
+  {
+    "id": "145",
+    "decision": "Team and institutional packaging",
+    "approved_direction": "Small-team workspaces with explicit roles",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Team roles, shared/private data, billing, ownership and admin departure.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L145"
+  },
+  {
+    "id": "146",
+    "decision": "Protocol, governance, flow and macro modules",
+    "approved_direction": "Dedicated modules in a demand-led sequence",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Module sequence, data availability, domain depth and independent acceptance.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L146"
+  },
+  {
+    "id": "147",
+    "decision": "Options and specialist derivatives research beyond launch leverage",
+    "approved_direction": "Dedicated research/analytics workspace",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Research instruments, data rights, analytics correctness and distinction from any separately qualified execution.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L147"
+  },
+  {
+    "id": "148",
+    "decision": "Creator monetization beyond rewards and prizes",
+    "approved_direction": "Tips plus qualified subscriptions/paid content",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Tips/subscription/paid-content terms, refunds, creator payouts, regional rules and moderation.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L148"
+  },
+  {
+    "id": "149",
+    "decision": "Public roadmap commitments and marketing claims",
+    "approved_direction": "Publish gated milestones with clearly provisional dates",
+    "source_detail_status": "later_direction_preserved",
+    "source_specification": "LATER-INITIATIVES.md",
+    "prior_next_specification_for_trace_only": "Gated public milestones, owners, evidence, update cadence and explicitly provisional dates.",
+    "disposition": "Approved later direction; exact future implementation remains to specify at its stage",
+    "closure_package": "L149"
+  }
+]

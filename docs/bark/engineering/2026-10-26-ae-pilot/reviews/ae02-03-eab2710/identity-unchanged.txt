@@ -1,0 +1,3 @@
+{"case": "new-event-foreign-identity", "rejected": true, "before": {"state": "running", "session": "original-session", "turn": "original-turn", "revision": 3}, "after": {"state": "running", "session": "original-session", "turn": "original-turn", "revision": 3}}
+{"case": "resume-payload-mismatch", "rejected": true, "recordedSession": "original-session", "payloadSession": "unrelated-payload-session", "effect": null}
+{"scope": "OFFLINE_ONLY_NO_DISPATCH", "failures": []}

@@ -1,0 +1,25 @@
+{
+  "candidate": "42f92efe9239a88a2f318f912937c3a7bc62dc6a",
+  "sourceSha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+  "unchangedFromAcceptedAb4": true,
+  "cases": [
+    {
+      "stage": "EMPTY",
+      "error": "JOURNAL_LOCK_INVALID",
+      "preserved": true
+    },
+    {
+      "stage": "PARTIAL",
+      "error": "JOURNAL_LOCK_INVALID",
+      "preserved": true
+    },
+    {
+      "stage": "PUBLISHED",
+      "error": "JOURNAL_WRITER_ACTIVE",
+      "preserved": true
+    }
+  ],
+  "resumedAcknowledgedValue": 7,
+  "resumedRecords": 1,
+  "logAndManifestUnchanged": true
+}

@@ -1,0 +1,41 @@
+{
+  "task": "N22",
+  "base": "dd07ffcd3bb5844e325b118cff4b488c77d708fb",
+  "scope": "Read-only fixed synthetic statement calculation/projection only; no ledger posting, data ingestion, funding, rank or Q-stage",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "0250e7c2188a145b510631b52043bc3a90dee60e7150b6d7d97af63ea56266bc"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/DOMAIN-CONTRACTS.md",
+      "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+      "sha256": "546c3abd8ca60671341326d3d755715ac37472098244c5259cc62e4714abdebf"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/progression-study/server.mjs",
+      "sha256": "b0b58b81643e3a3d7db0372db361a30b22199e48bfeea68e943b35eaf25ecc2a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/progression-study/style.css",
+      "sha256": "05b24389b02bb94ff80672cfe6942d891ec8c717f718f50eef21234eadfea85f"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    }
+  ],
+  "contract": "Ending marked net equity - beginning marked net equity - deposits + withdrawals; fees included once; unknown material inputs remain unknown",
+  "reuse": "Unchanged exact integer parser/scale, existing Node/CDP and neutral display patterns. No old financial test rerun, package, data or price source."
+}

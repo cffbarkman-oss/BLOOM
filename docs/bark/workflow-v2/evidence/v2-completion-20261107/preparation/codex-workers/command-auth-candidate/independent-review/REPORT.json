@@ -1,0 +1,93 @@
+{
+  "utc": "2026-11-07T17:46:10.055150+00:00",
+  "verdict": "CHANGES_REQUESTED_FOR_DUMMY_LIFECYCLE_INVARIANTS",
+  "scope": "Pure in-memory public dummy adapters only. No native command, environment/credential read, filesystem/channel operation, process, network or provider probe.",
+  "reviewed_manifest": {
+    "OFFLINE-TESTS.txt": {
+      "path": "OFFLINE-TESTS.txt",
+      "bytes": 2053,
+      "sha256": "48a9823af1a0d8a14cf1d931bbd436a32395d3798f02a30b264771c26866d535"
+    },
+    "README.md": {
+      "path": "README.md",
+      "bytes": 4968,
+      "sha256": "b45f404c1b4a3b7fed58719e6d864e092f2b1e34784d85cc9131a5e1b67b2c86"
+    },
+    "REUSED-SOURCE-PINS.json": {
+      "path": "REUSED-SOURCE-PINS.json",
+      "bytes": 2062,
+      "sha256": "e18d01a8ce404f8c67055ea2e608b9ffc9deb96a9176c4b649a2edc507ec8e7c"
+    },
+    "delivery_candidate.py": {
+      "path": "delivery_candidate.py",
+      "bytes": 7553,
+      "sha256": "1da1caa1693257297168deaa14e87b72302e82a463035f93986200f8e3be4a78"
+    },
+    "test_delivery_candidate.py": {
+      "path": "test_delivery_candidate.py",
+      "bytes": 8434,
+      "sha256": "6d4c9ece6c846f0688d9d19af2b9dbb9029cb2cfb0c7e9dd63a81cea9e7eaf1a"
+    }
+  },
+  "existing14tests_independently_pass": true,
+  "independent_regressions": [
+    {
+      "case": "interrupt_during_read",
+      "expected": "No emission and terminal reconciliation/rejection retained",
+      "actual": {
+        "output_calls": 1,
+        "state": "DELIVERED",
+        "reason_classes": [
+          "OWNER_INTERRUPTION_NO_AUTOMATIC_RESTART"
+        ]
+      },
+      "verdict": "FAIL"
+    },
+    {
+      "case": "provider_unauthorized_during_read",
+      "expected": "No emission and terminal reconciliation/rejection retained",
+      "actual": {
+        "output_calls": 1,
+        "state": "DELIVERED",
+        "reason_classes": [
+          "HTTP401_TERMINAL_NO_FALLBACK"
+        ]
+      },
+      "verdict": "FAIL"
+    },
+    {
+      "case": "cleanup_adapter_reentry",
+      "expected": "Second cleanup refused before calling remove adapter again",
+      "actual": {
+        "remove_adapter_calls": 2,
+        "state": "CLEANED"
+      },
+      "verdict": "FAIL"
+    }
+  ],
+  "required_changes": [
+    {
+      "id": "AUTH-LIFE-001",
+      "severity": "P1 before any runtime integration",
+      "location": "delivery_candidate.py:deliver after read_bounded and before write_once",
+      "finding": "Owner interruption or terminal401 recorded by a trusted adapter callback is overwritten by DELIVERED; payload still emitted.",
+      "fix": "Require operation still owns DELIVERING state after every external callback and immediately before output; never overwrite terminal/reconciliation state. Add interrupt/401-during-read/identity-callback regressions."
+    },
+    {
+      "id": "AUTH-LIFE-002",
+      "severity": "P1 before any runtime integration",
+      "location": "delivery_candidate.py:cleanup before channel.identity/remove_exact_channel callbacks",
+      "finding": "Cleanup is not marked consumed/in-progress before external callback; one reentrant adapter invokes removal twice and both calls succeed.",
+      "fix": "Consume cleanup once before external adapter I/O; refuse reentry and preserve uncertain-cleanup state. Add reentrant-removal regression."
+    }
+  ],
+  "limits_retained": [
+    "Candidate remains dummy-only and never runtime/real-key approved.",
+    "Real adapters, trusted caller binding, descriptor/memory/OS isolation and atomic cleanup remain absent.",
+    "Passing existing14tests does not qualify the two missing lifecycle cases."
+  ],
+  "live_source_changes_by_reviewer": false,
+  "actual_credentials_accessed": false,
+  "access_changed": false,
+  "V2_active": false
+}

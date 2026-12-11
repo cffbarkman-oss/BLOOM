@@ -1,0 +1,8 @@
+{
+  "owner_quote": "Choose Option 2 and compare execution providers",
+  "approved": "Protected-first execution; less-protected fallback only when explicitly permitted for an order, preset or mandate, within approved price, fee, expiry and authority limits. Entry and urgent-exit permissions may differ. Disclose fallback and reconcile before retry.",
+  "proposal": "../bloom-execution-architecture-review-2026-10-23/REVIEW.md",
+  "supersedes": "Only the pending status of the protected-submission fallback recommendation. All other approvals retained.",
+  "research_shortlist_status": "recommendation, no provider selected",
+  "scope": "Planning only"
+}

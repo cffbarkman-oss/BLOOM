@@ -1,0 +1,30 @@
+[
+  {
+    "path": "N29-LIBRARY-BROWSER.json",
+    "sha256": "dfb2012d95c50962997679ca0108ec5f9728338148704afdce134104fd309ab4"
+  },
+  {
+    "path": "N29-LIBRARY-INDEPENDENT.json",
+    "sha256": "b151100c7f1bf4783356efe4447cf11ce30af5048903cfb99d25fed907c112ac"
+  },
+  {
+    "path": "N29-LIBRARY-NODE.txt",
+    "sha256": "a3b6a190e57cd2bacb781f8700c67c8afd91c3e9a4e8468bf21a962ba01d6ecd"
+  },
+  {
+    "path": "N29-LIBRARY-RECEIPTS.json",
+    "sha256": "6329eb04368a2ffdf2fb1da673348abe4213bac1e8914b950367ad16c9fab862"
+  },
+  {
+    "path": "N29-LIBRARY-REVIEW.md",
+    "sha256": "7e215e8fe41f1a65f85d9dd374057b6f21f785316653133c6113835710b18ea2"
+  },
+  {
+    "path": "n29-library-independent.mjs",
+    "sha256": "b15eb3a0cdde547543b189f5b594d9f34a4d7463e9f175a85ea1c9bf2c7c60ee"
+  },
+  {
+    "path": "n29-library-receipts.py",
+    "sha256": "6c3f5791ba9cebc7459608a1080000e5801d06e487f483e9e67985346ae34c50"
+  }
+]

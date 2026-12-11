@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "runtime": "current worktree",
+  "scope": "PS10_P03_READONLY_DISCOVERY_ORDER_CONTEXT_CONSUMERS",
+  "files": 27,
+  "inherited": 12,
+  "negativeControls": 2,
+  "nodeTests": 19,
+  "browserChecks": 10,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED"
+}

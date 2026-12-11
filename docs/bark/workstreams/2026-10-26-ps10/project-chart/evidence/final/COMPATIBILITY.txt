@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "standalone-unbound-unchanged",
+      "status": "PASS",
+      "detail": "Original Moss bars/markers, root title, old Save and named library still usable."
+    },
+    {
+      "name": "corrected-workspace2-and8-unchanged",
+      "status": "PASS",
+      "detail": "Two and eight actual original Moss price plots initialize through the shared app, preserving original source/markers/library/single key; no project-binding fallback."
+    }
+  ]
+}

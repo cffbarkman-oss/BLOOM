@@ -1,0 +1,26 @@
+# History coverage and recovery map
+
+The transferred record includes **1623** user/assistant messages, **607** user messages, and **591** substantive user messages before the 149-item exercise (empty UI markers excluded). Counts are messages, not unique approved decisions. Repeated governance approvals are preserved; do not count them as new product scope. There are **393 indexed governance proposal/approval pairs**, **1,039 files in 39 earlier artifact groups**, and a separately preserved **231-file Mac source scaffold**.
+
+| History layer | Exact evidence and recovery route |
+|---|---|
+| Original recovery, full vision, D01–D44, foundation and owner additions | Scaffold `working-tree/docs/recovery/2026-10-19/`, `docs/OWNER_DIRECTION_2026-10-19.md`, `docs/OWNER_DIRECTION_2026-10-23.md`, `docs/DECISIONS.md`; `prior-artifacts/bloom-consolidated-readiness-2026-10-23/HISTORICAL-CROSSWALK.md` |
+| Community ranks, knowledge/community awards, layered verification, reviewed-point minima, posting/group caps and moderation | `prior-artifacts/bloom-consolidated-readiness-2026-10-23/RECOVERED-DECISIONS.md`, `historical-decision-evidence.json`; social-specification `GOVERNANCE-EVIDENCE-INDEX.json`, `OPERATING-RULES.md`; full conversation |
+| Long governance refinement sequence and repeated confirmations | All 393 indexed pairs plus full conversation source lines; read selected option and subsequent changes; preserve distinct progression, role, account and group actions |
+| Five intelligence areas, three signature experiences, seven strategy families/templates, agent roles, mandates, subscriptions and model routing | Recovered decisions; `prior-artifacts/bloom-product-direction-2026-10-21/`; numerical mandate/advanced-limit/strategy-combination packs; model research/evaluation/service-evaluation/execution-preflight/remaining-checks packs and AI experiment extension |
+| Wallet creation/recovery, external wallets, manual/automated permissions, cross-chain funding, networks, execution/DeFi/leverage/copy-trading | Product-direction records, wallet/recovery/permission packs, execution architecture/provider/cost/qualification packs and original conversation approvals |
+| Trader-first economics, risk labels, optional filters/search visibility, speed and failure targets, advanced charts, original art and device split | Product-direction and consolidated-readiness sources; current chart catalogue, screen/action/state and device acceptance maps; latest owner attachment. Targets are not measured achievements |
+| Social workspace, Ruffs, X attribution/relevance/latency, follows/friends/DMs, project rooms, voice/video/livestreams/privacy | Product-direction, social-specification, privacy-lifecycle, verification/research packs; exact current supersessions |
+| Live/paper accounting, separate progression tracks, achievements, dedicated event accounts, configurable tournaments, cash-PnL leagues, founder qualification and permanent Diamond | Product-direction competition/league records, performance-accounting, trading-achievements and achievement-thresholds packs; original approvals |
+| Launchpad creation/multichain/funding/liquidity/fees/boosting/rewards/control/technical templates | Full product-direction subtree including feasibility and technical packs; approved product retained, implementation moved to Phase F by latest strategy |
+| 149 numbered answers and C01–C11 clarifications | Open-product-decisions and owner-decisions packs plus conversation. These supplement earlier approvals |
+| Six-area specifications, worldwide service variations, P01–P31 and six extra checks, costs and delivery gates | Release-specification/budget, global-launch-decisions, product-plan-closure and build-readiness packs, followed by current strategy overlays |
+| Definitive strategy, rename, protected ownership and current authorization | Original OWNER-REQUEST.txt; owner clarification messages; current strategy reconciliation and dated Phase-A authorization |
+
+## Specific correction to prior handoff claims
+
+The original immutable strategy archive contained 667 manifested files, but omitted the full consolidated-readiness historical archive and many earlier experiment/product-direction files as standalone payloads. Some were available in inherited repository history; others were only referenced by local paths. Passing link/hash checks on the newer package did not establish all historical wording was delivered. This supplement and the scaffold close the observed transport omissions. The original archive remains unchanged so its prior verification remains valid.
+
+## Required WORKING receipt
+
+Verify the original attachment digest `d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43`; explicitly read all of it. Verify both supplemental archive manifests, all conversation-message hashes, the history index and governance-pair references. Confirm access to D01–D44, pre-149 policy sources, experiment packs, C01–C11, P01–P31, current contracts and exact inherited settings. Identify any missing referenced source or contradictory approval precisely. Reconcile affected rules before code is written; do not claim a complete semantic audit from a checksum alone.

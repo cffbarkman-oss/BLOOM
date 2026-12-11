@@ -1,0 +1,19 @@
+✔ exact integer amounts reject lossy, signed, fractional and exponent inputs (0.928958ms)
+✔ reservations consume principal plus fee exactly; failed reservations change no state (5.618333ms)
+✔ mode, actor, account, expiry, policy and additional fields are independently enforced (0.642334ms)
+✔ idempotent retry after interruption returns same result even after quote expiry; payload changes reject (0.3685ms)
+✔ corrupt or foreign persisted records are rejected before resume (0.278792ms)
+✔ evidence states remain distinct and missing/stale/conflicting data never becomes a safety verdict (0.154125ms)
+✔ pre-149 community route retains reviewed minima separately from subscription and trading (1.024375ms)
+✔ original source flags stay historical while current capsule records later provisional approval (0.113125ms)
+✔ seven exact strategy defaults remain distinct; budgets are not fee schedules or new authority (0.071875ms)
+✔ privacy is a first-class inherited policy, with unselected financial duration kept open (0.4685ms)
+✔ interrupted process restores one reservation and one receipt without a second economic debit (94.072584ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.193042

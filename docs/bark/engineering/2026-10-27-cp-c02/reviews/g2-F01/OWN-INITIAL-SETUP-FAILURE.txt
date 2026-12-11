@@ -1,0 +1,17 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":0,"scriptId":"16","exception":{"type":"object","subtype":"error","className":"SyntaxError","description":"SyntaxError: Identifier 'e' has already been declared","objectId":"-2340371408399537076.2.2"}}
+    at Object.evaluate (file:///workspace/BARK-review-c02-8bf/phase-a/launchpad/ui/browser.mjs:11:132)
+    at async type (file:///workspace/BARK-overnight-review/docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-F01/c02-pending-repro.mjs:3:307)
+    at async file:///workspace/BARK-overnight-review/docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-F01/c02-pending-repro.mjs:6:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

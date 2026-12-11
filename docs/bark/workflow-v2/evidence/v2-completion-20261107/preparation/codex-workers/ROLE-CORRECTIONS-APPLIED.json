@@ -1,0 +1,44 @@
+{
+  "utc": "2026-11-07T17:42:01.508769+00:00",
+  "verdict": "APPLIED_FOUR_REVIEWED_ROLE_TEXT_CORRECTIONS",
+  "files": [
+    {
+      "slot": "working-3",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/models.json",
+      "before_sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3",
+      "after_sha256": "b1d3cf384742caaf661f891dfae58d7ee9b8933ab9abc9157a2210125aa35970",
+      "mode_unchanged": true,
+      "role_text_only": true
+    },
+    {
+      "slot": "working-4",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/models.json",
+      "before_sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3",
+      "after_sha256": "ed5a938fbfef739af84214dac27fc46ed40bfcdbed676881196fcb88a436be7c",
+      "mode_unchanged": true,
+      "role_text_only": true
+    },
+    {
+      "slot": "working-5",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/models.json",
+      "before_sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3",
+      "after_sha256": "331f3c897708aff9df5ac822e5f4dd4f20612fb593b471747b046b4261fa9ddd",
+      "mode_unchanged": true,
+      "role_text_only": true
+    },
+    {
+      "slot": "working-6",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/models.json",
+      "before_sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3",
+      "after_sha256": "62adb14f407275ec3bd8564f1897d59d3401dd7858de7ce6f45a1c598f304fbb",
+      "mode_unchanged": true,
+      "role_text_only": true
+    }
+  ],
+  "access_changed": false,
+  "provider_auth_model_security_changed": false,
+  "model_calls": 0,
+  "V2_active": false,
+  "originals_preserved": true,
+  "static_verification_pending": true
+}

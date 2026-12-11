@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "scope": "N48_WALLET_RELOAD_PROOF_ONLY",
+  "normalReloadControl": 1,
+  "lostRevokeAckReloadCase": 1,
+  "correctRevokedStateAfterReload": true,
+  "requestProvenanceLost": true,
+  "backendReplayProtectionEffective": true,
+  "runtimeEdits": false,
+  "sourcePins": 7
+}

@@ -1,0 +1,30 @@
+{
+  "thread": {
+    "id": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+    "kind": "codex",
+    "hostId": "durable",
+    "title": "Bark - SDK pilot continuation",
+    "preview": "",
+    "status": {
+      "type": "idle"
+    },
+    "cwd": "/workspace",
+    "createdAt": 1793046659,
+    "updatedAt": 1793051522
+  },
+  "paths": [
+    "/workspace/work/bark-pilot-state/republish01/attempts.sqlite",
+    "/workspace/work/bark-pilot-state/republish01/writer.lock"
+  ],
+  "finals": [
+    {
+      "id": "msg_09bfc6e108783bbe016adfcb7f191c819182b8e119fb7db016",
+      "text": "Confirmed **`unauthorized` / HTTP 401**, with: “Your access token could not be refreshed. Please sign in again.” The underlying reason remains unverified.\n\nI tried the documented noninteractive refresh once. Account metadata returned, but the subsequent WebSocket diagnostic still failed with 401. No inference retry occurred.\n\n[Published diagnosis and handoff](https://github.com/cffbarkman-oss/BLOOM/tree/f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6/docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01).\n\n**Next action:** host support must confirm a supported same-account sign-in/renewal for this managed VM. Ordinary [`codex login`](https://learn.chatgpt.com/docs/auth) requires human consent; its applicability here is not established, so I did not start it.\n\nFailed records and worker isolation remain intact. Real-work recovery and progression remain blocked."
+    },
+    {
+      "id": "msg_09bfc6e108783bbe016adfc427d0ac819187e532770bc9e376",
+      "text": "Verified the independent acceptance and ran distinct **AE-T01-native-v2**. It reached a new native session, then failed with **HTTP 401 authentication denied** before useful model work.\n\n[Published actual-trial evidence](https://github.com/cffbarkman-oss/BLOOM/tree/8f72c3ea5fd558c3cb1f425e5e435719275dfd83/docs/bark/engineering/2026-10-26-ae-pilot/actual-native-v2).\n\nThe old outbox is preserved, the failure is durable, and duplicate dispatch was rejected before SDK construction. No authentication retry occurred.\n\n**External blocker:** supported same-account host authentication must become usable by the native CLI. Login status alone did not establish that. Useful-work interruption/recovery and AE-T02 progression remain unverified; product ownership stays in WORKING."
+    }
+  ],
+  "scope": "Historical visible final responses and journal paths only; reasoning and raw command/output records excluded."
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "actual-chart-primitive-local-checks",
+  "start_utc": "2026-10-25T19:27:54.769870+00:00",
+  "end_utc": "2026-10-25T19:27:55.863187+00:00",
+  "elapsed_seconds": 1.093318,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/a02/prepare-chart-package.py",
+        "--root",
+        "phase-a/evaluation/a02/.package-review",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.052688,
+      "stdout_sha256": "940788036f05e6b95ea619fe13f1dbca0b088557dabbe502d120c5ec63ba9200"
+    },
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/a02/test-package-integrity.py",
+        "--root",
+        "phase-a/evaluation/a02/.package-review"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.154647,
+      "stdout_sha256": "fd7182c7d71978bd4855384bfcaf6d56bbd86feef080e54caf8176aebf653303"
+    },
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/chart-runtime.mjs",
+        "phase-a/evaluation/a02/.package-review",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.88531,
+      "stdout_sha256": "564c92854e0acbf9cd26de2329b8b21e1b8d4974caf3fbad8da3610ce59dfc7c"
+    }
+  ],
+  "explicit_download_reproduction": "Verified separately in a fresh temporary directory;39 package files; directory removed",
+  "coordinator_dependency_review": "Exact published package bytes/pins acknowledged before execution for local synthetic probe only; no production dependency/redistribution award",
+  "new_spend_usd": 0,
+  "npm_or_system_install": false,
+  "upstream_application_executed": false,
+  "tokens_provider_cost_model_effort_fast": "not observable",
+  "art_previews_changed": false
+}

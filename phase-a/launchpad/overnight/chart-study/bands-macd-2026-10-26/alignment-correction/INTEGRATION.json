@@ -1,0 +1,16 @@
+{
+  "task": "N35 alignment correction",
+  "supersedesRuntimeOnly": {
+    "commit": "cac617b097157eaf06c980dadc7e8a87cd3daf35",
+    "receipt": "../INTEGRATION.json"
+  },
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "7e208a261579cfca062cb2272e66dd93fc3236579bb29ac8883b255eeb7ee9fa"
+    }
+  ],
+  "unchanged": "study math, presentation schema, source data, server, notices and original receipts",
+  "status": "independent review pending",
+  "domainBehavior": "All three indicator panes retain observed completed-close timestamps even while hidden. Invisible carriers are excluded from autoscale; visible study values and tables remain unchanged."
+}

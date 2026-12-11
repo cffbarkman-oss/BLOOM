@@ -1,0 +1,199 @@
+{
+  "scope": "N08 / PS01-A+D local study navigation and presentation",
+  "base": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+  "new_engine_or_initial_state_schema": false,
+  "separate_balances_and_tokens": true,
+  "navigation": "Runtime configured normalized literal-loopback roots only; no proxy or stored ports",
+  "inputs": [
+    {
+      "path": "phase-a/launchpad/overnight/orders/index.mjs",
+      "sha256": "6b29441e2b266747868853c842f063d15119ffb2d385d4375f132060f060c34d",
+      "last_commit": "e68bd76422a595c6ec8838fdeb9bce9fdcad534d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "last_commit": "4b4804d4598f5d2c52bcc00e115a1a7d945fda85"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+      "last_commit": "86db8eb45961c808cdf7de3ecba876e6092d56a8"
+    }
+  ],
+  "current_extension_files": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-INTEGRATION-REPORT.md",
+      "sha256": "fdb2fc08bcf002bcd7356d8767614a016ea824459962dba2de3c2436855a3d11",
+      "bytes": 3894
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/README.md",
+      "sha256": "4d464f0c9ac374ef8c6bed104861fe99842372f8c352e6b233c8392e1fff6f46",
+      "bytes": 6190
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/WORKSPACE-CHECKS.json",
+      "sha256": "ae5f711eace5f420affb9bbab9a30c1c9ef7e4762e748bdafd825d1ac6245ac8",
+      "bytes": 1529
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "8591751b1fe99a3bfdbee14fd2b10f71d06dce0cdc9e9c274f55d9f18feb1ee6",
+      "bytes": 26271
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/navigation.test.mjs",
+      "sha256": "d6462ee6a6809947288fb6190088a5af1580fefbc72190096ec358d735b7b6bd",
+      "bytes": 1371
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/workspace-desktop-remaining-exposure.png",
+      "sha256": "12329f98c063f42737ad3a93eb2b1eef94871bb6671a3b0f415d4d290818bd75",
+      "bytes": 126804
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/workspace-mobile-cancel-pending.png",
+      "sha256": "80e4e7946f8118c291c6bd9d894c1220bb6729bad7f3a21b472b76a5c68ae960",
+      "bytes": 57442
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/workspace.html",
+      "sha256": "60900394282c10c7767e7d589db292d684ee75573f5348b27071b05b894f567f",
+      "bytes": 847
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "c5c5e5d7d27340661f09ced94043b741b7f95bd1ca50a815456bd319f4f4e257",
+      "bytes": 5784
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "09be626f249565d1c33444ce3c0e8eeab3a7d4b8e66591d32b3b70fb54bc9f0f",
+      "bytes": 1169
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/style.css",
+      "sha256": "cbc2757ca3e701583648c9c424f85835be79ea276dba6abe9467132b714472b2",
+      "bytes": 20286
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/workspace-browser.mjs",
+      "sha256": "2d21d2b42b320b17d6c57deab9fbee5e0ddd4a3f939b1dbfc0c4de48c59fba13",
+      "bytes": 4341
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/workspace-check.mjs",
+      "sha256": "cecc1cd18862c2a65af39d550a772b3ec0a7de19e5e6f62d518a36dd43186ac8",
+      "bytes": 6550
+    },
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "96ee5ddbfdeaef6e4cb77c9c9006097379d941ffe4be6f6d6634f8c41312ec68",
+      "bytes": 3309
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/README.md",
+      "sha256": "eed87adce2f36bca2d7817de2822d2fe9b57755a6f452a126d978c8f90a37a66",
+      "bytes": 4618
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/app.js",
+      "sha256": "b725be57510b52b54a9602ef1319604bff42cf698f0b955f9dc244dd7a2be1a3",
+      "bytes": 18999
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+      "sha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e",
+      "bytes": 9535
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/model.test.mjs",
+      "sha256": "84e66616b9d73902531b64a1f863f36e99e7432e04946c630c2ce6a062e13fbb",
+      "bytes": 5935
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "cd2d06d34b6098cca7e7ba34adb85b0066af0d777542b1537811b6c0df1ed676",
+      "bytes": 5735
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/style.css",
+      "sha256": "1ffb3d46a4f6d9c7caca47d7ec224c96b521cbed855b1cd0ce6d255a64adaa34",
+      "bytes": 20223
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-integration.test.mjs",
+      "sha256": "499e0ead52b3316a3e2301ef078d7189db8c79f3c9c1dd92fe9f893119d1221b",
+      "bytes": 6423
+    }
+  ],
+  "historical_screenshots_unchanged": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-creator-draft.png",
+      "sha256": "1f6fed460667ed18efbccc5c1014d1d7757efb77eb19c026d5ed3bc937553301"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-creator-unknown.png",
+      "sha256": "33bf06ddf3034dca937f4ad31220976ae6c414691830f4bace526f4def8b1267"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-direct-review.png",
+      "sha256": "25afd5dec8b81629daf1650f679500b146570bd94f07624b31c8c56624bf6a9b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-explore.png",
+      "sha256": "4382900a502c86e8ad7a8734987297ba78129da1aab136eb72521ff7fdc9f0d0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-trade-review.png",
+      "sha256": "a208cd1ddc168ef3be39526f92a86ebf0fdeaabd2f854624790bb74037872888"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-desktop-exact-search.png",
+      "sha256": "77e70154deacd2bf35bc94b9605701b941cdc32dc40e4e59459257d7a574d9df"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-mobile-evidence-context.png",
+      "sha256": "03e2da92145d6bc1d25e773399e46742da06c83288dc3e1be888e998488862db"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-mobile-filter-controls.png",
+      "sha256": "9469702b7691e2fb8166084e428bb2ef02a922bcc29f9cf9d522a691f6aa13f7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/mobile-activity-receipt.png",
+      "sha256": "e5f1a2fd4e65a67f2041b669d7bc8ef486fcf17c4bc31f2cdef858acdccd608d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/mobile-trade-unknown.png",
+      "sha256": "490cde3d23efc34a41e711040ef2cec259337551de049f6643bba653feb71fd9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/previews/desktop-linked-bracket.png",
+      "sha256": "76b9b3844ff236d652f90a4be4892a16cc798c932dd1454133fd3ddc5a2c964a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/previews/desktop-partial-reservation.png",
+      "sha256": "1eaef5f9a7c04e55b2bf94352d00f1302c85e25a7e9a351ec7ccf9db1190a318"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/previews/mobile-unknown-state.png",
+      "sha256": "00d22ccc4a2e425581edcc6454916a620b607f5b17bbcaaa007797b7ea6e2548"
+    }
+  ],
+  "checks": {
+    "combined_Node": 41,
+    "N02_browser_regression": 14,
+    "N10_browser_regression": 11,
+    "N10_route_regression": 6,
+    "N05_browser_regression": 13,
+    "new_workspace_browser_groups": 7,
+    "new_screenshots": 2
+  },
+  "compatibility": "Frozen119509 order journal with pending partial outcome replays unchanged; fresh ports update runtime links only",
+  "production_acceptance": false,
+  "new_packages": 0,
+  "added_spending_authorized_usd": 0,
+  "actual_model_cost": null
+}

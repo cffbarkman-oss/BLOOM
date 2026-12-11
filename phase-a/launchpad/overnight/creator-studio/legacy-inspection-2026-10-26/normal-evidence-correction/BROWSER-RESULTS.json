@@ -1,0 +1,11 @@
+{
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": [
+    "Accepted normal metadata v3/curve-r2 immediately invalidates shown r1 and rejects its genuine older body/headers without mutations",
+    "New raw metadata whose legacy appearance remains unadoptable still advances opaque inspection freshness; no invalid data is adopted or shown",
+    "A genuine receipt already in flight loses to later accepted normal metadata and cannot display or export stale content",
+    "Real normal save-start, accepted ACK and unknown ACK signals block inspection without altering normal metadata/pending semantics or adding writes"
+  ],
+  "physicalDevices": "NOT_RUN",
+  "serverAndCoreUnchanged": true
+}

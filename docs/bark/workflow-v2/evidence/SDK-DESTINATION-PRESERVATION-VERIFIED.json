@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "immutable_export_commit": "629959bf7710d2f08ca64f46596b4ff872a6120d",
+  "text_manifest_files_verified": 69,
+  "artifacts": [
+    {
+      "artifact": "destination-logical-backup.sqlite",
+      "bytes": 53248,
+      "sha256": "8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9"
+    },
+    {
+      "artifact": "raw-before/attempts.sqlite",
+      "bytes": 53248,
+      "sha256": "8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9"
+    },
+    {
+      "artifact": "raw-before/attempts.sqlite-shm",
+      "bytes": 32768,
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+    },
+    {
+      "artifact": "raw-before/attempts.sqlite-wal",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "artifact": "raw-before/writer.lock",
+      "bytes": 60,
+      "sha256": "ade8079c383559776826aed18811f394fa49003ed75df7eea9b29f974fe73396"
+    }
+  ],
+  "sqlite_integrity": "ok",
+  "all_logical_tables_match_receipt": true,
+  "generation": 4,
+  "attempt_states": [
+    {
+      "id": "AE-T01-native-v1",
+      "state": "cancelled",
+      "revision": 7,
+      "fence": 3
+    },
+    {
+      "id": "AE-T01-native-v2",
+      "state": "failed",
+      "revision": 5,
+      "fence": 4
+    }
+  ],
+  "outbox_acknowledged": 2,
+  "reservations": 4,
+  "source_generation2_not_substituted": true,
+  "application_store_initialized": false,
+  "effects_replayed": false,
+  "authority_transferred": false,
+  "writer_evidence_limit": "Exporter reports bounded process/lock checks and unchanged content hashes; SHM mtime changed. No continuous-quiescence claim."
+}

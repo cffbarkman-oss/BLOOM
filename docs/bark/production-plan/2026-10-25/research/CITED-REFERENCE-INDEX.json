@@ -1,0 +1,536 @@
+{
+  "observed_date": "2026-10-25",
+  "scope": "References cited in authored plan; individual observation limits are stated in each document. This index is not a claim every URL was live-fetched or licensed.",
+  "references": [
+    {
+      "url": "https://bark.co/pages/about",
+      "documents": [
+        "01-RECONCILIATION.md"
+      ]
+    },
+    {
+      "url": "https://data.birdeye.so/docs/getting-started",
+      "documents": [
+        "13-COMPETITOR-AND-BEHAVIOR-RESEARCH.md"
+      ]
+    },
+    {
+      "url": "https://degods.com/",
+      "documents": [
+        "06-DESIGN-ART-AND-MOTION.md"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/r2/pricing/",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://developers.jup.ag/docs/get-started",
+      "documents": [
+        "13-COMPETITOR-AND-BEHAVIOR-RESEARCH.md"
+      ]
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      "documents": [
+        "09-MODELS-AND-EVALUATION.md"
+      ]
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+      "documents": [
+        "09-MODELS-AND-EVALUATION.md"
+      ]
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+      "documents": [
+        "09-MODELS-AND-EVALUATION.md"
+      ]
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "documents": [
+        "09-MODELS-AND-EVALUATION.md"
+      ]
+    },
+    {
+      "url": "https://docs.arc.io/arc/references/connect-to-arc",
+      "documents": [
+        "12-QUALITY-SECURITY-AND-RELEASE.md"
+      ]
+    },
+    {
+      "url": "https://docs.axiom.trade/",
+      "documents": [
+        "13-COMPETITOR-AND-BEHAVIOR-RESEARCH.md"
+      ]
+    },
+    {
+      "url": "https://docs.dexscreener.com/api/reference",
+      "documents": [
+        "13-COMPETITOR-AND-BEHAVIOR-RESEARCH.md"
+      ]
+    },
+    {
+      "url": "https://docs.github.com/en/billing/reference/actions-runner-pricing",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://docs.gmgn.ai/index",
+      "documents": [
+        "13-COMPETITOR-AND-BEHAVIOR-RESEARCH.md"
+      ]
+    },
+    {
+      "url": "https://docs.inkonchain.com/general/network-information",
+      "documents": [
+        "12-QUALITY-SECURITY-AND-RELEASE.md"
+      ]
+    },
+    {
+      "url": "https://docs.railway.com/pricing/plans",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://docs.robinhood.com/chain/connecting/",
+      "documents": [
+        "12-QUALITY-SECURITY-AND-RELEASE.md"
+      ]
+    },
+    {
+      "url": "https://fomo.family/",
+      "documents": [
+        "13-COMPETITOR-AND-BEHAVIOR-RESEARCH.md"
+      ]
+    },
+    {
+      "url": "https://github.com/0xfnzero/pumpfun-sdk/tree/c3064a71cbd26be86d2e0d001f4f9b32a37ea70b",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/ErTasselli/OpenTerminal/tree/aed097c680cd8ec1c391ae06966babe7d6d91fc6",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/tree/af36dd53ab180783ccecda306926189a4700953c",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/TanStack/query/tree/7151c20f6f78de92697e92df63260ee986246b15",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/TanStack/table/tree/c14e0221b1e656c7bb35e7b3d4cdf188719a3599",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/Valkey-io/valkey/tree/668d875ca40dce5c6aff52a33112e0ef26a253fd",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/airbnb/lottie-web/blob/master/LICENSE.md",
+      "documents": [
+        "06-DESIGN-ART-AND-MOTION.md"
+      ]
+    },
+    {
+      "url": "https://github.com/anza-xyz/agave/tree/fc97277140a71d16ea3cfe7e14057690011d8374",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/anza-xyz/kit/tree/252cca885dda6b95a77b6e548b33ef0a2e7f1148",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/anza-xyz/wallet-adapter/tree/3663416165b9a1af734c451e588b40cacd7091c1",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/blixvip/blixtrade/tree/f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/cytoscape/cytoscape.js/tree/9aab1b4489645c15e82fce71fdce738f58d8165d",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/dexterm-xyz/dexterm/tree/4d59eb617f54cfc81ad70935d09437e0472d2f20",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/grafana/k6/tree/0b531ff2325b29e195d1e9eae31e1d159d0b53ea",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/greensock/gsap",
+      "documents": [
+        "06-DESIGN-ART-AND-MOTION.md"
+      ]
+    },
+    {
+      "url": "https://github.com/helius-labs/helius-sdk/tree/8560889fffe1af14d69e99d001cec29196756b87",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/laanito/OpenTerminalUI/tree/2aa8747c246ef2191985b218463c13c9a215724b",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/lalalune/daosfun-source/tree/a39151699bcf1479c1a7a9e09daf522e91794831",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/lalalune/pumpfun-source/tree/b4e344536977d45e982259f1d7690c751c57b423",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/microsoft/playwright/tree/8c1b148f3d73120aa90f10119920358062fda177",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/morluto/rea/tree/a0ddb83e453aab10163dea75f514d3cc7a1c95d5",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/motiondivision/motion/tree/fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/mrdoob/three.js/blob/dev/LICENSE",
+      "documents": [
+        "06-DESIGN-ART-AND-MOTION.md"
+      ]
+    },
+    {
+      "url": "https://github.com/pump-fun/pump-public-docs/tree/639b87fb45c3adeffa6f7c4a1bf0cb85e392bf22",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/radix-ui/primitives/tree/eb3a2b7091293e27df8f9ba906632d8daa3d81a3",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/raydium-io/raydium-sdk-V2/tree/e2e8bcd865189c994682a9477ec8eaf1e2da8aaf",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/rckprtr/pumpdotfun-sdk/tree/3507b88e7c6371ec42cc111226b6e07bc599b867",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/react-grid-layout/react-grid-layout/tree/866f646fe9989f604a0d26dba756fab630f07d23",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/recharts/recharts/tree/bb1a3751c683468b9349956c958413956acc92f1",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/rive-app/rive-runtime/blob/main/LICENSE",
+      "documents": [
+        "06-DESIGN-ART-AND-MOTION.md"
+      ]
+    },
+    {
+      "url": "https://github.com/sendaifun/solana-agent-kit/tree/1254fe550872ee48d42f168fc8ca854c87ab6eff",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/shadcn-ui/ui/tree/481d523374745e77d0cf9c53a4115ab5dd7c8481",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/solana-foundation/explorer/tree/d2fa02c0a88ed0f516b285f2df7ca86ceed041bc",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/solana-labs/solana/tree/7700cb3128c1f19820de67b81aa45d18f73d2ac0",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/solana-program/token/tree/57bd873fdec3f6c7585068b190f6122e998cd4df",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/temporalio/sdk-typescript/tree/9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/tradingview/lightweight-charts/tree/c9ec1cec25583a0200f3c85ad9019d19c1d65f97",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/vitest-dev/vitest/tree/d7c7ffca1452b6d910b02a38a80e824f4fba1293",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/wagmi-dev/wagmi/tree/c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/wevm/viem/tree/2867b2a88458044af6aa84fc5494539eab05e143",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/tree/b93782848dff0c259360ca17eeb0a7018ad898a0",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://github.com/xyflow/xyflow/tree/8523d8dd9f1551954bc221dccabd6a3119ef9e22",
+      "documents": [
+        "REPOSITORY-REVIEW.md"
+      ]
+    },
+    {
+      "url": "https://grafana.com/pricing",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm",
+      "documents": [
+        "12-QUALITY-SECURITY-AND-RELEASE.md"
+      ]
+    },
+    {
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/speed",
+      "documents": [
+        "09-MODELS-AND-EVALUATION.md"
+      ]
+    },
+    {
+      "url": "https://learn.chatgpt.com/docs/app-server",
+      "documents": [
+        "09-MODELS-AND-EVALUATION.md"
+      ]
+    },
+    {
+      "url": "https://learn.chatgpt.com/docs/codex-sdk",
+      "documents": [
+        "09-MODELS-AND-EVALUATION.md"
+      ]
+    },
+    {
+      "url": "https://learn.chatgpt.com/docs/models",
+      "documents": [
+        "09-MODELS-AND-EVALUATION.md"
+      ]
+    },
+    {
+      "url": "https://livekit.com/pricing",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://motion.dev/docs/react-accessibility",
+      "documents": [
+        "06-DESIGN-ART-AND-MOTION.md"
+      ]
+    },
+    {
+      "url": "https://posthog.com/",
+      "documents": [
+        "07-ANALYTICS.md"
+      ]
+    },
+    {
+      "url": "https://posthog.com/docs/session-replay/privacy",
+      "documents": [
+        "07-ANALYTICS.md"
+      ]
+    },
+    {
+      "url": "https://posthog.com/pricing",
+      "documents": [
+        "07-ANALYTICS.md",
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://pump.fun/",
+      "documents": [
+        "13-COMPETITOR-AND-BEHAVIOR-RESEARCH.md"
+      ]
+    },
+    {
+      "url": "https://rive.app/pricing",
+      "documents": [
+        "06-DESIGN-ART-AND-MOTION.md"
+      ]
+    },
+    {
+      "url": "https://supabase.com/pricing",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://vercel.com/pricing",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://weareokay.com/",
+      "documents": [
+        "06-DESIGN-ART-AND-MOTION.md"
+      ]
+    },
+    {
+      "url": "https://www.bark.com/en/gb/",
+      "documents": [
+        "01-RECONCILIATION.md"
+      ]
+    },
+    {
+      "url": "https://www.bark.gg/docs",
+      "documents": [
+        "01-RECONCILIATION.md"
+      ]
+    },
+    {
+      "url": "https://www.bark.us/learn/the-app/",
+      "documents": [
+        "01-RECONCILIATION.md"
+      ]
+    },
+    {
+      "url": "https://www.berachain.com/",
+      "documents": [
+        "06-DESIGN-ART-AND-MOTION.md"
+      ]
+    },
+    {
+      "url": "https://www.daily.co/pricing/",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://www.digitalocean.com/pricing/droplets",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://www.doodles.app/",
+      "documents": [
+        "06-DESIGN-ART-AND-MOTION.md"
+      ]
+    },
+    {
+      "url": "https://www.helius.dev/pricing",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://www.privy.io/pricing",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    },
+    {
+      "url": "https://www.tradingview.com/charting-library-docs/",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md",
+        "13-COMPETITOR-AND-BEHAVIOR-RESEARCH.md"
+      ]
+    },
+    {
+      "url": "https://www.turnkey.com/pricing",
+      "documents": [
+        "10-INFRASTRUCTURE-AND-COST.md"
+      ]
+    }
+  ]
+}

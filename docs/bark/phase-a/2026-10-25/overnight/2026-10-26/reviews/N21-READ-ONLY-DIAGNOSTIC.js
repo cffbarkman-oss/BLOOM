@@ -1,0 +1,2 @@
+
+window.__independentCoordinates=()=>[['price',chart,'chart'],['roc',mchart,'momentum'],['rsi',rchart,'rsi-chart']].map(([name,c,id])=>({name,visible:!!document.getElementById(id).getClientRects().length,paneWidth:c.paneSize().width,gutter:c.priceScale('right').width(),range:c.timeScale().getVisibleLogicalRange(),points:[0,Math.floor(current.length/2),current.length-1].map(i=>({index:i,time:current[i].time,pageX:document.getElementById(id).getBoundingClientRect().x+c.timeScale().timeToCoordinate(current[i].time)}))}));

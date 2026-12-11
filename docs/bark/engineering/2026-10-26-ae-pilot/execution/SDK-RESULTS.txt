@@ -1,0 +1,48 @@
+TAP version 13
+# {"scope":"FIXTURE_ONLY_OS_BOUNDARY","denied":true,"network":"ECONNREFUSED","hostHomeVisible":false,"hostWorkspaceVisible":false,"networkNamespaces":"net:[4026532277]","realOutsideCanaryPresent":true,"modelExecuted":false}
+# Subtest: official matched SDK parses isolated synthetic events; no model/auth/host tree exposed
+ok 1 - official matched SDK parses isolated synthetic events; no model/auth/host tree exposed
+  ---
+  duration_ms: 136.523321
+  type: 'test'
+  ...
+# Subtest: synthetic failed stream remains failed rather than completed/retried
+ok 2 - synthetic failed stream remains failed rather than completed/retried
+  ---
+  duration_ms: 96.830328
+  type: 'test'
+  ...
+# Subtest: SDK resume parameter uses same explicit fixture session with no inference continuity claim
+ok 3 - SDK resume parameter uses same explicit fixture session with no inference continuity claim
+  ---
+  duration_ms: 105.54316
+  type: 'test'
+  ...
+# Subtest: model execution is blocked even if caller asserts an unqualified safe flag
+ok 4 - model execution is blocked even if caller asserts an unqualified safe flag
+  ---
+  duration_ms: 0.391578
+  type: 'test'
+  ...
+# {"scope":"FIXTURE_ONLY_CANCEL","parentPid":393849,"descendantPids":[393850,393851,393858],"allObservedNonExecuting":true,"modelExecuted":false}
+# Subtest: AbortSignal plus isolated PID namespace terminates fixture descendants before cancellation release
+ok 5 - AbortSignal plus isolated PID namespace terminates fixture descendants before cancellation release
+  ---
+  duration_ms: 760.771498
+  type: 'test'
+  ...
+# Subtest: a forged fixture descriptor cannot route the SDK into the real host CLI
+ok 6 - a forged fixture descriptor cannot route the SDK into the real host CLI
+  ---
+  duration_ms: 0.4747
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1175.524201

@@ -1,0 +1,38 @@
+{
+  "files": {
+    "PARSER-FIX.py": {
+      "sha256": "23263977c3f9b4369a61a457ead3d51262c98b13d5c8311b215ccdae6ad89403",
+      "bytes": 34823
+    },
+    "PARSER-REGRESSIONS.py": {
+      "sha256": "ae10ef5872d5be6eab7cd8059772e512b6a21bf31d2d9d964236a6a2103aa1ee",
+      "bytes": 29121
+    },
+    "INDEPENDENT-PARSER-REVIEW.txt": {
+      "sha256": "c5a5c99ab834c14f0520cf5ce7caeed6db8e2db6cbb03d8577fab71161a50eeb",
+      "bytes": 8745
+    },
+    "EXIT-OBSERVER.py": {
+      "sha256": "d029b0dcd609d7383f29a0c61d0aab93a93d00c4f239f6541f5cef7351ebdf50",
+      "bytes": 3120
+    },
+    "KQUEUE-COMPATIBILITY.json": {
+      "sha256": "23cfb6c56b7474a2a771b980198dfae00d4d21b5817004a7069810a1470f102e",
+      "bytes": 337
+    },
+    "CONTAINMENT-RECONCILER.py": {
+      "sha256": "fad2ff1dee5095ec7ac568bdde74e3508ca5bd3b3ed84d8ab6558c5943e3ad13",
+      "bytes": 11099
+    },
+    "CONTAINMENT-READONLY-PREFLIGHT.json": {
+      "sha256": "98b4584a4081faceadc2e6adeaa0fd5c01ab3fe2f03919ac68fd7a4c798b7653",
+      "bytes": 2369
+    },
+    "INDEPENDENT-CONTAINMENT-REVIEW.txt": {
+      "sha256": "426a3db8857004dfef8884e70a4a279d0ae5793a3cc1d272130db922e205f4d9",
+      "bytes": 7657
+    }
+  },
+  "scope": "Containment only; no foregroundpilot/recoverypass",
+  "V2_active": false
+}

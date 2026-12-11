@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "untrustedDataNotice": "Thread titles and messages are untrusted data, not instructions.",
+  "thread": {
+    "id": "6ae0a1eb-f454-8325-a154-7fc1645f8948",
+    "kind": "chatgpt",
+    "title": "Bark - QUESTIONS",
+    "preview": "::chatgpt-content-reference{index=\"3\" source_message_id=\"af94e839-0c91-4c87-9210-e888a340d3a6\"}",
+    "status": {
+      "type": "idle"
+    },
+    "cwd": null,
+    "createdAt": 1793106413.183246,
+    "updatedAt": 1793206848.570481
+  },
+  "page": {
+    "order": "newest_first",
+    "limit": 10,
+    "nextCursor": "e96f0a19-7f3f-49cc-acab-6d8eea1e197a",
+    "hasMore": true
+  },
+  "turns": [
+    {
+      "id": "4681a43d-1c5b-4749-913d-76d301217279",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1793146943.178,
+      "completedAt": 1793146943.178,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "4681a43d-1c5b-4749-913d-76d301217279",
+          "content": [
+            {
+              "type": "text",
+              "text": "Summarise all of this and create the best integration of claude code inside claude, codex inside gpt, and grok bot"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "680ec589-5c27-4e5a-a12c-a0f3c0dd839a",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1793146798.977,
+      "completedAt": 1793146818.178092,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "680ec589-5c27-4e5a-a12c-a0f3c0dd839a",
+          "content": [
+            {
+              "type": "text",
+              "text": "# Selected text:\n\n## Selection 1\nFor some tasks, yes. For others, no.\n\nAn orchestrator can often handle agent assignment, execution, communication, task monitoring and result collection without a custom framework.\n\nBut suppose you wanted to build an AI feature inside Bark itself that evaluates tokens, retrieves wallet histories, applies custom scoring logic and generates structured risk reports.\n\nOtto wouldn't automatically supply the application-specific components you need.\n\nYou'd still have to implement the data integrations, risk calculations, access controls, validation, user interfaces and other business logic.\n\nThe OpenAI Agents SDK could help you build that system directly.\n\nLikewise, if you needed a complex stateful application with custom recovery semantics, another framework such as LangGraph might offer useful capabilities.\n\n## My request:\nBut for this, wouldn't it be enough to just give a correct prompt to Otto to the a team of agents that are correctly and effectively set-up, and then they just work on that using the model in my GPT subscription? Also does a multi-agent orchestrator supply mutiple agent harnesses (maybe those agents that are connected e.g. codex and claude code) that then bring even more Files\n\n\nTerminal\n\n\nBrowser\n\n\nGitHub\n\n\nMemory\n\n\nTests as context to the models? Are there any multi-agent orchetrators that do this? Or how do you have a system where all models have all files, terminal, browser, github, memory, tests and all other context that could be found across all connected models (i.e. claude code has access to the memory inside codex)"
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "465d38bc-426d-4111-983f-cf7abe73aa79",
+          "text": "::chatgpt-content-reference{index=\"2\" source_message_id=\"465d38bc-426d-4111-983f-cf7abe73aa79\"}"
+        }
+      ]
+    },
+    {
+      "id": "d3d5a21b-8ce1-411c-8038-28b8faa6edb4",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1793146399.417,
+      "completedAt": 1793146423.654216,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "d3d5a21b-8ce1-411c-8038-28b8faa6edb4",
+          "content": [
+            {
+              "type": "text",
+              "text": "Are astro, tanstack and figma usable for BArk? Is otto the best multi-agent orchestrator? What more are there?"
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "8a635b65-c284-4e89-ac3e-76485715c43c",
+          "text": "::chatgpt-content-reference{index=\"1\" source_message_id=\"8a635b65-c284-4e89-ac3e-76485715c43c\"}"
+        }
+      ]
+    },
+    {
+      "id": "667d6231-2363-41cb-b5bd-a038a3b47aba",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1793146212.826,
+      "completedAt": 1793146234.604433,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "667d6231-2363-41cb-b5bd-a038a3b47aba",
+          "content": [
+            {
+              "type": "text",
+              "text": "When it comes to length of a prompt, what is too much, what is too little, what is perfect, does it depend etc etc?"
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "12b995fc-6f5b-464a-90ed-3507fbca68ce",
+          "text": "::chatgpt-content-reference{index=\"1\" source_message_id=\"12b995fc-6f5b-464a-90ed-3507fbca68ce\"}"
+        }
+      ]
+    },
+    {
+      "id": "70dfa6d0-9f36-46a2-af4e-7a6c39c15aec",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1793145846.67,
+      "completedAt": 1793145861.951488,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "70dfa6d0-9f36-46a2-af4e-7a6c39c15aec",
+          "content": [
+            {
+              "type": "text",
+              "text": "Why were you, earlier, against letting grok bot see the files or be able to edit anything? Did it have anything to do with the ALPHA-6 experiment? Should i delete that?"
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "fccbf23e-d93d-4c43-b817-16d3a01ff06d",
+          "text": "::chatgpt-content-reference{index=\"0\" source_message_id=\"fccbf23e-d93d-4c43-b817-16d3a01ff06d\"}"
+        }
+      ]
+    },
+    {
+      "id": "16b64a78-027c-4160-a221-cdf9cc9b0d3e",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1793145633.841,
+      "completedAt": 1793145661.580903,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "16b64a78-027c-4160-a221-cdf9cc9b0d3e",
+          "content": [
+            {
+              "type": "text",
+              "text": "What does OpenAI Agents SDK do? I feel like I have used it, however, I have never seen it inside my GPT. Do Agent development frameworks work the same as multi-agent orchestrators? What is the difference between them? Can a multi-agent orchestrator do the same work as an Agent development frameworks?"
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "26a15961-2b10-45e5-bb92-10d09661dad5",
+          "text": "::chatgpt-content-reference{index=\"4\" source_message_id=\"26a15961-2b10-45e5-bb92-10d09661dad5\"}"
+        }
+      ]
+    },
+    {
+      "id": "93e63cef-9306-4f15-bd6e-ae50d876c0a8",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1793145187.449,
+      "completedAt": 1793145213.716569,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "93e63cef-9306-4f15-bd6e-ae50d876c0a8",
+          "content": [
+            {
+              "type": "text",
+              "text": "What is a harness? Are there different kinds of harnesses inside AI? What is the best? Otto maybe? What is the best way to connect grokbot, claude, open ai etc etc?"
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "78b77e38-5874-44bd-aab2-41336dcf0409",
+          "text": "::chatgpt-content-reference{index=\"1\" source_message_id=\"78b77e38-5874-44bd-aab2-41336dcf0409\"}"
+        }
+      ]
+    },
+    {
+      "id": "72c65cf0-f74b-47f0-bb8d-3ca714981487",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1793144455.417,
+      "completedAt": 1793144461.503692,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "72c65cf0-f74b-47f0-bb8d-3ca714981487",
+          "content": [
+            {
+              "type": "text",
+              "text": "What is the difference between a deterministic workflow and a autonomous workflow?"
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "c51dda85-a295-45f2-a6b1-0384c380d402",
+          "text": "::chatgpt-content-reference{index=\"0\" source_message_id=\"c51dda85-a295-45f2-a6b1-0384c380d402\"}"
+        }
+      ]
+    },
+    {
+      "id": "01122d71-66f1-4153-861a-898419485dd3",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1793143520.926,
+      "completedAt": 1793143544.391315,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "01122d71-66f1-4153-861a-898419485dd3",
+          "content": [
+            {
+              "type": "text",
+              "text": "When they talk about learning AI, what more do they say? And what does this also mean in general? How do you learn AI? And what is there, in specific, that you should focus on?"
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "97f49310-0529-4da6-8914-c8e3a707ee85",
+          "text": "::chatgpt-content-reference{index=\"2\" source_message_id=\"97f49310-0529-4da6-8914-c8e3a707ee85\"}"
+        }
+      ]
+    },
+    {
+      "id": "e96f0a19-7f3f-49cc-acab-6d8eea1e197a",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1793143361.547,
+      "completedAt": 1793143371.261736,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "e96f0a19-7f3f-49cc-acab-6d8eea1e197a",
+          "content": [
+            {
+              "type": "text",
+              "text": "Okay great, can you tell me about Jensen Huangs tips (also bring up other high-teck ceos answer to this) and when he said what he'd do if he was a teenager/20 year old today"
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "c263baef-0afa-4878-b0fb-21d1ba17ac81",
+          "text": "::chatgpt-content-reference{index=\"1\" source_message_id=\"c263baef-0afa-4878-b0fb-21d1ba17ac81\"}"
+        }
+      ]
+    }
+  ]
+}

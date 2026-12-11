@@ -1,0 +1,44 @@
+{
+  "utc": "2026-11-07T22:43:26.082556+00:00",
+  "verdict": "VERIFIED_EXISTING_TRACKED_FOUR_FILE_FIXTURE_BASELINE",
+  "commit": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "tree": "f51e2e6a1c1d797ef31c396280745d98026b538f",
+  "proposal_sha256": "ca0d1c78df182f633958a0abbabe32386f89ea238c18a60e3afa976350bb5078",
+  "tracked_initial_fixtures": [
+    {
+      "path": "qualification/deepseek-codex-roundtrip/notes.txt",
+      "mode": "100644",
+      "bytes": 11,
+      "sha256": "2065df41bf19c1ad36c390c4a8fe85a7e1978cf2bc29e4150b15a5585921b563",
+      "git_blob_sha": "05ed75410336bcf95d65d733960280afb5e286c8"
+    },
+    {
+      "path": "qualification/deepseek-codex-roundtrip/obsolete.txt",
+      "mode": "100644",
+      "bytes": 25,
+      "sha256": "8d88c7154667c7f6b1811bf60030acb86c3b61a680430b40be0eb803ba983c1c",
+      "git_blob_sha": "16d6cc59ee0f37ceffd2e2558f6ee77ed7544bb5"
+    },
+    {
+      "path": "qualification/deepseek-codex-roundtrip/payload.bin",
+      "mode": "100644",
+      "bytes": 256,
+      "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "git_blob_sha": "c86626638e0bc8cf47ca49bb1525b40e9737ee64"
+    },
+    {
+      "path": "qualification/deepseek-codex-roundtrip/tool.sh",
+      "mode": "100644",
+      "bytes": 17,
+      "sha256": "306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb",
+      "git_blob_sha": "039e4d0069c5c26909f86c505b9de66182e6d1f3"
+    }
+  ],
+  "initial_tests_and_selfreview_absent": true,
+  "source_ancestry": "Previously verified PR21 merged fixture baseline, not a new local commit",
+  "new_task_id_or_issue_or_lease": null,
+  "worktree_created": false,
+  "source_or_git_mutations": false,
+  "provider_or_model_called": false,
+  "V2_active": false
+}

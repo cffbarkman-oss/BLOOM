@@ -1,0 +1,1 @@
+{"exit_code": 0, "command": ["/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3", "-B", "scripts/check_bark_workflow.py"], "scope": "Credential-free non-AI candidate tests, normal process permissions; no real workers, provider or GitHub calls"}

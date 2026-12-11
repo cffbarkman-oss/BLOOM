@@ -1,0 +1,96 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: An older held pane import should not replace the presentation after a later explicit workspace Save; original single-chart Save cancels pending import intent
++ actual - expected
+
+  {
+    a: {
+      controls: {
+        bollinger: false,
+        ema: false,
++       interval: 15,
+-       interval: 1,
+        macd: false,
+        roc: true,
+        rsi: false,
+        scale: 'normal',
+        showAnnotations: true,
+
+    at file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps04/reviews/p01-save-import-race-repro.mjs:6:501 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: {
+    a: {
+      mode: 'LOCAL_SYNTHETIC_CHART_PRESENTATION',
+      version: 4,
+      controls: {
+        interval: 15,
+        scale: 'normal',
+        sma: true,
+        roc: true,
+        showAnnotations: true,
+        ema: false,
+        rsi: false,
+        bollinger: false,
+        macd: false
+      },
+      drawings: []
+    },
+    b: {
+      mode: 'LOCAL_SYNTHETIC_CHART_PRESENTATION',
+      version: 4,
+      controls: {
+        interval: 1,
+        scale: 'normal',
+        sma: true,
+        roc: true,
+        showAnnotations: true,
+        ema: false,
+        rsi: false,
+        bollinger: false,
+        macd: false
+      },
+      drawings: []
+    }
+  },
+  expected: {
+    a: {
+      mode: 'LOCAL_SYNTHETIC_CHART_PRESENTATION',
+      version: 4,
+      controls: {
+        interval: 1,
+        scale: 'normal',
+        sma: true,
+        roc: true,
+        showAnnotations: true,
+        ema: false,
+        rsi: false,
+        bollinger: false,
+        macd: false
+      },
+      drawings: []
+    },
+    b: {
+      mode: 'LOCAL_SYNTHETIC_CHART_PRESENTATION',
+      version: 4,
+      controls: {
+        interval: 1,
+        scale: 'normal',
+        sma: true,
+        roc: true,
+        showAnnotations: true,
+        ema: false,
+        rsi: false,
+        bollinger: false,
+        macd: false
+      },
+      drawings: []
+    }
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

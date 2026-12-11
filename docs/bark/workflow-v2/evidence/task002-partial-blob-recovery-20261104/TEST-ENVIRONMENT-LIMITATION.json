@@ -1,0 +1,7 @@
+{
+  "restricted_run": "230tests, one owned non-AI process test PermissionError; exact failing syscall not recorded",
+  "normal_process_permissions": "Same source/candidate, all230PASS, no source/criteria change",
+  "owned_dummy_cleanup": "Exact orphan79303/tempdir/creation/PGID matched; original intent recorded; oneSIGINT; no survivors; no real workers touched",
+  "scope": "Test environment observation, not new product/runtime/security qualification",
+  "V2_active": false
+}

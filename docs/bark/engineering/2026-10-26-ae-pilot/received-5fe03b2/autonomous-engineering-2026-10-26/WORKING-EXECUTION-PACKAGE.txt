@@ -1,0 +1,98 @@
+BARK — AUTONOMOUS ENGINEERING ADDENDUM: PROPOSED EXECUTION PACKAGE
+Version: 2026-10-26 / AE-PLAN-01
+Status: PREPARED; NOT SENT, ADMITTED, INSTALLED OR EXECUTED.
+Authority: planning-only owner request preserved as OWNER-REQUEST.txt in this directory.
+
+PURPOSE
+Improve accepted product delivery by repairing specific continuation, recovery and evidence gaps in WORKING's existing pipeline. Preserve the active product queue and existing authors/reviewer. WORKING remains sole coordinator/integrator; PROMPTS does not create another execution queue. Proposed AE identifiers below are planning references; WORKING maps them to canonical IDs after admission and checks for duplicates first.
+
+SOURCE PRECEDENCE
+Use the existing production plan plus section 16 and current owner direction. Launchpad first, token marketplace second, research/tools store later; full approved creator-to-trader scope and both launch paths remain. PS10 removes all work-time ceilings and the associated outer stop. No resource/spending/financial/credential/merge/deploy permissions are expanded. Preserve Candidate A, provisional Configuration A, approved settlement/dispute/compensation policies, three-month operating target/six-month comparison, and specialist/operational dependencies. Legal matters belong to the hired legal team.
+
+This planning assignment does not activate these infrastructure tasks. Existing product development remains authorized under its separate approvals. Do not replace current work with an infrastructure project or run the old 168-case benchmark.
+
+PREFLIGHT AND PROPOSED DEPENDENCIES
+1. Read section 16, TECHNOLOGY-MATRIX.md, OPERATING-CONTRACT.md and ROUTING-AND-MEASUREMENT.md from a verified transport. Verify source manifest and approval references. Do not assume access to PROMPTS' Mac paths.
+2. Inventory the existing host, runtime, Codex version, queue/journal, approved credentials by reference, GitHub access, test commands, CI, session persistence, supervisor and file ownership. No secret contents in output. Existing suitable capabilities take precedence over installing recommendations.
+3. Reconcile instruction conflicts in a reviewed Bark-only change when authorized. Do not edit AstraSol/CONTROL or global settings. Current priority and no-time-cap authority supersede archived limits.
+4. Candidate new execution dependency: @openai/codex-sdk 0.164.0 with matched qualified Codex runtime; use an existing compatible Node LTS where available. Registry observation is not a command to upgrade. Lock exact dependency integrity and transitive resolution. If current runtime cannot support it, present the smallest required change rather than upgrading unrelated applications.
+5. Prefer existing durable single-writer persistence. If insufficient, propose a local SQLite journal through one maintained compatible binding, with transactions, schema version and validated backup. Do not introduce Postgres/Redis solely for the initial coordinator.
+6. Keep existing test runners. Playwright Test is the proposed web acceptance backbone (research release 1.64.1; current locked version may be retained). Browser binaries must match the selected package. axe-core 4.14.0 is a candidate if missing, not an install authorization. Vitest is optional for a genuine new module need; existing node/Python tests remain usable.
+7. Initial MCP/plugin additions: NONE REQUIRED. Reuse the existing scoped GitHub connector and documentation/browser tools. Optional Context7, browser CLI/MCP, scanners and later services each require their stated trigger and applicable permission.
+
+CONFIGURATION REQUIRED BEFORE A PILOT
+- Approved WORKING host and persistent disk; process supervision/backup ownership. Do not infer a provider named 'durable' proves uninterrupted service.
+- Task-local working directory, owned files/resources, permission profile and environment allowlist. No production secrets or financial provider execution.
+- Host-managed existing Codex auth category; no automatic subscription-to-API conversion. Model gpt-6.1-sol, xhigh, Fast where actually supported/authorized, with requested/effective fields separate. Unsupported requested configuration blocks that attempt, not every product task.
+- Existing GitHub branch-write and check-read scope only; independent reviewer lacks branch-write/merge/deploy authority. New hosted runners, branch protection, apps, workflow privileges or spending require explicit authorization if not already granted.
+- Event/artifact location and retention, redaction, coordinator ownership lock, atomic attempt IDs, task-state versioning and restore procedure. No external trace export by default.
+
+PROPOSED TASKS — ADMIT ONLY AFTER REQUIRED APPROVAL, IN THE EXISTING QUEUE
+
+AE01 — Reconcile and measure existing orchestration.
+Dependency: documentation transport plus permission to apply this addendum; reuse PS12 where already done.
+Proposed ownership: WORKING's existing task/receipt/evidence documentation and orchestration configuration; no product-component ownership change.
+Output: current capability inventory, mapped canonical task IDs, authority/supersession pointer, lifecycle fields and one baseline report.
+Acceptance: actual current owners/branches/dependencies are retained; timestamps come from observed events, unknown usage stays unknown; no duplicate task registry, stale ceilings or 'queue empty = product complete' rule. No new dashboard. Demonstrate structured next-requirement search from the approved launchpad/marketplace sources.
+
+AE02 — Thin official SDK execution adapter.
+Dependencies: AE01; explicit SDK/persistence pilot approval and any needed installation permission.
+Proposed ownership: one Bark-only engineering adapter directory and its focused tests, selected by WORKING; no active chart/context files, no root lockfile conflict without reservation.
+Output: start, stream, observe, resume and cancel an isolated task; persist attempt/session/turn identity, requested/observed config and structured outcome. Avoid a custom chat UI and raw app-server daemon unless a concrete SDK gap is demonstrated.
+Acceptance: a bounded real approved nonfinancial task completes with observable events and exact artifacts; separate sent/started/running/completed/accepted; unavailable model/tool/permission fails explicitly; secrets and unapproved directories cannot be read through the adapter; no global Codex changes. Killing/restarting the adapter does not create an untracked second task. Verify cancellation of subprocesses as well as SDK exceptions. Existing application/desktop workflow remains usable for rollback.
+
+AE03 — Durable ownership, outbox and recovery.
+Dependencies: AE02; approved journal approach. One owner with no concurrent scheduler mutation.
+Output: atomic state transitions/reservations, fencing generations, effect deduplication, recoverable checkpoints, cancellation/retry/incident handling and durable next-task progression. Reuse existing state where sufficient.
+Acceptance matrix: coordinator killed before start; killed after start before receipt; worker killed mid-edit; duplicate/reordered event; stale lease while worker is still running; dead worker; lost review result; ambiguous PR/write result; permission denial; cancel during test; corrupt/failed disk write; backup restore. Each preserves evidence, avoids duplicate acceptance/integration, blocks only affected scope, and produces a precise owner exception if needed. Tests use isolated files/branches and approved endpoints; no deployment, live money or production data.
+After one task reaches integrated_verified, select and begin the next eligible approved task without a PROMPTS reminder. If none is eligible, persist the actual requirement search, excluded duplicates and dependencies. No filler features or repeated accepted checks.
+
+AE04 — Exact-integration QA and review gates.
+Dependencies: AE01; may overlap AE02/03 only with separate ownership and current product demand. Reuse PS12 and existing tests rather than repeating acceptance campaigns.
+Proposed ownership: existing validation entrypoints and artifact contracts; CI files only if authorized and exclusively reserved. Product authors continue implementing owned features.
+Output: frozen candidate -> independent review -> closed findings -> integrated SHA -> relevant regression evidence. Separate local checks, hosted CI and release qualification.
+Acceptance: a real changed product boundary is verified; records include command, environment, source/lockfile identity, meaningful failure cases and artifacts. A reviewer cannot accept a different SHA. Significant changes invalidate affected acceptance. CI cannot silently skip required suites or treat retry-only success as clean. Hosted rights/configuration gaps are explicit, not bypassed.
+UI criteria: actual desktop/mobile scenarios, keyboard/focus, error/reload states, source provenance, approved visual reference and resource behavior. Screenshot baseline changes require visual review. Preserve physical/native and participant tests as distinct unrun gates.
+Security criteria: secret/dependency/permission checks appropriate to the change; no unresolved material findings. Specialist security qualification is not replaced by AI reviews or a scanner.
+
+AE05 — Small delivery and usage report.
+Dependencies: AE01 and normal lifecycle events; no platform installation required.
+Ownership: existing event/receipt reporting, isolated from component code.
+Output: accepted outcomes, author/reviewer/integrator time and waits, blockers/critical path, failed/reverted/reworked changes, test flakes, actual reuse and observable usage; sample count and unknowns.
+Acceptance: independently trace at least two actual task lifecycles to their source/check/review/integration evidence when available. Concurrent contributor time is not confused with wall time, subscription allowance is not cash billing, no hidden reasoning or secrets collected. Report-generation overhead is measured. This is not permission to create tasks just to fill the sample.
+
+AE06 — One measured optimization trial.
+Dependencies: AE02–AE05 evidence, actual bottleneck, approved inference/resources and frozen task comparison protocol.
+Choose ONE: a model/effort/speed challenger; Context7 retrieval; Playwright CLI versus existing browser tooling; or Langfuse trace-query utility. Do not enable all simultaneously.
+Acceptance: identical real-task criteria, isolation, independent review, total latency/rework/usage comparison and honest uncertainty. Reject/disable if it does not justify its maintenance/cost. A small result does not authorize general routing or new expenditure. No Claude/Grok coding, financial live task or broad product AI experiment.
+
+AE07 — Conditional framework/durability comparison; NOT INITIAL WORK.
+Only admit if the small design demonstrably fails a required distributed/recovery need, or task-state administration materially dominates delivery. Compare current pipeline against one candidate (Beads/Gas Town/Open SWE for orchestration, or Temporal for durable execution), not all at once. No second authoritative queue.
+Acceptance: current task/approval/evidence migration, rollback, Codex runtime compatibility, isolated credential/ownership controls, same quality gates and measured end-to-end benefit. Default merge/autonomy settings must not expand permissions. Stop the comparison when it cannot demonstrate a relevant advantage. Do not adopt both Temporal and Trigger.dev.
+
+SEQUENCING AND PRODUCT DELIVERY
+Keep currently active PS10 product lanes intact. Map AE01/04/05 into existing work where possible. One infrastructure author may work alongside independent product work only within existing resource capacity and reviewer availability; do not allocate more agents blindly. Infrastructure tasks never displace all useful product work merely to build an elegant platform. Integrate one small increment, exercise it against real product delivery, and reassess before the next.
+
+Safe continuation searches full approved release requirements at every completed/blocked task boundary. Routine internal decomposition is WORKING's job, not an owner question. New product policy, shared ownership conflict, spending, financial actions, architecture expansion or unavailable permission produces a concrete decision with options; other eligible work continues.
+
+ROLLOUT / ROLLBACK
+1. Shadow-read existing state without dispatch; compare proposed decisions to actual coordinator choices.
+2. One isolated real-task pilot; existing coordinator reserves task and remains sole integrator.
+3. Verify recovery and exact-SHA acceptance, then allow the adapter to progress a small ready set within approved authority.
+4. Increase only after measured benefit and safe reviewer/integrator capacity. Disable legacy duplicate dispatch paths before new scheduler ownership takes effect.
+Rollback: stop new admissions, cancel or reconcile known attempts, checkpoint journal/session/worktree evidence, return scheduling ownership to the existing WORKING process, preserve all accepted commits and uncommitted work. Never reset an active worktree or re-run an uncertain remote side effect blindly.
+
+EXACT HANDOFF TEXT — USE ONLY AFTER VERIFIED TRANSPORT AND EXPLICIT ACTIVATION
+
+Read AE-PLAN-01 in the current Bark production plan, section 16 and its autonomous-engineering-2026-10-26 support directory, at the accompanying immutable repository/artifact reference and manifest digest. Verify the source and the owner's activation record. If no activation exists, preserve this as planning only and continue your separately authorized product queue; do not install or execute these proposed tasks.
+
+When activated, keep sole ownership of the canonical execution queue. Map AE01–AE05 into existing tasks, reusing PS12 evidence and current tools before creating anything new. Preserve active product owners and accepted work. Implement the smallest approved Codex SDK/journal recovery increment, independently verify it on the exact candidate and integrated SHA, then progress to the next useful approved requirement. AE06 requires its separate measured-trial authority; AE07 is conditional, not standing scope. Do not run the old broad benchmark, start a swarm, add Claude/Grok coding, spend, merge/deploy, invoke live financial providers or modify AstraSol/CONTROL. Work-time ceilings remain removed; substantive permissions remain. Report accepted outcomes, actual recovery, usage unknowns and unresolved gates through normal evidence, with no recurring principles or receipt-chasing messages.
+
+TRANSPORT AND RECEIPT
+Proposed destination: the existing private production-plan location under docs/bark/, selected by WORKING after checking current pointers. Sender must supply actual repository SHA/artifact ID and manifest digest; do not send placeholders or a Mac path alone. Record exact packet text/hash/send result once. Distinguish sent, observed, durably preserved, mapped/admitted, running, accepted and integrated. This package has not been sent. Do not wake WORKING just to acknowledge planning or interrupt current work.
+
+OWNER APPROVALS / CONFIGURATION NEEDED
+NOW, TO ACTIVATE NEW INFRASTRUCTURE: approve the thin SDK + existing-state-or-SQLite recovery pilot (AE01–AE05), specify that only existing approved resources may be used, and authorize any needed project-local dependency install/configuration after the host inventory. Planning approval alone is insufficient. Routine product work already authorized does not wait for this.
+IF MISSING: host/session-storage access, supervisor/backup ownership, scoped GitHub/CI capabilities, and the exact permitted runtime. WORKING should first inspect existing authorized capabilities; ask only for the missing item with evidence.
+LATER, ONLY IF JUSTIFIED: new paid runner/service, API inference budget, telemetry destination/retention/data processing, additional credentials or resource allocation, trial routing change, larger framework or durable engine. No provider accounts or model benchmarks are implicitly approved.
+UNCHANGED RELEASE DEPENDENCIES: qualified independent security reviewer, approved providers/rights, funded controls/reserves/operators and full device/accessibility/language/pilot qualification remain genuine gates. No new general product-policy question is needed to perform the currently admitted nonfinancial work.

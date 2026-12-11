@@ -1,0 +1,63 @@
+{
+  "requested_repo": "openai/codex",
+  "checked_at": "2026-10-26T16:47:10.911181+00:00",
+  "errors": [],
+  "files": {
+    "README.md": {
+      "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/README.md",
+      "sha256": "ba4e1f69ff48386e72a9c5e1edaf76aad64a475c2d51af79ccba6d1128261ba7",
+      "bytes": 3334
+    },
+    "LICENSE": {
+      "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/LICENSE",
+      "sha256": "d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc",
+      "bytes": 10926
+    },
+    "package.json": {
+      "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/package.json",
+      "sha256": "358eda5062b2d3cfbea4027067e58f607ea79d7ba69b17ac7da879d83a46d9ce",
+      "bytes": 1242
+    },
+    "sdk/typescript/src/threadOptions.ts": {
+      "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/typescript/src/threadOptions.ts",
+      "sha256": "7377dbe5e2dee65cf43005ae42bdf96c10f01a34d89ddc683c4a66e821901998",
+      "bytes": 812
+    },
+    "sdk/typescript/src/thread.ts": {
+      "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/typescript/src/thread.ts",
+      "sha256": "21e5c7dc1c3047564750ecea5dfab8a47ab732488c5023e4e22adb01e874483f",
+      "bytes": 5029
+    },
+    "sdk/typescript/package.json": {
+      "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/typescript/package.json",
+      "sha256": "bc908b2ca2823217d19e56fc472b895b18a451a57411046b131992b34977b02c",
+      "bytes": 1934
+    },
+    "sdk/typescript/README.md": {
+      "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/typescript/README.md",
+      "sha256": "bc454b26a6920efb1826912be6b6ba96348ab39d9f4e70078465deb586dbbfe7",
+      "bytes": 5147
+    },
+    "sdk/python/pyproject.toml": {
+      "url": "https://raw.githubusercontent.com/openai/codex/970111f6cb62cc02fe36a82ea7d71b37a2889c97/sdk/python/pyproject.toml",
+      "sha256": "abedd9d3f6e32761239dfa7bcb25094c3675176302e32ba16bfc064ea866e6f4",
+      "bytes": 1934
+    }
+  },
+  "full_name": "openai/codex",
+  "default_branch": "main",
+  "pushed_at": "2026-10-26T15:40:15Z",
+  "archived": false,
+  "description": "Lightweight coding agent that runs in your terminal",
+  "license": {
+    "key": "apache-2.0",
+    "name": "Apache License 2.0",
+    "spdx_id": "Apache-2.0",
+    "url": "https://api.github.com/licenses/apache-2.0",
+    "node_id": "MDc6TGljZW5zZTI="
+  },
+  "html_url": "https://github.com/openai/codex",
+  "head": "970111f6cb62cc02fe36a82ea7d71b37a2889c97",
+  "latest_release_url": "https://github.com/openai/codex/releases/tag/rust-v0.164.0",
+  "latest_release_tag": "rust-v0.164.0"
+}

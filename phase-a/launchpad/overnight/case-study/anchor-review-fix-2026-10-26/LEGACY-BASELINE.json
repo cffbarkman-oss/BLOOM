@@ -1,0 +1,2502 @@
+{
+  "candidate": "4ec859fdd9f99e1c293a9e730303bc86c3a1142d",
+  "initialState": {
+    "version": 1,
+    "schema": "BARK_CANNED_CASE_REHEARSAL_V1",
+    "clock": null,
+    "cases": {
+      "mock-curve-case": {
+        "id": "mock-curve-case",
+        "userId": "mock-user-a",
+        "transaction": "mock-transaction-1",
+        "ownerId": "mock-owner",
+        "status": "open",
+        "severity": "routine",
+        "anchors": {
+          "occurrence": {
+            "minute": 0,
+            "calendarDay": 0,
+            "businessDay": 0
+          },
+          "receipt": {
+            "minute": 64805,
+            "calendarDay": 45,
+            "businessDay": 32,
+            "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+          },
+          "discoveryToReportDays": 45
+        },
+        "acknowledged": null,
+        "firstStatus": null,
+        "lastUpdate": null,
+        "wait": null,
+        "complex": null,
+        "escalation": null,
+        "decision": null,
+        "appeal": null,
+        "evidence": [
+          {
+            "id": "mock-instructions-1",
+            "state": "SUPPLIED_FICTIONAL",
+            "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence."
+          },
+          {
+            "id": "mock-bark-log-1",
+            "state": "MISSING",
+            "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault."
+          },
+          {
+            "id": "mock-provider-receipt-1",
+            "state": "MISSING",
+            "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid."
+          }
+        ],
+        "history": [
+          {
+            "sequence": 0,
+            "action": "initial-receipt",
+            "actorId": "mock-owner",
+            "clock": {
+              "minute": 64805,
+              "calendarDay": 45,
+              "businessDay": 32,
+              "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+            },
+            "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+          }
+        ],
+        "financial": {
+          "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+          "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+          "approvedForPayment": "NOT_AUTHORIZED",
+          "scheduled": "NOT_SCHEDULED",
+          "paid": "NOT_PAID",
+          "recovered": "NOT_CONFIRMED",
+          "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+          "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY"
+        }
+      },
+      "mock-migration-case": {
+        "id": "mock-migration-case",
+        "userId": "mock-user-b",
+        "transaction": "mock-transaction-2",
+        "ownerId": "mock-owner",
+        "status": "open",
+        "severity": "P0",
+        "anchors": {
+          "occurrence": {
+            "minute": 64800,
+            "calendarDay": 45,
+            "businessDay": 32
+          },
+          "receipt": {
+            "minute": 64805,
+            "calendarDay": 45,
+            "businessDay": 32,
+            "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+          },
+          "discoveryToReportDays": 0
+        },
+        "acknowledged": null,
+        "firstStatus": null,
+        "lastUpdate": null,
+        "wait": null,
+        "complex": null,
+        "escalation": null,
+        "decision": null,
+        "appeal": null,
+        "evidence": [
+          {
+            "id": "mock-instructions-2",
+            "state": "SUPPLIED_FICTIONAL",
+            "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence."
+          },
+          {
+            "id": "mock-bark-log-2",
+            "state": "MISSING",
+            "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault."
+          },
+          {
+            "id": "mock-provider-receipt-2",
+            "state": "MISSING",
+            "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid."
+          }
+        ],
+        "history": [
+          {
+            "sequence": 0,
+            "action": "initial-receipt",
+            "actorId": "mock-owner",
+            "clock": {
+              "minute": 64805,
+              "calendarDay": 45,
+              "businessDay": 32,
+              "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+            },
+            "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+          }
+        ],
+        "financial": {
+          "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+          "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+          "approvedForPayment": "NOT_AUTHORIZED",
+          "scheduled": "NOT_SCHEDULED",
+          "paid": "NOT_PAID",
+          "recovered": "NOT_CONFIRMED",
+          "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+          "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY"
+        }
+      },
+      "mock-reward-case": {
+        "id": "mock-reward-case",
+        "userId": "mock-user-a",
+        "transaction": "mock-transaction-3",
+        "ownerId": "mock-owner",
+        "status": "open",
+        "severity": "routine",
+        "anchors": {
+          "occurrence": {
+            "minute": 64800,
+            "calendarDay": 45,
+            "businessDay": 32
+          },
+          "receipt": {
+            "minute": 64805,
+            "calendarDay": 45,
+            "businessDay": 32,
+            "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+          },
+          "discoveryToReportDays": 0
+        },
+        "acknowledged": null,
+        "firstStatus": null,
+        "lastUpdate": null,
+        "wait": null,
+        "complex": null,
+        "escalation": null,
+        "decision": null,
+        "appeal": null,
+        "evidence": [
+          {
+            "id": "mock-instructions-3",
+            "state": "SUPPLIED_FICTIONAL",
+            "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence."
+          },
+          {
+            "id": "mock-bark-log-3",
+            "state": "MISSING",
+            "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault."
+          },
+          {
+            "id": "mock-provider-receipt-3",
+            "state": "MISSING",
+            "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid."
+          }
+        ],
+        "history": [
+          {
+            "sequence": 0,
+            "action": "initial-receipt",
+            "actorId": "mock-owner",
+            "clock": {
+              "minute": 64805,
+              "calendarDay": 45,
+              "businessDay": 32,
+              "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+            },
+            "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+          }
+        ],
+        "financial": {
+          "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+          "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+          "approvedForPayment": "NOT_AUTHORIZED",
+          "scheduled": "NOT_SCHEDULED",
+          "paid": "NOT_PAID",
+          "recovered": "NOT_CONFIRMED",
+          "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+          "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY"
+        }
+      }
+    }
+  },
+  "snapshots": [
+    {
+      "state": {
+        "version": 1,
+        "schema": "BARK_CANNED_CASE_REHEARSAL_V1",
+        "clock": null,
+        "cases": {
+          "mock-curve-case": {
+            "id": "mock-curve-case",
+            "userId": "mock-user-a",
+            "transaction": "mock-transaction-1",
+            "ownerId": "mock-owner",
+            "status": "open",
+            "severity": "routine",
+            "anchors": {
+              "occurrence": {
+                "minute": 0,
+                "calendarDay": 0,
+                "businessDay": 0
+              },
+              "receipt": {
+                "minute": 64805,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              "discoveryToReportDays": 45
+            },
+            "acknowledged": null,
+            "firstStatus": null,
+            "lastUpdate": null,
+            "wait": null,
+            "complex": null,
+            "escalation": null,
+            "decision": null,
+            "appeal": null,
+            "evidence": [
+              {
+                "id": "mock-instructions-1",
+                "state": "SUPPLIED_FICTIONAL",
+                "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence."
+              },
+              {
+                "id": "mock-bark-log-1",
+                "state": "MISSING",
+                "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault."
+              },
+              {
+                "id": "mock-provider-receipt-1",
+                "state": "MISSING",
+                "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid."
+              }
+            ],
+            "history": [
+              {
+                "sequence": 0,
+                "action": "initial-receipt",
+                "actorId": "mock-owner",
+                "clock": {
+                  "minute": 64805,
+                  "calendarDay": 45,
+                  "businessDay": 32,
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+                },
+                "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+              }
+            ],
+            "financial": {
+              "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+              "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+              "approvedForPayment": "NOT_AUTHORIZED",
+              "scheduled": "NOT_SCHEDULED",
+              "paid": "NOT_PAID",
+              "recovered": "NOT_CONFIRMED",
+              "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+              "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY"
+            }
+          },
+          "mock-migration-case": {
+            "id": "mock-migration-case",
+            "userId": "mock-user-b",
+            "transaction": "mock-transaction-2",
+            "ownerId": "mock-owner",
+            "status": "open",
+            "severity": "P0",
+            "anchors": {
+              "occurrence": {
+                "minute": 64800,
+                "calendarDay": 45,
+                "businessDay": 32
+              },
+              "receipt": {
+                "minute": 64805,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              "discoveryToReportDays": 0
+            },
+            "acknowledged": null,
+            "firstStatus": null,
+            "lastUpdate": null,
+            "wait": null,
+            "complex": null,
+            "escalation": null,
+            "decision": null,
+            "appeal": null,
+            "evidence": [
+              {
+                "id": "mock-instructions-2",
+                "state": "SUPPLIED_FICTIONAL",
+                "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence."
+              },
+              {
+                "id": "mock-bark-log-2",
+                "state": "MISSING",
+                "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault."
+              },
+              {
+                "id": "mock-provider-receipt-2",
+                "state": "MISSING",
+                "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid."
+              }
+            ],
+            "history": [
+              {
+                "sequence": 0,
+                "action": "initial-receipt",
+                "actorId": "mock-owner",
+                "clock": {
+                  "minute": 64805,
+                  "calendarDay": 45,
+                  "businessDay": 32,
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+                },
+                "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+              }
+            ],
+            "financial": {
+              "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+              "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+              "approvedForPayment": "NOT_AUTHORIZED",
+              "scheduled": "NOT_SCHEDULED",
+              "paid": "NOT_PAID",
+              "recovered": "NOT_CONFIRMED",
+              "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+              "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY"
+            }
+          },
+          "mock-reward-case": {
+            "id": "mock-reward-case",
+            "userId": "mock-user-a",
+            "transaction": "mock-transaction-3",
+            "ownerId": "mock-owner",
+            "status": "open",
+            "severity": "routine",
+            "anchors": {
+              "occurrence": {
+                "minute": 64800,
+                "calendarDay": 45,
+                "businessDay": 32
+              },
+              "receipt": {
+                "minute": 64805,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              "discoveryToReportDays": 0
+            },
+            "acknowledged": null,
+            "firstStatus": null,
+            "lastUpdate": null,
+            "wait": null,
+            "complex": null,
+            "escalation": null,
+            "decision": null,
+            "appeal": null,
+            "evidence": [
+              {
+                "id": "mock-instructions-3",
+                "state": "SUPPLIED_FICTIONAL",
+                "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence."
+              },
+              {
+                "id": "mock-bark-log-3",
+                "state": "MISSING",
+                "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault."
+              },
+              {
+                "id": "mock-provider-receipt-3",
+                "state": "MISSING",
+                "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid."
+              }
+            ],
+            "history": [
+              {
+                "sequence": 0,
+                "action": "initial-receipt",
+                "actorId": "mock-owner",
+                "clock": {
+                  "minute": 64805,
+                  "calendarDay": 45,
+                  "businessDay": 32,
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+                },
+                "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+              }
+            ],
+            "financial": {
+              "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+              "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+              "approvedForPayment": "NOT_AUTHORIZED",
+              "scheduled": "NOT_SCHEDULED",
+              "paid": "NOT_PAID",
+              "recovered": "NOT_CONFIRMED",
+              "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+              "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY"
+            }
+          }
+        }
+      },
+      "views": [
+        {
+          "caseId": "mock-curve-case",
+          "view": {
+            "mode": "FICTIONAL_CASE_REHEARSAL_NO_REAL_SERVICE",
+            "version": 1,
+            "actor": {
+              "id": "mock-owner",
+              "label": "Fictional case owner / qualified reviewer",
+              "role": "owner"
+            },
+            "selectedCaseId": "mock-curve-case",
+            "cases": [
+              {
+                "id": "mock-curve-case",
+                "label": "Curve execution discrepancy"
+              },
+              {
+                "id": "mock-migration-case",
+                "label": "Migration waiting on provider"
+              },
+              {
+                "id": "mock-reward-case",
+                "label": "Reward destination clarification"
+              }
+            ],
+            "actors": [
+              {
+                "id": "mock-user-a",
+                "label": "Fictional claimant A",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-user-b",
+                "label": "Fictional claimant B",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-owner",
+                "label": "Fictional case owner / qualified reviewer",
+                "role": "owner"
+              },
+              {
+                "id": "mock-reviewer",
+                "label": "Fictional uninvolved reviewer",
+                "role": "reviewer"
+              },
+              {
+                "id": "mock-facilitator",
+                "label": "Fictional clock facilitator",
+                "role": "facilitator"
+              }
+            ],
+            "clock": null,
+            "clockFixtures": [
+              {
+                "id": "receipt",
+                "minute": 64805,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "p0-late",
+                "minute": 64836,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "funding-hour",
+                "minute": 64865,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "routine-day",
+                "minute": 66305,
+                "calendarDay": 46,
+                "businessDay": 33,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-11",
+                "minute": 86405,
+                "calendarDay": 60,
+                "businessDay": 43,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-21",
+                "minute": 108005,
+                "calendarDay": 75,
+                "businessDay": 53,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "user-wait-32",
+                "minute": 110885,
+                "calendarDay": 77,
+                "businessDay": 55,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "appeal-65",
+                "minute": 158405,
+                "calendarDay": 110,
+                "businessDay": 78,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "later-80",
+                "minute": 180005,
+                "calendarDay": 125,
+                "businessDay": 89,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              }
+            ],
+            "record": {
+              "id": "mock-curve-case",
+              "transaction": "mock-transaction-1",
+              "ownerId": "mock-owner",
+              "status": "open",
+              "severity": "routine",
+              "anchors": {
+                "occurrence": {
+                  "minute": 0,
+                  "calendarDay": 0,
+                  "businessDay": 0
+                },
+                "receipt": {
+                  "minute": 64805,
+                  "calendarDay": 45,
+                  "businessDay": 32,
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+                },
+                "discoveryToReportDays": 45
+              },
+              "acknowledged": null,
+              "firstStatus": null,
+              "lastUpdate": null,
+              "wait": null,
+              "complex": null,
+              "escalation": null,
+              "decision": null,
+              "appeal": null,
+              "evidence": [
+                {
+                  "id": "mock-instructions-1",
+                  "state": "SUPPLIED_FICTIONAL",
+                  "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence."
+                },
+                {
+                  "id": "mock-bark-log-1",
+                  "state": "MISSING",
+                  "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault."
+                },
+                {
+                  "id": "mock-provider-receipt-1",
+                  "state": "MISSING",
+                  "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid."
+                }
+              ],
+              "history": [
+                {
+                  "sequence": 0,
+                  "action": "initial-receipt",
+                  "actorId": "mock-owner",
+                  "clock": {
+                    "minute": 64805,
+                    "calendarDay": 45,
+                    "businessDay": 32,
+                    "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+                  },
+                  "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+                }
+              ],
+              "financial": {
+                "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+                "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+                "approvedForPayment": "NOT_AUTHORIZED",
+                "scheduled": "NOT_SCHEDULED",
+                "paid": "NOT_PAID",
+                "recovered": "NOT_CONFIRMED",
+                "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+                "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY"
+              }
+            },
+            "deadlines": {
+              "acknowledgment": {
+                "target": "1 business day",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              },
+              "firstStatus": {
+                "target": "Severity-based case updates",
+                "status": "NO_STATUS_RECORDED"
+              },
+              "decision": {
+                "target": "10 business days",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              },
+              "escalation": {
+                "target": "Beyond 20 business days",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              },
+              "requestedEvidence": {
+                "target": "14 calendar days with reasonable access extensions",
+                "status": "NO_CURRENT_NECESSARY_USER_WAIT"
+              },
+              "appeal": {
+                "target": "30 calendar days to file, with new-evidence/access exceptions; 10 business days for independent review",
+                "status": "NO_APPEAL_FILED"
+              },
+              "migration": {
+                "target": "Delay after 2×20-minute supplied quote; human review after 60 minutes; daily updates",
+                "status": "NOT_THIS_FIXTURE"
+              }
+            },
+            "targets": [
+              "P0 acknowledgment within 15 minutes / first user status within 30 minutes; immediate authorized containment remains separate and is not simulated.",
+              "Routine response within 1 business day. Decision target 10 business days; complex up to 20 with reasons/next update; accountable-lead escalation beyond 20.",
+              "Encourage reports within 30 calendar days; late reports are not automatically rejected. Requested necessary evidence 14 calendar days with reasonable access extensions.",
+              "Appeal 30 calendar days after decision, with new-evidence/access exceptions; uninvolved qualified reviewer target 10 business days.",
+              "Inactivity only after 30 days without necessary user input and a recorded reminder; owed balances and recovery claims survive.",
+              "Funding/migration delay after 2× quoted estimate; human review after 1 unresolved hour; daily updates thereafter.",
+              "All targets are provisional/unqualified. Supplied minute/calendar/business counters are not a real clock, holiday calendar or staffed service."
+            ],
+            "actions": [
+              {
+                "id": "acknowledge",
+                "label": "Record fictional acknowledgment"
+              },
+              {
+                "id": "update",
+                "label": "Record canned public status"
+              },
+              {
+                "id": "classify",
+                "label": "Change severity without resetting anchors",
+                "field": "severity",
+                "options": [
+                  [
+                    "P0",
+                    "P0 rehearsal"
+                  ],
+                  [
+                    "routine",
+                    "Routine rehearsal"
+                  ]
+                ]
+              },
+              {
+                "id": "review",
+                "label": "Begin case review"
+              },
+              {
+                "id": "await-provider",
+                "label": "Wait for provider evidence"
+              },
+              {
+                "id": "complex",
+                "label": "Record complex-case reason and supplied next update"
+              },
+              {
+                "id": "escalate",
+                "label": "Record accountable-lead escalation"
+              }
+            ],
+            "canSupplyClock": false,
+            "privateOperatorEvidence": [
+              {
+                "reference": "PRIVATE_OPERATOR_mock-curve-case",
+                "detail": "Fictional internal comparison note. Missing Bark/provider records remain internal responsibility, never silently shifted to the claimant."
+              }
+            ]
+          }
+        },
+        {
+          "caseId": "mock-migration-case",
+          "view": {
+            "mode": "FICTIONAL_CASE_REHEARSAL_NO_REAL_SERVICE",
+            "version": 1,
+            "actor": {
+              "id": "mock-owner",
+              "label": "Fictional case owner / qualified reviewer",
+              "role": "owner"
+            },
+            "selectedCaseId": "mock-migration-case",
+            "cases": [
+              {
+                "id": "mock-curve-case",
+                "label": "Curve execution discrepancy"
+              },
+              {
+                "id": "mock-migration-case",
+                "label": "Migration waiting on provider"
+              },
+              {
+                "id": "mock-reward-case",
+                "label": "Reward destination clarification"
+              }
+            ],
+            "actors": [
+              {
+                "id": "mock-user-a",
+                "label": "Fictional claimant A",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-user-b",
+                "label": "Fictional claimant B",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-owner",
+                "label": "Fictional case owner / qualified reviewer",
+                "role": "owner"
+              },
+              {
+                "id": "mock-reviewer",
+                "label": "Fictional uninvolved reviewer",
+                "role": "reviewer"
+              },
+              {
+                "id": "mock-facilitator",
+                "label": "Fictional clock facilitator",
+                "role": "facilitator"
+              }
+            ],
+            "clock": null,
+            "clockFixtures": [
+              {
+                "id": "receipt",
+                "minute": 64805,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "p0-late",
+                "minute": 64836,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "funding-hour",
+                "minute": 64865,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "routine-day",
+                "minute": 66305,
+                "calendarDay": 46,
+                "businessDay": 33,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-11",
+                "minute": 86405,
+                "calendarDay": 60,
+                "businessDay": 43,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-21",
+                "minute": 108005,
+                "calendarDay": 75,
+                "businessDay": 53,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "user-wait-32",
+                "minute": 110885,
+                "calendarDay": 77,
+                "businessDay": 55,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "appeal-65",
+                "minute": 158405,
+                "calendarDay": 110,
+                "businessDay": 78,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "later-80",
+                "minute": 180005,
+                "calendarDay": 125,
+                "businessDay": 89,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              }
+            ],
+            "record": {
+              "id": "mock-migration-case",
+              "transaction": "mock-transaction-2",
+              "ownerId": "mock-owner",
+              "status": "open",
+              "severity": "P0",
+              "anchors": {
+                "occurrence": {
+                  "minute": 64800,
+                  "calendarDay": 45,
+                  "businessDay": 32
+                },
+                "receipt": {
+                  "minute": 64805,
+                  "calendarDay": 45,
+                  "businessDay": 32,
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+                },
+                "discoveryToReportDays": 0
+              },
+              "acknowledged": null,
+              "firstStatus": null,
+              "lastUpdate": null,
+              "wait": null,
+              "complex": null,
+              "escalation": null,
+              "decision": null,
+              "appeal": null,
+              "evidence": [
+                {
+                  "id": "mock-instructions-2",
+                  "state": "SUPPLIED_FICTIONAL",
+                  "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence."
+                },
+                {
+                  "id": "mock-bark-log-2",
+                  "state": "MISSING",
+                  "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault."
+                },
+                {
+                  "id": "mock-provider-receipt-2",
+                  "state": "MISSING",
+                  "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid."
+                }
+              ],
+              "history": [
+                {
+                  "sequence": 0,
+                  "action": "initial-receipt",
+                  "actorId": "mock-owner",
+                  "clock": {
+                    "minute": 64805,
+                    "calendarDay": 45,
+                    "businessDay": 32,
+                    "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+                  },
+                  "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+                }
+              ],
+              "financial": {
+                "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+                "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+                "approvedForPayment": "NOT_AUTHORIZED",
+                "scheduled": "NOT_SCHEDULED",
+                "paid": "NOT_PAID",
+                "recovered": "NOT_CONFIRMED",
+                "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+                "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY"
+              }
+            },
+            "deadlines": {
+              "acknowledgment": {
+                "target": "15 minutes",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              },
+              "firstStatus": {
+                "target": "30 minutes",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              },
+              "decision": {
+                "target": "10 business days",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              },
+              "escalation": {
+                "target": "Beyond 20 business days",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              },
+              "requestedEvidence": {
+                "target": "14 calendar days with reasonable access extensions",
+                "status": "NO_CURRENT_NECESSARY_USER_WAIT"
+              },
+              "appeal": {
+                "target": "30 calendar days to file, with new-evidence/access exceptions; 10 business days for independent review",
+                "status": "NO_APPEAL_FILED"
+              },
+              "migration": {
+                "target": "Delay after 2×20-minute supplied quote; human review after 60 minutes; daily updates",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              }
+            },
+            "targets": [
+              "P0 acknowledgment within 15 minutes / first user status within 30 minutes; immediate authorized containment remains separate and is not simulated.",
+              "Routine response within 1 business day. Decision target 10 business days; complex up to 20 with reasons/next update; accountable-lead escalation beyond 20.",
+              "Encourage reports within 30 calendar days; late reports are not automatically rejected. Requested necessary evidence 14 calendar days with reasonable access extensions.",
+              "Appeal 30 calendar days after decision, with new-evidence/access exceptions; uninvolved qualified reviewer target 10 business days.",
+              "Inactivity only after 30 days without necessary user input and a recorded reminder; owed balances and recovery claims survive.",
+              "Funding/migration delay after 2× quoted estimate; human review after 1 unresolved hour; daily updates thereafter.",
+              "All targets are provisional/unqualified. Supplied minute/calendar/business counters are not a real clock, holiday calendar or staffed service."
+            ],
+            "actions": [
+              {
+                "id": "acknowledge",
+                "label": "Record fictional acknowledgment"
+              },
+              {
+                "id": "update",
+                "label": "Record canned public status"
+              },
+              {
+                "id": "classify",
+                "label": "Change severity without resetting anchors",
+                "field": "severity",
+                "options": [
+                  [
+                    "P0",
+                    "P0 rehearsal"
+                  ],
+                  [
+                    "routine",
+                    "Routine rehearsal"
+                  ]
+                ]
+              },
+              {
+                "id": "review",
+                "label": "Begin case review"
+              },
+              {
+                "id": "await-provider",
+                "label": "Wait for provider evidence"
+              },
+              {
+                "id": "complex",
+                "label": "Record complex-case reason and supplied next update"
+              },
+              {
+                "id": "escalate",
+                "label": "Record accountable-lead escalation"
+              }
+            ],
+            "canSupplyClock": false,
+            "privateOperatorEvidence": [
+              {
+                "reference": "PRIVATE_OPERATOR_mock-migration-case",
+                "detail": "Fictional internal comparison note. Missing Bark/provider records remain internal responsibility, never silently shifted to the claimant."
+              }
+            ]
+          }
+        },
+        {
+          "caseId": "mock-reward-case",
+          "view": {
+            "mode": "FICTIONAL_CASE_REHEARSAL_NO_REAL_SERVICE",
+            "version": 1,
+            "actor": {
+              "id": "mock-owner",
+              "label": "Fictional case owner / qualified reviewer",
+              "role": "owner"
+            },
+            "selectedCaseId": "mock-reward-case",
+            "cases": [
+              {
+                "id": "mock-curve-case",
+                "label": "Curve execution discrepancy"
+              },
+              {
+                "id": "mock-migration-case",
+                "label": "Migration waiting on provider"
+              },
+              {
+                "id": "mock-reward-case",
+                "label": "Reward destination clarification"
+              }
+            ],
+            "actors": [
+              {
+                "id": "mock-user-a",
+                "label": "Fictional claimant A",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-user-b",
+                "label": "Fictional claimant B",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-owner",
+                "label": "Fictional case owner / qualified reviewer",
+                "role": "owner"
+              },
+              {
+                "id": "mock-reviewer",
+                "label": "Fictional uninvolved reviewer",
+                "role": "reviewer"
+              },
+              {
+                "id": "mock-facilitator",
+                "label": "Fictional clock facilitator",
+                "role": "facilitator"
+              }
+            ],
+            "clock": null,
+            "clockFixtures": [
+              {
+                "id": "receipt",
+                "minute": 64805,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "p0-late",
+                "minute": 64836,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "funding-hour",
+                "minute": 64865,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "routine-day",
+                "minute": 66305,
+                "calendarDay": 46,
+                "businessDay": 33,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-11",
+                "minute": 86405,
+                "calendarDay": 60,
+                "businessDay": 43,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-21",
+                "minute": 108005,
+                "calendarDay": 75,
+                "businessDay": 53,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "user-wait-32",
+                "minute": 110885,
+                "calendarDay": 77,
+                "businessDay": 55,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "appeal-65",
+                "minute": 158405,
+                "calendarDay": 110,
+                "businessDay": 78,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "later-80",
+                "minute": 180005,
+                "calendarDay": 125,
+                "businessDay": 89,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              }
+            ],
+            "record": {
+              "id": "mock-reward-case",
+              "transaction": "mock-transaction-3",
+              "ownerId": "mock-owner",
+              "status": "open",
+              "severity": "routine",
+              "anchors": {
+                "occurrence": {
+                  "minute": 64800,
+                  "calendarDay": 45,
+                  "businessDay": 32
+                },
+                "receipt": {
+                  "minute": 64805,
+                  "calendarDay": 45,
+                  "businessDay": 32,
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+                },
+                "discoveryToReportDays": 0
+              },
+              "acknowledged": null,
+              "firstStatus": null,
+              "lastUpdate": null,
+              "wait": null,
+              "complex": null,
+              "escalation": null,
+              "decision": null,
+              "appeal": null,
+              "evidence": [
+                {
+                  "id": "mock-instructions-3",
+                  "state": "SUPPLIED_FICTIONAL",
+                  "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence."
+                },
+                {
+                  "id": "mock-bark-log-3",
+                  "state": "MISSING",
+                  "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault."
+                },
+                {
+                  "id": "mock-provider-receipt-3",
+                  "state": "MISSING",
+                  "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid."
+                }
+              ],
+              "history": [
+                {
+                  "sequence": 0,
+                  "action": "initial-receipt",
+                  "actorId": "mock-owner",
+                  "clock": {
+                    "minute": 64805,
+                    "calendarDay": 45,
+                    "businessDay": 32,
+                    "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+                  },
+                  "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+                }
+              ],
+              "financial": {
+                "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+                "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+                "approvedForPayment": "NOT_AUTHORIZED",
+                "scheduled": "NOT_SCHEDULED",
+                "paid": "NOT_PAID",
+                "recovered": "NOT_CONFIRMED",
+                "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+                "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY"
+              }
+            },
+            "deadlines": {
+              "acknowledgment": {
+                "target": "1 business day",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              },
+              "firstStatus": {
+                "target": "Severity-based case updates",
+                "status": "NO_STATUS_RECORDED"
+              },
+              "decision": {
+                "target": "10 business days",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              },
+              "escalation": {
+                "target": "Beyond 20 business days",
+                "status": "UNKNOWN_CLOCK_EVIDENCE"
+              },
+              "requestedEvidence": {
+                "target": "14 calendar days with reasonable access extensions",
+                "status": "NO_CURRENT_NECESSARY_USER_WAIT"
+              },
+              "appeal": {
+                "target": "30 calendar days to file, with new-evidence/access exceptions; 10 business days for independent review",
+                "status": "NO_APPEAL_FILED"
+              },
+              "migration": {
+                "target": "Delay after 2×20-minute supplied quote; human review after 60 minutes; daily updates",
+                "status": "NOT_THIS_FIXTURE"
+              }
+            },
+            "targets": [
+              "P0 acknowledgment within 15 minutes / first user status within 30 minutes; immediate authorized containment remains separate and is not simulated.",
+              "Routine response within 1 business day. Decision target 10 business days; complex up to 20 with reasons/next update; accountable-lead escalation beyond 20.",
+              "Encourage reports within 30 calendar days; late reports are not automatically rejected. Requested necessary evidence 14 calendar days with reasonable access extensions.",
+              "Appeal 30 calendar days after decision, with new-evidence/access exceptions; uninvolved qualified reviewer target 10 business days.",
+              "Inactivity only after 30 days without necessary user input and a recorded reminder; owed balances and recovery claims survive.",
+              "Funding/migration delay after 2× quoted estimate; human review after 1 unresolved hour; daily updates thereafter.",
+              "All targets are provisional/unqualified. Supplied minute/calendar/business counters are not a real clock, holiday calendar or staffed service."
+            ],
+            "actions": [
+              {
+                "id": "acknowledge",
+                "label": "Record fictional acknowledgment"
+              },
+              {
+                "id": "update",
+                "label": "Record canned public status"
+              },
+              {
+                "id": "classify",
+                "label": "Change severity without resetting anchors",
+                "field": "severity",
+                "options": [
+                  [
+                    "P0",
+                    "P0 rehearsal"
+                  ],
+                  [
+                    "routine",
+                    "Routine rehearsal"
+                  ]
+                ]
+              },
+              {
+                "id": "review",
+                "label": "Begin case review"
+              },
+              {
+                "id": "await-provider",
+                "label": "Wait for provider evidence"
+              },
+              {
+                "id": "request-user",
+                "label": "Request necessary destination clarification"
+              },
+              {
+                "id": "complex",
+                "label": "Record complex-case reason and supplied next update"
+              },
+              {
+                "id": "escalate",
+                "label": "Record accountable-lead escalation"
+              }
+            ],
+            "canSupplyClock": false,
+            "privateOperatorEvidence": [
+              {
+                "reference": "PRIVATE_OPERATOR_mock-reward-case",
+                "detail": "Fictional internal comparison note. Missing Bark/provider records remain internal responsibility, never silently shifted to the claimant."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "state": {
+        "cases": {
+          "mock-curve-case": {
+            "acknowledged": null,
+            "anchors": {
+              "discoveryToReportDays": 45,
+              "occurrence": {
+                "businessDay": 0,
+                "calendarDay": 0,
+                "minute": 0
+              },
+              "receipt": {
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                "businessDay": 32,
+                "calendarDay": 45,
+                "minute": 64805
+              }
+            },
+            "appeal": null,
+            "complex": {
+              "nextUpdate": {
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                "businessDay": 44,
+                "calendarDay": 61,
+                "minute": 87845
+              },
+              "reason": "Missing provider/Bark evidence requires cross-record comparison; no blame assumed."
+            },
+            "decision": null,
+            "escalation": null,
+            "evidence": [
+              {
+                "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.",
+                "id": "mock-instructions-1",
+                "state": "SUPPLIED_FICTIONAL"
+              },
+              {
+                "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault.",
+                "id": "mock-bark-log-1",
+                "state": "MISSING"
+              },
+              {
+                "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid.",
+                "id": "mock-provider-receipt-1",
+                "state": "MISSING"
+              }
+            ],
+            "financial": {
+              "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+              "approvedForPayment": "NOT_AUTHORIZED",
+              "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+              "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY",
+              "paid": "NOT_PAID",
+              "recovered": "NOT_CONFIRMED",
+              "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+              "scheduled": "NOT_SCHEDULED"
+            },
+            "firstStatus": null,
+            "history": [
+              {
+                "action": "initial-receipt",
+                "actorId": "mock-owner",
+                "clock": {
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "minute": 64805
+                },
+                "sequence": 0,
+                "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+              },
+              {
+                "action": "clock",
+                "actorId": "mock-facilitator",
+                "clock": {
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "id": "receipt",
+                  "minute": 64805
+                },
+                "sequence": 2,
+                "summary": "Facilitator supplied monotonic synthetic minute/calendar/business counters; no real clock or calendar."
+              },
+              {
+                "action": "review",
+                "actorId": "mock-owner",
+                "clock": {
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "id": "receipt",
+                  "minute": 64805
+                },
+                "sequence": 3,
+                "summary": "Case owner began one transaction-spanning review; all evidence and claims retained."
+              },
+              {
+                "action": "complex",
+                "actorId": "mock-owner",
+                "clock": {
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "id": "receipt",
+                  "minute": 64805
+                },
+                "sequence": 4,
+                "summary": "Written complex-case reason and supplied next-update marker recorded;20-business-day target and escalation beyond 20 retained."
+              }
+            ],
+            "id": "mock-curve-case",
+            "lastUpdate": null,
+            "ownerId": "mock-owner",
+            "severity": "routine",
+            "status": "in-review",
+            "transaction": "mock-transaction-1",
+            "userId": "mock-user-a",
+            "wait": null
+          },
+          "mock-migration-case": {
+            "acknowledged": null,
+            "anchors": {
+              "discoveryToReportDays": 0,
+              "occurrence": {
+                "businessDay": 32,
+                "calendarDay": 45,
+                "minute": 64800
+              },
+              "receipt": {
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                "businessDay": 32,
+                "calendarDay": 45,
+                "minute": 64805
+              }
+            },
+            "appeal": null,
+            "complex": null,
+            "decision": null,
+            "escalation": null,
+            "evidence": [
+              {
+                "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.",
+                "id": "mock-instructions-2",
+                "state": "SUPPLIED_FICTIONAL"
+              },
+              {
+                "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault.",
+                "id": "mock-bark-log-2",
+                "state": "MISSING"
+              },
+              {
+                "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid.",
+                "id": "mock-provider-receipt-2",
+                "state": "MISSING"
+              }
+            ],
+            "financial": {
+              "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+              "approvedForPayment": "NOT_AUTHORIZED",
+              "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+              "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY",
+              "paid": "NOT_PAID",
+              "recovered": "NOT_CONFIRMED",
+              "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+              "scheduled": "NOT_SCHEDULED"
+            },
+            "firstStatus": null,
+            "history": [
+              {
+                "action": "initial-receipt",
+                "actorId": "mock-owner",
+                "clock": {
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "minute": 64805
+                },
+                "sequence": 0,
+                "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+              }
+            ],
+            "id": "mock-migration-case",
+            "lastUpdate": null,
+            "ownerId": "mock-owner",
+            "severity": "P0",
+            "status": "open",
+            "transaction": "mock-transaction-2",
+            "userId": "mock-user-b",
+            "wait": null
+          },
+          "mock-reward-case": {
+            "acknowledged": null,
+            "anchors": {
+              "discoveryToReportDays": 0,
+              "occurrence": {
+                "businessDay": 32,
+                "calendarDay": 45,
+                "minute": 64800
+              },
+              "receipt": {
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                "businessDay": 32,
+                "calendarDay": 45,
+                "minute": 64805
+              }
+            },
+            "appeal": null,
+            "complex": null,
+            "decision": null,
+            "escalation": null,
+            "evidence": [
+              {
+                "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.",
+                "id": "mock-instructions-3",
+                "state": "SUPPLIED_FICTIONAL"
+              },
+              {
+                "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault.",
+                "id": "mock-bark-log-3",
+                "state": "MISSING"
+              },
+              {
+                "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid.",
+                "id": "mock-provider-receipt-3",
+                "state": "MISSING"
+              }
+            ],
+            "financial": {
+              "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+              "approvedForPayment": "NOT_AUTHORIZED",
+              "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+              "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY",
+              "paid": "NOT_PAID",
+              "recovered": "NOT_CONFIRMED",
+              "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+              "scheduled": "NOT_SCHEDULED"
+            },
+            "firstStatus": null,
+            "history": [
+              {
+                "action": "initial-receipt",
+                "actorId": "mock-owner",
+                "clock": {
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "minute": 64805
+                },
+                "sequence": 0,
+                "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+              }
+            ],
+            "id": "mock-reward-case",
+            "lastUpdate": null,
+            "ownerId": "mock-owner",
+            "severity": "routine",
+            "status": "open",
+            "transaction": "mock-transaction-3",
+            "userId": "mock-user-a",
+            "wait": null
+          }
+        },
+        "clock": {
+          "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+          "businessDay": 32,
+          "calendarDay": 45,
+          "id": "receipt",
+          "minute": 64805
+        },
+        "schema": "BARK_CANNED_CASE_REHEARSAL_V1",
+        "version": 4
+      },
+      "views": [
+        {
+          "caseId": "mock-curve-case",
+          "view": {
+            "mode": "FICTIONAL_CASE_REHEARSAL_NO_REAL_SERVICE",
+            "version": 4,
+            "actor": {
+              "id": "mock-owner",
+              "label": "Fictional case owner / qualified reviewer",
+              "role": "owner"
+            },
+            "selectedCaseId": "mock-curve-case",
+            "cases": [
+              {
+                "id": "mock-curve-case",
+                "label": "Curve execution discrepancy"
+              },
+              {
+                "id": "mock-migration-case",
+                "label": "Migration waiting on provider"
+              },
+              {
+                "id": "mock-reward-case",
+                "label": "Reward destination clarification"
+              }
+            ],
+            "actors": [
+              {
+                "id": "mock-user-a",
+                "label": "Fictional claimant A",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-user-b",
+                "label": "Fictional claimant B",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-owner",
+                "label": "Fictional case owner / qualified reviewer",
+                "role": "owner"
+              },
+              {
+                "id": "mock-reviewer",
+                "label": "Fictional uninvolved reviewer",
+                "role": "reviewer"
+              },
+              {
+                "id": "mock-facilitator",
+                "label": "Fictional clock facilitator",
+                "role": "facilitator"
+              }
+            ],
+            "clock": {
+              "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+              "businessDay": 32,
+              "calendarDay": 45,
+              "id": "receipt",
+              "minute": 64805
+            },
+            "clockFixtures": [
+              {
+                "id": "receipt",
+                "minute": 64805,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "p0-late",
+                "minute": 64836,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "funding-hour",
+                "minute": 64865,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "routine-day",
+                "minute": 66305,
+                "calendarDay": 46,
+                "businessDay": 33,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-11",
+                "minute": 86405,
+                "calendarDay": 60,
+                "businessDay": 43,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-21",
+                "minute": 108005,
+                "calendarDay": 75,
+                "businessDay": 53,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "user-wait-32",
+                "minute": 110885,
+                "calendarDay": 77,
+                "businessDay": 55,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "appeal-65",
+                "minute": 158405,
+                "calendarDay": 110,
+                "businessDay": 78,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "later-80",
+                "minute": 180005,
+                "calendarDay": 125,
+                "businessDay": 89,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              }
+            ],
+            "record": {
+              "acknowledged": null,
+              "anchors": {
+                "discoveryToReportDays": 45,
+                "occurrence": {
+                  "businessDay": 0,
+                  "calendarDay": 0,
+                  "minute": 0
+                },
+                "receipt": {
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "minute": 64805
+                }
+              },
+              "appeal": null,
+              "complex": {
+                "nextUpdate": {
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                  "businessDay": 44,
+                  "calendarDay": 61,
+                  "minute": 87845
+                },
+                "reason": "Missing provider/Bark evidence requires cross-record comparison; no blame assumed."
+              },
+              "decision": null,
+              "escalation": null,
+              "evidence": [
+                {
+                  "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.",
+                  "id": "mock-instructions-1",
+                  "state": "SUPPLIED_FICTIONAL"
+                },
+                {
+                  "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault.",
+                  "id": "mock-bark-log-1",
+                  "state": "MISSING"
+                },
+                {
+                  "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid.",
+                  "id": "mock-provider-receipt-1",
+                  "state": "MISSING"
+                }
+              ],
+              "financial": {
+                "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+                "approvedForPayment": "NOT_AUTHORIZED",
+                "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+                "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY",
+                "paid": "NOT_PAID",
+                "recovered": "NOT_CONFIRMED",
+                "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+                "scheduled": "NOT_SCHEDULED"
+              },
+              "firstStatus": null,
+              "history": [
+                {
+                  "action": "initial-receipt",
+                  "actorId": "mock-owner",
+                  "clock": {
+                    "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                    "businessDay": 32,
+                    "calendarDay": 45,
+                    "minute": 64805
+                  },
+                  "sequence": 0,
+                  "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+                },
+                {
+                  "action": "clock",
+                  "actorId": "mock-facilitator",
+                  "clock": {
+                    "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                    "businessDay": 32,
+                    "calendarDay": 45,
+                    "id": "receipt",
+                    "minute": 64805
+                  },
+                  "sequence": 2,
+                  "summary": "Facilitator supplied monotonic synthetic minute/calendar/business counters; no real clock or calendar."
+                },
+                {
+                  "action": "review",
+                  "actorId": "mock-owner",
+                  "clock": {
+                    "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                    "businessDay": 32,
+                    "calendarDay": 45,
+                    "id": "receipt",
+                    "minute": 64805
+                  },
+                  "sequence": 3,
+                  "summary": "Case owner began one transaction-spanning review; all evidence and claims retained."
+                },
+                {
+                  "action": "complex",
+                  "actorId": "mock-owner",
+                  "clock": {
+                    "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                    "businessDay": 32,
+                    "calendarDay": 45,
+                    "id": "receipt",
+                    "minute": 64805
+                  },
+                  "sequence": 4,
+                  "summary": "Written complex-case reason and supplied next-update marker recorded;20-business-day target and escalation beyond 20 retained."
+                }
+              ],
+              "id": "mock-curve-case",
+              "lastUpdate": null,
+              "ownerId": "mock-owner",
+              "severity": "routine",
+              "status": "in-review",
+              "transaction": "mock-transaction-1",
+              "wait": null
+            },
+            "deadlines": {
+              "acknowledgment": {
+                "target": "1 business day",
+                "status": "WITHIN_SUPPLIED_TARGET_WINDOW"
+              },
+              "firstStatus": {
+                "target": "Severity-based case updates",
+                "status": "NO_STATUS_RECORDED"
+              },
+              "decision": {
+                "target": "20 business days with written reason/next update",
+                "status": "WITHIN_SUPPLIED_TARGET_WINDOW"
+              },
+              "escalation": {
+                "target": "Beyond 20 business days",
+                "status": "NO_DUE_ESCALATION_IN_SUPPLIED_CLOCK"
+              },
+              "requestedEvidence": {
+                "target": "14 calendar days with reasonable access extensions",
+                "status": "NO_CURRENT_NECESSARY_USER_WAIT"
+              },
+              "appeal": {
+                "target": "30 calendar days to file, with new-evidence/access exceptions; 10 business days for independent review",
+                "status": "NO_APPEAL_FILED"
+              },
+              "migration": {
+                "target": "Delay after 2×20-minute supplied quote; human review after 60 minutes; daily updates",
+                "status": "NOT_THIS_FIXTURE"
+              }
+            },
+            "targets": [
+              "P0 acknowledgment within 15 minutes / first user status within 30 minutes; immediate authorized containment remains separate and is not simulated.",
+              "Routine response within 1 business day. Decision target 10 business days; complex up to 20 with reasons/next update; accountable-lead escalation beyond 20.",
+              "Encourage reports within 30 calendar days; late reports are not automatically rejected. Requested necessary evidence 14 calendar days with reasonable access extensions.",
+              "Appeal 30 calendar days after decision, with new-evidence/access exceptions; uninvolved qualified reviewer target 10 business days.",
+              "Inactivity only after 30 days without necessary user input and a recorded reminder; owed balances and recovery claims survive.",
+              "Funding/migration delay after 2× quoted estimate; human review after 1 unresolved hour; daily updates thereafter.",
+              "All targets are provisional/unqualified. Supplied minute/calendar/business counters are not a real clock, holiday calendar or staffed service."
+            ],
+            "actions": [
+              {
+                "id": "acknowledge",
+                "label": "Record fictional acknowledgment"
+              },
+              {
+                "id": "update",
+                "label": "Record canned public status"
+              },
+              {
+                "id": "classify",
+                "label": "Change severity without resetting anchors",
+                "field": "severity",
+                "options": [
+                  [
+                    "P0",
+                    "P0 rehearsal"
+                  ],
+                  [
+                    "routine",
+                    "Routine rehearsal"
+                  ]
+                ]
+              },
+              {
+                "id": "await-provider",
+                "label": "Wait for provider evidence"
+              },
+              {
+                "id": "complex",
+                "label": "Record complex-case reason and supplied next update"
+              },
+              {
+                "id": "escalate",
+                "label": "Record accountable-lead escalation"
+              },
+              {
+                "id": "decide",
+                "label": "Issue fictional reasoned decision",
+                "field": "fixtureId",
+                "options": [
+                  [
+                    "insufficient",
+                    "Evidence remains incomplete"
+                  ],
+                  [
+                    "discrepancy",
+                    "Supplied fictional discrepancy"
+                  ]
+                ]
+              }
+            ],
+            "canSupplyClock": false,
+            "privateOperatorEvidence": [
+              {
+                "reference": "PRIVATE_OPERATOR_mock-curve-case",
+                "detail": "Fictional internal comparison note. Missing Bark/provider records remain internal responsibility, never silently shifted to the claimant."
+              }
+            ]
+          }
+        },
+        {
+          "caseId": "mock-migration-case",
+          "view": {
+            "mode": "FICTIONAL_CASE_REHEARSAL_NO_REAL_SERVICE",
+            "version": 4,
+            "actor": {
+              "id": "mock-owner",
+              "label": "Fictional case owner / qualified reviewer",
+              "role": "owner"
+            },
+            "selectedCaseId": "mock-migration-case",
+            "cases": [
+              {
+                "id": "mock-curve-case",
+                "label": "Curve execution discrepancy"
+              },
+              {
+                "id": "mock-migration-case",
+                "label": "Migration waiting on provider"
+              },
+              {
+                "id": "mock-reward-case",
+                "label": "Reward destination clarification"
+              }
+            ],
+            "actors": [
+              {
+                "id": "mock-user-a",
+                "label": "Fictional claimant A",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-user-b",
+                "label": "Fictional claimant B",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-owner",
+                "label": "Fictional case owner / qualified reviewer",
+                "role": "owner"
+              },
+              {
+                "id": "mock-reviewer",
+                "label": "Fictional uninvolved reviewer",
+                "role": "reviewer"
+              },
+              {
+                "id": "mock-facilitator",
+                "label": "Fictional clock facilitator",
+                "role": "facilitator"
+              }
+            ],
+            "clock": {
+              "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+              "businessDay": 32,
+              "calendarDay": 45,
+              "id": "receipt",
+              "minute": 64805
+            },
+            "clockFixtures": [
+              {
+                "id": "receipt",
+                "minute": 64805,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "p0-late",
+                "minute": 64836,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "funding-hour",
+                "minute": 64865,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "routine-day",
+                "minute": 66305,
+                "calendarDay": 46,
+                "businessDay": 33,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-11",
+                "minute": 86405,
+                "calendarDay": 60,
+                "businessDay": 43,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-21",
+                "minute": 108005,
+                "calendarDay": 75,
+                "businessDay": 53,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "user-wait-32",
+                "minute": 110885,
+                "calendarDay": 77,
+                "businessDay": 55,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "appeal-65",
+                "minute": 158405,
+                "calendarDay": 110,
+                "businessDay": 78,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "later-80",
+                "minute": 180005,
+                "calendarDay": 125,
+                "businessDay": 89,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              }
+            ],
+            "record": {
+              "acknowledged": null,
+              "anchors": {
+                "discoveryToReportDays": 0,
+                "occurrence": {
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "minute": 64800
+                },
+                "receipt": {
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "minute": 64805
+                }
+              },
+              "appeal": null,
+              "complex": null,
+              "decision": null,
+              "escalation": null,
+              "evidence": [
+                {
+                  "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.",
+                  "id": "mock-instructions-2",
+                  "state": "SUPPLIED_FICTIONAL"
+                },
+                {
+                  "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault.",
+                  "id": "mock-bark-log-2",
+                  "state": "MISSING"
+                },
+                {
+                  "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid.",
+                  "id": "mock-provider-receipt-2",
+                  "state": "MISSING"
+                }
+              ],
+              "financial": {
+                "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+                "approvedForPayment": "NOT_AUTHORIZED",
+                "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+                "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY",
+                "paid": "NOT_PAID",
+                "recovered": "NOT_CONFIRMED",
+                "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+                "scheduled": "NOT_SCHEDULED"
+              },
+              "firstStatus": null,
+              "history": [
+                {
+                  "action": "initial-receipt",
+                  "actorId": "mock-owner",
+                  "clock": {
+                    "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                    "businessDay": 32,
+                    "calendarDay": 45,
+                    "minute": 64805
+                  },
+                  "sequence": 0,
+                  "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+                }
+              ],
+              "id": "mock-migration-case",
+              "lastUpdate": null,
+              "ownerId": "mock-owner",
+              "severity": "P0",
+              "status": "open",
+              "transaction": "mock-transaction-2",
+              "wait": null
+            },
+            "deadlines": {
+              "acknowledgment": {
+                "target": "15 minutes",
+                "status": "WITHIN_SUPPLIED_TARGET_WINDOW"
+              },
+              "firstStatus": {
+                "target": "30 minutes",
+                "status": "WITHIN_SUPPLIED_TARGET_WINDOW"
+              },
+              "decision": {
+                "target": "10 business days",
+                "status": "WITHIN_SUPPLIED_TARGET_WINDOW"
+              },
+              "escalation": {
+                "target": "Beyond 20 business days",
+                "status": "NO_DUE_ESCALATION_IN_SUPPLIED_CLOCK"
+              },
+              "requestedEvidence": {
+                "target": "14 calendar days with reasonable access extensions",
+                "status": "NO_CURRENT_NECESSARY_USER_WAIT"
+              },
+              "appeal": {
+                "target": "30 calendar days to file, with new-evidence/access exceptions; 10 business days for independent review",
+                "status": "NO_APPEAL_FILED"
+              },
+              "migration": {
+                "target": "Delay after 2×20-minute supplied quote; human review after 60 minutes; daily updates",
+                "status": "WITHIN_SUPPLIED_ESTIMATE_CONTEXT"
+              }
+            },
+            "targets": [
+              "P0 acknowledgment within 15 minutes / first user status within 30 minutes; immediate authorized containment remains separate and is not simulated.",
+              "Routine response within 1 business day. Decision target 10 business days; complex up to 20 with reasons/next update; accountable-lead escalation beyond 20.",
+              "Encourage reports within 30 calendar days; late reports are not automatically rejected. Requested necessary evidence 14 calendar days with reasonable access extensions.",
+              "Appeal 30 calendar days after decision, with new-evidence/access exceptions; uninvolved qualified reviewer target 10 business days.",
+              "Inactivity only after 30 days without necessary user input and a recorded reminder; owed balances and recovery claims survive.",
+              "Funding/migration delay after 2× quoted estimate; human review after 1 unresolved hour; daily updates thereafter.",
+              "All targets are provisional/unqualified. Supplied minute/calendar/business counters are not a real clock, holiday calendar or staffed service."
+            ],
+            "actions": [
+              {
+                "id": "acknowledge",
+                "label": "Record fictional acknowledgment"
+              },
+              {
+                "id": "update",
+                "label": "Record canned public status"
+              },
+              {
+                "id": "classify",
+                "label": "Change severity without resetting anchors",
+                "field": "severity",
+                "options": [
+                  [
+                    "P0",
+                    "P0 rehearsal"
+                  ],
+                  [
+                    "routine",
+                    "Routine rehearsal"
+                  ]
+                ]
+              },
+              {
+                "id": "review",
+                "label": "Begin case review"
+              },
+              {
+                "id": "await-provider",
+                "label": "Wait for provider evidence"
+              },
+              {
+                "id": "complex",
+                "label": "Record complex-case reason and supplied next update"
+              },
+              {
+                "id": "escalate",
+                "label": "Record accountable-lead escalation"
+              }
+            ],
+            "canSupplyClock": false,
+            "privateOperatorEvidence": [
+              {
+                "reference": "PRIVATE_OPERATOR_mock-migration-case",
+                "detail": "Fictional internal comparison note. Missing Bark/provider records remain internal responsibility, never silently shifted to the claimant."
+              }
+            ]
+          }
+        },
+        {
+          "caseId": "mock-reward-case",
+          "view": {
+            "mode": "FICTIONAL_CASE_REHEARSAL_NO_REAL_SERVICE",
+            "version": 4,
+            "actor": {
+              "id": "mock-owner",
+              "label": "Fictional case owner / qualified reviewer",
+              "role": "owner"
+            },
+            "selectedCaseId": "mock-reward-case",
+            "cases": [
+              {
+                "id": "mock-curve-case",
+                "label": "Curve execution discrepancy"
+              },
+              {
+                "id": "mock-migration-case",
+                "label": "Migration waiting on provider"
+              },
+              {
+                "id": "mock-reward-case",
+                "label": "Reward destination clarification"
+              }
+            ],
+            "actors": [
+              {
+                "id": "mock-user-a",
+                "label": "Fictional claimant A",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-user-b",
+                "label": "Fictional claimant B",
+                "role": "claimant"
+              },
+              {
+                "id": "mock-owner",
+                "label": "Fictional case owner / qualified reviewer",
+                "role": "owner"
+              },
+              {
+                "id": "mock-reviewer",
+                "label": "Fictional uninvolved reviewer",
+                "role": "reviewer"
+              },
+              {
+                "id": "mock-facilitator",
+                "label": "Fictional clock facilitator",
+                "role": "facilitator"
+              }
+            ],
+            "clock": {
+              "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+              "businessDay": 32,
+              "calendarDay": 45,
+              "id": "receipt",
+              "minute": 64805
+            },
+            "clockFixtures": [
+              {
+                "id": "receipt",
+                "minute": 64805,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "p0-late",
+                "minute": 64836,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "funding-hour",
+                "minute": 64865,
+                "calendarDay": 45,
+                "businessDay": 32,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "routine-day",
+                "minute": 66305,
+                "calendarDay": 46,
+                "businessDay": 33,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-11",
+                "minute": 86405,
+                "calendarDay": 60,
+                "businessDay": 43,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "decision-21",
+                "minute": 108005,
+                "calendarDay": 75,
+                "businessDay": 53,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "user-wait-32",
+                "minute": 110885,
+                "calendarDay": 77,
+                "businessDay": 55,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "appeal-65",
+                "minute": 158405,
+                "calendarDay": 110,
+                "businessDay": 78,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              },
+              {
+                "id": "later-80",
+                "minute": 180005,
+                "calendarDay": 125,
+                "businessDay": 89,
+                "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR"
+              }
+            ],
+            "record": {
+              "acknowledged": null,
+              "anchors": {
+                "discoveryToReportDays": 0,
+                "occurrence": {
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "minute": 64800
+                },
+                "receipt": {
+                  "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                  "businessDay": 32,
+                  "calendarDay": 45,
+                  "minute": 64805
+                }
+              },
+              "appeal": null,
+              "complex": null,
+              "decision": null,
+              "escalation": null,
+              "evidence": [
+                {
+                  "detail": "One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.",
+                  "id": "mock-instructions-3",
+                  "state": "SUPPLIED_FICTIONAL"
+                },
+                {
+                  "detail": "Bark-held log evidence missing; not automatically the claimant’s burden or fault.",
+                  "id": "mock-bark-log-3",
+                  "state": "MISSING"
+                },
+                {
+                  "detail": "Provider outcome unavailable. Unknown is not failed, recovered or paid.",
+                  "id": "mock-provider-receipt-3",
+                  "state": "MISSING"
+                }
+              ],
+              "financial": {
+                "additionalCompensation": "NOT_ASSESSED_NO_CALCULATION",
+                "approvedForPayment": "NOT_AUTHORIZED",
+                "correctionRestitution": "OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED",
+                "funding": "NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY",
+                "paid": "NOT_PAID",
+                "recovered": "NOT_CONFIRMED",
+                "rights": "OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED",
+                "scheduled": "NOT_SCHEDULED"
+              },
+              "firstStatus": null,
+              "history": [
+                {
+                  "action": "initial-receipt",
+                  "actorId": "mock-owner",
+                  "clock": {
+                    "basis": "SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR",
+                    "businessDay": 32,
+                    "calendarDay": 45,
+                    "minute": 64805
+                  },
+                  "sequence": 0,
+                  "summary": "Canned case accepted, including late report where supplied; original anchors and owed rights retained."
+                }
+              ],
+              "id": "mock-reward-case",
+              "lastUpdate": null,
+              "ownerId": "mock-owner",
+              "severity": "routine",
+              "status": "open",
+              "transaction": "mock-transaction-3",
+              "wait": null
+            },
+            "deadlines": {
+              "acknowledgment": {
+                "target": "1 business day",
+                "status": "WITHIN_SUPPLIED_TARGET_WINDOW"
+              },
+              "firstStatus": {
+                "target": "Severity-based case updates",
+                "status": "NO_STATUS_RECORDED"
+              },
+              "decision": {
+                "target": "10 business days",
+                "status": "WITHIN_SUPPLIED_TARGET_WINDOW"
+              },
+              "escalation": {
+                "target": "Beyond 20 business days",
+                "status": "NO_DUE_ESCALATION_IN_SUPPLIED_CLOCK"
+              },
+              "requestedEvidence": {
+                "target": "14 calendar days with reasonable access extensions",
+                "status": "NO_CURRENT_NECESSARY_USER_WAIT"
+              },
+              "appeal": {
+                "target": "30 calendar days to file, with new-evidence/access exceptions; 10 business days for independent review",
+                "status": "NO_APPEAL_FILED"
+              },
+              "migration": {
+                "target": "Delay after 2×20-minute supplied quote; human review after 60 minutes; daily updates",
+                "status": "NOT_THIS_FIXTURE"
+              }
+            },
+            "targets": [
+              "P0 acknowledgment within 15 minutes / first user status within 30 minutes; immediate authorized containment remains separate and is not simulated.",
+              "Routine response within 1 business day. Decision target 10 business days; complex up to 20 with reasons/next update; accountable-lead escalation beyond 20.",
+              "Encourage reports within 30 calendar days; late reports are not automatically rejected. Requested necessary evidence 14 calendar days with reasonable access extensions.",
+              "Appeal 30 calendar days after decision, with new-evidence/access exceptions; uninvolved qualified reviewer target 10 business days.",
+              "Inactivity only after 30 days without necessary user input and a recorded reminder; owed balances and recovery claims survive.",
+              "Funding/migration delay after 2× quoted estimate; human review after 1 unresolved hour; daily updates thereafter.",
+              "All targets are provisional/unqualified. Supplied minute/calendar/business counters are not a real clock, holiday calendar or staffed service."
+            ],
+            "actions": [
+              {
+                "id": "acknowledge",
+                "label": "Record fictional acknowledgment"
+              },
+              {
+                "id": "update",
+                "label": "Record canned public status"
+              },
+              {
+                "id": "classify",
+                "label": "Change severity without resetting anchors",
+                "field": "severity",
+                "options": [
+                  [
+                    "P0",
+                    "P0 rehearsal"
+                  ],
+                  [
+                    "routine",
+                    "Routine rehearsal"
+                  ]
+                ]
+              },
+              {
+                "id": "review",
+                "label": "Begin case review"
+              },
+              {
+                "id": "await-provider",
+                "label": "Wait for provider evidence"
+              },
+              {
+                "id": "request-user",
+                "label": "Request necessary destination clarification"
+              },
+              {
+                "id": "complex",
+                "label": "Record complex-case reason and supplied next update"
+              },
+              {
+                "id": "escalate",
+                "label": "Record accountable-lead escalation"
+              }
+            ],
+            "canSupplyClock": false,
+            "privateOperatorEvidence": [
+              {
+                "reference": "PRIVATE_OPERATOR_mock-reward-case",
+                "detail": "Fictional internal comparison note. Missing Bark/provider records remain internal responsibility, never silently shifted to the claimant."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "requestId": "anchor-baseline-clock",
+      "expectedVersion": 1,
+      "actorId": "mock-facilitator",
+      "caseId": "mock-curve-case",
+      "action": "clock",
+      "payload": {
+        "fixtureId": "receipt"
+      }
+    },
+    {
+      "requestId": "anchor-baseline-review",
+      "expectedVersion": 2,
+      "actorId": "mock-owner",
+      "caseId": "mock-curve-case",
+      "action": "review",
+      "payload": {}
+    },
+    {
+      "requestId": "anchor-baseline-complex",
+      "expectedVersion": 3,
+      "actorId": "mock-owner",
+      "caseId": "mock-curve-case",
+      "action": "complex",
+      "payload": {}
+    }
+  ],
+  "log": "{\"hash\":\"e09cd96e91e800a1cb433dc4e37c4b0fd233ccc422d8dd3716391d4aa030a88a\",\"initialState\":{\"cases\":{\"mock-curve-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":45,\"occurrence\":{\"businessDay\":0,\"calendarDay\":0,\"minute\":0},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-1\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-1\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-1\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"}],\"id\":\"mock-curve-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"routine\",\"status\":\"open\",\"transaction\":\"mock-transaction-1\",\"userId\":\"mock-user-a\",\"wait\":null},\"mock-migration-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":0,\"occurrence\":{\"businessDay\":32,\"calendarDay\":45,\"minute\":64800},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-2\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-2\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-2\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"}],\"id\":\"mock-migration-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"P0\",\"status\":\"open\",\"transaction\":\"mock-transaction-2\",\"userId\":\"mock-user-b\",\"wait\":null},\"mock-reward-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":0,\"occurrence\":{\"businessDay\":32,\"calendarDay\":45,\"minute\":64800},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-3\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-3\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-3\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"}],\"id\":\"mock-reward-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"routine\",\"status\":\"open\",\"transaction\":\"mock-transaction-3\",\"userId\":\"mock-user-a\",\"wait\":null}},\"clock\":null,\"schema\":\"BARK_CANNED_CASE_REHEARSAL_V1\",\"version\":1},\"kind\":\"header\",\"schema\":1}\n{\"hash\":\"3af33fb82428411d83bed0f608b2ab095aaa32c326d4e87a4430e9ed2463544f\",\"kind\":\"transition\",\"previous\":\"e09cd96e91e800a1cb433dc4e37c4b0fd233ccc422d8dd3716391d4aa030a88a\",\"request\":{\"action\":\"clock\",\"expectedVersion\":1,\"payload\":{\"actorId\":\"mock-facilitator\",\"caseId\":\"mock-curve-case\",\"data\":{\"fixtureId\":\"receipt\"}},\"requestId\":\"anchor-baseline-clock\"},\"schema\":1,\"sequence\":1,\"state\":{\"cases\":{\"mock-curve-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":45,\"occurrence\":{\"businessDay\":0,\"calendarDay\":0,\"minute\":0},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-1\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-1\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-1\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"},{\"action\":\"clock\",\"actorId\":\"mock-facilitator\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"id\":\"receipt\",\"minute\":64805},\"sequence\":2,\"summary\":\"Facilitator supplied monotonic synthetic minute/calendar/business counters; no real clock or calendar.\"}],\"id\":\"mock-curve-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"routine\",\"status\":\"open\",\"transaction\":\"mock-transaction-1\",\"userId\":\"mock-user-a\",\"wait\":null},\"mock-migration-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":0,\"occurrence\":{\"businessDay\":32,\"calendarDay\":45,\"minute\":64800},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-2\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-2\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-2\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"}],\"id\":\"mock-migration-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"P0\",\"status\":\"open\",\"transaction\":\"mock-transaction-2\",\"userId\":\"mock-user-b\",\"wait\":null},\"mock-reward-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":0,\"occurrence\":{\"businessDay\":32,\"calendarDay\":45,\"minute\":64800},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-3\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-3\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-3\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"}],\"id\":\"mock-reward-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"routine\",\"status\":\"open\",\"transaction\":\"mock-transaction-3\",\"userId\":\"mock-user-a\",\"wait\":null}},\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"id\":\"receipt\",\"minute\":64805},\"schema\":\"BARK_CANNED_CASE_REHEARSAL_V1\",\"version\":2}}\n{\"hash\":\"b868ad62d5a8c29c814db57f076dd370db7d24352509e93704a64e0781845902\",\"kind\":\"transition\",\"previous\":\"3af33fb82428411d83bed0f608b2ab095aaa32c326d4e87a4430e9ed2463544f\",\"request\":{\"action\":\"review\",\"expectedVersion\":2,\"payload\":{\"actorId\":\"mock-owner\",\"caseId\":\"mock-curve-case\",\"data\":{}},\"requestId\":\"anchor-baseline-review\"},\"schema\":1,\"sequence\":2,\"state\":{\"cases\":{\"mock-curve-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":45,\"occurrence\":{\"businessDay\":0,\"calendarDay\":0,\"minute\":0},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-1\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-1\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-1\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"},{\"action\":\"clock\",\"actorId\":\"mock-facilitator\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"id\":\"receipt\",\"minute\":64805},\"sequence\":2,\"summary\":\"Facilitator supplied monotonic synthetic minute/calendar/business counters; no real clock or calendar.\"},{\"action\":\"review\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"id\":\"receipt\",\"minute\":64805},\"sequence\":3,\"summary\":\"Case owner began one transaction-spanning review; all evidence and claims retained.\"}],\"id\":\"mock-curve-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"routine\",\"status\":\"in-review\",\"transaction\":\"mock-transaction-1\",\"userId\":\"mock-user-a\",\"wait\":null},\"mock-migration-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":0,\"occurrence\":{\"businessDay\":32,\"calendarDay\":45,\"minute\":64800},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-2\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-2\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-2\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"}],\"id\":\"mock-migration-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"P0\",\"status\":\"open\",\"transaction\":\"mock-transaction-2\",\"userId\":\"mock-user-b\",\"wait\":null},\"mock-reward-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":0,\"occurrence\":{\"businessDay\":32,\"calendarDay\":45,\"minute\":64800},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-3\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-3\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-3\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"}],\"id\":\"mock-reward-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"routine\",\"status\":\"open\",\"transaction\":\"mock-transaction-3\",\"userId\":\"mock-user-a\",\"wait\":null}},\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"id\":\"receipt\",\"minute\":64805},\"schema\":\"BARK_CANNED_CASE_REHEARSAL_V1\",\"version\":3}}\n{\"hash\":\"75305dad414c1fd0bf3c51fbe3c5898741ae5765b91d8f549c2657a58140dbad\",\"kind\":\"transition\",\"previous\":\"b868ad62d5a8c29c814db57f076dd370db7d24352509e93704a64e0781845902\",\"request\":{\"action\":\"complex\",\"expectedVersion\":3,\"payload\":{\"actorId\":\"mock-owner\",\"caseId\":\"mock-curve-case\",\"data\":{}},\"requestId\":\"anchor-baseline-complex\"},\"schema\":1,\"sequence\":3,\"state\":{\"cases\":{\"mock-curve-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":45,\"occurrence\":{\"businessDay\":0,\"calendarDay\":0,\"minute\":0},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":{\"nextUpdate\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":44,\"calendarDay\":61,\"minute\":87845},\"reason\":\"Missing provider/Bark evidence requires cross-record comparison; no blame assumed.\"},\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-1\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-1\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-1\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"},{\"action\":\"clock\",\"actorId\":\"mock-facilitator\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"id\":\"receipt\",\"minute\":64805},\"sequence\":2,\"summary\":\"Facilitator supplied monotonic synthetic minute/calendar/business counters; no real clock or calendar.\"},{\"action\":\"review\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"id\":\"receipt\",\"minute\":64805},\"sequence\":3,\"summary\":\"Case owner began one transaction-spanning review; all evidence and claims retained.\"},{\"action\":\"complex\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"id\":\"receipt\",\"minute\":64805},\"sequence\":4,\"summary\":\"Written complex-case reason and supplied next-update marker recorded;20-business-day target and escalation beyond 20 retained.\"}],\"id\":\"mock-curve-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"routine\",\"status\":\"in-review\",\"transaction\":\"mock-transaction-1\",\"userId\":\"mock-user-a\",\"wait\":null},\"mock-migration-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":0,\"occurrence\":{\"businessDay\":32,\"calendarDay\":45,\"minute\":64800},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-2\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-2\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-2\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"}],\"id\":\"mock-migration-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"P0\",\"status\":\"open\",\"transaction\":\"mock-transaction-2\",\"userId\":\"mock-user-b\",\"wait\":null},\"mock-reward-case\":{\"acknowledged\":null,\"anchors\":{\"discoveryToReportDays\":0,\"occurrence\":{\"businessDay\":32,\"calendarDay\":45,\"minute\":64800},\"receipt\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805}},\"appeal\":null,\"complex\":null,\"decision\":null,\"escalation\":null,\"evidence\":[{\"detail\":\"One fictional transaction: confirmed instructions and observed discrepancy, not authenticated chain evidence.\",\"id\":\"mock-instructions-3\",\"state\":\"SUPPLIED_FICTIONAL\"},{\"detail\":\"Bark-held log evidence missing; not automatically the claimant’s burden or fault.\",\"id\":\"mock-bark-log-3\",\"state\":\"MISSING\"},{\"detail\":\"Provider outcome unavailable. Unknown is not failed, recovered or paid.\",\"id\":\"mock-provider-receipt-3\",\"state\":\"MISSING\"}],\"financial\":{\"additionalCompensation\":\"NOT_ASSESSED_NO_CALCULATION\",\"approvedForPayment\":\"NOT_AUTHORIZED\",\"correctionRestitution\":\"OUTSTANDING_FIXTURE_CLAIM_NOT_CORRECTED\",\"funding\":\"NO_FUNDS_OR_PAYMENT_ACTION_IN_THIS_STUDY\",\"paid\":\"NOT_PAID\",\"recovered\":\"NOT_CONFIRMED\",\"rights\":\"OWED_BALANCE_REWARD_AND_ASSET_RECOVERY_RIGHTS_RETAINED\",\"scheduled\":\"NOT_SCHEDULED\"},\"firstStatus\":null,\"history\":[{\"action\":\"initial-receipt\",\"actorId\":\"mock-owner\",\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"minute\":64805},\"sequence\":0,\"summary\":\"Canned case accepted, including late report where supplied; original anchors and owed rights retained.\"}],\"id\":\"mock-reward-case\",\"lastUpdate\":null,\"ownerId\":\"mock-owner\",\"severity\":\"routine\",\"status\":\"open\",\"transaction\":\"mock-transaction-3\",\"userId\":\"mock-user-a\",\"wait\":null}},\"clock\":{\"basis\":\"SUPPLIED_SYNTHETIC_NOT_REAL_BUSINESS_CALENDAR\",\"businessDay\":32,\"calendarDay\":45,\"id\":\"receipt\",\"minute\":64805},\"schema\":\"BARK_CANNED_CASE_REHEARSAL_V1\",\"version\":4}}\n",
+  "manifest": "{\"headHash\":\"75305dad414c1fd0bf3c51fbe3c5898741ae5765b91d8f549c2657a58140dbad\",\"initialHash\":\"e09cd96e91e800a1cb433dc4e37c4b0fd233ccc422d8dd3716391d4aa030a88a\",\"schema\":1,\"sequence\":3}"
+}

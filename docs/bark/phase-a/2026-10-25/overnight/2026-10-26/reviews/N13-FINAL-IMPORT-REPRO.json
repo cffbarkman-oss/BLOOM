@@ -1,0 +1,6 @@
+{
+  "beforeRelease": "NEWER_IMPORT_B",
+  "afterRelease": "NEWER_IMPORT_B",
+  "errors": [],
+  "blocked": []
+}

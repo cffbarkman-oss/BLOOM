@@ -1,0 +1,117 @@
+{
+  "scope": "Proposed acceptance cases; no security tests performed",
+  "cases": [
+    {
+      "id": "P01",
+      "name": "recipient",
+      "scenario": "Nested swap/bridge redirects proceeds or refund",
+      "expected": "Deny unless all actual recipients and roles match grant",
+      "status": "not_run"
+    },
+    {
+      "id": "P02",
+      "name": "identity",
+      "scenario": "Wrong network, token representation or decimals",
+      "expected": "Deny; exact chain and contract identity required",
+      "status": "not_run"
+    },
+    {
+      "id": "P03",
+      "name": "allowance",
+      "scenario": "Approval targets Settler or exceeds authorized spender/amount/lifetime",
+      "expected": "Deny; login grants and token allowances remain separate",
+      "status": "not_run"
+    },
+    {
+      "id": "P04",
+      "name": "net_limit",
+      "scenario": "Fee removed after reported output makes received amount violate limit",
+      "expected": "Deny; normalize net quote and validate transaction minimum",
+      "status": "not_run"
+    },
+    {
+      "id": "P05",
+      "name": "rate_update",
+      "scenario": "Fresh quote lowers receipt or increases cost beyond grant",
+      "expected": "Do not autoaccept; preserve completed steps and seek required authority",
+      "status": "not_run"
+    },
+    {
+      "id": "P06",
+      "name": "concurrency",
+      "scenario": "Manual, copy and AI actions each reserve the same balance",
+      "expected": "Only permissible aggregate reservation proceeds",
+      "status": "not_run"
+    },
+    {
+      "id": "P07",
+      "name": "expiry",
+      "scenario": "Authority expires between quote and signing/submission",
+      "expected": "Revalidate and stop unsubmitted dependent action",
+      "status": "not_run"
+    },
+    {
+      "id": "P08",
+      "name": "revocation",
+      "scenario": "Signer revoked while signed permit or venue order remains live",
+      "expected": "Stop future signing; disclose and reconcile outstanding powers; cancel only through valid supported authority",
+      "status": "not_run"
+    },
+    {
+      "id": "P09",
+      "name": "partial_bridge",
+      "scenario": "Transfer completes but purchase fails",
+      "expected": "Record actual funds and chain; recover within permission; no repeated source debit",
+      "status": "not_run"
+    },
+    {
+      "id": "P10",
+      "name": "protection",
+      "scenario": "Private route unavailable and no public fallback grant",
+      "expected": "No silent downgrade; respect order wait/expiry and notify",
+      "status": "not_run"
+    },
+    {
+      "id": "P11",
+      "name": "fee_configuration",
+      "scenario": "Fee recipient missing or response uses unexpected charge",
+      "expected": "Detect before execution; no unapproved surcharge or retroactive reduction of earned benefit",
+      "status": "not_run"
+    },
+    {
+      "id": "P12",
+      "name": "strict_limit",
+      "scenario": "New market quote satisfies slippage but breaches standing limit price",
+      "expected": "Deny; quote-relative slippage does not replace standing limit",
+      "status": "not_run"
+    },
+    {
+      "id": "P13",
+      "name": "upgrade",
+      "scenario": "Allowed router points to changed implementation or unknown nested call",
+      "expected": "Requalify affected decoder/authority; allowlist alone is insufficient",
+      "status": "not_run"
+    },
+    {
+      "id": "P14",
+      "name": "compromised_delegate",
+      "scenario": "Trading delegate attempts export, recovery change or third-party withdrawal",
+      "expected": "Deny outside distinct valid authority",
+      "status": "not_run"
+    },
+    {
+      "id": "P15",
+      "name": "unknown_status",
+      "scenario": "Timeout follows submission then another provider offers a route",
+      "expected": "Reconcile previous action before economically duplicating it",
+      "status": "not_run"
+    },
+    {
+      "id": "P16",
+      "name": "leverage",
+      "scenario": "Spot grant used to borrow or add shared collateral",
+      "expected": "Require explicit qualified category and exposure authority",
+      "status": "not_run"
+    }
+  ]
+}

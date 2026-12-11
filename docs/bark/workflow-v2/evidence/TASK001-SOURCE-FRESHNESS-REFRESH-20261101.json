@@ -1,0 +1,20 @@
+{
+  "recorded_utc": "2026-11-01T19:00:14.245452+00:00",
+  "verdict": "PASS_SOURCE_REFRESH_NO_IMPLEMENTATION_STARTED",
+  "operation_id": "task-001-owner-scorecard-20261101",
+  "old_intent_sha256": "51049c95f1df029140b5352146663e46a97105e73dcaf4aea4eaf58dc24775fa",
+  "new_intent_sha256": "afd86a530ccde306bd66587e8eafe5652477521d7966c0d3762b9134515cc771",
+  "old_expiry": "2026-11-01T17:23:38.595332+00:00",
+  "new_expiry": "2026-11-01T21:00:14.245452+00:00",
+  "verified_source_sha256": "05b8b7a296b7cfd23dd0acf067efdea77b5aa148fddfdb67e8b961f532af5196",
+  "canonical_issue_unchanged": true,
+  "reservation_unchanged": true,
+  "code_profile_assignment_handoff_pins_unchanged": true,
+  "old_intent_archive": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/pilot-dispatch/001/refresh-history/20261101T190014Z/INTENT.before.json",
+  "runtime_records_absent": true,
+  "staging_absent": true,
+  "native_processes_started": 0,
+  "tests_or_model_calls": 0,
+  "approval_or_merge_or_activation": false,
+  "V2_active": false
+}

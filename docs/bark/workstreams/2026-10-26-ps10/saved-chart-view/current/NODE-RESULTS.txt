@@ -1,0 +1,46 @@
+✔ P10 explicit current overlay verifies active bytes and unchanged legacy sources, retains exact provenance, rejects corruption (155.262949ms)
+✔ fractional native range roundtrips detached with exact source; legacy parser rejects envelope (3.743148ms)
+✔ binding includes actual bars digest/domain, identity, kind and interval; no alias/clamp (2.891633ms)
+✔ known-field accessors, symbols, nonenumerable extras reject before invoking getter (1.07862ms)
+✔ all ten hidden/device windows retain explicit Fit or exact qualified range; counts stay old strict contract (2.976918ms)
+✔ same library engine preserves original defaults/raw key and explicit new shelf CRUD (2.5639ms)
+✔ new shelf unknown-after-write is typed; quota and conflicting raw never claim confirmed save (0.907337ms)
+✔ legacy v1–v4 nested content normalizes only in explicit new envelope; source raw remains exact (0.631521ms)
+✔ maximum accepted legacy presentation and ten-slot capacity pass unchanged through new envelope (2021.302695ms)
+✔ only admitted fixed V1/V2 workspace and A-H pane routes allow same-origin frames; original stays unframeable/read-only (98.355887ms)
+✔ all approved counts roundtrip with a valid visible active pane; fixed identities immutable (29.872691ms)
+✔ down/up count selection retains hidden desktop presentations and independent mobile (2.755923ms)
+✔ explicit V1 conversion preserves source raw text, revision, existing slots and mobile; seed only adds C-H (1.259476ms)
+✔ V1 and V2 remain separate strict formats; no implicit conversion/seed (3.198376ms)
+✔ seeding and validation return detached presentations without cross-slot/input aliases (1.481875ms)
+✔ invalid counts, hidden/unknown focus and revisions reject without normalizing authority (2.600193ms)
+✔ exact fields/IDs reject extra account, symbol/history authorities or missing pane slots (2.702995ms)
+✔ accessor/nonenumerable/symbol/prototype surprises reject before invoking getters (5.976572ms)
+✔ nested invalid presentation/seed uses unchanged existing bounds/rounding/lock validation (1.810699ms)
+✔ malformed/oversized text rejects under a derived ten-presentation envelope (1.951938ms)
+✔ ten near-maximum accepted presentations preserve exact capacity across roundtrip (1756.185425ms)
+✔ known required-field accessors and nonenumerable fields reject without invoking them (4.183908ms)
+✔ old workspace containing each supported legacy presentation version converts explicitly without changing source bytes (3.03177ms)
+✔ saved snapshots and parsed projections are deeply independent (4.112964ms)
+✔ duplicate names reject; explicit rename replace/delete bind full entry identity and revision (2.790835ms)
+✔ untrusted names/schema/accessors and corrupt entries fail without evaluation (0.814711ms)
+✔ storage failed write/corrupt read/stale raw data never overwrite prior bytes or legacy slot (1.676302ms)
+✔ entry resource bound and maximum legacy presentation capacity remain independent (884.352131ms)
+✔ canonical selectors bind distinct project datasets with exact source/display units, not Moss events (5.573137ms)
+✔ missing/duplicate/unknown fields and stale schema/revision fail before any fallback (1.862611ms)
+✔ bound presentation roundtrip uses original validator and detached exact matching instrument/revision (1.729921ms)
+✔ strict wrapper rejects accessors, symbols, extra authority and invalid nested presentation (0.421161ms)
+✔ largest representable text-drawing fixture preserves original byte policy inside bound envelope (485.740202ms)
+✔ only fixed project parent/child routes admit self frames; existing roots remain unframeable and cross-origin credentials denied (80.557365ms)
+✔ V2 save advances verified baseline without writing original V1 or library keys (8.836697ms)
+✔ changed or corrupt stored source rejects before write; no state mutation or repair (1.788537ms)
+✔ quota rejection preserves prior bytes; successful write with unavailable or mismatched confirmation is typed unknown (3.66236ms)
+✔ new save uses maximum verified/current revision and rejects overflow without write (2.939964ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2133.309215

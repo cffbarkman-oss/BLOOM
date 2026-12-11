@@ -1,0 +1,60 @@
+{
+  "status": "pass_for_finite_synthetic_slice_pending_independent_review",
+  "tests": 18,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "phase-a/launchpad/entitlement/check.py",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.087223,
+      "stdout_sha256": "10b32773a0bd86dfb1a316ab3ea64b083e46b12f73379f41900a24491b21bc37",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "python3",
+        "phase-a/launchpad/entitlement/check.py",
+        "--verify",
+        "--cache",
+        "/workspace/BARK-launchpad-protocol-research/phase-a/launchpad/research/.objects/MeteoraAg__dynamic-bonding-curve"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.103083,
+      "stdout_sha256": "298d8db7b0a75a662ee14d4e667e679bb45dbbc656ec83c7249324d60950a093",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "one_Node_preview_capture": {
+    "node_version": "v24.19.0",
+    "invocations": 1,
+    "source_hashes_checked_before_import": true,
+    "vendor_code_executed": false,
+    "fixture_count": 12,
+    "fixture_sha256": "c9c19ceb48d8d16ca2a00d68a54fec053b71b3817e2a2de1c2ddd7b316be8b93"
+  },
+  "results_sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882",
+  "module_sha256": "24c56b4355bb3c74734c5c0b0541fa3aacce511b03a59b8daaab2d1e84dd5c02",
+  "test_sha256": "3353b1851f028a68ce7f03f62a5f0293cf287584587c689349c4557ed5574376",
+  "checker_sha256": "5b7c77bf20bc4d14d8f70b20e4e842a434c3cae16588c427125a057ae165a94f",
+  "pinned_source_files": 10,
+  "additional_cached_fee_mode_source": "DBC91e696 state/fee.rs as text only",
+  "differing_root_minimal_closure_verification": "pass; no Node/vendor execution",
+  "start_utc": "2026-10-25T23:56:32.407181+00:00",
+  "end_utc": "2026-10-25T23:56:32.694545+00:00",
+  "source_base": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+  "root_gate": "4a51bedb1eb0b88e4cef874636e12e78451e0a2b",
+  "new_spend_usd": 0,
+  "new_dependencies": 0,
+  "network_calls": 0,
+  "live_or_authenticated_claims": false,
+  "actual_holder_recipient_source_funding_and_production_acceptance": "UNQUALIFIED / NOT RUN",
+  "model_effort_speed_tokens_cost_engineering_days": "Unobservable; existing context/configuration unchanged, no engineering-day estimate from wall time.",
+  "scope_limits": [
+    "Input labels/supplied synthetic receipts are not chain evidence, authentication or actual claim rights.",
+    "No selected production rounding/carry, real asset conversion, custody or financial controller.",
+    "No actual collection/signing/route/support/infra costs measured; contribution is before those costs."
+  ]
+}

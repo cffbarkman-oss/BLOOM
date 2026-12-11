@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "kind": "N28_APPEARANCE_EXPORT_BOUNDARY_ADDENDUM",
+  "status": "INDEPENDENT_COMPATIBILITY_REVIEW_PENDING",
+  "originalAcceptance": "Original N11/N18/N24 receipts remain historical; this is a new export-boundary candidate",
+  "previousModel": {
+    "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+    "base": "e33cd96c19825c044003588fed5e4f09807766c9",
+    "sha256": "f59dfed795c12ddc6ebc805f6434da0a8e567c2cdc721d41f1c5b17962a22a13"
+  },
+  "currentModel": {
+    "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+    "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0"
+  },
+  "unchangedValidator": {
+    "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+    "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+  },
+  "unchangedDraftReducer": {
+    "path": "phase-a/launchpad/overnight/creator-studio/draft-storage.mjs",
+    "sha256": "261e8b6b839b8a950b69623c93541f45220bf5add33d26f1f8ad40621e4e46e5"
+  },
+  "preservedFunctions": "readContext, preview and initialPreview source prefix unchanged; only exportAppearance adds an idempotence/revalidation boundary",
+  "legacy": "Acknowledged744-character canonical URL remains replayable without schema/reducer mutation; new export refuses non-roundtrippable appearance, never truncates or resets it."
+}

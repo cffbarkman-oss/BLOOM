@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "valid_registered_preflight": "Current registered states pass only their actual reuse/tools and accepted-candidate evidence requirements",
+  "rejected": [
+    "missing_reuse",
+    "missing_tools",
+    "wrong_task_tool_key",
+    "premature_accept",
+    "stale_review",
+    "permission_expansion",
+    "new_spend",
+    "no_exit_plan",
+    "smoke_hash_drift"
+  ],
+  "global_or_product_changes": 0,
+  "provider_calls": 0,
+  "limits": "Declared records and registered coordinator acceptance only, no universal tool mediation"
+}

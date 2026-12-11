@@ -1,0 +1,82 @@
+{
+  "task": "PS10-P04",
+  "status": "FROZEN_IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "firstObservedWorkUtc": "2026-10-26T17:14:56Z",
+  "reviewReadyUtc": "2026-10-26T17:47:20.678555+00:00",
+  "baseCommit": "09fd25fbfa2074ae6f37e2435fcc11bc3d3fddcf",
+  "preservedWipCommit": "65af8c4",
+  "dependencyCorrection": "d695575cb5d0636063225552d2842f851e642094",
+  "localDependencyCherryPick": "00e9577",
+  "dependencyAccepted": false,
+  "ownIndependentAccepted": false,
+  "nodeChecks": 17,
+  "sourceRecheck": 1,
+  "browserGroups": 16,
+  "serverSha256": "4c76ee1d82e47370e143bcc89f487488fb0b97e65f751259f62e8f52291277fb",
+  "sourceInventorySha256": "7a248c186235624ed81c2bfcba8c64c3ed1e5125d618038785401d2b65eb81f3",
+  "allRecordedCurrentSourcesVerifiedAtReceipt": true,
+  "finalEvidence": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/BROWSER-MOBILE-PLOTS.txt",
+      "sha256": "8e3573860b973338d7ebcce77f36c49619b6a5b3b763e5fd0e136f6e6271ba9a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/BROWSER-RESULTS.json",
+      "sha256": "8e3573860b973338d7ebcce77f36c49619b6a5b3b763e5fd0e136f6e6271ba9a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/BROWSER.txt",
+      "sha256": "8e3573860b973338d7ebcce77f36c49619b6a5b3b763e5fd0e136f6e6271ba9a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/COMPATIBILITY-RESULTS.json",
+      "sha256": "5aa81537bc474fdfe002596d5a5023012c25863bdf3c8d53b840df7f96825d60"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/COMPATIBILITY.txt",
+      "sha256": "5aa81537bc474fdfe002596d5a5023012c25863bdf3c8d53b840df7f96825d60"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/RACES-RESULTS.json",
+      "sha256": "352327658052eb051707bc454e8c19316305e71415bc8724f268afaadb43252b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/RACES.txt",
+      "sha256": "352327658052eb051707bc454e8c19316305e71415bc8724f268afaadb43252b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/SOURCE-CHECK.txt",
+      "sha256": "a0e3660b249e0fad038242f8114a506333d77895163db2b2b41b9e6c011537ab"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/project-desktop.png",
+      "sha256": "bc91882efe34d621a37bc2c3595df93ddbdec17feb3d0a23989e8cab6e9956ea"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/project-mobile-320.png",
+      "sha256": "b38c76ed4de5fe4573460e89089352dc3e09048784d630fd00c017ff98ac570b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/project-mobile-390.png",
+      "sha256": "d79b0ad4e201a481314f72fa3afa7b05b60b8fc4dc3a2e0e89b8b434da503673"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/project-mobile-chart-320.png",
+      "sha256": "137c3c5a54d7cc5a9730014f26dcefb6dda2103c6b2e27defd17d12808b922df"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/project-chart/evidence/final/project-mobile-chart-390.png",
+      "sha256": "bcc22a6bf42aa920b74f765e0d6e318adeb4416013f53946335815e084d1c599"
+    }
+  ],
+  "reportSha256": "618698ac2377090f9da5bcdc57766eb7a2633cd7b5a591c692357050d7b08afa",
+  "limits": {
+    "liveData": false,
+    "financialAuthority": false,
+    "qualifiedProduction": false,
+    "fullChartCatalogueComplete": false,
+    "physicalDevice": false,
+    "humanAssistiveTechnology": false,
+    "newSpending": false
+  }
+}

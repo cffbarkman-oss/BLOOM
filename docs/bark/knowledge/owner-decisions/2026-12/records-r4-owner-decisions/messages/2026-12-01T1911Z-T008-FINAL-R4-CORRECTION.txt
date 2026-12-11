@@ -1,0 +1,28 @@
+BARK — T008 FINAL R4 CORRECTION
+
+Astra passed r3. Opus identified one remaining publication-binding requirement, which CONTROL sustained.
+
+I approve the following exact r4 amendment for focused independent review:
+
+[REDACTED: protected local CONTROL handoff path]
+
+SHA-256:
+d483490680a4471fd9c0a4e3a164f0c0db59f55dd212cf1c69367af696da85b7
+
+Incorporate the exact amendment without modifying the previously reviewed v2, r2 or r3 evidence.
+
+Accept CONTROL’s dispositions regarding control-variant authorship, synthetic fixtures and owner-only publication.
+
+Before hosted control publication, require an effective verified restriction preventing control variants from reaching integration. A branch naming convention alone is insufficient.
+
+Coordinate focused review of the r4 publication-binding correction with CONTROL.
+
+Do not repeat broad specification reviews or WORKING 2’s completed qualification.
+
+Keep later hosted qualification and publication requirements separate from initial implementation admission.
+
+PR #37 has now been successfully created, and all six required hosted checks passed.
+
+Task 004 and the exclusive HP handover remain the immediate operational priorities.
+
+No premature dispatch, reservation or publication.

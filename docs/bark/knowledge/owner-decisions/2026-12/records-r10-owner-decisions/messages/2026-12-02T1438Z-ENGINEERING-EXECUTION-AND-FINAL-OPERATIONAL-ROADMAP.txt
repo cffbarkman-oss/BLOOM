@@ -1,0 +1,29 @@
+# BARK — ENGINEERING EXECUTION AND FINAL OPERATIONAL ROADMAP
+
+Both initial implementations passed CONTROL preliminary verification but received material independent review findings.
+
+Read the combined reconciliation at:
+
+[REDACTED: protected local CONTROL evidence path]
+
+Coordinate with HP CONTROL to prepare comprehensive bounded corrections for both assignments.
+
+For Task 004, require complete settlement, accounting, authority and retry invariants across all relevant scenarios rather than isolated example-specific fixes.
+
+For T008, resolve the specification gap concerning early successful termination and propose safe dispositions for the unsafe or non-reproducible hosted controls. Keep the two implementation corrections independent wherever possible.
+
+Preserve all accepted work and existing specifications.
+
+Update the operational roadmap around these remaining priorities:
+
+1. Complete and integrate Task 004 and T008.
+2. Establish permanent protected authority using existing infrastructure.
+3. Prioritize AUT-1 and remove manual administrative bottlenecks.
+4. Admit additional HP workers according to measured capacity.
+5. Onboard netcup and expand implementation throughput.
+
+Do not initiate another comprehensive knowledge audit, general qualification phase or workflow redesign.
+
+The objective is sustained high-quality accepted engineering output with minimal owner intervention.
+
+No premature reservation, dispatch, publication or authority activation.

@@ -1,0 +1,23 @@
+{
+  "runs": [
+    {
+      "source": "phase-a/launchpad/overnight/creator-studio/draft-check.mjs",
+      "originalSha256": "3a653f2047186a58d7533643a348cde96774291af55d27e7b6ca59526554bf24",
+      "executedSha256": "3105a0a5d4913fb49fc629e23a06bdd172132671ef1c773c00ea5199212a7d05",
+      "onlyChange": "evidence output directory"
+    },
+    {
+      "source": "phase-a/launchpad/overnight/creator-studio/import-check.mjs",
+      "originalSha256": "1452dc7cb8eed18207f80bf80fc3633bc8050ca7fbf7288a5d0e8a1e2686f2c9",
+      "executedSha256": "459c6e2982b7653ebfb14993de5266e65eac877873f34976667eec1f3620d27c",
+      "onlyChange": "evidence output directory"
+    },
+    {
+      "source": "phase-a/launchpad/overnight/creator-studio/assistance-integration-2026-10-26/browser-check.mjs",
+      "originalSha256": "762d94fe2a880ca54a213f4fcfebe321e7ed41e2f40339f446e7e6c048b0d6c5",
+      "executedSha256": "2d0f70cca6934c632a9567360bbf49e34e241701a561df6cff3c2e610311826a",
+      "onlyChange": "evidence output directory"
+    }
+  ],
+  "timingAndScope": "Original existing checks and imports; output location only changed. Campaign completed before the final new-inspector-only focus refinement; final focused browser/unit results cover the current inspector. No shared legacy behavior changed afterward."
+}

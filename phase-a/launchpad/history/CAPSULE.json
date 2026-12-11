@@ -1,0 +1,1305 @@
+{
+  "schema": 1,
+  "title": "Launchpad history and smallest provider-neutral local mock contract",
+  "baseCommit": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+  "recordedAt": "2026-10-25T20:54:25.103184+00:00",
+  "authority": {
+    "currentOwnerDirectiveSource": "currentOwner",
+    "ownerDirectiveSha256": "74a43bf179167972c206472c220923e6daebf30e19d0db0f591f3d1dcca1e486",
+    "researchTask": "same evaluator context, isolated history lease; root owns implementation and new roadmap",
+    "localBoundary": "provider-neutral local mock only under existing Phase-A five-engineering-day/$0 cap; no blanketB-F activation",
+    "protectedProjects": "AstraSol/CONTROL opaque and untouched; no duplicate intelligence",
+    "branding": "Bark unchanged despite historical/new directive Bloom wording"
+  },
+  "rules": [
+    {
+      "id": "LP01",
+      "status": "current_owner_priority",
+      "rule": "Launchpad first, Marketplace second, complete Home of DeFi afterward. Initial Solana candidate; preserve shared architecture, Bark brand, selected Night Orchard/Obsidian & Champagne and protected ownership. Supersede intelligence-first shipping and Phase-F deferral only; this handoff authorizes no live operation.",
+      "sourceRefs": [
+        "currentOwner"
+      ],
+      "messageRefs": [],
+      "localMockControl": "Research/contract only in this lease; root may implement the separately authorized provider-neutral local Phase-A slice. No chain/RPC/SDK/signing/account/funds calls.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP02",
+      "status": "approved_marketplace_purpose",
+      "rule": "ID143 Option1 means Curated research and tools. Do not reopen purpose or treat exploratory categories in the new directive as approvals.",
+      "sourceRefs": [
+        "questions149",
+        "register149",
+        "laterDetails",
+        "currentOwner"
+      ],
+      "messageRefs": [
+        "marketplaceVote",
+        "pApproval"
+      ],
+      "localMockControl": "Share identity/project/permission/audit boundaries; no marketplace transactions or invented catalogue categories.",
+      "stillOpen": [
+        "exact listings, admission/quality process, creator rights, fees/refunds/removal and commercial model"
+      ]
+    },
+    {
+      "id": "LP03",
+      "status": "approved_direction",
+      "rule": "Saved project draft: name/ticker, optional description/media/links, synthetic creator/edit roles, supported visual studio and desktop/mobile preview. Drafting or AI assistance never authorizes spending/publication; AI is optional.",
+      "sourceRefs": [
+        "LAUNCHPAD-CREATION-EXPERIENCE-PROPOSAL",
+        "QUICK-LAUNCH-PRESET-PROPOSAL",
+        "common"
+      ],
+      "messageRefs": [
+        "L9881",
+        "L10103"
+      ],
+      "localMockControl": "Use synthetic IDs and local draft revisions; preserve canonical identity/warnings/fees/authorities in customization. No arbitrary scripts or fake verification.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP04",
+      "status": "approved_warning_first",
+      "rule": "Fast automated standard launch; supported speculative concerns/unknown history are warnings, not a manual quality whitelist. Technical failures (wrong asset, invalid supply, missing authority/funding or required unqualified mechanism) remain blockers.",
+      "sourceRefs": [
+        "LAUNCH-ADMISSION-AND-READINESS-PROPOSAL",
+        "common",
+        "lifecycle"
+      ],
+      "messageRefs": [
+        "L10002",
+        "L10029"
+      ],
+      "localMockControl": "Show warnings without invented safety verdicts; fail closed on invalid or unresolved required mock configuration, not optional artwork/social/AI.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP05",
+      "status": "approved_structural_preset",
+      "rule": "Visible editable quick preset: Solana convenience/context selection, curve default with direct-funded alternative, zero default team/ecosystem reserves, creator buy off, no arbitrary creator mint/freeze. Selected networks always explicit.",
+      "sourceRefs": [
+        "QUICK-LAUNCH-PRESET-PROPOSAL",
+        "common"
+      ],
+      "messageRefs": [
+        "L10103"
+      ],
+      "localMockControl": "Represent both creation paths; do not silently add networks or preselect purchases. Eight-network target persists beyond the bounded Solana mock candidate.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP06",
+      "status": "approved_multichain_architecture",
+      "rule": "One economic token/global supply; one primary curve/pool and qualified remote buy/receive/sell/return access. Optional local pools require actual separate funding. Pending transfers are not spendable reserves; representations/backing/in-flight claims cannot be double counted.",
+      "sourceRefs": [
+        "MULTICHAIN-TOKEN-MODEL-PROPOSAL",
+        "MULTICHAIN-LIQUIDITY-AND-GRADUATION-PROPOSAL",
+        "common"
+      ],
+      "messageRefs": [
+        "L9915",
+        "L10173"
+      ],
+      "localMockControl": "Mock single-family ID and per-network statuses; remote operations unavailable. No eight-chain readiness claim or eight copies of supply/liquidity.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP07",
+      "status": "provisional_curve_model_only",
+      "rule": "Global maximum 1bn; zero-team reference sells800m and promises200m NET primary-pool tokens plus25,000 net quote units in the approved-denomination illustration. These are a joint provisional curve model, not live parameters, FDV cash backing or creator upfront cost.",
+      "sourceRefs": [
+        "NUMERICAL-LAUNCH-SETTINGS-COMPARISON",
+        "common",
+        "commercial05"
+      ],
+      "messageRefs": [
+        "L10140"
+      ],
+      "localMockControl": "Label provisional; exact symbolic/mock denominations only. Never apply these as mandatory direct-CPMM amounts.",
+      "stillOpen": [
+        "actual decimals, exact quote identity/native-unit target, curve integer parameters and provider-compatible fees"
+      ]
+    },
+    {
+      "id": "LP08",
+      "status": "known_live_blocker",
+      "rule": "S = sold + gross migration + explicit team/other/fee inventory. A positive token migration deduction makes800m sold +200m NET pool infeasible at1bn fixed supply. Earlier provider-adjustment modeling did not finalize changed allocations. Later P22 preserves the conflict: prefer compatible zero-token-deduction configuration; a quote/gas reserve cannot create missing tokens.",
+      "sourceRefs": [
+        "common",
+        "commercial05",
+        "lifecycle",
+        "closure"
+      ],
+      "messageRefs": [
+        "L10775",
+        "pApproval"
+      ],
+      "localMockControl": "Reject incompatible mock configuration; no hidden supply increase/net-pool cut/sale reallocation. Present exact alternatives if an allocation change is needed.",
+      "stillOpen": [
+        "selected compatible mechanism or explicit owner-level changed allocation"
+      ]
+    },
+    {
+      "id": "LP09",
+      "status": "approved_distinct_path",
+      "rule": "Direct-funded pool uses explicitly authorized token/quote deposits, ratio/range, funded core and actual residual rights. It skips curve/graduation and does not inherit800m/200m or25,000 threshold.",
+      "sourceRefs": [
+        "providers",
+        "common",
+        "LAUNCH-LIQUIDITY-AND-PRICE-FORMATION-PROPOSAL"
+      ],
+      "messageRefs": [
+        "L9949"
+      ],
+      "localMockControl": "Validate direct mock input pair separately; fail closed if deposits/range/cost/owner protections are absent.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP10",
+      "status": "approved_integer_accounting",
+      "rule": "Use exact integer base-unit strings with explicit decimals/rounding; reconcile each asset before fiat valuation. Separate user assets, curve reserve, protected LP principal, refundable costs, creator/cashback/referral/support/provider liabilities and earned operations revenue.",
+      "sourceRefs": [
+        "common",
+        "lifecycle"
+      ],
+      "messageRefs": [
+        "L10983",
+        "planningRatification"
+      ],
+      "localMockControl": "Mock data ledger/accounting assertions only; no balances become provider quotes, user custody or real entitlements. Unknown bases cannot yield an accepted fee preview.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP11",
+      "status": "provisional_fee_model",
+      "rule": "Candidate rates: service0.60%, creator0.03%, ecosystem0.05%, curve combined0.68%. Post-graduation0.80% only when an actual additional0.12% gross pool fee applies; gross pool fee is not net LP income. No fictitious LP fee before pool, provider fee double count or repeated service fee on internal conversion legs.",
+      "sourceRefs": [
+        "CREATOR-REVENUE-AND-LAUNCH-COSTS-PROPOSAL",
+        "commercial05",
+        "common",
+        "LAUNCHPAD-PROVIDER-TEMPLATE-COMPARISON"
+      ],
+      "messageRefs": [
+        "L10306",
+        "L10775",
+        "planningRatification"
+      ],
+      "localMockControl": "Label every number provisional/mock. Review phase, base, collection order, embedded/added/absorbed provider costs and recipients before confirming a nonbroadcastable mock plan.",
+      "stillOpen": [
+        "final rates, provider-native fees/splits/rounding and selected deployment"
+      ]
+    },
+    {
+      "id": "LP12",
+      "status": "approved_basis_provisional_schedule",
+      "rule": "Cashback is a share of eligible service fee, not trade notional or creator/support funds. Later pilot Rookie/Bronze/Silver/Gold/Platinum/Diamond5/8/12/16/20/25%; independent earned rank, not paid subscription. Direct referral15% of eligible service contribution after cashback/attributable provider cost; reviewed partner up to20% remains conditional.",
+      "sourceRefs": [
+        "commercial05",
+        "common",
+        "closure"
+      ],
+      "messageRefs": [
+        "cashbackIntent",
+        "L7909",
+        "planningDelegation",
+        "planningRatification",
+        "pApproval"
+      ],
+      "localMockControl": "Retain basis and no double native/Bark referral. Local fixture may show neutral schedule explanation; no live reward/rank service.",
+      "stillOpen": [
+        "production economics, qualification, partner admission and final rates"
+      ]
+    },
+    {
+      "id": "LP13",
+      "status": "provisional_actual_cost_direction",
+      "rule": "No extra Bark creation profit markup or flat graduation profit surcharge in reference model. Required actual deployment/setup/migration costs are separately disclosed and bounded; unused cost reserve belongs to its entitled funder. Future trading fees are not initial capital.",
+      "sourceRefs": [
+        "CREATOR-REVENUE-AND-LAUNCH-COSTS-PROPOSAL",
+        "common"
+      ],
+      "messageRefs": [
+        "L10306"
+      ],
+      "localMockControl": "Explicit MOCK fee/quote/cost ceiling review; missing ceilings block plan confirmation. No paid costs, rent or fee collection in this slice.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP14",
+      "status": "approved_qualification_shortlist",
+      "rule": "Distinguish payment asset, reserve quote and gas. Stablecoin-first: USDC candidates on Solana/Ethereum/Base/HyperEVM/Arc/Ink; USDG Robinhood; BNB stablecoin unresolved, later issuer-native preference if qualified. Reviewed native alternatives before launch. No ticker/bridge parity assumption.",
+      "sourceRefs": [
+        "LAUNCH-FUNDING-ASSET-COMPARISON",
+        "commercial05"
+      ],
+      "messageRefs": [
+        "L10199",
+        "L11358"
+      ],
+      "localMockControl": "Synthetic identities only; reserve quote frozen in the mock plan, changed asset/network needs new review. No copied real addresses or live route lookup.",
+      "stillOpen": [
+        "BNB exact asset, deployed identities, decimals, wrapping/gas and route qualification"
+      ]
+    },
+    {
+      "id": "LP15",
+      "status": "approved_bounded_authority",
+      "rule": "Review binds project/configuration digest, template/version, exact assets/networks/recipients, amounts/minimums/cost ceilings, allowed route set, nonce and expiry. Economic edits invalidate old approval; identical unresolved retries do not create another family/charge/claim.",
+      "sourceRefs": [
+        "common",
+        "FUNDING-EXECUTION-AND-RECOVERY-PROPOSAL"
+      ],
+      "messageRefs": [
+        "L11393"
+      ],
+      "localMockControl": "Use explicit local MOCK confirmation, not signature. Plan contains no broadcastable message/transaction bytes, real program address, key or signer; expired/revoked/changed digest denied.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP16",
+      "status": "approved_funding_recovery_direction",
+      "rule": "Managed completion/recovery only within explicit permission and aggregate cost bounds. Reconcile receipts, provider state and actual balances before retry. A delay/quote expiry after submission is not cancellation/failure/refund authority. Partial funds can be kept/claimed or separately requoted; no silent second debit.",
+      "sourceRefs": [
+        "FUNDING-EXECUTION-AND-RECOVERY-PROPOSAL",
+        "common",
+        "commercial05"
+      ],
+      "messageRefs": [
+        "L11393"
+      ],
+      "localMockControl": "Script deterministic MOCK pending/unknown/partial/confirmed/claimable cases; one operation ID and stage receipts, no duplicate debit/credit/refund. Claim actual unused recoverable funds once to synthetic entitled owner.",
+      "stillOpen": [
+        "exact provider retry debit/timeouts/finality and enforceable recovery method"
+      ]
+    },
+    {
+      "id": "LP17",
+      "status": "provisional_status_defaults_not_guarantees",
+      "rule": "Later selected planning defaults: delay label after2×quoted estimate; human review after1h unresolved; daily updates. These are UI escalation defaults, not universal refund/finality deadlines; unresolved claims persist.",
+      "sourceRefs": [
+        "commercial05"
+      ],
+      "messageRefs": [
+        "planningDelegation",
+        "planningRatification",
+        "pApproval"
+      ],
+      "localMockControl": "Display inspectable synthetic timeline events only; no poller, recurring worker or timeout-triggered fabricated refund.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP18",
+      "status": "approved_persistent_lifecycle",
+      "rule": "No automatic expiry for a functional quiet/ungraduated market; creator departure does not seize LP or fee rights. Graduation uses accounted NET reserves and inventory, not volume, displayed market cap or unsolicited transfers. Failed graduation exposes actual stage; reconcile before resume/retry, no duplicate pool/migration.",
+      "sourceRefs": [
+        "INCOMPLETE-AND-ABANDONED-LAUNCHES-PROPOSAL",
+        "common",
+        "lifecycle"
+      ],
+      "messageRefs": [
+        "L10258"
+      ],
+      "localMockControl": "Deterministic MOCK curve/graduation/pool/paused/recovery states, not a new pricing protocol. No automatic original-price refund or fabricated completed market.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP19",
+      "status": "approved_protected_principal",
+      "rule": "Protected core cannot be privately withdrawn by creator/operator, pledged/approved away, swept as fees or reused for support. Fee claims are distinct from principal rights. Additional LP positions retain their own disclosed rights; not all pool liquidity is necessarily protected.",
+      "sourceRefs": [
+        "LIQUIDITY-OWNERSHIP-AND-PROTECTION-PROPOSAL",
+        "common",
+        "lifecycle"
+      ],
+      "messageRefs": [
+        "L10233",
+        "L10649"
+      ],
+      "localMockControl": "Semantic mock authorization allowlist denies private withdrawal, arbitrary destination, fee/principal mixing and retroactive weakening.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP20",
+      "status": "provisional_DBC_specific",
+      "rule": "Candidate A: Solana Meteora DBC target11% timed LP units for25h/90,000s from recorded migration timestamp,89% initially native-unlocked but controller-protected. Expiry only makes eligible for bounded migration; never private withdrawal. Not team vesting, trader token lock or blanket CPMM/other-provider setting.",
+      "sourceRefs": [
+        "LIQUIDITY-LOCK-CONFIGURATION-COMPARISON",
+        "LAUNCH-FUNDING-ASSET-COMPARISON",
+        "commercial05"
+      ],
+      "messageRefs": [
+        "L11194",
+        "L11254"
+      ],
+      "localMockControl": "Provider-neutral mock must not silently select DBC. Candidate-A may be an explicitly labelled historical planning profile only; test pre/post-expiry principal prohibition.",
+      "stillOpen": [
+        "deployed provider acceptance, rounding, controller and actual migration capabilities"
+      ]
+    },
+    {
+      "id": "LP21",
+      "status": "approved_rights_preserving_migration",
+      "rule": "Same-chain replacement requires exact protected source/successor, asset identity, prices/minima/cost ceilings/expiry and verified successor rights. Prefer atomic replacement; custody gaps and arbitrary wallets are not migration. No initial cross-chain core relocation or broad emergency sweep.",
+      "sourceRefs": [
+        "common",
+        "LIQUIDITY-OWNERSHIP-AND-PROTECTION-PROPOSAL"
+      ],
+      "messageRefs": [
+        "L10233",
+        "L11194"
+      ],
+      "localMockControl": "Mock migration cannot succeed without successor proof and cost/permission match; failed stages retain restricted ownership and do not duplicate principal.",
+      "stillOpen": [
+        "controller quorums, notice/delays, keys/independence, exact operational limits and qualified mechanism"
+      ]
+    },
+    {
+      "id": "LP22",
+      "status": "approved_creator_share_boundary",
+      "rule": "Creator may split only their own creator entitlement among retained/charity/holders, totaling100%. Changes prospective; accrued liabilities survive sale, transfer, outages and programme termination. Stocks/tokenized assets require distinct qualified partner rights, not generic wallet transfers.",
+      "sourceRefs": [
+        "CREATOR-REWARD-DESTINATIONS-PROPOSAL",
+        "CREATOR-REWARD-DISTRIBUTION-MECHANICS-PROPOSAL",
+        "commercial05"
+      ],
+      "messageRefs": [
+        "L10332",
+        "L10379",
+        "planningRatification"
+      ],
+      "localMockControl": "Reject split totals!=100 or diversion of support/cashback/referral/core. No payout/conversion/broker calls; unavailable destinations retain segregated MOCK claims.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP23",
+      "status": "approved_direction_provisional_period",
+      "rule": "Holder share is proportional to eligible balance×time; provisional24h UTC periods. No minimum hold or selling forfeiture; earned claims survive exit. Exclude unsold/burn/backing/unvested inventory and avoid wrapper/representation double counting; unknown beneficial ownership is unsupported.",
+      "sourceRefs": [
+        "CREATOR-REWARD-DISTRIBUTION-MECHANICS-PROPOSAL"
+      ],
+      "messageRefs": [
+        "L10379"
+      ],
+      "localMockControl": "Small explicit synthetic earned-claim scenarios only; do not implement a shared holder/wallet intelligence engine or invent missing attribution.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP24",
+      "status": "selected_planning_pilots",
+      "rule": "Later pilot claims: immediate user-paid claim where practical, weekly economical batch,$5threshold,≤2%payout charge; uneconomic balances carry forward. Prospective split changes7day notice; invalid charity share segregated, qualified replacement within30days or lawful return path. No small-balance expiry/sweep.",
+      "sourceRefs": [
+        "commercial05",
+        "closure"
+      ],
+      "messageRefs": [
+        "planningDelegation",
+        "planningRatification",
+        "pApproval"
+      ],
+      "localMockControl": "Model claimable/cost-cap-blocked/unavailable/carry-forward receipts; no funds, signed proof, live distribution or implied final production schedule.",
+      "stillOpen": [
+        "provider claim proofs/correction limits, real destinations/rights/costs and final terms"
+      ]
+    },
+    {
+      "id": "LP25",
+      "status": "approved_sources_selected_planning_caps",
+      "rule": "Boost sources only realized uncommitted authorized support funds/contributions or legitimately withdrawable owner-authorized recycling after remaining-holder checks. Protected/dead LP, refunds, creator/cashback/referral/prize liabilities or unclaimed property are never free funds. Future recyclable core template not selected. Later pilot cap min($1,000,5%uncommitted)/project/30days,7dayduration,independent conflict review.",
+      "sourceRefs": [
+        "BOOSTING-POLICY-OPTIONS",
+        "BOOSTING-AND-LIQUIDITY-RECYCLING-PROPOSAL",
+        "commercial05",
+        "lifecycle"
+      ],
+      "messageRefs": [
+        "L10354",
+        "planningRatification",
+        "pApproval"
+      ],
+      "localMockControl": "Fixture validation only: eligible-budget calculation excludes all obligations. No award, buyback/burn, cash grant, promised price support or intelligence/rank manipulation.",
+      "stillOpen": [
+        "actual programme funding, exact eligibility methodology, qualified support position and production approvals"
+      ]
+    },
+    {
+      "id": "LP26",
+      "status": "specified_not_live_qualified",
+      "rule": "Historical registry:9families,16required lead instances over8hosts×2paths,32allocation cells,3alternatives; all19instances specified_only/live_enabledfalse with18null resolution fields. Counts are plans, not results. No provider appointment from shortlist approval.",
+      "sourceRefs": [
+        "registry",
+        "providers",
+        "qualification"
+      ],
+      "messageRefs": [
+        "L10905",
+        "L10983"
+      ],
+      "localMockControl": "Mock templates use new explicitly proposed MOCK IDs, source-planning references and qualification=mock_only; provider integration remains disabled. Unknown required production fields fail closed.",
+      "stillOpen": []
+    },
+    {
+      "id": "LP27",
+      "status": "selected_planning_vesting_only",
+      "rule": "Default team0; later pilot menu≤5%with3month cliff/12month linear or≤10%with6month cliff/24month linear. Allocations reduce fixed supply and require recalculating valid pool/curve math. These are later selected planning defaults, not deployed vesting contracts.",
+      "sourceRefs": [
+        "commercial05",
+        "common"
+      ],
+      "messageRefs": [
+        "planningDelegation",
+        "planningRatification",
+        "pApproval"
+      ],
+      "localMockControl": "Smallest mock supports zero-team first and labels unsupported optional variants; never silently add team supply or claim coverage of32allocation cells.",
+      "stillOpen": []
+    }
+  ],
+  "templates": {
+    "historicalRegistryStatus": "Candidate specification; not executable deployment configuration",
+    "providerSelected": false,
+    "networks": [
+      "solana",
+      "robinhood",
+      "ethereum",
+      "base",
+      "bnb_smart_chain",
+      "hyperevm",
+      "arc",
+      "ink"
+    ],
+    "families": [
+      {
+        "id": "S1",
+        "candidate": "Meteora DBC to DAMM v2",
+        "path": "curve_to_pool"
+      },
+      {
+        "id": "S2",
+        "candidate": "Raydium LaunchLab to CPMM",
+        "path": "curve_to_pool"
+      },
+      {
+        "id": "S3M",
+        "candidate": "Meteora DAMM v2",
+        "path": "direct_pool"
+      },
+      {
+        "id": "S3R",
+        "candidate": "Raydium CPMM",
+        "path": "direct_pool"
+      },
+      {
+        "id": "E1C",
+        "candidate": "Bloom curve and existing Uniswap v4",
+        "path": "curve_to_pool"
+      },
+      {
+        "id": "E1D",
+        "candidate": "Existing Uniswap v4 and protected holder",
+        "path": "direct_pool"
+      },
+      {
+        "id": "H1C",
+        "candidate": "Bloom curve and HyperSwap",
+        "path": "curve_to_pool"
+      },
+      {
+        "id": "H1D",
+        "candidate": "HyperSwap and protected holder",
+        "path": "direct_pool"
+      },
+      {
+        "id": "R1",
+        "candidate": "Pools.trade Instant Launch comparison",
+        "path": "alternative_lifecycle_unverified"
+      }
+    ],
+    "instances": [
+      {
+        "id": "solana-S1",
+        "network": "solana",
+        "family_id": "S1",
+        "path": "curve_to_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "solana-S3M",
+        "network": "solana",
+        "family_id": "S3M",
+        "path": "direct_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "robinhood-E1C",
+        "network": "robinhood",
+        "family_id": "E1C",
+        "path": "curve_to_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "robinhood-E1D",
+        "network": "robinhood",
+        "family_id": "E1D",
+        "path": "direct_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "ethereum-E1C",
+        "network": "ethereum",
+        "family_id": "E1C",
+        "path": "curve_to_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "ethereum-E1D",
+        "network": "ethereum",
+        "family_id": "E1D",
+        "path": "direct_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "base-E1C",
+        "network": "base",
+        "family_id": "E1C",
+        "path": "curve_to_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "base-E1D",
+        "network": "base",
+        "family_id": "E1D",
+        "path": "direct_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "bnb_smart_chain-E1C",
+        "network": "bnb_smart_chain",
+        "family_id": "E1C",
+        "path": "curve_to_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "bnb_smart_chain-E1D",
+        "network": "bnb_smart_chain",
+        "family_id": "E1D",
+        "path": "direct_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "hyperevm-H1C",
+        "network": "hyperevm",
+        "family_id": "H1C",
+        "path": "curve_to_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "hyperevm-H1D",
+        "network": "hyperevm",
+        "family_id": "H1D",
+        "path": "direct_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "arc-E1C",
+        "network": "arc",
+        "family_id": "E1C",
+        "path": "curve_to_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "arc-E1D",
+        "network": "arc",
+        "family_id": "E1D",
+        "path": "direct_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "ink-E1C",
+        "network": "ink",
+        "family_id": "E1C",
+        "path": "curve_to_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "ink-E1D",
+        "network": "ink",
+        "family_id": "E1D",
+        "path": "direct_pool",
+        "role": "required_lead",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "solana-S2",
+        "network": "solana",
+        "family_id": "S2",
+        "path": "curve_to_pool",
+        "role": "alternative",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "solana-S3R",
+        "network": "solana",
+        "family_id": "S3R",
+        "path": "direct_pool",
+        "role": "alternative",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      },
+      {
+        "id": "robinhood-R1",
+        "network": "robinhood",
+        "family_id": "R1",
+        "path": "alternative_lifecycle_unverified",
+        "role": "alternative",
+        "evidence_stage": "specified_only",
+        "live_enabled": false,
+        "required_allocation_variants": [
+          "zero_team",
+          "vested_team"
+        ]
+      }
+    ],
+    "coverage": {
+      "required_lead_instances": 16,
+      "required_lead_allocation_cells": 32,
+      "alternative_instances": 3,
+      "directed_remote_primary_pairs": 56,
+      "curve_and_graduated_pair_phase_cells": 112,
+      "these_counts_are_test_plan_not_results": true
+    },
+    "acceptanceCaseIds": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q13",
+      "Q14",
+      "Q15",
+      "Q16",
+      "Q17",
+      "Q18",
+      "Q19",
+      "Q20",
+      "Q21"
+    ]
+  },
+  "localContract": {
+    "implementationStatus": "contract_only_not_implemented_by_this_research_task",
+    "runtimeBoundary": "provider-neutral deterministic local MOCK fixtures only; no RPC/SDK/network account/signing/broadcast or fees/funds",
+    "proposedFixtureTemplateIds": [
+      {
+        "id": "MOCK-SOLANA-CURVE-V1",
+        "path": "curve_to_pool",
+        "historicalPlanningReferences": [
+          "solana-S1",
+          "solana-S2"
+        ],
+        "providerSelected": false,
+        "qualification": "mock_only_not_provider_qualified"
+      },
+      {
+        "id": "MOCK-SOLANA-DIRECT-V1",
+        "path": "direct_pool",
+        "historicalPlanningReferences": [
+          "solana-S3M",
+          "solana-S3R"
+        ],
+        "providerSelected": false,
+        "qualification": "mock_only_not_provider_qualified"
+      }
+    ],
+    "requiredFieldGroups": {
+      "draft": [
+        "draft_id",
+        "revision",
+        "name",
+        "ticker",
+        "optional_description_media_links",
+        "synthetic_creator_id",
+        "edit_roles",
+        "authorization_role",
+        "visual_schema_version"
+      ],
+      "template": [
+        "mock_template_id",
+        "version",
+        "specification_digest",
+        "source_planning_template_ids",
+        "creation_path",
+        "qualification_stage",
+        "mock_only"
+      ],
+      "assets_supply": [
+        "synthetic_chain_identity",
+        "synthetic_original_token_id",
+        "synthetic_quote_id",
+        "explicit_fixture_decimals_and_rounding",
+        "economic_max",
+        "issued_reserved_sold_gross_pool_net_pool_fee_team_inventory",
+        "creator_buy_opt_in",
+        "quote_denomination_fixed_before_commit"
+      ],
+      "fees_quote": [
+        "phase",
+        "fee_base_asset_quantity",
+        "input_or_output_basis",
+        "all_recipient_rates",
+        "provider_embedded_added_absorbed_reconciliation",
+        "collection_order",
+        "rounding",
+        "quote_issued_at_expiry",
+        "expected_and_minimum_net_receipt",
+        "setup_migration_cost_reserve",
+        "aggregate_cost_retry_ceiling",
+        "refund_owner"
+      ],
+      "permission": [
+        "synthetic_actor_and_account",
+        "configuration_digest",
+        "selected_networks",
+        "allowed_mock_operations",
+        "recipient_allowlist",
+        "amount_and_minimum_bounds",
+        "cost_caps",
+        "nonce",
+        "issued_at_expiry",
+        "revoked_version",
+        "explicit_mock_review_confirmation"
+      ],
+      "operation": [
+        "family_id",
+        "operation_id",
+        "stage_id",
+        "idempotency_key",
+        "parent_configuration_digest",
+        "mock_event_sequence",
+        "receipt_correlation",
+        "nonbroadcastable_true",
+        "no_real_programs_accounts_or_serialized_transaction"
+      ],
+      "protection_recovery": [
+        "protected_source_id",
+        "authorized_successor_id_and_rights",
+        "principal_fee_liability_separation",
+        "stage_actual_asset_owner_location",
+        "claim_id_and_once_only_receipt",
+        "remaining_cost_budget",
+        "unknown_pending_not_refundable_until_reconciled",
+        "unused_recoverable_vs_spent_irreversible_costs"
+      ]
+    },
+    "states": [
+      "DRAFT",
+      "MOCK_TEMPLATE_VALIDATED",
+      "MOCK_TERMS_REVIEW_REQUIRED",
+      "MOCK_PLAN_CONFIRMED",
+      "MOCK_TOKEN_CREATED",
+      "MOCK_CURVE_TRADING",
+      "MOCK_GRADUATION_PENDING",
+      "MOCK_POOL_ACTIVE",
+      "MOCK_MIGRATION_PENDING",
+      "MOCK_PAUSED",
+      "MOCK_RECOVERY_PENDING",
+      "MOCK_CLAIMABLE",
+      "MOCK_CLAIMED"
+    ],
+    "stateBoundary": "These are proposed local fixture labels, not approved provider transaction states. Curve path uses scripted deterministic receipts/inventory snapshots; no new pricing protocol. Direct path skips curve/graduation.",
+    "operations": [
+      "MOCK_CREATE_TOKEN",
+      "MOCK_OPEN_CURVE",
+      "MOCK_APPLY_SCRIPTED_CURVE_EVENT",
+      "MOCK_GRADUATE",
+      "MOCK_CREATE_DIRECT_POOL",
+      "MOCK_MIGRATE_PROTECTED_POSITION",
+      "MOCK_RECONCILE_UNKNOWN",
+      "MOCK_CLAIM_UNUSED_RECOVERABLE"
+    ],
+    "nonbroadcastability": {
+      "format": "JSON semantic operation plan only",
+      "mockOnly": true,
+      "signingScope": "NONE",
+      "broadcastable": false,
+      "provider": null,
+      "realProgramAddresses": [],
+      "realAccountAddresses": [],
+      "serializedTransactions": [],
+      "privateKeysOrCredentials": false
+    },
+    "failClosed": [
+      "missing_required_mock_terms_or_cost_caps",
+      "quote_expired_before_confirmation",
+      "permission_expired_revoked_or_configuration_digest_changed",
+      "unknown_fee_base_or_provider_double_count",
+      "curve_supply_net_pool_conflict",
+      "nonzero_team_without_revalidated_allocation",
+      "missing_protected_successor_or_private_destination",
+      "duplicate_stage_with_different_payload",
+      "unknown_delivery_before_reconciliation",
+      "claim_against_spent_cost_or_protected_principal",
+      "real_address_signer_broadcast_or_live_provider_request"
+    ],
+    "productionRequiredNullFields": [
+      "deployment_addresses",
+      "code_hashes",
+      "provider_version",
+      "quote_asset",
+      "quote_decimals",
+      "token_decimals",
+      "exact_curve_or_pool_parameters",
+      "integer_supply_allocation",
+      "final_fee_parameters",
+      "protected_position_controller",
+      "migration_constraints",
+      "vesting_parameters",
+      "finality_and_expiry",
+      "cost_and_slippage_limits",
+      "bridge_configuration",
+      "reward_settlement_controls",
+      "usage_license_review",
+      "acceptance_evidence"
+    ],
+    "productionNullHandling": "Retain nulls/unqualified status in historical registry; local mock may supply clearly artificial symbolic fixture values only. It cannot turn null into production-ready or fabricate deployment evidence.",
+    "acceptanceCases": [
+      {
+        "id": "H01",
+        "case": "draft edits preserve required disclosures; AI/media optional; no spend authority"
+      },
+      {
+        "id": "H02",
+        "case": "curve and direct paths remain distinct; no25k/80:20 rule applied to direct"
+      },
+      {
+        "id": "H03",
+        "case": "1bn conservation; positive token deduction with800m sold/200m net fails"
+      },
+      {
+        "id": "H04",
+        "case": "fee basis/order/recipients/caps reconcile; provider/native split counted once"
+      },
+      {
+        "id": "H05",
+        "case": "changed/expired/revoked mock plan rejected; exact replay one family/receipt"
+      },
+      {
+        "id": "H06",
+        "case": "mock graduation requires accounted net reserve/inventory and protected successor; one migration"
+      },
+      {
+        "id": "H07",
+        "case": "unknown/partial delivery remains pending; no second debit/refund-plus-completion"
+      },
+      {
+        "id": "H08",
+        "case": "only entitled unused uncommitted mock funds claimable; spent costs not invented refunds"
+      },
+      {
+        "id": "H09",
+        "case": "CandidateA profile expiry never enables private principal withdrawal; DBC-only profile not genericCPMM"
+      },
+      {
+        "id": "H10",
+        "case": "earned creator/holder/reward claims survive sale/outage and cannot fundboost"
+      },
+      {
+        "id": "H11",
+        "case": "owed/protected budgets excluded fromboost, independent approval remainsmock/notaward"
+      },
+      {
+        "id": "H12",
+        "case": "no real address/credential/SDK/RPC/signer/transaction/broadcast capability; all output clearlyMOCK"
+      },
+      {
+        "id": "H13",
+        "case": "marketplace purpose ID143 unchanged; no new categories, listings or billing authority"
+      }
+    ],
+    "notCovered": "All provider integer/final-fill/Token-2022/fee/controller/bridge/deployment/security/legal/device/performance and production acceptance remain unrun/unqualified by this history task."
+  },
+  "supersessions": [
+    {
+      "earlier": "intelligence-first first shipped product and launchpad/marketplace PhaseF deferral",
+      "later": "currentOwner launchpadfirst/marketplacesecond; initialSolana candidate",
+      "extent": "shipping/development sequence only; no blanket stage/live permission or abandonment of fullHomeDeFi/architecture/8network targets"
+    },
+    {
+      "earlier": "blanket warnings or routine human exception review for advisory concerns",
+      "later": "L10002/L10029 automated warning-first technical gating",
+      "extent": "supported warnings; mandatory executable constraints remain"
+    },
+    {
+      "earlier": "L10768/10775 provisional provider-adapted sale allocation example",
+      "later": "commercial05/lifecycle/P22 under planningRatification/pApproval",
+      "extent": "known800m+200mNET deduction conflict remains explicit; no silently finalized allocation change"
+    },
+    {
+      "earlier": "stale pending fields in proposal/DECISIONS.json/APPROVALS.json snapshots",
+      "later": "specific owner choices, L15204 vote, L15323/C approval and delegation, L15659 ratification,L15901 P approval",
+      "extent": "planning/status updates only; no vendor/deployment/finaltariff qualification"
+    },
+    {
+      "earlier": "generic marketplace categories from exploratory new directive",
+      "later": "ID143 explicit Option1 curatedresearch/tools alreadyapproved",
+      "extent": "purpose remains settled; concrete catalogue/rights/commercial details open"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G01",
+      "type": "inaccessible_older_sources",
+      "detail": "Transferred conversation contains1623 available user/assistant messages, not every historical chat. Earlier inaccessible sources remain inaccessible; no new exact wording is invented."
+    },
+    {
+      "id": "G02",
+      "type": "production_parameter_gaps",
+      "detail": "All18 registry resolution fields are null for all19instances. Provider source/deployment/fee/migration/funding/recovery/control/licensing qualification is not established by this capsule."
+    },
+    {
+      "id": "G03",
+      "type": "reserved_owner_choice",
+      "detail": "Any required change to protected rights, global supply or promised net pool/sale allocation needs exact arithmetic and owner review; mock blocks incompatible presets."
+    },
+    {
+      "id": "G04",
+      "type": "no_generic_refund_cap",
+      "detail": "No universal refund deadline, numeric provider retry budget, cost guarantee or compensation promise recovered. Existing UI escalation and provisional claim thresholds are not those guarantees."
+    },
+    {
+      "id": "G05",
+      "type": "marketplace_details",
+      "detail": "Purpose known from ID143; exact permitted listings/categories/admission, rights, prices/fees/refunds remain open. Do not reopenpurpose or approve speculative categories."
+    }
+  ],
+  "settings": {
+    "continuation": "same existing evaluator context; no model/effort/provider/global configuration change",
+    "historicalRequestedDispatch": "gpt-6.1-sol/high",
+    "ownerSpeedIntent": "ULTRAFAST requested earlier; unsupported followup speed controls",
+    "effectiveModel": "unobservable",
+    "effectiveEffort": "unobservable",
+    "effectiveSpeed": "unobservable",
+    "paidCalls": 0,
+    "newSpendUSD": 0
+  },
+  "applicationCodeCreated": false,
+  "liveIntegrationExecuted": false,
+  "childAgentsSpawned": false,
+  "provisionalParameters": {
+    "status": "historical modeling / selected planning pilots only; no live settings or funding authority",
+    "curve": {
+      "economicMaximumTokens": "1000000000",
+      "curveSaleTokens": "800000000",
+      "netPrimaryPoolTokens": "200000000",
+      "netPrimaryQuoteUnits": "25000",
+      "defaultTeamTokens": "0",
+      "defaultCreatorBuyQuote": "0",
+      "quoteAsset": null,
+      "tokenDecimals": null,
+      "quoteDecimals": null,
+      "directPoolInheritsTheseTargets": false,
+      "sourceRefs": [
+        "common",
+        "commercial05",
+        "lifecycle"
+      ],
+      "messageRefs": [
+        "L10140",
+        "L10775",
+        "pApproval"
+      ]
+    },
+    "rates": {
+      "serviceFraction": "0.0060",
+      "creatorFraction": "0.0003",
+      "ecosystemFraction": "0.0005",
+      "curveTotalFraction": "0.0068",
+      "illustrativeGrossPoolFraction": "0.0012",
+      "illustrativePostGraduationTotalFraction": "0.0080",
+      "finalRatesSelected": false,
+      "universalProviderTariff": false,
+      "providerFeeBasisAndDeductions": null,
+      "sourceRefs": [
+        "common",
+        "commercial05"
+      ],
+      "messageRefs": [
+        "L10306",
+        "L10775",
+        "planningRatification"
+      ]
+    },
+    "cashbackReferral": {
+      "cashbackBasis": "eligible service fee, not gross trade notional",
+      "pilotCashbackFractions": {
+        "Rookie": "0.05",
+        "Bronze": "0.08",
+        "Silver": "0.12",
+        "Gold": "0.16",
+        "Platinum": "0.20",
+        "Diamond": "0.25"
+      },
+      "directReferralFraction": "0.15",
+      "directReferralBasis": "remaining eligible service contribution after cashback and attributable provider cost",
+      "conditionalPartnerUpperFraction": "0.20",
+      "subscriptionBuysRank": false,
+      "sourceRefs": [
+        "commercial05"
+      ],
+      "messageRefs": [
+        "cashbackIntent",
+        "L7909",
+        "planningRatification",
+        "pApproval"
+      ]
+    },
+    "candidateA": {
+      "status": "provisional DBC-specific qualification target only",
+      "providerFamily": "S1",
+      "nativeTimedLpPercent": "11",
+      "cliffFromMigrationSeconds": "90000",
+      "initiallyNativeUnlockedControllerProtectedPercent": "89",
+      "privatePrincipalWithdrawalBeforeExpiry": false,
+      "privatePrincipalWithdrawalAfterExpiry": false,
+      "automaticMigrationAtExpiry": false,
+      "appliesToDirectCpmm": false,
+      "sourceRefs": [
+        "LIQUIDITY-LOCK-CONFIGURATION-COMPARISON",
+        "LAUNCH-FUNDING-ASSET-COMPARISON"
+      ],
+      "messageRefs": [
+        "L11194",
+        "L11254"
+      ]
+    },
+    "teamVestingPilot": {
+      "defaultPercent": "0",
+      "options": [
+        {
+          "maxPercent": "5",
+          "cliffMonths": "3",
+          "linearReleaseMonths": "12"
+        },
+        {
+          "maxPercent": "10",
+          "cliffMonths": "6",
+          "linearReleaseMonths": "24"
+        }
+      ],
+      "extraSupplyAllowed": false,
+      "sourceRefs": [
+        "commercial05"
+      ],
+      "messageRefs": [
+        "planningDelegation",
+        "planningRatification",
+        "pApproval"
+      ]
+    },
+    "claimsPilot": {
+      "immediateUserPaidWherePractical": true,
+      "economicalBatchCadence": "weekly",
+      "batchThresholdDollarEquivalent": "5",
+      "payoutCostCapFraction": "0.02",
+      "uneconomicTreatment": "carry forward; no forfeiture",
+      "prospectiveCreatorSplitNoticeDays": "7",
+      "invalidCharityReplacementWindowDays": "30",
+      "expiryOfEarnedClaim": null,
+      "sourceRefs": [
+        "commercial05"
+      ],
+      "messageRefs": [
+        "planningDelegation",
+        "planningRatification",
+        "pApproval"
+      ]
+    },
+    "fundingStatusPilot": {
+      "delayLabelMultipleOfQuotedEstimate": "2",
+      "humanReviewAfterUnresolvedSeconds": "3600",
+      "subsequentStatusCadence": "daily",
+      "universalRefundDeadline": null,
+      "providerRetryDebitCap": null,
+      "providerFinalityPolicy": null,
+      "sourceRefs": [
+        "commercial05",
+        "FUNDING-EXECUTION-AND-RECOVERY-PROPOSAL"
+      ],
+      "messageRefs": [
+        "L11393",
+        "planningRatification",
+        "pApproval"
+      ]
+    },
+    "boostPilot": {
+      "maxAwardDollarEquivalent": "1000",
+      "maxFractionOfUncommittedProgrammeFunds": "0.05",
+      "capFormula": "min(1000 dollar-equivalent, 0.05 × currently uncommitted eligible programme funds)",
+      "perProjectWindowDays": "30",
+      "supportDurationDays": "7",
+      "independentApprovalRequired": true,
+      "protectedOrOwedFundsEligible": false,
+      "actualProgrammeFunding": null,
+      "sourceRefs": [
+        "commercial05",
+        "BOOSTING-POLICY-OPTIONS"
+      ],
+      "messageRefs": [
+        "L10354",
+        "planningRatification",
+        "pApproval"
+      ]
+    }
+  },
+  "knownSupplyConflict": {
+    "equations": [
+      "globalSupply = sold + grossMigration + explicitTeamOtherFeeInventory",
+      "netPoolTokens = grossMigrationTokens × (1 - tokenMigrationDeduction), subject to qualified integer rounding"
+    ],
+    "fixedExample": {
+      "globalSupplyTokens": "1000000000",
+      "soldTokens": "800000000",
+      "grossPoolTokens": "200000000",
+      "tokenDeductionFraction": "0.01",
+      "resultingNetPoolTokens": "198000000",
+      "promisedNetPoolTokens": "200000000",
+      "valid": false
+    },
+    "preferredResolution": "Compatible zero-token-deduction path; separately funded quote/gas reserve only where it actually covers quote/gas costs. Do not claim cash creates missing fixed-supply tokens.",
+    "changedSaleAllocationRequiresExplicitDecision": true,
+    "sourceRefs": [
+      "commercial05",
+      "lifecycle",
+      "closure"
+    ],
+    "messageRefs": [
+      "L10775",
+      "pApproval"
+    ]
+  },
+  "marketplace": {
+    "decisionId": "143",
+    "rawVoteQuoteId": "marketplaceVote",
+    "selectedOption": 1,
+    "approvedPurpose": "Curated research and tools",
+    "purposeReopened": false,
+    "exploratoryCategoriesApproved": false,
+    "exactListingsAdmissionRightsFees": null,
+    "sourceRefs": [
+      "questions149",
+      "register149",
+      "laterDetails",
+      "currentOwner"
+    ]
+  }
+}

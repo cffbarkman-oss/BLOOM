@@ -1,0 +1,21 @@
+{
+  "status": "PASS_SOURCE_EVIDENCE_NOT_WHOLE_APP_QUALIFICATION",
+  "candidate": "f059e16c2340ac3747b152871e56992d4e4cec2c",
+  "activeSourceAndEvidenceEntries": 17,
+  "inheritedPins": 10,
+  "actualDefaultCheckerCorruptionsRejected": [
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/proposal-form.mjs",
+      "exit": 1
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/model.mjs",
+      "exit": 1
+    }
+  ],
+  "freshBrowserGroups": 7,
+  "allFreshPngBytesMatchSaved": 5,
+  "freshBrowserResultPath": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/evidence/browser-2026-10-26T21-27-25-462Z/RESULTS.json",
+  "acceptedEntitlementSha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882",
+  "financialOperationsOrModelCalls": 0
+}

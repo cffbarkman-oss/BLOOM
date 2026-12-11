@@ -1,0 +1,54 @@
+{
+  "date_local": "2026-10-29",
+  "source_message_id": "msg_01a184dc-0f38-7513-8b04-b46d61f7ddc6",
+  "status": "REMOTE_REPLACEMENT_BLOCKED_NOT_APPLIED",
+  "claims": [
+    {
+      "claim": "Grok arbitrary remote secret headers have no safe owner-only entry/binding",
+      "assessment": "Corroborated by Cursor staff post 17 September 2026; reviewed full thread through October followups, no later secret-header fix observed. Not a live host API test.",
+      "url": "https://forum.cursor.com/t/grok-bot-custom-mcp-oauth-fails-before-sign-in-redirect-uri-not-allowed/171877/8"
+    },
+    {
+      "claim": "Separate remote names and fixed non-secret headers are supported",
+      "assessment": "TOKEN reports live host capability; GitHub header behavior independently documented, host schema not exported."
+    },
+    {
+      "claim": "Team bots can bind secrets to connector fields; catalog lacks GitHub",
+      "assessment": "NOT independently verified. Local Installed UI previously displayed built-in GitHub. A built-in connector does not establish a compatible custom PAT-secret field. No team upgrade or conversion approved."
+    },
+    {
+      "claim": "A personal secret card can securely feed environment variables to command-server subprocesses",
+      "assessment": "TOKEN-reported; official docs support secure cards and command MCP generally, exact personal-host binding and two-token isolation not established."
+    }
+  ],
+  "additional_correction": {
+    "fact": "GitHub merge-a-pull-request and asynchronous merge endpoints require Contents write; absence of Pull requests write does not remove merge authorization.",
+    "effect": "Research token must not be described as technically merge-incapable merely because PR permission/merge tool omitted. Need independent non-bypassable enforcement or explicit changed owner contract.",
+    "url": "https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request",
+    "tests": "No merge attempt made"
+  },
+  "token_forms": "Prepared only; do not generate while route is unsupported",
+  "existing_grok_connection": "TOKEN reports still active; no change performed by migration operator",
+  "probe_refs": "TOKEN reports intact; not re-mutated",
+  "proposed_next": "Owner approved dummy-only pilot in msg_01a184df-21f5-7890-b49d-c66a0194f300; not dispatched or executed. Real credential collection and operational access changes remain excluded.",
+  "v2_active": false,
+  "installed_software": false,
+  "credentials_created_or_collected": false,
+  "release_candidate": {
+    "tag": "v2.0.3",
+    "url": "https://github.com/github/github-mcp-server/releases/tag/v2.0.3",
+    "published": "2026-10-21T09:52:29Z",
+    "assets": [
+      {
+        "name": "github-mcp-server_Linux_arm64.tar.gz",
+        "url": "https://github.com/github/github-mcp-server/releases/download/v2.0.3/github-mcp-server_Linux_arm64.tar.gz",
+        "digest": "sha256:5d2ddc71273fec8917e8f42cf19f26a6bd7acbb679b3a57de2917018b2eadf82"
+      },
+      {
+        "name": "github-mcp-server_Linux_x86_64.tar.gz",
+        "url": "https://github.com/github/github-mcp-server/releases/download/v2.0.3/github-mcp-server_Linux_x86_64.tar.gz",
+        "digest": "sha256:f797c20fe02a755865d0e2d46184ab47e31bf1619b0855b8d89c531e45a651c2"
+      }
+    ]
+  }
+}

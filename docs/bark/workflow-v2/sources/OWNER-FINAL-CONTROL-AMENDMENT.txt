@@ -1,0 +1,328 @@
+# BARK WORKFLOW V2 — FINAL CONTROL, REVIEW & CODE-QUALITY AMENDMENT
+
+## Authority and precedence
+
+This is the latest owner-approved refinement to Bark Workflow V2.
+
+Read and apply this amendment before the previously approved thirteen-worker architecture amendment and the complete ten-stage migration mandate.
+
+Where the earlier directives conflict, this amendment takes precedence.
+
+All non-conflicting requirements remain effective.
+
+The objective is to increase code quality, review throughput, maintainability and development efficiency without introducing competing integration authorities or unnecessary engineering work.
+
+Do not restart historical development tasks or interpret this amendment as authorization for production deployment.
+
+There is no arbitrary migration-usage budget or execution-time limit.
+
+## 1. Preserve one exclusive integration authority
+
+BARK – CONTROL remains the sole authoritative integration controller.
+
+It owns:
+
+- Handoff intake and acceptance.
+- Independent verification.
+- Integration compatibility.
+- Final code acceptance.
+- Authoritative commits.
+- Pull requests.
+- GitHub CI coordination.
+- Required approval enforcement.
+- Authorized merges.
+- Post-merge verification.
+- Integration records and recovery.
+
+No additional agent may independently acquire the same merge or integration authority.
+
+PROMPTS remains Bark's central planning and development-allocation hub.
+
+The owner retains final product and major approval authority.
+
+## 2. Introduce parallel specialist reviews
+
+CONTROL may use specialized read-only reviewers to distribute technical inspection work.
+
+Establish the following reusable review capabilities:
+
+**CODE REVIEWER**
+
+Reviews correctness, logic, edge cases, regressions, test coverage and maintainability.
+
+**SECURITY & FINANCIAL REVIEWER**
+
+Reviews security, wallets, private-key boundaries, authentication, access controls, financial calculations, transaction states and token/launchpad mechanisms.
+
+**FRONTEND & UX REVIEWER**
+
+Reviews functionality, visual consistency, responsive layouts, animations, accessibility, browser behavior and performance against approved design specifications.
+
+Use native Codex review capabilities or appropriate read-only subagents initially.
+
+Do not create three additional permanent controller sessions merely to provide these review functions.
+
+Specialists may inspect and report findings, but must not independently commit, push, merge, dispatch feature tasks or modify approved product scope.
+
+Enforce read-only review access technically where supported.
+
+CONTROL remains accountable for interpreting and adjudicating their findings.
+
+## 3. Risk-based review allocation
+
+Every incoming task should have an explicit risk classification based on its actual changed behavior, not merely the file names.
+
+Use three review levels:
+
+**LOW RISK**
+
+Worker self-review, deterministic checks, CONTROL review and required GitHub CI.
+
+**MEDIUM RISK**
+
+The above, plus appropriate independent specialist review where useful.
+
+**HIGH RISK**
+
+The above, plus mandatory independent security or domain review, stronger relevant verification and required human approval.
+
+Security-sensitive and financially consequential changes must never rely solely on a generic AI review.
+
+The selected review path and its evidence must be recorded against the task.
+
+## 4. Exact bug-scoring instruction
+
+Add the following exact instruction to the applicable CONTROL review contract, code-review skill or AGENTS.md section:
+
+"Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone."
+
+Use this as a prioritization policy for ordinary, noncritical issues, with the mandatory qualifications below.
+
+For every material review finding, record:
+
+- Affected file and relevant code.
+- Description of the issue.
+- Evidence or reproduction method.
+- Frequency score, 1–10.
+- Severity score, 1–10.
+- Frequency × severity.
+- Confidence in the finding.
+- Whether it violates an approved requirement or mandatory invariant.
+- Proposed disposition.
+
+A score below 5 ordinarily results in an issue/backlog record without immediate code modification.
+
+A score of 5 or more warrants evaluation for correction; it does not automatically authorize rewriting.
+
+Critical security, authorization, asset-integrity, accounting, settlement, financial-loss, data-loss and other mandatory safety invariants override routine score-based deferral.
+
+Do not use low estimated frequency to dismiss a material vulnerability or a violation of mandatory acceptance criteria.
+
+Do not manipulate scores to make review findings disappear.
+
+Unverified theoretical problems should not trigger speculative rewrites merely because a reviewer can imagine them.
+
+Never claim a hypothetical defect is confirmed without supporting evidence.
+
+## 5. Stop endless review-and-rewrite loops
+
+Introduce a review-adjudication record for every material finding.
+
+Every finding must have a stable identifier, current status, supporting evidence and decision.
+
+Possible dispositions:
+
+- Fix required before integration.
+- Fix accepted and verified.
+- Needs investigation.
+- Deferred to backlog.
+- Not reproducible.
+- Rejected with rationale.
+- Accepted exception with owner approval when required.
+
+Do not repeatedly reopen an adjudicated issue without new evidence or a materially changed implementation.
+
+If repeated review rounds produce no new substantive evidence, escalate the disagreement to the responsible decision authority rather than continuing an unproductive rewriting loop.
+
+Do not impose arbitrary limits that prevent genuine critical defects from being corrected.
+
+## 6. Introduce BARK – CODE ARCHITECT (OPUS)
+
+Create a separate, on-demand code-improvement role using Claude Opus 5.5.
+
+Preferred environment: native Claude Code in an isolated local worktree, using the actual repository, approved specifications, terminal, tests and relevant project context.
+
+Keep this role distinct from BARK – CREATIVE ARCHITECT.
+
+The Code Architect may:
+
+- Diagnose difficult implementation defects.
+- Recommend simpler and more maintainable architecture.
+- Repair complicated verified issues.
+- Improve performance when justified by measurements.
+- Address legitimate technical debt when explicitly assigned.
+- Refactor bounded code where the expected benefit outweighs the regression risk.
+
+The Code Architect must NOT:
+
+- Rewrite every implementation by default.
+- Introduce unapproved features.
+- Redesign stable systems merely for stylistic preference.
+- Independently change fundamental product decisions.
+- Bypass CONTROL's review.
+- Commit, push, merge or deploy.
+- Become another autonomous development controller.
+
+CONTROL may recommend Opus involvement, but task ownership and any new implementation assignment must follow the approved PROMPTS/owner authorization process.
+
+For ordinary bugs, prefer scoped corrections by the original implementor or authorized integration fixes by CONTROL.
+
+All Opus modifications return to CONTROL for independent review.
+
+## 7. Review for unnecessary code changes
+
+Add this principle to coding and review instructions:
+
+"Do not design for rare or future cases nobody asked about."
+
+Interpret this as avoiding speculative features, unnecessary generalization and hypothetical compatibility layers—not as permission to ignore existing requirements, realistic failure modes, security invariants or financial recovery cases.
+
+Reviewers should distinguish:
+
+- Necessary correction.
+- Useful maintainability improvement.
+- Optional stylistic preference.
+- Speculative future-proofing.
+
+Do not turn optional stylistic preferences into blocking defects.
+
+Prefer the smallest reliable change that meets the approved requirement.
+
+## 8. Preserve the existing task lifecycle
+
+Do not introduce a second authoritative task queue.
+
+Use the existing simple sequential task IDs:
+
+001, 002, 003, etc.
+
+Keep one GitHub task record per implementation assignment.
+
+CONTROL's review findings, corrections and integrations must reference the same task ID.
+
+Specialist reviewers may create linked findings, but must not create conflicting implementation assignments.
+
+PROMPTS reads the same GitHub records when requested.
+
+No direct chat-to-chat communication is required.
+
+## 9. Optimize CONTROL throughput
+
+Measure:
+
+- Number of handoffs awaiting review.
+- Review queue age.
+- First-pass acceptance.
+- Average review effort.
+- Specialist-review usage.
+- Correction/rework rate.
+- Repeated-review findings.
+- CI failure rate.
+- Merge lead time.
+- Post-merge regressions.
+- Opus intervention frequency and outcomes.
+- Overall accepted implementation throughput.
+
+Evaluate whether specialized review actually improves verified progress.
+
+Do not optimize for number of review comments or agents operating.
+
+If CONTROL becomes a measured bottleneck, investigate additional review-only coordinators or review lanes.
+
+Any such expansion must preserve CONTROL's sole final integration authority.
+
+Do not add equal-privilege controllers merely to increase parallelism.
+
+## 10. GitHub and deterministic verification
+
+Continue using GitHub's existing branch protections, required checks and human approvals.
+
+Evaluate whether applicable CODEOWNERS, scoped review rules, dependency/security checks and additional test automation would strengthen verification.
+
+Use currently supported repository features and account entitlements.
+
+Do not introduce a new paid review product or subscription without required owner authorization.
+
+AI review findings do not replace deterministic checks or required independent human approval.
+
+The PR must still satisfy the established integration and merge requirements.
+
+## 11. Acceptance tests for the revised CONTROL system
+
+Before describing this new review architecture as operational, prove:
+
+1. CONTROL can receive a verified implementation handoff.
+2. CONTROL can independently review ordinary changes.
+3. CONTROL can invoke or consume a specialist read-only review.
+4. Specialist reviewers cannot merge or change protected code.
+5. Findings receive consistent severity/frequency scores and dispositions.
+6. A low-impact, unlikely noncritical issue is recorded without unnecessary rewriting.
+7. A serious financial or security issue cannot be dismissed through scoring.
+8. Repeated findings are deduplicated and adjudicated.
+9. An Opus code-improvement assignment can be created and completed in isolation.
+10. Opus modifications return through CONTROL for independent verification.
+11. GitHub CI and required human approvals remain enforced.
+12. CONTROL's review and integration state is recoverable after interruption.
+13. PROMPTS can retrieve review and task outcomes from the authoritative shared records.
+14. No competing merge or development-planning authority is created.
+
+Use actual observed evidence. Do not substitute a written policy for a functioning test.
+
+## 12. Integrate into the existing ten-stage migration
+
+Update the relevant existing stages rather than recreating completed infrastructure.
+
+Stage 1 — Preserve versioned review policy and Code Architect role.
+
+Stage 2 — Configure any additional reviewer and Opus permissions.
+
+Stage 3 — Establish review findings and bug-triage records inside the existing task system.
+
+Stage 4 — Give CONTROL parallel review coordination and adjudication capabilities.
+
+Stage 5 — Configure an isolated on-demand Opus Code Architect environment.
+
+Stage 6 — Preserve separation between Opus Creative Architect and Opus Code Architect.
+
+Stage 7 — Test risk-based reviews, scored bug triage, bounded repair, no-repeat findings and real integration.
+
+Stage 8 — Activate only verified review capabilities under the approved authority contract.
+
+Stage 9 — Measure review throughput, rework and actual effect on accepted development output.
+
+All existing historical preservation, research, worker, DeepSeek, CI, approval, recovery and rollback requirements remain unchanged.
+
+## FINAL DIRECTIVE
+
+Complete the entire previously approved Bark Workflow V2 migration, now incorporating this CONTROL and code-quality architecture.
+
+The target is:
+
+- One authoritative PROMPTS planning hub.
+- One exclusive CONTROL integration authority.
+- Thirteen potential implementation workers.
+- Risk-based specialist code review.
+- One optional Opus 5.5 Code Architect.
+- One separate Opus 5.5 Creative Architect.
+- Eight existing Grok research specialists.
+- Deterministic GitHub CI and independent approval gates.
+- One authoritative task/decision system.
+- Fully recoverable history, implementation handoffs and integration state.
+
+Prioritize reliable, high-quality, useful output over unnecessary rewriting or multiplying agent sessions.
+
+Do not impose an artificial usage or time ceiling.
+
+Continue from verified current migration state, preserve completed work, implement the approved changes and test the actual end-to-end behavior.
+
+Do not claim completion unless the new review and integration capabilities are demonstrably operational.

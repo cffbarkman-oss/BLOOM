@@ -1,0 +1,73 @@
+{
+  "sources": [
+    {
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-documentation-sync-2026-10-23/staged/docs/product-decisions/2026-10-21/LIQUIDITY-LOCK-CONFIGURATION-COMPARISON.md",
+      "sha256": "4e1f1414a85601e543dc2460d353b36ed43701ed91420f5f7ca1e4cc08ea18db",
+      "manifest_match": true,
+      "status": "Historical pending comparison superseded only by later CandidateA approval; no production validity inferred"
+    },
+    {
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-documentation-sync-2026-10-23/staged/docs/product-decisions/2026-10-21/LAUNCH-FUNDING-ASSET-COMPARISON.md",
+      "sha256": "4769a493fbc3f50129b449e99f3691c8195d7cdc227cb62167e98e7780a06609",
+      "manifest_match": true,
+      "status": "Historical pending comparison superseded only by later CandidateA approval; no production validity inferred"
+    },
+    {
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-documentation-sync-2026-10-23/staged/docs/product-decisions/2026-10-21/FEE-INCLUSIVE-LAUNCH-SETTINGS-VALIDATION.md",
+      "sha256": "cca68470f4349cb86415010d3c800aee6e41f574a61f45f1e52f9ca481f3c5fa",
+      "manifest_match": true,
+      "status": "Relevant complete text read; proposal pending header superseded by exact later approval below; numbers provisional and runtime unverified"
+    },
+    {
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-documentation-sync-2026-10-23/staged/docs/product-decisions/2026-10-21/LAUNCHPAD-PROVIDER-TEMPLATE-COMPARISON.md",
+      "sha256": "f607885f0af3caeec57410a2a18fdcf10183e59fe3f7565bdb24e18c4480788c",
+      "manifest_match": true,
+      "status": "Relevant complete text read; proposal pending header superseded by exact later approval below; numbers provisional and runtime unverified"
+    },
+    {
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-product-plan-closure-2026-10-25/CLOSURE-REGISTER.json",
+      "sha256": "67d9df8b379beafcb8ea07cb1ed2d60ba9954b746507eadcc5c0393311e60c7c",
+      "manifest_match": true,
+      "reviewed_record": "P22; read with earlier explicit net-target recalibration approval, not an immutable800m reset"
+    }
+  ],
+  "approved_direction_from_current_task": "Lead DBC to DAMMv2 and direct DAMMv2 qualification; LaunchLab comparison retains separate principal-rights conflict; no vendor award or fee/target/right change",
+  "owner_numbers": "Approved provider-aware NET target direction: 1bn max, 200m NET pool, 25000 quote NET; 800m sale/200m gross are older analytical references to recalibrate. Protection Candidate A: 11% cliff25h +89% controller-protected; expiry never private. .60 service/.03 creator/.05 ecosystem/.68 curve gross remains provisional.",
+  "raw_message_source": {
+    "path": "/workspace/BARK/decision-history/conversation/MESSAGES.json",
+    "sha256": "52dcc9dea0c6c02747c69576de72ec871cf49a72ea415f31e86aafc7a398d34d",
+    "manifest_match": true
+  },
+  "approval_pairs": [
+    {
+      "owner_message": "L10775",
+      "source_line": 10775,
+      "timestamp": "2026-10-23T09:50:37.715Z",
+      "role": "user",
+      "exact_owner_text": "I choose Option 2 and compare provider/template combinations\n\nSide question, what is \"ecosystem support\"?\n",
+      "owner_text_sha256": "4b9c2f9f9bc500ca93f70e84ced57c218f569c4143bc124c286ef62dd269f2be",
+      "proposal_message": "L10768",
+      "proposal_role": "assistant",
+      "proposal_exact_excerpt": "**Preserve net outcomes; adapt the preset to qualified providers — recommended.**",
+      "proposal_text_sha256": "a9fce0bd4d9d91a297bdbae0faaf5d8d44a00b9438c77acc1b968e684059a31a"
+    },
+    {
+      "owner_message": "L10905",
+      "source_line": 10905,
+      "timestamp": "2026-10-23T10:04:38.302Z",
+      "role": "user",
+      "exact_owner_text": "I approve the shortlist and prepare exact template specifications\n",
+      "owner_text_sha256": "f4abc7c583300ea17598dce4bcdb0f5e9d5e77615ca3d9caec9e045ba9473263",
+      "proposal_message": "L10898",
+      "proposal_role": "assistant",
+      "proposal_exact_excerpt": "Your **Option 2 approval is recorded**: preserve net liquidity and user protections while adapting provisional settings to qualified providers.",
+      "proposal_text_sha256": "73fd4b900894124b9f1161832bd802ef4267a8aa12f0b02a17ac8550789a5269"
+    }
+  ],
+  "later_P22_reconciliation": "No hidden supply/net-pool changes; exact provider/config/rounding/native units still unqualified. Does not reopen earlier approval to recalibrate sale/gross inventory while preserving net outcomes.",
+  "current_owner_relay": {
+    "economic_direction": "Configuration A provisionally selected: provider-aware recalibrated NET targets with existing 0.68% curve hypothesis. Distinct from liquidity-protection Candidate A.",
+    "provenance": "Current coordinator task relay; root records canonical approval. No old raw message ID invented.",
+    "limits": "No final prices/vendor, new spending/live authority, changed rights or production qualification. Higher 0.85%/0.15% sensitivities remain unselected."
+  }
+}

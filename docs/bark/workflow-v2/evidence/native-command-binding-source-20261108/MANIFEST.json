@@ -1,0 +1,111 @@
+{
+  "V2_active": false,
+  "file_count": 25,
+  "files": {
+    "DRIVER-TESTS.txt": {
+      "bytes": 5305,
+      "sha256": "175f23347ef95d3cbf1760b29814c29da470d211b2fdf123564de9c9f7ce279a"
+    },
+    "ENCODING-TESTS-R2.txt": {
+      "bytes": 1693,
+      "sha256": "0756350d60a1f3c2fa2d661ba5b16b5ad3158574259709ec0549ea546d588186"
+    },
+    "ENCODING-TESTS.txt": {
+      "bytes": 1498,
+      "sha256": "baad112697f3e045c355387e35d9a20ac75bd6ca47f0403c60b808d99dc38739"
+    },
+    "INTERPRETER-LAYOUT-READBACK.json": {
+      "bytes": 366,
+      "sha256": "22d9e5e21ee8fab935d64413ffe3993ff9a228be0651239e15a85be166534a1a"
+    },
+    "OBSERVED-PROTOCOL-RESULT.json": {
+      "bytes": 1918,
+      "sha256": "18fc3f4358faf938c1baf3272cc206853f279c55b199fc7a5f169ed6ef840961"
+    },
+    "OFFLINE-RESULT.json": {
+      "bytes": 308,
+      "sha256": "b64ae3033dfcd8d6dee018f21b7c6d0bf5dc519c21957479bb5918533c818f65"
+    },
+    "PREPARED-BINDING-TEMPLATE.json": {
+      "bytes": 2528,
+      "sha256": "8d34d89ad89395a5dfee6c57772f1db8fd8968491693e5b10c00ceefe68bf359"
+    },
+    "README.md": {
+      "bytes": 2217,
+      "sha256": "99363baaaee92a06b1fb3eacdb68d1d23c35ba04704cc04cd1badf36bd51273d"
+    },
+    "REVISION-R2.md": {
+      "bytes": 389,
+      "sha256": "4ef352e0f4fce3bce0e0ee6a5b04297c31129d165d0672e285acf81355e1360a"
+    },
+    "SOURCE-DIFF.patch": {
+      "bytes": 12542,
+      "sha256": "ff34e34cca867b27631d8467fdd252e24d20d43aadf71545b52a66bf356c3c9a"
+    },
+    "before/DRIVER-R2-MANIFEST.json": {
+      "bytes": 2505,
+      "sha256": "0624e001c48f7cb4a9be45992f7181d6165de1f66f0709515c4a3fca86f6cb69"
+    },
+    "before/PURE-R3-MANIFEST.json": {
+      "bytes": 2949,
+      "sha256": "fde38841dc0dda719b9c886d2dcbd2386633b2e98d645da5ab26ecf4bc37a2ee"
+    },
+    "before/checkpoint_gate.py": {
+      "bytes": 2913,
+      "sha256": "18844b86a070e7a7bc546a1ff0e0e0bd48ac09008a6df19fb50d0dd6eccff105"
+    },
+    "before/codex_public_events.py": {
+      "bytes": 7908,
+      "sha256": "68fdff2a029455bff3d571713c8f9d9c72068d64956328dec12561b8943857a5"
+    },
+    "before/owner_driver.py": {
+      "bytes": 47033,
+      "sha256": "5db631ee5a451979bce6e3c8f7348bfca64ada56fc1f178a7bdc594cab8cbff1"
+    },
+    "before/pilot_adapter.py": {
+      "bytes": 20145,
+      "sha256": "ec2fc85fffc32362ac57204840ea6b102ce83242e86a797e70a7f6b1d4bde723"
+    },
+    "before/test_driver.py": {
+      "bytes": 41024,
+      "sha256": "49511cb746b7a8a1224b439247fb70c9f199c039ee60f97d63ba73bdef508441"
+    },
+    "before/test_preparation.py": {
+      "bytes": 22881,
+      "sha256": "a5cae8abb9495490dacf52c1830e0b03cc85d604eabbc0273b78b750ca2f22bb"
+    },
+    "codex_public_events.py": {
+      "bytes": 9016,
+      "sha256": "8fdcb57ddc5ed11508de4707a31259eb7e6da4cfc0ba64aa5141a82ea5e9e4e7"
+    },
+    "owner-driver-candidate/checkpoint_gate.py": {
+      "bytes": 2913,
+      "sha256": "18844b86a070e7a7bc546a1ff0e0e0bd48ac09008a6df19fb50d0dd6eccff105"
+    },
+    "owner-driver-candidate/owner_driver.py": {
+      "bytes": 48543,
+      "sha256": "d5668a19532b889a53ff56b0028ddfa341e72b437e52b792cbd767036fe99a5f"
+    },
+    "owner-driver-candidate/test_driver.py": {
+      "bytes": 42343,
+      "sha256": "e1554af059a8eda4d3c11c62969a84beb8cee925ad6c2ef16931327fbdd6c3f7"
+    },
+    "pilot_adapter.py": {
+      "bytes": 20145,
+      "sha256": "ec2fc85fffc32362ac57204840ea6b102ce83242e86a797e70a7f6b1d4bde723"
+    },
+    "test_command_encoding.py": {
+      "bytes": 7326,
+      "sha256": "0d1123a88f5ff4b40fd795702b92028a56c67b60c49f5f9e05089d3237ea890f"
+    },
+    "test_preparation.py": {
+      "bytes": 22881,
+      "sha256": "a5cae8abb9495490dacf52c1830e0b03cc85d604eabbc0273b78b750ca2f22bb"
+    }
+  },
+  "previous_driver_manifest": "0624e001c48f7cb4a9be45992f7181d6165de1f66f0709515c4a3fca86f6cb69",
+  "previous_pure_manifest": "fde38841dc0dda719b9c886d2dcbd2386633b2e98d645da5ab26ecf4bc37a2ee",
+  "revision": "R2_REGULAR_INTERPRETER",
+  "schema": "BARK_NATIVE_COMMAND_EVENT_BINDING_REVISION_V1",
+  "status": "FROZEN_PREPARED_PENDING_INDEPENDENT_REVIEW"
+}

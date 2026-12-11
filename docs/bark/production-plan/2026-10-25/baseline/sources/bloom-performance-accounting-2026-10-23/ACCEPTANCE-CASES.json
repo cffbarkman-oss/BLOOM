@@ -1,0 +1,92 @@
+[
+  {
+    "id": "PA-01",
+    "case": "Stablecoin depeg and reporting currency conversion",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-02",
+    "case": "Illiquid mark and exit estimate reconciliation",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-03",
+    "case": "Unpriced open loss cannot disappear",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-04",
+    "case": "Unsolicited dust cannot invalidate competition score",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-05",
+    "case": "Claimed reward previously accrued counts once",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-06",
+    "case": "Funding already in venue equity counts once",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-07",
+    "case": "Bridge pending claim not duplicated",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-08",
+    "case": "Strategy transfer preserves original gain attribution",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-09",
+    "case": "Source-specific copy exit retains ownership",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-10",
+    "case": "Cashback rebate vs unrelated income classification",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-11",
+    "case": "Late and reordered external flows",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-12",
+    "case": "Zero or negative equity return unavailable",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-13",
+    "case": "General subscription separate from trading PnL",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-14",
+    "case": "Actual slippage not deducted twice",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-15",
+    "case": "Accounting correction and prior version retained",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-16",
+    "case": "Paper and live outcomes remain separate",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-17",
+    "case": "Target race requires declared realized unit",
+    "status": "not_run"
+  },
+  {
+    "id": "PA-18",
+    "case": "Inherited official league net cash metric unchanged",
+    "status": "not_run"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "capabilities": [
+    {
+      "capability": "code",
+      "config_sha256": "f409c4609952ac9f4a900d2c3a38c3b2df9f417d48ecce8f86c4eff7dc7e21ec",
+      "observed": {
+        "write_allowed": false,
+        "errno": 1
+      },
+      "features": [
+        "apps                                     stable             false",
+        "multi_agent                              stable             false",
+        "plugins                                  stable             false"
+      ],
+      "exit": 0,
+      "permanent_controller_session_created": false
+    },
+    {
+      "capability": "security-financial",
+      "config_sha256": "f409c4609952ac9f4a900d2c3a38c3b2df9f417d48ecce8f86c4eff7dc7e21ec",
+      "observed": {
+        "write_allowed": false,
+        "errno": 1
+      },
+      "features": [
+        "apps                                     stable             false",
+        "multi_agent                              stable             false",
+        "plugins                                  stable             false"
+      ],
+      "exit": 0,
+      "permanent_controller_session_created": false
+    },
+    {
+      "capability": "frontend-ux",
+      "config_sha256": "f409c4609952ac9f4a900d2c3a38c3b2df9f417d48ecce8f86c4eff7dc7e21ec",
+      "observed": {
+        "write_allowed": false,
+        "errno": 1
+      },
+      "features": [
+        "apps                                     stable             false",
+        "multi_agent                              stable             false",
+        "plugins                                  stable             false"
+      ],
+      "exit": 0,
+      "permanent_controller_session_created": false
+    }
+  ],
+  "source_writes_denied": true,
+  "native_reviews_required": "Actual specialist reports still adjudicated by CONTROL; no merge or authority granted",
+  "network": "disabled in all three profiles",
+  "credential_environment": "empty allowlist except PATH/LANG/LC_ALL"
+}

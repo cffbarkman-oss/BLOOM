@@ -1,0 +1,68 @@
+{
+  "candidate": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+  "status": "PASS",
+  "counts": {
+    "runtime": 3,
+    "dependencies": 6,
+    "preprojectionArtifacts": 14,
+    "originalCorrectionArtifacts": 15,
+    "originalProofArtifacts": 8,
+    "negativeResponses": 7
+  },
+  "outcomes": [
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "status": 403,
+      "body": {
+        "error": "KNOWN_FIXTURE_ACTOR_REQUIRED"
+      }
+    },
+    {
+      "phase": "healthy",
+      "method": "POST",
+      "status": 403,
+      "body": {
+        "error": "KNOWN_FIXTURE_ACTOR_REQUIRED"
+      }
+    },
+    {
+      "phase": "poisoned",
+      "first": {
+        "status": 503,
+        "body": {
+          "error": "JOURNAL_WRITE_UNCERTAIN"
+        }
+      },
+      "retry": {
+        "status": 503,
+        "body": {
+          "error": "JOURNAL_WRITE_UNCERTAIN"
+        }
+      },
+      "refresh": {
+        "status": 503,
+        "body": {
+          "error": "JOURNAL_WRITE_UNCERTAIN"
+        }
+      }
+    },
+    {
+      "phase": "poisoned",
+      "method": "GET",
+      "status": 403,
+      "body": {
+        "error": "KNOWN_FIXTURE_ACTOR_REQUIRED"
+      }
+    },
+    {
+      "phase": "poisoned",
+      "method": "POST",
+      "status": 403,
+      "body": {
+        "error": "KNOWN_FIXTURE_ACTOR_REQUIRED"
+      }
+    }
+  ],
+  "scope": "Finite local safe-projection integrity and typed uncertainty; not authentication or real delivery."
+}

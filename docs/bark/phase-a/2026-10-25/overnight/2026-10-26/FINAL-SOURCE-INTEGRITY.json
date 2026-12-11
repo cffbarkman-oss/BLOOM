@@ -1,0 +1,3222 @@
+{
+  "observed_utc": "2026-10-26T08:14:23.327480+00:00",
+  "reviewer_head": "4aac020f321d5a9eb9d964b37c82310c2d156e8d",
+  "reviewed_files": 533,
+  "mismatches": 0,
+  "files": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N01-ADDENDUM-NODE.txt",
+      "sha256": "b0e6ef3b64efbea561b521c06d2ceb312356f25e6fb4f03c93e21bdd226a9329",
+      "git_blob_sha1": "29c7b4e4565920ffe7fadb7548be57eb48e6932e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N01-INDEPENDENT-CHECKS.json",
+      "sha256": "d00f634387b5767a83acba4cfa5d1259c6bfae2bfa51da55b9420ee6d2ddf528",
+      "git_blob_sha1": "04383168a8272c4cb0c54ba20893baacb8ef7548",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N01-PUBLICATION-ADDENDUM-REVIEW.md",
+      "sha256": "44863684e4d6a19157bff882c13dfcc860d7394947e60860b87a71bbdf048f4b",
+      "git_blob_sha1": "3b25a67a34610591a9ba2cc10ee605e55c28da7b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N01-PUBLICATION-INDEPENDENT.json",
+      "sha256": "b16b91f0b6d19139c66dc77ca3ef8227b9873caa9401da3779fe6e18bf354299",
+      "git_blob_sha1": "1019cdd7e8afbff924166dc666897c4a77eded3e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N01-REVIEW.md",
+      "sha256": "9ea4a18e1034beecf98fa76c19388c783cf085f7ffaf7be0ba615b4456d2659e",
+      "git_blob_sha1": "ded995ceecea6bcbf4af913ce3a66b50536d6c7d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N02-INDEPENDENT-CHECKS.json",
+      "sha256": "53515d00e2dcdcc4fa6ee72f8730062bf1589726c6f8586ec5cb8a399ac427e3",
+      "git_blob_sha1": "1421441dfdb04b5f008225386e3c6cb513724846",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N02-REVIEW.md",
+      "sha256": "23505d46134ddbffac1dbad12ee295299b1450ddd581345146b3046d0c256517",
+      "git_blob_sha1": "5b5966634517155cfd96b8a9d2e4d0ea9c5ecb16",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N04-INDEPENDENT-CHECKS.json",
+      "sha256": "710fc9586dab2a8e960a9fac51ce11ebc38131ef0281afe1e207d0b30663f024",
+      "git_blob_sha1": "02066adff55f9b60fa2af71393e3f79176a1d231",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N04-REVIEW.md",
+      "sha256": "f942ef8b1cbe7d22765d6bc0bb2ba0114205f650787462b1ba36aa1d3dc7210b",
+      "git_blob_sha1": "2936d5f662dbfb7dcae94a5e281cb9ad56d5bee8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N05-INDEPENDENT-CHECKS.json",
+      "sha256": "316886a4c03c7e54fe285233f11d319eb1ae300a1525c9d38a9adadc01da74fb",
+      "git_blob_sha1": "bfd2d347e6c53aaefae7236b3752ff33bdaca06a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N05-REVIEW.md",
+      "sha256": "6f946df4070acf6fb64679856b7af046593accf85d9c13d6d1c12b6f5d0f52b8",
+      "git_blob_sha1": "0e28427ebf132edfa22ab75b3e1c682d79303537",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N06-INDEPENDENT-CHECKS.json",
+      "sha256": "9c8be3b8415ce73dd0f65744e3873f14e2ab6ec5cee59bae6d8ed52547ba1046",
+      "git_blob_sha1": "2da09b7a5e914c199c4b38b513b9b1e44820af2d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N06-INITIAL-FLAT-REPRO.json",
+      "sha256": "3f9eac8ef0498de1164ac1fd170082bebcdb1918bd6754f4b989994d57e14aaa",
+      "git_blob_sha1": "bc1e81eeb2009ff4389dc917983ebdfe403c6a14",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N06-REVIEW.md",
+      "sha256": "366a5a8f8d5629a05fa39ce4fa172b765371cf78fb297d7d12a1074e2364da77",
+      "git_blob_sha1": "c905b0cdde1f1d1edbc1f95bf01c71fb5e708d46",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N07-INDEPENDENT-CHECKS.json",
+      "sha256": "7ef272c40ae5da73f5ceaf200d2caf34d07d2c069069b54c563ffbae04389a22",
+      "git_blob_sha1": "9229156199c3e758fcce007171ad1ddd801a5e6e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N07-REVIEW.md",
+      "sha256": "19db3e270749a591c85daff6a839128e223690d5d889cf3b62fd38f6c0949d30",
+      "git_blob_sha1": "183a5307c679c4e2c4fefe98cdbd943f7419df56",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N08-INDEPENDENT-CHECKS.json",
+      "sha256": "abf99b7cec0aaa0ec611e6a1201ee690723be3f847649e3e65d555b7b571487c",
+      "git_blob_sha1": "a80a3100275adfca8d5b49e6b11e4825d502f92a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N08-REVIEW.md",
+      "sha256": "e8b67999e75bb2276cf3385e7d6c03238304175353755b6980cbd2806c34fdaf",
+      "git_blob_sha1": "1b07c7c275132dfa7cab8e4333293ef1e00c5cc3",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N09-INDEPENDENT-CHECKS.json",
+      "sha256": "c2981572a08f37ee7cf4ede277111fdcbf7e1673f57ccf8fa156f5ec6479b541",
+      "git_blob_sha1": "4106d32f2ff42453b2fa3cbe6424d265258a6b54",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N09-REVIEW.md",
+      "sha256": "85e9337b29ddb34cecf5884d607819fac95560454b5260c14cf5877992cf62da",
+      "git_blob_sha1": "5749bf6287171a0ba899bbccefb9eec4e068c333",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N10-FINAL-ROUTE-REPRO.json",
+      "sha256": "39dffaa2fd918fe2402e6d2e3100921f01832451f2d7a20b1ef7e28f84444ff8",
+      "git_blob_sha1": "2ccc4f448b6fe0ee8c55447db1f4ff1c6bd8eda9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N10-INDEPENDENT-CHECKS.json",
+      "sha256": "19ef4322a892c678f0eb1250a7c4336435d9afa658a3b8d659dc573205b9106b",
+      "git_blob_sha1": "c3cb080d9806a09d9ab7560710d3ec17804e6d90",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N10-INITIAL-ROUTE-REPRO.json",
+      "sha256": "938f4e82df7a9fac4a22e125bee4d6102ea66ad5b39ac1588b4767d26099d576",
+      "git_blob_sha1": "eeb47398f412c0349e93211d49e780c25b40ea44",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N10-REVIEW.md",
+      "sha256": "37baa935d043c9a625aebb69631edc76fba2f9578f98aa66e0b6e0a29abfd018",
+      "git_blob_sha1": "dbc56b502d65a1723b6b3ae930a81cd481e3931a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N11-FINAL-RESET-REPRO.json",
+      "sha256": "778658d1302e7cf822c3d5ae2e2313ca1c1cefaae4a0cc445b819876cefc0491",
+      "git_blob_sha1": "58ef9723cf4baa61963070b673895b9bbe5e5770",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N11-INDEPENDENT-CHECKS.json",
+      "sha256": "616612ba1784a4538bacab2c4191ae2c813f824ddcc5df83a365cc15861f78de",
+      "git_blob_sha1": "4deefcfb1eea54f83f7b313cb3ec03ef675357f3",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N11-INITIAL-RESET-REPRO.json",
+      "sha256": "a4e80fabc2aaff94e489b0e8f312cdb5cbd86bf147bf933fa3dd3b5b0ea8e57d",
+      "git_blob_sha1": "fe98201f34cde2d69e0a656cf8b0d92422da8668",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N11-REVIEW.md",
+      "sha256": "64b4fdf1128dedbc5b7c309325c3886522ef16aee820faa30f5c8216ea4b442c",
+      "git_blob_sha1": "4e964913004a21eecf1b46dc25e4522a077710cd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N12-FINAL-CONTEXT-REPRO.json",
+      "sha256": "33663f6dce4e556da3863985a5aea1c026b8bc5461c88cdcc1f2f7adec0779ae",
+      "git_blob_sha1": "e79e541335c7a483e1a5dbf964c2243f7ee6443f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N12-INDEPENDENT-CHECKS.json",
+      "sha256": "0278db79215269cdf45790937707a4b55715436e996f5adea363e5f9a349987e",
+      "git_blob_sha1": "4abb4c11ec266c6e31b27668303cbace6ffc83fc",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N12-INITIAL-CONTEXT-REPRO.json",
+      "sha256": "d09472d7cbed4c7ef7530358903237a74af36d270e03eaf1c9b8c195acf6596f",
+      "git_blob_sha1": "c6803511607319005f61004885377f7b933ea9b8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N12-REVIEW.md",
+      "sha256": "1f4e3ac071d40b06868e68b3fa50d03a6c72804e4c66873633f294de2af07d12",
+      "git_blob_sha1": "0ff62e0e47df0f1b721b2ebee910eefed0b7021c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N13-BROWSER-RERUN.json",
+      "sha256": "48cdfa391d6cc7e1f7795e9d8d6ac1cf7c1264c2536097b32f98d720d142d885",
+      "git_blob_sha1": "84c4d2e601178b846635508804e5f9654e30149b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N13-FINAL-IMPORT-REPRO.json",
+      "sha256": "651b5a01529e3f1c1bcd678b21ba9e560149723cc26a4aae83e70bb67bf3f86f",
+      "git_blob_sha1": "df596a7cb5a9531fe9a13d2efab5d4e8d679e13e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N13-FINAL-PRICE-REPRO.json",
+      "sha256": "06e915199c9049d871317d29b8f20caa591f6653173402d8a321ae89e64f6466",
+      "git_blob_sha1": "c76b0dfef6475893b2a9edc5a3a34eb276645f6b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N13-FINAL-STARTUP-REPRO.json",
+      "sha256": "d251f52cbd614dee94f7a033052f63ac27b41c50900eef8e9b2ac7539664085e",
+      "git_blob_sha1": "969180f090a330cf43d2b59f1ee594f85d136a4d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N13-INDEPENDENT-CHECKS.json",
+      "sha256": "64715d1e24ecbd9a4f3f343ff127479ee8e0291c34b80f41131965943e9f2edc",
+      "git_blob_sha1": "f9398c4ab7d2e890afd149eca5796841a6512fa6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N13-INITIAL-IMPORT-REPRO.json",
+      "sha256": "367e28ab79e208fced079acb199fc216f3e24f9e0611eaa9fd6cdd78199e944a",
+      "git_blob_sha1": "21523887ab93b3cadbc75c948f0a862e830c2a07",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N13-INITIAL-PRICE-REPRO.json",
+      "sha256": "4a97ae3d4963ce0fa27b2db6a5072f462eb827a3a1af0c405c93f2554f3b6bb2",
+      "git_blob_sha1": "75db9c98e0e474dfc4df8db35e90e3c97840069e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N13-INITIAL-STARTUP-REPRO.json",
+      "sha256": "b4ae3a6d89c4819c51ef70d0ae4f0420e7cda656fac8d614e03e41378a489563",
+      "git_blob_sha1": "e0c93a300ad66375fac090fcc7df40419c8736c7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N13-REVIEW.md",
+      "sha256": "3583f5f7d240e1dbc9b3c6b716d9d6f7c281bb95abbc0f97c8726320829a8b42",
+      "git_blob_sha1": "da2d8beed065aa9f70f0630a1c8c682ffdf9e216",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N14-INDEPENDENT-RESULTS.json",
+      "sha256": "45b6b517e1e31a68e23962041b68150360e98e22f4bfab41908ff39da5cea663",
+      "git_blob_sha1": "bfbe74dda69655bcb83801d015fb072730e99a33",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N14-INDEPENDENT-REVIEW.md",
+      "sha256": "2c4c88fd2b65916cc6d9ac79b714baf9cc5b3d0c01b91d38bf039d03a38bbe85",
+      "git_blob_sha1": "6e69667b0a3d770464db36cfa7b3de4d2c210f5a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N14-NODE-RERUN.txt",
+      "sha256": "8311c3b6c8e3750f333ffa28b06b4bcaad8c1084207c5af3235cc72fc8a0fc48",
+      "git_blob_sha1": "aa37bf78ec1c91fcaae14abb0cd2ef42f1fb0198",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N14-ORIGINAL-BROWSER-RERUN.json",
+      "sha256": "efaf8d36aa8b63231d6202010be0715b758e619decb8c84118e015356ae872fa",
+      "git_blob_sha1": "74b3b699c0ba0d23ad6fbabe251c38f86764aa68",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N14-SUPPORT-BROWSER-RERUN.json",
+      "sha256": "022b6639b2f4e1990880e00ee9d12e03922a90f99b205c0d755ba8ad2032789f",
+      "git_blob_sha1": "ca74d90e3c2165e57561507fb81cc349d2bb6385",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N15-ACTOR-CLOSURE-RESULTS.json",
+      "sha256": "7138b57eeb92e2f34dc5e47b78bc4dcd7b317833a05d732301b26f2fa4f1f596",
+      "git_blob_sha1": "e629bc72dfff0ef457799911a4a85beb19ccb457",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N15-ACTOR-FINAL-LEGACY-ORACLE.json",
+      "sha256": "114f585e39f2c75c383ccbf7133f76d811dec9cb0e5eb08f692a4ee2f67c62c6",
+      "git_blob_sha1": "67db811758792bf480366ec701732102250b7a69",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N15-ACTOR-FINDING.md",
+      "sha256": "4327c72fe7f656e704a245509998046d612cd05fb9ca270155cdaef1ecfcda4f",
+      "git_blob_sha1": "d158c88df0dc8fc20f404c455fa175fa66e10829",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N15-ACTOR-OLD.json",
+      "sha256": "7ac4fcf41f1cf7b8952519a5152e453757d0a51c83f9afc5906edcf88253f21a",
+      "git_blob_sha1": "6d9288a7ce0dedc683d0363805544b29a82b0106",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N15-FINAL-BROWSER-RERUN.json",
+      "sha256": "fdabf46c21b7bca3dd59d890a1d93139bed6072186367085ca247d2a59b8aa0a",
+      "git_blob_sha1": "632adf0b843645e3f02afadd96e39a8e3d8f4243",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N15-FINAL-NODE-RERUN.txt",
+      "sha256": "1f4f6429ac82fbe4b7ff103c56e475e491a35a01194de0ebf7c0e184592f2c6b",
+      "git_blob_sha1": "167b2b3211bf7d280a42bf00ac17201cb6725593",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N15-INDEPENDENT-RESULTS.json",
+      "sha256": "1b2107561e9fa58704bd36333bc687e0d5c1895b0b57398a07570ef761c0a8a8",
+      "git_blob_sha1": "bbf22a2e1922847f31c45ccfb0b8d4dc5516ff5f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N15-INDEPENDENT-REVIEW.md",
+      "sha256": "b1cac386476d05afa78a1c6ffa0631dada8e8fcd455279eb455311cf3e72d705",
+      "git_blob_sha1": "6148daa86655bf7a0bc2692be16c84157fd7b751",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N15-ORIGINAL-BROWSER-RERUN.json",
+      "sha256": "802d3f35883f697e20277add996825eef83aaa9fc96c3ffd895ee109490eedb9",
+      "git_blob_sha1": "ee0479befff1e2656cd58ee73cdf2987cf946c55",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N15-ORIGINAL-NODE-RERUN.txt",
+      "sha256": "3948748da5d7160f4a827762a713288ebe0f67adbd5f60c1d42df41913101512",
+      "git_blob_sha1": "5b817bd36ef70b5a78148a075544173ed1663f41",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N16-INDEPENDENT-CHECKS.json",
+      "sha256": "b8617ecdebe1b936f728c8378f0cc8a2c8a0e8c964fcf6fc2c6389067750195e",
+      "git_blob_sha1": "34c486e9fbb6667ee288c08907417bf737ffd43b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N16-REVIEW.md",
+      "sha256": "020cf032fb0ed7bff2d2252b34a7e5013bd12e25894aeda8ca60e7912765900a",
+      "git_blob_sha1": "e08858566e88560a82cd89e1d0ff54dd882c9135",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N17-BROWSER-RERUN.json",
+      "sha256": "7c2797ff28760f866e7e654f6e80a41aebe84cb67c13e3b4dc1fd3d9ea890a54",
+      "git_blob_sha1": "4c19570f50810231d887a54bee5d3a6a3b652891",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N17-INDEPENDENT-RESULTS.json",
+      "sha256": "8b4a881ff5872cb8defa2a00b16f4b3bcbba54b0eff352a7f0062825edaca2db",
+      "git_blob_sha1": "96abf69a891869db3a23e29f867b11a3ae2a1efb",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N17-INDEPENDENT-REVIEW.md",
+      "sha256": "0c1372b82787a64559b5987dcc4b7a32e3436202663ec4c53b77cc4da97491dd",
+      "git_blob_sha1": "036cd30c21bbe57419712a485427307efb602e6f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N17-NODE-RERUN.txt",
+      "sha256": "89046c36cc9b74510cf26599401779646f846ead876f6db044fc8bc70e6b4411",
+      "git_blob_sha1": "d79caf8ffa0bf91984c5cdf16ed8042841ffbca5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-BROWSER-RERUN.json",
+      "sha256": "3d4827561455e17d7be373876236bbc26840353d99a07d5de9fa3412c1437f5e",
+      "git_blob_sha1": "9f8cf7daef4771f0e453c80da7e61c71a85017db",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-INDEPENDENT-RESULTS.json",
+      "sha256": "26951c86a8f317cd9c3e9279323dede1ef330a5f3daf68cb48f8a66da94cabe7",
+      "git_blob_sha1": "3cdebf17f473e7d204de8f69a2574321c2d0b7ca",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-INDEPENDENT-REVIEW.md",
+      "sha256": "0bd1eaac38443e32b3fcf7694b950d35681224f86ff0f76eb4e48792c06d104d",
+      "git_blob_sha1": "65832fba467ce091719fd0329cf2c920f9256358",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-NODE-RERUN.txt",
+      "sha256": "9d005b30fb63e36b2ddfb8c56f819919e1727dd65dcb034ffb4c632e7a0e8340",
+      "git_blob_sha1": "682a910851f812860611d82ef933ec8facb7e0b4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-REFLOW-BROWSER-RERUN.json",
+      "sha256": "200b133531994ddc7cb0e2341a33c188320bacadbc62eb9eaaa7bbc8bb17688e",
+      "git_blob_sha1": "de47a546831c47b42008603dd80d741492a8dbb2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-REFLOW-FINDING.md",
+      "sha256": "091603a4a976d2eb6a4acfcb155dda33813573f91a3ec5794aef2f44ab8d5c7f",
+      "git_blob_sha1": "bc87417fa23035475ff4e8c6648d2634b00468e5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-REFLOW-INDEPENDENT-RESULTS.json",
+      "sha256": "81c7c92bfeeb4d321be6af32e3190d18bf39e04b764c40f9cce1992eaf9cf11b",
+      "git_blob_sha1": "5fce941f772f8a853f431a48e048f7ea108dbc8c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-REFLOW-INDEPENDENT-REVIEW.md",
+      "sha256": "ee1f5403fe98536de4393fe252538d27850f744341eb0eafe739009d10721017",
+      "git_blob_sha1": "cbd4a19b3238a9497961697fa0c6f3691ab835b5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-REFLOW-NODE-RERUN.txt",
+      "sha256": "f5bc2bcb216fbe7dc7d3f0f8a9a99d778b1d8f05ef7367dcecc5f554dedad93a",
+      "git_blob_sha1": "369a93c8e0f6a6bade11f15d00f28a4804fadfbf",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-UNBROKEN-FINAL.json",
+      "sha256": "f6b6b882fcca7c4f7b0bd5958786d8651216db0aa82b452b230a9ef45890f9bc",
+      "git_blob_sha1": "8dfd27fbf1eaea8b092944c8845028b8024f0f91",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N18-UNBROKEN-OLD.json",
+      "sha256": "82fa7f416290582badd8cc21bb8138ce2ffbf5692a66f14f09809f281b86275a",
+      "git_blob_sha1": "b5d88b0abda898d1bca7143ca1551713141d2283",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-ACTOR-A1-FINAL.json",
+      "sha256": "c16b95c6feb56571d11d1fe404b3189b44d213b8d37c0c3772b2025256e4fd2d",
+      "git_blob_sha1": "74fe04685564d2fc220b1a9769c3760480e4784f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-ACTOR-CORRECTION-NODE-RERUN.txt",
+      "sha256": "3b274a87db663a311c677b155162919a0daf19ef584ace7f4126ddd74a460e7b",
+      "git_blob_sha1": "784b4e6d5a7219249d36dd03380f80a4aa064ad4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-ACTOR-FINAL.json",
+      "sha256": "d815b65f77ee8d1bab2175925ec3acadca2b04d04cd4a488bb2b09920e3126d1",
+      "git_blob_sha1": "64854817ec832d1083a836207a6b43140758bd08",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-ACTOR-OLD.json",
+      "sha256": "3135613b588656fde40bcd3fb339129b07e10f917638d163398fec2d6bbbe77c",
+      "git_blob_sha1": "591b2f7e5640c4e36e9f411f8d96c8e7c4048055",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-FINAL-BROWSER-RERUN.json",
+      "sha256": "887fa37fe7b2c68e17dc0a7244d45dd745b10a98e5d43c0bd0618bcb1281fe47",
+      "git_blob_sha1": "138daada07635295a6418be4f7fa497ca0aa1d21",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-FINAL-NODE-RERUN.txt",
+      "sha256": "54f6fb8c2e1ecdc42d4ae25a21429a7c49f26d925da5e9edf8eeab47f4c67b68",
+      "git_blob_sha1": "4cb58edfbdbe5ce6ee2f52f366d54eae558d0dae",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-INDEPENDENT-LEGACY-JOURNAL.json",
+      "sha256": "28ec1f8fd00e637d3cf63302f21d7d691dfb206a12b4a109bab5de7a8036caf2",
+      "git_blob_sha1": "62e9d8f0b41cb328f253b0e51f756f79dd47f8a0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-INDEPENDENT-RESULTS.json",
+      "sha256": "c37d3b4d9b8dd8783c2e7d394626caa58e958c0fbf26300da2929f8536fd96f9",
+      "git_blob_sha1": "c625a377f5925b2bc33c8e976f5dc527c73046c3",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-INDEPENDENT-REVIEW.md",
+      "sha256": "6933ade035af2596ae1d433007cf1e42c2e8c0981872c0f62d9f4d833716a38c",
+      "git_blob_sha1": "5e0a70091977b3bd3b56bab1fc4f5fc14769ca9c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-INTERIM-FINDINGS.md",
+      "sha256": "db3f88ff56f72901680cdec1a30417695eb10e5818c32a982abc0fd49580067f",
+      "git_blob_sha1": "abca951a2d9e0f067c12bb11fff532e1762e9566",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-LEGACY-FRESH-REFUSAL.txt",
+      "sha256": "1878e3d180a75fc0c8f9637a47bbb49ef2711dbe4486692ca7dfc9b86fa0074d",
+      "git_blob_sha1": "c31b809788c9089aab31608b6546bfbfe82565c3",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-ORIGINAL-NODE-RERUN.txt",
+      "sha256": "f69226a60500fc4ccd092686ffd8839110d16660674fd09dc837a750e0afb073",
+      "git_blob_sha1": "e3bfe661854c9b50850b954770ff11d42ddd77b5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N19-PRIVATE-CLOCK-OLD.json",
+      "sha256": "0fdff0da0d4548cb0dac0dd7dae74b42d9dbd29a9675757fb3b84003735b2ecd",
+      "git_blob_sha1": "4bb582178a367a09dcf7f5cf7e44a8b894329bb8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-ACTOR-19EE-NULL-REFUSAL.txt",
+      "sha256": "0f7246b15b24e38d3da1253713300dc4b89df6e390a4a72ee558514f7b426342",
+      "git_blob_sha1": "d11ac18ce634d586d58c7b8c1540cd01586383c9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-ACTOR-FINAL-NULL-REFUSAL.txt",
+      "sha256": "ab764857454ab3e40bf1142125d4c4f8f869becb30ec12a03d76176b6da48d5b",
+      "git_blob_sha1": "656ae42ae5bea2a726dd626471add8f732292e79",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-ACTOR-FINDING.md",
+      "sha256": "e1631ad2a363a6efe142159d21f1649b272315491a72019c73a149235ce93c7b",
+      "git_blob_sha1": "9c6a34bce2bb8222ad034fbb9420dc0da7a33d6e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-ACTOR-OLD.json",
+      "sha256": "d9af14d620f8b8bfe605e2820ca8a94fe5a7fb3bfdf741227bcad828d2a7f9bb",
+      "git_blob_sha1": "91f49735f62a09fa47d7dc3db3bb7a2b64a4002c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-CLOSURE-RESULTS.json",
+      "sha256": "f6a82bc70c5e752ad5bced8bdbddca5e4b2930ca3c8be2d2543d352d2e4242c9",
+      "git_blob_sha1": "6b3eb3d6159b1406b16891ee77818dd413716cef",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-FINAL-BROWSER-RERUN.json",
+      "sha256": "32435dd6999d4c62d7b84cb145c66fa97cb3b61e0754eab0c00434a4c0753996",
+      "git_blob_sha1": "4d1ab7041fe073eafb9332ac5cca90bad8bb2161",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-FINAL-NODE-RERUN.txt",
+      "sha256": "0fe247cc7df262978130a1ef908627f970ee019e07449bc2389ea4922490cee9",
+      "git_blob_sha1": "be11885da05e940f314742e8cc52d2a3dcde7fa5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-INDEPENDENT-RESULTS.json",
+      "sha256": "447f307b183efe49a841e7e6f8888308d6ba45bd81d9533353969371d58ea2c1",
+      "git_blob_sha1": "71fd0e271a90a32a413d8a247f7296993a6c5276",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-INDEPENDENT-REVIEW.md",
+      "sha256": "c517651ff8957193c6984d1e3f63f78a9692ac07f20ded02638cb43af2f7020c",
+      "git_blob_sha1": "137f3b54680ec7448035743fba4a34783ed76ab9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-ORIGINAL-BROWSER-RERUN.json",
+      "sha256": "a0a2eb7d25d6515c548a89ffc31585cb3438d98395918cdb2697a6eadecc3e93",
+      "git_blob_sha1": "9634c62eafd0eb410b2b8aef452165a0cfd48680",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-ORIGINAL-NODE-RERUN.txt",
+      "sha256": "5a722ebb93c64e99c87499891f9159bda7b92af393ac97ad1037df5a9a773f9c",
+      "git_blob_sha1": "f3831986401223a6976efe84c256a5b8975bc419",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-ORIGINAL-RERUN-DESKTOP.png",
+      "sha256": "bc5daa148a9e100a7e50f618280ea28c432b95b7fc7ae42ab9de2d507b145913",
+      "git_blob_sha1": "c1bd36a5e1d8c1d81f64344df22c57c8f1ccaf7b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-STALE-FINAL.json",
+      "sha256": "0a5b3ffda58b48f85c52e36aeb29b95847066df1823a61d1f813598304c1a42e",
+      "git_blob_sha1": "c9e4199ff0602bc084609f126b3f47c9af3181a4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-STALE-FINDING.md",
+      "sha256": "c5b9511e3a156d14bf97b78e9d6fc55c3c858c0ff1b57334c9506e2feb3dd4c4",
+      "git_blob_sha1": "bd4339278b6c506a0d684b6ee113d922e395aecf",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N20-STALE-OLD.json",
+      "sha256": "b4cd10bc771bbb8e5b6a29e319b320aa51e1fb8df3bbcd361741d60c292022a0",
+      "git_blob_sha1": "7ec821df08c2cf53460fbf89b7d24bf94106c3ab",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-ALIGNMENT-687.json",
+      "sha256": "158af6d118f5bcc85792b661ac68b062e42718bd17f1f5e3d4415ce047b2a87f",
+      "git_blob_sha1": "a5843a498b5103d1673107cff6004499d3c19acb",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-ALIGNMENT-FINAL.json",
+      "sha256": "410c6813679301678cf5288fd35fa11ce6805d211a33cc579f92911a898a065f",
+      "git_blob_sha1": "ec0d46994ace06274af47c4c94d47428b366d070",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-ALIGNMENT-OLD.json",
+      "sha256": "28cc0e66fe9970b3c83aae2293acd7a1e28b0182f361b12d1f5363c8892dbf7a",
+      "git_blob_sha1": "90467167abb582ca3fb4481b229921ea63b51760",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-DRAWINGS-BROWSER.json",
+      "sha256": "28007660306faa1702d920c632efb62b06db3c7b52360b44e4d6f482a6e659b8",
+      "git_blob_sha1": "ea9b8599dd200ef6ee26b94f8f76805aec36c650",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-FINAL-BROWSER.json",
+      "sha256": "67c1222334752ca6267c766b15ccecbb59054837558cdc1f113c0e77a6d699be",
+      "git_blob_sha1": "ed33f061bd51b91c9df5b8527cc07dd632fd69e9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-FINAL-DESKTOP.png",
+      "sha256": "778e92858cc2389bd03507dcfbd86f55742553a77d0f7b8ae8879c0f72a98a27",
+      "git_blob_sha1": "e9ea1475bb8dd2f7b3f9f96fa5eecdcef13b45c7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-FINAL-MOBILE-DATA.png",
+      "sha256": "e3796bb369816846dee9ae89b7af36c1ec16786650368c39aa130c15d02057cd",
+      "git_blob_sha1": "73f35603ccfebd681267c40f2710c9d41e578b08",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-FINAL-MOBILE-RSI.png",
+      "sha256": "340e0ab226e30320a2b64dd06e1e44cc1112180f5fcbb510e0145b2c73919de1",
+      "git_blob_sha1": "29fc65484cfb540e675a38f70a5706aea5880106",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-FINAL-NODE.txt",
+      "sha256": "11dcc9c75c05240fdec3bc389843bce1b00f5e98b96e57ef796827ec0adc5f0b",
+      "git_blob_sha1": "b3a49e3add5e3704eb64ec70ea90f7cbd3866cf6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-GEOMETRY-BROWSER.json",
+      "sha256": "e046991278cfecd82740bc455323500fb83f10c1313e04e76d9b21e277cb53cf",
+      "git_blob_sha1": "5a02897142b9302fd4caf22bfa5b9e1e8a9da0bd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-INDEPENDENT-RESULTS.json",
+      "sha256": "cdf7d7800c170018919de95316400b92b9ff297d8e8e5c30f2b001d330c765bb",
+      "git_blob_sha1": "d707cf0c9c0a3ce1450851181a20d195d11eb07e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-INDEPENDENT-REVIEW.md",
+      "sha256": "787d3fa014bb922b3de3247d48042a5cb9c959def954e825ddc241f7b036563f",
+      "git_blob_sha1": "203bdcfa5ac2573d4afe72411065fd9549ce4a9c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-LEGACY-65520.json",
+      "sha256": "c76cae4be059199956d2fd970bbf5574168322a0f5d9038ddd1c8ad76b553a49",
+      "git_blob_sha1": "349123aa2fad239ce97d8e1e36058b3eb3f0ed67",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-LEGACY-FINAL.json",
+      "sha256": "4077e477d5c27799ff94062eb38b12dbc9858f2b2dd0922e5df6a859ee948814",
+      "git_blob_sha1": "211fb0da49cd4c6ba292f6db8ce15549bc9cf1df",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-LEGACY-OLD.json",
+      "sha256": "5df0975bb6802b176cebb052e558cf782f6f4b28a9dfea2536de41a619b0e5a2",
+      "git_blob_sha1": "dbe3906e9eeb2f7b66d10677951dff60e3e21cb8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-MATH-INDEPENDENT.json",
+      "sha256": "244ba56bad80d0b807c4c2eaf102cc86fe052a4fa42115f0968887033cc16fc2",
+      "git_blob_sha1": "17ed72506f3ae5806e53ffde9c8b08e9648b24c0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-NATIVE-BROWSER.json",
+      "sha256": "938084785d57977f2a36adc374ee7868c5874a73c0d64f17af24d9e8ef1cd631",
+      "git_blob_sha1": "e9a13b293940741d34331d1180e573a0b11be2e8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-READ-ONLY-DIAGNOSTIC.js",
+      "sha256": "26f5b467b16009d40e0f23c6f45e23a4f02a498bc0e05b798032f85e2d5f2109",
+      "git_blob_sha1": "75f50f99dc15d7e6f8f880cb340c1aac49dd2f10",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-REVIEW-FILES.json",
+      "sha256": "9b25fcf6c0f4e6e7f1df8d2c6b56067f035cfd9d0292e0090cf3fbdb2b8683a3",
+      "git_blob_sha1": "6120af29b85b037c799b77295f753b40d8ed9307",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N21-SIZE-BROWSER.json",
+      "sha256": "08525b906365a34b33109f42cc0298e16d6145d069bd9c7eb97d709f578d60e1",
+      "git_blob_sha1": "a6db792a911e1295eef242fb8496632f733f3020",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N22-BROWSER-RERUN.json",
+      "sha256": "c7769e1fc1af532ba7c4f1c34907e7768d8f7ee4588622a15b326579e19a8fb7",
+      "git_blob_sha1": "186c6bd43fa990c42972a62a366d116b8ae0f091",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N22-FINAL-NODE-RERUN.txt",
+      "sha256": "925a83be22e596a886fd1ec356e3ffb97ec7596fa07d0c65074715bbc2739d54",
+      "git_blob_sha1": "598dfb12561faf57c2b3d7c200a61447603f6662",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N22-FORMAT-FINAL.json",
+      "sha256": "201f96eee16a7820be17ab26e9d35924001a5ab113900fd31e74aca632f6f14f",
+      "git_blob_sha1": "3201815aa6b1201ecbfc6fca95bbbe37aa55d447",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N22-FORMAT-FINDING.md",
+      "sha256": "bbe96885c807e0ada70981ef07ba4cbdbcfbe0072e32e18f5afbbfa181410c88",
+      "git_blob_sha1": "c137fc130e42b8d37bb0210a8028dbb8678c104a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N22-FORMAT-OLD.json",
+      "sha256": "1d5a2f8d7efaf3b7872ec27c9ec2c52d10dbeb04743e7515180d4bfa22d9d5fc",
+      "git_blob_sha1": "da8352f1d920c71c70664acdcc225f601d531c76",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N22-INDEPENDENT-RESULTS.json",
+      "sha256": "6762e92d3e4ae16c80dd94e771be05b6810c15a784857da79b2af808420bdaae",
+      "git_blob_sha1": "97b062cc5172259dd5f00f7658600a2222e25d6d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N22-INDEPENDENT-REVIEW.md",
+      "sha256": "a47c58e3cf7e221c02386032aa33e87214e6a29883cbffca5cb73db5fe014e91",
+      "git_blob_sha1": "a6c23114f1fbc4b36717a64ef7e46718cbe1fa75",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N22-ORIGINAL-NODE-RERUN.txt",
+      "sha256": "4e723febcb148b5a062451a3ddba03f1001c0d5433a83254b5ec826aad89f693",
+      "git_blob_sha1": "81466a9bd486af3e02b0a304dd02a358f3f753d0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N23-BROWSER.json",
+      "sha256": "a7b00222ce0e9d5297165838018c17f2d2f0d06491928e60e1e254c574afebad",
+      "git_blob_sha1": "fdcb720b8485dda2cb67f05d6548f5bda04413e0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N23-INDEPENDENT-RESULTS.json",
+      "sha256": "4aaa8b2c89f96ee4accea7b2569c8c749715920420206787b088abdcd02edd19",
+      "git_blob_sha1": "c3b4ba876b16776aac5c7e930a579014c0b8f202",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N23-INDEPENDENT-REVIEW.md",
+      "sha256": "6dcd0b7a40f58bde13d28915c18d9df6818dfd4e5dd57c1fffb188b51c5d86c6",
+      "git_blob_sha1": "43add1f0f2cf9726fc41cf4eff171cefb20ac548",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N23-N02-BROWSER.json",
+      "sha256": "efaf8d36aa8b63231d6202010be0715b758e619decb8c84118e015356ae872fa",
+      "git_blob_sha1": "74b3b699c0ba0d23ad6fbabe251c38f86764aa68",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N23-N10-BROWSER.json",
+      "sha256": "9d6a249030ee42cc7fdf18cd37a24f576a3d6cb608828e4aab61c7d649ef9ee8",
+      "git_blob_sha1": "49d0006d0f0834eef4101c580bbe96b1a9af9469",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N23-NODE.txt",
+      "sha256": "78f33c3c987a3b3c8ccaba51c0877f28d109e68d7efb92cc59b4100e9f8c8810",
+      "git_blob_sha1": "6973b357b9f5bb45983ad9f796d8e2d251b67fc4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N23-ROUTE-BROWSER.json",
+      "sha256": "ef480d45e37d1f9cedf52172021b55ee53aa5327226b3bf51526cfdcadd12a09",
+      "git_blob_sha1": "95ba53313652dc29d24dc6a50d125e00d83fd7e4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-FINAL-BROWSER.json",
+      "sha256": "c1c1a02bddfc1e3f00f979680813506fbc5b2eb3a7233a9eec3b3defa113cd73",
+      "git_blob_sha1": "1f86b1f44f3f36ff019f38ad149c98018b623e6f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-FINAL-DRAFT-BROWSER.json",
+      "sha256": "2367a5c482ff286c65958247de81dcec9f9f16d6aba7f1a21b59346efc9176cb",
+      "git_blob_sha1": "c38a4501997e4be6dd1eeb4667ae7a66357569a4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-FINAL-INTEGRATED-desktop-unsaved-versus-saved.png",
+      "sha256": "238ec5b6dddb99ed29995035fc8b258a86924d848d9dfa45a333bcf54e31503f",
+      "git_blob_sha1": "c76b7d669417ce0d7d6cfb23b4bcf3e60d6df5fe",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-FINAL-INTEGRATED-mobile-loaded-draft.png",
+      "sha256": "defc0d7521f9161b6fedf22a132e850051ce93f8d6f8d60234559cedbeae7543",
+      "git_blob_sha1": "8c6ac2ef21fbc3989acd8a98710cbc5558c7cca1",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-FINAL-INTEGRATED-mobile-unsaved-draft.png",
+      "sha256": "4208931a813b10982790f1e37de12e4bc0e45a49bda7d1737e34b499c7d5e65d",
+      "git_blob_sha1": "ec46441255e222584fca6d611b0bec81829a21c3",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-FINAL-NODE.txt",
+      "sha256": "59d7d11cc78be066880abb599af8644c80426e6763190b8e51b61d4ecc63cbe9",
+      "git_blob_sha1": "cf37a90af702e7a34b9149d8d76bb49e619e1532",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-INDEPENDENT-RESULTS.json",
+      "sha256": "b846bc761f624fce2f74ec75ac4464481d96df59c3e35b1b4e344f6c14d16af3",
+      "git_blob_sha1": "428e5d2924022db857d301c4b15773d82894821a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-INDEPENDENT-REVIEW.md",
+      "sha256": "3afd17822dfe69ff0bb34a49b5b38201415e184ea6ecc515307febcfd83b86a1",
+      "git_blob_sha1": "fc8e8a952da814f2003e969b585af38926a662c0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-INITIAL-BROWSER.json",
+      "sha256": "4891eb0305a151f2e1b3c21ee530c10cfa89c6d823eda154ae420d4754ff38b0",
+      "git_blob_sha1": "b7b70b3be0791d6b590b7760cc34f95643da71d1",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-INITIAL-FINDINGS.md",
+      "sha256": "d5a4f39cd0b8acf4bfdb2e054f33d600c16166c7cca4b3a15c662acbb28b5408",
+      "git_blob_sha1": "6e615fbd80d19d660825dac844bf902ba95d7ae5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-INITIAL-NODE.txt",
+      "sha256": "8c774680ff4c5f1f62093f68a8605b6b9ad940ea7a01cbe48cce897b99f89111",
+      "git_blob_sha1": "ab8aeaca9c5f1550f5b1e3893e89248212022a9d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-LEGACY-UNICODE-JOURNAL.json",
+      "sha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98",
+      "git_blob_sha1": "9842c83ea55379e9200c6a765e2ab68ace4515e9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-SLOT-FINAL.json",
+      "sha256": "81facf06f0be442445c64a5766372d8f74648adb9076913bc42e7389450d5a87",
+      "git_blob_sha1": "4e03ae205a8d762ab2717dfba0211025a3a3ae9a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-SLOT-OLD.json",
+      "sha256": "900b4fd1b897905c5fb023a05f193d441f0a07109bd4df468573ec9a91d48143",
+      "git_blob_sha1": "60bce18a9ab248ffa8e6c8dedb01bce726d3c82a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-URL-SAVE-FINAL.json",
+      "sha256": "6f2a501ed768abb737d82650f0c5a7a32370b612991eb0b4b7acf7758f7c4d73",
+      "git_blob_sha1": "08c334047f600795a89d6ff288f416fb7f49d853",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-URL-SAVE-OLD.json",
+      "sha256": "b1db3008389f4b863664f902f08e4dc76a7421f2fedbcd5de426f1bbcd765b41",
+      "git_blob_sha1": "49a22006d014cbee71c643b611c83761b1d3ab1a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N25-BINDINGS-FINAL.json",
+      "sha256": "b89f6969a453e9a8ea70c6541792971fb6706c4bfd43a825c5d76794a0ac8a77",
+      "git_blob_sha1": "205fe0b5270167dfdc41439f5aa75127aa0387f9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N25-BINDINGS-OLD.json",
+      "sha256": "bef3a90296ccf4a5a73e4353fc1cb99e902d70806e803046e4d7ba254ff589b5",
+      "git_blob_sha1": "de690c76209b404f9572e273799cb25e3d491ac2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N25-FINAL-ACTUAL.json",
+      "sha256": "5487d3bef8b6aaba977cf44680da8551b9d240141394fd09ada2d9e422a8eb31",
+      "git_blob_sha1": "4e636b09de186f291b24fd31320f2db7f80b8512",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N25-FINAL-TESTS.txt",
+      "sha256": "81043da06b3e7469c79f1c626eb458201e49dd6eefe2441e77622e96894a05d7",
+      "git_blob_sha1": "c1921a48105ea366119ea8f8bb1b723052a3b0f9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N25-INDEPENDENT-RESULTS.json",
+      "sha256": "f9b2d038f4433440c86ac7604a2822361a886106b468b12ac1d00621ccda0820",
+      "git_blob_sha1": "32c9f076fad255a25859b726df09c6e860b974a3",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N25-INDEPENDENT-REVIEW.md",
+      "sha256": "c2b21eee90f053b3859545011d454b05fb480bbd6cae4b6ab0ef4c71f7ba5b9a",
+      "git_blob_sha1": "2f67d8f33962d2ef0e5181f86015250e3f13d975",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N25-ORIGINAL-ACTUAL.json",
+      "sha256": "2f12d5cf4405683949534699e320b1d3ff94bd9c5aa79cbb08fcb435c7b917dc",
+      "git_blob_sha1": "d1511c37a53d338f6e5c2e1a80e335727353eda1",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N25-ORIGINAL-TESTS.txt",
+      "sha256": "e6bdd385a707a74359c4c20e866d3496ced803fd0e81cf6b7ffe7934cc2ee08b",
+      "git_blob_sha1": "96244da5edced71b2c74b1350de1c4e9eb29d14f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N26-BROWSER.json",
+      "sha256": "cd03cc1a4ff066ed70e3367e8073848ec9bc46c8b182d1b0e98dca1f334aac46",
+      "git_blob_sha1": "7ebc39d723dde65b390f8e15266212dc611e68ae",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N26-INDEPENDENT-RESULTS.json",
+      "sha256": "68367daa40c298e108ce930e0e69d2daa0b20c4882c1558186eb76868766d035",
+      "git_blob_sha1": "87f1ba2934a5ceb0dc26847f71d4881b20b6dcdc",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N26-INDEPENDENT-REVIEW.md",
+      "sha256": "b61f884bc102efc29c25694ce6f18a27f9c17aaad462a87436f13a85bb3e4032",
+      "git_blob_sha1": "eae5a693464254413613a763a51b5367d65e4d0d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N26-N02-BROWSER.json",
+      "sha256": "efaf8d36aa8b63231d6202010be0715b758e619decb8c84118e015356ae872fa",
+      "git_blob_sha1": "74b3b699c0ba0d23ad6fbabe251c38f86764aa68",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N26-N10-BROWSER.json",
+      "sha256": "9d6a249030ee42cc7fdf18cd37a24f576a3d6cb608828e4aab61c7d649ef9ee8",
+      "git_blob_sha1": "49d0006d0f0834eef4101c580bbe96b1a9af9469",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N26-N23-BROWSER.json",
+      "sha256": "a7b00222ce0e9d5297165838018c17f2d2f0d06491928e60e1e254c574afebad",
+      "git_blob_sha1": "fdcb720b8485dda2cb67f05d6548f5bda04413e0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N26-NAVIGATION-NODE.txt",
+      "sha256": "20282268f53d49cbe90f7c59d6507321a9ad360921a07a1c52413df933d1939b",
+      "git_blob_sha1": "99cf69cc9a3ff99fad6d94bf16c17d2da7f8ccc4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N26-NODE.txt",
+      "sha256": "d87063bc759017a55c9ee4f1ca199404e4590af808030801eefa6795ff4f4356",
+      "git_blob_sha1": "cd27a6c0f645af6db368af013d141e4726bc42fd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N26-ROUTE-BROWSER.json",
+      "sha256": "ef480d45e37d1f9cedf52172021b55ee53aa5327226b3bf51526cfdcadd12a09",
+      "git_blob_sha1": "95ba53313652dc29d24dc6a50d125e00d83fd7e4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-CURRENT-BINDING-AFB.json",
+      "sha256": "7fff2841fd3e3d9060205d3196f6b18e1ebb082613ab118a2f68461578d60012",
+      "git_blob_sha1": "adcb0b5cd36337c25b94189d767518e234708398",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-CURRENT-BINDING-BROWSER.json",
+      "sha256": "ab1b5a0f3f0fc78e74b2c606af1ab4227f1d35f763c9e0fd7363a46b2b712060",
+      "git_blob_sha1": "2cd667931d6f3c5c49891107fc8de231e5934df7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-CURRENT-BINDING-FINAL.json",
+      "sha256": "79fb4cd675323b8c7b87a7ab726f779584573f3f96b287c14660aa109dcdb4d8",
+      "git_blob_sha1": "29e9dff8a08ef21f7b0b98c9a03be59e4464bc44",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-CURRENT-BINDING-OLD.json",
+      "sha256": "cf967ab04afcbfef0f5c59fe762177b5f2bf5871a6e1895417460e7c02a13284",
+      "git_blob_sha1": "2722624307c615c0507f857c3dd4ec11d0e7f9b7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-FINAL-BROWSER.json",
+      "sha256": "df5f639bdc0ebae7807dee625a46266149584d797b2421de24eea71fe23587e4",
+      "git_blob_sha1": "6dc5134f4426d3fbd4afbc521242f832aecf5557",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-FINAL-RUNTIME-NODE.txt",
+      "sha256": "b053588536131b76cbc92a1ead1ef6856b0e5d255543257d0f6dc9aa4bb5db57",
+      "git_blob_sha1": "20296e832d71f2d3c7f0a8e354ed71d657575aa5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-FINAL-SOURCE.json",
+      "sha256": "961cd0b51ea4297a2ee5b4393e59d0b7240189746eee026489e8b5fe1a813bbf",
+      "git_blob_sha1": "edf20bcf0044c55f80db809aa47098a19f46e48a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-INDEPENDENT-REVIEW.md",
+      "sha256": "6128d59fdd1a059de9ba20fcb326123a2ac98de5b17626c941f5b92e8cf6f216",
+      "git_blob_sha1": "902f8e8433b4b21b81b79338bb174b481ea0b158",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-INITIAL-BROWSER.json",
+      "sha256": "df5f639bdc0ebae7807dee625a46266149584d797b2421de24eea71fe23587e4",
+      "git_blob_sha1": "6dc5134f4426d3fbd4afbc521242f832aecf5557",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-INITIAL-FINDING.md",
+      "sha256": "ad84e2754c8780f07e55a4d1b1c578b2814f48615655ea81b4e0f5f20e71f90b",
+      "git_blob_sha1": "ec2423480417af37d608b7a67a8e1d845edae99c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-INITIAL-INDEPENDENT.json",
+      "sha256": "933b4de4698cddbbd4f21134dfc324430834e0814499f32c0d3912d6363fc5e6",
+      "git_blob_sha1": "5b891f0eb7dd99d792c73f101a5300e976b8d020",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-INITIAL-N23-BROWSER.json",
+      "sha256": "a7b00222ce0e9d5297165838018c17f2d2f0d06491928e60e1e254c574afebad",
+      "git_blob_sha1": "fdcb720b8485dda2cb67f05d6548f5bda04413e0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-INITIAL-N26-BROWSER.json",
+      "sha256": "cd03cc1a4ff066ed70e3367e8073848ec9bc46c8b182d1b0e98dca1f334aac46",
+      "git_blob_sha1": "7ebc39d723dde65b390f8e15266212dc611e68ae",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-INITIAL-NODE.txt",
+      "sha256": "9e2f3c6857624ec5472ea3489216e77d45290fa00d3bd2616ce82e3c13ce0a41",
+      "git_blob_sha1": "174939264506698d6c934080d451d3df51e238ca",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-INITIAL-SOURCE.json",
+      "sha256": "29e3604efe09401a78456f7b8440c6a04bf798b4a7c734d40d367009e5832222",
+      "git_blob_sha1": "4694186c3c1717c45094491e8009581ec18d318d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-TEMPORAL-INDEPENDENT.json",
+      "sha256": "4112580cb8c11ba065a8de3ca81ee7aab8e3a729ccf8fe64f73dcca37666128d",
+      "git_blob_sha1": "c22d76346b1b2bf3a530949bfcd9af70bf8400cc",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N27-TEMPORAL-NODE.txt",
+      "sha256": "675a3ea58c53f3408ea4848047481fa15f2ed2dbd0752a825c878bb3c7ec0dde",
+      "git_blob_sha1": "e0fa0289e5e3d682ccdbbc2b826b03fd07b12923",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N28-BROWSER.json",
+      "sha256": "960b70e0419afe6184495fc7116372728016b381e9464e59495ada587788655e",
+      "git_blob_sha1": "3eef5b664a05fd6ff1ed399347cdafba8a1132bc",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N28-CB4-RERUN-desktop-inspected-import.png",
+      "sha256": "1ef11fd0fe1153e833fe53dfb1ba487027584c021ca4000de61def5f36e3f10e",
+      "git_blob_sha1": "83537b6e1f03100eab8f99d00b31436eb55de8f4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N28-CB4-RERUN-mobile-import-review.png",
+      "sha256": "136d97e008a30b908a945b3f2ba79078f19a57ef3959b1fa4c2af45211957af3",
+      "git_blob_sha1": "c68c5536e33b3c8fd4d8a84b277a16b220ee9c2c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N28-CB4-RERUN-narrow-import-review.png",
+      "sha256": "01130162221966d7e4a7cae730011f0213c1d9f1dbf72d3998df95c430158142",
+      "git_blob_sha1": "2b8a5e8123c38a7c3833099b67b53bbd2952a230",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N28-EXPORT-INDEPENDENT-RESULTS.json",
+      "sha256": "34e0491b22886b60a138427c709c0388bd62d685739d03eade0959ac25f2f1f6",
+      "git_blob_sha1": "21ac04ff6c3b83e21c97e51a5526afb7fe03085f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N28-EXPORT-INDEPENDENT-REVIEW.md",
+      "sha256": "42deb14b235cc51f87721d8486a5c2d8538ed9752033796c30899e2f00cd605e",
+      "git_blob_sha1": "00af1f946ba89c763597fa8469be64d17edb86e5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N28-EXPORT-NODE.txt",
+      "sha256": "45ed764e0cf63b42664729c0c6f71f2a56fbd4b43e247efa77fb41b296514a41",
+      "git_blob_sha1": "cd1873a2ab750d8cd9e69f198f252e1f7677f351",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N28-INDEPENDENT-RESULTS.json",
+      "sha256": "d84799cf704b2a0c22907cb99c56d4310161a3a28cde03e18f5b49064684b6fd",
+      "git_blob_sha1": "c90cae545acfd99127c66baee107331e984f3696",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N28-INDEPENDENT-REVIEW.md",
+      "sha256": "60a9da8393b0374ef7027f1b4d4419ea8bd04403661cc92b21816a99dc375127",
+      "git_blob_sha1": "9b069ca41baeca4ff98349d65f29178d5cd1202b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N28-NODE.txt",
+      "sha256": "e5c270a561fe688f4916dd11302ebb445136882c66ca3977b119ca425ea33292",
+      "git_blob_sha1": "88b6e9549a0a35f19b222614945febb4b799c2ae",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-ASSEMBLY-INDEPENDENT.json",
+      "sha256": "725f461d8cf15e2747a24584c7046cdba9ca0aa0f7a13852f41f65f8ac909b6c",
+      "git_blob_sha1": "0242d3ea7970b75fac17cceb946e7be43df8a12e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-BASELINE-BROWSER.json",
+      "sha256": "69b463e2794de69f2e904c10f8c50fda09aa29219ff4ea45fbb11dafa644c952",
+      "git_blob_sha1": "23c1a880a97820cd6d4e895c5c45b1595ac2e93d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-BASELINE-INDEPENDENT.json",
+      "sha256": "be6e4a4d8f29428732a0b16ddd52e3b43467cd00de31bf4ee6938245e0d9f52d",
+      "git_blob_sha1": "b5c3491265b74709b13f933b191da37da1532f1b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-BASELINE-NODE.txt",
+      "sha256": "a9ef753631e22a8d7c24f4215d205d1f9f909cb98f666977feb3d706e3530041",
+      "git_blob_sha1": "a4f74beb7885063b9821eeee2149f9f17756c306",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-BASELINE-SOURCE.json",
+      "sha256": "edaefba203ff1e4c73076aa03a4f6cd148991345cd25366f16e377229a87c207",
+      "git_blob_sha1": "d631c1514674e4a557ffcfcb4b6a9cc7043d4f09",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-FINAL-BROWSER.json",
+      "sha256": "4589ec81d74d1b69c14bb13600c4c211505fca9cef9009872d2239dc434cb169",
+      "git_blob_sha1": "797754fb828a1982e269e131fd5dcd37dd68d0ef",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-FINAL-INDEPENDENT.json",
+      "sha256": "ff60a7ef577dbe76ffa83ba50b6ed51419d7f965d1fa6752d8f3df3a6709b6f7",
+      "git_blob_sha1": "3062f22f87ad4f326935d29fe9d7751eb1f7cb5b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-FINAL-NODE.txt",
+      "sha256": "0078faab351d7c815e32924272250da6bd414c701701d84cf51d38417fcaf3c7",
+      "git_blob_sha1": "e92c97161fe1eeb989b1115f264ed46d9662ad4e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-FINAL-SOURCE.json",
+      "sha256": "aa725957ddc7d856545d9b95c694675b5fc5cd2004789c1becd50585e68286f6",
+      "git_blob_sha1": "afdabac3be4bd6d494e855367065d22b63ba1fb5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-INDEPENDENT-REVIEW.md",
+      "sha256": "ed0dda416135e37be07cc6bda7a66076a4e6d981e39aea04117b07cdfa1b6d7b",
+      "git_blob_sha1": "52d479d49a8799b8325daa997107572fe10407e8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-LIBRARY-BROWSER.json",
+      "sha256": "dfb2012d95c50962997679ca0108ec5f9728338148704afdce134104fd309ab4",
+      "git_blob_sha1": "7e8422935b2b4b54ca89daaf0da14a25c0b00f9a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-LIBRARY-HASHES.json",
+      "sha256": "6470b7816d7d3ef6858b743a88a251362fb28aa31b7809d3120f37664e4e43d4",
+      "git_blob_sha1": "9d0a03062dd114e4e1d5f92314fb80d026b2b367",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-LIBRARY-INDEPENDENT.json",
+      "sha256": "b151100c7f1bf4783356efe4447cf11ce30af5048903cfb99d25fed907c112ac",
+      "git_blob_sha1": "c0de0b4f9a0470f63f64f8f799389b6f277887ee",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-LIBRARY-NODE.txt",
+      "sha256": "a3b6a190e57cd2bacb781f8700c67c8afd91c3e9a4e8468bf21a962ba01d6ecd",
+      "git_blob_sha1": "1e498611828b0738eaccaa4885dfed92095d04a0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-LIBRARY-RECEIPTS.json",
+      "sha256": "6329eb04368a2ffdf2fb1da673348abe4213bac1e8914b950367ad16c9fab862",
+      "git_blob_sha1": "a4a4bc2cb9646cd44bf5d43bd704068bb56fe514",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-LIBRARY-REVIEW.md",
+      "sha256": "7e215e8fe41f1a65f85d9dd374057b6f21f785316653133c6113835710b18ea2",
+      "git_blob_sha1": "7218f3bcc698b7f3086222b95c6ef3ca856343c9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-STUDIO-ASSEMBLY-BROWSER.json",
+      "sha256": "b4f0988869016fb83c5a2d5cd5e4f82ade637d7ca786247c4267c6eba7128ba2",
+      "git_blob_sha1": "22f845a99c7adbfc93151e5fd4743647064805e6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-STUDIO-ASSEMBLY-HASHES.json",
+      "sha256": "d0d1aa5fe0825ba74e349bd32d5e2759bce61a95c5716794bd48eb554dca4782",
+      "git_blob_sha1": "871a8926ea1fcbd6c25e524713aeb16f8355d249",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-STUDIO-ASSEMBLY-INDEPENDENT.json",
+      "sha256": "72c467a074a2e1303a0885d7da8bf23e1f1cc6f6c7624fe176b97f1ef47c1ad2",
+      "git_blob_sha1": "75681d0a03b187e1221d091803e5714f556c0c49",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-STUDIO-ASSEMBLY-NODE.txt",
+      "sha256": "1cfc88d7d1804f40401b4a4e2ac23a56dd536c6344d5188bfe644dc29678f973",
+      "git_blob_sha1": "7fa8ec4aa8a7b835f68e65a7d15ab9f443d09dd8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-STUDIO-ASSEMBLY-RECEIPTS.json",
+      "sha256": "fba0d4d5df80fc862baae5b38f0387e564dee2a5734209e545d038e152b97494",
+      "git_blob_sha1": "e85c56bb2027858ee03c9b823aa50b1399a2fd83",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-STUDIO-ASSEMBLY-REVIEW.md",
+      "sha256": "57d29ba0fb54f60ace2b522ede87623b8b32be1c51c4faa2e9266b49aaa11659",
+      "git_blob_sha1": "e3ce26bc3b18201bf861a671154593b561279bb5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-BROWSER.json",
+      "sha256": "8c2914a46870100c465848dceecdfec5461529153373612cf36351ad95cb07a5",
+      "git_blob_sha1": "45032ca3abd44be4dcf54bb98d2b9fa7b1b08af7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-FINAL-REVIEW.md",
+      "sha256": "8d1be2e43afdf717acd6cf8215a68007ee46b8558a06ef58c83784d12850d401",
+      "git_blob_sha1": "d2cf8624987aea45c3354970497408b438abf1db",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-INDEPENDENT.json",
+      "sha256": "8368c3471b53c4d3ab9e7a9e449d5f629fde1f683a9c3214482b1bf7443e9b51",
+      "git_blob_sha1": "ccf2dd0b5e0b2f0db42a499cbc6f8ebb8cebc7c1",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-INITIAL-REVIEW.md",
+      "sha256": "7e54b18f4a8d71a9880faaaf14a28113a723c78ff82ff6ea6b0e99ace855213b",
+      "git_blob_sha1": "09a6cb72d88c01e3ca49a885453eb401b2d1bb28",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-MISSING-RECEIPT.json",
+      "sha256": "cea6c0e0161f2feb191bb52df50d742f75ba1f97006d75fdd02e25e7ba3ba159",
+      "git_blob_sha1": "e030a1d761b21516d7b053562b17f43e0c58623f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-NODE-ADDENDUM.json",
+      "sha256": "76d6525b77e94753a893f2540fdd63fc6bb9d602168f4bf59ee7a767cd3bd331",
+      "git_blob_sha1": "7112aa03cf9e3aa890f03f4193037ebff98b0e07",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-NODE-ADDENDUM.txt",
+      "sha256": "f27b6674ce8d22b712c6bf0d3abd53eafbd8b868aee0f8a4025ea9bf7a71a7e6",
+      "git_blob_sha1": "9f5dd9cfa34276f0e3cd4022c1fdb650dba6fc07",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-NODE.txt",
+      "sha256": "82279c6e85d0450586739ed4d3a835a18c5a774e96bef8712121b68903245322",
+      "git_blob_sha1": "6ec302eb063e7a52666a247222887be51f2e3bb0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-SOURCE.json",
+      "sha256": "eef1fb8931795958aeb9805a8f90b7d5b75b2d5c3d6c2d210ca7b177ef5d0c1a",
+      "git_blob_sha1": "beed0051d7de8ac95bf9b261241393752250eb00",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-previews/desktop-companion-index.png",
+      "sha256": "eca5cfc296595d131defb6500cfca1383e2c466bbd95124428db4e6c2bebacd1",
+      "git_blob_sha1": "09a11cf1d30935ac5c51e9f998c3b4f81244a3e5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-previews/mobile-companion-index.png",
+      "sha256": "b80c37395d0b9e37099c3880ae977b86556d6583306669abb1d099f75104c539",
+      "git_blob_sha1": "a233c5f75fcb34b08bcf970cf96ebb89f93e2727",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-previews/narrow-companion-index.png",
+      "sha256": "6cbb6a989465aa29258bf7d4065b43ba097ead98afb84c487251d7bf6ae51a52",
+      "git_blob_sha1": "3f60340ae0f2c6f8b8dbd09ec999ebfc827b00df",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N29-WATCHLIST-previews/narrow-started-links.png",
+      "sha256": "b12e056b1bbb282b78261866f16456f02adc66a70d7e8db5248e0743df498579",
+      "git_blob_sha1": "7fc956cf196d7037ce48b62d9c0bcd50a67d2c35",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N30-BROWSER.json",
+      "sha256": "4c9bd7e5101100d40a6a4c4b17056d6424c9c9b0a1e47dc4c367e20ae765205f",
+      "git_blob_sha1": "acbace398920bde0ca21e87c44fd4c74ed5f8acc",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N30-INDEPENDENT-RESULTS.json",
+      "sha256": "c51978127865d5aa7d7176a882d9e8fcff255b51f5fe30934a046655aba4e3a0",
+      "git_blob_sha1": "a5c0e376878341271b88b9b86214c04784057600",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N30-INDEPENDENT-REVIEW.md",
+      "sha256": "2794db6ac20ba80e804dcad887f81e802f09e6e0097f34865660214a630343b3",
+      "git_blob_sha1": "ad76dccdb9ecb2d461b37a2a8fbee1a9b9b9db05",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N30-NODE.txt",
+      "sha256": "e2252a0cd4b1cc66b36f15733070547706e4212da01771247567f6a46e366261",
+      "git_blob_sha1": "d6d871f0b41d43717c86b097a2218b2b0871e67d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N30-SOURCE.json",
+      "sha256": "3b7af07495ae6274a8a644a36f4f0408ca1554f7b162525961c315800cc17b2f",
+      "git_blob_sha1": "c3b9d678fc1a79923ae1989c97fd3efc4bd5119c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-BASELINE-STDOUT.json",
+      "sha256": "ef2ca28f0ac0de66533ce85fca4c9616058cb5f5007e79249570ae5a9a735d36",
+      "git_blob_sha1": "fbd1d22149b453f4faaaf2725c5abf7233a895c5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-CURRENT-STDOUT.json",
+      "sha256": "8c85d815339459be375aa2f731ca54038d16c35b7843962ef5d70054f0e265e4",
+      "git_blob_sha1": "6e43541e5f473a1684b2e43146a9525184e701fa",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-INDEPENDENT-RESULTS.json",
+      "sha256": "25e63addb59dfdc34e79f378e54dc8607d98679f161d2f90f8ba8437e6372a37",
+      "git_blob_sha1": "7ec9b351d856cde5fd265b4b6019a665a230c51f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-INDEPENDENT-REVIEW.md",
+      "sha256": "ebb1e2185eaade4e6d6ac56ca6510ee8124cc7fdc260b67d357c069b69e01368",
+      "git_blob_sha1": "b13065fb60d79c5be59b6ecbf3f7b1715112a0b7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-INITIAL-FINDING.md",
+      "sha256": "f4dac3dcf3fb2ea813e67ac2f5bd05b0195636e4bdb7c87ffde43ff4fe19412b",
+      "git_blob_sha1": "ea007f281979aef64dfd97383ec86cadc87dbaec",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-INITIAL-SOURCE.txt",
+      "sha256": "d8ec94d6d26a504e5c16e50e8460c55a5c5c52d7264e9c3481b66280fb866909",
+      "git_blob_sha1": "6c89c417ef5dea5d9191ad6c266d4023596e97e8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-KERNEL-FINAL.json",
+      "sha256": "2ef96c0184dd861059b209b1e76b53bf5633a8a7a6625d2f56da3f156183f323",
+      "git_blob_sha1": "d33ccb2439c3dcb18cf9331685cc444d250a8b21",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-KERNEL-OLD.json",
+      "sha256": "80175981041c8e20ca0402d1fbcb13f1dce9a215c19d0e890c299f3a233049ac",
+      "git_blob_sha1": "0400a5f7946702ff1309f189bdeb671500832e2b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-SOURCE-FINAL.txt",
+      "sha256": "eeffd7a982fe1f402d63e42a22d89ef9cb0c0daaf80c4af3568c0e0e3e08f994",
+      "git_blob_sha1": "42d8347748c382d753059c8244755adbf13e390a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-baseline-run/RESULTS.json",
+      "sha256": "24508699a08234e43d45bf75f353811b4a6862264253ed90d7c8dd30fec929a8",
+      "git_blob_sha1": "f9df2c78e44417eb489c55a7bd34327f127a03ed",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-baseline-run/previews/appearance-load-dialog-touch.png",
+      "sha256": "af5eea67f80492406f0d4cd1bf58dd7e2b8da5796d1a236f563fb1012dd6cc19",
+      "git_blob_sha1": "10877bdda381436dcd394051a6fbd9acb1806ce5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-baseline-run/previews/creator-unknown-touch.png",
+      "sha256": "14903854b94a5bf0294bc29fc4185e86789a983d93dfa2e0b489249c48d0cd06",
+      "git_blob_sha1": "d531d343d6cb7a59759998576d236fc6bcd50ead",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-baseline-run/previews/optional-filter-touch.png",
+      "sha256": "73f407b0b0432527f1442ebca4e5df9296fe6f6798465b7b4c77a29a469c8535",
+      "git_blob_sha1": "1fac7ed5b093331fd7ff7010ffdc04a0decbd176",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-baseline-run/previews/order-cancel-pending-touch.png",
+      "sha256": "cfe7c20167a0d5abfacaad9c1472a78d7167b4d53ba415c505de523120ebdbe8",
+      "git_blob_sha1": "2175c1d099aad89458d9a274a5dc29b70b7ca45a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-baseline-run/previews/trader-unknown-touch.png",
+      "sha256": "875711fd47599c7bf20df312a6a77e68238eb5672768b1b1dcadef701c6a7ceb",
+      "git_blob_sha1": "8150ac0b993734c8385252abbf9267150da06f01",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-baseline-run/previews/unsent-support-touch.png",
+      "sha256": "c5e4d802bd82237c22450a4b93ae634ee9b8615f4713cdffa93b83ac75b90288",
+      "git_blob_sha1": "a10ebef5b9415b1b5c0f01d390f1a062eb096f2f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-current-run/RESULTS.json",
+      "sha256": "bac06be8656bb4d220f3afe951941092faf0ae8008425601a432cbc5e61a717d",
+      "git_blob_sha1": "ac947a52c087b5c37db48680f04af4a924b9a971",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-current-run/previews/appearance-load-dialog-touch.png",
+      "sha256": "a6fbae764c0cc98a746221e69f78d4bf3e51f0599e1272e2db37e656a8692798",
+      "git_blob_sha1": "8982f6a1f18b1c26dd82c285b19086b7b17a6019",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-current-run/previews/creator-unknown-touch.png",
+      "sha256": "45653692556feeadef2ca8914af7306a901f5c23f97050a10e78398a4cbe451c",
+      "git_blob_sha1": "7231fdf4df6dd692b7df297f77da257b6bcb3d49",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-current-run/previews/optional-filter-touch.png",
+      "sha256": "40bf379a1d858df7ade0d294115322852372ec73977c1eee5fbcad0ef703bddd",
+      "git_blob_sha1": "203e1436da2fdd55ee18715ee567cd8a13738d54",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-current-run/previews/order-cancel-pending-touch.png",
+      "sha256": "cfe7c20167a0d5abfacaad9c1472a78d7167b4d53ba415c505de523120ebdbe8",
+      "git_blob_sha1": "2175c1d099aad89458d9a274a5dc29b70b7ca45a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-current-run/previews/trader-unknown-touch.png",
+      "sha256": "cb1b885199df92257066c5c9c1e5c4bb3217a031c509faf17bdc6d89fa064c70",
+      "git_blob_sha1": "7fba3b6ceefb393f2aba06947b8db3e2f7dab8a2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N31-current-run/previews/unsent-support-touch.png",
+      "sha256": "c194e5ac2bb30af5ae99c0d95e5e9c115b854582a272c9bc9676071c463b245e",
+      "git_blob_sha1": "bc088a88fcb45c2cd4a3f81833db85c964c09988",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-BROWSER-INITIAL.json",
+      "sha256": "9fc0c1c5afdfc5efaf525aed0e1ed18cf43df4ad8b084d382bbcc4a8cece3b74",
+      "git_blob_sha1": "9d7dc16b5da03b1eb2c47f4f0a33ce3ac4de6244",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-FINAL-RECEIPT.json",
+      "sha256": "9d11a597719e3089d703bcf590206c8ca25e64df3b5d7c92b254daf53b2097a4",
+      "git_blob_sha1": "3ab38e51fc8cfb43b0a5f96aa2b1ecbbea013016",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-HANDOFF-BROWSER-FINAL.json",
+      "sha256": "7548042a32ed57b41dad40a280dea3ac104f57973fa0386f758c303c177f20d2",
+      "git_blob_sha1": "a8d9c4899f6798670b366bdb5646cae432e8eead",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INDEPENDENT-CORE-FINAL.json",
+      "sha256": "4aa3adede4948e9092629d2c4595afe37554bd824c4cc7af79c39a2163a2e2fc",
+      "git_blob_sha1": "a2dc8753b81299c8655f08c501072cc2405bdb10",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INDEPENDENT-CORE-INITIAL.json",
+      "sha256": "07dc4294089baa664662a3c634f607363bc9f9e5af8afb97fa840aac520da8bd",
+      "git_blob_sha1": "2abb357a00239c356d9f6a630ef42a333828c87f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INDEPENDENT-FINAL-REVIEW.md",
+      "sha256": "df5e990a36ba06ba278b397d806ff79249a5f616685df69057cd18e845b47669",
+      "git_blob_sha1": "eaf4e7c6e12493f70eb9480aef5da65f55d2f6ce",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INDEPENDENT-REFRESH-FINAL.json",
+      "sha256": "a3bfa4a4511b6496ab01f665fa375b1d118d9477915a2e3a876d9202c15d4fd3",
+      "git_blob_sha1": "f7cffb5d1af09e120c43e876d84153f1778030c9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INITIAL-ACTIVITY.json",
+      "sha256": "cd03cc1a4ff066ed70e3367e8073848ec9bc46c8b182d1b0e98dca1f334aac46",
+      "git_blob_sha1": "7ebc39d723dde65b390f8e15266212dc611e68ae",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INITIAL-ARCHIVES.json",
+      "sha256": "df5f639bdc0ebae7807dee625a46266149584d797b2421de24eea71fe23587e4",
+      "git_blob_sha1": "6dc5134f4426d3fbd4afbc521242f832aecf5557",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INITIAL-CONTRAST.json",
+      "sha256": "d2346bf081256b7cd774e86e91377efa33ce7417e58d436d5bf13a67b3c7fde1",
+      "git_blob_sha1": "e86bb7b44c57ea4fc32d2574ff36ac4adfcc4c9e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INITIAL-FINDING.md",
+      "sha256": "e9fecbfd1ffbfd1ed6ad262ec0b7dcd7e80ebbc4e516124634ef674a8f6d0e80",
+      "git_blob_sha1": "4cfd5779a360362c505e30883b0b545462d9893d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INITIAL-POSITIONS.json",
+      "sha256": "4c9bd7e5101100d40a6a4c4b17056d6424c9c9b0a1e47dc4c367e20ae765205f",
+      "git_blob_sha1": "acbace398920bde0ca21e87c44fd4c74ed5f8acc",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INITIAL-PRESETS.json",
+      "sha256": "a7b00222ce0e9d5297165838018c17f2d2f0d06491928e60e1e254c574afebad",
+      "git_blob_sha1": "fdcb720b8485dda2cb67f05d6548f5bda04413e0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-INITIAL-SUPPLEMENT.md",
+      "sha256": "bfc7872f827039c3b1cac0c689d2966c87c0c65f666240009b2d9291889d54ac",
+      "git_blob_sha1": "a21522aa16d3a8c067db773205a1c1dfef621c83",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-LAYERED-SOURCE-FINAL.json",
+      "sha256": "139b4a7da4e295e477a767ed8743edcafde53d756841acfbce7374c2b4bafb58",
+      "git_blob_sha1": "400340027041a17c903c876c1927e0e0be830604",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-LAYERED-SOURCE-INITIAL.json",
+      "sha256": "a91158bf2970d54b2912492b697f69d680f9694db23f407f2af41f2fab408ce3",
+      "git_blob_sha1": "7bc95bd517841056da1db73e3cd6e8aa6bbb1cf5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-NODE-FINAL.txt",
+      "sha256": "854d3c962b13d1392bd801c6149b49295c3041c73b50da3bf148645d6914c740",
+      "git_blob_sha1": "4fadd305243b757fff05f49f5336b05a8af0f9e1",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-NODE-INITIAL.txt",
+      "sha256": "607756ea0ce65e596df15eb0efbeaf1062cb20b6e53d0a3ed1517cddba23848c",
+      "git_blob_sha1": "c6d3ff7b796e086634cb38f2d95eb421ccca4cec",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-REFRESH-BROWSER-FINAL.json",
+      "sha256": "3ed92307083cc2c8fb6355d9d57f79307d741dd38494e600c1ec6bea7c09ea38",
+      "git_blob_sha1": "38cd3fd02df6959461fd4ce10967798c4c7099d4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-REFRESH-FINAL.json",
+      "sha256": "6421962c1937a339c3be8ae2ceb3215507f4dc4711f5d2d11a48c4651c79d1f1",
+      "git_blob_sha1": "12fc41345d11a844b7657f388301018021110888",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-REFRESH-OLD-ERROR.txt",
+      "sha256": "978e2686003525e830290de6396602879204e863e23b22c322381aadf1129c4a",
+      "git_blob_sha1": "c5a2beb43ef86d067d9d1376d25d56d2a47f23ae",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-REFRESH-OLD.json",
+      "sha256": "fda537191998c8fe7cce42fe03ffb71426e902bdd90fa12e7c8214d8b6ecbfa9",
+      "git_blob_sha1": "fdebc22caa07e6358f9f0688ff6b1bc2af1735c1",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-SOURCE-CONTROLS-FINAL.json",
+      "sha256": "0ecba4d93e4f267d335b577c466bfbaebfdd63632ea47621059cbeb0606f19ba",
+      "git_blob_sha1": "9359ab754c913a92ac3d3836fcab4e7756a4098a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-SOURCE-FINAL.json",
+      "sha256": "2d73b51b386ce0f2418d4cb3bcae96dd4e1e6e1328f14386a2611cedcd817b14",
+      "git_blob_sha1": "5582c89f6c03e4e3af3f6ce20e8cc98cd9e736c8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-SOURCE-INITIAL.json",
+      "sha256": "f62e2acfce9defd52d3f0add150d14faed949fa90d214c0b341b8c5c2ad2de5a",
+      "git_blob_sha1": "d12f3ecc3269b30723b33a3ebfee672094d02f06",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-initial-previews/creator-handoff-desktop-review.png",
+      "sha256": "2f3847989ab1d6e4105f8788e220677b10cfbffe4cf4c489bd50942cb9615ee3",
+      "git_blob_sha1": "9de6acb06b70611fb80a46d0ffae8bf1016313c4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-initial-previews/creator-handoff-mobile-direct.png",
+      "sha256": "145b684d69c7ffee7bfa93877f87117e34bf490dde3c23ff6561d65f0d299c90",
+      "git_blob_sha1": "c82c91cc781485593329a5f738fe4ef3d5944eca",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N32-initial-previews/creator-handoff-mobile-max-320.png",
+      "sha256": "10ebd35188294507717bd2215ebcd73d18909d5254e3e59a1fea25da8c5b60e9",
+      "git_blob_sha1": "fc54d9810331a609f95f36b55743d9aacdba7f98",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-AFTER-STDOUT.json",
+      "sha256": "3378e060ce8598d3d8f4eecafe3753e6cfc205f5f4e9f72f136684c879d38ada",
+      "git_blob_sha1": "64f8045ac362ca9fbcc482ef5434bfff11a9fe8f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-BEFORE-STDOUT.json",
+      "sha256": "3ec599964e0cc3146877239f282ba87ea4aceae8cc80293290b8af214a68fc03",
+      "git_blob_sha1": "7ead524d1f4225b598ae60db1fb309936f6c7ca0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-INDEPENDENT-RESULTS.json",
+      "sha256": "ccd93ff44491ae2886af6c9e8eef6badf39de3903660423a8599bd03d6d1f60a",
+      "git_blob_sha1": "628330bd11661d0b9eb92688f2957e3e664a022e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-INDEPENDENT-REVIEW.md",
+      "sha256": "a9a8b325e25ee236eed5a1eea6e9c91de18f308da6588c0e664098e993ff1923",
+      "git_blob_sha1": "b63555503640464ac75dc360437af42a07831bd6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-N17-TESTS.txt",
+      "sha256": "d32aace4e02a77ec3a04e3b4cdec26cae3ceeee476b20805e1309dae97c5e469",
+      "git_blob_sha1": "5baca2827a381d7bf2f17a86d4a184015c000dc5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-after-run/RESULTS.json",
+      "sha256": "34f89fcaf0e953b811be206fbe370ff011b30a5a22e5bc7acfd0e403a2ce652d",
+      "git_blob_sha1": "7352589d430a61ce06fbe654aa18d6b14c76e5a5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-after-run/previews/beneficiary-study-1440.png",
+      "sha256": "01a4aa04b67204b1fde303ac9053cfe3da1bd8250d260c92e4249d9c958b01d4",
+      "git_blob_sha1": "62d5322a0c9887449b8e5283b97752e6fdf3fe47",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-after-run/previews/beneficiary-study-320.png",
+      "sha256": "bffda4f51128be17f55162e8319773d4b43579d24acf73c6b71cec7f3fe5e8f3",
+      "git_blob_sha1": "439131d2e00de2ff736b58a604dd1d2ad087a5ef",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-after-run/previews/community-study-1440.png",
+      "sha256": "b67ff2bd251759490ff40fb396a81c8f851f9d22018820e05b26903fdfde35a2",
+      "git_blob_sha1": "cdaae0aec5664b34d913c0e9c96582b5c43f449a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-after-run/previews/community-study-320.png",
+      "sha256": "7078827c5d77f93ecbc2ef311f1e7cb3ef7c77d133c8bda90225ed21e8803259",
+      "git_blob_sha1": "cc06cc427ed72f2a1b053ec730a6ab54c8c103ee",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-after-run/previews/creator-studio-1440.png",
+      "sha256": "e46a2bb2698cc6866721f97702d9cb4bf655d3900eff1ca52d06004d5552319f",
+      "git_blob_sha1": "695922565e01f397b5df34091ac6494bfe78c4f5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-after-run/previews/creator-studio-320.png",
+      "sha256": "81d2676c9336460594486b0531d23fd4aee9e209271e110935bdb0dac086095a",
+      "git_blob_sha1": "108d7c21f96a0077ad323f1dfd659f0690c6776e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-before-run/RESULTS.json",
+      "sha256": "140af724cc47b52ffa000100a481393e12d9ec55c5b01dc5fbfad23beeb42fa9",
+      "git_blob_sha1": "dec42ce61d8a1b29e6d1ecef9063db852ce80805",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-before-run/previews/beneficiary-study-1440.png",
+      "sha256": "a918cda91464cf2ecfe668bcc5b871280642911fe1843a94374cdcf10219b3e2",
+      "git_blob_sha1": "77547acf47e637fed75bdee84647d65f1fe84653",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-before-run/previews/community-study-1440.png",
+      "sha256": "c23501ab1cca1f0641c358f2dad110af85d34e6cb422cdb465f3aef017c0c034",
+      "git_blob_sha1": "b14bad18f582f6b6ff7b10f140dcd6626b93e9c5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N33-before-run/previews/creator-studio-1440.png",
+      "sha256": "63355f8cc026d1da26ed22d648d834082d6d1a705bef2c5723897f9e833717e6",
+      "git_blob_sha1": "f220f3dd6f0110812998b166cdc3d6589974a2be",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-BROWSER.json",
+      "sha256": "f994fd5d37c4a769dff812ffe54e9f1c6f2fabdd4a3a39d552fdf9f4085a0cc1",
+      "git_blob_sha1": "f62e9ae6450fe2d5ef242c9bdf6aae9e1a90c1e7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-CORRECTION-BROWSER.json",
+      "sha256": "263179e8d4985986bc2a35b86cac262331ac91c542db594374c403c4207e9441",
+      "git_blob_sha1": "f97aa5f0bd49fc734895832b11849544a67d56d8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-INDEPENDENT-RESULTS.json",
+      "sha256": "57df31606245447f8c7fb49465c18ff80a6418a0a74f245c150c5bc56670d9dc",
+      "git_blob_sha1": "d94886304a6fb0fb8bfebe5dcce2db3346e2a279",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-INDEPENDENT-REVIEW.md",
+      "sha256": "d8fed385e2c105d9cb3c7ea07d8954d9a3a3fe29ab3b4de4a8799c38e12cb931",
+      "git_blob_sha1": "ede0bddff34d2af034f16619150b29de998458cb",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-NODE.txt",
+      "sha256": "09c3e9e007200d10686c7785fce2d472d983709645ef5fbc3ed58bbc08d26ee4",
+      "git_blob_sha1": "c1d86eccec7aee68d36efba864f2e42782f58492",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-ROOT-ANCHOR-REPRO.mjs",
+      "sha256": "7fc5ca1f8267acd1775d29777803af9380e31eae427390456f65d76f340c4694",
+      "git_blob_sha1": "2ddfb08140472471a8513006941ee180758d0538",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-ROOT-CORRECTED.json",
+      "sha256": "409f08c2e0dfbd678c8c14918122ccf4ce8456e98726ee30f1e050032d2dc4cb",
+      "git_blob_sha1": "967f7328cdea873a8f453c5ae4673ddb3b857892",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-ROOT-ORIGINAL.json",
+      "sha256": "67c67227121df1e25ad9b0db5c57e6866c96171f9d463a0f1d78cadc6af2e8c4",
+      "git_blob_sha1": "5d870a32e89448e949f3af434288822170a00a6d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-correction-previews/rejected-first-anchor.png",
+      "sha256": "29fcc862ae451ebce3b758bc9919503423020cd33eb802e9ddd5641bf6d7301f",
+      "git_blob_sha1": "0332c1b1b12e70dd9df87903cad1281c8f073ffe",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-correction-previews/valid-first-source-restored.png",
+      "sha256": "ec53edd6c336e71168f61967f6e9e53f05cbb41e1383e687d466958c872fc3fd",
+      "git_blob_sha1": "9fe824867b655029e9a7dc3ddbda947c50f46914",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-original-flow-previews/desktop-review-and-private-fixture.png",
+      "sha256": "11de581faebb94c332da35503116bab4f8b043bd81061a6b2b040e9211714449",
+      "git_blob_sha1": "9d83549ca538b15724fc4075fa535f35caddb69a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-original-flow-previews/mobile-independent-appeal.png",
+      "sha256": "fc7115babaaa92d8a8715ccdb58d5ed51519182635267550c1b289b02c80e6d9",
+      "git_blob_sha1": "24cfb5dae6836f675dcd0b9b3a21bcbff1cdcc98",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-original-flow-previews/narrow-inactive-rights-retained.png",
+      "sha256": "9d1cd802bac5f24b65fb50a48e57788d5cd1c2609eeb240e3836c08fb69b5d5a",
+      "git_blob_sha1": "f60eb25346eeff231e096760f1dcbd0fa78b22b9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N34-original-flow-previews/narrow-provider-wait.png",
+      "sha256": "10a8d84792831bd016556b65bc0643a7ff1ca6cbfb03a6bd0d84862a9f1a2988",
+      "git_blob_sha1": "61ac96ed54b7a1a027217e462fca5f7e529e1e0f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-BROWSER-INITIAL.json",
+      "sha256": "cc94bee29d00da968f85d6a414ad4469bb6201fe9c07840da2611979e8ddb4b3",
+      "git_blob_sha1": "86eaeb4e98c6ad490d77e6626df22d7d3b43eb47",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-CORRECTED-MATRIX.json",
+      "sha256": "5b735cbf6cbed347e29bf010a91040926dcc69f02cad0c78af81a7d296788563",
+      "git_blob_sha1": "da075ff60ec314c669139f98473052af4d95f51c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-CORRECTION-BROWSER-FINAL.json",
+      "sha256": "defbbe5828aba3f954121a3f931d054dbf97c4794245b1c8472d9e95a4665134",
+      "git_blob_sha1": "4851f858014a0ddc8ddb4ea61bb49fe624bf4d72",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-CORRECTION-STDOUT.json",
+      "sha256": "77d5cce888da77f2a4dc905e38258e0a117b437e7a7d3865137c3176ebab4b97",
+      "git_blob_sha1": "2e5e3acab7f4427d66adccbd182c382420104b00",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-FINAL-RECEIPT.json",
+      "sha256": "df923014e171e2ef274470fda6bdb30fbce88df2043a74d224a28b70c9d0b11e",
+      "git_blob_sha1": "391f572cfafff3cf0bc941a50dc402cfe3f701ad",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-FULL-BROWSER-FINAL.json",
+      "sha256": "433e12823aaabbfd09b62476e263e08196bb198d773ef804498f84ecc3c52dec",
+      "git_blob_sha1": "365c7ff69845af240fdc463045725cbc2e81a6d4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-FULL-STDOUT.json",
+      "sha256": "cc94bee29d00da968f85d6a414ad4469bb6201fe9c07840da2611979e8ddb4b3",
+      "git_blob_sha1": "86eaeb4e98c6ad490d77e6626df22d7d3b43eb47",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-GEOMETRY-BASE-ERROR.txt",
+      "sha256": "2b9686c244fb6720eafaab525250faab8f389e3349be048be195f988dffe6545",
+      "git_blob_sha1": "9fe83811a862102a21c819ddcc96bf4b2f5f262b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-GEOMETRY-BASE.json",
+      "sha256": "cb2ebff1d2252ff61526d9d5bd2efaac923262874aaf045dbb9eb6c35c8b8e29",
+      "git_blob_sha1": "e708a2ea170a51497dcd74ee5d14b77160423efb",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-GEOMETRY-FINAL.json",
+      "sha256": "f6d2f0301dc1eb05a7a1652889e2051ec8df529b515de63505c5c257079fcf92",
+      "git_blob_sha1": "18b17649601bfd32781bd498a00400173681b702",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-GEOMETRY-FINDING.md",
+      "sha256": "1e4c0b1d51856c0031673c9ab02ed4a63d6fae8b30ce45124c647058f12046f8",
+      "git_blob_sha1": "c94e956798c0dba3572c6ab31edd0ca3c93cd361",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-GEOMETRY-INITIAL-ERROR.txt",
+      "sha256": "2b9686c244fb6720eafaab525250faab8f389e3349be048be195f988dffe6545",
+      "git_blob_sha1": "9fe83811a862102a21c819ddcc96bf4b2f5f262b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-GEOMETRY-INITIAL.json",
+      "sha256": "03f0397ed3e9cb4d7ac5d88911b00e90cb7f17decf9df1df03737d99e8cac1dd",
+      "git_blob_sha1": "b313abd7ab5870f64ef8cf150ab1b9c22cc396b7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-INDEPENDENT-FINAL-REVIEW.md",
+      "sha256": "8d8a734c6a735f8ba28e7d14010a350d9d8fd9a350340d4feb3f0d06da98dd5d",
+      "git_blob_sha1": "f4a1ad0723fa253c46b0e9aad1de78dc9b76be67",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-INDEPENDENT-MATH.json",
+      "sha256": "85e109ebf42ba0957e0a859a88361c4538b6a02428be6f98799ca29297bd7f32",
+      "git_blob_sha1": "2b92e7e270a635b9697d9c90d1fdb8babbf7fd20",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-INITIAL-FULL-BROWSER.json",
+      "sha256": "433e12823aaabbfd09b62476e263e08196bb198d773ef804498f84ecc3c52dec",
+      "git_blob_sha1": "365c7ff69845af240fdc463045725cbc2e81a6d4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-LAYOUT-COMPAT.json",
+      "sha256": "d8c852dda80aee602514035643439745ea89a27470b10d7a5823fe2b069c5c13",
+      "git_blob_sha1": "4990168d7c35d087669aaa853dcd90eae78292b5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-MATH-LAYOUT-INITIAL.md",
+      "sha256": "167736f00474b6628d7ce5a5911563ae1c2a155f962cc1e9540d982f090c8464",
+      "git_blob_sha1": "1b47f96bdb70ea64da6bf20d563cdd3f2cb7959b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-MATH-LAYOUT-RECEIPT.json",
+      "sha256": "9155552ddb0b2987f055f759fce20a6df07d45c3f0cec2ded3d060a668546ed5",
+      "git_blob_sha1": "efdda5d1e91a6f4244eb3e659d503275058fabd2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-NODE-FINAL.txt",
+      "sha256": "1b7d0fbbf07bb8483779be273578c220a170abeee26e68623532b117278a69c1",
+      "git_blob_sha1": "0393b216a2cba7768192e386269eb66ee5342585",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-NODE-INITIAL.txt",
+      "sha256": "e96e5d1aac240c2d9c137f626e45f117992f1a02cb73b8c5d329bdd86155c407",
+      "git_blob_sha1": "3f0eaf996f9c1134d072e259d150c206aee606b2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-SOURCE-CONTROL-FINAL.json",
+      "sha256": "235314ad90ccb8835bae668440feba5ace13303de29a927225f27e96f59d9660",
+      "git_blob_sha1": "afa727ecec67275c5c99a7544dd63899b6a9efde",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-SOURCE-CONTROL.json",
+      "sha256": "aedbf85384983348f83e95069e0f0e439ce19ba370f52d743c2ab7f5b4da7a7b",
+      "git_blob_sha1": "b44c2bc607f2276ed28005a6b53e2fe6ac8bdb49",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-SOURCE-FINAL.txt",
+      "sha256": "b47d819bf863aef02a6746e55b8758b22779ec60874ab9790d4486dbfd51cc92",
+      "git_blob_sha1": "7e5b8fe12cc3a841962cd664f145fe22f2175710",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-all-unavailable-320.png",
+      "sha256": "68b831498668c869676e8340885bd57c2b1d6d22114c211e19fb8eaf7d826507",
+      "git_blob_sha1": "965dbdb2a497daff82d728991666f31adb3c3a1c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-initial-previews/desktop-bands-and-macd.png",
+      "sha256": "fbdea85a9c5abaf802f494f89f4f6c7bd31c8c8535749fad184163ffb0863f5b",
+      "git_blob_sha1": "8bfcddd49c0487bccfe6aaa7c45a916ebac3eb22",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-initial-previews/mobile-macd.png",
+      "sha256": "a905094a07949d0c9c8b4621a4b19ddab4fcd419c30d2e9972d6e01ae93e10a9",
+      "git_blob_sha1": "6f289bdd1de6b2d821d63b1de2c7950820ef8152",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N35-initial-previews/narrow-warmup-status.png",
+      "sha256": "d64a245922145626de51a63bca5f3432929245a3cc36b288921f890ce47adf0f",
+      "git_blob_sha1": "14b1de792d4428f9ee1fc52fd1fe58a53eebb8d6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-BROWSER-RESULTS.json",
+      "sha256": "7cc07a155eec7a72be675c96dcd662266282b261f53752527ecb5356d5c7ea4c",
+      "git_blob_sha1": "9c1745d0588a738f6e4c3f07dbfb0aa990e5a836",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-BROWSER-STDOUT.json",
+      "sha256": "a0ce21d072c4f542580d31715457d2d846c191f69f53731f4ab26b609a88e8d3",
+      "git_blob_sha1": "7bf48f3884430aa6f20bb3e96c70271878cf6bf6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-DRAWINGS-REGRESSION.json",
+      "sha256": "201b54f4c2142a5b46a01e2decb84608247ff8fb6b900caf3031ef351f7924fc",
+      "git_blob_sha1": "019d52ab4c8cd8245afeaabc6e8b6eb8dc1f0e13",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-INDEPENDENT-RECEIPT.json",
+      "sha256": "3652d293e5388f730595f9ad7365efa513e0e7bb4df0d19e54a34c3caf1c84d1",
+      "git_blob_sha1": "700e7a9bc25028f2187497e26a30c3b6352b7a34",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-INDEPENDENT-RESULTS.json",
+      "sha256": "7e66d6203062d1d7b7cc869e17c20e82d8f5b0be29a8081bbb222f81985fc58d",
+      "git_blob_sha1": "744faf8cc8f6500435759d835b7021344870d90a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-INDEPENDENT-REVIEW.md",
+      "sha256": "5b43595eb44170446e816c4dbe102dcec40d8cef1a82f32775b0dbd89d64f471",
+      "git_blob_sha1": "699f7481e76e6df8baba444d7acb3ea2368e1ce6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-NODE.txt",
+      "sha256": "e434883caa5ecf0229f0f24a000e84e2d420c9bc99b1eeb26641d1b22171a77e",
+      "git_blob_sha1": "c20ae35fb731e2e95d22b8b6c4cff80eb59b5b1a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-SOURCE-CONTROL.json",
+      "sha256": "2a88545520a74d7ac7dc692e817d2a505089312c73fc77fa8ca9992bf9d194ee",
+      "git_blob_sha1": "b7ccd45d72ebc07fc33e9dd03b72ec702a518fe7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-SOURCE-FINAL.txt",
+      "sha256": "3746d5a624c33f6acfcaf2aa07010c345df6985a8a98d3a6682c3946d94fda15",
+      "git_blob_sha1": "9141cac3df0eb2f7918b768277c59b6e273c15ee",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-previews/desktop-copy.png",
+      "sha256": "af4c7ca41faacf1f478834dad71f7d56bcc0bc40180ae3584db29eb4c7e9b9d9",
+      "git_blob_sha1": "32188eb660445bb075dc03ddc9a19036939463f1",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-previews/mobile-copy.png",
+      "sha256": "74bdc01079c8a695e648c9bb753ce91c4a9a4738c582f5e9f2192d2f36463897",
+      "git_blob_sha1": "023b3934d43bb12ed2f3f70b0cda293647f63197",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N36-previews/narrow-copy.png",
+      "sha256": "9af0a1868cd6b22e184941c6f1c70b2fbccf4c3b4d84c6449c4bc25fbde3e229",
+      "git_blob_sha1": "ead53af15e22fe75b5c061946aa94119208b56f8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-BROWSER-INITIAL-STDOUT.json",
+      "sha256": "719a04596dd32821c98e97cb160b673f8502aaf1129e11f4f792f2653541cc48",
+      "git_blob_sha1": "e2f9dd4bcdf601a8876787ce152f031dfb39fe3b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-BROWSER-INITIAL.json",
+      "sha256": "c55816043f6dcab38118bdb1eb0f6680df86eb6eee0fe65008e70eb0f07f87e9",
+      "git_blob_sha1": "d5116fa077057f610a3b4066d0e7765f8558d46d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-DRAWINGS-INITIAL.json",
+      "sha256": "1bbdf1a57c972b7f73ad4156443f5ed8a1ae06fe7865f4bd2eae8d7b2bf6761a",
+      "git_blob_sha1": "cb0cdd2bb89d2dfc910764fc0c6a4c49e4e258a7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-FINAL-RECEIPT.json",
+      "sha256": "88fbecd62d2b66b729a934630181760990b3d5093f6492a9e60823096a5e9640",
+      "git_blob_sha1": "bc59f30fe19fa941eb422c1e4eecdd271d755813",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-FOCUS-BROWSER-FINAL.json",
+      "sha256": "73723e1adffab872fffdfc1d40dd52b70a11dcb0c860fae4470efc40d1a04cf9",
+      "git_blob_sha1": "3fbb794aae1632840f9ac3698151d3dae8efdcb5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-FOCUS-BROWSER-STDOUT.json",
+      "sha256": "317be88fd0abe6c6516deef6a3b81b48578350063a0e9179fb48d986eba19cee",
+      "git_blob_sha1": "e0fef90bee0cc8f36f6a51e29375549be1bfa9b5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-FOCUS-FINAL.json",
+      "sha256": "b2eb27285a8f39755975924a2dcb9459b7a7f36e97f5b3e583719a59df31b042",
+      "git_blob_sha1": "b49dff07c076aae2cd84852ba7d42fae9389303e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-FULL-BROWSER-FINAL.json",
+      "sha256": "c55816043f6dcab38118bdb1eb0f6680df86eb6eee0fe65008e70eb0f07f87e9",
+      "git_blob_sha1": "d5116fa077057f610a3b4066d0e7765f8558d46d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-FULL-BROWSER-STDOUT.json",
+      "sha256": "719a04596dd32821c98e97cb160b673f8502aaf1129e11f4f792f2653541cc48",
+      "git_blob_sha1": "e2f9dd4bcdf601a8876787ce152f031dfb39fe3b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-INDEPENDENT-FINAL-REVIEW.md",
+      "sha256": "c15a589897594d3e18fb72e015a023c84c8ec6cd07c4e6d09b11fbe247d899c3",
+      "git_blob_sha1": "4c7a8253f059a11347ceb0cce34fe3fc0f669bca",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-INDEPENDENT-INITIAL.json",
+      "sha256": "87e39130e065e705d6f4db81fb933a829a498895b6733ffe6a91a44342a61c67",
+      "git_blob_sha1": "be4c4ebf6252ff9f0b7f40608a775c6dfe467671",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-INITIAL-CHECKS-RECEIPT.json",
+      "sha256": "53dbaccede48925398a44dcb9b2873007ea0fea6a69325e2e5b0eeb3c20df058",
+      "git_blob_sha1": "d4e8054c201ebad47f5a4af47e359c1f52edaf97",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-INITIAL-FINDING.md",
+      "sha256": "bfa227147e57d9cf1cf28bd94394e328236c8ba3f22f550e19913ecb447adecf",
+      "git_blob_sha1": "f1bf149eeccdffd580f5d1b60ebf671233f83ca8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-LOCKED-SELECTION-OLD-ERROR.txt",
+      "sha256": "171bbc86c80cde93b5dd0a9db840349fec9ba256088dfe7743c605cdb2ba6c1b",
+      "git_blob_sha1": "a32298304be75b468556d7dab007aedcfe31a1df",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-LOCKED-SELECTION-OLD.json",
+      "sha256": "64cfb3f6dde707d05e4aed51d90fb227f2638ca16cc3aba6ed364a107d95b8dd",
+      "git_blob_sha1": "df7f0ed6f00f7766204aeed48c0e5644c96077ed",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-NODE-FINAL.txt",
+      "sha256": "cc3cdec12005b5cf982546ce20c7528a7ff094e087f4fdd4e83c87eb2159ce3a",
+      "git_blob_sha1": "8449b5e78828bb81749fb7d2a657b7db0f0374c2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-NODE-INITIAL.txt",
+      "sha256": "dbad63c7a5a32abf46c314fb7d741933dbd6614db0c4d401d4a4d4037a80cad4",
+      "git_blob_sha1": "059c9cb9b83edebc52353079950cf8f968ce1902",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-SOURCE-CONTROL-INITIAL.json",
+      "sha256": "6f749665a8a99ecaefab748176190877dccfa77d89a0df75fd18cfa17533e7f1",
+      "git_blob_sha1": "88a45a2287f2f2db858561abf557d56d60792a60",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-SOURCE-CONTROLS-FINAL.json",
+      "sha256": "5790b80160c081664b0c652ffceda8b0f35d693b49e5af0c8b123f3d8fbc45d9",
+      "git_blob_sha1": "67b798e58c1ce99820f6b3576293e766f5033a4e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-initial-previews/desktop-locks.png",
+      "sha256": "557280074016b3ad435e2696bb8a444ac881b5d2c871ba437fdbb43939dcbc74",
+      "git_blob_sha1": "97298a270f360391ec46d90dca57fe8786d7bbf8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-initial-previews/mobile-locks.png",
+      "sha256": "b60c88409d05bef1cd457319f5b21df7c4e8a1f4ed076831870501c5e4aa448c",
+      "git_blob_sha1": "b8a566e7493f0c246519f11e3157e0bfb9aee9e7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-initial-previews/narrow-locks.png",
+      "sha256": "01b05a346536f94758686e7d430eb356a063cf9978b300869987b204fb34fbd2",
+      "git_blob_sha1": "9700533efcc321fad742e88745b2196384e0ebee",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N37-locked-row-focus-320.png",
+      "sha256": "4aaa33c1976be03dd214a63cb9678d239199ea3ccd0e937d4b2ea23feb6a4d7d",
+      "git_blob_sha1": "fbed829e5055a37fdca634c6d7463869ab82c9a0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-APPEARANCE-INITIAL.json",
+      "sha256": "7548042a32ed57b41dad40a280dea3ac104f57973fa0386f758c303c177f20d2",
+      "git_blob_sha1": "a8d9c4899f6798670b366bdb5646cae432e8eead",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-ARCHIVE-INITIAL.json",
+      "sha256": "df5f639bdc0ebae7807dee625a46266149584d797b2421de24eea71fe23587e4",
+      "git_blob_sha1": "6dc5134f4426d3fbd4afbc521242f832aecf5557",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-BROWSER-FINAL.json",
+      "sha256": "51c0be71f23b057705f19cd939a8ab22385a1116a59f573ecd61fe9935261d13",
+      "git_blob_sha1": "b77fa5b851b42c1d774f0a276fa3a9c75427f923",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-BROWSER-INITIAL.json",
+      "sha256": "750a54db8a9d29990c16f73809067f94b643348591954088a2e4c568cbdb4f87",
+      "git_blob_sha1": "30eb78bcd4ca4a8961dd336dccba8b7c36b7c56f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-FINAL-RECEIPT.json",
+      "sha256": "83167afd5faf67078e4bdca2b9c40b19a739d910c8876c4ccb3478a8ab629fc8",
+      "git_blob_sha1": "d6b47e67a69ec083099ded46a6c145c803b92b71",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-INDEPENDENT-FINAL-REVIEW.md",
+      "sha256": "693d2336cdad201d6889c625f8183b78ac82940e5f61a77f8b261e4e2e8ddc62",
+      "git_blob_sha1": "6a22c41b46c62d6b0a6c1a2e24a09d3ae90cd015",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-INDEPENDENT-INITIAL.json",
+      "sha256": "1d6cee95a49f003f57703c59e2f4e5d7664f6f9c60e854db994f11551556cd89",
+      "git_blob_sha1": "c8cadba0b51479e61a316bb4e5c0bd3822f1aeb9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-INITIAL-FINDING.md",
+      "sha256": "29ce4c26a633c0e47d27a5aa3edece4b93a9a1f54cfcf4592955f3fdd64e4993",
+      "git_blob_sha1": "39e0a82e27a358f9c1ea9da46e0521ad728be19d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-INITIAL-RECEIPT.json",
+      "sha256": "84fe6d4cbb07b511cab77e8ebf647aa936a19539ae469cc85d39d56ee5e6e413",
+      "git_blob_sha1": "4c2ecb9571ddb674b58e65460445282a01bfbb89",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-LAYERED-SOURCE-FINAL.json",
+      "sha256": "035c397f0c41838ee30be41e8ce58b343417cd12e9a1c41d3e504f50777b1085",
+      "git_blob_sha1": "2c1e6b445da2dd21bf5b245bbc4ec410d5dfc809",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-LAYERED-SOURCE-INITIAL.json",
+      "sha256": "3c27cdb42ed2d50e650a3fee8ceebd41016c7ff460a6c2769aaae35b521173fe",
+      "git_blob_sha1": "cf71a2b1ae1b657b153b12f007d340bc04a7963a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-NODE-FINAL.txt",
+      "sha256": "8a4d61591140171826539624a3a61a10f36f7206c9bb4530579e1cab00373835",
+      "git_blob_sha1": "8de4511212de021b8c58d33787550b49b360b435",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-NODE-INITIAL.txt",
+      "sha256": "5308490acb7c94405a12a5673f0d07451aca7ae282f99ce7442c9de2d5a9e439",
+      "git_blob_sha1": "819aab113a8b35ab3f7e1c55f3019e12c5685130",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-PROJECTION-CORRECTED.png",
+      "sha256": "986869ad77046839d4da3a91ab737668f38fa031a75cffff28266e9567dff56d",
+      "git_blob_sha1": "c0326ffd3c2bf8616c6d60c21e44a0caa4abac51",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-PROJECTION-INITIAL.png",
+      "sha256": "02ba40829c5a7ca62c05aa36a511c2eea3dfcff0c487f50a688e7c4f76470dce",
+      "git_blob_sha1": "8fa19c6e8e8b5e309cad939afea19bf69fb1faf7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-PROJECTION-LABEL-OLD-ERROR.txt",
+      "sha256": "4fabf2d42c41deaa964627f36028f3ce29a6710f3a3e53dc725c084b73157c4d",
+      "git_blob_sha1": "023c97d9165b11b722cd59a48aa472cfc7faafe6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-PROJECTION-LABEL-OLD.json",
+      "sha256": "6a9ea4ef9fcae67c6bead48108a8f1e9758d04e558a0f93ad851f4b065871f2a",
+      "git_blob_sha1": "a2aa9f74800454fe8017175dbb101389f1c45aca",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-SOURCE-FINAL.json",
+      "sha256": "2d5a91bf3e2add42a1b67126ba5b289b80dbb779def9a68d5b1d9bcc02a3b074",
+      "git_blob_sha1": "940cfac812d96d3977aa36f075c6e152ca9c0bf0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-SOURCE-INITIAL.json",
+      "sha256": "56cf6e7790c997319bc83555fba942e65186d18d4e00ed50f493fdbdd644026b",
+      "git_blob_sha1": "1dc5f70675ca5f48f89a079b8e1610a813cb6141",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-initial-previews/watchlist-desktop-empty.png",
+      "sha256": "a3dc45324d604536d71dcf90397f12728ace9adede1e7a195b7c98aae0f9370c",
+      "git_blob_sha1": "b483125c2b3495a454a29131c78cb83dca4b4d25",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-initial-previews/watchlist-mobile-320.png",
+      "sha256": "beadb23538df0b45a677e2823230fd4a98cbca99e453aa17d285604f0d394261",
+      "git_blob_sha1": "95c08142bf1af945355c268b7fd8760761f360e5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-initial-previews/watchlist-mobile-pending-390.png",
+      "sha256": "92f71ab55a9a3f319e41819f66493d88b6be5415f18bdd8e42c0cd488257f612",
+      "git_blob_sha1": "f45f79cb47e7c024519dbc1864d292dea6ffca9b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N38-initial-previews/watchlist-unavailable-max-identity-320.png",
+      "sha256": "02ba40829c5a7ca62c05aa36a511c2eea3dfcff0c487f50a688e7c4f76470dce",
+      "git_blob_sha1": "8fa19c6e8e8b5e309cad939afea19bf69fb1faf7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-ACTIVE-SNAPSHOT-FINAL-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-ACTIVE-SNAPSHOT-FINAL.json",
+      "sha256": "0aa4f491c9834d7d3558dcd58aafd1a6d7c06c601f2becbd57ddcd4e0c29ea41",
+      "git_blob_sha1": "b23089a352268cf31b4636af8501fcc4ed847cc0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-ACTIVE-SNAPSHOT-OLD-ERROR.txt",
+      "sha256": "62b86bb363ac21953d6da8ab9f1495d5c9cea8f03109fc059085a93ca2cbfec4",
+      "git_blob_sha1": "b4b4dae7e5421399d6d0ddac3ab425c140451679",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-ACTIVE-SNAPSHOT-OLD.json",
+      "sha256": "17cb7f502ba5062f1c9d612e2efcbfe1f0bb5a70791490541f65ab97689504e9",
+      "git_blob_sha1": "024ad2c9cdb8cfa0e539dad226fc2205344ff458",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-BROWSER-FINAL.json",
+      "sha256": "496b549df98771bb4fb07c74b9776ea9172f111f73e345a0fef6661d6a12e115",
+      "git_blob_sha1": "f764cbb7dc972020f0aa8ef89985542f81a0acdd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-BROWSER-INITIAL.json",
+      "sha256": "496b549df98771bb4fb07c74b9776ea9172f111f73e345a0fef6661d6a12e115",
+      "git_blob_sha1": "f764cbb7dc972020f0aa8ef89985542f81a0acdd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-CORRECTION-BROWSER.json",
+      "sha256": "317be88fd0abe6c6516deef6a3b81b48578350063a0e9179fb48d986eba19cee",
+      "git_blob_sha1": "e0fef90bee0cc8f36f6a51e29375549be1bfa9b5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-DRAWINGS-INITIAL.json",
+      "sha256": "025e6b3cbcb840c7e0fed2e98665003781d7a1a390d39414e1738732b2b66951",
+      "git_blob_sha1": "25aadd54e50a33cc8d723b34d6d2f68103545cf1",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-FINAL-REVIEW.md",
+      "sha256": "112ae9b84b0b29c821f2a3df6a44c1d82258247303484f4e0cbdeaed78345ecb",
+      "git_blob_sha1": "5e5eefcdf54cf61e394993dcbf5ae21f3814979e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-INDEPENDENT-RESULT.json",
+      "sha256": "4770ff91b2d00c3b5b9e0fa0840aba7598fc8c71dd889dc4e0790b575d6f4b52",
+      "git_blob_sha1": "3593d9f3434d1004d5c7fef49fe7046b9514fe9b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-INITIAL-FINDING.md",
+      "sha256": "ed284c63e99c5732221438b10afd6acd013dcc4ae0c6699619a5cc217cccf50d",
+      "git_blob_sha1": "a7ecf65b5dd4d1f386e59e2ac31b37b2613e4435",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-NODE-FINAL.txt",
+      "sha256": "8834e64dfbf4177da3377e4b2fa853f430ca658b38d8a93d0c6d6e3c2e20e0df",
+      "git_blob_sha1": "747445b6ddf85d903f7843c10223af28a76d85fd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-NODE-INITIAL.txt",
+      "sha256": "bdcec69b7eb87f9c314b3b5eb69707967ae4034bf8a24640bcaeb18d4a84cb44",
+      "git_blob_sha1": "09189fce4bd3bc18a95d6c2a77f2de9e5c81b0c3",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-REFRESH-INDEPENDENT-RESULT.json",
+      "sha256": "f605acfbb52c3c921be06a98037b15142658ac3ea664b6c1057a902dcd288288",
+      "git_blob_sha1": "6211ef8271c41f595802735f033bda41b1271b8d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-REVIEW-HASHES.json",
+      "sha256": "f9e993eadaf920bb1dd9f5c55921d7c4d044e125f2f7d42d825f8ab53732448d",
+      "git_blob_sha1": "e6d52c2f9cef7a9cd7543c72151c2548a4c1f123",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N39-SOURCE-INDEPENDENT-RESULT.json",
+      "sha256": "2c95a0ca8543e1007a71c07563b7099183fc2056ae82613152733b443b9913ae",
+      "git_blob_sha1": "e330010f693c26d7a08af170d8511bb60c132f81",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-APPEARANCE-BROWSER.json",
+      "sha256": "7548042a32ed57b41dad40a280dea3ac104f57973fa0386f758c303c177f20d2",
+      "git_blob_sha1": "a8d9c4899f6798670b366bdb5646cae432e8eead",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-COST-BROWSER.json",
+      "sha256": "69e0763994425aca9623257cb859d942600bab91565b1f17f72c0783c1fc5316",
+      "git_blob_sha1": "d5b7327b54cfd19f9b4583a6474c61680bab0f3d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-DETAILS-BROWSER.json",
+      "sha256": "d8a6a6918ef706c3900856fe898cc7db32c795e267061fd1b30710b3e80db96d",
+      "git_blob_sha1": "093763d83609ac3cebc9e2834b95d37f67fa0e0b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-EVIDENCE.json",
+      "sha256": "f7e25ebaf5772bbb570fb6b5e257f14f42971544015fbb77ce3b62b4eb22cfcd",
+      "git_blob_sha1": "814d4dcf48db44bfb24e9e916eebe9773fea42c7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-INDEPENDENT.json",
+      "sha256": "3c497603f551f3143faec2cbe43384f9ab9f80fe4a5fd8cb67af0b1efeb5d54f",
+      "git_blob_sha1": "7346414224b5de0b3ea21599efeac4aed5bc2633",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-N27-SOURCE.json",
+      "sha256": "c3ec3a2fceced82e6e1ded0363831040b11563b2b7e2a439528b5fb136356c65",
+      "git_blob_sha1": "80ab8227053395ae725f82814ad1db40cb9b7795",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-NODE.txt",
+      "sha256": "28c0dd56287d95de89bf86da7ca286ddcc5799735162f6710122a64ec0949654",
+      "git_blob_sha1": "0aa131485d5a028bad29a3982fb6596f5b72c12a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-REVIEW-HASHES.json",
+      "sha256": "db113216d99869f6e7c063cfcfff1fcf400e6ee091e19c75c2159b5651b98242",
+      "git_blob_sha1": "b969ed1ae93353aea8f03c7bfcaf90d24e069ea3",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-REVIEW.md",
+      "sha256": "346f09b29540f668ec2780dfd9f2aea26b161bd40c7f396ae5dfb4dba8dbc4a4",
+      "git_blob_sha1": "6aa53f66dc8faf79122c42eedac6d5ebe937eed3",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-SOURCE.json",
+      "sha256": "cda4020c3158bb75092529c080be0fd18df6b47853b8773600114667fafdb780",
+      "git_blob_sha1": "c6b3a5bd43dea9795fc5ba67540cf201134542cf",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N40-WATCHLIST-BROWSER.json",
+      "sha256": "750a54db8a9d29990c16f73809067f94b643348591954088a2e4c568cbdb4f87",
+      "git_blob_sha1": "30eb78bcd4ca4a8961dd336dccba8b7c36b7c56f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N41-BROWSER.json",
+      "sha256": "dd014b72c202ed668d549e0604618c4fd72a06d94f9ef33d0031195a026f2967",
+      "git_blob_sha1": "eac54bfeb9125b48ea5a6246bc0e2edfa530cfb5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N41-DRAFT-REGRESSION.json",
+      "sha256": "5912e33c075acb220eb889e6c2d03ffce09d080feba50b5c70599577f721d26c",
+      "git_blob_sha1": "67f033850becb39ea817bfa805e4b0770d92c685",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N41-EVIDENCE.json",
+      "sha256": "8896baeaef3270553bfc7a0b7e8cc396ba903116618cc953b93567949a06bec0",
+      "git_blob_sha1": "f95b51bbcf6ab89b54afc99ae3b029aef5298db2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N41-IMPORT-REGRESSION.json",
+      "sha256": "2431986d71e5f9c05df698bf3cdbd9b177b68394af0fed12c99280a8a91041cc",
+      "git_blob_sha1": "308d9b3a2d3a34a4a8a711277c4d28fd6c1ad7f7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N41-INDEPENDENT.json",
+      "sha256": "fda45074ed0ccf61f5601181478a468cfd8d6752f9d8fb7faa7684d8cffa5535",
+      "git_blob_sha1": "430a4b3cfa139ed176559b277f73d3272c211218",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N41-NODE.txt",
+      "sha256": "8a6d5adbeca27cfd188648a4f45b424dbad7d1b30a2306c663d56a70281ccb8d",
+      "git_blob_sha1": "07c95ccd91ec25e2963302e929a8d19c0b4559cd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N41-REGRESSION-RUNNERS.json",
+      "sha256": "27e6913f240148f16c805167421d46e20e03c089bbe6d93e9bb43ad8c68a6183",
+      "git_blob_sha1": "e1cf4c2c902c23dc9ca74ce7ffb223645684b20d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N41-REVIEW-HASHES.json",
+      "sha256": "f2babaf79d7743640cdd188332887467dc6517b2adaa930abaac91f258bf23a5",
+      "git_blob_sha1": "e5b43f719bdd8641c5cd27aa2a0ea3f88f00ef2f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N41-REVIEW.md",
+      "sha256": "63a5d4f51b157b3c503bf93f972204fb59a1989c2952e3e7320fcddb7ccf6264",
+      "git_blob_sha1": "c7b35f345f2830ffcf34d5a8fa565292a01a35b4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N41-STUDIO-REGRESSION.json",
+      "sha256": "00456361884888c8c585365ec877a493174c090fe1c20c8c6cacfcac273a7c45",
+      "git_blob_sha1": "277687b622fb9c266283c3aece0ec27a469b8744",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N42-AUDIT.json",
+      "sha256": "e11531e11c31535b72651c09ff73eeaefbc513d2165f713f9773ca761549c0d2",
+      "git_blob_sha1": "330ecc9f452b30af9d36d5a3980509fecb730286",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N42-INDEPENDENT.json",
+      "sha256": "a13e8e1819ff429a60557f765e6fc998639526b352167120f9fb9671c02e263b",
+      "git_blob_sha1": "ffc0f5bc8234e966fc3f48332178b4028ab7e070",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N42-NODE.txt",
+      "sha256": "3ce9ea0331de8bdc24bc8343cb9bad919a22eaac13b76defe63121542512c714",
+      "git_blob_sha1": "121e4daf51eb04957a008f1cb2960bd5c3d96e69",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N42-REVIEW-HASHES.json",
+      "sha256": "efc9b099fab2d83e54b0a3d16ccd58c9903eed9c5142dfdf43bb75eb587cbb18",
+      "git_blob_sha1": "0144ec8f655beae95fd71e54e6492c482529a84d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N42-REVIEW.md",
+      "sha256": "2d0fd419cb2dedd03f85006b745aa481ab76cbb9b2c4dbed073e8f87c4304aa4",
+      "git_blob_sha1": "c4714bef0614b8d62850452637a8b7c182279d11",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/REVIEW-READINESS.md",
+      "sha256": "b9b6e7f0ad8a4069a13b421dda27d719b910d228f74f616809d69ae7a75955c2",
+      "git_blob_sha1": "d8ec993f00ac39953ba840ab628517a342e50a0a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n01-independent.mjs",
+      "sha256": "a48b77c43a8e70628bdfc3981e06b8e9dfd14bdbe547c3c030560f8da87ec0a5",
+      "git_blob_sha1": "4d0a7977339e0957f0341b8750e32abe9ceed089",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n01-publication-independent.mjs",
+      "sha256": "92576cd756aa3420079eaada2324b584581a270e1a2064ec73cfbe1fa5454fa6",
+      "git_blob_sha1": "3d89699147257952e4e59f491f3d2e5b6be85807",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n02-independent.mjs",
+      "sha256": "5c475dc2f926d5ec3bd675b08a550443c795067d08fdec018a90fe3c1015a25c",
+      "git_blob_sha1": "a7bbc017d5e2d5a00028e531d2854db71c8761ef",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n04-independent.mjs",
+      "sha256": "4096f1bc8e4a3affd5077de92d858c4df707b6ebaf469dd3a2cfd44a917630fc",
+      "git_blob_sha1": "c308bb04bf80a4aa58976acec90bb88425aad360",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n05-independent.mjs",
+      "sha256": "9806002cc3fdb54ce90362b199833754a369e016304fb4a5a79ba351f0529d09",
+      "git_blob_sha1": "daa03a694c44304891f6757689f532ba44d92688",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n06-independent.mjs",
+      "sha256": "b764794452767ddab37b75cbd208fdb467107ef885d72f1994421d0708eeeab5",
+      "git_blob_sha1": "39680d175a0209e9ae70e2445f6a401ca900283b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n07-independent.mjs",
+      "sha256": "2e271387c19ba63bd87b28428840afa38110fea5fbad2f68e4ced83b3d578b6d",
+      "git_blob_sha1": "af02022c5076a0da1962338835b4e66e17fdab95",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n08-independent.mjs",
+      "sha256": "16aeaabcf98aa1422846fb0c4e7e676e95fb3ee56d7cdc05ed3c509368785961",
+      "git_blob_sha1": "3b5dcaef50f654019c4e930ed996c6e5d972c0d6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n09-independent.mjs",
+      "sha256": "164c8f1b958909d586a44e08fe2f9c5fd0d1f256c602371400929dd29bcee6ba",
+      "git_blob_sha1": "8757563b0ed2f4b062a8c655d7a7b1e7e6c38d6c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n10-independent.mjs",
+      "sha256": "073c63c583767c9fcb4c13fddbe4711fb3563ace631a0431598e6d4a5efa9248",
+      "git_blob_sha1": "cfcfec3c4ee7ffa7d20d6a70b4a1f6f2a1aaf5b5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n10-route-repro.mjs",
+      "sha256": "c11832438ac5ff7c45fa5833d89e42c4697629e5206be9ecc0d440cc186c005d",
+      "git_blob_sha1": "6e9d021fa9c3e5a0ebe2a4018cf5b14dec59b5cd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n11-independent.mjs",
+      "sha256": "196be1c5bddd323ace2604acab422de6bd853f07dd7ceb5964fb1f98363d69be",
+      "git_blob_sha1": "bc41d2cd4a9c3fa8f410ce66bed4b2f29dccd821",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n11-reset-repro.mjs",
+      "sha256": "80076a50ddc39727293cf85421e209e5a9c5224302f0e89b7b504142d22c18cf",
+      "git_blob_sha1": "8d860b5862ad85b338780f9f6b0c773cc646364c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n12-independent.mjs",
+      "sha256": "d73d72111dd268a62f92bffbf812e85765b29ac1021b897b77f6764d1432add8",
+      "git_blob_sha1": "ad68fa49ab785559ac7beb1a36c3ceb07afba1ae",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n12-review-context-repro.mjs",
+      "sha256": "e6c14d00bae36a544ec5e676aa30d68bfadd55d727b6e129cafab280066d3581",
+      "git_blob_sha1": "510de243bd76a5c9960127de561b6aa1bcbdae7a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n13-import-race-repro.mjs",
+      "sha256": "9a4e6c3000a60e93885fb0d64198eadcc717991696646adcd049f9d560dad30a",
+      "git_blob_sha1": "de817e5a27e1534990581ad89c6b3e2ae47b314d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n13-independent.mjs",
+      "sha256": "acc26d7008b9525aa0fd1a78ee6592bc79d0680f9f528034717f958a2abdb916",
+      "git_blob_sha1": "c8ff99dacd071db235b203e654440246beb33e4d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n13-price-repro.mjs",
+      "sha256": "c34e0af2adcda87c77ce0414b4c747365ec6d8c2bd767cd42ccd3b9d7b546572",
+      "git_blob_sha1": "2a1e10b5946c20a6d8a2556d7828cba15fbb65cc",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n13-startup-repro.mjs",
+      "sha256": "04173cdc1f8b83da7f50afccbce55fa0150fceff43ada91202585128d8af0221",
+      "git_blob_sha1": "12a796c0685184d0a1bc448c6199066bc1a2f0b0",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n14-independent.mjs",
+      "sha256": "79dec20a75bfdc9f70493a4cec2a7bcb7f4e530f5bffb4d7a8916934bd3b8399",
+      "git_blob_sha1": "6d5f2c63e6ebf5bf911a18d2e8952771d9fa3839",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n15-actor-closure.mjs",
+      "sha256": "048c8aec2469d8cb511afdf4ba922a3a1e80e80736c44c09c588e4e2f37153c2",
+      "git_blob_sha1": "de3db075231c107f59c30c6b4b45a21d4ab425f2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n15-actor-repro.mjs",
+      "sha256": "251905ba70c9613b857688210e41460002485188d2829ebdd54284e5094b14e0",
+      "git_blob_sha1": "63df93a40154005ca971c3a3e045c35dbe125754",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n15-independent.mjs",
+      "sha256": "351edf0551f24a5bbfdbb8e3299db183c691129dbd3f3268ac13d59f61355bd2",
+      "git_blob_sha1": "6908133f834d548f78bcf50a0123fc8e301797f7",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n16-independent.mjs",
+      "sha256": "6bc0334e83b27ca2849a72e20d497c3171315048669ea9ee93801b725ecbca04",
+      "git_blob_sha1": "d3f10555302345e40011aa88df73d987c0d15afb",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n17-independent.mjs",
+      "sha256": "190dacb611b114a20c045671e85313c7b089580ef5f33ebc98be1a21071491a9",
+      "git_blob_sha1": "71737ce101e888bb72d07bfd5697aaaf738eec6a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n18-independent.mjs",
+      "sha256": "868284524453cc42a85e91ef408422ff7eceb107baba04c2bce7d21a93327c49",
+      "git_blob_sha1": "ca89cdb380fe4166179ab547bc79770216f38aeb",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n18-reflow-independent.mjs",
+      "sha256": "4e81bc0551f6ae922ac68bb723953a2d17d56ee901955299ee1de351c87f09dc",
+      "git_blob_sha1": "7c6248e05463ac3d04ef243d0a63081a331b357b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n18-unbroken-repro.mjs",
+      "sha256": "ba0df0af4909a7cc3f8df9eb5a74ef189be257d0b4df1760b8128f08f6a893bf",
+      "git_blob_sha1": "95411149634f9b90f05c34bdce44f16020bc0803",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n19-actor-repro.mjs",
+      "sha256": "02bda904d0204409673d8dbf7487db9df18a4ecc7496d87480edd443053fab4b",
+      "git_blob_sha1": "aaa2360905b65e32f0a75beb2f1b076334e56d95",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n19-independent.mjs",
+      "sha256": "3396378051870c3620e1f994479bfac66fa83523bebd0c48dfb88be8616298e4",
+      "git_blob_sha1": "ccea9ec4a79f7031bc3d37efe762038be5841eb4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n19-private-clock-repro.mjs",
+      "sha256": "e30fc624f6e453776b2f70c4d37f252f83798f5319b24a0b20cdcbebffaf1612",
+      "git_blob_sha1": "93780356ef4892c5baf2a33e2238c4666e7462c5",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n19-seed-legacy.mjs",
+      "sha256": "557765304383fbb39bea26ae21b6b5ede44dd47d3d40e771672923ef5c605394",
+      "git_blob_sha1": "9eeaedd3e012220001d636ca9de059c7fc4842c2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n20-actor-repro.mjs",
+      "sha256": "03f70d196618a7ae12a1f852ca19e105556585ccf855b8507bab9b1c5e103b35",
+      "git_blob_sha1": "1c29b2800ee6cfc3425939f3888de7049d911d7f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n20-closure.mjs",
+      "sha256": "25df7a8ce9ed72db5d0de9b50106ed11e27e65fcfad37b4301723ff4921ec004",
+      "git_blob_sha1": "d3e853dbb4410dd458dcb8ef9e0336079511b75f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n20-independent.mjs",
+      "sha256": "a7b19e56afa45c84d306ba05fa4edcd1097f77bc256222eecbce78fe57123bce",
+      "git_blob_sha1": "17c61debc510172e795b46bb69943f46dbf98f68",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n20-stale-repro.mjs",
+      "sha256": "3c2dd0bcd49f1015a8422334b9a760ce70353cd9bfd4bf3b14a29942f9f8baeb",
+      "git_blob_sha1": "1037bc1fb14680e246fcca0bd044b1ebdf148973",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n21-alignment-repro.mjs",
+      "sha256": "3fabb9943c4cc59e9bf0acd0ed69aa79c2f952abb942f356fbbe63a933c5652c",
+      "git_blob_sha1": "012599c56eba1830efc79b546aa2c0edb4072a46",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n21-independent.mjs",
+      "sha256": "97aa29134bbb0713efb6b279be7010e37be60d548972fe5404a025901d50f1a0",
+      "git_blob_sha1": "8a84a2ce0edba26cd3f7561e7a1adfd594bb4fb2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n21-legacy-size-repro.mjs",
+      "sha256": "415b39485ec5e1a572b61a9a0272dffad80b52a705cbc482ae588818cc027049",
+      "git_blob_sha1": "5c5706158f2752f2314e611d2570f2c5edfb49e1",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n21-math-independent.mjs",
+      "sha256": "177e532350639e9565c2a02c16ea39415900e7c7715fddbdc7ce9486683af79d",
+      "git_blob_sha1": "5f33a28b5b5e1188759c90407cf26800b951640a",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n22-format-repro.mjs",
+      "sha256": "2855a99722d294f6850dcfff57a5aad377d8c391afbf9fc82fb2374e065431db",
+      "git_blob_sha1": "a8b7f3ea9bf0b6720b0e1328f695f842d413b288",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n22-independent.mjs",
+      "sha256": "6f00558f5aa9006bfe7e7d92dbabdae9fbfca57acdfc078543eac0ae5fcd5696",
+      "git_blob_sha1": "f945da08e789034ff192708956d17868e6bab332",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n23-independent.mjs",
+      "sha256": "3a62e492f7ae6bf88f86157c6b09520afe30c125a035b0ac4252f9838ec0f7c1",
+      "git_blob_sha1": "6ca8481d06cd8863120b44969c9a4d33e76b5774",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n24-independent.mjs",
+      "sha256": "eae5a4d7d91fa0db2ca103d6b89d7df1c6929e4c1f0ba1866e0c7e4a5e4940d1",
+      "git_blob_sha1": "90d167a879151a6632c869f3ff06aa9992d14bb1",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n24-slot-binding-repro.mjs",
+      "sha256": "a9de7c91113b9fc900c7f04e0c5c6e8c10444d32c67afe6b3b6e2ba5a3a0fd78",
+      "git_blob_sha1": "2eb845758005c3cc6dd2c3c06de9161e4bd08eaf",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n24-url-save-repro.mjs",
+      "sha256": "de83463d4114f1c0266d334c3fa3d332aec7276903d6c972fe073192daf3b522",
+      "git_blob_sha1": "f4934022582cb6c99031aab8986dce5a7fb36c3d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n25-bindings-repro.py",
+      "sha256": "9b0ee2f7277f931739af2d207471a36f60533ededc3f245a7aca185431feb5b5",
+      "git_blob_sha1": "c4e4d889c5816f2cc86654bea5599a4c5c6ef34c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n25-independent.py",
+      "sha256": "2295277f3ea62ee4c8c3c18bd7977eab7d087b851d6349df28acb2584ab2f1ea",
+      "git_blob_sha1": "ff60e87d3c77a761dd94f0374cb75e27ea742295",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n26-independent.mjs",
+      "sha256": "84f981ab3a60333cefcc059bdbb2bb19542b26e2c96248679be7e7f0ae7664f6",
+      "git_blob_sha1": "f7f16d8ba8015ba2c5b54a2181280b42935e9618",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n27-current-binding-repro.mjs",
+      "sha256": "6ff4f6d41f8722d99cd8ce5c1eb447cdaf7c5171c7bdc731af960c049eaac3a9",
+      "git_blob_sha1": "9f2af26d2ea744b1909d460a9f5e7d77e191d4bd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n27-independent.mjs",
+      "sha256": "7429c76985dea6f19acd9069b734520ac0f2cde1fcfe2cb879c4be79bdcf0352",
+      "git_blob_sha1": "00f2b7a8e5dce34381979700a9e85c80c8cd55d8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n27-temporal-independent.mjs",
+      "sha256": "bc8713151dda49af00fb19c12cdfcefaeb75dfe57e6cc9c76873979e8706cff8",
+      "git_blob_sha1": "89170bdf3625b32ca154bbb5df99759cb7a6836d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n28-export-independent.mjs",
+      "sha256": "2894cc76817c878259563ea729f21f68cc63abb922bac7a4dd477ec6497eeb9e",
+      "git_blob_sha1": "6c2c40f7b7038fc0e55ac40a9760bb137fa59188",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n28-independent.mjs",
+      "sha256": "90268506aaa11b37367210ce15e8f05e584c41877e319d24d10c77c1f4af4cee",
+      "git_blob_sha1": "cd77cc27826501621c2ad5a94742197655e7f543",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n29-assembly-independent.mjs",
+      "sha256": "35bd36b6fcc2a4f8d80f018737da6f95bc516086266efea0f9b2653a9a05d19b",
+      "git_blob_sha1": "aaaf223f37b987c0af77a6d7c6a1d1492b28287c",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n29-independent.mjs",
+      "sha256": "237cea6fc8d5ff38198b9b61d10ba0bf84f3d1fbe15e3eae359c3fa6b41676c2",
+      "git_blob_sha1": "c885966a6ae44f90db75680163589336b830cc7d",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n29-library-independent.mjs",
+      "sha256": "b15eb3a0cdde547543b189f5b594d9f34a4d7463e9f175a85ea1c9bf2c7c60ee",
+      "git_blob_sha1": "61567295b0ca71e61219cca76878fe752abca546",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n29-library-receipts.py",
+      "sha256": "6c3f5791ba9cebc7459608a1080000e5801d06e487f483e9e67985346ae34c50",
+      "git_blob_sha1": "e4d18b5dd9b4464c66323678540742e36992ddef",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n29-studio-independent.mjs",
+      "sha256": "23ddc471a9291dffa8a02782ecf42c213ca518fbf0894723d8beb88d58eb056e",
+      "git_blob_sha1": "951160a5cf4143b3043835737f0b8c5026c4e12f",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n29-studio-receipts.py",
+      "sha256": "0cb9200ef63688a7cffdd83a7de46ddee91802d8a0c88f763ea3767971f2afc5",
+      "git_blob_sha1": "4383a51a1cd835aa07cd435ba012a0f92bae34a2",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n29-watchlist-independent.mjs",
+      "sha256": "a9f4f67cda49358440941d1bcf8198bbe00179666b30103489142fd4791f3e65",
+      "git_blob_sha1": "cc34c35f868aa8e450823c098d432b9413cc370e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n30-independent.mjs",
+      "sha256": "01686d6594f28391776e880d7b36ecea36d45601605f9c741764e16de37b8861",
+      "git_blob_sha1": "687b5df7b036fa6f12eafd40656b35464898ccfd",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n31-independent.mjs",
+      "sha256": "97c90b263fc78165e9533007fecfa6287757aa8ab9947e033f531318c01f66f4",
+      "git_blob_sha1": "04332a6eae1a03fae876ee37699ec36c6f3406f9",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n31-kernel-binding-repro.mjs",
+      "sha256": "fc2f055136f9d26e3133c12aa50f66e48b2af511f13742c31bb2ca2607cf2fe7",
+      "git_blob_sha1": "cadc3ccc1e97bfa90fc21c897d257172dd341cc3",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n32-corrected-refresh.mjs",
+      "sha256": "2ebf3885fd74442d7096c3e66bf39b5fe220a796ad17085a4ac0537ecd80af11",
+      "git_blob_sha1": "aacaf8b701877c8c725a6608673e310643b6ae04",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n32-independent-core.mjs",
+      "sha256": "73d920c1ecba887b2a4df8361ade27e256a868bcac443a95f7d01fc54cbe86f6",
+      "git_blob_sha1": "4b1b8a956f9e366a90b59a1de26bbf390c2f5340",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n32-refresh-binding-repro.mjs",
+      "sha256": "73bee4f5f4e4c56bf1e33259c81f0b84827701c6d4d79127f7cc865ae1673afd",
+      "git_blob_sha1": "4a0cff1ca594b7c0d811dc2a71390bbc890b8255",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n33-independent.py",
+      "sha256": "17d7084701642f4b67836fa69b72e2f59da9b7615b76bf9402e41dd96ce3341e",
+      "git_blob_sha1": "c62e3137fa72da129ff3d78eb8a8959515f4b8d6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n34-independent.mjs",
+      "sha256": "0a984a0ac948c46eeb96c70fb00bee1dc8c414a062a000df19fecec7012bbec1",
+      "git_blob_sha1": "1f3d178593926e3a6dfb241d84401b058a860390",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n34-root-repro-loader.mjs",
+      "sha256": "56f6e6f83c67e44fa20095b210e26ad58a01b03ce16127957950388c4ce346c2",
+      "git_blob_sha1": "d7e8e04ceeea304544f55597ae0828f30665c6d4",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n35-corrected-matrix.mjs",
+      "sha256": "38c036e36c307b4104c7ce8150b6f134dc0ffa758b17892bc3c470d9f434238b",
+      "git_blob_sha1": "38aa461d2736e23bd51952e71420463d5b28773b",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n35-geometry.mjs",
+      "sha256": "51d5385b269674681fba2cba170f16dc43ac1a58d70a2524e3a37839e11beae9",
+      "git_blob_sha1": "230d2efc5dcb84f9247baa8ee3649cbbece98814",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n35-independent-math.py",
+      "sha256": "5234db284292172ede0fd796641fa0fc408f679e51c80f7ff0eebc4cdca79fdc",
+      "git_blob_sha1": "980426c3a4aed7ec5138a2c367b319e9cac9f25e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n35-layout-compat.mjs",
+      "sha256": "fe62eb7b2c16c5ffe8bde7c65f1a98b75e40c06b1200e5826edf3b070d2bbf9d",
+      "git_blob_sha1": "7c9676468d911f09498bd60832d2624e9d3db081",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n36-independent.mjs",
+      "sha256": "fcb7aba8ad5421958d4f572bf43950ea3f04f9ba197d7604fcdec1182e508c0c",
+      "git_blob_sha1": "530b8e9bfe6a2e3cdd7bd83397ca5625f157d0fa",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n37-independent.mjs",
+      "sha256": "ac14ab25fbfdf22dd8bff67ffd28dcd75f5d2e6c1106f913c82a1500e5b6d70e",
+      "git_blob_sha1": "40a956c534b1d84b16caba118f603db8209f2b48",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n37-locked-selection-repro.mjs",
+      "sha256": "b8b0638d40fb1f707540c3e875b27bbc92ebb745efcfe838ae49539d127f373f",
+      "git_blob_sha1": "99644af94f440c2bd6d455f93559ff9904cb62d6",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n38-independent.mjs",
+      "sha256": "04b0c3a602fb3bfc5886960f90b7bd3801512307239f693dbd444233b0fc80ef",
+      "git_blob_sha1": "84076d0b7d6124a52b4748e12126afc72647f928",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n38-projection-label-repro.mjs",
+      "sha256": "ba36c443927c57806c6c23bf8a73a65e254dba5b23dc505e6e8ebeccd7f77c3e",
+      "git_blob_sha1": "aba8eb77baa7574fb0ff0ab6ae5da5c910333e17",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n39-active-snapshot-repro.mjs",
+      "sha256": "85dfc9a7da3fed7e99f8e401456d9ecc7273effc719fceae50a65da99e082c83",
+      "git_blob_sha1": "e694763e900703cc96903b261237a5e5ac2fe513",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n39-independent.mjs",
+      "sha256": "22a4f46a3df371423ad485fcb7470b7b0700209c5e3f83f7e196e731a0c8eac2",
+      "git_blob_sha1": "0109eca490bc8fe1f724b0d28ef5fa6ddbb9587e",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n39-refresh-independent.mjs",
+      "sha256": "8f3e08993ee3f9062b803479aec0edbacfcd863cdad1ab25887435760861fd7d",
+      "git_blob_sha1": "54361e82d7def848bd37bb680dfa3fe5bee45ee8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n40-evidence.py",
+      "sha256": "5bd1f84966a7e2caa2a30b05ea171498eca425aa0c56444069bb676b0fa9ec0d",
+      "git_blob_sha1": "ec4fcfdbe0de0c93c052e93ad1730288fe65b022",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n40-independent.mjs",
+      "sha256": "1a9754940e4ef796840b11e67a98b7957178e7cccc2a01d1860899d7e9012e1f",
+      "git_blob_sha1": "52b1c592151d7f139b66be3978f8ac8446118015",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n41-evidence.py",
+      "sha256": "dffbc11d8b201cfbad754ca9a2c69d08188f1f3039da0397e88270632577ad1c",
+      "git_blob_sha1": "ba15aa4314f39ddfd2713505afbada9d4588b5c8",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n41-independent.mjs",
+      "sha256": "fa9b5bc29405d5b921721ec9d61d6b53dd8efed4f9e6e7eaf8019fe9f074210d",
+      "git_blob_sha1": "19c1962403a9e7d2225181bcf005b75245a4abfa",
+      "matches": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n42-independent.py",
+      "sha256": "ca029ba26a71a3a6f170654ce4371166d1ed013e0148f37b5a44a711a1b820cf",
+      "git_blob_sha1": "b8b2c7f8f2d8841fcb413f18f449c3d60b8140ea",
+      "matches": true
+    }
+  ],
+  "initial_audit_missing_count": 13,
+  "repair_commit": "eec810cad",
+  "repair": "Exact original N38 intermediate review commit integrated; no existing bytes replaced",
+  "original_source_baseline": "2d1d4d68a0c11794d4ccc2babd932a1d6e4f0231",
+  "original_source_paths": [
+    "phase-a/launchpad/local",
+    "phase-a/launchpad/ui",
+    "phase-a/launchpad/entitlement",
+    "phase-a/launchpad/qualification",
+    "phase-a/src/kernel.ts"
+  ],
+  "original_sources_unchanged": true,
+  "original_BLOOM_head": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+  "original_BLOOM_clean": true,
+  "matching_local_bark_processes": [],
+  "process_scope": "Known task Chrome-profile/Node CLI patterns only; component runners also report awaited cleanup. No unrelated process killed."
+}

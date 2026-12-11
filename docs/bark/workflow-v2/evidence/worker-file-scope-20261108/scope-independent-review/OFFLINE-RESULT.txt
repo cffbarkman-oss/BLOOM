@@ -1,0 +1,19 @@
+test_auth_behavior_retained (independent_refinement_tests.ScopeRefinement.test_auth_behavior_retained) ... ok
+test_base_not_mutated (independent_refinement_tests.ScopeRefinement.test_base_not_mutated) ... ok
+test_changed_original_grant_rejected (independent_refinement_tests.ScopeRefinement.test_changed_original_grant_rejected) ... ok
+test_entry_supplies_exact_binding_scope (independent_refinement_tests.ScopeRefinement.test_entry_supplies_exact_binding_scope) ... ok
+test_inexact_scope_rejected (independent_refinement_tests.ScopeRefinement.test_inexact_scope_rejected) ... ok
+test_invalid_root_rejected (independent_refinement_tests.ScopeRefinement.test_invalid_root_rejected) ... ok
+test_json_scope_list_supported (independent_refinement_tests.ScopeRefinement.test_json_scope_list_supported) ... ok
+test_missing_scope_rejected (independent_refinement_tests.ScopeRefinement.test_missing_scope_rejected) ... ok
+test_only_six_paths_writable_in_task_root (independent_refinement_tests.ScopeRefinement.test_only_six_paths_writable_in_task_root) ... ok
+test_outside_scope_entries_unchanged (independent_refinement_tests.ScopeRefinement.test_outside_scope_entries_unchanged) ... ok
+test_provider_substitution_rejected (independent_refinement_tests.ScopeRefinement.test_provider_substitution_rejected) ... ok
+test_serialized_policy_preserves_exact_paths (independent_refinement_tests.ScopeRefinement.test_serialized_policy_preserves_exact_paths) ... ok
+test_unallocated_template_behavior_unchanged (independent_refinement_tests.ScopeRefinement.test_unallocated_template_behavior_unchanged) ... ok
+test_unknown_worker_rejected (independent_refinement_tests.ScopeRefinement.test_unknown_worker_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.014s
+
+OK

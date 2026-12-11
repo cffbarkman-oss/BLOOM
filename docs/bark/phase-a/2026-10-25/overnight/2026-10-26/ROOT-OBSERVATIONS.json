@@ -1,0 +1,876 @@
+{
+  "scope": "New offline window; observed integration checks and review/rework, not production performance",
+  "checks": [
+    {
+      "candidate": "52fb47d",
+      "command": "node --test phase-a/launchpad/overnight/journal/journal.test.mjs",
+      "exit": 0,
+      "passed": 25,
+      "limits": "Before independently reported strict-array P2 fix; no independent acceptance inferred"
+    },
+    {
+      "candidate": "9f2560fbf6f2353bd10cf23eb780cf3d3c16f992",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 11
+    },
+    {
+      "candidate": "9f2560fbf6f2353bd10cf23eb780cf3d3c16f992",
+      "command": "node phase-a/launchpad/overnight/interface/check.mjs",
+      "exit": 1,
+      "error": "Condition not met: window.studyProbe.snapshot().trader.pending !== null",
+      "location": "check.mjs:20:61",
+      "disposition": "Reported to interface owner and independent reviewer; correction required, no unmodified retry"
+    },
+    {
+      "candidate": "deaa185 (corrected N02/journal and N04 integration)",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs phase-a/launchpad/overnight/orders/*.test.mjs",
+      "exit": 0,
+      "passed": 37
+    },
+    {
+      "candidate": "deaa185",
+      "command": "node phase-a/launchpad/overnight/interface/check.mjs",
+      "exit": 0,
+      "browser_groups": 13,
+      "external_requests": 0
+    },
+    {
+      "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f",
+      "command": "node --test phase-a/launchpad/overnight/beneficiary-study/model.test.mjs",
+      "exit": 0,
+      "passed": 9,
+      "scope": "Read-only synthetic fixture/display validation; accepted financial model not executed"
+    },
+    {
+      "candidate": "56c124eb13b8188a906b185990ae035795a5dfb6",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 19,
+      "scope": "New discovery compatibility plus retained local UI tests; independent review pending"
+    },
+    {
+      "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+      "assembly": "a901a2b",
+      "command": "node phase-a/launchpad/overnight/interface/discovery-route-check.mjs",
+      "exit": 0,
+      "browser_cases": 6,
+      "result_sha256": "ef480d45e37d1f9cedf52172021b55ee53aa5327226b3bf51526cfdcadd12a09",
+      "scope": "All three in-page links preserve exact readonly/unsupported identity across actual reload; independent closure pending"
+    },
+    {
+      "candidate": "d5560cecc881d113b24f1bc3e49a0a93f9358496",
+      "assembly": "dd4c035",
+      "command": "node --test phase-a/launchpad/overnight/creator-studio/model.test.mjs",
+      "exit": 0,
+      "passed": 8,
+      "visual_observation": "Root inspected actual desktop and mobile captures; full five mandatory disclosures retained; not independent acceptance"
+    },
+    {
+      "candidate": "d65e128ea15fca5cde08c0e4f7504829e34736a3",
+      "assembly": "68e8b6e",
+      "command": "node --test phase-a/launchpad/overnight/workspace-integration.test.mjs phase-a/launchpad/overnight/interface/navigation.test.mjs",
+      "exit": 0,
+      "passed": 5,
+      "scope": "Navigation/isolated journals,100/40/late10/restart and frozenN05journal replay; actual desktop/mobile captures inspected"
+    },
+    {
+      "assembly": "3c16b95",
+      "observed_utc": "2026-10-26T03:27:46Z",
+      "command": "node --test [all14 overnight *.test.mjs files]",
+      "passed": 120,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0327.txt",
+      "log_sha256": "a1165d5dcd01081e04e6e867efc8ea20b67834e64454f435aa8d10c1e7377b80",
+      "limits": "Current local Node assembly only. N08/N11 independent reviews pending; no old financial model rerun, production or browser inference."
+    },
+    {
+      "candidate": "18f0acce82c17ad7b86c57e5b83d113a6c169c6e",
+      "command": "node --test phase-a/launchpad/overnight/community-study/model.test.mjs",
+      "exit": 0,
+      "passed": 13,
+      "visual_observation": "Actual desktop/mobile public captures inspected; no independent acceptance inferred"
+    },
+    {
+      "candidate": "cbd2b3b13ea153e8e6980d7ef72673464098c084",
+      "command": "node --test phase-a/launchpad/overnight/chart-study/*.test.mjs",
+      "exit": 0,
+      "passed": 16,
+      "visual_observation": "Actual desktop-log/mobile chart captures inspected; independent review pending"
+    },
+    {
+      "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307",
+      "command": "node --test phase-a/launchpad/overnight/interface/support-draft.test.mjs",
+      "exit": 0,
+      "passed": 9,
+      "visual_observation": "Actual unknown-desktop and confirmed-mobile draft captures inspected; no independent acceptance inferred"
+    },
+    {
+      "command": "python scripts/check-static.py",
+      "exit": 0,
+      "scope": "Historical documents/review hashes/seven original HTML/PNG pairs only; no visual or production acceptance"
+    },
+    {
+      "assembly": "6448351f74a293e90bf4ec85c88c80de1ea11eab",
+      "observed_utc": "2026-10-26T04:00:46Z",
+      "command": "node --test [all17 overnight *.test.mjs files]",
+      "passed": 154,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0400.txt",
+      "log_sha256": "8c8e0776575995726688807ff56d5233081f83d52f338a0f0ac08b5614639feb",
+      "limits": "Local Node assembly only; no new independent/production acceptance inferred"
+    },
+    {
+      "candidate": "e8f1b949ff61da02b44a54c854f45dab8b11befe",
+      "assembly": "917ccbe",
+      "command": "node --test phase-a/launchpad/overnight/progression-study/model.test.mjs",
+      "exit": 1,
+      "passed": 10,
+      "failed": 1,
+      "failure": "Mutable NEXT-FRONTIER source actual070389b3... differs from expected8647243f... recorded atbase9e1f6b1",
+      "disposition": "Fix source-pin resolution, preserve old receipt/hash; no unchanged retry"
+    },
+    {
+      "candidate": "a8f46171d9595e49cacaab63846ff2db05ba24c8",
+      "assembly": "2e9102a",
+      "command": "node --test phase-a/launchpad/overnight/progression-study/model.test.mjs",
+      "exit": 0,
+      "passed": 11,
+      "scope": "Frozen planning source resolved by recorded Git base, immutable sources still checked; independent review pending"
+    },
+    {
+      "candidate": "83e8743d08a8311fbe3714677fe89096279da1a5",
+      "command": "node --test phase-a/launchpad/overnight/notification-study/*.test.mjs",
+      "exit": 0,
+      "passed": 21,
+      "visual_observation": "Actual correction-history desktop and private-recovery mobile captures inspected; independent review pending"
+    },
+    {
+      "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
+      "command": "node --test phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 9,
+      "visual_observation": "Actual desktop/mobile suggestion review captures inspected; no AI/model operation or independent acceptance inferred"
+    },
+    {
+      "candidates": [
+        "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
+        "40318003c2f58c9ef3dcc1d2ab2df107451056a2"
+      ],
+      "command": "node --test phase-a/launchpad/overnight/wallet-boundary-study/*.test.mjs phase-a/launchpad/overnight/boost-study/*.test.mjs",
+      "exit": 0,
+      "passed": 38,
+      "scope": "Fictional wallet/recovery and unfunded nomination only; desktop captures inspected; independent review pending"
+    },
+    {
+      "assembly": "27944213e726dbbe47b385426d4609d80b3c5b05",
+      "observed_utc": "2026-10-26T04:27:02Z",
+      "command": "node --test [all24 overnight *.test.mjs files]",
+      "passed": 233,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0427.txt",
+      "log_sha256": "532277b4ba1bd594ee78f964de7261160d4f72af47c4a3458881e900e208f788",
+      "limits": "No old financial qualification suite rerun; no independent/production acceptance inferred"
+    },
+    {
+      "assembly": "860330534250e39b933077e7ff986658e0c7c892",
+      "command": "node /tmp/bark-root-reflow.mjs",
+      "script": "ROOT-REFLOW-CHECK.mjs",
+      "script_sha256": "16b7206489bb654c82e121317b8024959a6748660e772d966b746c3a3e3f56ab",
+      "result": "ROOT-REFLOW-CHECK.json",
+      "result_sha256": "c64f8cfd96d88c9993452dba5f037c5d54b81f82e746d34700f1f1807c65f183",
+      "exit": 0,
+      "components": 7,
+      "states": 9,
+      "viewport_css": [
+        320,
+        900
+      ],
+      "scope": "Page overflow/initial keyboard reachability/reduced-motion environment only; no WCAG/native/participant acceptance"
+    },
+    {
+      "candidate": "4c302f6dd76738266478694fdee97b31e034c209",
+      "command": "node --test phase-a/launchpad/overnight/cash-statement-study/model.test.mjs",
+      "exit": 0,
+      "passed": 12,
+      "visual_observation": "Actual positive-A02 desktop and unknown-debt mobile captures inspected; not authentic financial evidence or independent acceptance"
+    },
+    {
+      "candidate": "18dd087ff4ce404a7674a70124fb603134df9191",
+      "command": "node --test phase-a/launchpad/overnight/notification-study/*.test.mjs",
+      "exit": 0,
+      "passed": 24,
+      "scope": "Corrected synthetic actor-projection validation; independent closure pending"
+    },
+    {
+      "candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef",
+      "command": "node --test phase-a/launchpad/overnight/wallet-boundary-study/*.test.mjs",
+      "exit": 0,
+      "passed": 29,
+      "scope": "Synthetic actor-view context correction; no real authentication or wallet security qualification"
+    },
+    {
+      "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226",
+      "command": "node --test phase-a/launchpad/overnight/wallet-boundary-study/*.test.mjs",
+      "exit": 0,
+      "passed": 32,
+      "scope": "Nested operator-clock redaction with old journal replay; independent closure pending"
+    },
+    {
+      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
+      "command": "node --test phase-a/launchpad/overnight/chart-study/*.test.mjs",
+      "exit": 0,
+      "passed": 27,
+      "visual_observation": "Actual desktop EMA/RSI chart inspected; no market signal/performance claim"
+    },
+    {
+      "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a",
+      "assembly": "e5808e3",
+      "command": "node --test phase-a/launchpad/overnight/boost-study/*.test.mjs",
+      "exit": 0,
+      "passed": 16,
+      "scope": "Fictional role response validation; independent closure pending"
+    },
+    {
+      "assembly": "22a7aacc21b36e09dcbd0b24cce977d55d513b67",
+      "command": "node ROOT-REFLOW-SUPPLEMENT-0449.mjs",
+      "exit": 1,
+      "result": "ROOT-REFLOW-SUPPLEMENT-0449.json",
+      "script_sha256": "36bba0c52bd32e810349ee678159dcfbc492c7ea18bdeed9b9bbfaba20740c3e",
+      "scope": "320CSS pixels; N15and3N19 states pass;N18 scroll369/client320",
+      "disposition": "N18 owner correction and independent closure pending; original390px acceptance retained"
+    },
+    {
+      "assembly": "a196b48",
+      "command": "python phase-a/launchpad/overnight/check_window.py",
+      "exit": 1,
+      "error": "Invalid state/owner:N26; coordinator used dependency_blocked instead of registered blocked_dependency",
+      "disposition": "Corrected spelling only; no task dispatched or checker relaxed"
+    },
+    {
+      "assembly": "f9393eb",
+      "command": "node --test [all29 overnight *.test.mjs files]",
+      "exit": 1,
+      "passed": 267,
+      "failed": 1,
+      "total": 268,
+      "log": "ROOT-NODE-ASSEMBLY-0449.txt",
+      "log_sha256": "a5c22d2bb1aef5ec035256eddbdb96f047b8915cc58cafc6d5a1eb51f8c66216",
+      "failure": "Absent-owner race test rejected a loser with JOURNAL_LOCK_INVALID while exactly one process acquired; oracle expected WRITER_ACTIVE/RECOVERY_GUARD_PRESENT",
+      "disposition": "Owner investigating incomplete lock publication versus diagnostic expectation; no blind rerun or single-writer failure inferred"
+    },
+    {
+      "candidate": "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6",
+      "assembly": "5fb3cf9",
+      "command": "node --test phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 9,
+      "scope": "Current validator/runtime and frozen pattern pins; no independent acceptance inferred"
+    },
+    {
+      "assembly": "5fb3cf9",
+      "command": "node ROOT-REFLOW-SUPPLEMENT-0449.mjs",
+      "exit": 0,
+      "result": "ROOT-REFLOW-SUPPLEMENT-FIXED.json",
+      "result_sha256": "e7d7fc017df8a0eab332eca6b7ecabda9d6ea159343258cc23b04956c6433c5a",
+      "passed_states": 5,
+      "scope": "Same320CSS initial/firstTab/reduced-motion probe;N18 now fits, independent closure pending"
+    },
+    {
+      "candidate": "9c1b2c2e269d9a8ace9b6d50502b732d2bf75ec0",
+      "assembly": "cbb0a3a",
+      "command": "node --test phase-a/launchpad/overnight/boost-study/*.test.mjs",
+      "exit": 1,
+      "passed": 16,
+      "failed": 1,
+      "failure": "Copied N18 style pattern expected3411baa, current87690bb after authorized reflow fix",
+      "disposition": "Resolve copied source at recorded base, do not alter old hash or relax runtime/policy checks"
+    },
+    {
+      "assembly": "d3cec0c",
+      "candidates": [
+        "52b1cdc5d2d9043cbf073a3d92f4acd09e216daf",
+        "01af7666f5a5cd0925ce769421380184c030baf1"
+      ],
+      "command": "node --test creation-assistance-study/model.test.mjs boost-study/*.test.mjs",
+      "exit": 0,
+      "passed": 26,
+      "scope": "Reflow/runtime/pattern compatibility plus nomination state tests; independent closure pending"
+    },
+    {
+      "candidate": "42f92efe9239a88a2f318f912937c3a7bc62dc6a",
+      "assembly": "525f4c4",
+      "command": "node --test phase-a/launchpad/overnight/journal/journal.test.mjs",
+      "exit": 0,
+      "passed": 27,
+      "scope": "Runtime unchanged; deterministic incomplete-lock refusal added; exactly-one-acquirer assertion retained; independent test addendum pending"
+    },
+    {
+      "candidate": "6da35fefa9d76537f77f3b8dc93707e12d26ad5f",
+      "assembly": "4ebc938",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 38,
+      "scope": "Includes2navigation tests beyond implementer36 relevant count; pending additional narrow-screen check and independent review"
+    },
+    {
+      "command": "Static local Markdown/HTML link inspection under overnight code/docs, excluding raw inbox",
+      "checked": 235,
+      "missing": 1,
+      "exception": "Preserved chart-study/notices/UPSTREAM-README.md references uncaptured upstream BUILDING.md; not a current project navigation link; source bytes left unchanged"
+    },
+    {
+      "assembly": "51913b1",
+      "observed_utc": "2026-10-26T05:01:02Z",
+      "command": "node --test [all30 overnight *.test.mjs files]",
+      "passed": 279,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0501.txt",
+      "log_sha256": "82f3ab4fc24ca6ea543c1f992fb6a56709bbd7b9ddc2e165d264fb53cbc2ff60",
+      "limits": "Priorfailuresretained;nooldfinancialmodelrerunorproductionacceptance"
+    },
+    {
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+      "assembly": "86b98b9",
+      "command": "node --test creator-studio/*.test.mjs creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 25,
+      "scope": "16studio/storage+9N18 compatibility; independent persistence review pending"
+    },
+    {
+      "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca",
+      "assembly": "e33cd96",
+      "command": "node --test cash-statement-study/model.test.mjs",
+      "exit": 0,
+      "passed": 13,
+      "scope": "Derived output formatting with unchanged input/calculation bounds; independent closure pending"
+    },
+    {
+      "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed",
+      "assembly": "f30b51e",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 49,
+      "scope": "New read-only activity plus retained interface regressions; independent review pending"
+    },
+    {
+      "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+      "assembly": "e2805ae",
+      "command": "node --test creator-studio/*.test.mjs creator-studio/export-boundary-2026-10-26/*.test.mjs creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 30,
+      "scope": "Export-only fix, unchanged legacy replay and current startup pin verification; independent addendum pending"
+    },
+    {
+      "assembly": "d039aeb",
+      "observed_utc": "2026-10-26T05:20:32Z",
+      "command": "node --test [all33 overnight *.test.mjs files]",
+      "passed": 303,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0520.txt",
+      "log_sha256": "cd1a867c84628cf58a16eef39bb9d23e620f5bccb4ad075f5843d2c113a947c8",
+      "limits": "Current Node assembly only; no original financial model rerun, native or production acceptance"
+    },
+    {
+      "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
+      "assembly": "b8a0a5e",
+      "command": "node --test phase-a/launchpad/overnight/chart-study/*.test.mjs",
+      "exit": 0,
+      "passed": 28,
+      "scope": "Bounded legacy-layout schema overhead; independent closure pending"
+    },
+    {
+      "candidate": "306f22cb0004e1cb96cc7abffe4037eca1c185af",
+      "assembly": "5c5f550",
+      "command": "node --test creator-studio/*.test.mjs creator-studio/export-boundary-2026-10-26/*.test.mjs creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 36,
+      "scope": "New import plus export/storage/fixture compatibility; independent review pending"
+    },
+    {
+      "assembly": "d38d72fed1fa7d944fa39d610e098acd30ddb2ac",
+      "observed_utc": "2026-10-26T05:30:00Z",
+      "command": "node --test [all34 overnight *.test.mjs files]",
+      "passed": 310,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0530.txt",
+      "log_sha256": "04a839f1858bd1b8fade2b2eff4f67c816ded73f820ce82b0c5646d04db17354",
+      "limits": "No original financial qualification suite rerun; no independent/native/production acceptance inferred"
+    },
+    {
+      "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41",
+      "command": "node --check phase-a/launchpad/overnight/chart-study/app.js",
+      "exit": 0,
+      "scope": "Syntax only; native gesture checks are implementer evidence awaiting independent closure"
+    },
+    {
+      "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+      "assembly": "b223655",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 57,
+      "scope": "Archived/current support and retained interface regressions; independent acceptance pending"
+    },
+    {
+      "candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "assembly": "e9c163d",
+      "command": "node --test launcher.test.mjs workspace-index/*.test.mjs",
+      "exit": 1,
+      "passed": 14,
+      "failed": 1,
+      "failure": "Active interface/server.mjs hash differs after N27: expected2691a8484daa87d3b7094e4a57087b1c34fce8dd1779b3fc6b8030b896fe342d, actuald3d2f2b82306592d579a85b91ecb2bf1acf453f837d64da2b87fe5e8bcf7f6d5",
+      "disposition": "Preserve original source receipt; create explicit current-runtime assembly receipt and verify it independently"
+    },
+    {
+      "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463",
+      "assembly": "ff8d1e8",
+      "command": "node --test launcher.test.mjs workspace-index/*.test.mjs",
+      "exit": 0,
+      "passed": 16,
+      "scope": "Original sources plus explicit current runtime manifest; independent acceptance pending"
+    },
+    {
+      "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc",
+      "assembly": "bd9ea80",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 66,
+      "scope": "New read-only positions and all current interface regressions; independent review pending"
+    },
+    {
+      "kind": "runtime pin observation",
+      "scope": "Companion assembly after admitted N30 integration",
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "actual_sha256": "374d14aed6b99e5790203aebf884efff0591c4055e8cb93f4771a1f1b5010df1",
+      "existing_N27_manifest_sha256": "d3d2f2b82306592d579a85b91ecb2bf1acf453f837d64da2b87fe5e8bcf7f6d5",
+      "disposition": "Refresh explicit assembly receipt after remaining N32 interface change; no runtime exemption or old receipt rewrite"
+    },
+    {
+      "candidate": "39f3fd8f7ecb192aa686b94b339411624f8c85d8",
+      "assembly": "f1074aa",
+      "command": "node --test phase-a/launchpad/overnight/mobile-check/*.test.mjs",
+      "exit": 0,
+      "passed": 2,
+      "scope": "Immutable provenance and explicit-runtime corruption controls only; five touch flows are implementer evidence pending review"
+    },
+    {
+      "candidate": "82dde6fd93021d17aca0289ca8aaa58d401f943b",
+      "assembly": "103a546",
+      "command": "node --test creator-studio/*.test.mjs creator-studio/export-boundary-2026-10-26/*.test.mjs creation-assistance-study/model.test.mjs",
+      "exit": 1,
+      "passed": 35,
+      "failed": 1,
+      "failure": "N28 current draft-ui pin expectedc9b4a877, actual53990441 after admitted N24 change",
+      "disposition": "Explicit current-runtime receipt update requested; old hashes preserved"
+    },
+    {
+      "candidate": "82dde6fd93021d17aca0289ca8aaa58d401f943b",
+      "command": "node --test creator-studio/draft-admission-2026-10-26/*.test.mjs",
+      "exit": 0,
+      "passed": 6,
+      "scope": "Targeted admission/legacy HTTP cases; independent closure pending"
+    },
+    {
+      "candidate": "afb32c21cc240175ac761cc2f609b89394809e6d",
+      "assembly": "8142056",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 66,
+      "scope": "Current support identity correction plus interface regression; independent closure pending"
+    },
+    {
+      "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+      "assembly": "b74ce0c",
+      "command": "node --test creator-studio/*.test.mjs creator-studio/export-boundary-2026-10-26/*.test.mjs creator-studio/draft-admission-2026-10-26/*.test.mjs creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 43,
+      "scope": "Current import/storage/export runtime compatibility and admission controls; independent closure pending"
+    },
+    {
+      "observer": "independent reviewer",
+      "candidate": "afb32c21cc240175ac761cc2f609b89394809e6d",
+      "command": "node interface/archived-support-source-check.mjs",
+      "exit": 1,
+      "failure": "Old support-ui hash expected despite explicit correction receipt",
+      "disposition": "Preserve original hashes; add corrected runtime/candidate verification, no exemption"
+    },
+    {
+      "candidate": "fb5d2021d5d70e1044c56b303db6f590a7e8ca11",
+      "command": "node --test --test-concurrency=2 (39 overnight test files excluding workspace-index)",
+      "exit": 1,
+      "passed": 344,
+      "failed": 1,
+      "receipt": "ROOT-NODE-SUBSET-0637.txt",
+      "scope": "Known N29 source gate excluded explicitly; sole additional failure was N17 historical borrowed-style assertion after N33 CSS change."
+    },
+    {
+      "candidate": "1d98e1d",
+      "observed_utc": "2026-10-26T06:36:19.606382Z",
+      "command": "node --test --test-concurrency=2 (39 overnight test files excluding workspace-index)",
+      "exit": 0,
+      "passed": 345,
+      "failed": 0,
+      "receipt": "ROOT-NODE-SUBSET-AFTER-PATTERN-FIX.txt",
+      "scope": "Current tested subset only. N29 manifest remains pending; N32/N34 not integrated. No complete current-assembly claim."
+    },
+    {
+      "candidate": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+      "observed_utc": "2026-10-26T06:47:43.773021Z",
+      "command": "node --test --test-concurrency=2 (all41overnighttestfiles)",
+      "exit": 0,
+      "passed": 357,
+      "failed": 0,
+      "receipt": "ROOT-NODE-ASSEMBLY-B0FB813.txt",
+      "scope": "Full current local assembly; component independence and production status separate"
+    },
+    {
+      "candidate": "0a73bc3802cd7e31c5e29b30e6c3ddbaee9f6abc",
+      "observed_utc": "2026-10-26T06:48:31.194437Z",
+      "command": "node ROOT-REFLOW-B0FB813.mjs",
+      "exit": 0,
+      "passed_states": 15,
+      "surfaces": 12,
+      "viewport": [
+        320,
+        900
+      ],
+      "reduced_motion_request": true,
+      "errors": 0,
+      "receipt": "ROOT-REFLOW-B0FB813.json",
+      "scope": "Basic Tab focus and no horizontal page overflow on default visible states; not exhaustive keyboard/animation/contrast/native/participant acceptance"
+    },
+    {
+      "candidate": "a301c3147e5d8251a41904e5d4b4c51b59f16c4e",
+      "observed_utc": "2026-10-26T07:15:19.809628Z",
+      "command": "node --test --test-concurrency=2 (all44overnighttestfiles)",
+      "exit": 0,
+      "passed": 379,
+      "failed": 0,
+      "receipt": "ROOT-NODE-ASSEMBLY-A301C31.txt",
+      "scope": "Current frozen implementation; independent/production status remain separate"
+    },
+    {
+      "candidate": "1da17a15e3967d0124b3e5b2ff891a5afdb75db9",
+      "observed_utc": "2026-10-26T07:18:30.907321Z",
+      "command": "node ROOT-AX-FROZEN-CANDIDATES.mjs",
+      "exit": 0,
+      "surfaces": 13,
+      "states": 16,
+      "observed_control_instances": 251,
+      "unnamed_listed_controls": 0,
+      "receipt": "ROOT-AX-FROZEN-CANDIDATES.json",
+      "scope": "Names for the listed button/link/form-control roles, document language and main landmark in13default local surfaces/16states. Not all interactive roles/states or complete accessibility/human assistive-user acceptance."
+    },
+    {
+      "candidate": "618393363e1637c0384b206b658e065f31786dff",
+      "observed_utc": "2026-10-26T07:34:45.493435Z",
+      "command": "node --test --test-concurrency=2 (all47overnighttestfiles)",
+      "exit": 0,
+      "passed": 390,
+      "files": 47,
+      "receipt": "ROOT-NODE-N35.txt",
+      "scope": "Current N35 integrated local tests; N35independentacceptance pending"
+    },
+    {
+      "candidate": "032090ae7835344aa9dd63bdafeb949edc4e66ea",
+      "observed_utc": "2026-10-26T07:37:54.883967Z",
+      "command": "node --test --test-concurrency=2 (all47overnighttestfiles)",
+      "exit": 0,
+      "passed": 390,
+      "files": 47,
+      "receipt": "ROOT-NODE-N35-ALIGNED.txt",
+      "scope": "N35correctedcurrentassembly; independentgeometryclosurepending"
+    },
+    {
+      "candidate": "da76665ff2eb31413da7d0c6609ab4243334afe8",
+      "recorded_utc": "2026-10-26T07:43:58.388252Z",
+      "command": "node --test --test-concurrency=2 (all49overnighttestfiles)",
+      "exit": 0,
+      "passed": 396,
+      "files": 49,
+      "receipt": "ROOT-NODE-N36.txt",
+      "scope": "N36integratedlocalassembly, no production acceptance"
+    },
+    {
+      "candidate": "938f48dfe4df01395dec0ed73132be8f9ebcfd24",
+      "recorded_utc": "2026-10-26T07:48:04.266060Z",
+      "command": "node --test --test-concurrency=2 (all51overnighttestfiles)",
+      "exit": 0,
+      "passed": 401,
+      "files": 51,
+      "receipt": "ROOT-NODE-N37.txt",
+      "scope": "N37integratedlocaltestsonly; independentedit-lockreviewpending"
+    },
+    {
+      "observed_utc": "2026-10-26T07:54:49.738025+00:00",
+      "command": "node --test --test-concurrency=2 (all53overnighttestfiles)",
+      "candidate": "819ea4e1af7aae2b99e6d148568c78fcf073fcfc",
+      "result": "PASS",
+      "passed": 412,
+      "files": 53,
+      "receipt": "ROOT-NODE-N38.txt",
+      "scope": "Current local assembly after N38 plus explicit N29 runtime successor; pending independent component review; no exclusions"
+    },
+    {
+      "observed_utc": "2026-10-26T07:59:55.898273+00:00",
+      "command": "node --test --test-concurrency=2 (all55overnighttestfiles)",
+      "candidate": "61d4e5a7d9379accf9e54da98e1e22f2c1ddd273",
+      "result": "PASS",
+      "passed": 418,
+      "files": 55,
+      "receipt": "ROOT-NODE-N39.txt",
+      "scope": "Current local assembly after N39 and explicit runtime successor; component review pending; no exclusions"
+    },
+    {
+      "observed_utc": "2026-10-26T08:05:53.441835+00:00",
+      "command": "unchanged mobile-check/check.mjs with full --runtime-commit ab3f3097c31ac4caabed75a4c99ddf4f78ebcf43 and separate evidence subdir",
+      "result": "PASS",
+      "flows": 5,
+      "touch_actions": 47,
+      "separate_non_touch_setup_operations": 13,
+      "receipt": "phase-a/launchpad/overnight/mobile-check/post-cost-details-20261026/RESULTS.json",
+      "limits": "Root integration rerun only; prior independent N31 acceptance retained, no physical/native/participant acceptance. Initial short-SHA invocation rejected by argument guard before browser started."
+    },
+    {
+      "observed_utc": "2026-10-26T08:08:53.956846+00:00",
+      "command": "node --test --test-concurrency=2 (all58overnighttestfiles)",
+      "candidate": "463b7eb97a1ff28fb31200a82c71bb75c868567c",
+      "result": "PASS",
+      "passed": 432,
+      "files": 58,
+      "receipt": "ROOT-NODE-N41.txt",
+      "scope": "Current local assembly including N40/N41 and new studio entrypoint manifest; N41 review pending; no exclusions"
+    },
+    {
+      "observed_utc": "2026-10-26T08:11:35.623349+00:00",
+      "candidate": "5087930a61e03121bc1a47bc7664d08d7400670f",
+      "result": "PASS",
+      "reflow_states": 15,
+      "reflow_surfaces": 12,
+      "accessibility_states": 16,
+      "accessibility_surfaces": 13,
+      "named_control_instances": 271,
+      "receipts": [
+        "ROOT-REFLOW-POST-INTEGRATIONS.json",
+        "ROOT-AX-POST-INTEGRATIONS.json"
+      ],
+      "limits": "Basic320px reflow/Tab/reduced-motion request; selected accessibility-tree roles only. No all-state/native/assistive-user/locale/participant certification."
+    },
+    {
+      "observed_utc": "2026-10-26T08:13:07.812695+00:00",
+      "command": "node --test --test-concurrency=2 (all59overnighttestfiles)",
+      "candidate": "6c3e19446cd0ff50b85499ec8d7b23995fc0a454",
+      "result": "PASS",
+      "passed": 434,
+      "files": 59,
+      "receipt": "ROOT-NODE-N42.txt",
+      "scope": "All current local tests including N42 deterministic methods, no exclusions; benchmark acceptance separate"
+    },
+    {
+      "observed_utc": "2026-10-26T09:58:19.882769+00:00",
+      "command": "node --test --test-concurrency=2 (all66overnighttestfiles)",
+      "candidate": "ee29eee7dc56952c6da8d12eb9ac544dc2bcf634",
+      "result": "PASS",
+      "passed": 463,
+      "files": 66,
+      "receipt": "ROOT-NODE-CONTINUATION.txt",
+      "scope": "Current acceptedN43/N44/N45code and combinedmanifest; no exclusions, no productionqualification"
+    },
+    {
+      "observed_utc": "2026-10-26T10:46:15.014159+00:00",
+      "command": "node --test --test-concurrency=2 (all70currentovernighttestfiles)",
+      "candidate": "e50026697db0352069a0f2df4586c300d90c3907",
+      "passed": 480,
+      "failed": 0,
+      "skipped": 0,
+      "duration_ms": 17378.369352,
+      "receipt": "ROOT-NODE-RESPONSE-CONTINUATION.txt",
+      "scope": "CurrentlocalNodeprototype suite only; overlapping reruns not addedasuniquetests; no unchangedfinancialmodelcampaign"
+    },
+    {
+      "observed_utc": "2026-10-26T10:46:15.014159+00:00",
+      "scope": "Current12surfaces/15states 320pxreflow/basicTab/reducedmotionrequest;13surfaces/16states/272namedcontrolinstances AXtree; browseronlynotnative/participant/WCAG",
+      "source_head": "e50026697db0352069a0f2df4586c300d90c3907",
+      "receipts": [
+        "ROOT-REFLOW-RESPONSE-CONTINUATION.json",
+        "ROOT-AX-RESPONSE-CONTINUATION.json"
+      ]
+    },
+    {
+      "observed_utc": "2026-10-26T10:46:15.014159+00:00",
+      "command": "unchanged N31touchrunner --runtime-commit 678eb71a456304ad012d4127a2e98cee80fecca1 --evidence-subdir response-continuation-20261026",
+      "flows": 5,
+      "trusted_taps": 25,
+      "trusted_scrolls": 22,
+      "non_touch_setups": 13,
+      "enumerated_runtime_files": 65,
+      "receipt": "phase-a/launchpad/overnight/mobile-check/response-continuation-20261026/RESULTS.json",
+      "scope": "Fivebrowseremulatedtouchflows onexplicitcurrentassembly; notwallet/notificationcompletecoverage/physicaldevices/humanparticipants"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ROOT-JOURNAL-LOCK",
+      "kind": "pre-freeze",
+      "issue": "Concurrent stale-lock reclaimer may remove replacement lock",
+      "status": "Corrected before N01 freeze and accepted at ab4; test-only publication addendum accepted at1419ff3 without runtime change"
+    },
+    {
+      "id": "ROOT-JOURNAL-MISSING",
+      "kind": "pre-freeze",
+      "issue": "Missing log could silently reinitialize; clean suffix truncation invisible to single hash chain",
+      "status": "Corrected before N01 freeze and accepted at ab4; test-only publication addendum accepted at1419ff3 without runtime change"
+    },
+    {
+      "id": "INDEPENDENT-N01-ARRAY",
+      "kind": "independent P2",
+      "issue": "Array hidden map accessor invoked during encoding",
+      "candidate_fix": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+      "status": "Independent closure at ab4f699; journal accepted, no open material findings"
+    },
+    {
+      "id": "ROOT-N02-RENDER",
+      "kind": "integration failure",
+      "issue": "Consent enabled while quote request/render still pending; compound interaction lacks settled boundary",
+      "status": "Independently closed at N02 assembly e188cee; review dae58f5"
+    },
+    {
+      "id": "INDEPENDENT-N02-AX",
+      "kind": "independent P2",
+      "issue": "Archive dialog missing accessible name in real Chromium AX tree",
+      "status": "Independently closed at N02 assembly e188cee; review dae58f5"
+    },
+    {
+      "id": "ROOT-N06-PALETTE",
+      "kind": "visual review",
+      "issue": "Chart candidate95d29 used decorative green background outside financial marks",
+      "candidate_fix": "f424fef4eeead5013815bcf06a5f015ad32a8c15",
+      "status": "Corrected, independently accepted at1b0a577 with strict-flat neutrality also closed"
+    },
+    {
+      "id": "INDEPENDENT-N06-FLAT",
+      "kind": "independent P2",
+      "issue": "Unchanged-price bars inherited green positive colour",
+      "candidate_fix": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595",
+      "status": "Independent actual pixel/data validation closed; review8ca9305"
+    },
+    {
+      "id": "INDEPENDENT-N10-ROUTE",
+      "kind": "independent P2",
+      "issue": "Section fragment links discard selected project/network and reload can select another tradable fixture",
+      "candidate_fix": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+      "status": "Independently closed at9c55b52; review7e3daef"
+    },
+    {
+      "id": "INDEPENDENT-N12-REVIEW-CONTEXT",
+      "kind": "independent P2",
+      "issue": "Private reviewer panel omitted restricted current/original revisions before allowing Restore",
+      "candidate_fix": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39",
+      "status": "Independently closed atb8ae2a9;review880058a"
+    },
+    {
+      "id": "INDEPENDENT-N13-ASYNC-AND-EXACT",
+      "kind": "P2 import/startup races and P3 exact annotation formatting",
+      "candidate_fix": "00064cca443184b2064dc1ecd98d1b6d2a64e036",
+      "status": "Independently closed; review08c28b2 retains separate original/final reproductions"
+    },
+    {
+      "id": "ROOT-N18-REFLOW-320",
+      "issue": "Assistance form causes page-level horizontal overflow at320CSS pixels",
+      "status": "Independentlyclosedat52b1cdc;reviewb5acbf0"
+    },
+    {
+      "id": "INDEPENDENT-N20-STALE-VIEW",
+      "kind": "independent P2",
+      "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a",
+      "issue": "Valid older same-actor200 regresses known amendment and enables recommendation over current critical discrepancy",
+      "status": "Independently closed at01af766; review6161d0e"
+    },
+    {
+      "id": "INDEPENDENT-N18-UNBROKEN-TEXT",
+      "kind": "independent reflow P2",
+      "candidate": "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6",
+      "issue": "Valid56-character unbroken name causes accepted preview width947 at320CSS; default-state rootcheck was narrower",
+      "status": "Independentlyclosedat52b1cdc;reviewb5acbf0"
+    },
+    {
+      "id": "INDEPENDENT-N22-DERIVED-FORMAT",
+      "kind": "independent P3",
+      "candidate": "4c302f6dd76738266478694fdee97b31e034c209",
+      "issue": "Exact valid calculated61-digit result rejected by formatter input-length guard",
+      "status": "Independently closed at80cd672; reviewcf990d0"
+    },
+    {
+      "id": "INDEPENDENT-N25-BINDING",
+      "kind": "independent P2",
+      "candidate_fix": "47e98b617f854461c0138bd1143a93ef5fe991d2",
+      "issue": "Present falsy candidate and ignored source_candidate alias could pass structural receipt validation",
+      "status": "Independently closed at47e98b6; review3bdf084"
+    },
+    {
+      "id": "INDEPENDENT-N21-LEGACY-SIZE",
+      "kind": "independent P2",
+      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
+      "issue": "Valid v1 layout can exceed fixed size check only after adding new study settings",
+      "status": "Independently closed at59649d6; review41051c1 preserves original and intermediate failures"
+    },
+    {
+      "id": "INDEPENDENT-N21-PIXEL-ALIGNMENT",
+      "kind": "independent P2",
+      "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
+      "issue": "Price/RSI plot widths differ6px despite equal logical ranges, shifting matching timestamps by up to5.525px",
+      "status": "Independently closed at59649d6; review41051c1 preserves original and intermediate failures"
+    },
+    {
+      "id": "INDEPENDENT-N24-NONROUNDTRIP-SAVE",
+      "kind": "independent P2",
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+      "issue": "New short Unicode URL save is acknowledged as744-character canonical output; later load rejects and blocks metadata adoption",
+      "status": "Independently closed at619a; reviewfa0483e. Exact legacy retry/replay preserved, pre-existing744-character slot still unavailable onload; no silent repair."
+    },
+    {
+      "id": "INDEPENDENT-N24-SLOT-BINDING",
+      "kind": "independent P3",
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+      "issue": "Same slot revision can adopt changed body when other slot advances global revision, creating false saved acknowledgement display",
+      "status": "Independently closed at619a; reviewfa0483e. Exact legacy retry/replay preserved, pre-existing744-character slot still unavailable onload; no silent repair."
+    },
+    {
+      "id": "INDEPENDENT-N27-CURRENT-BINDING",
+      "kind": "independent P3",
+      "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+      "issue": "Current-mode support response with unchanged selection/study but wrong intent reference enables preview/download affordance; final export revalidation rejects it",
+      "status": "Runtime corrected atafb32c; independent original repro closes. Advertised source checker still needs explicit temporal correction receipt before acceptance."
+    },
+    {
+      "id": "INDEPENDENT-N32-REFRESH-BINDING",
+      "kind": "independent P2",
+      "candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
+      "issue": "Previously unseen revision with foreign attachmentstudy accepted asCURRENT; journalunchanged",
+      "status": "Independently closed at9b15c32; review40dcc90 preservesoriginal failure"
+    },
+    {
+      "id": "INDEPENDENT-N35-SHORT-HISTORY-DOMAIN",
+      "kind": "independent geometry finding",
+      "candidate": "cac617b097157eaf06c980dadc7e8a87cd3daf35",
+      "issue": "At15-minute/8bars, ROCxshift36.25px andRSIrange/xnull; price/MACD aligned. Same inherited issue onbase1f30.",
+      "status": "Independently closed at4910d9c; review0349add preservesinherited baseline failure"
+    },
+    {
+      "id": "INDEPENDENT-N38-PROJECTION-CAPTURE",
+      "kind": "independent P3",
+      "candidate": "85da875d3bcad705da156ed3f4b0aceeb4360bca",
+      "issue": "Unavailable-identity capture crops read-only projection/not-saved label; report overstates visible disclosure",
+      "status": "Assigned to original owner for evidence-only correction; original retained"
+    }
+  ],
+  "new_packages": 0,
+  "new_spend_authorized": 0,
+  "production_acceptance": false
+}

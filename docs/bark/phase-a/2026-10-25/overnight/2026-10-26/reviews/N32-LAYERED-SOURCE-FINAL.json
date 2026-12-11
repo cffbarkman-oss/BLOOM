@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "N27_TEMPORAL_SOURCE_AND_CURRENT_RUNTIME",
+  "mode": "CURRENT_WORKSPACE_LAYERED_RECEIPTS",
+  "originalCandidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+  "currentSupportCorrection": "afb32c21cc240175ac761cc2f609b89394809e6d",
+  "successorReceiptCommit": "9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2",
+  "successorReceipt": "phase-a/launchpad/overnight/interface/CREATOR-APPEARANCE-REFRESH-FIX-EVIDENCE.json",
+  "historicalFiles": 14,
+  "preservedArtifacts": 59,
+  "currentFiles": 53,
+  "initialStateUnchanged": true
+}

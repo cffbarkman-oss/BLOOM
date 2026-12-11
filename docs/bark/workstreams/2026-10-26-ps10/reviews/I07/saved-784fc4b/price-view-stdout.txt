@@ -1,0 +1,44 @@
+{
+  "status": "PASS_CHANGED_OHLC_CONSUMER_JOURNEY_NOT_INDEPENDENT_ACCEPTANCE",
+  "checks": [
+    {
+      "name": "actual-orchard-view-save",
+      "status": "PASS",
+      "detail": "Real index→creator Explore→configured canonical project reader; keyboard studies/drawing/zoom, explicit view Save; source-bound view key is the sole new profile write."
+    },
+    {
+      "name": "missing-source-retains-unknown",
+      "status": "PASS",
+      "detail": "Actual same-symbol Echo navigation retains its missing-data identity, with no plot, saved-view shelf, Moss fallback or profile change."
+    },
+    {
+      "name": "three-reviewed-reloads-and-isolation",
+      "status": "PASS",
+      "detail": "1440/390/320 native-keyboard reviewed loads retain source/window/studies/drawings; all launched journals/manifests and creator/order/community state unchanged; seeded legacy keys byte-identical; GET-only audits and started-loopback traffic."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "orchard-1440-ohlc-reviewed-saved-window.png",
+      "sha256": "f98f2e6c18df0ba819228ce02760c86ac6adb30ea77fc00f2d80b3df4fd2b7b7"
+    },
+    {
+      "path": "orchard-390-ohlc-reviewed-saved-window.png",
+      "sha256": "4782bed0626746eb77bbad54bfef692bf20d10fd415174fed90be00e805cefbe"
+    },
+    {
+      "path": "orchard-320-ohlc-reviewed-saved-window.png",
+      "sha256": "0899c8a840738405b18c8028b1a7d6f43f099c8291e4d134a6fc30987a390b91"
+    },
+    {
+      "path": "echo-320-missing-no-view-fallback.png",
+      "sha256": "14d691f0be21993100ca6532565ea736bb2d1288ac249fa1ca3380be1a3ca740"
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

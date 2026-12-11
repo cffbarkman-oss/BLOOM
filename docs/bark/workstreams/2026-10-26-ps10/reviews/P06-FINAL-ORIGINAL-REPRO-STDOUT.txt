@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "startedUtc": "2026-10-26T19:23:03.851Z",
+  "appSha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9",
+  "driverSha256": "5179842e889889980f3ac931a1aa162aa13bad9e6863b5225736fae10c6180ad",
+  "observations": {
+    "initial": {
+      "from": 1.4210854715202004e-14,
+      "to": 119
+    },
+    "zoomed": {
+      "from": 30.34500000000002,
+      "to": 88.655
+    },
+    "afterManualEmaToggle": {
+      "from": 30.34500000000002,
+      "to": 88.655
+    },
+    "zoomBeforeExplicitFit": {
+      "from": 39.091500000000025,
+      "to": 79.9085
+    },
+    "afterExplicitFit": {
+      "from": 1.4210854715202004e-14,
+      "to": 119
+    },
+    "intervals": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "datasetCandlesUnchanged": true,
+    "sameIntervalWindowPreserved": true,
+    "explicitFitStillExpands": true
+  },
+  "finishedUtc": "2026-10-26T19:23:05.278Z",
+  "cleanup": "browser and loopback harness closed"
+}

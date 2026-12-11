@@ -1,0 +1,70 @@
+{
+  "task": "N28",
+  "base": "e33cd96c19825c044003588fed5e4f09807766c9",
+  "parentExportBoundaryCommit": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+  "status": "NEW_INDEPENDENT_REVIEW_PENDING",
+  "heldRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c",
+      "status": "BYTE_IDENTICAL"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-storage.mjs",
+      "sha256": "261e8b6b839b8a950b69623c93541f45220bf5add33d26f1f8ad40621e4e46e5",
+      "status": "BYTE_IDENTICAL"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-ui.js",
+      "sha256": "c9b4a8773c8638893f069f356d82068e54fc33c910aa88766e8329a3ca61246c",
+      "status": "BYTE_IDENTICAL"
+    }
+  ],
+  "modelAddendum": {
+    "path": "phase-a/launchpad/overnight/creator-studio/export-boundary-2026-10-26/INTEGRATION.json",
+    "sha256": "2559fed452a9ef25fb4ba0c25b76e48f53ac6fa01d80b25046e55ac360244c7a",
+    "currentModelSha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0",
+    "originalAcceptance": "Not relabelled; export guard is a separate current compatibility candidate"
+  },
+  "currentFiles": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/import-contract.mjs",
+      "sha256": "868d3b54d778cba9d91136cc21d825af7670e3c61f3c669dcacf97b19bbbf02f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/import-ui.js",
+      "sha256": "a4458632e62ec1f8978f3425db94a986cd9847bfd000065a42dfcaca3cb0ad96"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "b66b4023e0f37d27e0b82fa6d25d4f4af10fc9c303888ec93aceb16371af1985"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "91bcc71fa773201f2a61222e3b282ce9c76461101e649426dee1515900e5ede7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "30b13c31b4a359b8d152ebe3ee9aa98ee8be2387fb55a4ab901bac99e0ec7aa2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/style.css",
+      "sha256": "8748cb0932260831186ef02e366c1676f7b51efe2f5b7a4aefa92c6cfdb60a30"
+    }
+  ],
+  "limits": {
+    "localFileBytes": 65536,
+    "localPreviewTransportBytes": 65536,
+    "scope": "Harness bounds accommodate supported maximum values; not product entitlement changes"
+  },
+  "tests": {
+    "newImportContract": 6,
+    "newExportBoundary": 5,
+    "n11SchemaModel": 8,
+    "n24Storage": 8,
+    "n18ModelHttpCompatibility": 9,
+    "actualBrowserGroups": 11
+  },
+  "noAutomaticPersistence": true,
+  "noEconomicOrPermissionMutation": true
+}

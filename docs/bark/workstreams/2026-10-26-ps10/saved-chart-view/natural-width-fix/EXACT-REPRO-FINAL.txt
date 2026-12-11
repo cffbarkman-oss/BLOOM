@@ -1,0 +1,137 @@
+{
+  "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+  "savedFromNormalUI": true,
+  "savedControls": {
+    "interval": 1,
+    "scale": "log",
+    "sma": true,
+    "roc": true,
+    "showAnnotations": true,
+    "ema": false,
+    "rsi": true,
+    "bollinger": false,
+    "macd": true
+  },
+  "nativeKeyboardZoomOuts": 18,
+  "unchangedSavedBytes": true,
+  "rows": [
+    {
+      "width": 1452,
+      "before": {
+        "presentation": {
+          "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+          "version": 4,
+          "controls": {
+            "interval": 1,
+            "scale": "normal",
+            "sma": true,
+            "roc": true,
+            "showAnnotations": true,
+            "ema": false,
+            "rsi": false,
+            "bollinger": false,
+            "macd": false
+          },
+          "drawings": []
+        },
+        "range": {
+          "from": 0,
+          "to": 119
+        }
+      },
+      "after": {
+        "presentation": {
+          "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+          "version": 4,
+          "controls": {
+            "interval": 1,
+            "scale": "log",
+            "sma": true,
+            "roc": true,
+            "showAnnotations": true,
+            "ema": false,
+            "rsi": true,
+            "bollinger": false,
+            "macd": true
+          },
+          "drawings": []
+        },
+        "range": {
+          "from": 118,
+          "to": 2645
+        },
+        "status": "Loaded Wide native window explicitly. Original save slot unchanged.",
+        "matchLabel": "Current chart matches saved snapshot: Wide native window"
+      },
+      "savedWindow": {
+        "kind": "logical",
+        "interval": 1,
+        "from": 118,
+        "to": 2645
+      },
+      "exact": true,
+      "rejected": false,
+      "retained": false
+    },
+    {
+      "width": 1440,
+      "before": {
+        "presentation": {
+          "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+          "version": 4,
+          "controls": {
+            "interval": 1,
+            "scale": "normal",
+            "sma": true,
+            "roc": true,
+            "showAnnotations": true,
+            "ema": false,
+            "rsi": false,
+            "bollinger": false,
+            "macd": false
+          },
+          "drawings": []
+        },
+        "range": {
+          "from": -1.4210854715202004e-14,
+          "to": 119
+        }
+      },
+      "after": {
+        "presentation": {
+          "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+          "version": 4,
+          "controls": {
+            "interval": 1,
+            "scale": "normal",
+            "sma": true,
+            "roc": true,
+            "showAnnotations": true,
+            "ema": false,
+            "rsi": false,
+            "bollinger": false,
+            "macd": false
+          },
+          "drawings": []
+        },
+        "range": {
+          "from": -1.4210854715202004e-14,
+          "to": 119
+        },
+        "status": "Named layout action rejected; current chart retained. This window cannot be represented exactly at this chart size. Current chart retained; review another view or use a wider chart.",
+        "matchLabel": "Current chart is independent of the named library."
+      },
+      "savedWindow": {
+        "kind": "logical",
+        "interval": 1,
+        "from": 118,
+        "to": 2645
+      },
+      "exact": false,
+      "rejected": true,
+      "retained": true
+    }
+  ],
+  "errors": [],
+  "externalBlocked": []
+}

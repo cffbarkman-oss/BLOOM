@@ -1,0 +1,68 @@
+{
+  "status": "OBSERVATIONS_RECORDED_NO_PERFORMANCE_VERDICT",
+  "clockControl": {
+    "hostBefore": 1793108592591,
+    "hostAfter": 1793108592592,
+    "browserClock": {
+      "dateNow": 1793108592592,
+      "timeOrigin": 1793108589782,
+      "now": 2810
+    },
+    "hostDateWithinSandwich": true,
+    "clockToleranceMs": 2,
+    "precisionNote": "2ms validates epoch/relative timestamp mapping and ordinary wall-clock quantization only; it is not a responsiveness threshold.",
+    "controlEpoch": 1793108592604,
+    "control": {
+      "key": "j",
+      "isTrusted": true,
+      "eventStamp": 2821.9000000003725,
+      "listenerNow": 2823.5999999996275,
+      "listenerEpoch": 1793108592605.6,
+      "target": {
+        "tag": "INPUT",
+        "id": "views-name"
+      }
+    },
+    "relativeDelta": -0.10009765625,
+    "epochDelta": -1793108589782.1,
+    "validatedBasis": "RELATIVE_TO_TIME_ORIGIN"
+  },
+  "telemetry": {
+    "restoreElapsedMs": 1141.2001953125,
+    "timestampToListenerMs": 8,
+    "timestampToListenerStatus": "OBSERVED_TRANSPORT_QUEUE_AND_DELIVERY",
+    "eventTiming": {
+      "observerStatus": "OBSERVING_MINIMUM16MS",
+      "matchingEntries": 1,
+      "status": "OBSERVED_THRESHOLD_ELIGIBLE_ENTRY",
+      "processingDelayMs": 7.900000000372529,
+      "entry": {
+        "name": "keydown",
+        "startTime": 2904,
+        "epochStart": 1793108592686,
+        "duration": 72,
+        "processingStart": 2911.9000000003725,
+        "processingEnd": 2912,
+        "interactionId": 8267,
+        "target": {
+          "tag": "BUTTON",
+          "id": "views-confirm"
+        }
+      }
+    },
+    "longtasks": {
+      "status": "OBSERVED_ABOVE_API_LONGTASK_THRESHOLD",
+      "union": {
+        "intervals": [],
+        "durationMs": 0
+      },
+      "elapsedNotCoveredByObservedLongtasksMs": 1141.2001953125,
+      "interpretation": "Uncovered elapsed includes short tasks, scheduling, paint and asynchronous waits. It is not automatically idle/async time. No task durations are summed across duplicate frame entries."
+    }
+  },
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "harnessClosed": true
+  }
+}

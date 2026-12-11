@@ -1,0 +1,16 @@
+{
+  "exact_source_files": 28,
+  "total_files": 35,
+  "checks": [
+    "Fresh isolated export/Git snapshot",
+    "All source hashes against manifest",
+    "App syntax",
+    "Self-contained startup/assets and both-path loopback validation"
+  ],
+  "pass": true,
+  "cleanup": true,
+  "node": "v24.19.0",
+  "claude_inference": false,
+  "new_packages": false,
+  "scope": "Packaging/runtime completeness only; not edited UI acceptance or OS confinement"
+}

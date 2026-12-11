@@ -1,0 +1,21 @@
+    fn set_authority_for_position(
+        &self,
+        position_nft_account: &AccountInfo<'info>,
+        new_authority: Pubkey,
+        bump: u8,
+    ) -> Result<()> {
+        let pool_authority_seeds = pool_authority_seeds!(bump);
+        set_authority(
+            CpiContext::new_with_signer(
+                self.token_2022_program.key(),
+                SetAuthority {
+                    current_authority: self.pool_authority.to_account_info(),
+                    account_or_mint: position_nft_account.clone(),
+                },
+                &[&pool_authority_seeds[..]],
+            ),
+            AuthorityType::AccountOwner,
+            Some(new_authority),
+        )?;
+        Ok(())
+    }

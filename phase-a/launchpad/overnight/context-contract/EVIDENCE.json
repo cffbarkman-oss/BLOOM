@@ -1,0 +1,193 @@
+{
+  "schema": "PS10_P02_CONTEXT_CONTRACT_EVIDENCE_V1",
+  "base": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+  "observed_start_utc": "2026-10-26T16:19:52Z",
+  "evidence_prepared_utc": "2026-10-26T16:41:27.189475+00:00",
+  "source_scope": "Fixed identity/prices/scales and unbound numeric template only; no provider or historical market association",
+  "sources": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "07a8babd5d02888d9be8f438c491e245805d2a24",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3",
+      "verifyCurrent": true,
+      "scope": "Current immutable fixture/helper grounding"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/discovery.mjs",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "0fb3fd8f9a93d1e7bc016483abfb3fe994faf18d",
+      "sha256": "a5480ec7ab4b14e4e30e5610e4a05ef49adcb306903902ce4d443232591aa16c",
+      "verifyCurrent": true,
+      "scope": "Current immutable fixture/helper grounding"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/positions.mjs",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "28df808134011f8a2e75e6a4e5576ff438bc4b67",
+      "sha256": "ca0ad755a15746b8e45b17572948c2e4b1b4cbb095e40b9fbf7e95e2065c2ece",
+      "verifyCurrent": true,
+      "scope": "Current immutable fixture/helper grounding"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "b21ae30d913c04a279f6f4523095c983d7d35dd2",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8",
+      "verifyCurrent": true,
+      "scope": "Current immutable fixture/helper grounding"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "eb74ebe239ef218187226ab25b341480d25d41a7",
+      "sha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e",
+      "verifyCurrent": true,
+      "scope": "Current immutable fixture/helper grounding"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "b973e6b5ba7e35175653ef5ff218e32ff9d5f689",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+      "verifyCurrent": true,
+      "scope": "Current immutable fixture/helper grounding"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "7253e1eeaae01e97edfce78e4d1475e18d6595b7",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+      "verifyCurrent": true,
+      "scope": "Current immutable fixture/helper grounding"
+    },
+    {
+      "path": "AGENTS.md",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "4f0cf7c14e882a85a60c914628281315b548d30e",
+      "sha256": "0ccdefd7303559479b4d30db29b75d3a7efd78ede2877d9b6810f22ae5e59220",
+      "verifyCurrent": false,
+      "scope": "Frozen authority/assessment context; later queue edits do not alter this source"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/received/PS10.txt",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "8dd68c16925267b6b1d12c361fe849967c9ef890",
+      "sha256": "0530538e3d60174eef438e7245826f7eb2cac479a58877b63aa7d0e5012b8bc7",
+      "verifyCurrent": false,
+      "scope": "Frozen authority/assessment context; later queue edits do not alter this source"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/RECEIPT.json",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "e4030000a87a87e8ea9fe0f76a5c1cfbde26c5fa",
+      "sha256": "87451394c2c9db83840822502490f3d557b4bae786bff4b280b5538792bf4868",
+      "verifyCurrent": false,
+      "scope": "Frozen authority/assessment context; later queue edits do not alter this source"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/PS09-ASSESSMENT.md",
+      "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+      "gitBlob": "fd694549b90baed93bcd99d4b29f5874139ba250",
+      "sha256": "cbd169c28f35b41194f4bd65c47144db1d1a12e4cae407f9e4423e6aeca9f805",
+      "verifyCurrent": false,
+      "scope": "Frozen authority/assessment context; later queue edits do not alter this source"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-contract/CONSUMER-PLAN.md",
+      "sha256": "ace79010c65d99e92c830892f49ad521237bfc9e18e8f7f0a45ddce7f69a592b",
+      "bytes": 7574
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-contract/README.md",
+      "sha256": "02444c0175be333e8689bcd359c062a0f2777f8f8b259ca7c8a967d4bcc790c1",
+      "bytes": 6728
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/BROWSER-RESULTS.json",
+      "sha256": "d5cfe4fc35e0aac70a6c1d5f85dcb927b3ca8d7dfcde40ba7bf867f14b098323",
+      "bytes": 1461
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/INITIAL-DOC-CHECK-FAILURE.json",
+      "sha256": "5303116b9e37b8373f65fd88c808232fd0725a62f5767e3abaacea9b0f9410e1",
+      "bytes": 493
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/NODE-RESULTS.txt",
+      "sha256": "470b6a4f732aa44b53e3c783be5ebd628aaa092184aa8fad79cd2523fce27403",
+      "bytes": 1841
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/browser-check.mjs",
+      "sha256": "77aac02bba4701c7b86b6309160e6bbfdbf68e9627afd028669bb49a982387b9",
+      "bytes": 4076
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf",
+      "bytes": 5410
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/fixture-facts.json",
+      "sha256": "c3be7c71d5b30357865df10793c47933e810ef85f0d8971025ffa3fe8fb6bb07",
+      "bytes": 5258
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365",
+      "bytes": 10417
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.test.mjs",
+      "sha256": "98cc68a54457cf0dbc2583b02b14446104ea5fdcfb2048ea0bc94574be108aa4",
+      "bytes": 13651
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/source-check.mjs",
+      "sha256": "38f0a05d474132ff6fbbea7db37aadc5ae6dfb178f1b1bc1c9866b26e670bd2f",
+      "bytes": 2229
+    }
+  ],
+  "node_groups": 15,
+  "browser_scope": "Actual Chromium module/JSON/crypto compatibility only; no product UI/renderer/consumer acceptance",
+  "requirement_mapping": [
+    {
+      "requirement": "PS10 exact selected-project identity/data contract",
+      "code": "index.mjs projectSelection/resolveProjectContext/makeContextRequest/decodeContextRequest",
+      "tests": "Exact identity/duplicate ticker/canonical versioned request/negative fields"
+    },
+    {
+      "requirement": "Explicit synthetic grounding and units/time/source",
+      "code": "fixture-facts.json +facts.mjs +datasetForContext/chartProjection",
+      "tests": "Golden bars, pinned source facts, fixed time, exact scale, changed template negative, catalogue seed/latest separation"
+    },
+    {
+      "requirement": "Unknown data and no financial authority transfer",
+      "code": "MISSING/UNKNOWN null bars; orderStudyDisposition; standaloneChartDescriptor",
+      "tests": "Missing/unsupported identity, unbound Moss, unmatched book/recovery, no prearm/account/permission binding"
+    },
+    {
+      "requirement": "Browser-safe immutable async context",
+      "code": "validateProjectContext/contextFingerprint",
+      "tests": "Held hash mutable-input regression, strict JSON/accessor checks, Chromium ES-module check"
+    }
+  ],
+  "existing_consumer_model_journal_or_source_changed": false,
+  "new_dataset_association": "Explicit new authored fixture facts, not inferred historical equivalence",
+  "projection": "Exact authored rebase into quote-price1e6, exact chart display1e4; quantity/volume separate",
+  "catalogue_price_observed_at": null,
+  "generated_timeline_is_historical_performance": false,
+  "existing_Moss_relabelled": false,
+  "existing_order_book_reinterpreted": false,
+  "automatic_order_prearm": false,
+  "external_source_provider_or_SDK_calls": false,
+  "qualified_security_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+  "independent_engineering_acceptance": "REQUIRED_NOT_CLAIMED",
+  "consumer_plan": "docs/bark/workstreams/2026-10-26-ps10/context-contract/CONSUMER-PLAN.md",
+  "actual_model_tool_cost": null,
+  "new_spend_authorized_usd": 0,
+  "old_time_ceiling_superseded_by_PS10": true
+}

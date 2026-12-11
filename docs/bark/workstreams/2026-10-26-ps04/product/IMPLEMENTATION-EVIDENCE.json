@@ -1,0 +1,233 @@
+{
+  "schema": "PS04_PRODUCT_DEVICE_WORKSPACE_EVIDENCE_V1",
+  "task": "PS04-P01",
+  "admissionCommit": "248bb7c",
+  "walkthroughCandidate": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
+  "independentAcceptance": "PENDING",
+  "phaseTimes": {
+    "authorConservativeLeaseStart": "2026-10-26T11:55:25Z",
+    "authorHardStop": "2026-10-26T12:55:25Z",
+    "observedImplementationStart": "2026-10-26T11:57:30Z",
+    "lastRuntimeEditCheckpoint": "2026-10-26T12:22:38Z",
+    "documentationStart": "2026-10-26T12:25:02Z",
+    "finalAuthorStop": "Reported separately to coordinator after freeze; no shared ledger edits"
+  },
+  "checks": {
+    "nodePresentationWorkspaceStaticBoundary": 18,
+    "sourceIntegrity": 1,
+    "focusedBrowserGroups": 12,
+    "corruptStartupAndOriginalEntry": "PASS",
+    "heldStartupMediaChange": "PASS",
+    "originalDrawingsBrowser": "PASS",
+    "currentV4StudiesBrowser": "PASS",
+    "currentV4LegacyCapacityBrowser": "PASS"
+  },
+  "limits": [
+    "Browser-emulated desktop/mobile/touch only",
+    "CDPAX is not human screen-reader/physical/native/WCAG full acceptance",
+    "Onlytwo desktop price panes; full1/2/4/8 and directnamed-layout handoff remain obligations",
+    "No financial authority/new model/package/feed/vendor/merge/deploy/spending"
+  ],
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/IMPLEMENTATION.md",
+      "sha256": "caed91846884558bbbbfaa61f275cf28e16341b4ac49e85f9eb99f3b13249f18",
+      "bytes": 8923
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/SOURCE-INTEGRATION.json",
+      "sha256": "3419a8866d173581aed59130d048bb536421389eed2d259e80babb2b020d42f3",
+      "bytes": 4909
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/CURRENT-V4-SIZE-STDOUT.json",
+      "sha256": "be8d1a341b3858fff88f3321882294dc5ae7ed4f1d7456dcb2c86a2d8e9d3c20",
+      "bytes": 493
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/CURRENT-V4-STUDIES-STDOUT.json",
+      "sha256": "2e69e62cb3f1a55662284cc876df1b8366fc14097161f635453c4cf0be46c0dd",
+      "bytes": 2013
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/DEVICE-BROWSER-STDOUT.txt",
+      "sha256": "a756d490ef64606f1b4f6cce999e65239959f059584b4b919716972bb81c16ee",
+      "bytes": 3183
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/NODE-18.txt",
+      "sha256": "d33ba1dbcc389393c8b15db48d969b6e7e322af8c2b0aa2497cd698dbc965a6a",
+      "bytes": 1943
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/ORIGINAL-DRAWINGS-STDOUT.json",
+      "sha256": "91ef36e30e3157f26e06574812e9c475b7cc6a1e60e8bd8a03b71324f77ef66f",
+      "bytes": 3599
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/SOURCE-INTEGRITY.txt",
+      "sha256": "4688fddcd81ec72ff28f76f22de4ee9eb7c1314bd48546377bff385b6eb10258",
+      "bytes": 253
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/STARTUP-RACE-STDOUT.txt",
+      "sha256": "cb628926dcb1230eb223c0ff2d992f598877fb81ddf4c389b5aa438c2a544c50",
+      "bytes": 402
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/STORAGE-AND-ORIGINAL-STDOUT.txt",
+      "sha256": "f600eda578761c1fe93c0d982bc29b819e2f830c56621e86880b9d7c09364ada",
+      "bytes": 399
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/WALKTHROUGH-SETUP-TERMINAL-EXCERPT.txt",
+      "sha256": "882492910bcd4f23c3ed9223ccba2827f7c0645e65ec68c39ab90c77df915794",
+      "bytes": 615
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/bark-ps04-device-check-2.txt",
+      "sha256": "000012870053cf713206dc3bc70cecd0c0fe4c400ad25c05dc4057be12165a39",
+      "bytes": 986
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/bark-ps04-device-check-3.txt",
+      "sha256": "4b80e60f341da3b0018dd2cfdead995539544195fbe2a4a37a28356ac604e379",
+      "bytes": 1096
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/bark-ps04-device-check-4.txt",
+      "sha256": "7b8954e3319f1b47fcdaea1d3f3cb8e3a98e104913454676d5eaf8d5db731427",
+      "bytes": 737
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/bark-ps04-device-check-6.txt",
+      "sha256": "6f3bde6015401a747a308e07e00265b4775f957faf30672bd5c9e4314a8b5558",
+      "bytes": 714
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/bark-ps04-device-check-final.txt",
+      "sha256": "c32470e96d1627953d922e7e04a5360a3551bd21c6081cbc678e38556e7bddf3",
+      "bytes": 806
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/bark-ps04-device-check-latest.txt",
+      "sha256": "aad09b851317705897169bbf583879c26ab22e3168a83c0b3a04eb1bdbfc6356",
+      "bytes": 806
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/bark-ps04-device-check.txt",
+      "sha256": "cdeeda12f022a8ea41ee365d962dea9687f030276f1c36026c0c1ad4c2264470",
+      "bytes": 685
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/bark-ps04-device-overflow.txt",
+      "sha256": "fd843634f795ebe5173ff7dd5b1d9d59a30111202629c1e5b264f6618e5e6a7c",
+      "bytes": 2186
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/bark-ps04-legacy-studies-baseline.txt",
+      "sha256": "daf7c9e7880b038a9b0b5a84ad92a6f01edffb91927667e59574b9c847f44bee",
+      "bytes": 418
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/implementation-evidence/failures/bark-ps04-legacy-studies.txt",
+      "sha256": "5540eba116b847e0019906c916eca2b9e144b5ee3a526f3d0017711bfddd115b",
+      "bytes": 412
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DEVICE-LEGACY-SIZE-BROWSER-RESULTS.json",
+      "sha256": "be8d1a341b3858fff88f3321882294dc5ae7ed4f1d7456dcb2c86a2d8e9d3c20",
+      "bytes": 493
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DEVICE-STARTUP-RACE-RESULTS.json",
+      "sha256": "cb628926dcb1230eb223c0ff2d992f598877fb81ddf4c389b5aa438c2a544c50",
+      "bytes": 402
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DEVICE-STORAGE-BROWSER-RESULTS.json",
+      "sha256": "f600eda578761c1fe93c0d982bc29b819e2f830c56621e86880b9d7c09364ada",
+      "bytes": 399
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DEVICE-WORKSPACE-BROWSER-RESULTS.json",
+      "sha256": "d1f31d17286592e0e24a877fab39ca916eab18407f6d80f1b1904f803bae3c37",
+      "bytes": 3167
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-legacy-size-check.mjs",
+      "sha256": "37e7e3313b072bcd28d8ae439d42c7f781548a8b628894dcbc53619adedeb198",
+      "bytes": 4091
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-legacy-studies-check.mjs",
+      "sha256": "3237edbb69cab53d64f0b43038c9397ffa9791b7ba724ee6c0eaa8a1c5025a9c",
+      "bytes": 10205
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-previews/desktop-two-price-panes.png",
+      "sha256": "87c8eb285a69cb39a5d2bd5c3e9923d343effd9836a34184f39163b7f3738e89",
+      "bytes": 121314
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-previews/mobile-focused-price-pane.png",
+      "sha256": "142b86960e3f0c4a2f455500e366a2c9600e3cba0ea5b88d544cee79eabbf3df",
+      "bytes": 52396
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-server.test.mjs",
+      "sha256": "4135e1a472233e4377c250346fb0657d4106419ee8cf9ca2f5fe31b08830acc0",
+      "bytes": 1290
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-source.test.mjs",
+      "sha256": "c7897949199fed7a1d104a06959b878c600c1d6aceff52cc0be1ab0d2d217aa0",
+      "bytes": 1238
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-startup-race-check.mjs",
+      "sha256": "be82a5b4ddc373ede071015bd6f3744158bb066a482998e46734c74d2f89ad1a",
+      "bytes": 2351
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-storage-check.mjs",
+      "sha256": "49853ea02172deb048d362f632730f05bd4ea652893519b55bfb538a1d350548",
+      "bytes": 3025
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-check.mjs",
+      "sha256": "06b5e689f581fb457e9eed59d55318eae4cba6188698b3027a24e3edf177b556",
+      "bytes": 15501
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.css",
+      "sha256": "b1f2df2c2551e8ed33de6b23fa5476bdeaf38798b0ae28d843254abdcb22fa61",
+      "bytes": 2029
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.html",
+      "sha256": "1fee5751aca44a230c3feeabc8a75f42d7a5f40c23772ee43405dcc4332fd5a6",
+      "bytes": 3310
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "sha256": "72ea895f1643e2e33a58248b5a98c798786899ab4f76fcc5c2d246783960243a",
+      "bytes": 7713
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
+      "sha256": "2db86a58296b90378c7dede489692b35266d531e7b8a9a20a5655bcf13bc06b7",
+      "bytes": 2055
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.test.mjs",
+      "sha256": "0b1afeeefe42458133ac9823312d606ed01cd57369f7493ea6723ba65dd21852",
+      "bytes": 3451
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/pane.css",
+      "sha256": "bf46fcbde8945674a6922bddd918e414e59db6b813d60a89efa507316fd79666",
+      "bytes": 708
+    }
+  ]
+}

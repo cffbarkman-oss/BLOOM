@@ -1,0 +1,9 @@
+CP-C01 local preflight requirements; NO DISPATCH COMMAND IS QUALIFIED YET.
+Owner reports /usr/local/bin/claude on Mac. Cloud cannot execute it or verify local account state; do not copy credentials or install blindly.
+1. A supported coordinator-operated local execution transport must exist. No second coordinator, unofficial bridge or owner relay between individual agents.
+2. Observe exact installed CLI/version, approved model, permitted existing account route and available credited allowance without reading/exporting tokens. No billing fallback or unbounded charges.
+3. Inspect only nonsecret effective tool/config metadata; bare mode must receive explicit capsule. Read/Glob/Grep only; no Bash/Edit/Write/delegation/MCP/plugins/hooks expansion. Validate flags against installed help before use.
+4. Demonstrate OS-level tool confinement: capsule mounted read-only, coordinator output separate, no real HOME/SSH agent/Docker socket/private checkout/unrelated files/auth cache. Trusted inference authentication must remain outside tool-visible filesystem. If the supported CLI/runtime cannot separate these, STOP; a worktree, hooks or prompt are insufficient. Do not invent a broker.
+5. Fictional canaries prove allowed reads, denied out-of-scope read/write/symlink escape/network and no secret inheritance. Account-context and tool-policy evidence must be retained before source dispatch.
+6. Persist exact dispatch hash/attempt before send; reconcile ambiguous delivery; never repeat a session blindly. One review only, focused boundary/failure/recovery controls permitted. Record actual execution/session/usage and adjudicate exact specimen findings; no adoption/implementation authority.
+Current missing evidence: supported cloud-to-local transport, CLI pin/model/account/allowance, effective tool inventory and enforceable runtime confinement. Capsule preparation is not execution.

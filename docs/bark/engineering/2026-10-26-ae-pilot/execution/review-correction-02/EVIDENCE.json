@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "scope": "SYNTHETIC_SDK_ADAPTER_SHARED_TERMINAL_GUARD_CORRECTION",
+  "predecessor": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
+  "modelRequests": 0,
+  "hostRuleApplied": false,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED",
+  "files": [
+    {
+      "path": "engineering/ae-pilot/sdk-adapter.mjs",
+      "sha256": "78aa8478601781b920fa5d74070a261137dcfd33695d8106a9adf3754e7e8603"
+    },
+    {
+      "path": "engineering/ae-pilot/test/sdk.test.mjs",
+      "sha256": "34019d3a52cf13db0b2a59b882d337e1a683e4621fc35b8b837246e5e3a4b224"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-02/INITIAL-NODE-RESULTS.txt",
+      "sha256": "db6cc1dbf936f6f4e019f0e8d7b6d0412caa29e7079d320b606f0dd79ea6560f"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-02/INTERMEDIATE-SDK-RESULTS.txt",
+      "sha256": "19bb204d43ec2aeb5773341275ea95b518c4a98a4f74d99cfc562eec315ffe34"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-02/NODE-RESULTS.txt",
+      "sha256": "1105fa7ff63461638affcd4b92c47562d3aa2e43797e61c046c8c956756ae9c2"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-02/README.md",
+      "sha256": "3eebeba56a8f4e85a280bb49eefda2c060a9c9e911a76edb259c30e5eaae9e5e"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-02/fixture-AFTER.txt",
+      "sha256": "ba74cd9fee486dfada73f764f01246c414f2ce5c398926eaf4a617e2a042a01d"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-02/fixture-BEFORE.txt",
+      "sha256": "0546c6e9941cdd9243aa0c2c0618f2f79ccab6a6bd944b952e79641c358d5f37"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-02/verify.mjs",
+      "sha256": "4bf7d62af207b8aeabcb09bab166e9ad2c3fd5f6b9ac1371f12fa49cee93a837"
+    }
+  ],
+  "unchangedReviewerScript": {
+    "path": "/workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/ae02-03-eab2710/ae-sdk-fixture-terminal.mjs",
+    "sha256": "b9ed46838580aa2011880a67c9af1f1666933afb4674103e56b6d8991d4e3e20"
+  }
+}

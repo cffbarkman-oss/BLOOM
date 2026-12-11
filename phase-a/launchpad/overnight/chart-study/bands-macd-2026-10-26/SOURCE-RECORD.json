@@ -1,0 +1,65 @@
+{
+  "task": "N35",
+  "base": "1f30b0972905b21244f8c5793a047f07843fb190",
+  "scope": "Optional Bollinger bands and MACD only; completed synthetic data, same renderer/geometry and backward-compatible presentation",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "f480c30839905044f4800f4c0e6709da239ce4b1cbf30a0485aaeb490b6235de"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md",
+      "sha256": "040ead734bc5f2f6b399ea6d6d3b7542647d38d513761b91179fd5bc1ba285ad"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "28e2666be1b7855a0b560573f84300b10baf22d0566e4c722773ca75d9cc8f72"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "9f3970030be545bc9179a27078ed69c22ccdbf10a075beb37a0de1c1200511f7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "c113b78a4ed8f1e224a6494cdcb11aa8ae69c28d5f085f41a9d294e68daf20ba"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "697f03a5f68893bbfed3f98e57a31adb0ff2fc735043533d0855b84048cc8b00"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "8411f7c43b0c6377eb47dd526d867197c999fc2bf5d3941e85b939432c2d66fc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "99b6f4d0edc9c18def47453755b43582ed76954d92efd56f1fddcb1e36571907"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.test.mjs",
+      "sha256": "5c510e419f309a01054d5d882391966dacd54d37f8e634e2df3d7ea6dd01ff03"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/geometry-gesture-check.mjs",
+      "sha256": "e473662ba0e48e78a35a887184c3e0f91afffb5888c739537d769124f469c385"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/LICENSE.txt",
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt",
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    }
+  ],
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "limits": "No new library/provider; study parameters are technical fixtures, not financial policy or advice. Old evidence and source-use limitations stay retained."
+}

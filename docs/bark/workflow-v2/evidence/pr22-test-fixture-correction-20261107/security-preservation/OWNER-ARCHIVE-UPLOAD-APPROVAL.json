@@ -1,0 +1,9 @@
+{
+  "role": "user",
+  "questionItemId": "[\"request_user_input_async\",\"call_d0776dba5cab492bbbf8ec8ce3b53286\",0]",
+  "answer": "Approve exact archive upload",
+  "archive_sha256": "146a932874956339d9267a0bd36fe6db3a30f837f8efa6337cfac41ef4f04448",
+  "file_manifest_sha256": "d7ed41ffc80c9b8c02c72fbf10f43f69dbbcb7bb3038a278b63568c528cd0603",
+  "scope": "Only remaining fixed parts 2 and 3 of exact82file dummy-test evidence archive to private BLOOM Issue14. Existingpart1preserved. No code execution, credentials, worker launch, merge or activation.",
+  "V2_active": false
+}

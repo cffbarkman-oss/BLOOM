@@ -1,0 +1,33 @@
+{
+  "root": "/workspace/BARK-overnight-chart-library",
+  "before": {
+    "interval": 1,
+    "label": "Current chart matches saved snapshot: First"
+  },
+  "after": {
+    "interval": 1,
+    "label": "Current chart is independent of the named library.",
+    "stored": {
+      "id": "layout-1",
+      "version": 2,
+      "name": "First",
+      "presentation": {
+        "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+        "version": 4,
+        "controls": {
+          "interval": 5,
+          "scale": "normal",
+          "sma": true,
+          "roc": true,
+          "showAnnotations": true,
+          "ema": false,
+          "rsi": false,
+          "bollinger": false,
+          "macd": false
+        },
+        "drawings": []
+      }
+    },
+    "list": "First · version 2"
+  }
+}

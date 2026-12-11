@@ -1,0 +1,9 @@
+✔ only fixed project parent/child routes admit self frames; existing roots remain unframeable and cross-origin credentials denied (113.943586ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 270.777774

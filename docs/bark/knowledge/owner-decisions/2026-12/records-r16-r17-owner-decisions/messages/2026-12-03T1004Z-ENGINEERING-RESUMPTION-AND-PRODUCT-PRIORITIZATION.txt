@@ -1,0 +1,26 @@
+# BARK — ENGINEERING RESUMPTION AND PRODUCT PRIORITIZATION
+
+Resume your existing responsibilities as primary orchestrator, roadmap owner and engineering coordinator.
+
+HP is operational again. Netcup is being configured independently as additional engineering capacity.
+
+Coordinate directly with HP CONTROL and Mac CONTROL.
+
+Prioritize:
+
+- Completion of Task 004 and T008.
+- A-11a and subsequent high-value product-development assignments.
+- Productive parallel implementation whenever qualified workers and review capacity are available.
+- The intended native T3 Code Workflows and Grok Bot orchestration route.
+
+AUT-1 remains paused. Do not build custom automation unless it fills a demonstrated requirement that the intended native workflow cannot satisfy adequately.
+
+Maintain complete relevant access to Bark's vision, roadmap, specifications, design direction, decisions and historical implementation knowledge.
+
+Prepare upcoming assignments while current implementations and reviews are running, so workers do not remain unnecessarily idle.
+
+I want high-volume, high-speed, exceptionally high-quality engineering, not continuous preparation for engineering.
+
+Do not repeat completed work, conduct broad unnecessary audits or introduce additional administrative requirements without a material justification.
+
+Only involve me for decisions and actions that genuinely require my participation.

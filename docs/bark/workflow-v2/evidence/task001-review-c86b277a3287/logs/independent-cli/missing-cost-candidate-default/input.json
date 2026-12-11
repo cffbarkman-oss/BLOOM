@@ -1,0 +1,14 @@
+{
+  "source": "CONTROL independent synthetic fixture",
+  "scope": "local fixture only; not observed throughput",
+  "retrieved_at": "2026-11-01T19:00:00Z",
+  "tasks": [
+    {
+      "id": "001",
+      "issue_url": "https://example.test/issues/001",
+      "worker": "fixture worker",
+      "model": "fixture model",
+      "status": "Implementing"
+    }
+  ]
+}

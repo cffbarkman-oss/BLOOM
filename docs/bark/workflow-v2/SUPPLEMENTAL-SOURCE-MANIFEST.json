@@ -1,0 +1,10 @@
+{
+  "schema": "BARK_SUPPLEMENTAL_OWNER_SOURCES_V1",
+  "sources": [
+    {
+      "bytes": 818,
+      "path": "OWNER-PRESERVED-EXPORT-CONTINUATION-20261107.txt",
+      "sha256": "08cbe0e9f48bce18c77e44d0b1589954dffb1c9512fb70e427ff8676205bc6c6"
+    }
+  ]
+}

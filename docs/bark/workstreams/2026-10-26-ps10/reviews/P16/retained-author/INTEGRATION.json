@@ -1,0 +1,80 @@
+{
+  "schema": "BARK_OWN_NOTIFICATION_EXPORT_RUNTIME_1",
+  "task": "PS10-P16",
+  "base": "bc44cf127f109531f1d471f6a462638b1f923f5f",
+  "preparedUtc": "2026-10-27T15:33:28.121003+00:00",
+  "status": "AUTHOR_CANDIDATE_PENDING_INDEPENDENT_REVIEW",
+  "predecessor": {
+    "path": "phase-a/launchpad/overnight/notification-response-evaluation/RESPONSE-INTEGRATION-PREPROJECTION.json",
+    "sha256": "7ec3cd271527f52fd8a02e60a4fae2f3e6ee0aaa44bf88b8643d116ce7282aa7",
+    "canonicalCommit": "bc44cf127f109531f1d471f6a462638b1f923f5f"
+  },
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/app.js",
+      "sha256": "7cc25216165ec9296c5c86a72563bddfa333ff5822aaac1d11e3bfe5f050b94f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/index.html",
+      "sha256": "c57eecd3ae213a4057a593690434412e79b34a4e8cc388b01a3fc10c2791cfbc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "e443674407ef58821deeec5ff25046d4c1fa63834cc30eac9e5e5406cc413c0e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-export.mjs",
+      "sha256": "f3044bb2bf8ef51c048ddb593bb822a5137f8c028e8d8d94dc7b5d4e94e21903"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-export-ui.mjs",
+      "sha256": "35b55077f8305e2296cb3900efced10d6456104533bdee9cd05586b5069fed6c"
+    }
+  ],
+  "unchangedDependencies": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/model.mjs",
+      "sha256": "9aaa68f53c5469e5cca901c4161d383b37f0841840ba701b4f90c9a51725c4ef",
+      "role": "READ_ONLY_REUSE"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/projection.mjs",
+      "sha256": "9d9ea1ecfd0ab46f943adef856f161307f79c28b1ed461171a8146aba6b0e810",
+      "role": "READ_ONLY_REUSE"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-action-response.mjs",
+      "sha256": "a960dc7327868450bedcabbd1f58ff3fe5f7175f606d6c18dab608419a7710e5",
+      "role": "READ_ONLY_REUSE"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+      "role": "READ_ONLY_REUSE"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "role": "READ_ONLY_REUSE"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/style.css",
+      "sha256": "de9808b88acf2e8997c1d3f2841cd4dd10d41e75d5cb46f53f2e3dae1f2137f2",
+      "role": "READ_ONLY_REUSE"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/browser-check.mjs",
+      "sha256": "7ac750f1b3136e69dcda1a6902c198c31cc7b67a0d1816284b42afd99ad0073d",
+      "role": "READ_ONLY_REUSE"
+    }
+  ],
+  "serverBoundary": "Only two new static module registrations. Existing /api/view and /api/action implementation unchanged; no export endpoint.",
+  "originalReceiptsPreserved": true,
+  "projectionVersion": "Existing validated safe view version, no new raw journal counter",
+  "exportState": "Ephemeral in-document reviewed copy only; no browser storage, journal, model or case state",
+  "privacyLimit": "Existing synthetic selector/projection boundary; fingerprints/rechecks do not authenticate fully forged first responses or recall earlier downloads.",
+  "reuseReceipt": {
+    "path": "docs/bark/workstreams/2026-10-26-ps10/notification-export/REUSE.json",
+    "sha256": "f8237de0ff8a0fb30236e52763eb01f779bf01649e84e9e97e6f8d37c884503b"
+  }
+}

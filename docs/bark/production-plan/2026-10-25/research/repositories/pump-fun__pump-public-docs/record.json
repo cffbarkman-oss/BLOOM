@@ -1,0 +1,22 @@
+{
+  "repo": "pump-fun/pump-public-docs",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "639b87fb45c3adeffa6f7c4a1bf0cb85e392bf22",
+  "truncated": false,
+  "files": 38,
+  "samples": [
+    {
+      "path": "README.md",
+      "bytes": 12216,
+      "sha256": "04ea2475df06df632ca4c013ae2f6d9063599f669f4c8acf53e2eeae2277427f",
+      "url": "https://github.com/pump-fun/pump-public-docs/blob/639b87fb45c3adeffa6f7c4a1bf0cb85e392bf22/README.md"
+    },
+    {
+      "path": "idl/pump.json",
+      "bytes": 328788,
+      "sha256": "7616681ea557975f9f623ac211080f22a93060781eaf4765b0a488d980997207",
+      "url": "https://github.com/pump-fun/pump-public-docs/blob/639b87fb45c3adeffa6f7c4a1bf0cb85e392bf22/idl/pump.json"
+    }
+  ]
+}

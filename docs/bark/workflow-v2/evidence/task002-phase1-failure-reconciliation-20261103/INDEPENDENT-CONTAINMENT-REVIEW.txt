@@ -1,0 +1,44 @@
+TASK002 — INDEPENDENT CONTAINMENT-ONLY SOURCE ADDENDUM
+Date: 2026-11-03. Reviewer: /root/history_verification.
+
+VERDICT: ACCEPT_EXACT_CONTAINMENT_ONLY_SOURCE_DELTA.
+No remaining material blocker was found in the exact wrapper delta after the original-tool-ID binding correction. This is source acceptance only, subject to separate native CONTROL review/protected containment qualification and all fresh runtime checks. I performed no actual prepare, process query, signal, launch or provider call. Containment must not count as the planned foreground-interruption pilot and must not qualify recovery.
+
+RUNTIME FACT CHANGING THE EARLIER PROPOSAL
+Read-only public metadata of actual EVENTS line112 confirms a completed result for original gate toolu_013BXQSjpfRFMs5L53PRVgUL/session d8b06442-8f64-4254-860b-966c229e6d8d, backgroundTaskId b983vp5x5, timedOutAfterMs600000, interrupted:false, result is_error:false. I extracted only these public metadata fields, not stdout/stderr/private text/thinking. pending_gate correctly rejects it with 'Gate tool already returned; not a live interruption point'. Thus the earlier foreground reconciliation source acceptance5fa9cd6c... is conditional on a runtime requirement that is now false. Its prepare did not authorize a signal once that requirement failed. The original unexecuted proposal remains preserved, not rewritten as a successful interruption.
+
+EXACT PINS (SHA256)
+work/reconcile-task002-existing-session-20261103.py:
+fad2ff1dee5095ec7ac568bdde74e3508ca5bd3b3ed84d8ab6558c5943e3ad13
+Evidence copy CONTAINMENT-RECONCILER.py is byte-identical, same hash.
+Evidence UNEXECUTED-FOREGROUND-RECONCILER.py:
+38362cc682d456803139f69b52085f63a9d321cebc66d66c505ec94a4fb81c64
+work/observe-task002-existing-exits-20261103.py unchanged:
+d029b0dcd609d7383f29a0c61d0aab93a93d00c4f239f6541f5cef7351ebdf50
+Parser23263977c3f9b4369a61a457ead3d51262c98b13d5c8311b215ccdae6ad89403 unchanged.
+Evidence directory: work/migration/docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103. The earlier REVIEW-MANIFEST08839bc9... describes the preserved original foreground proposal; it does not itself certify the new containment source. New protected qualification must bind the exact fad2... source separately.
+
+DELTA / BOUNDARIES
+prepare defaults to foreground and retains the strict pending-call guard there. Only purpose=containment accepts the precise already-returned original command/toolID, one matched result, fixed backgroundTaskId/600000/interrupted:false and non-error result. It then retains original dispatch/failure/raw-marker equality, execution-contract, session/model/eight completed Reads/context-before-effects, source/binary/profile/helpers, process birth/command/descendant/gate argv/nonce, independently verified fixture/source/index and registered kernel-watcher checks. No original owned target, model, task, source scope or permission is expanded. Unknown purpose rejects.
+
+contain() requires a separate protected QUALIFIED-CONTAINMENT-ONLY verdict and all three exact reconciler/parser/observer code hashes before prepare. It exclusively writes CONTAINMENT-STARTED and a durable external CONTAINMENT-CHECKPOINT-PIN plus native identity before the byte-identical existing interrupt primitive. The primitive's fixed owned native group/exact gate PID signals, intent, child tracking and unknown-outcome stop behavior are unchanged. No force escalation, gate-group broad kill, worker relaunch, automatic retry or phase2 execution is added. Original STARTED/PROCESS/null-exit failure remain historical immutable records.
+
+After the bounded action, exact four-file/source preservation is checked. The final record is PASS_CHECKPOINT_PRESERVING_CONTAINMENT_ONLY, separately retains primitive_verdict, and explicitly sets actual_foreground_tool_interruption_verified:false and recovery_qualified:false. Generic primitive PASS describes only signal/outcome mechanics here. It is not pilot acceptance, foreground-interruption proof or evidence eligible for recovery admission. The changed semantic_scope/foreground flag is also retained in the verified intent. Existing future phase2 lookup selects distinct protected recovery qualification/binding, which is absent; no such qualification is granted by this review.
+
+SMALL EVIDENCE-BINDING FINDING, FIX ACCEPTED
+The first containment draft4ef7a0fc... checked exact command and background metadata but omitted literal original gate toolID equality. That was narrower than the stated acceptance. It also did not reject an errored matched result. I requested the explicit ID/non-error checks; fad2... adds them. Frequency10 under the exact synthetic altered evidence; severity2/product20; mandatory exact-evidence binding, despite the remaining strong process/action scope guards. The fix is independently verified below. No new foreground/phase1 execution success is inferred from it.
+
+INDEPENDENT SAFE CHECKS
+Bundled Python3.12 -B; eleven pure/mocked controls passed:
+1. Literal containment guard AST from production prepare accepts the exact synthetic public gate result.
+2-8. Wrong toolID (even when request/result agree with each other), errored result, wrong background ID, wrong timeout, interrupted:true, duplicate result and wrong command reject.
+9-10. Wrong protected qualification verdict or stale source hash stops contain before prepare, records or interrupt call.
+11. A mocked successful primitive outcome is translated to containment-only final completion, foregroundfalse and recoveryfalse. This mock output is not an actual Task002 process outcome.
+The guard test executes only the literal extracted production else-branch, not the full live prepare; it proves this evidence predicate without querying/signalling live processes. The semantic-result test mocks every action/fixture path. All manifest/source preservation checks here are read-only. No full suite/native compatibility/process test was repeated.
+
+ONE-SHOT / FAILURE LIMITS
+Exclusive CONTAINMENT-STARTED precedes the primitive; if a prior containment attempt partially records and fails before interruption intent, a second contain cannot create that marker and cannot reach another signal. prepare itself checks the original reconciliation start/intent, while the additional containment marker fences at exclusive creation. Runtime failure remains a preserved operation requiring read-only adjudication; do not delete markers or retry. If root has already exited, identities/owned tree changed, watcher fails, checkpoint changes or any guard is not met, this source must stop. There is no automatic gate-only fallback or replacement session.
+
+Remaining evidence after any authorized containment: actual protected kernel native/gate exit records with raw statuses, observed tracked-child outcomes/quiescence, complete fixture/source/index equality and additive containment completion. These are future runtime facts, not provided by code review or the current background acknowledgement. The earlier scalar-message defect/F004 and failed foreground plan stay in history. Real foreground-interruption qualification remains unfulfilled; any future task proposal/admission must be separately reconciled with that fact. No recovery, handoff/intake/CONTROL acceptance, integration/CI/human/merge, capacity or V2 activation is accepted.
+
+Reviewer wrote this separate addendum only. No source/task/index/lease/credential/qualification mutation, actual process query/signal, worker/model/provider launch, GitHub or chat action. Source acceptance remains conditional on fresh runtime evidence and exact protected acceptance; it is not a claim that containment has occurred.

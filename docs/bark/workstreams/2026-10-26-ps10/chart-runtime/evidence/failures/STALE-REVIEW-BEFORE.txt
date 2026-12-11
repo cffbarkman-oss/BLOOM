@@ -1,0 +1,39 @@
+DIAGNOSTIC {
+  status: 'The source, device or pane changed. Review the current context again.',
+  snapshot: {
+    device: 'desktop',
+    desired: 'desktop',
+    state: {
+      schema: 'LOCAL_CHART_DEVICE_WORKSPACE_V2',
+      revision: 8,
+      desktop: [Object],
+      mobile: [Object]
+    },
+    busy: false,
+    dirty: false,
+    saveUnknown: false,
+    review: true,
+    namedReview: false,
+    tools: null,
+    mounted: [ 'a', 'b' ]
+  }
+}
+BROWSER_ERRORS [] [] []
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at file:///workspace/BARK-ps10-charts/phase-a/launchpad/overnight/chart-study/workspace-v2-failures-check.mjs:5:452 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: true,
+  expected: false,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

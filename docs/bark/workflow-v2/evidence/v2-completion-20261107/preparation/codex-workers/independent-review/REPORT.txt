@@ -1,0 +1,9 @@
+Independent review: PASS for the exact four catalog identity corrections only.
+
+Each WORKING 3–6 candidate changes exactly two JSON string values: models[0].base_instructions and models[0].model_messages.instructions_template. Exact saved bytes differ only by replacing WORKING 2 with that slot’s own identity. All other catalog values, formatting and size remain unchanged. Permissions, provider, authentication, model alias, model capabilities and security text do not change.
+
+Live source files still match all four pre-change hashes. The reviewer independently reproduced the nine checker mutation tests (9 pass), and both saved static reports: current3/7 passes and proposed7/7 passes. Current failures are exactly the two identity strings in each of WORKING3–6. Thirty-six nominated non-secret config/context/catalog/roster/helper files remained hash/mode-identical through the review. All seven observed worktree heads, shared Git directory and tracked status were equal between the two read-only checks.
+
+Parent may apply only the exact reviewed candidate bytes after rechecking each live source hash. Stop on drift; retain before copies. Independently compare after applying.
+
+This qualifies a narrow local text correction. No provider/model was run, no credential value read, and no access or live source catalog was changed by the reviewer. Actual model/API authentication, runtime permission enforcement, DeepSeek secret isolation, complete untracked-file inventory, handoff/recovery and concurrency remain unqualified by these static checks. The existing environment-secret blocker stays visible for all five DeepSeek slots. V2 remains inactive.

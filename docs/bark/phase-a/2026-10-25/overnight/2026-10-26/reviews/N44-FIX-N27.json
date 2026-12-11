@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "N27_TEMPORAL_SOURCE_AND_CURRENT_RUNTIME",
+  "mode": "CURRENT_WORKSPACE_LAYERED_RECEIPTS",
+  "originalCandidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+  "currentSupportCorrection": "afb32c21cc240175ac761cc2f609b89394809e6d",
+  "successorReceiptCommit": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e",
+  "successorReceipt": "phase-a/launchpad/overnight/interface/ACTION-RESPONSE-EVIDENCE.json",
+  "historicalFiles": 14,
+  "preservedArtifacts": 89,
+  "currentFiles": 114,
+  "initialStateUnchanged": true
+}

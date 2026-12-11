@@ -1,0 +1,68 @@
+{
+  "status": "FAIL",
+  "integratedCodeCommit": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "observedHead": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "startedUtc": "2026-10-27T13:40:56.932Z",
+  "nodeVersion": "v24.19.0",
+  "changedBoundary": "price-view",
+  "scope": "Selected runtime/source and changed front-door integration; not full product, hosted CI, native or production qualification",
+  "sourcePins": [
+    {
+      "path": "phase-a/launchpad/entitlement/RESULTS.json",
+      "sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/TRACEABILITY.json",
+      "sha256": "0627cd3c59193755744c3e7e378f781ef7420b5400dc70a055dadb335590e74d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/app.js",
+      "sha256": "c34b4c48b088e5fffe0178c83c45dec7db36480bc6bb689c9d7ebb001d2d9a83"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/index.html",
+      "sha256": "5b36d5996182bae5ea4cbb28d149d2bcdc50d4330073e6ad9a1111a61606f053"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/model.mjs",
+      "sha256": "7af8180cb36b870e15b5ee547147b53ddf2e38200ae99459ae280f13c108d854"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/proposal-form.mjs",
+      "sha256": "d0a41ea4c90347716130b8a61a1cbdac3060b15ee4f4f799a5c461750ecf59ca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "4ff45ee671711f770c8d88e2990e6e216ce55fd96edde6555c3f3c9998ffdd78"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/style.css",
+      "sha256": "bba29a978c41c20c55989e093bd054aac90e41742f0a1ade7526cdc76cadab88"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/boost-study/server.mjs",
+      "sha256": "31430078dc0cbbeef618f31441cc853bfcac45812515bdd1fea1bc5bda7eb515"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/cash-statement-study/server.mjs",
+      "sha256": "93b4d795b6c55b2f9bbf26cb9a786787adb74bbe417e0960216eb098b5614e2c"
+    }
+  ],
+  "stages": [],
+  "hostedCi": {
+    "existingWorkflow": ".github/workflows/quality.yml",
+    "execution": "NOT_VERIFIED_BY_THIS_LOCAL_RUN",
+    "settingsChanged": false
+  },
+  "effectiveModelSpeedCost": null,
+  "externalInputs": {
+    "chartBundle": {
+      "path": "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js",
+      "bytes": 197922,
+      "sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+      "admission": "Existing chart harness enforces its pinned bundle hash; no package download or install"
+    }
+  },
+  "error": "CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT phase-a/launchpad/overnight/chart-study/app.js\n+ actual - expected\n\n+ '62246b9c0a2f1cf1245ae6a069ebae7f27029e6a2bd78603baa9b16777ebcba5'\n- 'be42a6ff984c6d40d1c96d1c7e452f36a6b37467e5222d082f614b957d38d6e4'\n",
+  "finishedUtc": "2026-10-27T13:40:57.429Z"
+}

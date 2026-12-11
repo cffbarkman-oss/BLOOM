@@ -1,0 +1,14 @@
+{
+  "utc": "2026-11-03T13:04:55.412395+00:00",
+  "verdict": "PASS_DESCRIPTIVE_HEADER_NORMALIZATION_AND_EXACT_PHASE1_PREFLIGHT",
+  "before_authority": "Derived verified canonical Issue16 revision3 correction plus unchanged held Issue17; no new queue or allocation",
+  "after_authority": "Canonical closed Issue16 Task001 Merged&Verified and same-Issue17 Task002 Reserved/r2 finite admission, both exactly read back; derived snapshot only, not another queue.",
+  "task_rows_unchanged": true,
+  "source_code_profiles_helpers_executables_expiry_unchanged": true,
+  "binding_sha256": "bcdc833e350d0c51a51533296917b33a344c1de387b8a4a68f948b554759f0d8",
+  "qualification_sha256": "46268878b186359863766f7db909d05e0a2480dbb3f4de9e219806661e651780",
+  "export_sha256": "d954b51444e607d55e5819522492e8feceabb1a872654442b25b8969895be8f8",
+  "admission_valid_until": "2026-11-03T16:58:58.214001+00:00",
+  "no_START_or_native_launch": true,
+  "V2_active": false
+}

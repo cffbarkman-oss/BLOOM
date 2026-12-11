@@ -1,0 +1,162 @@
+[
+  {
+    "id": "C01",
+    "decision_ids": [
+      "004",
+      "005"
+    ],
+    "topic": "External validation and device coverage",
+    "approved": "Option 2 approved for both; investigate the additional programmes.",
+    "recommendation": "Recommend independent review of benchmark design/results before public best-in-market claims, with broader external testing triggered by material gaps. Use rented real-device coverage plus targeted physical tests before considering an owned laboratory.",
+    "remaining": "Approve those triggers, evaluator independence and the expanded device matrix after the test plan is costed.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend independent review of benchmark design/results before public best-in-market claims, with broader external testing triggered by material gaps. Use rented real-device coverage plus targeted physical tests before considering an owned laboratory.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  },
+  {
+    "id": "C02",
+    "decision_ids": [
+      "007"
+    ],
+    "topic": "Multilingual launch and support",
+    "approved": "Broad multilingual launch and automated support approved; no support vendor selected.",
+    "recommendation": "Recommend a defined broad language list, reviewed translations of recovery/trading/consent text, per-language acceptance and AI first-line support with human escalation. Automation helps scale; it does not prove all-language quality.",
+    "remaining": "Choose the initial language/locale list and support channels/hours; select a supplier after qualification. Grokbot remains an example, not an award.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend a defined broad language list, reviewed translations of recovery/trading/consent text, per-language acceptance and AI first-line support with human escalation. Automation helps scale; it does not prove all-language quality.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  },
+  {
+    "id": "C03",
+    "decision_ids": [
+      "012"
+    ],
+    "topic": "Density and onboarding",
+    "approved": "Adaptive density approved; user believes it may be equivalent to an onboarding preset.",
+    "recommendation": "Recommend adaptive defaults with an optional Simple/Balanced/Advanced preset and persistent manual override. Option 3 differs because it asks the user to choose during onboarding.",
+    "remaining": "Confirm whether the optional onboarding preset is wanted, rather than treating it as already approved.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend adaptive defaults with an optional Simple/Balanced/Advanced preset and persistent manual override. Option 3 differs because it asks the user to choose during onboarding.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  },
+  {
+    "id": "C04",
+    "decision_ids": [
+      "013",
+      "014"
+    ],
+    "topic": "Two charting technologies and broad specialist coverage",
+    "approved": "Licensed plus open-source charting; advanced overlays plus broader specialist tools approved.",
+    "recommendation": "Recommend one licensed principal terminal and compatible open-source lightweight/supporting charts. Keep approved network depth priorities and qualify each specialist tool against its required data.",
+    "remaining": "Confirm complementary engines versus two interchangeable full terminals; define whether every specialist tool is a hard day-one gate on every market. Do not silently defer the expanded scope.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend one licensed principal terminal and compatible open-source lightweight/supporting charts. Keep approved network depth priorities and qualify each specialist tool against its required data.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  },
+  {
+    "id": "C05",
+    "decision_ids": [
+      "028"
+    ],
+    "topic": "Maximum historical coverage",
+    "approved": "Maximum obtainable history across all eight chains approved as product direction.",
+    "recommendation": "Recommend deepest rights-cleared meaningful history per data class, including failed projects; selectively retain raw archives and index what users need. Missing records remain explicit.",
+    "remaining": "Clarify whether this means maximum useful obtainable product history or exhaustive raw archival of all chain/social/state data; set qualified retention and cost envelope.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend deepest rights-cleared meaningful history per data class, including failed projects; selectively retain raw archives and index what users need. Missing records remain explicit.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  },
+  {
+    "id": "C06",
+    "decision_ids": [
+      "031",
+      "032",
+      "033"
+    ],
+    "topic": "Evidence scores and developer analysis",
+    "approved": "Completeness/confidence plus characteristic scores; evidenced attribution plus some graph components; comparative developer model approved.",
+    "recommendation": "Recommend separately labelled measures, timestamped funding/deployment/control relationships, uncertainty and validated comparative outcomes. A funding edge alone is not common ownership or misconduct.",
+    "remaining": "Specify graph edge types and model outputs; confirm no overall investment/safety score is intended. Identity inference, appeals and minimum evidence require exact standards.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend separately labelled measures, timestamped funding/deployment/control relationships, uncertainty and validated comparative outcomes. A funding edge alone is not common ownership or misconduct.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  },
+  {
+    "id": "C07",
+    "decision_ids": [
+      "038"
+    ],
+    "topic": "External alert integrations",
+    "approved": "All listed alert-channel categories approved.",
+    "recommendation": "Recommend email/digests plus Telegram, Discord and signed webhooks as the first external candidates, with permission-safe payloads. These names are recommendations only.",
+    "remaining": "Choose the initial integration list, entitlements and delivery/failure behavior.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend email/digests plus Telegram, Discord and signed webhooks as the first external candidates, with permission-safe payloads. These names are recommendations only.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  },
+  {
+    "id": "C08",
+    "decision_ids": [
+      "058",
+      "059"
+    ],
+    "topic": "Rich memory and learning feedback",
+    "approved": "Opt-in long-term memory; concise automatic reviews, requested depth and scheduled summaries/lessons approved.",
+    "recommendation": "Recommend visible editable saved facts/preferences and scoped portfolio context. Keep existing chat retention separate; review retained memory periodically and propagate valid deletion to derivatives. Do not infer private-message access or model-training consent.",
+    "remaining": "Set memory categories, review/expiry controls and sensitive-data exclusions; set optional review/lesson schedules and plan allowances.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend visible editable saved facts/preferences and scoped portfolio context. Keep existing chat retention separate; review retained memory periodically and propagate valid deletion to derivatives. Do not infer private-message access or model-training consent.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  },
+  {
+    "id": "C09",
+    "decision_ids": [
+      "074"
+    ],
+    "topic": "Promoted content",
+    "approved": "Disclosed promoted content with strict ranking boundaries approved.",
+    "recommendation": "Recommend separately labelled placements on chosen feed/community surfaces; payment must not alter evidence, warning labels, independent research conclusions, execution routing or AI mandate choices.",
+    "remaining": "Choose paid surfaces, targeting rules, frequency limits, purchaser checks and whether token promotion is admitted initially.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend separately labelled placements on chosen feed/community surfaces; payment must not alter evidence, warning labels, independent research conclusions, execution routing or AI mandate choices.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  },
+  {
+    "id": "C10",
+    "decision_ids": [
+      "117"
+    ],
+    "topic": "Age and product eligibility",
+    "approved": "Adult financial access plus separately assessed younger nonfinancial access, with regional/product age tiers approved.",
+    "recommendation": "Recommend adult-only live financial activity under applicable local rules; assess a separate learning/paper experience for younger users with age-appropriate social/privacy controls. No automatic access to cash prizes, token promotion or paid competitions.",
+    "remaining": "Choose proposed younger age bands, permitted features and consent/assurance model, subject to jurisdiction-specific review. No minor-access launch is authorized by this planning selection.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend adult-only live financial activity under applicable local rules; assess a separate learning/paper experience for younger users with age-appropriate social/privacy controls. No automatic access to cash prizes, token promotion or paid competitions.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  },
+  {
+    "id": "C11",
+    "decision_ids": [
+      "121",
+      "126"
+    ],
+    "topic": "Budgets and first implementation milestone",
+    "approved": "Quality-preserving milestone budgets/contingency and bounded milestone authorization model approved.",
+    "recommendation": "Recommend pricing the approved workload and independent acceptance first, then approving a concrete budget and a specific WORKING milestone. No quiet feature or quality reduction to fit a guessed cap.",
+    "remaining": "Exact cash/usage limits, staffing, scope and start date are still unset. The option selection is not an instruction to begin coding or spending here.",
+    "status": "owner_approved_recommendation_2026-10-24",
+    "previous_status": "pending_owner_detail_not_a_revote",
+    "approved_recommendation": "Recommend pricing the approved workload and independent acceptance first, then approving a concrete budget and a specific WORKING milestone. No quiet feature or quality reduction to fit a guessed cap.",
+    "residual_detail": "Specified under owner delegation in this pack; factual qualification and expressly listed owner choices remain separate."
+  }
+]

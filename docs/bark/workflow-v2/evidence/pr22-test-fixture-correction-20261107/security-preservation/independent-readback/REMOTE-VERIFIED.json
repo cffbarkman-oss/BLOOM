@@ -1,0 +1,50 @@
+{
+  "V2_active": false,
+  "all_82_archived_bytes_hashes_modes_and_current_task_source_match": true,
+  "archive_sha256": "146a932874956339d9267a0bd36fe6db3a30f837f8efa6337cfac41ef4f04448",
+  "base64_chars": 137724,
+  "gaps": [],
+  "gzip_bytes": 103291,
+  "limits": [
+    "Data-only archive reconstruction, not execution or independent OS-state observation.",
+    "UNQUALIFIED dummy outcome is preserved; no credential isolation, real-key route, worker qualification, CONTROL transfer or V2 activation is established.",
+    "No archived code was imported or executed; no historical PID was queried; no credentials or providers were accessed."
+  ],
+  "owner_manifest_sha256": "d7ed41ffc80c9b8c02c72fbf10f43f69dbbcb7bb3038a278b63568c528cd0603",
+  "parts": [
+    {
+      "body_bytes": 50433,
+      "body_sha256": "57f4b33cc448899c04173438f28f72f7dcb241b6be44c8fd93e4d8d9d23fec7c",
+      "comment_id": 6706061407,
+      "fresh_GET_matches_operator_readback_and_approved_part": true,
+      "part": 1
+    },
+    {
+      "body_bytes": 50433,
+      "body_sha256": "5e1f31ee765d352844ecc40994874880d94a8ee58ded48e5e2c7865b6140319a",
+      "comment_id": 6707339848,
+      "fresh_GET_matches_operator_readback_and_approved_part": true,
+      "part": 2
+    },
+    {
+      "body_bytes": 38157,
+      "body_sha256": "a5393fc8bc79da7b7f4d81f6f63ee1665078644de75cbdb624e1ba7e335fa1f7",
+      "comment_id": 6707342969,
+      "fresh_GET_matches_operator_readback_and_approved_part": true,
+      "part": 3
+    }
+  ],
+  "preserved_original_automatic_review_rejection_sha256": "9e1064da2c6b20e7840b28b4f9038c62da219a99c06f7234e7cdb5aac9c8c29e",
+  "raw_file_bytes": 403689,
+  "records": 82,
+  "reviewer": "/root/security_archive_readback",
+  "runtime_result": {
+    "inside_invocations": 0,
+    "native_worker_started": false,
+    "recorded_holder_cleanup_complete": true,
+    "sha256": "b8dfe1484ff62db5d74b365600f519be32269fb1a95db5f3178c7572064dd1ed",
+    "verdict": "UNQUALIFIED_OUTSIDE_POSITIVE_CONTROL_BEFORE_FAILED"
+  },
+  "specific_owner_approval_sha256": "e5ec057c88d23d63aa194e30eb3149128c026cb3069b1b9bcfccf4a20053bb1a",
+  "verdict": "PASS_EXACT_REMOTE_ARCHIVE_READBACK_ONLY"
+}

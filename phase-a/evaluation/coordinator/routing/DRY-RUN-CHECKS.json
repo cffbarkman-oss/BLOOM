@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "valid": "Existing-context followup with actual reviewed reuse record; no model/effort/speed fields",
+  "rejected": [
+    "role_overflow",
+    "implementer_overflow",
+    "unknown_profile",
+    "malformed_task",
+    "foreign_context",
+    "wrong_task_tool_key",
+    "wrong_task_id",
+    "unsupported_Fast_flag",
+    "missing_significant_reuse_record",
+    "missing_task_tool_capsule",
+    "empty_evidence",
+    "missing_dimension",
+    "invented_classification",
+    "evidence_hash_drift",
+    "missing_ownership",
+    "empty_recommendation",
+    "empty_prompt"
+  ],
+  "blocked": "Fresh model-selection spawn cannot express Ultrafast preservation",
+  "provider_calls": 0,
+  "agent_dispatches": 0,
+  "CLI_inference_calls": 0,
+  "limits": "Receipt/schema checks plus coordinator acceptance; not universal prevention of direct tool calls or proof of effective speed"
+}

@@ -1,0 +1,118 @@
+{
+  "repo": "blixvip/blixtrade",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+  "truncated": false,
+  "files": 823,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1064,
+      "sha256": "ad3fbc66bef601064bfa7cd2d1762af1e7ac2e04929632cd3d41a82895bd10d7",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/LICENSE"
+    },
+    {
+      "path": "package.json",
+      "bytes": 3858,
+      "sha256": "05352995dc5bc3a056879475da5f9644332adccd54a446d86097647bf25efbd6",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/package.json"
+    },
+    {
+      "path": "server/accounts.js",
+      "bytes": 22891,
+      "sha256": "fec69d2502f2118fabd7559c4365d6d1e3e55371ba811e0899f960e03a567221",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/accounts.js"
+    },
+    {
+      "path": "server/chart-data.js",
+      "bytes": 2241,
+      "sha256": "010f22a541c91ea6c965e2e4269a9ed625b40c32b000bb796f10c6d4d8faf41c",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/chart-data.js"
+    },
+    {
+      "path": "server/fee-ledger.js",
+      "bytes": 5446,
+      "sha256": "5598b0289fa4352bd8cd7522479383d3465bdca875a1eb562ed03af4d21adc31",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/fee-ledger.js"
+    },
+    {
+      "path": "server/fomorelay.js",
+      "bytes": 9168,
+      "sha256": "bdf5642d3abae26abc6d569321ed29d56b6c0c713d095d17d6877ea0f1e17da4",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/fomorelay.js"
+    },
+    {
+      "path": "server/hosted-accounts.js",
+      "bytes": 10027,
+      "sha256": "830cff103147819d025ee45564ad168dc9a4557b534c335793d7b171bb229f35",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/hosted-accounts.js"
+    },
+    {
+      "path": "server/paper.js",
+      "bytes": 29730,
+      "sha256": "c38c6f51078085e9b5b797867ac0efe6cfaaf19d52cf908a7375b4c73a17b15f",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/paper.js"
+    },
+    {
+      "path": "server/price-guard.js",
+      "bytes": 781,
+      "sha256": "8fea6308ba14941f2acba5fccda5225282a8c2e1be881ddbddaf87ac1768ca2d",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/price-guard.js"
+    },
+    {
+      "path": "server/txtrade.js",
+      "bytes": 5916,
+      "sha256": "36dd5979ef26ee5a6db51d289692b063d7abfbd18384438b8450c616e3a56885",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/txtrade.js"
+    },
+    {
+      "path": "test/fee-ledger.test.mjs",
+      "bytes": 10126,
+      "sha256": "542f970d8812c2bec1a211f76f9e226d3668d5ae979cf0d5c91cdbe5f0ad2b53",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/test/fee-ledger.test.mjs"
+    },
+    {
+      "path": "test/hosted-accounts.test.mjs",
+      "bytes": 10925,
+      "sha256": "c085b7fa709716c69c5e70aee04c955a22399d9592a5d0a8c9633800e65f3dd2",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/test/hosted-accounts.test.mjs"
+    },
+    {
+      "path": "web/src/components/AccountAvatar.tsx",
+      "bytes": 1403,
+      "sha256": "3b09fb6ea8770679b5ca6d460a437d35d3358f814b1b6aa0380ba8484a2eb39a",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/components/AccountAvatar.tsx"
+    },
+    {
+      "path": "web/src/components/ClipCoin.tsx",
+      "bytes": 6649,
+      "sha256": "8b59cb887a438ea3398deb74af8cc09765b4bae149c2ddfd85cc03e7ac19e232",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/components/ClipCoin.tsx"
+    },
+    {
+      "path": "web/src/components/CreatorRewards.tsx",
+      "bytes": 15308,
+      "sha256": "1e267a826eb93c4e9fc1ebbde351bd2933224827c37b68988c7038e5f9aff1e2",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/components/CreatorRewards.tsx"
+    },
+    {
+      "path": "web/src/lib/ui.ts",
+      "bytes": 1529,
+      "sha256": "8aaf970ba190e3e600b5ed352f16d4b36d45714bf3f66f5acccac7df7f0a84db",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/lib/ui.ts"
+    },
+    {
+      "path": "web/src/main.tsx",
+      "bytes": 18665,
+      "sha256": "3a7947ab2b95510ed682c0ba62fe5201e40d0db9e5aced8349e823137f5a3da2",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/main.tsx"
+    },
+    {
+      "path": "web/src/pages/settings/spec.ts",
+      "bytes": 15238,
+      "sha256": "30471c5197af45e608894313ccec4bfa9231bf6893f41e91b7938d76f764b113",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/pages/settings/spec.ts"
+    }
+  ]
+}

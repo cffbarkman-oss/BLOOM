@@ -1,0 +1,17 @@
+{
+  "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc",
+  "checks": [
+    "8 source Git pins/15 new files/43 preserved artifacts, original reducer body and initial digest verified",
+    "independent exact product/quotient/remainder and held=available+reserved conservation across accepted buy/sell/microtrade/pending/unknown/confirmed/failed vectors; core microtrade refusals are retained, no fee model reconstructed",
+    "up-to78-digit quantities and79-digit derived marks and true zero/sub-atomic marks retain exact display;8 malformed/out-of-bound quantities plus zero unpriced holding keep complete total unavailable; observed wallet never enters trade-study totals",
+    "actual four asset/side quote-navigation vectors: previous checked consent disappears for other asset, returning shows exact quote with consent unchecked/submit disabled; every journal file unchanged by inspection",
+    "actual unknown full-balance sell keeps held20/reserved20/available0; duplicate-ticker observed navigation cannot relabel intent, recovery returns exact pending Lantern;320px neutral/no overflow/errors/external requests"
+  ],
+  "modelCases": 72,
+  "coreMicrotradeRefusals": 8,
+  "largeIntegerVectors": 4,
+  "browserQuoteCases": 4,
+  "greenPixels": 0,
+  "financialTransitionAdded": false,
+  "productionValuation": false
+}

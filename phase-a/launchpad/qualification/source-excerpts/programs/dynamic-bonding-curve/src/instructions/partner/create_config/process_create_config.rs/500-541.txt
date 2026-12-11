@@ -1,0 +1,42 @@
+                // validate vesting
+                self.partner_liquidity_vesting_info
+                    .validate(current_timestamp)?;
+                self.creator_liquidity_vesting_info
+                    .validate(current_timestamp)?;
+            }
+        }
+
+        // validate token update authority
+        let token_authority_option = TokenAuthorityOption::try_from(self.token_update_authority)
+            .map_err(|_| PoolError::InvalidTokenAuthorityOption)?;
+        // mint authority variants are only allowed for transfer-hook configs
+        require!(
+            is_transfer_hook || !token_authority_option.has_mint_authority(),
+            PoolError::InvalidTokenAuthorityOption
+        );
+
+        // validate partner pubkey exist if used in config
+        if token_type == TokenType::Token2022 && token_authority_option.is_partner_authority() {
+            require!(
+                fee_claimer.ne(&Pubkey::default()),
+                PoolError::InvalidFeeClaimer
+            );
+        }
+
+        // validate token decimals
+        require!(
+            self.token_decimal >= 6 && self.token_decimal <= 9,
+            PoolError::InvalidTokenDecimals
+        );
+
+        let sum_liquidity_percentage = self
+            .partner_liquidity_percentage
+            .safe_add(self.partner_permanent_locked_liquidity_percentage)?
+            .safe_add(self.creator_liquidity_percentage)?
+            .safe_add(self.creator_permanent_locked_liquidity_percentage)?
+            .safe_add(self.partner_liquidity_vesting_info.vesting_percentage)?
+            .safe_add(self.creator_liquidity_vesting_info.vesting_percentage)?;
+        require!(
+            sum_liquidity_percentage == 100,
+            PoolError::InvalidFeePercentage
+        );

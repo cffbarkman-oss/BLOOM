@@ -1,0 +1,25 @@
+{
+  "base_branch": "workstreams/ps04-integration-2026-10-26",
+  "base_sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "check_ids": [
+    128587559256,
+    128587558985,
+    128587558830,
+    128587551809,
+    128587550813,
+    128587550684
+  ],
+  "commit_message": "Integrate the exact reviewed PR24 source and preservation bundle. No real DeepSeek execution, task allocation, source installation, production release, CONTROL authority transfer or V2 activation.",
+  "commit_title": "Merge PR24: reviewed authentication, worker driver and verification source",
+  "head_branch": "control/deepseek-auth-driver-source-20261108",
+  "head_sha": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+  "human_review_id": 5815929826,
+  "main_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "operation_id": "pr24-reviewed-source-merge-20261108",
+  "pr_number": 24,
+  "publication_kind": "ordinary-single-parent",
+  "publication_operation": "deepseek-auth-driver-source-20261108",
+  "repository": "cffbarkman-oss/BLOOM",
+  "tree_sha": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+  "version": 1
+}

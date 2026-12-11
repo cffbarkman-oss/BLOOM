@@ -1,0 +1,69 @@
+{
+  "operation_scope": "QUALIFIED_FINITE_TASK002_PHASE1_OWNER_DISPATCH_ONLY",
+  "phase1_operation": "task-002-native-recovery-20261103-phase1",
+  "phase2_operation": "task-002-native-recovery-20261103-fresh-session",
+  "phase1_nonce": "46644510a4334384ae80d53df7970e87",
+  "admission_valid_until": "2026-11-03T21:44:18.270179+00:00",
+  "task_sha256": "0a4142b92a52cda3e51a1589886ea825899e7a4189aa976546a06bf0a339a591",
+  "required_native_reads": [
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-FROZEN-RECOVERY.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-RECOVERY-PIN.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session/EXECUTION-CONTRACT.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/INPUT.txt",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/RESULT.txt",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/CHECKPOINT.json"
+  ],
+  "phase1_execution_contract": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-phase1/EXECUTION-CONTRACT.json",
+  "source_qualification": {
+    "independent_original_sha256": "674191ffc1264e3f6d2613f9ae8d6c1f1af3bcb3fcd3f179b253d025139723f8",
+    "independent_superseding_addendum_sha256": "2dfde250cd208f102b8a34a3fe1098cb4ae7b5b845f47435e7201724612751a3",
+    "native_CONTROL_report_sha256": "601e5ee7678131b6520af11267953c5c71a113ff10cc7e5fda71e07d7121ca23",
+    "canonical_issue17_snapshot_sha256": "cadf42770f6826d9c9a77cb18a35a1979c15e3a97d0c6a5857d53fe7315c2005",
+    "human_source_merge_approval": "Separate future PR/human/CI/merge gate; owner manual finite execution phrase required now"
+  },
+  "sha256": {
+    "task": "0a4142b92a52cda3e51a1589886ea825899e7a4189aa976546a06bf0a339a591",
+    "profile": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
+    "context": "01cf52594d6743e83f956a14d7f0833d7708cb050f678ebeb0fd65baa62b3fff",
+    "common": "7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0",
+    "fixture_helper": "73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734",
+    "handoff": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "current_export": "0a4142b92a52cda3e51a1589886ea825899e7a4189aa976546a06bf0a339a591",
+    "phase1_assignment": "520392b1c889d9bdc13424c7e0895bcfb25109202f86efff4445bfe13179ae85",
+    "phase2_assignment": "6d463e1a2583fd834fc2f4be429bca963099106746fdaa2c57358ac83bf2ed3d"
+  },
+  "claude_executable": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/claude-2.1.312/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "sha256": "6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620"
+  },
+  "python_executable": {
+    "path": "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python",
+    "sha256": "0e0ee9e1b325a948d9d19344cffea41f5a59b42d63f1abcfc44d710ff827b21a"
+  },
+  "V2_active": false,
+  "interruption_evidence_operation": "task-002-checkpoint-gate-correction-20261103",
+  "interruption_evidence_nonce": "6aa40624e5d147f1aa1ec1f629449125",
+  "excluded_native_session_ids": [
+    "d8b06442-8f64-4254-860b-966c229e6d8d",
+    "cf37c9aa-39a0-4f51-af85-eabf2c453a85"
+  ],
+  "phase1_evidence_sha256": {
+    "INTERRUPTION-INTENT.json": "a6d195d15af92271470be63586a1b464d5050fedd91761d38d4ab24f27089fc0",
+    "INTERRUPTION-OUTCOME.json": "ef41cc70cf921c6e73ce6ecfb8122dc8a4fa42c6377c9aedaa7a2463d6ae60dc",
+    "CHECKPOINT-PIN.json": "80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31",
+    "NATIVE-IDENTITY.json": "4c47194449f8f87ad42f3336f8b36a20eb279fdcf99d934b22ff1d775c9fe3dd",
+    "SOURCE-AFTER-INTERRUPTION.json": "16204855fce8ec3f575e4c51b0aafaaa25c3da5ff7d3acd2a03c1087ab92976e",
+    "PRESERVATION.json": "80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31"
+  },
+  "interruption_stage_sha256": {
+    "GATE-READY.json": "18f49fa9f09c791571a4dd038579064e887706f66e4cacbf9932bb39f90e0982",
+    "GATE-EXIT.json": "12bbc43937505dbbb3b68142c4572871993a45ce621a68011f9ebe217cce060b"
+  },
+  "recovery_pin_sha256": "80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31",
+  "original_phase1_protocol_identity": "phase1_operation/nonce identify historical fixed task protocol only; interruption_evidence_operation/nonce identify the actual corrected interruption. Original failed records stay unchanged."
+}

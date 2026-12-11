@@ -1,0 +1,67 @@
+{
+  "status": "PASS_FINITE_BINDING_AND_STRUCTURE_ONLY",
+  "accepted_review_sha256": "8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577",
+  "prior_review_sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+  "current_last_review_sha256": "8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577",
+  "review_integration_ready_with_current_prior_bytes": true,
+  "original_findings": [
+    {
+      "id": "TASK001-F001",
+      "fingerprint": "998591a1a2cc46ff9ed410dc5fc1a2ba1b86070f0f93235cee07c924fc0bc80c",
+      "disposition": "Fix accepted and verified",
+      "history_events": 2
+    },
+    {
+      "id": "TASK001-F002",
+      "fingerprint": "14d4fa2f7242bde31a70539705cd9f6993173ed6e9aebd61511225c3092e0f7c",
+      "disposition": "Deferred to backlog",
+      "history_events": 1
+    }
+  ],
+  "worker_preimages_equal_assigned_base": true,
+  "component_files_exact_reconstruction": true,
+  "task_pins": {
+    "id": "001",
+    "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+    "implementor": "WORKING 1",
+    "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "specification": {
+      "path": "docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+      "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+      "version": "v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd"
+    },
+    "ownership_epoch": 1,
+    "assignment_revision": 3,
+    "scope": [
+      "scripts/bark_scorecard.py",
+      "tests/test_bark_scorecard.py",
+      "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+    ]
+  },
+  "legacy_clauses_preserved": 943,
+  "master_items": 557,
+  "stage_conjunctions": 10,
+  "matrix_summary_recorded_not_independently_certified": {
+    "Verified": 288,
+    "Partially Verified": 190,
+    "Blocked": 75,
+    "Not Started": 4
+  },
+  "evidence_catalog_hashes_checked": 62,
+  "readiness_axes_workers": 13,
+  "entrypoint_links_exist": [
+    "docs/bark/workflow-v2/AUTHORITY.md",
+    "docs/bark/workflow-v2/CURRENT-STATE.json",
+    "docs/bark/workflow-v2/KNOWLEDGE.md",
+    "docs/bark/workflow-v2/REVIEW-PROTOCOL.md",
+    "docs/bark/workflow-v2/TASK-PROTOCOL.md",
+    "docs/bark/workflow-v2/WORKER-CONTRACT.md",
+    "docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt"
+  ],
+  "original28decisions_exact": true,
+  "remaining_limits": [
+    "Matrix per-item Verified claims are historical scoped assertions, not 557 independent passes by this session.",
+    "Older revision2 language persists alongside explicit current_task001_acceptance; use exact current revision3 task/review.",
+    "No credential stores or App acceptance/qualification stores opened; future publication must separately qualify exact code and bundle."
+  ]
+}

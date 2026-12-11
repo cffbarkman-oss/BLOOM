@@ -1,0 +1,15 @@
+{
+  "recorded_utc": "2026-11-01T19:23:58.943738+00:00",
+  "result": {
+    "task_id": "001",
+    "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+    "manifest_sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+    "snapshot": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/snapshot",
+    "github_status_update": "MANUAL_OWNER_OR_CONTROL_REQUIRED",
+    "intake": "verified integrity; not implementation acceptance"
+  },
+  "meaning": "Integrity-qualified submission, not independent implementation acceptance",
+  "current_base_semantics": "0c600fe8 is independently observed assigned worktree HEAD; not GitHub main. Target integration cbcd89ae requires separate requalification.",
+  "no_worker_index_write": true,
+  "V2_active": false
+}

@@ -1,0 +1,14 @@
+{
+  "candidate": "7d4556245662472a37e1a4d22aabe1c9aa6e2319",
+  "actualPendingReference": "mock-trade-1",
+  "result": {
+    "selected": "study-1:mock-trade-1",
+    "ready": false,
+    "reference": null,
+    "downloadDisabled": true,
+    "summary": "",
+    "status": "Evidence unavailable or selection superseded. Refresh saved evidence; no replacement outcome is inferred."
+  },
+  "wrongCurrentOperationRejected": true,
+  "financialStateMutated": false
+}

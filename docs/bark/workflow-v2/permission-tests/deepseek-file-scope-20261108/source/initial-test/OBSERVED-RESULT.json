@@ -1,0 +1,9 @@
+{
+  "tests": 14,
+  "passed": 13,
+  "errors": 1,
+  "failing_method": "test_serialized_policy_preserves_exact_paths",
+  "error_class": "TypeError",
+  "cause": "Test passed serializer bytes to tomllib.loads expecting str; candidate source unaffected.",
+  "native_or_provider_effects": false
+}

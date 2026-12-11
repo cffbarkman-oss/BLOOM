@@ -1,0 +1,175 @@
+{
+  "viewport": [
+    320,
+    900
+  ],
+  "scope": "Accepted root surfaces; finite reflow/keyboard probe, not WCAG/native/participant acceptance",
+  "rows": [
+    {
+      "name": "creator-trader",
+      "lane": "studio",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "creator-trader",
+      "lane": "explore",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "SUMMARY",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "creator-trader",
+      "lane": "activity",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "BUTTON",
+        "id": "support-open"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "creator-trader",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "orders",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "BUTTON",
+        "id": "export"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "orders",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "beneficiary",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "beneficiary",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "appearance",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "appearance",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "community",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "community",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "progression",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "progression",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "chart",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "chart",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    }
+  ]
+}

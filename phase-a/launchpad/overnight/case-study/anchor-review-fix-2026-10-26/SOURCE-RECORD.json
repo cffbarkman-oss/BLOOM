@@ -1,0 +1,28 @@
+{
+  "base": "4ec859fdd9f99e1c293a9e730303bc86c3a1142d",
+  "originalSources": [
+    {
+      "path": "phase-a/launchpad/overnight/case-study/model.mjs",
+      "sha256": "20cfe21c4437d30d3e281662295240ed096e5e5ae61432e5a1da3daaee58cc37"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/view-contract.mjs",
+      "sha256": "5bcbee1fc9de539f4f6d5e614cc6be89c5d07082785de9af6378d8250b077401"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/server.mjs",
+      "sha256": "1fd76e4988cc584412572c2e53d492ee2f2241c72442fa8ab47cb576d565eb26"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/fixtures.mjs",
+      "sha256": "f1ca071f01497dc3142e3235e9c3ee5a0c4825743559ec101d24de26894fd6f2"
+    }
+  ],
+  "rootReproduction": {
+    "commit": "751a026220c40493b8e7dc1b1fb7a82f47e47629",
+    "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ROOT-N34-ANCHOR-REPRO.mjs",
+    "sha256": "7fc5ca1f8267acd1775d29777803af9380e31eae427390456f65d76f340c4694"
+  },
+  "legacyBaselineSha256": "43dbde19824d8dade4a736e15b041452c08f8780f947ac8dd6dccd0614f20244",
+  "scope": "Bind canonical original anchors and fixed deadline wording on first load; keep all old events and meanings"
+}

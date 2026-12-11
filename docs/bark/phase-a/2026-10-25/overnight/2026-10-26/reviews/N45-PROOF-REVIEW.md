@@ -1,0 +1,9 @@
+# N45 retained proof/source review — correction not reviewed
+
+Frozen proof `10db1432da6283d3206f120bc31fb0952bf86d66` supports a P2 manual-order response-binding display/recovery defect at runtime base `05b1170b33db31912e929329c7a41397e9f31212`. The retained audit passes, and independent source/raw-body checks confirm its bounded conclusion. No new browser campaign or domain-model qualification was run.
+
+The unchanged send path accepts the coherent old outer-version-3 HTTP200 after a real tick advances the durable journal to outer version4. Retained UI evidence shows zero intents/zero reservation, no uncertainty/retry and the old notice “order added”. The real current view has one nonbroadcastable pending intent and 100 reserved quote units. The next stale user request restores it through the backend rejection; the exact original request is a duplicate. Records contain exactly review, arm and one tick; filled units and receipts remain zero/empty and actual base/quote balances do not change.
+
+Inspected the UI/server send/dispatch paths and retained reproduction/audit. All eight evidence file hashes and six current/Git source pins/blob IDs match. Inspected the concealed/normal intent captures; the next-stale-request capture is byte-identical to the normal pending capture. The source remains unchanged, matching the separate read-only proof scope. Recorded transport/error/cleanup evidence is consistent, but was not independently re-executed in this review.
+
+This accepts the proof as a basis for a separately admitted narrow correction, not the defective runtime or a future fix. It does not demonstrate spontaneous server stale replies, malicious network access, duplicate fill/debit, actual execution, broad security or production safety. Settings unchanged/unobservable. Independent script/audit outputs are bound in `N45-PROOF-HASHES.json`.

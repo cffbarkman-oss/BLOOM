@@ -1,0 +1,19 @@
+{
+  "task": "N39 active association correction",
+  "base": "3521ad8399b23d9b485070c5f04ea0b519b7962f",
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "sha256": "b668b9e33ec8d91ca5ee53884ee6d9896f48ce7a5924753153fa7d0a8c4592da"
+    }
+  ],
+  "unchanged": [
+    "library.mjs",
+    "app.js",
+    "presentation.mjs",
+    "server.mjs",
+    "style.css",
+    "index.html"
+  ],
+  "status": "independent review pending"
+}

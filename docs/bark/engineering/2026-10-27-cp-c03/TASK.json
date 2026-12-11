@@ -1,0 +1,57 @@
+{
+  "task_id": "CP-C03",
+  "revision": 1,
+  "lease_id": "CP-C03-local-chart-clock-r1-01",
+  "lease_generation": 1,
+  "state": "RESERVED_LOCAL_AUTHOR_START_PENDING",
+  "coordinator": "WORKING",
+  "author": "Second local Claude task slot; manual owner/PROMPTS transport",
+  "source_commit": "7eb09b90cc103bef7105cb10b02ab5648609e81c",
+  "source_package_sha256": "d65ef51e0263c1ba057866787f50ee95bc74e8457c4481ce2bf637a96a79193b",
+  "source_file_count": 44,
+  "requirement": "CH03 UTC/local display; DST changes display not event order. Full approved first-release time/scale controls preserved.",
+  "requirement_source": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md:17",
+  "exclusive_files": [
+    "phase-a/launchpad/overnight/chart-study/app.js",
+    "phase-a/launchpad/overnight/chart-study/index.html",
+    "phase-a/launchpad/overnight/chart-study/style.css",
+    "phase-a/launchpad/overnight/chart-study/server.mjs",
+    "phase-a/launchpad/overnight/chart-study/display-clock.mjs",
+    "phase-a/launchpad/overnight/chart-study/display-clock.test.mjs"
+  ],
+  "server_limit": "Only fixed GET alias for display-clock.mjs; no request policy/model/runtime identity/source-guard changes",
+  "test_outputs": ".claude-results/**",
+  "forbidden": "All other files including canonical datasets/presentation/workspace/layout/current-view/model/journal/notifications/creator/order/source guards, credentials/global config; no new deps/network/financial actions/push/merge/deploy",
+  "reuse": "Existing Lightweight Charts5.2.1 localization.timeFormatter/tickMarkFormatter and Intl; existing renderer/app/control patterns",
+  "behavior": [
+    "Explicit UTC default / browser-local display identified by actual IANA zone; unsupported unavailable is explicit, no guessed offset",
+    "Display formatting only for axis/crosshair/table/event text; canonical numeric UTC values, ordering, anchoring, datasets, savedv1-v5 bytes and digests unchanged",
+    "Initial control explicitly transient per mounted chart, resets on new page load; no auto persistence/schema migration or claim of fullCH03 completion",
+    "DST repeated wall times distinguish date/zone/offset as needed to avoid misleading event identity; format never sorts or changes source",
+    "Keyboard/labels/reflow1440/390/320, Candles and OHLC plus standalone/project paths, preserve native newerwheel/logicalwindow"
+  ],
+  "acceptance": [
+    "Executed pure Intl tests UTC/nonUTC spring-forward/fold including two distinct UTC instants sharing local clock, invalid/nonfinite/unavailable paths",
+    "Syntax and existing pure compatible chart tests, all source notowned unchanged, no new dependencies",
+    "Cloud exact frozen patch browser/AX/render/project/multiview/savedbytes/GET-only/cleanup checks then independent review; local claims cannot accept themselves"
+  ],
+  "local_commands": [
+    "node --test phase-a/launchpad/overnight/chart-study/display-clock.test.mjs",
+    "node --input-type=module --check < phase-a/launchpad/overnight/chart-study/app.js",
+    "node --check phase-a/launchpad/overnight/chart-study/server.mjs",
+    "git diff --check",
+    "node phase-a/launchpad/overnight/chart-study/server.mjs --bundle \"$PWD/.task-readonly/lightweight-charts.standalone.production.js\""
+  ],
+  "reviewer": "phase_a_routed_review after existingC02 finding/correction queue; candidate can wait frozen, no bypass",
+  "integration": "WORKING validates allowed-path patch on exact base, tests/adapts explicit source composition layer separately, independent review, normal private draftPR gate; no merge",
+  "rollback": "Discard unaccepted task-only patch; do not reset shared/product work",
+  "return": [
+    "actual task/revision/lease/base/localGitbaseline/branch/session/model/usage/settings",
+    "binary-capable patch against initial local snapshot +SHA256, candidate file hashes, localcommit, fullstatus",
+    "executed commands/exitlogs/tests/screenshots/failures in .claude-results; no scratch no-op passes",
+    "all changed files and unresolved findings, no next task selfassignment"
+  ],
+  "no_duplicated_writer": true,
+  "second_slot_reason": "C02 creator files and P16 notifications are disjoint; I09 chart integration accepted/released. Existing reviewer serializes finite review, no claim optimal concurrency.",
+  "recorded_utc": "2026-10-27T15:29:16.936600+00:00"
+}

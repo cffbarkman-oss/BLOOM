@@ -1,0 +1,7 @@
+use static_assertions::const_assert;
+
+pub const MIN_SQRT_PRICE: u128 = 4295048016;
+pub const MAX_SQRT_PRICE: u128 = 79226673521066979257578248091;
+
+pub const BASIS_POINT_MAX: u64 = 10_000;
+

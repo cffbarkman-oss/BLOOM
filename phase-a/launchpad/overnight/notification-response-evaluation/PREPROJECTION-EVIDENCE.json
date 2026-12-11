@@ -1,0 +1,85 @@
+{
+  "scope": "N47_INDEPENDENT_P3_PREPROJECTION_CORRECTION",
+  "priorImplementerCandidate": "1946c65fb167f32184deb3238aaff8af124debd9",
+  "priorCanonicalCommit": "78b550f",
+  "reviewerReproCommit": "569122309917f3e37f67af39eb9d12407d9792ff",
+  "reviewerReproSha256": "1c6ef8f8b2278aed597a538afc86b7f91eeb12ed189d2c237b4be1d31e4369bc",
+  "checks": {
+    "reviewerReproExit": 0,
+    "focusedNodePassed": 10,
+    "actualBrowser": "PASS"
+  },
+  "independentAcceptance": "PENDING",
+  "artifacts": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-RESPONSE-INVESTIGATION.md",
+      "sha256": "6a57505229dadfdcd0ae93384425093d7289a90c24a68082d2eb69b558dceeed",
+      "bytes": 11457
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/PREPROJECTION-BROWSER-RESULTS.json",
+      "sha256": "179bb4b8acf6a6dc3d64b625e71a9c7f8ef543a3d8bc6699c48159a16ca77749",
+      "bytes": 792
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/PREPROJECTION-BROWSER-SETUP-FAILURE.txt",
+      "sha256": "773401ca1871434a961eff4a6c249f0c505ba5cabf69fc93001ab17fbe550ab5",
+      "bytes": 1035
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/PREPROJECTION-BROWSER-STDOUT.txt",
+      "sha256": "179bb4b8acf6a6dc3d64b625e71a9c7f8ef543a3d8bc6699c48159a16ca77749",
+      "bytes": 792
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/PREPROJECTION-FOCUSED-NODE.txt",
+      "sha256": "320a1feb70dd51aebc44c35e5e4b597d5abf62d40da54e68136b457ebc76e0d4",
+      "bytes": 1136
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/PREPROJECTION-NODE.txt",
+      "sha256": "9bb5ac1a39d48294e579746e2016e8095c40051dcc31b9ccbcfff62d3dc1a8b9",
+      "bytes": 438
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/PREPROJECTION-ORIGINAL-old-error.txt",
+      "sha256": "8da07fdf185bf2fb6dd6f7f80633a6f4d4ff5b23e07de43f63c6381fdadd03a9",
+      "bytes": 586
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/PREPROJECTION-ORIGINAL-old.json",
+      "sha256": "7374d1898ee923d02db6543349aa520747bd87f1a819c2975cddfbc80a6d4e5c",
+      "bytes": 395
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/PREPROJECTION-REPRO-CORRECTED.json",
+      "sha256": "088eefa8bd71abda2146b9ed1988f5eb181c03a15829f5d3bd588291ec35fa74",
+      "bytes": 413
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/RESPONSE-INTEGRATION-PREPROJECTION.json",
+      "sha256": "7ec3cd271527f52fd8a02e60a4fae2f3e6ee0aaa44bf88b8643d116ce7282aa7",
+      "bytes": 2933
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/preprojection-browser.mjs",
+      "sha256": "a11beb14e35443c8e40a11d820b474ede4dde5ec39e1de2dbca4476d7cb9ae19",
+      "bytes": 3214
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-response-server.test.mjs",
+      "sha256": "0aee122c0c56aec06e3eb750e0b62910b1ac7c1e0e6539d66db8cd7c84d42765",
+      "bytes": 4322
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/response-integration.test.mjs",
+      "sha256": "1e4554dc3907f01038b5a75aa7f690a84baa8e70d80b5031278ae30be178c9ae",
+      "bytes": 2074
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "e714ac89c6b0e345b11d3d971b0a6c4ecf1a6395f368363b2a7b804246755bfa",
+      "bytes": 6658
+    }
+  ]
+}

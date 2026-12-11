@@ -1,0 +1,39 @@
+{
+  "observed_utc": "2026-10-29T18:03:57.214024+00:00",
+  "scope": "Process names/PIDs and cwd only, limited by exact directories from the verified Mac Bark/Bloom source preservation manifest; no arguments, environments, source reads or unrelated project directories",
+  "directory_count": 1315,
+  "query_exit": 1,
+  "observed_process_metadata": [
+    "p98243",
+    "cclaude.exe",
+    "fcwd",
+    "n/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
+    "p98970",
+    "cclaude.exe",
+    "fcwd",
+    "n/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C03/workspace"
+  ],
+  "query_stderr": "",
+  "no_matching_cwd": false,
+  "limitations": [
+    "Does not detect a process whose cwd is elsewhere and has no cwd match in these known directories.",
+    "Does not inspect newly created directories outside the archived source parent set, remote hosts, scheduler registries or other users.",
+    "This bounded observation is not a continuous write-prevention guarantee."
+  ],
+  "modified_files": false,
+  "processes_signalled": false,
+  "targeted_process_observed_utc": "2026-10-29T18:05:20.497041+00:00",
+  "targeted_process_tree_metadata": [
+    {
+      "pid": 98243,
+      "metadata": "98243 98242 /usr/local/bin/c S+   02-02:14:01  59:45.21",
+      "exit": 0
+    },
+    {
+      "pid": 98970,
+      "metadata": "98970 98969 /usr/local/bin/c S+   02-01:52:21  57:35.27",
+      "exit": 0
+    }
+  ],
+  "interpretation": "Two pre-existing native Claude processes have cwd in the historical CP-C02 and CP-C03 workspaces. PID/state/CPU or absence of children is not proof that their model/session is idle or that future writes are fenced. No commands, environments, signals or chat dispatch were used."
+}

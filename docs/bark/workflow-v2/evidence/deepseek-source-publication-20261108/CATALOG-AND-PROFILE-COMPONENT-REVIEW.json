@@ -1,0 +1,38 @@
+{
+  "schema": "BARK_SOURCE_CATALOG_AND_AGENT_TOGGLE_COMPONENT_REVIEW_V1",
+  "utc": "2026-11-08T00:41:11.817281+00:00",
+  "verdict": "ACCEPT_BOTH_PREPARED_COMPONENTS_SCOPE_ONLY",
+  "source_catalog": {
+    "helper_sha256": "d768c38758c1fef3197b1f8907509c238455ae8b1660b370af47a60c1b71e452",
+    "test_sha256": "f6cedd5e0e092d0eb8b47aeadae4bcdcd6b9c00f481e3f8047400be08e5aec63",
+    "independent_tests_passed": 6,
+    "original_SOURCE_MANIFEST_70_entries_byte_preserved": true,
+    "existing_106_evidence_catalog_rows_exact": true,
+    "original_4_source_history_methods_AST_preserved": true,
+    "workflow_checker_delta": "Exactly two added lines import/call a strictly pinned supplemental manifest verifier; old enumeration/validation stays.",
+    "supplemental_owner_sources": 1,
+    "scope": "Schema/duplicate/path/content/hash/union checks; not full-bundle publication acceptance."
+  },
+  "ordinary_agents_toggle": {
+    "manifest_sha256": "b3c40790497102fcbf13c4b7f264cc860e4d49d657d50c37954ef58b243207f7",
+    "roles": 7,
+    "independent_tests_passed": 4,
+    "change": "Exactly append newline+[agents]+enabled=false; every prior byte and all other parsed keys preserved.",
+    "CONTROL_and_Claude_unchanged": true,
+    "live_profiles_match_before_at_review": true,
+    "accepted_auth_R4_renderer_copy_sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8",
+    "runtime_evidence": {
+      "status": "ONE_CURRENT_NATIVE_PUBLIC_DUMMY_TOOL_SURFACE_PASS",
+      "RESULT_sha256": "18fc3f4358faf938c1baf3272cc206853f279c55b199fc7a5f169ed6ef840961",
+      "root_review_sha256": "8d0f1faeba02d064f013990852be1f036d6e675c52360f3916f16233526adc7b",
+      "scope": "One pinned native client; one public printf; collaboration namespace absent; goals remain advertised. No real provider, key, live profile update or thirteen-worker qualification."
+    },
+    "limits": "One isolated native catalog-absence result supports setting choice; proposed seven profiles are not yet applied or individually runtime-qualified."
+  },
+  "test_result_sha256": "6d9587f3048b1944c35d992e7ad9a89632848997c18f823b59d9c8e0b5b3eaf0",
+  "findings": [],
+  "severity_frequency": "No actionable correctness defect found in these two bounded components. Six plus four local cases are not a production frequency estimate. Full publication bundle remains open and unreviewed by this component pass.",
+  "preserved_harness_limit": "First reviewer launch used system Python without tomllib; corrected to pinned3.12, no source change.",
+  "no_actual_native_provider_key_profile_permission_or_GitHub_changes": true,
+  "V2_active": false
+}

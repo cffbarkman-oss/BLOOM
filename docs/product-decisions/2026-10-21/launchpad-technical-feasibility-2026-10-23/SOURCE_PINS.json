@@ -1,0 +1,132 @@
+{
+  "inspection_date": "2026-10-23",
+  "source_files_read": [
+    {
+      "repo": "MeteoraAg/dynamic-bonding-curve",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "path": "programs/dynamic-bonding-curve/src/state/virtual_pool.rs",
+      "sha256": "f1cda3d60eb49690b72db9edf3eb3c469429990b1d76d5d6dfa3c5d599ba57be",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/state/virtual_pool.rs"
+    },
+    {
+      "repo": "MeteoraAg/dynamic-bonding-curve",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "path": "programs/dynamic-bonding-curve/src/instructions/swap/process_swap.rs",
+      "sha256": "a7b11fa8492c208a863d82d469cabb3f9435bc8a7aa335673a23aa133ece199e",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/instructions/swap/process_swap.rs"
+    },
+    {
+      "repo": "MeteoraAg/dynamic-bonding-curve",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "path": "programs/dynamic-bonding-curve/src/instructions/swap/swap_exact_in.rs",
+      "sha256": "af742d7ac5fb1d3d45891c2340154220561fb3399083d6c1a0657ea3d1c67b3a",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/instructions/swap/swap_exact_in.rs"
+    },
+    {
+      "repo": "MeteoraAg/dynamic-bonding-curve",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "path": "programs/dynamic-bonding-curve/src/curve.rs",
+      "sha256": "885c635b6905d635d6937f7f6a51be81103100ed34ed361218a3750c7c6de240",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/curve.rs"
+    },
+    {
+      "repo": "MeteoraAg/dynamic-bonding-curve",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "path": "programs/dynamic-bonding-curve/src/instructions/swap/swap_partial_fill.rs",
+      "sha256": "3db9470ade5b865979220f7b9a716c27477582ef89b551134eafc03472522432",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/instructions/swap/swap_partial_fill.rs"
+    },
+    {
+      "repo": "MeteoraAg/dynamic-bonding-curve",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "path": "programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs",
+      "sha256": "93fcf24597791a7ab48b7b9aed8d5a8279272ad51ec9f4e02ff0f0e7d91ffb1f",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs"
+    },
+    {
+      "repo": "MeteoraAg/dynamic-bonding-curve",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "path": "programs/dynamic-bonding-curve/src/instructions/partner/create_config/process_create_config.rs",
+      "sha256": "0e8cf9c73c0f5607c2823ee0c13e2c5248d26d80dd3492f62597a59a8827243a",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/instructions/partner/create_config/process_create_config.rs"
+    },
+    {
+      "repo": "MeteoraAg/dynamic-bonding-curve",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "path": "programs/dynamic-bonding-curve/src/state/config.rs",
+      "sha256": "925627bcdbee7a12f31c65414a8d112b052f2ac1bbcc795fb7dec35824a063a2",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/state/config.rs"
+    },
+    {
+      "repo": "MeteoraAg/dynamic-bonding-curve",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "path": "programs/dynamic-bonding-curve/src/params/liquidity_distribution.rs",
+      "sha256": "0787848f00d034aecf44a03c71eb660e0d5f9ece96fd9cdf1c78133f5eceb243",
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/blob/91e696eef6a3764157220f6c104f079b7830fc04/programs/dynamic-bonding-curve/src/params/liquidity_distribution.rs"
+    },
+    {
+      "repo": "MeteoraAg/cp-amm",
+      "commit": "5398b5c7c534de014091132da37c6478cce671a8",
+      "path": "programs/cp-amm/src/state/position.rs",
+      "sha256": "a911d15cc949331c46a5b258bf626ddfce11badcfe83033c03c044238485fe41",
+      "url": "https://github.com/MeteoraAg/cp-amm/blob/5398b5c7c534de014091132da37c6478cce671a8/programs/cp-amm/src/state/position.rs"
+    },
+    {
+      "repo": "MeteoraAg/cp-amm",
+      "commit": "5398b5c7c534de014091132da37c6478cce671a8",
+      "path": "programs/cp-amm/src/instructions/ix_remove_liquidity.rs",
+      "sha256": "9046051b6f7a6ebd7421d27849c8a21ff954e86bcc4cba0fa34bb7d5abb62419",
+      "url": "https://github.com/MeteoraAg/cp-amm/blob/5398b5c7c534de014091132da37c6478cce671a8/programs/cp-amm/src/instructions/ix_remove_liquidity.rs"
+    },
+    {
+      "repo": "MeteoraAg/cp-amm",
+      "commit": "5398b5c7c534de014091132da37c6478cce671a8",
+      "path": "programs/cp-amm/src/instructions/ix_permanent_lock_position.rs",
+      "sha256": "85e0d5aec1dd4c41e80fbde5a65a2d79433fd2952c8b30bac1cf5aa4a0209976",
+      "url": "https://github.com/MeteoraAg/cp-amm/blob/5398b5c7c534de014091132da37c6478cce671a8/programs/cp-amm/src/instructions/ix_permanent_lock_position.rs"
+    },
+    {
+      "repo": "Uniswap/v4-core",
+      "commit": "46c6834698c48bc4a463a86d8420f4eb1d7f3b75",
+      "path": "src/ProtocolFees.sol",
+      "sha256": "bdabfbdfa0d8692ee187ffab948c295c2c6ebcc2dcf86e552fba3491309843c6",
+      "url": "https://github.com/Uniswap/v4-core/blob/46c6834698c48bc4a463a86d8420f4eb1d7f3b75/src/ProtocolFees.sol"
+    },
+    {
+      "repo": "Uniswap/v4-core",
+      "commit": "46c6834698c48bc4a463a86d8420f4eb1d7f3b75",
+      "path": "src/PoolManager.sol",
+      "sha256": "3b6ab111dadf613e3cfd617e4b1c6ab75b5445cd15cbe52d7c6207fc02449717",
+      "url": "https://github.com/Uniswap/v4-core/blob/46c6834698c48bc4a463a86d8420f4eb1d7f3b75/src/PoolManager.sol"
+    },
+    {
+      "repo": "Uniswap/v4-core",
+      "commit": "46c6834698c48bc4a463a86d8420f4eb1d7f3b75",
+      "path": "src/libraries/Pool.sol",
+      "sha256": "59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e",
+      "url": "https://github.com/Uniswap/v4-core/blob/46c6834698c48bc4a463a86d8420f4eb1d7f3b75/src/libraries/Pool.sol"
+    },
+    {
+      "repo": "Uniswap/v4-core",
+      "commit": "46c6834698c48bc4a463a86d8420f4eb1d7f3b75",
+      "path": "src/libraries/LPFeeLibrary.sol",
+      "sha256": "e96c3fa7deac991dc09b6c5e560a340d01d6c68ccba483d4b29f8a66e5aa44e0",
+      "url": "https://github.com/Uniswap/v4-core/blob/46c6834698c48bc4a463a86d8420f4eb1d7f3b75/src/libraries/LPFeeLibrary.sol"
+    }
+  ],
+  "source_is_not_deployment_attestation": true,
+  "unavailable": [
+    {
+      "url": "https://api.github.com/repos/raydium-io/raydium-launch/git/trees/HEAD?recursive=1",
+      "result": "404; first attempt had DNS error; no LaunchLab source pin obtained"
+    },
+    {
+      "url": "https://api.github.com/repos/HyperSwapX/contracts/git/trees/HEAD?recursive=1",
+      "result": "404; audit-linked repository not obtained"
+    },
+    {
+      "url": "https://developers.uniswap.org/deployments.json",
+      "result": "Direct retrieval 403; official rendered deployment page read through web tool instead"
+    }
+  ]
+}

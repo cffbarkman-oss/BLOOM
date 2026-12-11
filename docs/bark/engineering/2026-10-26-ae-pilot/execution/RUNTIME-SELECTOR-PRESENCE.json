@@ -1,0 +1,53 @@
+{
+  "scope": "PRESENCE_ONLY_RUNTIME_SELECTOR_COMPARISON",
+  "observedUtc": "2026-10-26T18:45:49.423748+00:00",
+  "currentAuthorEnvironment": [
+    {
+      "name": "OPENAI_BASE_URL",
+      "present": false,
+      "allowedToCLI": false
+    },
+    {
+      "name": "CODEX_BASE_URL",
+      "present": false,
+      "allowedToCLI": false
+    },
+    {
+      "name": "CHATGPT_BASE_URL",
+      "present": false,
+      "allowedToCLI": false
+    },
+    {
+      "name": "CODEX_CAAS_SESSION_ID",
+      "present": true,
+      "allowedToCLI": false
+    },
+    {
+      "name": "CODEX_SESSION_ID",
+      "present": true,
+      "allowedToCLI": false
+    },
+    {
+      "name": "CODEX_THREAD_ID",
+      "present": true,
+      "allowedToCLI": false
+    },
+    {
+      "name": "CODEX_TOOL_CALL_ID",
+      "present": true,
+      "allowedToCLI": false
+    },
+    {
+      "name": "CODEX_EXEC_SERVER_URL",
+      "present": false,
+      "allowedToCLI": false
+    },
+    {
+      "name": "CODEX_EXEC_SERVER_REMOTE_BASE_URL",
+      "present": true,
+      "allowedToCLI": true
+    }
+  ],
+  "valuesRecorded": false,
+  "limitation": "Current tool environment is observed; original controller environment not assumed identical unless its own key metadata agrees"
+}

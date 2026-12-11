@@ -1,0 +1,13 @@
+Bark Workflow V2 — PR22 source verified; CI correction prepared (7 November 2026)
+
+[PR22](https://github.com/cffbarkman-oss/BLOOM/pull/22) is an unmerged CONTROL App draft at `34b947604e00c61fd9863145d9b1d2b26c5e8841`, parent `c244949cb062e4c7956a6a8fa7dca19c0331742b`, tree `4991a687b3ceeee98e3ab0d07fa0b92fcca56d21`. Independent complete-tree verification matches all34 approved payloads/modes and all6,403 unaffected leaves. No publication replay occurred.
+
+Actual current-head CI: four checks passed; both workflow-contract jobs failed. Their older checkpoint-correction unit fixture copied Task002's now-completed reservation status. The production admission guard correctly rejected it. The new test-only candidate builds a complete synthetic reservation, preserves all five original test-method ASTs and adds two regressions. It neither reopens Task002 nor relaxes the guard.
+
+All nine existing CI Python suites pass locally:248 tests, including33 merge controls. Independent focused review passes7/7. The first restricted local environment run encountered process-metadata denial in an unchanged synthetic-process test; its exact two owned non-AI processes were identity-checked, interrupted once and confirmed absent before the52-test process-enabled rerun passed. Both original failure and cleanup records are preserved. Local success does not make PR22's two hosted failures pass; new-head hosted CI remains required.
+
+A corrected replacement draft is prepared with the existing bounded publisher. PR22, its34-file source, App signature, operation records and failed CI remain historical evidence. Publication, exact new-head CI, human review, merge and postmerge have separate gates. No publisher route, permission, workflow, task ownership or production code guard is changed by the correction.
+
+The exact82-file dummy evidence archive is complete and independently reconstructed: [approved index](https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6707408334). Its runtime result remains UNQUALIFIED, zero inside worker invocations; no credential qualification follows.
+
+The557-item matrix remains308 Verified /185 Partially Verified /57 Blocked /3 Failed /4 Not Started. All1,510 requirement rows and ten stage assessments remain unchanged. V2 stays NOT READY/inactive; original feature/WORKING/SDK pauses remain. No worker/provider launch, credential change, release or operational CONTROL transfer is authorized.

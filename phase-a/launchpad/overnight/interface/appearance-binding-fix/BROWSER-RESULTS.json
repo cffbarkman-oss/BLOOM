@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "scope": "N32_SAME_RESPONSE_ATTACHMENT_CONTEXT",
+  "checks": [
+    {
+      "name": "unseen attached study",
+      "status": "REJECTED_KEEP_LAST_VALID"
+    },
+    {
+      "name": "current binding study",
+      "status": "REJECTED_KEEP_LAST_VALID"
+    },
+    {
+      "name": "wrong CURRENT status",
+      "status": "REJECTED_KEEP_LAST_VALID"
+    },
+    {
+      "name": "wrong STALE status",
+      "status": "REJECTED_KEEP_LAST_VALID"
+    },
+    {
+      "name": "future attachment revision",
+      "status": "REJECTED_KEEP_LAST_VALID"
+    },
+    {
+      "name": "wrong current base",
+      "status": "REJECTED_KEEP_LAST_VALID"
+    },
+    {
+      "name": "binding fingerprint",
+      "status": "REJECTED_KEEP_LAST_VALID"
+    },
+    {
+      "name": "wrong immutable context",
+      "status": "REJECTED_KEEP_LAST_VALID"
+    },
+    {
+      "name": "archive wrapper current study",
+      "status": "REJECTED_KEEP_LAST_VALID"
+    },
+    {
+      "name": "actual identity mismatch",
+      "status": "REJECTED_KEEP_LAST_VALID"
+    },
+    {
+      "name": "late hashing of earlier refresh cannot replace newer accepted response",
+      "status": "KEEP_LATEST_VALID"
+    },
+    {
+      "name": "legitimate unseen current revision",
+      "status": "ACCEPTED"
+    },
+    {
+      "name": "legitimate stale attachment after draft edit",
+      "status": "ACCEPTED_STALE"
+    },
+    {
+      "name": "legitimate archived metadata and fresh study",
+      "status": "ACCEPTED"
+    },
+    {
+      "name": "unseen direct current with prior archive",
+      "status": "ACCEPTED"
+    },
+    {
+      "name": "unsupported precision retains stale metadata without attachment authority",
+      "status": "ACCEPTED_STALE"
+    }
+  ],
+  "malformedRefreshJournalWrites": false,
+  "crypto": "Browser SHA-256 verifies current binding/economic/permission fingerprints; no signing",
+  "legacySourceCasesRetained": true
+}

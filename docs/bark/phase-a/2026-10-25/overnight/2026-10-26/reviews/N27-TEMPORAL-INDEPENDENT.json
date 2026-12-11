@@ -1,0 +1,13 @@
+{
+  "candidate": "7d4556245662472a37e1a4d22aabe1c9aa6e2319",
+  "checks": [
+    "default26 current-file bindings/43 preserved artifacts pass; real changed current support file fails default while explicit reference mode passes only as historical",
+    "actual committed successor receipt accepted explicitly; original/correction and supplied successor local-byte changes reject;6 malformed/missing/moving/escaping argument cases reject; no artifact/source rehash"
+  ],
+  "rejectedControls": 12,
+  "currentBindings": 26,
+  "preservedArtifacts": 43,
+  "successorReceiptIsAuthorization": false,
+  "sourceUiSha256": "1e1e082762934a82254153289091a015b14e2610490534f8da324cc1a50aa249",
+  "runtimeBehaviorChanged": false
+}

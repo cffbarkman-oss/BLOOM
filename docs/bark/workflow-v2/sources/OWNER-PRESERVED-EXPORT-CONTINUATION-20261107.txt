@@ -1,0 +1,6 @@
+Owner instruction supplied directly in the current Bark migration chat, 7 November 2026.
+Original message identifier was not exposed in this turn; no identifier is reconstructed.
+
+Okay, continue V2 from the preserved exports and finish setting up the 13 implementers. Prepare a safe way to retire the old writers, and ask me before changing any access.
+
+Provenance/scope note by the temporary migration operator: This authorizes continued construction from verified exports and safe local setup/retirement preparation. It requires owner approval before any access change. It does not constitute manual implementor dispatch, a new external financial commitment, a named merge authorization, production release, effective CONTROL transfer or V2 activation. Previous preserved sources and separate gates remain in force.

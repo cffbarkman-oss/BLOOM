@@ -1,0 +1,42 @@
+**PASS_EXACT_PARTIAL_BLOB_CONTINUATION_FOR_OWNER_EXECUTION**
+
+HIGH-risk, scoped source/artifact review. No outstanding required correction identified. CONTROL alone accepts and installs qualification; this report performs neither action.
+
+Verified SHA256 pins:
+
+| Artifact | SHA256 |
+|---|---|
+| Manifest | `87dba960d286ae49a675a2e1687ca52962bf277e88df6c824c627495974c4fff` |
+| Canonical files array | `e632de5161128135044ec57ae092eed133fbf307a6fb5b22d4a87ac389728a63` |
+| Candidate publication template | `81d4924f2be7b6b5561b39b536edfcbd47331ed0fa8e1f3dae18644bed0d3e0f` |
+| Continuation helper | `8926c9ff432f06b5c8082524e17b5b9807f7115c022d06d1c914e2f95f25b4d2` |
+| Continuation tests | `df1b51d7606cf29db0cba0325723da4a19fb4155e61664f3ad3818f7415de10b` |
+| Publisher tests / CI load hook | `64eb157a2633bfb96c5724d76f1d9de6c8b86a7470408ae093b80d612dba40f7` |
+| Unchanged publisher | `ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876` |
+| Unchanged App helper | `1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d` |
+| Unchanged handoff guard | `cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c` |
+
+Programmatic inspection confirmed **437 rows / 12,924,501 decoded bytes**, every payload/hash/preimage/mode matching the manifest and candidate. The original 417-row prefix is byte-for-byte equivalent; its canonical hash remains `bcb1fe826a29bbcb66b5254fa18444ee349732c6ec25cb2a965905e60faf2646`. The complete delta from the previous candidate is exactly the listed 20 files, with no deletions. Against the supplied parent snapshot, no unlisted changes were found. Publisher/App/handoff, phase-a and `.github` retain parent bytes; this continuation adds no further Task001 changes.
+
+All 398 archived nonsecret journal records match their inventory hashes, ordinals, paths and expected blob SHAs. Reconstruction reproduces original request SHA256 `00c8df0e2683479c626d13ad2c04e987275c73bcef7183a3554fca6b622853ef`; the original marker matches `796502cb3b89fe56b18454ca71cf4f19d16406cfe844fa61b4effdefc620130b`.
+
+The unchanged sequential publisher establishes **398 acknowledged POSTs and 397 completed historical exact readbacks**. It does not resolve the timeout between the last acknowledged blob’s GET and the next blob’s POST. Archived parent/head/PR observations establish their observed state, without proving continuous history.
+
+Mandatory invariants inspected:
+
+- Historical proofs are object-bound and explicitly labelled `NOT_FRESH_GET`. The boundary SHA occurs at rows **272 and 398**, is excluded from historical cache, and requires one live exact GET. Its absence, mismatch or transport failure stops without POST.
+- Objects lacking prior proof receive expected-SHA GETs. Only explicit endpoint 404 permits one POST, followed by the unchanged publisher’s actual exact GET. Uncertain effects stop without automatic retry.
+- Auth, parent/base, preimages, trees, commit/App identity, refs and PR checks remain live. Complete resulting-tree verification remains mandatory; missing cached objects cannot trigger fallback uploads.
+- The loader binds helper/publisher/App/handoff, both requests, original marker, the exact 398-journal set and original COMPLETE absence. Review/test/owner gates remain required. Normal publication rejects recovery-only acceptance.
+- Human TTY `CONTINUE` and the hidden existing passphrase remain mandatory. Revalidation occurs after confirmation and after authentication. Exclusive, durable STARTED precedes authentication; STOPPED diagnostics avoid raw exceptions and credential values.
+- No new arbitrary routes, credential scope, TLS weakening, merge/review/release or activation path was introduced.
+
+**PBR-001 — fix accepted and verified.** Frequency **10 × severity 2 = 20**, high confidence; mandatory accounting/provenance invariant. The former hardcoded reuse claim conflated 397 historical checks with actual reuse actions. The reviewed helper preserves 397 as historical provenance and derives action counters from observed classifications. The duplicate-boundary regression checks live-once behavior and derived counters. These action counters should not be interpreted as a complete HTTP-request ledger. No additional confirmed defect is raised.
+
+Saved evidence records **57 focused PASS, 230 full PASS and source-validation PASS**. Negative coverage includes altered/missing/extra journals, changed intent/code, completed-original refusal, one-shot refusal, boundary corruption/absence, uncertain POST, prohibited routes, wrong trees/authorship and secret-free diagnostics. Tests were inspected, not rerun. Prompt/auth revalidation and STOPPED persistence were also reviewed directly in source.
+
+The initial restricted 230-test failure, recorded `PermissionError`, and positively identified dummy cleanup evidence remain preserved. The exact original failing syscall is unknown. No actual worker execution was performed or inferred.
+
+This verdict supplies scoped native SECURITY source-review evidence. The earlier independent design report remains conditional historical evidence. The publication template still contains an unset acceptance hash: CONTROL must bind the final accepted request and protected qualification after both reviews, preserving these exact payload/source pins and revalidating actual protected journals.
+
+Owner execution remains limited to `task-002-partial-blob-recovery-20261104`, one new operation head and a draft PR. Hosted exact-head CI, human review, authorized merge, post-merge verification and activation remain pending. Original strict worker FAILED evidence and the Task002-only exception remain unchanged. **V2 is inactive; no production, general-security, all-13-worker or readiness certification is issued.**

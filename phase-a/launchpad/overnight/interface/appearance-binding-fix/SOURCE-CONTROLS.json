@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "target": "phase-a/launchpad/overnight/interface/appearance-handoff-ui.js",
+      "status": "CORRUPTION_REJECTED",
+      "method": "Child-process readFile injection; no source edit"
+    },
+    {
+      "target": "phase-a/launchpad/overnight/interface/CREATOR-APPEARANCE-HANDOFF-EVIDENCE.json",
+      "status": "CORRUPTION_REJECTED",
+      "method": "Child-process readFile injection; no source edit"
+    }
+  ]
+}

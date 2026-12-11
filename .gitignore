@@ -18,3 +18,5 @@ keypair*.json
 *keypair*.json
 *.key
 *.pem
+.next/
+*.log

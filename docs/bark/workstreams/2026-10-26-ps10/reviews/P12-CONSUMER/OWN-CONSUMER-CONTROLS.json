@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "controls": 18,
+  "rows": [
+    "desktop.a invalid priceView rejected",
+    "desktop.b invalid priceView rejected",
+    "desktop.c invalid priceView rejected",
+    "desktop.d invalid priceView rejected",
+    "desktop.e invalid priceView rejected",
+    "desktop.f invalid priceView rejected",
+    "desktop.g invalid priceView rejected",
+    "desktop.h invalid priceView rejected",
+    "mobile.a invalid priceView rejected",
+    "mobile.b invalid priceView rejected",
+    "hidden H priceView getter rejected uninvoked",
+    "mobile B symbol authority rejected",
+    "validated controls detached across slots/input",
+    "bound current-view negative 13",
+    "bound current-view negative 14",
+    "bound current-view negative 15",
+    "bound current-view negative 16",
+    "view controls/windows detached"
+  ],
+  "limits": "Pure changed consumer binding only; does not close independent browser race."
+}

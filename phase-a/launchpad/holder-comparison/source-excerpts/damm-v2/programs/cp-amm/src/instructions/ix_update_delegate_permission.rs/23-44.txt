@@ -1,0 +1,22 @@
+    /// The token account for nft
+    #[account(
+        constraint = position_nft_account.mint == position.load()?.nft_mint,
+        constraint = position_nft_account.amount == 1,
+        token::authority = owner,
+    )]
+    pub position_nft_account: Box<InterfaceAccount<'info, TokenAccount>>,
+
+    pub owner: Signer<'info>,
+}
+
+pub fn handle_update_delegate_permission(
+    ctx: Context<UpdateDelegatePermissionCtx>,
+    permission: u32,
+) -> Result<()> {
+    require!(
+        u128::from(permission) <= bitmask_max(PositionDelegatePermission::VARIANT_COUNT),
+        PoolError::InvalidPermission
+    );
+
+    let mut position = ctx.accounts.position.load_mut()?;
+    position.set_delegate_permission(permission);

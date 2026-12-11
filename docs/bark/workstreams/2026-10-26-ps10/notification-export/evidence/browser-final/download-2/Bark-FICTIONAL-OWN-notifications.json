@@ -1,0 +1,70 @@
+{
+  "type": "BARK_FICTIONAL_OWN_NOTIFICATION_EXPORT",
+  "schemaVersion": 1,
+  "scope": "CURRENT_VALIDATED_OWN_VIEW_ONLY",
+  "actorId": "mock-reader",
+  "projectionVersion": 17,
+  "preferences": {
+    "address": true,
+    "buy": true,
+    "externalOptIn": false,
+    "members": true,
+    "project": true,
+    "sell": true,
+    "socialMuted": false
+  },
+  "sourceDisclosure": null,
+  "notifications": [
+    {
+      "id": "notice-1",
+      "status": "delivered",
+      "read": false,
+      "external": "opted-out",
+      "limitedPreview": "Subscribed fixture update · details in app",
+      "redacted": false,
+      "corrected": false,
+      "title": "Night Orchard announcement",
+      "body": "A fictional project update is available.",
+      "source": "Project fixture",
+      "classification": "public project update"
+    },
+    {
+      "id": "notice-2",
+      "status": "delivered",
+      "read": false,
+      "external": "opted-out",
+      "limitedPreview": "Subscribed fixture update · details in app",
+      "redacted": false,
+      "corrected": false,
+      "title": "Private member-room update",
+      "body": "A fictional member notice is available.",
+      "source": "Project fixture",
+      "classification": "restricted member notice"
+    },
+    {
+      "id": "notice-3",
+      "status": "delivered",
+      "read": false,
+      "external": "opted-out",
+      "limitedPreview": "No external notification was sent.",
+      "redacted": false,
+      "corrected": true,
+      "title": "Classification correction",
+      "body": "A previously shown fixture was reclassified. It is not a completed trade alert.",
+      "source": "Previously eligible fixture",
+      "classification": "corrected; not completed-trade evidence"
+    }
+  ],
+  "accessibleUnread": 3,
+  "notes": [
+    "FICTIONAL local own-view export only. Actor selection is a test selector, not authentication.",
+    "Only the current validated recipient-safe projection is included. Redacted and corrected history stays explicit; no raw events, other actors, catalogue, diagnostics, token or journal is included.",
+    "Queued, suppressed, delivered and read are notification simulation states, not transaction, funding or payment outcomes.",
+    "No real external delivery occurred. Earlier simulated output or a previously downloaded copy cannot be recalled by later settings.",
+    "This read does not mark anything read, deliver, save preferences, acknowledge an unresolved action, submit a case or grant access.",
+    "Not a complete account export, deletion/retention service, privacy/security qualification or production feature."
+  ],
+  "network": "NONE",
+  "delivery": "LOCAL_SIMULATION_ONLY",
+  "authority": "NONE"
+}

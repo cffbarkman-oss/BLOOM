@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "kind": "N24_NEW_WRITE_ADMISSION_AND_KNOWN_SLOT_BINDING",
+  "base": "40f81d2645880475d0df5d4aa58f1ae4a7face62",
+  "status": "INDEPENDENT_REVIEW_PENDING",
+  "sourceRecordSha256": "30526720a7f8745502f515c09c97f2f0de435a127684e996a35a5ad57efff400",
+  "unchangedLegacyRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-storage.mjs",
+      "sha256": "261e8b6b839b8a950b69623c93541f45220bf5add33d26f1f8ad40621e4e46e5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    }
+  ],
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-admission.mjs",
+      "sha256": "12af2877356f051d8f3b1f512018f1c31a12ca98969e2d5b672e6e9de472aca7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "a4ae4eb895be463dc46f3326c0486944d472831574e39ddfeda38b70d47b44a4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-ui.js",
+      "sha256": "539904417389383eb719baeedd73fc577d35449b2c853cef5ddcd7afae33fc8e"
+    }
+  ],
+  "oldReceipts": "Preserved; no historical acceptance extended",
+  "newAdmission": "Only genuinely new request IDs require normalized appearance to revalidate/idempotently roundtrip; original request remains unmodified for reducer/receipt identity",
+  "legacy": "Exact recognized IDs use unchanged journal conflict/integrity/retry path. Existing non-roundtrippable slot not repaired, truncated, reset or marked loadable.",
+  "slotBinding": "Previously known appearance at unchanged saved revision must retain the same normalized body even across higher global storage versions. Failed metadata does not reset watermark.",
+  "independentLegacyFixture": {
+    "commit": "ac2866a8bc606143d0dfcdb6291d99bd641347fc",
+    "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-LEGACY-UNICODE-JOURNAL.json",
+    "sha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98"
+  }
+}

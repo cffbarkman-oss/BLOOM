@@ -1,0 +1,104 @@
+{
+  "pilot": "BARK_APPROVED_DUMMY_LAUNCHER_EXTENSION",
+  "launcher_path": "/workspace/bark-migration/grok-mcp-pilot/dummy-profile-launcher.py",
+  "launcher_sha256": "23c6b9bac4eea8161ffd2d42b5e94d5c824fb20ddda62c8bcb2f07402ee45944",
+  "binary_path": "/workspace/bark-migration/grok-mcp-pilot/github-mcp-server",
+  "archive_path": "/workspace/bark-migration/grok-mcp-pilot/github-mcp-server_Linux_x86_64.tar.gz",
+  "archive_sha256": "f797c20fe02a755865d0e2d46184ab47e31bf1619b0855b8d89c531e45a651c2",
+  "original_pilot_evidence_sha256": "9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37",
+  "secret_card_variables_inherited": {
+    "BARK_PILOT_CORE_DUMMY": true,
+    "BARK_PILOT_RESEARCH_DUMMY": true
+  },
+  "registrations": {
+    "bark-pilot-core-dummy": {
+      "server_id": "user-bark-pilot-core-dummy",
+      "command": "/usr/bin/python3",
+      "args": [
+        "/workspace/bark-migration/grok-mcp-pilot/dummy-profile-launcher.py",
+        "core",
+        "/workspace/bark-migration/grok-mcp-pilot/github-mcp-server",
+        "/workspace/bark-migration/grok-mcp-pilot/empty-home-core"
+      ],
+      "env_passed_in_add_mcp_server": null,
+      "status": "connected",
+      "namespaceStatus": "ready",
+      "transport": "stdio",
+      "observed_pid": 1203075,
+      "observed_ppid": 311,
+      "observed_child_env_keys_only": [
+        "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "HOME",
+        "LANG",
+        "PATH"
+      ],
+      "empty_home_remained_empty": true,
+      "tools_count": 26,
+      "tools": [
+        "get_commit",
+        "get_file_contents",
+        "get_label",
+        "get_latest_release",
+        "get_me",
+        "get_release_by_tag",
+        "get_tag",
+        "get_team_members",
+        "get_teams",
+        "issue_read",
+        "list_branches",
+        "list_commits",
+        "list_issue_fields",
+        "list_issue_types",
+        "list_issues",
+        "list_pull_requests",
+        "list_releases",
+        "list_repository_collaborators",
+        "list_tags",
+        "pull_request_read",
+        "search_code",
+        "search_commits",
+        "search_issues",
+        "search_pull_requests",
+        "search_repositories",
+        "ui_get"
+      ]
+    },
+    "bark-pilot-research-dummy": {
+      "server_id": "user-bark-pilot-research-dummy",
+      "command": "/usr/bin/python3",
+      "args": [
+        "/workspace/bark-migration/grok-mcp-pilot/dummy-profile-launcher.py",
+        "research",
+        "/workspace/bark-migration/grok-mcp-pilot/github-mcp-server",
+        "/workspace/bark-migration/grok-mcp-pilot/empty-home-research"
+      ],
+      "env_passed_in_add_mcp_server": null,
+      "status": "connected",
+      "namespaceStatus": "ready",
+      "transport": "stdio",
+      "observed_pid": 1203099,
+      "observed_ppid": 311,
+      "observed_child_env_keys_only": [
+        "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "HOME",
+        "LANG",
+        "PATH"
+      ],
+      "empty_home_remained_empty": true,
+      "tools_count": 7,
+      "tools": [
+        "create_branch",
+        "create_or_update_file",
+        "get_commit",
+        "get_file_contents",
+        "get_me",
+        "list_branches",
+        "push_files"
+      ]
+    }
+  },
+  "cleanup": {
+    "pilot_processes_remaining": [],
+    "uninstall_mcp_server_result": "Blocked on secret-card resume turn: UninstallMcpServer requires a user-started message turn ('the user did not start this turn') and that the user typed a request naming the server to remove (`remove bark-pilot-core-dummy` and `remove bark-pilot-research-dummy`). Both pilot stdio processes (PIDs 1203075, 1203099) are terminated."
+  }
+}

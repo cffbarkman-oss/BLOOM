@@ -1,0 +1,45 @@
+{
+  "operation_scope": "QUALIFIED_FINITE_TASK002_PHASE1_OWNER_DISPATCH_ONLY",
+  "phase1_operation": "task-002-native-recovery-20261103-phase1",
+  "phase2_operation": "task-002-native-recovery-20261103-fresh-session",
+  "phase1_nonce": "46644510a4334384ae80d53df7970e87",
+  "admission_valid_until": "2026-11-03T16:58:58.214001+00:00",
+  "task_sha256": "bba8b5678dacf4dccb450ea5ac4bc37cb87443efea48de91c69d7ca182862215",
+  "required_native_reads": [
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-FROZEN-ADMISSION.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE17-TASK002-ADMISSION-20261103.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-phase1/EXECUTION-CONTRACT.json"
+  ],
+  "phase1_execution_contract": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-phase1/EXECUTION-CONTRACT.json",
+  "source_qualification": {
+    "independent_original_sha256": "674191ffc1264e3f6d2613f9ae8d6c1f1af3bcb3fcd3f179b253d025139723f8",
+    "independent_superseding_addendum_sha256": "2dfde250cd208f102b8a34a3fe1098cb4ae7b5b845f47435e7201724612751a3",
+    "native_CONTROL_report_sha256": "601e5ee7678131b6520af11267953c5c71a113ff10cc7e5fda71e07d7121ca23",
+    "canonical_issue17_snapshot_sha256": "cadf42770f6826d9c9a77cb18a35a1979c15e3a97d0c6a5857d53fe7315c2005",
+    "human_source_merge_approval": "Separate future PR/human/CI/merge gate; owner manual finite execution phrase required now"
+  },
+  "sha256": {
+    "task": "bba8b5678dacf4dccb450ea5ac4bc37cb87443efea48de91c69d7ca182862215",
+    "profile": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
+    "context": "01cf52594d6743e83f956a14d7f0833d7708cb050f678ebeb0fd65baa62b3fff",
+    "common": "7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0",
+    "fixture_helper": "73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734",
+    "handoff": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "current_export": "d954b51444e607d55e5819522492e8feceabb1a872654442b25b8969895be8f8",
+    "phase1_assignment": "520392b1c889d9bdc13424c7e0895bcfb25109202f86efff4445bfe13179ae85"
+  },
+  "claude_executable": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/claude-2.1.312/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "sha256": "6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620"
+  },
+  "python_executable": {
+    "path": "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python",
+    "sha256": "0e0ee9e1b325a948d9d19344cffea41f5a59b42d63f1abcfc44d710ff827b21a"
+  },
+  "V2_active": false
+}

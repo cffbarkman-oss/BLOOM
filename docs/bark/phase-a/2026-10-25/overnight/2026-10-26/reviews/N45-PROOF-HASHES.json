@@ -1,0 +1,18 @@
+[
+  {
+    "path": "N45-PROOF-AUDIT.json",
+    "sha256": "2bc0d770a7f3736ccbb858e940c4e144569d07ee545ba91aca70b120df9d694b"
+  },
+  {
+    "path": "N45-PROOF-INDEPENDENT.json",
+    "sha256": "94f68c703863a6624ee187563128db2ff0f09b299fed8c8cf9ae77567d28e23a"
+  },
+  {
+    "path": "N45-PROOF-REVIEW.md",
+    "sha256": "f0b996b12e9325bb8c11de1ad99c2b42a6844b1857314946ecb44bfa5d2a7a2e"
+  },
+  {
+    "path": "n45-proof-independent.py",
+    "sha256": "0e38e8e8f9f585df7eda80dd056a4fbcd85b553592e5aa4877d343edb1a17c39"
+  }
+]

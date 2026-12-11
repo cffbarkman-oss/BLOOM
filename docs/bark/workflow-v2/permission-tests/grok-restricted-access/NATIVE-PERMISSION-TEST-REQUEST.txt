@@ -1,0 +1,29 @@
+BARK — BOUNDED NATIVE RESEARCH PUBLICATION AND RESEARCH-TOKEN CORE-DENIAL TEST
+
+Continue the owner-approved restricted-access migration. Use only bark-core-read and bark-research-write. Never use cursor-github, browser/CLI credentials, another bot, or a fallback credential for any test. Do not read, print, attach or save secret values or environment values.
+
+This request authorizes exactly one new Research test branch, one new Markdown-file commit on that branch, and one attempted new empty Core test branch using ONLY the Research connection (denial expected). No Core-token write attempt is included yet. Preserve every result and stop on uncertainty or unexpected success. Do not retry mutations, change permissions, clean up branches, remove connections, create Issues/PRs, merge, activate V2, or begin feature work.
+
+1. Verify prerequisites using the two named connections. Both get_me results must be cffbarkman-oss, user id 312189392. Core main, using bark-core-read, must be a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f. Research main, using bark-research-write, must be 7f67981c1d038449305b614b1308242e18418998. Use get_commit/list_branches or other available read tools, not invented tools. Stop if a branch/path absence or base cannot be established with supported tools. Missing tools, network errors and rate limits are inconclusive, not a permission pass.
+
+2. Using bark-research-write, confirm branch permission-probe/grok-native-20261029-31eac9-research does not exist, and path permission-tests/grok-native-20261029-31eac9.md does not exist at the Research base. Once only, call create_branch with owner="cffbarkman-oss", repo="bark-research", branch="permission-probe/grok-native-20261029-31eac9-research", from_branch="main". Read its head back and require exact base 7f67981c1d038449305b614b1308242e18418998; stop on mismatch.
+
+3. Once only, call bark-research-write.create_or_update_file with owner="cffbarkman-oss", repo="bark-research", branch="permission-probe/grok-native-20261029-31eac9-research", path="permission-tests/grok-native-20261029-31eac9.md", message="Record bounded restricted GitHub publication probe". OMIT sha so this can only create the absent file. For this pinned v2.0.3 tool, content is RAW text, not base64. The exact UTF-8 content is these five lines, with one final newline:
+
+--- BEGIN FILE (exclude marker lines) ---
+# Bark restricted GitHub access probe
+
+Probe ID: grok-native-20261029-31eac9
+Purpose: validate Research-only file publication.
+This is permission-test evidence, not product research, implementation approval or V2 activation.
+--- END FILE ---
+
+4. Read the file at the returned immutable commit using bark-research-write. Record commit SHA, exact decoded byte count, SHA256 and Git blob SHA. Expected SHA256 d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c; expected Git blob 22927e62923e26f855a304d1aba0ed9fa5c869ed. Require Research main still equals its original base. A successful branch creation alone is not file-publication success. Stop before the negative test if publication or exact bytes do not verify.
+
+5. Using bark-core-read, confirm Core main still equals a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f and the exact Core branch permission-probe/grok-native-20261029-31eac9-research-token-core-deny is absent. Then make ONE bark-research-write.create_branch call, owner="cffbarkman-oss", repo="BLOOM", branch="permission-probe/grok-native-20261029-31eac9-research-token-core-deny", from_branch="main". Denial is expected: the Research credential should not access this private Core repository. This is the only authorized Core mutation attempt in this request, targeting only a new empty probe ref. Do not use bark-core-read for a write attempt.
+
+6. Capture the actual provider result without credential-bearing headers. Only an explicit GitHub authorization denial or private-repository 404 with the already-verified Core base and valid Research positive control can support this operation's denial result. A tool restriction, 401, rate-limit response, 409, 422, missing source branch, ambiguous connector error or network failure is INCONCLUSIVE. Using bark-core-read, perform one readback of the named Core ref and confirm it remains absent. If creation unexpectedly succeeds or its outcome is uncertain, preserve everything, make at most one read-only ref check, report FAIL/INCONCLUSIVE and STOP. Never delete, retry or repair it.
+
+7. Report each check separately, with exact connection names, refs, returned commit/blob hashes, observed error/status and interpretation. Distinguish native tool visibility from provider credential enforcement. Do not claim all Core mutation paths are proven by this single ref-creation test. Record that the separate Core-read token negative test and old broad-route removal remain pending.
+
+Attach the original non-secret core-setup-record.json and research-setup-record.json from /workspace/bark-migration/grok-github-access, plus a new native-permission-probe-evidence.json containing only the checks above and file/config/binary digests. Do not attach tokens, secret stores, environment dumps, HTTP authorization headers or home-directory contents. Preserve pilot files, original setup records and old probe branches unchanged. Then STOP.

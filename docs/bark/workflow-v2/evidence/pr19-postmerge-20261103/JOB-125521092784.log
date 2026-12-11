@@ -1,0 +1,423 @@
+﻿2026-11-02T20:08:29.5232128Z Current runner version: '2.338.2'
+2026-11-02T20:08:29.5260932Z ##[group]Runner Image Provisioner
+2026-11-02T20:08:29.5261931Z Hosted Compute Agent
+2026-11-02T20:08:29.5262593Z Version: 20261021.618
+2026-11-02T20:08:29.5263443Z Commit: 21505ad2541d5be6135ed84fc33697146cf75b8e
+2026-11-02T20:08:29.5264312Z Build Date: 2026-10-21T00:45:21Z
+2026-11-02T20:08:29.5265252Z Worker ID: {59779bf2-d38b-4eb5-a263-1a1fcbb744f6}
+2026-11-02T20:08:29.5266191Z Region: eastus
+2026-11-02T20:08:29.5266852Z Cloud: Azure
+2026-11-02T20:08:29.5267619Z ##[endgroup]
+2026-11-02T20:08:29.5269808Z ##[group]Operating System
+2026-11-02T20:08:29.5270632Z Ubuntu
+2026-11-02T20:08:29.5271280Z 24.04.5
+2026-11-02T20:08:29.5271916Z LTS
+2026-11-02T20:08:29.5272666Z ##[endgroup]
+2026-11-02T20:08:29.5273388Z ##[group]Runner Image
+2026-11-02T20:08:29.5274287Z Image: ubuntu-24.04
+2026-11-02T20:08:29.5275006Z Version: 20261025.353.1
+2026-11-02T20:08:29.5276553Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261025.353/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-02T20:08:29.5278775Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261025.353
+2026-11-02T20:08:29.5280233Z ##[endgroup]
+2026-11-02T20:08:29.5281663Z ##[group]GITHUB_TOKEN Permissions
+2026-11-02T20:08:29.5284390Z Contents: read
+2026-11-02T20:08:29.5285103Z Metadata: read
+2026-11-02T20:08:29.5285774Z ##[endgroup]
+2026-11-02T20:08:29.5288630Z Secret source: Actions
+2026-11-02T20:08:29.5289837Z Cache mode: write
+2026-11-02T20:08:29.5291284Z Prepare workflow directory
+2026-11-02T20:08:29.5661273Z Prepare all required actions
+2026-11-02T20:08:29.5715486Z Getting action download info
+2026-11-02T20:08:29.7470802Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-11-02T20:08:30.1386314Z Complete job name: Bark accepted runtime contracts
+2026-11-02T20:08:30.2148312Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-11-02T20:08:30.2149362Z with:
+2026-11-02T20:08:30.2149828Z   persist-credentials: false
+2026-11-02T20:08:30.2150341Z   fetch-depth: 0
+2026-11-02T20:08:30.2150785Z   repository: cffbarkman-oss/BLOOM
+2026-11-02T20:08:30.2154375Z   token: ***
+2026-11-02T20:08:30.2154800Z   ssh-strict: true
+2026-11-02T20:08:30.2155220Z   ssh-user: git
+2026-11-02T20:08:30.2155626Z   clean: true
+2026-11-02T20:08:30.2156051Z   sparse-checkout-cone-mode: true
+2026-11-02T20:08:30.2156541Z   fetch-tags: false
+2026-11-02T20:08:30.2156964Z   show-progress: true
+2026-11-02T20:08:30.2157393Z   lfs: false
+2026-11-02T20:08:30.2157794Z   submodules: false
+2026-11-02T20:08:30.2158482Z   set-safe-directory: true
+2026-11-02T20:08:30.2159156Z ##[endgroup]
+2026-11-02T20:08:30.6183438Z Syncing repository: cffbarkman-oss/BLOOM
+2026-11-02T20:08:30.6200802Z ##[group]Getting Git version info
+2026-11-02T20:08:30.6215728Z Working directory is '/home/runner/work/BLOOM/BLOOM'
+2026-11-02T20:08:30.6218166Z [command]/usr/bin/git version
+2026-11-02T20:08:30.6576560Z git version 2.56.0
+2026-11-02T20:08:30.6592526Z ##[endgroup]
+2026-11-02T20:08:30.6600815Z Temporarily overriding HOME='/home/runner/work/_temp/72ad97bb-690b-46e7-b0a8-54a5e10aac33' before making global git config changes
+2026-11-02T20:08:30.6604089Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-02T20:08:30.6605800Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/BLOOM/BLOOM
+2026-11-02T20:08:30.6620179Z Deleting the contents of '/home/runner/work/BLOOM/BLOOM'
+2026-11-02T20:08:30.6621856Z ##[group]Initializing the repository
+2026-11-02T20:08:30.6624322Z [command]/usr/bin/git init /home/runner/work/BLOOM/BLOOM
+2026-11-02T20:08:30.7024459Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-02T20:08:30.7025770Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-02T20:08:30.7026965Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-02T20:08:30.7028512Z hint: call:
+2026-11-02T20:08:30.7029241Z hint:
+2026-11-02T20:08:30.7030097Z hint: 	git config --global init.defaultBranch <name>
+2026-11-02T20:08:30.7030911Z hint:
+2026-11-02T20:08:30.7031812Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-02T20:08:30.7032939Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-02T20:08:30.7033798Z hint:
+2026-11-02T20:08:30.7034507Z hint: 	git branch -m <name>
+2026-11-02T20:08:30.7035240Z hint:
+2026-11-02T20:08:30.7036164Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-02T20:08:30.7037347Z Initialized empty Git repository in /home/runner/work/BLOOM/BLOOM/.git/
+2026-11-02T20:08:30.7040210Z [command]/usr/bin/git remote add origin https://github.com/cffbarkman-oss/BLOOM
+2026-11-02T20:08:30.7074594Z ##[endgroup]
+2026-11-02T20:08:30.7075901Z ##[group]Disabling automatic garbage collection
+2026-11-02T20:08:30.7076804Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-02T20:08:30.7117488Z ##[endgroup]
+2026-11-02T20:08:30.7119241Z ##[group]Setting up auth
+2026-11-02T20:08:30.7124324Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-02T20:08:30.7167146Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-02T20:08:30.8570129Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-02T20:08:30.8605117Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-02T20:08:30.8823032Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-02T20:08:30.8871156Z ##[endgroup]
+2026-11-02T20:08:30.8872501Z ##[group]Fetching the repository
+2026-11-02T20:08:30.8891376Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +6f313d4b887879b94f26faaaa2ffa24ca3035da7:refs/remotes/pull/10/merge
+2026-11-02T20:08:37.0084669Z From https://github.com/cffbarkman-oss/BLOOM
+2026-11-02T20:08:37.0090262Z  * [new branch]        claude/cp-c02-g2-candidate03             -> origin/claude/cp-c02-g2-candidate03
+2026-11-02T20:08:37.0103288Z  * [new branch]        claude/cp-c03-clock-review               -> origin/claude/cp-c03-clock-review
+2026-11-02T20:08:37.0104523Z  * [new branch]        codex/static-workflow-checks             -> origin/codex/static-workflow-checks
+2026-11-02T20:08:37.0106024Z  * [new branch]        control/control-authentication-recovery-20261031 -> origin/control/control-authentication-recovery-20261031
+2026-11-02T20:08:37.0107486Z  * [new branch]        control/task-001-publication-recovery-20261102 -> origin/control/task-001-publication-recovery-20261102
+2026-11-02T20:08:37.0108885Z  * [new branch]        docs/ae-pilot-approval-2026-10-26        -> origin/docs/ae-pilot-approval-2026-10-26
+2026-11-02T20:08:37.0109995Z  * [new branch]        docs/bark-production-strategy-2026-10-25 -> origin/docs/bark-production-strategy-2026-10-25
+2026-11-02T20:08:37.0111103Z  * [new branch]        docs/bloom-build-baseline-2026-10-23     -> origin/docs/bloom-build-baseline-2026-10-23
+2026-11-02T20:08:37.0112208Z  * [new branch]        docs/bloom-owner-direction-2026-10-19    -> origin/docs/bloom-owner-direction-2026-10-19
+2026-11-02T20:08:37.0113375Z  * [new branch]        docs/bloom-project-recovery-2026-10-19   -> origin/docs/bloom-project-recovery-2026-10-19
+2026-11-02T20:08:37.0114454Z  * [new branch]        docs/cp-c04-handoff-2026-10-27           -> origin/docs/cp-c04-handoff-2026-10-27
+2026-11-02T20:08:37.0115513Z  * [new branch]        engineering/ae-pilot-2026-10-26          -> origin/engineering/ae-pilot-2026-10-26
+2026-11-02T20:08:37.0116381Z  * [new branch]        main                                     -> origin/main
+2026-11-02T20:08:37.0117626Z  * [new branch]        migration/codex-handoff                  -> origin/migration/codex-handoff
+2026-11-02T20:08:37.0118911Z  * [new branch]        migration/old-working-freeze-2026-10-29  -> origin/migration/old-working-freeze-2026-10-29
+2026-11-02T20:08:37.0120080Z  * [new branch]        migration/preservation-2026-10-28-working -> origin/migration/preservation-2026-10-28-working
+2026-11-02T20:08:37.0121170Z  * [new branch]        migration/preservation-sdk-destination-2026-10-29 -> origin/migration/preservation-sdk-destination-2026-10-29
+2026-11-02T20:08:37.0122390Z  * [new branch]        migration/protection-negative-2026-10-28 -> origin/migration/protection-negative-2026-10-28
+2026-11-02T20:08:37.0123490Z  * [new branch]        migration/workflow-v2-2026-10-28         -> origin/migration/workflow-v2-2026-10-28
+2026-11-02T20:08:37.0124586Z  * [new branch]        overnight/activity-history-2026-10-26    -> origin/overnight/activity-history-2026-10-26
+2026-11-02T20:08:37.0125681Z  * [new branch]        overnight/appearance-draft-2026-10-26    -> origin/overnight/appearance-draft-2026-10-26
+2026-11-02T20:08:37.0126836Z  * [new branch]        overnight/appearance-import-2026-10-26   -> origin/overnight/appearance-import-2026-10-26
+2026-11-02T20:08:37.0128266Z  * [new branch]        overnight/archived-support-2026-10-26    -> origin/overnight/archived-support-2026-10-26
+2026-11-02T20:08:37.0129380Z  * [new branch]        overnight/boost-study-2026-10-26         -> origin/overnight/boost-study-2026-10-26
+2026-11-02T20:08:37.0130415Z  * [new branch]        overnight/case-rehearsal-2026-10-26      -> origin/overnight/case-rehearsal-2026-10-26
+2026-11-02T20:08:37.0132139Z  * [new branch]        overnight/cash-statement-2026-10-26      -> origin/overnight/cash-statement-2026-10-26
+2026-11-02T20:08:37.0139333Z  * [new branch]        overnight/chart-common-2026-10-26        -> origin/overnight/chart-common-2026-10-26
+2026-11-02T20:08:37.0145123Z  * [new branch]        overnight/chart-drawings-2026-10-26      -> origin/overnight/chart-drawings-2026-10-26
+2026-11-02T20:08:37.0146409Z  * [new branch]        overnight/chart-library-2026-10-26       -> origin/overnight/chart-library-2026-10-26
+2026-11-02T20:08:37.0147557Z  * [new branch]        overnight/chart-studies-2026-10-26       -> origin/overnight/chart-studies-2026-10-26
+2026-11-02T20:08:37.0148846Z  * [new branch]        overnight/community-study-2026-10-26     -> origin/overnight/community-study-2026-10-26
+2026-11-02T20:08:37.0149848Z  * [new branch]        overnight/companion-contrast-2026-10-26  -> origin/overnight/companion-contrast-2026-10-26
+2026-11-02T20:08:37.0150790Z  * [new branch]        overnight/companion-index-2026-10-26     -> origin/overnight/companion-index-2026-10-26
+2026-11-02T20:08:37.0151959Z  * [new branch]        overnight/companion-integration-2026-10-26 -> origin/overnight/companion-integration-2026-10-26
+2026-11-02T20:08:37.0152897Z  * [new branch]        overnight/cost-breakdown-2026-10-26      -> origin/overnight/cost-breakdown-2026-10-26
+2026-11-02T20:08:37.0155601Z  * [new branch]        overnight/creation-assistance-2026-10-26 -> origin/overnight/creation-assistance-2026-10-26
+2026-11-02T20:08:37.0156647Z  * [new branch]        overnight/creator-appearance-handoff-2026-10-26 -> origin/overnight/creator-appearance-handoff-2026-10-26
+2026-11-02T20:08:37.0157615Z  * [new branch]        overnight/creator-studio-2026-10-26      -> origin/overnight/creator-studio-2026-10-26
+2026-11-02T20:08:37.0158846Z  * [new branch]        overnight/current-assembly-2026-10-26    -> origin/overnight/current-assembly-2026-10-26
+2026-11-02T20:08:37.0159751Z  * [new branch]        overnight/current-touch-2026-10-26       -> origin/overnight/current-touch-2026-10-26
+2026-11-02T20:08:37.0160715Z  * [new branch]        overnight/discovery-context-2026-10-26   -> origin/overnight/discovery-context-2026-10-26
+2026-11-02T20:08:37.0161636Z  * [new branch]        overnight/discovery-presets-2026-10-26   -> origin/overnight/discovery-presets-2026-10-26
+2026-11-02T20:08:37.0162764Z  * [new branch]        overnight/draft-admission-2026-10-26     -> origin/overnight/draft-admission-2026-10-26
+2026-11-02T20:08:37.0163725Z  * [new branch]        overnight/drawing-duplicate-2026-10-26   -> origin/overnight/drawing-duplicate-2026-10-26
+2026-11-02T20:08:37.0164634Z  * [new branch]        overnight/drawing-lock-2026-10-26        -> origin/overnight/drawing-lock-2026-10-26
+2026-11-02T20:08:37.0165562Z  * [new branch]        overnight/emulated-touch-2026-10-26      -> origin/overnight/emulated-touch-2026-10-26
+2026-11-02T20:08:37.0166496Z  * [new branch]        overnight/independent-review-2026-10-26  -> origin/overnight/independent-review-2026-10-26
+2026-11-02T20:08:37.0167470Z  * [new branch]        overnight/legacy-inspection-2026-10-26   -> origin/overnight/legacy-inspection-2026-10-26
+2026-11-02T20:08:37.0168660Z  * [new branch]        overnight/legacy-inspection-assembly-2026-10-26 -> origin/overnight/legacy-inspection-assembly-2026-10-26
+2026-11-02T20:08:37.0169692Z  * [new branch]        overnight/library-assembly-2026-10-26    -> origin/overnight/library-assembly-2026-10-26
+2026-11-02T20:08:37.0170707Z  * [new branch]        overnight/mock-beneficiaries-2026-10-26  -> origin/overnight/mock-beneficiaries-2026-10-26
+2026-11-02T20:08:37.0171620Z  * [new branch]        overnight/mock-chart-2026-10-26          -> origin/overnight/mock-chart-2026-10-26
+2026-11-02T20:08:37.0172570Z  * [new branch]        overnight/mock-interface-2026-10-26      -> origin/overnight/mock-interface-2026-10-26
+2026-11-02T20:08:37.0173518Z  * [new branch]        overnight/mock-journal-2026-10-26        -> origin/overnight/mock-journal-2026-10-26
+2026-11-02T20:08:37.0174432Z  * [new branch]        overnight/mock-order-ui-2026-10-26       -> origin/overnight/mock-order-ui-2026-10-26
+2026-11-02T20:08:37.0175502Z  * [new branch]        overnight/mock-orders-2026-10-26         -> origin/overnight/mock-orders-2026-10-26
+2026-11-02T20:08:37.0176472Z  * [new branch]        overnight/notification-response-2026-10-26 -> origin/overnight/notification-response-2026-10-26
+2026-11-02T20:08:37.0177443Z  * [new branch]        overnight/notification-study-2026-10-26  -> origin/overnight/notification-study-2026-10-26
+2026-11-02T20:08:37.0178605Z  * [new branch]        overnight/order-integration-2026-10-26   -> origin/overnight/order-integration-2026-10-26
+2026-11-02T20:08:37.0179620Z  * [new branch]        overnight/order-response-2026-10-26      -> origin/overnight/order-response-2026-10-26
+2026-11-02T20:08:37.0180657Z  * [new branch]        overnight/performance-observations-2026-10-26 -> origin/overnight/performance-observations-2026-10-26
+2026-11-02T20:08:37.0181614Z  * [new branch]        overnight/positions-study-2026-10-26     -> origin/overnight/positions-study-2026-10-26
+2026-11-02T20:08:37.0182604Z  * [new branch]        overnight/progression-study-2026-10-26   -> origin/overnight/progression-study-2026-10-26
+2026-11-02T20:08:37.0183556Z  * [new branch]        overnight/response-ack-check-2026-10-26  -> origin/overnight/response-ack-check-2026-10-26
+2026-11-02T20:08:37.0184505Z  * [new branch]        overnight/studio-assistance-2026-10-26   -> origin/overnight/studio-assistance-2026-10-26
+2026-11-02T20:08:37.0185605Z  * [new branch]        overnight/studio-assistance-assembly-2026-10-26 -> origin/overnight/studio-assistance-assembly-2026-10-26
+2026-11-02T20:08:37.0186746Z  * [new branch]        overnight/support-draft-2026-10-26       -> origin/overnight/support-draft-2026-10-26
+2026-11-02T20:08:37.0187406Z  * [new branch]        overnight/wallet-assembly-2026-10-26     -> origin/overnight/wallet-assembly-2026-10-26
+2026-11-02T20:08:37.0188176Z  * [new branch]        overnight/wallet-boundary-2026-10-26     -> origin/overnight/wallet-boundary-2026-10-26
+2026-11-02T20:08:37.0188871Z  * [new branch]        overnight/wallet-reload-2026-10-26       -> origin/overnight/wallet-reload-2026-10-26
+2026-11-02T20:08:37.0189487Z  * [new branch]        overnight/wallet-response-2026-10-26     -> origin/overnight/wallet-response-2026-10-26
+2026-11-02T20:08:37.0190258Z  * [new branch]        overnight/watchlist-2026-10-26           -> origin/overnight/watchlist-2026-10-26
+2026-11-02T20:08:37.0190875Z  * [new branch]        overnight/watchlist-assembly-2026-10-26  -> origin/overnight/watchlist-assembly-2026-10-26
+2026-11-02T20:08:37.0191578Z  * [new branch]        permission-probe/grok-core-deny-20261028-5c47e1 -> origin/permission-probe/grok-core-deny-20261028-5c47e1
+2026-11-02T20:08:37.0192258Z  * [new branch]        phase-a/bark-foundations-2026-10-25      -> origin/phase-a/bark-foundations-2026-10-25
+2026-11-02T20:08:37.0192918Z  * [new branch]        phase-a/entitlement-qualification-2026-10-25 -> origin/phase-a/entitlement-qualification-2026-10-25
+2026-11-02T20:08:37.0193604Z  * [new branch]        phase-a/launchpad-ui-proposal-2026-10-25 -> origin/phase-a/launchpad-ui-proposal-2026-10-25
+2026-11-02T20:08:37.0194263Z  * [new branch]        phase-a/migration-qualification-2026-10-25 -> origin/phase-a/migration-qualification-2026-10-25
+2026-11-02T20:08:37.0194927Z  * [new branch]        pilot/republish-native-preparation       -> origin/pilot/republish-native-preparation
+2026-11-02T20:08:37.0195549Z  * [new branch]        planning/design-lab-intake-2026-10-27    -> origin/planning/design-lab-intake-2026-10-27
+2026-11-02T20:08:37.0196436Z  * [new branch]        review/ae-native-875-2026-10-26          -> origin/review/ae-native-875-2026-10-26
+2026-11-02T20:08:37.0197121Z  * [new branch]        review/ps10-product-2026-10-27           -> origin/review/ps10-product-2026-10-27
+2026-11-02T20:08:37.0197937Z  * [new branch]        transfer/ae-pilot-state-2026-10-26       -> origin/transfer/ae-pilot-state-2026-10-26
+2026-11-02T20:08:37.0199238Z  * [new branch]        workstreams/cp-c02-studio-feedback-2026-10-27 -> origin/workstreams/cp-c02-studio-feedback-2026-10-27
+2026-11-02T20:08:37.0200387Z  * [new branch]        workstreams/cp-c03-chart-clock-verification-2026-10-27 -> origin/workstreams/cp-c03-chart-clock-verification-2026-10-27
+2026-11-02T20:08:37.0201405Z  * [new branch]        workstreams/ps04-architecture-2026-10-26 -> origin/workstreams/ps04-architecture-2026-10-26
+2026-11-02T20:08:37.0202503Z  * [new branch]        workstreams/ps04-chart-assembly-2026-10-26 -> origin/workstreams/ps04-chart-assembly-2026-10-26
+2026-11-02T20:08:37.0203417Z  * [new branch]        workstreams/ps04-integration-2026-10-26  -> origin/workstreams/ps04-integration-2026-10-26
+2026-11-02T20:08:37.0204405Z  * [new branch]        workstreams/ps04-product-2026-10-26      -> origin/workstreams/ps04-product-2026-10-26
+2026-11-02T20:08:37.0205399Z  * [new branch]        workstreams/ps04-product-review-2026-10-26 -> origin/workstreams/ps04-product-review-2026-10-26
+2026-11-02T20:08:37.0206335Z  * [new branch]        workstreams/ps04-recovery-2026-10-26     -> origin/workstreams/ps04-recovery-2026-10-26
+2026-11-02T20:08:37.0207228Z  * [new branch]        workstreams/ps08-codec-2026-10-26        -> origin/workstreams/ps08-codec-2026-10-26
+2026-11-02T20:08:37.0208422Z  * [new branch]        workstreams/ps10-beneficiary-proposal-2026-10-26 -> origin/workstreams/ps10-beneficiary-proposal-2026-10-26
+2026-11-02T20:08:37.0209440Z  * [new branch]        workstreams/ps10-chart-runtime-2026-10-26 -> origin/workstreams/ps10-chart-runtime-2026-10-26
+2026-11-02T20:08:37.0210500Z  * [new branch]        workstreams/ps10-context-consumers-2026-10-26 -> origin/workstreams/ps10-context-consumers-2026-10-26
+2026-11-02T20:08:37.0211524Z  * [new branch]        workstreams/ps10-context-contract-2026-10-26 -> origin/workstreams/ps10-context-contract-2026-10-26
+2026-11-02T20:08:37.0212554Z  * [new branch]        workstreams/ps10-notification-export-2026-10-27 -> origin/workstreams/ps10-notification-export-2026-10-27
+2026-11-02T20:08:37.0213534Z  * [new branch]        workstreams/ps10-order-support-2026-10-27 -> origin/workstreams/ps10-order-support-2026-10-27
+2026-11-02T20:08:37.0214531Z  * [new branch]        workstreams/ps10-price-view-codec-2026-10-26 -> origin/workstreams/ps10-price-view-codec-2026-10-26
+2026-11-02T20:08:37.0215674Z  * [new branch]        workstreams/ps10-project-chart-2026-10-26 -> origin/workstreams/ps10-project-chart-2026-10-26
+2026-11-02T20:08:37.0216794Z  * [new branch]        workstreams/ps10-project-integration-driver-2026-10-26 -> origin/workstreams/ps10-project-integration-driver-2026-10-26
+2026-11-02T20:08:37.0217903Z  * [new branch]        workstreams/ps10-project-order-handoff-2026-10-26 -> origin/workstreams/ps10-project-order-handoff-2026-10-26
+2026-11-02T20:08:37.0219119Z  * [new branch]        workstreams/ps10-saved-chart-view-2026-10-26 -> origin/workstreams/ps10-saved-chart-view-2026-10-26
+2026-11-02T20:08:37.0220135Z  * [new branch]        workstreams/ps10-workspace-yield-2026-10-27 -> origin/workstreams/ps10-workspace-yield-2026-10-27
+2026-11-02T20:08:37.0220969Z  * [new ref]           6f313d4b887879b94f26faaaa2ffa24ca3035da7 -> pull/10/merge
+2026-11-02T20:08:37.0223372Z ##[endgroup]
+2026-11-02T20:08:37.0224060Z ##[group]Determining the checkout info
+2026-11-02T20:08:37.0224751Z ##[endgroup]
+2026-11-02T20:08:37.0225216Z [command]/usr/bin/git sparse-checkout disable
+2026-11-02T20:08:37.2523254Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-02T20:08:37.3168516Z ##[group]Checking out the ref
+2026-11-02T20:08:37.3209745Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/10/merge
+2026-11-02T20:08:38.1910093Z Note: switching to 'refs/remotes/pull/10/merge'.
+2026-11-02T20:08:38.1938586Z 
+2026-11-02T20:08:38.1939108Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-02T20:08:38.1939844Z changes and commit them, and you can discard any commits you make in this
+2026-11-02T20:08:38.1942192Z state without impacting any branches by switching back to a branch.
+2026-11-02T20:08:38.1943070Z 
+2026-11-02T20:08:38.1943437Z If you want to create a new branch to retain commits you create, you may
+2026-11-02T20:08:38.1944167Z do so (now or later) by using -c with the switch command. Example:
+2026-11-02T20:08:38.1944608Z 
+2026-11-02T20:08:38.1944866Z   git switch -c <new-branch-name>
+2026-11-02T20:08:38.1945204Z 
+2026-11-02T20:08:38.1945456Z Or undo this operation with:
+2026-11-02T20:08:38.1945778Z 
+2026-11-02T20:08:38.1946064Z   git switch -
+2026-11-02T20:08:38.1946337Z 
+2026-11-02T20:08:38.1946727Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-02T20:08:38.1947276Z 
+2026-11-02T20:08:38.1947836Z HEAD is now at 6f313d4b Merge e220c1f57da6da568202988886523119d2aa7138 into 166d679d9c4b6aad286d115f9c41628afe46a7da
+2026-11-02T20:08:38.1988938Z ##[endgroup]
+2026-11-02T20:08:38.2028539Z [command]/usr/bin/git log -1 --format=%H
+2026-11-02T20:08:38.2092590Z 6f313d4b887879b94f26faaaa2ffa24ca3035da7
+2026-11-02T20:08:38.2110969Z ##[group]Removing auth
+2026-11-02T20:08:38.2112663Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-02T20:08:38.2154808Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-02T20:08:38.2380806Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-02T20:08:38.2414319Z http.https://github.com/.extraheader
+2026-11-02T20:08:38.2439425Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-02T20:08:38.2470889Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-02T20:08:38.2698352Z ##[endgroup]
+2026-11-02T20:08:38.2907483Z ##[group]Run node --version
+2026-11-02T20:08:38.2907785Z [36;1mnode --version[0m
+2026-11-02T20:08:38.2908001Z [36;1mpython3 --version[0m
+2026-11-02T20:08:38.2930094Z shell: /usr/bin/bash -e {0}
+2026-11-02T20:08:38.2930533Z ##[endgroup]
+2026-11-02T20:08:38.5625907Z v22.23.4
+2026-11-02T20:08:38.5667786Z Python 3.12.3
+2026-11-02T20:08:38.5709767Z ##[group]Run npm ci --prefix phase-a --ignore-scripts --no-audit --no-fund
+2026-11-02T20:08:38.5710231Z [36;1mnpm ci --prefix phase-a --ignore-scripts --no-audit --no-fund[0m
+2026-11-02T20:08:38.5710559Z [36;1mnpm test --prefix phase-a[0m
+2026-11-02T20:08:38.5728992Z shell: /usr/bin/bash -e {0}
+2026-11-02T20:08:38.5729320Z ##[endgroup]
+2026-11-02T20:08:39.6203629Z 
+2026-11-02T20:08:39.6208695Z added 1 package in 845ms
+2026-11-02T20:08:39.7548383Z 
+2026-11-02T20:08:39.7549084Z > bark-phase-a-comparison@0.0.1 test
+2026-11-02T20:08:39.7549842Z > npm run build && node --test test/*.test.mjs
+2026-11-02T20:08:39.7550358Z 
+2026-11-02T20:08:39.8368353Z 
+2026-11-02T20:08:39.8369235Z > bark-phase-a-comparison@0.0.1 build
+2026-11-02T20:08:39.8370121Z > tsc -p tsconfig.json
+2026-11-02T20:08:39.8370602Z 
+2026-11-02T20:08:41.3874449Z TAP version 13
+2026-11-02T20:08:41.4249248Z # Subtest: exact integer amounts reject lossy, signed, fractional and exponent inputs
+2026-11-02T20:08:41.4269257Z ok 1 - exact integer amounts reject lossy, signed, fractional and exponent inputs
+2026-11-02T20:08:41.4288566Z   ---
+2026-11-02T20:08:41.4289111Z   duration_ms: 0.908993
+2026-11-02T20:08:41.4295695Z   type: 'test'
+2026-11-02T20:08:41.4296142Z   ...
+2026-11-02T20:08:41.4296991Z # Subtest: reservations consume principal plus fee exactly; failed reservations change no state
+2026-11-02T20:08:41.4298317Z ok 2 - reservations consume principal plus fee exactly; failed reservations change no state
+2026-11-02T20:08:41.4312492Z   ---
+2026-11-02T20:08:41.4313019Z   duration_ms: 1.682467
+2026-11-02T20:08:41.4313506Z   type: 'test'
+2026-11-02T20:08:41.4313929Z   ...
+2026-11-02T20:08:41.4314627Z # Subtest: mode, actor, account, expiry, policy and additional fields are independently enforced
+2026-11-02T20:08:41.4315640Z ok 3 - mode, actor, account, expiry, policy and additional fields are independently enforced
+2026-11-02T20:08:41.4316552Z   ---
+2026-11-02T20:08:41.4316999Z   duration_ms: 1.201496
+2026-11-02T20:08:41.4317471Z   type: 'test'
+2026-11-02T20:08:41.4317933Z   ...
+2026-11-02T20:08:41.4318962Z # Subtest: idempotent retry after interruption returns same result even after quote expiry; payload changes reject
+2026-11-02T20:08:41.4320184Z ok 4 - idempotent retry after interruption returns same result even after quote expiry; payload changes reject
+2026-11-02T20:08:41.4321008Z   ---
+2026-11-02T20:08:41.4321375Z   duration_ms: 0.620808
+2026-11-02T20:08:41.4321776Z   type: 'test'
+2026-11-02T20:08:41.4322163Z   ...
+2026-11-02T20:08:41.4322669Z # Subtest: corrupt or foreign persisted records are rejected before resume
+2026-11-02T20:08:41.4325602Z ok 5 - corrupt or foreign persisted records are rejected before resume
+2026-11-02T20:08:41.4326281Z   ---
+2026-11-02T20:08:41.4326645Z   duration_ms: 0.496234
+2026-11-02T20:08:41.4327032Z   type: 'test'
+2026-11-02T20:08:41.4327502Z   ...
+2026-11-02T20:08:41.4328291Z # Subtest: evidence states remain distinct and missing/stale/conflicting data never becomes a safety verdict
+2026-11-02T20:08:41.4329331Z ok 6 - evidence states remain distinct and missing/stale/conflicting data never becomes a safety verdict
+2026-11-02T20:08:41.4330026Z   ---
+2026-11-02T20:08:41.4330392Z   duration_ms: 0.267285
+2026-11-02T20:08:41.4330780Z   type: 'test'
+2026-11-02T20:08:41.4331133Z   ...
+2026-11-02T20:08:41.4774122Z # Subtest: pre-149 community route retains reviewed minima separately from subscription and trading
+2026-11-02T20:08:41.4775562Z ok 7 - pre-149 community route retains reviewed minima separately from subscription and trading
+2026-11-02T20:08:41.4776543Z   ---
+2026-11-02T20:08:41.4776985Z   duration_ms: 1.061829
+2026-11-02T20:08:41.4777471Z   type: 'test'
+2026-11-02T20:08:41.4777902Z   ...
+2026-11-02T20:08:41.4778853Z # Subtest: original source flags stay historical while current capsule records later provisional approval
+2026-11-02T20:08:41.4780014Z ok 8 - original source flags stay historical while current capsule records later provisional approval
+2026-11-02T20:08:41.4781316Z   ---
+2026-11-02T20:08:41.4782081Z   duration_ms: 0.180507
+2026-11-02T20:08:41.4782623Z   type: 'test'
+2026-11-02T20:08:41.4783061Z   ...
+2026-11-02T20:08:41.4800068Z # Subtest: seven exact strategy defaults remain distinct; budgets are not fee schedules or new authority
+2026-11-02T20:08:41.4814425Z ok 9 - seven exact strategy defaults remain distinct; budgets are not fee schedules or new authority
+2026-11-02T20:08:41.4819973Z   ---
+2026-11-02T20:08:41.4820412Z   duration_ms: 0.155379
+2026-11-02T20:08:41.4820851Z   type: 'test'
+2026-11-02T20:08:41.4821232Z   ...
+2026-11-02T20:08:41.4821828Z # Subtest: privacy is a first-class inherited policy, with unselected financial duration kept open
+2026-11-02T20:08:41.4822809Z ok 10 - privacy is a first-class inherited policy, with unselected financial duration kept open
+2026-11-02T20:08:41.4823595Z   ---
+2026-11-02T20:08:41.4824014Z   duration_ms: 0.854533
+2026-11-02T20:08:41.4824523Z   type: 'test'
+2026-11-02T20:08:41.4824938Z   ...
+2026-11-02T20:08:41.6053198Z # Subtest: interrupted process restores one reservation and one receipt without a second economic debit
+2026-11-02T20:08:41.6054421Z ok 11 - interrupted process restores one reservation and one receipt without a second economic debit
+2026-11-02T20:08:41.6055002Z   ---
+2026-11-02T20:08:41.6055250Z   duration_ms: 85.641353
+2026-11-02T20:08:41.6055546Z   type: 'test'
+2026-11-02T20:08:41.6055790Z   ...
+2026-11-02T20:08:41.6135771Z 1..11
+2026-11-02T20:08:41.6136404Z # tests 11
+2026-11-02T20:08:41.6136898Z # suites 0
+2026-11-02T20:08:41.6137289Z # pass 11
+2026-11-02T20:08:41.6137723Z # fail 0
+2026-11-02T20:08:41.6139065Z # cancelled 0
+2026-11-02T20:08:41.6139565Z # skipped 0
+2026-11-02T20:08:41.6139959Z # todo 0
+2026-11-02T20:08:41.6140376Z # duration_ms 238.895894
+2026-11-02T20:08:41.6277203Z ##[group]Run python3 scripts/restore_bark_source_objects.py --destination "$RUNNER_TEMP/bark-source-history.git"
+2026-11-02T20:08:41.6277867Z [36;1mpython3 scripts/restore_bark_source_objects.py --destination "$RUNNER_TEMP/bark-source-history.git"[0m
+2026-11-02T20:08:41.6296060Z shell: /usr/bin/bash -e {0}
+2026-11-02T20:08:41.6296285Z ##[endgroup]
+2026-11-02T20:08:41.7449059Z {"status": "ORIGINAL_SOURCE_OBJECTS_RESTORED_NOT_ACCEPTANCE", "objects": 94, "required_commits": 5, "objects_directory": "/home/runner/work/_temp/bark-source-history.git/objects", "refs_created": 0, "network_used": false, "controller_initialized": false}
+2026-11-02T20:08:41.7568702Z ##[group]Run node --test phase-a/launchpad/overnight/workspace-index/index.test.mjs
+2026-11-02T20:08:41.7569344Z [36;1mnode --test phase-a/launchpad/overnight/workspace-index/index.test.mjs[0m
+2026-11-02T20:08:41.7586507Z shell: /usr/bin/bash -e {0}
+2026-11-02T20:08:41.7586737Z env:
+2026-11-02T20:08:41.7587049Z   GIT_ALTERNATE_OBJECT_DIRECTORIES: /home/runner/work/_temp/bark-source-history.git/objects
+2026-11-02T20:08:41.7587413Z   GIT_NO_REPLACE_OBJECTS: 1
+2026-11-02T20:08:41.7587634Z ##[endgroup]
+2026-11-02T20:08:41.7997421Z TAP version 13
+2026-11-02T20:08:43.0364086Z # Subtest: original evidence and explicitly updated active runtime assembly remain verified
+2026-11-02T20:08:43.0370196Z ok 1 - original evidence and explicitly updated active runtime assembly remain verified
+2026-11-02T20:08:43.0370976Z   ---
+2026-11-02T20:08:43.0371475Z   duration_ms: 1186.280238
+2026-11-02T20:08:43.0371917Z   type: 'test'
+2026-11-02T20:08:43.0372442Z   ...
+2026-11-02T20:08:44.1120489Z # Subtest: active runtime corruption is rejected, including admitted N27 and unchanged servers
+2026-11-02T20:08:44.1122067Z ok 2 - active runtime corruption is rejected, including admitted N27 and unchanged servers
+2026-11-02T20:08:44.1129161Z   ---
+2026-11-02T20:08:44.1129714Z   duration_ms: 1074.333062
+2026-11-02T20:08:44.1130201Z   type: 'test'
+2026-11-02T20:08:44.1130604Z   ...
+2026-11-02T20:08:48.2699604Z # Subtest: current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests
+2026-11-02T20:08:48.2701349Z ok 3 - current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests
+2026-11-02T20:08:48.2702693Z   ---
+2026-11-02T20:08:48.2704060Z   duration_ms: 4157.641142
+2026-11-02T20:08:48.2704758Z   type: 'test'
+2026-11-02T20:08:48.2718703Z   ...
+2026-11-02T20:08:48.2738998Z # Subtest: index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks
+2026-11-02T20:08:48.2748862Z ok 4 - index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks
+2026-11-02T20:08:48.2768763Z   ---
+2026-11-02T20:08:48.2788700Z   duration_ms: 1.154065
+2026-11-02T20:08:48.2808681Z   type: 'test'
+2026-11-02T20:08:48.2810198Z   ...
+2026-11-02T20:08:48.3046887Z # Subtest: navigation server exposes only its read-only local projection with no proxy or credentials
+2026-11-02T20:08:48.3058939Z ok 5 - navigation server exposes only its read-only local projection with no proxy or credentials
+2026-11-02T20:08:48.3059661Z   ---
+2026-11-02T20:08:48.3060769Z   duration_ms: 32.2431
+2026-11-02T20:08:48.3061147Z   type: 'test'
+2026-11-02T20:08:48.3061486Z   ...
+2026-11-02T20:08:52.2867887Z # Subtest: selected response-supporting sources require exact membership, candidate and active bytes
+2026-11-02T20:08:52.2874964Z ok 6 - selected response-supporting sources require exact membership, candidate and active bytes
+2026-11-02T20:08:52.2891081Z   ---
+2026-11-02T20:08:52.2898841Z   duration_ms: 3984.091905
+2026-11-02T20:08:52.2899327Z   type: 'test'
+2026-11-02T20:08:52.2899766Z   ...
+2026-11-02T20:09:04.4968586Z # Subtest: PS04 chart source additions are explicit while prior manifests stay immutable
+2026-11-02T20:09:04.4969637Z ok 7 - PS04 chart source additions are explicit while prior manifests stay immutable
+2026-11-02T20:09:04.4973911Z   ---
+2026-11-02T20:09:04.4974764Z   duration_ms: 12210.632673
+2026-11-02T20:09:04.4989897Z   type: 'test'
+2026-11-02T20:09:04.4990251Z   ...
+2026-11-02T20:09:20.1407527Z # Subtest: PS10 project context sources require exact dependency and consumer bindings
+2026-11-02T20:09:20.1412046Z ok 8 - PS10 project context sources require exact dependency and consumer bindings
+2026-11-02T20:09:20.1414138Z   ---
+2026-11-02T20:09:20.1428837Z   duration_ms: 15643.769906
+2026-11-02T20:09:20.1433077Z   type: 'test'
+2026-11-02T20:09:20.1433587Z   ...
+2026-11-02T20:09:27.2872246Z # Subtest: beneficiary proposal sources are exact while original data and model remain immutable
+2026-11-02T20:09:27.2874239Z ok 9 - beneficiary proposal sources are exact while original data and model remain immutable
+2026-11-02T20:09:27.2888827Z   ---
+2026-11-02T20:09:27.2889316Z   duration_ms: 7145.877668
+2026-11-02T20:09:27.2890216Z   type: 'test'
+2026-11-02T20:09:27.2890790Z   ...
+2026-11-02T20:09:36.5593100Z # Subtest: exact admitted studio runtime and compatibility source reject substitutions
+2026-11-02T20:09:36.5594504Z ok 10 - exact admitted studio runtime and compatibility source reject substitutions
+2026-11-02T20:09:36.5595339Z   ---
+2026-11-02T20:09:36.5595817Z   duration_ms: 9272.467704
+2026-11-02T20:09:36.5596303Z   type: 'test'
+2026-11-02T20:09:36.5596718Z   ...
+2026-11-02T20:09:36.5781557Z 1..10
+2026-11-02T20:09:36.5782376Z # tests 10
+2026-11-02T20:09:36.5782927Z # suites 0
+2026-11-02T20:09:36.5783356Z # pass 10
+2026-11-02T20:09:36.5783796Z # fail 0
+2026-11-02T20:09:36.5784223Z # cancelled 0
+2026-11-02T20:09:36.5784691Z # skipped 0
+2026-11-02T20:09:36.5785058Z # todo 0
+2026-11-02T20:09:36.5785424Z # duration_ms 54789.85369
+2026-11-02T20:09:36.5923308Z Post job cleanup.
+2026-11-02T20:09:36.6728963Z [command]/usr/bin/git version
+2026-11-02T20:09:36.6839529Z git version 2.56.0
+2026-11-02T20:09:36.6875282Z Temporarily overriding HOME='/home/runner/work/_temp/4a2dc483-d950-42ea-89f6-566509923fa7' before making global git config changes
+2026-11-02T20:09:36.6876507Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-02T20:09:36.6880461Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/BLOOM/BLOOM
+2026-11-02T20:09:36.6951697Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-02T20:09:36.7005147Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-02T20:09:36.7351294Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-02T20:09:36.7454049Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-02T20:09:36.7921814Z Cleaning up orphan processes
+2026-11-02T20:09:36.8257650Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

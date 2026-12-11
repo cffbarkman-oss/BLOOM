@@ -1,0 +1,37 @@
+{
+  "scope": "PS10_V2_CONVERSION_STORAGE_AND_STALE_BOUNDARIES",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "explicit-V1-conversion-raw-binding",
+      "status": "PASS",
+      "detail": "V1 stays unused until explicit seed/review. Changed raw bytes reject before application. Fresh review preserves A/B/mobile/revision and seeds C–H from chosen original B; Save writes only V2."
+    },
+    {
+      "name": "stale-saved-body-and-device-review",
+      "status": "PASS",
+      "detail": "Same-revision changed V2 content is rejected; device change clears review and forced stale apply cannot replace current device profiles."
+    },
+    {
+      "name": "unknown-write-exact-reread",
+      "status": "PASS",
+      "detail": "Successful write/unavailable confirmation is honestly unknown, keeps current views and blocks replacement; verified source review/apply reconciles actual saved revision."
+    },
+    {
+      "name": "quota-and-corrupt-slot",
+      "status": "PASS",
+      "detail": "Quota and malformed V2 slot retain current known profiles and exact stored bytes; neither source review nor Save silently repairs the slot."
+    },
+    {
+      "name": "named-layout-visible-destination",
+      "status": "PASS",
+      "detail": "Original library remains read only during handoff; stale same-ID replacement rejects, fresh review changes only chosen H and restores keyboard focus."
+    },
+    {
+      "name": "older-import-versus-newer-save",
+      "status": "PASS",
+      "detail": "Outer Save claims existing pane import generations; releasing an older file cannot overwrite its captured extra-pane view or saved bytes."
+    }
+  ],
+  "realData": false
+}

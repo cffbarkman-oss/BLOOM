@@ -1,0 +1,64 @@
+{
+  "status": "proposed_pilot_awaiting_owner_selection",
+  "recommended_option": 2,
+  "classes": [
+    {
+      "class": "stable_funding",
+      "slippage_pct": 0.2,
+      "estimated_impact_pct": 0.2,
+      "identifiable_charges_pct": 0.5
+    },
+    {
+      "class": "liquid_major",
+      "slippage_pct": 0.5,
+      "estimated_impact_pct": 0.5,
+      "identifiable_charges_pct": 1
+    },
+    {
+      "class": "established_token",
+      "slippage_pct": 1,
+      "estimated_impact_pct": 1,
+      "identifiable_charges_pct": 1.5
+    },
+    {
+      "class": "new_launch",
+      "slippage_pct": 2,
+      "estimated_impact_pct": 2,
+      "identifiable_charges_pct": 2
+    }
+  ],
+  "routine_24h_charge_allowance_pct_of_equity_at_authorization": 0.5,
+  "exit_cost_reserve_pct_of_setup_equity": 1,
+  "exit_reserve_is_inside_template_reserve": true,
+  "fresh_retries_after_conclusive_non_execution": 1,
+  "urgent_exit": {
+    "enabled_by_default": false,
+    "explicit_opt_in": true,
+    "multiplier_on_class_tolerances": 2,
+    "absolute_budget_still_binds": true,
+    "no_new_borrowing_authority": true
+  },
+  "advanced_pct_of_current_net_equity": {
+    "single_transfer": 5,
+    "aggregate_in_transit": 10,
+    "underlying_protocol_or_custodian_exposure": 25,
+    "delayed_exit_allocation": 20,
+    "LP_allocation": 10,
+    "debt_value": 10,
+    "pledged_collateral": 20,
+    "derivative_margin": 10,
+    "derivative_absolute_notional": 25
+  },
+  "delayed_exit_classification_hours": 24,
+  "derivative_inheritance_proposed": "Apply parent entry bound to new derivative notional and asset bound to gross underlying exposure; margin percentage is additional not a substitute",
+  "leverage": "Qualified provider range with mandatory and user constraints; no universal multiple chosen",
+  "unresolved_product_specific": [
+    "health and liquidation thresholds",
+    "chosen leverage and margin mode",
+    "maximum lock duration",
+    "funding and borrowing forecasts",
+    "maintenance service funding and duration",
+    "route-specific enforceability and asset classification"
+  ],
+  "arithmetic_only": "No claim of optimality, safety, venue eligibility or actual fillability"
+}

@@ -1,0 +1,9 @@
+{
+  "status": "DOCUMENT_CHECK_GENERATION_ORDER_FAILURE",
+  "observed_at_utc": "2026-10-26T12:06:35Z",
+  "command_scope": "Local documentation JSON/hash/relative-link check only",
+  "error": "AssertionError: ('README.md', 'VALIDATION.json', '/workspace/BARK-ps04-architecture/docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/VALIDATION.json')",
+  "cause": "README linked to the planned validation/receipt files before their generation. No missing source or runtime defect.",
+  "correction": "Create the receipt and validation documents, then repeat documentation-only checks.",
+  "vendor_or_financial_tests_rerun": false
+}

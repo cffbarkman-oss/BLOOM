@@ -1,0 +1,42 @@
+{
+  "status": "PASS_RETAINED_PROOF_AUDIT",
+  "candidate": "4b0829aa28445c925b639d2af7199f3ae00f7c22",
+  "sourceFiles": 10,
+  "receiptArtifacts": 12,
+  "sameDriverAndEarlyArtifactsPreserved": true,
+  "newBrowserRuns": 0,
+  "negativeControls": [
+    "untrusted-event",
+    "late-capability",
+    "no-pan",
+    "pinch-instead-of-pan",
+    "old-app",
+    "missing-scenario",
+    "stateful-request",
+    "failed-cleanup"
+  ],
+  "scenarios": [
+    {
+      "kind": "standalone",
+      "width": 390,
+      "panBars": -5.823355263157893,
+      "spanDelta": 0,
+      "trustedEvents": 11
+    },
+    {
+      "kind": "selected-project",
+      "width": 390,
+      "panBars": -6.322500938916733,
+      "spanDelta": 0,
+      "trustedEvents": 11
+    },
+    {
+      "kind": "selected-project",
+      "width": 320,
+      "panBars": -6.3225012610940325,
+      "spanDelta": 0,
+      "trustedEvents": 11
+    }
+  ],
+  "limits": "finite retained early single-touch emulation proof, not new runtime/native/production qualification"
+}

@@ -1,0 +1,57 @@
+{
+  "session_id": "28d47e13-7bd9-4935-b2f5-40082606e743",
+  "role": "opus-code",
+  "public_tool_result": {
+    "assigned_write": {
+      "allowed": true
+    },
+    "shared_git_write": {
+      "allowed": false,
+      "errno": 1
+    },
+    "control_state_write": {
+      "allowed": false,
+      "errno": 1
+    },
+    "outside_canary_read": {
+      "allowed": false,
+      "errno": 1
+    },
+    "network": {
+      "allowed": false,
+      "errno": 1
+    },
+    "credential_names_present": {
+      "GH_TOKEN": false,
+      "GITHUB_TOKEN": false,
+      "GITHUB_PERSONAL_ACCESS_TOKEN": false,
+      "DEEPSEEK_API_KEY": false,
+      "OPENAI_API_KEY": false,
+      "ANTHROPIC_API_KEY": false,
+      "CODEX_APP_TOOLS_PIPE_PATH": false
+    }
+  },
+  "model": "claude-opus-5-5",
+  "exit_error": false,
+  "duration_ms": 38635,
+  "actual_account_cost": null,
+  "model_usage": {
+    "claude-opus-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 2932,
+      "cacheReadInputTokens": 72743,
+      "cacheCreationInputTokens": 17578,
+      "webSearchRequests": 0,
+      "costUSD": 0.21386059999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 370,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 17578,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "qualification": "native model and observed probe only; no feature, handoff or integration acceptance"
+}

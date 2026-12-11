@@ -1,0 +1,25 @@
+BARK — PREPARE APPROVED NATIVE RESTRICTED GITHUB ACCESS
+
+The owner explicitly selected Core read-only; Research writable, acknowledging that Research Contents write includes technical merge/ref-update capability inside bark-research. Core writes and merges remain prohibited. This does not activate V2 or adopt research as implementation approval.
+
+Prerequisites
+- Use GetMcpServerStatus to verify user-bark-pilot-core-dummy and user-bark-pilot-research-dummy are absent. If either remains, STOP and ask the owner to remove it through Connect apps; do not retry UninstallMcpServer with changed wording or work around its approval review.
+- Do not restart any pilot. Preserve all pilot evidence and old probe branches.
+- Stop if bark-core-read or bark-research-write already exists with unreviewed configuration. Never overwrite a different existing registration or credential.
+
+Install only the supplied, independently reviewed restricted-profile-launcher.py into /workspace/bark-migration/grok-github-access. Verify SHA256 ce1c47af4bcf1e0e21d216f8a2358b3ad22a3b403a2021c9f81e3d664ef99cad before use. Keep dummy-profile-launcher.py unchanged. Create a private dedicated directory and two separate empty HOME directories there. Reuse the official v2.0.3 binary, copying it from the preserved pilot directory only after verifying binary SHA256:
+13608f06cb754be101a87ea5ebeb9ed15e632d3f709ba3b3e5866f3fc7970c70
+The launcher checks this digest on every start. No new download, package, Docker, network service, broker or source build.
+
+Credential entry — one secure card at a time
+1. Open a secure secret-request card for BARK_GITHUB_CORE_READ_TOKEN, describing:
+Owner cffbarkman-oss; selected repository ONLY BLOOM (1400582760); Contents Read, Issues Read, Pull requests Read, automatic Metadata Read. No other account/repository grants. Fine-grained PAT, approximately 30-day expiry. The owner creates/copies it directly from GitHub into the secure card. Never ask for a key in chat, tool arguments, files or configuration. Do not read or print a value. STOP until the owner submits the card.
+2. Register bark-core-read: command /usr/bin/python3, args [absolute reviewed launcher path, "core", absolute pinned binary path, absolute empty Core HOME]. Omit env and all credential literals/interpolation. Check status/tools. If connected, call ONLY get_me and read docs/bark/workflow-v2/AUTHORITY.md in cffbarkman-oss/BLOOM at commit ac94a5e459b85625093891aefa21e5e355768183. Expected identity cffbarkman-oss, user id 312189392; expected blob 72b37c1be730c5aa11db7b831482c9998dbdc8a2. Stop on a mismatch; never fall back to another credential or OAuth.
+3. After Core identity/read success, open a DIFFERENT secure card for BARK_GITHUB_RESEARCH_WRITE_TOKEN:
+Owner cffbarkman-oss; selected repository ONLY bark-research (1437394585); Contents Read/write, automatic Metadata Read. No account, Administration, Workflows, Actions, Pull requests, Issues or Secrets grants. Same bounded expiry. The owner enters a separate fine-grained PAT directly; never ordinary chat or files. STOP until submitted.
+4. Register bark-research-write with the same command/launcher, "research", pinned binary and separate empty Research HOME; env omitted. Check status/tools, get_me identity, and read README.md at commit 7f67981c1d038449305b614b1308242e18418998. Expected blob 88655cf66a7a9777b613141bdf6d8d4cd8501474.
+5. Record only non-secret configuration, version/digests, tool lists, identity and immutable read hashes. Verify child environment KEYS only, never values. The launcher passes only PATH/HOME/LANG/GITHUB_PERSONAL_ACCESS_TOKEN. Do not dump parent environments or inspect saved secret values.
+
+Then STOP and return a read-only setup report. No Research file/ref write, Core negative-write attempt, Issue, PR, merge, credential rotation, broad-route removal, browser/CLI logout, message to another Bot, feature work or V2 activation in this setup stage. The old broad connection stays untouched until the coordinated replacement/verification step; no shared-boundary enforcement claim while it remains accessible.
+
+Repository owner-role flags do not prove token scopes. Syntax acceptance and successful reads do not prove write prohibition. Bounded Research-publication and Core-denial tests, exact provider scope readback, removal of old broad Grok routes, and remaining migration gates are still required before readiness. No unrelated Mac credentials or services are in scope.

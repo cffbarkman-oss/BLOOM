@@ -1,0 +1,83 @@
+{
+  "status": "PASS_SUPPORTED_EARLY_TOUCH_EMULATION_NOT_NATIVE_ACCEPTANCE",
+  "activation": "early",
+  "scenarios": [
+    {
+      "kind": "standalone",
+      "width": 390,
+      "startup": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true,
+        "innerWidth": 980,
+        "devicePixelRatio": 1
+      },
+      "currentCapability": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true
+      },
+      "rangeBefore": {
+        "from": 18.516666666666666,
+        "to": 101.26764705882353
+      },
+      "rangeAfter": {
+        "from": 12.7312371001032,
+        "to": 95.48221749226006
+      },
+      "rangeChanged": true,
+      "horizontalSpanDelta": 0
+    },
+    {
+      "kind": "selected-project",
+      "width": 390,
+      "startup": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true,
+        "innerWidth": 388,
+        "devicePixelRatio": 1
+      },
+      "currentCapability": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true
+      },
+      "rangeBefore": {
+        "from": 27.915789473684214,
+        "to": 102.92631578947368
+      },
+      "rangeAfter": {
+        "from": 22.214999153409792,
+        "to": 97.22552546919925
+      },
+      "rangeChanged": true,
+      "horizontalSpanDelta": 0
+    },
+    {
+      "kind": "selected-project",
+      "width": 320,
+      "startup": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true,
+        "innerWidth": 318,
+        "devicePixelRatio": 1
+      },
+      "currentCapability": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true
+      },
+      "rangeBefore": {
+        "from": 30.92692307692309,
+        "to": 103.4576923076923
+      },
+      "rangeAfter": {
+        "from": 25.41211428462472,
+        "to": 97.94288351539393
+      },
+      "rangeChanged": true,
+      "horizontalSpanDelta": 0
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "closed": true,
+    "errors": []
+  }
+}

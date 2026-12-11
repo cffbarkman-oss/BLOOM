@@ -1,0 +1,28 @@
+DRAWING_STATE 1
+DIAGNOSTIC {
+  status: 'Focused pane A · mobile. Other pane settings retained.',
+  ready: true,
+  frames: [
+    { src: 'http://127.0.0.1:43973/pane-a', ready: true, bridge: true },
+    { src: 'http://127.0.0.1:43973/pane-b', ready: true, bridge: true }
+  ]
+}
+ERRORS [] [] []
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'a' !== 'b'
+
+    at file:///workspace/BARK-ps04-product/phase-a/launchpad/overnight/chart-study/device-workspace-check.mjs:24:842 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'a',
+  expected: 'b',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

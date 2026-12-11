@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {
+      "candidate": "codex",
+      "snapshot": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-matched-benchmark/operator-evidence/codex-handoff",
+      "manifest_files": [
+        "MANIFEST.sha256",
+        "files.tar.gz",
+        "MANIFEST.json"
+      ],
+      "reconstruction_exact": true,
+      "base": "6749e186b9ec5176e134a801cd88085f4d3e69cd",
+      "commits_created": false,
+      "live_task_allocated": false,
+      "CONTROL_acceptance": false
+    },
+    {
+      "candidate": "harness",
+      "snapshot": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-matched-benchmark/operator-evidence/harness-handoff",
+      "manifest_files": [
+        "MANIFEST.sha256",
+        "files.tar.gz",
+        "MANIFEST.json"
+      ],
+      "reconstruction_exact": true,
+      "base": "6749e186b9ec5176e134a801cd88085f4d3e69cd",
+      "commits_created": false,
+      "live_task_allocated": false,
+      "CONTROL_acceptance": false
+    }
+  ],
+  "qualification": "Fixture byte/mode preservation only; not live intake/integration"
+}

@@ -1,0 +1,150 @@
+{
+  "verified_at": "2026-10-25T20:48:07.235722+00:00",
+  "files": [
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "Anchor.toml",
+      "sha256": "90291619f263e630a3b11420665a3370e6fd7505c869ff9ef561f1341ab89421"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "Cargo.toml",
+      "sha256": "5f94225fb7f9cca8179758d78b9cb3165beeb631146f8a9f7b2ca2f277b91109"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "README.md",
+      "sha256": "4268b5075d39066c47f1e8657ebc68cb28f809d5e00ab838e92e9796e817b941"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "package.json",
+      "sha256": "3b9f42b8e93b4aa61ab1ccf212ef89aa4f6599de02aaab1c9cbc199fd6e16566"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "programs/cp-swap/Cargo.toml",
+      "sha256": "0781abe35c722bcab6153ee002622c63b6fbdca5d0494cc7d68a78e6459022bf"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "programs/cp-swap/src/curve/calculator.rs",
+      "sha256": "aee16991f81d755a72eae70cdf929816fc9571144cf8570f5049f42af0e7f7f8"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "programs/cp-swap/src/curve/fees.rs",
+      "sha256": "0d0b005123cd9e9e8f4ce92d41a5fedfac390471d17db4d63b700ac5b5ad7ffb"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "programs/cp-swap/src/instructions/initialize.rs",
+      "sha256": "d198b84c00331774218b43533979443b256089a160f76a4fa9a5e45a51cace20"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "programs/cp-swap/src/instructions/swap_base_input.rs",
+      "sha256": "5878ed09654745b5725030c5d84a8794a07088e836330890cbae2b0d7d7b1349"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "programs/cp-swap/src/lib.rs",
+      "sha256": "d4151c3959d5b066d459e02f8ffcb45c842944231d68aaff659909c232639f7b"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "programs/cp-swap/src/states/config.rs",
+      "sha256": "02384ef4d41b1dfc985ebf6a581c3227ef60892560300e7233e31dcfc0358890"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "tests/collect_excess_lamports.test.ts",
+      "sha256": "32b4ef9e6b8513b78af078cd98f3c512a03ee70400d39d8d6465395f786ba96e"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "tests/creator_fee_share.test.ts",
+      "sha256": "72eeda3982eaf4ef20e0f5766cd8718cc2b840d279f50253a481ecd1ea28db13"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "tests/deposit.test.ts",
+      "sha256": "f7fb50787b27825e604b89ebbb5267f80cd4898e2a33fa18125c83040fcb5422"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "tests/initialize.test.ts",
+      "sha256": "6dd7011f6eeff9bbdc27b4a7ee578d292a869236daaf498c0a3c934b76975084"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "tests/swap.test.ts",
+      "sha256": "0685d154d722ac67f16f436aef0208c7efdaeecdedac3c52e9bcf938c8dcd199"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "tests/utils/fee.ts",
+      "sha256": "857e70c9c592a38f6070d16132bf68826563bcb05fd8b1cf9149d64f593252b7"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "tests/utils/index.ts",
+      "sha256": "bc76d66aad859ece3f628764bedaf0333402b9cfeafcfebcb41e51494e52a802"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "tests/utils/instruction.ts",
+      "sha256": "ab91f4c921b24ed3800ef67645fa252ec0bda671a12bc503f2f4bc39f447b7d8"
+    },
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "path": "tests/utils/pda.ts",
+      "sha256": "754c27af5bc0035033155190a0131279e93bec2c256eecc3952a1d4eaf59394b"
+    },
+    {
+      "repository": "raydium-io/raydium-sdk-V2",
+      "commit": "e2e8bcd865189c994682a9477ec8eaf1e2da8aaf",
+      "path": "LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "repository": "raydium-io/raydium-sdk-V2",
+      "commit": "e2e8bcd865189c994682a9477ec8eaf1e2da8aaf",
+      "path": "README.md",
+      "sha256": "01979325301db9daaa5bfc6b22cc5ddd7c76b3e1f2f8dafc7fac5498aab2bb1d"
+    },
+    {
+      "repository": "raydium-io/raydium-sdk-V2",
+      "commit": "e2e8bcd865189c994682a9477ec8eaf1e2da8aaf",
+      "path": "package.json",
+      "sha256": "6ebe4e2058892e595860d761fc6834833d327b04f86c6513da3a563e196b4bd5"
+    }
+  ],
+  "meaning": "Original supplemental source hashes checked, not SDK/program execution or deployed equivalence"
+}

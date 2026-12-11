@@ -1,0 +1,66 @@
+{
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "originalCandidate": "cac617b097157eaf06c980dadc7e8a87cd3daf35",
+  "reviewerSourceCommit": "eab0f8c3a53afb7db9e92e421380054621b2bb40",
+  "reviewerReproduction": "unchanged source passes",
+  "fullRegressionRunnerSha256": "aa8dfb307509896e0ec65f8907976cfa21f763b629a07099d9c7f5fac74fae57",
+  "fullRegressionMethod": "byte-identical runner in temporary sibling directory; copied new outputs only; old evidence unchanged",
+  "results": {
+    "node": 39,
+    "focusedBrowserGroups": 3,
+    "focusedGeometrySamples": 13,
+    "originalBrowserGroups": 7,
+    "originalGeometrySamples": 8,
+    "originalCapturesPreserved": true
+  },
+  "files": [
+    {
+      "path": "BROWSER-RESULTS.json",
+      "sha256": "defbbe5828aba3f954121a3f931d054dbf97c4794245b1c8472d9e95a4665134"
+    },
+    {
+      "path": "INTEGRATION.json",
+      "sha256": "c03210f442cdb4be23a352463212ed828217174feb015178160d3af6954c1784"
+    },
+    {
+      "path": "README.md",
+      "sha256": "63e3539f50982087440318a979b67e7de9740314c03bd897ae439fd2976fbbbf"
+    },
+    {
+      "path": "REVIEWER-REPRO-RESULT.json",
+      "sha256": "f6d2f0301dc1eb05a7a1652889e2051ec8df529b515de63505c5c257079fcf92"
+    },
+    {
+      "path": "UNIT-RESULTS.txt",
+      "sha256": "446dacfa8566547ec2365fc0ac38b8c851a2b20cc550e712342ca119d7531ea7"
+    },
+    {
+      "path": "browser-check.mjs",
+      "sha256": "c365fdaf534aa64820aff555dc100d73140f098f98ccfc5f9742319d4f385c07"
+    },
+    {
+      "path": "full-regression/BROWSER-RESULTS.json",
+      "sha256": "433e12823aaabbfd09b62476e263e08196bb198d773ef804498f84ecc3c52dec"
+    },
+    {
+      "path": "full-regression/previews/desktop-bands-and-macd.png",
+      "sha256": "fbdea85a9c5abaf802f494f89f4f6c7bd31c8c8535749fad184163ffb0863f5b"
+    },
+    {
+      "path": "full-regression/previews/mobile-macd.png",
+      "sha256": "a905094a07949d0c9c8b4621a4b19ddab4fcd419c30d2e9972d6e01ae93e10a9"
+    },
+    {
+      "path": "full-regression/previews/narrow-warmup-status.png",
+      "sha256": "d64a245922145626de51a63bca5f3432929245a3cc36b288921f890ce47adf0f"
+    },
+    {
+      "path": "previews/all-unavailable-320.png",
+      "sha256": "68b831498668c869676e8340885bd57c2b1d6d22114c211e19fb8eaf7d826507"
+    },
+    {
+      "path": "reviewer-repro.mjs",
+      "sha256": "51d5385b269674681fba2cba170f16dc43ac1a58d70a2524e3a37839e11beae9"
+    }
+  ]
+}

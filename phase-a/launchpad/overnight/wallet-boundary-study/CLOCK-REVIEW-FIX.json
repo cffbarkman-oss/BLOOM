@@ -1,0 +1,173 @@
+{
+  "task": "N19_OPERATOR_PRIVATE_CLOCK_CORRECTION",
+  "as_of": "2026-10-26T04:41:04.813519+00:00",
+  "reviewed_candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef",
+  "finding": "P2 operator lastCheck.clockMinutes exposed user private manual clock despite top-level clock null",
+  "correction": "Current inspect-policy-v2 stores operator result clock null; walletView always sanitizes operator result including old restored checks; client projection enforces null. User clock/verdict unchanged.",
+  "compatibility": "Initial state unchanged. Legacy dry-run reducer reproduces frozen acknowledged state bytes only; new operator legacy calls reject, exact acknowledged legacy retry safely returns current projected state. No journal rewrite/reset.",
+  "real_legacy_replay_test": {
+    "frozen_source": "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87:phase-a/launchpad/overnight/wallet-boundary-study/model.mjs",
+    "manual_clock": 987,
+    "coverage": [
+      "create old journal with frozen reducer and operator check",
+      "open current harness preserving byte-identical old log",
+      "GET and exact legacy duplicate strip private clock",
+      "fresh legacy refusal and stale v2 error view strip clock",
+      "current v2 appends null-clock result without changing user clock or old log prefix"
+    ]
+  },
+  "node": {
+    "passed": 32,
+    "failed": 0
+  },
+  "browser": {
+    "status": "PASS",
+    "scope": "N19_FICTIONAL_ACCOUNT_WALLET_POLICY_ONLY",
+    "checks": [
+      {
+        "name": "named-fixture-no-credentials",
+        "status": "PASS",
+        "detail": "Native AX form/review names; only numeric/checkbox inputs, no key/address/credential input"
+      },
+      {
+        "name": "keyboard-signin-not-wallet-proof",
+        "status": "PASS",
+        "detail": "Native Enter signs in only a fictional profile; link/session cannot follow from email sign-in"
+      },
+      {
+        "name": "link-proof-and-exact-retry",
+        "status": "PASS",
+        "detail": "Stale link proof rejects; supplied fresh matched context links once, exact retry adds no history"
+      },
+      {
+        "name": "device-and-review-envelope",
+        "status": "PASS",
+        "detail": "Explicit trusted-factor device, source 480-minute default and changed-review consent invalidation; linked fixture keeps trade-only scope"
+      },
+      {
+        "name": "inspection-not-execution",
+        "status": "PASS",
+        "detail": "Buy inspection does not spend; withdrawal/new recipient/over-cost refuse, unchanged scope and no execution"
+      },
+      {
+        "name": "manual-clock-inactivity-unlock",
+        "status": "PASS",
+        "detail": "Exact mobile 5-minute inactivity lock, explicit factor unlock and unchanged original expiry/cost envelope"
+      },
+      {
+        "name": "expiry-unlink-preserved-history",
+        "status": "PASS",
+        "detail": "Expiry cannot unlock; unlink revokes a later linked session but preserves history, unknown outcome and unrelated valid standing fixture"
+      },
+      {
+        "name": "recovery-restriction-and-existing-exit",
+        "status": "PASS",
+        "detail": "Same compromised channel fails 24h exception; unknown/shared paths unqualified; supplied existing independent exit remains distinct"
+      },
+      {
+        "name": "independent-factor-exception-only",
+        "status": "PASS",
+        "detail": "Verified independent-factor fixture satisfies restriction only, never grants signing or resumes delegated risk"
+      },
+      {
+        "name": "failed-actor-switch-keeps-consistent-context",
+        "status": "PASS",
+        "detail": "HTTP/fetch/invalid/wrongactor/relabeledprivate/stale responses cannot show old private state under new actor label/hash"
+      },
+      {
+        "name": "held-valid-actor-switch-atomic",
+        "status": "PASS",
+        "detail": "Only validated matching context commits actor/hash/view; held fetch leaves old label until private controls are removed atomically"
+      },
+      {
+        "name": "operator-guidance-no-root",
+        "status": "PASS",
+        "detail": "Support can request guidance only, sees no private state and cannot obtain manual/root capability"
+      },
+      {
+        "name": "held-request-and-real-restart",
+        "status": "PASS",
+        "detail": "Held response disables actor/review; exact retry and real browser/server restart preserve history, restriction, clock and revoked envelope"
+      }
+    ],
+    "shots": [],
+    "externalTransport": 0,
+    "realCredentialsOrWalletCalls": 0,
+    "productionQualified": false
+  },
+  "source_hashes": [
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+      "sha256": "040794d0a6b36fef8b1bac8fe1f13fbf329c92c84bf00fe4eec44bc369502696"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/model.mjs",
+      "sha256": "2ad9d9e6d425f3e60c758e30b5f3649017216ec5ff1dff3d4b96b81902ad2f4b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/model.test.mjs",
+      "sha256": "be05d9da4ff9eefbf131ae05bb51c1e5635ebd07011ce2fb8c00994b5c14bf38"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "sha256": "a0a341a0e4be634d8613574eea1e394602de8edfb5b7249ffe808c4af7df0dbd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.test.mjs",
+      "sha256": "5c2e9bdb7410f325ff31bda65671861732cdb13611e8a05025e9ea7aca42619a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/projection.mjs",
+      "sha256": "c09dd1f9f61fd87d515dee0af799dbcb3b220e49cf58634ee68b4abc9d2477c8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/projection.test.mjs",
+      "sha256": "87e0e0b7191c4b0ffeeb937a184fbc0d9186a09753723dc0509601868356ba53"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/browser-check.mjs",
+      "sha256": "63e02ee0be8622660f60b99246b59c1f9b2b8cfcc5e0e30ca3f6db6f2e724be8"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/EVIDENCE.json",
+      "sha256": "f31532aadee555d9b032ac57edbc0212d8a34de88f5548ccabf91f84ec6e972e",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/BROWSER-RESULTS.json",
+      "sha256": "6b400f221f60404387b18614c4d80268170abaaea2280cb546f1461c579073ee",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/ACTOR-REVIEW-FIX.json",
+      "sha256": "93ae535486adb0d0ed9bd8c270c1b4c479f1559722d0e47f372a8e969cc4cd74",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/ACTOR-FAILURE-REPRO.json",
+      "sha256": "bb7a1a2dd82f2e696e69b2fa0a99b98041d36f3ec4de5210f4f35a9ab2640f0d",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/previews/desktop-session-boundary.png",
+      "sha256": "f3f8a5e584914e09020c2d01876e91cf486d9c9fcb8da3ba0f231042abbfb558",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/previews/mobile-recovery-independent-exit.png",
+      "sha256": "bed14e042d817a9d1d5fc0c2bd44a19b4172719bc2df4f4b4a391542adcaebc0",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/previews/mobile-recovery-evidence.png",
+      "sha256": "9ae8f0dcffe900a8f4161e79d5e545b213b92434d9a3593b2861f914d6d08c69",
+      "byte_identical_to_prior_candidate": true
+    }
+  ],
+  "captures_refreshed": false,
+  "initial_state_or_policy_changed": false,
+  "financial_execution": false,
+  "independent_verification": "PENDING"
+}

@@ -1,0 +1,32 @@
+{
+  "candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+  "current_files": 40,
+  "immutable": 15,
+  "exact_codec_sources": 3,
+  "actual_file_corruption_controls": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "exit": 1,
+      "assertion": [
+        "+ actual - expected",
+        "",
+        "+ '7a6039aeca524a7dcafce35a6aa8a97d2ded6994789e9309a36352d8ac5c1497'",
+        "- '5349dc8e8c85a8aa0f01701f7de9b99d29382fed61ecaf9dbde5cccd7f2eae3c'",
+        ""
+      ]
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/final-device/RESULTS.json",
+      "exit": 1,
+      "assertion": [
+        "+ actual - expected",
+        "",
+        "+ '54ee4fb6f1a284f070063b1e2c77f88722a91922b483043f09f8106f1faa4621'",
+        "- 'bc2a8b86b5d77829917a81ad923e489d1244859eb0ba4217cdcbd29584acd27a'",
+        ""
+      ]
+    }
+  ],
+  "mutation_cleanup": "all original bytes restored",
+  "qualification": "source/receipt integrity only; finding remains open"
+}

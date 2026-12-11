@@ -1,0 +1,16 @@
+{
+  "extract_exit": 0,
+  "extract_receipt": {
+    "task": "CP-C03",
+    "workspace": "/tmp/cp-c03-export-check-xczey3la/workspace",
+    "source_commit": "7eb09b90cc103bef7105cb10b02ab5648609e81c",
+    "local_snapshot_commit": "73102a96c4627990fbfe9c3e8e1af5ddc45c8d9a",
+    "not_upstream_git_history": true,
+    "files_verified": 44,
+    "no_remote": true
+  },
+  "source_http_closure_exit": 0,
+  "source_http_closure": "{\"status\":\"PASS\",\"paths\":7,\"hash\":\"e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf\"}\n",
+  "stderr": "",
+  "scope": "Packaging/source closure only; no Claude inference or repeated accepted product campaign"
+}

@@ -1,0 +1,65 @@
+{
+  "candidate": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
+  "artifacts": [
+    {
+      "path": "P03-BROWSER-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P03-BROWSER-RAW.json",
+      "sha256": "96d63c0e4300b78788862a3427cf8bcf7e0357621f6a9c7b4df7452db8b574d6"
+    },
+    {
+      "path": "P03-BROWSER.json",
+      "sha256": "d86b58643b4144a46628fadb02a7681b0b594c7a06d635976015f108f9c0aafc"
+    },
+    {
+      "path": "P03-FINAL-REVIEW.md",
+      "sha256": "b64b5c04fde351910a0f740726fcce7466afff6ba023594d41b2b52eff15e947"
+    },
+    {
+      "path": "P03-INDEPENDENT-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P03-INDEPENDENT-SOURCE-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P03-INDEPENDENT-SOURCE.json",
+      "sha256": "582ad4162be5813c93522290ae7121e5e908a03d1c40bd139bf84b6c47f7e19c"
+    },
+    {
+      "path": "P03-INDEPENDENT.json",
+      "sha256": "6270e63916298d66c3ce96aa51ed400046ede6d96efcc32616196ca3c11f604b"
+    },
+    {
+      "path": "P03-INITIAL-DRIVER-ERROR.txt",
+      "sha256": "e655a61a861451e6e0f35a949fecc911eb2a8bf65cdeeac6f7a312a59287933f"
+    },
+    {
+      "path": "P03-NODE.txt",
+      "sha256": "2859c9e57a442f9ce6d43d506b28980ee22884261588c5e016068f7a2896b517"
+    },
+    {
+      "path": "P03-REVIEW-TIMING.json",
+      "sha256": "3ea91d1ef2b3da3c6a737813b454ec674c60b3f2c5cdd2d78dc8388030dcb6d6"
+    },
+    {
+      "path": "P03-SOURCE-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P03-SOURCE.json",
+      "sha256": "0516806cec1acfcfce442e0a58b1b57b5871027b117de54a6d8cedd0478a619f"
+    },
+    {
+      "path": "p03-independent.mjs",
+      "sha256": "55186c54bb27eb9058b9818447eb8d716fa5aec85d3432918564f930b63feb69"
+    },
+    {
+      "path": "p03-source-audit.mjs",
+      "sha256": "eb5518dceb5e28c01534114e1297f901d7f00516afbcb674ba279196047ed295"
+    }
+  ]
+}

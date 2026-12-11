@@ -1,0 +1,49 @@
+{
+  "packet": "CP-TRIAL-01",
+  "packet_sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
+  "recorded_utc": "2026-10-27T13:23:57.872922+00:00",
+  "authority": "One conditional Claude read-only review and one public-only Grok research trial; no permanent adoption, provider writes, additional paid usage or resource expansion",
+  "source_verification": "11/11 supplied file hashes match; historical preparation text preserved; activation supersedes only the two trials",
+  "actual_inference_calls": 0,
+  "provider_sessions": [],
+  "new_agents_or_orchestrators": false,
+  "trials": [
+    {
+      "id": "CP-C01",
+      "state": "BLOCKED_PREFLIGHT_NO_CLI",
+      "observed": "command -v claude returned no executable in current host PATH",
+      "pinned_cli": null,
+      "account_route": null,
+      "available_permitted_usage": null,
+      "isolation_verified": false,
+      "source_exported": false,
+      "dispatch": false,
+      "smallest_dependency": "Existing supported pinned Claude CLI/account route with verified permitted allowance and effective tools plus OS-level readonly capsule enforcement. No install/login/new account/spend authorized by this preflight."
+    },
+    {
+      "id": "CP-G01",
+      "state": "BLOCKED_PREFLIGHT_PUBLIC_ONLY_CONTEXT_UNVERIFIED",
+      "observed": "No Grok-specific callable connector or CLI discovered; no isolated public-only account context verified. A browser UI or new Bot is not evidence of isolation.",
+      "account_route": null,
+      "available_permitted_usage": null,
+      "isolated_from_unrelated_account_resources": null,
+      "private_data_sent": false,
+      "dispatch": false,
+      "smallest_dependency": "Supported coordinator dispatch and verified existing public-only context with no unrelated sensitive resources, under existing allowance; no private Bark attachments or account creation."
+    }
+  ],
+  "capsule_corrections": [
+    "OS runtime boundary mandatory; worktree/hooks are not confinement",
+    "Bare mode needs explicit approved instructions/effective config verification",
+    "Read/Glob/Grep only, no shell/edit/write/delegation/MCP expansion",
+    "Stop-hook decision:block/reason is not independent acceptance",
+    "Three-trial/20percent adoption thresholds remain proposals"
+  ],
+  "existing_owners_preserved": [
+    "P12 original author and reviewer",
+    "P15 original author and same review queue",
+    "I07 root integration"
+  ],
+  "sdk_support_update": "Owner reports OpenAI specialist escalation with response expected by email. Separate continuation stays authentication-blocked; wait for supported response, no unchanged retries/logout/login/auth copying/API keys/network changes or policy rollback.",
+  "start_evidence": "Local model-free executable/tool availability preflight only; no provider receipt or execution event exists."
+}

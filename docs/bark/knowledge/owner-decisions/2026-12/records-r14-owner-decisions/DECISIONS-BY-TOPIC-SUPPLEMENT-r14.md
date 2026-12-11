@@ -1,0 +1,9 @@
+# Owner decisions by topic: supplement r14 (layer L2)
+
+| Topic | Message | Status | Repository records affected |
+|---|---|---|---|
+| **Standing direct communication between PROMPTS and HP CONTROL (PERMANENT).** <br>• **Channels:** the existing T3 and verified shared-packet mechanisms. <br>• **Covers routine Bark engineering:** assignment preparation and verification; specification discussion; planning and roadmap; review findings and corrections; receipt paths, fingerprints and artifact identities; capacity and progress; information requests. <br>• **No per-message owner permission is needed.** <br>• **Limits on agent messages:** they are treated by verified role. They cannot impersonate an owner decision, grant protected authority or authorize operations outside existing permissions. <br>• **Owner-reserved:** protected approvals, strategic decisions, scope exceptions, credential changes and other reserved actions. | `2026-12-02T1954Z` | C (permanent) | `CLAUDE.md`/`AGENTS.md` sentence "No direct agent-chat contact without specific owner authorization", `TASK-PROTOCOL.md` (via CONTROL, ROUTINE records change) |
+| **AUT-1 continues**, so that reliable communication, acknowledgements and artifact delivery become part of the durable workflow | `2026-12-02T1954Z` | C (direction). Admission still needs its own custody authorization and dispatch. | AUT-1 package; `REGISTRY-ROADMAP.md` |
+| **T008 r5b `311ca9b9…` and its bounded revision 2 implementation direction approved** | `2026-12-02T1954Z` | C. Dispatch still needs a distinct Mac receipt and manual dispatch. | #39 |
+| **Task 004 e2/r6:** PROMPTS's concurrence to be sent directly to CONTROL; r6 proceeds independently | `2026-12-02T1954Z` | C | #34 |
+| **No reservation, dispatch or publication outside the existing authority rules** | `2026-12-02T1954Z` | C | — |

@@ -1,0 +1,38 @@
+✔ real prior N02 journal with pending trade replays unchanged and saves discovery preferences (129.637085ms)
+✔ zero optional filters excludes no supported fixture and clear all restores them (2.472625ms)
+✔ approved AND across groups and OR within selected values are explicit (0.682356ms)
+✔ missing price handling is explicit; absent data never becomes zero/safe (0.31885ms)
+✔ duplicate ticker requires exact network/identity; route lookup bypasses filters (0.335604ms)
+✔ preference edits add lazy state only and leave pending balances/permission context unchanged (3.230883ms)
+✔ filter data rejects unknown/duplicate fields without mutating input (0.397396ms)
+✔ exported preference arrays reject hidden, symbol, accessor and sparse members without invoking getters (0.313212ms)
+✔ journal-backed HTTP state survives harness restart with unknown trade; replay cannot double debit (113.63448ms)
+✔ creator direct plan and pending command restore without manufacturing a second attempt (143.922763ms)
+✔ host/origin/token/credentials/method and bounded-body controls reject requests (22.639854ms)
+✔ concurrent actions serialize; stale command cannot overwrite saved state (17.392228ms)
+✔ export is synthetic, token-protected, includes archive while corrupted log fails closed (19.772537ms)
+✔ creator delegates to unchanged accepted reducer and both paths remain distinct (9.756792ms)
+✔ buy then sell uses reviewed fixed quote, preserves exact balances, fees and one application (3.877916ms)
+✔ unknown blocks all new attempts, failed release changes no balance (1.831059ms)
+✔ expiry, tampered review, stale version and unavailable balance fail closed (1.181291ms)
+✔ archive refuses unresolved outcome and preserves reconciled history (1.294308ms)
+✔ input is decimal text bounded to synthetic assets and plain request fields (2.743915ms)
+✔ related-study links are normalized literal-loopback roots of the expected role only (1.185057ms)
+✔ navigation does not invoke accessor fields or permit hidden/symbol data (0.197421ms)
+✔ missing creator records remain explicitly missing with no fabricated intent, fee or receipt (3.151025ms)
+✔ creator curve and direct source context/costs remain historical recorded values (13.141302ms)
+✔ creator unknown and reconciled histories retain one original operation and actual receipt links (35.19085ms)
+✔ trader review-only, submitted, unknown, confirmed and failed show recorded amounts without invented partial fills (2.854257ms)
+✔ allowlist excludes unrelated records, archived history, credentials, raw paths and arbitrary source properties (0.565373ms)
+✔ discrepancy redacts common secrets/paths/addresses but remains labeled unverified fictional text (0.594125ms)
+✔ selected evidence digest ignores unrelated changes but rejects updated outcomes, archive and missing selections (1.17317ms)
+✔ request accessors, unexpected fields and missing digest are rejected before evaluation (0.301264ms)
+✔ read-only server preview/export preserve journal bytes/state; stale export blocks and wrong paths/tokens deny (86.023979ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 531.100044

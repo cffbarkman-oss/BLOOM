@@ -1,0 +1,100 @@
+{
+  "task": "PS10-P10",
+  "status": "FROZEN_IMPLEMENTATION_CANDIDATE_INDEPENDENT_REVIEW_PENDING",
+  "base": "43f165d29687859f3e89055b9e089774180ff6d5",
+  "proofCommit": "39b9293953b592befa2bc3a667ddca794333b259",
+  "implementationObservedUtc": "2026-10-26T20:18:10Z",
+  "proofStartedUtc": "2026-10-26T20:20:44.982Z",
+  "reviewReadyUtc": "2026-10-26T20:54:15.616175+00:00",
+  "nodeChecks": {
+    "pass": 38,
+    "failed": 0
+  },
+  "browserGroups": {
+    "positive": 6,
+    "adverse": 8,
+    "resourceSamples": 12,
+    "nativeHeldWheelControls": 3
+  },
+  "productionAcceptance": false,
+  "physicalDevices": "NOT_RUN",
+  "humanAssistiveTechnology": "NOT_RUN",
+  "fullWCAG22AA": "NOT_CERTIFIED",
+  "sharedSourceOrFinancialModelEdits": false,
+  "newSpendingAuthorized": 0,
+  "observableRuntimeCost": null,
+  "inferenceUsage": null,
+  "additionalAuthorizedActions": false,
+  "evidence": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/NODE-RESULTS.txt",
+      "sha256": "fb80014878525c03de8032447c7b4a493b2d0b2c004a8b3982106dba9fbaa246",
+      "bytes": 4270
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/P06-PROJECT-MOBILE.txt",
+      "sha256": "1541cc678df8e853b109ab490998413cdd6122bba45477b95345c2228b28acb0",
+      "bytes": 2508
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/P06-UNCHANGED-LATEST-INPUT.txt",
+      "sha256": "63b8dd3ad3b73769ac775f280ba477c27a83b7cfffd7443a4a025a49be867125",
+      "bytes": 4154
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/SOURCE-INTEGRATION.json",
+      "sha256": "7160c32a1f3550de58aade1d004a4b7bb9374386d128a117ceaf8ee23d24ec7b",
+      "bytes": 7300
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/adverse/RESULTS.json",
+      "sha256": "afbfbe78fbe5fde55d257e8a530f6ad86d7029f45b54baa5318493487a450266",
+      "bytes": 3333
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/browser/RESULTS.json",
+      "sha256": "a029280cdfff5dc2d156a37e85d2340643aa7d2aec482514c7bfd15248d47d0d",
+      "bytes": 7156
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/browser/desktop8-saved-window.png",
+      "sha256": "c28856d01b049ee67da5bb7bc85fa063aedbe594ee9bbf226d4abcd6629c24be",
+      "bytes": 116062
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/browser/project-390-saved-views.png",
+      "sha256": "294e247707366f5c749e0cc44accf6a2172c99641c352ab6fdc52ecf3dab567b",
+      "bytes": 80734
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/browser/standalone-1440-saved-views.png",
+      "sha256": "3bc4887f633878260b2bfc79b8ceb597a6c362c05393d5b5ac419ae48474ba94",
+      "bytes": 142876
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/development-evidence/CROSS-REALM-DIAGNOSTIC.json",
+      "sha256": "9825a10957a9ec786c8998fa368465da24a8e059ca3c6d71f67e34ab870ca367",
+      "bytes": 12199
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/development-evidence/FIRST-WORKSPACE-FAILURE.json",
+      "sha256": "4b94ce5c11cbdbf77b2a1dcb8cefad19bda0cab265e8c5373d6e153b254db1b6",
+      "bytes": 6393
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/development-evidence/INITIAL-GENERATION-RETURN-FAILURE.json",
+      "sha256": "9932130edb7b83f66ffaf3c92f23974d72375e466f4801baf41f486a9cf302d7",
+      "bytes": 6617
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/development-evidence/INITIAL-NARROW-INPUT.png",
+      "sha256": "d77e82ee1c063178b77040e1ad8283dc222ded9d4d7ec299636703258ba83058",
+      "bytes": 79551
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/resource/RESOURCE.json",
+      "sha256": "27151ed680344b434dd109d318d74bc97aab0f863dab1c0dbf777c595ddaf204",
+      "bytes": 10221
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "pins_each": 100,
+  "browser_source_pins_each": 27,
+  "browser_groups_each": 6,
+  "distinct_exact_downloads_each": 3,
+  "history_unchanged": 19,
+  "accepted_chain_predecessors": 17,
+  "separate_initial_archives": 2,
+  "chart_and_launcher_unchanged": true,
+  "P14runtime_not_mixed": true,
+  "initial_failure_preserved": {
+    "status": "FAIL",
+    "original_first_digest": "26abc7296636428186535f44388f40b7398ed0ca318386185485a5385bca8519",
+    "preserved_same_filename_now_has_later_download_digest": "b75389d8b5252aef9889eafd5483c8e09f4161419bb9be40a8cc22258f687d92",
+    "meaning": "Initial frozen path holds later order export, not recoverable first intent body; never treated as successful final download evidence."
+  },
+  "fresh_png_matches": {
+    "order-390-unknown-selected-unsent.png": true,
+    "order-320-unknown-selected-unsent.png": true,
+    "order-1440-partial-reviewed-unsent.png": true
+  },
+  "fresh_download_matches": {
+    "downloads/review-1/Bark-SYNTHETIC-UNSENT-order-support-draft.json": true,
+    "downloads/review-2/Bark-SYNTHETIC-UNSENT-order-support-draft.json": true,
+    "downloads/review-3/Bark-SYNTHETIC-UNSENT-order-support-draft.json": true
+  }
+}

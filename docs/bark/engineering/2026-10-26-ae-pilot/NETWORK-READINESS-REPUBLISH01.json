@@ -1,0 +1,17 @@
+{
+  "observed_at_utc": "2026-10-26T20:18:27.262Z",
+  "environment_id": "ccarenv_b64_Y2NhcmVudl81NjJhZTVkMTI4ODQ4MTkxODFjN2JjNThkYWM4Njk2Mg",
+  "source_config_id": "55e74bec-a0bb-4057-9c17-1a93062c2062~cecfg_6ad5e3deaab4819688287dd0f0387133",
+  "source_config_version_id": "55e74bec-a0bb-4057-9c17-1a93062c2062~cecfgver_6ad5e844097881968513ee40c7c97b94",
+  "spec_revision": "269",
+  "observed_spec_revision": "269",
+  "observations_current": true,
+  "network_mode": "restricted",
+  "policy_state": "enforced",
+  "chatgpt_exact_host_allowed": false,
+  "explicit_additional_hosts": [],
+  "supported_apply_or_rebind_control_exposed": false,
+  "owner_report": "Added chatgpt.com and republished; not itself live-policy evidence",
+  "configuration_change_by_working": false,
+  "model_retry": false
+}

@@ -1,0 +1,77 @@
+{
+  "task": "PS10-P07",
+  "scope": "Finite nativeCDP single-touch horizontal pan proof; test-only",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/chart-study/chart-touch-browser-check.mjs",
+    "sha256": "9a27bebfaba05b8be0188ef877adf87850d904dd868abf301701f6ed070b2a7a"
+  },
+  "currentRuntimeDependency": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+  "localDependencyCherryPick": "0d01b7cc0fb6dc41aa26b529f8648d6969c182c1",
+  "currentRuntimeAppSha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9",
+  "runtimeSourcesUnchangedByP07": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9",
+      "sourceCommit": "19bb626ba93c972a4a5ebcdf982c423b0feec778"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "45c2b3b90c936b235a7490cd597658783b405c67b690b16a3be3eef3f747ad0c",
+      "sourceCommit": "19bb626ba93c972a4a5ebcdf982c423b0feec778"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8",
+      "sourceCommit": "19bb626ba93c972a4a5ebcdf982c423b0feec778"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca",
+      "sourceCommit": "19bb626ba93c972a4a5ebcdf982c423b0feec778"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259",
+      "sourceCommit": "19bb626ba93c972a4a5ebcdf982c423b0feec778"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-reader.mjs",
+      "sha256": "585c701720121c442f0f551c38e21aaf4affeacfebbcf791b99c94d96319c295",
+      "sourceCommit": "19bb626ba93c972a4a5ebcdf982c423b0feec778"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-pane.js",
+      "sha256": "565af2914a27c4b4be05bdcef79e479ea5dff0a1f1d6deba3e4214f6f77382c9",
+      "sourceCommit": "19bb626ba93c972a4a5ebcdf982c423b0feec778"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-pane.css",
+      "sha256": "65f2aa3ff9d5f4ea37f056f4126dbc37fe8ce7f84823e90d6d10b61bc45c5e8e",
+      "sourceCommit": "19bb626ba93c972a4a5ebcdf982c423b0feec778"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.js",
+      "sha256": "96b9b4543e33b84610c4d188feca06da38c05526b753a862d3374eace2ca7b6e",
+      "sourceCommit": "19bb626ba93c972a4a5ebcdf982c423b0feec778"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.css",
+      "sha256": "6c6aa5b0e2a87281243d60f21e9d152ffd18a966d4084574230304c506e62e41",
+      "sourceCommit": "19bb626ba93c972a4a5ebcdf982c423b0feec778"
+    }
+  ],
+  "reusedButtonTouchPattern": {
+    "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-mobile-check.mjs",
+    "sha256": "ef566672c0a4efee104389434c8b8446e37efd6484701cf2a7d988ec8e59f2cf",
+    "scope": "Previously accepted button taps only; not prior chart-pan acceptance"
+  },
+  "browserHelper": {
+    "path": "phase-a/launchpad/ui/browser.mjs",
+    "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+    "unchanged": true
+  },
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "lateActivationComparator": "NOT_RUN; no claim that timing alone caused every prior P06 probe failure",
+  "runtimeTouchFix": false,
+  "independentAcceptance": "PENDING"
+}

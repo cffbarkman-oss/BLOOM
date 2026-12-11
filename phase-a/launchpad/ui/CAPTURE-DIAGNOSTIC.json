@@ -1,0 +1,66 @@
+{
+  "status": "historical bytes checked; no original capture/runtime omission established",
+  "comparisons": [
+    {
+      "file": "mobile-review-viewport.png",
+      "originalCommit": "6aff23b6a970f100a9516587301d9b6b64a279a3",
+      "originalSha256": "aa2835fd86a01839736e6eab6bf017c56ca3dcf0328445dd871394a216f9679c",
+      "currentSha256": "2b587bf1b8e1cf7d0f2f4934dd260cd1f46f2362e2106124723fa2e17d7f887f",
+      "wholePngByteIdentical": false,
+      "originalHeaderRgbSha256": "ded1c919751561bc0f50f4482fe89fea191bd74c668f5bc0d279ea78d14b3cf1",
+      "currentHeaderRgbSha256": "ded1c919751561bc0f50f4482fe89fea191bd74c668f5bc0d279ea78d14b3cf1",
+      "headerRgbIdentical": true,
+      "originalBands": [
+        {
+          "name": "banner",
+          "top": 0,
+          "bottom": 23,
+          "brightPixels": 308
+        },
+        {
+          "name": "header",
+          "top": 23,
+          "bottom": 71,
+          "brightPixels": 683
+        },
+        {
+          "name": "creator/source/clock",
+          "top": 71,
+          "bottom": 115,
+          "brightPixels": 526
+        }
+      ]
+    },
+    {
+      "file": "mobile-unknown-viewport.png",
+      "originalCommit": "6aff23b6a970f100a9516587301d9b6b64a279a3",
+      "originalSha256": "97e2d7866227e4011c1d8acee09389a77f7ec84e0a218073de987cf9de89acaf",
+      "currentSha256": "97e2d7866227e4011c1d8acee09389a77f7ec84e0a218073de987cf9de89acaf",
+      "wholePngByteIdentical": true,
+      "originalHeaderRgbSha256": "ded1c919751561bc0f50f4482fe89fea191bd74c668f5bc0d279ea78d14b3cf1",
+      "currentHeaderRgbSha256": "ded1c919751561bc0f50f4482fe89fea191bd74c668f5bc0d279ea78d14b3cf1",
+      "headerRgbIdentical": true,
+      "originalBands": [
+        {
+          "name": "banner",
+          "top": 0,
+          "bottom": 23,
+          "brightPixels": 308
+        },
+        {
+          "name": "header",
+          "top": 23,
+          "bottom": 71,
+          "brightPixels": 683
+        },
+        {
+          "name": "creator/source/clock",
+          "top": 71,
+          "bottom": 115,
+          "brightPixels": 526
+        }
+      ]
+    }
+  ],
+  "interpretation": "Original PNGs already contain identical header text bands; apparent omission in displayed image inspections did not establish a capture or runtime bug. Earlier compositor attribution was too strong. Current fixed context/stable DOM is a tested implementation choice. Actual scroll/visualViewport/context metadata now replaces hardcoded values."
+}

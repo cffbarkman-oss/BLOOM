@@ -1,0 +1,123 @@
+{
+  "task_id": "001",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+  "operation_id": "task-001-owner-scorecard-correction-20261101",
+  "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "specification": {
+    "path": "docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+    "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+    "version": "v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd"
+  },
+  "ownership_epoch": 1,
+  "assignment_revision": 3,
+  "status": "COMPLETE_UNCOMMITTED_HANDOFF",
+  "self_review_complete": true,
+  "acceptance_exceptions": [],
+  "tests": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_scorecard.py"
+      ],
+      "result": "PASS exit 0",
+      "evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/focused-tests.log"
+    },
+    {
+      "command": "bark_handoff.git(workspace, diff, --check) \u2014 qualified /usr/bin/git with fsmonitor/hooks disabled and isolated Git environment",
+      "result": "PASS exit 0",
+      "evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/diff-check.log"
+    },
+    {
+      "command": "new regression against preserved revision2 source in memory",
+      "result": "Expected single assertion failure reproduced; no errors",
+      "evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/regression-before.log"
+    },
+    {
+      "command": "Pre-edit Python: bark_handoff.verify(original snapshot); compare SHA256 and stat.S_IMODE of every manifest file to live worktree; qualified git rev-parse HEAD and status --short; assert contract/base/spec/helper pins",
+      "result": "PASS 5462 source files; epoch1 revision3 bound",
+      "evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/preflight.json"
+    },
+    {
+      "command": "Final Python self-review: assert current script equals revision2 script with only the charge-source presentation expression replaced; compare markdown_report on original CONTROL logs/ordering-forward.json and ordering-reverse.json",
+      "result": "PASS exact implementation delta and original CONTROL reproduction",
+      "evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/final-self-review.json"
+    }
+  ],
+  "preflight": {
+    "result": "PASS",
+    "verified_source_files_bytes_and_modes": 5462,
+    "original_manifest_sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+    "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "epoch": 1,
+    "revision": 3,
+    "model_profile": "Verified against frozen operator contract and manual launch statement; no independent runtime introspection available",
+    "git_status": " M scripts/bark_scorecard.py\n M tests/test_bark_scorecard.py\n?? docs/bark/workflow-v2/SCORECARD-REPORT.md\n"
+  },
+  "final_self_review": {
+    "result": "PASS",
+    "self_review_complete": true,
+    "checks": [
+      "Complete original implementation, tests and report documentation reviewed against specification criteria 1\u20137 and TASK001-F001.",
+      "Exact source comparison to revision2 proves the sole implementation correction is sorted-copy charge-source presentation. measure, validation, arithmetic and CLI JSON path unchanged.",
+      "Canonical JSON sort key supports supplied JSON source content without changing displayed values; sorted retains duplicate entries and does not mutate the measurement list.",
+      "New regression verifies complete Markdown equality across eight task/sample-order permutations, same-worker/model multi-task charges 0.1 + 0.2 = 0.3, four retained samples including duplicate sources, and input/measurement deep equality.",
+      "Original CONTROL ordering-forward/reverse fixtures now produce byte-identical Markdown.",
+      "All original 13 tests plus new regression pass. Existing missing-cost JSON failure is retained by its original focused test; TASK001-F002 remains separate backlog at canonical Issue16.",
+      "Provenance, task categories/evidence, missing-data qualifications, inert formatting, no live-process/throughput claim and documentation preserved.",
+      "No network, credentials, state authority, new tasks, dependencies or execution capabilities added. Scope remains the three approved files."
+    ],
+    "acceptance_exceptions": [],
+    "limitations": [
+      "Worker checks are not CONTROL acceptance; independent reconstruction/re-review, integration CI, human review and separately authorized merge remain.",
+      "Runtime model/profile verified via operator-bound contract and owner manual dispatch statement; independent runtime introspection unavailable.",
+      "Apple Python launcher emitted sandbox-denied xcrun cache warnings; checks exited successfully. No permissions expanded.",
+      "TASK001-F002 pre-existing missing-cost Decimal JSON failure deliberately preserved; canonical Issue16 and original CONTROL review retain backlog finding."
+    ]
+  },
+  "original_handoff": {
+    "location": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/snapshot",
+    "worker_source_location": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-20261101/snapshot",
+    "manifest_sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+    "archive_sha256": "bac22e8874b3339b798c5da8b8f1ea652fe251956b41084ce0e440a233d6737f",
+    "observed_native_session": "01a1987e-d86e-7773-8946-8dd7d17256b8",
+    "observed_model": "gpt-6.1-sol",
+    "observed_effort": "medium",
+    "operator_submission_receipt": "evidence/TASK001-SUBMISSION-VERIFIED-20261101.json",
+    "custody_receipt": "evidence/TASK001-CONTROL-CUSTODY-20261101.json",
+    "implementation_accepted": false,
+    "role": "Preserved revision2 predecessor, not a revision3 submission"
+  },
+  "finding_corrected": "TASK001-F001",
+  "finding_preserved": "TASK001-F002; deferred backlog on canonical Issue16 and original CONTROL review",
+  "original_review": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/CONTROL-REVIEW.json",
+    "sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403"
+  },
+  "checkpoint": "Correction complete; source preserved uncommitted. Fresh snapshot capture follows; stop after capture and verification. CONTROL reconstruction/re-review remains.",
+  "files": [
+    {
+      "path": "scripts/bark_scorecard.py",
+      "mode": 420,
+      "sha256": "7f38faad90eb2bde823484aca4ae143543892a7131874ec2f5a15e1b53422ae2",
+      "bytes": 10752
+    },
+    {
+      "path": "tests/test_bark_scorecard.py",
+      "mode": 420,
+      "sha256": "d2373056e6a0fafd3dd9f20a9974b54df93228ed153ac5657fc128a87eb240a1",
+      "bytes": 11233
+    },
+    {
+      "path": "docs/bark/workflow-v2/SCORECARD-REPORT.md",
+      "mode": 420,
+      "sha256": "86d7f8d7ec0d34948fb5b43891ad5817eb0b1726c6f1047fae7411b2f20e356c",
+      "bytes": 3881
+    }
+  ]
+}

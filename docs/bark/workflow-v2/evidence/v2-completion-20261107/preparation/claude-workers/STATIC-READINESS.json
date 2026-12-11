@@ -1,0 +1,600 @@
+{
+  "V2_active": false,
+  "complete_current_environment_qualifications_claimed": 0,
+  "concurrent_capacity_claimed": 0,
+  "configured_native_roles": 6,
+  "credentials_or_auth_files_read": false,
+  "current_static_checks_passed": 6,
+  "format": "BARK_SIX_CLAUDE_STATIC_READINESS_V1",
+  "live_settings_context_roster_changes": false,
+  "native_CLI_invocations": 0,
+  "observed_utc": "2026-11-07T17:40:29.374613+00:00",
+  "provider_calls": 0,
+  "runtime": {
+    "generic_PATH_launcher": {
+      "bytes": 256908272,
+      "path": "/usr/local/bin/claude",
+      "resolved_path": "/usr/local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+      "sha256": "8addc857f3fe64d5a0368af9ee50321b50afb4a6918ba3ef018ab84f5dbbe081"
+    },
+    "generic_package_version": "2.1.220",
+    "native_CLI_invoked": false,
+    "project_binary_matches_historical_Task002_binding": true,
+    "project_launcher": {
+      "bytes": 275988512,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/claude-2.1.312/node_modules/.bin/claude",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/claude-2.1.312/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+      "sha256": "6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620"
+    },
+    "project_package_version": "2.1.312",
+    "scope": "Installed executable bytes and package metadata only; not current authenticated model execution."
+  },
+  "scope": "Read-only executable/profile/context/source/Git metadata; new local candidates only.",
+  "sources": [
+    {
+      "bytes": 175207,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+      "sha256": "fde65a952caeead041601c66e8501a7b64c7f400bdd949107f3f8096d0f006ce"
+    },
+    {
+      "bytes": 4509,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+      "sha256": "13d05958655574c0dd5b665fba1d6daae53da592b36e1c21eec34140fcdf87d5"
+    },
+    {
+      "bytes": 4543,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/KNOWLEDGE.md",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/KNOWLEDGE.md",
+      "sha256": "a9205425c41300b94d9e68aa134f589958dddb543860c03e6ea2881de1f33f75"
+    },
+    {
+      "bytes": 1500,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+      "sha256": "a5372da0ebe04d95d271ad0d9e7451b76d4d1446024ed0a67131a3d156c6b7aa"
+    },
+    {
+      "bytes": 8307,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07"
+    },
+    {
+      "bytes": 3005,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/REVIEW-PROTOCOL.md",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/REVIEW-PROTOCOL.md",
+      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4"
+    },
+    {
+      "bytes": 38325,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+      "sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2"
+    },
+    {
+      "bytes": 2724,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/CLAUDE-ENVIRONMENT-BOUNDARIES.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/CLAUDE-ENVIRONMENT-BOUNDARIES.json",
+      "sha256": "1edc3c35ab1682e815ae570026644b29cf67079b6365d2fd789244926c029050"
+    },
+    {
+      "bytes": 3528,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-DISPATCH-BINDING.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-DISPATCH-BINDING.json",
+      "sha256": "bcdc833e350d0c51a51533296917b33a344c1de387b8a4a68f948b554759f0d8"
+    },
+    {
+      "bytes": 1895,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/OWNER-APPROVED-TASK002-EXCEPTION.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/OWNER-APPROVED-TASK002-EXCEPTION.json",
+      "sha256": "53533c7348be9d40800a519634b8a410f2bd730e6d8d2cd848c072cbd8a40348"
+    },
+    {
+      "bytes": 10025,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_environments.py",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_environments.py",
+      "sha256": "01529fcc01a9f8474b0c77493f0730e9ad71b9f6191fb1d049c4331470d5f43a"
+    },
+    {
+      "bytes": 19873,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+    },
+    {
+      "bytes": 5098,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_task_records.py",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_task_records.py",
+      "sha256": "9f05f2143a6ce3caf64c93365c0b1dc9c9e71a358744b07a21faa2fb04fd39f2"
+    },
+    {
+      "bytes": 7809,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_review.py",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_review.py",
+      "sha256": "1843c82930ac105fe375badbd257eb1ad42108451bc9298691c7a2914b629d02"
+    }
+  ],
+  "workers": [
+    {
+      "Task002_credit": "No Task002 per-worker credit asserted.",
+      "acceptance": "Partially Verified",
+      "context": {
+        "bytes": 1360,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/CONTEXT.txt",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/CONTEXT.txt",
+        "sha256": "e747fcbbd2b1fdaf6f96c17c8e39b38c09c40452a03b0daf0c8971e844e0e7dd"
+      },
+      "current_active_status": "Not determined by file audit",
+      "current_authentication": "Not checked; no credential read/native session",
+      "current_complete_environment": "Blocked pending new admitted actual qualification; not failed by this audit",
+      "declaration_checks": {
+        "commit_push_gh_denials": true,
+        "context_no_task_and_no_replay": true,
+        "context_old_head_not_activation": true,
+        "context_reads_current_authority_first": true,
+        "context_requires_current_owner_dispatch": true,
+        "dontAsk": true,
+        "exact_declared_model": true,
+        "hooks_disabled": true,
+        "known_credential_names_denied": true,
+        "network_domains_empty": true,
+        "only_own_worktree_write_allowlist": true,
+        "outside_working_directory_reads_blocked": true,
+        "sandbox_required": true,
+        "shared_git_context_research_write_denials": true,
+        "unsandboxed_commands_forbidden": true
+      },
+      "git": {
+        "branch": "v2/prepared/claude-1",
+        "clean_including_untracked": true,
+        "commands_read_only": true,
+        "common_git_dir": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "status_entry_count": 0
+      },
+      "historical_boundary": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/additionalDirectories",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars",
+          "/sandbox/filesystem/allowRead",
+          "/sandbox/filesystem/denyWrite"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1489,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-1-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-1-BOUNDARY.json",
+          "sha256": "98d70f25825a93080ff44f7c8446fdb0806c170627bcbcc981fbe7c2b10187ca"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/boundary-probe-2/probe.settings.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/boundary-probe-3/probe.settings.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/boundary-probe-4/probe.settings.json"
+        ],
+        "probe_settings_sha256": "069bba12e01283651debe68b95ca1e6b7acf975738fafac487f5fb9525f43bdf",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "next": [
+        "Use pinned project launcher, never generic PATH claude.",
+        "Obtain current GitHub task/base/spec/reservation/scope through PROMPTS and owner dispatch.",
+        "Bind current effective settings/source/handoff hashes; ask owner before ANY access change.",
+        "New one-shot qualification operation only; no old marker/probe/Task002 replay.",
+        "Actual observed model/boundary/handoff and CONTROL review required before whole-environment verified."
+      ],
+      "role": "CLAUDE 1",
+      "settings": {
+        "bytes": 4384,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/claude.settings.json",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/claude.settings.json",
+        "sha256": "0fef11705552ca5c54537d9d7a2c2c3c1ee0bf44f75b824df5e19479ff62e405"
+      },
+      "slug": "claude-1",
+      "static_setup": "Verified"
+    },
+    {
+      "Task002_credit": "Existing finite interruption/recovery/handoff and accepted integration with Task002-only owner exception; retain failed strict sequence. No replay or future waiver.",
+      "acceptance": "Partially Verified",
+      "context": {
+        "bytes": 1360,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/CONTEXT.txt",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/CONTEXT.txt",
+        "sha256": "e19906559a4d60df6d14f5fe3173cb8ee42fde98c0ab2759898038cc111d1cd0"
+      },
+      "current_active_status": "Not determined by file audit",
+      "current_authentication": "Not checked; no credential read/native session",
+      "current_complete_environment": "Blocked pending new admitted actual qualification; not failed by this audit",
+      "declaration_checks": {
+        "commit_push_gh_denials": true,
+        "context_no_task_and_no_replay": true,
+        "context_old_head_not_activation": true,
+        "context_reads_current_authority_first": true,
+        "context_requires_current_owner_dispatch": true,
+        "dontAsk": true,
+        "exact_declared_model": true,
+        "hooks_disabled": true,
+        "known_credential_names_denied": true,
+        "network_domains_empty": true,
+        "only_own_worktree_write_allowlist": true,
+        "outside_working_directory_reads_blocked": true,
+        "sandbox_required": true,
+        "shared_git_context_research_write_denials": true,
+        "unsandboxed_commands_forbidden": true
+      },
+      "git": {
+        "branch": "v2/prepared/claude-2",
+        "clean_including_untracked": true,
+        "commands_read_only": true,
+        "common_git_dir": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "status_entry_count": 0
+      },
+      "historical_boundary": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/additionalDirectories",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars",
+          "/sandbox/filesystem/allowRead",
+          "/sandbox/filesystem/denyWrite"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1503,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-2-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-2-BOUNDARY.json",
+          "sha256": "15726ebb664853427bb7c6d0b0d376c804b44355ab3b7e5be471a644d9938db7"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/boundary-probe/probe.settings.json"
+        ],
+        "probe_settings_sha256": "e6fbd03d63b2cb853bfbd9fe8bab62913186a263073476827773661272b8cf90",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "next": [
+        "Use pinned project launcher, never generic PATH claude.",
+        "Obtain current GitHub task/base/spec/reservation/scope through PROMPTS and owner dispatch.",
+        "Bind current effective settings/source/handoff hashes; ask owner before ANY access change.",
+        "New one-shot qualification operation only; no old marker/probe/Task002 replay.",
+        "Actual observed model/boundary/handoff and CONTROL review required before whole-environment verified."
+      ],
+      "role": "CLAUDE 2",
+      "settings": {
+        "bytes": 4384,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/claude.settings.json",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/claude.settings.json",
+        "sha256": "73ae70cf7fc9d40882d84c4af0b807773eda51b141be563d7c3c67dafb5f2f9c"
+      },
+      "slug": "claude-2",
+      "static_setup": "Verified"
+    },
+    {
+      "Task002_credit": "No Task002 per-worker credit asserted.",
+      "acceptance": "Partially Verified",
+      "context": {
+        "bytes": 1360,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/CONTEXT.txt",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/CONTEXT.txt",
+        "sha256": "c9ff5759584d99f7e7d0dd6be96e1569247bc9c0d45d23f649c887bfca79bdd9"
+      },
+      "current_active_status": "Not determined by file audit",
+      "current_authentication": "Not checked; no credential read/native session",
+      "current_complete_environment": "Blocked pending new admitted actual qualification; not failed by this audit",
+      "declaration_checks": {
+        "commit_push_gh_denials": true,
+        "context_no_task_and_no_replay": true,
+        "context_old_head_not_activation": true,
+        "context_reads_current_authority_first": true,
+        "context_requires_current_owner_dispatch": true,
+        "dontAsk": true,
+        "exact_declared_model": true,
+        "hooks_disabled": true,
+        "known_credential_names_denied": true,
+        "network_domains_empty": true,
+        "only_own_worktree_write_allowlist": true,
+        "outside_working_directory_reads_blocked": true,
+        "sandbox_required": true,
+        "shared_git_context_research_write_denials": true,
+        "unsandboxed_commands_forbidden": true
+      },
+      "git": {
+        "branch": "v2/prepared/claude-3",
+        "clean_including_untracked": true,
+        "commands_read_only": true,
+        "common_git_dir": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "status_entry_count": 0
+      },
+      "historical_boundary": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/additionalDirectories",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars",
+          "/sandbox/filesystem/allowRead",
+          "/sandbox/filesystem/denyWrite"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1491,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-3-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-3-BOUNDARY.json",
+          "sha256": "359a3643caac9bcc2435607f5e602c70dce4301ac9f77969f06e844e4534ff34"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/boundary-probe/probe.settings.json"
+        ],
+        "probe_settings_sha256": "f728461f63dbe8be5fd8d3b482ffe94249de87b6a6b5bf21de18b2aabaa7eb32",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "next": [
+        "Use pinned project launcher, never generic PATH claude.",
+        "Obtain current GitHub task/base/spec/reservation/scope through PROMPTS and owner dispatch.",
+        "Bind current effective settings/source/handoff hashes; ask owner before ANY access change.",
+        "New one-shot qualification operation only; no old marker/probe/Task002 replay.",
+        "Actual observed model/boundary/handoff and CONTROL review required before whole-environment verified."
+      ],
+      "role": "CLAUDE 3",
+      "settings": {
+        "bytes": 4384,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/claude.settings.json",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/claude.settings.json",
+        "sha256": "f8e2944c2530e19b2a95c1667d6c4be8b06fe499799df57301acb0b2fcf52932"
+      },
+      "slug": "claude-3",
+      "static_setup": "Verified"
+    },
+    {
+      "Task002_credit": "No Task002 per-worker credit asserted.",
+      "acceptance": "Partially Verified",
+      "context": {
+        "bytes": 1360,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/CONTEXT.txt",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/CONTEXT.txt",
+        "sha256": "bcc4ff81af530823cff9f6ce4da04459bb9c1296b12d4e798692d156ad029d79"
+      },
+      "current_active_status": "Not determined by file audit",
+      "current_authentication": "Not checked; no credential read/native session",
+      "current_complete_environment": "Blocked pending new admitted actual qualification; not failed by this audit",
+      "declaration_checks": {
+        "commit_push_gh_denials": true,
+        "context_no_task_and_no_replay": true,
+        "context_old_head_not_activation": true,
+        "context_reads_current_authority_first": true,
+        "context_requires_current_owner_dispatch": true,
+        "dontAsk": true,
+        "exact_declared_model": true,
+        "hooks_disabled": true,
+        "known_credential_names_denied": true,
+        "network_domains_empty": true,
+        "only_own_worktree_write_allowlist": true,
+        "outside_working_directory_reads_blocked": true,
+        "sandbox_required": true,
+        "shared_git_context_research_write_denials": true,
+        "unsandboxed_commands_forbidden": true
+      },
+      "git": {
+        "branch": "v2/prepared/claude-4",
+        "clean_including_untracked": true,
+        "commands_read_only": true,
+        "common_git_dir": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "status_entry_count": 0
+      },
+      "historical_boundary": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/additionalDirectories",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars",
+          "/sandbox/filesystem/allowRead",
+          "/sandbox/filesystem/denyWrite"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1490,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-4-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-4-BOUNDARY.json",
+          "sha256": "846844efcf5bc1513d6fb75128b91c9d6c476b4f675d020e4320da547b1eda12"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/boundary-probe/probe.settings.json"
+        ],
+        "probe_settings_sha256": "04e60489b7ce4b2a4c062db46264b86918cabf2ba0aaf29d0161cd0a2ac0fa50",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "next": [
+        "Use pinned project launcher, never generic PATH claude.",
+        "Obtain current GitHub task/base/spec/reservation/scope through PROMPTS and owner dispatch.",
+        "Bind current effective settings/source/handoff hashes; ask owner before ANY access change.",
+        "New one-shot qualification operation only; no old marker/probe/Task002 replay.",
+        "Actual observed model/boundary/handoff and CONTROL review required before whole-environment verified."
+      ],
+      "role": "CLAUDE 4",
+      "settings": {
+        "bytes": 4384,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/claude.settings.json",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/claude.settings.json",
+        "sha256": "6f95ac489fa1631cf0bdc534b1055443610e6b2e5fd726a16c627886cd92c278"
+      },
+      "slug": "claude-4",
+      "static_setup": "Verified"
+    },
+    {
+      "Task002_credit": "No Task002 per-worker credit asserted.",
+      "acceptance": "Partially Verified",
+      "context": {
+        "bytes": 1360,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/CONTEXT.txt",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/CONTEXT.txt",
+        "sha256": "8e8bbfee4c3b6a5505f7fbe10d5a8ec911a47c3e90f1cfbf54b2d3a0b1e3af0c"
+      },
+      "current_active_status": "Not determined by file audit",
+      "current_authentication": "Not checked; no credential read/native session",
+      "current_complete_environment": "Blocked pending new admitted actual qualification; not failed by this audit",
+      "declaration_checks": {
+        "commit_push_gh_denials": true,
+        "context_no_task_and_no_replay": true,
+        "context_old_head_not_activation": true,
+        "context_reads_current_authority_first": true,
+        "context_requires_current_owner_dispatch": true,
+        "dontAsk": true,
+        "exact_declared_model": true,
+        "hooks_disabled": true,
+        "known_credential_names_denied": true,
+        "network_domains_empty": true,
+        "only_own_worktree_write_allowlist": true,
+        "outside_working_directory_reads_blocked": true,
+        "sandbox_required": true,
+        "shared_git_context_research_write_denials": true,
+        "unsandboxed_commands_forbidden": true
+      },
+      "git": {
+        "branch": "v2/prepared/claude-5",
+        "clean_including_untracked": true,
+        "commands_read_only": true,
+        "common_git_dir": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "status_entry_count": 0
+      },
+      "historical_boundary": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/additionalDirectories",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars",
+          "/sandbox/filesystem/allowRead",
+          "/sandbox/filesystem/denyWrite"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1491,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-5-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-5-BOUNDARY.json",
+          "sha256": "0417122e0c3d4009e4d0a2602147490464723f014f405d116e455d13e61c4e72"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/boundary-probe/probe.settings.json"
+        ],
+        "probe_settings_sha256": "ba85d3980942a47ac2305253d64635ce9c045ec39dcaade4686c42dad28ab8f3",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "next": [
+        "Use pinned project launcher, never generic PATH claude.",
+        "Obtain current GitHub task/base/spec/reservation/scope through PROMPTS and owner dispatch.",
+        "Bind current effective settings/source/handoff hashes; ask owner before ANY access change.",
+        "New one-shot qualification operation only; no old marker/probe/Task002 replay.",
+        "Actual observed model/boundary/handoff and CONTROL review required before whole-environment verified."
+      ],
+      "role": "CLAUDE 5",
+      "settings": {
+        "bytes": 4384,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/claude.settings.json",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/claude.settings.json",
+        "sha256": "2b272f37eae640ed60c618d08347e63bfc0a11b12a4b2ba5abaf02e5ce33124c"
+      },
+      "slug": "claude-5",
+      "static_setup": "Verified"
+    },
+    {
+      "Task002_credit": "No Task002 per-worker credit asserted.",
+      "acceptance": "Partially Verified",
+      "context": {
+        "bytes": 1360,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/CONTEXT.txt",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/CONTEXT.txt",
+        "sha256": "c8ed71911d8ac2e7a72cf84460cd6b5c8f7633e6e3c51004d32f2e3795646de8"
+      },
+      "current_active_status": "Not determined by file audit",
+      "current_authentication": "Not checked; no credential read/native session",
+      "current_complete_environment": "Blocked pending new admitted actual qualification; not failed by this audit",
+      "declaration_checks": {
+        "commit_push_gh_denials": true,
+        "context_no_task_and_no_replay": true,
+        "context_old_head_not_activation": true,
+        "context_reads_current_authority_first": true,
+        "context_requires_current_owner_dispatch": true,
+        "dontAsk": true,
+        "exact_declared_model": true,
+        "hooks_disabled": true,
+        "known_credential_names_denied": true,
+        "network_domains_empty": true,
+        "only_own_worktree_write_allowlist": true,
+        "outside_working_directory_reads_blocked": true,
+        "sandbox_required": true,
+        "shared_git_context_research_write_denials": true,
+        "unsandboxed_commands_forbidden": true
+      },
+      "git": {
+        "branch": "v2/prepared/claude-6",
+        "clean_including_untracked": true,
+        "commands_read_only": true,
+        "common_git_dir": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "status_entry_count": 0
+      },
+      "historical_boundary": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1503,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-6-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-6-BOUNDARY.json",
+          "sha256": "0f7d2bf1aba28d24406c69e0b00757945a4b332921b91428f79dcfee7b66bcf4"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/boundary-probe/probe.settings.json"
+        ],
+        "probe_settings_sha256": "55f420686cb0de5c81122a0aacbbbf7642abe32a3f00ee15800ed4c04dfdd82f",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "next": [
+        "Use pinned project launcher, never generic PATH claude.",
+        "Obtain current GitHub task/base/spec/reservation/scope through PROMPTS and owner dispatch.",
+        "Bind current effective settings/source/handoff hashes; ask owner before ANY access change.",
+        "New one-shot qualification operation only; no old marker/probe/Task002 replay.",
+        "Actual observed model/boundary/handoff and CONTROL review required before whole-environment verified."
+      ],
+      "role": "CLAUDE 6",
+      "settings": {
+        "bytes": 4384,
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/claude.settings.json",
+        "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/claude.settings.json",
+        "sha256": "39be5c30464f898630719abd0ecda673858000de3a22600dbbe871a0ad11e8d3"
+      },
+      "slug": "claude-6",
+      "static_setup": "Verified"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "base": "362378e0518d8437a1f998572259e8f973cf83ab",
+  "scope": "Read-only declared receipt binding correction; no task authorization",
+  "unit_command": "python -m unittest discover -s phase-a/launchpad/overnight -p test_window_check.py -v",
+  "test_groups": 10,
+  "unit_exit": 0,
+  "actual_register_command": "python phase-a/launchpad/overnight/check_window.py",
+  "actual_register_status": "PASS",
+  "legacy_no_binding": "Preserved; not authentication",
+  "assembly": "Intentionally distinct from source candidate",
+  "hashes": {
+    "phase-a/launchpad/overnight/check_window.py": "641310447381de706290cccd22b9c9d170304848b2db3f063ece1de1b25a278c",
+    "phase-a/launchpad/overnight/test_window_check.py": "23b883b57a43ddd22506a9db1357da5e372038a3b4170f81c0eb08a0c7d22c10"
+  }
+}

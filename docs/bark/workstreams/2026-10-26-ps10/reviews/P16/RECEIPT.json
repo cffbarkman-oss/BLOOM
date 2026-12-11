@@ -1,0 +1,144 @@
+{
+  "candidate": "f241bed6b7593f270af854eb94eae1fedb854b81",
+  "disposition": "ACCEPT_FINITE_OWN_NOTIFICATION_EXPORT_CONSUMER",
+  "actual_start_utc": "2026-10-27T15:58:13.134026762Z",
+  "actual_stop_utc": "2026-10-27T16:04:14.838830+00:00",
+  "material_findings": [],
+  "actual_checks": {
+    "distinct_focused_node": 23,
+    "node_executions": [
+      9,
+      14
+    ],
+    "actual_browser_groups": 9,
+    "browser_source_pins": 12,
+    "exact_download_bodies_each": 4,
+    "inspected_pngs": 3,
+    "own_private_export_failed_actor_switch_control": 1,
+    "actual_source_corruptions_rejected": 3
+  },
+  "integrity": {
+    "current_runtime": 5,
+    "unchanged_dependencies": 7,
+    "test_sources": 3,
+    "server_change": "Exactly2staticmodule registrations; no new endpoint or action behavior."
+  },
+  "semantics": "Own reader/source/visitor safe projection subset only; scenario excluded. Readonly preview and explicit consent/fresh GET/exact body download cannot acknowledge pending action, mutate notification state or widen actor projection. Existing typed uncertainty, private projection, dedup/retry/journal contracts unchanged.",
+  "limits": "No complete account export/deletion/retention system, authentication, financial/payment/transaction meaning, real delivery, fullWCAG/native/humanAT/security-specialist/wholeapp/production qualification. Fully forged unobserved first response not authenticated by local consistency checks.",
+  "setup_notes": "First own private-race helper used unqualified notificationStudy at startup and failed before page ready; preserved source/output, changed only guard to window.notificationStudy. First Node invocation had an extra absent response.test.mjs argument that contributed no test;9 valid tests plus separate14=23distinct, not a silent all-file pass.",
+  "settings": "Existing inherited resources unchanged; effective model/effort/speed unknown.",
+  "artifacts": [
+    {
+      "path": "BROWSER.txt",
+      "sha256": "07af32259b01d175768cf53c3fccf73ac863dc8e12f5666aa52ad4ad8fed8404"
+    },
+    {
+      "path": "NODE-COMPAT.txt",
+      "sha256": "b3e1f33f9be47e9ff4bd3409e8355cc178ab2aca286977d4c44403a0207c94a7"
+    },
+    {
+      "path": "NODE.txt",
+      "sha256": "502811a2cbd6456587d74a2714c1dc37e74d90a5ff86df4c9ee6f0164187ca8b"
+    },
+    {
+      "path": "OWN-AUDIT.json",
+      "sha256": "c13dfef7c99ba1c886ad4ab6495254dba11902282981dc07c6c1ed45d5b3f6f4"
+    },
+    {
+      "path": "OWN-INITIAL-SETUP.txt",
+      "sha256": "5b257960d8d0eca697dcd91de822e024f5b9045cfefb6d6a15f5e382aa8eb599"
+    },
+    {
+      "path": "OWN-PRIVATE-RACE.txt",
+      "sha256": "90aed82bd6f741b73c7ec9489858d1aa172f926e0aff23d2ca418abbbd271919"
+    },
+    {
+      "path": "own-browser/BROWSER-RESULTS.json",
+      "sha256": "3e9ce694b39296c591341fa8492210ddf803d5166fa0397d455d393857fc4b24"
+    },
+    {
+      "path": "own-browser/download-1/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "1f94a888fda6c40f96dd236472ff87ab62ba0e5267392b11bb3090a47add333e"
+    },
+    {
+      "path": "own-browser/download-2/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "f6a1d042d3345da90617db59721b8fbb20861daa4475dc9b49196d9dce5b8a1e"
+    },
+    {
+      "path": "own-browser/download-3/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "f6a1d042d3345da90617db59721b8fbb20861daa4475dc9b49196d9dce5b8a1e"
+    },
+    {
+      "path": "own-browser/download-4/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "5d382496f57732d9571ac6edf56ef4d362d4b19f13bdab15c49e34f139cdacae"
+    },
+    {
+      "path": "own-browser/reader-320-corrected.png",
+      "sha256": "70be18f510dc5e5bf6e7cdb4166d9e784100ef724179053ae107e68e5ccd70af"
+    },
+    {
+      "path": "own-browser/reader-390-corrected.png",
+      "sha256": "c0471cc79895267ecd05bd71fbb0423bf9486d8ed5b35d44e710960bf1b8c62d"
+    },
+    {
+      "path": "own-browser/reader-desktop-reviewed.png",
+      "sha256": "49c821be6da3404d7095053174b88dfe7764f068834c1c8c35060f359d95bbdb"
+    },
+    {
+      "path": "p16-audit.py",
+      "sha256": "088d3f5e9cb1022bbbe9529eea8bc5a337c52a7a2278a87fcf0846cd35ddf7c0"
+    },
+    {
+      "path": "p16-initial-setup.mjs",
+      "sha256": "99dbc285214543bd052e4b591d169820db8dfcc876778b6cd70fe3ab4bebb4a9"
+    },
+    {
+      "path": "p16-private-race.mjs",
+      "sha256": "fd35df79613a152d59534437aaeba2793107ee4d461c33d72eaf37bb72faff4f"
+    },
+    {
+      "path": "retained-author/INTEGRATION.json",
+      "sha256": "1c7d13cca8015f5443388458b837e87ab84d124a84c6e918222f0ff14e3cbb2e"
+    },
+    {
+      "path": "retained-author/REPORT.md",
+      "sha256": "64393d0353c5aef7d76100d43fdbd47f1cef23c4824c3fca4c62d659dc1aee4a"
+    },
+    {
+      "path": "retained-author/REUSE.json",
+      "sha256": "f8237de0ff8a0fb30236e52763eb01f779bf01649e84e9e97e6f8d37c884503b"
+    },
+    {
+      "path": "retained-author/browser-final/BROWSER-RESULTS.json",
+      "sha256": "31c8979bf21110e50f34d60f174fd8d1a393a7c10d1619e5eeb744403239d852"
+    },
+    {
+      "path": "retained-author/browser-final/download-1/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "1f94a888fda6c40f96dd236472ff87ab62ba0e5267392b11bb3090a47add333e"
+    },
+    {
+      "path": "retained-author/browser-final/download-2/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "f6a1d042d3345da90617db59721b8fbb20861daa4475dc9b49196d9dce5b8a1e"
+    },
+    {
+      "path": "retained-author/browser-final/download-3/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "f6a1d042d3345da90617db59721b8fbb20861daa4475dc9b49196d9dce5b8a1e"
+    },
+    {
+      "path": "retained-author/browser-final/download-4/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "5d382496f57732d9571ac6edf56ef4d362d4b19f13bdab15c49e34f139cdacae"
+    },
+    {
+      "path": "retained-author/browser-final/reader-320-corrected.png",
+      "sha256": "70be18f510dc5e5bf6e7cdb4166d9e784100ef724179053ae107e68e5ccd70af"
+    },
+    {
+      "path": "retained-author/browser-final/reader-390-corrected.png",
+      "sha256": "c0471cc79895267ecd05bd71fbb0423bf9486d8ed5b35d44e710960bf1b8c62d"
+    },
+    {
+      "path": "retained-author/browser-final/reader-desktop-reviewed.png",
+      "sha256": "49c821be6da3404d7095053174b88dfe7764f068834c1c8c35060f359d95bbdb"
+    }
+  ]
+}

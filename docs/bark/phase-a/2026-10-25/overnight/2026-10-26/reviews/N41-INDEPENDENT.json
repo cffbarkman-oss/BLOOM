@@ -1,0 +1,10 @@
+{
+  "root": "/tmp/bark-n41-review",
+  "exactN18Comparisons": 4,
+  "changedLeafRejections": 844,
+  "httpNegatives": 7,
+  "heldApplyHashCannotOverwriteNewerEditor": true,
+  "unparseable503PreservesEditor": true,
+  "draftBytesUnchanged": true,
+  "production": false
+}
