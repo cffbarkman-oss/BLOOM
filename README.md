@@ -292,7 +292,8 @@ If you deploy any of this:
 - Public RPC endpoints are not infrastructure. Run your own or pay for one.
 - Nothing here is financial advice, and no output is a recommendation.
 
-MIT licensed. Built to be absorbed into Bark and then abandoned.
+All rights reserved. See LICENSE. Third-party components keep their own licences
+([licence inventory](docs/licences.md)). Built to be absorbed into Bark and then abandoned.
 
 ---
 

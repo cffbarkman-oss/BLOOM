@@ -1,7 +1,8 @@
 {
   "name": "@bark/telemetry",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Order timing, redacted structured logs, and bounded in-process operational metrics.",
   "type": "module",
   "main": "./dist/src/index.js",

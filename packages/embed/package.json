@@ -1,7 +1,8 @@
 {
   "name": "@bark/embed",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Signed, allowlisted embed parameters for a Bark chart widget.",
   "type": "module",
   "main": "./dist/src/index.js",

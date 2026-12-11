@@ -1,7 +1,8 @@
 {
   "name": "@bark/evidence",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Typed provenance, coverage and model limitations for market research observations.",
   "type": "module",
   "main": "./dist/src/index.js",

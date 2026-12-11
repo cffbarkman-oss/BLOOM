@@ -1,7 +1,8 @@
 {
   "name": "@bark/pnl",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "FIFO cost basis: realized and unrealized PnL from fills, in integer quote units.",
   "type": "module",
   "main": "./dist/src/index.js",

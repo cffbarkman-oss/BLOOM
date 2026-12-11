@@ -528,3 +528,125 @@ test("combined tree: a registered archive passes on its register entry", t => {
   register(f, [{ ...retained(path, "GPL-3.0-only"), reason: "" }, retained("research/renamed.bin", "GPL-3.0-only")]);
   assert.throws(() => licences.checkLicences(f.root), /reason required/);
 });
+
+// ---------------------------------------------------------------------------
+// Own manifests (owner pick Q26 A, 10 Dec 2026): Bark's own manifests say
+// UNLICENSED and are private. The gate accepts that only for an own manifest
+// (root, a root npm workspace or a listed own nested root) that is private.
+const OWN_PATHS = ["", "packages/frontier-synthetic", "apps/synthetic"];
+const ownLabel = (path) => path || "root";
+const ownRegex = (text) => new RegExp(text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"));
+
+// npm v3 lockfiles carry the licence but not the private flag. ABSENT drops
+// the field (a default parameter would replace an explicit undefined).
+const ABSENT = Symbol("absent");
+function ownUnlicensed(f, { privateValue = true, paths = OWN_PATHS, licence = "UNLICENSED" } = {}) {
+  for (const path of paths) {
+    const manifest = { ...f.lock.packages[path], license: licence };
+    const entry = { ...f.lock.packages[path], license: licence };
+    if (licence === ABSENT) {
+      delete manifest.license;
+      delete entry.license;
+    }
+    if (privateValue === ABSENT) delete manifest.private;
+    else manifest.private = privateValue;
+    f.write((path ? path + "/" : "") + "package.json", manifest);
+    f.lock.packages[path] = entry;
+  }
+  f.writeLock();
+}
+
+test("own manifests: a private own manifest may say UNLICENSED", t => {
+  assert.equal(licences.OWN_LICENCE, "UNLICENSED");
+  assert.deepEqual([...licences.OWN_NESTED_ROOTS], ["docs/oracles/staged"]);
+  const f = fixture(t);
+  ownUnlicensed(f);
+  assert.deepEqual(licences.collectLicenceFindings(f.root), []);
+  const result = licences.checkLicences(f.root);
+  assert.deepEqual(result.rows.map(row => [row.path, row.licence]), [
+    ["package.json", "UNLICENSED"],
+    ["packages/frontier-synthetic", "UNLICENSED"],
+    ["apps/synthetic", "UNLICENSED"],
+    ["node_modules/synthetic-view", "MIT"],
+    ["node_modules/synthetic-engine", "MIT"],
+    ["node_modules/synthetic-engine/node_modules/synthetic-helper", "MIT"],
+  ]);
+  const rendered = licences.renderLicences(result);
+  assert.match(rendered, /own code is all rights reserved/);
+  assert.match(rendered, /`package\.json` \| synthetic-root \| 1\.0\.0 \| UNLICENSED \| `root` \|/);
+});
+
+test("own manifests: an own manifest that is not private cannot say UNLICENSED", t => {
+  for (const privateValue of [ABSENT, false, "true"]) {
+    for (const path of OWN_PATHS) {
+      const f = fixture(t);
+      ownUnlicensed(f, { privateValue, paths: [path] });
+      assert.throws(() => licences.checkLicences(f.root), ownRegex(ownLabel(path) + ": missing or disallowed licence"), String(privateValue) + " " + path);
+      const findings = licences.collectLicenceFindings(f.root);
+      assert.deepEqual(findings.map(row => row.path), [path || "package.json"]);
+      assert.match(findings[0].issues.join(" "), /manifest licence: UNLICENSED \(not allow-listed\).*lockfile licence: UNLICENSED/);
+    }
+  }
+});
+
+test("own manifests: an outside package saying UNLICENSED still fails", t => {
+  for (const path of ["node_modules/synthetic-engine", "node_modules/synthetic-engine/node_modules/synthetic-helper", "node_modules/synthetic-view"]) {
+    const f = fixture(t);
+    ownUnlicensed(f);
+    const name = path.split("/").at(-1);
+    // Even an outside package that marks itself private is not an own manifest.
+    f.write(path + "/package.json", { synthetic: true, name, version: "1.0.0", private: true, license: "UNLICENSED" });
+    f.lock.packages[path].license = "UNLICENSED";
+    f.writeLock();
+    assert.throws(() => licences.checkLicences(f.root), ownRegex(path + ": missing or disallowed licence"));
+    const findings = licences.collectLicenceFindings(f.root);
+    assert.deepEqual(findings.map(row => row.path), [path]);
+    assert.match(findings[0].issues.join(" "), /lockfile licence: UNLICENSED.*installed licence: UNLICENSED/);
+  }
+  // A nested npm root that is not listed as own, and an own nested root's
+  // locked dependency, are outside packages too.
+  const f = fixture(t);
+  nestedRoot(f, "phase-x", { licence: "UNLICENSED" });
+  assert.throws(() => licences.checkLicences(f.root), /phase-x\/package\.json manifest licence: UNLICENSED/);
+  const g = fixture(t);
+  nestedRoot(g, "docs/oracles/staged", { licence: "UNLICENSED", depLicence: "UNLICENSED" });
+  assert.throws(() => licences.checkLicences(g.root), (error) => /docs\/oracles\/staged\/node_modules\/synthetic-tool lockfile licence: UNLICENSED/.test(error.message)
+    && !/docs\/oracles\/staged\/package\.json manifest licence/.test(error.message));
+});
+
+test("own manifests: a missing licence field still fails, private or not", t => {
+  for (const path of OWN_PATHS) {
+    const f = fixture(t);
+    ownUnlicensed(f, { paths: [path], licence: ABSENT });
+    assert.throws(() => licences.checkLicences(f.root), ownRegex(ownLabel(path) + ": missing or disallowed licence"));
+    const findings = licences.collectLicenceFindings(f.root);
+    assert.match(findings[0].issues.join(" "), /manifest licence: missing/);
+  }
+  const f = fixture(t);
+  ownUnlicensed(f);
+  delete f.lock.packages["node_modules/synthetic-view"].license;
+  f.write("node_modules/synthetic-view/package.json", { synthetic: true, name: "synthetic-view", version: "1.0.0", private: true });
+  f.writeLock();
+  assert.throws(() => licences.checkLicences(f.root), /node_modules\/synthetic-view: missing or disallowed licence/);
+});
+
+test("own manifests: only a listed own nested root may say UNLICENSED, and only when private", t => {
+  const stub = { name: "@synthetic/oracles", version: "0.1.0", private: true, license: "UNLICENSED", type: "module", exports: {} };
+  const f = fixture(t);
+  ownUnlicensed(f);
+  f.write("docs/oracles/staged/package.json", stub);
+  const result = licences.checkLicences(f.root);
+  assert.deepEqual(result.nested.map(row => [row.path, row.licence]), [["docs/oracles/staged/package.json", "UNLICENSED"]]);
+  assert.deepEqual(licences.combinedDependencies(f.root).nested.map(row => [row.dir, row.lockless]), [["docs/oracles/staged", true]]);
+  for (const [dir, manifest] of [
+    ["docs/oracles/staged", { ...stub, private: undefined }],
+    ["docs/oracles/staged", { ...stub, private: false }],
+    ["docs/oracles/staged", { ...stub, license: "unlicensed" }],
+    ["docs/oracles", stub],
+    ["docs/oracles/staged/copy", stub],
+  ]) {
+    const g = fixture(t);
+    g.write(dir + "/package.json", manifest);
+    assert.throws(() => licences.checkLicences(g.root), ownRegex(dir + "/package.json manifest licence: "), dir + " " + JSON.stringify(manifest));
+  }
+});
