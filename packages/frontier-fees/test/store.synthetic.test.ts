@@ -130,7 +130,9 @@ test("Table D committed-only rebuild, failed gas, no-effects, partial, recovery 
       ["not synthetic", { ...success, synthetic: false }, /unqualified terminal/],
       ["not a terminal", { ...success, type: "reserve" }, /unqualified terminal/],
       ["no-effect with effect", receipt("no-effect", 1000n, 40n), /invalid no-effect/],
-      ["failure with principal", receipt("failed", 1000n, 40n), /contradicts reviewed gas/],
+      // The reviewed message fee is 10 G, so each failed receipt below is wrong in exactly one field.
+      ["failure with principal", receipt("failed", 1000n, 10n), /contradicts reviewed gas/],
+      ["failure with other gas", receipt("failed", 0n, 11n), /contradicts reviewed gas/],
     ];
     for (const [name, refused, reason] of refusals) {
       assert.throws(() => db.reconcile(refused as typeof success), reason, label + ": " + name);
