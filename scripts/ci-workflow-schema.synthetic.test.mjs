@@ -29,18 +29,25 @@ function inJob(source, job, from, to) {
 }
 
 // ci-05 conditions, as written in the workflow and pinned by the schema.
-const TRUNK = "frontier/round3b-2026-12";
+// Since the bark-recon import (#102) main is the single trunk; the old trunk
+// branch name is no longer special (T3 t226/t229, 11 Dec 2026).
+const OLD_TRUNK = "frontier/round3b-2026-12";
+const READY = "ready-to-merge";
+const JOB_RUNS = "${{ github.event.action != 'labeled' || (github.event.label.name == '" + READY + "' && github.event.pull_request.draft == true) }}";
 const PR_WORK = "env.BARK_CI_TRUNK == '1' || matrix.node == 22";
 const TRUNK_ONLY = "env.BARK_CI_TRUNK == '1'";
 const UPLOAD = "always() && (" + PR_WORK + ")";
 
 /** A model of GitHub's expression rules for the forms ci.yml uses: single-quoted
- * strings, integers, dotted context paths, always(), parentheses, ==, !=, && and
- * ||. && and || return an operand; string comparison ignores case; other mixed
- * types compare as numbers; a missing property is null. Anything else throws.
- * It is this test's model of the documented rules, not GitHub's evaluator. */
+ * strings, integers, true, false, null, dotted context paths with `.*.`
+ * object filters, always(),
+ * contains(), format(), parentheses, ==, !=, && and ||. && and || return an
+ * operand; string comparison ignores case; other mixed types compare as
+ * numbers; a missing property is null; a filter over a missing value is an
+ * empty array. Anything else throws. It is this test's model of the documented
+ * rules, not GitHub's evaluator. */
 function evaluate(text, contexts) {
-  const token = /\s*('(?:[^']|'')*'|\d+|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*(?:\(\))?|==|!=|&&|\|\||[()])/y;
+  const token = /\s*('(?:[^']|'')*'|\d+|[A-Za-z_]\w*(?:\.(?:[A-Za-z_]\w*|\*))*|==|!=|&&|\|\||[(),])/y;
   const tokens = [];
   for (let at = 0; text.slice(at).trim() !== "";) {
     token.lastIndex = at;
@@ -58,14 +65,48 @@ function evaluate(text, contexts) {
   const truthy = value => value !== false && value !== 0 && value !== "" && value !== null && !Number.isNaN(value);
   const number = value => value === null ? 0 : typeof value === "boolean" ? Number(value) : typeof value === "string" ? (value.trim() === "" ? 0 : Number(value)) : value;
   const equal = (a, b) => typeof a === "string" && typeof b === "string" ? a.toLowerCase() === b.toLowerCase() : number(a) === number(b);
+  const resolve = (value, keys) => {
+    if (keys.length === 0) return value;
+    const [key, ...rest] = keys;
+    if (key === "*") {
+      const items = value === null || typeof value !== "object" ? [] : Array.isArray(value) ? value : Object.values(value);
+      return items.map(item => resolve(item, rest)).filter(item => item !== null);
+    }
+    return resolve(value !== null && typeof value === "object" && !Array.isArray(value) && Object.hasOwn(value, key) ? value[key] : null, rest);
+  };
+  const call = (name, args) => {
+    if (name === "always" && args.length === 0) return true;
+    if (name === "contains" && args.length === 2) {
+      const [within, item] = args;
+      if (Array.isArray(within)) return within.some(entry => equal(entry, item));
+      if (typeof within === "string" && typeof item === "string") return within.toLowerCase().includes(item.toLowerCase());
+    }
+    if (name === "format" && args.length >= 1 && typeof args[0] === "string" && !/\{\{|\}\}/.test(args[0])) {
+      return args[0].replace(/\{(\d+)\}/g, (_, index) => {
+        if (Number(index) >= args.length - 1) throw new Error("malformed expression: " + text);
+        const value = args[Number(index) + 1];
+        return value === null ? "" : String(value);
+      });
+    }
+    throw new Error("unsupported expression: " + text);
+  };
   function primary() {
     const next = take();
     if (next === "(") { const value = or(); take(")"); return value; }
     if (next.startsWith("'")) return next.slice(1, -1).replaceAll("''", "'");
     if (/^\d+$/.test(next)) return Number(next);
-    if (next === "always()") return true;
-    if (next.endsWith("()") || ["==", "!=", "&&", "||", ")"].includes(next)) throw new Error("unsupported expression: " + text);
-    return next.split(".").reduce((value, key) => value !== null && typeof value === "object" && Object.hasOwn(value, key) ? value[key] : null, contexts);
+    if (next === "true" || next === "false") return next === "true";
+    if (next === "null") return null;
+    if (["==", "!=", "&&", "||", ")", ","].includes(next)) throw new Error("unsupported expression: " + text);
+    if (tokens[pos] === "(") {
+      if (next.includes(".")) throw new Error("unsupported expression: " + text);
+      take("(");
+      const args = [];
+      if (tokens[pos] === ")") take(")");
+      else for (;;) { args.push(or()); if (take() === ")") break; if (tokens[pos - 1] !== ",") throw new Error("malformed expression: " + text); }
+      return call(next, args);
+    }
+    return resolve(contexts, next.split("."));
   }
   function comparison() {
     const left = primary();
@@ -97,22 +138,53 @@ function interpolate(text, contexts) {
 
 const BASE_SHA = "b".repeat(40);
 const BEFORE_SHA = "c".repeat(40);
-// One event per row: the trunk-run kinds and pull requests that are not trunk runs.
+const RUN_ID = "48500000001";
+const QUEUE_HEAD = "queue/ci-bloom-main-trunk-mode-2026-12-11";
+/** A `pull_request` event: `action`, the pull request's draft state and labels
+ * after the event, and for `labeled` the label just added. */
+function pullRequest(action, number, { draft, labels = [], label, head = QUEUE_HEAD }) {
+  return {
+    event_name: "pull_request", head_ref: head, ref: "refs/pull/" + number + "/merge", run_id: RUN_ID,
+    event: {
+      action, ...(label ? { label: { name: label } } : {}),
+      pull_request: { number, draft, labels: labels.map(name => ({ name, color: "ededed" })), base: { sha: BASE_SHA } },
+    },
+  };
+}
+// One event per row. `full`: all eight legs work (trunk mode); `light`: only
+// build (22) and gates (22) work; `label-only`: every job skips, in a group of its own.
 const RUNS = [
-  { kind: "trunk", label: "push to main", github: { event_name: "push", head_ref: "", event: { before: BEFORE_SHA } }, base: BEFORE_SHA },
-  { kind: "trunk", label: "manual dispatch", github: { event_name: "workflow_dispatch", head_ref: "", event: { inputs: null } }, base: "origin/main" },
-  { kind: "trunk", label: "pull request #10, head " + TRUNK, github: { event_name: "pull_request", head_ref: TRUNK, event: { pull_request: { number: 10, base: { sha: BASE_SHA } } } }, base: BASE_SHA },
-  { kind: "pr", label: "queue pull request into the trunk", github: { event_name: "pull_request", head_ref: "queue/ci-05-pr-node22-perf-trunk-2026-12-09", event: { pull_request: { number: 77, base: { sha: BASE_SHA } } } }, base: BASE_SHA },
-  { kind: "pr", label: "pull request from a branch that only starts like the trunk", github: { event_name: "pull_request", head_ref: TRUNK + "-fix", event: { pull_request: { number: 78, base: { sha: BASE_SHA } } } }, base: BASE_SHA },
-  { kind: "pr", label: "pull request from main", github: { event_name: "pull_request", head_ref: "main", event: { pull_request: { number: 79, base: { sha: BASE_SHA } } } }, base: BASE_SHA },
+  { kind: "full", label: "push to main", github: { event_name: "push", head_ref: "", ref: "refs/heads/main", run_id: RUN_ID, event: { before: BEFORE_SHA } }, base: BEFORE_SHA, group: "ci-refs/heads/main" },
+  { kind: "full", label: "manual dispatch", github: { event_name: "workflow_dispatch", head_ref: "", ref: "refs/heads/main", run_id: RUN_ID, event: { inputs: null } }, base: "origin/main", group: "ci-refs/heads/main" },
+  { kind: "full", label: "pull request opened out of draft", github: pullRequest("opened", 101, { draft: false }), base: BASE_SHA, group: "ci-101" },
+  { kind: "full", label: "push to a pull request out of draft", github: pullRequest("synchronize", 102, { draft: false, labels: ["in-progress"] }), base: BASE_SHA, group: "ci-102" },
+  { kind: "full", label: "pull request reopened out of draft", github: pullRequest("reopened", 103, { draft: false }), base: BASE_SHA, group: "ci-103" },
+  { kind: "full", label: "draft marked ready for review", github: pullRequest("ready_for_review", 104, { draft: false, labels: ["in-progress"] }), base: BASE_SHA, group: "ci-104" },
+  { kind: "full", label: "ready-to-merge added to a draft", github: pullRequest("labeled", 105, { draft: true, labels: ["in-progress", READY], label: READY }), base: BASE_SHA, group: "ci-105" },
+  { kind: "full", label: "push to a draft labelled ready-to-merge", github: pullRequest("synchronize", 106, { draft: true, labels: [READY] }), base: BASE_SHA, group: "ci-106" },
+  { kind: "full", label: "draft opened with ready-to-merge", github: pullRequest("opened", 107, { draft: true, labels: [READY] }), base: BASE_SHA, group: "ci-107" },
+  { kind: "full", label: "pull request out of draft from the old trunk branch", github: pullRequest("synchronize", 108, { draft: false, head: OLD_TRUNK }), base: BASE_SHA, group: "ci-108" },
+  { kind: "light", label: "draft opened", github: pullRequest("opened", 111, { draft: true }), base: BASE_SHA, group: "ci-111" },
+  { kind: "light", label: "push to a draft with other labels", github: pullRequest("synchronize", 112, { draft: true, labels: ["in-progress", "needs-attention"] }), base: BASE_SHA, group: "ci-112" },
+  { kind: "light", label: "draft reopened", github: pullRequest("reopened", 113, { draft: true }), base: BASE_SHA, group: "ci-113" },
+  { kind: "light", label: "draft from the old trunk branch", github: pullRequest("synchronize", 114, { draft: true, head: OLD_TRUNK }), base: BASE_SHA, group: "ci-114" },
+  { kind: "light", label: "draft with a label that only starts like ready-to-merge", github: pullRequest("synchronize", 115, { draft: true, labels: [READY + "-later"] }), base: BASE_SHA, group: "ci-115" },
+  { kind: "label-only", label: "in-progress added to a draft", github: pullRequest("labeled", 121, { draft: true, labels: ["in-progress"], label: "in-progress" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
+  { kind: "label-only", label: "needs-attention added out of draft", github: pullRequest("labeled", 122, { draft: false, labels: ["needs-attention"], label: "needs-attention" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
+  { kind: "label-only", label: "ready-to-merge added out of draft (already a full run)", github: pullRequest("labeled", 123, { draft: false, labels: [READY], label: READY }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
+  { kind: "label-only", label: "on-hold added to a draft that has ready-to-merge", github: pullRequest("labeled", 124, { draft: true, labels: [READY, "on-hold"], label: "on-hold" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
 ];
 
-/** Which of the eight checks do work for one event, and what the work legs see. */
+/** Which jobs start and which of the eight checks do work for one event, and what the work legs see. */
 function layout(workflow, github) {
   // The workflow's env context (not the process environment), as GitHub builds it for each job.
   const workflowEnv = { BARK_CI_TRUNK: interpolate(workflow.env.BARK_CI_TRUNK, { github }) };
+  const group = interpolate(workflow.concurrency.group, { github });
   const legs = {};
+  const skippedJobs = [];
   for (const [name, job] of Object.entries(workflow.jobs)) {
+    // A job-level `if:` sees `github` but not `matrix`; a false one skips the whole job.
+    if (!evaluate(/^\$\{\{ (.+) \}\}$/.exec(job.if)[1], { github }).truthy) { skippedJobs.push(name); continue; }
     for (const node of job.strategy.matrix.node) {
       const contexts = { github, env: workflowEnv, matrix: { node } };
       const runs = job.steps.map(step => evaluate(step.if, contexts).truthy);
@@ -125,7 +197,7 @@ function layout(workflow, github) {
       };
     }
   }
-  return { flag: workflowEnv.BARK_CI_TRUNK, legs };
+  return { flag: workflowEnv.BARK_CI_TRUNK, group, skippedJobs, legs };
 }
 
 test("automatic CI has four independent jobs and both Node versions", () => {
@@ -133,8 +205,9 @@ test("automatic CI has four independent jobs and both Node versions", () => {
   assert.deepEqual(Object.keys(jobs).sort(), ["build", "gates", "system", "unit"]);
   for (const job of Object.values(jobs)) {
     assert.equal(job.needs, undefined);
-    // No job-level condition: every leg starts, so all eight check names are reported (ci-05).
-    assert.equal(job.if, undefined);
+    // The only job-level condition skips label-only runs; every other run starts
+    // every leg, so all eight check names are reported (ci-05).
+    assert.equal(job.if, JOB_RUNS);
     assert.deepEqual(job.strategy.matrix.node, [22, 24]);
     assert.equal(job.steps.find(step => step.uses === "actions/setup-node@v4").with.cache, "npm");
   }
@@ -229,14 +302,15 @@ test("every job is pinned to the exact netcup self-hosted runner labels", async 
 });
 
 test("automatic CI cancels only an older run of the same PR", async t => {
-  const block = "concurrency:\n  group: ci-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n";
-  const group = "  group: ci-${{ github.event.pull_request.number || github.ref }}\n";
+  const groupValue = "${{ (github.event.action == 'labeled' && (github.event.label.name != '" + READY + "' || github.event.pull_request.draft == false)) && format('ci-label-{0}', github.run_id) || format('ci-{0}', github.event.pull_request.number || github.ref) }}";
+  const group = "  group: " + groupValue + "\n";
   const cancel = "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n";
+  const block = "concurrency:\n" + group + cancel;
   await t.test("the exact block passes", () => {
     const source = automatic();
     assert.equal(source.split(block).length - 1, 1);
     assert.deepEqual(validateWorkflowSchema("automatic", source).concurrency, {
-      group: "ci-${{ github.event.pull_request.number || github.ref }}",
+      group: groupValue,
       "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
     });
   });
@@ -258,6 +332,9 @@ test("automatic CI cancels only an older run of the same PR", async t => {
   await t.test("a different group fails", () => {
     const source = automatic();
     for (const replacement of [
+      "  group: ci-${{ github.event.pull_request.number || github.ref }}\n",
+      "  group: " + groupValue.replace("format('ci-label-{0}', github.run_id)", "format('ci-{0}', github.event.pull_request.number)") + "\n",
+      "  group: " + groupValue.replace("'labeled'", "'unlabeled'") + "\n",
       "  group: ci-${{ github.ref }}\n",
       "  group: ci\n",
       "  group: ${{ github.event.pull_request.number || github.ref }}\n",
@@ -266,7 +343,7 @@ test("automatic CI cancels only an older run of the same PR", async t => {
       "  group: ci-${{ github.event.pull_request.number || github.sha }}\n",
       "",
     ]) reject("automatic", source, group, replacement);
-    reject("automatic", source, block, "concurrency: ci-${{ github.event.pull_request.number || github.ref }}\n");
+    reject("automatic", source, block, "concurrency: " + groupValue + "\n");
     reject("automatic", source, block, block + "  extra: true\n");
   });
   await t.test("the block cannot move into a job or onto the manual workflow", () => {
@@ -343,29 +420,47 @@ test("ci-05 expression model: operand-returning && and ||, case-insensitive stri
   assert.equal(evaluate("env.X == '1' || matrix.node == 22", { ...contexts, env: { X: "0" } }).truthy, false);
   assert.equal(evaluate("always() && (env.X == '1' || matrix.node == 22)", contexts).truthy, true);
   assert.equal(evaluate("github.event.pull_request.base.sha || github.event.before || 'origin/main'", contexts).value, "origin/main");
-  for (const text of ["success()", "!cancelled()", "env.X === '1'", "env.X == '1' ||", "contains(github.ref, 'x')", "(env.X == '1'"]) {
+  const labelled = { github: { event: { pull_request: { draft: false, labels: [{ name: "In-Progress" }, { name: READY }] } } } };
+  assert.deepEqual(evaluate("github.event.pull_request.labels.*.name", labelled).value, ["In-Progress", READY]);
+  assert.equal(evaluate("contains(github.event.pull_request.labels.*.name, 'in-progress')", labelled).value, true);
+  assert.equal(evaluate("contains(github.event.pull_request.labels.*.name, 'ready')", labelled).value, false);
+  assert.equal(evaluate("contains(github.event.pull_request.labels.*.name, 'x')", contexts).value, false);
+  assert.equal(evaluate("github.event.pull_request.draft == false", labelled).value, true);
+  assert.equal(evaluate("github.event.pull_request.draft == true", labelled).value, false);
+  assert.equal(evaluate("github.event.x == true", contexts).value, false);
+  assert.equal(evaluate("format('ci-{0}-{1}', 7, github.event.x)", contexts).value, "ci-7-");
+  for (const text of ["success()", "!cancelled()", "env.X === '1'", "env.X == '1' ||", "contains(github.ref)", "fromJSON('1')", "format('{1}', 1)", "format('{{0}}', 1)", "github.ref()", "(env.X == '1'"]) {
     assert.throws(() => evaluate(text, contexts), /unsupported|malformed/, text);
   }
 });
 
-test("ci-05: trunk runs work in all eight checks; other pull requests only in build (22) and gates (22) (owner Q3, 9 Dec 2026; CPU plan B, 10 Dec 2026)", () => {
+test("ci-05 with t229: full runs work in all eight checks, drafts without ready-to-merge only in build (22) and gates (22), label-only runs skip every job (owner Q3, 9 Dec 2026; CPU plan B, 10 Dec 2026; T3 t226/t229, 11 Dec 2026)", () => {
   const workflow = validateWorkflowSchema("automatic", automatic());
   const names = ["build (22)", "build (24)", "unit (22)", "unit (24)", "system (22)", "system (24)", "gates (22)", "gates (24)"];
   for (const run of RUNS) {
-    const { flag, legs } = layout(workflow, run.github);
+    const { flag, group, skippedJobs, legs } = layout(workflow, run.github);
+    assert.equal(group, run.group, run.label);
+    if (run.kind === "label-only") {
+      // No leg starts, so none of the eight check names is reported by this run.
+      assert.deepEqual(skippedJobs, ["build", "unit", "system", "gates"], run.label);
+      assert.deepEqual(legs, {}, run.label);
+      assert.notEqual(group, "ci-" + run.github.event.pull_request.number, run.label);
+      continue;
+    }
+    assert.deepEqual(skippedJobs, [], run.label);
     assert.deepEqual(Object.keys(legs).sort(), [...names].sort(), run.label);
-    assert.equal(flag, run.kind === "trunk" ? "1" : "0", run.label);
-    assert.deepEqual(names.filter(name => legs[name].work), run.kind === "trunk" ? names : ["build (22)", "gates (22)"], run.label);
+    assert.equal(flag, run.kind === "full" ? "1" : "0", run.label);
+    assert.deepEqual(names.filter(name => legs[name].work), run.kind === "full" ? names : ["build (22)", "gates (22)"], run.label);
   }
 });
 
 test("ci-05: perf is measured on trunk runs only; the commit-scope base follows the event", () => {
   const workflow = validateWorkflowSchema("automatic", automatic());
-  for (const run of RUNS) {
+  for (const run of RUNS.filter(run => run.kind !== "label-only")) {
     const { legs } = layout(workflow, run.github);
-    for (const leg of run.kind === "trunk" ? ["gates (22)", "gates (24)"] : ["gates (22)"]) {
+    for (const leg of run.kind === "full" ? ["gates (22)", "gates (24)"] : ["gates (22)"]) {
       assert.deepEqual(legs[leg], {
-        work: true, BARK_PERF_RUN: run.kind === "trunk" ? "1" : "0", BARK_COMMIT_SCOPE_BASE: run.base,
+        work: true, BARK_PERF_RUN: run.kind === "full" ? "1" : "0", BARK_COMMIT_SCOPE_BASE: run.base,
         BARK_SECRET_SCAN_EVENT: run.github.event_name, BARK_SECRET_SCAN_BEFORE: run.github.event_name === "push" ? BEFORE_SHA : "",
       }, run.label + ", " + leg);
     }
@@ -381,7 +476,10 @@ test("ci-05: a workflow that drops a gate, drops Node 22 from pull requests or m
     rejectChanged("automatic", source, source.replace(check, ""), "aggregate removed");
     rejectChanged("automatic", source, source.replace(check, check.replace("- run: npm run check", "- run: npm run check -- --from map")), "aggregate starts late");
     rejectChanged("automatic", source, source.replace(check, check.replace("        if: ", "        continue-on-error: true\n        if: ")), "aggregate may fail");
-    rejectChanged("automatic", source, source.replace("  gates:\n", "  gates:\n    if: github.event_name != 'pull_request'\n"), "job-level skip");
+    rejectChanged("automatic", source, inJob(source, "gates", "    if: " + JOB_RUNS + "\n", "    if: github.event_name != 'pull_request'\n"), "job-level skip");
+    rejectChanged("automatic", source, inJob(source, "gates", "    if: " + JOB_RUNS + "\n", ""), "job-level condition removed");
+    rejectChanged("automatic", source, inJob(source, "unit", "draft == true) }}", "draft == false) }}"), "ready-to-merge on a draft skipped");
+    rejectChanged("automatic", source, inJob(source, "system", "github.event.action != 'labeled' || ", ""), "only ready-to-merge runs");
     rejectChanged("automatic", source, source.slice(0, source.indexOf("\n  gates:\n") + 1), "gates job removed");
   });
   await t.test("Node 22 dropped from pull requests", () => {
@@ -390,9 +488,10 @@ test("ci-05: a workflow that drops a gate, drops Node 22 from pull requests or m
       rejectChanged("automatic", source, inJob(source, job, "if: " + PR_WORK, "if: " + TRUNK_ONLY), job + " on trunk runs only");
     }
     rejectChanged("automatic", source, source.replace("github.event_name != 'pull_request'", "github.event_name == 'pull_request'"), "run kind inverted");
+    rejectChanged("automatic", source, source.replace("draft == false || contains", "draft == true || contains"), "drafts get full runs, ready ones light");
     rejectChanged("automatic", source, source.replace("node: [22, 24]", "node: [24]"), "matrix without 22");
   });
-  await t.test("Node 24 or a direct suite dropped from trunk runs", () => {
+  await t.test("Node 24 or a direct suite dropped from full runs", () => {
     for (const job of ["unit", "system"]) {
       rejectChanged("automatic", source, inJob(source, job, "if: " + TRUNK_ONLY, "if: " + TRUNK_ONLY + " && matrix.node == 22"), job + " (24) dropped from trunk runs");
     }
@@ -407,7 +506,9 @@ test("ci-05: a workflow that drops a gate, drops Node 22 from pull requests or m
     }
     rejectChanged("automatic", source, source.replace("BARK_PERF_RUN:", "BARK_PERF_ENFORCE:"), "perf enforced");
     rejectChanged("automatic", source, source.replace("&& '1' || '0' }}", "&& '0' || '1' }}"), "flag values swapped");
-    rejectChanged("automatic", source, source.replace("github.head_ref == '" + TRUNK + "'", "github.head_ref == 'main'"), "trunk pull request not a trunk run");
+    rejectChanged("automatic", source, source.replace("contains(github.event.pull_request.labels.*.name, '" + READY + "')", "contains(github.event.pull_request.labels.*.name, 'ready')"), "ready-to-merge label ignored");
+    rejectChanged("automatic", source, source.replace(" || github.event.pull_request.draft == false || ", " || "), "out of draft not a full run");
+    rejectChanged("automatic", source, source.replace("github.event_name != 'pull_request' || github.event.pull_request.draft", "github.head_ref == '" + OLD_TRUNK + "' || github.event.pull_request.draft"), "old trunk head instead of push and dispatch");
     rejectChanged("automatic", source, source.replace(/^ {2}BARK_CI_TRUNK: .*$/m, '  BARK_CI_TRUNK: "1"'), "every run a trunk run");
     rejectChanged("automatic", source, source.replace(/^ {2}BARK_CI_TRUNK: .*$/m, '  BARK_CI_TRUNK: "0"'), "no run a trunk run");
   });
@@ -417,7 +518,16 @@ test("ci-05: manual dispatch without inputs, no schedule, and a dispatch base fo
   const source = automatic();
   const { on } = validateWorkflowSchema("automatic", source);
   assert.deepEqual(Object.keys(on).sort(), ["pull_request", "push", "workflow_dispatch"]);
-  // Scheduled runs use the default branch (main, the old trunk), so they would test the wrong code.
+  assert.deepEqual(on.push, { branches: ["main"] });
+  assert.deepEqual(on.pull_request, { types: ["opened", "synchronize", "reopened", "ready_for_review", "labeled"] });
+  // Without ready_for_review or labeled, leaving draft or adding ready-to-merge would start no full run.
+  for (const type of ["ready_for_review", "labeled", "synchronize"]) {
+    reject("automatic", source, "types: [opened, synchronize, reopened, ready_for_review, labeled]", "types: [" + ["opened", "synchronize", "reopened", "ready_for_review", "labeled"].filter(entry => entry !== type).join(", ") + "]");
+  }
+  // unlabeled would start runs that change nothing; edited would rerun on every title change.
+  reject("automatic", source, "ready_for_review, labeled]", "ready_for_review, labeled, unlabeled]");
+  reject("automatic", source, "    types: [opened, synchronize, reopened, ready_for_review, labeled]\n", "");
+  // Scheduled runs are not needed: a nightly full run is a manual dispatch of main.
   reject("automatic", source, "  workflow_dispatch:\n", "  workflow_dispatch:\n  schedule:\n    - cron: 30 2 * * *\n");
   reject("automatic", source, "  workflow_dispatch:\n", "");
   reject("automatic", source, "  workflow_dispatch:\n", "  workflow_dispatch:\n    inputs:\n      perf:\n        type: boolean\n");

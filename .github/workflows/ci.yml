@@ -4,27 +4,36 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A `labeled` event changes the run mode only when it adds `ready-to-merge` to a
+# draft pull request. Any other `labeled` run gets its own concurrency group, so
+# it never cancels or queues behind the pull request's real run, and every job
+# skips at the job level (its skipped check is named `build`, `unit`, `system`
+# or `gates`, never one of the eight `(22)`/`(24)` names).
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ (github.event.action == 'labeled' && (github.event.label.name != 'ready-to-merge' || github.event.pull_request.draft == false)) && format('ci-label-{0}', github.run_id) || format('ci-{0}', github.event.pull_request.number || github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Owner pick Q3 (9 Dec 2026) and CPU plan B (10 Dec 2026), see docs/ci.md.
-# A trunk run (a push, a manual dispatch, or the trunk's own pull request #10,
-# head frontier/round3b-2026-12) does all the work on Node 22 and 24, with the
-# perf measurement. On any other pull request only build (22) and gates (22)
-# do work, without the perf measurement; the other six checks skip every step
-# and report success. gates (22) still runs every gate, including the
-# workspace, system and offline e2e suites.
+# Owner pick Q3 (9 Dec 2026), CPU plan B (10 Dec 2026) and T3 t226/t229
+# (11 Dec 2026), see docs/ci.md. main is the single trunk. A full run (a push
+# to main, a manual dispatch, or a pull request that is out of draft or carries
+# the ready-to-merge label) does all the work on Node 22 and 24, with the perf
+# measurement. On a draft pull request without that label only build (22) and
+# gates (22) do work, without the perf measurement; the other six checks skip
+# every step and report success. gates (22) still runs every gate, including
+# the workspace, system and offline e2e suites. A merge needs 8/8 green from a
+# full run on the reviewed head.
 env:
-  BARK_CI_TRUNK: ${{ (github.event_name != 'pull_request' || github.head_ref == 'frontier/round3b-2026-12') && '1' || '0' }}
+  BARK_CI_TRUNK: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ready-to-merge')) && '1' || '0' }}
 
 jobs:
   build:
+    if: ${{ github.event.action != 'labeled' || (github.event.label.name == 'ready-to-merge' && github.event.pull_request.draft == true) }}
     runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 30
     strategy:
@@ -61,6 +70,7 @@ jobs:
         if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
 
   unit:
+    if: ${{ github.event.action != 'labeled' || (github.event.label.name == 'ready-to-merge' && github.event.pull_request.draft == true) }}
     runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 30
     strategy:
@@ -97,6 +107,7 @@ jobs:
         if: env.BARK_CI_TRUNK == '1'
 
   system:
+    if: ${{ github.event.action != 'labeled' || (github.event.label.name == 'ready-to-merge' && github.event.pull_request.draft == true) }}
     runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 30
     strategy:
@@ -135,6 +146,7 @@ jobs:
         if: env.BARK_CI_TRUNK == '1'
 
   gates:
+    if: ${{ github.event.action != 'labeled' || (github.event.label.name == 'ready-to-merge' && github.event.pull_request.draft == true) }}
     runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 60
     strategy:
@@ -168,7 +180,7 @@ jobs:
       - run: npm run build
         if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
       # The complete aggregate, with its own runs of the workspace, system and
-      # e2e suites: on a pull request that is not a trunk run, the only run.
+      # e2e suites: on a draft pull request without ready-to-merge, the only run.
       - run: npm run check
         if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
         env:

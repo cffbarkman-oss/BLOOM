@@ -98,33 +98,47 @@ export function parseWorkflowYaml(source) {
  */
 const runnerLabels = Object.freeze(["self-hosted", "linux", "x64", "netcup"]);
 
+/** ci-bloom-main-trunk-mode (T3 t229, 11 Dec 2026): `main` is the single trunk
+ * since the bark-recon import (#102). A `labeled` event matters only when it
+ * adds `ready-to-merge` to a draft pull request (the run mode changes); any
+ * other `labeled` run is a label-only run: it gets a group of its own and every
+ * job skips at the job level. */
+const trunkBranch = "main";
+const readyLabel = "ready-to-merge";
+const labelOnlyRun = "github.event.action == 'labeled' && (github.event.label.name != '" + readyLabel + "' || github.event.pull_request.draft == false)";
+const jobRuns = "${{ github.event.action != 'labeled' || (github.event.label.name == '" + readyLabel + "' && github.event.pull_request.draft == true) }}";
+
 /** ci-03 (9 Dec 2026): a newer commit on a PR cancels that PR's older automatic
  * run; a push to main (or, since ci-05, a manual dispatch) is never cancelled
- * in progress. Pin the exact group and
+ * in progress. A label-only run (above) is in a group of its own, so it never
+ * cancels, or waits behind, the pull request's real run. Pin the exact group and
  * the event-conditional cancel: any other group, an unconditional
  * `cancel-in-progress: true`, or a missing block fails the gate.
  */
 const supersededRunConcurrency = () => ({
-  group: "ci-${{ github.event.pull_request.number || github.ref }}",
+  group: "${{ (" + labelOnlyRun + ") && format('ci-label-{0}', github.run_id) || format('ci-{0}', github.event.pull_request.number || github.ref) }}",
   "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
 });
 
 export const historyPreflight = `test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'`;
 
-/** ci-05 (owner pick Q3, 9 Dec 2026 late; CPU plan B, 10 Dec 2026). A trunk
- * run is a push, a manual dispatch, or a pull request whose head branch is the
- * trunk (#10, the trunk's own CI); every other run is a PR run. A trunk run
- * does the work in all eight legs, with the advisory perf measurement. A PR run
- * does it only in `build (22)` and `gates (22)`, without the measurement; the
- * other six legs keep their check names and skip every step. A job-level `if:`
- * cannot read `matrix`, and a skipped matrix job may not report the expanded
- * check names, so each step carries the condition. Pin the run-kind flag, every
- * step condition and the perf value: a leg without its condition, a gate that
- * stops running on PRs, Node 22 dropped from PRs, a direct suite or Node 24
- * dropped from trunk runs, or perf measured on the wrong runs fails the gate.
+/** ci-05 (owner pick Q3, 9 Dec 2026 late; CPU plan B, 10 Dec 2026), narrowed by
+ * T3 t226/t229 (11 Dec 2026). A full (trunk-mode) run is a push to main, a
+ * manual dispatch, or a pull request that is out of draft or labelled
+ * `ready-to-merge`; a draft pull request without that label is a light run. A
+ * full run does the work in all eight legs, with the advisory perf
+ * measurement; a merge needs 8/8 green from one on the reviewed head. A light
+ * run does it only in `build (22)` and `gates (22)`, without the measurement;
+ * the other six legs keep their check names and skip every step. A job-level
+ * `if:` cannot read `matrix`, and a skipped matrix job may not report the
+ * expanded check names, so each step carries the condition; the job-level
+ * `if:` only skips label-only runs, whose skipped checks then cannot replace
+ * the eight real ones. Pin the run-kind flag, every step condition and the
+ * perf value: a leg without its condition, a gate that stops running on PRs,
+ * Node 22 dropped from PRs, a direct suite or Node 24 dropped from full runs,
+ * or perf measured on the wrong runs fails the gate.
  */
-const trunkBranch = "frontier/round3b-2026-12";
-const trunkRunFlag = "${{ (github.event_name != 'pull_request' || github.head_ref == '" + trunkBranch + "') && '1' || '0' }}";
+const trunkRunFlag = "${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, '" + readyLabel + "')) && '1' || '0' }}";
 const onTrunkRun = "env.BARK_CI_TRUNK == '1'";
 const onTrunkRunOrNode22 = onTrunkRun + " || matrix.node == 22";
 /** A manual dispatch has neither a PR base nor a push `before`. An empty value
@@ -163,6 +177,7 @@ function upload(name, path, when) {
  * so the `gates` job gets 60 minutes; the other automatic jobs keep 30. */
 function automaticJob(when, steps, timeout = 30) {
   return {
+    if: jobRuns,
     "runs-on": [...runnerLabels],
     "timeout-minutes": timeout,
     strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
@@ -175,7 +190,11 @@ function expectedAutomatic() {
   const trunkOnly = onTrunkRun;
   return {
     name: "CI",
-    on: { push: { branches: ["main"] }, pull_request: null, workflow_dispatch: null },
+    on: {
+      push: { branches: [trunkBranch] },
+      pull_request: { types: ["opened", "synchronize", "reopened", "ready_for_review", "labeled"] },
+      workflow_dispatch: null,
+    },
     permissions: { contents: "read" },
     concurrency: supersededRunConcurrency(),
     env: { BARK_CI_TRUNK: trunkRunFlag },
