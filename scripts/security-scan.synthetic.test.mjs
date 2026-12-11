@@ -898,3 +898,93 @@ test("combined-gate-scope.md carries the pin, every rule and every exact entry o
   assert.equal(new Set([...BLOOM_EXACT, ...HISTORY_EXACT]).size, BLOOM_EXACT.length + HISTORY_EXACT.length);
   assert.equal(new Set(RETAINED_FILES).size, RETAINED_FILES.length);
 });
+
+// BLOOM main moving past the pin (import-02c). A disposable repository with
+// three BLOOM commits in a line (the old pin, the BLOOM main that is merged, a
+// later BLOOM commit that is not) and a bark-recon commit; HEAD merges the
+// middle one. Loose objects only, as in pinRepository above.
+function movedPinRepository(t, generations) {
+  const root = mkdtempSync(join(tmpdir(), "bark-bloom-repin.synthetic."));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path, content) => {
+    const target = join(root, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  };
+  const object = (type, content) => {
+    const bytes = Buffer.concat([Buffer.from(`${type} ${content.length}\0`), content]);
+    const oid = createHash("sha1").update(bytes).digest("hex");
+    write(`.git/objects/${oid.slice(0, 2)}/${oid.slice(2)}`, deflateSync(bytes));
+    return oid;
+  };
+  const tree = (files) => {
+    const entries = [...files].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, bytes]) =>
+      Buffer.concat([Buffer.from(`100644 ${name}\0`), Buffer.from(object("blob", bytes), "hex")]));
+    const docs = object("tree", Buffer.concat(entries));
+    return object("tree", Buffer.concat([Buffer.from("40000 docs\0"), Buffer.from(docs, "hex")]));
+  };
+  const commit = (files, parents, message) => object("commit", Buffer.from([
+    `tree ${tree(files)}`, ...parents.map((parent) => `parent ${parent}`),
+    "author Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+    "committer Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+    "", message, "",
+  ].join("\n")));
+  const bloom = [];
+  for (const files of generations) bloom.push(commit(files, bloom.slice(-1), "Synthetic BLOOM commit " + bloom.length));
+  const recon = commit([["recon.synthetic.md", Buffer.from("bark-recon\n")]], [], "Synthetic bark-recon commit");
+  const merged = generations[1];
+  const head = commit([...merged, ["recon.synthetic.md", Buffer.from("bark-recon\n")]], [recon, bloom[1]], "Synthetic import merge");
+  write(".git/config", "[core]\nrepositoryformatversion = 0\nbare = false\n");
+  write(".git/HEAD", "ref: refs/heads/synthetic\n");
+  write(".git/refs/heads/synthetic", head + "\n");
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+  const readGit = (args) => {
+    const result = spawnSync("git", args, {
+      cwd: root, env: { ...env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull, GIT_OPTIONAL_LOCKS: "0" },
+    });
+    if (result.error || result.status !== 0) throw new Error("Git repository read failed");
+    return result.stdout;
+  };
+  const pin = (i) => {
+    const names = generations[i].map(([name]) => "docs/" + name).sort();
+    return { commit: bloom[i], paths: names.length, names: digest(names.map((name) => name + "\n").join("")) };
+  };
+  return { readGit, pins: [pin(0), pin(1), pin(2)], head: new Map(merged.map(([name, bytes]) => ["docs/" + name, bytes])) };
+}
+
+test("combined tree: a BLOOM file changed or added after the pin fails the marker gate until re-pinned and re-reviewed", (t) => {
+  const marker = "raydium-" + "sdk-V2";
+  const brief = "docs/BRIEF.synthetic.md", added = "docs/ADDED.synthetic.md";
+  const before = Buffer.from("Licence note: the retained copy of " + marker + " keeps its own licence.\n");
+  const after = Buffer.concat([before, Buffer.from("A revised paragraph with no marker in it.\n")]);
+  const extra = Buffer.from("A new note that names " + marker + " again.\n");
+  const later = Buffer.from("BLOOM kept moving after the import merge.\n");
+  const { readGit, pins: [old, moved, ahead], head } = movedPinRepository(t, [
+    [["BRIEF.synthetic.md", before]],
+    [["BRIEF.synthetic.md", after], ["ADDED.synthetic.md", extra]],
+    [["BRIEF.synthetic.md", after], ["ADDED.synthetic.md", extra], ["LATER.synthetic.md", later]],
+  ]);
+  // The marker gate's own loop over the merged tree (main() in forbidden-source-check.mjs).
+  const gate = (owned, listed) => [...head].flatMap(([path, bytes]) => {
+    const findings = scanSource(path, bytes.toString());
+    return retainedSource(path, bytes, findings.length, owned, listed) ? [] : findings.map(({ line }) => path + ":" + line);
+  }).sort();
+  const reviewedAtOld = new Set([retainedKey(brief, blobOf(before), 1)]);
+  const reviewedAtMoved = new Set([retainedKey(brief, blobOf(after), 1)]);
+  // Old pin, old register: the edited file is not the pinned blob, the new file is not BLOOM-owned.
+  const atOld = bloomOwnedTree(readGit, old);
+  assert.deepEqual([...atOld], [[brief, blobOf(before)]]);
+  assert.deepEqual(gate(atOld, reviewedAtOld), [added + ":1", brief + ":1"]);
+  // A moved commit with the old count and digest is refused: count and digest come from the new listing.
+  assert.throws(() => bloomOwnedTree(readGit, { ...old, commit: moved.commit }), /does not match its pin/);
+  // Moved pin, old register: the old key names the old blob, so the edited file still fails.
+  const atMoved = bloomOwnedTree(readGit, moved);
+  assert.deepEqual([...atMoved.keys()], [added, brief]);
+  assert.deepEqual(gate(atMoved, reviewedAtOld), [added + ":1", brief + ":1"]);
+  // Moved pin, regenerated register: only the reviewed file leaves; the unlisted new file still fails.
+  assert.deepEqual(gate(atMoved, reviewedAtMoved), [added + ":1"]);
+  // The new key does nothing at the old pin, and a pin ahead of the merged BLOOM main closes the scope.
+  assert.deepEqual(gate(atOld, reviewedAtMoved), [added + ":1", brief + ":1"]);
+  assert.equal(bloomOwnedTree(readGit, ahead).size, 0);
+  assert.deepEqual(gate(bloomOwnedTree(readGit, ahead), reviewedAtMoved), [added + ":1", brief + ":1"]);
+});

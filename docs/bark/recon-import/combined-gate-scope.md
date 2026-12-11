@@ -1,7 +1,8 @@
-# Combined-tree gate scope (import-02b)
+# Combined-tree gate scope (import-02b, re-pinned in import-02c)
 
 Scope rules that let five bark-recon gates run on the combined BLOOM + bark-recon tree. One gate
-family, made in bark-recon before the import (owner rule G10). Written 10 December 2026.
+family, made in bark-recon before the import (owner rule G10). Written 10 December 2026; the pin was
+moved to BLOOM `main` at `53952039` on 11 December 2026 (import-02c, see "Moving the pin at import").
 
 A green gate is never an approval. Same-model review only; not an audit; nothing here is cleared for
 real funds.
@@ -24,20 +25,28 @@ Two principles hold for every rule below:
 ## How it was measured
 
 The combined tree was rebuilt read-only in a scratch clone and never pushed: BLOOM `main` at the
-pin (see CG-0) merged at root level with bark-recon trunk `5017f9c4b5652b1abab321ae26b06771a9d12dca`,
+first pin (`cacf144d`) merged at root level with bark-recon trunk `5017f9c4b5652b1abab321ae26b06771a9d12dca`,
 histories kept, `.gitignore` taken from the rehearsal branch (the union of both files). The
 rehearsal branch itself (BLOOM `rehearsal/recon-import-20261210` at `8b259c5f`, built on an older
 trunk) was read only and gave the same picture: the same failures in four gates, and 2,127 tree
 findings from its older secret scanner. The secret scan was run with BLOOM `main` as the base ref,
 which is what the import pull request will use.
 
+Re-measured on 11 December 2026 for the re-pin (import-02c), the same way: BLOOM `main` at the new
+pin `539520391e13d49e01e28cf3bb03902fb4f3d718` merged at root level with bark-recon trunk
+`0179d06b751a809416988d3bfb52290164ec63a0` plus this change, `.gitignore` as the union of both files,
+BLOOM `main` as the base ref. The "before" column was taken with the scope switched off in that
+scratch copy only. It is unchanged from the first pin except for the URL gate, whose document count
+moved with bark-recon's own docs, and the bark-recon-alone counts in the "after" column, which moved
+with the trunk. The rule tallies of the secret scan are the same as at the first pin.
+
 | Gate | Script | Combined tree before | Rules | Combined tree after |
 | --- | --- | --- | --- | --- |
 | test-reporter-pinned | `scripts/test-reporter-pinned.mjs` | 13 diagnostics in 9 BLOOM files | CG-R1 | passes; 653 BLOOM-owned files out of scope |
-| urls | `scripts/urls-check.mjs` | 184 unlisted hosts in 130 BLOOM docs | CG-U1 | passes; 778 BLOOM-owned docs out of scope; same 106 hosts and 69 exceptions as bark-recon alone |
-| findings refs | `scripts/findings-refs-check.mjs` | 1 unknown reference in 1 BLOOM file | CG-N1 | passes; 3,142 BLOOM-owned files out of scope; same 13,612 references as bark-recon alone |
+| urls | `scripts/urls-check.mjs` | 184 unlisted hosts in 128 BLOOM docs | CG-U1 | passes; 778 BLOOM-owned docs out of scope; same 110 hosts and 73 exceptions as bark-recon alone |
+| findings refs | `scripts/findings-refs-check.mjs` | 1 unknown reference in 1 BLOOM file | CG-N1 | passes; 3,142 BLOOM-owned files out of scope; same 13,690 references as bark-recon alone |
 | forbidden sources | `scripts/forbidden-source-check.mjs` | 477 findings in 96 BLOOM files | CG-P1 | passes; the same 477 findings in the same 96 files are set aside |
-| secret scan | `scripts/secret-scan.mjs` | 2,318 tree findings on 1,410 BLOOM paths, 0 on bark-recon paths, and 3 history findings | CG-S1 to CG-S6 | passes; every file is still scanned |
+| secret scan | `scripts/secret-scan.mjs` | 2,318 tree findings, all on BLOOM paths, and 3 history findings | CG-S1 to CG-S6 | passes; every file is still scanned |
 | selftest | `scripts/selftest.mjs` | failed only through urls | none | passes once urls passes |
 
 ## The rules
@@ -49,7 +58,7 @@ local git object store at run time and checked against a count and a digest befo
 
 | Field | Value |
 | --- | --- |
-| Commit | `cacf144db8b71f9cb571747230c5646e76f8843a` (BLOOM `main`, the tree the rehearsal started from) |
+| Commit | `539520391e13d49e01e28cf3bb03902fb4f3d718` (BLOOM `main` on 11 December 2026, the merge of BLOOM pull request #100) |
 | Paths | 7,216 |
 | Names digest (SHA-256) | `adf04cec247c261ba3e5984c85474d5ee12d0312219ae8028ea95a7e1b8741e8` |
 
@@ -129,13 +138,32 @@ Groups (the reason for every entry in the register):
 | R | 31 | 49 | Copy or excerpt of an upstream file kept as research evidence under `phase-a/launchpad/`: stored as `.txt`, not built, not imported by any code. Retained, not shipped. |
 | M | 20 | 122 | Bookkeeping of that research capsule: manifests, pins, tree listings, the collection and verification scripts, and copies of public documentation. They name the upstream repository to record where the evidence came from. |
 | E | 4 | 27 | Source-evidence records of the launchpad studies: each claim cites the upstream repository and file. |
-| L | 4 | 53 | Licence and import paperwork in `docs/bark/recon-import/`, which names the marked sources in order to rule on them. |
+| L | 4 | 53 | Licence and import paperwork in `docs/bark/recon-import/`, which names the marked sources in order to rule on them. Two of them, `LEGAL-BRIEF.md` (5 findings) and `NOTICE-DRAFT.md` (8), were edited by BLOOM after the first pin and reviewed again at the second (see below). |
 | W | 12 | 139 | Preserved workflow records (source inventories, a manifest, index listings, a message archive) that list the research file names. |
 | D | 23 | 73 | Planning and decision records that cite the upstream repository or SDK as a reference. |
 | A | 2 | 14 | Zip archives of the planning records; the marker text is in documents and file names inside them. |
 
 The living documents in group L are expected to change. When one does, its marker lines are reported
-again and go through the ordinary line approvals. That is the intended cost of pinning by content.
+again: they go through the ordinary line approvals, or the pin moves and the new blob is reviewed
+and listed again. That is the intended cost of pinning by content.
+
+Review at the second pin (`53952039`, import-02c). Five BLOOM files changed between the two pins, all
+documents; no path was added or removed, so the path count and names digest stayed the same.
+
+| File | Marker findings at the first pin | At the second pin | Register |
+| --- | ---: | ---: | --- |
+| `docs/bark/recon-import/LEGAL-BRIEF.md` | 5 | 5 | new key, group L |
+| `docs/bark/recon-import/NOTICE-DRAFT.md` | 8 | 8 | new key, group L |
+| `docs/bark/recon-import/QUESTION-ANSWER-MAP.md` | 0 | 0 | not listed |
+| `docs/bark/legal/QUESTION-PACK-2026-12-09.md` | 0 | 0 | not listed |
+| `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md` | 0 | 0 | not listed |
+
+Both edits rewrite the licence wording (an all-rights-reserved root instead of an MIT root, decision
+t189-6). The 13 marker lines are the same text as at the first pin, only on other line numbers: in
+the brief, table rows that name a retained research folder or the upstream repository with its
+licence and pinned commit; in the notice draft, the heading, path and licence lines of the
+third-party entries. They are references in text. Neither file holds copied source. The other 94
+register entries are unchanged, because their blobs are unchanged.
 
 ### CG-S1 Secret scan: a 64-character lowercase hex run is a digest
 
@@ -229,9 +257,9 @@ marker is not written out. The command under "Moving the pin" prints the unmaske
 | `66e1551ef2cd33cc4bcb977e` | 8 | D | `docs/bark/production-plan/2026-10-25/research/REPOSITORY-INDEX.json` |
 | `df7110033dd0545196fb7bd6` | 9 | D | `docs/bark/production-plan/2026-10-25/research/repositories/raydium-io__[SDK]/record.json` |
 | `97a82c1e6015ccaddedf3c5c` | 3 | L | `docs/bark/recon-import/GATE-INVENTORY.md` |
-| `df6bcbc9cb682e97bb675612` | 5 | L | `docs/bark/recon-import/LEGAL-BRIEF.md` |
+| `6048500434744cb47be1be27` | 5 | L | `docs/bark/recon-import/LEGAL-BRIEF.md` |
 | `8541483f75593846e0205de9` | 37 | L | `docs/bark/recon-import/LICENCE-EVIDENCE.md` |
-| `faf49ad9e7b36df6b34ddaf4` | 8 | L | `docs/bark/recon-import/NOTICE-DRAFT.md` |
+| `1f6eb08d138d7e79c121a4aa` | 8 | L | `docs/bark/recon-import/NOTICE-DRAFT.md` |
 | `112784eb0c12d9c53b33672b` | 1 | W | `docs/bark/workflow-v2/evidence/master-integration-20261101/source-inventory-after.json` |
 | `195f19307184ba7c9ad0ad2c` | 1 | W | `docs/bark/workflow-v2/evidence/master-integration-20261101/source-inventory-before.json` |
 | `20c1bc2aef3ad9c094b9882f` | 22 | W | `docs/bark/workflow-v2/evidence/master-kernel-20261101/source-inventory-after-partial-closure-arrival.json` |
@@ -444,10 +472,12 @@ after eight characters.
 
 ## Moving the pin at import
 
-BLOOM `main` has moved since the pin (`9290606c` on 10 December 2026, and further later that day:
-nine commits past the pin at the last reading, five documents under `docs/bark/` modified, no path
-added or removed). The pin must be moved to the commit the import really starts from, in the same
-pull request that does the import or just before it.
+The first pin (`cacf144d`) went stale when BLOOM merged its pull requests #100 and #101 on 10
+December 2026: the practice import onto BLOOM `main` at `53952039` failed `forbidden sources` with
+13 findings in `LEGAL-BRIEF.md` and `NOTICE-DRAFT.md`. Import-02c moved the pin to `53952039`, the
+BLOOM `main` on 11 December 2026. The pin must equal the BLOOM `main` that the import merges. If
+BLOOM `main` moves again before the import, the pin moves again, in the import pull request or just
+before it.
 
 Until then a file BLOOM added after the pin gets every gate. A file BLOOM changed after the pin
 keeps its BLOOM-owned path, so the three path rules (CG-R1, CG-U1, CG-N1) and the four content rules
@@ -462,6 +492,24 @@ matches content.
 4. Regenerate the CG-P1 keys (blob ids change with the files), add or remove CG-S5 entries, and
    update the registers here. A test in `scripts/security-scan.synthetic.test.mjs` fails when the
    registers and the gates disagree in either direction.
+
+The pin values and what changed, from the scratch clone with BLOOM `main` fetched as `bloom/main` and
+the bark-recon branch merged into it (`OLD` is the commit in `BLOOM_PIN` today):
+
+```sh
+B=$(git rev-parse 'bloom/main^{commit}')
+git merge-base --is-ancestor "$B" HEAD || echo "stop: HEAD does not contain $B"
+git --no-replace-objects ls-tree -r --name-only --full-tree "$B" | wc -l
+git --no-replace-objects ls-tree -r --name-only --full-tree "$B" | sha256sum
+git --no-replace-objects diff --name-status "$OLD" "$B"
+```
+
+The three printed values go into `BLOOM_PIN` (commit, paths, names). Every file in the last listing
+is read. Then the register command below prints the keys; put them in `RETAINED_FILES`, update the
+register table, and run the gates with `BARK_BASE_REF=bloom/main`. A synthetic test in
+`scripts/security-scan.synthetic.test.mjs` shows the failure modes: a pin ahead of the merged BLOOM
+`main` closes the scope, a moved commit with the old count and digest is refused, and an edited or
+new BLOOM file fails until it is listed at the new pin.
 
 Print the CG-P1 register for the current tree:
 

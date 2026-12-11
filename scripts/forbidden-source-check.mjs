@@ -23,7 +23,7 @@ const key = (path, finding) => `${path}\0${finding.kind}\0${finding.digest}`;
 // of the pin into bark-recon alone), the set is empty and every gate applies to
 // every file, exactly as before the import.
 export const BLOOM_PIN = Object.freeze({
-  commit: "cacf144db8b71f9cb571747230c5646e76f8843a",
+  commit: "539520391e13d49e01e28cf3bb03902fb4f3d718",
   paths: 7216,
   names: "adf04cec247c261ba3e5984c85474d5ee12d0312219ae8028ea95a7e1b8741e8",
 });
@@ -81,10 +81,10 @@ a265a3c502c32b9a9e7f07b9 a4bae7def809ccfb1c1b4704 a7c3c0482f905d4c3f4d8d9f aa08a
 af4960c1d597a9ed71434ae1 b1c4824a83a791118cf95e82 b26ccfe69cac1a92b9c1eb70 b32205175c7f8f993cc0fc67
 b5a6793f4b60bae29670213d b9052ca5fc1306bde7650d38 bb136d7d22434470b2b88e9e bf2b3dde80d792ba9862de49
 c88e6dfe40063d8eed05b563 c8ba342fff015237e21e84ee cb46989d87926035a5106ffe cc284651c4d3a1bac3361da0
-d52e25b5905c4a5768935471 d94fe01534eca4176894bd29 dcf8da91fdefb69699a9b08e df6bcbc9cb682e97bb675612
+d52e25b5905c4a5768935471 d94fe01534eca4176894bd29 dcf8da91fdefb69699a9b08e 6048500434744cb47be1be27
 df7110033dd0545196fb7bd6 e090b9dd6cb048c06411b161 e1b219e53128a8b21f5bfba3 e3268b0f63c638c3a6eb0637
 e4059458638213306d8cc2e8 e6af9aee1964319fe3c76d24 f3a599772183487044705d67 f5ede5d98c937aad76ddd6a9
-f9456f3950c8441772558fa2 faf49ad9e7b36df6b34ddaf4 fe717ef96c14fff2ba185a66 ffd78d3cd219a1ab7df784fd
+f9456f3950c8441772558fa2 1f6eb08d138d7e79c121a4aa fe717ef96c14fff2ba185a66 ffd78d3cd219a1ab7df784fd
 `.split(/\s+/u).filter(Boolean));
 const retainedFiles = new Set(RETAINED_FILES);
 export const retainedKey = (path, oid, findings) => digest(`${path}\0${oid}\0${findings}`).slice(0, 24);
