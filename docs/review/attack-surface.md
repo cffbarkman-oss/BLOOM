@@ -494,6 +494,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/test-todos.synthetic.test.mjs](../../scripts/test-todos.synthetic.test.mjs)
 - [scripts/unverified.mjs](../../scripts/unverified.mjs)
 - [scripts/urls-check.mjs](../../scripts/urls-check.mjs)
+- [scripts/urls-check.synthetic.test.mjs](../../scripts/urls-check.synthetic.test.mjs)
 - [scripts/validator-send.mjs](../../scripts/validator-send.mjs)
 - [scripts/validator.mjs](../../scripts/validator.mjs)
 - [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs)
