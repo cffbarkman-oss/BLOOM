@@ -42,8 +42,8 @@
     },
     {
       "command": "node scripts/licence-check.mjs --check",
-      "proves": "installed and workspace package licences are allowlisted and vendored interfaces have provenance notices",
-      "fails": "an absent or unapproved licence, package drift or a missing or incomplete NOTICE"
+      "proves": "the whole tree (Git-tracked files and untracked files Git does not ignore) passes a fail-closed licence gate: root, workspace, lockfile and installed package licences are allowlisted and agree (only a private own manifest may say UNLICENSED); every retained file in a workspace vendor/IDL directory has a JSON NOTICE row with an https source, pinned version and allowlisted licence; each nested npm root has an allowlisted licence (a listed private own root may say UNLICENSED) and a matching v3 lockfile of allowlisted packages, unless it has no lock and no dependency field; each Python requirement pin has licence data; each file recognised as a licence text, licence header or copied-manifest licence declaration is the root licence, sits in a vendored NOTICE directory or is listed in the retained-excerpt register; every archive found by extension or magic bytes is listed in that register; and docs/licences.md is current. An excerpt without licence text, header or declaration is not detected, and archive contents are never read",
+      "fails": "an absent, unapproved or mismatched licence, lockfile or installed package drift, a missing or incomplete NOTICE row, an unsupported package manifest or lock file, a nested npm root without a matching lockfile, a Python pin without licence data, an unregistered licence text, header or copied-manifest licence declaration, an unregistered archive (vendored directories included), an invalid, stale or overlapping register entry or one covering a file the gate must inspect, or a stale licence inventory"
     },
     {
       "command": "node scripts/sbom.mjs",
