@@ -186,8 +186,8 @@ Public endpoints throttle these calls; point SOLANA_RPC_URL at your own node for
 Reading a curve and quoting a buy:
 
 ~~~ts
-import { SolanaRpc, fromHex } from "@bark/solana";
-import { decodeBondingCurve, quoteBuy, formatAmount } from "@bark/pumpfun";
+import { SolanaRpc, fromHex, formatAmount } from "@bark/solana";
+import { decodeBondingCurve, quoteBuyWithBudget } from "@bark/pumpfun";
 
 const rpc = new SolanaRpc({ endpoint: process.env.SOLANA_RPC_URL! });
 const account = await rpc.getAccountInfo("DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB");
@@ -298,6 +298,9 @@ All rights reserved. See LICENSE. Third-party components keep their own licences
 ---
 
 ## Layout
+
+An excerpt of the first packages and docs, not the full tree. Every workspace package is listed in the
+[Packages](#packages) table above and in [docs/package-index.md](docs/package-index.md).
 
 ~~~
 packages/
