@@ -9,7 +9,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.
 
 This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A its own
-manifests outside the protected paths (the root package.json, the other root npm workspaces and the own nested roots `docs/oracles/staged`)
+manifests outside the protected paths (the root package.json, the other root npm workspaces and the own nested roots `docs/oracles/staged`, `engineering/ae-pilot`, `phase-a`)
 say `UNLICENSED` and `"private": true`. The own manifests under protected paths (`apps/web`,
 `packages/{auth,embedded,execution,launch,rewards,simulate,txbuilder,wallet}` and `packages/frontier-*`) still
 show their old field until a separate follow-up (lic-02c) changes them. The gate accepts `UNLICENSED` only for
@@ -142,8 +142,9 @@ the root licence, sit in a vendored NOTICE directory, or be listed in the
 retained, not-shipped register `docs/licences-retained.json`. Anything else fails. The frontier dependency
 register's needs-review findings still describe the root workspace only.
 Archives (zip, jar, whl, gzip, tgz, bzip2, xz, 7z, rar, zstd and tar, by file name or by magic bytes) fail as
-`archive: contents not inspected`, also inside a vendored directory, unless the register lists them with a
-reason: the gate extracts nothing, so an archive could hide licence texts.
+`archive: contents not inspected`, also inside a vendored directory, unless the register lists each one by its
+exact path with a reason: the gate extracts nothing, so an archive could hide licence texts. A directory entry
+does not clear an archive below it.
 Not detected: a third-party excerpt that carries no licence text, licence header or licence declaration passes
 unregistered, also next to a flagged notice when the register entry names only that notice file. A green gate
 is therefore not proof that every retained excerpt is registered; register entries should cover whole source
@@ -174,11 +175,11 @@ No Python requirement files.
 
 Third-party material kept for research or attribution and not shipped as a dependency. Only Charlie's merge
 changes `docs/licences-retained.json`. An entry needs an existing path (a directory entry ends with `/` and
-covers everything below it), a named licence (unknown fails closed), an https source and a reason. Listing is
-not a licence clearance: legal answers decide which retained items may stay (owner picks O7 and B9). An entry
-that covers a root workspace manifest, this register, an installable lock file (npm, Yarn, pnpm, Cargo, Go,
-Ruby, Composer, Pipfile, Poetry, uv, PDM, conda-lock) or a Python requirement file fails: those pin dependencies
-whose licences the gate must inspect.
+covers everything below it except archives, which need their own entry), a named licence (unknown fails
+closed), an https source and a reason. Listing is not a licence clearance: legal answers decide which
+retained items may stay (owner picks O7 and B9). An entry that covers a root workspace manifest, this
+register, an installable lock file (npm, Yarn, pnpm, Cargo, Go, Ruby, Composer, Pipfile, Poetry, uv, PDM,
+conda-lock) or a Python requirement file fails: those pin dependencies whose licences the gate must inspect.
 
 | Path | Licence | Source | Reason |
 | --- | --- | --- | --- |

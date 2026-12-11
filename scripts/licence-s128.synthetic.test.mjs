@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import test from "node:test";
@@ -558,7 +558,7 @@ function ownUnlicensed(f, { privateValue = true, paths = OWN_PATHS, licence = "U
 
 test("own manifests: a private own manifest may say UNLICENSED", t => {
   assert.equal(licences.OWN_LICENCE, "UNLICENSED");
-  assert.deepEqual([...licences.OWN_NESTED_ROOTS], ["docs/oracles/staged"]);
+  assert.deepEqual([...licences.OWN_NESTED_ROOTS], ["docs/oracles/staged", "engineering/ae-pilot", "phase-a"]);
   const f = fixture(t);
   ownUnlicensed(f);
   assert.deepEqual(licences.collectLicenceFindings(f.root), []);
@@ -649,4 +649,176 @@ test("own manifests: only a listed own nested root may say UNLICENSED, and only 
     g.write(dir + "/package.json", manifest);
     assert.throws(() => licences.checkLicences(g.root), ownRegex(dir + "/package.json manifest licence: "), dir + " " + JSON.stringify(manifest));
   }
+});
+
+// ---------------------------------------------------------------------------
+// Archives by exact path only (T3 t216-f, 11 Dec 2026): a directory entry in
+// the register clears licence texts below it, never an archive.
+const dirArchiveIssue = (path, dir) => new RegExp(path.replace(/[.]/g, "\\.") + ": archive: contents not inspected \\(directory entry "
+  + dir.replace(/[.]/g, "\\.") + " does not clear an archive");
+
+test("combined tree: an archive under a directory entry fails; a licence text there still passes", t => {
+  const f = fixture(t);
+  const path = "research/sources/synthetic-sdk-1.0.0.tgz";
+  text(f, "research/sources/LICENSE", GPL_TEXT);
+  text(f, path, gzipSync(tarOf("package/LICENSE", GPL_TEXT)));
+  register(f, [retained("research/sources/", "GPL-3.0-only")]);
+  assert.throws(() => licences.checkLicences(f.root), (error) => dirArchiveIssue(path, "research/sources/").test(error.message)
+    && /1 issue\(s\)/.test(error.message) && !/research\/sources\/LICENSE/.test(error.message));
+  // The same directory entry without the archive passes, as before.
+  rmSync(join(f.root, path));
+  assert.deepEqual(licences.checkLicences(f.root).retained.map(row => row.path), ["research/sources/"]);
+  // Also deeper below the directory entry, and for every archive name.
+  for (const name of ["deep/a.zip", "deep/er/b.whl", "c.tar", "d.7z"]) {
+    const g = fixture(t);
+    text(g, "research/sources/LICENSE", GPL_TEXT);
+    text(g, "research/sources/" + name, "synthetic\n");
+    register(g, [retained("research/sources/", "GPL-3.0-only")]);
+    assert.throws(() => licences.checkLicences(g.root), dirArchiveIssue("research/sources/" + name, "research/sources/"), name);
+  }
+});
+
+test("combined tree: an archive found by magic bytes under a directory entry fails", t => {
+  for (const [label, bytes] of [
+    ["zip", zipOf("LICENSE", GPL_TEXT)],
+    ["gzip", gzipSync(tarOf("package/LICENSE", GPL_TEXT))],
+    ["tar", tarOf("package/LICENSE", GPL_TEXT)],
+  ]) {
+    const f = fixture(t);
+    const path = "research/sources/blob-" + label + ".dat";
+    text(f, "research/sources/NOTICE.md", MIT_TEXT);
+    text(f, path, bytes);
+    register(f, [retained("research/sources/", "MIT")]);
+    assert.throws(() => licences.checkLicences(f.root), dirArchiveIssue(path, "research/sources/"), label);
+  }
+  // Plain text under the directory entry that only starts like a magic prefix is not an archive.
+  const p = fixture(t);
+  text(p, "research/sources/NOTICE.md", MIT_TEXT);
+  text(p, "research/sources/BZh.md", "BZh1 is a bzip2 block size.\n");
+  register(p, [retained("research/sources/", "MIT")]);
+  assert.doesNotThrow(() => licences.checkLicences(p.root));
+});
+
+test("combined tree: an archive with its own exact-path entry passes next to a directory entry", t => {
+  const f = fixture(t);
+  const zip = "research/archives/renamed.bin";
+  const tgz = "research/archives/synthetic-sdk-1.0.0.tgz";
+  text(f, "research/sources/LICENSE", GPL_TEXT);
+  text(f, zip, zipOf("LICENSE", GPL_TEXT));
+  text(f, tgz, gzipSync(tarOf("package/LICENSE", GPL_TEXT)));
+  register(f, [retained("research/sources/", "GPL-3.0-only"), retained(zip, "GPL-3.0-only"), retained(tgz, "GPL-3.0-only")]);
+  assert.deepEqual(licences.checkLicences(f.root).retained.map(row => row.path), [zip, tgz, "research/sources/"]);
+  // A directory entry over the archives instead of their own entries fails both.
+  register(f, [retained("research/sources/", "GPL-3.0-only"), retained("research/archives/", "GPL-3.0-only")]);
+  assert.throws(() => licences.checkLicences(f.root), (error) => dirArchiveIssue(zip, "research/archives/").test(error.message)
+    && dirArchiveIssue(tgz, "research/archives/").test(error.message));
+  // An archive entry cannot sit inside a directory entry: overlap fails closed.
+  register(f, [retained("research/archives/", "GPL-3.0-only"), retained(zip, "GPL-3.0-only")]);
+  assert.throws(() => licences.checkLicences(f.root), /duplicate or overlapping entries research\/archives\/ and research\/archives\/renamed\.bin/);
+});
+
+// ---------------------------------------------------------------------------
+// Own nested npm roots by exact directory (T3 t216-l, import-06 report F1):
+// BLOOM's phase-a and engineering/ae-pilot are own, private nested roots.
+const BLOOM_OWN_ROOTS = ["engineering/ae-pilot", "phase-a"];
+
+test("own nested roots: a listed private nested root with UNLICENSED passes", t => {
+  for (const dir of BLOOM_OWN_ROOTS) {
+    const f = fixture(t);
+    nestedRoot(f, dir, { licence: "UNLICENSED" });
+    const result = licences.checkLicences(f.root);
+    assert.deepEqual(result.nested.map(row => [row.path, row.licence]), [[dir + "/package.json", "UNLICENSED"], [dir + "/node_modules/synthetic-tool", "Apache-2.0"]], dir);
+    assert.deepEqual(licences.combinedDependencies(f.root).nested.map(row => row.dir), [dir]);
+    assert.match(licences.renderLicences(result), new RegExp("`" + dir.replace(/[/-]/g, "\\$&") + "`"));
+  }
+  // Both at once, next to the staged stub.
+  const f = fixture(t);
+  for (const dir of BLOOM_OWN_ROOTS) nestedRoot(f, dir, { licence: "UNLICENSED", name: "synthetic-" + dir.replace(/\//g, "-") });
+  f.write("docs/oracles/staged/package.json", { name: "@synthetic/oracles", version: "0.1.0", private: true, license: "UNLICENSED" });
+  assert.deepEqual(licences.checkLicences(f.root).nested.filter(row => row.path.endsWith("/package.json")).map(row => row.path),
+    ["docs/oracles/staged/package.json", "engineering/ae-pilot/package.json", "phase-a/package.json"]);
+});
+
+test("own nested roots: an unlisted private nested root with UNLICENSED fails", t => {
+  for (const dir of ["phase-b", "engineering/other-pilot", "docs/bark/engineering/openai__codex", "vendor-copy/phase-a"]) {
+    const f = fixture(t);
+    nestedRoot(f, dir, { licence: "UNLICENSED" });
+    assert.throws(() => licences.checkLicences(f.root), ownRegex(dir + "/package.json manifest licence: UNLICENSED (not allow-listed)"), dir);
+    assert.throws(() => licences.combinedDependencies(f.root), ownRegex(dir + "/package.json manifest licence: UNLICENSED"), dir);
+  }
+});
+
+test("own nested roots: a listed nested root that is not private fails", t => {
+  for (const dir of BLOOM_OWN_ROOTS) {
+    for (const value of [ABSENT, false, "true"]) {
+      const f = fixture(t);
+      nestedRoot(f, dir, { licence: "UNLICENSED" });
+      const manifest = { name: "synthetic-nested", version: "0.0.1", license: "UNLICENSED", devDependencies: { "synthetic-tool": "5.0.0" } };
+      if (value !== ABSENT) manifest.private = value;
+      f.write(dir + "/package.json", manifest);
+      assert.throws(() => licences.checkLicences(f.root), ownRegex(dir + "/package.json manifest licence: UNLICENSED (not allow-listed)"), dir + " " + String(value));
+    }
+  }
+});
+
+test("own nested roots: a listed nested root with a missing licence field fails", t => {
+  for (const dir of BLOOM_OWN_ROOTS) {
+    const f = fixture(t);
+    nestedRoot(f, dir, { licence: null });
+    assert.throws(() => licences.checkLicences(f.root), ownRegex(dir + "/package.json manifest licence: missing (not allow-listed)"), dir);
+    // Other unknown spellings are not the own marker either.
+    for (const licence of ["unlicensed", "UNLICENSED ", "Unlicense"]) {
+      const g = fixture(t);
+      nestedRoot(g, dir, { licence });
+      assert.throws(() => licences.checkLicences(g.root), ownRegex(dir + "/package.json manifest licence: "), dir + " " + licence);
+    }
+  }
+});
+
+test("own nested roots: the lock root must agree with a listed manifest's UNLICENSED", t => {
+  const f = fixture(t);
+  nestedRoot(f, "phase-a", { licence: "UNLICENSED" });
+  f.write("phase-a/package.json", { name: "synthetic-nested", private: true, version: "0.0.1", license: "UNLICENSED", devDependencies: { "synthetic-tool": "5.0.0" } });
+  const lock = { name: "synthetic-nested", version: "0.0.1", lockfileVersion: 3, requires: true, packages: {
+    "": { name: "synthetic-nested", version: "0.0.1", license: "MIT", devDependencies: { "synthetic-tool": "5.0.0" } },
+    "node_modules/synthetic-tool": { version: "5.0.0", resolved: "https://registry.npmjs.org/synthetic-tool/-/synthetic-tool-5.0.0.tgz", integrity, dev: true, license: "Apache-2.0" },
+  } };
+  f.write("phase-a/package-lock.json", lock);
+  assert.throws(() => licences.checkLicences(f.root), /phase-a: manifest\/lock identity or licence mismatch/);
+});
+
+test("own nested roots: a path that only starts with a listed path fails", t => {
+  for (const dir of ["phase-a-copy", "phase-a/x", "phase-a/node-tools/inner", "engineering/ae-pilot-old", "engineering/ae-pilot/sub", "engineering", "x/phase-a"]) {
+    const f = fixture(t);
+    nestedRoot(f, dir, { licence: "UNLICENSED" });
+    assert.throws(() => licences.checkLicences(f.root), ownRegex(dir + "/package.json manifest licence: UNLICENSED (not allow-listed)"), dir);
+  }
+});
+
+test("own nested roots: an outside package with UNLICENSED still fails, also inside a listed root", t => {
+  for (const dir of BLOOM_OWN_ROOTS) {
+    const f = fixture(t);
+    nestedRoot(f, dir, { licence: "UNLICENSED", depLicence: "UNLICENSED" });
+    assert.throws(() => licences.checkLicences(f.root), (error) => ownRegex(dir + "/node_modules/synthetic-tool lockfile licence: UNLICENSED").test(error.message)
+      && !ownRegex(dir + "/package.json manifest licence").test(error.message), dir);
+  }
+  // A root workspace dependency saying UNLICENSED is outside too.
+  const f = fixture(t);
+  nestedRoot(f, "phase-a", { licence: "UNLICENSED" });
+  f.write("node_modules/synthetic-view/package.json", { synthetic: true, name: "synthetic-view", version: "1.0.0", private: true, license: "UNLICENSED" });
+  f.lock.packages["node_modules/synthetic-view"].license = "UNLICENSED";
+  f.writeLock();
+  assert.throws(() => licences.checkLicences(f.root), /node_modules\/synthetic-view: missing or disallowed licence/);
+});
+
+test("own nested roots: a listed directory that does not exist is ignored", t => {
+  const f = fixture(t);
+  for (const dir of licences.OWN_NESTED_ROOTS) assert.equal(existsSync(join(f.root, dir)), false, dir);
+  const result = licences.checkLicences(f.root);
+  assert.deepEqual(result.nested, []);
+  assert.deepEqual(licences.combinedDependencies(f.root).nested, []);
+  // An empty listed directory (no package.json) is not a nested root either.
+  mkdirSync(join(f.root, "phase-a"), { recursive: true });
+  text(f, "engineering/ae-pilot/README.md", "# Synthetic pilot notes\n");
+  assert.deepEqual(licences.checkLicences(f.root).nested, []);
 });

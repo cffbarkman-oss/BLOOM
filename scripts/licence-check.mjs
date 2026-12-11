@@ -22,7 +22,14 @@ export const ALLOWED_LICENCES = new Set(["MIT", "ISC", "BSD-2-Clause", "BSD-3-Cl
 // still needs an allow-listed licence. The caller passes `own` only for an own
 // manifest; it is never inferred from a package name.
 export const OWN_LICENCE = "UNLICENSED";
-export const OWN_NESTED_ROOTS = Object.freeze(["docs/oracles/staged"]);
+// Own nested npm roots, by exact directory only: no glob, no prefix, never
+// "any private nested root" (third-party copies are private too). A listed
+// directory that does not exist is never inspected, so it is ignored.
+export const OWN_NESTED_ROOTS = Object.freeze([
+  "docs/oracles/staged", // bark-recon's own staged oracle stub (lic-02)
+  "engineering/ae-pilot", // BLOOM bark-isolated-ae-pilot, BLOOM's own code (import-06 F1)
+  "phase-a", // BLOOM bark-phase-a-comparison, BLOOM's own code (import-06 F1)
+]);
 const ownUnlicensed = (own, value) => own !== undefined && value === OWN_LICENCE && isRecord(own) && own.private === true && own.license === OWN_LICENCE;
 
 function requireLicence(value, label, own) {
@@ -267,7 +274,9 @@ function isManifestCopy(path) {
 }
 // Archive containers (T3 note, 10 Dec 2026). The gate extracts nothing, so an
 // archive can hide licence texts: each one, recognised by its name or by its
-// magic bytes, fails closed unless the register lists it with a reason.
+// magic bytes, fails closed unless the register lists it with a reason. Only an
+// entry for the archive's exact path clears it; a directory entry does not
+// (T3 t216-f, 11 Dec 2026: archives are listed one by one).
 const ARCHIVE = "archive: contents not inspected";
 const ARCHIVE_NAME = /\.(?:zip|jar|war|ear|aar|whl|egg|nupkg|vsix|xpi|gz|tgz|taz|bz2|tbz2?|xz|txz|lzma|7z|rar|zst|tzst|tar)$/i;
 const ARCHIVE_MAGIC = [
@@ -614,6 +623,10 @@ export function inspectCombinedTree(root) {
       else if (INSTALLABLE_LOCK.test(name) || isRequirements(path, name)) {
         registerIssues.push(RETAINED_REGISTER + ": entry " + entry.path + " covers " + path + ", an installable lock or requirement file whose dependency licences the gate must inspect");
       } else if (name === "package.json" || isUnsupportedManifest(path, name)) retainedManifests.push({ path, entry: entry.path });
+      // A directory entry clears licence texts below it, never an archive.
+      if (entry.directory && (ARCHIVE_NAME.test(name) || carriesLicenceText(root, path) === ARCHIVE)) {
+        noticeIssues.push(path + ": " + ARCHIVE + " (directory entry " + entry.path + " does not clear an archive; list it by its exact path in " + RETAINED_REGISTER + " with a reason)");
+      }
       continue;
     }
     if (ROOT_MANIFEST.test(path)) continue;
@@ -751,8 +764,9 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "retained, not-shipped register `" + RETAINED_REGISTER + "`. Anything else fails. The frontier dependency",
     "register's needs-review findings still describe the root workspace only.",
     "Archives (zip, jar, whl, gzip, tgz, bzip2, xz, 7z, rar, zstd and tar, by file name or by magic bytes) fail as",
-    "`archive: contents not inspected`, also inside a vendored directory, unless the register lists them with a",
-    "reason: the gate extracts nothing, so an archive could hide licence texts.",
+    "`archive: contents not inspected`, also inside a vendored directory, unless the register lists each one by its",
+    "exact path with a reason: the gate extracts nothing, so an archive could hide licence texts. A directory entry",
+    "does not clear an archive below it.",
     "Not detected: a third-party excerpt that carries no licence text, licence header or licence declaration passes",
     "unregistered, also next to a flagged notice when the register entry names only that notice file. A green gate",
     "is therefore not proof that every retained excerpt is registered; register entries should cover whole source",
@@ -773,11 +787,11 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "### Retained, not shipped", "",
     "Third-party material kept for research or attribution and not shipped as a dependency. Only Charlie's merge",
     "changes `" + RETAINED_REGISTER + "`. An entry needs an existing path (a directory entry ends with `/` and",
-    "covers everything below it), a named licence (unknown fails closed), an https source and a reason. Listing is",
-    "not a licence clearance: legal answers decide which retained items may stay (owner picks O7 and B9). An entry",
-    "that covers a root workspace manifest, this register, an installable lock file (npm, Yarn, pnpm, Cargo, Go,",
-    "Ruby, Composer, Pipfile, Poetry, uv, PDM, conda-lock) or a Python requirement file fails: those pin dependencies",
-    "whose licences the gate must inspect.", "",
+    "covers everything below it except archives, which need their own entry), a named licence (unknown fails",
+    "closed), an https source and a reason. Listing is not a licence clearance: legal answers decide which",
+    "retained items may stay (owner picks O7 and B9). An entry that covers a root workspace manifest, this",
+    "register, an installable lock file (npm, Yarn, pnpm, Cargo, Go, Ruby, Composer, Pipfile, Poetry, uv, PDM,",
+    "conda-lock) or a Python requirement file fails: those pin dependencies whose licences the gate must inspect.", "",
     ...tableOrNone(["| Path | Licence | Source | Reason |", "| --- | --- | --- | --- |"],
       retained.map((row) => "| `" + cell(row.path) + "` | " + cell(row.licence) + " | " + cell(row.source) + " | " + cell(row.reason) + " |"),
       "The register is empty."),
