@@ -316,7 +316,7 @@ for (const policy of policies) {
   });
 }
 
-test("synthetic per-trade differential across a shared request history", t => {
+test("synthetic per-trade differential across a shared request history", async t => {
   const engines = policies.map(policy => createTestEngine(p,policy,"partial-fill"));
   const states = engines.map(e => e.opening);
   const history = [
@@ -332,4 +332,207 @@ test("synthetic per-trade differential across a shared request history", t => {
     });
     t.diagnostic(`synthetic=true profile=test ${side} ${mode} ${amount} I−R debit=${i.amountIn-r.amountIn} receipt=${i.amountOut-r.amountOut} backing=${i.stateAfter.actualQuoteReserve-r.stateAfter.actualQuoteReserve}`);
   }
+
+  // test-curve-01: a test-side executable reducer over generated 1-64 step mixed histories.
+  // The engine quote is pure and provisional; this reducer decides what is realized. It predicts
+  // every outcome from closed forms it derives itself (no engine rounding helpers), realizes only
+  // accepted trades with a positive receipt, and after every prefix checks the engine's state
+  // against its own per-asset books. Synthetic, test profile, offline; not a qualification artefact.
+  await t.test("test-curve-01 executable 1-64 step mixed histories conserve backing and fees", st => {
+    const D = 10000n;
+    const up = (a: bigint, b: bigint) => (a + b - 1n) / b; // a >= 0, b > 0
+    const zeroFee = { serviceBps: 0, creatorBps: 0, restrictedSupportBps: 0, poolBps: 0 };
+    // 0% is the default fee configuration (owner F1 B), so it is drawn twice as often as each rate sheet.
+    // The other sheets are the synthetic rates the suites above already use; no rate is new here.
+    const sheets = [zeroFee, zeroFee, { serviceBps: 60, creatorBps: 3, restrictedSupportBps: 5, poolBps: 12 },
+      { serviceBps: 5, creatorBps: 5, restrictedSupportBps: 0, poolBps: 0 },
+      { serviceBps: 1000, creatorBps: 0, restrictedSupportBps: 0, poolBps: 0 }];
+    const kinds = [["buy","exact-in"],["buy","exact-out"],["sell","exact-in"],["sell","exact-out"]] as const;
+    const crossings = ["exact-out","partial-fill","bounded-exact-in"] as const;
+    const sizes = ["unit","small","within","limit","over","zero","negative","number"] as const;
+    // Requests at or past the limit close the sale or are refused, so they are drawn less often to
+    // let histories run deep before the completion latch; invalid amounts stay in every history.
+    const size = fc.oneof({ arbitrary: fc.constantFrom("limit","over"), weight: 1 },
+      { arbitrary: fc.constantFrom("unit","small","small","within","within","within","within"), weight: 8 },
+      { arbitrary: fc.constantFrom("zero","negative","number"), weight: 1 });
+    const step = fc.record({ kind: fc.integer({ min: 0, max: 3 }), size,
+      selector: fc.bigInt({ min: 0n, max: u64Max }), quoteOnly: fc.integer({ min: 0, max: 5 }).map(v => v === 0) });
+    const config = fc.record({ coarse: fc.boolean(), b: fc.bigInt({ min: 2n, max: 60n }),
+      target: fc.bigInt({ min: 1n, max: 200n }), sheet: fc.integer({ min: 0, max: sheets.length - 1 }),
+      crossing: fc.constantFrom(...crossings) });
+    type Step = { kind: number; size: typeof sizes[number]; selector: bigint; quoteOnly: boolean };
+    type Config = { coarse: boolean; b: bigint; target: bigint; sheet: number; crossing: typeof crossings[number] };
+    for (const policy of policies) {
+      const integer = policy === ConservativeIntegerPolicy;
+      const seen = { shortest: 64, longest: 0, accepted: 0, zeroFeeAccepted: 0, feeAccepted: 0, capped: 0,
+        quoteOnly: 0, buyDust: 0, sellDust: 0, feeOnlyDust: 0, closed: 0, blocked: {} as Record<string, number> };
+      const history = (c: Config, steps: Step[]) => {
+        const b = c.coarse ? c.b : p.netPoolTokens;
+        const S = c.coarse ? 3n*c.b + 1n : p.saleInventory;
+        const r = c.coarse ? c.target : p.netQuoteTarget;
+        const feeRates = sheets[c.sheet];
+        const params = c.coarse ? { ...p, saleInventory: S, netPoolTokens: b, grossPoolTokens: b, maxSupply: S+b,
+          netQuoteTarget: r, openingPrice: rational(r*b,S*S), terminalPrice: rational(r,b), feeRates } : { ...p, feeRates };
+        const rates = [feeRates.serviceBps,feeRates.creatorBps,feeRates.restrictedSupportBps,feeRates.poolBps].map(BigInt);
+        const aggregate = rates.reduce((a,v) => a+v);
+        const fee = (gross: bigint) => up(gross*aggregate, D);
+        const grossFor = (net: bigint) => up(net*D, D - aggregate);
+        // Opening reserves from the design closed form: x = X/k - sold, y = Y/k + backing.
+        const k = integer ? 1n : S - b;
+        const X = integer ? S*S/(S-b) : S*S;
+        const Y = integer ? up(r*b, S-b) : r*b;
+        const cap = (sold: bigint, backing: bigint) => {
+          const left = S - sold;
+          return left === 0n ? 0n : grossFor(up((Y + k*backing)*left, X - k*sold - k*left));
+        };
+        type Outcome = { error: RegExp } | { amountIn: bigint; amountOut: bigint; fee: bigint; unused: bigint;
+          sold: bigint; backing: bigint };
+        const predict = (sold: bigint, backing: bigint, closed: boolean, side: "buy" | "sell",
+          mode: "exact-in" | "exact-out", amount: bigint): Outcome => {
+          if (typeof amount !== "bigint" || amount <= 0n) return { error: /invalid request/ };
+          if (closed) return { error: /sale closed/ };
+          const x = X - k*sold, y = Y + k*backing, left = S - sold;
+          if (side === "buy") {
+            let gross = amount;
+            if (mode === "exact-out") {
+              if (amount > left) return { error: /output exceeds inventory/ };
+              gross = grossFor(up(y*amount, x - k*amount));
+            } else if (amount > cap(sold,backing)) {
+              if (c.crossing === "exact-out") return { error: /requires exact-out finishing request/ };
+              if (c.crossing === "bounded-exact-in") return { error: /above remaining budget/ };
+              gross = cap(sold,backing);
+            }
+            const principal = gross - fee(gross);
+            const raw = x*principal / (y + k*principal);
+            const out = mode === "exact-out" ? amount : raw < left ? raw : left;
+            return { amountIn: gross, amountOut: out, fee: fee(gross), unused: mode === "exact-in" ? amount - gross : 0n,
+              sold: sold + out, backing: backing + principal };
+          }
+          let tokens = amount, gross: bigint;
+          if (mode === "exact-out") {
+            gross = grossFor(amount);
+            if (gross > backing) return { error: /insufficient backing/ };
+            tokens = up(x*gross, y - k*gross);
+          } else gross = y*amount / (x + k*amount);
+          if (tokens > sold || gross > backing) return { error: /oversell/ };
+          return { amountIn: tokens, amountOut: gross - fee(gross), fee: fee(gross), unused: 0n,
+            sold: sold - tokens, backing: backing - gross };
+        };
+        const e = createTestEngine(params,policy,c.crossing);
+        // Realized books: the engine position plus each asset's holders, updated only by accepted trades.
+        let state = e.opening, sold = 0n, backing = 0n, closed = false;
+        let paid = 0n, received = 0n, tokens = 0n, inventory = S, basis = 0n, roundUps = 0n, product = X*Y;
+        const earned = [0n,0n,0n,0n];
+        const realized: { side: "buy" | "sell"; mode: "exact-in" | "exact-out"; amount: bigint;
+          quote: ReturnType<typeof e.quote> }[] = [];
+        const sameReserves = (s: typeof state) => {
+          assert.equal(s.x.numerator*k, (X - k*s.tokensSold)*s.x.denominator);
+          assert.equal(s.y.numerator*k, (Y + k*s.actualQuoteReserve)*s.y.denominator);
+        };
+        sameReserves(state);
+        for (const { kind, size, selector, quoteOnly } of steps) {
+          const [side,mode] = kinds[kind];
+          // Threshold on every prefix: the engine's remaining budget is the closed-form minimal gross.
+          assert.equal(e.budget(state), cap(sold,backing));
+          const limit = side === "buy" ? (mode === "exact-in" ? cap(sold,backing) : S - sold)
+            : mode === "exact-in" ? sold : backing - fee(backing);
+          const amount = size === "unit" ? 1n : size === "small" ? 1n + selector % 7n
+            : size === "within" ? 1n + selector % (limit > 0n ? limit : 1n) : size === "limit" ? limit
+            : size === "over" ? limit + 1n : size === "zero" ? 0n : size === "negative" ? -1n - selector % 3n
+            : 1 as unknown as bigint;
+          const expected = predict(sold,backing,closed,side,mode,amount);
+          if ("error" in expected) {
+            // Blocked: the engine refuses for the independently predicted reason, and again on retry.
+            for (let attempt = 0; attempt < 2; attempt++) assert.throws(() => e.quote(state,side,mode,amount),expected.error);
+            seen.blocked[expected.error.source] = (seen.blocked[expected.error.source] ?? 0) + 1;
+            continue;
+          }
+          const q = e.quote(state,side,mode,amount);
+          assert.deepEqual(q.request, { side, mode, amount });
+          assert.deepEqual([q.amountIn, q.amountOut, q.fees.total, q.unusedInput],
+            [expected.amountIn, expected.amountOut, expected.fee, expected.unused]);
+          assert.deepEqual([q.stateAfter.tokensSold, q.stateAfter.actualQuoteReserve], [expected.sold, expected.backing]);
+          if (side === "buy" && mode === "exact-in") assert.equal(q.amountIn + q.unusedInput, amount);
+          const parts = [q.fees.service, q.fees.creator, q.fees.restrictedSupport, q.fees.pool];
+          assert.equal(parts.reduce((a,v) => a+v), q.fees.total);
+          parts.forEach((v,i) => assert.ok(rates[i] === 0n ? v === 0n : v >= 0n, "fee component " + i));
+          assert.equal(q.dust, q.amountOut === 0n);
+          // A repeated quote from the same realized state is identical: the quote itself realizes nothing.
+          assert.deepEqual(e.quote(state,side,mode,amount), q);
+          if (q.dust) {
+            // Zero receipt is not executable: the reducer leaves the realized position and books as
+            // they are. The pure quote still returns a moved hypothetical successor (tokens or
+            // principal shifted, fees charged), so non-persistence is the caller's duty.
+            // characterization, not qualification: research-01-curve-dust
+            assert.notEqual(q.stateAfter, state);
+            assert.ok(q.amountIn > 0n && (q.stateAfter.tokensSold !== sold || q.stateAfter.actualQuoteReserve !== backing
+              || q.fees.total > 0n));
+            if (side === "buy") seen.buyDust++; else seen.sellDust++;
+            if (q.fees.total > 0n) seen.feeOnlyDust++;
+            continue;
+          }
+          if (quoteOnly) { seen.quoteOnly++; continue; }
+          // Accepted: realize it and close every asset's books.
+          realized.push({ side, mode, amount, quote: q });
+          const gross = side === "buy" ? q.amountIn : q.amountOut + q.fees.total;
+          if (side === "buy") { paid += q.amountIn; tokens += q.amountOut; inventory -= q.amountOut; }
+          else { received += q.amountOut; tokens -= q.amountIn; inventory += q.amountIn; }
+          parts.forEach((v,i) => earned[i] += v);
+          basis += gross; roundUps += q.fees.total*D - gross*aggregate;
+          if (q.unusedInput > 0n) seen.capped++;
+          seen.accepted++;
+          if (aggregate === 0n) seen.zeroFeeAccepted++; else seen.feeAccepted++;
+          state = q.stateAfter; sold = expected.sold; backing = expected.backing;
+          closed = side === "buy" && sold === S;
+          // Quote asset: everything the trader paid less what it received is backing or a fee component.
+          assert.equal(paid - received, state.actualQuoteReserve + earned.reduce((a,v) => a+v));
+          // Token asset: wallet plus unsold inventory is the sale allocation, and the wallet is the sold count.
+          assert.equal(tokens + inventory, S);
+          assert.equal(tokens, state.tokensSold);
+          sameReserves(state);
+          const next = (X - k*sold)*(Y + k*backing);
+          assert.ok(next >= product, "reserve product decreased");
+          product = next;
+          // Each fee recipient stays within the carry bound of its exact share; a zero-rate one gets nothing.
+          rates.forEach((rate,i) => {
+            if (rate === 0n) assert.equal(earned[i], 0n);
+            assert.ok(earned[i]*D > rate*basis - 3n*D, "component " + i + " eroded");
+            assert.ok(earned[i]*D < rate*basis + roundUps + D, "component " + i + " overpaid");
+          });
+          if (aggregate === 0n) assert.equal(paid - received, state.actualQuoteReserve);
+        }
+        if (closed) seen.closed++;
+        seen.shortest = Math.min(seen.shortest, steps.length);
+        seen.longest = Math.max(seen.longest, steps.length);
+        // Replaying only the realized trades from a fresh engine gives the same quotes, fee split and
+        // position: blocked, dust and quote-only calls left nothing behind, including the fee carry.
+        const replay = createTestEngine(params,policy,c.crossing);
+        let again = replay.opening;
+        for (const { side, mode, amount, quote } of realized) {
+          const q = replay.quote(again,side,mode,amount);
+          assert.deepEqual(q, quote);
+          again = q.stateAfter;
+        }
+        assert.deepEqual([again.tokensSold, again.actualQuoteReserve, again.x, again.y],
+          [sold, backing, state.x, state.y]);
+      };
+      const longest: Step[] = Array.from({ length: 64 }, (_, i) => ({ kind: i % 4,
+        size: sizes[i % sizes.length], selector: BigInt(i)*7919n, quoteOnly: i % 9 === 8 }));
+      for (const seed of seeds) {
+        fc.assert(fc.property(config, fc.array(step, { minLength: 1, maxLength: 64, size: "max" }), history),
+          { seed, numRuns: samples / 10, examples: [
+            [{ coarse: true, b: 3n, target: 4n, sheet: 2, crossing: "partial-fill" }, longest],
+            [{ coarse: false, b: 2n, target: 1n, sheet: 0, crossing: "exact-out" }, longest.slice(0, 1)],
+          ] });
+      }
+      st.diagnostic("synthetic=true profile=test " + policy.name + " " + JSON.stringify(seen));
+      assert.equal(seen.shortest, 1);
+      assert.equal(seen.longest, 64);
+      for (const [name, count] of Object.entries(seen)) if (typeof count === "number")
+        assert.ok(count > 0, policy.name + " mixed histories missing " + name);
+      for (const reason of ["invalid request","sale closed","output exceeds inventory","requires exact-out finishing request",
+        "above remaining budget","insufficient backing","oversell"])
+        assert.ok((seen.blocked[reason] ?? 0) > 0, policy.name + " mixed histories never blocked: " + reason);
+    }
+  });
 });
