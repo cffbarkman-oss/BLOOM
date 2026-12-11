@@ -1,7 +1,7 @@
 # Research evidence
 
-`@bark/evidence` is a read-only adapter layer over the existing MIT workspace
-outputs. It neither fetches market data nor evaluates whether a user should
+`@bark/evidence` is a read-only adapter layer over the existing workspace
+outputs (all rights reserved; manifests UNLICENSED and private). It neither fetches market data nor evaluates whether a user should
 trade. Nothing in its output grants, denies or authorizes an order. Paid
 placement, promotion and provider ranking are not inputs to the layer.
 

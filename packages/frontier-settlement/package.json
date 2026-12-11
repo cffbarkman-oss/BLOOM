@@ -1,7 +1,7 @@
 {
   "name": "@bark/frontier-settlement",
   "version": "0.1.0",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "description": "Localnet-only synthetic fee-vault reconciliation and F10 destination assessment.",
   "type": "module",
   "main": "./dist/src/index.js",
