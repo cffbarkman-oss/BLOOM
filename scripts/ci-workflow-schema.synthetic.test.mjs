@@ -364,7 +364,10 @@ test("ci-05: perf is measured on trunk runs only; the commit-scope base follows 
   for (const run of RUNS) {
     const { legs } = layout(workflow, run.github);
     for (const leg of run.kind === "trunk" ? ["gates (22)", "gates (24)"] : ["gates (22)"]) {
-      assert.deepEqual(legs[leg], { work: true, BARK_PERF_RUN: run.kind === "trunk" ? "1" : "0", BARK_COMMIT_SCOPE_BASE: run.base }, run.label + ", " + leg);
+      assert.deepEqual(legs[leg], {
+        work: true, BARK_PERF_RUN: run.kind === "trunk" ? "1" : "0", BARK_COMMIT_SCOPE_BASE: run.base,
+        BARK_SECRET_SCAN_EVENT: run.github.event_name, BARK_SECRET_SCAN_BEFORE: run.github.event_name === "push" ? BEFORE_SHA : "",
+      }, run.label + ", " + leg);
     }
   }
 });

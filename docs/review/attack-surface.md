@@ -504,7 +504,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (70)
+## Environment variable names (72)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -563,6 +563,8 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
 | `BARK_RPC_ALLOW_MAINNET` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:32` |
 | `BARK_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/test/backup-cmd.synthetic.test.ts:24`, `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/cli/test/replay-cmd.synthetic.test.ts:26`, `packages/projection/src/sources/rpc.ts:21`, `packages/projection/test/rpc-record.synthetic.test.ts:127`, `packages/projection/test/rpc-record.synthetic.test.ts:31`, `packages/projection/test/rpc-record.synthetic.test.ts:58`, `packages/projection/test/rpc-record.synthetic.test.ts:93`, `packages/projection/test/rpc-source.synthetic.test.ts:104`, `packages/rpc/test/fetcher-config.test.ts:17`, `scripts/capture-tx.mjs:27`, `scripts/ci-optional.mjs:16`, `scripts/fetcher-rpc.mjs:14`, `scripts/program-drift.mjs:146`, `scripts/record-rpc.mjs:189` |
+| `BARK_SECRET_SCAN_BEFORE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/security-scan-io.mjs:101` |
+| `BARK_SECRET_SCAN_EVENT` | `.github/workflows/ci.yml (environment declaration)`, `scripts/security-scan-io.mjs:85`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts:9` |
 | `BARK_SOAK_ENFORCE` | `packages/runner/test/ingest-soak.synthetic.test.ts:10` |
 | `BARK_SYNTHETIC_BASE_URL` | `scripts/synthetic-check.mjs:194` |

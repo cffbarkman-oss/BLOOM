@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { crc32, deflateSync } from "node:zlib";
 import { secretCorpus } from "../packages/support/dist/test/fixtures/secrets.synthetic.js";
 import { BaseRefNotFoundError, resolveBaseRef } from "./base-ref.mjs";
-import { digest, historyEntries, historyBlobs, parseRawChanges } from "./security-scan-io.mjs";
+import { HistoryRangeError, digest, historyEntries, historyBlobs, parseRawChanges, resolveHistoryRange } from "./security-scan-io.mjs";
 import { BLOOM_EXACT, HISTORY_EXACT, checkSecretScan, exactKey, historyKey, renderSecretFinding, scanBytes, scanRepository, scanText, validateAllowlist } from "./secret-scan.mjs";
 import { BLOOM_PIN, RETAINED_FILES, bloomOwnedTree, retainedKey, retainedSource, scanSource, validateSourceApprovals } from "./forbidden-source-check.mjs";
 
@@ -134,13 +134,13 @@ function syntheticRepository(t, withRemovedShape = false) {
   return root;
 }
 
-function secretCommand(root) {
+function secretCommand(root, extra = {}) {
   // Ignore any inherited Git directory/index configuration: the child reads
   // only the temporary repository. Optional Git filesystem updates are off.
-  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:GIT_|BARK_SECRET_SCAN_)/.test(name)));
   const result = spawnSync(process.execPath, [fileURLToPath(new URL("./secret-scan.mjs", import.meta.url)), "--check"], {
     cwd: root, encoding: "utf8",
-    env: { ...env, BARK_BASE_REF: "origin/main", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull, GIT_OPTIONAL_LOCKS: "0" },
+    env: { ...env, BARK_BASE_REF: "origin/main", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull, GIT_OPTIONAL_LOCKS: "0", ...extra },
   });
   assert.equal(result.error, undefined);
   return result;
@@ -265,7 +265,7 @@ test("both offline gate CLIs reject a missing configured base ref", () => {
   const ref = "refs/heads/base-ref-absent.synthetic";
   for (const script of ["scripts/secret-scan.mjs", "scripts/openapi.mjs"]) {
     const result = spawnSync(process.execPath, [script, "--check"], {
-      env: { ...process.env, BARK_BASE_REF: ref }, encoding: "utf8",
+      env: { ...process.env, BARK_BASE_REF: ref, BARK_SECRET_SCAN_EVENT: "" }, encoding: "utf8",
     });
     assert.equal(result.error, undefined);
     assert.equal(result.status, 1);
@@ -987,4 +987,168 @@ test("combined tree: a BLOOM file changed or added after the pin fails the marke
   assert.deepEqual(gate(atOld, reviewedAtMoved), [added + ":1", brief + ":1"]);
   assert.equal(bloomOwnedTree(readGit, ahead).size, 0);
   assert.deepEqual(gate(bloomOwnedTree(readGit, ahead), reviewedAtMoved), [added + ":1", brief + ":1"]);
+});
+
+// CLAUDE-gates-docs-007: a push run scans the pushed commits, not origin/main..HEAD
+// (empty when the push is to main itself). Disposable loose-object repositories,
+// as above: no Git writes, no real credentials, nothing outside the temporary directory.
+function pushRangeRepository(t) {
+  const root = mkdtempSync(join(tmpdir(), "bark-secret-push.synthetic."));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path, content) => {
+    const target = join(root, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  };
+  const object = (type, content) => {
+    const bytes = Buffer.concat([Buffer.from(`${type} ${Buffer.byteLength(content)}\0`), Buffer.from(content)]);
+    const oid = createHash("sha1").update(bytes).digest("hex");
+    write(`.git/objects/${oid.slice(0, 2)}/${oid.slice(2)}`, deflateSync(bytes));
+    return oid;
+  };
+  const safe = JSON.stringify({ synthetic: true });
+  const marker = JSON.stringify({ synthetic: true, marker: fixture.key });
+  // `secret`: the commit's tree also holds a credential shape (removed again by a later clean commit).
+  const commit = (parents, message, secret = false) => {
+    const files = [...(secret ? [["history-marker.synthetic.json", marker]] : []), ["safe.synthetic.json", safe]];
+    const treeId = object("tree", Buffer.concat(files.map(([name, content]) =>
+      Buffer.concat([Buffer.from(`100644 ${name}\0`), Buffer.from(object("blob", content), "hex")]))));
+    return object("commit", [
+      `tree ${treeId}`, ...parents.map((parent) => `parent ${parent}`),
+      "author Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+      "committer Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+      "", message, "",
+    ].join("\n"));
+  };
+  // HEAD's own tree is always clean, so any finding comes from history.
+  const point = (head, main) => {
+    write(".git/config", "[core]\nrepositoryformatversion = 0\nbare = false\n");
+    write(".git/HEAD", "ref: refs/heads/synthetic\n");
+    write(".git/refs/heads/synthetic", head + "\n");
+    if (main) write(".git/refs/remotes/origin/main", main + "\n");
+    write("safe.synthetic.json", safe);
+  };
+  return { root, commit, point };
+}
+
+const historyFinding = 'secret-scan: history "history-marker.synthetic.json":1 [base58]';
+
+test("a push run finds a credential shape added and removed within the pushed commits", (t) => {
+  const repo = pushRangeRepository(t);
+  const before = repo.commit([], "Synthetic main before the push");
+  const added = repo.commit([before], "Synthetic push adds a shape", true);
+  const head = repo.commit([added], "Synthetic push removes the shape");
+  repo.point(head, head); // CI pushes to main: the fetched origin/main is the pushed head.
+  // The finding: origin/main..HEAD is empty, so the base-ref range misses the shape.
+  const baseOnly = secretCommand(repo.root);
+  assert.equal(baseOnly.status, 0, baseOnly.stderr);
+  const pushed = secretCommand(repo.root, { BARK_SECRET_SCAN_EVENT: "push", BARK_SECRET_SCAN_BEFORE: before });
+  assert.equal(pushed.status, 1);
+  assert.equal(pushed.stderr.trim(), historyFinding);
+  assert.equal(pushed.stdout, "secret-scan: push run, history " + before + "..HEAD (the pushed commits)\n");
+  assert.equal((pushed.stdout + pushed.stderr).includes(fixture.key), false);
+  // The pushed range is all it reads: a push of only the clean removal passes.
+  const later = secretCommand(repo.root, { BARK_SECRET_SCAN_EVENT: "push", BARK_SECRET_SCAN_BEFORE: added });
+  assert.equal(later.status, 0, later.stderr);
+});
+
+test("a push run with an all-zero, missing or unusable before scans the branch from its merge base", (t) => {
+  const repo = pushRangeRepository(t);
+  const main = repo.commit([], "Synthetic main");
+  const added = repo.commit([main], "Synthetic branch adds a shape", true);
+  const head = repo.commit([added], "Synthetic branch removes the shape");
+  const sibling = repo.commit([main], "Synthetic rewritten branch");
+  repo.point(head, main);
+  const branch = "secret-scan: push run, before revision not usable, history " + main +
+    "..HEAD (the branch from its merge base with origin/main)\n";
+  // All zeros (a new branch), absent, malformed or a revision expression, not in
+  // this clone, not an ancestor of HEAD (a force push), and HEAD itself.
+  for (const before of ["0".repeat(40), undefined, "", "HEAD~1", "f".repeat(40), sibling, head]) {
+    const result = secretCommand(repo.root, { BARK_SECRET_SCAN_EVENT: "push", ...(before === undefined ? {} : { BARK_SECRET_SCAN_BEFORE: before }) });
+    assert.equal(result.status, 1, String(before));
+    assert.equal(result.stderr.trim(), historyFinding);
+    assert.equal(result.stdout, branch);
+  }
+});
+
+test("a push run with no merge base scans every commit from the root", (t) => {
+  const repo = pushRangeRepository(t);
+  const unrelated = repo.commit([], "Synthetic unrelated main");
+  const first = repo.commit([], "Synthetic root adds a shape", true);
+  const head = repo.commit([first], "Synthetic branch removes the shape");
+  repo.point(head, unrelated);
+  const result = secretCommand(repo.root, { BARK_SECRET_SCAN_EVENT: "push", BARK_SECRET_SCAN_BEFORE: "0".repeat(40) });
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr.trim(), historyFinding);
+  assert.equal(result.stdout, "secret-scan: push run, before revision not usable, history from the root (no merge base with origin/main)\n");
+});
+
+test("a push run fails closed when neither the pushed range nor the branch range resolves", (t) => {
+  const repo = pushRangeRepository(t);
+  const main = repo.commit([], "Synthetic main");
+  const added = repo.commit([main], "Synthetic push adds a shape", true);
+  const head = repo.commit([added], "Synthetic push removes the shape");
+  // No base ref to take a merge base with.
+  repo.point(head);
+  const missing = secretCommand(repo.root, { BARK_SECRET_SCAN_EVENT: "push", BARK_SECRET_SCAN_BEFORE: "0".repeat(40) });
+  assert.equal(missing.status, 1);
+  assert.equal(missing.stdout, "");
+  assert.equal(missing.stderr, "secret-scan: push range unresolved: the before revision is not usable and " +
+    "base ref origin/main not found: run git fetch origin main or set BARK_BASE_REF\n");
+  // HEAD is the base ref itself, so the branch range would be empty: never scan it.
+  repo.point(head, head);
+  for (const before of ["0".repeat(40), "f".repeat(40)]) {
+    const empty = secretCommand(repo.root, { BARK_SECRET_SCAN_EVENT: "push", BARK_SECRET_SCAN_BEFORE: before });
+    assert.equal(empty.status, 1);
+    assert.equal(empty.stdout, "");
+    assert.equal(empty.stderr, "secret-scan: push range unresolved: the before revision is not usable and HEAD has no " +
+      "commits beyond its merge base with origin/main; set BARK_SECRET_SCAN_BEFORE to a pushed-from ancestor of HEAD\n");
+    assert.equal(empty.stderr.includes(before), false);
+  }
+});
+
+test("pull-request and local runs keep the base-ref range and ignore a before revision", (t) => {
+  const repo = pushRangeRepository(t);
+  const main = repo.commit([], "Synthetic main");
+  const added = repo.commit([main], "Synthetic pull request adds a shape", true);
+  const head = repo.commit([added], "Synthetic pull request removes the shape");
+  repo.point(head, main);
+  // A before revision past the shape would hide it if it were used.
+  for (const extra of [{}, { BARK_SECRET_SCAN_EVENT: "pull_request", BARK_SECRET_SCAN_BEFORE: added },
+    { BARK_SECRET_SCAN_EVENT: "workflow_dispatch", BARK_SECRET_SCAN_BEFORE: "" }, { BARK_SECRET_SCAN_BEFORE: added }]) {
+    const result = secretCommand(repo.root, extra);
+    assert.equal(result.status, 1, JSON.stringify(extra));
+    assert.equal(result.stderr.trim(), historyFinding);
+    assert.equal(result.stdout, "");
+  }
+  // Still the same missing-base diagnostic as before.
+  const absent = secretCommand(repo.root, { BARK_BASE_REF: "refs/remotes/origin/absent", BARK_SECRET_SCAN_EVENT: "pull_request" });
+  assert.equal(absent.status, 1);
+  assert.equal(absent.stderr, "secret-scan: base ref refs/remotes/origin/absent not found: run git fetch origin main or set BARK_BASE_REF\n");
+});
+
+test("history range resolution: base mode, root reads and Git failures", () => {
+  const commit = "a".repeat(40);
+  const ok = (stdout) => ({ status: 0, stdout });
+  assert.deepEqual(resolveHistoryRange({ BARK_SECRET_SCAN_EVENT: "pull_request", BARK_SECRET_SCAN_BEFORE: "b".repeat(40) },
+    () => ok(commit + "\n")), { mode: "base", name: "origin/main", commit });
+  const commands = [];
+  const entries = historyEntries((args) => {
+    commands.push(args);
+    return Buffer.alloc(0);
+  }, { mode: "root", name: "origin/main", commit: null });
+  assert.deepEqual(entries, []);
+  assert.deepEqual(commands, [["log", "--format=", "--raw", "-z", "--no-abbrev", "--no-renames", "-m", "--root", "HEAD", "--"]]);
+  // A Git error is not "not an ancestor" or "no merge base": it fails the read.
+  const failing = (program, args) => {
+    if (args[0] !== "rev-parse") return { status: 128, stdout: "" };
+    const name = args.at(-1).replace("^{commit}", "");
+    return ok((/^[0-9a-f]{40}$/.test(name) ? name : commit) + "\n");
+  };
+  for (const before of ["b".repeat(40), "0".repeat(40)]) {
+    assert.throws(() => resolveHistoryRange({ BARK_SECRET_SCAN_EVENT: "push", BARK_SECRET_SCAN_BEFORE: before }, failing),
+      /Git repository read failed/);
+  }
+  assert.throws(() => resolveHistoryRange({ BARK_SECRET_SCAN_EVENT: "push" }, () => ({ status: 1 })),
+    { constructor: HistoryRangeError, message: "push range unresolved: HEAD is not a commit" });
 });
