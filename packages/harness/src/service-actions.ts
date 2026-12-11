@@ -29,6 +29,9 @@ interface TradeFixture {
 const QUOTE_ASSET = "SYNTHETIC-quote-asset";
 const PROJECT_TOKEN = "SYNTHETIC-project-token";
 const LAST_VALID_BLOCK_HEIGHT = 1_000n;
+/** A fixed consent expiry in milliseconds, the unit the reconciler compares with its own clock.
+ * It is always in the future, and no clock is read to make it. */
+const CONSENT_EXPIRES_AT_MS = Number.MAX_SAFE_INTEGER;
 const trades: Readonly<Record<TradeSide, TradeFixture>> = {
   buy: {
     inputMint: QUOTE_ASSET, outputMint: PROJECT_TOKEN, inAmount: 1_000_000n, minOut: 240_000n, quotedOut: 250_000n,
@@ -91,9 +94,12 @@ function submittedOrder(ctx: ActionContext, side: TradeSide) {
  * Tries every way this order, its signed transaction or its order entry could cause a second
  * effect, and names the routes that were refused and the routes that went through.
  *
- * The fresh-consent route is refused in every profile: by the owner-decision fence in an ordinary
- * process, and by the order state where the test profile opens that path. The rules for a release
- * with both proofs are pinned in @bark/execution's own tests, not here.
+ * The fresh-consent route asks for a priced review with a cost and an expiry the reconciler would
+ * accept, so only the order itself can refuse it. In an ordinary process the owner-decision fence
+ * refuses first and the order-state rule would refuse without it: either alone keeps the route
+ * refused. In the test profile the fence is open and the order-state rule alone refuses, so an
+ * order that is held, submitted or landed and still gets a review shows up under "offered". The
+ * rules for a release with both proofs are pinned in @bark/execution's own tests, not here.
  */
 function secondEffects(ctx: ActionContext, order: ReturnType<typeof submittedOrder>) {
   const { trade, requestId, signature, entry, reconciler } = order;
@@ -111,7 +117,7 @@ function secondEffects(ctx: ActionContext, order: ReturnType<typeof submittedOrd
     ["close-as-rejected", () => refused(() => reconciler.markRejected(requestId, "SYNTHETIC refusal", ctx.now()), OrderStateError)],
     ["same-signature", () => refused(() => reconciler.markSigned(other, signature, ctx.now()), OrderStateError)],
     ["fresh-consent", () =>
-      refused(() => reconciler.requestFreshConsent(requestId, trade.inAmount, ctx.now() + 60), OrderStateError, FrontierPendingError) &&
+      refused(() => reconciler.requestFreshConsent(requestId, trade.inAmount, CONSENT_EXPIRES_AT_MS), OrderStateError, FrontierPendingError) &&
       refused(() => reconciler.confirmFreshConsent(requestId, ctx.nextId("consent")), OrderStateError, FrontierPendingError)],
   ];
   const tried = routes.map(([name, attempt]) => [name, attempt()] as const);
