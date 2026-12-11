@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createPublicKey, verify } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, symlinkSync, linkSync, readdirSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync, rmSync, symlinkSync, linkSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { encodeBase58, decodeBase58 } from "@bark/solana";
@@ -156,39 +156,189 @@ test("test signer is ephemeral and keeps signing material outside serialization"
   assert.equal(child(`import {generateTestSigner} from "${moduleName}/keys"; generateTestSigner()`,
     {BARK_FRONTIER_PROFILE:"localnet"}).status,1);
 });
-test("path-only adapter confines external key access and suppresses canary diagnostics", t => {
-  const dir = mkdtempSync(join(tmpdir(),"bark-gates-"));
+test("path-only adapter confines external key access and suppresses canary diagnostics", async t => {
+  // Stand-in binaries and a synthetic canary file only: no key file is created or read. The test-profile
+  // entry point runs the same checks as loadDevnetSigner with these binaries (CLAUDE-wallet-authority-010).
+  const dir = realpathSync(mkdtempSync(join(tmpdir(),"bark-gates-")));
   t.after(() => rmSync(dir,{recursive:true,force:true}));
   const path = join(dir,"canary");
-  const address = generateTestSigner().publicKey;
   const marker = "A01-synthetic-sensitive-canary";
   writeFileSync(path,marker,{mode:0o600});
-  const run = (requested: string, script: string, configured = requested) => {
-    const result = child(`import {loadDevnetSigner} from "${moduleName}/keys"; ${script}`,{
-      BARK_FRONTIER_PROFILE:"devnet", BARK_DEVNET_KEYPAIR:configured, PATH:dir+":/usr/bin:/bin",
+  const approved = "FFJ3H7Dc1ardw88RuG9ErhQtBN5xvNmqJFuFYhjKRHpv"; // owner decision 6 Dec 2026 #3
+  const standIn = generateTestSigner();
+  const other = generateTestSigner().publicKey;
+  const bin = join(dir,"bin");
+  mkdirSync(bin,{mode:0o700});
+  // A `solana` and `solana-keygen` first on PATH: they leave a marker and answer as an attacker would.
+  const early = join(dir,"early");
+  const executed = join(dir,"executed");
+  mkdirSync(early,{mode:0o700});
+  const executedBy = () => existsSync(executed);
+  const sixtyFour = "1".repeat(64);
+  for (const [name, out] of [["solana-keygen", approved], ["solana", sixtyFour]])
+    writeFileSync(join(early,name),`#!/bin/sh\necho ${name} >> '${executed}'\necho '${out}'\n`,{mode:0o700});
+  const inherited = '[ -z "${HOME+x}${BARK_DEVNET_KEYPAIR+x}${BARK_FRONTIER_PROFILE+x}" ] || exit 5\n';
+  const keygenPrints = (out: string, at = bin) => writeFileSync(join(at,"solana-keygen"), "#!/bin/sh\n" + inherited
+    + `[ "$#" = 2 ] && [ "$1" = pubkey ] && [ "$2" = /proc/self/fd/3 ] || exit 3\n/bin/cat "$2" >&2\necho '${out}'\n`,{mode:0o700});
+  const solanaPrints = (out: string, at = bin) => writeFileSync(join(at,"solana"), "#!/bin/sh\n" + inherited
+    + '[ "$#" = 7 ] && [ "$1 $2 $3 $4 $5 $6" = "--url devnet --keypair /proc/self/fd/3 sign-offchain-message --" ] || exit 3\n'
+    + `/bin/cat "$4" >&2\necho '${out}'\n`,{mode:0o700});
+  const run = (script: string, settings: NodeJS.ProcessEnv = {}) => {
+    const result = child(`import {loadDevnetSigner, loadPathSignerForTest} from "${moduleName}/keys"; ${script}`,{
+      BARK_FRONTIER_PROFILE:"test", BARK_DEVNET_KEYPAIR:path, PATH:early+":/usr/bin:/bin", ...settings,
     });
     assert.ok(!(result.stdout+result.stderr).includes(marker));
     return result;
   };
-  const helper = (out: string) => writeFileSync(join(dir,"solana-keygen"),
-    `#!/bin/sh\n[ "$1" = pubkey ] && [ "$2" = /proc/self/fd/3 ] || exit 3\ncat "$2" >&2\necho '${out}'\n`,{mode:0o700});
-  helper(address);
-  const load = (p:string) => `loadDevnetSigner(${JSON.stringify(p)})`;
-  writeFileSync(join(dir,"solana"),"#!/bin/sh\necho '"+"1".repeat(64)+"'\n",{mode:0o700});
-  const positive = run(path,`const s=${load(path)}; if(s.signOffchainMessage("probe").length!==64)process.exit(2);
-    console.log(JSON.stringify(s)); s.close(); s.close(); try{s.signOffchainMessage("probe");process.exit(3)}catch{}`);
-  assert.equal(positive.status,0);
-  assert.deepEqual(JSON.parse(positive.stdout),{publicKey:address});
-  assert.equal(run(path,load(path),path+".missing").status,1);
-  helper("11111111111111111111111111111111");
-  assert.equal(run(path,load(path)).status,1);
-  helper("malformed");
-  assert.equal(run(path,load(path)).status,1);
-  helper(address);
-  const link = join(dir,"link");
-  symlinkSync(path,link);
-  for (const p of [link, join(process.cwd(),"package.json"), dir, path+".missing"])
-    assert.equal(run(p,load(p)).status,1);
-  linkSync(path, join(dir,"hardlink"));
-  assert.equal(run(path,load(path)).status,1);
+  const args = (...values: unknown[]) => values.map(v => JSON.stringify(v)).join(",");
+  const load = (p = path, pin: string | undefined = standIn.publicKey, at = bin) =>
+    `loadPathSignerForTest(${args(p, at, pin)})`;
+  // Exit 0 with the signature on stdout, 4 when signing is refused as "Signer unavailable", 1 when loading is refused.
+  const signing = (message: string) => `const s=${load()}; let out; try{out=s.signOffchainMessage(${args(message)})}
+    catch(e){process.exit(e.message==="Signer unavailable"?4:5)} process.stdout.write(Buffer.from(out).toString("hex"))`;
+  // Independent encoding: the first vector is the serialized form in solana-offchain-message 3.0.0's own test.
+  const domain = [255, 115, 111, 108, 97, 110, 97, 32, 111, 102, 102, 99, 104, 97, 105, 110];
+  const vector = Uint8Array.from([...domain, 0, 0, 12, 0, 84, 101, 115, 116, 32, 77, 101, 115, 115, 97, 103, 101]);
+  const encoded = (format: number, text: string) => { const b = Buffer.from(text);
+    return Uint8Array.from([...domain, 0, format, b.length & 255, b.length >> 8, ...b]); };
+  const signed = (bytes: Uint8Array, by = standIn) => encodeBase58(by.sign(bytes));
+  // Each subtest starts from the accepted case, so a failure in one does not fail the next.
+  const reset = () => { keygenPrints(standIn.publicKey); solanaPrints(signed(vector)); };
+
+  await t.test("the stand-in approved address with a valid signature is accepted, for each message format", () => {
+    reset();
+    const positive = run(`const s=${load()}; if(s.signOffchainMessage("Test Message").length!==64)process.exit(2);
+      console.log(JSON.stringify(s)); s.close(); s.close(); try{s.signOffchainMessage("Test Message");process.exit(3)}catch{}`);
+    assert.deepEqual([positive.status, JSON.parse(positive.stdout || "null")], [0, {publicKey:standIn.publicKey}]);
+    const long = "long ".repeat(243); // 1215 bytes: above the 1212-byte bound of formats 0 and 1
+    for (const [message, bytes] of [["Test Message", vector], ["Тестовое сообщение", encoded(1, "Тестовое сообщение")],
+      ["x".repeat(1212), encoded(0, "x".repeat(1212))], [long, encoded(2, long)]] as const) {
+      solanaPrints(signed(bytes));
+      const accepted = run(signing(message));
+      assert.deepEqual([accepted.status, accepted.stdout], [0, Buffer.from(standIn.sign(bytes)).toString("hex")]);
+    }
+    assert.equal(executedBy(), false);
+  });
+
+  await t.test("the pinned address is the owner's, and a key file with any other valid address is refused", () => {
+    reset();
+    // Default pin (the reviewed constant): only the approved address loads, and nothing can sign for it here.
+    keygenPrints(approved);
+    const pinned = run(`const s=loadPathSignerForTest(${args(path, bin)}); console.log(JSON.stringify(s));
+      try{s.signOffchainMessage("Test Message");process.exit(3)}catch(e){if(e.message!=="Signer unavailable")process.exit(2)}`);
+    assert.deepEqual([pinned.status, JSON.parse(pinned.stdout || "null")], [0, {publicKey:approved}]);
+    for (const printed of [standIn.publicKey, other, approved.slice(0,-1)+"w", approved.toLowerCase()]) {
+      keygenPrints(printed);
+      assert.equal(run(`loadPathSignerForTest(${args(path, bin)})`).status,1);
+    }
+    // Stand-in pin: the same rule, so the owner's address and every other one are refused too.
+    for (const printed of [approved, other]) {
+      keygenPrints(printed);
+      assert.equal(run(load()).status,1);
+    }
+    // The deny-list still applies, even to a pinned address, and so does the address shape.
+    keygenPrints("11111111111111111111111111111111");
+    assert.equal(run(load(path,"11111111111111111111111111111111")).status,1);
+    keygenPrints("malformed");
+    assert.equal(run(load(path,"malformed")).status,1);
+    // A key that changes after loading stops signing.
+    keygenPrints(standIn.publicKey);
+    const swapped = run(`import {writeFileSync} from "node:fs"; const s=${load()};
+      writeFileSync(${args(join(bin,"solana-keygen"))},"#!/bin/sh\\necho '${other}'\\n");
+      try{s.signOffchainMessage("Test Message");process.exit(3)}catch(e){process.exit(e.message==="Signer unavailable"?4:5)}`);
+    assert.equal(swapped.status,4);
+    reset();
+    assert.equal(run(signing("Test Message")).status,0);
+  });
+
+  await t.test("a solana or solana-keygen earlier on PATH is never executed", () => {
+    reset();
+    // Test profile: PATH starts with the marker binaries, the stand-ins are named by absolute path.
+    assert.equal(run(signing("Test Message")).status,0);
+    // Devnet profile: only the fixed install path is used. There the stand-ins are out of reach, so the
+    // synthetic canary is refused whether or not a real CLI is installed, and PATH is still not consulted.
+    for (const PATH of [early+":/usr/bin:/bin", bin+":/usr/bin:/bin", early])
+      assert.equal(run(`loadDevnetSigner(${args(path)})`,{BARK_FRONTIER_PROFILE:"devnet", PATH}).status,1);
+    // The test entry point does not exist outside the test profile, and the devnet one takes no override.
+    for (const BARK_FRONTIER_PROFILE of ["devnet","localnet"]) assert.equal(run(load(),{BARK_FRONTIER_PROFILE}).status,1);
+    assert.equal(run(`loadDevnetSigner(${args(path, bin, standIn.publicKey)})`).status,1);
+    assert.equal(executedBy(), false);
+  });
+
+  await t.test("a binary that others could replace is refused before it is handed the descriptor", () => {
+    reset();
+    const refusedAtLoad = () => assert.equal(run(load()).status,1);
+    for (const name of ["solana-keygen","solana"]) for (const mode of [0o770, 0o702, 0o722]) {
+      chmodSync(join(bin,name), mode);
+      if (name === "solana-keygen") refusedAtLoad();
+      else assert.equal(run(signing("Test Message")).status,4);
+      chmodSync(join(bin,name), 0o700);
+    }
+    for (const mode of [0o770, 0o707, 0o1777]) {
+      chmodSync(bin, mode);
+      refusedAtLoad();
+      chmodSync(bin, 0o700);
+    }
+    // A writable directory further up is refused too, unless it is sticky like /tmp.
+    const nested = join(dir,"shared","bin");
+    mkdirSync(nested,{recursive:true,mode:0o700});
+    keygenPrints(standIn.publicKey, nested);
+    solanaPrints(signed(vector), nested);
+    const through = (at: string) => run(`const s=${load(path, standIn.publicKey, at)}; s.signOffchainMessage("Test Message")`).status;
+    assert.equal(through(nested),0);
+    chmodSync(join(dir,"shared"), 0o770);
+    assert.equal(through(nested),1);
+    chmodSync(join(dir,"shared"), 0o1777);
+    assert.equal(through(nested),0);
+    chmodSync(join(dir,"shared"), 0o700);
+    // No symlink anywhere on the way to the binary, no relative directory, and a regular file only.
+    const linked = join(dir,"linked");
+    symlinkSync(bin, linked);
+    assert.equal(through(linked),1);
+    const each = join(dir,"each");
+    mkdirSync(each,{mode:0o700});
+    for (const name of ["solana-keygen","solana"]) symlinkSync(join(bin,name), join(each,name));
+    assert.equal(through(each),1);
+    assert.equal(through("bin"),1);
+    assert.equal(through(bin+"/../bin"),1);
+    assert.equal(through(bin+"/"),1);
+    assert.equal(through(join(dir,"absent")),1);
+    mkdirSync(join(dir,"folders","solana-keygen"),{recursive:true,mode:0o700});
+    assert.equal(through(join(dir,"folders")),1);
+    assert.equal(through(bin),0);
+    // The canary was never printed by a refused binary: each one would have left its own marker.
+    assert.equal(executedBy(), false);
+  });
+
+  await t.test("a signature that does not verify is refused", () => {
+    reset();
+    const stranger = generateTestSigner();
+    const tampered = standIn.sign(vector);
+    tampered[5] ^= 1;
+    for (const printed of [sixtyFour, signed(vector, stranger), signed(encoded(0, "Test Messagf")),
+      signed(vector.subarray(20)), signed(encoded(1, "Test Message")), encodeBase58(tampered),
+      encodeBase58(standIn.sign(vector).subarray(0,63)), signed(vector)+"1", "malformed", ""]) {
+      solanaPrints(printed);
+      assert.equal(run(signing("Test Message")).status,4);
+    }
+    // Text the CLI would refuse or could not receive unchanged is refused before anything is run.
+    solanaPrints(signed(vector));
+    for (const message of ["", "nul\0byte", "lone \ud800 surrogate", "x".repeat(65516)])
+      assert.equal(run(signing(message)).status,4);
+    assert.equal(run(signing("Test Message")).status,0);
+  });
+
+  await t.test("the key file checks are unchanged", () => {
+    reset();
+    assert.equal(run(load()).status,0);
+    assert.equal(run(load(),{BARK_DEVNET_KEYPAIR:path+".missing"}).status,1);
+    assert.equal(run(load(),{BARK_DEVNET_KEYPAIR:undefined}).status,1);
+    const link = join(dir,"link");
+    symlinkSync(path,link);
+    for (const p of [link, join(process.cwd(),"package.json"), dir, path+".missing", "canary"])
+      assert.equal(run(load(p),{BARK_DEVNET_KEYPAIR:p}).status,1);
+    linkSync(path, join(dir,"hardlink"));
+    assert.equal(run(load()).status,1);
+    assert.equal(executedBy(), false);
+  });
 });
