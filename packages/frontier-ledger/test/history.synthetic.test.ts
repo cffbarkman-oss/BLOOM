@@ -179,6 +179,54 @@ test("R3-G5-002 funded zero-weight closure preserves the pool across replay", ()
     assert.deepEqual(after.receipts, []);
     const c = h.checkpoint();
     assert.deepEqual(restoreHistory(p, c.bytes, c.head, now, matrix).snapshot(), after);
+
+    // research-01/ledger-holders: different closure evidence for a closed period that would hand
+    // the pool to a registered holder is a conflict. It holds the scope and moves no rights.
+    const conflicting = { ...coverage, accounts: [{ id: "p", owner: "pool", opening: 4n, closing: 4n },
+      { id: "a", owner: "Alice", opening: 1n, closing: 1n }] };
+    assert.equal(h.append({ kind: "close", args: [conflicting] }), "refused");
+    const held = h.snapshot();
+    assert.equal(held.held, true);
+    assert.deepEqual([held.lots, held.journal, held.receipts], [first.lots, first.journal, []]);
+    const replayed = h.checkpoint();
+    assert.deepEqual(restoreHistory(p, replayed.bytes, replayed.head, now, matrix).snapshot(), held);
+  }
+
+  // research-01/ledger-holders: known owners mixed with one positive-weight unregistered owner.
+  {
+    const p = policy([direction("pool", 1000000n, "holder-pool")]), now = () => 86400n;
+    const h = openHistory(p, now, matrix);
+    assert.equal(h.append({ kind: "collect", args: [collection(3n)] }), "accepted");
+    assert.equal(h.append({ kind: "accrue", args: [earning(3n)] }), "accepted");
+    const period = { synthetic: true as const, project: "P", mint: "M", earningsComplete: true, complete: true,
+      supply: 3n, start: 0n, end: 86400n, transfers: [], excludedOwners: ["pool"] };
+    const alice = { id: "a", owner: "Alice", opening: 1n, closing: 1n };
+    const mixed = { ...period, accounts: [alice, { id: "d", owner: "Dave", opening: 2n, closing: 2n }] };
+    // characterization, not qualification: research-01/ledger-holders. Owner Q10 (a) (7 Dec 23:15) keeps
+    // Dave's exact 2/3 as a held lot bound to Dave and distributes Alice's 1/3. Today the whole close is
+    // refused: Alice gets nothing, Dave gets no lot, and the pool stays undistributed and unbound.
+    for (const accounts of [mixed.accounts, [...mixed.accounts].reverse()])
+      assert.equal(h.append({ kind: "close", args: [{ ...mixed, accounts }] }), "refused");
+    const unclosed = h.snapshot();
+    assert.equal(unclosed.held, false);
+    assert.deepEqual(unclosed.lots.map(l => [l.instruction, l.purpose, l.remaining]), [["pool", "holder-pool", exact(3n)]]);
+    // characterization, not qualification: research-01/ledger-holders. The refused manifest binds nothing,
+    // so a different complete manifest for the same period, naming Bob for those 2 units, is accepted.
+    const registered = { ...period, accounts: [alice, { id: "b", owner: "Bob", opening: 2n, closing: 2n }] };
+    assert.equal(h.append({ kind: "close", args: [registered] }), "accepted");
+    const closed = h.snapshot();
+    assert.deepEqual(closed.lots.map(l => [l.instruction, l.purpose, l.remaining]),
+      [["Alice", "holder", exact(1n)], ["Bob", "holder", exact(2n)], ["pool", "holder-pool", exact(0n)]]);
+    // The same manifest in another account order is the same closure; the Dave manifest now conflicts and holds.
+    assert.equal(h.append({ kind: "close", args: [{ ...registered, accounts: [...registered.accounts].reverse() }] }), "accepted");
+    assert.deepEqual(h.snapshot().lots, closed.lots);
+    assert.equal(h.snapshot().held, false);
+    assert.equal(h.append({ kind: "close", args: [mixed] }), "refused");
+    const held = h.snapshot();
+    assert.equal(held.held, true);
+    assert.deepEqual([held.lots, held.journal], [closed.lots, closed.journal]);
+    const c = h.checkpoint();
+    assert.deepEqual(restoreHistory(p, c.bytes, c.head, now, matrix).snapshot(), held);
   }
 });
 

@@ -2,11 +2,33 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as publicLedger from "../src/index.js";
 import { spawnSync } from "node:child_process";
-import { splitCreatorShare } from "../src/session.js";
+import { splitCreatorShare, type Closure } from "../src/session.js";
 import { openSimulation, matrix } from "./fixtures.synthetic.js";
 import { DAY, holderWeights } from "../src/holders.js";
 import { decodeFraction, exact, plus } from "../src/exact.js";
-import { claim, collection, delivery, direction, earning, policy, price, occurrence, grant } from "./fixtures.synthetic.js";
+import { asset, claim, collection, delivery, direction, earning, policy, price, occurrence, grant } from "./fixtures.synthetic.js";
+import type { Command } from "../src/replay.js";
+
+type Snapshot = ReturnType<ReturnType<typeof openSimulation>["snapshot"]>;
+/** Test-only oracle: whole units per bucket, summed straight from the movement journal. */
+function tally(journal: Snapshot["journal"], fundClass: string, bucket: string) {
+  let units = 0n;
+  for (const m of journal) if (m.fundClass === fundClass) units += (m.to === bucket ? m.units : 0n) - (m.from === bucket ? m.units : 0n);
+  return units;
+}
+/** Test-only oracle: an owner's remaining rights in thirds; every lot must be a whole number of thirds. */
+function thirds(lots: Snapshot["lots"], owner: string) {
+  let total = 0n;
+  for (const l of lots.filter(l => l.instruction === owner)) {
+    assert.equal((l.remaining.numerator * 3n) % l.remaining.denominator, 0n, owner);
+    total += l.remaining.numerator * 3n / l.remaining.denominator;
+  }
+  return total;
+}
+function closure(amount: bigint, owner: string, label: string, patch: Record<string, unknown> = {}) {
+  return { ...delivery(amount, owner), exposure: "permanently-closed", outcome: "verified-no-effect",
+    ...occurrence(label), ...patch } as Closure;
+}
 
 test("F05 activation requires Q03", () => {
   assert.deepEqual(Object.keys(publicLedger), []);
@@ -33,7 +55,7 @@ test("§5a.3.1 creator allocations, pending pools and independent custody", () =
   assert.deepEqual(invalid.snapshot().lots[0].remaining, exact(7n));
 });
 
-test("§5a.3.2 funded exact thirds over 30 days survive a single discharge", () => {
+test("§5a.3.2 funded exact thirds over 30 days survive a single discharge", async t => {
   const s = openSimulation(policy([direction("pool", 1000000n, "holder-pool")]), () => 31n * DAY);
   for (let k = 0n; k < 30n; k++) {
     s.accrue({ ...earning(1n), occurrence: k * DAY, ...occurrence("earning-" + k) });
@@ -55,6 +77,64 @@ test("§5a.3.2 funded exact thirds over 30 days survive a single discharge", () 
   }
   assert.equal(s.balance("beneficiary-liabilities", "available"), 29n);
   assert.equal(s.snapshot().receipts.length, 1);
+
+  // research-01/ledger-carry: repeated thirds realized as whole payouts, then replayed.
+  await t.test("three one-unit pool periods pay A=1 and B=2 once; restore and replay add no second receipt", async () => {
+    const { openHistory, restoreHistory } = await import("../src/replay.js");
+    const p = policy([direction("pool", 1000000n, "holder-pool")]), now = () => 3n * DAY;
+    const h = openHistory(p, now, matrix);
+    const run = (c: Command) => assert.equal(h.append(c), "accepted", c.kind);
+    const alice = claim(1n, "Alice"), bob = claim(2n, "Bob");
+    for (let k = 0n; k < 3n; k++) {
+      run({ kind: "accrue", args: [{ ...earning(1n), occurrence: k * DAY, ...occurrence("pool-earning-" + k) }] });
+      run({ kind: "collect", args: [{ ...collection(1n), ...occurrence("pool-backing-" + k) }] });
+      run({ kind: "close", args: [{ synthetic: true, project: "P", mint: "M", earningsComplete: true, complete: true,
+        start: k * DAY, end: (k + 1n) * DAY, supply: 3n, excludedOwners: ["pool"], transfers: [],
+        accounts: [{ id: "a", owner: "Alice", opening: 1n, closing: 1n }, { id: "b", owner: "Bob", opening: 2n, closing: 2n }] }] });
+      const lots = h.snapshot().lots;
+      // Every period adds exactly one 1/3 lot for A and one 2/3 lot for B; the pool keeps nothing.
+      assert.deepEqual(lots.filter(l => l.instruction === "Alice").map(l => l.earned), Array(Number(k) + 1).fill(exact(1n, 3n)));
+      assert.deepEqual(lots.filter(l => l.instruction === "Bob").map(l => l.earned), Array(Number(k) + 1).fill(exact(2n, 3n)));
+      assert.ok(lots.filter(l => l.purpose === "holder-pool").every(l => l.remaining.numerator === 0n));
+      assert.deepEqual([thirds(lots, "Alice"), thirds(lots, "Bob")], [k + 1n, 2n * (k + 1n)]);
+      // One period of thirds cannot fund a whole unit for either holder; the refusal burns no grant.
+      if (k === 0n) for (const r of [claim(1n, "Alice"), claim(1n, "Bob")])
+        assert.equal(h.append({ kind: "reserve", args: [r, price, grant(r)] }), "refused", r.id);
+    }
+    run({ kind: "reserve", args: [alice, price, grant(alice)] });
+    run({ kind: "reserve", args: [bob, price, grant(bob)] });
+    run({ kind: "settle", args: [delivery(1n, "Alice")] });
+    run({ kind: "settle", args: [delivery(2n, "Bob")] });
+    const paid = h.snapshot();
+    assert.deepEqual([thirds(paid.lots, "Alice"), thirds(paid.lots, "Bob")], [0n, 0n]);
+    assert.ok(paid.lots.every(l => l.locked.numerator === 0n && l.remaining.numerator === 0n));
+    assert.deepEqual(paid.receipts.map(r => [r.claimKey, r.sourceDebit]), [["claim-Alice", 1n], ["claim-Bob", 2n]]);
+    assert.deepEqual(["available", "reserved"].map(b => tally(paid.journal, "beneficiary-liabilities", b)), [0n, 0n]);
+    assert.deepEqual(paid.journal.filter(m => m.to === "external").map(m => m.units), [1n, 2n]);
+
+    const { head, bytes } = h.checkpoint();
+    const recovered = restoreHistory(p, bytes, head, now, matrix);
+    assert.deepEqual(recovered.snapshot(), paid);
+    // Re-delivering the same reservations and receipts after restart is a no-op.
+    for (const c of [{ kind: "reserve", args: [alice, price, grant(alice)] }, { kind: "reserve", args: [bob, price, grant(bob)] },
+      { kind: "settle", args: [delivery(1n, "Alice")] }, { kind: "settle", args: [delivery(2n, "Bob")] }] as Command[]) {
+      assert.equal(recovered.append(c), "accepted", c.kind);
+      const again = recovered.snapshot();
+      assert.deepEqual([again.lots, again.journal, again.receipts, again.held], [paid.lots, paid.journal, paid.receipts, false]);
+    }
+    // A fresh key for the already-paid A=1 has no rights or backing left.
+    const fresh = { ...claim(1n, "Alice"), id: "Alice-again", idempotencyKey: "claim-Alice-again" };
+    assert.equal(recovered.append({ kind: "reserve", args: [fresh, price, grant(fresh)] }), "refused");
+    // The same economic leg under a new signature is not a second receipt: it is recorded and holds the scope.
+    const second = { ...delivery(1n, "Alice"), ...occurrence("pay-Alice-new-signature") };
+    assert.equal(recovered.append({ kind: "settle", args: [second] }), "refused");
+    const held = recovered.snapshot();
+    assert.deepEqual([held.lots, held.journal, held.receipts], [paid.lots, paid.journal, paid.receipts]);
+    assert.equal(held.held, true);
+    assert.deepEqual(held.faults.map(f => [f.reason, f.effect.effectId]), [["unexplained delivery", second.effectId]]);
+    const replayed = recovered.checkpoint();
+    assert.deepEqual(restoreHistory(p, replayed.bytes, replayed.head, now, matrix).snapshot(), held);
+  });
 });
 
 test("§5a.3.3 complete token-time, same-period replay, reordered transfers and empty denominator", () => {
@@ -169,6 +249,43 @@ test("§5a.3.7–9 duplicate facts, segregated backing and delivery exactly once
     sole.accrue(earning(8n)); sole.collect(collection(3n));
     sole.reserve(claim(3n), price, grant(claim(3n)));
     assert.equal(sole.balance("beneficiary-liabilities", "reserved"), 3n);
+  }
+
+  // research-01/ledger-key-replay: every request, grant and price field changed under one reused key
+  {
+    const keyed = openSimulation(policy([direction("Alice", 500000n), direction("Bob", 500000n)]), () => 98n);
+    keyed.accrue(earning(4n)); keyed.collect(collection(4n));
+    const r = claim(1n), approval = grant(r);
+    keyed.reserve(r, price, approval);
+    const before = keyed.snapshot();
+    type Leg = [string, ReturnType<typeof claim>, typeof price, ReturnType<typeof grant>];
+    const requests: [string, ReturnType<typeof claim>][] = [
+      ["id", { ...r, id: "Alice-other" }], ["amount", { ...r, amount: 2n }],
+      ["beneficiary", { ...r, beneficiaryId: "Bob", beneficiaryInstructionId: "Bob" }],
+      ["instruction", { ...r, beneficiaryInstructionId: "Bob" }], ["project", { ...r, projectId: "Q" }],
+      ["asset", { ...r, assetOwed: { ...asset, decimals: 6 } }],
+      ["consent", { ...r, conversionConsent: { status: "observed",
+        reference: { id: "c", source: "synthetic", observedAt: "1970-01-01T00:00:00Z" } } } as unknown as ReturnType<typeof claim>],
+    ];
+    const variants: Leg[] = [
+      // A changed request carries its own matching grant, so only the key reuse can refuse it.
+      ...requests.map(([label, changed]): Leg => ["request " + label, changed, price, grant(changed)]),
+      ["grant id", r, price, { ...approval, id: "grant-other" }], ["grant destination", r, price, { ...approval, destination: "dest-Bob" }],
+      ["grant issued", r, price, { ...approval, issued: 1n }], ["grant expires", r, price, { ...approval, expires: 9999999n }],
+      ["price rate", r, { ...price, centsPerUnit: { numerator: 501n, denominator: 1n } }, approval],
+      ["price issued", r, { ...price, issued: 1n }, approval], ["price expires", r, { ...price, expires: 9999999n }, approval],
+      ["price asset", r, { ...price, asset: { ...asset, assetId: "B" } }, approval],
+    ];
+    for (const [label, request, quote, approved] of variants) {
+      assert.equal(keyed.canClaim(request, quote, approved), false, label);
+      assert.throws(() => keyed.reserve(request, quote, approved), /claim key conflict/, label);
+      assert.throws(() => keyed.reserveBatch([{ request, price: quote, grant: approved }]), /claim key conflict/, label);
+      assert.deepEqual(keyed.snapshot(), before, label);
+    }
+    // The unchanged retry is still the same reservation, and the stored terms are the first ones.
+    keyed.reserve(r, price, approval);
+    assert.deepEqual(keyed.snapshot(), before);
+    assert.equal(keyed.balance("beneficiary-liabilities", "reserved"), 1n);
   }
 });
 
@@ -309,6 +426,72 @@ test("§5a.3.10 partial batch in all six outcome orders", () => {
     assert.deepEqual(ledger.snapshot().lots.map(l => l.remaining), [exact(0n), exact(0n), exact(7n)]);
     assert.equal(ledger.snapshot().receipts.length, 2);
   }
+
+  // research-01/ledger-release: invalid no-effect evidence and every settle/release ordering on one claim
+  {
+    const open = () => {
+      const s = openSimulation(policy([direction("Alice", 500000n), direction("Bob", 500000n)]), () => 1n);
+      s.accrue(earning(4n)); s.collect(collection(4n));
+      for (const who of ["Alice", "Bob"]) s.reserve(claim(2n, who), price, grant(claim(2n, who)));
+      return s;
+    };
+    const invalid = open();
+    const before = invalid.snapshot();
+    for (const [label, patch] of [
+      ["wrong source", { source: "other-vault" }], ["wrong destination", { destination: "dest-Bob" }],
+      ["spendable credit", { spendableCredit: 2n }], ["other delta", { otherDeltas: [1n] }],
+      ["open exposure", { exposure: "open" }], ["unknown outcome", { outcome: "unknown" }],
+      ["never reserved", { claimKey: "claim-Carol", destination: "dest-Carol" }],
+    ] as const) {
+      assert.throws(() => invalid.release(closure(0n, "Alice", "bad-" + label, patch)), /unresolved exposure/, label);
+      assert.deepEqual(invalid.snapshot(), before, label);
+    }
+    // characterization, not qualification: research-01/ledger-release. A "no effect" closure that shows a
+    // debit of this vault is refused unrecorded and does not hold the scope, unlike the same debit seen by settle.
+    assert.throws(() => invalid.release(closure(2n, "Alice", "bad-debit", { spendableCredit: 0n })), /unresolved exposure/);
+    assert.deepEqual(invalid.snapshot(), before);
+    assert.equal(invalid.balance("beneficiary-liabilities", "reserved"), 4n);
+
+    // Release, then settle the released key: the delivery is unexplained, recorded once, and holds.
+    const releasedFirst = open();
+    releasedFirst.release(closure(0n, "Alice", "close-Alice"));
+    assert.deepEqual((["available", "reserved"] as const).map(b => releasedFirst.balance("beneficiary-liabilities", b)), [2n, 2n]);
+    const rights = releasedFirst.snapshot().lots;
+    assert.deepEqual(rights.find(l => l.instruction === "Alice")?.locked, exact(0n));
+    // A second, different closure for the released key is refused and changes nothing.
+    assert.throws(() => releasedFirst.release(closure(0n, "Alice", "close-Alice-again")), /unresolved exposure/);
+    // The same key cannot reserve the released amount again; it is a no-op on the stored reservation.
+    releasedFirst.reserve(claim(2n), price, grant(claim(2n)));
+    assert.equal(releasedFirst.balance("beneficiary-liabilities", "reserved"), 2n);
+    assert.throws(() => releasedFirst.settle(delivery(2n)), /unexplained delivery/);
+    const heldAfterRelease = releasedFirst.snapshot();
+    assert.equal(heldAfterRelease.held, true);
+    assert.deepEqual(heldAfterRelease.lots, rights);
+    assert.deepEqual(heldAfterRelease.receipts, []);
+    assert.deepEqual(heldAfterRelease.faults.map(f => [f.reason, f.effect.claimKey]), [["unexplained delivery", "claim-Alice"]]);
+
+    // Settle, then a closure for the settled key: refused without undoing the receipt or freeing backing.
+    const settledFirst = open();
+    settledFirst.settle(delivery(2n));
+    const paid = settledFirst.snapshot();
+    assert.throws(() => settledFirst.release(closure(0n, "Alice", "late-close")), /unresolved exposure/);
+    assert.deepEqual(settledFirst.snapshot(), paid);
+    assert.deepEqual((["available", "reserved"] as const).map(b => settledFirst.balance("beneficiary-liabilities", b)), [0n, 2n]);
+    // A second, different delivery for the settled key is unexplained and holds.
+    assert.throws(() => settledFirst.settle({ ...delivery(2n), ...occurrence("pay-Alice-twice") }), /unexplained delivery/);
+    assert.equal(settledFirst.snapshot().held, true);
+    assert.equal(settledFirst.snapshot().receipts.length, 1);
+
+    // After a release a fresh key may reserve the freed rights once, and it settles normally.
+    const again = open();
+    again.release(closure(0n, "Alice", "close-Alice"));
+    const retry = { ...claim(2n), id: "Alice-retry", idempotencyKey: "claim-Alice-retry" };
+    again.reserve(retry, price, grant(retry));
+    again.settle({ ...delivery(2n), claimKey: "claim-Alice-retry", ...occurrence("pay-Alice-retry") });
+    assert.equal(again.snapshot().receipts.length, 1);
+    assert.deepEqual(again.snapshot().lots.find(l => l.instruction === "Alice")?.remaining, exact(0n));
+    assert.deepEqual((["available", "reserved"] as const).map(b => again.balance("beneficiary-liabilities", b)), [0n, 2n]);
+  }
 });
 
 test("equivalent histories and replay preserve exact lot state, custody and one-use consent", () => {
@@ -352,4 +535,52 @@ test("§5a.3.12 restore binds every complete frame to the acknowledged checkpoin
   const recovered = restoreHistory(p, bytes, head, now, matrix);
   recovered.append({ kind: "settle", args: [delivery(1n)] });
   assert.equal(recovered.snapshot().receipts.length, 1);
+
+  // research-01/ledger-recovery: restart with batch, release and expense commands outstanding
+  {
+    const budgeted = { ...policy([direction("Alice", 500000n), direction("Bob", 500000n)]),
+      operatingBudget: { intent: "fees", destination: "network", maximum: 2n } };
+    const legs = ["Alice", "Bob"].map(who => ({ request: claim(1n, who), price, grant: grant(claim(1n, who)) }));
+    const fees = { ...delivery(2n), claimKey: "fees", destination: "network", ...occurrence("fees-paid") };
+    const steps: [Command, "accepted" | "refused"][] = [
+      [{ kind: "accrue", args: [earning(2n)] }, "accepted"],
+      [{ kind: "collect", args: [{ ...collection(2n), operating: 3n, grossDebit: 5n }] }, "accepted"],
+      [{ kind: "reserveBatch", args: [legs] }, "accepted"],
+      [{ kind: "release", args: [closure(1n, "Bob", "close-Bob-debited")] }, "refused"],
+      [{ kind: "release", args: [closure(0n, "Bob", "close-Bob")] }, "accepted"],
+      [{ kind: "reserveExpenses", args: ["fees"] }, "accepted"],
+      [{ kind: "recordExpense", args: [fees] }, "accepted"],
+      [{ kind: "settle", args: [delivery(1n)] }, "accepted"],
+    ];
+    const accounts = (s: Snapshot) => [s.lots, s.journal, s.receipts, s.faults, s.consumedGrants, s.held];
+    const run = openHistory(budgeted, now, matrix);
+    let latest = run.checkpoint();
+    for (const [command, outcome] of steps) {
+      assert.equal(run.append(command), outcome, command.kind);
+      latest = run.checkpoint();
+      const recovered = restoreHistory(budgeted, latest.bytes, latest.head, now, matrix);
+      assert.deepEqual(recovered.snapshot(), run.snapshot(), command.kind);
+      // The same command delivered again after restart has the same outcome and changes no accounting.
+      assert.equal(recovered.append(command), outcome, command.kind + " after restart");
+      assert.deepEqual(accounts(recovered.snapshot()), accounts(run.snapshot()), command.kind + " after restart");
+    }
+    const final = run.snapshot();
+    assert.deepEqual(final.receipts.map(r => r.claimKey), ["claim-Alice"]);
+    assert.deepEqual(final.consumedGrants, ["grant-claim-Alice", "grant-claim-Bob"]);
+    assert.deepEqual([tally(final.journal, "beneficiary-liabilities", "available"), tally(final.journal, "beneficiary-liabilities", "reserved"),
+      tally(final.journal, "bark-operating-money", "available"), tally(final.journal, "bark-operating-money", "reserved")], [1n, 0n, 1n, 0n]);
+    assert.deepEqual(final.lots.map(l => [l.instruction, l.remaining, l.locked]), [["Alice", exact(0n), exact(0n)], ["Bob", exact(1n), exact(0n)]]);
+    // After restart a new signature for the released claim or the spent budget is a second leg: recorded and held.
+    for (const [kind, second, reason] of [
+      ["settle", { ...delivery(1n, "Bob"), ...occurrence("pay-Bob-after-close") }, "unexplained delivery"],
+      ["recordExpense", { ...fees, ...occurrence("fees-paid-again") }, "unexplained expense"],
+    ] as const) {
+      const recovered = restoreHistory(budgeted, latest.bytes, latest.head, now, matrix);
+      assert.equal(recovered.append({ kind, args: [second] } as Command), "refused", kind);
+      const held = recovered.snapshot();
+      assert.equal(held.held, true, kind);
+      assert.deepEqual([held.lots, held.journal, held.receipts], [final.lots, final.journal, final.receipts], kind);
+      assert.deepEqual(held.faults.map(f => [f.reason, f.effect.effectId]), [[reason, second.effectId]], kind);
+    }
+  }
 });
