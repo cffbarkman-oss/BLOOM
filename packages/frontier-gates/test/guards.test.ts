@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createPublicKey, verify } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync, rmSync, symlinkSync, linkSync, readdirSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync, rmSync, symlinkSync, linkSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { encodeBase58, decodeBase58 } from "@bark/solana";
@@ -178,9 +178,14 @@ test("path-only adapter confines external key access and suppresses canary diagn
   for (const [name, out] of [["solana-keygen", approved], ["solana", sixtyFour]])
     writeFileSync(join(early,name),`#!/bin/sh\necho ${name} >> '${executed}'\necho '${out}'\n`,{mode:0o700});
   const inherited = '[ -z "${HOME+x}${BARK_DEVNET_KEYPAIR+x}${BARK_FRONTIER_PROFILE+x}" ] || exit 5\n';
-  const keygenPrints = (out: string, at = bin) => writeFileSync(join(at,"solana-keygen"), "#!/bin/sh\n" + inherited
+  // Every stand-in outside `early` records its name before it does anything else, so a test can tell
+  // which of them were started at all, and in which order.
+  const ran = join(dir,"ran");
+  const ranBy = () => existsSync(ran) ? readFileSync(ran,"utf8").split("\n").filter(Boolean) : [];
+  const records = (name: string) => `#!/bin/sh\necho ${name} >> '${ran}'\n`;
+  const keygenPrints = (out: string, at = bin) => writeFileSync(join(at,"solana-keygen"), records("solana-keygen") + inherited
     + `[ "$#" = 2 ] && [ "$1" = pubkey ] && [ "$2" = /proc/self/fd/3 ] || exit 3\n/bin/cat "$2" >&2\necho '${out}'\n`,{mode:0o700});
-  const solanaPrints = (out: string, at = bin) => writeFileSync(join(at,"solana"), "#!/bin/sh\n" + inherited
+  const solanaPrints = (out: string, at = bin) => writeFileSync(join(at,"solana"), records("solana") + inherited
     + '[ "$#" = 7 ] && [ "$1 $2 $3 $4 $5 $6" = "--url devnet --keypair /proc/self/fd/3 sign-offchain-message --" ] || exit 3\n'
     + `/bin/cat "$4" >&2\necho '${out}'\n`,{mode:0o700});
   const run = (script: string, settings: NodeJS.ProcessEnv = {}) => {
@@ -189,6 +194,11 @@ test("path-only adapter confines external key access and suppresses canary diagn
     });
     assert.ok(!(result.stdout+result.stderr).includes(marker));
     return result;
+  };
+  // The exit status of `script`, followed by the stand-ins it started.
+  const outcome = (script: string, settings: NodeJS.ProcessEnv = {}) => {
+    const before = ranBy().length;
+    return [run(script, settings).status, ...ranBy().slice(before)];
   };
   const args = (...values: unknown[]) => values.map(v => JSON.stringify(v)).join(",");
   const load = (p = path, pin: string | undefined = standIn.publicKey, at = bin) =>
@@ -259,19 +269,25 @@ test("path-only adapter confines external key access and suppresses canary diagn
     // synthetic canary is refused whether or not a real CLI is installed, and PATH is still not consulted.
     for (const PATH of [early+":/usr/bin:/bin", bin+":/usr/bin:/bin", early])
       assert.equal(run(`loadDevnetSigner(${args(path)})`,{BARK_FRONTIER_PROFILE:"devnet", PATH}).status,1);
-    // The test entry point does not exist outside the test profile, and the devnet one takes no override.
+    // The test entry point does not exist outside the test profile.
     for (const BARK_FRONTIER_PROFILE of ["devnet","localnet"]) assert.equal(run(load(),{BARK_FRONTIER_PROFILE}).status,1);
-    assert.equal(run(`loadDevnetSigner(${args(path, bin, standIn.publicKey)})`).status,1);
+    // The devnet entry point takes no override. Called in the devnet profile with a stand-in directory and
+    // pin that the test entry point would accept, it still looks only at the fixed install path: the load is
+    // refused and no stand-in is started.
+    assert.deepEqual(outcome(`loadDevnetSigner(${args(path, bin, standIn.publicKey)})`,{BARK_FRONTIER_PROFILE:"devnet"}), [1]);
     assert.equal(executedBy(), false);
   });
 
   await t.test("a binary that others could replace is refused before it is handed the descriptor", () => {
     reset();
-    const refusedAtLoad = () => assert.equal(run(load()).status,1);
+    // The check comes first: a refused binary is not started, so it never holds the open descriptor.
+    // Each case lists the exit status and then the stand-ins that were started.
+    const loaded = ["solana-keygen","solana-keygen"]; // once to load, once more before signing
+    const refusedAtLoad = () => assert.deepEqual(outcome(load()), [1]);
     for (const name of ["solana-keygen","solana"]) for (const mode of [0o770, 0o702, 0o722]) {
       chmodSync(join(bin,name), mode);
       if (name === "solana-keygen") refusedAtLoad();
-      else assert.equal(run(signing("Test Message")).status,4);
+      else assert.deepEqual(outcome(signing("Test Message")), [4, ...loaded]);
       chmodSync(join(bin,name), 0o700);
     }
     for (const mode of [0o770, 0o707, 0o1777]) {
@@ -284,29 +300,30 @@ test("path-only adapter confines external key access and suppresses canary diagn
     mkdirSync(nested,{recursive:true,mode:0o700});
     keygenPrints(standIn.publicKey, nested);
     solanaPrints(signed(vector), nested);
-    const through = (at: string) => run(`const s=${load(path, standIn.publicKey, at)}; s.signOffchainMessage("Test Message")`).status;
-    assert.equal(through(nested),0);
+    const through = (at: string) => outcome(`const s=${load(path, standIn.publicKey, at)}; s.signOffchainMessage("Test Message")`);
+    const accepted = [0, ...loaded, "solana"];
+    assert.deepEqual(through(nested), accepted);
     chmodSync(join(dir,"shared"), 0o770);
-    assert.equal(through(nested),1);
+    assert.deepEqual(through(nested), [1]);
     chmodSync(join(dir,"shared"), 0o1777);
-    assert.equal(through(nested),0);
+    assert.deepEqual(through(nested), accepted);
     chmodSync(join(dir,"shared"), 0o700);
     // No symlink anywhere on the way to the binary, no relative directory, and a regular file only.
     const linked = join(dir,"linked");
     symlinkSync(bin, linked);
-    assert.equal(through(linked),1);
+    assert.deepEqual(through(linked), [1]);
     const each = join(dir,"each");
     mkdirSync(each,{mode:0o700});
     for (const name of ["solana-keygen","solana"]) symlinkSync(join(bin,name), join(each,name));
-    assert.equal(through(each),1);
-    assert.equal(through("bin"),1);
-    assert.equal(through(bin+"/../bin"),1);
-    assert.equal(through(bin+"/"),1);
-    assert.equal(through(join(dir,"absent")),1);
+    assert.deepEqual(through(each), [1]);
+    assert.deepEqual(through("bin"), [1]);
+    assert.deepEqual(through(bin+"/../bin"), [1]);
+    assert.deepEqual(through(bin+"/"), [1]);
+    assert.deepEqual(through(join(dir,"absent")), [1]);
     mkdirSync(join(dir,"folders","solana-keygen"),{recursive:true,mode:0o700});
-    assert.equal(through(join(dir,"folders")),1);
-    assert.equal(through(bin),0);
-    // The canary was never printed by a refused binary: each one would have left its own marker.
+    assert.deepEqual(through(join(dir,"folders")), [1]);
+    assert.deepEqual(through(bin), accepted);
+    // And nothing on PATH was run in place of a refused binary.
     assert.equal(executedBy(), false);
   });
 
