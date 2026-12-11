@@ -148,11 +148,12 @@ test("a frontier declaration never masks a failed implemented assertion", async 
     ["interruption-recovery", "order-partial-fill"], ["double-submit", "order-double-submit"],
   ] as const;
   // Named and not asserted. The two closures and the settlement input check wait for
-  // prot-01c-unproven-closures. The retry after both proofs needs the reconciler's test profile,
-  // which this harness does not set. The other two have no queue item yet.
+  // prot-01c-unproven-closures. The retry after both proofs, and a height-only release refused while
+  // complete proof releases, need the reconciler's test profile, which this harness does not set.
+  // same-intent-new-request and held-order-after-restart have no queue item yet.
   const recoveryNotCovered = [
     ["unknown-outcome", ["sender-refusal-closes-signed-order", "wallet-handoff-closes-at-expiry",
-      "same-intent-new-request", "held-order-after-restart"]],
+      "same-intent-new-request", "held-order-after-restart", "height-only-release-refused-complete-proof-releases"]],
     ["interruption-recovery", ["retry-after-both-proofs-with-fresh-consent", "settlement-input-validation"]],
   ] as const;
   for (const [id, names] of recoveryNotCovered) {

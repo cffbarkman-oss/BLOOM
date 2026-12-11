@@ -284,15 +284,18 @@ export const serviceActions: Record<string, ScenarioAction> = {
     const closed = reconciler.expireStale(past, ctx.now());
     const afterExpiry = reconciler.get(requestId)?.state;
     reconciler.applyChainStatus(requestId, null, past, ctx.now());
-    // A release that offers only the passed height: nothing shows the transaction did not execute.
-    const heightOnlyReleaseRefused = refused(() => reconciler.reconcileAbsence(requestId, {
+    // No release is available for this order. This does not test the evidence offered: an ordinary
+    // process is refused by the owner-decision fence before any evidence is read, and in the test
+    // profile this order has no recovery terms, so any evidence is refused. Named as not covered in
+    // the scenario file: height-only-release-refused-complete-proof-releases.
+    const releasePathClosed = refused(() => reconciler.reconcileAbsence(requestId, {
       synthetic: true, profile: "test", signature, commitment: "finalized", status: null, blockHeight: past,
     }, ctx.now()), OrderStateError, FrontierPendingError);
     const held = reconciler.get(requestId);
     assert.ok(held);
     return {
       closedAtExpiry: closed.length, stateAfterExpiry: afterExpiry, signedOnlyState: reconciler.get(signedOnly)?.state,
-      heightOnlyReleaseRefused, state: held.state, message: held.history.at(-1)?.note,
+      releasePathClosed, state: held.state, message: held.history.at(-1)?.note,
       terminal: isTerminal(held.state), replaceable: held.replaceable,
       ...secondEffects(ctx, order),
     };
