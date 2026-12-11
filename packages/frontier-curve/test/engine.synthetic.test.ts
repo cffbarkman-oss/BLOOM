@@ -377,6 +377,37 @@ test("synthetic per-trade differential across a shared request history", async t
         const aggregate = rates.reduce((a,v) => a+v);
         const fee = (gross: bigint) => up(gross*aggregate, D);
         const grossFor = (net: bigint) => up(net*D, D - aggregate);
+        // The documented split, modelled here so every recipient's amount is pinned, not just the sum:
+        // each recipient's target is its carry plus its exact share (ten-thousandths of a unit); whole
+        // units of a non-negative target are allocated, units left over go one each to the largest
+        // positive remainders (earlier recipient on a tie), over-allocated units come back from the
+        // least-owed holder of a unit, and the round-up above the exact shares is credited to the
+        // recipient furthest ahead (earliest on a tie). The carry it returns is what the next trade owes.
+        const split = (gross: bigint, carry: readonly bigint[]) => {
+          const exact = rates.map(rate => gross*rate);
+          const total = fee(gross);
+          const target = exact.map((v,i) => carry[i] + v);
+          const units = target.map(v => v > 0n ? v / D : 0n);
+          const owed = target.map((v,i) => v - units[i]*D);
+          let left = total - units.reduce((a,v) => a+v);
+          const order = [0,1,2,3].filter(i => owed[i] > 0n)
+            .sort((a,b) => owed[a] === owed[b] ? a - b : owed[b] > owed[a] ? 1 : -1);
+          for (; left > 0n; left--) {
+            const i = order.shift();
+            assert.ok(i !== undefined, "fee unit without a remainder");
+            units[i] += 1n; owed[i] -= D;
+          }
+          for (; left < 0n; left++) {
+            let i = -1;
+            for (let j = 0; j < 4; j++) if (units[j] > 0n && (i < 0 || owed[j] <= owed[i])) i = j;
+            assert.ok(i >= 0, "fee unit to take back without a holder");
+            units[i] -= 1n; owed[i] += D;
+          }
+          let ahead = 0;
+          for (let i = 1; i < 4; i++) if (owed[i] < owed[ahead]) ahead = i;
+          owed[ahead] += total*D - exact.reduce((a,v) => a+v);
+          return { units, carry: owed };
+        };
         // Opening reserves from the design closed form: x = X/k - sold, y = Y/k + backing.
         const k = integer ? 1n : S - b;
         const X = integer ? S*S/(S-b) : S*S;
@@ -423,6 +454,7 @@ test("synthetic per-trade differential across a shared request history", async t
         let state = e.opening, sold = 0n, backing = 0n, closed = false;
         let paid = 0n, received = 0n, tokens = 0n, inventory = S, basis = 0n, roundUps = 0n, product = X*Y;
         const earned = [0n,0n,0n,0n];
+        let carry: readonly bigint[] = [0n,0n,0n,0n];
         const realized: { side: "buy" | "sell"; mode: "exact-in" | "exact-out"; amount: bigint;
           quote: ReturnType<typeof e.quote> }[] = [];
         const sameReserves = (s: typeof state) => {
@@ -456,6 +488,9 @@ test("synthetic per-trade differential across a shared request history", async t
           const parts = [q.fees.service, q.fees.creator, q.fees.restrictedSupport, q.fees.pool];
           assert.equal(parts.reduce((a,v) => a+v), q.fees.total);
           parts.forEach((v,i) => assert.ok(rates[i] === 0n ? v === 0n : v >= 0n, "fee component " + i));
+          // Each recipient's amount is the modelled split from the realized carry only.
+          const modelled = split(side === "buy" ? q.amountIn : q.amountOut + q.fees.total, carry);
+          assert.deepEqual(parts, modelled.units);
           assert.equal(q.dust, q.amountOut === 0n);
           // A repeated quote from the same realized state is identical: the quote itself realizes nothing.
           assert.deepEqual(e.quote(state,side,mode,amount), q);
@@ -478,6 +513,7 @@ test("synthetic per-trade differential across a shared request history", async t
           if (side === "buy") { paid += q.amountIn; tokens += q.amountOut; inventory -= q.amountOut; }
           else { received += q.amountOut; tokens -= q.amountIn; inventory += q.amountIn; }
           parts.forEach((v,i) => earned[i] += v);
+          carry = modelled.carry;
           basis += gross; roundUps += q.fees.total*D - gross*aggregate;
           if (q.unusedInput > 0n) seen.capped++;
           seen.accepted++;
@@ -486,9 +522,10 @@ test("synthetic per-trade differential across a shared request history", async t
           closed = side === "buy" && sold === S;
           // Quote asset: everything the trader paid less what it received is backing or a fee component.
           assert.equal(paid - received, state.actualQuoteReserve + earned.reduce((a,v) => a+v));
-          // Token asset: wallet plus unsold inventory is the sale allocation, and the wallet is the sold count.
-          assert.equal(tokens + inventory, S);
+          // Token asset: the wallet is the engine's sold count, and the books' unsold inventory is what the
+          // engine's token reserve still holds of the allocation (k·x = X − k·sold, so k·inventory = k·S − X + k·x).
           assert.equal(tokens, state.tokensSold);
+          assert.equal((k*inventory + X - k*S)*state.x.denominator, k*state.x.numerator);
           sameReserves(state);
           const next = (X - k*sold)*(Y + k*backing);
           assert.ok(next >= product, "reserve product decreased");
@@ -524,6 +561,23 @@ test("synthetic per-trade differential across a shared request history", async t
             [{ coarse: true, b: 3n, target: 4n, sheet: 2, crossing: "partial-fill" }, longest],
             [{ coarse: false, b: 2n, target: 1n, sheet: 0, crossing: "exact-out" }, longest.slice(0, 1)],
           ] });
+      }
+      // Scripted small fee-bearing history, pinned by literals rather than by the model above: 64 buys
+      // of gross 7-11 on the 60/3/5/12 sheet each charge one unit (exact shares 3.44/0.17/0.29/0.69
+      // over the run), and the carry spreads the 64 units as 46/3/4/11. Crediting every round-up to
+      // one recipient instead gives 62/0/1/1.
+      {
+        const e = createTestEngine({ ...p, feeRates: { serviceBps: 60, creatorBps: 3, restrictedSupportBps: 5, poolBps: 12 } },
+          policy, "partial-fill");
+        let state = e.opening;
+        const books = [0n,0n,0n,0n,0n];
+        for (let i = 0n; i < 64n; i++) {
+          const q = e.quote(state,"buy","exact-in",7n + i % 5n);
+          assert.equal(q.amountIn, 7n + i % 5n);
+          [q.fees.service, q.fees.creator, q.fees.restrictedSupport, q.fees.pool, q.fees.total].forEach((v,j) => books[j] += v);
+          state = q.stateAfter;
+        }
+        assert.deepEqual(books, [46n,3n,4n,11n,64n]);
       }
       st.diagnostic("synthetic=true profile=test " + policy.name + " " + JSON.stringify(seen));
       assert.equal(seen.shortest, 1);
