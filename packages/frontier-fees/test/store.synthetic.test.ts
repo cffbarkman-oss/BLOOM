@@ -33,6 +33,33 @@ test("before and after publication crashes replay from detached committed checkp
     assert.deepEqual(restarted.projection("op").holds, g.review.gross);
     assert.equal(restarted.history().length, 1);
   }
+  // research-01 fees, idempotency-payload binding after a restart: the restored first reservation is still
+  // pending, and every field changed under its key, or the key reused by another operation's complete
+  // request, is refused as an idempotency conflict without a second record or a released hold.
+  const second = grant("restart-second", "second");
+  const fresh = () => new InMemorySerializableStore([g, second], g.review.caps, clock);
+  const first = fresh();
+  assert.equal((await consumeConsent(first, r, consentPolicy.matrix)).kind, "committed");
+  const pending = first.checkpoint();
+  const other = request(second);
+  const at = (k: number, patch: object) => r.resources.map((row, i) => i === k ? { ...row, ...patch } : row);
+  const changed: [string, typeof r][] = [
+    ["grant", { ...r, grant: other.grant }], ["operation", { ...r, operation: other.operation }],
+    ["account", { ...r, account: "other" }], ["role", { ...r, role: "other" }], ["digest", { ...r, digest: other.digest }],
+    ["operationVersion", { ...r, operationVersion: 1n }], ["resources", { ...r, resources: r.resources.slice(1) }],
+    ...r.resources.flatMap((row, k): [string, typeof r][] => [["resources." + k + ".resource", { ...r, resources: at(k, { resource: "other" }) }],
+      ["resources." + k + ".version", { ...r, resources: at(k, { version: row.version + 1n }) }]]),
+    ["cross-operation", { ...other, idempotencyKey: r.idempotencyKey }],
+  ];
+  for (const [field, reused] of changed) {
+    // A fresh restart per change, so each conflict is the first command the restored store sees.
+    const restarted = fresh();
+    restarted.restore(structuredClone(pending.snapshot), pending.anchor);
+    await assert.rejects(consumeConsent(restarted, reused, consentPolicy.matrix), /idempotency conflict/, field);
+    assert.deepEqual(restarted.checkpoint(), pending, field);
+    assert.deepEqual([restarted.projection("op").holds, restarted.projection("second").ordinal], [g.review.gross, 0n], field);
+    assert.equal((await consumeConsent(restarted, r, consentPolicy.matrix)).kind, "replayed", field);
+  }
 });
 
 test("Table D committed-only rebuild, failed gas, no-effects, partial, recovery and breach", async () => {
@@ -64,6 +91,61 @@ test("Table D committed-only rebuild, failed gas, no-effects, partial, recovery 
       assert.equal(db.projection("op").spent.filter(d => d.resource === a.review.gross[1].resource).reduce((sum,d) => sum + d.units, 0n), trace === "failed" ? 50n : 0n);
       await assert.rejects(db.commitReservation(request(c, 4n)), /fenced/);
     } else await assert.rejects(db.commitReservation(request(b, 2n)), /cap|fenced/);
+  }
+
+  // research-01 fees, terminal matrix: success on the first attempt, on the provisional sheet and on a 0% sheet
+  // (owner picks F1 B, F3: a 0% sheet must reserve and settle). Each refused receipt leaves the reservation
+  // pending and the journal unchanged; the success then closes the operation, survives a restart, and a later
+  // contradiction is recorded without adding a debit.
+  const zero = { ...sheet(), stages: [sheet().stages[0].map(row => ({ ...row, bps: 0n }))] };
+  for (const [label, feeSheet] of [["provisional", sheet()], ["zero-fee", zero]] as const) {
+    const a = grant("first-" + label, "op", 1000n, 40n, 1000n, undefined, undefined, feeSheet);
+    const b = grant("next-" + label, "op", 1000n, 40n, 1000n, undefined, undefined, feeSheet);
+    const fees = (["service", "creator", "restrictedSupport", "venueOrLp"] as const).map(category => {
+      const row = a.review.quote.waterfall[category];
+      return row !== "unknown" && row.amount.units;
+    });
+    assert.deepEqual([fees, a.review.quote.minimumReceipt.units, a.review.disclosedResidual],
+      // Provisional: ceil(8.0) = 8 is charged on 1,000; floors 6, 0, 0 and 1, and the one unit left goes to the largest remainder (0.5).
+      label === "zero-fee" ? [[0n, 0n, 0n, 0n], 1000n, 0n] : [[6n, 0n, 1n, 1n], 992n, 0n]);
+    const fresh = () => new InMemorySerializableStore([a, b], a.review.caps.map(d => ({ ...d, units: 2000n })), clock);
+    let db = fresh();
+    assert.equal((await db.commitReservation(request(a))).status.ordinal, 1n);
+    const receipt = (outcome: "failed" | "no-effect" | "success" | "partial" | "incident", x: bigint, gas: bigint) => ({ ...fixture,
+      type: "terminal" as const, operation: "op", key: request(a).idempotencyKey, outcome,
+      actual: a.review.gross.map((d, i) => ({ ...d, units: i === 0 ? x : gas })) });
+    const success = receipt("success", 1000n, 40n);
+    const refusals: [string, unknown, RegExp][] = [
+      ["principal above review", receipt("success", 1001n, 40n), /unqualified breach/],
+      ["gas above review", receipt("success", 1000n, 41n), /unqualified breach/],
+      ["unreviewed resource", { ...success, actual: [...success.actual, { resource: "elsewhere", units: 0n }] }, /unqualified breach/],
+      ["negative units", receipt("success", -1n, 40n), /outside unsigned/],
+      ["one actual", { ...success, actual: success.actual.slice(1) }, /missing actuals/],
+      ["no actuals", { ...success, actual: [] }, /missing actuals/],
+      ["repeated actual", { ...success, actual: [success.actual[0], success.actual[0]] }, /invalid terminal/],
+      ["other operation", { ...success, operation: "second" }, /invalid terminal/],
+      ["unknown key", { ...success, key: "command-unknown" }, /invalid terminal/],
+      ["unknown outcome", { ...success, outcome: "settled" }, /unqualified terminal/],
+      ["live profile", { ...success, profile: "live" }, /unqualified terminal/],
+      ["not synthetic", { ...success, synthetic: false }, /unqualified terminal/],
+      ["not a terminal", { ...success, type: "reserve" }, /unqualified terminal/],
+      ["no-effect with effect", receipt("no-effect", 1000n, 40n), /invalid no-effect/],
+      ["failure with principal", receipt("failed", 1000n, 40n), /contradicts reviewed gas/],
+    ];
+    for (const [name, refused, reason] of refusals) {
+      assert.throws(() => db.reconcile(refused as typeof success), reason, label + ": " + name);
+      assert.deepEqual([db.history().length, db.projection("op").holds, db.projection("op").closed], [1, a.review.gross, false], label + ": " + name);
+    }
+    db.reconcile(success);
+    db.reconcile(structuredClone(success));
+    const { snapshot, anchor } = db.checkpoint();
+    db = fresh();
+    db.restore(snapshot, anchor);
+    assert.deepEqual(db.projection("op"), { ordinal: 1n, version: 2n, spent: success.actual, holds: [], open: 0, closed: true });
+    assert.equal((await db.commitReservation(request(a))).kind, "replayed");
+    await assert.rejects(db.commitReservation(request(b, 2n)), /fenced/);
+    assert.throws(() => db.reconcile(receipt("partial", 999n, 40n)), /conflicting terminal/);
+    assert.deepEqual([db.history().map(e => e.type), db.projection("op").spent], [["reserve", "terminal", "conflict"], success.actual]);
   }
 });
 
@@ -107,6 +189,28 @@ test("Table D review scope, hash, independent expiries, last height, rollback an
   assert.equal(recovered.history().length, 1);
   assert.throws(() => Object.assign(g.review.quote.route, { id: "different" }));
   assert.notEqual(reviewQuote({ ...g.review.quote, recipient: "other" }, g.review.scope, g.review.terms).digest, r.digest);
+
+  // research-01 fees, zero usable output: a positive gross whose waterfall nets to zero cannot be reviewed,
+  // stored as a grant or reserved. Gross 1 on the provisional sheet is charged ceil(0.008) = 1 and nets 0;
+  // the waterfall arithmetic itself allows that zero (Table A, common-1).
+  const dust = { ...g.review.terms, grossInput: { ...g.review.terms.grossInput, units: 1n } };
+  const priced = priceTerms(dust);
+  assert.deepEqual([priced.minimumReceipt.units, priced.costs.potentialCost[0].units], [0n, 1n]);
+  assert.throws(() => grant("zero-net", "op", 1n), /missing review evidence/);
+  const { minimumReceipt, waterfall, costs, totalPotentialDebit } = priced;
+  const zeroNetQuote = { ...g.review.quote, minimumReceipt, waterfall, costs, totalPotentialDebit };
+  assert.throws(() => reviewQuote(zeroNetQuote, g.review.scope, dust), /missing review evidence/);
+  // A stored grant forged around the same quote is refused when the store is opened, so nothing can reserve.
+  const forged = { ...g, review: { ...g.review, quote: zeroNetQuote, terms: dust } as typeof g.review };
+  assert.throws(() => new InMemorySerializableStore([forged], g.review.caps, clock), /missing review evidence/);
+  // Controls: one more unit nets 1 and reserves; the same dust on a 0% sheet nets 1 and reserves.
+  const zero = { ...sheet(), stages: [sheet().stages[0].map(row => ({ ...row, bps: 0n }))] };
+  for (const control of [grant("net-one", "op", 2n), grant("zero-fee-dust", "op", 1n, 40n, 1000n, undefined, undefined, zero)]) {
+    assert.equal(control.review.quote.minimumReceipt.units, 1n);
+    const db = new InMemorySerializableStore([control], control.review.caps, clock);
+    assert.equal((await consumeConsent(db, request(control), consentPolicy.matrix)).kind, "committed");
+    assert.deepEqual(db.projection("op").holds, control.review.gross);
+  }
 });
 
 test("conflicting receipts freeze operations and shared funds", async () => {
@@ -124,6 +228,48 @@ test("conflicting receipts freeze operations and shared funds", async () => {
   assert.ok(db.projection("op").closed);
   await assert.rejects(db.commitReservation(request(c,3n)), /fenced/);
   await assert.rejects(db.commitReservation(request(b)), /disputed/);
+
+  // research-01 fees, post-settlement quarantine (store.ts: a qualified contradiction freezes even after
+  // settlement, and never removes a hold or fabricates a debit). The other operation's grant shares the
+  // settled funds: it reserves without the quarantine and is refused with it, before and after a restart.
+  const s = grant("settled"), t = grant("settled-other", "second");
+  const settledStore = () => new InMemorySerializableStore([s, t], s.review.caps.map(d => ({ ...d, units: 2000n })), clock);
+  const live = settledStore();
+  await live.commitReservation(request(s));
+  const key = request(s).idempotencyKey;
+  live.reconcile({ ...fixture, type: "terminal", operation: "op", key, outcome: "success", actual: s.review.gross });
+  const settled = live.checkpoint();
+  const restore = (from = settled) => {
+    const store = settledStore();
+    store.restore(structuredClone(from.snapshot), from.anchor);
+    return store;
+  };
+  const next = (version: bigint) => ({ ...request(t), resources: request(t).resources.map(d => ({ ...d, version })) });
+  const control = restore();
+  assert.equal((await control.commitReservation(next(2n))).kind, "committed");
+  assert.deepEqual(control.projection("second").holds, t.review.gross);
+
+  const frozen = restore();
+  const before = frozen.projection("op");
+  const proof = "c".repeat(64);
+  for (const [operation, bound, digest] of [["op", "command-unknown", proof], ["second", key, proof], ["op", key, "C".repeat(64)], ["op", key, proof.slice(1)]]) {
+    assert.throws(() => frozen.quarantine(operation, bound, digest, []), /unbound quarantine/, operation + " " + bound + " " + digest);
+  }
+  assert.equal(frozen.history().length, 2);
+  frozen.quarantine("op", key, proof, []);
+  frozen.quarantine("op", key, proof, []);
+  assert.deepEqual(frozen.history().slice(2), [{ ...fixture, type: "quarantine", operation: "op", key, evidenceDigest: proof, resources: [] }]);
+  const after = frozen.projection("op");
+  assert.deepEqual([after.spent, after.holds, after.open, after.closed], [before.spent, before.holds, 0, true]);
+  assert.deepEqual(after.spent, s.review.gross);
+  await assert.rejects(frozen.commitReservation(next(3n)), /disputed shared funds/);
+  assert.deepEqual([frozen.history().length, frozen.projection("second").ordinal], [3, 0n]);
+  const restarted = restore(frozen.checkpoint());
+  await assert.rejects(restarted.commitReservation(next(3n)), /disputed shared funds/);
+  assert.deepEqual(restarted.projection("op"), after);
+  // Further evidence appends its own record and still debits nothing.
+  restarted.quarantine("op", key, "d".repeat(64), []);
+  assert.deepEqual([restarted.history().length, restarted.projection("op").spent], [4, s.review.gross]);
 });
 
 test("conflict recovery preserves explicit and unknown provenance", async () => {
