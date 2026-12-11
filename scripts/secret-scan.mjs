@@ -6,8 +6,8 @@ import { pathToFileURL } from "node:url";
 import { crc32 } from "node:zlib";
 import { detectSecret } from "../packages/support/dist/src/secrets.js";
 import { bloomOwnedTree } from "./forbidden-source-check.mjs";
-import { digest, trackedPaths, readTreePath, historyEntries, historyBlobs, utf8 } from "./security-scan-io.mjs";
-import { BaseRefNotFoundError, resolveBaseRef } from "./base-ref.mjs";
+import { HistoryRangeError, digest, trackedPaths, readTreePath, historyEntries, historyBlobs, resolveHistoryRange, utf8 } from "./security-scan-io.mjs";
+import { BaseRefNotFoundError } from "./base-ref.mjs";
 
 const allowlistFile = new URL("../config/secret-scan-allowlist.json", import.meta.url);
 const shapes = [
@@ -330,9 +330,17 @@ export function scanBytes(path, bytes, approvals, { owned = false, oid, tally = 
     !(oid !== undefined && history.has(historyKey(path, oid, finding)) && waive("CG-S6")));
 }
 
-function repositoryInputs() {
-  const base = resolveBaseRef();
+function repositoryInputs(base = resolveHistoryRange()) {
   return { trackedPaths, readTreePath, historyEntries: () => historyEntries(undefined, base), historyBlobs, bloomOwned: bloomOwnedTree };
+}
+
+// Name the history a push run reads, so a green push run says what it covered.
+export function describeHistoryRange({ mode, name, commit }) {
+  if (mode === "push") return "secret-scan: push run, history " + commit + "..HEAD (the pushed commits)";
+  if (mode === "branch") return "secret-scan: push run, before revision not usable, history " + commit +
+    "..HEAD (the branch from its merge base with " + name + ")";
+  if (mode === "root") return "secret-scan: push run, before revision not usable, history from the root (no merge base with " + name + ")";
+  return undefined;
 }
 
 export function scanRepository(approvals, inputs = repositoryInputs(), tally = new Map()) {
@@ -381,7 +389,9 @@ function main() {
   try {
     const approvals = validateAllowlist(JSON.parse(readFileSync(allowlistFile, "utf8")));
     const tally = new Map();
-    process.exitCode = checkSecretScan(approvals, undefined, undefined, tally);
+    const range = resolveHistoryRange();
+    if (describeHistoryRange(range)) process.stdout.write(describeHistoryRange(range) + "\n");
+    process.exitCode = checkSecretScan(approvals, repositoryInputs(range), undefined, tally);
     // Say what the combined-tree rules set aside, so a green run is not read as "nothing was found".
     if (tally.size) {
       process.stdout.write("secret-scan: combined-tree rules set aside " + [...tally].filter(([rule]) => rule !== "CG-0")
@@ -389,7 +399,7 @@ function main() {
     }
     if (process.exitCode === 0) process.stdout.write("secret-scan: tree and history shape checks passed (not a completeness guarantee)\n");
   } catch (error) {
-    process.stderr.write("secret-scan: " + (error instanceof BaseRefNotFoundError
+    process.stderr.write("secret-scan: " + (error instanceof BaseRefNotFoundError || error instanceof HistoryRangeError
       ? error.message : "could not complete repository or allowlist read") + "\n");
     process.exitCode = 1;
   }
