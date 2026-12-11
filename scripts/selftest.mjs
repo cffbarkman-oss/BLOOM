@@ -793,6 +793,14 @@ try {
   const shifted = invoke("--check");
   record("frontier registry ignores unrelated line shifts", shifted.status === 0 && get(artifact) === withCode,
     "inserting lines above markers leaves the register byte for byte unchanged");
+  // Rows sort by symbol, not position: reordering declarations changes nothing.
+  const reordered = codeSource("").replace(`// ${marker("F4")} synthetic\nexport function standalone() {}\n`, "");
+  put(code, `// ${marker("F4")} synthetic\nexport function standalone() {}\n` + reordered);
+  const reorderedCheck = invoke("--check");
+  record("frontier registry ignores reordered declarations", reorderedCheck.status === 0 && get(artifact) === withCode &&
+    ["(module) | [F7: ", "Client &gt; request | [F2: ", "standalone | [F4: ", 'test "named" | [F6: ']
+      .map(text => withCode.indexOf(codeCell + text)).every((at, index, all) => at > 0 && (index === 0 || all[index - 1] < at)),
+  "rows within a file are sorted by symbol, so moving whole declarations leaves the register unchanged");
   put(code, moved);
   const movedCheck = invoke("--check");
   record("frontier registry rejects a marker moved to another function", movedCheck.status === 1 &&
@@ -803,7 +811,8 @@ try {
   record("frontier registry rejects an added marker", addedCheck.status === 1 && addedCheck.stderr.includes("stale"),
     "a new marker changes the register even without any line number or total");
   // The README generator reads the same rows (per-package F-item counts, titles and designs).
-  const parsed = packageFrontiers(withCode).get("example");
+  let parsed;
+  try { parsed = packageFrontiers(withCode).get("example"); } catch { parsed = undefined; }
   record("frontier registry rows parse for package READMEs", parsed?.get("F1")?.count === 1 &&
     parsed?.get("F2")?.count === 1 && parsed?.get("F7")?.count === 1 && parsed?.size === 7 &&
     (() => { try { packageFrontiers(withCode.replace(`(../${code})`, "(../packages/other/x.ts)")); return false; } catch { return true; } })(),
