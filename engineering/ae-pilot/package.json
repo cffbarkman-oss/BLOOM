@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.0.1",
+  "license": "UNLICENSED",
   "description": "Reversible official SDK adapter pilot; not the canonical Bark task queue",
   "dependencies": {
     "@openai/codex-sdk": "0.159.2"
