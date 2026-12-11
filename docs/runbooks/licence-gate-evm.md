@@ -204,8 +204,9 @@ an `sdks` row (section 7.3); an EVM SDK with no row fails.
 
 The existing dependency gate does **not** stop a second EVM SDK:
 `scripts/dependency-check.mjs` accepts any external runtime dependency of
-an implementation workspace and leaves it to the lock and licence checks
-(the generated register and the licence allowlist). It is the `sdks`-row
+an implementation workspace (`packages/frontier-*`, `apps/*`) and leaves it
+to the lock and licence checks (the generated register and the licence
+allowlist). It is the `sdks`-row
 requirement of this gate that blocks an unreviewed EVM SDK until an owner
 decision adds a row.
 
