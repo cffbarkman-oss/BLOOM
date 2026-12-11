@@ -155,6 +155,39 @@ test("sends the expected request parameters", async (t) => {
   });
 });
 
+test("slippage outside 0..10,000 bps is refused before the request is built (N7)", async () => {
+  const request = { inputMint: SOL, outputMint: BONK, amount: 1_000_000_000n };
+  const sent: string[] = [];
+  const venue = (slippageBps: number) => new JupiterSwapVenue({
+    fetch: async (input) => {
+      sent.push(input);
+      return jsonResponse({ ...LIVE_QUOTE, slippageBps });
+    },
+  });
+
+  // The bound is inclusive: 10,000 and 0 go out as asked, and the default stays 50.
+  assert.equal((await venue(10_000).quote({ ...request, slippageBps: 10_000 })).slippageBps, 10_000);
+  assert.match(sent.at(-1) ?? "", /slippageBps=10000(&|$)/);
+  assert.equal((await venue(0).quote({ ...request, slippageBps: 0 })).slippageBps, 0);
+  assert.match(sent.at(-1) ?? "", /slippageBps=0(&|$)/);
+  assert.equal((await venue(50).quote(request)).slippageBps, 50);
+  assert.match(sent.at(-1) ?? "", /slippageBps=50(&|$)/);
+  assert.equal((await venue(10_000).quoteSolFor(BONK, 1_000_000_000n, 10_000)).slippageBps, 10_000);
+  assert.equal(sent.length, 4);
+
+  for (const slippageBps of [10_001, 1.5, -1, Number.NaN, Number.POSITIVE_INFINITY, "100" as unknown as number]) {
+    await assert.rejects(venue(50).quote({ ...request, slippageBps }), (error: unknown) => {
+      assert.ok(error instanceof VenueUnavailableError, String(slippageBps));
+      assert.equal(error.venue, "jupiter-swap");
+      assert.equal(error.message, "quote: slippageBps must be an integer within 0..10000 bps");
+      return true;
+    });
+    await assert.rejects(venue(50).quoteSolFor(BONK, 1_000_000_000n, slippageBps), VenueUnavailableError);
+  }
+  // Nothing was sent for any refused value.
+  assert.equal(sent.length, 4);
+});
+
 test("handles an empty route without throwing", () => {
   const quote = parseQuote({ inputMint: SOL, outputMint: BONK, inAmount: "1", outAmount: "0" });
   assert.equal(quote.routePlan.length, 0);

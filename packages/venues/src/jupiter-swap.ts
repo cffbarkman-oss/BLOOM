@@ -89,6 +89,9 @@ interface RawQuote {
 
 const WRAPPED_SOL = "So11111111111111111111111111111111111111112";
 
+/** N7: slippage is capped at 10,000 bps (100%) everywhere. 10,000 itself is allowed. */
+const MAX_SLIPPAGE_BPS = 10_000;
+
 /**
  * Jupiter quote client.
  *
@@ -110,9 +113,15 @@ export class JupiterSwapVenue {
   /**
    * Returns the quote only if it describes the requested trade. A response that names a different
    * mint, amount, swap mode or slippage is rejected with VenueUnavailableError.
+   *
+   * Slippage must be an integer within 0..10,000 bps (N7). Anything else is refused before the
+   * request is built or sent.
    */
   async quote(request: QuoteRequest): Promise<JupiterQuote> {
     const slippageBps = request.slippageBps ?? 50;
+    if (!Number.isInteger(slippageBps) || slippageBps < 0 || slippageBps > MAX_SLIPPAGE_BPS) {
+      refuse("slippageBps must be an integer within 0..10000 bps");
+    }
     const swapMode = request.swapMode ?? "ExactIn";
     const raw = await this.client.get<RawQuote>("/swap/v1/quote", {
       inputMint: request.inputMint,
