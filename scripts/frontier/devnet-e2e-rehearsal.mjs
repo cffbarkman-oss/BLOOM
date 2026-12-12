@@ -349,6 +349,11 @@ export function checkInvokedPrograms(logs, allowlist) {
  * proofs: the transaction can no longer land (finalized height past its last valid height) and
  * whether it executed (finalized status with history searched, and the balance comparison).
  * Expiry alone is never proof. `signatureStatus` is the RPC's entry, or null when it has none.
+ *
+ * Landing is not executing. A finalized entry whose `err` is not null is a transaction that failed
+ * on-chain: the network fee was paid (so the payer's balance changed) and the trade did not happen.
+ * That is its own verdict, `landed-failed` (the full quantity remains; the fee is a cost to show),
+ * never `executed`. Only `err: null` is success: an entry without an `err` field stops.
  */
 export function recoveryVerdict({ lastValidBlockHeight, finalizedBlockHeight, signatureStatus, balancesChanged }) {
   if (!Number.isSafeInteger(lastValidBlockHeight) || !Number.isSafeInteger(finalizedBlockHeight)
@@ -356,12 +361,15 @@ export function recoveryVerdict({ lastValidBlockHeight, finalizedBlockHeight, si
     throw new Stop("S5", "evidence", "Outcome unknown. Don't retry. The transaction can still land");
   if (signatureStatus === undefined || typeof balancesChanged !== "boolean")
     throw new Stop("S5", "evidence", "Outcome unknown. Don't retry. Expiry alone is not proof");
-  const executed = signatureStatus !== null && signatureStatus.confirmationStatus === "finalized";
-  if (signatureStatus !== null && !executed)
+  const landed = signatureStatus !== null;
+  if (landed && (!isRecord(signatureStatus) || signatureStatus.confirmationStatus !== "finalized"))
     throw new Stop("S5", "evidence", "Outcome unknown. Don't retry. The status is not finalized");
-  if (executed !== balancesChanged)
+  if (landed && signatureStatus.err === undefined)
+    throw new Stop("S5", "evidence", "Outcome unknown. Don't retry. The status has no err field; success is never assumed");
+  if (landed !== balancesChanged)
     throw new Stop("S5", "evidence", "Outcome unknown. Don't retry. Status and balances disagree; notify Charlie");
-  return executed ? "executed" : "not-executed";
+  if (!landed) return "not-executed";
+  return signatureStatus.err === null ? "executed" : "landed-failed";
 }
 
 /**
