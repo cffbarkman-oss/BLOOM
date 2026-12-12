@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { Readable } from "node:stream";
 import { after, before, test, type TestContext } from "node:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Server } from "node:http";
@@ -377,7 +377,7 @@ test("a configured label store is served and the missing entry disappears", asyn
   }
 });
 
-test("the order route says whether a store exists, then whether the order does", async () => {
+test("the order route says whether a store exists, then whether the order does", async (t) => {
   const auth = { authorization: "Bearer " + readKey.key };
 
   // this server has no order store, and says so instead of answering 404
@@ -387,9 +387,11 @@ test("the order route says whether a store exists, then whether the order does",
   assert.match(reason.error.message, /no order store is configured/);
 
   const { FileOrderStore } = await import("@bark/execution");
-  const store = new FileOrderStore(join(mkdtempSync(join(tmpdir(), "bark-order-store-")), "orders.json"));
+  const orderFile = join(mkdtempSync(join(tmpdir(), "bark-order-store-")), "orders.json");
+  const store = new FileOrderStore(orderFile);
   store.save({
     requestId: "r-1",
+    principal: readKey.record.id,
     state: "quoted",
     signature: null,
     slot: null,
@@ -400,12 +402,18 @@ test("the order route says whether a store exists, then whether the order does",
     history: [{ state: "quoted", at: 1_700_000_000_000 }],
   });
 
-  const own = createServer({ store: new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-orders-")), "e.jsonl")), keys: new KeyStore([readKey.record]), orders: store });
-  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
-  const address = own.address();
-  if (address === null || typeof address === "string") throw new Error("no port");
+  // Two valid keys with the read scope: the orders below belong to readKey, and tradeKey is the other key.
+  const serve = async (orders: InstanceType<typeof FileOrderStore>) => {
+    const listening = createServer({ store: new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-orders-")), "e.jsonl")),
+      keys: new KeyStore([readKey.record, tradeKey.record]), orders });
+    await new Promise<void>((resolve) => listening.listen(0, "127.0.0.1", resolve));
+    const bound = listening.address();
+    if (bound === null || typeof bound === "string") throw new Error("no port");
+    return { listening, origin: "http://127.0.0.1:" + bound.port };
+  };
+  const { listening: own, origin } = await serve(store);
   try {
-    const found = await fetch("http://127.0.0.1:" + address.port + "/orders/r-1", { headers: auth });
+    const found = await fetch(origin + "/orders/r-1", { headers: auth });
     assert.equal(found.status, 200);
     const record = (await found.json()) as { requestId: string; state: string; lastValidBlockHeight: string };
     assert.equal(record.state, "quoted");
@@ -414,7 +422,7 @@ test("the order route says whether a store exists, then whether the order does",
     // CLAUDE-server-api-008 (no-store part): an order record changes as the order progresses.
     assert.equal(found.headers.get("cache-control"), "no-store");
 
-    const unknown = await fetch("http://127.0.0.1:" + address.port + "/orders/nope", { headers: auth });
+    const unknown = await fetch(origin + "/orders/nope", { headers: auth });
     assert.equal(unknown.status, 404);
     assert.equal(unknown.headers.get("cache-control"), "no-store");
 
@@ -424,17 +432,28 @@ test("the order route says whether a store exists, then whether the order does",
       "requestId", "signature", "slot", "state", "updatedAt"]);
     const { OrderReconciler } = await import("@bark/execution");
     const reconciler = new OrderReconciler({ persister: store });
-    reconciler.register({ requestId: "r-rejected", lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
+    const principal = readKey.record.id;
+    reconciler.register({ requestId: "r-rejected", principal, lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
     reconciler.markRejected("r-rejected", { upstream: "synthetic-secret-detail" }, 1_700_000_000_001);
-    reconciler.register({ requestId: "r-failed", lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
+    reconciler.register({ requestId: "r-failed", principal, lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
     reconciler.markSigned("r-failed", "synthetic-signature", 1_700_000_000_001);
     reconciler.markSubmitted("r-failed", 1_700_000_000_002);
     reconciler.applyChainStatus("r-failed", { slot: 7, err: { InstructionError: [0, "synthetic"] }, confirmationStatus: "finalized" }, 21n, 1_700_000_000_003);
-    reconciler.register({ requestId: "r-unknown", lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
+    reconciler.register({ requestId: "r-unknown", principal, lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
     reconciler.markSigned("r-unknown", "synthetic-signature-2", 1_700_000_000_001);
     reconciler.expireStale(21n, 1_700_000_000_002);
+    // rev-fable-pm-52 L1: the two remaining error codes. A processed status with an error is
+    // provisional; the same stored error on an order that is then held has no state of its own.
+    const provisional = { slot: 7, err: { InstructionError: [0, "synthetic-provisional-detail"] }, confirmationStatus: "processed" as const };
+    for (const id of ["r-pending", "r-held"]) {
+      reconciler.register({ requestId: id, principal, lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
+      reconciler.markSigned(id, "synthetic-signature-" + id, 1_700_000_000_001);
+      reconciler.markSubmitted(id, 1_700_000_000_002);
+      reconciler.applyChainStatus(id, provisional, 19n, 1_700_000_000_003);
+    }
+    reconciler.applyChainStatus("r-held", null, 21n, 1_700_000_000_004);
     const view = async (id: string) => {
-      const response = await fetch("http://127.0.0.1:" + address.port + "/orders/" + id, { headers: auth });
+      const response = await fetch(origin + "/orders/" + id, { headers: auth });
       assert.equal(response.status, 200);
       return (await response.json()) as { error: unknown; state: string; signature: string | null; replaceable?: unknown;
         history: Array<{ state: string; at: number; note?: string }> };
@@ -452,6 +471,105 @@ test("the order route says whether a store exists, then whether the order does",
     assert.equal(parked.state, "unknown-pending-reconciliation");
     assert.equal(parked.error, null);
     assert.equal(Object.hasOwn(parked, "replaceable"), false);
+
+    // rev-fable-pm-52 L1: every body is the nine documented fields, with one of the four codes or null
+    // for the error. The stored record has more (principal, replaceable) and none of it goes out.
+    const documented = ["createdAt", "error", "history", "lastValidBlockHeight", "requestId", "signature", "slot", "state", "updatedAt"];
+    const pending = await view("r-pending");
+    assert.equal(pending.state, "pending");
+    assert.equal(pending.error, "provisional-error");
+    const held = await view("r-held");
+    assert.equal(held.state, "unknown-pending-reconciliation");
+    assert.equal(held.error, "upstream-error");
+    assert.notEqual(store.get("r-held")?.error, null);
+    assert.equal(store.get("r-held")?.replaceable, false);
+    for (const body of [record, rejected, failed, parked, pending, held]) {
+      assert.deepEqual(Object.keys(body).sort(), documented);
+      const text = JSON.stringify(body);
+      for (const kept of ["synthetic-provisional-detail", "InstructionError", "synthetic-secret-detail", principal, "principal"]) {
+        assert.equal(text.includes(kept), false, kept);
+      }
+    }
+
+    await t.test("CLAUDE-server-api-008: only the key that created an order can read it; every other answer is the unknown-id 404", async () => {
+      const other = { authorization: "Bearer " + tradeKey.key };
+      const ids = ["r-1", "r-rejected", "r-failed", "r-unknown", "r-pending", "r-held"];
+      // What a caller can compare: the status, every header that is not per-request, and the body
+      // without its request id.
+      // The request id, the date and the caller's own rate-limit budget differ on every request,
+      // whatever was asked for; their presence is compared, their values are not.
+      const perRequest = ["x-request-id", "date", "ratelimit-limit", "ratelimit-remaining", "ratelimit-reset"];
+      const answer = async (at: string, id: string, headers: Record<string, string>) => {
+        const response = await fetch(at + "/orders/" + id, { headers });
+        const body = (await response.json()) as { error?: { requestId?: string } | string | null };
+        // An order has an error field of its own (a code or null); only a refusal carries the envelope.
+        if (response.status !== 200 && typeof body.error === "object" && body.error !== null) {
+          assert.equal(body.error.requestId, response.headers.get("x-request-id"));
+          delete body.error.requestId;
+        }
+        const sent: Array<[string, string]> = [];
+        response.headers.forEach((value, name) => sent.push([name, value]));
+        sent.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+        return { status: response.status, names: sent.map(([name]) => name),
+          headers: sent.filter(([name]) => !perRequest.includes(name)), body };
+      };
+      const unknownId = await answer(origin, "nope", other);
+      assert.equal(unknownId.status, 404);
+      assert.deepEqual(Object.keys(unknownId.body), ["error"]);
+      assert.deepEqual(Object.keys(unknownId.body.error ?? {}).sort(), ["code", "message"]);
+      assert.equal((unknownId.body.error as { code?: string }).code, "not_found");
+      assert.deepEqual(unknownId.headers.find(([name]) => name === "cache-control"), ["cache-control", "no-store"]);
+      for (const name of perRequest) assert.ok(unknownId.names.includes(name), name);
+      for (const id of ids) {
+        // The owner reads its order.
+        assert.equal((await answer(origin, id, auth)).status, 200, id);
+        // Another valid key with the same scope gets the answer an unknown id gets, and nothing else.
+        assert.deepEqual(await answer(origin, id, other), unknownId, id);
+      }
+      // The owner's own unknown id is the same answer too.
+      assert.deepEqual(await answer(origin, "nope", auth), unknownId);
+
+      // An order registered without a key is bound to none: no key reads it.
+      reconciler.register({ requestId: "r-nobody", lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
+      assert.equal(store.get("r-nobody")?.principal, null);
+      for (const headers of [auth, other]) assert.deepEqual(await answer(origin, "r-nobody", headers), unknownId);
+      assert.deepEqual(store.unbound(), ["r-nobody"]);
+
+      // A restart keeps the binding: a new store and a new server over the same file.
+      const restarted = await serve(new FileOrderStore(orderFile));
+      try {
+        for (const id of ids) {
+          assert.equal((await answer(restarted.origin, id, auth)).status, 200, id);
+          assert.deepEqual(await answer(restarted.origin, id, other), unknownId, id);
+        }
+        for (const headers of [auth, other]) assert.deepEqual(await answer(restarted.origin, "r-nobody", headers), unknownId);
+      } finally {
+        restarted.listening.close();
+      }
+
+      // Rows stored before the binding have no principal field. They load, bound to no key: no key
+      // reads them, the store reports them, and an order created beside them is read by its key alone.
+      const legacyFile = join(mkdtempSync(join(tmpdir(), "bark-order-store-")), "orders.json");
+      writeFileSync(legacyFile, JSON.stringify(["old-1", "old-2"].map((requestId) => ({
+        requestId, state: "quoted", signature: null, slot: null, error: null, lastValidBlockHeight: "20",
+        createdAt: 1_700_000_000_000, updatedAt: 1_700_000_000_000, history: [{ state: "quoted", at: 1_700_000_000_000 }],
+      }))));
+      const legacyStore = new FileOrderStore(legacyFile);
+      assert.equal(legacyStore.complete, true);
+      new OrderReconciler({ persister: legacyStore }).register({ requestId: "new-1", principal: tradeKey.record.id,
+        lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
+      const legacy = await serve(legacyStore);
+      try {
+        for (const id of ["old-1", "old-2"]) {
+          for (const headers of [auth, other]) assert.deepEqual(await answer(legacy.origin, id, headers), unknownId, id);
+        }
+        assert.deepEqual(legacyStore.unbound(), ["old-1", "old-2"]);
+        assert.equal((await answer(legacy.origin, "new-1", other)).status, 200);
+        assert.deepEqual(await answer(legacy.origin, "new-1", auth), unknownId);
+      } finally {
+        legacy.listening.close();
+      }
+    });
   } finally {
     own.close();
   }

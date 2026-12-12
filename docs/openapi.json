@@ -53201,7 +53201,8 @@
           "updatedAt",
           "history"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "An order, returned only to the API key that created it. Any other key gets the 404 that an unknown request id gets."
       },
       "LaunchpadAsset": {
         "oneOf": [
