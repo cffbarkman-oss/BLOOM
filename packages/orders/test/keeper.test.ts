@@ -175,6 +175,13 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
       ["invalid order: an order needs settings", order("no-settings", { settings: undefined as never, trigger: { kind: "price", op: "above", price: 0.5 } })],
       ["invalid order: an order side must be buy or sell", order("no-side", { side: undefined as never })],
       ["invalid order: an order needs an id", { ...order("unnamed"), id: undefined }],
+      // a status that is not one of the four strings used to be read as closed: skipped, in no list
+      ["invalid order: an order status must be open, fired, cancelled or expired", order("status-missing", { status: undefined as never })],
+      ["invalid order: an order status must be open, fired, cancelled or expired", order("status-null", { status: null as never })],
+      ["invalid order: an order status must be open, fired, cancelled or expired", order("status-case", { status: "OPEN" as never })],
+      // an entry with no fields has no status and no mint; the mint guard, which is first, refuses it
+      ["market input is for mint " + MINT + ", not this order's mint", {}],
+      ["market input is for mint " + MINT + ", not this order's mint", []],
       ["not an order", null],
       ["not an order", "o-1"],
     ];
@@ -202,6 +209,37 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
       const noDistance = tick([order("trail", { side: "sell", settings, trailing: trailing as never })], { mint: MINT, ...fresh }, carried);
       assert.deepEqual(noDistance.refused.map((r) => r.evaluation.reason), ["invalid trailing distance undefined bps"]);
       assert.deepEqual(noDistance.fired, []);
+    }
+  });
+
+  await t.test("CLAUDE-execution-011: an order whose status cannot be read is refused and reported, never skipped", () => {
+    // Only "fired", "cancelled" and "expired" are closed. Every order below fires or expires when it is
+    // open; with any other status it used to be skipped: not fired, expired, refused or counted.
+    for (const status of [undefined, null, "", "Open", "OPEN", " open", "Fired", 7, true, {}, [], ["open"]]) {
+      const orders = everyKind().map((o) => ({ ...o, status: status as never }));
+      const before = structuredClone(orders);
+      const label = "status " + JSON.stringify(status);
+      allRefused(tick(orders, { mint: MINT, ...fresh, lastEvent }, carried),
+        /^invalid order: an order status must be open, fired, cancelled or expired$/, label);
+      assert.deepEqual(orders, before, "refused orders are left untouched");
+      // a new peak does not move the high-water mark of a stop whose status cannot be read
+      allRefused(tick(orders, { mint: MINT, ...fresh, lastEvent, price: 200 }, carried),
+        /^invalid order: an order status must be open, fired, cancelled or expired$/, label + " at a new peak");
+      // the guards of the input are still first: another mint, no mint, no clock
+      allRefused(tick(orders, { mint: OTHER_MINT, ...fresh, lastEvent }, carried), /^market input is for mint /, label);
+      allRefused(tick(orders, { ...fresh, lastEvent } as never, carried), /^market input names no mint$/, label);
+      allRefused(tick(orders, { mint: MINT, ...fresh, lastEvent, now: undefined } as never, carried),
+        /^market input has no valid clock$/, label);
+    }
+    // an entry with no fields at all is reported as well, on every input
+    for (const entry of [{}, []]) {
+      const bare = tick([entry as never, order("live")], { mint: MINT, now: 1_100 }, emptyState());
+      assert.deepEqual(bare.fired.map((f) => f.order.id), ["live"]);
+      assert.equal(bare.refused.length, 1);
+      assert.equal(bare.refused[0]?.order, entry);
+      assert.equal(bare.refused[0]?.evaluation.decision, "refuse");
+      const unbound = tick([entry as never], { now: 1_100 } as never, emptyState());
+      assert.deepEqual(unbound.refused.map((r) => r.evaluation.reason), ["market input names no mint"]);
     }
   });
 });

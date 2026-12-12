@@ -2,7 +2,9 @@
 // order. With `market.now` missing an expired immediate order fired, and an event with no `at`
 // fired an event order. The post-merge review of #48 added (M3, M4): any `trigger.op` but the exact
 // string was read as "above", and an unknown `trigger.kind` or `trailing: null` threw and lost the
-// whole tick.
+// whole tick. The review of that fix added: an order whose `status` is not one of the four strings
+// (missing, null, "OPEN"), and an entry of `{}` or `[]`, was read as closed and skipped with no
+// report.
 //
 // Fixed by queue item `prot-14-g6-invariants`: an input with no valid clock or event time is
 // refused and reported for every order (not left waiting), and an order whose fields cannot be
@@ -11,7 +13,7 @@
 //
 // Run from the repository root after `npm run build`:
 //   node --test review-tests/execution/CLAUDE-execution-011.review.test.mjs
-// Expected on 74c3c9a5 and on the trunk before the fix: FAIL (5 of 5).
+// Expected on 74c3c9a5 and on the trunk before the fix: FAIL (6 of 6).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { emptyState, evaluate, tick } from "../../packages/orders/dist/src/index.js";
@@ -68,6 +70,8 @@ test("CLAUDE-execution-011: one unreadable order does not lose the tick for the 
     order("trailing", { side: "sell", trailing: null }),
     { ...order("id"), id: undefined },
     null,
+    {},
+    [],
   ]) {
     const result = tick([broken, order("live"), lapsed], market, emptyState());
     assert.deepEqual(result.fired.map((f) => f.order.id), ["live"]);
@@ -84,4 +88,27 @@ test("CLAUDE-execution-011: an order with no creation time does not fire on an e
   const result = tick([undated], { mint: MINT, now: 1_100, lastEvent: { kind: "graduation", at: 900 } }, emptyState());
   assert.deepEqual(result.fired, []);
   assert.deepEqual(reasons(result), ["invalid order: invalid order lifetime"]);
+});
+
+test("CLAUDE-execution-011: an order whose status cannot be read is reported, not skipped as closed", () => {
+  const market = { mint: MINT, now: 1_100 };
+  for (const status of ["fired", "cancelled", "expired"]) {
+    const closed = tick([order("closed", { status })], market, emptyState());
+    assert.deepEqual([closed.fired, closed.expired, closed.refused, closed.waiting], [[], [], [], 0], "control: " + status + " is skipped");
+  }
+  for (const status of [undefined, null, "OPEN", 7, ""]) {
+    // an immediate order and a lapsed one: open, the first fires and the second expires
+    const damaged = [order("stop", { status }), order("lapsed", { status, expiresAt: 1_050 })];
+    for (const candidate of damaged) {
+      assert.equal(evaluate(candidate, market).decision, "refuse", "status " + String(status) + " was decided as a definite state");
+    }
+    const result = tick(damaged, market, emptyState());
+    assert.deepEqual(result.fired, []);
+    assert.deepEqual(result.expired, []);
+    assert.equal(result.waiting, 0);
+    assert.deepEqual(reasons(result), [
+      "invalid order: an order status must be open, fired, cancelled or expired",
+      "invalid order: an order status must be open, fired, cancelled or expired",
+    ], "status " + String(status) + " was dropped with no report");
+  }
 });

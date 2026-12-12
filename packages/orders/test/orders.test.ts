@@ -161,6 +161,26 @@ test("expiry wins over every trigger", async (t) => {
 test("a closed order is not re-evaluated", () => {
   assert.equal(evaluate(order({ status: "fired" }), { mint: MINT, now: 1_100 }).decision, "cancelled");
   assert.equal(evaluate(order({ status: "fired" }), { mint: OTHER_MINT, now: 1_100 }).decision, "cancelled");
+  for (const status of ["fired", "cancelled", "expired"] as const) {
+    assert.deepEqual(evaluate(order({ status }), { mint: MINT, now: 1_100 }), { decision: "cancelled", reason: "order is " + status });
+  }
+  // CLAUDE-execution-011: only those three exact strings close an order. A status that cannot be read
+  // used to be answered "cancelled" ("order is undefined"): a definite state from a missing value.
+  const unreadable = { decision: "refuse", reason: "invalid order: an order status must be open, fired, cancelled or expired" };
+  for (const status of [undefined, null, "", "Open", "OPEN", "Fired", " fired", 7, true, {}, [], ["fired"]]) {
+    assert.deepEqual(evaluate(order({ status: status as never }), { mint: MINT, now: 1_100 }), unreadable, "status " + JSON.stringify(status));
+    // the guards of the input still decide first, as they do for an open order
+    assert.deepEqual(evaluate(order({ status: status as never }), { mint: OTHER_MINT, now: 1_100 }), {
+      decision: "refuse", reason: "market input is for mint " + OTHER_MINT + ", not this order's mint",
+    });
+    assert.deepEqual(evaluate(order({ status: status as never }), { mint: MINT } as never), {
+      decision: "refuse", reason: "market input has no valid clock",
+    });
+  }
+  // an entry with no fields at all has no status either: it is refused, not reported as closed
+  for (const entry of [{}, []]) {
+    assert.equal(evaluate(entry as never, { mint: MINT, now: 1_100 }).decision, "refuse");
+  }
 });
 
 test("validation refuses impossible orders", async (t) => {
@@ -201,6 +221,10 @@ test("validation refuses impossible orders", async (t) => {
       ["invalid order lifetime", order({ createdAt: undefined as never, trigger: { kind: "event", event: "graduation" } })],
       ["invalid order lifetime", order({ expiresAt: NaN })],
       ["invalid order lifetime", order({ expiresAt: null as never })],
+      // a status that is not one of the four strings used to be read as closed, and skipped unreported
+      ["an order status must be open, fired, cancelled or expired", order({ status: undefined as never })],
+      ["an order status must be open, fired, cancelled or expired", order({ status: null as never })],
+      ["an order status must be open, fired, cancelled or expired", order({ status: "Open" as never })],
     ];
     for (const [reason, candidate] of unreadable) {
       assert.throws(() => validateOrder(candidate as Order), { name: "OrderError", message: reason });
@@ -228,7 +252,7 @@ test("validation refuses impossible orders", async (t) => {
     assert.deepEqual(due.map((candidate) => evaluate(candidate, market).decision), ["fire", "fire", "fire", "fire", "expire"]);
     const junk = [undefined, null, NaN, "", -1, 1.5, {}, []];
     for (const candidate of due) {
-      for (const field of ["id", "mint", "side", "sizeLamports", "trigger", "settings", "createdAt", "expiresAt"]) {
+      for (const field of ["id", "mint", "side", "sizeLamports", "trigger", "settings", "createdAt", "expiresAt", "status"]) {
         for (const value of junk) {
           if (field === "expiresAt" && value === undefined) continue; // no expiry is a valid order
           const decision = evaluate({ ...candidate, [field]: value } as never, market).decision;
@@ -258,6 +282,11 @@ test("validation refuses impossible orders", async (t) => {
     assert.doesNotThrow(() => validateOrder(badDistance, "keeper"));
     const protectiveBuy = order({ positionId: "p-1", side: "buy" });
     assert.doesNotThrow(() => validateOrder(protectiveBuy, "keeper"));
+    // each of the four statuses is a readable order at both boundaries
+    for (const status of ["open", "fired", "cancelled", "expired"] as const) {
+      assert.doesNotThrow(() => validateOrder(order({ status })));
+      assert.doesNotThrow(() => validateOrder(order({ status }), "keeper"));
+    }
     // a well-formed order of every kind passes both
     for (const candidate of [
       order(), order({ trigger: { kind: "time", at: 0 } }), order({ trigger: { kind: "event", event: "migration" } }),

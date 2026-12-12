@@ -103,8 +103,9 @@ export function usablePrice(order: Order, market: Market): market is Market & { 
  * Refuses an order that cannot be read, or that must not be created.
  *
  * Every field is checked by its value, not by its TypeScript type: an order read back from storage
- * can hold anything (CLAUDE-execution-011). With "keeper", only the checks that say whether the
- * order can be read are applied, and `evaluate` reports a failure as a refusal. The rules after
+ * can hold anything (CLAUDE-execution-011). That includes `status`: only the four exact strings
+ * are a status. With "keeper", only the checks that say whether the order can be read are
+ * applied, and `evaluate` reports a failure as a refusal. The rules after
  * that point are creation rules: `tick` reports an invalid trailing distance itself (it keeps the
  * high-water mark of a running stop), and the maximum-price-age rule and the protective-sell rule
  * are applied when an order is created, not on every tick.
@@ -126,6 +127,11 @@ export function validateOrder(order: Order, boundary: "creation" | "keeper" = "c
     throw new OrderError("invalid maximum price age");
   if (!validTime(order.createdAt) || (order.expiresAt !== undefined &&
       (!validTime(order.expiresAt) || order.expiresAt < order.createdAt))) throw new OrderError("invalid order lifetime");
+  // Any other value (missing, null, "Open") used to be read as a closed order: `evaluate` answered
+  // "cancelled" and `tick` skipped it with no report.
+  if (order.status !== "open" && order.status !== "fired" && order.status !== "cancelled" && order.status !== "expired") {
+    throw new OrderError("an order status must be open, fired, cancelled or expired");
+  }
   // The trigger is matched against the exact strings: anything else used to be evaluated as
   // "above" (op), to wait for ever (event) or to return no decision at all (kind).
   const trigger = order.trigger;
@@ -170,11 +176,15 @@ export function validateOrder(order: Order, boundary: "creation" | "keeper" = "c
  * for another mint is: with a missing `now` an expired order used to fire, and an event with no
  * `at` fired. An order whose own fields cannot be read is refused too. A refusal is reported by
  * `tick`; it is never a fire, an expiry or a silent wait.
+ *
+ * Only the three closed statuses close an order. A status that cannot be read is not known to be
+ * closed, so it is never answered "cancelled": the order goes on as an open one does and is
+ * refused, by the input's guards or as an order that cannot be read.
  */
 export function evaluate(order: Order, market: Market): Evaluation {
   if (typeof order !== "object" || order === null) return { decision: "refuse", reason: "not an order" };
-  if (order.status !== "open") {
-    return { decision: "cancelled", reason: "order is " + String(order.status) };
+  if (order.status === "fired" || order.status === "cancelled" || order.status === "expired") {
+    return { decision: "cancelled", reason: "order is " + order.status };
   }
   // Before expiry and before any trigger: an input for another mint decides nothing about this
   // order, not even that it expired (CLAUDE-execution-003).
