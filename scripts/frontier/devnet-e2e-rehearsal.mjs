@@ -249,8 +249,20 @@ export function worstCaseDebit({ amount, networkFee, priorityFee, rent }) {
   return amount + networkFee + priorityFee + rent;
 }
 
-/** S6 and S7, checked against a balance read immediately before the send. All values are lamports (bigint). */
-export function checkSpend({ balance, worstCase, stepSpent, stepBudget, runSpent, runTotal, floor }) {
+/**
+ * S6 and S7, checked against a balance read immediately before the send. Fails closed: every value
+ * must be a non-negative bigint of lamports, so a missing, negative or non-bigint value switches no
+ * check off. The owner limits (8 Dec R1) hold here whatever the caller passes: the floor is at least
+ * LIMITS.floorMin and the run total at most LIMITS.runTotalMax, as in validatePlan.
+ */
+export function checkSpend(values) {
+  const { balance, worstCase, stepSpent, stepBudget, runSpent, runTotal, floor } = isRecord(values) ? values : {};
+  for (const [name, value] of Object.entries({ balance, worstCase, stepSpent, stepBudget, runSpent, runTotal, floor }))
+    if (typeof value !== "bigint" || value < 0n)
+      throw new Stop(name === "balance" || name === "floor" ? "S7" : "S6", "process",
+        "Spend check refused: " + name + " is not a non-negative bigint of lamports");
+  if (floor < LIMITS.floorMin) throw new Stop("S7", "process", "The floor is below " + sol(LIMITS.floorMin));
+  if (runTotal > LIMITS.runTotalMax) throw new Stop("S6", "process", "The run total is above " + sol(LIMITS.runTotalMax));
   if (balance > LIMITS.balanceCap) throw new Stop("S7", "process", "The balance is above the 10 SOL cap; ask Charlie");
   if (worstCase > LIMITS.transactionMax) throw new Stop("S6", "process", "One transaction would exceed " + sol(LIMITS.transactionMax));
   if (stepSpent + worstCase > stepBudget) throw new Stop("S6", "process", "The step would exceed its budget");
@@ -316,11 +328,18 @@ export function checkMessage(message, { allowlist, expectedSigners }, encode) {
   return found;
 }
 
-/** S2 for a simulation or a landed transaction: every invoked program, CPI included, is admitted. */
+/**
+ * S2 for a simulation or a landed transaction: every invoked program, CPI included, is admitted.
+ * Missing evidence is never "checked": a log list that is absent, truncated, holds a non-string
+ * entry or shows no `invoke` line at all (an empty list included) leaves the invoked programs
+ * unknown, and that stops.
+ */
 export function checkInvokedPrograms(logs, allowlist) {
-  if (!Array.isArray(logs) || logs.includes("Log truncated"))
+  if (!Array.isArray(logs) || logs.some(line => typeof line !== "string") || logs.includes("Log truncated"))
     throw new Stop("S2", "evidence", "Program logs unavailable or truncated; the invoked programs are unknown");
   const invoked = logs.map(line => /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) invoke \[\d+\]$/.exec(line)?.[1]).filter(Boolean);
+  if (invoked.length === 0)
+    throw new Stop("S2", "evidence", "The program logs show no invoked program; the invoked programs are unknown");
   const unknown = [...new Set(invoked)].filter(id => !allowlist.includes(id));
   if (unknown.length) throw new Stop("S2", "boundary", "Unknown program invoked", { unknown });
 }
