@@ -17,6 +17,6 @@
     {"id":"timer", "required":"Prove the native 11/89 partition, rounding, migration clock origin, 25-hour cliff, refresh and restricted post-expiry custody against the pinned venue program."},
     {"id":"fees", "required":"Attribute earned fees by asset and interval to a segregated fee right and its backing, reconcile claims and unsolicited credits independently of fixture endowments."},
     {"id":"coverage", "required":"Complete applicable F7 L01–L18 against the selected native integration. Review committed refusals, integer boundaries, account privileges, retries and rollback at the exact binary."},
-    {"id":"review", "required":"External F7 audit and two independent reviewers under N7 including a different model family and named qualified human coverage of authority, fund movement and recovery."}
+    {"id":"review", "required":"External F7 audit, two reviewers from different Claude models under N7, each independent of the author, and named qualified human coverage of authority, fund movement and recovery."}
   ]
 }

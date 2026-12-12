@@ -20,5 +20,10 @@ test("a live Raydium CPMM pool decodes to its pinned values", () => {
   assert.equal(pool.token0Decimals, 9);
   assert.equal(pool.token1Decimals, 6);
   assert.equal(pool.lpSupply, 3_645_103_615_939n);
+  // Bytes 389/390 are 0/0 in this fixture: mode BothToken, creator fee not enabled.
+  // Mutations: reading creatorFeeOn from 331 (token 0 decimals, 9) or enableCreatorFee from 332 (6) is
+  // refused; "enableCreatorFee: enableCreatorFee === 0" turns the second assertion true.
+  assert.equal(pool.creatorFeeOn, 0);
+  assert.equal(pool.enableCreatorFee, false);
   assert.equal(pool.creatorFeesToken0, 0n);
 });

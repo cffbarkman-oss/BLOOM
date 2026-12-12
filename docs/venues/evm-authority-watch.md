@@ -25,7 +25,13 @@ import.
   open findings of the fix4b round-1 review; and the findings of the fix5
   round-1 review (halt clearing by block order, the trade gate's revert path
   at quote time, the two single keys in full, the type sketch gaps).
-  Section 10.1 lists each one with its disposition.
+  Section 10.1 lists each one with its disposition. Updated on 2026-12-12 by
+  queue item `spec-evm-authority-watch-virtuals` for Money 4 (A) of 10 Dec
+  (Virtuals: read-only coverage, a labelled single-key disclosure, no trading
+  route): the Virtuals (Base) watch set (section 8.4), the facts its
+  disclosure must state with the wording left open for Charlie (section
+  6.4), the one-venue rule for its contract set (section 4.5), and the
+  "upgraded, source unverified" state (sections 4.8 and 5.5).
 - **Companion spec:** `docs/venues/evm-read-adapters.md`, merged as PR #60
   (`c61a1bd0`). Type names below are taken from that spec.
 - **Review:** CRITICAL spec (authority), two reviewers. Same-model review only.
@@ -67,7 +73,12 @@ round-1 review" and "the fix5 round-1 review", each with the finding's
 subject. The log-source report is cited by its path under the queue folder,
 `reports/2026-12-09/res-evm-free-log-sources.md`, with the section a rule
 comes from (A1 and A2 endpoint measurements, A3 terms, B history, C
-graduation events, D findings).
+graduation events, D findings). The Virtuals control map
+`res-virtuals-admin-map` is cited as "the Virtuals map", with its findings
+VA-01 to VA-13, and its fresh review `rev-virtuals-admin-map` as "the
+Virtuals review". The review's findings always carry that prefix
+("Virtuals review RV-01"), because probe review 2 also has findings RV1 to
+RV6.
 
 | Decision | What it means here |
 | --- | --- |
@@ -77,6 +88,8 @@ graduation events, D findings).
 | Money 3 (A) of 10 Dec | Charlie, 10 Dec 2026 about 13:05, answered on its own (9 Dec 21:04 rule). The pinned Four.meme and OpenFour disclosure is now: "Venue admin: a 3-of-7 multisig can upgrade this contract, withdraw the BNB and tokens held by the curve, and block buys and sells. A single venue key can also stop buys and sells. None of this has a delay." It replaces D2 for the disclosure text everywhere in this spec (sections 6.2, 6.2b, 7.2, test 15). C1's other gates still apply (and K3's for OpenFour): curve trading opens only after CRITICAL review, with this watcher live, the P8 net-receipt preview and a halt check at every quote. Charlie's condition, verbatim: "The authority watcher must check the halt state directly, because the single-key halt emits no event." (sections 4.1, 4.3, 4.4, 8.1, 8.2). It answers Q-RV1 and the disclosure part of Q-R2 (section 10). |
 | D1 (9 Dec evening picks) | After a detected upgrade of Four.meme or any EVM venue, read-only data (prices, charts, history) resumes right away with the banner "upgraded at {time}, under review" (D1 writes the placeholder as `<time>`). Quotes and trading stay paused until a CRITICAL-reviewed re-baseline merges. An authority change (owner, Safe owners or threshold, roles) pauses read-only coverage too. Section 4.8 splits the pause into these two kinds, section 4.6 says when a Safe-executed upgrade of Four.meme or OpenFour counts as an upgrade, and section 5.2 sets what the re-baseline must contain. The 9 Dec night settled list confirms that Four.meme follows D1 after an upgrade, and says the newly found operator address goes into this spec and the CRITICAL probe review (section 8.1, L5). |
 | K3 (9 Dec afternoon picks) | OpenFour (Four.meme's newer product) gets the same gates as C1: read-only now; trading only with a pinned authority disclosure on each token, this pause-on-change watcher and the P8 net-receipt preview, after CRITICAL review. Its contracts are in the watch set (section 8.2); addresses not yet read are marked "addresses to be verified", never invented. |
+| Money 4 (A) of 10 Dec | Charlie, 10 Dec 2026 about 13:00 to 13:10, answered on its own (9 Dec 21:04 rule): Virtuals gets read-only coverage; Bark shows Virtuals tokens with the single-key facts as a labelled venue disclosure; there is no trading route. Section 8.4 is the Virtuals watch set. Section 6.4 lists the facts its disclosure must state; the exact pinned wording is an open point for Charlie (Q-VA1, section 10), and this spec writes none. With D1 of 9 Dec evening, an upgrade of any Virtuals contract leaves display reads on with the banner, and an authority change stops them (sections 4.8 and 8.4). Nothing here opens a Virtuals quote, route or trade. |
+| B6 (8 Dec evening) | Virtuals is a secondary Base venue in the research dossiers (Base primaries: Clanker v5, Uniswap v4, Aerodrome). Read-only coverage under Money 4 (A) of 10 Dec does not make it a primary venue or a trading venue. |
 | rev-night-61 M3, settled 10 Dec | Settled under "Settled without you" in the doc "Bark owner decisions: 10 Dec"; Charlie did not object. OpenFour's AGENTS.md line 31 says: "Do not compile, decompile, or copy Core / Registry / FeeRouter / CreateDeployer implementations. Use `contracts/interfaces/` only." Until the legal answer (the question is in BLOOM item `legal-03`, for the B9 pack), Bark reads OpenFour only through code hashes, its published `contracts/interfaces/` and simulation. OpenFour is never listed in `plainUpgradeProxies`, so every OpenFour upgrade is an `authority` pause, and for OpenFour a code-hash diff plus re-simulation replaces the bytecode and selector diff (sections 4.6, 4.7, 5.2, 8.2, tests 18, 24 (l)). This only tightens the spec. OpenFour stays read-only under K3. |
 | A8 (8 Dec evening) | On real mainnet-read data, a changed venue program pauses that venue and shows "unavailable: venue program changed" until a reviewed update. In tests and on test networks the change is counted and flagged. D1 (9 Dec evening) refines which reads stop (section 4.8). |
 | 6 Dec #4 (N6) | Mainnet reads are public and read-only, keep the call identity, block, finality and observation time. A detected program change pauses that integration. |
@@ -115,7 +128,10 @@ and so on), the Safe history
 report `res-openfour-terms`. Reviews of this spec that it also answers: the
 night review `rev-night-61-b1f526fc` (`reports/2026-12-10/` in the queue
 folder) and the round-1 reviews of `spec-evm-authority-fix4b` and
-`spec-evm-authority-fix5` (`reviews/` in the queue folder). Every contract
+`spec-evm-authority-fix5` (`reviews/` in the queue folder). For Virtuals
+(section 8.4): the Virtuals map `res-virtuals-admin-map` and the Virtuals
+review `rev-virtuals-admin-map`, both 2026-12-09 in the same
+`reports/2026-12-09/` folder. Every contract
 fact below comes from those reports. Facts they mark unknown or unverified
 stay so here. Both CRITICAL
 reviews of the probe have run. The second ran on Opus on 2026-12-09 and counts
@@ -135,8 +151,10 @@ In scope:
 3. Baseline pinning, who approves a new baseline, staleness bounds and the
    exact user-facing states (section 5).
 4. The pinned authority disclosure for Four.meme curve tokens (C1, with the
-   text of Money 3 (A) of 10 Dec), the OpenFour disclosure (K3, Money 3 (A))
-   and the template for the other venues (section 6).
+   text of Money 3 (A) of 10 Dec), the OpenFour disclosure (K3, Money 3 (A)),
+   the facts a Virtuals disclosure must state, with its wording left to
+   Charlie (Money 4 (A) of 10 Dec, section 6.4), and the template for the
+   other venues (section 6).
 5. TypeScript type sketches (section 7). They are illustrative and are not
    committed as code.
 6. Acceptance tests for the implementing item (section 9).
@@ -152,6 +170,8 @@ Out of scope (each is its own item):
 - The authority of quote assets (for example an upgradeable stablecoin proxy).
   Listed as an open point in section 10, never shown as "no admin".
 - Fee values, Bark fee profiles and the revenue model.
+- Any Virtuals quote, route, preview or trade. Money 4 (A) of 10 Dec gives
+  Virtuals read-only coverage and no trading route (section 8.4).
 - Reading, quoting and disclosing a graduated token's PancakeSwap v2 pair.
   Section 8.1 only says when a Four.meme token may leave the curve path (the
   graduating state, L7). The pair itself comes under PancakeSwap v2's own
@@ -690,6 +710,22 @@ OpenFour FeeRouter to the same gate with `0xffb9a536`
 the gate's items (sections 8.1 and 8.2), so a change to the gate's slots,
 code or owner pauses both venues.
 
+Virtuals on Base is one venue for this rule (Virtuals map VA-10). Its eight
+proxies and their eight ProxyAdmins, the two migrator contracts, the token
+and veToken templates and its per-token reads share one baseline and one
+status (section 8.4). A change to any venue-level item pauses the whole
+venue, with the item's pause kind and the "authority wins" rule of
+section 4.8. Virtuals ships bundled releases: the map found four releases
+that upgraded several contracts within minutes, and the Virtuals review a
+fifth. So the watcher never keeps one Virtuals contract live while another
+has changed. A second change in the same release, in the same block or a
+later one, joins the open pause; it does not start a separate one. The
+re-baseline PR covers every contract whose items changed since the last
+baseline, and its `rebaseline` record (section 5.2) lists all of them. A
+per-token change (the token's owner, its LP pair's blacklist state, its code
+template) applies to that token only, as Four.meme's per-token reads do
+(section 8.1).
+
 ### 4.6 Safe-executed transactions (P-8)
 
 Probe review W1: the owner Safe can withdraw reserves and tokens, add fee
@@ -1026,6 +1062,32 @@ Rules:
   slot that goes from zero to non-zero brings in a contract whose controller
   the baseline does not pin, so that change is `authority`, whatever the slot
   item's default kind.
+- **Upgraded, source unverified (Virtuals map VA-08).** A code hash proves
+  that code changed. It says nothing about whether the new code's source is
+  published, and the watcher never asks a source registry at runtime. So
+  every `upgrade` pause is shown in one state, "upgraded, source
+  unverified": D1's banner, word for word, plus the source line "The source
+  of the new contract code is not checked yet." on every display read
+  (section 5.5). This state never reads as unchanged or safe. The venue is
+  not `observed`, the old baseline's disclosure is not shown as current,
+  and no flag or coverage line is dropped, until the re-baseline PR merges
+  and a complete matching finalized sweep runs (section 5.2). That PR
+  records, for each new implementation, template or listed non-proxy
+  contract, whether published source was found, where and on what date
+  (`implementationSources`, section 7.2): an exact match, a partial match,
+  none, or not checked. Only that reviewed record changes what is said about
+  source. A registry answer the watcher might see at runtime changes
+  nothing. An implementation admitted with no exact match keeps a coverage
+  gap, and a coverage line in the pinned disclosure. Any gate that needs
+  source, such as the P8 trading gate, stays closed for it (section 5.2).
+  The Virtuals map shows why this is needed: BondingV5's current
+  implementation ran 87 days before its source appeared on Sourcify, one
+  earlier BondingV5 implementation was never published anywhere, and the
+  live FFactoryV3 implementation has no published source today (VA-07,
+  VA-08). The rule applies to every venue. For Four.meme and OpenFour, whose
+  implementations are closed (FM3, rev-night-61 M3), the source line shows
+  after every `upgrade` pause. An `authority` pause refuses display reads
+  anyway, so it shows no source line.
 - **Banner time.** `{time}` is the block timestamp of the earliest `firstSeen`
   block among the venue's `upgrade` changes (section 7.4), never the local
   clock. For a provisional pause (sections 4.3, 4.4) it is the unfinalized
@@ -1232,7 +1294,7 @@ appear in watcher user text (section 9, test 14).
 | `observed` | none | "Venue authority checked at block {block} on {chain}, {age} ago. It matches Bark's reviewed record of {baselineDate}." followed by the venue disclosure (section 6) and any flags | Reads and display. Later trade paths may proceed only when every other gate also allows it (P8, outside audit). |
 | `unknown` | `not-yet-checked` | "Venue authority: not checked yet." | Display reads with the label. No quotes, no routing, no executable preview. |
 | `unknown` | `no-baseline` | "Venue authority: not reviewed yet." | As above. Every venue without a merged baseline is here. |
-| `unavailable` | `venue-program-changed`, pause kind `upgrade` | "unavailable: venue program changed" on every trade surface. Banner on every display read: "upgraded at {time}, under review" | Paused (latched) for quotes, routing and executable previews. Display reads (prices, charts, pool and curve state, trade history) continue at once, each with the banner (D1 of 9 Dec evening, section 4.8). |
+| `unavailable` | `venue-program-changed`, pause kind `upgrade` | "unavailable: venue program changed" on every trade surface. Banner on every display read: "upgraded at {time}, under review", and under it the source line "The source of the new contract code is not checked yet." (the "upgraded, source unverified" state, section 4.8) | Paused (latched) for quotes, routing and executable previews. Display reads (prices, charts, pool and curve state, trade history) continue at once, each with the banner and the source line (D1 of 9 Dec evening, section 4.8). |
 | `unavailable` | `venue-program-changed`, pause kind `authority` | "unavailable: venue program changed" | Paused (latched), display reads included: no prices, charts, pool or curve state or trade history are read or shown; only the paused text and the time of the last observation (D1 of 9 Dec evening, section 4.8). |
 | `unavailable` | `venue-halted` | "unavailable: the venue has halted trading" | No quotes, no routing, no executable preview. Display reads continue, labelled with the status and the time of the last observation. Clears when a finalized sweep's direct read, at a block at or after the block that showed the halt, shows it cleared (section 4.1). For a creator-id, quote-asset or token scope, the same holds for the tokens of that scope only, while the venue stays `observed` (`scopedHalts`, section 7.4). |
 | `unavailable` | `token-graduating` (one token, while the venue stays `observed`) | "unavailable: curve trading has ended; the liquidity pool is not confirmed yet" | For a venue whose tokens move from a curve to a pool (today Four.meme, section 8.1, L7). No curve quote, and no quote, routing or executable preview through any pool, for that token. Its display reads continue, labelled with the status and the block of the last observation. Ends only when a finalized sweep's direct reads show the token graduated or, after a reorg, back on the curve (section 8.1); nothing latches. |
@@ -1415,6 +1477,84 @@ passes review and its baseline PR merges (6 Dec #2). The facts come from the
 The fee figures in these drafts are the venues' documented limits, quoted for
 disclosure. They change no Bark fee and no fee code.
 
+### 6.4 Virtuals (Base, Money 4 (A) of 10 Dec): facts stated, wording open
+
+Money 4 (A) of 10 Dec: Bark shows Virtuals tokens with the single-key facts as
+a labelled venue disclosure, with no trading route. No owner decision pins the
+words yet, and this spec writes none. The authority, operator and coverage
+lines are an open point for Charlie (Q-VA1, section 10), as K4, D2 and
+Money 3 (A) were for Four.meme. The Virtuals map (section 6,
+`res-virtuals-disclosure-draft`) and the Virtuals review each propose
+example wording. Both are proposals, not adopted, and are not repeated here.
+A baseline holds its pinned disclosure (section 5.1). So until Charlie pins
+the wording, no Virtuals baseline can be admitted, and Virtuals stays
+`unknown` (`no-baseline`) on every surface.
+
+The pinned text must state these facts. Each is a fact of the Base contracts
+(chain 8453) with its source. Section 8.4 gives the full addresses and their
+read dates.
+
+1. **One externally owned key upgrades everything (VA-01).** K1 is one
+   account with no code (no multisig, no timelock). It owns all eight
+   ProxyAdmins, so it can replace the code of the BondingV5 curve,
+   BondingConfig, the factory, the router, the agent factory, AgentTaxV2,
+   the TaxAccountingAdapter and AgentNftV2. Each upgrade is one transaction
+   and takes effect in the same block. All 23 upgrades since deployment
+   were sent this way (Virtuals review section 3).
+2. **The same key sets the curve, fee and wallet configuration.** K1 is
+   `owner()` of BondingV5 and BondingConfig. Through them it sets the launch
+   fee recipient, the "burn" and "team reserve" wallets, the curve
+   parameters and the privileged launchers (Virtuals map section 2). It
+   also owns the TaxAccountingAdapter. There it can redirect
+   post-graduation tax and withdraw any balance the adapter holds
+   (Virtuals review RV-03).
+3. **A second externally owned key holds the admin roles (VA-01, VA-06,
+   VA-02, Virtuals review RV-02).** K2 can:
+   - change the factory's buy, sell and anti-sniper taxes and their
+     recipients at any time, with no event;
+   - withdraw all collected tax to an EOA treasury that it can also change;
+   - remove a graduated token's founder liquidity to any recipient. The
+     "10-year lock" does not bind K2. This is shown from verified source;
+     whether it was ever used was not checked;
+   - set the code, the lock length and the tax terms that future agents
+     get.
+4. **Per-token power to block sells (Virtuals review RV-01).** On the one
+   graduated token sampled (GACHA), K2 is the token's `owner()`. As owner it
+   can blacklist the token's liquidity pair, which blocks every sell, and it
+   can change the token's tax rates (the setter has no cap) and the tax
+   recipient. Whether other tokens have the same owner is unverified.
+5. **Pool drains by operator keys (VA-03).** Two more accounts with no code,
+   K3 and K4, hold the router's `BE_OPS_ROLE`. They can send a Project60days
+   token's whole pool, and after graduation its founder liquidity, to any
+   recipient.
+6. **Ordinary wallets (VA-04, VA-05).** The "burn" wallet and the "team
+   reserve" wallet are ordinary accounts with no code. GACHA's graduation
+   excess reached the "burn" wallet and was then sent out in 14 transfers
+   (Virtuals review, VA-04). The team-reserve "lock" is off chain.
+7. **Source lags code (VA-07, VA-08).** The live factory implementation has
+   no published source. New implementations have run for days to months
+   before their source was published.
+8. **No delay, holders unknown.** None of these powers has a delay. Who
+   holds any of the keys is unknown (Virtuals map section 5).
+
+Whatever the final wording, the Virtuals baseline sets `timingLine` true
+(section 6.1), because no power has a delay. The loader refuses a Virtuals
+baseline that sets it false, even if the pinned words use none of section
+6.1's delay phrases. The coverage lines must cover at
+least these points:
+
+- Role holders beyond the named keys cannot be listed, because the roles are
+  not enumerable and no log source is qualified (VA-09, section 8.4).
+- The live factory code has no published source (VA-07).
+- Per-token owners are known for one sampled token only (Virtuals review
+  RV-01).
+
+The disclosure states facts. It never rates risk and never says the venue is
+safe or unsafe (section 6.1). It names each key by its kind (an account with
+no code, not a multisig), never by a guessed holder. If a fact changes, the venue pauses and
+the text is re-reviewed with the next baseline (section 6.1), as for every
+venue.
+
 ## 7. Interfaces (type sketches)
 
 Types taken from the read adapters spec: `Caip2Evm`, `Hex`, `EvmAddress`,
@@ -1471,6 +1611,11 @@ type WatchRead =
                                                            // argument; `word` picks the 32-byte word of the answer
   | { readonly kind: "token-slot"; readonly mappingSlot: Hex; readonly offset: number }
                                                            // token-scope items: eth_getStorageAt at keccak256(token, mappingSlot) + offset
+  | { readonly kind: "token-own-call"; readonly selector: Hex; readonly returns: AbiReturn;
+      readonly arg: "none" | { readonly fromTokenRead: string } }
+                                                           // section 8.4: a call on the swept token itself; `fromTokenRead`
+                                                           // passes the address that another per-token read of the same
+                                                           // sweep returned (the token's LP pair, for its blacklist read)
   | { readonly kind: "safe-owners" }                       // sorted set digest plus the list
   | { readonly kind: "safe-modules"; readonly pageSize: number; readonly safeVersion: string } // section 3.2 pagination rule
   | { readonly kind: "safe-nonce"; readonly decode: true }  // P-8, section 4.6: class "pause", kind "authority", compared with the Safe's cursor
@@ -1588,6 +1733,14 @@ interface AuthorityBaseline {
   readonly plainUpgradeProxies: readonly EvmAddress[]; // section 4.6 points 1-2, from the re-derived authority table; holds only for each proxy's baseline implementation;
                                                        // never an OpenFour proxy (rev-night-61 M3; the loader refuses one)
   readonly tokenCodeTemplates: readonly Hex[];      // keccak256 runtime code hashes a venue token may have (section 8.1)
+  readonly tokenAdmins: readonly EvmAddress[] | null; // section 8.4: a token's owner() must be one of these, else that token
+                                                    // has an authority pause; null for a venue without per-token owners
+  readonly implementationSources: readonly {        // section 4.8 (Virtuals map VA-08): one per implementation, token
+    readonly address: EvmAddress;                   // template and listed non-proxy contract with a code-hash item
+    readonly source: "exact-match" | "partial-match" | "none" | "not-checked";
+    readonly where: string | null;                  // registry and record, e.g. "Sourcify v2, exact"; null for none or not-checked
+    readonly readOn: string;                        // ISO-8601 date the record was read; only a baseline PR changes it
+  }[];
   readonly lifecycle: TokenLifecycleReads | null;   // section 8.1 (L7); null for a venue whose tokens never leave a curve for a pool
   readonly coverageGaps: readonly CoverageGap[];
   readonly bounds: StalenessBounds;
@@ -1795,6 +1948,8 @@ type VenueAuthorityStatus =
       readonly pauseKind: PauseKind | null;   // venue-program-changed only; "authority" if any change is (section 4.8)
       readonly displayReads: "allowed" | "refused"; // "refused" exactly when pauseKind is "authority"
       readonly displayBanner: string | null;  // section 5.5 banner when pauseKind is "upgrade", else null
+      readonly displaySourceLine: string | null; // section 4.8 ("upgraded, source unverified"): exactly the section 5.5
+                                       // source line when pauseKind is "upgrade", else null
       readonly latched: boolean;       // true only for venue-program-changed confirmed at a finalized block
       readonly changes: readonly ItemChange[];
       readonly lastObserved: BlockRef | null;
@@ -2498,6 +2653,284 @@ says what that probe must read.
 | PancakeSwap Infinity | Vault, CL and Bin pool managers, quoters, Universal Router, PancakeSwap Permit2 | code hash of each; owner and protocol fee controller of each manager (names pinned from the GPL source as ABI reference, P7) | controller owner's account kind (multisig, timelock or single account) |
 | Aerodrome Slipstream | pool factory, dynamic fee module, quoters | code hash of each; `swapFeeManager` holder getter; fee module pointer | fee module parameters |
 
+### 8.4 Virtuals (Base `eip155:8453`, Money 4 (A) of 10 Dec)
+
+Money 4 (A) of 10 Dec gives Virtuals read-only coverage, a labelled
+single-key disclosure (section 6.4) and no trading route. B6 lists it as a
+secondary venue. So the watcher covers Virtuals for display reads only:
+
+- There is no Virtuals quote, routing or preview path. `checkAtQuote` is
+  never called for Virtuals, and if it is, it returns `quoteAllowed: false`.
+  Nothing in this section opens a route. A route would need its own owner
+  decision and its own CRITICAL review; this spec asks for neither.
+- For Virtuals, the watcher answers D1's display question. After an
+  upgrade, display reads continue with the banner and the source line
+  (section 4.8). After an authority change (owner, roles, a key's code),
+  display reads stop. The user's own records stay available (section 2.1).
+- The contract set is one venue (section 4.5, VA-10).
+
+The Virtuals contracts have no P-8 Safe. K1 sends every upgrade directly
+through a ProxyAdmin, so no proxy here is owned by a P-8 Safe. The default
+pause kinds of section 4.2 apply, without the Safe-step rule of section 4.8.
+
+**Sources and read dates.** Values are not repeated here as baseline values;
+they enter only through the first baseline PR (section 5.2). Each address
+below carries one of three marks:
+
+- **R12**: re-read by this item on 2026-12-12 by `eth_call`,
+  `eth_getStorageAt` and `eth_getCode`. The reads were pinned by hash to
+  finalized Base block 69,313,134 (`0xc2c0ef2e…af91c`, 05:23:22 UTC) or
+  69,315,088 (`0x0fe716b6…6426e`, 05:29:53 UTC). The host was keyless
+  `mainnet.base.org`, run with `BARK_MAINNET_READ=1`. Under M9 that host is
+  research-only, so these reads are qualification evidence, not a baseline
+  (section 3.1).
+- **RV9**: re-read by the Virtuals review on 2026-12-09 at finalized block
+  68,278,164, and not re-read by this item.
+- **unverified**: given by a report but not re-checked, or not read at all.
+
+The Virtuals map read the same values on 2026-12-09 at block 68,258,254.
+Every R12 value below matched both reports.
+
+**Contracts.** Each proxy's EIP-1967 admin slot names an OpenZeppelin v5
+`ProxyAdmin` (`UPGRADE_INTERFACE_VERSION` "5.0.0", RV9), and `owner()` of all
+eight ProxyAdmins is K1 (R12). The implementation's source status is as the
+Virtuals map and the Virtuals review read it on 2026-12-09 (Sourcify v2 and
+Basescan code pages). This item did not re-check source status, so that
+column is unverified for 12 Dec.
+
+| Contract | Proxy | ProxyAdmin | Implementation (R12) | Source status (9 Dec) |
+| --- | --- | --- | --- | --- |
+| BondingV5 (curve) | `0x1A540088125d00dD3990f9dA45CA0859af4d3B01` | `0x689aeea3f3b09f03788c62a50f74d44b6b05c98d` | `0x20c124e13069889633fc4212e0797c95cb30db40` | Sourcify exact, published 2026-11-06, 87 days after it went live (VA-08) |
+| BondingConfig | `0x5c4a1a72c5a11909e318fcc08e52e49299abedaf` | `0x096e2f5f6c51b6db66d78671d156db6e953ab2e8` | `0xbe0a0675d2d75c5d0b4ec597812ef1b3c962214c` | Basescan "Exact Match" only; not on Sourcify |
+| FFactoryV3 | `0x488db0978b34c6fd901760b9024b565c1117c7c8` | `0x6ee1c4e0c2b145428ea220453068b141d65583be` | `0xc81844668fc9ec385b477848171a014a5aba1b6a` | **none** (VA-07) |
+| FRouterV3 | `0x02fe8ec3d9bbf7318eb54590bcc39198a8b47ded` | `0xa9fa09fb6ee7ad54220d4cd44384a9933ef3b11c` | `0x58377381523e86d66f9f29016371335ddcb89d32` | Sourcify exact |
+| AgentFactoryV7 | `0xc169a24010fd4d47ca7be4b4c7863b76520442a3` | `0x5d47e482a05980b7ef093e3ed8a2d428942ffbc0` | `0x5e357d0219e3a15674f18a5a197fb45e93568ae9` | Sourcify exact |
+| AgentTaxV2 (the factory's `taxVault`) | `0x617fd668c5b0d1906c0b3e7e3e49d1409df0a528` | `0xfe63b14c99619e80f4cf0ece353b386836427980` | `0xf6ded65faab429b2d5e13552d618a2e231f3d129` | Sourcify exact |
+| TaxAccountingAdapter | `0xe700baca9fbe5e4cbbc9ef0347b9b5b7a0864eb9` | `0xc9418b7ed2e58dd2ce302956f1a2a9802e3a7097` | `0x3482097c93b6cf4de8648dd9b8760c9df0288107` | Sourcify exact |
+| AgentNftV2 | `0x50725af160260a316b2673c71c8c21469f6732c0` | `0x9988299cbb2653e2c4123d1fb0e84290a26a1b9b` | `0x3fd0338cde02d158008a0100c7cd8331f993009e` | Sourcify exact |
+
+Further contracts in the venue:
+
+- **Agent token template:** `0x950ff75579560e8f391406274790fcb8bf749aa8`
+  (AgentTokenV4). It is what AgentFactoryV7 `tokenImplementation()` returned
+  (R12). Sourcify exact per the Virtuals review.
+- **veToken template:** `0x4e37ac6e11ecd5e107ba05dfb5ef664485f24eda`
+  (AgentVeTokenV2). It is what `veTokenImplementation()` returned (R12). Each
+  veToken is a clone of it. Sourcify exact per the Virtuals map.
+- **Migrator contracts:** AgentMigrator
+  `0x41a0f5b16b10748d594b471850bd7488f929beba` and SimpleMigrator
+  `0x10ee12a5a79988f1b07451fca2c9259867214899`. Both hold AgentNftV2
+  `ADMIN_ROLE` (RV9), and `owner()` of both is K5 (R12; Virtuals review
+  RV-04).
+
+The Virtuals review found no `upgradeTo`, `upgradeToAndCall` or
+`proxiableUUID` selector in the eight live implementations. So the
+ProxyAdmins are the only upgrade path found (RV9). The bytecode of a future
+implementation can add one. That is why each re-baseline re-checks the
+upgrade path (section 5.2 step 3).
+
+**Keys and accounts.** "No code" means `eth_getCode` returned empty bytes at
+the read block. Who holds any of these keys is unknown.
+
+| Key | Address | Holds | Mark |
+| --- | --- | --- | --- |
+| K1, upgrade and owner key | `0xc31Cf1168b2f6745650d7B088774041A10D76d55` | `owner()` of the eight ProxyAdmins, BondingV5, BondingConfig and the TaxAccountingAdapter. No code. | R12 |
+| K2, role-admin key | `0xe220329659d41b2a9f26e83816b424bdacf62567` | `DEFAULT_ADMIN_ROLE` and `ADMIN_ROLE` on FFactoryV3, FRouterV3, AgentTaxV2 and AgentNftV2. `DEFAULT_ADMIN_ROLE`, `REMOVE_LIQUIDITY_ROLE` and `WITHDRAW_ROLE` on AgentFactoryV7. `owner()` of the sampled token GACHA. No code. | R12 (14 `hasRole` reads and GACHA's owner). `VALIDATOR_ADMIN_ROLE` on AgentNftV2 and `AgentFactoryV7.defaultDelegatee()` are RV9 |
+| K3, backend wallet | `0x81f7ca6af86d1ca6335e44a2c28bc88807491415` | Router `BE_OPS_ROLE`, AgentTaxV2 `EXECUTOR_ROLE`, `BondingConfig.teamTokenReservedWallet()`. No code. | R12. `isPrivilegedLauncher` true is RV9 |
+| K4, ops wallet | `0xc1c37bbad8c30b60fe6c8d3e30d7f8a2d24fc6b0` | Router `BE_OPS_ROLE`. No code. | R12 |
+| K5, deployer | `0x9547e85f3016303A2996271314BDE78b02021A28` | `owner()` of both migrators. No AccessControl role on the five role contracts. No code. | R12 (owners, code). "No role" is RV9 |
+| Second privileged launcher | `0x9a46a440a01f08704476552fee50b029846b0bcb` | `isPrivilegedLauncher` true | RV9 |
+| AgentTaxV2 executor | `0x8e5017581b4e874189ca9c0ca7762086e29990ad` | AgentTaxV2 `EXECUTOR_ROLE` | RV9 |
+| Sweep-role wallets | `0x2a30d3ea929ce3b59f6137537b2c92f7b830ce6c`, `0x02118e25025bc51ba275ea5ecd8884ca1487ab54` | AgentFactoryV7 `SWEEP_V3_PROJECT_TAX_ROLE` (both); AgentTaxV2 `SWAP_ROLE` (the second) | RV9 |
+| Former AgentNftV2 admin | `0x31152df61f65fae41d889c397a3cc18e26d941ad` | none now (it was granted `ADMIN_ROLE` earlier) | RV9 |
+
+Fee and wallet accounts:
+
+- **Accounts with no code:**
+  - `BondingConfig.feeTo()`: `0x86cbac9d9ac726f729eef6627dc4817bcbb03a9c`
+  - `graduationExcessBurnWallet()`: `0xaea27856b6284ae071e0685ed594c5b80aea2aa9`
+  - `FFactoryV3.antiSniperTaxVault()`: `0x32487287c65f11d53bbca89c2472171eb09bf337`
+  - `AgentTaxV2.treasury()`: `0xb51c52d9e5e41937b0100840b6c3cba6f7a57a0c`
+- **Pointing at AgentTaxV2:** `FFactoryV3.taxVault()` and
+  `TaxAccountingAdapter.taxRecipient()` both name the AgentTaxV2 proxy.
+
+All of these are R12 for the getter value. Whether each fee account still has
+no code was not re-read on 12 Dec, so that part is RV9. The factory tax rates
+read 1, 1 and 99 (`buyTax`, `sellTax`, `antiSniperBuyTaxStartValue`, R12).
+They are quoted here only to say which getters exist. They are not a
+baseline, and this spec changes no fee value.
+
+Sampled token (Virtuals review RV-01, R12): GACHA
+`0xd5A09d20652b58872a2E0F302DE6Ad2326dB3b84`.
+
+- `owner()`: K2.
+- `uniswapV2Pair()`: `0x5fc1e90123785930ded018ab9da95e4411ef4144`.
+- `projectTaxRecipient()`: AgentTaxV2.
+- `taxAccountingAdapter()`: the TaxAccountingAdapter.
+- `blacklists(pair)`: false. This read was made at the `finalized` tag, not
+  pinned by hash. The getter name `blacklists(address)` has not been pinned
+  from the verified AgentTokenV4 ABI yet, so the value is unverified until
+  the baseline PR pins the getter.
+
+**Watch items.** Every contract and account above is in the baseline. Classes
+and pause kinds follow sections 4.2 and 4.8 unless a row says otherwise.
+
+| Items | Class | Reason |
+| --- | --- | --- |
+| For each of the eight proxies: implementation, admin and beacon slots; code hash of the proxy and of its implementation | pause (slots and code hashes: `upgrade`; admin slot: `authority`; a beacon slot that becomes non-zero: `authority`) | VA-01, VA-10; 6 Dec #2. Implementation history: 23 direct upgrades after deployment (Virtuals review section 3) |
+| For each of the eight ProxyAdmins, at the address the admin slot holds in the same sweep: its code hash and `owner()`, expected K1 (the proxy-admin items of section 3.2). This includes AgentNftV2's ProxyAdmin `0x9988299cbb2653e2c4123d1fb0e84290a26a1b9b` | pause (`authority`) | VA-01; the Virtuals review's amended `spec-evm-authority-watch-virtuals` row; its 64-point owner trace found K1 since each proxy's creation |
+| Initializer slot of each proxy and of each implementation. The baseline PR names the slot from verified source (the OpenZeppelin v5 namespaced `Initializable` slot, or slot 0 for older code). For FFactoryV3's unverified implementation, the slot is named only if a storage read shows it; otherwise it is a coverage gap | pause (`authority`) | re-initialisation, as P-2 |
+| `owner()` of BondingV5, BondingConfig and the TaxAccountingAdapter, expected K1. `pendingOwner()` reverts on all three (RV9), so there is no pending-owner item | pause (`authority`) | VA-01; Virtuals review RV-03 |
+| `owner()` of AgentMigrator and SimpleMigrator, expected K5, and the code hash of each | pause (`owner()`: `authority`; code hash: `upgrade`) | Virtuals review RV-04: K5 controls an AgentNftV2 `ADMIN_ROLE` path through them |
+| Role sets on FFactoryV3, FRouterV3, AgentFactoryV7, AgentTaxV2 and AgentNftV2: `hasRole(role, account)` for each pair of the candidate set (below), expected true or false as the baseline PR reads it, and `getRoleAdmin(role)` for each role | pause (`authority`) | VA-09; D1 of 9 Dec evening: a role change is an authority change. "Role sets", below |
+| `isPrivilegedLauncher` for K3 and for `0x9a46…0bcb`, expected true | pause (`authority`) | VA-11: an owner-set permission that gates when special launches can trade |
+| Wiring getters, with names from verified source (FFactoryV3's from the reference ABI, VA-07): BondingV5's config, factory, router and agent-factory pointers; FRouterV3's BondingV5 pointer; FFactoryV3's router; AgentFactoryV7 `taxAccountingAdapter()` | pause (`authority`) | the Virtuals review's wiring check (section 2); Virtuals review RV-02 (the adapter for new tokens) |
+| AgentFactoryV7 `tokenImplementation()` and `veTokenImplementation()`, each with the code hash at the address it returns (`addressFromItem`) | pause (`upgrade`) | Virtuals review RV-02: K2 can swap the code future agents get. A template change is a code change alone, read like an implementation slot. A token cloned from a new template matches no pinned template, which is an authority pause for that token (below) |
+| `eth_getCode` of every key and role holder in the keys table (K1 to K5, both launchers, the AgentTaxV2 executor, both sweep-role wallets), every sweep, compared as keccak256 (expected: the hash of empty code) | pause (`authority`) | VA-12: an EIP-7702 delegation (`0xef0100…`) would let other code act for a key that controls the venue alone. This is stricter than the Safe-signer flag of section 4.2, because each of these keys acts alone |
+| `eth_getCode` of the fee and wallet accounts (`feeTo`, the burn wallet, the anti-sniper tax vault, the AgentTaxV2 treasury) | flag | VA-12; they receive funds but hold no power over the venue |
+| Event-less setters, read as getters in every finalized sweep. FFactoryV3: `buyTax`, `sellTax`, `antiSniperBuyTaxStartValue`, `taxVault`, `antiSniperTaxVault` (`setTaxParams` emits no event). BondingConfig: `feeTo`, `scheduledLaunchParams`, `teamTokenReservedWallet`, `graduationExcessBurnWallet`, the curve parameters and reserve bips. AgentTaxV2: `treasury`. AgentFactoryV7: `maturityDuration`, `defaultDelegatee` and the project tax terms for new tokens. TaxAccountingAdapter: `taxRecipient` | flag (re-disclose) | VA-06, VA-09; Virtuals review RV-02, RV-03. Each is a fee rate, fee recipient or disclosed parameter (section 4.2). A rate is read live, never assumed. A rate or recipient that cannot be read is "unknown", never 0 (fee pick 5). This changes no fee value |
+| AgentFactoryV7 `paused()` (false at R12) | flag | Virtuals review RV-02 (`pause` is one of K2's powers). What a factory pause blocks on the launch and graduation path has not been analysed: coverage gap |
+| Per token, for each swept token: keccak256 of its runtime code, against `tokenCodeTemplates` | per token, as in section 8.1: no match gives `venue-program-changed` with kind `authority` for that token | the same rule as section 8.1 |
+| Per token: `owner()`, which must be one of `tokenAdmins` (section 7.2) | per token: any other value, or a read that reverts, gives `venue-program-changed` with kind `authority` for that token, latched until a baseline PR | Virtuals review RV-01: the token owner can block sells and change the token's tax. "Per-token items", below |
+| Per token: the token's LP pair (`uniswapV2Pair()` on the token), then the pair's blacklist state on the token (`token-own-call`, with the pair from the same sweep; getter pinned from the verified AgentTokenV4 ABI) | halt (scope token; `haltWhen: "differs"`, expected false), only for a token that the lifecycle read shows graduated. For a curve token the read is recorded, not a halt | Virtuals review RV-01: a blacklisted pair blocks every sell. Read directly, never from an event (section 4.1). "Per-token items", below |
+| Per token: project tax rates, `projectTaxRecipient`, `taxAccountingAdapter` and the liquidity-pool set | flag (re-disclose) | Virtuals review RV-01: owner-settable; the rate setter has no cap |
+
+No report names a venue-wide halt getter on BondingV5 or FRouterV3. If verified
+source shows one, the baseline PR adds it as a `halt` item of scope venue.
+Until then it is a coverage gap.
+
+**Role sets: a candidate poll, with the log source open (VA-09).** The five
+role contracts use non-enumerable AccessControl: `getRoleMemberCount`
+reverts on all five (RV9; on FFactoryV3 again at R12). So the watcher can
+only poll candidates.
+
+- **The candidate set.** The starting point is the Virtuals review's
+  matrix: 13 roles, 22 subjects and 5 contracts, 1,430 `hasRole` reads. The
+  baseline PR takes each contract's role list from its verified source.
+  FFactoryV3's role list comes from the reference copy and is labelled so
+  (VA-07). Each role id is recomputed as keccak256 of the role name;
+  `DEFAULT_ADMIN_ROLE` is zero. The subjects are every account in the keys
+  and fee tables, the eight proxies and the old burn wallet
+  `0x829d1853d4ed1f80d6c223ae8828dbdbbc1e224a` (unverified here).
+- **Expected values.** Every pair that reads true is pinned true. Every
+  former holder the reports name is pinned false: K5 on all five contracts,
+  K3 and K4 for router `EXECUTOR_ROLE`, and `0x3115…41ad` for AgentNftV2
+  `ADMIN_ROLE`. The contract holders are pinned too: BondingV5 holds
+  `EXECUTOR` on the router, `CREATOR` on the factory, `BONDING` on
+  AgentFactoryV7 and `REGISTER` on AgentTaxV2, and the router holds
+  `REMOVE_LIQUIDITY` on AgentFactoryV7 (Virtuals map section 1).
+- **Read budget.** At the default batch bounds (section 5.3) the full
+  matrix takes about 160 s, more than the 60 s default sweep interval. The
+  baseline PR must solve that within section 5.3's rules. It may lengthen
+  this venue's intervals, within `maxSweepAgeSeconds`. It may spread the
+  reads over several listed hosts. Or it may narrow the matrix to the roles
+  each contract's source defines, with its reason. It never drops a pair
+  that read true, a former holder or a role admin. Without the role reads,
+  the Virtuals list is about 120 reads plus about 6 per swept token (an
+  estimate from the table above; the baseline PR counts the real list).
+- **What the poll cannot see** stays a coverage gap and a coverage line:
+  a holder outside the candidate set, and a grant and revoke between two
+  sweeps (K5 held router `ADMIN_ROLE` for 130 blocks). Closing it needs a
+  pinned log source. That source is **open**. The Virtuals map used keyless
+  Blockscout for logs, but the Virtuals review found Blockscout keyless
+  behind a Cloudflare challenge (HTTP 403, 2026-12-09 20:16 UTC). The keyless
+  RPCs the map tried refused wide `eth_getLogs`, allowing 10 to 100 blocks
+  or none. The log-source report measured PublicNode Base logs to at least
+  12M blocks back (its section A2), but the Virtuals map saw PublicNode's
+  Base host ask for a personal token for archive requests. No Base log host
+  is qualified under section 3.1 (log bounds, a canary, a terms record).
+  Until one is, no log answer feeds a Virtuals status, and a `[]` never
+  clears anything (section 3.1). No sign-up or paid plan is used for it
+  (K8).
+
+**Per-token items (Virtuals review RV-01).** Virtuals has no preview, so its
+swept tokens are the tokens Bark shows. That set is bounded by
+`maxSweptTokens` (section 5.3).
+
+- **Which tokens get display reads.** Only a token whose per-token items
+  were read in the last complete finalized sweep gets display reads, under
+  the venue's status. Any other Virtuals token shows "Venue authority: not
+  checked yet." (the `not-yet-checked` text of section 5.5) for that token.
+- **Early-warning sweeps.** They read the per-token `owner()`, code hash
+  and pair blacklist of each swept token, like any `pause` or `halt` item
+  (section 4.3).
+- **The owner must be a pinned admin.** A token's `owner()` must be one of
+  the baseline's `tokenAdmins`. Today one sampled token has owner K2. Which
+  admin other tokens have, and the factory's private `_tokenAdmin`, are
+  unverified. The baseline PR pins `tokenAdmins` from a token sample and from
+  `_tokenAdmin` read from the storage layout (the review proposes
+  `res-virtuals-agent-token-admin`). Until it is pinned, `tokenAdmins` is
+  null, and every Virtuals token is an `authority` pause for that token.
+  That is fail-closed: an unknown token admin is never read as no admin.
+- **The pair's blacklist state.** It is read directly at the sweep's block.
+  It is a halt only for a graduated token. BondingV5 removes an LP
+  blacklist entry at graduation (`BondingV5.sol:831`, Virtuals review
+  RV-01). That suggests a blacklisted pair is the designed state before
+  graduation and a sell block after it; the baseline PR confirms this from
+  the verified source, or the pair state stays a coverage gap. Which direct read shows a Virtuals token as
+  graduated is named by the baseline PR, as the `lifecycle` reads of section
+  7.2. Until then, the pair state of every token is a coverage gap. A
+  graduated token's page carries the coverage line, and no Virtuals token is
+  reported as graduated.
+- **Clearing.** A halt from the pair state clears only under the
+  block-order rule of section 4.1. A failed read is `rpc-error` for that
+  token at once, never "not halted".
+
+**D1 for Virtuals, in practice.**
+
+- **An upgrade alone gives an `upgrade` pause.** For example, K1 upgrades
+  BondingV5 through its ProxyAdmin, or K2 swaps the token template. Display
+  reads of every Virtuals token continue with the banner "upgraded at
+  {time}, under review" and the source line (the "upgraded, source
+  unverified" state, section 4.8).
+- **An authority change gives an `authority` pause.** For example: an owner
+  or ProxyAdmin owner changes; a role is granted or revoked among the pinned
+  pairs; a role admin changes; a key gains code; a wiring getter or a
+  privileged launcher changes. Display reads stop for the whole venue.
+- **A release that also does any of those becomes an `authority` pause**
+  (authority wins, section 4.8). The map and the review each found bundled
+  releases. K1's `upgradeAndCall` can run any call in the same transaction,
+  and the watcher sees only its results.
+- **A per-token change** (owner, template, pair blacklist) applies to that
+  token only (section 4.5).
+- **Quotes.** There are no Virtuals quotes, so pausing quotes changes
+  nothing that a user sees.
+
+Every Virtuals re-baseline after an upgrade carries steps 1 to 5 of section
+5.2. Step 2 is a selector diff with names from verified source where it
+exists. Where there is no verified source (FFactoryV3 today), the names are
+labelled "signature-database match, not verified source". The PR also updates
+`implementationSources` (section 4.8).
+
+Coverage gaps (each `unknown`, never a pass):
+
+- **Role holders:** holders outside the candidate set, and short grants
+  between sweeps, until a Base log source is qualified (VA-09; above).
+- **The live FFactoryV3 implementation:** its source, its `setTaxParams`
+  bounds and the rest of its logic. Its getters answer to the FFactoryV3 ABI,
+  which proves nothing else (VA-07; the map proposes
+  `res-virtuals-factory-impl-bytecode`).
+- **Per-token facts:** the per-token admin of every token but GACHA,
+  `_tokenAdmin`, the verified blacklist getter, and the Virtuals lifecycle
+  read (Virtuals review RV-01, RV-02; above).
+- **Venue-wide halts:** a venue-scope halt getter on BondingV5 or FRouterV3,
+  if any; and what AgentFactoryV7 `paused()` blocks.
+- **Unanalysed powers:** what `AgentNftV2.migrateVirtual` does to an
+  existing lock (Virtuals review RV-04), and the power of
+  `VALIDATOR_ADMIN_ROLE` (Virtuals review RV-05).
+- **Lock use:** which graduated tokens use clones of the veToken template,
+  and whether `removeLpLiquidity`, `drainUniV2Pool` or `drainPrivatePool`
+  was ever called (VA-02, VA-03).
+- **Off-chain facts:** the team-reserve lock (VA-05), and who holds K1 to K5.
+- **Source registries:** Basescan verification dates for the Basescan-only
+  implementations.
+
+The read adapters spec's `EvmVenueId` has no Virtuals id. This spec proposes
+`"virtuals"` as an open point for the implementing item, as it proposes
+`"openfour"` (section 10). D3 of 9 Dec evening puts the Virtuals licence gap
+in the legal pack. The watcher only calls getters and reads standard slots and
+code hashes; it copies no Virtuals code.
+
 ## 9. Acceptance tests for the implementing item
 
 Each test below is its own case in the implementing item. Chain data comes
@@ -3097,6 +3530,48 @@ a transaction to any public network.
     the recovery, support and evidence surfaces still return, each labelled
     with the pause; the balance carries no price or value from the paused
     venue.
+36. **Virtuals (section 8.4; Money 4 (A) of 10 Dec).** A fixture Virtuals
+    baseline on `eip155:8453` with the section 8.4 items, a pinned test
+    disclosure and `tokenAdmins` set. In this fixture its hosts are
+    `legal-confirmed`, so a status is produced.
+    (a) The BondingV5 implementation slot and its code hash change at a
+        finalized block. The result is an `upgrade` pause of the whole
+        venue. Display reads of every Virtuals token return, each with
+        `displayBanner` exactly "upgraded at {time}, under review" and
+        `displaySourceLine` exactly "The source of the new contract code is
+        not checked yet.". The status is never `observed` until a baseline
+        PR merges and a matching sweep runs (sections 4.5, 4.8).
+    (b) The FRouterV3 implementation changes at block N, and BondingV5
+        `owner()` changes at block N+1. One pause results, of kind
+        `authority`, with display reads refused. The later change joins the
+        open pause and turns it into `authority`; it does not start a new
+        pause (section 4.5, "authority wins").
+    (c) Any of these, alone, gives an `authority` pause with display reads
+        refused: a ProxyAdmin `owner()` change; a pinned `hasRole` pair
+        turning false, or a pinned-false former holder turning true; a
+        `getRoleAdmin` change; K2's code becoming `0xef0100…`; a migrator
+        `owner()` change.
+    (d) A swept token that the lifecycle read shows graduated, whose pair
+        reads blacklisted: that token is `venue-halted`, other tokens and
+        the venue stay `observed`. The halt clears only under the
+        block-order rule of section 4.1. A failed read gives `rpc-error`
+        for that token at once. The same pair state on a curve token is
+        recorded, not a halt.
+    (e) A token whose `owner()` is not in `tokenAdmins`, or whose `owner()`
+        reverts, is `venue-program-changed` with kind `authority` for that
+        token only. With `tokenAdmins` null, every swept token is. A token
+        outside the swept set shows "Venue authority: not checked yet.".
+    (f) A changed `buyTax`, `taxVault` or `maturityDuration` is a flag and
+        re-renders the disclosure; an unreadable tax rate is "unknown",
+        never 0.
+    (g) `checkAtQuote` for a Virtuals token returns `quoteAllowed: false`
+        whatever the status, and the read adapter offers no Virtuals quote,
+        routing or preview.
+    (h) A Virtuals baseline with no pinned authority line is refused by the
+        loader, and the venue stays `unknown` (`no-baseline`). The loader
+        also refuses a Virtuals baseline whose `timingLine` is false.
+    (i) An empty log answer from any host never clears a Virtuals pause or
+        a role mismatch (section 3.1).
 
 ## 10. Dependencies and open points
 
@@ -3117,6 +3592,11 @@ a transaction to any public network.
 | OpenFour authority probe (upgrade and withdraw simulations; Tools, ZapRouter and vault addresses; through code hashes, the published interfaces and simulation only, rev-night-61 M3) | The OpenFour baseline and disclosure (sections 6.2b, 8.2) | Not queued. |
 | rev-night-61 M3: OpenFour's AGENTS.md line 31 forbids the bytecode reading this spec required for OpenFour | The OpenFour baseline, its re-baselines, tests 18 and 24 (l) | Settled 10 Dec ("Settled without you" in the doc "Bark owner decisions: 10 Dec"); legal question pending (BLOOM item `legal-03`, for the B9 pack). Interim rule applied (sections 4.6, 4.7, 5.2, 8.2): code hashes, the published interfaces and simulation only; OpenFour never in `plainUpgradeProxies`; a code-hash diff plus re-simulation instead of the selector diff. Only a reviewed change of this spec, after the legal answer, can relax it. |
 | Authority probes for Clanker v5, Uniswap v4, PancakeSwap v2 and Infinity, Aerodrome | Their baselines and pinned disclosures (section 6.3) | Not queued. |
+| Q-VA1: the pinned Virtuals disclosure wording (authority, operator and coverage lines) | Any Virtuals baseline (section 6.4); without a pinned disclosure no Virtuals baseline is admitted | **Open, for Charlie.** Money 4 (A) of 10 Dec decides that the single-key facts are shown as a labelled venue disclosure; it pins no words. Section 6.4 lists the facts the text must state. The example wording in the Virtuals map and the Virtuals review is a proposal, not adopted. Like D2 and Money 3 (A), this is a disclosure of authority, so it is asked on its own (9 Dec 21:04 rule). |
+| Virtuals log source on Base (section 8.4, "Role sets") | Role holders outside the candidate set, and short grants between sweeps (VA-09) | **Open.** Blockscout keyless is behind a Cloudflare challenge (Virtuals review, 2026-12-09). The keyless RPCs the Virtuals map tried refuse wide `eth_getLogs`. PublicNode Base's archive logs need a personal token per the Virtuals map, against a 12M-block window in the log-source report (section A2). No host is qualified under section 3.1. No sign-up or spend (K8). Until one is qualified, a coverage gap. |
+| Live FFactoryV3 implementation `0xc81844668fc9ec385b477848171a014a5aba1b6a` (VA-07) | Its `setTaxParams` bounds and other logic; its role list (taken from the reference copy until then) | **Unverified**: no published source on Sourcify or Basescan at the 2026-12-09 reads; not re-checked by this item. The Virtuals map proposes `res-virtuals-factory-impl-bytecode` (a bytecode comparison with the reference source); its queue state was not checked here. |
+| Virtuals per-token admin set, the verified LP-blacklist getter, the Virtuals lifecycle read and `_tokenAdmin` (Virtuals review RV-01, RV-02) | `tokenAdmins`, the per-token halt and display reads (section 8.4) | Unverified: one token sampled (GACHA, R12). The Virtuals review proposes `res-virtuals-agent-token-admin`. Until the baseline PR pins them, `tokenAdmins` is null (every token an `authority` pause for that token) and the pair state is a coverage gap. |
+| `"virtuals"` `EvmVenueId` (section 8.4) | The Virtuals baseline and status | For the implementing item, with `"openfour"` (section 7.0 row above). |
 | Quote-asset authority (upgradeable stablecoins, wrapped native tokens) | Whether a quote asset's admin is disclosed | Open. Not shown as "no admin" in the meantime. |
 | Inventory changes in the implementing item | `BARK_MAINNET_READ` in `docs/env.md`; the persisted latch, each P-8 Safe's saved state (its cursor and every `SafeExecutionCheck` since the baseline nonce, `P8SafeState`, section 4.6) and the held halts and graduating tokens (section 5.4) in the privacy and attack-surface maps | For the implementing item. |
 | Legal confirmation of each RPC host's terms (B9 of 8 Dec evening; D3 of 9 Dec evening; M9) | Any user-facing output of the watcher (section 3.1, "Host terms"; rev-night-61 L5) | Open, and not for this spec to answer. Every host is `research-only` until legal confirms it, so until then every baseline is a qualification baseline and every user-facing status is `unknown` (`no-baseline`). No sign-up and no paid plan in the meantime (K8). |
@@ -3218,7 +3698,25 @@ closed by this document.
 | D6 (protocol fees change at any time) | BNB dossier | Section 6.3 drafts; flags in section 8.3 |
 | D10 (Clanker dividend emergency powers) | BNB dossier | Section 6.3 |
 | DV-07, DV-20 (Aerodrome fee manager; Clanker factory owner) | Base dossier | Sections 6.3, 8.3 |
+| Money 4 (A) of 10 Dec (Virtuals: read-only coverage, labelled single-key disclosure, no trading route) | Owner pick | Sections 1, 2 (no Virtuals route), 6.4 (facts; wording open as Q-VA1), 8.4, 10, test 36 |
+| VA-01 (two EOAs control the stack; no timelock, no multisig) | Virtuals map | Sections 6.4, 8.4 (slots, code hashes, ProxyAdmin owners, owners, role sets), test 36 (a) to (c) |
+| VA-02, VA-03 (the LP lock does not bind K2; `BE_OPS` drains) | Virtuals map | Section 6.4 (facts); section 8.4 (`REMOVE_LIQUIDITY`, `WITHDRAW` and `BE_OPS` pairs in the role sets; `maturityDuration` flag); whether they were ever used is a coverage gap |
+| VA-04, VA-05 ("burn" and team-reserve wallets are ordinary wallets) | Virtuals map, with VA-04 answered by the Virtuals review | Section 6.4 (facts); section 8.4 (wallet getters and their code as flags) |
+| VA-06 (fee and tax sinks are EOAs or under K2; `setTaxParams` emits no event) | Virtuals map | Section 8.4 (event-less setters read as getters every sweep; flags; unreadable rate "unknown", never 0), test 36 (f) |
+| VA-07 (live factory implementation unverified) | Virtuals map | Sections 4.8 (`implementationSources`), 6.4, 8.4 (coverage gap), 10 |
+| VA-08 (source lags upgrades) | Virtuals map | Sections 4.8 ("upgraded, source unverified"), 5.5 (source line), 7.2, 7.4, test 36 (a) |
+| VA-09 (non-enumerable roles; no keyless log source) | Virtuals map, with the Virtuals review (Blockscout behind Cloudflare) | Section 8.4 ("Role sets": candidate poll, log source open), 10 |
+| VA-10 (frequent, bundled upgrades) | Virtuals map, with a fifth bundle from the Virtuals review | Sections 4.5 (one venue), 8.4, test 36 (b) |
+| VA-11 (two EOAs gate special launches) | Virtuals map | Section 8.4 (`isPrivilegedLauncher` items) |
+| VA-12 (EOA is a point-in-time state; EIP-7702) | Virtuals map | Section 8.4 (`eth_getCode` of every key, every sweep; `authority` for keys, flag for fee accounts), test 36 (c) |
+| VA-13 (the deployer keeps deploying) | Virtuals map | File-only (frequency 2 × severity 2); K5's code and migrator ownership are watched (section 8.4) |
+| Virtuals review RV-01 (K2 owns the sampled graduated token: blacklist the pair, change the token's tax) | Virtuals review | Sections 6.4, 8.4 (per-token `owner()` against `tokenAdmins`, pair blacklist halt, per-token tax flags), 10, test 36 (d), (e) |
+| Virtuals review RV-02 (K2 sets the code and terms of future agents) | Virtuals review | Section 8.4 (template items, factory adapter wiring, `maturityDuration`, `defaultDelegatee`, `paused()`) |
+| Virtuals review RV-03 (K1 owns the TaxAccountingAdapter) | Virtuals review | Sections 6.4, 8.4 (adapter `owner()` and `taxRecipient`) |
+| Virtuals review RV-04 (K5 owns the AgentNftV2-admin migrators) | Virtuals review | Section 8.4 (migrator owners and code hashes); what `migrateVirtual` does stays a coverage gap |
+| Virtuals review RV-05 to RV-08 | Virtuals review | RV-05, RV-07 and RV-08 are file-only, as the review scores them (3, 1 and 4); `VALIDATOR_ADMIN_ROLE` is still in the role sets (section 8.4). RV-06 (longer upgrade history, score 9) supports VA-01 and VA-10 and needs no item of its own |
 
 Left open: FM3 (implementation source), FM4 (history and role enumeration),
 FM8 (off-chain launch signer; relevant only if Bark launches on Four.meme),
-FM9 (file-only).
+FM9 (file-only), VA-07 (live Virtuals factory source) and VA-09 (a Base log
+source for Virtuals role history).
