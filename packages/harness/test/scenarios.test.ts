@@ -247,7 +247,8 @@ const releaseOrders: readonly ReleaseOrder[] = [
  * case dropped from the child fails the comparison. */
 const INCOMPLETE_EVIDENCE = [
   "height-passed-only", "no-execution-only", "not-finalized", "status-found", "debit-found", "credit-found",
-  "debit-not-checked", "credit-not-checked", "history-starts-after-order", "bank-before-order",
+  "debit-not-checked", "credit-not-checked", "history-starts-after-order", "history-start-missing",
+  "bank-before-order", "bank-slot-missing", "bank-before-processed-slot",
   "another-signature", "another-payer", "another-destination", "not-labelled-synthetic", "another-profile",
 ] as const;
 
@@ -317,9 +318,13 @@ async function releaseHalf(order: ReleaseOrder) {
     };
     return { book, requestId, signature, complete };
   };
-  /** The same order after a status lookup past the height found nothing: held. */
-  const held = (book: Reconciler, name: string) => {
+  /** The same order after a status lookup past the height found nothing: held. With a processed
+   * slot, the transaction was first seen processed at that slot, and only then lost. */
+  const held = (book: Reconciler, name: string, processedSlot?: number) => {
     const result = submitted(book, name);
+    if (processedSlot !== undefined) {
+      book.applyChainStatus(result.requestId, { slot: processedSlot, err: null, confirmationStatus: "processed" }, HEIGHT, clock);
+    }
     book.applyChainStatus(result.requestId, null, HEIGHT + 1n, clock);
     return result;
   };
@@ -363,16 +368,24 @@ async function releaseHalf(order: ReleaseOrder) {
     "debit-not-checked": complete => without(complete, "matchingDebit"),
     "credit-not-checked": complete => without(complete, "matchingCredit"),
     "history-starts-after-order": complete => ({ ...complete, historyFromSlot: START_SLOT + 1 }),
+    // Nothing says where the account history starts, or which bank the evidence describes.
+    "history-start-missing": complete => without(complete, "historyFromSlot"),
     "bank-before-order": complete => ({ ...complete, slot: START_SLOT - 1 }),
+    "bank-slot-missing": complete => without(complete, "slot"),
+    // Complete for an order never seen on chain, but this order was seen processed at a later slot
+    // than the bank the evidence describes (see PROCESSED_AFTER_BANK below).
+    "bank-before-processed-slot": complete => complete,
     "another-signature": complete => ({ ...complete, signature: id("another-signature") }),
     "another-payer": complete => ({ ...complete, payer: id("another-payer") }),
     "another-destination": complete => ({ ...complete, destination: id("another-destination") }),
     "not-labelled-synthetic": complete => without(complete, "synthetic"),
     "another-profile": complete => ({ ...complete, profile: "devnet" }),
   };
+  // The complete evidence describes the bank at START_SLOT + 10.
+  const PROCESSED_AFTER_BANK: Readonly<Record<string, number>> = { "bank-before-processed-slot": START_SLOT + 50 };
   const incomplete = Object.fromEntries(Object.entries(short).map(([name, evidence]) => {
     const own = new OrderReconciler();
-    const candidate = held(own, name);
+    const candidate = held(own, name, PROCESSED_AFTER_BANK[name]);
     const release = attempt(() => own.reconcileAbsence(candidate.requestId, evidence(candidate.complete), clock));
     return [name, { release, ...view(own, candidate.requestId), review: review(own, candidate.requestId, firstCost) }];
   }));
