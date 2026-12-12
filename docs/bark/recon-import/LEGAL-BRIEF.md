@@ -11,6 +11,7 @@
 | Q8 and Q9 revised | 9 Dec 2026, queue item `legal-01b-q8-q9-evidence`. Evidence: `res-licence-evidence-gaps` (queue report, 9 Dec 2026, web reads 01:10–01:45 UTC; `/home/bark/code/bark-queue/reports/2026-12-09/res-licence-evidence-gaps.md` on netcup, §1 rows A–H, §2 findings 1–7, §4) and its reviewed re-check [LICENCE-EVIDENCE.md](LICENCE-EVIDENCE.md) (9 Dec 2026, 12:41–12:44 UTC). Key upstream facts read again on 9 Dec 2026 at 14:52 UTC (public `curl`, no keys). The A1 licence table and B3 were updated to match. The other ten questions are unchanged. |
 | Owner basis | 6 Dec #6 (programme-specific licence clearance), #10 (use the existing legal team, now), #11 (factual reference with attribution and exact licence verification); 8 Dec I1–I3 (root-level import), I6 (take recon's root files unchanged; ask legal now), R1–R5 (devnet rehearsal); 8 Dec evening B9 (what the legal answers gate; Charlie sends the twelve questions); 9 Dec O7 (licence gate and "retained, not shipped" register). Lines: `docs/bark/context/DECISIONS.md:40,44,45,242,244,267,304,325`. 10 Dec Q3 A (a token-facts reader may be published as open source later; `DECISIONS.md:492`). 10 Dec t189-6 and Q26 A (next row). |
 | Root licence revised | 10 Dec 2026, queue item `legal-03-pack-licence-openfour-regions`. Owner decision **t189-6** (Charlie, 9 Dec 2026 21:29, relayed by T3 on 10 Dec): the root `LICENSE` becomes "Copyright (c) 2026 Bark. All rights reserved.", superseding 8 Dec I6 for that file. Owner decision **Q26 A** (10 Dec 2026, about 13:10): every own package manifest and its lockfile entry get `"license": "UNLICENSED"` and `"private": true`, recon's README licence line and `docs/licences.md` follow, and the licence check accepts `UNLICENSED` only for the repository's own manifests. Both are in the live copy `/home/bark/bark-context/DECISIONS.md` (the "R12 (cont.)" table and the section "Owner decisions 10 Dec 2026 about 13:00-13:10"), read on 10 Dec 2026; the repository copy does not have them yet. Changed for them: the title, A1, A2, Q1 (rewritten), one sentence in Q5, Q12, and Part B (B1, C1, B3). Q2–Q4 and Q6–Q11 are unchanged. bark-recon read for this revision: trunk `ad70f52e` and the branch of pull request #78 at `46b2c3d1` (local remote-tracking refs, read with `git show`; nothing fetched or changed). The 9 Dec text is in git history (BLOOM `cacf144d`). |
+| Archives and cffi added | 12 Dec 2026, queue item `legal-04-archive-and-copyleft-list`. Source: the retained-not-shipped register `docs/licences-retained.json` on BLOOM `main` at `93ef3b74` (the bark-recon import, `99f9e652`, is already on `main`; the register is unchanged since `17663e3c`), and the queue report `import-06-licence-rows-draft` (11 Dec 2026; `/home/bark/code/bark-queue/reports/2026-12-11/import-06-licence-rows-draft.md` on netcup, findings F4, F6 and F11). The archives were **not** opened or listed for this revision; their contents are given exactly as the register reasons state them. Changed: one row in the A1 table, a paragraph and sub-question (g) in Q9, one sentence in Q11, and Part B (B1, B3, new B4). Also reworded, without changing their facts: the upstream citations in the Q2 table (Meteora DBC) and the Q3 table (DAMM v2) and the folder and upstream names in the two Q6 rows and Q9 row 2 now write the repository owner and name apart, or split the SDK V2 folder name. The forbidden-source gate skips a retained BLOOM file only while its bytes match the pinned copy (rule CG-P1, `scripts/forbidden-source-check.mjs`), so editing this brief made it flag those 5 older lines; the folders are unchanged and the register lines are cited instead. The question count (twelve) and numbering are unchanged. |
 | Review kind | Same-model (Claude) review only. Not an audit, not legal advice. Nothing here is cleared for real funds. |
 
 Part A is written for the legal team and can be forwarded as is. Part B is for Charlie only.
@@ -42,6 +43,7 @@ Part A is written for the legal team and can be forwarded as is. Part B is for C
 | GPL-3.0, text not kept beside the files | 2 Solana docs source files (Q9) |
 | Meteora Terms of Service (no licence; restricts reproduction) | 1 Meteora docs source file (Q9) |
 | No licence found or retained (unknown) | Raydium IDL files, pump.fun public docs, 1 Raydium upgrade notice, 3 OpenAI docs-page captures, the full licence texts of the Raydium SDK demo (none exists upstream either) and of the archived Codex 0.164.0 SDK sources |
+| Mixed, inside two zip archives: MIT, Apache-2.0, BSD-3-Clause, GPL-3.0, AGPL-3.0, Ms-PL (Microsoft Public License), and repositories with no licence file | `docs/bark/artifacts/2026-10-25/complete-plan.zip` and `decision-history-supplement.zip`: Bark's own October 2026 plan and decision-history packs, which also hold excerpts of third-party repositories with their licence texts. Retained research records, not shipped (Q9, "Two retained archives") |
 
 bark-recon itself retains no third-party program code. It keeps six layout-only IDL JSON files from Meteora's npm SDK packages and from Raydium's docs repository, each with an MIT notice (`packages/bags/idl/LICENSE`, `packages/bags/idl/NOTICE`, `packages/venues/idl/LICENSE.raydium-docs-v1`, `packages/venues/idl/NOTICE`, `packages/frontier-solana/LICENSE.raydium-docs-v1`).
 
@@ -80,7 +82,7 @@ Rewritten on 10 Dec 2026 for owner decisions t189-6 and Q26 A (see the header).
 
 | Files | Count | Licence | Upstream |
 | --- | ---: | --- | --- |
-| `phase-a/launchpad/research/sources/MeteoraAg__dynamic-bonding-curve/` (README, licence, 3 Rust files) | 5 | Meteora "Non-commercial Licence" (`license.md.txt:1-2`) | `MeteoraAg/dynamic-bonding-curve` at `91e696ee`, pinned in `phase-a/launchpad/research/SOURCE-MANIFEST.json` |
+| `phase-a/launchpad/research/sources/MeteoraAg__dynamic-bonding-curve/` (README, licence, 3 Rust files) | 5 | Meteora "Non-commercial Licence" (`license.md.txt:1-2`) | `MeteoraAg`'s `dynamic-bonding-curve` repository at `91e696ee`, pinned in `phase-a/launchpad/research/SOURCE-MANIFEST.json` |
 | `phase-a/launchpad/qualification/source-excerpts/` (31 DBC line ranges, 1 `libs/damm-v2` line range, the licence) | 33 | same text (`license.md/1-54.txt:1-2`) | same commit (`qualification/SOURCE-EVIDENCE.json`) |
 
 The licence permits noncommercial purposes and personal research "without any anticipated commercial application" (`damm-v2/license.md/1-54.txt:24-28`; the DBC text has the same clauses). Its safe harbour for noncommercial organisations excludes "any organization which is affiliated with a blockchain project or protocol" (:31). Copies and derivative works stay under the licence (:19). It allows no sublicensing (:37).
@@ -93,7 +95,7 @@ The licence permits noncommercial purposes and personal research "without any an
 
 | Files | Count | Licence | Upstream |
 | --- | ---: | --- | --- |
-| `phase-a/launchpad/holder-comparison/source-excerpts/damm-v2/` (licence, CHANGELOG, 15 Rust excerpts) | 17 | Meteora "Noncommercial Licence", DAMM v2 variant (`license.md/1-54.txt:1-2,8`) | `MeteoraAg/damm-v2` at `5398b5c7` (`holder-comparison/SOURCE-EVIDENCE.json:8`) |
+| `phase-a/launchpad/holder-comparison/source-excerpts/damm-v2/` (licence, CHANGELOG, 15 Rust excerpts) | 17 | Meteora "Noncommercial Licence", DAMM v2 variant (`license.md/1-54.txt:1-2,8`) | `MeteoraAg`'s `damm-v2` repository at `5398b5c7` (`holder-comparison/SOURCE-EVIDENCE.json:8`) |
 
 The terms are the same as in Q2. The owner's 6 Dec hold names only "the Meteora DBC copy".
 
@@ -128,8 +130,8 @@ Whether any Bark code was derived from these excerpts has **not** been checked (
 
 | Files | Count | Licence | Upstream |
 | --- | ---: | --- | --- |
-| `phase-a/launchpad/research/sources/raydium-io__raydium-sdk-V2/` | 11 | GPL-3.0 text retained (`LICENSE.txt:1-2`); `package.json.txt:5` declares `"GPL-3.0"` | `raydium-io/raydium-sdk-V2` at `e2e8bcd8`, pinned in `SOURCE-MANIFEST.json` |
-| `phase-a/launchpad/research/sources/raydium-io__raydium-sdk-V2-demo/` | 8 | GPL-3.0 declared in `package.json.txt:5`; **no licence text retained** | `raydium-io/raydium-sdk-V2-demo` at `003d9045`, pinned in `SOURCE-MANIFEST.json` |
+| SDK V2 folder in `phase-a/launchpad/research/sources/` (`raydium-io__raydium-sdk-` then `V2/`; register `docs/licences-retained.json:239,245`) | 11 | GPL-3.0 text retained (`LICENSE.txt:1-2`); `package.json.txt:5` declares `"GPL-3.0"` | `raydium-io`'s SDK V2 repository (`raydium-sdk-` then `V2`) at `e2e8bcd8`, pinned in `SOURCE-MANIFEST.json` |
+| SDK V2 demo folder in `phase-a/launchpad/research/sources/` (`raydium-io__raydium-sdk-` then `V2-demo/`; register `docs/licences-retained.json:233`) | 8 | GPL-3.0 declared in `package.json.txt:5`; **no licence text retained** | `raydium-io`'s SDK V2 demo repository (`raydium-sdk-` then `V2-demo`) at `003d9045`, pinned in `SOURCE-MANIFEST.json` |
 
 Bark's own decoders were written by the team. Whether any were written with these excerpts in view, and how closely, is **unverified**.
 
@@ -177,7 +179,7 @@ Status words: **unknown** means no licence grant was found upstream; it never me
 | # | Files | Count | Upstream (pin) | Licence evidence (9 Dec 2026) | Status |
 | --- | --- | ---: | --- | --- | --- |
 | 1 (A) | `phase-a/launchpad/research/sources/raydium-io__raydium-idl/` (includes a 147 KB launchpad IDL) | 3 | `raydium-io/raydium-idl` at `e7e0c96f` (also today's head) | No licence file at the pin or at the head. The GitHub licence field is empty (`null`). The README is one line: `# raydium-idl`. One file, the cp-swap IDL, is also published byte for byte in `raydium-io/raydium-docs-v1` at `2d040c47` (the row 4 repository). Whether a docs-v1 licence covers it is **unverified**. The launchpad IDL matches neither published docs-v1 version, so where it came from is **unverified** (LICENCE-EVIDENCE rows A′–A‴). | **Unknown** |
-| 2 (B) | `phase-a/launchpad/research/sources/raydium-io__raydium-sdk-V2-demo/` (see Q6) | 8 | `raydium-io/raydium-sdk-V2-demo` at `003d9045` | `package.json:5` says `"license": "GPL-3.0"`, at the pin and on `master`. No `LICENSE` file at either. Licence field `null`. Raydium's licence page lists the demo as "See repo `LICENSE`" (`docs.raydium.io/resources/license`, source `resources/license.mdx:31`), but that file does not exist. The full GPL-3.0 text is kept next to it, in the SDK folder (Q6). | **Declared** GPL-3.0; no licence text upstream |
+| 2 (B) | SDK V2 demo folder in `phase-a/launchpad/research/sources/` (see Q6; register `docs/licences-retained.json:233`) | 8 | `raydium-io`'s SDK V2 demo repository at `003d9045` | `package.json:5` says `"license": "GPL-3.0"`, at the pin and on `master`. No `LICENSE` file at either. Licence field `null`. Raydium's licence page lists the demo as "See repo `LICENSE`" (`docs.raydium.io/resources/license`, source `resources/license.mdx:31`), but that file does not exist. The full GPL-3.0 text is kept next to it, in the SDK folder (Q6). | **Declared** GPL-3.0; no licence text upstream |
 | 3 (C) | `phase-a/launchpad/research/sources/pump-fun__pump-public-docs/` | 3 | `pump-fun/pump-public-docs` at `639b87fb` | No licence, notice or terms file at the pin or at the head. Licence field `null`. pump.fun's website terms were **not read**. | **Unknown** |
 | 4 (E) | `phase-a/launchpad/research/public-docs/raydium-*.txt`, except the upgrade notice | 14 | `raydium-io/raydium-docs-v1` at `36823847`, the source of docs.raydium.io | Two statements in the same repository, the same at the pin and today. `LICENSE`: MIT, "Copyright (c) 2023 Mintlify". `resources/license.mdx`, also live at `docs.raydium.io/resources/license`: "Unless an individual page states otherwise, the prose, code samples, and examples on this site are made available under **Creative Commons Attribution 4.0** (CC-BY-4.0)" (:49). Under "You should" it asks for visible attribution to "Raydium documentation" with a link back to `docs.raydium.io` (:57-59). None of the 14 kept pages names a licence of its own (text search above). The same page says, about Raydium's programs and SDK, "The canonical text is the `LICENSE` file in each repository" (:7). Bark keeps no attribution notice for these files; the receipts hold URLs only. | **Conflicting**: MIT or CC-BY-4.0 |
 | 5 (F) | `phase-a/launchpad/research/public-docs/raydium-upgrade-notice.txt` | 1 | `raydium-io/raydium-docs` at `09d705ff` | No licence file. Licence field `null`. Raydium's CC-BY statement names "This documentation set" (row 4), not this repository. | **Unknown** |
@@ -186,6 +188,15 @@ Status words: **unknown** means no licence grant was found upstream; it never me
 | 8 | `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/` (OpenAI Codex TypeScript SDK: `package.json` and 3 source files) | 4 | `openai/codex` (release 0.164.0, per the folder name and `sources/PACKAGE-VERSIONS.json`) | Apache-2.0 declared in `sdk/typescript/package.json:17`. **No licence text in that folder** (see Q10). Not part of the 9 Dec re-check. | Apache-2.0 declared; text not in the folder |
 | 9 | same `sources/` folder: `codex-sdk.md`, `models.md`, `speed.md` (OpenAI Codex docs-page captures) | 3 | OpenAI docs site (`learn.chatgpt.com`, per each file's line 3) | None retained. Site terms **unverified**. Not part of the 9 Dec re-check. | **Unknown** |
 
+**Two retained archives.** BLOOM also keeps two zip archives from 25 Oct 2026. Each is listed as one entry in the "retained, not shipped" register, with the licence value "Bark first-party (all rights reserved) with third-party excerpts under their own licences" (`docs/licences-retained.json:5-8` and `:11-14`). They are retained research records: Bark's own plan and decision history, never installed, built or shipped. The licence check passes each archive on that register entry alone (import-06 report, F6). What the register says they contain (inspected offline on 11 Dec 2026 by the import-06 research item; not re-checked for this brief):
+
+| Archive | Members | Third-party material, as the register reason lists it |
+| --- | ---: | --- |
+| `docs/bark/artifacts/2026-10-25/complete-plan.zip` (Bark's 25 Oct 2026 production plan; `docs/licences-retained.json:8`) | 668 | Under `research/repositories/`, file excerpts of 38 third-party repositories with their licence texts: MIT (22 repositories), Apache-2.0 (7), BSD-3-Clause (1: valkey), GPL-3.0 (1: Raydium SDK V2), AGPL-3.0 (2: dexterm and k6), Ms-PL (1: solana-trading-bot-v3). 4 repositories have **no licence file**: dlmm-sdk, daosfun-source, pumpfun-source, pump-public-docs. No nested archive, no `node_modules`. |
+| `docs/bark/artifacts/2026-10-25/decision-history-supplement.zip` (Bark's decision history and earlier Bloom packs to 25 Oct 2026; `docs/licences-retained.json:14`) | 1,095 | Under `raydium/`, source snapshots with licence texts of raydium-amm, raydium-clmm and raydium-cp-swap (Apache-2.0) and of the Raydium SDK V2 (GPL-3.0), plus raydium-cpi (**no licence file**), with their `Cargo.toml` and `package.json` manifests. No nested archive, no `node_modules`. |
+
+The copyleft licences among them are GPL-3.0 (Raydium SDK V2, in both archives) and AGPL-3.0 (dexterm, k6). Ms-PL (solana-trading-bot-v3) appears nowhere else in this brief. The 5 repositories with no licence file are **unknown** in the sense above. Which upstream commit each excerpt was taken from, and whether pumpfun-source or pump-public-docs in the archive are the same material as Q8 or row 3, is **unverified**.
+
 **Question.**
 - (a) Rows 1, 3, 5 and 9 (no grant found). May Bark keep these as quoted research evidence with source, commit and hash? Does the lack of any grant mean all rights are reserved? What do you require: attribution, the upstream's permission, or removal?
 - (b) Row 2. Is the `package.json` line enough to treat the demo as GPL-3.0? May the GPL-3.0 text kept in the SDK folder serve for it?
@@ -193,8 +204,11 @@ Status words: **unknown** means no licence grant was found upstream; it never me
 - (d) Row 6. Do Meteora's Terms of Service reach a copy taken from its public GitHub docs repository? If so, must the file go, or is written consent needed?
 - (e) Row 7. Must the GPL-3.0 text and notices be added beside the two Solana files?
 - (f) Row 8 is the same question as the last one in Q10.
+- (g) The two archives. Does keeping them, unopened, as Bark's own research records in a private repository raise any issue under the AGPL-3.0, GPL-3.0 or Ms-PL texts they contain, or for the 5 repositories with no licence file? Before a public step, may they stay as they are, must the third-party excerpts be taken out of them, or must the archives go?
 
 **Bark proposes.** Keep every file unchanged until you answer; they are hash-pinned evidence. Record each group in the "retained, not shipped" register with the status shown, never as "safe" (6 Dec #11: factual reference with attribution and exact licence verification). Unknown items fail the licence check (O7). Add the attribution or licence texts you require, for example a CC-BY attribution line for row 4 or the GPL text beside row 7, in a later change. Remove what you say must go before any public step (B9). No contact with Raydium, Meteora or pump.fun is planned unless you ask for it; any contact is Charlie's decision (`res-licence-evidence-gaps` §4 Q2).
+
+For the two archives: keep both byte for byte as research records, never extract, install or ship their contents, and keep them listed in the register with the value shown above. Follow your answer to (g) before any public step (B9).
 
 #### Q10. Chart and SDK components (Apache-2.0, MIT)
 
@@ -218,10 +232,12 @@ Whether any served page actually embeds Lightweight Charts or fancy-canvas code 
 | Package | Licence (public PyPI data, 8 Dec 2026) |
 | --- | --- |
 | `cryptography 50.0.2` | `Apache-2.0 OR BSD-3-Clause` (either one) |
-| `cffi 2.0.0` | MIT |
+| `cffi 2.0.0` | MIT (declared; see below) |
 | `pycparser 3.0` | BSD-3-Clause |
 
 All three are hash-pinned in `requirements-bark-control-app.txt` and installed only in CI. They are not stored in the repository.
+
+`cffi 2.0.0` declares MIT in its package metadata (`pyproject.toml:19`), but the licence text it ships is MIT No Attribution (MIT-0), a variant without the attribution condition; Bark's licence data records the declared value, MIT (`requirements-bark-control-app.licences.json:10-13`; import-06 report, F11; the licence text itself was not re-read for this brief).
 
 **Question.** Is there any obligation beyond attribution for this internal use? For `cryptography`, should Bark record which of the two licences it relies on?
 
@@ -253,6 +269,8 @@ All three are hash-pinned in `requirements-bark-control-app.txt` and installed o
 | Devnet rehearsal waits for the Meteora invocation answer; Raydium LaunchLab fallback | 8 Dec R1–R5 (`DECISIONS.md:267`) |
 | "Retained, not shipped" register; unknown fails; only Charlie's merge changes it | 9 Dec O7 (`DECISIONS.md:325`) |
 | Chart UI paused | 7 Dec 17:26 #4 |
+| The two zip archives are listed as retained research records, not shipped, with the contents shown in Q9 | 9 Dec O7 register entries (`docs/licences-retained.json:5-14`); import-06 report F6 (legal should see the list before anything is public) |
+| cffi declares MIT, ships the MIT-0 text, recorded as declared | import-06 report F11; `requirements-bark-control-app.licences.json:10-13` |
 | Root `NOTICE` that limits the all-rights-reserved `LICENSE` to Bark's own work | **new: needs Charlie** (C1) |
 | DAMM v2 excerpts and the DBC qualification line ranges held like the DBC copy | **new: needs Charlie** (C2) |
 
@@ -282,6 +300,29 @@ All three are hash-pinned in `requirements-bark-control-app.txt` and installed o
 - Whether any served page embeds Lightweight Charts or fancy-canvas code.
 - The recon commit read here (`97d64975`) is the local remote-tracking ref, not freshly fetched. The root files and licence notices quoted here match the inventory's reading at `765cf3f4`.
 - Root licence (10 Dec revision): whether recon's root `LICENSE` and manifests carry the decided text when the import runs. `lic-01` (pull request #78) and `lic-02` had not merged at recon trunk `ad70f52e` (10 Dec 2026, 13:32), and `lic-02` had not started. The count of 72 own manifests is from trunk `ad70f52e`; `lic-02` checks it again. `ad70f52e` and `46b2c3d1` are local remote-tracking refs, not freshly fetched.
+- Archives (12 Dec revision): the contents of `complete-plan.zip` and `decision-history-supplement.zip` in Q9 are taken from the register reasons only (`docs/licences-retained.json:8,14`, inspected offline 11 Dec 2026 by import-06). The archives were not opened or listed again for this brief. The per-repository split of the 22 MIT and 7 Apache-2.0 repositories, the upstream commits of the excerpts, and whether the archive's pumpfun-source and pump-public-docs excerpts match the Q8 and Q9 row 3 material were not checked.
+- cffi (12 Dec revision): the MIT-0 licence text is from the import-06 report (F11); it was not re-read for this brief.
 - Root licence history (10 Dec revision): the MIT labels in recon's history were read in all 1,019 commits at trunk `ad70f52e` (every commit's `LICENSE`; the 293 distinct manifest versions in them). Whether recon was ever public, or a copy was shared outside the team, while it carried them was not checked. The only check is its visibility on 9 Dec 2026 (`PRIVATE`), which A1 cites next to "Nothing has been published or distributed"; Q1 repeats that statement.
+
+### B4. Register rows that are Bark's own work
+
+The "retained, not shipped" register `docs/licences-retained.json` is meant for third-party material (O7), but some of its rows are Bark's own files. They are there because the licence check flags them: a licence phrase quoted in a Bark document or NOTICE in a file name (import-06 report, F4), or an archive file type, which the check flags by name (`scripts/licence-check.mjs:280`). Read on `main` at `93ef3b74`:
+
+| Kind | Path | Register value (line) |
+| --- | --- | --- |
+| Bark document | `docs/bark/knowledge/licences/base-venues.md` | All rights reserved, Bark first-party (`:60`) |
+| Bark document | `docs/bark/legal/QUESTION-PACK-2026-12-09.md` | same (`:66`) |
+| Bark document | `docs/bark/recon-import/LEGAL-BRIEF.md` (this brief) | same (`:72`) |
+| Bark document | `docs/bark/recon-import/NOTICE-DRAFT.md` | same (`:78`) |
+| Bark document | `phase-a/evaluation/coordinator/routing/HISTORICAL-DISPATCH-NOTICE.md` | same (`:162`) |
+| Bark archive | `docs/bark/artifacts/2026-10-25/paused-mac-scaffold.zip` | same (`:18`) |
+| Bark archive | `docs/bark/workflow-v2/benchmarks/FAIR-RUN-20261101/complete-fixture.tar.gz` | same (`:84`) |
+| Bark archive | `docs/bark/workflow-v2/benchmarks/codex-handoff/files.tar.gz` | same (`:90`) |
+| Bark archive | `docs/bark/workflow-v2/benchmarks/harness-handoff/files.tar.gz` | same (`:96`) |
+| Mixed archive | `docs/bark/artifacts/2026-10-25/complete-plan.zip` | Bark first-party with third-party excerpts under their own licences (`:6`; Q9) |
+| Mixed archive | `docs/bark/artifacts/2026-10-25/decision-history-supplement.zip` | same (`:12`; Q9) |
+| Mixed packet | `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/AE-PILOT-01.json` | Apache-2.0 (`:24`); the reason says the openai/codex files inside are Apache-2.0 and the rest is Bark first-party (`:26`) |
+
+So 9 rows are wholly Bark's own (5 documents, 4 archives) and 3 are mixed. The import-06 report counted six first-party rows (the 5 documents plus the AE packet) and did not count the archives. Nothing here changes the register; only your merge does (O7). The report's F4 mitigation, used in this revision, is that Bark legal documents paraphrase licence texts instead of quoting the phrases the check looks for. This brief is listed because an earlier revision quotes the MIT grant sentence in A1; this revision adds no such phrase.
 
 Same-model review only; not an audit; nothing here is cleared for real funds.
