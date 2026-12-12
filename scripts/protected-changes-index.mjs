@@ -24,7 +24,7 @@ export function indexRows(files) {
   });
 }
 
-export function formatIndex(rows) {
+export function formatMergedView(rows) {
   return ["| Source | Region | New SHA-256 | Commit | Reason | Frontier review |",
     "| --- | --- | --- | --- | --- | --- |",
     ...rows.map(({ path, line }) => "| " + path + " " + line)].join("\n") + "\n";
@@ -38,7 +38,7 @@ function main() {
     }
     const root = process.cwd();
     const files = args.length ? registerFilesAt(root, args[1], PROTECTED_REGISTER) : readRegister(root, repoPaths(root));
-    process.stdout.write(formatIndex(indexRows(files)));
+    process.stdout.write(formatMergedView(indexRows(files)));
   } catch (error) {
     console.error("protected changes index failed: " + error.message);
     process.exitCode = 1;

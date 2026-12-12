@@ -8,7 +8,7 @@ import test from "node:test";
 import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy, repoPaths,
   parseRegister, fragmentPaths } from "./check-protected.mjs";
 import { writeSelfRow, itemFromBranch, registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
-import { indexRows, formatIndex } from "./protected-changes-index.mjs";
+import { indexRows, formatMergedView } from "./protected-changes-index.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
 const file = "packages/example/src/source.synthetic.ts";
@@ -1274,7 +1274,7 @@ test("register order is stable: the shared file, then fragments in sorted file-n
   assert.deepEqual([...parseRegister(files).keys()],
     ["whole:packages/one/:" + "1".repeat(64), "whole:packages/two/:" + "2".repeat(64), "whole:packages/three/:" + "3".repeat(64)]);
   assert.equal(parseRegister([]).size, 0);
-  assert.equal(formatIndex(indexRows(files)),
+  assert.equal(formatMergedView(indexRows(files)),
     "| Source | Region | New SHA-256 | Commit | Reason | Frontier review |\n| --- | --- | --- | --- | --- | --- |\n" +
     "| " + changesPath + " " + shared + "| " + fragment("a") + " " + rowA + "| " + fragment("b") + " " + rowB);
   assert.throws(() => indexRows([...files, { path: fragment("c"), source: table + rowA }]), /duplicate protected change approval/);
@@ -1290,7 +1290,7 @@ test("register order is stable: the shared file, then fragments in sorted file-n
   const index = spawnSync(process.execPath, [fileURLToPath(new URL("./protected-changes-index.mjs", import.meta.url)), "--revision", "HEAD"],
     { cwd: repo.root, encoding: "utf8" });
   assert.equal(index.status, 0, index.stderr);
-  assert.equal(index.stdout, formatIndex(indexRows(files)));
+  assert.equal(index.stdout, formatMergedView(indexRows(files)));
 });
 
 test("register-self-row writes new rows to the item's fragment, never to the shared file", t => {

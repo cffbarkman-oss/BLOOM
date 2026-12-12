@@ -32,15 +32,17 @@ export function readGitFile(root, revision, path) {
 export const PROTECTED_CHANGES = "docs/audit/protected-changes.md";
 export const PROTECTED_FRAGMENTS = "docs/audit/protected-changes.d/";
 export const PROTECTED_REGISTER = Object.freeze([PROTECTED_CHANGES, PROTECTED_FRAGMENTS]);
+// The directory's own notes, never a fragment.
+export const PROTECTED_FRAGMENTS_README = PROTECTED_FRAGMENTS + "README.md";
 const ITEM = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 export const PROTECTED_TABLE = "| Region | New SHA-256 | Commit | Reason | Frontier review |\n| --- | --- | --- | --- | --- |\n";
 
 // True for a fragment of the register directory `dir` (a path ending in
 // "/"): a direct child named `<item-id>.md`, other than README.md.
 export function isFragment(dir, path) {
-  if (!path.startsWith(dir)) return false;
+  if (!path.startsWith(dir) || path === dir + "README.md") return false;
   const name = path.slice(dir.length);
-  return name !== "README.md" && name.endsWith(".md") && ITEM.test(name.slice(0, -3));
+  return name.endsWith(".md") && ITEM.test(name.slice(0, -3));
 }
 
 // Blobs already read in this process, by object id: an object id names the

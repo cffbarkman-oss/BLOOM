@@ -16,7 +16,7 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 import { readGitFile, registerGit, resolveSelfRow, registerFilesAt, isFragment, PROTECTED_CHANGES,
-  PROTECTED_FRAGMENTS, PROTECTED_REGISTER } from "./register-self-row.mjs";
+  PROTECTED_FRAGMENTS, PROTECTED_FRAGMENTS_README, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { historyBlobs, nulFields } from "./security-scan-io.mjs";
 
 const HASH = /^[a-f0-9]{64}$/;
@@ -236,7 +236,7 @@ export function parseRegister(files) {
 // row cannot sit in a file that the gate does not read.
 export function fragmentPaths(paths) {
   const inside = paths.filter(path => path.startsWith(PROTECTED_FRAGMENTS));
-  const stray = inside.filter(path => path !== PROTECTED_FRAGMENTS + "README.md" && !isFragment(PROTECTED_FRAGMENTS, path));
+  const stray = inside.filter(path => path !== PROTECTED_FRAGMENTS_README && !isFragment(PROTECTED_FRAGMENTS, path));
   if (stray.length) throw new Error("unexpected entry in " + PROTECTED_FRAGMENTS + " (only <item-id>.md fragments and README.md): " + stray.join(", "));
   return inside.filter(path => isFragment(PROTECTED_FRAGMENTS, path)).sort();
 }
