@@ -225,7 +225,7 @@ test("preferred fee at u64 maximum on an independently scaled mathematical curve
   }
 });
 
-test("S89 seed-zero positive controls finish and return a positive net sell", () => {
+test("S89 seed-zero positive controls finish and return a positive net sell", t => {
   for (const [policy, b, target, closingGross, sellNet] of [
     [ExactRationalPolicy, 1735n, 2n, 3n, 1n],
     [ConservativeIntegerPolicy, 3n, 4n, 6n, 4n]
@@ -247,5 +247,95 @@ test("S89 seed-zero positive controls finish and return a positive net sell", ()
     const sell = e.quote(hypotheticalExit(e, closingGross-1n), "sell", "exact-in", sale);
     assert.deepEqual([sell.amountOut, sell.stateAfter.tokensSold, sell.stateAfter.actualQuoteReserve],
       [sellNet, 0n, 0n]);
+    // test-curve-01: a scripted executable history on the same coarse curve, at the synthetic fee
+    // sheet and at 0% (owner F1 B: the default). Only accepted trades with a positive receipt are
+    // realized; refused, dust and quote-only requests leave the realized books as they were.
+    const expected: Record<string, Record<"sheet" | "zero", { books: bigint[]; outcomes: string[] }>> = {
+      "exact-rational": {
+        sheet: { books: [5206n, 6n, 10n, 0n, 4n], outcomes: ["dust: in=1 fee=1 hypothetical=0/0",
+          "refused: invalid request", "refused: oversell", "buy exact-out 1: in=2 out=1 fee=1",
+          "dust: in=1 fee=0 hypothetical=0/1", "quote only", "refused: insufficient backing",
+          "refused: above remaining budget", "buy exact-in 4: in=4 out=4684 fee=1", "refused: output exceeds inventory",
+          "buy exact-in 2: in=2 out=520 fee=1", "refused: oversell", "buy exact-in 2: in=2 out=1 fee=1",
+          "refused: sale closed", "refused: sale closed"] },
+        zero: { books: [5206n, 4n, 5n, 1n, 0n], outcomes: ["buy exact-in 1: in=1 out=3904 fee=0",
+          "refused: invalid request", "dust: in=1 fee=0 hypothetical=3903/1", "buy exact-out 1: in=1 out=1 fee=0",
+          "dust: in=1 fee=0 hypothetical=3904/2", "quote only", "sell exact-out 1: in=1952 out=1 fee=0",
+          "refused: above remaining budget", "refused: above remaining budget", "refused: output exceeds inventory",
+          "buy exact-in 2: in=2 out=2927 fee=0", "refused: oversell", "buy exact-in 1: in=1 out=326 fee=0",
+          "refused: sale closed", "refused: sale closed"] },
+      },
+      "conservative-integer": {
+        sheet: { books: [10n, 9n, 13n, 0n, 4n], outcomes: ["dust: in=1 fee=1 hypothetical=0/0",
+          "refused: invalid request", "refused: oversell", "buy exact-out 1: in=2 out=1 fee=1",
+          "dust: in=1 fee=0 hypothetical=0/1", "quote only", "refused: insufficient backing",
+          "refused: above remaining budget", "buy exact-in 4: in=4 out=6 fee=1", "refused: output exceeds inventory",
+          "buy exact-in 2: in=2 out=1 fee=1", "refused: oversell", "buy exact-in 5: in=5 out=2 fee=1",
+          "refused: sale closed", "refused: sale closed"] },
+        zero: { books: [10n, 10n, 11n, 1n, 0n], outcomes: ["buy exact-in 1: in=1 out=4 fee=0",
+          "refused: invalid request", "dust: in=1 fee=0 hypothetical=3/1", "buy exact-out 1: in=1 out=1 fee=0",
+          "dust: in=1 fee=0 hypothetical=4/2", "quote only", "sell exact-out 1: in=3 out=1 fee=0",
+          "refused: above remaining budget", "buy exact-in 4: in=4 out=6 fee=0", "refused: output exceeds inventory",
+          "buy exact-in 2: in=2 out=1 fee=0", "refused: oversell", "buy exact-in 3: in=3 out=1 fee=0",
+          "refused: sale closed", "refused: sale closed"] },
+      },
+    };
+    const script = [
+      ["buy", "exact-in", 1n, false], ["buy", "exact-in", 0n, false], ["sell", "exact-in", 1n, false],
+      ["buy", "exact-out", 1n, false], ["sell", "exact-in", 1n, false], ["buy", "exact-out", 2n, true],
+      ["sell", "exact-out", 1n, false], ["buy", "exact-in", "over", false], ["buy", "exact-in", 4n, false],
+      ["buy", "exact-out", sale, false], ["buy", "exact-in", 2n, false], ["sell", "exact-in", sale, false], ["buy", "exact-in", "budget", false],
+      ["sell", "exact-in", 1n, false], ["buy", "exact-in", 1n, false],
+    ] as const;
+    for (const feeRates of [params.feeRates, { serviceBps: 0, creatorBps: 0, restrictedSupportBps: 0, poolBps: 0 }]) {
+      const charged = feeRates.serviceBps > 0;
+      const run = () => {
+        const e = createTestEngine({ ...params, feeRates }, policy, "bounded-exact-in");
+        let state = e.opening, paid = 0n, received = 0n, fees = 0n, tokens = 0n;
+        const outcomes: string[] = [];
+        const realized: (readonly ["buy" | "sell", "exact-in" | "exact-out", bigint])[] = [];
+        for (const [side, mode, request, quoteOnly] of script) {
+          const amount = request === "budget" ? e.budget(state) : request === "over" ? e.budget(state) + 1n : request;
+          let q: ReturnType<typeof e.quote>;
+          try { q = e.quote(state, side, mode, amount); }
+          catch (error) { outcomes.push("refused: " + (error as Error).message); continue; }
+          if (q.amountOut === 0n) {
+            assert.equal(q.dust, true);
+            // characterization, not qualification: research-01-curve-dust
+            // The pure quote still prices a moved successor for a zero receipt; the caller must not realize it.
+            outcomes.push(`dust: in=${q.amountIn} fee=${q.fees.total} hypothetical=${q.stateAfter.tokensSold}/${q.stateAfter.actualQuoteReserve}`);
+            continue;
+          }
+          if (quoteOnly) { outcomes.push("quote only"); continue; }
+          realized.push([side, mode, amount]);
+          if (side === "buy") { paid += q.amountIn; tokens += q.amountOut; } else { received += q.amountOut; tokens -= q.amountIn; }
+          fees += q.fees.total;
+          state = q.stateAfter;
+          // Per asset after every accepted trade: quote paid less received is backing plus fees; the
+          // trader's tokens are the sold count.
+          assert.equal(paid - received, state.actualQuoteReserve + fees);
+          assert.equal(tokens, state.tokensSold);
+          if (!charged) assert.equal(fees, 0n);
+          outcomes.push(`${side} ${mode} ${amount}: in=${q.amountIn} out=${q.amountOut} fee=${q.fees.total}`);
+        }
+        return { e, state, books: [state.tokensSold, state.actualQuoteReserve, paid, received, fees], outcomes, realized };
+      };
+      const { e, state, books, outcomes, realized } = run();
+      // The realized trades alone, replayed on a fresh engine, reach the same position and books.
+      const replay = createTestEngine({ ...params, feeRates }, policy, "bounded-exact-in");
+      let again = replay.opening, replayFees = 0n;
+      for (const [side, mode, amount] of realized) {
+        const q = replay.quote(again, side, mode, amount);
+        replayFees += q.fees.total;
+        again = q.stateAfter;
+      }
+      assert.deepEqual([again.tokensSold, again.actualQuoteReserve, replayFees], [books[0], books[1], books[4]]);
+      assert.deepEqual(run().outcomes, outcomes);
+      assert.equal(e.budget(state), 0n);
+      t.diagnostic(`synthetic=true profile=test ${policy.name} fees=${charged ? "sheet" : "zero"} books=${books.join(",")} ` + JSON.stringify(outcomes));
+      // Books are [sold, backing, paid, received, fees]. The integer curve's steps were checked by hand
+      // against the design closed forms (x0=14, y0=2, 80 bps aggregate fee or 0%).
+      assert.deepEqual({ books, outcomes }, expected[policy.name][charged ? "sheet" : "zero"]);
+    }
   }
 });
