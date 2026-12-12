@@ -250,6 +250,8 @@ const INCOMPLETE_EVIDENCE = [
   "debit-not-checked", "credit-not-checked", "history-starts-after-order", "history-start-missing",
   "bank-before-order", "bank-slot-missing", "bank-before-processed-slot",
   "another-signature", "another-payer", "another-destination", "not-labelled-synthetic", "another-profile",
+  "status-not-looked-up", "signature-missing", "commitment-missing", "profile-missing",
+  "payer-missing", "destination-missing", "height-missing",
 ] as const;
 
 /**
@@ -380,6 +382,17 @@ async function releaseHalf(order: ReleaseOrder) {
     "another-destination": complete => ({ ...complete, destination: id("another-destination") }),
     "not-labelled-synthetic": complete => without(complete, "synthetic"),
     "another-profile": complete => ({ ...complete, profile: "devnet" }),
+    // A field left out is never read as acceptable. With the five cases above that leave out the
+    // label, the bank slot, the history start, the debit check or the credit check, each of the twelve
+    // fields of the complete evidence has a case in which it alone is absent.
+    // The signature was never looked up, so nothing says it has no status.
+    "status-not-looked-up": complete => without(complete, "status"),
+    "signature-missing": complete => without(complete, "signature"),
+    "commitment-missing": complete => without(complete, "commitment"),
+    "profile-missing": complete => without(complete, "profile"),
+    "payer-missing": complete => without(complete, "payer"),
+    "destination-missing": complete => without(complete, "destination"),
+    "height-missing": complete => without(complete, "blockHeight"),
   };
   // The complete evidence describes the bank at START_SLOT + 10.
   const PROCESSED_AFTER_BANK: Readonly<Record<string, number>> = { "bank-before-processed-slot": START_SLOT + 50 };
