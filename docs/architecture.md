@@ -113,7 +113,7 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/alerts](../packages/alerts/package.json) | [@bark/compliance](../packages/compliance/package.json), [@bark/i18n](../packages/i18n/package.json) | — | — | — |
 | [@bark/api](../packages/api/package.json) | [@bark/i18n](../packages/i18n/package.json) | — | — | — |
 | [@bark/api-client](../packages/api-client/package.json) | — | — | — | — |
-| [@bark/auth](../packages/auth/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | — |
+| [@bark/auth](../packages/auth/package.json) | [@bark/frontier](../packages/frontier/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/authenticity](../packages/authenticity/package.json) | [@bark/txbuilder](../packages/txbuilder/package.json) | — | — | — |
 | [@bark/bags](../packages/bags/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/chart](../packages/chart/package.json) | [@bark/launch](../packages/launch/package.json) | — | — | — |

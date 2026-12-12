@@ -41,7 +41,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/alerts](packages/alerts) | Alert rules over the event stream: first-touch, value thresholds and throttling. | @bark/compliance, @bark/i18n |
 | [@bark/api](packages/api) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | @bark/i18n |
 | [@bark/api-client](packages/api-client) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | none |
-| [@bark/auth](docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | @bark/frontier |
+| [@bark/auth](docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | @bark/frontier, @bark/solana |
 | [@bark/authenticity](packages/authenticity) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | @bark/txbuilder |
 | [@bark/bags](packages/bags) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | @bark/solana |
 | [@bark/chart](packages/chart) | Candles and event markers: the data contract behind every chart surface. | @bark/launch |
