@@ -340,6 +340,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier-f11-measurement.mjs](../../scripts/frontier-f11-measurement.mjs)
 - [scripts/frontier-fees-kit.synthetic.mjs](../../scripts/frontier-fees-kit.synthetic.mjs)
 - [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs)
+- [scripts/frontier-gates.synthetic.test.mjs](../../scripts/frontier-gates.synthetic.test.mjs)
 - [scripts/frontier-ledger-kit.synthetic.mjs](../../scripts/frontier-ledger-kit.synthetic.mjs)
 - [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs)
 - [scripts/frontier-migration-kit.synthetic.mjs](../../scripts/frontier-migration-kit.synthetic.mjs)
@@ -1398,7 +1399,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs) | `decode` |
 | [scripts/flaky.mjs](../../scripts/flaky.mjs) | `JSON.parse`, `JSON.stringify`, `parseArgs` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `JSON.parse`, `JSON.stringify`, `URL`, `scanSource`, `validateSourceApprovals` |
-| [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `JSON.parse`, `json` |
+| [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `JSON.parse`, `JSON.stringify`, `json` |
 | [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs) | `JSON.stringify` |
 | [scripts/frontier-reconcile-kit.synthetic.mjs](../../scripts/frontier-reconcile-kit.synthetic.mjs) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `parseAssumptions`, `parseHandoff`, `parseHistory` |
