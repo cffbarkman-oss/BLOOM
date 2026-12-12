@@ -824,7 +824,7 @@ try {
     `const lead = () => 1; // ${marker("F10")} synthetic`, "export function after() {}", ""].join("\n"));
   invoke("--write");
   const withTrailing = get(artifact);
-  rmSync(join(frontierFixture, trailing));
+  put(trailing, "// synthetic: true\n");
   const trailingCell = `| [${trailing}](../${trailing}) | `;
   record("frontier registry keys end-of-line markers by the code they end", ["first | [F8: ", "second | [F9: ", "lead | [F10: "]
     .every(text => withTrailing.includes(trailingCell + text)) && !withTrailing.includes(trailingCell + "after"),
