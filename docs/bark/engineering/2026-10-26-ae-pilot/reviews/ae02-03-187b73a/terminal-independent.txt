@@ -1,0 +1,34 @@
+{"name":"ordinary-completion-control","result":{"status":"TURN_COMPLETED","exitCode":0,"error":null},"state":"checks","session":"session-original","turn":"turn-original","freezeAllowed":true,"effects":[],"progress":[{"type":"thread.started","transport":null},{"type":"turn.completed","transport":null}]}
+{"name":"missing-terminal-control","result":{"status":"UNVERIFIED_REQUIRES_RECONCILIATION","exitCode":1,"error":null},"state":"reconciling","session":"session-original","turn":"turn-original","freezeAllowed":false,"effects":[],"progress":[{"type":"thread.started","transport":null},{"type":"stream_unverified","transport":null}]}
+{"name":"completed-then-failed","result":{"status":"TURN_COMPLETED","exitCode":0,"error":{"category":"UNCLASSIFIED_STREAM_ERROR","status":null,"host":null,"port":null}},"state":"checks","session":"session-original","turn":"turn-original","freezeAllowed":true,"effects":[],"progress":[{"type":"thread.started","transport":null},{"type":"turn.completed","transport":null},{"type":"turn.failed","transport":{"category":"UNCLASSIFIED_STREAM_ERROR","status":null,"host":null,"port":null}}]}
+{"name":"completed-then-fatal-connect403","result":{"status":"TURN_COMPLETED","exitCode":0,"error":null},"state":"cancel_requested","session":"session-original","turn":"turn-original","freezeAllowed":false,"effects":["abort"],"progress":[{"type":"thread.started","transport":null},{"type":"turn.completed","transport":null},{"type":"error","transport":{"category":"CONNECT_DENIED","status":403,"host":"chatgpt.com","port":443}},{"type":"cancel_requested","transport":null}]}
+{"name":"completed-with-foreign-session-and-turn","result":{"status":"TURN_COMPLETED","exitCode":0,"error":null},"state":"checks","session":"session-foreign","turn":"turn-foreign","freezeAllowed":true,"effects":[],"progress":[{"type":"thread.started","transport":null},{"type":"turn.completed","transport":null}]}
+{"scope":"OFFLINE_SYNTHETIC_ONLY","failures":["contradictory terminal was reported successful or left freezeable","cancelled/fatal stream was reported successful","foreign completion replaced attempt identity or was accepted"]}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'contradictory terminal was reported successful or left freezeable',
++   'cancelled/fatal stream was reported successful',
++   'foreign completion replaced attempt identity or was accepted'
++ ]
+- []
+
+    at file:///workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/ae02-03-187b73a/ae-terminal-independent.mjs:41:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'contradictory terminal was reported successful or left freezeable',
+    'cancelled/fatal stream was reported successful',
+    'foreign completion replaced attempt identity or was accepted'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

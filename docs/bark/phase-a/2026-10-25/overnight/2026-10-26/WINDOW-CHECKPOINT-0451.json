@@ -1,0 +1,85 @@
+{
+  "observed_utc": "2026-10-26T04:51:03Z",
+  "state": "ACTIVE_ROLLING_FRONTIER_WITH_CORRECTIONS",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "source_head": "a827bc052883c9705cfcb1fef2b65654f0a7a218",
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N14",
+    "N15",
+    "N16",
+    "N17",
+    "N19"
+  ],
+  "review_pending": [
+    {
+      "id": "N21",
+      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd"
+    },
+    {
+      "id": "N22",
+      "candidate": "4c302f6dd76738266478694fdee97b31e034c209"
+    },
+    {
+      "id": "N25",
+      "candidate": "4864eacec85333c9a142a9aa323013412e761ed1"
+    }
+  ],
+  "changes_requested": [
+    {
+      "id": "N18",
+      "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
+      "finding": "Root320CSS reflow:369px document width; original390px acceptance retained, narrow-layout correction pending"
+    },
+    {
+      "id": "N20",
+      "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a",
+      "finding": "Original wrong-actor response corrected; independent P2 valid older same-actor response regresses known critical amendment; persistent version-floor correction pending"
+    }
+  ],
+  "active_implementation_tasks": [
+    "N23"
+  ],
+  "paused_implementation_tasks": [
+    "N24"
+  ],
+  "reserved_follow_ons": [
+    "N26"
+  ],
+  "root_combined_check": {
+    "test_files": 29,
+    "passed": 267,
+    "failed": 1,
+    "log": "ROOT-NODE-ASSEMBLY-0449.txt",
+    "sha256": "a5c22d2bb1aef5ec035256eddbdb96f047b8915cc58cafc6d5a1eb51f8c66216",
+    "finding": "Exactly one lock acquirer; loser diagnostic outside expected oracle; owner investigation pending"
+  },
+  "supplemental_reflow": {
+    "viewport_css": [
+      320,
+      900
+    ],
+    "passed_states": 4,
+    "failed_states": 1,
+    "finding": "N18 horizontal overflow; original owner correcting; no full accessibility certification"
+  },
+  "new_packages_installed": 0,
+  "additional_external_services_purchased": false,
+  "inference_usage_and_cost": null,
+  "effective_model_speed": null,
+  "original_phase_a_unchanged": true,
+  "production_qualification": false,
+  "receipt_does_not_stop_or_extend_window": true
+}

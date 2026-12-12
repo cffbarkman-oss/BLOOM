@@ -1,0 +1,107 @@
+[
+  {
+    "name": "small_validation",
+    "description": "A low-load scenario, not an approved live test or cheaper product scope",
+    "mau": 100,
+    "peak_concurrent_users": 25,
+    "monthly_signatures": 5000,
+    "monthly_billable_x_post_reads": 20000,
+    "monthly_ai_tasks": 10000,
+    "monthly_webrtc_participant_minutes": 10000,
+    "monthly_downstream_GB": 50,
+    "peak_trigger_evaluations_per_second": 100,
+    "peak_social_messages_per_second": 20,
+    "burst_multiplier": 5,
+    "burst_duration_minutes": 15,
+    "illustrative_components_USD": {
+      "x_post_reads": 100.0,
+      "ai_mix_80_18_2": 128.0,
+      "livekit_ship_minutes_plus_bandwidth": 50.0,
+      "livekit_scale_minutes_plus_bandwidth": 500.0,
+      "daily_video_base_before_volume_discounts": 0.0
+    },
+    "excludes": [
+      "quotes for wallets and per-transaction services",
+      "RPC/indexing/backfill",
+      "database/compute/queues",
+      "storage/media encoding/recordings",
+      "support/moderation/oncall",
+      "payment/store fees",
+      "gas/venue/bridge charges",
+      "security/design/localization",
+      "prizes/reserves",
+      "taxes/legal obligations"
+    ],
+    "status": "planning_sensitivity_not_forecast_or_budget"
+  },
+  {
+    "name": "base_planning",
+    "description": "Existing 5000-MAU planning basis, not a public admission ceiling",
+    "mau": 5000,
+    "peak_concurrent_users": 1000,
+    "monthly_signatures": 200000,
+    "monthly_billable_x_post_reads": 200000,
+    "monthly_ai_tasks": 250000,
+    "monthly_webrtc_participant_minutes": 300000,
+    "monthly_downstream_GB": 1000,
+    "peak_trigger_evaluations_per_second": 2000,
+    "peak_social_messages_per_second": 500,
+    "burst_multiplier": 5,
+    "burst_duration_minutes": 15,
+    "illustrative_components_USD": {
+      "x_post_reads": 1000.0,
+      "ai_mix_80_18_2": 3200.0,
+      "livekit_ship_minutes_plus_bandwidth": 215.0,
+      "livekit_scale_minutes_plus_bandwidth": 500.0,
+      "daily_video_base_before_volume_discounts": 1160.0
+    },
+    "excludes": [
+      "quotes for wallets and per-transaction services",
+      "RPC/indexing/backfill",
+      "database/compute/queues",
+      "storage/media encoding/recordings",
+      "support/moderation/oncall",
+      "payment/store fees",
+      "gas/venue/bridge charges",
+      "security/design/localization",
+      "prizes/reserves",
+      "taxes/legal obligations"
+    ],
+    "status": "planning_sensitivity_not_forecast_or_budget"
+  },
+  {
+    "name": "large_spike",
+    "description": "Stress/cost scenario; final capacity commitment requires evidence",
+    "mau": 50000,
+    "peak_concurrent_users": 10000,
+    "monthly_signatures": 3000000,
+    "monthly_billable_x_post_reads": 2000000,
+    "monthly_ai_tasks": 5000000,
+    "monthly_webrtc_participant_minutes": 5000000,
+    "monthly_downstream_GB": 20000,
+    "peak_trigger_evaluations_per_second": 20000,
+    "peak_social_messages_per_second": 5000,
+    "burst_multiplier": 5,
+    "burst_duration_minutes": 15,
+    "illustrative_components_USD": {
+      "x_post_reads": 10000.0,
+      "ai_mix_80_18_2": 64000.0,
+      "livekit_ship_minutes_plus_bandwidth": 4845.0,
+      "livekit_scale_minutes_plus_bandwidth": 3600.0,
+      "daily_video_base_before_volume_discounts": 19960.0
+    },
+    "excludes": [
+      "quotes for wallets and per-transaction services",
+      "RPC/indexing/backfill",
+      "database/compute/queues",
+      "storage/media encoding/recordings",
+      "support/moderation/oncall",
+      "payment/store fees",
+      "gas/venue/bridge charges",
+      "security/design/localization",
+      "prizes/reserves",
+      "taxes/legal obligations"
+    ],
+    "status": "planning_sensitivity_not_forecast_or_budget"
+  }
+]

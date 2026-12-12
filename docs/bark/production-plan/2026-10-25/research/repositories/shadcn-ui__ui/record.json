@@ -1,0 +1,64 @@
+{
+  "repo": "shadcn-ui/ui",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "481d523374745e77d0cf9c53a4115ab5dd7c8481",
+  "truncated": false,
+  "files": 7118,
+  "samples": [
+    {
+      "path": "LICENSE.md",
+      "bytes": 1063,
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "url": "https://github.com/shadcn-ui/ui/blob/481d523374745e77d0cf9c53a4115ab5dd7c8481/LICENSE.md"
+    },
+    {
+      "path": "apps/v4/app/(app)/(create)/components/accent-picker.tsx",
+      "bytes": 4385,
+      "sha256": "dd2a9ba0537fe2e438cf8f9509e501f359580424fbbee83df2c9f438d51a3a22",
+      "url": "https://github.com/shadcn-ui/ui/blob/481d523374745e77d0cf9c53a4115ab5dd7c8481/apps/v4/app/(app)/(create)/components/accent-picker.tsx"
+    },
+    {
+      "path": "apps/v4/app/(app)/(create)/components/action-menu.tsx",
+      "bytes": 2314,
+      "sha256": "230999d0c63ac3807e97c9fd35b3fe7b9ac2840c7737b13d4f80341f4e1e522e",
+      "url": "https://github.com/shadcn-ui/ui/blob/481d523374745e77d0cf9c53a4115ab5dd7c8481/apps/v4/app/(app)/(create)/components/action-menu.tsx"
+    },
+    {
+      "path": "apps/v4/app/(app)/(create)/components/base-color-picker.tsx",
+      "bytes": 3098,
+      "sha256": "8bf52ce8b3a7ed125b85d256a95da0893f3407135ceee71e5ff2b9955b3cdbec",
+      "url": "https://github.com/shadcn-ui/ui/blob/481d523374745e77d0cf9c53a4115ab5dd7c8481/apps/v4/app/(app)/(create)/components/base-color-picker.tsx"
+    },
+    {
+      "path": "apps/v4/app/(app)/(create)/init/route.test.ts",
+      "bytes": 2219,
+      "sha256": "bf2c6ebac5ec39c00f7b4085fb139d8e187de09d591c4906139dfe39438790cd",
+      "url": "https://github.com/shadcn-ui/ui/blob/481d523374745e77d0cf9c53a4115ab5dd7c8481/apps/v4/app/(app)/(create)/init/route.test.ts"
+    },
+    {
+      "path": "apps/v4/app/(app)/(create)/lib/parse-config.test.ts",
+      "bytes": 2462,
+      "sha256": "83b4c44600207298cac0b34a7deedf3701dcd13354818e43b11e60fb879f1ba7",
+      "url": "https://github.com/shadcn-ui/ui/blob/481d523374745e77d0cf9c53a4115ab5dd7c8481/apps/v4/app/(app)/(create)/lib/parse-config.test.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 3643,
+      "sha256": "180f1feb6196941ffd15d36de2a9acf7b330699513edf0fb23dc05ea53c9eb05",
+      "url": "https://github.com/shadcn-ui/ui/blob/481d523374745e77d0cf9c53a4115ab5dd7c8481/package.json"
+    },
+    {
+      "path": "packages/helpers/src/core/chat.ts",
+      "bytes": 23556,
+      "sha256": "57319b96d8a3164151e6564ae29714eb53da58ebb8768fc7514db887bcfe6562",
+      "url": "https://github.com/shadcn-ui/ui/blob/481d523374745e77d0cf9c53a4115ab5dd7c8481/packages/helpers/src/core/chat.ts"
+    },
+    {
+      "path": "packages/helpers/src/core/ids.ts",
+      "bytes": 2073,
+      "sha256": "56e3a4fc456e0267a696a6fa33e33146b692e9d39a37e637c60f12aa258d9ec2",
+      "url": "https://github.com/shadcn-ui/ui/blob/481d523374745e77d0cf9c53a4115ab5dd7c8481/packages/helpers/src/core/ids.ts"
+    }
+  ]
+}

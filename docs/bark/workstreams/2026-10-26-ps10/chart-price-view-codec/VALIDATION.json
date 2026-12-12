@@ -1,0 +1,10 @@
+{
+  "status": "PASS_SOURCE_AND_DOCUMENT_CHECK",
+  "files": 7,
+  "unchangedRuntimeFiles": 11,
+  "predecessorSourcePins": 3,
+  "nodeGroups": 19,
+  "visibleOHLCDelivery": false,
+  "consumerAcceptance": "NOT_RUN",
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED"
+}

@@ -1,0 +1,16 @@
+{
+  "full_name": "laanito/OpenTerminalUI",
+  "default_branch": "main",
+  "archived": false,
+  "pushed_at": "2026-10-23T08:45:42Z",
+  "updated_at": "2026-10-22T18:27:05Z",
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit",
+    "node_id": "MDc6TGljZW5zZTEz"
+  },
+  "open_issues_count": 1,
+  "size": 32091
+}

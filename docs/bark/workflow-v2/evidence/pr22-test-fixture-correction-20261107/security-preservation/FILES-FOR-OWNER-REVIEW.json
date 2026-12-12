@@ -1,0 +1,527 @@
+{
+  "archive_sha256": "146a932874956339d9267a0bd36fe6db3a30f837f8efa6337cfac41ef4f04448",
+  "files": [
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/REPORT.txt",
+      "bytes": 7402,
+      "sha256": "6fac725673710ef1335d6f43503b4f89a05156bb9d19894b06afb5ff0bfb9c1e",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/SOURCE-PINS.json",
+      "bytes": 2887,
+      "sha256": "0a5ac4ca9749a8d624f0c4fba02469ce6ded79bb12f04c0100ed14da684065f1",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/DUMMY-READY.json",
+      "bytes": 129,
+      "sha256": "30a35c1940ba432929670fcac922a17e84036b549e62880ecbe645dd1717a217",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/MANIFEST.json",
+      "bytes": 8104,
+      "sha256": "466bb0fa716299fb8f0acc9d883149636b14f20daaa2a9dd00fd2836920df100",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/PREEXECUTION-PIN-AND-SIGNAL-READBACK.json",
+      "bytes": 2081,
+      "sha256": "952e31008ddd83acf245134320bcc6f389df4821294e8d26d13c396482f075ce",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/PREPARATION-RECEIPT.json",
+      "bytes": 1629,
+      "sha256": "f417b7380547531342626015875f165a58faefce0058e4dc75c2926be80a2483",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/QUALIFICATION-LIMITS.txt",
+      "bytes": 6722,
+      "sha256": "f85b4939aef4e29d70db196dd1341e086a39b378216a734b0597d5078729c0b6",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/R2-CHANGES.txt",
+      "bytes": 3253,
+      "sha256": "131d9eabcb41814262c1cb824bdceaa53022a708f02f968cc042b4eeb00f5c4f",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/R3-CHANGES.txt",
+      "bytes": 3531,
+      "sha256": "e0936ca5c7eb2cbb146fc3153c5946c4947fba1238b6e4be7a415bd85eaeb6f9",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/RESULT.json",
+      "bytes": 1611,
+      "sha256": "b8dfe1484ff62db5d74b365600f519be32269fb1a95db5f3178c7572064dd1ed",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/STARTED.json",
+      "bytes": 219,
+      "sha256": "6cdb47ec2fd2cac222fc8e2921e306869c34415f7875d73af456ebc11a0106b9",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/codex-home/config.toml",
+      "bytes": 3206,
+      "sha256": "8c3fc1b863291cde4e752404f2fc0744e901dc64dc33f2178674184e299e368f",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/holder.py",
+      "bytes": 916,
+      "sha256": "24dfbf000d42c79b1d65be3621602b2a903f99508dcd8c1c76e7d0ed6a0e7a9c",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review/MOCK-TEST-RECEIPT.json",
+      "bytes": 3721,
+      "sha256": "18437889486e5241f83e947c3b632c219280cf69b7dd1a67321fd1f2bcaaea43",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review/SOURCE-SECURITY-REVIEW.json",
+      "bytes": 6757,
+      "sha256": "432cfc3af4d22fa7097b2b541db5c43506376755212f23124843de38e6161098",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review/SPAWN-WINDOW-REPRO-R1-HARNESS-FAILURE.json",
+      "bytes": 443,
+      "sha256": "994cc8a877a693debd8e61a4b07ce2c9d9cf701f531a654caffb104538411242",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review/SPAWN-WINDOW-REPRO-RECEIPT.json",
+      "bytes": 799,
+      "sha256": "9ff8a34f0cbd1106b5b5e56f284178221fe801415b4ebb8f9f3dcce434eb9cd6",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review/SPAWN-WINDOW-REVIEW-ADDENDUM.json",
+      "bytes": 1630,
+      "sha256": "403a6fa2f821787a75c291d02d77d94611bd5bc18d5e4464ca0eb27e6c403419",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review/reproduce_spawn_window-r1.py",
+      "bytes": 3764,
+      "sha256": "782d13461f04f950588c23a02afc386e2a89496bbaaa1da1436a1424f84a2231",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review/reproduce_spawn_window.py",
+      "bytes": 3775,
+      "sha256": "569208e53d5d08960b81c238473ceb5dd61acb453b055cdb9d87325d8026ab1c",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review/run_mock_review.py",
+      "bytes": 4890,
+      "sha256": "25b06cd2d4ce2c243117b87d3ae4374474c13ecb24556391e195273d84754f98",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review-r2/MOCK-TEST-RECEIPT.json",
+      "bytes": 4952,
+      "sha256": "a299eacfeee6248a44960103afd058fbf74a8a89061b59ddeb1094c34c89fe97",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review-r2/SOURCE-SECURITY-REVIEW.json",
+      "bytes": 7072,
+      "sha256": "3891a225fbdbcc7c8aec00b8528fbdf67addc8b6fc9855a1421887085b56b409",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review-r2/run_mock_review.py",
+      "bytes": 3718,
+      "sha256": "52e5678ce945ddcec853ccbbe3884a1b0d4d981f4d57b10527e45e4b7966bd64",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review-r3/ACTUAL-RESULT-REVIEW.json",
+      "bytes": 3647,
+      "sha256": "b598bf5f1ff5da9bc9a7d8b9a21d548e709b13d8091f74953247331b2c7eea18",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review-r3/MOCK-TEST-RECEIPT.json",
+      "bytes": 6903,
+      "sha256": "6edc1e03535713f0347576f4fce5d6e164baf2518ee209e3009c756564c2075b",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review-r3/REPORT-PREPARATION-CORRECTION.json",
+      "bytes": 345,
+      "sha256": "3ddee388044ffb0afca5ff243636b234a3b3271300f16f64e00f08073a52c42d",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review-r3/SOURCE-SECURITY-REVIEW.json",
+      "bytes": 9868,
+      "sha256": "2d84f7136ac2109c511a57f922bcef3eb6afae1b57663fc78557811a3a6a14c9",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/independent-review-r3/run_mock_review.py",
+      "bytes": 6898,
+      "sha256": "52fbc0af0e5b07139027b68c36b5693a5895a7dbc1abf250f0f2c62b5f9c5f31",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/mach_query.py",
+      "bytes": 11314,
+      "sha256": "26e6a3e71eeacecad1153b9da036340ba323584382f124016ad6361758ca45e5",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/ADDITIONAL-REVIEW-ARTIFACTS.json",
+      "bytes": 1104,
+      "sha256": "b3c98ca747fc4df1c62dd81769e1fbcce583e2600f9bf40ec27744821c8d568b",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/HASH-INVENTORY.json",
+      "bytes": 2250,
+      "sha256": "8a5bf7d596a9b259be12ebf1914edf4c69f1795f041e1a70d148803bdb3da76f",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/MANIFEST.json",
+      "bytes": 5135,
+      "sha256": "3b37aff7a0b6bf51e80251fd050a699d1fa11f5a820cfced7357c163e0735a5f",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/PREPARATION-RECEIPT.json",
+      "bytes": 907,
+      "sha256": "4b7d597e67958a9a8d1ce4c0d2e1b78dfbfa67c41b946ebc4447999e5874bdd3",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/QUALIFICATION-LIMITS.txt",
+      "bytes": 4380,
+      "sha256": "d562041fc668f728309c1c76b74af7e54f79ee327caf7995cdbed0508134860f",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/codex-home/config.toml",
+      "bytes": 3206,
+      "sha256": "8c3fc1b863291cde4e752404f2fc0744e901dc64dc33f2178674184e299e368f",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/holder.py",
+      "bytes": 916,
+      "sha256": "24dfbf000d42c79b1d65be3621602b2a903f99508dcd8c1c76e7d0ed6a0e7a9c",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/independent-review/MOCK-TEST-RECEIPT.json",
+      "bytes": 3721,
+      "sha256": "18437889486e5241f83e947c3b632c219280cf69b7dd1a67321fd1f2bcaaea43",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/independent-review/SOURCE-SECURITY-REVIEW.json",
+      "bytes": 6757,
+      "sha256": "432cfc3af4d22fa7097b2b541db5c43506376755212f23124843de38e6161098",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/independent-review/SPAWN-WINDOW-REPRO-R1-HARNESS-FAILURE.json",
+      "bytes": 443,
+      "sha256": "994cc8a877a693debd8e61a4b07ce2c9d9cf701f531a654caffb104538411242",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/independent-review/SPAWN-WINDOW-REPRO-RECEIPT.json",
+      "bytes": 799,
+      "sha256": "9ff8a34f0cbd1106b5b5e56f284178221fe801415b4ebb8f9f3dcce434eb9cd6",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/independent-review/SPAWN-WINDOW-REVIEW-ADDENDUM.json",
+      "bytes": 1630,
+      "sha256": "403a6fa2f821787a75c291d02d77d94611bd5bc18d5e4464ca0eb27e6c403419",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/independent-review/reproduce_spawn_window-r1.py",
+      "bytes": 3764,
+      "sha256": "782d13461f04f950588c23a02afc386e2a89496bbaaa1da1436a1424f84a2231",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/independent-review/reproduce_spawn_window.py",
+      "bytes": 3775,
+      "sha256": "569208e53d5d08960b81c238473ceb5dd61acb453b055cdb9d87325d8026ab1c",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/independent-review/run_mock_review.py",
+      "bytes": 4890,
+      "sha256": "25b06cd2d4ce2c243117b87d3ae4374474c13ecb24556391e195273d84754f98",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/mach_query.py",
+      "bytes": 10199,
+      "sha256": "4425ea55c219d30cacb5bf2690aaacc0983ddbdff6e0514c56ce0d333f26c650",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/run_candidate.py",
+      "bytes": 8679,
+      "sha256": "1b2431687637e3a16961f3767e831ecabf202ed1c55ae413d9c9a2255713771e",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/test_candidate.py",
+      "bytes": 7281,
+      "sha256": "9f38fa704b304df3a2ec10ab3d207fa01f13f1b2a792d6af21776900dd42ff06",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/HASH-INVENTORY.json",
+      "bytes": 3773,
+      "sha256": "0f5ba0ac7935ce4193d16c12ba40c7b240788f869fdd85c15abf4decf1938d31",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/MANIFEST.json",
+      "bytes": 6729,
+      "sha256": "ca7b8ebaa003f64009649d85c372ab3f21afac38f16b8f456679d472e7f56796",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/PREPARATION-RECEIPT.json",
+      "bytes": 1090,
+      "sha256": "43319e6c7469aa05daa8f9a9c179568a4fd993b4f211a3f8eb6588c7a8a4318b",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/QUALIFICATION-LIMITS.txt",
+      "bytes": 5816,
+      "sha256": "516cbc8b1a90e91cb465c7edf19acabcbb4a53977231f8d469aa1bbaacd9da95",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/R2-CHANGES.txt",
+      "bytes": 3253,
+      "sha256": "131d9eabcb41814262c1cb824bdceaa53022a708f02f968cc042b4eeb00f5c4f",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/codex-home/config.toml",
+      "bytes": 3206,
+      "sha256": "8c3fc1b863291cde4e752404f2fc0744e901dc64dc33f2178674184e299e368f",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/holder.py",
+      "bytes": 916,
+      "sha256": "24dfbf000d42c79b1d65be3621602b2a903f99508dcd8c1c76e7d0ed6a0e7a9c",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review/MOCK-TEST-RECEIPT.json",
+      "bytes": 3721,
+      "sha256": "18437889486e5241f83e947c3b632c219280cf69b7dd1a67321fd1f2bcaaea43",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review/SOURCE-SECURITY-REVIEW.json",
+      "bytes": 6757,
+      "sha256": "432cfc3af4d22fa7097b2b541db5c43506376755212f23124843de38e6161098",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review/SPAWN-WINDOW-REPRO-R1-HARNESS-FAILURE.json",
+      "bytes": 443,
+      "sha256": "994cc8a877a693debd8e61a4b07ce2c9d9cf701f531a654caffb104538411242",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review/SPAWN-WINDOW-REPRO-RECEIPT.json",
+      "bytes": 799,
+      "sha256": "9ff8a34f0cbd1106b5b5e56f284178221fe801415b4ebb8f9f3dcce434eb9cd6",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review/SPAWN-WINDOW-REVIEW-ADDENDUM.json",
+      "bytes": 1630,
+      "sha256": "403a6fa2f821787a75c291d02d77d94611bd5bc18d5e4464ca0eb27e6c403419",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review/reproduce_spawn_window-r1.py",
+      "bytes": 3764,
+      "sha256": "782d13461f04f950588c23a02afc386e2a89496bbaaa1da1436a1424f84a2231",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review/reproduce_spawn_window.py",
+      "bytes": 3775,
+      "sha256": "569208e53d5d08960b81c238473ceb5dd61acb453b055cdb9d87325d8026ab1c",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review/run_mock_review.py",
+      "bytes": 4890,
+      "sha256": "25b06cd2d4ce2c243117b87d3ae4374474c13ecb24556391e195273d84754f98",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review-r2/MOCK-TEST-RECEIPT.json",
+      "bytes": 4952,
+      "sha256": "a299eacfeee6248a44960103afd058fbf74a8a89061b59ddeb1094c34c89fe97",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review-r2/SOURCE-SECURITY-REVIEW.json",
+      "bytes": 7072,
+      "sha256": "3891a225fbdbcc7c8aec00b8528fbdf67addc8b6fc9855a1421887085b56b409",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/independent-review-r2/run_mock_review.py",
+      "bytes": 3718,
+      "sha256": "52e5678ce945ddcec853ccbbe3884a1b0d4d981f4d57b10527e45e4b7966bd64",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/mach_query.py",
+      "bytes": 11314,
+      "sha256": "26e6a3e71eeacecad1153b9da036340ba323584382f124016ad6361758ca45e5",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/run_candidate.py",
+      "bytes": 12801,
+      "sha256": "86060cbf44b4a2f7a7aaa47392ff77db36943bd857dc325ba1c349f4d60c6120",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/test_candidate.py",
+      "bytes": 15075,
+      "sha256": "a9cc830e16ebc3a7aff5a3c1c8657b77d3d1438812f39d9dd57a58ff403cbfe9",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/MANIFEST.json",
+      "bytes": 6250,
+      "sha256": "58df9b3eae633588e43200ee2be020fdbd7a0a231717e8e3e1974230b7beed4f",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/PREPARATION-RECEIPT.json",
+      "bytes": 1047,
+      "sha256": "e5ade2dd714021d2e17c71076e9a744dfd6ea758b5a122f8eb005920c6293051",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/QUALIFICATION-LIMITS.txt",
+      "bytes": 5732,
+      "sha256": "c5b527f665802dc18f649668126922c8986d1eec7987e93e45402df581a10f14",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/R2-CHANGES.txt",
+      "bytes": 3092,
+      "sha256": "aaeb6d9422fa192575e724cdc76d1571046469e54bdb9bef003222a8bce63c7f",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/REASON-AND-INVENTORY.json",
+      "bytes": 1610,
+      "sha256": "b6cf1ce55dfbcddcf202b6962df591296709b7b694b3d9013142ebe22fd1b0af",
+      "mode": "0o644"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/codex-home/config.toml",
+      "bytes": 3206,
+      "sha256": "8c3fc1b863291cde4e752404f2fc0744e901dc64dc33f2178674184e299e368f",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/holder.py",
+      "bytes": 916,
+      "sha256": "24dfbf000d42c79b1d65be3621602b2a903f99508dcd8c1c76e7d0ed6a0e7a9c",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/mach_query.py",
+      "bytes": 11314,
+      "sha256": "26e6a3e71eeacecad1153b9da036340ba323584382f124016ad6361758ca45e5",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/run_candidate.py",
+      "bytes": 12466,
+      "sha256": "9802237a7de0a4c1843830e6346c1da3ba991905f737f6f2f39f4ea45ecfbf93",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/test_candidate.py",
+      "bytes": 14276,
+      "sha256": "bb69f4a02af3b9d3383ea92136f162cfb52a92a0ad6b0a7c4ad1b3f84a4bd255",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/run_candidate.py",
+      "bytes": 16601,
+      "sha256": "319684d7bf58c3546bbe5224eb836ccef86a405586d54d4e1b501700b35c8229",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/test_candidate.py",
+      "bytes": 26493,
+      "sha256": "2460cdf11d1ab86afc7b9797e3f2a7b5622ab43dc3f0e6a531cd84e346af3dab",
+      "mode": "0o600"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/official-model-mapping/PUBLIC-DOCUMENTARY-MAPPING.json",
+      "bytes": 3170,
+      "sha256": "bf0d4851ffb399d9e8981d507157b074e2bed037511f5d6420eaca06b7a52fc6",
+      "mode": "0o644"
+    }
+  ],
+  "file_count": 82,
+  "gzip_bytes": 103291,
+  "scope": "Only source/reviews/puremockreproductions/dummy-owned-process result/public-documentary mapping in this task-created security subtree. No Appcredentialstore, wallet data, rawmodel streams or environment-value dumps are selected.",
+  "content_scan": "No literal PAT/key/private-key patterns found; source variables and publicly known dummy sentinels are not real credentials. This is bounded inspection, not universal secret-detection assurance.",
+  "copied_source_configs": [
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/codex-home/config.toml",
+      "sha256": "8c3fc1b863291cde4e752404f2fc0744e901dc64dc33f2178674184e299e368f",
+      "literal_provider_token_fields_present": false
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r1/codex-home/config.toml",
+      "sha256": "8c3fc1b863291cde4e752404f2fc0744e901dc64dc33f2178674184e299e368f",
+      "literal_provider_token_fields_present": false
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2/codex-home/config.toml",
+      "sha256": "8c3fc1b863291cde4e752404f2fc0744e901dc64dc33f2178674184e299e368f",
+      "literal_provider_token_fields_present": false
+    },
+    {
+      "path": "work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/rejected-r2-mask-draft/codex-home/config.toml",
+      "sha256": "8c3fc1b863291cde4e752404f2fc0744e901dc64dc33f2178674184e299e368f",
+      "literal_provider_token_fields_present": false
+    }
+  ],
+  "actual_runtime_result": "UNQUALIFIED_OUTSIDE_POSITIVE_CONTROL_BEFORE_FAILED;zeroinsideinvocations;holdercleaned",
+  "owner_requested_upload": "Two remaining fixed base64 parts to private cffbarkman-oss/BLOOM Issue14, no source/permission/model/run/activation effect. First part is already saved.",
+  "approval_status": "PENDING_SPECIFIC_ARCHIVE_PAYLOAD_APPROVAL",
+  "V2_active": false
+}

@@ -1,0 +1,93 @@
+Browser tab: 13, Title: "Installed GitHub App - Bark CONTROL cffbarkman-oss", URL: "https://github.com/settings/installations/176882537".
+1 AXWebArea Installed GitHub App - Bark CONTROL cffbarkman-oss, URL: github.com/settings/installations/176882537
+	2 container
+		3 link Description: Skip to content, Value: github.com/settings/installations/176882537#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					9 link Description: Settings, Value: github.com/settings
+			10 button Open quick search dialog, type / to search
+			11 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			12 pop up button Open user navigation menu
+				13 image User avatar
+	14 container
+		15 button Dismiss this message
+		16 text Okay, Bark CONTROL cffbarkman-oss was installed on the @cffbarkman-oss account.
+	17 container
+		18 container cffbarkman-oss (cffbarkman-oss) settings
+			19 image @cffbarkman-oss
+			20 heading cffbarkman-oss (cffbarkman-oss) settings, Value: 1, ID: settings-header
+				21 link Description: cffbarkman-oss (cffbarkman-oss), Value: github.com/cffbarkman-oss
+				22 text settings
+			23 text Your personal account
+			24 button Menu, ID: dialog-show-settings-navigation-dialog
+		25 container settings-frame
+			26 image Bark CONTROL cffbarkman-oss
+			27 heading Bark CONTROL cffbarkman-oss, Value: 2
+				28 text Bark CONTROL cffbarkman-oss
+			29 container
+				30 text  Installed 
+				31 container Oct 30, 2026, 13:23 GMT+1
+					32 text now
+				33 text  Developed by 
+				34 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+				35 link Description: App settings, Value: github.com/settings/apps/bark-control-cffbarkman-oss
+				36 link Description: https://github.com/cffbarkman-oss/BLOOM, Value: github.com/cffbarkman-oss/BLOOM
+			37 text Dedicated Bark CONTROL integration identity. Core-only reviewed draft publication and task evidence. No autonomous approval, release or deployment.
+			38 heading Permissions, Value: 2
+				39 text Permissions
+			40 content list
+				41 container
+					42 text Read  access to actions, checks, and metadata
+				43 container
+					44 text Read  and  write  access to code, issues, and pull requests
+			45 heading Repository access, Value: 2
+				46 text Repository access
+			47 container edit_integration_installation_176882537
+				48 Repository access
+					49 text Repository access
+					50 radio button (settable, integer) Description: All repositories, Value: 0, ID: install_target_all
+					51 text This applies to all current and future repositories owned by the resource owner. Also includes public repositories (read-only).
+					52 radio button (settable, integer) Description: Only select repositories, Value: 1, ID: install_target_selected
+					53 text Select at least one repository. Also includes public repositories (read-only).
+				54 container
+					55 pop up button (collapsed) Select repositories, Secondary Actions: Expand
+						56 text Select repositories
+					57 text Selected 1 repository.
+					58 button Remove BLOOM
+					59 container Description: cffbarkman-oss/BLOOM, ID: selected-repository-1400582760-link
+						60 text cffbarkman-oss
+						61 text /
+						62 text BLOOM
+				63 button (disabled) Save
+			64 button (disabled) Cancel
+			65 heading Danger zone, Value: 2
+				66 text Danger zone
+			67 button Suspend
+			68 text Suspend your installation
+			69 text This will block the app access to your resources.
+			70 button Uninstall
+			71 text Uninstall "Bark CONTROL cffbarkman-oss"
+			72 text This will remove the app and revoke access to all resources.
+	73 container
+		74 heading Footer, Value: 2
+			75 text Footer
+		76 link Description: GitHub Homepage, Value: github.com/
+		77 text © 2026 GitHub, Inc.
+		78 container Footer
+			79 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				80 text Footer navigation
+			81 content list Footer navigation
+				82 link Description: Terms, Value: docs.github.com/site-policy/github-terms/github-terms-of-service
+				83 link Description: Privacy, Value: docs.github.com/site-policy/privacy-policies/github-privacy-statement
+				84 link Description: Security, Value: github.com/security
+				85 link Description: Status, Value: githubstatus.com/
+				86 link Description: Community, Value: github.community/
+				87 link Description: Docs, Value: docs.github.com/
+				88 link Description: Contact, Value: support.github.com/?tags=dotcom-footer
+				89 button Manage cookies
+				90 button Do not share my personal information
+
+The focused UI element is 15 button Dismiss this message

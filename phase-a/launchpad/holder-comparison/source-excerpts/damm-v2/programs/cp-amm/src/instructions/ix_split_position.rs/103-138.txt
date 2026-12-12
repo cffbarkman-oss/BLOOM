@@ -1,0 +1,36 @@
+    /// The first position
+    #[account(
+        mut,
+        has_one = pool,
+        constraint = first_position.key() != second_position.key() @ PoolError::SamePosition,
+    )]
+    pub first_position: AccountLoader<'info, Position>,
+
+    /// The token account for position nft
+    #[account(
+        constraint = first_position_nft_account.mint == first_position.load()?.nft_mint,
+        constraint = first_position_nft_account.amount == 1,
+        token::authority = first_owner
+    )]
+    pub first_position_nft_account: Box<InterfaceAccount<'info, TokenAccount>>,
+
+    /// The second position
+    #[account(
+        mut,
+        has_one = pool,
+    )]
+    pub second_position: AccountLoader<'info, Position>,
+
+    /// The token account for position nft
+    #[account(
+        constraint = second_position_nft_account.mint == second_position.load()?.nft_mint,
+        constraint = second_position_nft_account.amount == 1,
+        token::authority = second_owner
+    )]
+    pub second_position_nft_account: Box<InterfaceAccount<'info, TokenAccount>>,
+
+    /// Owner of first position
+    pub first_owner: Signer<'info>,
+
+    /// Owner of second position
+    pub second_owner: Signer<'info>,

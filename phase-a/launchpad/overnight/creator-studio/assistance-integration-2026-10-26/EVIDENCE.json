@@ -1,0 +1,113 @@
+{
+  "task": "N41",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": {
+    "nodeTests": 35,
+    "focusedBrowserGroups": 8,
+    "newScreenshots": 3,
+    "browserRegressions": {
+      "studio": 13,
+      "draft": 15,
+      "import": 11
+    }
+  },
+  "commands": [
+    "node --test phase-a/launchpad/overnight/creator-studio/*.test.mjs phase-a/launchpad/overnight/creator-studio/{draft-admission,assistance-integration}-2026-10-26/*.test.mjs",
+    "node phase-a/launchpad/overnight/creator-studio/assistance-integration-2026-10-26/browser-check.mjs"
+  ],
+  "regressionMethod": "Original runtime imports/checks unchanged; only the output directory constant relocated. Executed hashes in REGRESSION-RUNNERS.json.",
+  "files": [
+    {
+      "path": "BROWSER-RESULTS.json",
+      "sha256": "dd6dbab3d8a7e752961b5668ddf96ed449cd8cfe5a243ab5958db3ec227839d9"
+    },
+    {
+      "path": "INTEGRATION.json",
+      "sha256": "8129bd3e8df7553339b56ba7c2a24d69a654641b7008129cae95e9b26e8c3dcb"
+    },
+    {
+      "path": "README.md",
+      "sha256": "eabe15997b8c7bcad698bd5a708cc85665a1f684160d38b9236fecade01dbc74"
+    },
+    {
+      "path": "REGRESSION-RUNNERS.json",
+      "sha256": "32f7f371d943e630e36743ab1e3045d8fd7b06fd42df0ea3c4a1a965f67df28a"
+    },
+    {
+      "path": "SOURCE-RECORD.json",
+      "sha256": "cf3cc3e12cb993fb8cb23c0bc091f9643ae6960b1e8a529943d99b40efbef433"
+    },
+    {
+      "path": "UNIT-RESULTS.txt",
+      "sha256": "b39e8291e17de922064bf392f6860f5025ac3520e1d3c119a2bc4e5278012b61"
+    },
+    {
+      "path": "browser-check.mjs",
+      "sha256": "762d94fe2a880ca54a213f4fcfebe321e7ed41e2f40339f446e7e6c048b0d6c5"
+    },
+    {
+      "path": "contract.test.mjs",
+      "sha256": "271b9ef298c04a4ef1f6f7aa86408239b21afbacee4491bbb28ca1446a76d669"
+    },
+    {
+      "path": "previews/desktop.png",
+      "sha256": "c706fca934d3bb1817b2f48d5bc70aafcbc0123c3b9e80ba86138142e5d3991c"
+    },
+    {
+      "path": "previews/mobile.png",
+      "sha256": "ca8051df9959ad5f8d72f09e5d980bfe6054898a1a70ed572356e10a9bf42166"
+    },
+    {
+      "path": "previews/narrow.png",
+      "sha256": "b8e6a0ac9e86505ced9396aea9fbac71d2eab48f7c43c26c6d930f0f04f7139c"
+    },
+    {
+      "path": "regression-draft/draft-evidence/BROWSER-RESULTS.json",
+      "sha256": "5912e33c075acb220eb889e6c2d03ffce09d080feba50b5c70599577f721d26c"
+    },
+    {
+      "path": "regression-draft/draft-evidence/desktop-unsaved-versus-saved.png",
+      "sha256": "5618b6f2450886a706bb0d528729bb63dd0c1f6683de14a30859b54ca8ddf9d3"
+    },
+    {
+      "path": "regression-draft/draft-evidence/mobile-loaded-draft.png",
+      "sha256": "753b03034a21ef8382c61ea188c2ea54c1e0b8ae79a6ca440cee13d9768a284e"
+    },
+    {
+      "path": "regression-draft/draft-evidence/mobile-unsaved-draft.png",
+      "sha256": "60d24e7424e700b92ded3bb0e11526f73636b85bde8712c9349af850ab2a9a13"
+    },
+    {
+      "path": "regression-import/import-evidence/BROWSER-RESULTS.json",
+      "sha256": "2431986d71e5f9c05df698bf3cdbd9b177b68394af0fed12c99280a8a91041cc"
+    },
+    {
+      "path": "regression-import/import-evidence/desktop-inspected-import.png",
+      "sha256": "04f6c85b3512870f585cbeb1fb7b61798e1b3d71f760b41f3be656f0f5a5f8b7"
+    },
+    {
+      "path": "regression-import/import-evidence/mobile-import-review.png",
+      "sha256": "8312530a4b3a4cde41460bcd6c0f94ecc60229e6719229625579ba9ec6678abd"
+    },
+    {
+      "path": "regression-import/import-evidence/narrow-import-review.png",
+      "sha256": "29b637232af50ddca133682f476ce2bdcabca8d1b0b535b769ad8f1bffb0db93"
+    },
+    {
+      "path": "regression-studio/BROWSER-RESULTS.json",
+      "sha256": "00456361884888c8c585365ec877a493174c090fe1c20c8c6cacfcac273a7c45"
+    },
+    {
+      "path": "regression-studio/previews/desktop.png",
+      "sha256": "b3d61a04ae177af6875412fa3ee36cf011d27e3228ec0f2e123c1b276c9f8847"
+    },
+    {
+      "path": "regression-studio/previews/mobile.png",
+      "sha256": "32c2fd98ca56ca8a5bdd89cd85b160e90ab1f82f9d895c4d977f71b2cad63814"
+    },
+    {
+      "path": "source.test.mjs",
+      "sha256": "50252f1e0eb309bb0797929f711c935a6a588be17c6f1538e053eea908f67573"
+    }
+  ]
+}

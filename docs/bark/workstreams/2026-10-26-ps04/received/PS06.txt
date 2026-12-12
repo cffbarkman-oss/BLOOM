@@ -1,0 +1,27 @@
+BARK PS06 — OWNER APPROVED PRODUCT POLICIES, REVIEWER PREFERENCE AND THREE-MONTH RUNWAY TARGET
+
+The human selected:
+1. "Approve recommended product policies" in response to the product-policy package below.
+2. "Neodyme first; Sec3 alternative" — shortlist preference only, no appointment/contact/payment.
+3. "Three-month target; compare six" — planning target only, not funding or spending.
+
+Approved design policies:
+- Carry fractional entitlements without forfeiture; account/display rounding separately and preserve exact accrued rights.
+- Pay the asset owed. Optional conversion is off unless separately consented; show asset/amount/cost/slippage/expiry and preserve original obligation on failure.
+- Show confirmed progress but finalize settlement only against finalized, reconciled authentic evidence. This does not require finalized commitment for every RPC or transaction-construction operation.
+- Reconcile uncertain requests before retry or replacement; uncertainty is not failure or permission for another financial effect.
+- Preserve accrued beneficiary rights through recipient changes, migration, upgrades and recovery; prospective changes do not erase accrued obligations.
+- No new pilot deductible. Pay verified uncontested portions subject to funded controls; do not invent an unlimited guarantee, compensation cap or fixed payment deadline.
+- Separate payment preparation and approval; preserve uninvolved appeals and named primary/backup role requirements. Exact signing/quorum and recovery arrangements still require evidence.
+- Target WCAG 2.2 AA for applicable web journeys, with actual keyboard/screen-reader/reflow/touch verification; stronger existing approved requirements prevail. Native/physical-device and16-language/pilot qualification remain separate, not inferred.
+
+Neodyme is preferred for independent Solana/security review; Sec3 alternative. No named lead, independence/availability/commercial terms or engagement has been established. Qualified verdict remains blocked until actual appointment. No hiring/outreach/source disclosure or new spend authorized.
+
+Funding: THREE months of normal operating runway is the target; SIX months is the comparison. This supersedes the six-month recommendation in the draft proposal. B1 dedicated liquid Bark-owned compensation reserve and replenishment remains selected. Keep D/O/W/R/J/C/Q/A disjoint; source/amount/access/replenishment thresholds unknown until evidenced, not zero. Do not turn reserve size into a customer compensation cap or use protected/user/owed/restricted funds.
+
+Apply these decisions to current design/funding/acceptance documentation at the next natural checkpoint, checking the frozen architecture package against them with focused changes/review only. They do not authorize financial implementation, live provider/model calls, signing/funds, deployment or release. Preserve existing approved first-release scope, provisional fees/economics, compensation/dispute pilots and exact principal/beneficiary rights.
+
+PS04/PS05 accounting and ownership remain:4 product aggregate hours including review,8 architecture aggregate hours,12 combined; &lt;=2h/&lt;=2cached candidates within architecture; no reset/transfer/resource expansion; outer stop2026-10-26T23:43:19Z. Legal work remains with owner's hired team. Product continues independently of reviewer dependency.
+Reuse-first and structured search for the next useful approved requirement after task completion/blockage remain mandatory within remaining authority; no duplicate engines, arbitrary synthetic features or repeated accepted tests. Do not wait for routine PROMPTS pings.
+
+Preserve this exact source, hash and disposition as PS06. Report received/durable/admitted separately from implemented/reviewed/qualified. Mac source files are provenance only, not assumed accessible.

@@ -1,0 +1,3931 @@
+{
+  "status": "OBSERVED_ALL_THREE_FIXED_SCENARIOS",
+  "base": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+  "contractSha256": "a3ef059b84260b852027223a27af592bbdbc834684039a276df1e61253eeef84",
+  "startedUtc": "2026-10-26T08:10:13.539Z",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.18.55",
+    "logicalCpuCount": 5,
+    "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+    "totalMemoryBytes": 18882674688,
+    "graphicsAcceleration": "Not inspected; headless Chromium, no physical display/device claim"
+  },
+  "scenarios": [
+    {
+      "id": "ordinary",
+      "description": "Ordinary120-bar fixture; no drawings; existing SMA/ROC on, other optional studies off",
+      "rows": 0,
+      "canonicalBytes": 214,
+      "legacyBytes": 159,
+      "barCount": 120,
+      "nextRowRejected": null,
+      "results": [
+        {
+          "id": "zoom-in",
+          "start": 523.2000000029802,
+          "end": 553,
+          "durationMs": 29.799999997019768,
+          "settledMs": 0.20000000298023224,
+          "postSettleMs": 29.599999994039536,
+          "baselineReadMs": 2.899999998509884,
+          "endpointReadMs": 4.600000001490116,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "bufferBefore": "4046c648",
+          "bufferAfter": "9781609c",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 575.7000000029802,
+          "end": 602,
+          "durationMs": 26.299999997019768,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 26.19999999552965,
+          "baselineReadMs": 2.399999998509884,
+          "endpointReadMs": 4.899999998509884,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "bufferBefore": "9781609c",
+          "bufferAfter": "4046c648",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 615.1000000014901,
+          "end": 668.7000000029802,
+          "durationMs": 53.600000001490116,
+          "settledMs": 34.100000001490116,
+          "postSettleMs": 19.5,
+          "baselineReadMs": 2.600000001490116,
+          "endpointReadMs": 2.5,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 1,
+          "rangeBefore": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "bufferBefore": "4046c648",
+          "bufferAfter": "9781609c",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 698.7000000029802,
+          "end": 719.1000000014901,
+          "durationMs": 20.399999998509884,
+          "settledMs": 0.20000000298023224,
+          "postSettleMs": 20.19999999552965,
+          "baselineReadMs": 5.299999997019768,
+          "endpointReadMs": 5.5,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "bufferBefore": "9781609c",
+          "bufferAfter": "4046c648",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 746.7000000029802,
+          "end": 768,
+          "durationMs": 21.299999997019768,
+          "settledMs": 0,
+          "postSettleMs": 21.299999997019768,
+          "baselineReadMs": 2,
+          "endpointReadMs": 3.899999998509884,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "bufferBefore": "4046c648",
+          "bufferAfter": "9781609c",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 795.1000000014901,
+          "end": 818.2000000029802,
+          "durationMs": 23.100000001490116,
+          "settledMs": 0,
+          "postSettleMs": 23.100000001490116,
+          "baselineReadMs": 1.7999999970197678,
+          "endpointReadMs": 4.100000001490116,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "bufferBefore": "9781609c",
+          "bufferAfter": "4046c648",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 831.4000000059605,
+          "end": 884.8000000044703,
+          "durationMs": 53.399999998509884,
+          "settledMs": 34.5,
+          "postSettleMs": 18.899999998509884,
+          "baselineReadMs": 2,
+          "endpointReadMs": 2,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 1,
+          "rangeBefore": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "bufferBefore": "4046c648",
+          "bufferAfter": "9781609c",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 910.2000000029802,
+          "end": 934.9000000059605,
+          "durationMs": 24.700000002980232,
+          "settledMs": 0,
+          "postSettleMs": 24.700000002980232,
+          "baselineReadMs": 1.8999999985098839,
+          "endpointReadMs": 4.100000001490116,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "bufferBefore": "9781609c",
+          "bufferAfter": "4046c648",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 958.4000000059605,
+          "end": 985.2000000029802,
+          "durationMs": 26.799999997019768,
+          "settledMs": 0,
+          "postSettleMs": 26.799999997019768,
+          "baselineReadMs": 2.600000001490116,
+          "endpointReadMs": 4,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "bufferBefore": "4046c648",
+          "bufferAfter": "9781609c",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 996.1000000014901,
+          "end": 1051.4000000059605,
+          "durationMs": 55.30000000447035,
+          "settledMs": 36.20000000298023,
+          "postSettleMs": 19.100000001490116,
+          "baselineReadMs": 1.6000000014901161,
+          "endpointReadMs": 2.1999999955296516,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 1,
+          "rangeBefore": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "bufferBefore": "9781609c",
+          "bufferAfter": "4046c648",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1059.3000000044703,
+          "end": 1085.8000000044703,
+          "durationMs": 26.5,
+          "settledMs": 0,
+          "postSettleMs": 26.5,
+          "baselineReadMs": 2.100000001490116,
+          "endpointReadMs": 4.5,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "bufferBefore": "4046c648",
+          "bufferAfter": "9781609c",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1107.2000000029802,
+          "end": 1134.4000000059605,
+          "durationMs": 27.200000002980232,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 27.100000001490116,
+          "baselineReadMs": 2.1999999955296516,
+          "endpointReadMs": 3.5000000074505806,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "bufferBefore": "9781609c",
+          "bufferAfter": "4046c648",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1157.2000000029802,
+          "end": 1184.5,
+          "durationMs": 27.299999997019768,
+          "settledMs": 0,
+          "postSettleMs": 27.299999997019768,
+          "baselineReadMs": 2.600000001490116,
+          "endpointReadMs": 4.4000000059604645,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "bufferBefore": "4046c648",
+          "bufferAfter": "9781609c",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1196.2000000029802,
+          "end": 1253,
+          "durationMs": 56.79999999701977,
+          "settledMs": 36.20000000298023,
+          "postSettleMs": 20.599999994039536,
+          "baselineReadMs": 1.6999999955296516,
+          "endpointReadMs": 2.399999998509884,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 1,
+          "rangeBefore": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "bufferBefore": "9781609c",
+          "bufferAfter": "4046c648",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1275.1000000014901,
+          "end": 1301.3000000044703,
+          "durationMs": 26.200000002980232,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 26.100000001490116,
+          "baselineReadMs": 2,
+          "endpointReadMs": 3.899999998509884,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "bufferBefore": "4046c648",
+          "bufferAfter": "9781609c",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1314.4000000059605,
+          "end": 1368.1000000014901,
+          "durationMs": 53.69999999552965,
+          "settledMs": 34.599999994039536,
+          "postSettleMs": 19.100000001490116,
+          "baselineReadMs": 2.2000000029802322,
+          "endpointReadMs": 2.100000001490116,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 1,
+          "rangeBefore": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "bufferBefore": "9781609c",
+          "bufferAfter": "4046c648",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1396.3000000044703,
+          "end": 1418.4000000059605,
+          "durationMs": 22.100000001490116,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 22,
+          "baselineReadMs": 2,
+          "endpointReadMs": 4,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "bufferBefore": "4046c648",
+          "bufferAfter": "9781609c",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1446.4000000059605,
+          "end": 1469,
+          "durationMs": 22.599999994039536,
+          "settledMs": 0,
+          "postSettleMs": 22.599999994039536,
+          "baselineReadMs": 1.7999999970197678,
+          "endpointReadMs": 6.5,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "bufferBefore": "9781609c",
+          "bufferAfter": "4046c648",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1490.3000000044703,
+          "end": 1518.5,
+          "durationMs": 28.19999999552965,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 28.099999994039536,
+          "baselineReadMs": 2,
+          "endpointReadMs": 4.5,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "bufferBefore": "4046c648",
+          "bufferAfter": "9781609c",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1531.6000000014901,
+          "end": 1584.7000000029802,
+          "durationMs": 53.100000001490116,
+          "settledMs": 34,
+          "postSettleMs": 19.100000001490116,
+          "baselineReadMs": 2.100000001490116,
+          "endpointReadMs": 2,
+          "readbackBytesPerCapture": 4012608,
+          "captures": 1,
+          "rangeBefore": {
+            "from": 17.850000000000023,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 1.4210854715202004e-14,
+            "to": 119
+          },
+          "bufferBefore": "9781609c",
+          "bufferAfter": "4046c648",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        }
+      ],
+      "warmup": {
+        "zoomIn": 1,
+        "fit": 1,
+        "excluded": true
+      },
+      "controlsPerKind": 10,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/154.0.8037.57",
+        "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "jsVersion": "15.4.80.11"
+      },
+      "load": {
+        "nodeNavigateToFirstReadyObservationMs": 329.89883499999996,
+        "pollingAndCDPIncluded": true,
+        "timeOrigin": 1793002213879.2,
+        "browserObservedReadyAt": 327.6000000014901,
+        "domContentLoadedEventEnd": 197.5,
+        "loadEventEnd": 263.80000000447035,
+        "responseEnd": 18.100000001490116,
+        "longTaskSupported": true
+      },
+      "admittedSha256": "9d77e5c878ef053b64a69bd3a9b642295b15cd191221a6c8bc05371f46380f21",
+      "controlPhaseStart": 507.6000000014901,
+      "controlPhaseEnd": 1599.2000000029802,
+      "controlSummary": {
+        "zoom-in": {
+          "count": 10,
+          "median": 27.049999997019768,
+          "p95": 53.600000001490116,
+          "max": 53.600000001490116
+        },
+        "fit": {
+          "count": 10,
+          "median": 26.75,
+          "p95": 56.79999999701977,
+          "max": 56.79999999701977
+        }
+      },
+      "panRangeBefore": {
+        "from": 1.4210854715202004e-14,
+        "to": 119
+      },
+      "frames": {
+        "timestamps": [
+          1614.8,
+          1631.5,
+          1648,
+          1664.7,
+          1681.4,
+          1698,
+          1714.7,
+          1731.4,
+          1748.1,
+          1764.7,
+          1781.4,
+          1798,
+          1814.7,
+          1831.4,
+          1848.1,
+          1864.7,
+          1881.4,
+          1898,
+          1914.7,
+          1931.4,
+          1948,
+          1964.7,
+          1981.4,
+          1998.1,
+          2014.7,
+          2031.4,
+          2048.1,
+          2064.7,
+          2081.3,
+          2098,
+          2114.7,
+          2131.4,
+          2148,
+          2164.7,
+          2181.4,
+          2198.1,
+          2214.7,
+          2231.3,
+          2248.1,
+          2264.7,
+          2281.4,
+          2298.1,
+          2314.7,
+          2331.4,
+          2348,
+          2364.7,
+          2381.3,
+          2398.1,
+          2414.7,
+          2431.4,
+          2448,
+          2464.7,
+          2481.4,
+          2498.1,
+          2514.7,
+          2531.4,
+          2548,
+          2564.7,
+          2581.4,
+          2598.1,
+          2614.7,
+          2631.3,
+          2648.1,
+          2664.7,
+          2681.3,
+          2698.1,
+          2714.7,
+          2731.4,
+          2748,
+          2764.7,
+          2781.3,
+          2798,
+          2814.7,
+          2831.3,
+          2848.1,
+          2864.7,
+          2881.4,
+          2898,
+          2914.7,
+          2931.3,
+          2948,
+          2964.7,
+          2981.4,
+          2998,
+          3014.7,
+          3031.3,
+          3048,
+          3064.7,
+          3081.3,
+          3098,
+          3114.7,
+          3131.3,
+          3148,
+          3164.7,
+          3181.3,
+          3198,
+          3214.7,
+          3231.3,
+          3248,
+          3264.7,
+          3281.4,
+          3298,
+          3314.7,
+          3331.3,
+          3348,
+          3364.7,
+          3381.3,
+          3398,
+          3414.6,
+          3431.3,
+          3448,
+          3464.7,
+          3481.3,
+          3498,
+          3514.7,
+          3531.3,
+          3548,
+          3564.6,
+          3581.3,
+          3598,
+          3614.7,
+          3631.3,
+          3648,
+          3664.7,
+          3681.3,
+          3698,
+          3714.6,
+          3731.4,
+          3748,
+          3764.6,
+          3781.4,
+          3798,
+          3814.6,
+          3831.3,
+          3848,
+          3864.7,
+          3881.3,
+          3898,
+          3914.7,
+          3931.3,
+          3948,
+          3964.6,
+          3981.4,
+          3997.9,
+          4014.6,
+          4031.3,
+          4048,
+          4064.6,
+          4081.3,
+          4098,
+          4114.6,
+          4131.3,
+          4148,
+          4164.6,
+          4181.3,
+          4198,
+          4214.6,
+          4231.3,
+          4247.9,
+          4264.6,
+          4281.3,
+          4298,
+          4314.6,
+          4331.3,
+          4347.9,
+          4364.6,
+          4381.3,
+          4398,
+          4414.6,
+          4431.3,
+          4447.9,
+          4464.7,
+          4481.3,
+          4497.9,
+          4514.6,
+          4531.3,
+          4548,
+          4564.6,
+          4581.3,
+          4597.9,
+          4614.6
+        ],
+        "gestureEvents": [
+          {
+            "type": "mousedown",
+            "timestamp": 1608.3000000044703,
+            "x": 653,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1615.3000000044703,
+            "x": 647,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1665.3000000044703,
+            "x": 641,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1715.2000000029802,
+            "x": 635,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1765.2000000029802,
+            "x": 629,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1815.2000000029802,
+            "x": 623,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1865.5,
+            "x": 617,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1915.3000000044703,
+            "x": 611,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1965.2000000029802,
+            "x": 605,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2015.4000000059605,
+            "x": 599,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2065.9000000059605,
+            "x": 593,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2115.3000000044703,
+            "x": 587,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2165.3000000044703,
+            "x": 581,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mouseup",
+            "timestamp": 2207.7000000029802,
+            "x": 581,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2231.9000000059605,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2332.2000000029802,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2432,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2531.8000000044703,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2631.8000000044703,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2731.8000000044703,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "mousedown",
+            "timestamp": 2804.9000000059605,
+            "x": 653,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2815.2000000029802,
+            "x": 659,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2865.3000000044703,
+            "x": 665,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2915.3000000044703,
+            "x": 671,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2965.2000000029802,
+            "x": 677,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3015.3000000044703,
+            "x": 683,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3065.2000000029802,
+            "x": 689,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3115.3000000044703,
+            "x": 695,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3165.10000000149,
+            "x": 701,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3215.2000000029802,
+            "x": 707,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3265.3000000044703,
+            "x": 713,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3315.2000000029802,
+            "x": 719,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3365.10000000149,
+            "x": 725,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mouseup",
+            "timestamp": 3407.3000000044703,
+            "x": 725,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "wheel",
+            "timestamp": 3431.7000000029802,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 3531.7000000029802,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 3631.7000000029802,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 3731.9000000059605,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 3831.7000000029802,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 3931.7000000029802,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          }
+        ],
+        "requestedAt": 1604.7000000029802,
+        "finishedAt": 4615,
+        "deltasMs": [
+          16.700000000000045,
+          16.5,
+          16.700000000000045,
+          16.700000000000045,
+          16.59999999999991,
+          16.700000000000045,
+          16.700000000000045,
+          16.699999999999818,
+          16.600000000000136,
+          16.700000000000045,
+          16.59999999999991,
+          16.700000000000045,
+          16.700000000000045,
+          16.699999999999818,
+          16.600000000000136,
+          16.700000000000045,
+          16.59999999999991,
+          16.700000000000045,
+          16.700000000000045,
+          16.59999999999991,
+          16.700000000000045,
+          16.700000000000045,
+          16.699999999999818,
+          16.600000000000136,
+          16.700000000000045,
+          16.699999999999818,
+          16.59999999999991,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.600000000000364,
+          16.799999999999727,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.600000000000364,
+          16.799999999999727,
+          16.59999999999991,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.600000000000364,
+          16.799999999999727,
+          16.59999999999991,
+          16.600000000000364,
+          16.799999999999727,
+          16.59999999999991,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.799999999999727,
+          16.59999999999991,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.59999999999991,
+          16.800000000000182,
+          16.59999999999991,
+          16.59999999999991,
+          16.800000000000182,
+          16.59999999999991,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.59999999999991,
+          16.800000000000182,
+          16.5,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.599999999999454,
+          16.700000000000728,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.599999999999454,
+          16.700000000000728,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.599999999999454,
+          16.800000000000182,
+          16.600000000000364,
+          16.599999999999454,
+          16.700000000000728,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.599999999999454,
+          16.700000000000728
+        ],
+        "definition": "rAF callback timestamp deltas during fixed3000ms window including native gestures and remaining settling/idle; not presented rendering FPS",
+        "summary": {
+          "count": 180,
+          "median": 16.699999999999818,
+          "p95": 16.700000000000728,
+          "max": 16.800000000000182
+        },
+        "callbackCount": 181,
+        "intervalCount": 180
+      },
+      "panRangeAfter": {
+        "from": 0.6476861997550571,
+        "to": 120.80616502428353
+      },
+      "longTasks": [
+        {
+          "startTime": 140.30000000447035,
+          "duration": 59,
+          "name": "self"
+        },
+        {
+          "startTime": 199.60000000149012,
+          "duration": 63,
+          "name": "self"
+        }
+      ],
+      "exactDataUnchanged": true,
+      "externalRequests": [],
+      "browserErrors": [],
+      "consoleErrors": [],
+      "observedURLs": [
+        "http://127.0.0.1:39913/",
+        "http://127.0.0.1:39913/style.css",
+        "http://127.0.0.1:39913/vendor.js",
+        "http://127.0.0.1:39913/app.js",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=",
+        "http://127.0.0.1:39913/library-ui.js",
+        "http://127.0.0.1:39913/common-studies.mjs",
+        "http://127.0.0.1:39913/presentation.mjs",
+        "http://127.0.0.1:39913/data.mjs",
+        "http://127.0.0.1:39913/library.mjs",
+        "http://127.0.0.1:39913/favicon.ico"
+      ],
+      "urlClassification": [
+        {
+          "url": "http://127.0.0.1:39913/",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:39913/style.css",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:39913/vendor.js",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:39913/app.js",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=",
+          "classification": "embedded-data-image",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:39913/library-ui.js",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:39913/common-studies.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:39913/presentation.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:39913/data.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:39913/library.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:39913/favicon.ico",
+          "classification": "same-origin-http",
+          "allowed": true
+        }
+      ],
+      "profileElapsedMs": 5045.9730469999995
+    },
+    {
+      "id": "representative",
+      "description": "12 visible horizontal/trend/text drawings spread over fixture, all existing studies on",
+      "rows": 12,
+      "canonicalBytes": 2131,
+      "legacyBytes": 1900,
+      "barCount": 120,
+      "nextRowRejected": null,
+      "results": [
+        {
+          "id": "zoom-in",
+          "start": 641.9000000059605,
+          "end": 667.9000000059605,
+          "durationMs": 26,
+          "settledMs": 0.19999999552965164,
+          "postSettleMs": 25.80000000447035,
+          "baselineReadMs": 3.1999999955296516,
+          "endpointReadMs": 5.0999999940395355,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 694.1000000014901,
+          "end": 718.1000000014901,
+          "durationMs": 24,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 23.899999998509884,
+          "baselineReadMs": 2.600000001490116,
+          "endpointReadMs": 4.700000002980232,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 755.1000000014901,
+          "end": 792.1000000014901,
+          "durationMs": 37,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 36.899999998509884,
+          "baselineReadMs": 3,
+          "endpointReadMs": 4.700000002980232,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 819.9000000059605,
+          "end": 851.2000000029802,
+          "durationMs": 31.299999997019768,
+          "settledMs": 0,
+          "postSettleMs": 31.299999997019768,
+          "baselineReadMs": 1.8000000044703484,
+          "endpointReadMs": 4.199999995529652,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 879.1000000014901,
+          "end": 902.5,
+          "durationMs": 23.399999998509884,
+          "settledMs": 0,
+          "postSettleMs": 23.399999998509884,
+          "baselineReadMs": 2.5,
+          "endpointReadMs": 6.399999998509884,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 938.9000000059605,
+          "end": 989.5,
+          "durationMs": 50.599999994039536,
+          "settledMs": 0,
+          "postSettleMs": 50.599999994039536,
+          "baselineReadMs": 3.5,
+          "endpointReadMs": 4.399999991059303,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1021.3000000044703,
+          "end": 1055.1000000014901,
+          "durationMs": 33.79999999701977,
+          "settledMs": 0,
+          "postSettleMs": 33.79999999701977,
+          "baselineReadMs": 2.399999998509884,
+          "endpointReadMs": 6.600000001490116,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1086.2000000029802,
+          "end": 1118.3000000044703,
+          "durationMs": 32.100000001490116,
+          "settledMs": 0.20000000298023224,
+          "postSettleMs": 31.899999998509884,
+          "baselineReadMs": 2.4000000059604645,
+          "endpointReadMs": 4.299999997019768,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1144.9000000059605,
+          "end": 1167.6000000014901,
+          "durationMs": 22.69999999552965,
+          "settledMs": 0,
+          "postSettleMs": 22.69999999552965,
+          "baselineReadMs": 1.8999999985098839,
+          "endpointReadMs": 3.8000000044703484,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1190.9000000059605,
+          "end": 1219.6000000014901,
+          "durationMs": 28.69999999552965,
+          "settledMs": 0.09999999403953552,
+          "postSettleMs": 28.600000001490116,
+          "baselineReadMs": 1.8999999985098839,
+          "endpointReadMs": 4.699999995529652,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1247,
+          "end": 1267.6000000014901,
+          "durationMs": 20.600000001490116,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 20.5,
+          "baselineReadMs": 1.9000000059604645,
+          "endpointReadMs": 4.199999995529652,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1303.1000000014901,
+          "end": 1334.2000000029802,
+          "durationMs": 31.100000001490116,
+          "settledMs": 0,
+          "postSettleMs": 31.100000001490116,
+          "baselineReadMs": 1.8999999985098839,
+          "endpointReadMs": 4.199999995529652,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1363.5,
+          "end": 1384.7000000029802,
+          "durationMs": 21.200000002980232,
+          "settledMs": 0,
+          "postSettleMs": 21.200000002980232,
+          "baselineReadMs": 1.8999999985098839,
+          "endpointReadMs": 3.899999998509884,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1421.5,
+          "end": 1451,
+          "durationMs": 29.5,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 29.399999998509884,
+          "baselineReadMs": 2.399999998509884,
+          "endpointReadMs": 4.899999998509884,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1476.9000000059605,
+          "end": 1501,
+          "durationMs": 24.099999994039536,
+          "settledMs": 0.19999999552965164,
+          "postSettleMs": 23.899999998509884,
+          "baselineReadMs": 2,
+          "endpointReadMs": 4.199999995529652,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1532.5,
+          "end": 1552.4000000059605,
+          "durationMs": 19.900000005960464,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 19.80000000447035,
+          "baselineReadMs": 3.100000001490116,
+          "endpointReadMs": 4.399999998509884,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1589.8000000044703,
+          "end": 1617.3000000044703,
+          "durationMs": 27.5,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 27.399999998509884,
+          "baselineReadMs": 1.8999999985098839,
+          "endpointReadMs": 3.7999999970197678,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1642.5,
+          "end": 1667.2000000029802,
+          "durationMs": 24.700000002980232,
+          "settledMs": 0,
+          "postSettleMs": 24.700000002980232,
+          "baselineReadMs": 1.8999999985098839,
+          "endpointReadMs": 3.7999999970197678,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1695.5,
+          "end": 1718.6000000014901,
+          "durationMs": 23.100000001490116,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 23,
+          "baselineReadMs": 1.7999999970197678,
+          "endpointReadMs": 4.399999998509884,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1752.2000000029802,
+          "end": 1784,
+          "durationMs": 31.799999997019768,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 31.69999999552965,
+          "baselineReadMs": 1.7999999970197678,
+          "endpointReadMs": 3.7000000029802322,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        }
+      ],
+      "warmup": {
+        "zoomIn": 1,
+        "fit": 1,
+        "excluded": true
+      },
+      "controlsPerKind": 10,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/154.0.8037.57",
+        "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "jsVersion": "15.4.80.11"
+      },
+      "load": {
+        "nodeNavigateToFirstReadyObservationMs": 353.88850099999945,
+        "pollingAndCDPIncluded": true,
+        "timeOrigin": 1793002218946.7,
+        "browserObservedReadyAt": 350.90000000596046,
+        "domContentLoadedEventEnd": 205.40000000596046,
+        "loadEventEnd": 273.80000000447035,
+        "responseEnd": 21.100000001490116,
+        "longTaskSupported": true
+      },
+      "admittedSha256": "cff84be5922478733fe7538cfe8f01704eca67b86337e0377d5e0b5c05941b05",
+      "controlPhaseStart": 626.7000000029802,
+      "controlPhaseEnd": 1791.7000000029802,
+      "controlSummary": {
+        "zoom-in": {
+          "count": 10,
+          "median": 23.74999999627471,
+          "p95": 37,
+          "max": 37
+        },
+        "fit": {
+          "count": 10,
+          "median": 30.300000000745058,
+          "p95": 50.599999994039536,
+          "max": 50.599999994039536
+        }
+      },
+      "panRangeBefore": {
+        "from": 0,
+        "to": 119
+      },
+      "frames": {
+        "timestamps": [
+          1813.6,
+          1830.3,
+          1847,
+          1863.7,
+          1880.3,
+          1897,
+          1913.6,
+          1930.3,
+          1947,
+          1963.6,
+          1980.3,
+          1996.9,
+          2013.7,
+          2030.3,
+          2046.9,
+          2063.7,
+          2080.3,
+          2097,
+          2113.6,
+          2130.3,
+          2147,
+          2163.6,
+          2180.3,
+          2197,
+          2213.7,
+          2230.3,
+          2246.9,
+          2263.6,
+          2280.3,
+          2297,
+          2313.6,
+          2330.3,
+          2346.9,
+          2363.6,
+          2380.3,
+          2397,
+          2413.6,
+          2430.2,
+          2447,
+          2463.6,
+          2480.3,
+          2497,
+          2513.6,
+          2530.3,
+          2547,
+          2563.6,
+          2580.3,
+          2596.9,
+          2613.6,
+          2630.3,
+          2647,
+          2663.7,
+          2680.3,
+          2696.9,
+          2713.6,
+          2730.3,
+          2746.9,
+          2763.6,
+          2780.3,
+          2796.9,
+          2813.6,
+          2830.3,
+          2846.9,
+          2863.6,
+          2880.3,
+          2897,
+          2913.6,
+          2930.2,
+          2946.9,
+          2963.6,
+          2980.2,
+          2996.9,
+          3013.6,
+          3030.3,
+          3047,
+          3063.5,
+          3080.3,
+          3097,
+          3113.5,
+          3130.2,
+          3146.9,
+          3163.6,
+          3180.2,
+          3196.9,
+          3213.6,
+          3230.3,
+          3246.9,
+          3263.6,
+          3280.2,
+          3296.9,
+          3313.6,
+          3330.3,
+          3346.9,
+          3363.5,
+          3380.3,
+          3396.9,
+          3413.6,
+          3430.2,
+          3446.9,
+          3463.6,
+          3480.2,
+          3496.9,
+          3513.6,
+          3530.3,
+          3547,
+          3563.6,
+          3580.3,
+          3596.9,
+          3613.6,
+          3630.3,
+          3646.9,
+          3663.6,
+          3680.2,
+          3696.9,
+          3713.6,
+          3730.3,
+          3746.9,
+          3763.6,
+          3780.2,
+          3796.9,
+          3813.5,
+          3830.3,
+          3846.9,
+          3863.6,
+          3880.2,
+          3896.9,
+          3913.5,
+          3930.2,
+          3946.9,
+          3963.5,
+          3980.2,
+          3996.9,
+          4013.6,
+          4030.3,
+          4046.9,
+          4063.6,
+          4080.2,
+          4096.8,
+          4113.6,
+          4130.3,
+          4146.9,
+          4163.6,
+          4180.2,
+          4196.9,
+          4213.5,
+          4230.2,
+          4246.9,
+          4263.6,
+          4280.2,
+          4296.9,
+          4313.5,
+          4330.2,
+          4346.9,
+          4363.6,
+          4380.2,
+          4396.8,
+          4413.6,
+          4430.2,
+          4446.9,
+          4463.6,
+          4480.2,
+          4496.9,
+          4513.5,
+          4530.2,
+          4546.9,
+          4563.6,
+          4580.2,
+          4596.9,
+          4613.6,
+          4630.2,
+          4646.9,
+          4663.5,
+          4680.2,
+          4696.9,
+          4713.5,
+          4730.2,
+          4746.9,
+          4763.5,
+          4780.2,
+          4796.8,
+          4813.5
+        ],
+        "gestureEvents": [
+          {
+            "type": "mousedown",
+            "timestamp": 1817.6000000014901,
+            "x": 653,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1831,
+            "x": 647,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1880.8000000044703,
+            "x": 641,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1930.9000000059605,
+            "x": 635,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 1981.9000000059605,
+            "x": 629,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2047.7000000029802,
+            "x": 623,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2114.3000000044703,
+            "x": 617,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2181.10000000149,
+            "x": 611,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2230.8000000044703,
+            "x": 605,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2281,
+            "x": 599,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2330.9000000059605,
+            "x": 593,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2381,
+            "x": 587,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 2430.9000000059605,
+            "x": 581,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mouseup",
+            "timestamp": 2475.7000000029802,
+            "x": 581,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2497.5,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2597.60000000149,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2697.7000000029802,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2797.4000000059605,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2897.5,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 2997.8000000044703,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "mousedown",
+            "timestamp": 3071.8000000044703,
+            "x": 653,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3080.7000000029802,
+            "x": 659,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3130.8000000044703,
+            "x": 665,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3180.9000000059605,
+            "x": 671,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3230.8000000044703,
+            "x": 677,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3280.8000000044703,
+            "x": 683,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3330.9000000059605,
+            "x": 689,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3380.9000000059605,
+            "x": 695,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3430.8000000044703,
+            "x": 701,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3480.8000000044703,
+            "x": 707,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3531,
+            "x": 713,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3580.8000000044703,
+            "x": 719,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3630.9000000059605,
+            "x": 725,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mouseup",
+            "timestamp": 3673.60000000149,
+            "x": 725,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "wheel",
+            "timestamp": 3697.5,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 3797.60000000149,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 3897.4000000059605,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 3997.4000000059605,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 4097.80000000447,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 4197.4000000059605,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          }
+        ],
+        "requestedAt": 1813.3000000044703,
+        "finishedAt": 4813.9000000059605,
+        "deltasMs": [
+          16.700000000000045,
+          16.700000000000045,
+          16.700000000000045,
+          16.59999999999991,
+          16.700000000000045,
+          16.59999999999991,
+          16.700000000000045,
+          16.700000000000045,
+          16.59999999999991,
+          16.700000000000045,
+          16.600000000000136,
+          16.799999999999955,
+          16.59999999999991,
+          16.600000000000136,
+          16.799999999999727,
+          16.600000000000364,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.59999999999991,
+          16.800000000000182,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.5,
+          16.800000000000182,
+          16.699999999999818,
+          16.5,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.59999999999991,
+          16.800000000000182,
+          16.59999999999991,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.59999999999991,
+          16.800000000000182,
+          16.59999999999991,
+          16.699999999999818,
+          16.59999999999991,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.700000000000273,
+          16.699999999999818,
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.59999999999991,
+          16.600000000000364,
+          16.800000000000182,
+          16.699999999999818,
+          16.599999999999454,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.600000000000364,
+          16.800000000000182,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818
+        ],
+        "definition": "rAF callback timestamp deltas during fixed3000ms window including native gestures and remaining settling/idle; not presented rendering FPS",
+        "summary": {
+          "count": 180,
+          "median": 16.699999999999818,
+          "p95": 16.700000000000728,
+          "max": 16.800000000000182
+        },
+        "callbackCount": 181,
+        "intervalCount": 180
+      },
+      "panRangeAfter": {
+        "from": 0.6549281329339891,
+        "to": 120.8134069574624
+      },
+      "longTasks": [
+        {
+          "startTime": 147.30000000447035,
+          "duration": 60,
+          "name": "self"
+        },
+        {
+          "startTime": 207.5,
+          "duration": 65,
+          "name": "self"
+        }
+      ],
+      "exactDataUnchanged": true,
+      "externalRequests": [],
+      "browserErrors": [],
+      "consoleErrors": [],
+      "observedURLs": [
+        "http://127.0.0.1:46165/",
+        "http://127.0.0.1:46165/style.css",
+        "http://127.0.0.1:46165/vendor.js",
+        "http://127.0.0.1:46165/app.js",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=",
+        "http://127.0.0.1:46165/library-ui.js",
+        "http://127.0.0.1:46165/common-studies.mjs",
+        "http://127.0.0.1:46165/presentation.mjs",
+        "http://127.0.0.1:46165/data.mjs",
+        "http://127.0.0.1:46165/library.mjs",
+        "http://127.0.0.1:46165/favicon.ico"
+      ],
+      "urlClassification": [
+        {
+          "url": "http://127.0.0.1:46165/",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:46165/style.css",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:46165/vendor.js",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:46165/app.js",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=",
+          "classification": "embedded-data-image",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:46165/library-ui.js",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:46165/common-studies.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:46165/presentation.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:46165/data.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:46165/library.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:46165/favicon.ico",
+          "classification": "same-origin-http",
+          "allowed": true
+        }
+      ],
+      "profileElapsedMs": 5236.077921
+    },
+    {
+      "id": "byte-boundary",
+      "description": "Maximum admitted count for fixed visible one-anchor text row shape, then text filled to existing legacy byte envelope; overlapping midpoint anchors. Not a universal worst-case workload.",
+      "rows": 515,
+      "canonicalBytes": 73312,
+      "legacyBytes": 65536,
+      "barCount": 120,
+      "nextRowRejected": true,
+      "results": [
+        {
+          "id": "zoom-in",
+          "start": 985.4000000059605,
+          "end": 1046.4000000059605,
+          "durationMs": 61,
+          "settledMs": 0.09999999403953552,
+          "postSettleMs": 60.900000005960464,
+          "baselineReadMs": 2.6999999955296516,
+          "endpointReadMs": 5.100000001490116,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1169,
+          "end": 1225.7000000029802,
+          "durationMs": 56.70000000298023,
+          "settledMs": 0,
+          "postSettleMs": 56.70000000298023,
+          "baselineReadMs": 2.7999999970197678,
+          "endpointReadMs": 4.9000000059604645,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1301.5,
+          "end": 1362.6000000014901,
+          "durationMs": 61.100000001490116,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 61,
+          "baselineReadMs": 2.899999998509884,
+          "endpointReadMs": 4.800000004470348,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1437.6000000014901,
+          "end": 1491.7000000029802,
+          "durationMs": 54.100000001490116,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 54,
+          "baselineReadMs": 5.199999995529652,
+          "endpointReadMs": 7.100000008940697,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1578.4000000059605,
+          "end": 1638.7000000029802,
+          "durationMs": 60.29999999701977,
+          "settledMs": 0.09999999403953552,
+          "postSettleMs": 60.20000000298023,
+          "baselineReadMs": 1.6999999955296516,
+          "endpointReadMs": 4.300000004470348,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1710.3000000044703,
+          "end": 1783.2000000029802,
+          "durationMs": 72.89999999850988,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 72.79999999701977,
+          "baselineReadMs": 1.8999999985098839,
+          "endpointReadMs": 4.0999999940395355,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 1857.4000000059605,
+          "end": 1917.3000000044703,
+          "durationMs": 59.899999998509884,
+          "settledMs": 0.09999999403953552,
+          "postSettleMs": 59.80000000447035,
+          "baselineReadMs": 2.899999998509884,
+          "endpointReadMs": 5.899999998509884,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 1981.5,
+          "end": 2044.5,
+          "durationMs": 63,
+          "settledMs": 0,
+          "postSettleMs": 63,
+          "baselineReadMs": 2.2000000029802322,
+          "endpointReadMs": 4.699999995529652,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 2115.7000000029802,
+          "end": 2169.60000000149,
+          "durationMs": 53.899999998509884,
+          "settledMs": 0,
+          "postSettleMs": 53.899999998509884,
+          "baselineReadMs": 1.6000000014901161,
+          "endpointReadMs": 3.7999999970197678,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 2245,
+          "end": 2338.4000000059605,
+          "durationMs": 93.40000000596046,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 93.30000000447035,
+          "baselineReadMs": 4.9000000059604645,
+          "endpointReadMs": 5.699999995529652,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 2428.4000000059605,
+          "end": 2491.9000000059605,
+          "durationMs": 63.5,
+          "settledMs": 0.09999999403953552,
+          "postSettleMs": 63.400000005960464,
+          "baselineReadMs": 1.9000000059604645,
+          "endpointReadMs": 4.5999999940395355,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 2588.7000000029802,
+          "end": 2641.9000000059605,
+          "durationMs": 53.20000000298023,
+          "settledMs": 0,
+          "postSettleMs": 53.20000000298023,
+          "baselineReadMs": 2.3000000044703484,
+          "endpointReadMs": 4.9000000059604645,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 2707.4000000059605,
+          "end": 2754.5,
+          "durationMs": 47.099999994039536,
+          "settledMs": 0,
+          "postSettleMs": 47.099999994039536,
+          "baselineReadMs": 2.2999999970197678,
+          "endpointReadMs": 4.399999998509884,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 2817.2000000029802,
+          "end": 2876.8000000044703,
+          "durationMs": 59.600000001490116,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 59.5,
+          "baselineReadMs": 2.0999999940395355,
+          "endpointReadMs": 4.5999999940395355,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 2977.3000000044703,
+          "end": 3039.2000000029802,
+          "durationMs": 61.899999998509884,
+          "settledMs": 0,
+          "postSettleMs": 61.899999998509884,
+          "baselineReadMs": 2,
+          "endpointReadMs": 4.600000001490116,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 3104.60000000149,
+          "end": 3160.9000000059605,
+          "durationMs": 56.30000000447035,
+          "settledMs": 0,
+          "postSettleMs": 56.30000000447035,
+          "baselineReadMs": 2.399999998509884,
+          "endpointReadMs": 4.199999995529652,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 3226.60000000149,
+          "end": 3284.60000000149,
+          "durationMs": 58,
+          "settledMs": 0,
+          "postSettleMs": 58,
+          "baselineReadMs": 2,
+          "endpointReadMs": 4.100000001490116,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 3353.60000000149,
+          "end": 3404.10000000149,
+          "durationMs": 50.5,
+          "settledMs": 0.10000000149011612,
+          "postSettleMs": 50.399999998509884,
+          "baselineReadMs": 1.8999999985098839,
+          "endpointReadMs": 4.200000002980232,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "zoom-in",
+          "start": 3474,
+          "end": 3538.3000000044703,
+          "durationMs": 64.30000000447035,
+          "settledMs": 0,
+          "postSettleMs": 64.30000000447035,
+          "baselineReadMs": 1.9000000059604645,
+          "endpointReadMs": 4.700000002980232,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 0,
+            "to": 119
+          },
+          "rangeAfter": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "bufferBefore": "9b20bf75",
+          "bufferAfter": "1a73f85f",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        },
+        {
+          "id": "fit",
+          "start": 3597.4000000059605,
+          "end": 3658,
+          "durationMs": 60.599999994039536,
+          "settledMs": 0,
+          "postSettleMs": 60.599999994039536,
+          "baselineReadMs": 2.2000000029802322,
+          "endpointReadMs": 3.9000000059604645,
+          "readbackBytesPerCapture": 4011040,
+          "captures": 2,
+          "rangeBefore": {
+            "from": 17.849999999999994,
+            "to": 101.15
+          },
+          "rangeAfter": {
+            "from": 0,
+            "to": 119
+          },
+          "bufferBefore": "1a73f85f",
+          "bufferAfter": "9b20bf75",
+          "changed": true,
+          "status": "OBSERVED",
+          "endpoint": "First post-settlement animation callback whose sampled main-chart canvas buffer and logical range differ. Readback and snapshot work included; not compositor/display latency."
+        }
+      ],
+      "warmup": {
+        "zoomIn": 1,
+        "fit": 1,
+        "excluded": true
+      },
+      "controlsPerKind": 10,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/154.0.8037.57",
+        "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "jsVersion": "15.4.80.11"
+      },
+      "load": {
+        "nodeNavigateToFirstReadyObservationMs": 346.8496249999989,
+        "pollingAndCDPIncluded": true,
+        "timeOrigin": 1793002224256.3,
+        "browserObservedReadyAt": 345.6000000014901,
+        "domContentLoadedEventEnd": 196.30000000447035,
+        "loadEventEnd": 272.80000000447035,
+        "responseEnd": 11.100000001490116,
+        "longTaskSupported": true
+      },
+      "admittedSha256": "1ff1584ca0cb68b7af410fd5bbda17190ff4105386f1f688e298000595fa96c6",
+      "controlPhaseStart": 958.3000000044703,
+      "controlPhaseEnd": 3709.3000000044703,
+      "controlSummary": {
+        "zoom-in": {
+          "count": 10,
+          "median": 60.649999998509884,
+          "p95": 64.30000000447035,
+          "max": 64.30000000447035
+        },
+        "fit": {
+          "count": 10,
+          "median": 58.150000002235174,
+          "p95": 93.40000000596046,
+          "max": 93.40000000596046
+        }
+      },
+      "panRangeBefore": {
+        "from": 0,
+        "to": 119
+      },
+      "frames": {
+        "timestamps": [
+          3737.2,
+          3753.9,
+          3770.5,
+          3787.2,
+          3803.8,
+          3820.5,
+          3837.2,
+          3853.8,
+          3887.1,
+          3903.8,
+          3937.2,
+          3953.9,
+          3987.1,
+          4003.8,
+          4037.2,
+          4053.9,
+          4087.2,
+          4103.9,
+          4120.5,
+          4153.8,
+          4170.5,
+          4187.2,
+          4220.5,
+          4237.2,
+          4253.8,
+          4287.2,
+          4303.8,
+          4337.2,
+          4353.8,
+          4370.5,
+          4403.9,
+          4420.5,
+          4437.1,
+          4470.5,
+          4487.2,
+          4537.1,
+          4553.8,
+          4570.5,
+          4587.1,
+          4603.9,
+          4653.8,
+          4670.5,
+          4687.2,
+          4703.8,
+          4720.4,
+          4770.5,
+          4787.1,
+          4803.8,
+          4820.5,
+          4837.2,
+          4887.2,
+          4920.5,
+          4937.1,
+          4953.9,
+          5003.8,
+          5020.5,
+          5037.1,
+          5053.8,
+          5070.5,
+          5120.5,
+          5137.1,
+          5153.8,
+          5170.5,
+          5203.8,
+          5220.5,
+          5253.8,
+          5320.5,
+          5387.1,
+          5470.5,
+          5553.8,
+          5620.4,
+          5687.2,
+          5770.5,
+          5853.8,
+          5903.7,
+          5987.1,
+          6037.1,
+          6053.7,
+          6103.8,
+          6120.4,
+          6137.1,
+          6153.7,
+          6170.4,
+          6203.8,
+          6237.1,
+          6253.8,
+          6270.4,
+          6287.1,
+          6320.5,
+          6337,
+          6353.7,
+          6370.4,
+          6387.1,
+          6403.8,
+          6453.8,
+          6470.5,
+          6487.1,
+          6503.8,
+          6520.4,
+          6553.8,
+          6587.1,
+          6603.8,
+          6620.4,
+          6637,
+          6687.1,
+          6703.7,
+          6720.4,
+          6737
+        ],
+        "gestureEvents": [
+          {
+            "type": "mousedown",
+            "timestamp": 3740.8000000044703,
+            "x": 653,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3754.9000000059605,
+            "x": 647,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3804.5,
+            "x": 641,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3854.4000000059605,
+            "x": 635,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3904.60000000149,
+            "x": 629,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 3954.4000000059605,
+            "x": 623,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 4004.4000000059605,
+            "x": 617,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 4057.3000000044703,
+            "x": 611,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 4121.30000000447,
+            "x": 605,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 4188.10000000149,
+            "x": 599,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 4254.60000000149,
+            "x": 593,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 4305.30000000447,
+            "x": 587,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 4371.30000000447,
+            "x": 581,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mouseup",
+            "timestamp": 4421.20000000298,
+            "x": 581,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "wheel",
+            "timestamp": 4490.80000000447,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 4604.70000000298,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 4721.10000000149,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 4839.9000000059605,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 4954.5,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 5071.10000000149,
+            "x": 653,
+            "y": 486,
+            "deltaY": -40
+          },
+          {
+            "type": "mousedown",
+            "timestamp": 5158.10000000149,
+            "x": 653,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5171.30000000447,
+            "x": 659,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5221.60000000149,
+            "x": 665,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5267.70000000298,
+            "x": 671,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5333.80000000447,
+            "x": 677,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5402.20000000298,
+            "x": 683,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5474.4000000059605,
+            "x": 689,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5562.30000000447,
+            "x": 695,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5630.9000000059605,
+            "x": 701,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5704.20000000298,
+            "x": 707,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5783.5,
+            "x": 713,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5855.30000000447,
+            "x": 719,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mousemove",
+            "timestamp": 5926.4000000059605,
+            "x": 725,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "mouseup",
+            "timestamp": 6004.20000000298,
+            "x": 725,
+            "y": 486,
+            "deltaY": null
+          },
+          {
+            "type": "wheel",
+            "timestamp": 6054.5,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 6171.20000000298,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 6287.60000000149,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 6404.30000000447,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 6521.10000000149,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          },
+          {
+            "type": "wheel",
+            "timestamp": 6637.70000000298,
+            "x": 653,
+            "y": 486,
+            "deltaY": 40
+          }
+        ],
+        "requestedAt": 3736.4000000059605,
+        "finishedAt": 6737.5,
+        "deltasMs": [
+          16.700000000000273,
+          16.59999999999991,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          33.29999999999973,
+          16.700000000000273,
+          33.399999999999636,
+          16.700000000000273,
+          33.19999999999982,
+          16.700000000000273,
+          33.399999999999636,
+          16.700000000000273,
+          33.29999999999973,
+          16.699999999999818,
+          16.600000000000364,
+          33.30000000000018,
+          16.699999999999818,
+          16.699999999999818,
+          33.30000000000018,
+          16.699999999999818,
+          16.600000000000364,
+          33.399999999999636,
+          16.600000000000364,
+          33.399999999999636,
+          16.600000000000364,
+          16.699999999999818,
+          33.399999999999636,
+          16.600000000000364,
+          16.600000000000364,
+          33.399999999999636,
+          16.699999999999818,
+          49.900000000000546,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.799999999999272,
+          49.900000000000546,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.599999999999454,
+          50.100000000000364,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.699999999999818,
+          50,
+          33.30000000000018,
+          16.600000000000364,
+          16.799999999999272,
+          49.900000000000546,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          50,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          33.30000000000018,
+          16.699999999999818,
+          33.30000000000018,
+          66.69999999999982,
+          66.60000000000036,
+          83.39999999999964,
+          83.30000000000018,
+          66.59999999999945,
+          66.80000000000018,
+          83.30000000000018,
+          83.30000000000018,
+          49.899999999999636,
+          83.40000000000055,
+          50,
+          16.599999999999454,
+          50.100000000000364,
+          16.599999999999454,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          33.400000000000546,
+          33.30000000000018,
+          16.699999999999818,
+          16.599999999999454,
+          16.700000000000728,
+          33.399999999999636,
+          16.5,
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000728,
+          16.699999999999818,
+          50,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.599999999999454,
+          33.400000000000546,
+          33.30000000000018,
+          16.699999999999818,
+          16.599999999999454,
+          16.600000000000364,
+          50.100000000000364,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364
+        ],
+        "definition": "rAF callback timestamp deltas during fixed3000ms window including native gestures and remaining settling/idle; not presented rendering FPS",
+        "summary": {
+          "count": 107,
+          "median": 16.699999999999818,
+          "p95": 66.80000000000018,
+          "max": 83.40000000000055
+        },
+        "callbackCount": 108,
+        "intervalCount": 107
+      },
+      "panRangeAfter": {
+        "from": 0.6549281329339891,
+        "to": 120.8134069574624
+      },
+      "longTasks": [
+        {
+          "startTime": 129.90000000596046,
+          "duration": 68,
+          "name": "self"
+        },
+        {
+          "startTime": 198.70000000298023,
+          "duration": 73,
+          "name": "self"
+        },
+        {
+          "startTime": 351.6000000014901,
+          "duration": 121,
+          "name": "self"
+        },
+        {
+          "startTime": 472.70000000298023,
+          "duration": 80,
+          "name": "self"
+        },
+        {
+          "startTime": 553.4000000059605,
+          "duration": 67,
+          "name": "self"
+        },
+        {
+          "startTime": 621,
+          "duration": 57,
+          "name": "self"
+        },
+        {
+          "startTime": 1053.3000000044703,
+          "duration": 54,
+          "name": "self"
+        },
+        {
+          "startTime": 2254.2000000029802,
+          "duration": 68,
+          "name": "self"
+        },
+        {
+          "startTime": 4490.30000000447,
+          "duration": 60,
+          "name": "self"
+        },
+        {
+          "startTime": 4604.20000000298,
+          "duration": 56,
+          "name": "self"
+        },
+        {
+          "startTime": 4720.80000000447,
+          "duration": 56,
+          "name": "self"
+        },
+        {
+          "startTime": 4839.4000000059605,
+          "duration": 63,
+          "name": "self"
+        },
+        {
+          "startTime": 4954.20000000298,
+          "duration": 52,
+          "name": "self"
+        },
+        {
+          "startTime": 5070.70000000298,
+          "duration": 52,
+          "name": "self"
+        },
+        {
+          "startTime": 5267.4000000059605,
+          "duration": 65,
+          "name": "self"
+        },
+        {
+          "startTime": 5333.5,
+          "duration": 68,
+          "name": "self"
+        },
+        {
+          "startTime": 5401.9000000059605,
+          "duration": 70,
+          "name": "self"
+        },
+        {
+          "startTime": 5472.9000000059605,
+          "duration": 84,
+          "name": "self"
+        },
+        {
+          "startTime": 5557.20000000298,
+          "duration": 73,
+          "name": "self"
+        },
+        {
+          "startTime": 5630.4000000059605,
+          "duration": 73,
+          "name": "self"
+        },
+        {
+          "startTime": 5703.70000000298,
+          "duration": 73,
+          "name": "self"
+        },
+        {
+          "startTime": 5783.10000000149,
+          "duration": 71,
+          "name": "self"
+        },
+        {
+          "startTime": 5854.9000000059605,
+          "duration": 65,
+          "name": "self"
+        },
+        {
+          "startTime": 5926.10000000149,
+          "duration": 76,
+          "name": "self"
+        },
+        {
+          "startTime": 6054.20000000298,
+          "duration": 54,
+          "name": "self"
+        },
+        {
+          "startTime": 6404.10000000149,
+          "duration": 55,
+          "name": "self"
+        },
+        {
+          "startTime": 6637.4000000059605,
+          "duration": 50,
+          "name": "self"
+        }
+      ],
+      "exactDataUnchanged": true,
+      "externalRequests": [],
+      "browserErrors": [],
+      "consoleErrors": [],
+      "observedURLs": [
+        "http://127.0.0.1:41307/",
+        "http://127.0.0.1:41307/style.css",
+        "http://127.0.0.1:41307/vendor.js",
+        "http://127.0.0.1:41307/app.js",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=",
+        "http://127.0.0.1:41307/library-ui.js",
+        "http://127.0.0.1:41307/common-studies.mjs",
+        "http://127.0.0.1:41307/presentation.mjs",
+        "http://127.0.0.1:41307/data.mjs",
+        "http://127.0.0.1:41307/library.mjs",
+        "http://127.0.0.1:41307/favicon.ico"
+      ],
+      "urlClassification": [
+        {
+          "url": "http://127.0.0.1:41307/",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:41307/style.css",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:41307/vendor.js",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:41307/app.js",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=",
+          "classification": "embedded-data-image",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:41307/library-ui.js",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:41307/common-studies.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:41307/presentation.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:41307/data.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:41307/library.mjs",
+          "classification": "same-origin-http",
+          "allowed": true
+        },
+        {
+          "url": "http://127.0.0.1:41307/favicon.ico",
+          "classification": "same-origin-http",
+          "allowed": true
+        }
+      ],
+      "profileElapsedMs": 7205.709622999999
+    }
+  ],
+  "failures": [],
+  "automaticRepeats": 0,
+  "justifiedRepeat": {
+    "scenario": "ordinary",
+    "reason": "Original transport audit assertion failed after completed samples; actual URL list was omitted, so no previous cause is inferred.",
+    "priorRuntimeMs": 5085.347251,
+    "priorResultSha256": "5049d76480acc98f56237fc7e75e34229ae9dec27fb111be4fb920174e787caf"
+  },
+  "finishedUtc": "2026-10-26T08:10:31.206Z",
+  "currentRunRuntimeMs": 17667.603399,
+  "aggregateRuntimeMs": 22752.95065,
+  "cleanup": {
+    "browserClosed": true,
+    "serverClosed": true,
+    "temporaryInputsRemoved": true
+  },
+  "budgetExceeded": false
+}

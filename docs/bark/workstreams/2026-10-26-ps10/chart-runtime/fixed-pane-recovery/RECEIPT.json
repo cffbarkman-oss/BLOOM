@@ -1,0 +1,48 @@
+{
+  "scope": "PS10-P01 fixed pane recovery",
+  "firstControllerEditUtc": "2026-10-26T17:37:34.449472+00:00",
+  "reviewReadyUtc": "2026-10-26T17:39:38.667986+00:00",
+  "status": "FROZEN_IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "exactReproExit": 0,
+  "nodeChecks": 10,
+  "heldMountRegressionGroups": 2,
+  "freshResourceSamples": 18,
+  "files": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/fixed-pane-recovery/EXACT-REPRO-AFTER.txt",
+      "sha256": "c4ba445fbd0171f8fbee8bf0f18169bd5d27feefa0fc76dc2e8104a78de02099"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/fixed-pane-recovery/FIX-REPORT.md",
+      "sha256": "01cfe00e52da5b41e09d8bf994c92112bfe618fa3c442e25ec636d7580a3fc65"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/fixed-pane-recovery/METRICS.txt",
+      "sha256": "fd25bcf3977c17bf518d9b9c3de05bbd0e192fabf85706cbc1b9e631dc3760c0"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/fixed-pane-recovery/MOUNT-RACE-RESULTS.json",
+      "sha256": "9bb701a699e97a3b4f4a2c006c8a234788febf4e6c6765cef60e00deeeed2916"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/fixed-pane-recovery/MOUNT-RACES.txt",
+      "sha256": "9bb701a699e97a3b4f4a2c006c8a234788febf4e6c6765cef60e00deeeed2916"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/fixed-pane-recovery/NODE-RESULTS.txt",
+      "sha256": "adfe299968d5de4aeee8577e4fbde55ebd801d624aea391f5e805cf478b07d1e"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/fixed-pane-recovery/RECOVERED.png",
+      "sha256": "848d3384456a5005dbd270f2de9a7b02be4fe5e83dac2ed0eb768b1c01364069"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/fixed-pane-recovery/RESOURCE-RESPONSIVENESS.json",
+      "sha256": "733749fbfa15651d46d049c4bb94b8b965e8da8fafcbae885e5b4793fc20d3fa"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/fixed-pane-recovery/SOURCE-INTEGRATION.json",
+      "sha256": "046014bfc3ec351d8396de3ec6a26ca32207598d9d7796ef68a2651377cbc2ae"
+    }
+  ]
+}

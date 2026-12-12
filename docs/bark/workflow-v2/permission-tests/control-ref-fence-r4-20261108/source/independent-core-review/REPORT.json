@@ -1,0 +1,32 @@
+{
+  "extra_cases": 7,
+  "findings": [
+    "Strict explicit-offset RFC3339 form at up to6fractiondigits preserves exact microseconds, rejects absent/naive/invalid/excessprecision/negativezero offsets.",
+    "Only branch/immutable rule updated_at comparisons change from raw-string equality to exact UTC instant equality; structural identity, permittedApp/classic protections and merge mutation remain unchanged.",
+    "First/final policy path labels are finally-assigned safe constants; exception metadata uses fixed whitelist only.",
+    "Actual diagnostic Z/+01 representations reproduce original R3 rejection and now pass unchanged-policy comparison. One-microsecond change still rejects.",
+    "Normal owner entry only repins new exactsource path/hash and appends fixed failure_details metadata."
+  ],
+  "no_actual_auth_network_merge_or_source_mutation": true,
+  "reviewed_utc": "2026-11-08T02:10:28.970580+00:00",
+  "schema": "BARK_REF_FENCE_R4_CORE_INDEPENDENT_REVIEW_V1",
+  "scope": "Core adapter and normal owner entry only. Final combined manifest and separate no-PUT recovery entry remain to be independently reviewed.",
+  "source_pins": {
+    "ACTUAL-POLICY-DIAGNOSTIC.json": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6",
+    "owner_entry.py": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548",
+    "ref_fence_adapter.py": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698",
+    "test_owner_entry.py": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013",
+    "test_ref_fence_adapter.py": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b",
+    "test_timestamp_repair.py": "b4f5a208dcd78b7a5ca1b6e20c98cef603e002e09c0dc7f1cac37cc316758542"
+  },
+  "tests": 28,
+  "unchanged_AST_functions": [
+    "canonical",
+    "sha",
+    "require",
+    "policy_paths",
+    "pr_identity",
+    "merge_once"
+  ],
+  "verdict": "ACCEPT_TIMESTAMP_REPRESENTATION_CORRECTION_CORE_ONLY"
+}

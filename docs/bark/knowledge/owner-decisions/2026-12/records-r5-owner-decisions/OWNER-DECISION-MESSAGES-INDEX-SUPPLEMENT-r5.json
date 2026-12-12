@@ -1,0 +1,18 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r5: owner decision message to HP PROMPTS, 2026-12-02T0907Z. Append after supplement r4 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T09:07Z",
+   "title": "PERMANENT REVIEW STRATEGY AND ENGINEERING THROUGHPUT",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T0907Z-PERMANENT-REVIEW-STRATEGY-AND-ENGINEERING-THROUGHPUT.txt",
+   "original_sha256": "9dadf82bd97ec452bab72bf9c567aef251801915be7589d29a3ba2f0366c86eb",
+   "published_sha256": "9dadf82bd97ec452bab72bf9c567aef251801915be7589d29a3ba2f0366c86eb",
+   "redactions": [],
+   "status": "current (intended permanent operating strategy; repository policy adoption pending CONTROL's records change)",
+   "supersession_note": "Supersedes, as planning, the per-assignment reviewer lists PROMPTS wrote into A-11a (08), A-19 (09) and the WORKING 5 evidence package (10). Does not supersede any mandatory gate."
+  }
+ ]
+}

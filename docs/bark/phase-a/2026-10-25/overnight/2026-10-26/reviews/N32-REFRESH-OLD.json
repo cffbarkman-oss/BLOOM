@@ -1,0 +1,19 @@
+{
+  "candidate": "/tmp/bark-n32-review",
+  "before": {
+    "version": 2,
+    "study": 1,
+    "bindingStudy": 1,
+    "attachmentRevision": 2
+  },
+  "after": {
+    "version": 102,
+    "study": 1,
+    "currentBindingStudy": 1,
+    "bindingStudy": 999,
+    "attachmentRevision": 102,
+    "attachmentStatus": "CURRENT"
+  },
+  "status": "Saved context refreshed. Inspect a file again before attachment.",
+  "journalUnchanged": true
+}

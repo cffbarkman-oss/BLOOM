@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "scores": [
+    {
+      "requested_model": "gpt-6.1-sol",
+      "mandatory_verdicts": 8,
+      "source_paths": 8,
+      "observed_value_controls": 8
+    },
+    {
+      "requested_model": "gpt-6-luna",
+      "mandatory_verdicts": 8,
+      "source_paths": 8,
+      "observed_value_controls": 8
+    }
+  ],
+  "promotion": false,
+  "limits": "Transparent eight-case source-receipt set only. No model/effort/speed/cost winner or security/architecture qualification. Independent adjudication required for any broader promotion.",
+  "provider_calls": 0
+}

@@ -109,9 +109,10 @@ here is cleared for real funds.
 | ld.lld (platform-tools) | v1.57 | `~/.cache/solana/v1.57/platform-tools/llvm/bin/ld.lld` | `e54c88f3021702b13527e4b255e0e299420ebe11d17ece99a338a5d789ef18ed` | 2026-12-08 | netcup |
 
 - `active_release` is a symlink to `releases/4.1.2/solana-release` at the
-  observed date. `scripts/validator.mjs` and the devnet path adapter resolve
-  this install directory; the binaries are not on the check environment's
-  PATH. The localnet lanes probe `BARK_VALIDATOR_BIN` and
+  observed date. `scripts/validator.mjs` resolves this install directory; the
+  devnet signer runs copies in `/opt/bark/solana/bin` instead (see
+  [devnet-signer.md](devnet-signer.md)); the binaries are not on the check
+  environment's PATH. The localnet lanes probe `BARK_VALIDATOR_BIN` and
   `~/.cache/bark-agave/<version>/solana-release/bin` (see
   [LOCALNET.md](LOCALNET.md)) and use the isolated Agave 2.3.13 validator,
   whose version string matches the recorded localnet fixture evidence.

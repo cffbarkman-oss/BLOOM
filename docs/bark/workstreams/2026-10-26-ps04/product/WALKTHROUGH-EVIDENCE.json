@@ -1,0 +1,108 @@
+{
+  "task": "PS04-P01_WALKTHROUGH_ONLY",
+  "base": "9f05c4cd46c1f2b492c2f4b24b46c380dde2df45",
+  "runtimeChanged": false,
+  "conservativeLeaseStart": "2026-10-26T11:48:26Z",
+  "observedToolStart": "2026-10-26T11:50:03Z",
+  "checks": 4,
+  "artifactsAndSources": [
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md",
+      "sha256": "040ead734bc5f2f6b399ea6d6d3b7542647d38d513761b91179fd5bc1ba285ad",
+      "bytes": 8383
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "sha256": "bc6aa5258ba96e2ea6dad68dfcb401156bbcd0aaaf9b313aca23c052dfb8f453",
+      "bytes": 26226
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/CHART-CATALOGUE.json",
+      "sha256": "19c35be0ce7292ae44dcd5f923609ddcf6c259becffa49e7d6a5986e629d4d13",
+      "bytes": 9074
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/WALKTHROUGH-RESULTS.json",
+      "sha256": "aa51b40221bb9b73410dba14fb090d1cd6825e9502b39dd1803fecf1c666a185",
+      "bytes": 2917
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/WALKTHROUGH-STDOUT.json",
+      "sha256": "aa51b40221bb9b73410dba14fb090d1cd6825e9502b39dd1803fecf1c666a185",
+      "bytes": 2917
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/WALKTHROUGH.md",
+      "sha256": "d5c650344bbe0ce780f09e37a5b553de55c87c210d9494dd4b5d9d194bae39c1",
+      "bytes": 6715
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/previews/chart-existing-desktop.png",
+      "sha256": "bea0376fefa2fce9ab42ebf8f2b453c8179e122a9f231b3cc6830d83b36d4553",
+      "bytes": 148095
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/previews/chart-existing-mobile.png",
+      "sha256": "c902f3f98a522043bda9ed6c02717900d15c5314c71d34f8e6c65f090d836130",
+      "bytes": 67994
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/previews/creator-existing-appearance.png",
+      "sha256": "572e9eabd9073749550071be089b63255096b3ddfa6ae375c37aaaff8a4261aa",
+      "bytes": 143087
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/previews/orders-existing-workspace.png",
+      "sha256": "3eae141ba62684a65710977fe93101d042bbfbc3446d98c312c358cdb9ce9cb8",
+      "bytes": 123581
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/previews/studio-existing-assistance.png",
+      "sha256": "a35b7a40bbece17a6ef48ba63762a8110a418ce6721bee9961f755205ab1e24b",
+      "bytes": 109597
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/walkthrough.mjs",
+      "sha256": "4dc9ac3b649ffa5384a884902954f8c413285de49562a2ab164f40fd861e6252",
+      "bytes": 6316
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "dce3fe4ea268ef7d1c7172effaafb4ed4f1cfdee32636df9b05156b4d8e4f874",
+      "bytes": 29651
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "sha256": "92595781bfad8bd548657bc8b20929de7259ea2e5bdc864189ed75799530da54",
+      "bytes": 4570
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca",
+      "bytes": 10133
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "0eb3c71ee171aa52109feba0b47d23c561c42083fdda3c02429d01c7c12ef785",
+      "bytes": 13540
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/appearance-handoff-ui.js",
+      "sha256": "a18fcae1935def5a7a4b2ced951486e89ceafc0400b22763375b2fd5219767a1",
+      "bytes": 22828
+    },
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "c7e18660e63530ccb22729809b96dcc71982f3223df7b71c1dee8e6be463ec35",
+      "bytes": 6621
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/app.js",
+      "sha256": "b5ce555582300f4b1982397bfa2b8e060d6334c3ece207e258d69d853910bb31",
+      "bytes": 20651
+    }
+  ],
+  "walkthroughStop": "2026-10-26T11:52:02.048Z",
+  "documentationCheckpoint": "2026-10-26T11:53:54Z",
+  "finalAuthorStop": "Reported to coordinator separately; documentation edits through final commit remain attributable."
+}

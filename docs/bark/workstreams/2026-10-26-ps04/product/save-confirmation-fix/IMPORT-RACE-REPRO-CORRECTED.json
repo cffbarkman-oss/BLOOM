@@ -1,0 +1,320 @@
+{
+  "beforeRelease": {
+    "current": {
+      "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V1",
+      "revision": 1,
+      "desktop": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      },
+      "mobile": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      }
+    },
+    "saved": {
+      "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V1",
+      "revision": 1,
+      "desktop": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      },
+      "mobile": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      }
+    },
+    "status": "Saved desktop and mobile settings in the separate workspace slot. Legacy single-chart and named saves unchanged."
+  },
+  "afterRelease": {
+    "current": {
+      "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V1",
+      "revision": 1,
+      "desktop": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      },
+      "mobile": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      }
+    },
+    "saved": {
+      "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V1",
+      "revision": 1,
+      "desktop": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      },
+      "mobile": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      }
+    },
+    "status": "Saved desktop and mobile settings in the separate workspace slot. Legacy single-chart and named saves unchanged."
+  }
+}

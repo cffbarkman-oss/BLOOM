@@ -1,0 +1,1125 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Refresh must retain the last valid view when an unseen saved revision contradicts its claimed current study binding
++ actual - expected
+... Skipped lines
+
+  {
+    activity: {
+      archiveBoundary: 'Archived activity cannot resume or mutate commands. Explicit archived support drafts inspect a selected immutable trail only; they do not resume or authorize commands.',
+      currentUnresolved: [],
+      disclosure: 'Read-only existing synthetic records. Creator and trader keep their own source order; no cross-lane chronology is inferred. Unknown and missing are never success, zero or payment.',
+...
+        },
++       attachedApplicationRevision: 102,
+-       attachedApplicationRevision: 2,
+        binding: {
+          decimals: 6,
+          draftDigest: 'bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d',
+          draftId: 'mock-project-curve-6',
+          economicDigest: '2366b6dace7d37836aecf96c2bd7da02accd147f48e8c32e970a088bd09952e2',
+          path: 'curve',
+          permissionDigest: '51e60aa12d2824b1f9944f4009a3d312e7f3806b5ee531511b4fcb18e4bdd1db',
++         study: 999
+-         study: 1
+        },
+        network: 'NONE',
+        publication: 'NONE',
+        reviewDigest: 'baf25266b4dec0992e928fd1bc5bcceb649e958f40d3938d046176da1f6cc0a0',
+        schema: 'BARK_OPTIONAL_CREATOR_APPEARANCE_V1',
+...
+    },
++   version: 102
+-   version: 2
+  }
+
+    at file:///workspace/BARK-overnight-review/docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n32-refresh-binding-repro.mjs:3:2135 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: {
+    version: 102,
+    study: 1,
+    activity: {
+      groups: [
+        {
+          study: 1,
+          id: 'study-1',
+          archived: false,
+          path: 'curve',
+          entries: []
+        }
+      ],
+      currentUnresolved: [],
+      disclosure: 'Read-only existing synthetic records. Creator and trader keep their own source order; no cross-lane chronology is inferred. Unknown and missing are never success, zero or payment.',
+      archiveBoundary: 'Archived activity cannot resume or mutate commands. Explicit archived support drafts inspect a selected immutable trail only; they do not resume or authorize commands.',
+      liveEvidence: 'No chain transaction IDs, finality or actual provider timestamps supplied.'
+    },
+    positions: {
+      schema: 'bark.synthetic-positions.v1',
+      study: 1,
+      decimals: 6,
+      quoteAsset: 'MOCK-Q',
+      rows: [
+        {
+          balanceKey: 'quote',
+          fixtureIdentity: 'quote',
+          network: 'none',
+          name: 'Synthetic quote unit',
+          ticker: 'MOCK-Q',
+          price: '1000000',
+          priceSource: 'UNIT_OF_ACCOUNT_ONE_MOCK_Q_IS_ONE_MOCK_Q',
+          detailNavigation: false,
+          evidence: [],
+          context: 'TRADE_STUDY',
+          study: 1,
+          quantityUnits: '500000000',
+          availableUnits: '500000000',
+          reservedUnits: '0',
+          quantityStatus: 'EXACT_RECORDED_QUANTITY',
+          reservation: null,
+          confirmedMovements: [],
+          mark: {
+            status: 'ILLUSTRATIVE_ONLY',
+            priceQuoteAtomicUnits: '1000000',
+            value: [Object],
+            source: 'UNIT_OF_ACCOUNT_ONE_MOCK_Q_IS_ONE_MOCK_Q',
+            reason: 'Fixed synthetic price; not a liquidation quote, cost basis or profit.'
+          }
+        },
+        {
+          balanceKey: 'mock-lantern',
+          fixtureIdentity: 'mock-lantern',
+          network: 'mock-solana',
+          name: 'Lantern Studio',
+          ticker: 'LANT',
+          price: '500000',
+          priceSource: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+          detailNavigation: true,
+          evidence: [ [Object], [Object] ],
+          context: 'TRADE_STUDY',
+          study: 1,
+          quantityUnits: '20000000',
+          availableUnits: '20000000',
+          reservedUnits: '0',
+          quantityStatus: 'EXACT_RECORDED_QUANTITY',
+          reservation: null,
+          confirmedMovements: [],
+          mark: {
+            status: 'ILLUSTRATIVE_ONLY',
+            priceQuoteAtomicUnits: '500000',
+            value: [Object],
+            source: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+            reason: 'Fixed synthetic price; not a liquidation quote, cost basis or profit.'
+          }
+        },
+        {
+          balanceKey: 'mock-orchard',
+          fixtureIdentity: 'mock-orchard',
+          network: 'mock-solana',
+          name: 'Night Orchard',
+          ticker: 'ORCH',
+          price: '2000000',
+          priceSource: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+          detailNavigation: true,
+          evidence: [ [Object], [Object] ],
+          context: 'TRADE_STUDY',
+          study: 1,
+          quantityUnits: '10000000',
+          availableUnits: '10000000',
+          reservedUnits: '0',
+          quantityStatus: 'EXACT_RECORDED_QUANTITY',
+          reservation: null,
+          confirmedMovements: [],
+          mark: {
+            status: 'ILLUSTRATIVE_ONLY',
+            priceQuoteAtomicUnits: '2000000',
+            value: [Object],
+            source: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+            reason: 'Fixed synthetic price; not a liquidation quote, cost basis or profit.'
+          }
+        }
+      ],
+      total: {
+        status: 'ILLUSTRATIVE_ONLY',
+        completeValue: {
+          wholeQuoteAtomicUnits: '530000000',
+          fractionalQuoteAtomicNumerator: '0',
+          fractionalQuoteAtomicDenominator: '1000000'
+        },
+        knownSubtotal: {
+          wholeQuoteAtomicUnits: '530000000',
+          fractionalQuoteAtomicNumerator: '0',
+          fractionalQuoteAtomicDenominator: '1000000'
+        },
+        unknownIdentities: [],
+        basis: 'Recorded total quantities, including amounts still reserved once. Not available cash, profit, return or a liquidation quote.'
+      },
+      observedWallet: {
+        id: 'mock-observed-wallet',
+        label: 'Fictional observed wallet',
+        note: 'Fixed synthetic observation, separate from the trade-study account. No wallet is connected.',
+        rows: [
+          {
+            balanceKey: 'mock-orchard',
+            fixtureIdentity: 'mock-orchard',
+            network: 'mock-solana',
+            name: 'Night Orchard',
+            ticker: 'ORCH',
+            price: '2000000',
+            priceSource: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+            detailNavigation: true,
+            evidence: [Array],
+            context: 'SEPARATE_OBSERVED_WALLET_FIXTURE',
+            quantityUnits: '10000000',
+            availableUnits: null,
+            reservedUnits: null,
+            reservation: null,
+            confirmedMovements: [],
+            quantityStatus: 'OBSERVATION_ONLY_NO_SPENDABILITY_OR_AUTHORITY',
+            mark: [Object]
+          },
+          {
+            balanceKey: 'mock-orchard-echo',
+            fixtureIdentity: 'mock-orchard-echo',
+            network: 'mock-solana',
+            name: 'Orchard Echo',
+            ticker: 'ORCH',
+            price: null,
+            priceSource: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+            detailNavigation: true,
+            evidence: [Array],
+            context: 'SEPARATE_OBSERVED_WALLET_FIXTURE',
+            quantityUnits: '5000000',
+            availableUnits: null,
+            reservedUnits: null,
+            reservation: null,
+            confirmedMovements: [],
+            quantityStatus: 'OBSERVATION_ONLY_NO_SPENDABILITY_OR_AUTHORITY',
+            mark: [Object]
+          }
+        ],
+        total: {
+          status: 'INCOMPLETE_UNKNOWN_VALUATIONS',
+          completeValue: null,
+          knownSubtotal: {
+            wholeQuoteAtomicUnits: '20000000',
+            fractionalQuoteAtomicNumerator: '0',
+            fractionalQuoteAtomicDenominator: '1000000'
+          },
+          unknownIdentities: [ 'mock-orchard-echo' ],
+          basis: 'Recorded total quantities, including amounts still reserved once. Not available cash, profit, return or a liquidation quote.'
+        }
+      },
+      disclosure: 'Read-only synthetic current-study quantities. No wallet is connected; creator lifecycle budgets and manual-order-study balances are separate.',
+      unavailable: [
+        'Cost basis',
+        'PnL or real return',
+        'Yield',
+        'Liquidation quote',
+        'Founding performance qualification'
+      ],
+      authority: 'NONE',
+      network: 'none',
+      signing: 'NONE'
+    },
+    appearanceHandoff: {
+      schema: 'bark.creator-appearance-handoff.v1',
+      supported: true,
+      error: null,
+      binding: {
+        study: 1,
+        path: 'curve',
+        decimals: 6,
+        draftId: 'mock-project-curve-6',
+        draftDigest: 'bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d',
+        economicDigest: '2366b6dace7d37836aecf96c2bd7da02accd147f48e8c32e970a088bd09952e2',
+        permissionDigest: '51e60aa12d2824b1f9944f4009a3d312e7f3806b5ee531511b4fcb18e4bdd1db'
+      },
+      bindingDigest: '9d849cca3facdfbe630e43021128a050e8e3027cb66705c5f66399f6e5538cfa',
+      context: {
+        path: 'curve',
+        economicDigest: '2366b6dace7d37836aecf96c2bd7da02accd147f48e8c32e970a088bd09952e2',
+        permissionDigest: '51e60aa12d2824b1f9944f4009a3d312e7f3806b5ee531511b4fcb18e4bdd1db'
+      },
+      disclosures: [
+        {
+          id: 'simulation',
+          title: 'Local synthetic preview',
+          text: 'Appearance only. No launch plan, real asset, account, quote, transaction or publication.'
+        },
+        {
+          id: 'path',
+          title: 'Curve → pool fixture',
+          text: 'Historical zero-deduction fixture: 1bn maximum, 800m curve inventory and 200m / 25k net pool. This is not recalibrated Configuration A qualification.'
+        },
+        {
+          id: 'costs',
+          title: 'Costs remain provisional',
+          text: '0.60% service / 0.03% creator / 0.05% restricted ecosystem is a planning hypothesis, not a final tariff or all-in execution quote. Real setup, provider, network and recovery costs remain unqualified.'
+        },
+        {
+          id: 'warnings',
+          title: 'Protection and risk',
+          text: 'The historical mock lock flag does not enforce approved Candidate A rights. Actual restricted holder, fee collection and claims remain unqualified. Principal is not privately withdrawable under approved protections; token price and returns are not guaranteed.'
+        },
+        {
+          id: 'authority',
+          title: 'No financial authority',
+          text: 'Network NONE; signing NONE; mock policy localMock.v1. Sign-in, linking, appearance edits and export do not authorize spending or publishing.'
+        }
+      ],
+      actualTokenIdentity: {
+        draftId: 'mock-project-curve-6',
+        name: 'MOCK Bark project',
+        ticker: 'MOCK',
+        tokenId: 'mock-base-token'
+      },
+      baseAppearance: {
+        announcement: 'A draft update for future visitors. Nothing has been published.',
+        displayName: 'Night Orchard',
+        layout: 'standard',
+        links: [
+          { label: 'Project website', url: 'https://orchard.example/' }
+        ],
+        narrative: 'A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.',
+        preset: 'orchard',
+        roadmap: [
+          'Share the project story',
+          'Gather community feedback',
+          'Review the next milestone'
+        ],
+        schema: 'BARK_LOCAL_APPEARANCE_V1',
+        sections: [
+          { enabled: true, id: 'narrative' },
+          { enabled: true, id: 'roadmap' },
+          { enabled: true, id: 'links' },
+          { enabled: true, id: 'announcement' }
+        ],
+        tagline: 'A project page with room for your story.'
+      },
+      attachment: {
+        status: 'CURRENT',
+        appearance: {
+          announcement: 'A draft update for future visitors. Nothing has been published.',
+          displayName: 'Night Orchard',
+          layout: 'standard',
+          links: [ [Object] ],
+          narrative: 'A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.',
+          preset: 'orchard',
+          roadmap: [
+            'Share the project story',
+            'Gather community feedback',
+            'Review the next milestone'
+          ],
+          schema: 'BARK_LOCAL_APPEARANCE_V1',
+          sections: [ [Object], [Object], [Object], [Object] ],
+          tagline: 'A project page with room for your story.'
+        },
+        attachedApplicationRevision: 102,
+        binding: {
+          decimals: 6,
+          draftDigest: 'bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d',
+          draftId: 'mock-project-curve-6',
+          economicDigest: '2366b6dace7d37836aecf96c2bd7da02accd147f48e8c32e970a088bd09952e2',
+          path: 'curve',
+          permissionDigest: '51e60aa12d2824b1f9944f4009a3d312e7f3806b5ee531511b4fcb18e4bdd1db',
+          study: 999
+        },
+        network: 'NONE',
+        publication: 'NONE',
+        reviewDigest: 'baf25266b4dec0992e928fd1bc5bcceb649e958f40d3938d046176da1f6cc0a0',
+        schema: 'BARK_OPTIONAL_CREATOR_APPEARANCE_V1',
+        signing: 'NONE',
+        sourceType: 'BARK_APPEARANCE_EXPORT_NOT_LAUNCH_PLAN'
+      },
+      archives: [],
+      optional: true,
+      network: 'NONE',
+      signing: 'NONE',
+      publication: 'NONE'
+    },
+    creator: {
+      version: 1,
+      coreRevision: 'd5d0aa618e4afcd4278f29b98627244f8a763879',
+      path: 'curve',
+      decimals: 6,
+      draft: {
+        authorizationRole: 'mock-creator',
+        boundary: {
+          broadcastable: false,
+          chain: 'solana',
+          handlesFunds: false,
+          mode: 'LOCAL_MOCK',
+          network: 'none',
+          production: {
+            acceptance_evidence: null,
+            bridge_configuration: null,
+            code_hashes: null,
+            cost_and_slippage_limits: null,
+            deployment_addresses: null,
+            exact_curve_or_pool_parameters: null,
+            final_fee_parameters: null,
+            finality_and_expiry: null,
+            integer_supply_allocation: null,
+            migration_constraints: null,
+            protected_position_controller: null,
+            provider_version: null,
+            quote_asset: null,
+            quote_decimals: null,
+            reward_settlement_controls: null,
+            token_decimals: null,
+            usage_license_review: null,
+            vesting_parameters: null
+          },
+          provider: null,
+          realAccountAddresses: [],
+          realProgramAddresses: [],
+          serializedTransactions: [],
+          signingScope: 'NONE'
+        },
+        creatorId: 'mock-creator',
+        curve: {
+          grossPoolUnits: '200000000000000',
+          netPoolUnits: '200000000000000',
+          netQuoteUnits: '25000000000',
+          saleUnits: '800000000000000',
+          tokenDeductionBps: '0'
+        },
+        description: '',
+        direct: null,
+        disclosures: [
+          'LOCAL MOCK / UNSIGNED / NO LAUNCH',
+          'Provisional planning values; no provider qualification',
+          'Missing evidence is not safety; optional AI/media never grants permission'
+        ],
+        editRoles: [ 'mock-creator' ],
+        historyDigest: 'eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c',
+        id: 'mock-project-curve-6',
+        integrity: 'bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d',
+        kind: 'MOCK_DRAFT',
+        lockProfile: 'MOCK_NONE',
+        name: 'MOCK Bark project',
+        policyVersion: 'localMock.v1',
+        quote: { decimals: 6, id: 'mock-quote-token' },
+        revision: 1,
+        templateId: 'MOCK-SOLANA-CURVE-V1',
+        ticker: 'MOCK',
+        token: {
+          creatorBuyUnits: '0',
+          decimals: 6,
+          id: 'mock-base-token',
+          maximumUnits: '1000000000000000',
+          teamUnits: '0',
+          tokenProgram: 'MOCK_TOKEN_PROGRAM'
+        },
+        visualSchemaVersion: 'localMock.draft.v1'
+      },
+      validated: null,
+      review: null,
+      plan: null,
+      state: null,
+      now: '2026-10-25T12:00:00.000Z',
+      revoked: false,
+      lastReceipt: null,
+      canPrepare: { enabled: false, denialReason: 'CURRENT_REVIEW_REQUIRED' },
+      commands: { MOCK_CONFIRMED: null, MOCK_UNKNOWN: null, MOCK_FAILED: null },
+      claim: null,
+      recovery: { MOCK_CONFIRMED: null, MOCK_FAILED: null },
+      unusedBudget: null,
+      boost: null
+    },
+    trader: {
+      balances: {
+        'mock-lantern': '20000000',
+        'mock-orchard': '10000000',
+        quote: '500000000'
+      },
+      clock: 0,
+      events: [],
+      pending: null,
+      quote: null,
+      receipts: [],
+      available: {
+        'mock-lantern': '20000000',
+        'mock-orchard': '10000000',
+        quote: '500000000'
+      }
+    },
+    projects: [
+      {
+        id: 'mock-orchard',
+        name: 'Night Orchard',
+        ticker: 'ORCH',
+        market: 'Scripted curve',
+        evidence: 'Missing evidence',
+        note: 'Synthetic project. No safety assessment or live market data.',
+        priceQuoteUnits: '2000000',
+        network: 'mock-solana',
+        fixtureIdentity: 'mock-orchard',
+        marketType: 'curve',
+        labels: [
+          {
+            type: 'missing',
+            title: 'Missing evidence',
+            source: 'Synthetic fixture catalogue',
+            observedAt: 'Study snapshot',
+            detail: 'Creator history is unavailable. This is not evidence of safety or misconduct.'
+          },
+          {
+            type: 'speculative',
+            title: 'Speculative risk',
+            source: 'Synthetic fixture catalogue',
+            observedAt: 'Study snapshot',
+            detail: 'A fictional early-stage token with market uncertainty; no return is predicted.'
+          }
+        ],
+        tradableFixture: true
+      },
+      {
+        id: 'mock-lantern',
+        name: 'Lantern Studio',
+        ticker: 'LANT',
+        market: 'Direct-funded pool',
+        evidence: 'Documented warning',
+        note: 'Fictional concentration warning for this local study. Not a real issuer.',
+        priceQuoteUnits: '500000',
+        network: 'mock-solana',
+        fixtureIdentity: 'mock-lantern',
+        marketType: 'direct',
+        labels: [
+          {
+            type: 'warning',
+            title: 'Warning sign',
+            source: 'Synthetic warning scenario',
+            observedAt: 'Study snapshot',
+            detail: 'This fixture contains a documented concentration warning. It is not a claim about a real issuer.'
+          },
+          {
+            type: 'speculative',
+            title: 'Speculative risk',
+            source: 'Synthetic fixture catalogue',
+            observedAt: 'Study snapshot',
+            detail: 'Pool availability and a displayed price cannot guarantee execution or a return.'
+          }
+        ],
+        tradableFixture: true
+      },
+      {
+        id: 'mock-orchard-echo',
+        fixtureIdentity: 'mock-orchard-echo',
+        network: 'mock-solana',
+        name: 'Orchard Echo',
+        ticker: 'ORCH',
+        market: 'Direct-funded pool',
+        marketType: 'direct',
+        evidence: 'Missing evidence',
+        note: 'Different synthetic identity, same ticker. Price and history are unavailable; no live lookup is connected.',
+        priceQuoteUnits: null,
+        labels: [
+          {
+            type: 'missing',
+            title: 'Missing evidence',
+            source: 'Synthetic incomplete-data scenario',
+            observedAt: 'Study snapshot',
+            detail: 'Price and project history are unavailable. A missing price is not zero value.'
+          }
+        ],
+        tradableFixture: false
+      }
+    ],
+    discovery: {
+      preferences: {
+        markets: [],
+        evidenceTypes: [],
+        requirePrice: false,
+        unknownHandling: 'keep'
+      },
+      composition: 'Match ALL active groups; ANY selected value within a group.',
+      feedIds: [ 'mock-orchard', 'mock-lantern', 'mock-orchard-echo' ],
+      excluded: [],
+      activeGroupCount: 0,
+      coverage: 'Three synthetic Bark-launched Solana fixtures only. No live index or other-network coverage.',
+      presets: {
+        items: [],
+        active: null,
+        privacy: 'Private names and rules in this local journal only. Nothing is published or shared.',
+        defaultApplied: false
+      }
+    },
+    linkedWallet: {
+      id: 'mock-observed-wallet',
+      label: 'Fictional observed wallet',
+      holdings: [
+        { projectId: 'mock-orchard', amountUnits: '10000000' },
+        { projectId: 'mock-orchard-echo', amountUnits: '5000000' }
+      ],
+      note: 'Fixed synthetic observation, separate from the trade-study account. No wallet is connected.'
+    },
+    archives: [],
+    simulation: true,
+    network: 'none',
+    signing: 'NONE',
+    journal: {
+      durable: true,
+      recovery: {
+        staleWriterLockRecovered: false,
+        tornTailDiscarded: false,
+        recoveredUnacknowledgedRecords: 0
+      }
+    },
+    navigation: null,
+    supportChoices: [
+      {
+        selection: 'study-1:creator',
+        label: 'Creator · current historical curve fixture'
+      }
+    ],
+    archivedSupportChoices: []
+  },
+  expected: {
+    version: 2,
+    study: 1,
+    activity: {
+      groups: [
+        {
+          study: 1,
+          id: 'study-1',
+          archived: false,
+          path: 'curve',
+          entries: []
+        }
+      ],
+      currentUnresolved: [],
+      disclosure: 'Read-only existing synthetic records. Creator and trader keep their own source order; no cross-lane chronology is inferred. Unknown and missing are never success, zero or payment.',
+      archiveBoundary: 'Archived activity cannot resume or mutate commands. Explicit archived support drafts inspect a selected immutable trail only; they do not resume or authorize commands.',
+      liveEvidence: 'No chain transaction IDs, finality or actual provider timestamps supplied.'
+    },
+    positions: {
+      schema: 'bark.synthetic-positions.v1',
+      study: 1,
+      decimals: 6,
+      quoteAsset: 'MOCK-Q',
+      rows: [
+        {
+          balanceKey: 'quote',
+          fixtureIdentity: 'quote',
+          network: 'none',
+          name: 'Synthetic quote unit',
+          ticker: 'MOCK-Q',
+          price: '1000000',
+          priceSource: 'UNIT_OF_ACCOUNT_ONE_MOCK_Q_IS_ONE_MOCK_Q',
+          detailNavigation: false,
+          evidence: [],
+          context: 'TRADE_STUDY',
+          study: 1,
+          quantityUnits: '500000000',
+          availableUnits: '500000000',
+          reservedUnits: '0',
+          quantityStatus: 'EXACT_RECORDED_QUANTITY',
+          reservation: null,
+          confirmedMovements: [],
+          mark: {
+            status: 'ILLUSTRATIVE_ONLY',
+            priceQuoteAtomicUnits: '1000000',
+            value: [Object],
+            source: 'UNIT_OF_ACCOUNT_ONE_MOCK_Q_IS_ONE_MOCK_Q',
+            reason: 'Fixed synthetic price; not a liquidation quote, cost basis or profit.'
+          }
+        },
+        {
+          balanceKey: 'mock-lantern',
+          fixtureIdentity: 'mock-lantern',
+          network: 'mock-solana',
+          name: 'Lantern Studio',
+          ticker: 'LANT',
+          price: '500000',
+          priceSource: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+          detailNavigation: true,
+          evidence: [ [Object], [Object] ],
+          context: 'TRADE_STUDY',
+          study: 1,
+          quantityUnits: '20000000',
+          availableUnits: '20000000',
+          reservedUnits: '0',
+          quantityStatus: 'EXACT_RECORDED_QUANTITY',
+          reservation: null,
+          confirmedMovements: [],
+          mark: {
+            status: 'ILLUSTRATIVE_ONLY',
+            priceQuoteAtomicUnits: '500000',
+            value: [Object],
+            source: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+            reason: 'Fixed synthetic price; not a liquidation quote, cost basis or profit.'
+          }
+        },
+        {
+          balanceKey: 'mock-orchard',
+          fixtureIdentity: 'mock-orchard',
+          network: 'mock-solana',
+          name: 'Night Orchard',
+          ticker: 'ORCH',
+          price: '2000000',
+          priceSource: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+          detailNavigation: true,
+          evidence: [ [Object], [Object] ],
+          context: 'TRADE_STUDY',
+          study: 1,
+          quantityUnits: '10000000',
+          availableUnits: '10000000',
+          reservedUnits: '0',
+          quantityStatus: 'EXACT_RECORDED_QUANTITY',
+          reservation: null,
+          confirmedMovements: [],
+          mark: {
+            status: 'ILLUSTRATIVE_ONLY',
+            priceQuoteAtomicUnits: '2000000',
+            value: [Object],
+            source: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+            reason: 'Fixed synthetic price; not a liquidation quote, cost basis or profit.'
+          }
+        }
+      ],
+      total: {
+        status: 'ILLUSTRATIVE_ONLY',
+        completeValue: {
+          wholeQuoteAtomicUnits: '530000000',
+          fractionalQuoteAtomicNumerator: '0',
+          fractionalQuoteAtomicDenominator: '1000000'
+        },
+        knownSubtotal: {
+          wholeQuoteAtomicUnits: '530000000',
+          fractionalQuoteAtomicNumerator: '0',
+          fractionalQuoteAtomicDenominator: '1000000'
+        },
+        unknownIdentities: [],
+        basis: 'Recorded total quantities, including amounts still reserved once. Not available cash, profit, return or a liquidation quote.'
+      },
+      observedWallet: {
+        id: 'mock-observed-wallet',
+        label: 'Fictional observed wallet',
+        note: 'Fixed synthetic observation, separate from the trade-study account. No wallet is connected.',
+        rows: [
+          {
+            balanceKey: 'mock-orchard',
+            fixtureIdentity: 'mock-orchard',
+            network: 'mock-solana',
+            name: 'Night Orchard',
+            ticker: 'ORCH',
+            price: '2000000',
+            priceSource: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+            detailNavigation: true,
+            evidence: [Array],
+            context: 'SEPARATE_OBSERVED_WALLET_FIXTURE',
+            quantityUnits: '10000000',
+            availableUnits: null,
+            reservedUnits: null,
+            reservation: null,
+            confirmedMovements: [],
+            quantityStatus: 'OBSERVATION_ONLY_NO_SPENDABILITY_OR_AUTHORITY',
+            mark: [Object]
+          },
+          {
+            balanceKey: 'mock-orchard-echo',
+            fixtureIdentity: 'mock-orchard-echo',
+            network: 'mock-solana',
+            name: 'Orchard Echo',
+            ticker: 'ORCH',
+            price: null,
+            priceSource: 'SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA',
+            detailNavigation: true,
+            evidence: [Array],
+            context: 'SEPARATE_OBSERVED_WALLET_FIXTURE',
+            quantityUnits: '5000000',
+            availableUnits: null,
+            reservedUnits: null,
+            reservation: null,
+            confirmedMovements: [],
+            quantityStatus: 'OBSERVATION_ONLY_NO_SPENDABILITY_OR_AUTHORITY',
+            mark: [Object]
+          }
+        ],
+        total: {
+          status: 'INCOMPLETE_UNKNOWN_VALUATIONS',
+          completeValue: null,
+          knownSubtotal: {
+            wholeQuoteAtomicUnits: '20000000',
+            fractionalQuoteAtomicNumerator: '0',
+            fractionalQuoteAtomicDenominator: '1000000'
+          },
+          unknownIdentities: [ 'mock-orchard-echo' ],
+          basis: 'Recorded total quantities, including amounts still reserved once. Not available cash, profit, return or a liquidation quote.'
+        }
+      },
+      disclosure: 'Read-only synthetic current-study quantities. No wallet is connected; creator lifecycle budgets and manual-order-study balances are separate.',
+      unavailable: [
+        'Cost basis',
+        'PnL or real return',
+        'Yield',
+        'Liquidation quote',
+        'Founding performance qualification'
+      ],
+      authority: 'NONE',
+      network: 'none',
+      signing: 'NONE'
+    },
+    appearanceHandoff: {
+      schema: 'bark.creator-appearance-handoff.v1',
+      supported: true,
+      error: null,
+      binding: {
+        study: 1,
+        path: 'curve',
+        decimals: 6,
+        draftId: 'mock-project-curve-6',
+        draftDigest: 'bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d',
+        economicDigest: '2366b6dace7d37836aecf96c2bd7da02accd147f48e8c32e970a088bd09952e2',
+        permissionDigest: '51e60aa12d2824b1f9944f4009a3d312e7f3806b5ee531511b4fcb18e4bdd1db'
+      },
+      bindingDigest: '9d849cca3facdfbe630e43021128a050e8e3027cb66705c5f66399f6e5538cfa',
+      context: {
+        path: 'curve',
+        economicDigest: '2366b6dace7d37836aecf96c2bd7da02accd147f48e8c32e970a088bd09952e2',
+        permissionDigest: '51e60aa12d2824b1f9944f4009a3d312e7f3806b5ee531511b4fcb18e4bdd1db'
+      },
+      disclosures: [
+        {
+          id: 'simulation',
+          title: 'Local synthetic preview',
+          text: 'Appearance only. No launch plan, real asset, account, quote, transaction or publication.'
+        },
+        {
+          id: 'path',
+          title: 'Curve → pool fixture',
+          text: 'Historical zero-deduction fixture: 1bn maximum, 800m curve inventory and 200m / 25k net pool. This is not recalibrated Configuration A qualification.'
+        },
+        {
+          id: 'costs',
+          title: 'Costs remain provisional',
+          text: '0.60% service / 0.03% creator / 0.05% restricted ecosystem is a planning hypothesis, not a final tariff or all-in execution quote. Real setup, provider, network and recovery costs remain unqualified.'
+        },
+        {
+          id: 'warnings',
+          title: 'Protection and risk',
+          text: 'The historical mock lock flag does not enforce approved Candidate A rights. Actual restricted holder, fee collection and claims remain unqualified. Principal is not privately withdrawable under approved protections; token price and returns are not guaranteed.'
+        },
+        {
+          id: 'authority',
+          title: 'No financial authority',
+          text: 'Network NONE; signing NONE; mock policy localMock.v1. Sign-in, linking, appearance edits and export do not authorize spending or publishing.'
+        }
+      ],
+      actualTokenIdentity: {
+        draftId: 'mock-project-curve-6',
+        name: 'MOCK Bark project',
+        ticker: 'MOCK',
+        tokenId: 'mock-base-token'
+      },
+      baseAppearance: {
+        announcement: 'A draft update for future visitors. Nothing has been published.',
+        displayName: 'Night Orchard',
+        layout: 'standard',
+        links: [
+          { label: 'Project website', url: 'https://orchard.example/' }
+        ],
+        narrative: 'A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.',
+        preset: 'orchard',
+        roadmap: [
+          'Share the project story',
+          'Gather community feedback',
+          'Review the next milestone'
+        ],
+        schema: 'BARK_LOCAL_APPEARANCE_V1',
+        sections: [
+          { enabled: true, id: 'narrative' },
+          { enabled: true, id: 'roadmap' },
+          { enabled: true, id: 'links' },
+          { enabled: true, id: 'announcement' }
+        ],
+        tagline: 'A project page with room for your story.'
+      },
+      attachment: {
+        status: 'CURRENT',
+        appearance: {
+          announcement: 'A draft update for future visitors. Nothing has been published.',
+          displayName: 'Night Orchard',
+          layout: 'standard',
+          links: [ [Object] ],
+          narrative: 'A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.',
+          preset: 'orchard',
+          roadmap: [
+            'Share the project story',
+            'Gather community feedback',
+            'Review the next milestone'
+          ],
+          schema: 'BARK_LOCAL_APPEARANCE_V1',
+          sections: [ [Object], [Object], [Object], [Object] ],
+          tagline: 'A project page with room for your story.'
+        },
+        attachedApplicationRevision: 2,
+        binding: {
+          decimals: 6,
+          draftDigest: 'bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d',
+          draftId: 'mock-project-curve-6',
+          economicDigest: '2366b6dace7d37836aecf96c2bd7da02accd147f48e8c32e970a088bd09952e2',
+          path: 'curve',
+          permissionDigest: '51e60aa12d2824b1f9944f4009a3d312e7f3806b5ee531511b4fcb18e4bdd1db',
+          study: 1
+        },
+        network: 'NONE',
+        publication: 'NONE',
+        reviewDigest: 'baf25266b4dec0992e928fd1bc5bcceb649e958f40d3938d046176da1f6cc0a0',
+        schema: 'BARK_OPTIONAL_CREATOR_APPEARANCE_V1',
+        signing: 'NONE',
+        sourceType: 'BARK_APPEARANCE_EXPORT_NOT_LAUNCH_PLAN'
+      },
+      archives: [],
+      optional: true,
+      network: 'NONE',
+      signing: 'NONE',
+      publication: 'NONE'
+    },
+    creator: {
+      version: 1,
+      coreRevision: 'd5d0aa618e4afcd4278f29b98627244f8a763879',
+      path: 'curve',
+      decimals: 6,
+      draft: {
+        authorizationRole: 'mock-creator',
+        boundary: {
+          broadcastable: false,
+          chain: 'solana',
+          handlesFunds: false,
+          mode: 'LOCAL_MOCK',
+          network: 'none',
+          production: {
+            acceptance_evidence: null,
+            bridge_configuration: null,
+            code_hashes: null,
+            cost_and_slippage_limits: null,
+            deployment_addresses: null,
+            exact_curve_or_pool_parameters: null,
+            final_fee_parameters: null,
+            finality_and_expiry: null,
+            integer_supply_allocation: null,
+            migration_constraints: null,
+            protected_position_controller: null,
+            provider_version: null,
+            quote_asset: null,
+            quote_decimals: null,
+            reward_settlement_controls: null,
+            token_decimals: null,
+            usage_license_review: null,
+            vesting_parameters: null
+          },
+          provider: null,
+          realAccountAddresses: [],
+          realProgramAddresses: [],
+          serializedTransactions: [],
+          signingScope: 'NONE'
+        },
+        creatorId: 'mock-creator',
+        curve: {
+          grossPoolUnits: '200000000000000',
+          netPoolUnits: '200000000000000',
+          netQuoteUnits: '25000000000',
+          saleUnits: '800000000000000',
+          tokenDeductionBps: '0'
+        },
+        description: '',
+        direct: null,
+        disclosures: [
+          'LOCAL MOCK / UNSIGNED / NO LAUNCH',
+          'Provisional planning values; no provider qualification',
+          'Missing evidence is not safety; optional AI/media never grants permission'
+        ],
+        editRoles: [ 'mock-creator' ],
+        historyDigest: 'eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c',
+        id: 'mock-project-curve-6',
+        integrity: 'bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d',
+        kind: 'MOCK_DRAFT',
+        lockProfile: 'MOCK_NONE',
+        name: 'MOCK Bark project',
+        policyVersion: 'localMock.v1',
+        quote: { decimals: 6, id: 'mock-quote-token' },
+        revision: 1,
+        templateId: 'MOCK-SOLANA-CURVE-V1',
+        ticker: 'MOCK',
+        token: {
+          creatorBuyUnits: '0',
+          decimals: 6,
+          id: 'mock-base-token',
+          maximumUnits: '1000000000000000',
+          teamUnits: '0',
+          tokenProgram: 'MOCK_TOKEN_PROGRAM'
+        },
+        visualSchemaVersion: 'localMock.draft.v1'
+      },
+      validated: null,
+      review: null,
+      plan: null,
+      state: null,
+      now: '2026-10-25T12:00:00.000Z',
+      revoked: false,
+      lastReceipt: null,
+      canPrepare: { enabled: false, denialReason: 'CURRENT_REVIEW_REQUIRED' },
+      commands: { MOCK_CONFIRMED: null, MOCK_UNKNOWN: null, MOCK_FAILED: null },
+      claim: null,
+      recovery: { MOCK_CONFIRMED: null, MOCK_FAILED: null },
+      unusedBudget: null,
+      boost: null
+    },
+    trader: {
+      balances: {
+        'mock-lantern': '20000000',
+        'mock-orchard': '10000000',
+        quote: '500000000'
+      },
+      clock: 0,
+      events: [],
+      pending: null,
+      quote: null,
+      receipts: [],
+      available: {
+        'mock-lantern': '20000000',
+        'mock-orchard': '10000000',
+        quote: '500000000'
+      }
+    },
+    projects: [
+      {
+        id: 'mock-orchard',
+        name: 'Night Orchard',
+        ticker: 'ORCH',
+        market: 'Scripted curve',
+        evidence: 'Missing evidence',
+        note: 'Synthetic project. No safety assessment or live market data.',
+        priceQuoteUnits: '2000000',
+        network: 'mock-solana',
+        fixtureIdentity: 'mock-orchard',
+        marketType: 'curve',
+        labels: [
+          {
+            type: 'missing',
+            title: 'Missing evidence',
+            source: 'Synthetic fixture catalogue',
+            observedAt: 'Study snapshot',
+            detail: 'Creator history is unavailable. This is not evidence of safety or misconduct.'
+          },
+          {
+            type: 'speculative',
+            title: 'Speculative risk',
+            source: 'Synthetic fixture catalogue',
+            observedAt: 'Study snapshot',
+            detail: 'A fictional early-stage token with market uncertainty; no return is predicted.'
+          }
+        ],
+        tradableFixture: true
+      },
+      {
+        id: 'mock-lantern',
+        name: 'Lantern Studio',
+        ticker: 'LANT',
+        market: 'Direct-funded pool',
+        evidence: 'Documented warning',
+        note: 'Fictional concentration warning for this local study. Not a real issuer.',
+        priceQuoteUnits: '500000',
+        network: 'mock-solana',
+        fixtureIdentity: 'mock-lantern',
+        marketType: 'direct',
+        labels: [
+          {
+            type: 'warning',
+            title: 'Warning sign',
+            source: 'Synthetic warning scenario',
+            observedAt: 'Study snapshot',
+            detail: 'This fixture contains a documented concentration warning. It is not a claim about a real issuer.'
+          },
+          {
+            type: 'speculative',
+            title: 'Speculative risk',
+            source: 'Synthetic fixture catalogue',
+            observedAt: 'Study snapshot',
+            detail: 'Pool availability and a displayed price cannot guarantee execution or a return.'
+          }
+        ],
+        tradableFixture: true
+      },
+      {
+        id: 'mock-orchard-echo',
+        fixtureIdentity: 'mock-orchard-echo',
+        network: 'mock-solana',
+        name: 'Orchard Echo',
+        ticker: 'ORCH',
+        market: 'Direct-funded pool',
+        marketType: 'direct',
+        evidence: 'Missing evidence',
+        note: 'Different synthetic identity, same ticker. Price and history are unavailable; no live lookup is connected.',
+        priceQuoteUnits: null,
+        labels: [
+          {
+            type: 'missing',
+            title: 'Missing evidence',
+            source: 'Synthetic incomplete-data scenario',
+            observedAt: 'Study snapshot',
+            detail: 'Price and project history are unavailable. A missing price is not zero value.'
+          }
+        ],
+        tradableFixture: false
+      }
+    ],
+    discovery: {
+      preferences: {
+        markets: [],
+        evidenceTypes: [],
+        requirePrice: false,
+        unknownHandling: 'keep'
+      },
+      composition: 'Match ALL active groups; ANY selected value within a group.',
+      feedIds: [ 'mock-orchard', 'mock-lantern', 'mock-orchard-echo' ],
+      excluded: [],
+      activeGroupCount: 0,
+      coverage: 'Three synthetic Bark-launched Solana fixtures only. No live index or other-network coverage.',
+      presets: {
+        items: [],
+        active: null,
+        privacy: 'Private names and rules in this local journal only. Nothing is published or shared.',
+        defaultApplied: false
+      }
+    },
+    linkedWallet: {
+      id: 'mock-observed-wallet',
+      label: 'Fictional observed wallet',
+      holdings: [
+        { projectId: 'mock-orchard', amountUnits: '10000000' },
+        { projectId: 'mock-orchard-echo', amountUnits: '5000000' }
+      ],
+      note: 'Fixed synthetic observation, separate from the trade-study account. No wallet is connected.'
+    },
+    archives: [],
+    simulation: true,
+    network: 'none',
+    signing: 'NONE',
+    journal: {
+      durable: true,
+      recovery: {
+        staleWriterLockRecovered: false,
+        tornTailDiscarded: false,
+        recoveredUnacknowledgedRecords: 0
+      }
+    },
+    navigation: null,
+    supportChoices: [
+      {
+        selection: 'study-1:creator',
+        label: 'Creator · current historical curve fixture'
+      }
+    ],
+    archivedSupportChoices: []
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

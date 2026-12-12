@@ -1,0 +1,15 @@
+(node:454295) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ recursively parses each transitive route once without evaluating modules (8.768324ms)
+✔ missing deep import is a failed closure rather than a selected-inventory pass (0.865697ms)
+✔ external, bare, query, fragment, percent aliases and dynamic constructs are explicit unsupported (0.554808ms)
+✔ cycles terminate, incorrect MIME fails and source changes alter graph digest (0.893849ms)
+✔ all ECMAScript line terminators after import line comments remain unsupported dynamic imports (2.685181ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.793713

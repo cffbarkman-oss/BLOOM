@@ -1,0 +1,43 @@
+{
+  "task": "PS10-P09",
+  "state": "FROZEN_COMPONENT_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "baseCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85",
+  "worktreeCreatedUtc": "2026-10-26T20:03:39.108575+00:00",
+  "observedInitialSourceCheckUtc": "2026-10-26T20:01:55Z",
+  "reviewReadyUtc": "2026-10-26T20:14:24.822462+00:00",
+  "nodeChecks": 11,
+  "actualBrowserGroups": 8,
+  "rootLauncherInjected": false,
+  "sourceInventorySha256": "09a3b853a5b4c8e29ccee46068e01e7800c28469db259a5d350cac39fa5dc266",
+  "serverSha256": "e9d0faf6c57ff1a3731ce92a7fa113c49b5d71da5a03ac3e1b6570e5e5555d29",
+  "appSha256": "24a9e83764638e36a90e71666f22c4f931b757d999abf04513cb6e35b7457aba",
+  "typedNavigationSha256": "0d42d6e9ee47300d2feb99ce46010126ad8bfda6713416cb86037e1d9072ab85",
+  "modelJournalN32N41Changes": false,
+  "independentAccepted": false,
+  "evidence": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/creator-studio-entry/evidence/BROWSER-INITIAL.txt",
+      "sha256": "bd15761428ddda65ab5a4749fea14e73a219dcf5e5602fb4c31af20a3fcf2c26"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/creator-studio-entry/evidence/BROWSER-RESULTS.json",
+      "sha256": "e599e255ac56a1c7b3d95fa9538c3b29d6825b15c0414050c4f6e402d00c6404"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/creator-studio-entry/evidence/NODE-INITIAL.txt",
+      "sha256": "5469b093cd3dc7bb630474684754e08296830455edb88830f8ce60bca3cd4f6b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/creator-studio-entry/evidence/creator-entry-320.png",
+      "sha256": "cd310c73aa5349ff7647ed5615ceecd45ae3acc9dce7e0ed1d42ff2e6a43dfd7"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/creator-studio-entry/evidence/creator-entry-390.png",
+      "sha256": "32a9a615f85c08dea5bdf87a0da5532a2dd06d903b98b1cb3ad56323b5ea94a3"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/creator-studio-entry/evidence/creator-entry-desktop.png",
+      "sha256": "b277f22acea9f30201fd063e298c18fa5916045bb890d9adec4d9582ccabb471"
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "observed_utc": "2026-11-07T18:00:35.626818+00:00",
+  "reviewer": "Claude worker setup audit agent, independent of projection author/executor",
+  "verdict": "PASS_EXACT_DATA_ONLY_CANONICAL_PROJECTION_INACTIVE_UNPUBLISHED",
+  "material_findings": [],
+  "projection_complete_exact_readback": true,
+  "four_file_hash_candidate_mode_checks": [
+    {
+      "file": "CURRENT-STATE.json",
+      "preserved_before_matches_preflight_and_receipt": true,
+      "current_matches_candidate_and_after_receipt": true,
+      "mode_preserved": true,
+      "before_sha256": "fde65a952caeead041601c66e8501a7b64c7f400bdd949107f3f8096d0f006ce",
+      "after_sha256": "6db76d5ec210f6b929a398a2734ff5728233af0e8ace18113e9a0af8b49d03a3"
+    },
+    {
+      "file": "MIGRATION-LEDGER.json",
+      "preserved_before_matches_preflight_and_receipt": true,
+      "current_matches_candidate_and_after_receipt": true,
+      "mode_preserved": true,
+      "before_sha256": "5cab39bf4794014765acd8fd325b8d32d8b2fbd84cc2e47eab26b0863fcfb7d4",
+      "after_sha256": "3f053a24344c2e67479813a12b514d81b242f949ad93e423183481d547c74e8a"
+    },
+    {
+      "file": "FINAL-ACCEPTANCE-REGISTER.json",
+      "preserved_before_matches_preflight_and_receipt": true,
+      "current_matches_candidate_and_after_receipt": true,
+      "mode_preserved": true,
+      "before_sha256": "6d5ecc044f0125a88e629c10c1b600ff1bf63a181fd52dc276a39ee8f21bb9e4",
+      "after_sha256": "80a26220a8b57a778c686cb75488b6b6c05757051697bd977ee9358933407739"
+    },
+    {
+      "file": "WORKER-ROSTER.json",
+      "preserved_before_matches_preflight_and_receipt": true,
+      "current_matches_candidate_and_after_receipt": true,
+      "mode_preserved": true,
+      "before_sha256": "75176ee8b98f5562ffae85d50832d2075d3c8d087653f44414c4a8d7cd1b796e",
+      "after_sha256": "422c4931b738072d7b46b1f01f8629cf6d3e009e437f58e75efee8d1e40a0655"
+    }
+  ],
+  "canonical_scope_unchanged_outside_reviewed_fields": true,
+  "all_requirement_ID_source_outcome_stage_bindings_preserved": 1510,
+  "all_other_requirement_rows_exact_unchanged": 1504,
+  "six_assessment_updates": [
+    {
+      "id": "MASTER-L0089",
+      "before_status": "Partially Verified",
+      "after_status": "Partially Verified"
+    },
+    {
+      "id": "MASTER-L0488",
+      "before_status": "Failed",
+      "after_status": "Failed"
+    },
+    {
+      "id": "MASTER-L0498",
+      "before_status": "Blocked",
+      "after_status": "Blocked"
+    },
+    {
+      "id": "MASTER-L0658",
+      "before_status": "Blocked",
+      "after_status": "Blocked"
+    },
+    {
+      "id": "MASTER-L0725",
+      "before_status": "Blocked",
+      "after_status": "Blocked"
+    },
+    {
+      "id": "MASTER-L0817",
+      "before_status": "Partially Verified",
+      "after_status": "Verified"
+    }
+  ],
+  "only_status_promotion": [
+    "MASTER-L0817"
+  ],
+  "old_catalog_entries_exact_retained": 97,
+  "new_catalog_entries": 1,
+  "source_checked_checkbox_summary": {
+    "Blocked": 57,
+    "Verified": 309,
+    "Partially Verified": 184,
+    "Failed": 3,
+    "Not Started": 4
+  },
+  "checkbox_count": 557,
+  "additional_stage_clause_count": 10,
+  "stage_clause_summary_unchanged": {
+    "Blocked": 9,
+    "Partially Verified": 1
+  },
+  "stage_status_verdict_inactive_flags_preserved": true,
+  "worker_roster_checks": [
+    {
+      "id": "working-1",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": false
+    },
+    {
+      "id": "working-2",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": true
+    },
+    {
+      "id": "working-3",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": true
+    },
+    {
+      "id": "working-4",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": true
+    },
+    {
+      "id": "working-5",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": true
+    },
+    {
+      "id": "working-6",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": true
+    },
+    {
+      "id": "claude-1",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": false
+    },
+    {
+      "id": "claude-2",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": false
+    },
+    {
+      "id": "claude-3",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": false
+    },
+    {
+      "id": "claude-4",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": false
+    },
+    {
+      "id": "claude-5",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": false
+    },
+    {
+      "id": "claude-6",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": false
+    },
+    {
+      "id": "astra-specialist",
+      "model_effort_harness_authority_historical_axes_unchanged": true,
+      "current_static_source_pins_match": true,
+      "real_key_admission_blocked": false
+    }
+  ],
+  "all_thirteen_historical_models_efforts_harnesses_readiness_axes_other_worker_fields_unchanged": true,
+  "five_family_real_key_blockers_added_only": true,
+  "current_static_source_files_and_actual_runtime_pins_still_match": true,
+  "frozen_manifest_sha256": "113eddcb02de9d5b750db68a6b8ade95e6117742905119c3267204700dfe7283",
+  "frozen_source_files_unchanged": 106,
+  "mirrored_files_exact": 106,
+  "mirrored_bytes": 572488,
+  "copied_resource_observation_exact": true,
+  "new_summary_copies_and_evidence_catalog_hash_match": true,
+  "authority_and_task_record_scope": "Every prior top-level field outside reviewed reporting additions, all unchanged row fields, roster axes and embedded task/authority objects in the four canonical documents are exact-preserved. This metadata script contains no task-register/lease mutation. This review does not certify remote task state or universal process quiescence.",
+  "no_worker_runtime_qualification_or_access_change_inferred": true,
+  "GitHub_publication_state": "New local knowledge bytes and mirrored artifacts remain unpublished; no PR/CI/merge permission granted by this review.",
+  "script_executed_by_reviewer": false,
+  "canonical_or_frozen_sources_modified_by_reviewer": false,
+  "credentials_accessed": false,
+  "provider_native_or_model_calls": 0,
+  "access_changes": false,
+  "user_chat_contacts_or_GitHub_writes": 0,
+  "CONTROL_transfer": false,
+  "V2_active": false
+}

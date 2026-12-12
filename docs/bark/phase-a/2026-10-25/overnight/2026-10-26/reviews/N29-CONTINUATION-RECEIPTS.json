@@ -1,0 +1,12 @@
+{
+  "candidate": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+  "previousArtifacts": 8,
+  "initialArchivedArtifacts": 7,
+  "currentRuntimeEntries": 12,
+  "uniqueChangedPaths": 4,
+  "twoLegitimateN45Entrypoints": true,
+  "correctSelectedMetadataAndTranscript": true,
+  "capturesEqualPreviouslyInspectedLibraryImages": 4,
+  "unknownFlagsRejected": 2,
+  "production": false
+}

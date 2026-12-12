@@ -1,0 +1,94 @@
+{
+  "candidate": "0a5ef58332b2edd45f260fd8ec7645295946441f",
+  "sourcePins": 14,
+  "evidenceFiles": 22,
+  "currentControlSamples": 60,
+  "excludedPriorControlSamples": 20,
+  "activeIntervalsMs": 22752.95065,
+  "conservativeBoundMs": 52859.95065,
+  "recomputed": [
+    {
+      "id": "ordinary",
+      "controls": {
+        "zoom-in": {
+          "count": 10,
+          "median": 27.049999997019768,
+          "p95": 53.600000001490116,
+          "max": 53.600000001490116
+        },
+        "fit": {
+          "count": 10,
+          "median": 26.75,
+          "p95": 56.79999999701977,
+          "max": 56.79999999701977
+        }
+      },
+      "rAF": {
+        "count": 180,
+        "median": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "max": 16.800000000000182
+      },
+      "inWindowGestureEvents": 40,
+      "medianEndpointReadMs": 4.0,
+      "longTaskCount": 2,
+      "maxLongTaskMs": 63
+    },
+    {
+      "id": "representative",
+      "controls": {
+        "zoom-in": {
+          "count": 10,
+          "median": 23.74999999627471,
+          "p95": 37,
+          "max": 37
+        },
+        "fit": {
+          "count": 10,
+          "median": 30.300000000745058,
+          "p95": 50.599999994039536,
+          "max": 50.599999994039536
+        }
+      },
+      "rAF": {
+        "count": 180,
+        "median": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "max": 16.800000000000182
+      },
+      "inWindowGestureEvents": 40,
+      "medianEndpointReadMs": 4.3499999940395355,
+      "longTaskCount": 2,
+      "maxLongTaskMs": 65
+    },
+    {
+      "id": "byte-boundary",
+      "controls": {
+        "zoom-in": {
+          "count": 10,
+          "median": 60.649999998509884,
+          "p95": 64.30000000447035,
+          "max": 64.30000000447035
+        },
+        "fit": {
+          "count": 10,
+          "median": 58.150000002235174,
+          "p95": 93.40000000596046,
+          "max": 93.40000000596046
+        }
+      },
+      "rAF": {
+        "count": 107,
+        "median": 16.699999999999818,
+        "p95": 66.80000000000018,
+        "max": 83.40000000000055
+      },
+      "inWindowGestureEvents": 40,
+      "medianEndpointReadMs": 4.599999997764826,
+      "longTaskCount": 27,
+      "maxLongTaskMs": 121
+    }
+  ],
+  "newBrowserRuns": 0,
+  "production": false
+}

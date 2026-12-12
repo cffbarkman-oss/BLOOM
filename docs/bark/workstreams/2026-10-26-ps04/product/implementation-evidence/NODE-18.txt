@@ -1,0 +1,26 @@
+✔ only fixed workspace/pane routes admit same-origin frames; original stays unframeable and read-only (66.303878ms)
+✔ device/pane profiles seed detached and roundtrip unchanged existing v4 presentations (4.457792ms)
+✔ strict shape/schema/device/pane controls reject unknown/private metadata atomically (1.623293ms)
+✔ legacy v1/v2/v3 presentations normalize through existing parser without changing old versions (2.464814ms)
+✔ corrupt/oversize data and accessor/symbol shape fail closed (1.349799ms)
+✔ four independently maximal accepted presentation payloads retain original per-layout bound (1228.06391ms)
+✔ canonical time/price anchors survive safe edit, hide, undo, redo and delete (4.095137ms)
+✔ missing/nonfinite/out-of-history coordinates and same-time trend reject without mutation (0.699131ms)
+✔ presentation keeps supported controls/drawings only and rejects corrupt/unknown layouts (1.585658ms)
+✔ time mapping remains canonical across supported aggregation without rebasing anchors (3.408866ms)
+✔ new annotation after undo clears redo; visibility and selection affect no chart data (0.514469ms)
+✔ strict arrays and text data reject accessor or hidden payloads (0.452587ms)
+✔ coordinate mapping respects a real missing-bar gap instead of rebasing later anchors (0.21744ms)
+✔ fractional annotation positions interpolate the admitted integer-only renderer API (0.357938ms)
+✔ local object bound rejects before creating an unexportable presentation (0.588167ms)
+✔ safe-integer annotation price formatting retains exact quotient and remainder (0.532135ms)
+✔ v1 presentation explicitly upgrades to v4 with new studies off and prior drawing/control bytes retained (0.731618ms)
+✔ near-limit accepted v1 drawings upgrade, save/export/reimport with only fixed schema overhead (30.214912ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1321.099145

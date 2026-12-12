@@ -1,0 +1,53 @@
+{
+  "task_id": "CP-C03",
+  "task_revision": 2,
+  "lease_id": "CP-C03-local-chart-clock-r1-01",
+  "lease_generation": 1,
+  "attempt": "CP-C03-correction01",
+  "state": "READY_SAME_LOCAL_AUTHOR_CORRECTION_NOT_DISPATCHED_BY_CLOUD",
+  "source_base": "7eb09b90cc103bef7105cb10b02ab5648609e81c",
+  "failed_frozen_candidate": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+  "source_pr": "https://github.com/cffbarkman-oss/BLOOM/pull/12",
+  "exact_cloud_finding_commit": "165afed0eb4976602f336d12023dd19651e07755",
+  "owner": "Same CP-C03 local Claude author; no reassignment or concurrent writer",
+  "exclusive_files": [
+    "phase-a/launchpad/overnight/chart-study/app.js",
+    "phase-a/launchpad/overnight/chart-study/index.html",
+    "phase-a/launchpad/overnight/chart-study/style.css",
+    "phase-a/launchpad/overnight/chart-study/server.mjs",
+    "phase-a/launchpad/overnight/chart-study/display-clock.mjs",
+    "phase-a/launchpad/overnight/chart-study/display-clock.test.mjs"
+  ],
+  "server_limit": "Only existing static display-clock module registration; no new endpoint/policy",
+  "outputs": ".claude-results/** including REPORT.md/cmd-log.txt",
+  "reuse": "Existing clock formatter/renderer/refresh/event renderer; no new engine or source/presentation schema",
+  "findings": [
+    {
+      "id": "CP-C03-F01",
+      "severity": "P2",
+      "actual": "Local selector enabled before awaited makeViewSource finishes. Holding genuine SHA256 result, native Local selection throws chart-before-initialization ReferenceError; release yields contradictory UTC badge/heading with local rows.",
+      "required": "No enabled unusable control/uncaught startup error. Initialize safely or disable until ready; after readiness display choice/zone/heading/data agree."
+    },
+    {
+      "id": "CP-C03-F02",
+      "severity": "P2",
+      "actual": "After normal ready UTC\u2192Local switch, axis/table/crosshair update but standalone event rows retain UTC; reproduced1440/390. Groundedproject hasnoevents, no fabricatedfallback.",
+      "required": "All present user-facing time-bearing events, table, axis/crosshair and zone chrome use the same current clock mode; canonical UTC times/order/anchors unchanged."
+    }
+  ],
+  "acceptance": [
+    "Close both distinct reproduced findings; one bug per boundary, not perviewport",
+    "Execute focused new regression plus existing10tests/syntax/diff check; label any fakeDOM/source tests limitations",
+    "Root reruns source-bound actualbrowser across1440/390/320 standalone/project/Candles/OHLC/earlySHAhold/local-unavailable/rawsavedbytes; exact independent review before acceptance",
+    "No persistence/new schema/fees/permissions/data mutation or aesthetics rewrite; preserve transientUTC default/reload behavior"
+  ],
+  "reviewer": "phase_a_routed_review; any additional Claude reviewer separate uninvolved readonly session",
+  "return": [
+    "Updated REPORT.md and cmd-log.txt, actual session/model/branch/base/commit/status",
+    "Full product patch against original local snapshot or exact published starting74536, declare which; file hashes and all tests/failures",
+    "Preserve candidate01; PROMPTS publishes exact successor on existing assigned branch/PR12; no blind merge",
+    "Owner may say CP-C03 done once; signal is collection trigger, not acceptance"
+  ],
+  "execution": "Paste INITIALIZATION-R2.txt in same idle author terminal after confirming previous run quiescent; if terminalclosed reuse same isolated task launcher with this prompt, record actual new session/predecessor; do not duplicate writer",
+  "unchanged_gates": "Existing approved account usage only, no installs/newservices/globalpermission/networkexpansion/credentials/privateotherproject/financial/merge/release actions"
+}

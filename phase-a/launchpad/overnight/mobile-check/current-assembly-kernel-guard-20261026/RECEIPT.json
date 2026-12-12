@@ -1,0 +1,163 @@
+{
+  "scope": "N31_CURRENT_ASSEMBLY_WITH_STRENGTHENED_NAMED_SOURCE_GUARD",
+  "runtimeCommit": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+  "verifier": {
+    "path": "phase-a/launchpad/overnight/mobile-check/runtime.mjs",
+    "sha256": "bd68c91e391468d1b7dce205ada0471a650f158116e3e09ceadc1e46ce07e302",
+    "candidateCommit": "d5141785997cec9cc8c1446a04eb569aa6f7b536",
+    "matchesCandidate": true
+  },
+  "runtimeFileCount": 55,
+  "trustedTouchTaps": 25,
+  "trustedTouchScrolls": 19,
+  "flows": 5,
+  "allSixScreenshotsInspected": true,
+  "physicalDeviceOrParticipantClaim": false,
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-kernel-guard-20261026/KERNEL-REPRO-RESULT.json",
+      "sha256": "9096d64909ada42f29c1f5dc5f83cb1a5e0dafb1f9e8237b9971832841abf2e7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-kernel-guard-20261026/RESULTS.json",
+      "sha256": "dbf43ed2cd6c4d47c603ab3f378cb8f0dc335aaf730c23d16d5e1a9d169cb0a6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-kernel-guard-20261026/previews/appearance-load-dialog-touch.png",
+      "sha256": "dcf54302f09a2270c43fae84354d57359c857031dcb4756ab1fde45dc18b3a3d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-kernel-guard-20261026/previews/creator-unknown-touch.png",
+      "sha256": "45653692556feeadef2ca8914af7306a901f5c23f97050a10e78398a4cbe451c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-kernel-guard-20261026/previews/optional-filter-touch.png",
+      "sha256": "40bf379a1d858df7ade0d294115322852372ec73977c1eee5fbcad0ef703bddd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-kernel-guard-20261026/previews/order-cancel-pending-touch.png",
+      "sha256": "cfe7c20167a0d5abfacaad9c1472a78d7167b4d53ba415c505de523120ebdbe8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-kernel-guard-20261026/previews/trader-unknown-touch.png",
+      "sha256": "cb1b885199df92257066c5c9c1e5c4bb3217a031c509faf17bdc6d89fa064c70"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-kernel-guard-20261026/previews/unsent-support-touch.png",
+      "sha256": "c194e5ac2bb30af5ae99c0d95e5e9c115b854582a272c9bc9676071c463b245e"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/README.md",
+      "sha256": "8c7f7d826193ed50c4860fd08814ad1b28c731cb492d2a955118c1d417ede2fb"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/RESULTS.json",
+      "sha256": "d1cc92a26c18d20ec7019f4d57d93a8ac9488f74bf1ce39f3202593aae106304"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/REUSE-RECORD.json",
+      "sha256": "51c5b8232ddd65232669d97da5b566f81026093683e170f45a6cee0cc92d25c4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/SOURCE-RESULTS.txt",
+      "sha256": "b16a567dab8f2042747d3591af5057b83a352ff1362714dc9a2078f98ec7615f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/check.mjs",
+      "sha256": "91c8abca824227a77e486089a8474a85d762ae6474256700dd520f090087d523"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/RECEIPT.json",
+      "sha256": "a3aa8d8430fc3bac3f597ee70068f5f4ea5708ff4fbaa0189a8f99993bafa6b5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/RESULTS.json",
+      "sha256": "999f1366293ee943b05046f1e893c529de94914f56ca6e3a238f68729956314b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/previews/appearance-load-dialog-touch.png",
+      "sha256": "540db40ffb7b778a70b8f76d9df8281ee5334e68702f11bc584c3a008e7521d7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/previews/creator-unknown-touch.png",
+      "sha256": "45653692556feeadef2ca8914af7306a901f5c23f97050a10e78398a4cbe451c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/previews/optional-filter-touch.png",
+      "sha256": "40bf379a1d858df7ade0d294115322852372ec73977c1eee5fbcad0ef703bddd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/previews/order-cancel-pending-touch.png",
+      "sha256": "cfe7c20167a0d5abfacaad9c1472a78d7167b4d53ba415c505de523120ebdbe8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/previews/trader-unknown-touch.png",
+      "sha256": "cb1b885199df92257066c5c9c1e5c4bb3217a031c509faf17bdc6d89fa064c70"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/previews/unsent-support-touch.png",
+      "sha256": "c194e5ac2bb30af5ae99c0d95e5e9c115b854582a272c9bc9676071c463b245e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/kernel-guard-fix-20261026/DEPENDENCY-AUDIT.json",
+      "sha256": "b49cef35cc6a2dfca75f965fe241b513abaf4fe4b819ee3860eddbfc2dd63935"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/kernel-guard-fix-20261026/EVIDENCE.json",
+      "sha256": "e5166d9114ca30e8d483697a7c7f7bbfb4c872b2d5af6807c204aa0b629a58ea"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/kernel-guard-fix-20261026/REPRO-RESULT.json",
+      "sha256": "ed16d4516b0fc6c176e4cc479b0769c8dac52848edc6e53402e6acc2deeca7a8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/kernel-guard-fix-20261026/SOURCE-RESULTS.txt",
+      "sha256": "13a3ce3cf09039b4a0b95c0f6312dcf8f9f0ee3ac912887008d5a2e13064f91e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/previews/appearance-load-dialog-touch.png",
+      "sha256": "d4268d95c3a6d560e0039b6c165c146b280b1d1f222e713f0ad3e1097e81e8af"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/previews/creator-unknown-touch.png",
+      "sha256": "14903854b94a5bf0294bc29fc4185e86789a983d93dfa2e0b489249c48d0cd06"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/previews/optional-filter-touch.png",
+      "sha256": "73f407b0b0432527f1442ebca4e5df9296fe6f6798465b7b4c77a29a469c8535"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/previews/order-cancel-pending-touch.png",
+      "sha256": "cfe7c20167a0d5abfacaad9c1472a78d7167b4d53ba415c505de523120ebdbe8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/previews/trader-unknown-touch.png",
+      "sha256": "cd15fe9a0452afef6ae474b057fbaaef45e15c22500fdf604090cffcbe8f7a05"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/previews/unsent-support-touch.png",
+      "sha256": "c5e4d802bd82237c22450a4b93ae634ee9b8615f4713cdffa93b83ac75b90288"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/runtime.mjs",
+      "sha256": "bd68c91e391468d1b7dce205ada0471a650f158116e3e09ceadc1e46ce07e302"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/source.test.mjs",
+      "sha256": "6546f47b69c4640e6b655a482b9478b97f758a50fc15f57baef445286c906445"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/mobile-check/touch.mjs",
+      "sha256": "ac5a9401e53a6338c3cdb4aff4f831efc05e642de887f4d71df7f8e605ee64b7"
+    }
+  ],
+  "cleanup": "Serial browser/profile and harness close; all disposable synthetic directories removed in finally",
+  "report": {
+    "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CURRENT-TOUCH-REPORT.md",
+    "sha256": "8f1732964d0ca41f15b362f8d7b125e3797137175465dec8b700a48406137b5e",
+    "priorReportPrefixCommit": "d5141785997cec9cc8c1446a04eb569aa6f7b536",
+    "priorReportPrefixSha256": "159428d55ab6964de63c7371268364af5449c4edf6533d2b44ecc504437edc32"
+  }
+}

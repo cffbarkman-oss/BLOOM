@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-29",
+  "source_commit": "e6aa8577b324064b38ec5bb60e336e125ecf2680",
+  "source_directory": "docs/bark/migration/2026-10-29-old-working-freeze",
+  "source_branch": "migration/old-working-freeze-2026-10-29",
+  "source_url": "https://github.com/cffbarkman-oss/BLOOM/tree/e6aa8577b324064b38ec5bb60e336e125ecf2680/docs/bark/migration/2026-10-29-old-working-freeze",
+  "original_file_readback": "18/18 exact manifest lengths/SHA256/Gitblob verified",
+  "request_byte_identical": true,
+  "request_bytes": 3326,
+  "request_sha256": "7e523385183d074970199a264e4e689709931c1a5151cf9ef758635c608a8cfe",
+  "verdict": "PASS_ORIGINAL_AUTHORITY_FREEZE_TECHNICAL_CUTOVER_REMAINS_UNVERIFIED",
+  "effective_utc": "2026-10-29T16:09:20.494295+00:00",
+  "effective_Stockholm": "2026-10-29T17:09:20.494295+01:00",
+  "old_authority": "FROZEN by owner directive: no admission/scheduling/dispatch/integration/product commits/merges/releases",
+  "CONTROL": "DORMANT; no authority transfer",
+  "preserved": "Original leases/epochs/operation IDs/acknowledged effects/accepted baseline retained; no historical feature needs completion merely for migration",
+  "observed_host_scope": "Bounded source-host observation at16:06UTC found only migration inspection/coordinator processes;112worktrees,199refs,no pending Git operations. Three worktrees remain dirty; not all clean.",
+  "remaining": [
+    "Current Bark-scoped external Mac writer/worker/scheduler observations; external session reads timed out and scheduler registry was unavailable.",
+    "Effective retirement/fencing of any actual old automatic/live admission/integration paths and evidence stale queues/results cannot automatically resume or enter V2.",
+    "Eventual transfer event only after all qualification/approval gates."
+  ],
+  "not_required": "A particular global kill switch, deleted historical leases, or permanent denial of future explicit owner-authorized manual actions is not prescribed. Written notice alone does not establish effective retirement.",
+  "existing_intake_enforcement": "bark_task_records.submit requires V3 and current task/Issue/base/digest pins. New regression preserves legacy V2 inspection but rejects CP-C03 legacy queue before CONTROL state initialization. This is scoped intake rejection, not universal old-host execution fencing.",
+  "independent_review": "history_verification independently verified all18originalfiles and exact request; PASS authentic preservation/owner-authority freeze, technical cutover unverified.",
+  "models_or_Store_initialized": false,
+  "merged_or_activated": false,
+  "fresh_mac_observations": "Known archived Bark-source cwd query found two existing native Claude processes in oldCP-C02/CP-C03. No child processes at targeted observation; sleeping metadata is not inactivity proof. Most-recent dedicated transcripts have public end_turn messages from27October and away_summary records; association with PIDs is not independently bound. No process was signalled or chat messaged.",
+  "mac_evidence": [
+    "BARK-MAC-LEGACY-CWD-OBSERVATION.json",
+    "BARK-LEGACY-PUBLIC-LAST-TURNS.json",
+    "LEGACY-CLAUDE-RETIREMENT-RECEIPT.json",
+    "LEGACY-CLAUDE-RETIREMENT-REVIEW.json",
+    "BARK-MAC-POST-RETIREMENT-CWD-OBSERVATION.json"
+  ],
+  "mac_retirement_update": "Subsequent exact owner approval confirmed idle/no unsent text. Independently reviewed helper rechecked original source and exact PID/start/cwd/executable/no-children immediately before one SIGTERM per target. Both98243/98970 exited;109source entries unchanged. Fresh expanded1315known-directory cwd query found no matching process. No source/workspace/lease deletion, feature work or authority transfer."
+}

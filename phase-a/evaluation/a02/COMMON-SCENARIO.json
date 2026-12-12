@@ -1,0 +1,17 @@
+{
+  "kind": "shared functional scenario only; no production policy or framework performance claim",
+  "profile": "synthetic-alex",
+  "modes": ["demo", "practice", "event_paper"],
+  "settled_base_units": "1000000000",
+  "intent": {
+    "id": "study-order",
+    "amount": "100000000",
+    "fee": "10000",
+    "quoteExpires": "2026-10-25T12:01:00.000Z",
+    "policyVersion": 1
+  },
+  "frozen_now": "2026-10-25T12:00:00.000Z",
+  "remaining_base_units": "899990000",
+  "evidence_states": ["mock", "unavailable", "unknown", "stale", "conflicting", "mock"],
+  "limits": "Same economic and evidence inputs; charts, table catalogues and layout controls differ. Not an equivalent whole-application, design, native or comparative performance benchmark."
+}

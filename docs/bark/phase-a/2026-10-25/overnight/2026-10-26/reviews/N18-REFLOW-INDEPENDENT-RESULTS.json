@@ -1,0 +1,190 @@
+{
+  "candidate": "52b1cdc5d2d9043cbf073a3d92f4acd09e216daf",
+  "checks": [
+    "actual original65d default320px overflow reproduced: 369/320",
+    "8 original runtime/receipt/capture files remain byte-identical; exact original contexts/validator imports unchanged",
+    "25 actual accepted-input/breakpoint states preserve complete context/text without overflow, including56/60char names,1400char story,4×120char roadmap; native focus and44px action retained",
+    "actual three pattern-file changes do not invalidate historical base pins or become current runtime acceptance",
+    "three current validator/context/policy corruptions still fail exact pin checks; every disposable source restored",
+    "all3 new inspected320px captures have zero green; no art/runtime/context changes"
+  ],
+  "rows": [
+    {
+      "width": 320,
+      "label": "default",
+      "scroll": 320,
+      "client": 320,
+      "body": 320
+    },
+    {
+      "width": 320,
+      "label": "valid56name",
+      "scroll": 320,
+      "client": 320,
+      "body": 320
+    },
+    {
+      "width": 320,
+      "label": "maxname/story/item",
+      "scroll": 320,
+      "client": 320,
+      "body": 320
+    },
+    {
+      "width": 320,
+      "label": "all4maxroadmap",
+      "scroll": 320,
+      "client": 320,
+      "body": 320
+    },
+    {
+      "width": 320,
+      "label": "literal-text",
+      "scroll": 320,
+      "client": 320,
+      "body": 320
+    },
+    {
+      "width": 360,
+      "label": "default",
+      "scroll": 360,
+      "client": 360,
+      "body": 360
+    },
+    {
+      "width": 360,
+      "label": "valid56name",
+      "scroll": 360,
+      "client": 360,
+      "body": 360
+    },
+    {
+      "width": 360,
+      "label": "maxname/story/item",
+      "scroll": 360,
+      "client": 360,
+      "body": 360
+    },
+    {
+      "width": 360,
+      "label": "all4maxroadmap",
+      "scroll": 360,
+      "client": 360,
+      "body": 360
+    },
+    {
+      "width": 360,
+      "label": "literal-text",
+      "scroll": 360,
+      "client": 360,
+      "body": 360
+    },
+    {
+      "width": 390,
+      "label": "default",
+      "scroll": 390,
+      "client": 390,
+      "body": 390
+    },
+    {
+      "width": 390,
+      "label": "valid56name",
+      "scroll": 390,
+      "client": 390,
+      "body": 390
+    },
+    {
+      "width": 390,
+      "label": "maxname/story/item",
+      "scroll": 390,
+      "client": 390,
+      "body": 390
+    },
+    {
+      "width": 390,
+      "label": "all4maxroadmap",
+      "scroll": 390,
+      "client": 390,
+      "body": 390
+    },
+    {
+      "width": 390,
+      "label": "literal-text",
+      "scroll": 390,
+      "client": 390,
+      "body": 390
+    },
+    {
+      "width": 760,
+      "label": "default",
+      "scroll": 760,
+      "client": 760,
+      "body": 760
+    },
+    {
+      "width": 760,
+      "label": "valid56name",
+      "scroll": 760,
+      "client": 760,
+      "body": 760
+    },
+    {
+      "width": 760,
+      "label": "maxname/story/item",
+      "scroll": 760,
+      "client": 760,
+      "body": 760
+    },
+    {
+      "width": 760,
+      "label": "all4maxroadmap",
+      "scroll": 760,
+      "client": 760,
+      "body": 760
+    },
+    {
+      "width": 760,
+      "label": "literal-text",
+      "scroll": 760,
+      "client": 760,
+      "body": 760
+    },
+    {
+      "width": 1440,
+      "label": "default",
+      "scroll": 1440,
+      "client": 1440,
+      "body": 1440
+    },
+    {
+      "width": 1440,
+      "label": "valid56name",
+      "scroll": 1440,
+      "client": 1440,
+      "body": 1440
+    },
+    {
+      "width": 1440,
+      "label": "maxname/story/item",
+      "scroll": 1440,
+      "client": 1440,
+      "body": 1440
+    },
+    {
+      "width": 1440,
+      "label": "all4maxroadmap",
+      "scroll": 1440,
+      "client": 1440,
+      "body": 1440
+    },
+    {
+      "width": 1440,
+      "label": "literal-text",
+      "scroll": 1440,
+      "client": 1440,
+      "body": 1440
+    }
+  ],
+  "cssSha256": "b915c12cce69f495803d4856270109d0d1d30e6294baf06c8f2edebfffb4d2f6",
+  "scope": "CSS reflow/selective provenance supplement only; no new N24 acceptance"
+}

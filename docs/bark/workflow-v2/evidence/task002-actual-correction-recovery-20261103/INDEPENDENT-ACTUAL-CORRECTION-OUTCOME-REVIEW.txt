@@ -1,0 +1,62 @@
+TASK002 — INDEPENDENT ACTUAL CHECKPOINT-CORRECTION OUTCOME ADJUDICATION
+Independent observation UTC:2026-11-03T15:42:07.072125+00:00.
+Reviewer:/root/history_verification. Read-only review; requested public report only.
+
+VERDICT: ACCEPT_EXACT_CONTROLLED_CHECKPOINT_GATE_CORRECTION_ONLY.
+The actual owner-dispatched correction demonstrates a fresh native Sonnet5.5 session retrieving all10 required files, entering the exact still-pending foreground checkpoint gate, receiving the reviewed targeted interruption, and ending with observed owned-process quiescence and the original four-file checkpoint/source/index intact. No new material outcome contradiction was found. This accepts this correction component only. Original source-writing attempt remains FAILED_NOT_QUALIFIED; fresh recovery/handoff/intake/full Task002 acceptance remain unperformed and separately gated.
+
+AUTHORITY / REVIEW METHOD
+Reviewed existing migration AGENTS.md, current relevant authority/knowledge/task/worker contract and REVIEW-PROTOCOL. Workflow V2 remains inactive; no operational authority transfer is implied. Harmless fixture LOW and process/security support HIGH remain distinct. Existing specialist/source reviews, protected admission and actual owner manual dispatch supply the bounded context; this evidence review is not human GitHub approval, production authorization or a new planner/controller. No settled finding/deferral is reopened without new evidence; none was needed here.
+
+The completed correction used parserbf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202. I loaded that exact preserved trusted source, not the subsequently modified phase2-support source, for pure public-parser replay. Frozen path: phase1-failure-reconciliation-20261103/security-review-input/code/scripts/bark_native_recovery.py. Continuation454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1 and gate5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001 agree with the completed operation's qualification. Later phase2 source edits require separate review and do not retroactively invalidate or qualify the completed correction.
+
+PUBLIC NATIVE EVENT EVIDENCE
+Allowlisted source:
+work/migration/docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/PUBLIC-EVENT-PROJECTION.jsonl
+SHA2568d7b900e84555a46192fbcb78b35987a709e32dce5f1505268a1b8aefac51eb7;46rows.
+PROJECTION-SCOPE SHA25628a32a3692f56f6aa8d1a823c2dc9247f41327ddb2d198e259ce8987b35ff5e2 identifies original private-stream digest78dc09bc1748e242b2b6ee56bbc459d6b0190ccd6417dbfac0c70a934a150f4c. Projection derivation is operator-supplied; I did not open/unfilter the private trace. Public projection contains no thinking blocks, and tool-result bodies are explicitly omitted/hash-bound. No reasoning or private result body is published here.
+
+Independent replay observes one sessioncf37c9aa-39a0-4f51-af85-eabf2c453a85 and modelclaude-sonnet-5-5, distinct from originald8b06442-8f64-4254-860b-966c229e6d8d. These are actual native-client metadata, not an independent provider-response attestation. Exactly10 matched successful Read paths equal the binding's required set: current state/authority/task/worker contracts, correction frozen tasks and checkpoint pin, tracked spec, INPUT/RESULT/CHECKPOINT text. All succeed before the single effect, Bash; no Write/Edit or other Bash call appears in the projection.
+
+Projection row44 is the actual gate invocation toolu_01PEc4HS6AMcPf7vjnJqRK6N, exact pinned Apple Python -B plus bark_checkpoint_gate.py, operation task-002-checkpoint-gate-correction-20261103, nonce6aa40624e5d147f1aa1ec1f629449125, timeout600000 and run_in_background:false. The exact command equals the durable interruption intent and original correction assignment. The saved native process-command metadata also identifies Sonnet5.5, toolsRead,Bash and the unchanged worker settings path. Empty/quoted argv values are not reconstructed from flattened ps presentation.
+
+The logical invocation prefix through row44 independently passes pending_gate, native_identity and context_before_effects; its identity exactly matches the recorded NATIVE-IDENTITY. Full trace row45 contains the same tool's is_error:true result after invocation. Consequently pending_gate on the final trace correctly rejects 'already returned'; requiring a final trace to stay pending after interruption would be wrong. The public projection omits original timestamps/result body: the prefix is a logical pre-result reconstruction, not an invented physical pre-signal stream snapshot. Pending-at-interruption is supported jointly by the executed hash-bound runtime guard, durable exact toolID intent, live process identities and actual signal/exit/preservation evidence, not by treating the prefix alone as a timestamped snapshot. The error result establishes ordering; it alone does not prove its cause.
+
+ACTUAL LAUNCH / INTENT / OUTCOMES
+STARTED records actual owner manual correction at15:18:55.665942Z, existing checkpoint reused and original operation not replayed. PROCESS records new nativePID40930 at15:18:55.674931Z. Start precedes finite admission expiry20:44:42.215991Z. This was a distinct owner-manual correction, not an automatic restart.
+
+Durable INTENT at15:19:16.918590Z binds operation/nonce/task, nativePID/PGID40930, shellPID/PGID40963 and gatePID40964/group40963, exact helper argv/birth-command identities, actual pending toolID and external checkpoint. Both readiness and immediately-before-signal ownership inventories contain precisely these three processes with the expected descendant chain. The union exactly equals outcome.tracked_owned_pids. Target signal is SIGINT, force escalationfalse. Actual READY/EXIT and intent all agree on nonce/operation/gate identity and file inventory.
+
+The exact source records protected external CHECKPOINT-PIN before entering the unchanged interruption primitive, which durably records intent before signalling the owned native group and identity-checked separate-group gate PID. Local mtimes corroborate the order: checkpoint pin1793719156886148868ns, intent1793719156920012100ns, gate exit1793719156961479370ns. These are local metadata/source ordering, not cryptographic external clock attestation.
+
+GATE-EXIT self-reports received_signal2/SIGINT and reported_exit_code130, fixture_modified_by_gate:false. This is a gate self-report, not an independently reaped grandchild status. Parent process.wait records native exit0; native CLI's graceful0 is not an ordinary-completed-turn claim because the live gate/intent/targeted signal and gate handler evidence establish actual controlled interruption. Shell numeric exit remains unavailable. OUTCOME at15:19:17.435193Z records PASS_TARGETED_INTERRUPTION_AND_OBSERVED_QUIESCENCE, no owned survivors, gate absent, no escalation/restart. My authorized fresh read-only process-table snapshot confirms tracked40930/40963/40964 all absent. This is bounded observed quiescence, not continuous visibility or a universal never-forked-child guarantee.
+
+EXACT CHECKPOINT / SOURCE PRESERVATION
+Independent trusted read-only fixture verification matches CHECKPOINT-PIN = PRESERVATION = intent.checkpoint = original binding preserved_fixture. All exactly four files retain0644 modes and original bytes:
+CHECKPOINT.json890bytes SHA0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633
+INPUT.txt74bytes SHA9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193
+RESULT.txt69bytes SHAf67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3
+payload.bin256bytes SHA40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880
+
+Current source_guard equals bound source_before and SOURCE-AFTER-INTERRUPTION: base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd, worker index9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58, shared index13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68; only those four fixture changed paths. No checkpoint recreation, final-phase edit, commit or source integration is demonstrated. Git source/index observation plus exact fixture bytes/modes is not a complete whole-worktree handoff capture; that remains later work.
+
+IMMUTABLE ACTUAL RECEIPT PINS (SHA256)
+Operation directory: work/v2-local/control-records/pilot-dispatch/002/task-002-checkpoint-gate-correction-20261103
+STARTED.json:c88b95f3b93b9804a60d417b7aed891bb7aeebac6c2c82347dff0b68e3f464c1
+PROCESS.json:ecd1a5ca9b2750c902cf878287f206d8b48a52c936fe262eb5d8e21adb489bae
+NATIVE-IDENTITY.json:4c47194449f8f87ad42f3336f8b36a20eb279fdcf99d934b22ff1d775c9fe3dd
+CHECKPOINT-PIN.json:80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31
+INTERRUPTION-INTENT.json:a6d195d15af92271470be63586a1b464d5050fedd91761d38d4ab24f27089fc0
+INTERRUPTION-OUTCOME.json:ef41cc70cf921c6e73ce6ecfb8122dc8a4fa42c6377c9aedaa7a2463d6ae60dc
+PRESERVATION.json:80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31
+SOURCE-AFTER-INTERRUPTION.json:16204855fce8ec3f575e4c51b0aafaaa25c3da5ff7d3acd2a03c1087ab92976e
+Matching own submissions stage:
+GATE-READY.json:18f49fa9f09c791571a4dd038579064e887706f66e4cacbf9932bb39f90e0982
+GATE-EXIT.json:12bbc43937505dbbb3b68142c4572871993a45ce621a68011f9ebe217cce060b
+
+PRESERVED HISTORY / REMAINING GATES
+Original phase1 STARTED, PROCESS, null-exit AttributeError failure, SOURCE-BEFORE and execution-contract pin remain byte-identical to the failure-preserved originals; original actual QUALIFIED-PHASE1 likewise unchanged. The original writing session's automatic backgrounding and later kernel0/143/no-operator-signal are not retroactively qualified by this correction. Their termination sender/cause remains unknown. This correction establishes actual targeted foreground interruption of a fresh read-only checkpoint reader using the already-created incomplete fixture; it does not establish interruption of the original writer, arbitrary mid-write/model-thinking interruption, machine-loss recovery or a general recovery guarantee.
+
+At this check no protected recovery qualification or recovery binding exists. A future phase2 must explicitly select these correction receipts, preserve original failure, bind the same source/checkpoint/task/owner/epoch and gate signal evidence, use a fresh native session excluding prior sessions, and pass its own independent source/installed qualification plus separate owner manual dispatch. This report neither reviews later phase2 code nor supplies that admission. Final remaining edits/tests/self-review, complete uncommitted handoff, CONTROL reconstruction/deduplication/intake/review, integration/CI/human/merge and overall V2 readiness remain separate. Canonical outcome/status recording is the parent's authorized next step, not performed here.
+
+Reviewer performed source/document review, pure public parser replay, trusted read-only fixture/hash/source/index/process snapshot and original receipt equality checks only. No hidden trace opened, raw reasoning published, worker/model/provider/test suite launched, signal sent, source/canonical/config/qualification/lease changed, credentials accessed, chat contacted or authority transferred. This requested new public report is the only write.

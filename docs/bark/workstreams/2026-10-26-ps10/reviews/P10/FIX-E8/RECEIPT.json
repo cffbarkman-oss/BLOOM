@@ -1,0 +1,57 @@
+{
+  "candidate": "e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
+  "verdict": "ACCEPTED_FINITE_HORIZONTAL_SAVED_VIEW_FEATURE",
+  "closedFinding": "P2_CURRENT_VIEW_FINAL_GUTTER_CLAMPS_ACCEPTED_WINDOW",
+  "originalCandidateRemainsNotAccepted": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+  "remainingMaterialFindings": [],
+  "firstObservedToolUtc": "2026-10-26T21:52:52Z",
+  "checksStoppedUtc": "2026-10-26T22:03:01.318892+00:00",
+  "unchangedNaturalWidthReproExit": 0,
+  "unchangedRichWorkspaceControlExit": 0,
+  "nodeGroupsPass": 9,
+  "focusedBrowserGroupsPass": 3,
+  "normalBrowserGroupsPass": 6,
+  "directStaleCheckpointNativeInputControlPass": true,
+  "currentChangedSourcePins": 4,
+  "otherOriginalRuntimeCheckPins": 13,
+  "unchangedReusePins": 16,
+  "historicalReceiptPins": 2,
+  "correctedEvidenceArtifacts": 19,
+  "actualCurrentSelectorCorruptionsRejected": 2,
+  "freshPngsMatchSaved": 3,
+  "retainedTimingSamplesAuditedNotRerun": 24,
+  "settledSingleTwoEightMediansMs": {
+    "original": [
+      92.8,
+      160.7,
+      393.1
+    ],
+    "corrected": [
+      170.6,
+      408.6,
+      954.3
+    ]
+  },
+  "ch22PerformanceAcceptance": false,
+  "v5CodecMixedIntoRuntime": false,
+  "nativeModelFinancialProviderCalls": 0,
+  "productionNativeFullWcagOrSecurityAppointment": false,
+  "rootIntegrationAcceptedHere": false,
+  "configuration": "EXISTING_UNCHANGED_EFFECTIVE_SETTINGS_UNOBSERVABLE",
+  "scriptSha256": {
+    "docs/bark/workstreams/2026-10-26-ps10/reviews/P10/p10-natural-width-repro.mjs": "f9572e277c16e5d8c4941155e9b5f3b5cbc668a8eee4f0c4b83d0f9e3dcff033",
+    "docs/bark/workstreams/2026-10-26-ps10/reviews/P10/p10-rich-workspace-repro.mjs": "c9fbe34e8e9a7689c486708912ff29256d47878bdf7be8a0fc88d05255bb989c",
+    "docs/bark/workstreams/2026-10-26-ps10/reviews/P10/p10-checkpoint-intent.mjs": "29bd9b281d062cfa03b34aa035dc3054bbbe517764a0114d482bbc445e396307",
+    "docs/bark/workstreams/2026-10-26-ps10/reviews/P10/p10-fix-source-audit.py": "afce3530de0aa837d0dca32b6d9bd0bdec8ef65d1f70520bf52faa1394cf99dd"
+  },
+  "artifactSha256": {
+    "CHECKPOINT-INTENT.txt": "ed1726be5400f5849dec349cac4e5e88d9b0ec5742331492bc602056c5e16d0f",
+    "FOCUSED-RESULTS.json": "64870799ad8a562303117038ec1f1c0b94b6eb902be91078d309166420b58620",
+    "NATURAL-WIDTH.txt": "d5ce8c93a6adebd8264b3adbb10685c1cc0a6e9a7ca85c6cfc60ad93cd324bc7",
+    "NODE.txt": "070ba02b478aac9c0c144216ab87c2b0c2cdf5585c8756cde40e071de5f21920",
+    "NORMAL-RESULTS.json": "616c2d6be2434455e5387d9764f204d3bfb53bd1f7bcd1fed7c761001935ed1d",
+    "RICH-WORKSPACE.txt": "5d9aad698e91cc93fa6f8792ebdbc091ef3a22e5a6647e97ab1ac2afc043b18f",
+    "SOURCE-AUDIT.txt": "cff8901ad9ce7d14e6a82eececa5c1718a8ccc7f2a0956220db7fa7caa0602d4",
+    "VERDICT.md": "2ee8c13951b03dd563809dfd7174a6a0129e32ebf0a5add3507b32159a43ab55"
+  }
+}

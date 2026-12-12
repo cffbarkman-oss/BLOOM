@@ -1,0 +1,20 @@
+test_binding_rejects_null_allocation_wrong_runtime_extra_path (__main__.PreparationTests.test_binding_rejects_null_allocation_wrong_runtime_extra_path) ... ok
+test_checkpoint_structure_preserves_actual_test_hash_without_early_review (__main__.PreparationTests.test_checkpoint_structure_preserves_actual_test_hash_without_early_review) ... ok
+test_declared_no_tool_identity_metadata_before_native_session_has_limited_binding (__main__.PreparationTests.test_declared_no_tool_identity_metadata_before_native_session_has_limited_binding) ... ok
+test_duplicate_out_of_order_changed_command_or_unmatched_completion_rejected (__main__.PreparationTests.test_duplicate_out_of_order_changed_command_or_unmatched_completion_rejected) ... ok
+test_early_write_failed_or_boolean_test_and_incomplete_eof_rejected (__main__.PreparationTests.test_early_write_failed_or_boolean_test_and_incomplete_eof_rejected) ... ok
+test_existing_handoff_preserves_six_delta_rows_binary_mode_deletion (__main__.PreparationTests.test_existing_handoff_preserves_six_delta_rows_binary_mode_deletion) ... ok
+test_identity_rejects_unaccepted_model_prose_tools_config_and_operation_drift (__main__.PreparationTests.test_identity_rejects_unaccepted_model_prose_tools_config_and_operation_drift) ... ok
+test_known_binary_mode_and_tracked_deletion_cannot_drift (__main__.PreparationTests.test_known_binary_mode_and_tracked_deletion_cannot_drift) ... ok
+test_natural_exit_survivor_or_uncertainty_cannot_be_recovery (__main__.PreparationTests.test_natural_exit_survivor_or_uncertainty_cannot_be_recovery) ... ok
+test_partial_utf8_or_json_waits_but_corrupt_completed_frame_closes_gate (__main__.PreparationTests.test_partial_utf8_or_json_waits_but_corrupt_completed_frame_closes_gate) ... ok
+test_pid_reuse_changed_child_ancestry_or_command_rejected (__main__.PreparationTests.test_pid_reuse_changed_child_ancestry_or_command_rejected) ... ok
+test_public_command_metadata_correlates_test_and_pending_gate (__main__.PreparationTests.test_public_command_metadata_correlates_test_and_pending_gate) ... ok
+test_reasoning_message_and_command_output_never_leave_metadata_adapter (__main__.PreparationTests.test_reasoning_message_and_command_output_never_leave_metadata_adapter) ... ok
+test_recovery_rejects_changed_checkpoint_prior_session_or_test_version (__main__.PreparationTests.test_recovery_rejects_changed_checkpoint_prior_session_or_test_version) ... ok
+test_reuses_exact_existing_fixture_and_all11_known_vectors (__main__.PreparationTests.test_reuses_exact_existing_fixture_and_all11_known_vectors) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.016s
+
+OK

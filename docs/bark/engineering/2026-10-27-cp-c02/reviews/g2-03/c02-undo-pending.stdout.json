@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "observations": [
+    {
+      "path": "curve",
+      "pending": {
+        "value": "Share the project story\nGather community feedback\nReview the next milestone",
+        "invalid": null,
+        "noteHidden": true,
+        "note": "",
+        "exportDisabled": true
+      },
+      "lastValidatedContextRetained": true,
+      "unknownPreviewDidNotEnableExport": true
+    },
+    {
+      "path": "direct",
+      "pending": {
+        "value": "Share the project story\nGather community feedback\nReview the next milestone",
+        "invalid": null,
+        "noteHidden": true,
+        "note": "",
+        "exportDisabled": true
+      },
+      "lastValidatedContextRetained": true,
+      "unknownPreviewDidNotEnableExport": true
+    }
+  ],
+  "scope": "Native Enter on Undo, real form history and held preview; fictional appearance only. Context selection is explicit fixture setup."
+}

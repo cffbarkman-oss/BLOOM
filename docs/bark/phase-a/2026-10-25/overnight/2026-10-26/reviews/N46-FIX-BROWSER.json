@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "normal-control",
+      "status": "PASS",
+      "detail": "Real grant/revoke response verifies and displays revoked; exact safe body/current/accepted version match."
+    },
+    {
+      "name": "original-proof-closure",
+      "status": "PASS",
+      "detail": "Genuine prior same-actor response is rejected before adoption/acknowledgment; actual accepted revoke remains effective and original request uncertain."
+    },
+    {
+      "name": "no-replacement-mutation",
+      "status": "PASS",
+      "detail": "A scripted form submit while unresolved cannot create a fresh request or replace exact original identity; controls also disabled."
+    },
+    {
+      "name": "operator-private-boundary",
+      "status": "PASS",
+      "detail": "User uncertainty/request/session/history/private clock are not projected or reflected in operator retry controls."
+    },
+    {
+      "name": "per-actor-unknown-restoration",
+      "status": "PASS",
+      "detail": "Operator can have its own lost acknowledgment; switching/refreshing does not erase either actor’s unresolved exact request. User safe refresh may update the view but cannot acknowledge the mutation."
+    },
+    {
+      "name": "actor-bound-exact-retries",
+      "status": "PASS",
+      "detail": "Returning user retries the original revoke after intervening operator operation/current higher state; operator separately retries only its own help. Both reconcile once."
+    },
+    {
+      "name": "misbound-status-network-faults",
+      "status": "PASS",
+      "detail": "Wrong ID/actor/body/status, fetch failure and typed503 each retain last verified view/exact request; normal exact duplicate retry reconciles once."
+    },
+    {
+      "name": "verified-stale-rejection",
+      "status": "PASS",
+      "detail": "Real matched409 is conclusively rejected, adopts current safe view and does not turn into unresolved success."
+    },
+    {
+      "name": "held-async-hash-actor-atomic",
+      "status": "PASS",
+      "detail": "Actual async verification held; attempted actor switch is blocked and final response stays bound to original actor, with final generation/context checks after hashing."
+    },
+    {
+      "name": "mobile-keyboard-and-accessibility",
+      "status": "PASS",
+      "detail": "320/390px retained text without overflow; native Enter exact retry and named safe-projection region preserved."
+    },
+    {
+      "name": "real-reopen-and-duplicate",
+      "status": "PASS",
+      "detail": "Actual server/browser restart restores unchanged safe wallet state; exact acknowledged old revoke retry returns current state without a second history entry."
+    }
+  ],
+  "error": null,
+  "shots": [
+    "old-response-retained-as-last-verified.png",
+    "operator-has-no-user-pending-context.png",
+    "user-request-retained-after-actor-switch-and-refresh.png",
+    "reconciled-mobile-safe-projection.png"
+  ]
+}

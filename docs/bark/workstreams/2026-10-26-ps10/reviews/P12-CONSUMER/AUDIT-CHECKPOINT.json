@@ -1,0 +1,114 @@
+{
+  "candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+  "status": "NOT_ACCEPTED_P2_OPEN",
+  "checkpoint_utc": "2026-10-27T13:14:08.019014+00:00",
+  "tests": {
+    "new_consumer_node": 5,
+    "targeted_legacy_node": 5,
+    "own_consumer_controls": 18,
+    "own_actual_source_corruption_controls": 2,
+    "native_browser_groups": 5,
+    "original_input_order_controls": {
+      "positive": 2,
+      "failed": 1
+    }
+  },
+  "integrity": {
+    "current_files": 40,
+    "immutable": 15,
+    "codec_reused_sources": 3,
+    "predecessor_source_pins": 33
+  },
+  "visuals": "All five author final PNGs directly inspected; fresh native run four PNGs match author bytes exactly as listed below if true. Eight-pane image is a viewport/scrolled partial-height view, not all eight complete charts in one frame.",
+  "unrun": "Author device3 and rejection3 runners not independently rerun at this checkpoint. Codec19/I06/P13 and broad old financial/study campaigns not repeated.",
+  "artifacts": [
+    {
+      "path": "FINDING.json",
+      "sha256": "3035019fbfd7ed53449b18b3b1d8e4d31cb1211fbc99e356bd0b0d2472164ad8"
+    },
+    {
+      "path": "FINDING.md",
+      "sha256": "ff230a8cbd18cb11a224f9a9278c5d14b9bc7f07811cb9fbef90dbc471525e60"
+    },
+    {
+      "path": "FOUR-LEGACY-TOOL-RECORD.json",
+      "sha256": "26f169737f5b057a68776cfacdd2402157103aa3e293c157726df517e839b470"
+    },
+    {
+      "path": "NATIVE-BROWSER.txt",
+      "sha256": "878d89c4bd3088a1cfa4bcc94179de316a94da13989e544c7bc9a173526afbe3"
+    },
+    {
+      "path": "NODE-COMPAT.txt",
+      "sha256": "b04ef146f25eacf37c5942fb077c3ec733658be6ab1e3fe59ab032fffa75298e"
+    },
+    {
+      "path": "NODE-LIBRARY.txt",
+      "sha256": "267931d211f725f6b41245746f642b8c2b04f788b06c3a16f2eeff3516934490"
+    },
+    {
+      "path": "ORIGINAL-FAILURE.txt",
+      "sha256": "895d3fb6be3f113feaaa13ea1ebb55eeff3539a42494b02235266c1f1d75cb97"
+    },
+    {
+      "path": "OWN-AUDIT-SETUP.txt",
+      "sha256": "bc013556801b68f2fbc2996a9637b2a500569cce256408118d4f5c2fe95c1899"
+    },
+    {
+      "path": "OWN-CONSUMER-CONTROLS.json",
+      "sha256": "033615367d88d8d4899ed35cd2fc82e815b54321e2ae75befb23d4fd362999bb"
+    },
+    {
+      "path": "OWN-SOURCE-AUDIT.json",
+      "sha256": "c76812265129ada0c790a98062c155cf30c7f8277cdda77e7f2e527adacaee8e"
+    },
+    {
+      "path": "SOURCE-CHECK.txt",
+      "sha256": "85fa6948317ac3f563fc2161abe0f0eb7ae0c2c0731bd60ebeb65c08ad597703"
+    },
+    {
+      "path": "SOURCE-EXCERPT.txt",
+      "sha256": "1af304bcab5671c53fad15e6c9300fdae8681dfa25d511a33e87338a37d9ed56"
+    },
+    {
+      "path": "native-browser/RESULTS.json",
+      "sha256": "878d89c4bd3088a1cfa4bcc94179de316a94da13989e544c7bc9a173526afbe3"
+    },
+    {
+      "path": "native-browser/desktop-native-ohlc-bars.png",
+      "sha256": "6eb3d252b77e1145b1336c8064c6173f93c8743c836d08e39bbf9c6302dce62e"
+    },
+    {
+      "path": "native-browser/native-ohlc-bars-320.png",
+      "sha256": "c41952dec3c86e621725819177ed44231aaeb10f00a0fc7f67cf8e2a30502de5"
+    },
+    {
+      "path": "native-browser/native-ohlc-bars-390.png",
+      "sha256": "b5fe596e8ed8732e53d49cbcd50f0fd9f966bdaddc3d74e4c22c86d53cb6515d"
+    },
+    {
+      "path": "native-browser/project-390-source-bound-ohlc.png",
+      "sha256": "e3414840e878d7d6417e758813c0c4f4fe2d801c2e03196ef677f21ee23ac70b"
+    },
+    {
+      "path": "p12-consumer-controls.mjs",
+      "sha256": "a26aeb5444a9f180d3821cf5a37906a1245749640b846ae1942a089a5d063245"
+    },
+    {
+      "path": "p12-source-audit.py",
+      "sha256": "eb1952c2bb70e778c2034da3090d3203c10a29ffacc15f72c04e689d566fe1a0"
+    },
+    {
+      "path": "p12-wheel-order-repro.mjs",
+      "sha256": "93dabe7467fd524475f527b8da04e2cb586511a239d49ea70119243c99ef3476"
+    }
+  ],
+  "scope": "Nonfinancial synthetic presentation engineering only. Not whole catalogue/CH22/performance/native/security/production acceptance.",
+  "configuration": "Inherited unchanged; effective settings unobservable.",
+  "fresh_png_exact_comparison": {
+    "native-ohlc-bars-320.png": true,
+    "project-390-source-bound-ohlc.png": true,
+    "native-ohlc-bars-390.png": true,
+    "desktop-native-ohlc-bars.png": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307",
+  "checks": [
+    "11 original reuse pins verified against recorded base Git objects; financial model remains byte-identical",
+    "projection excludes unrelated source properties; missing evidence stays null; redaction/bounds and hidden/symbol/accessor request controls checked",
+    "real Chromium filesystem download equals exact reviewed snapshot after unrelated version change; all journal files/records/state unchanged by preview and export",
+    "held successful export response cannot download or re-enable after newer description invalidation",
+    "held export after close/reopen cannot clobber new dialog or initiate download",
+    "selected outcome changes, missing/wrong digest, extra fields and other study namespace reject; reconciled projection reports recorded actual amounts without writing",
+    "13 transport/route/schema negatives preserve all persisted state and never echo unexpected secret",
+    "restart reproduces exact current projection; all3 saved support views have zero green pixels; browser uses loopback with no exceptions"
+  ],
+  "appSha256": "b87586019d573534fa9cee9c7964a6acae854ab1af7f25d655138d41a82e6306",
+  "projectionSha256": "011385f2fd069c4c8a88aa8b2bda515a6245c71dec204201f294470d986ea6a5",
+  "financialMutation": false,
+  "caseSubmission": false,
+  "scope": "finite synthetic read-only support draft only"
+}

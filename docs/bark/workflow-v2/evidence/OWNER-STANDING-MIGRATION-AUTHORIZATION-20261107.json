@@ -1,0 +1,49 @@
+{
+  "recorded_utc": "2026-11-07T22:41:06.922294+00:00",
+  "kind": "DIRECT_OWNER_STANDING_AUTHORIZATION_PRESERVED_WITH_REMAINING_MANUAL_AND_SYSTEM_GATES",
+  "facts": {
+    "owner_verbatim": "I give approval of all permissions and all approvals you need. I approve them all. Please only stop if the system actually needs an approval that I haven't given now, or if I need to do anything myself. But I give all approvals for future in this working tab.",
+    "provenance": "Direct latest owner message; platformmessageIDnotprovided",
+    "source_utc": "2026-11-07T22:33:05.807665+00:00",
+    "current_interpretation": "Standing authorization for remaining approved Bark V2 migration work within the approved design. Do not repeat covered approval questions; prepare and review concrete safe operations first.",
+    "remaining_owner_or_system_actions": [
+      "Owner-only hidden secret entry",
+      "Identity verification required by the platform",
+      "Explicitly manual owner worker dispatch",
+      "Applicable system-required confirmations or restrictions"
+    ],
+    "does_not_establish": [
+      "Real-key route installation or qualification",
+      "Task allocation or worker dispatch",
+      "A completed merge or release",
+      "Old-host quiescence",
+      "Effective CONTROL transfer or V2 activation"
+    ],
+    "scope_exclusions": [
+      "Unrelated projects",
+      "Invented work",
+      "Unreviewed or unsupported mechanisms",
+      "New external financial commitments outside approved scope"
+    ]
+  },
+  "source_receipts": [
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/OWNER-STANDING-AUTHORIZATION.json",
+      "sha256": "634e729266c981fd512e119e41a2a7e7878b1dca254f6a4699c2e53d91571bf4",
+      "bytes": 787,
+      "content": {
+        "utc": "2026-11-07T22:33:05.807665+00:00",
+        "provenance": "Direct latest owner message; platformmessageIDnotprovided",
+        "owner_verbatim": "I give approval of all permissions and all approvals you need. I approve them all. Please only stop if the system actually needs an approval that I haven't given now, or if I need to do anything myself. But I give all approvals for future in this working tab.",
+        "operating_interpretation": "Standing authorization for remaining approved Bark V2 migration work within the approved design; do not repeat covered approval requests. Concrete platform-required confirmations, owner-only identity/secret/manual actions, and applicable system gates still apply. No silent expansion to unrelated projects or invented work.",
+        "V2_active": false
+      }
+    }
+  ],
+  "limits": [
+    "Authorization is provenance, not technical acceptance or an actual effect.",
+    "It covers future appropriate approval questions within approved design; actual effects require a concrete reviewed safe operation and all remaining technical/manual/system gates."
+  ],
+  "publication": "LOCAL_CANDIDATE_ONLY_NOT_APPLIED_OR_PUBLISHED",
+  "V2_active": false
+}

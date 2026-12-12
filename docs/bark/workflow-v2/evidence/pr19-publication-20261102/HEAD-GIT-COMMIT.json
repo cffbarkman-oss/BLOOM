@@ -1,0 +1,35 @@
+{
+  "sha": "42401a20069c127773eeee896f30289d9263f1bb",
+  "node_id": "C_kwDOU3syaNoAKDQyNDAxYTIwMDY5YzEyNzc3M2VlZWU4OTZmMzAyODlkOTI2M2YxYmI",
+  "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/42401a20069c127773eeee896f30289d9263f1bb",
+  "html_url": "https://github.com/cffbarkman-oss/BLOOM/commit/42401a20069c127773eeee896f30289d9263f1bb",
+  "author": {
+    "name": "bark-control-cffbarkman-oss[bot]",
+    "email": "350263885+bark-control-cffbarkman-oss[bot]@users.noreply.github.com",
+    "date": "2026-11-02T14:20:34Z"
+  },
+  "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2026-11-02T14:20:34Z"
+  },
+  "tree": {
+    "sha": "7f6f72bdeed9e93012022262d2aac616815f257e",
+    "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/7f6f72bdeed9e93012022262d2aac616815f257e"
+  },
+  "message": "Recover Task 001 draft publication with bounded commit metadata\n\nReuse the preserved exact 466-file commit and add only the reviewed repair and evidence. No original object replay.",
+  "parents": [
+    {
+      "sha": "a59661231190f5da043d5e3364549e6db0fd066b",
+      "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a59661231190f5da043d5e3364549e6db0fd066b",
+      "html_url": "https://github.com/cffbarkman-oss/BLOOM/commit/a59661231190f5da043d5e3364549e6db0fd066b"
+    }
+  ],
+  "verification": {
+    "verified": true,
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq6JwyCRC1aQ7uu5UhlAAAxX8QAGK/N99+M7mjIFzSiCkwaS2P\niqMkW2ymfdssEVxoYlLaj9LN93REHrihg3/xsuBL/5RdB10Jwjj23m8kUygaaEhX\nAvR1Y4YqaMSXKsGuIPxR70dpR5uP0mGj0hQmS8+H8hk51OkptuQdyI9/Z+Gl3Yxe\n5ERMECojFiD6XCvxmxxWzw3nJS0mzG9Ifz23ecnBuqt8szwfWcZ5LP6CLQbYh5gU\nV6p4xXDSwhG3OFyj/+cTjSrhsXQv3nvCjk6QVINDV++136rXb9fhJOt9Z7JhQQXo\nO8qCfQ2HDhEpqYYiPiOL0qkT+t46C/3blWvc7hVeozWP+b5/jr26x51PMNpttsF/\ndV4ExaOythdBzHBMo/hUUJx31+9n10QQGNFjSmEB5mGq02Mj3oCihOIGJZQxy95S\ng+SZ3MquHlGEcywATDh0UNknELLaZKQuwSzlV1xpfpiQscezuyDdn96ptecbbBd0\n60bPY7Ss0VwIas4Iid6L0wrlQfhyWb9Oq3S1QzxG3xgsWtQlUuMkHH4oaF6lXoVu\nqIGN7O2HSkIFJ6mbtAxMtIya4p8QStGRhlZakpSkSJBvBn00oYl09DoPiyrkuyiQ\n9zUVHFHtPuG+XZWpsQXvbHIDTEjf/8SBOlIMlTEcKnR4e1ZWIbFz7XIJPIoK0yUy\nAKFDX6ER23Nke5zYUjsu\n=zWW9\n-----END PGP SIGNATURE-----\n",
+    "payload": "tree 7f6f72bdeed9e93012022262d2aac616815f257e\nparent a59661231190f5da043d5e3364549e6db0fd066b\nauthor bark-control-cffbarkman-oss[bot] <350263885+bark-control-cffbarkman-oss[bot]@users.noreply.github.com> 1793629234 +0000\ncommitter GitHub <noreply@github.com> 1793629234 +0000\n\nRecover Task 001 draft publication with bounded commit metadata\n\nReuse the preserved exact 466-file commit and add only the reviewed repair and evidence. No original object replay.",
+    "verified_at": "2026-11-02T14:20:34Z"
+  }
+}

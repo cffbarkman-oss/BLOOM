@@ -1,0 +1,100 @@
+{
+  "task": "CP-C02-H01",
+  "status": "SOURCE_TEST_CANDIDATE_PENDING_INDEPENDENT_REVIEW_NOT_CLAUDE_ACCEPTANCE",
+  "authorFrozenUtc": "2026-10-27T16:43:52.444532+00:00",
+  "sourceCandidate03": "f005eb86a8c79cb21ae935d8f4f785b61cd4dce1",
+  "appliedSource": "058284296150ceb880289edc94f99a3ca44219b7",
+  "predecessorBase": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "priorPlan": "6a686fa960f9d4e337e774ec078db2c1c78392b1",
+  "runtimeEdits": false,
+  "browserRunByH01": false,
+  "activeRuntimeVerified": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9",
+      "before": "0eb3c71ee171aa52109feba0b47d23c561c42083fdda3c02429d01c7c12ef785"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "d9dfdc5fb3fe81455aa9f9e87b8712556dc01f624b7399d07bffe480ae870942",
+      "before": "405a24635f810850fab74a04b240940227ac1d17e49766d9a956f01fcb3e72ca"
+    }
+  ],
+  "unchangedDependencies": 21,
+  "historicalReceiptsPreserved": 12,
+  "adapterFiles": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-integration-2026-10-26/source.test.mjs",
+      "sha256": "d9a893618fd37b933fd708829d22cd7fb9bc4edf39e62f03a4df13ec9e0a3a07"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/import-contract.test.mjs",
+      "sha256": "130bdea5263c1f1d08cece206845e5d93cef42f76a956f311f9a86f00be969c2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/source.test.mjs",
+      "sha256": "2d32b42e06ce2bd13bdb7431de5cfe511502b197e751c5516be5b16de44cb941"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/normal-evidence-correction/source.test.mjs",
+      "sha256": "8aa49c093ba96cb57f26beb3da9d83dc55b00d1338582dfad942dea2b5f63ffc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-admission-2026-10-26/runtime-check.mjs",
+      "sha256": "7d2ac71beb67583af4025c22972c7b2e2654fff4349ebc40b754fc91f461e9e1"
+    }
+  ],
+  "importContractTestEdited": false,
+  "newSources": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-integration/SOURCE-MANIFEST.json",
+      "sha256": "bda4e46375cc2ac6aca4b74329c03e27c99859bfd0cb152af66bc86797d20d85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-integration/TEST-ADAPTERS.json",
+      "sha256": "7b48ee1f55bf1280069f1647a1096dda43fc797f23bb46c8067c0250ed15d5c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-integration/history-read.mjs",
+      "sha256": "09bce5053a8aea14984fb1f7653afad34d3e617fbe8edea871ce3c214c4d13df"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-integration/history-read.test.mjs",
+      "sha256": "2edc0127bbff4914c3b25bd8d1ab22bf9efcc435f01bf27f9fe91fc42e03d1ef"
+    }
+  ],
+  "finalCheck": {
+    "commandPath": "docs/bark/engineering/2026-10-27-cp-c02/history-compatibility/candidate03/COMMAND.json",
+    "stdoutPath": "docs/bark/engineering/2026-10-27-cp-c02/history-compatibility/candidate03/NODE-61.txt",
+    "stdoutSha256": "4c496d1e43fb323912d3b4607d652fac0e0810a9efc100de824155bc8d865d66",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests": 61,
+    "pass": 61,
+    "fail": 0,
+    "composition": "Original exact11-suite53 tests plus8 new controlled source-verification groups",
+    "startedUtc": null,
+    "startedUtcReason": "Original subprocess wrapper did not retain a wall-clock start; no timestamp reconstructed or campaign repeated for bookkeeping.",
+    "completedOutputFileUtc": "2026-10-27T16:41:32.949807+00:00"
+  },
+  "originalFailures": [
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/candidate-g2/full-studio.stdout.txt",
+      "sha256": "96033e3f6c08aa1f88767e51afa83099c96c265052c2c183ebc892d7e246821a",
+      "verifiedAt": "058284296150ceb880289edc94f99a3ca44219b7"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/candidate-g2/full-studio.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verifiedAt": "058284296150ceb880289edc94f99a3ca44219b7"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/candidate-g2/FULL-STUDIO-CHECK.json",
+      "sha256": "f96b8a1777b6044e97f268a0eeec1b663f492e211dfabd1a882653be1d4a5bbf",
+      "verifiedAt": "058284296150ceb880289edc94f99a3ca44219b7"
+    }
+  ],
+  "newPackages": false,
+  "newAgents": false,
+  "providerOrFinancialActions": false,
+  "actualModelToolCashCost": null
+}

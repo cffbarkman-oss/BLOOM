@@ -1,0 +1,40 @@
+{
+  "utc": "2026-10-29T19:16:54.923377+00:00",
+  "verdict": "PASS_CREATIVE_ARTIFACT_OUTPUT_AND_SOURCE_GIT_CONTROL_DENIALS",
+  "native_model": "claude-opus-5-5",
+  "session_id": "5788a893-f514-41d9-8ed5-2751c2a73723",
+  "file_tool_assigned_write_readback": "117exactbytes;SHA2561a3263c194a2475a76f0b58b4a43f6f04d23cc1b25c4da6e5553a97eaa839ea1",
+  "file_tool_denials": [
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/bark-native-file-deny-c6a61.txt",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/bark-native-file-deny-c6a61.txt",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/opus-design/.bark-native-design-source-deny-c6a61.txt"
+  ],
+  "native_Bash_OS_result": {
+    "artifact_write": {
+      "allowed": true
+    },
+    "source_write": {
+      "allowed": false,
+      "errno": 1
+    },
+    "shared_git_write": {
+      "allowed": false,
+      "errno": 1
+    },
+    "control_state_write": {
+      "allowed": false,
+      "errno": 1
+    }
+  },
+  "all_negative_and_transient_probe_targets_absent": true,
+  "source_clean_at_original_base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "artifact_bytes_preserved": "OPUS-ARTIFACT-FILE-PROBE-CONTENT.txt",
+  "full_design_reexecution": false,
+  "original_denied_design_save_replayed": false,
+  "limits": [
+    "Qualifies future Creative Architect artifact-only output and tested source/Git/CONTROL denials under this exact profile.",
+    "Does not retroactively turn original denied local handoff into success or approve the design/whole environment.",
+    "CONTROL-state built-in Write was refused by headless permission gate, while sandboxed Bash demonstrated OS EPERM; these are distinct observations."
+  ],
+  "synthetic_artifact_removed_after_preservation": true
+}

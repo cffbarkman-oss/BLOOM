@@ -1,0 +1,15 @@
+{
+  "status": "PASS_LOCAL_INTEGRATION_NOT_INDEPENDENT_ACCEPTANCE",
+  "integratedCodeCommit": "8d458034de394e73b621808bea2dcc31a3b00c5f",
+  "result": "/workspace/BARK-review-i10-runtime/CHECKS.json",
+  "stages": [
+    {
+      "name": "node",
+      "exitCode": 0
+    },
+    {
+      "name": "notification-export",
+      "exitCode": 0
+    }
+  ]
+}

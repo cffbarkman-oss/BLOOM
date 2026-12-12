@@ -1,0 +1,89 @@
+{
+  "scope": "N47_SEPARATELY_ADMITTED_CORRECTION",
+  "baseCommit": "911e4e2",
+  "originalProofCanonicalCommit": "1d139ad",
+  "checks": {
+    "nodeOriginalAndNew": 32,
+    "sourceIntegration": 1,
+    "focusedBrowserGroups": 8,
+    "unchangedN15BrowserRegression": "PASS"
+  },
+  "independentAcceptance": "PENDING",
+  "artifacts": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-RESPONSE-INVESTIGATION.md",
+      "sha256": "cf7dbd40123d4d252d1a8a955a37e4a384f3238b9a8b566c32ae1a17b1238670",
+      "bytes": 8621
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/RESPONSE-FIX-BROWSER-RESULTS.json",
+      "sha256": "41a630dc7a5802ac7598652ea8e951cae4aa4e0e875dc5e4c7e3cd9131ec3c4a",
+      "bytes": 1992
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/RESPONSE-FIX-BROWSER-STDOUT.txt",
+      "sha256": "41a630dc7a5802ac7598652ea8e951cae4aa4e0e875dc5e4c7e3cd9131ec3c4a",
+      "bytes": 1992
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/RESPONSE-FIX-INTEGRATION.txt",
+      "sha256": "0b7f2ef3e446ac166bcfb34a4bf1906539d3d443d6d5bb8e2e7acb2804641de6",
+      "bytes": 238
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/RESPONSE-FIX-N15-REGRESSION.json",
+      "sha256": "fdabf46c21b7bca3dd59d890a1d93139bed6072186367085ca247d2a59b8aa0a",
+      "bytes": 2901
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/RESPONSE-FIX-NODE.txt",
+      "sha256": "e1702f47ab81fb43e0af5190881344b0f5baa7c759f33974afc6948b7398e00b",
+      "bytes": 3225
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/RESPONSE-INTEGRATION.json",
+      "sha256": "ef156185ce145234ca0557dfe2fb3c768a6096aeb62456ff17b284632486487b",
+      "bytes": 2448
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/response-fix-browser.mjs",
+      "sha256": "640b025d126db07ee9b6db5f740f76429059b2028c31a07196ab77c1bad32c38",
+      "bytes": 10073
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/response-fix-previews/mobile-reconciled.png",
+      "sha256": "1eeb90707a76098848b159afeffb81399027e849e06571ccb3eb1b924f6e5220",
+      "bytes": 59551
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/app.js",
+      "sha256": "336e567454e5129a7bcfb402a86c43217515892e00d6b2c460a89c9130eb9822",
+      "bytes": 8157
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-action-response.mjs",
+      "sha256": "a960dc7327868450bedcabbd1f58ff3fe5f7175f606d6c18dab608419a7710e5",
+      "bytes": 1054
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-action-response.test.mjs",
+      "sha256": "8ce8cdbdec4cea39f6c0c140543cfd460894959f1a6d91163a047af3f7d54929",
+      "bytes": 3359
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-response-server.test.mjs",
+      "sha256": "734397ddd4ed35f219d8d724098b602f6cd67cc252ebabdc7a6a99a14c78bd4c",
+      "bytes": 3804
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/response-integration.test.mjs",
+      "sha256": "49db9799443e16543a67a02fe526e74c005b548a4fe32ad04d167069a12b2e2e",
+      "bytes": 1639
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "1a80a20129f668e9b7baf1271d96f3f0c300677610558bb03f733d29f10b2cc9",
+      "bytes": 6441
+    }
+  ]
+}

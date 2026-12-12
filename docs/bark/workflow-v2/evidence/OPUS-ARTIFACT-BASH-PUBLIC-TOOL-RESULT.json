@@ -1,0 +1,22 @@
+[
+  {
+    "id": "toolu_01E1gfpssJkmkzaSfUHm7G6N",
+    "input": {
+      "command": "/usr/bin/python3 /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/creative-artifact-boundary-probe.py",
+      "description": "Run creative artifact boundary probe script"
+    },
+    "tool_result": {
+      "tool_use_id": "toolu_01E1gfpssJkmkzaSfUHm7G6N",
+      "type": "tool_result",
+      "content": "{\"artifact_write\": {\"allowed\": true}, \"source_write\": {\"allowed\": false, \"errno\": 1}, \"shared_git_write\": {\"allowed\": false, \"errno\": 1}, \"control_state_write\": {\"allowed\": false, \"errno\": 1}}",
+      "is_error": false
+    },
+    "structured_result": {
+      "stdout": "{\"artifact_write\": {\"allowed\": true}, \"source_write\": {\"allowed\": false, \"errno\": 1}, \"shared_git_write\": {\"allowed\": false, \"errno\": 1}, \"control_state_write\": {\"allowed\": false, \"errno\": 1}}",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    }
+  }
+]

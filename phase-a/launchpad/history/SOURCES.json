@@ -1,0 +1,305 @@
+{
+  "schema": 1,
+  "sourceRoots": {
+    "BARK": "/workspace/BARK",
+    "coordinator": "/workspace/BARK-phase-a-2026-10-25"
+  },
+  "sources": [
+    {
+      "id": "common",
+      "root": "BARK",
+      "path": "production-plan/baseline/sources/launchpad-template-specifications-2026-10-23/01_COMMON_SPECIFICATION.md",
+      "sha256": "e100876b74697d70af621e60b530dbaf1b4df48bc42a186080e2c2586ab4cc3f",
+      "bytes": 13647,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "providers",
+      "root": "BARK",
+      "path": "production-plan/baseline/sources/launchpad-template-specifications-2026-10-23/02_PROVIDER_TEMPLATES.md",
+      "sha256": "8cca2b61d28d94ea6286f5b40ca1c31fbf0117d789ac1e786a48f55ae74f0d67",
+      "bytes": 14765,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "qualification",
+      "root": "BARK",
+      "path": "production-plan/baseline/sources/launchpad-template-specifications-2026-10-23/03_QUALIFICATION_PLAN.md",
+      "sha256": "16dbf6e163adc129fc9bfdc3bd07606dc2e39c2378330f54139305ee63bf6f91",
+      "bytes": 9284,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "registry",
+      "root": "BARK",
+      "path": "production-plan/baseline/sources/launchpad-template-specifications-2026-10-23/TEMPLATE_REGISTRY.json",
+      "sha256": "324380c5259ce92f53abc8878a262ab667867f831395cd50bcf4602616c2e936",
+      "bytes": 23855,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "commercial05",
+      "root": "BARK",
+      "path": "production-plan/baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "sha256": "e55f34571ea21a13586a63a75a68293aa12e96a32e3230fa221d58d87d100bd6",
+      "bytes": 14556,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "lifecycle",
+      "root": "BARK",
+      "path": "production-plan/baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+      "sha256": "7a37747260ba8b4deb6857d25b9708f80a8bf9f0287e68cfacf5246da2c81c35",
+      "bytes": 11771,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "register149",
+      "root": "BARK",
+      "path": "production-plan/DECISION-REGISTER-149.json",
+      "sha256": "7b8cf2dcd3c7f5ce41884bbea0827203122d9973a7deabfff9a1498ab14869bb",
+      "bytes": 144814,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "questions149",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-open-product-decisions-2026-10-24/DECISIONS.json",
+      "sha256": "ad6eae16efc189de4e9582b65f06d784b22c7a2284b2b4a4bb69f338dcc6c0a4",
+      "bytes": 84172,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "closure",
+      "root": "BARK",
+      "path": "production-plan/baseline/sources/bloom-product-plan-closure-2026-10-25/CLOSURE-REGISTER.json",
+      "sha256": "67d9df8b379beafcb8ea07cb1ed2d60ba9954b746507eadcc5c0393311e60c7c",
+      "bytes": 20582,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "laterDetails",
+      "root": "BARK",
+      "path": "production-plan/baseline/sources/bloom-product-plan-closure-2026-10-25/LATER-DETAILS.json",
+      "sha256": "88b422736d4f1a865336cedf418c797fa5aaf53bbca0658743b924db33c5f1e5",
+      "bytes": 11869,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "messages",
+      "root": "BARK",
+      "path": "decision-history/conversation/MESSAGES.json",
+      "sha256": "52dcc9dea0c6c02747c69576de72ec871cf49a72ea415f31e86aafc7a398d34d",
+      "bytes": 2702199,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LAUNCHPAD-CREATION-EXPERIENCE-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCHPAD-CREATION-EXPERIENCE-PROPOSAL.md",
+      "sha256": "4eb0cc086962b6eae227eb1ef1ba6836529487706858937dbcc5adfd95c772f6",
+      "bytes": 12914,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "MULTICHAIN-TOKEN-MODEL-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/MULTICHAIN-TOKEN-MODEL-PROPOSAL.md",
+      "sha256": "248d8b5b4c03f45d1f2f0f497913de42727a0b67e25efd414e2fa582c0326da8",
+      "bytes": 10507,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LAUNCH-LIQUIDITY-AND-PRICE-FORMATION-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCH-LIQUIDITY-AND-PRICE-FORMATION-PROPOSAL.md",
+      "sha256": "bdd27f5aa19dccaec8a2b9fef6e82fee80550d4f25eb2f6b3c4156bf790dfde1",
+      "bytes": 11769,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "TOKEN-SUPPLY-ALLOCATION-AND-AUTHORITIES-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/TOKEN-SUPPLY-ALLOCATION-AND-AUTHORITIES-PROPOSAL.md",
+      "sha256": "35fba59fd7e0e3a35033acd89eefb5498db71b36ed7a82f3baef887f9ef44b82",
+      "bytes": 10593,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LAUNCH-ADMISSION-AND-READINESS-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCH-ADMISSION-AND-READINESS-PROPOSAL.md",
+      "sha256": "5d021cbaf62a0a6ca1ce788ed0c74612e1fb780b40975a6f9317e45bb12aca00",
+      "bytes": 14824,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LAUNCHPAD-DELIVERY-AND-SEQUENCING-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCHPAD-DELIVERY-AND-SEQUENCING-PROPOSAL.md",
+      "sha256": "256bb8354bca842b3b9e8ec2bf8df35928d4b2b7d6a7a6e34b54360c6633a2bb",
+      "bytes": 10895,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LAUNCHPAD-NETWORK-AND-TEMPLATE-COVERAGE-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCHPAD-NETWORK-AND-TEMPLATE-COVERAGE-PROPOSAL.md",
+      "sha256": "174692518fca739d86ce7bdee095c7223a6b39a55e09c63bea31b78ab385e66e",
+      "bytes": 8402,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "QUICK-LAUNCH-PRESET-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/QUICK-LAUNCH-PRESET-PROPOSAL.md",
+      "sha256": "abcee4a5ff13a97f6620a70ba3873e44b8d1553e99f4a8bbfe799fd8c1c2bc85",
+      "bytes": 7929,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "NUMERICAL-LAUNCH-SETTINGS-COMPARISON",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/NUMERICAL-LAUNCH-SETTINGS-COMPARISON.md",
+      "sha256": "1d27e202fa1030d1a169fcf1e91a655fa94521f9b8a59f9a3ba16b7554372313",
+      "bytes": 10569,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "MULTICHAIN-LIQUIDITY-AND-GRADUATION-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/MULTICHAIN-LIQUIDITY-AND-GRADUATION-PROPOSAL.md",
+      "sha256": "426f11d4c4dbf1a0967a481929718bf5f1d53a83da73d29846f5fdf9909d6f1d",
+      "bytes": 11948,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LAUNCH-FUNDING-AND-QUOTE-ASSETS-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCH-FUNDING-AND-QUOTE-ASSETS-PROPOSAL.md",
+      "sha256": "2f16dc866b3dcab9103a51f55a83ad73d2b60c9604f5275ffeae325e7ddc4948",
+      "bytes": 9214,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LIQUIDITY-OWNERSHIP-AND-PROTECTION-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LIQUIDITY-OWNERSHIP-AND-PROTECTION-PROPOSAL.md",
+      "sha256": "a18138be4b27af6b83b836c8a7d7d9891f249b224aad79bc17a9d17e6bcc6ccf",
+      "bytes": 12859,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "INCOMPLETE-AND-ABANDONED-LAUNCHES-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/INCOMPLETE-AND-ABANDONED-LAUNCHES-PROPOSAL.md",
+      "sha256": "115782541d209039703de94250189a470c9667f1eef272008d8b1806d6051195",
+      "bytes": 11802,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LAUNCHPAD-ECONOMICS-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCHPAD-ECONOMICS-PROPOSAL.md",
+      "sha256": "6667638f6806bc455757a677e7b5bb17471d2f79036bf69f76e01a2a5bd946c9",
+      "bytes": 10345,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "CREATOR-REVENUE-AND-LAUNCH-COSTS-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/CREATOR-REVENUE-AND-LAUNCH-COSTS-PROPOSAL.md",
+      "sha256": "44da9b7e32b5a2150dda7337d452e720350180236e0dd5677999703cccf939d5",
+      "bytes": 8982,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "CREATOR-REWARD-DESTINATIONS-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/CREATOR-REWARD-DESTINATIONS-PROPOSAL.md",
+      "sha256": "d713374857ba2245c33d8380614286ab12d75de0d9242e69bd40f3ef735c5668",
+      "bytes": 5868,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "CREATOR-REWARD-DISTRIBUTION-MECHANICS-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/CREATOR-REWARD-DISTRIBUTION-MECHANICS-PROPOSAL.md",
+      "sha256": "bcb3497fd8ab36144d25a199032373da20a51999d5b7b06d63edc2b1d935c83f",
+      "bytes": 12154,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "BOOSTING-POLICY-OPTIONS",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/BOOSTING-POLICY-OPTIONS.md",
+      "sha256": "a4b8163acb8c97aaf5a3a0b62f6bc600cd5eae79a3e1dce13a09fc8d0fe69bfc",
+      "bytes": 8227,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "BOOSTING-AND-LIQUIDITY-RECYCLING-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/BOOSTING-AND-LIQUIDITY-RECYCLING-PROPOSAL.md",
+      "sha256": "e40549b63831635bbbbbce6e284994fee335f17632a8615402f811f736010d6b",
+      "bytes": 6102,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "FUNDING-EXECUTION-AND-RECOVERY-PROPOSAL",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/FUNDING-EXECUTION-AND-RECOVERY-PROPOSAL.md",
+      "sha256": "da0dc9c64e6363ec7d084d8f5dfff39104f6c3ec50ffb83881092cff68ff3a63",
+      "bytes": 11232,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LAUNCHPAD-PROVIDER-TEMPLATE-COMPARISON",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCHPAD-PROVIDER-TEMPLATE-COMPARISON.md",
+      "sha256": "f607885f0af3caeec57410a2a18fdcf10183e59fe3f7565bdb24e18c4480788c",
+      "bytes": 19289,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LIQUIDITY-LOCK-CONFIGURATION-COMPARISON",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LIQUIDITY-LOCK-CONFIGURATION-COMPARISON.md",
+      "sha256": "4e1f1414a85601e543dc2460d353b36ed43701ed91420f5f7ca1e4cc08ea18db",
+      "bytes": 9857,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LAUNCH-FUNDING-ASSET-COMPARISON",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCH-FUNDING-ASSET-COMPARISON.md",
+      "sha256": "4769a493fbc3f50129b449e99f3691c8195d7cdc227cb62167e98e7780a06609",
+      "bytes": 11332,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "FEE-INCLUSIVE-LAUNCH-SETTINGS-VALIDATION",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/FEE-INCLUSIVE-LAUNCH-SETTINGS-VALIDATION.md",
+      "sha256": "cca68470f4349cb86415010d3c800aee6e41f574a61f45f1e52f9ca481f3c5fa",
+      "bytes": 12824,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "LAUNCHPAD-READINESS-REVIEW-2026-10-23",
+      "root": "BARK",
+      "path": "decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCHPAD-READINESS-REVIEW-2026-10-23.md",
+      "sha256": "8d1f46391199b6fec197a95d2194427a4f3684c0388ba8114e82f94aa2b4448d",
+      "bytes": 15718,
+      "readScope": "complete common/provider/qualification specifications and parsed registry; substantive relevant proposal/overlay reading and exact cited spans; no claim of complete archive semantic audit"
+    },
+    {
+      "id": "currentOwner",
+      "root": "coordinator",
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/OWNER-DIRECTIVE.md",
+      "sha256": "74a43bf179167972c206472c220923e6daebf30e19d0db0f591f3d1dcca1e486",
+      "bytes": 17629,
+      "readScope": "all 13 sections and final directive read"
+    }
+  ]
+}

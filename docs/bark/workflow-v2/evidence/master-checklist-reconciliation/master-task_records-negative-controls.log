@@ -1,0 +1,18 @@
+test_acceptance_criteria_are_not_optional (test_bark_task_records.CurrentContractTests.test_acceptance_criteria_are_not_optional) ... ok
+test_current_scope_overlap_rejected (test_bark_task_records.CurrentContractTests.test_current_scope_overlap_rejected) ... ok
+test_current_status_and_id (test_bark_task_records.CurrentContractTests.test_current_status_and_id) ... ok
+test_current_unmet_dependency_rejected (test_bark_task_records.CurrentContractTests.test_current_unmet_dependency_rejected) ... ok
+test_duplicate_canonical_issue_rejected (test_bark_task_records.CurrentContractTests.test_duplicate_canonical_issue_rejected) ... ok
+test_legacy_id_rejected_only_in_new_contract (test_bark_task_records.CurrentContractTests.test_legacy_id_rejected_only_in_new_contract) ... ok
+test_preserved_legacy_queue_cannot_enter_control_inbox (test_bark_task_records.CurrentContractTests.test_preserved_legacy_queue_cannot_enter_control_inbox) ... ok
+test_ready_for_control_requires_durable_pin (test_bark_task_records.CurrentContractTests.test_ready_for_control_requires_durable_pin) ... ok
+test_concurrent_allocator_unique_and_durable (test_bark_task_records.TaskNumberTests.test_concurrent_allocator_unique_and_durable) ... ok
+test_issue_has_only_one_number (test_bark_task_records.TaskNumberTests.test_issue_has_only_one_number) ... ok
+test_number_does_not_wrap_at_999 (test_bark_task_records.TaskNumberTests.test_number_does_not_wrap_at_999) ... ok
+test_operation_replay_cannot_rebind_issue (test_bark_task_records.TaskNumberTests.test_operation_replay_cannot_rebind_issue) ... ok
+test_other_repository_rejected (test_bark_task_records.TaskNumberTests.test_other_repository_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.090s
+
+OK

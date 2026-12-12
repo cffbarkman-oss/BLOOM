@@ -1,0 +1,8 @@
+{
+  "source": "First unittest invocation in this audit",
+  "tests": 13,
+  "passed": 12,
+  "failed": 1,
+  "failure": "test_changed_upstream_helper_refused_before_execution expected Reviewed helper bytes changed; raw() first rejected the /var-to-/private/var temporary directory alias as a symlinked known source.",
+  "repair": "Resolve the test temporary directory before building the regular source path. The symlink rejection test now also uses a resolved parent so it exercises the intentional leaf symlink. Production source guards were not weakened."
+}

@@ -1,0 +1,36 @@
+{
+  "revision": "R2",
+  "verdict": "DATA_ONLY_SINGLE_FIELD_PRECISION_REPAIR_READY_FOR_ROOT_REVIEW",
+  "R1_preserved": true,
+  "R1_preservation_sha256": "9bf33425af7aa84464b2ccdd6e090a910093c9fc77f2ffdd3c27aaa15f9b770d",
+  "files": [
+    {
+      "path": "docs/bark/workflow-v2/CURRENT-STATE.json",
+      "R1_sha256": "33b9277d94f823438a3a3304bddb0bb65e1e95c3f81701df60af2c45f61d1ae2",
+      "R2_sha256": "ba47aab3d3dbc8f98d6cb63490258eba438ea7565cc701e86849adba6cf0fa40",
+      "changed_json_pointer": "/latest_PR22_draft_publication/consumed_operation_rule"
+    },
+    {
+      "path": "docs/bark/workflow-v2/MIGRATION-LEDGER.json",
+      "R1_sha256": "9929cdaa11672c12bba7ab2e2db182186c625dfe6d3e9f3233dade9ec4aebb65",
+      "R2_sha256": "a8844bd303c60074fbaa8247495fd36a244effdb06e225ed7473843c783c61f5",
+      "changed_json_pointer": "/latest_PR22_draft_publication/consumed_operation_rule"
+    },
+    {
+      "path": "docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json",
+      "R1_sha256": "da3a82866fd17f702c72ce242751c1e8108753528b8d33e85b2e325de55f78c0",
+      "R2_sha256": "3c8819a166f5c600d903289214d177c0d52bb28998f68f2cdee095c274cd5d45",
+      "changed_json_pointer": "/latest_PR22_draft_publication/consumed_operation_rule"
+    }
+  ],
+  "all_other_R1_canonical_values_exact": true,
+  "all_authoritative_originals_unchanged": true,
+  "requirements_statuses_stages_summaries_catalog_roster_and_activation_unchanged": true,
+  "new_corrected_draft_publication": "NOT_STARTED_SEPARATE_EXACT_OWNER_APPROVAL_REQUIRED",
+  "new_operation_id": null,
+  "source_override_or_publisher_change": false,
+  "source_sha256": "f70f45af1b8832f4ce7a4151153544ce8fc4f65891acfb52e71150ee0e8e47dc",
+  "proposal_sha256": "48a6c83de494245d691c7c485b54b512dff2b017bccac58ab0325bef0872f49d",
+  "patch_sha256": "bb1431bc1078dc57949fd82b334c8e96c7d623bb79a2325053206dea31ac7005",
+  "V2_active": false
+}

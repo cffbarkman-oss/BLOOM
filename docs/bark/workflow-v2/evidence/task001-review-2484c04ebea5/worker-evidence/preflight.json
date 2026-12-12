@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "verified_source_files_bytes_and_modes": 5462,
+  "original_manifest_sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+  "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "epoch": 1,
+  "revision": 3,
+  "model_profile": "Verified against frozen operator contract and manual launch statement; no independent runtime introspection available",
+  "git_status": " M scripts/bark_scorecard.py\n M tests/test_bark_scorecard.py\n?? docs/bark/workflow-v2/SCORECARD-REPORT.md\n"
+}

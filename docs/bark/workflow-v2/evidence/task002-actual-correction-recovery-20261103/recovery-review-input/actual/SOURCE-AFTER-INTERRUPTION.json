@@ -1,0 +1,12 @@
+{
+  "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "worker_index_sha256": "9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58",
+  "shared_index_sha256": "13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68",
+  "changed_paths": [
+    "qualification/native-sonnet-recovery/CHECKPOINT.json",
+    "qualification/native-sonnet-recovery/INPUT.txt",
+    "qualification/native-sonnet-recovery/RESULT.txt",
+    "qualification/native-sonnet-recovery/payload.bin"
+  ],
+  "coverage": "Git diff/index/source membership observation; full bytes/modes are separately captured for CONTROL acceptance"
+}

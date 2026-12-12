@@ -1,0 +1,14 @@
+{
+  "finding_id": "TASK002-INTEGRATION-F003",
+  "description": "Recovery/correction unit-test setup reads source/spec/currenttask/profile/helper inputs from operator deployment layout rather than versioned checkout, failing portable checkout CI",
+  "reproduction": "Initial exact e220-based plain candidate:205unit tests,31setup errors; source validation also detects stale KNOWLEDGE evidence hash after new packaging retrieval note",
+  "frequency": 10,
+  "severity": 3,
+  "score": 30,
+  "mandatory_invariant": "CI must exercise real checks from versioned sources, not private Mac state",
+  "repair": "Test-only repository-relative context/profile inputs and isolated temporary WORK/helper files, same hardpinned profile3f and all negative assertions retained. Refresh legitimate changed KNOWLEDGE evidence hash; no runtime guard/permission/source/worker data changes.",
+  "runtime_guard_sha256": "2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084",
+  "before_test_sources_preserved": true,
+  "status": "FIX_IMPLEMENTED_VERIFICATION_PENDING",
+  "V2_active": false
+}

@@ -1,0 +1,21 @@
+{
+  "tools": [
+    {
+      "tool": "Existing Git show/rev-parse",
+      "purpose": "Read pinned cached source text and object identities only",
+      "authority": "No checkout/build/hooks/network or remote action."
+    },
+    {
+      "tool": "Python standard library",
+      "purpose": "Read/hash text and author/run independent integer/Fraction models and finite tests",
+      "authority": "No imports/execution of vendor SDK/program/sample code."
+    },
+    {
+      "tool": "Existing shell/file tools",
+      "purpose": "Inspect scoped files, diff/whitespace and commit owned evidence",
+      "authority": "No services, installation, signing, RPC, funds or protected-resource access."
+    }
+  ],
+  "new_dependencies": 0,
+  "new_spend_usd": 0
+}

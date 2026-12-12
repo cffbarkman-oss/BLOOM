@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-26 Europe/Stockholm",
+  "scope": "Existing constrained-holder/exact-settlement source comparison component; no controller implementation authority",
+  "routes": [
+    "D public/cached program-interface/source inspection asdata",
+    "C existingGit/Python/hash/texttools only"
+  ],
+  "minimum_tools": [
+    "Gitread-onlypublicsourcepin/fetchwithoutcheckout/hooks/maintenance",
+    "Pythonstdlibsourcehash/text/manifests",
+    "Existingtextsearch"
+  ],
+  "candidates": [
+    "Meteora nativeDAMMv2position/lock interfaces andpublishedclient",
+    "SquadsProtocolv4 asnamedmultisig/vault comparator, notqualifiedcontroller"
+  ],
+  "limits": [
+    "No vendorprogram/SDK/scripts/tests execution",
+    "NoRPC/wallet/signing/funds/credentials/provideraccount/paidservice/newdependency",
+    "No controllerbuild/deployment oroperatortrustsubstitution",
+    "No claimaudited/qualifiedsourceunlessactualreport/version/configprovesit"
+  ],
+  "lifecycle": "Timeboxedsourcecomparison, exactpins/minimalretainedexcerpts;cacheignoredandretained, no unboundedresearch orbackgroundmaintenance",
+  "new_spend_usd": 0,
+  "qualified_named_holder": null,
+  "reuse_recommendation": {
+    "native_DAMMv2_delegate": "C candidate only behind separately constrained NFT owner; interface equality narrows drift but deployment unverified",
+    "Squads_v4": "D comparator; generic vault governance insufficient sole principal enforcement",
+    "cp_amm_sdk": "C candidate, MIT client; not an enforcement holder",
+    "complete_controller": "No named reusable complete component qualified; E only if alternatives fail and separately authorized",
+    "commercial_qualification": "Program Noncommercial Licence / SDK MIT / Squads AGPL-3.0 kept distinct"
+  }
+}

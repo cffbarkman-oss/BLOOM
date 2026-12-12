@@ -1,0 +1,292 @@
+Browser tab: 13, Title: "GitHub Apps - Bark CONTROL cffbarkman-oss", URL: "https://github.com/settings/apps/bark-control-cffbarkman-oss/permissions".
+1 AXWebArea GitHub Apps - Bark CONTROL cffbarkman-oss, URL: github.com/settings/apps/bark-control-cffbarkman-oss/permissions
+	2 container
+		3 link Description: Skip to content, Value: github.com/settings/apps/bark-control-cffbarkman-oss/permissions#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					9 button (collapsed) Secondary Actions: Expand
+					10 link Description: Developer Settings, Value: github.com/settings/apps
+			11 button Open quick search dialog, type / to search
+			12 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			13 pop up button Open user navigation menu
+				14 image User avatar
+	15 container
+		16 container GitHub App settings
+			17 content list
+				18 link Description: General, Value: github.com/settings/apps/bark-control-cffbarkman-oss, ID: item-0e863118-cc1f-4408-86bf-233b1f1c76a8
+				19 link Description: Permissions & events, Value: github.com/settings/apps/bark-control-cffbarkman-oss/permissions, ID: item-7aed00f0-ef45-483a-8ccf-6e83fc289f4a
+				20 link Description: Credentials, Value: github.com/settings/apps/bark-control-cffbarkman-oss/credentials, ID: item-9535da55-b8ff-47f5-984c-30e5bc607e93
+				21 link Description: Optional features, Value: github.com/settings/apps/bark-control-cffbarkman-oss/beta, ID: item-f76d9b85-c754-4e7f-ba0c-f83e5d6984e9
+				22 link Description: Advanced, Value: github.com/settings/apps/bark-control-cffbarkman-oss/advanced, ID: item-60c3e9ad-abd7-45a6-8f9d-9a0884cbb369
+				23 link Description: Install App, Value: github.com/settings/apps/bark-control-cffbarkman-oss/installations, ID: item-4c7b837f-f542-42f0-8427-af216515081b
+				24 link Description: Public page, Value: github.com/apps/bark-control-cffbarkman-oss, ID: item-13df118a-7dd0-4d14-b537-5cbf74c4e83d
+		25 container Breadcrumb
+			26 content list
+				27 container
+					28 link Description: Settings, Value: github.com/settings/profile
+				29 container
+					30 link Description: Developer settings, Value: github.com/settings/developers
+				31 container
+					32 link Description: GitHub Apps, Value: github.com/settings/apps
+				33 link Description: Bark CONTROL cffbarkman-oss, Value: github.com/settings/apps/bark-control-cffbarkman-oss/permissions
+		34 container edit_integration_5541072
+			35 heading Permissions, Value: 2
+				36 text Permissions
+			37 container
+				38 text These 
+				39 link Description: user permissions, Value: docs.github.com/rest/overview/permissions-required-for-github-apps
+				40 text  are granted on an individual user basis as part of the 
+				41 link Description: user authorization flow, Value: docs.github.com/apps/building-github-apps/identifying-and-authorizing-users-for-github-apps/#identifying-and-authorizing-users-for-github-apps
+				42 text .
+				43 text Changes to permissions will be applied to all future installations. Current users will be prompted to accept any changes and enable the new permissions on their installation.
+			44 content list
+				45 container repository-permissions
+					104 container
+						105 button (expanded) Secondary Actions: Collapse, Repository permissions 5 selected 1 mandatory Repository permissions permit access to repositories and related resources.
+							106 container header-c162e199-08d2-48ff-9c2b-d971e735aeaa
+								107 heading Repository permissions, Value: 3
+									108 text Repository permissions
+								109 container
+									110 container Label: repository permission count
+										111 text 5 selected
+									112 container Label: repository mandatory permission count
+										113 text 1 mandatory
+								114 text Repository permissions permit access to repositories and related resources.
+						115 content list
+							116 container
+								117 text Actions
+								118 text Selected
+								119 text Workflows, workflow runs and artifacts.
+								120 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-actions
+								121 pop up button (collapsed) Access: Read-only, ID: action-menu-b94b10db-120c-4302-90e7-7e7d748670cc-button, Secondary Actions: Expand
+							122 container
+								123 text Administration Repository creation, deletion, settings, teams, and collaborators.
+								124 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-administration
+								125 pop up button (collapsed) Access: No access, ID: action-menu-cdafe7d3-c51b-4837-ab23-d448804e8067-button, Secondary Actions: Expand
+							126 container
+								127 text Agent secrets Manage agent repository secrets.
+								128 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-agent-secrets
+								129 pop up button (collapsed) Access: No access, ID: action-menu-875823ac-e1ec-408a-ac7b-08b772586782-button, Secondary Actions: Expand
+							130 container
+								131 text Agent tasks View, create, and manage agent tasks in a repository.
+								132 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-agent-tasks
+								133 pop up button (collapsed) Access: No access, ID: action-menu-6360ea3b-0e27-4ee3-93d7-8aca8c3f5277-button, Secondary Actions: Expand
+							134 container
+								135 text Agent variables Manage agent repository variables.
+								136 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-agent-variables
+								137 pop up button (collapsed) Access: No access, ID: action-menu-aeefc851-c633-4674-b8ff-20639360cb56-button, Secondary Actions: Expand
+							138 container
+								139 text Artifact metadata Create and retrieve artifact metadata for a repository.
+								140 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-artifact-metadata
+								141 pop up button (collapsed) Access: No access, ID: action-menu-3b5677de-303b-4978-bb98-d20fca9f94ac-button, Secondary Actions: Expand
+							142 container
+								143 text Attestations Create and retrieve attestations for a repository.
+								144 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-attestations
+								145 pop up button (collapsed) Access: No access, ID: action-menu-d99a6ef0-ee7f-48bb-a4a1-23ea2a9387be-button, Secondary Actions: Expand
+							146 container
+								147 text Checks
+								148 text Selected
+								149 text Checks on code.
+								150 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-checks
+								151 pop up button (collapsed) Access: Read-only, ID: action-menu-aeb656bc-0327-4e3d-95e1-4be7e75b2013-button, Secondary Actions: Expand
+							152 container
+								153 text Code quality Access and manage code quality data for a repository.
+								154 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-code-quality
+								155 pop up button (collapsed) Access: No access, ID: action-menu-332239ec-0d6a-43f6-b398-9770a65971ae-button, Secondary Actions: Expand
+							156 container
+								157 text Code scanning alerts View and manage code scanning alerts.
+								158 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-code-scanning-alerts
+								159 pop up button (collapsed) Access: No access, ID: action-menu-6291fa9d-df91-482e-a6b5-9a00308e1d8b-button, Secondary Actions: Expand
+							160 container
+								161 text Codespaces Create, edit, delete and list Codespaces.
+								162 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-codespaces
+								163 pop up button (collapsed) Access: No access, ID: action-menu-e7804f73-8520-4f44-a090-896d8204bb21-button, Secondary Actions: Expand
+							164 container
+								165 text Codespaces lifecycle admin Manage the lifecycle of Codespaces, including starting and stopping.
+								166 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-codespaces-lifecycle-admin
+								167 pop up button (collapsed) Access: No access, ID: action-menu-8fffe932-95b2-4254-aaae-72c4a3b19626-button, Secondary Actions: Expand
+							168 container
+								169 text Codespaces metadata Access Codespaces metadata including the devcontainers and machine type.
+								170 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-codespaces-metadata
+								171 pop up button (collapsed) Access: No access, ID: action-menu-210c7724-65db-45bc-86f7-b81529283a77-button, Secondary Actions: Expand
+							172 container
+								173 text Codespaces secrets Restrict Codespaces user secrets modifications to specific repositories.
+								174 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-codespaces-secrets
+								175 pop up button (collapsed) Access: No access, ID: action-menu-7277a969-0de3-4464-8bbd-20f92cf8f25e-button, Secondary Actions: Expand
+							176 container
+								177 text Commit statuses Commit statuses.
+								178 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-commit-statuses
+								179 pop up button (collapsed) Access: No access, ID: action-menu-49df1d0d-2232-4ec8-885d-5b744b96b1f3-button, Secondary Actions: Expand
+							180 container
+								181 text Contents
+								182 text Selected
+								183 text Repository contents, commits, branches, downloads, releases, and merges.
+								184 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-contents
+								185 pop up button (collapsed) Access: Read and write, ID: action-menu-626363f1-708a-4fb1-80e1-345e2e7dc571-button, Secondary Actions: Expand
+							186 container
+								187 text Copilot agent settings View and manage Copilot cloud agent settings for a repository.
+								188 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-copilot-agent-settings
+								189 pop up button (collapsed) Access: No access, ID: action-menu-ead69eea-a0e0-4082-923a-6e7d60251eb6-button, Secondary Actions: Expand
+							190 container
+								191 text Custom properties Read and write repository custom properties values at the repository level, when allowed by the property.
+								192 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-custom-properties
+								193 pop up button (collapsed) Access: No access, ID: action-menu-57177800-1e4e-49b1-9441-bebfec82b5e6-button, Secondary Actions: Expand
+							194 container
+								195 text Dependabot alerts Retrieve Dependabot alerts.
+								196 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-dependabot-alerts
+								197 pop up button (collapsed) Access: No access, ID: action-menu-dbb306db-c8a4-45e3-b243-0cf900f1ffed-button, Secondary Actions: Expand
+							198 container
+								199 text Dependabot secrets Manage Dependabot repository secrets.
+								200 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-dependabot-secrets
+								201 pop up button (collapsed) Access: No access, ID: action-menu-b9016663-9c4d-4756-8229-866577aacc86-button, Secondary Actions: Expand
+							202 container
+								203 text Deployments Deployments and deployment statuses.
+								204 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-deployments
+								205 pop up button (collapsed) Access: No access, ID: action-menu-3b70b996-aa3a-4f4c-93ed-76c49932c4ca-button, Secondary Actions: Expand
+							206 container
+								207 text Discussions Discussions and related comments and labels.
+								208 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-discussions
+								209 pop up button (collapsed) Access: No access, ID: action-menu-43d84770-f125-479f-86a6-5ebc3252313a-button, Secondary Actions: Expand
+							210 container
+								211 text Environments Manage repository environments.
+								212 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-environments
+								213 pop up button (collapsed) Access: No access, ID: action-menu-5d328405-8f73-4f6e-8021-977c602dc547-button, Secondary Actions: Expand
+							214 container
+								215 text GitHub App installation repository access Manage which GitHub Apps can access a repository
+								216 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-github-app-installation-repository-access
+								217 pop up button (collapsed) Access: No access, ID: action-menu-95e279e7-21f9-491a-94d5-dfe11e7e7037-button, Secondary Actions: Expand
+							218 container
+								219 text Issues
+								220 text Selected
+								221 text Issues and related comments, assignees, labels, and milestones.
+								222 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-issues
+								223 pop up button (collapsed) Access: Read and write, ID: action-menu-576e4a2c-115e-4243-919e-d366032079d2-button, Secondary Actions: Expand
+							224 container
+								225 text License compliance alerts Retrieve license compliance alerts.
+								226 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-license-compliance-alerts
+								227 pop up button (collapsed) Access: No access, ID: action-menu-16fc2f16-643b-4577-ad01-a018ddb0e3ed-button, Secondary Actions: Expand
+							228 container
+								229 text Merge queues Manage a repository's merge queues
+								230 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-merge-queues
+								231 pop up button (collapsed) Access: No access, ID: action-menu-3cb22a2d-7fee-407f-9c8c-dd05061615d3-button, Secondary Actions: Expand
+							232 container
+								233 text Metadata
+								234 text Mandatory
+								235 text Search repositories, list collaborators, and access repository metadata.
+								236 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-github-apps#repository-permissions-for-metadata
+								237 pop up button (disabled, collapsed) Access: Read-only, ID: action-menu-c3c31915-24ce-4583-8607-fe3efcbf7e52-button, Secondary Actions: Expand
+							238 container
+								239 text Packages Packages published to the GitHub Package Platform.
+								240 link Description: Learn more., Value: …
+								241 pop up button (collapsed) Access: No access, ID: action-menu-5db4015c-a64c-4908-bbe3-0ef7a075415a-button, Secondary Actions: Expand
+							242 container
+								243 text Pages Retrieve Pages statuses, configuration, and builds, as well as create new builds.
+								244 link Description: Learn more., Value: …
+								245 pop up button (collapsed) Access: No access, ID: action-menu-cb7b89fa-35a7-4e16-ad24-4b040300cce2-button, Secondary Actions: Expand
+							246 container
+								247 text Projects Manage classic projects within a repository.
+								248 link Description: Learn more., Value: …
+								249 pop up button (collapsed) Access: No access, ID: action-menu-b3f72012-411a-4f75-a02f-8a513a1af4d1-button, Secondary Actions: Expand
+							250 container
+								251 text Pull requests
+								252 text Selected
+								253 text Pull requests and related comments, assignees, labels, milestones, and merges.
+								254 link Description: Learn more., Value: …
+								255 pop up button (collapsed) Access: Read and write, ID: action-menu-9b131574-b199-47bb-b780-587141485eee-button, Secondary Actions: Expand
+							256 container
+								257 text Repository creation Create repositories.
+								258 link Description: Learn more., Value: …
+								259 pop up button (collapsed) Access: No access, ID: action-menu-24071152-c52a-429a-81a6-8088c7d179dd-button, Secondary Actions: Expand
+							260 container
+								261 text Repository license policy View the repository license policy and check package compliance.
+								262 link Description: Learn more., Value: …
+								263 pop up button (collapsed) Access: No access, ID: action-menu-acb23531-914d-4818-83e5-38d7c0f11a93-button, Secondary Actions: Expand
+							264 container
+								265 text Repository security advisories View and manage repository security advisories.
+								266 link Description: Learn more., Value: …
+								267 pop up button (collapsed) Access: No access, ID: action-menu-a9ea3eee-8fc4-4c5c-805c-052c31d2f7b5-button, Secondary Actions: Expand
+							268 container
+								269 text Secret scanning alert dismissal requests View and manage secret scanning alert dismissal requests
+								270 link Description: Learn more., Value: …
+								271 pop up button (collapsed) Access: No access, ID: action-menu-97c02701-fe73-4343-b2e0-b24778a291cd-button, Secondary Actions: Expand
+							272 container
+								273 text Secret scanning alerts View and manage secret scanning alerts.
+								274 link Description: Learn more., Value: …
+								275 pop up button (collapsed) Access: No access, ID: action-menu-11e755ba-b6f7-44e7-9d7d-fc9efe95be04-button, Secondary Actions: Expand
+							276 container
+								277 text Secret scanning push protection bypass requests Review and manage repository secret scanning push protection bypass requests.
+								278 link Description: Learn more., Value: …
+								279 pop up button (collapsed) Access: No access, ID: action-menu-83825587-455f-4956-9a0b-0d52ec1b405c-button, Secondary Actions: Expand
+							280 container
+								281 text Secrets Manage Actions repository secrets.
+								282 link Description: Learn more., Value: …
+								283 pop up button (collapsed) Access: No access, ID: action-menu-c234e654-6029-4298-980f-a5f2dc620454-button, Secondary Actions: Expand
+							284 container
+								285 text Single file Manage just a single file.
+								286 link Description: Learn more., Value: …
+								287 pop up button (collapsed) Access: No access, ID: action-menu-e3283738-4419-4a2e-9136-b2d12d76572f-button, Secondary Actions: Expand
+							288 container
+								289 text Variables Manage Actions repository variables.
+								290 link Description: Learn more., Value: …
+								291 pop up button (collapsed) Access: No access, ID: action-menu-d51b1d15-8806-4a24-8e9b-65c627b6d2d0-button, Secondary Actions: Expand
+							292 container
+								293 text Webhooks Manage the post-receive hooks for a repository.
+								294 link Description: Learn more., Value: …
+								295 pop up button (collapsed) Access: No access, ID: action-menu-55b18ad3-de18-4c36-aca8-373403360450-button, Secondary Actions: Expand
+							296 container
+								297 text Workflows Update GitHub Action workflow files.
+								298 link Description: Learn more., Value: …
+								299 pop up button (collapsed) Access: No access, ID: action-menu-bb192e5e-aba2-4929-b963-0abb5ca39476-button, Secondary Actions: Expand
+				56 container organization-permissions
+					57 button (collapsed) Organization permissions Organization permissions permit access to organization related resources., Secondary Actions: Expand
+						58 container header-2ccb8d2d-403b-4953-8df5-720a56eafc94
+							59 heading Organization permissions, Value: 3
+								60 text Organization permissions
+							61 text Organization permissions permit access to organization related resources.
+				62 container user-permissions
+					63 button (collapsed) Secondary Actions: Expand, Account permissions These permissions are granted on an individual user basis as part of the User authorization flow.
+						64 container header-071e391b-3c9b-4e06-8169-c82ae6cbc5f3
+							65 heading Account permissions, Value: 3
+								66 text Account permissions
+							67 text These permissions are granted on an individual user basis as part of the User authorization flow.
+				68 container business-permissions
+					69 button (collapsed) Enterprise permissions Enterprise permissions permit access to enterprise account resources., Secondary Actions: Expand
+						70 container header-f163b827-46b2-48c4-af5c-0616bc849b17
+							71 heading Enterprise permissions, Value: 3
+								72 text Enterprise permissions
+							73 text Enterprise permissions permit access to enterprise account resources.
+			74 heading Add a note to users, Value: 2
+				75 text Add a note to users
+			76 text This note will be displayed on the permissions update approval page.
+			77 container
+				78 container Add a note to your users explaining why you are requesting these changes.
+					79 text Write Preview
+				80 text entry area (settable) Description: Add a note to your users explaining why you are requesting these changes., ID: developer_note
+			81 container
+				82 heading Are you sure you want to update permissions?, Value: 5
+					83 text Are you sure you want to update permissions?
+				84 text Current users will be prompted to accept these changes and enable the new permissions on their installation.
+			85 button (disabled) Save changes, ID: js-update-integration-permissions
+	86 container
+		87 heading Footer, Value: 2
+			88 text Footer
+		89 link Description: GitHub Homepage, Value: github.com/
+		90 text © 2026 GitHub, Inc.
+		91 container Footer
+			92 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				93 text Footer navigation
+			94 content list Footer navigation
+				95 link Description: Terms, Value: …
+				96 link Description: Privacy, Value: …
+				97 link Description: Security, Value: …
+				98 link Description: Status, Value: …
+				99 link Description: Community, Value: …
+				100 link Description: Docs, Value: …
+				101 link Description: Contact, Value: …
+				102 button Manage cookies
+				103 button Do not share my personal information
+
+The focused UI element is 105 button (expanded) Secondary Actions: Collapse, Repository permissions 5 selected 1 mandatory Repository permissions permit access to repositories and related resources.

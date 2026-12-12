@@ -1,0 +1,341 @@
+{
+  "schema": 1,
+  "task": "LP-A02",
+  "status": "reviewed_for_local_synthetic_implementation",
+  "baseCommit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+  "implementationMayStart": true,
+  "gates": {
+    "coordinatorRecordApproval": "2026-10-25 root reviewed proposed A-E record, exact26source evidence, actual minimum tools and12case acceptance; approved only bounded local UI",
+    "independentCoreReviewClosed": true,
+    "reviewedCoreRevision": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+    "coordinatorToolDispatchBinding": "LP-A02 -> [LP-A02]; financial_policy_fixtures +synthetic_workspace_study profiles",
+    "requiresRepinIfCoreChanges": true,
+    "note": "No code implementation until both approval and core acceptance; record is not a tool sandbox",
+    "coreReviewEvidence": "Coordinator direct relay2026-10-25: independent source review at d5d0aa6 closed with no material findings;23tests and added adversarial checks pass; finite synthetic only"
+  },
+  "recommendation": "B exact core and visual patterns + C native platform + D recovered contracts + E own composition; no A fork, chart, grid or initial framework",
+  "routes": [
+    {
+      "classification": "A",
+      "candidate": "whole terminal/protocol/competitor backend forks",
+      "decision": "reject",
+      "fit": "auth/live startup/storage/protocol graph exceeds finite synthetic launch form",
+      "rights": "audited source only; no proprietary art/brand or SDK rights inferred",
+      "effort": "replacement and removal burden disproportionate; no numeric estimate",
+      "evidence": "auth/live startup/storage/protocol graph exceeds finite synthetic launch form; audited source only; no proprietary art/brand or SDK rights inferred; pinned sources in EVIDENCE.json roles candidate_review,authority"
+    },
+    {
+      "classification": "B",
+      "candidate": "unchanged LP-A01 APIs + NightOrchard tokens/fonts/SVG/receipt layout patterns",
+      "decision": "reuse selectively after core review closes",
+      "fit": "single exact financial/state authority and preserved approved brand",
+      "rights": "Bark-owned source; upstream runtime rights remain separately scoped",
+      "effort": "thin adapter/presentation only; old receipt validator incompatible and excluded",
+      "evidence": "single exact financial/state authority and preserved approved brand; Bark-owned source; upstream runtime rights remain separately scoped; pinned sources in EVIDENCE.json roles core,visual"
+    },
+    {
+      "classification": "C",
+      "candidate": "native HTML/CSS/forms/details/ES modules + Node stdlib + native Chromium CDP",
+      "decision": "recommend minimum platform set",
+      "fit": "finite guided flow; no chart or draggable grid required",
+      "rights": "existing local platform/runtime use; no font/package download or redistribution claim",
+      "effort": "no package graph/build staging; new focus/transport/state checks still required",
+      "evidence": "finite guided flow; no chart or draggable grid required; existing local platform/runtime use; no font/package download or redistribution claim; pinned sources in EVIDENCE.json roles harness,visual"
+    },
+    {
+      "classification": "C",
+      "candidate": "React19.3.0/ReactDOM19.3.0/scheduler0.28.0 + esbuild0.28.2",
+      "decision": "evaluated fallback, not selected for initial slice",
+      "fit": "reviewed components available if concrete interaction need appears",
+      "rights": "MIT reviewed exact package bytes; no runtime hooks/install; retain notices if later used",
+      "effort": "adds staging/runtime graph with no demonstrated requirement here; no performance superiority claim",
+      "evidence": "reviewed components available if concrete interaction need appears; MIT reviewed exact package bytes; no runtime hooks/install; retain notices if later used; pinned sources in EVIDENCE.json roles candidate_review,harness"
+    },
+    {
+      "classification": "D",
+      "candidate": "historical planning templates and source protocol caveats",
+      "decision": "study only",
+      "fit": "preserve provisional curve/direct and recovery semantics without provider selection",
+      "rights": "no SDK execution or live protocol/code redistribution authority",
+      "effort": "reuse recovered capsule; no research sweep",
+      "evidence": "preserve provisional curve/direct and recovery semantics without provider selection; no SDK execution or live protocol/code redistribution authority; pinned sources in EVIDENCE.json roles authority,core"
+    },
+    {
+      "classification": "E",
+      "candidate": "Bark-owned guided layout, explicit review/consent and thin temporary local adapter",
+      "decision": "original bounded composition justified",
+      "fit": "product/trust gap; dense desktop and distinct mobile task flow",
+      "rights": "own composition; no shared intelligence implementation",
+      "effort": "bounded view/transport work; no financial engine/auth/storage/service",
+      "evidence": "product/trust gap; dense desktop and distinct mobile task flow; own composition; no shared intelligence implementation; pinned sources in EVIDENCE.json roles core,visual,harness"
+    }
+  ],
+  "minimumTools": [
+    {
+      "tool": "Git/filesystem/editor",
+      "purpose": "read pinned sources; write owned UI records/code only after approval; commit checkpoints [skip ci]",
+      "bounds": "no push/merge/protected paths"
+    },
+    {
+      "tool": "existing Node24.19.0 stdlib",
+      "purpose": "actual unchanged core calls; bounded local http harness; crypto/test/files/evidence",
+      "bounds": "loopback127.0.0.1 ephemeral listener; one in-memory fixture; no production service"
+    },
+    {
+      "tool": "existing Chromium154 native CDP",
+      "purpose": "functional interaction, accessibility proxies, request capture, native screenshot rendering",
+      "bounds": "temporary profile; external requests blocked; bounded readiness/calls; finally cleanup"
+    }
+  ],
+  "excludedTools": [
+    "new dependencies/providers",
+    "chart/grid runtimes",
+    "initial React/build graph",
+    "image generation/raster editing",
+    "Mac access",
+    "live SDK/RPC/wallet/signing",
+    "auth/storage/DB/services",
+    "automation/agents"
+  ],
+  "transportProposal": {
+    "type": "temporary manually started test harness only",
+    "listener": "127.0.0.1 ephemeral port",
+    "state": "single synthetic ledger in process memory; no persistence",
+    "allowedActions": [
+      "draft/revise",
+      "validate",
+      "review",
+      "prepare unsigned semantic JSON plan",
+      "record one explicit mock step",
+      "reconcile pending mock result",
+      "inspect state/evidence"
+    ],
+    "browserAuthority": "view/form state only; no fee/balance/supply/refund/permission/lifecycle arithmetic",
+    "coreCalls": [
+      "createDraft",
+      "reviseDraft",
+      "validateDraft",
+      "feePreview",
+      "reviewTerms",
+      "preparePlan",
+      "assertPlan",
+      "start",
+      "execute",
+      "reconcile",
+      "assertState",
+      "unusedBudget",
+      "boostEligibility"
+    ],
+    "httpControls": [
+      "strict route/method allowlist",
+      "bounded JSON bodies",
+      "same-origin/Origin check",
+      "ephemeral per-run request token",
+      "no CORS/cookies/credentials/proxy/arbitrary paths",
+      "self-only assets/connect CSP",
+      "finally stop browser/server and remove private profile/staging"
+    ],
+    "syntheticControls": "explicit outcome/clock fixture inputs; no automatic sequence/retry/claim; no auth or external settlement claim"
+  },
+  "settings": "same existing context; no model/effort/speed/provider/config changes; effective settings/ULTRAFAST unknown",
+  "limits": {
+    "phase": "A only within original five-day cap",
+    "newSpendUSD": 0,
+    "live": false,
+    "mergeDeploy": false,
+    "productionQualification": "UNQUALIFIED",
+    "marketplaceImplementation": false
+  },
+  "authority": "Direct owner launchpad-first bounded PhaseA local slice; coordinator activates reviewed next-ready UI task after finite independent core acceptance; original caps/exclusions unchanged",
+  "reviewed_by": "coordinator",
+  "phase": "A only",
+  "new_spend_usd": 0,
+  "principle": "Original composition only for demonstrated Bark trust/product advantage; reuse qualified core/platform where it lowers total adaptation and maintenance burden.",
+  "rationale": "A finite guided synthetic form can call the unchanged reviewed core through a temporary literal-loopback adapter. Native browser controls avoid unrelated terminal grid/chart/framework staging while preserving selected brand and financial boundaries. No matched runtime benchmark or production stack winner is inferred.",
+  "proportionality": "Existing actual core/history/protocol and prior UI/package/harness evidence suffice; no new dependency, source-research sweep, provider or production-service graph. New UI/transport acceptance remains required.",
+  "qualified": [
+    "Independent core source review closed at exact d5d0aa618e4afcd4278f29b98627244f8a763879 for finite synthetic scope only",
+    "Pinned core API, approved selected palette/fonts and prior bounded harness source available read-only",
+    "Observed existing Node24.19.0 and Chromium154.0.8037.57; no installation required"
+  ],
+  "open_conditions": [
+    "Coordinator approval of this record and LP-A02 tools/bindings before implementation",
+    "New adapter/desktop/mobile/negative/request/focus/colour checks and independent UI review",
+    "Any core-interface change requires re-pin before implementation",
+    "Production native-device/accessibility/auth/storage/provider/security/rights acceptance unqualified"
+  ],
+  "ownership": {
+    "Bark": "local launchpad experience, original composition and core adapter",
+    "AstraSol": "opaque protected shared intelligence; no access or duplication",
+    "implementation": "proposed synthetic view/test transport only; no accounting/AMM/auth/storage/DB/provider engine",
+    "duplicates_shared_intelligence": false,
+    "protected_access_authorized": false,
+    "live_execution_authorized": false
+  },
+  "implementation_acceptance": {
+    "requires_new_checks": true,
+    "no_prior_pass_transfer": true
+  },
+  "checks_before_acceptance": [
+    "actual unchanged core API parity",
+    "unknown/replay/expiry/revocation/claim negatives",
+    "no external requests or real boundary capabilities",
+    "dense1360x900 and distinct390x844 measurements",
+    "keyboard/focus/touch/overflow and computed/pixel colours",
+    "six inspected viewport PNGs plus viewer/comparison",
+    "preserve old source/art/preview hashes; bounded process cleanup",
+    "independent frozen UI review"
+  ],
+  "not_qualified": [
+    "production framework or provider selection",
+    "real network/wallet/signing/funds",
+    "native-device/performance/accessibility certification",
+    "live protocol rights/economics/security/deployment"
+  ],
+  "assessment_dimensions": {
+    "completeness": "Six proposed screens cover draft/review/unsignedplan/manual mock lifecycle/unknown recovery/receipt. Provider and full reward-settlement flows remain outside scope.",
+    "architecture": "One unchanged Node core is the sole financial/state authority. Browser holds form/view state; ephemeral loopback adapter is test infrastructure, not a production backend.",
+    "maintenance_community": "Native standards and existing Node/Chromium reduce project dependency maintenance. Pinned React/esbuild are evaluated fallback; popularity or future support is not inferred.",
+    "performance_scalability": "No new runtime or browser benchmark has run. Finite local flow requires only measured viewport interaction; production scale/native-device acceptance remains open.",
+    "security": "Literal127.0.0.1 ephemeral listener; routes/methods/JSON/Origin/token/CSP allowlisted; external traffic blocked. No production auth, hostile-local isolation or financial permission expansion claimed.",
+    "dependencies_tests": "No packages selected or installed. Existing Node/Chromium and native controls suffice; adapter differential, adversarial/request/focus/visual checks are new required work.",
+    "licenses_terms_redistribution": "Own Bark tokens/art/patterns preserved; system fonts need no downloads. Existing React fallback MIT pins retained in evidence, no chart/fancy-canvas graph or production/provider rights inferred.",
+    "integration_customization": "Thin transport calls actual createDraft/reviseDraft/validateDraft/reviewTerms/preparePlan/execute/reconcile APIs. Prior receipt validator is incompatible and excluded; reuse layout only.",
+    "long_term_visual_fit": "NightOrchard ObsidianChampagne and Georgia/Arial persist. Dense desktop and separate mobile tasks; general success/amounts nevergreen, no gains modeled so green remains unused.",
+    "total_adaptation_maintenance": "Main work is view composition, exact review readability and adapter/interaction tests. Native finite forms avoid terminal grid/chart and initial framework graph; no fabricated numeric effort savings.",
+    "ownership": "Bark-owned human experience only, exact core unchanged. No shared intelligence, marketplace, auth/storage/service/provider implementation or protected-resource access."
+  },
+  "source_evidence": [
+    {
+      "path": "phase-a/launchpad/local/boundary.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "c80040fa7ff716d667a37003012331594f5db00977384959e092faeef7011dd1"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/launchpad/local/contract.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5"
+    },
+    {
+      "path": "phase-a/launchpad/local/lifecycle.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "33dff427d75d46ac7b24cde5633b66d87008d25f0ea0347853b710b7d4f8eb9d"
+    },
+    {
+      "path": "phase-a/launchpad/local/fixtures.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "0d5ac441fb623e0df6f2bdc6869bbdfcaa4ce97f1f841073ee740bf3e3cef5fc"
+    },
+    {
+      "path": "phase-a/launchpad/local/demo.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "ac1fa2b0bfa4e3aa052bda343bcc1e22e221c5309a187ba9fbd500a021be1f47"
+    },
+    {
+      "path": "phase-a/launchpad/local/CHECKS.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "a4acaf2927e29ca47bafb6d03998099f0f967223b6a74d135639c328c6e77574"
+    },
+    {
+      "path": "phase-a/launchpad/local/PROVENANCE.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "063e25b160bec97bb0c230fb23a5ab3f614369440280360628842065353213e5"
+    },
+    {
+      "path": "phase-a/workspace-study/src/workspace.css",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "f8b81a99b47d6180643dc2241e380ef1b306ddc20d00704f3a03152877cd1f8d"
+    },
+    {
+      "path": "phase-a/workspace-study/src/workspace.jsx",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "01e592268812e14531a938d6ff9adf078fec983ca7dea405c45715062ea66146"
+    },
+    {
+      "path": "phase-a/workspace-study/src/receipt-display.jsx",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "a0268ddb27bdc68df9d9d5555ed1005c392b87f8cc84aeff15019d21a2e06cac"
+    },
+    {
+      "path": "phase-a/workspace-study/src/orchard.svg",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "c241d22d70efea029fce540c1398f1914a016364135ca26439042b6eb08803e5"
+    },
+    {
+      "path": "phase-a/workspace-study/src/index.html",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "6e008f5443e581ddd6bf52b46932a960d05531400c9016a44091c3a5b4dcd1ab"
+    },
+    {
+      "path": "phase-a/workspace-study/build.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "d979dd4d8e36951e099ed99eaf0d489cbef7f1f540c5cf3c176e0bbea0eba881"
+    },
+    {
+      "path": "phase-a/workspace-study/check.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "c9d8a61e08471eaeb9f50bf4f4df1061dc940c8d779e3dd4ebf3c42caf11a285"
+    },
+    {
+      "path": "phase-a/evaluation/a02/GRID-PACKAGE-REVIEW.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "11d118cdcd2f7eed957e8c5fdcdc66f0a765eda97862e44a738b2ff374d6f40c"
+    },
+    {
+      "path": "phase-a/evaluation/a02/PRIMITIVE-PACKAGE-REVIEW.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "e424fe1da027ebe877673954cc1103bc51b8c853beb323509dc6befa6ab422d2"
+    },
+    {
+      "path": "phase-a/evaluation/a02/SOURCE-AUDIT.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "c38fa13e7d2640b6d363f3777a63dc2c62c28480620df0a8b0f634d361345be3"
+    },
+    {
+      "path": "phase-a/evaluation/a02/BLIX-SOURCE-AUDIT.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "17d227836a20582c40a7a4187bc5e83b102953412513d152586b6b48bca09f34"
+    },
+    {
+      "path": "phase-a/evaluation/a02/BLIX-WORKFLOW-REVIEW.md",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "6db5b0ead695a776dd0ec79dd0b903977b7569270f08b5497363d2665f597980"
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/reuse/UI-STUDY.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "ad0a30f4e101c81c65f5ce6b8d552b4d59a3fa382bd066ab4d2756afe46d8be2"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "9c1a9d15cb8bf6cf4517a7c477b5e6cbaa49ab99154658d61b120767c3a78e51"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/OWNER-DIRECTIVE.md",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "74a43bf179167972c206472c220923e6daebf30e19d0db0f591f3d1dcca1e486"
+    },
+    {
+      "path": "phase-a/launchpad/history/CAPSULE.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/PROTOCOL-QUALIFICATION.md",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "a288e48809317ceff26d5072c647287aeaa55d7ab15ebcd7e9a7aec9167fe2af"
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "f31fb3c5551541e95f5a28d60eb065deb41381c07776e7aa4f9f7a0f0b0bb6c1"
+    }
+  ],
+  "approvalCommit": "b8a1d3b3286dae4829cfc90b4569e56595596fbf"
+}

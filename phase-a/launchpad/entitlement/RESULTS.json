@@ -1,0 +1,338 @@
+{
+  "meaning": "SYNTHETIC finite supplied-receipt accounting; no real funding, custody, authentication, claim authority or deployed mechanism proven",
+  "fit_native_5percent": {
+    "accrued": {
+      "mock-creator": "300000",
+      "mock-holder": "0",
+      "mock-charity": "0",
+      "mock-creator-dust": "0",
+      "mock-support": "500000",
+      "mock-cashback": "1500000",
+      "mock-referral": "471000",
+      "mock-operations-provisional": "2669000"
+    },
+    "native": {
+      "amount_excluding_fee": "993200000",
+      "total_fee": "6800000",
+      "protocol": "1360000",
+      "native_host": "0",
+      "native_creator": "272000",
+      "partner": "5168000"
+    },
+    "actual_owed_total": "5440000",
+    "mechanism": "CONDITIONAL_UNQUALIFIED_RESTRICTED_EARNED_FEE_CLAIM_ARRANGEMENT",
+    "real_claim_rights_proven": false,
+    "production_rounding_selected": false,
+    "fit": true,
+    "remaining_owed": {
+      "mock-creator": "28000",
+      "mock-holder": "0",
+      "mock-charity": "0",
+      "mock-creator-dust": "0",
+      "mock-support": "500000",
+      "mock-cashback": "1500000",
+      "mock-referral": "471000",
+      "mock-operations-provisional": "2669000"
+    },
+    "native_paid": "272000",
+    "creator_topup": "28000",
+    "partner_settled_required": "5168000",
+    "unallocated_restricted_residual": "0",
+    "partner_available_after_restricted_residual": "5168000",
+    "reason": "ARITHMETIC_FITS_IF_SAME_ASSET_ACTUAL_EARNED_FEES_AND_RIGHTS"
+  },
+  "fit_native_6percent_uncontrolled": {
+    "accrued": {
+      "mock-creator": "300000",
+      "mock-holder": "0",
+      "mock-charity": "0",
+      "mock-creator-dust": "0",
+      "mock-support": "500000",
+      "mock-cashback": "1500000",
+      "mock-referral": "471000",
+      "mock-operations-provisional": "2669000"
+    },
+    "native": {
+      "amount_excluding_fee": "993200000",
+      "total_fee": "6800000",
+      "protocol": "1360000",
+      "native_host": "0",
+      "native_creator": "326400",
+      "partner": "5113600"
+    },
+    "actual_owed_total": "5440000",
+    "mechanism": "CONDITIONAL_UNQUALIFIED_RESTRICTED_EARNED_FEE_CLAIM_ARRANGEMENT",
+    "real_claim_rights_proven": false,
+    "production_rounding_selected": false,
+    "fit": false,
+    "reason": "UNCONTROLLED_CREATOR_OVERPAYMENT_NO_CLAWBACK",
+    "unrecoverable_overpayment": "26400"
+  },
+  "unknown_native_no_topup": {
+    "accrued": {
+      "mock-creator": "300000",
+      "mock-holder": "0",
+      "mock-charity": "0",
+      "mock-creator-dust": "0",
+      "mock-support": "500000",
+      "mock-cashback": "1500000",
+      "mock-referral": "471000",
+      "mock-operations-provisional": "2669000"
+    },
+    "native": {
+      "amount_excluding_fee": "993200000",
+      "total_fee": "6800000",
+      "protocol": "1360000",
+      "native_host": "0",
+      "native_creator": "272000",
+      "partner": "5168000"
+    },
+    "actual_owed_total": "5440000",
+    "mechanism": "CONDITIONAL_UNQUALIFIED_RESTRICTED_EARNED_FEE_CLAIM_ARRANGEMENT",
+    "real_claim_rights_proven": false,
+    "production_rounding_selected": false,
+    "fit": false,
+    "reason": "NATIVE_PAYOUT_UNRESOLVED_NO_TOPUP",
+    "native_paid": "0"
+  },
+  "output_base_fee_cannot_fund_quote": {
+    "accrued": {
+      "mock-creator": "300000",
+      "mock-holder": "0",
+      "mock-charity": "0",
+      "mock-creator-dust": "0",
+      "mock-support": "500000",
+      "mock-cashback": "1500000",
+      "mock-referral": "471000",
+      "mock-operations-provisional": "2669000"
+    },
+    "native": {
+      "amount_excluding_fee": "993200000",
+      "total_fee": "6800000",
+      "protocol": "1360000",
+      "native_host": "0",
+      "native_creator": "272000",
+      "partner": "5168000"
+    },
+    "actual_owed_total": "5440000",
+    "mechanism": "CONDITIONAL_UNQUALIFIED_RESTRICTED_EARNED_FEE_CLAIM_ARRANGEMENT",
+    "real_claim_rights_proven": false,
+    "production_rounding_selected": false,
+    "fit": false,
+    "reason": "FEE_ASSET_CANNOT_FUND_OTHER_ASSET_NO_CONVERSION"
+  },
+  "supplied_receipt_lifecycle": {
+    "accrued_uncollected": {
+      "accrued_owed": "5440000",
+      "actual_supplied_settled_funding": "0",
+      "actual_supplied_settled_partner_funding": "0",
+      "actual_supplied_settled_native_funding": "0",
+      "paid": "0",
+      "owed_remaining": "5440000",
+      "native_paid": "0",
+      "native_state": "uncollected",
+      "uncollected_shortfall": "5440000",
+      "claimable_now_global_cap": "0",
+      "restricted_unknown_rounding_residual": "0",
+      "unresolved_attempts": "0",
+      "real_chain_authentication_or_claim_rights_proven": false
+    },
+    "unknown_funding": {
+      "accrued_owed": "5440000",
+      "actual_supplied_settled_funding": "0",
+      "actual_supplied_settled_partner_funding": "0",
+      "actual_supplied_settled_native_funding": "0",
+      "paid": "0",
+      "owed_remaining": "5440000",
+      "native_paid": "0",
+      "native_state": "uncollected",
+      "uncollected_shortfall": "5440000",
+      "claimable_now_global_cap": "0",
+      "restricted_unknown_rounding_residual": "0",
+      "unresolved_attempts": "0",
+      "real_chain_authentication_or_claim_rights_proven": false
+    },
+    "partner_claimable_native_still_uncollected": {
+      "accrued_owed": "5440000",
+      "actual_supplied_settled_funding": "5168000",
+      "actual_supplied_settled_partner_funding": "5168000",
+      "actual_supplied_settled_native_funding": "0",
+      "paid": "0",
+      "owed_remaining": "5440000",
+      "native_paid": "0",
+      "native_state": "uncollected",
+      "uncollected_shortfall": "272000",
+      "claimable_now_global_cap": "5140000",
+      "restricted_unknown_rounding_residual": "0",
+      "unresolved_attempts": "0",
+      "real_chain_authentication_or_claim_rights_proven": false
+    },
+    "native_settled_before_topup": {
+      "accrued_owed": "5440000",
+      "actual_supplied_settled_funding": "5440000",
+      "actual_supplied_settled_partner_funding": "5168000",
+      "actual_supplied_settled_native_funding": "272000",
+      "paid": "272000",
+      "owed_remaining": "5168000",
+      "native_paid": "272000",
+      "native_state": "settled",
+      "uncollected_shortfall": "0",
+      "claimable_now_global_cap": "5168000",
+      "restricted_unknown_rounding_residual": "0",
+      "unresolved_attempts": "0",
+      "real_chain_authentication_or_claim_rights_proven": false
+    },
+    "all_supplied_earned_fee_obligations_paid": {
+      "accrued_owed": "5440000",
+      "actual_supplied_settled_funding": "5440000",
+      "actual_supplied_settled_partner_funding": "5168000",
+      "actual_supplied_settled_native_funding": "272000",
+      "paid": "5440000",
+      "owed_remaining": "0",
+      "native_paid": "272000",
+      "native_state": "settled",
+      "uncollected_shortfall": "0",
+      "claimable_now_global_cap": "0",
+      "restricted_unknown_rounding_residual": "0",
+      "unresolved_attempts": "0",
+      "real_chain_authentication_or_claim_rights_proven": false
+    }
+  },
+  "small_unit_rounding": [
+    {
+      "gross_atomic_units": "1",
+      "preview_component_floor_total": "0",
+      "native_total_ceiling": "1",
+      "restricted_owner_unqualified_residual": "1",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "2",
+      "preview_component_floor_total": "0",
+      "native_total_ceiling": "1",
+      "restricted_owner_unqualified_residual": "1",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "147",
+      "preview_component_floor_total": "0",
+      "native_total_ceiling": "1",
+      "restricted_owner_unqualified_residual": "1",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "148",
+      "preview_component_floor_total": "0",
+      "native_total_ceiling": "2",
+      "restricted_owner_unqualified_residual": "2",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "499",
+      "preview_component_floor_total": "2",
+      "native_total_ceiling": "4",
+      "restricted_owner_unqualified_residual": "2",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "500",
+      "preview_component_floor_total": "3",
+      "native_total_ceiling": "4",
+      "restricted_owner_unqualified_residual": "1",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "999",
+      "preview_component_floor_total": "5",
+      "native_total_ceiling": "7",
+      "restricted_owner_unqualified_residual": "2",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "1000",
+      "preview_component_floor_total": "6",
+      "native_total_ceiling": "7",
+      "restricted_owner_unqualified_residual": "1",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "1001",
+      "preview_component_floor_total": "6",
+      "native_total_ceiling": "7",
+      "restricted_owner_unqualified_residual": "1",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "10000",
+      "preview_component_floor_total": "68",
+      "native_total_ceiling": "68",
+      "restricted_owner_unqualified_residual": "0",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "1000000000",
+      "preview_component_floor_total": "6800000",
+      "native_total_ceiling": "6800000",
+      "restricted_owner_unqualified_residual": "0",
+      "production_rounding_selected": false
+    },
+    {
+      "gross_atomic_units": "1000000000000",
+      "preview_component_floor_total": "6800000000",
+      "native_total_ceiling": "6800000000",
+      "restricted_owner_unqualified_residual": "0",
+      "production_rounding_selected": false
+    }
+  ],
+  "fee_asset_contexts": {
+    "buy_QuoteToken": {
+      "asset": {
+        "chain": "mock-solana",
+        "mint": "mock-quote",
+        "program": "mock-spl",
+        "decimals": "6"
+      },
+      "fee_context": "QUOTE_INPUT",
+      "funds_quote_entitlements_without_conversion": true
+    },
+    "buy_OutputToken": {
+      "asset": {
+        "chain": "mock-solana",
+        "mint": "mock-base",
+        "program": "mock-token2022",
+        "decimals": "6"
+      },
+      "fee_context": "BASE_OUTPUT",
+      "funds_quote_entitlements_without_conversion": false
+    },
+    "sell_QuoteToken": {
+      "asset": {
+        "chain": "mock-solana",
+        "mint": "mock-quote",
+        "program": "mock-spl",
+        "decimals": "6"
+      },
+      "fee_context": "QUOTE_OUTPUT",
+      "funds_quote_entitlements_without_conversion": true
+    },
+    "sell_OutputToken": {
+      "asset": {
+        "chain": "mock-solana",
+        "mint": "mock-quote",
+        "program": "mock-spl",
+        "decimals": "6"
+      },
+      "fee_context": "QUOTE_OUTPUT",
+      "funds_quote_entitlements_without_conversion": true
+    }
+  },
+  "conditional_subatomic_carry_10000_one_unit_inputs": {
+    "creator_exact_numerator": "3",
+    "creator_exact_denominator": "1",
+    "whole_atomic_units_if_policy_qualified": "3",
+    "selected_production_policy": false,
+    "funding_and_rounding_rights_qualified": false
+  },
+  "preferred_qualification_direction": "Segregated restricted earned-fee claim arrangement with exact owed entitlements and recipient control, not an arbitrary operator ledger or selected custody model",
+  "all_actual_holder_claim_conversion_and_production_acceptance": "UNQUALIFIED / NOT RUN"
+}

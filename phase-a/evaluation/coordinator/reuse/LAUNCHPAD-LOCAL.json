@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "task": "LP-A01 provider-neutral LOCAL MOCK launchpad vertical slice",
+  "authority": "Owner WORKING instruction2026-10-25; Obsidian & Champagne selected; PhaseA only",
+  "status": "reviewed_for_local_synthetic_implementation",
+  "reviewed_by": "coordinator",
+  "principle": "Build original where meaningful advantage, otherwise reuse the best existing solution for quality, functional fit, performance, reliability, flexibility and total adaptation plus maintenance effort. Original code volume is NOT quality.",
+  "routes": [
+    {
+      "classification": "A",
+      "candidate": "Forked onchain launchprotocol or commercial backend",
+      "decision": "reject for this local slice",
+      "evidence": "LaunchLab source unavailable; SDK/IDL/docs mismatches and licence/principal conflicts; production choice reserved."
+    },
+    {
+      "classification": "B",
+      "candidate": "Existing exactinteger/identity/project/evidence/permission/receipt patterns",
+      "decision": "reuse",
+      "evidence": "Acceptedkernel4830 andA02 immutable/recovery/sourcecontrols plushistory13casecontract."
+    },
+    {
+      "classification": "C",
+      "candidate": "Node/Python stdlib and existing reviewed compiler/build tools",
+      "decision": "reuse",
+      "evidence": "No new graph/install. Unit/property/source checks and JSON semanticplans suffice; no chainSDK needed."
+    },
+    {
+      "classification": "D",
+      "candidate": "Recovered templates and official protocolinterfaces",
+      "decision": "study without executing",
+      "evidence": "19 specified-only registryinstances/18nullproductionfields; localMOCK IDs explicitly proposednotvendorapproved."
+    },
+    {
+      "classification": "E",
+      "candidate": "Bark-owned nonbroadcastable launchdomain validation/review/recovery",
+      "decision": "original bounded advantage",
+      "evidence": "Necessary to preserve old rights and distinguish unknown/pending/claims while no live provider can yet satisfy qualified constraints; no price/AMM protocol."
+    }
+  ],
+  "ownership": {
+    "Bark": "experience, community product surfaces, integration boundaries and own financial permission controls",
+    "AstraSol": "shared discovery/market/wallet/social/risk/history/reasoning/temporal/regime intelligence including developer/bundle analysis; opaque/protected",
+    "implementation": "Synthetic fixtures only; no duplicate intelligence, real wallets, signing, automation engine or provider adapters",
+    "duplicates_shared_intelligence": false,
+    "protected_access_authorized": false,
+    "live_execution_authorized": false
+  },
+  "checks_before_acceptance": [
+    "Exact history/source-policy/Git pins and provisional-vs-production distinction",
+    "Importable and CLI draft/validate/fee+quote+permissionreview/nonbroadcastable semanticplan flows",
+    "Curve/direct path separation; fixed supply/net tokens and exact fee conservation",
+    "Append-only mock receipt/replay/unknown reconciliation/unused-budget claims with protected/owed segregation",
+    "All18 production fields null; no real provider/network/transaction/signing/funds path",
+    "Independent candidate review and reproducible deterministic/negative/property/source checks",
+    "Desktop/mobile interaction belongs to separately gated LP-A02; core acceptance does not claim a UI"
+  ],
+  "not_qualified": [
+    "Production stack/framework award",
+    "Native app/device/performance acceptance",
+    "Full app security/scalability or redistribution clearance",
+    "Provider/data licensing or shared-engine readiness"
+  ],
+  "new_spend_usd": 0,
+  "phase": "A only",
+  "recommendation": "B existing exact-integer/evidence/identity patterns +C stdlib tests/hash/localbuilder +D recovered launch/provider interfaces +E nonbroadcastable Bark-owned domain state; no A protocol fork or live SDK integration",
+  "rationale": "Verified history exposes27rules and18unresolved production fields; an explicit provider-neutral mock can validate owned draft/review/permission/recovery protections without inventing a financial protocol, choosing a vendor, executing a GPLSDK or waiting on marketplace details. Existing exact integer kernel/test/build patterns are reused.",
+  "proportionality": "Focused recovered history/template contract and actual pinned protocol findings; smallest local vertical only, no new dependency or service graph.",
+  "qualified": [
+    "Recovered planning rules/sourcehashes and18nullproductionfield registry",
+    "Existing exactinteger/localtest/build/receipt patterns",
+    "Owner directlocalmockauthority; no provider award"
+  ],
+  "open_conditions": [
+    "Production vendor/economics/security/licence/deployment and whole-core migration rights unresolved",
+    "Local tests are not all-product/financial/protocol acceptance; H10 reward settlement/real DBCvesting remain outside slice",
+    "All18 production fields remain null; no listing/payment/consent grants live authority"
+  ],
+  "implementation_acceptance": {
+    "requires_new_checks": true,
+    "no_prior_pass_transfer": true
+  },
+  "assessment_dimensions": {
+    "completeness": "Local semanticmock only; recoveredrules/pinnedsource and existingqualifiedhelpers minimize adaptation. Provider/runtime/deployment/rights evidence remains explicitly unqualified.",
+    "architecture": "Local semanticmock only; recoveredrules/pinnedsource and existingqualifiedhelpers minimize adaptation. Provider/runtime/deployment/rights evidence remains explicitly unqualified.",
+    "maintenance_community": "Local semanticmock only; recoveredrules/pinnedsource and existingqualifiedhelpers minimize adaptation. Provider/runtime/deployment/rights evidence remains explicitly unqualified.",
+    "performance_scalability": "Local semanticmock only; recoveredrules/pinnedsource and existingqualifiedhelpers minimize adaptation. Provider/runtime/deployment/rights evidence remains explicitly unqualified.",
+    "security": "Local semanticmock only; recoveredrules/pinnedsource and existingqualifiedhelpers minimize adaptation. Provider/runtime/deployment/rights evidence remains explicitly unqualified.",
+    "dependencies_tests": "Local semanticmock only; recoveredrules/pinnedsource and existingqualifiedhelpers minimize adaptation. Provider/runtime/deployment/rights evidence remains explicitly unqualified.",
+    "licenses_terms_redistribution": "No liveSDK/codefork; GPL/noncommercial/no-license sourcefacts are research only, no production reuse permission inferred.",
+    "integration_customization": "Local semanticmock only; recoveredrules/pinnedsource and existingqualifiedhelpers minimize adaptation. Provider/runtime/deployment/rights evidence remains explicitly unqualified.",
+    "long_term_visual_fit": "Local semanticmock only; recoveredrules/pinnedsource and existingqualifiedhelpers minimize adaptation. Provider/runtime/deployment/rights evidence remains explicitly unqualified.",
+    "total_adaptation_maintenance": "Local semanticmock only; recoveredrules/pinnedsource and existingqualifiedhelpers minimize adaptation. Provider/runtime/deployment/rights evidence remains explicitly unqualified.",
+    "ownership": "Bark project/token draft, permissions and financial controls only; no shared AstraSol intelligence implementation or access."
+  },
+  "source_evidence": [
+    {
+      "path": "phase-a/launchpad/history/CAPSULE.json",
+      "commit": "eaabef17f4cc1403ea541d373c5dbf30c2e493ff",
+      "sha256": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c"
+    },
+    {
+      "path": "phase-a/launchpad/history/CHECKS.json",
+      "commit": "eaabef17f4cc1403ea541d373c5dbf30c2e493ff",
+      "sha256": "cf5d7703a0eb424fb991f8f45deeb20a76cf34b42561f7c18ce2f68aa8a9ad28"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/HISTORY-AND-LOCAL-CONTRACT.md",
+      "commit": "eaabef17f4cc1403ea541d373c5dbf30c2e493ff",
+      "sha256": "1d59d79eabb6498f348ce457ee7b1692b7ce2ccbf456035bea830b15ccf740e7"
+    }
+  ],
+  "dated_clarification": "2026-10-25: API/CLI finite vertical acceptance clarified before acceptance. Historical template/core/fee/rights limits unchanged; desktop/mobile UI is separate LP-A02. Original preimplementation record remains in Git."
+}

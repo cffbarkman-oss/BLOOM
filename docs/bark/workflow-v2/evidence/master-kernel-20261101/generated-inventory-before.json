@@ -1,0 +1,30 @@
+{
+  "phase-a/dist/kernel.d.ts": {
+    "mode": "100644",
+    "sha": "e59059dd6d07453a91292da04d412fa97e51b8f2",
+    "sha256": "3f586c57d1152af100148256e15cda0ea66e3b2d04cf592466744236fb8a492a",
+    "bytes": 3523,
+    "posix_mode": "0o644"
+  },
+  "phase-a/dist/kernel.js": {
+    "mode": "100644",
+    "sha": "72612f1e7d6ad036ace91926ea808feb5764c66d",
+    "sha256": "81aa14f44d304ec758ee2c9c84296e2d6977b02c1cee996a7f8631b691bca17b",
+    "bytes": 6209,
+    "posix_mode": "0o644"
+  },
+  "phase-a/dist/policies.d.ts": {
+    "mode": "100644",
+    "sha": "6b13e5d5441694b234032e664d3ff4318daaaff5",
+    "sha256": "86233937403f593ac28a9682df8b60442683b255fc3d77f81141728d4a715136",
+    "bytes": 12175,
+    "posix_mode": "0o644"
+  },
+  "phase-a/dist/policies.js": {
+    "mode": "100644",
+    "sha": "d3a14228808fe29fb7ca57ed9ae9e458e554614f",
+    "sha256": "b18e5fcf95fafbaca939bc35c802922ac69f52991858eb130348f344f090abce",
+    "bytes": 11994,
+    "posix_mode": "0o644"
+  }
+}

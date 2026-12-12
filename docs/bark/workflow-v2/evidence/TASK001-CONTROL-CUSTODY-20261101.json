@@ -1,0 +1,19 @@
+{
+  "recorded_utc": "2026-11-01T19:22:04.692345+00:00",
+  "task": "001",
+  "manifest_sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+  "source_worker_stage": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-20261101",
+  "CONTROL_preserved_stage": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287",
+  "snapshot": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/snapshot",
+  "complete_snapshot_and_all_worker_evidence_copied": true,
+  "source_bytes_unchanged": true,
+  "file_count": 5462,
+  "archive_sha256": "bac22e8874b3339b798c5da8b8f1ea652fe251956b41084ce0e440a233d6737f",
+  "receiver_executable_code_not_run": true,
+  "implementation_acceptance": false,
+  "V2_active": false,
+  "resource_observation": {
+    "free_bytes_before": 37469851648,
+    "calculated_capture_restore_additional_bytes": 324059917
+  }
+}

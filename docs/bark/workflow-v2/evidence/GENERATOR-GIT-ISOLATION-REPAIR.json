@@ -1,0 +1,20 @@
+{
+  "finding_id": "MIGRATION-SETUP-GIT-001",
+  "date": "2026-10-29",
+  "status": "fixed; independently reproduced and reviewed PASS",
+  "frequency": 2,
+  "severity": 8,
+  "score": 16,
+  "mandatory_invariant": "Pinned source provenance and no unauthorized hook execution",
+  "evidence": "Independent reviewer reproduced replacement-object checkout plus post-checkout hook execution in an isolated temporary fixture. Regression test now verifies original bytes, caller index isolation and no hook marker.",
+  "fix": "All generator Git operations use pinned /usr/bin/git, disabled hooks/fsmonitor/replacement objects, no inherited Git overrides and no global/system config.",
+  "actual_repository_metadata": {
+    "replacement_ref_count": 0,
+    "non_sample_hook_names": []
+  },
+  "historical_limit": "Synthetic reproduction establishes a generator flaw; it is not proof that the real Bark checkout executed a hook or used a replacement. Existing prepared roots revalidated through sanitized Git; no product refs deleted or rewritten.",
+  "source_sha256": "c56f38a6250e260573e60636baa4fdab5ebc1b86153b302d2948323a1f4b4a4d",
+  "regression": "tests/test_bark_environments.py",
+  "owner_merge_approval": "pending existing human gates; no merge or activation",
+  "independent_review": "FINAL-AMENDMENT-SOURCE-REVIEW.json"
+}

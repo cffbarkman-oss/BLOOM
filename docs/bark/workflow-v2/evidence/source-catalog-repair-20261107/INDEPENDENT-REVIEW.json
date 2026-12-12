@@ -1,0 +1,35 @@
+{
+  "verdict": "ACCEPT_EXACT_METADATA_REPAIR_WITH_APPLY_AND_VALIDATOR_CHECK_STILL_REQUIRED",
+  "proposal_manifest_sha256": "fdc6fe526ed0f218826868e32ca3f052fd98e32e4cfa47276b2eb47a5ad0a091",
+  "repair_sha256": "f28b60877104b0374322cade92a0cab8552921e0f6704377d4205f3a8e006ebc",
+  "changed_catalog_paths": 5,
+  "catalog_records": 97,
+  "recorded_catalog_hashes_bytes_and_qualification_unchanged": true,
+  "proposed_catalog_hash_byte_closure": "PASS_USING_FIVE_PROPOSED_SNAPSHOTS_AND_EXISTING_OTHER92",
+  "requirements_unchanged": 1510,
+  "master_checkbox_counts": {
+    "Verified": 308,
+    "Partially Verified": 185,
+    "Blocked": 57,
+    "Failed": 3,
+    "Not Started": 4
+  },
+  "stages_unchanged": true,
+  "roster_unchanged": true,
+  "new_not_ready_label_in_existing_validator_enum": true,
+  "historical_evidence_claimed_as_current_live_qualification": false,
+  "canonical_apply_performed": false,
+  "validator_executed": false,
+  "network_or_provider_or_key_operations": false,
+  "blocking_findings": [],
+  "application_prerequisites": [
+    "Copy five exact historical snapshot files to their proposed immutable DOC paths",
+    "Copy proposal/REPAIR.json to referenced DOC event path",
+    "Apply only exact reviewed three metadata proposals",
+    "Preserve prior failure and before snapshots",
+    "Run full static validator and record its actual result"
+  ],
+  "actual_GitHub_CI": false,
+  "operational_CONTROL_transfer": false,
+  "V2_active": false
+}

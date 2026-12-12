@@ -1,0 +1,45 @@
+TASK002 — INDEPENDENT ORDERING ADDENDUM / VERIFIER-LIFETIME FIX
+Review date: 2026-11-03. Reviewer: /root/history_verification.
+
+VERDICT: ACCEPT_EXACT_VERIFIER_LIFETIME_DELTA_FOR_CLOSING_CONTROL_QUALIFICATION.
+The residual F003 verifier-lifetime defect is independently reproduced on f126... and fixed in d9ea... with a meaningful regression. No remaining mandatory defect was found in this narrow delta. This source-level acceptance is subject to the separate exact combined native CONTROL qualification; it is not task admission, owner dispatch, real interruption/recovery/handoff acceptance or Workflow V2 activation. Actual Task002 remains Blocked/NOT_ADMITTED/NOT_SENT/r1.
+
+This addendum explicitly supersedes the earlier report's conclusion that F003 was complete and that f126... had no remaining source blocker. That conclusion missed the delayed-verifier-result interleaving described below. Earlier report outputs/TASK002-DISPATCH-SOURCE-REVIEW-20261103.txt is unchanged, SHA256674191ffc1264e3f6d2613f9ae8d6c1f1af3bcb3fcd3f179b253d025139723f8. Its other findings, provenance and scope limits remain historical evidence, not proof of the newly corrected interleaving. Its earlier42-test run did not cover this case.
+
+EXACT REVIEWED DELTA (SHA256)
+Directory: work/v2-local/control-capture/pilot-002/task002-verifier-lifetime-fix-20261103
+LIFETIME-FIX-MANIFEST.json: d2a618f32e946035d0b023933519ac5ca073a9414d0ea12a6fbf1ff4bee994d5
+Links previous final overlay manifest3a9584824d5b3d8f88b0dba8fdec267c82ca51d44df8be37456d41e60585d473, itself linked to original1915d830eab71362f0971a0031e4d15e2f66267ba9eb67042314280d61e28d75.
+scripts/bark_native_recovery.py: d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789 (34,467bytes), replaces f126791cc0fd2318fd0f8ca40d90cc64e3ae9ee9b402a2690597545e7fec7686.
+tests/test_bark_native_recovery.py: b812200daecb9d298cd5e4f48cab77628b4adf25a266957cdcb1485c22fcb8c4 (27,514bytes), replaces5fdf4015559378b0af77789737c5ae46bc2cb201fa6d0dcbbf7989dd4307fa4d.
+PROPOSED-TASK-002-R2.json: af497ab3f2df779e67d190c690abb2739951935cac3295abbe8477343f49ae31.
+PROPOSED-FROZEN-ADMISSION.json: ef39162b21473ed6f5512f56e9886ca130434ce3346f4e354c131430485ba99d.
+I verified every frozen file hash and byte equality of both changed code files with current work/migration source. Both metadata deltas change ONLY fixture.operator_interruption_protocol.dispatcher_sha256 (at tasks[1] in the frozen register), from f126... to d9ea.... All other proposed task and register data are unchanged. The six remaining source files, profile, protocol, assignments and task/base/spec/scope/owner/epoch/r2 remain the previously reviewed combined package. No credentials, permissions, route, executable, signalling or actual-task change is introduced.
+
+FINDING: TASK002-DISPATCH-F003 — RESIDUAL VERIFIER-LIFETIME OVERLAP
+Disposition: reopened on new concrete native CONTROL evidence; FIX ACCEPTED AND INDEPENDENTLY VERIFIED in d9ea.... Frequency10 for the exact deterministic injected sequence (operational incidence unknown), severity3, product30. Mandatory truthful-completed-verification invariant overrides the numerical score.
+
+Old f126... sequence: successful required Read/input verification; normal effect completes; final verifier is INVOKED; a later Write or Edit is invoked and completes; the delayed final-verifier RESULT arrives. At its result there are no pending effects, so the old parser restores final_verified=True. This is a false proof: the checker could have read the earlier state before the later mutation. Clearing final proof at the mutation is insufficient because the earlier still-running checker can restore it afterward.
+
+I independently loaded the exact preserved f126... public parser into an isolated module and replayed the existing public synthetic recovery-event fixture with the later Write invocation+result inserted between final verifier invocation and completion. Old source returned PASS_OBSERVED_NATIVE_CONTEXT_AND_CHECKPOINT_BEFORE_EFFECTS_AND_FINAL_CHECK. The same mutation changed to Edit also returned PASS. These are deterministic metadata-only reproductions; no Task002/model-written fixture code was executed, no native process/model/provider was invoked and no real Task002 fixture was created.
+
+REPAIR CHECK
+In recovery_sequence, pending_verifiers now records each exact input/final verifier from invocation until its matched unique completion. Every Write/Edit/Bash invocation first requires no unfinished verifier. This also prevents nested/parallel verifier or handoff command execution during a verifier's lifetime. The existing pending-effects guard still prevents the reverse ordering (starting a verifier during an unfinished effect). Matching result handling clears the verifier entry; invalid/unmatched/duplicate results still fail before they can certify a check. Missing or failed verifier completion cannot supply final proof, and the final condition requires no unfinished verifiers as well as no unfinished effects.
+
+This fails closed at the later effect invocation, before any delayed result can restore proof. The change is confined to tool-sequence verification; process signalling/waiting, credentials, model settings, one-shot admission, source capture and native session launch paths are unchanged. It is conservative for Read-only overlap: ordinary Read is permitted while a verifier is pending, because it is not an effect. This is not a global filesystem monitor and makes no new claim about unobserved external writes.
+
+ACTUAL INDEPENDENT NARROW VERIFICATION
+Bundled Python3.12, bytecode disabled, no external API/native CLI/process calls:
+1. Preserved f126... accepts the exact delayed-final-result/later-Write case; current d9ea... rejects with 'Recovery effect or check overlaps unfinished verification'.
+2. Preserved f126... accepts the equivalent Edit case; current rejects at invocation.
+3. Current rejects a second Bash verifier overlapping the pending verifier. Old version eventually rejected that particular two-verifier case as a stale result; I do not claim it was an old false PASS.
+4. A successful ordinary Read completing while the final verifier is pending still permits the valid sequence.
+5. An unfinished verifier without its result is rejected; valid non-overlapping baseline passes under old and new code.
+6. The amended existing test_recovery_sequence_requires_successful_prewrite_checks_and_final_check_after_effects passed (one focused unit test in0.002s). Its newly added exact overlap regression meaningfully fails against old f126... because old source returns PASS rather than raising the expected unfinished-verification error. Existing cases in that test also passed.
+
+The frozen manifest separately records the operator's composed42-test PASS (toolchunkbf2000,0.954s, no provider/Task002 dispatch). I did not rerun the whole suite or process/native compatibility tests for this parser-only delta. The actual previously preserved native compatibility proof remains evidence for unchanged signal/wait behavior only, not an executed Task002 fixture or proof of all final parser cases. No new provider expenditure or native runtime replay is needed merely to demonstrate this semantic parser correction.
+
+REMAINING GATES AND LIMITS
+The exact original package plus prior final overlay plus this lifetime-fix overlay must be consumed together by closing native CONTROL review. Initial NEEDS_CORRECTION and preceding report histories remain preserved. Any partial native test execution must retain environment/process-visibility limits rather than borrow the operator's full42 result as its own. Before real dispatch, canonical revision2/current export/readbacks/protected qualification and finite intent must bind this NEW dispatcher hash; earlier f126 qualification must not admit d9ea execution. The proposed data is not installed by this report. Actual Task002 interruption, external checkpoint pin, observed child outcomes, fresh recovery session, final fixture and handoff/intake acceptance remain future task evidence. No admission, queue/lease/status update, owner-manual launch, merge, release, authority transfer or activation is granted.
+
+Reviewer writes: this separate report only. Prior report and source/package files unchanged. Review used allowed read-only source inspection, exact byte/hash/semantic comparison and public synthetic deterministic parser tests. No secrets or hidden reasoning accessed.

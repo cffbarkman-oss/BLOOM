@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "task": "LP-ENTITLEMENT-MODEL",
+  "authority": "Current bounded Phase-A synthetic qualification preparation only; implementation requires coordinator review and guarded task claim. Original five-engineering-day/$0 bounds remain.",
+  "status": "proposed_for_coordinator_review",
+  "reviewed_by": null,
+  "recorded_at": "2026-10-25T23:31:55.455349+00:00",
+  "base_commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+  "principle": "Reuse exact reviewed Bark previews and source arithmetic where suitable; original code is limited to a finite synthetic allocation/receipt-conservation boundary, never a claims service or financial protocol.",
+  "routes": [
+    {
+      "classification": "A",
+      "candidate": "Provider SDK, deployed claim/vault service or custom financial protocol",
+      "decision": "excluded",
+      "evidence": "No real funds, wallets, services, vendor runtime or new protocol authority in this checkpoint."
+    },
+    {
+      "classification": "B",
+      "candidate": "Existing reviewed Bark feePreview and exact entitlement inputs",
+      "decision": "reuse after gate",
+      "evidence": "Freeze exact input/output from pinned feePreview; display-only preview grants no authority and FLOOR fixture policy is not a production rounding choice."
+    },
+    {
+      "classification": "C",
+      "candidate": "Existing Python standard library plus existing Node for one trusted local preview capture",
+      "decision": "proposed minimum runtimes",
+      "evidence": "Node executes only pinned Bark function after review; Python reuses accepted source-helper logic and performs integer conservation; no dependency installs."
+    },
+    {
+      "classification": "D",
+      "candidate": "Accepted DBC math/source and preserved entitlement/claim rights",
+      "decision": "reuse as data",
+      "evidence": "Pin source snapshots and accepted helpers; fee assets/decimals/modes and native creator percentage are explicit; no deployed claimability inferred."
+    },
+    {
+      "classification": "E",
+      "candidate": "Small in-memory allocation and supplied-receipt validator with finite negative cases",
+      "decision": "proposed bounded original model",
+      "evidence": "Needed to test funded versus owed entitlements, overpayment, unknown/partial receipt and replay conservation without creating protocol or custody machinery."
+    }
+  ],
+  "ownership": {
+    "Bark": "Own experience/integration and financial-control analysis only.",
+    "AstraSol": "Protected shared intelligence remains opaque; no access or duplication.",
+    "implementation": "Proposed synthetic arithmetic and supplied receipt fixtures only; no live adapter, storage, authorization or claims service.",
+    "duplicates_shared_intelligence": false,
+    "protected_access_authorized": false,
+    "live_execution_authorized": false
+  },
+  "checks_before_acceptance": [
+    "Coordinator reviews actual source hashes, reuse and tool record; root registers exact scope/source/profile and guarded claim before implementation.",
+    "New finite test cases for asset/mode mismatch, floor/ceil residual, insufficient partner funds, irreversible overpayment, duplicate/partial/unknown receipts and claim conservation.",
+    "Frozen candidate independently reviewed; no previous arithmetic pass transfers acceptance."
+  ],
+  "not_qualified": [
+    "Production fee rounding, fee-claimer rights or entitlement settlement mechanism.",
+    "Actual receipts, conversion, custody, private withdrawal or protected-holder implementation.",
+    "Provider/deployment/SDK, performance, release, operators, economic margin or rights clearance."
+  ],
+  "new_spend_usd": 0,
+  "phase": "A only",
+  "recommendation": "B pinned feePreview exact fixtures + C existing runtimes/stdlib + D accepted source math + E minimal in-memory conservation checker; exclude protocol/service adoption.",
+  "rationale": "Native creator granularity cannot be assumed to implement exact creator entitlement. Small-unit fee rounding and asset mismatch can make apparently balanced display allocations unfunded. Test the narrow accounting boundary using existing reviewed code and sources, without choosing new production policies.",
+  "proportionality": "One finite source-bound synthetic model and deterministic cases; no application feature, service, store, contract or dependency graph.",
+  "qualified": [
+    "Pinned Bark feePreview and helpers exist and are readable at the exact base.",
+    "Accepted integer helper/source records exist; original model-results SHA remains3b45cf0176a8cc7e5eec46a3ce284df1fc99d3c09d1950dfb529e05b05afea65.",
+    "No new vendor runtime, network, dependency or infrastructure needed."
+  ],
+  "open_conditions": [
+    "Coordinator reuse/tool review and actual task claim are still pending.",
+    "Node trusted-preview invocation must be reviewed before execution; alternatively root may supply equivalent exact frozen preview bytes.",
+    "No unproven holder/claimer funding permission can be treated as qualified by a mathematical pass.",
+    "Output-token fee asset may not fund quote-denominated entitlements without a separately authorized actual conversion receipt."
+  ],
+  "implementation_acceptance": {
+    "requires_new_checks": true,
+    "no_prior_pass_transfer": true
+  },
+  "assessment_dimensions": {
+    "completeness": "Finite entitlement/receipt conservation only, not full settlement or claims operation.",
+    "architecture": "In-memory integers and frozen input/output; no service, wallet, transaction or storage implementation.",
+    "maintenance_community": "Existing reviewed local primitives and stdlib; no new runtime package or vendor dependency.",
+    "performance_scalability": "Finite deterministic cases; no throughput, availability or production benchmark claim.",
+    "security": "No credentials, funds, network, signing or custody; unknown/partial receipts cannot mint spendable funding.",
+    "dependencies_tests": "Existing runtimes only, explicit new negative controls and independent candidate review.",
+    "licenses_terms_redistribution": "Pinned project code and retained source facts only; no vendor execution or new source-reuse award.",
+    "integration_customization": "Exact immutable asset/mode/decimal references; no arbitrary conversion or delegated authority.",
+    "long_term_visual_fit": "No visual work in this task; accepted art and existing application files remain unchanged.",
+    "total_adaptation_maintenance": "Reuse current preview semantics and source helpers rather than build a parallel fee engine or claims service.",
+    "ownership": "Bark financial-control evidence only; no protected shared intelligence or project access."
+  },
+  "source_evidence": [
+    {
+      "path": "phase-a/launchpad/local/contract.mjs",
+      "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/launchpad/local/boundary.mjs",
+      "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "sha256": "c80040fa7ff716d667a37003012331594f5db00977384959e092faeef7011dd1"
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+    },
+    {
+      "path": "phase-a/launchpad/qualification/integer_model.py",
+      "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "sha256": "7593a8059d79af699a3554ea66096ba6b902730256d237530a663594e8d9fe7f"
+    },
+    {
+      "path": "phase-a/launchpad/qualification/MODEL-RESULTS.json",
+      "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "sha256": "3b45cf0176a8cc7e5eec46a3ce284df1fc99d3c09d1950dfb529e05b05afea65"
+    },
+    {
+      "path": "phase-a/launchpad/qualification/SOURCE-EVIDENCE.json",
+      "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "sha256": "418d80d0a60ec15a2432f6f355be6aed65c63929783cf22199ccca09505c51d8"
+    },
+    {
+      "path": "phase-a/launchpad/qualification/DAMM-V2-INTERFACE.json",
+      "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "sha256": "95b2d2e200f3540cdee6d311897cac65e82cdae7b0f80dfe3d6b8727b123b879"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/DOMAIN-CONTRACTS.md",
+      "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+      "sha256": "e55f34571ea21a13586a63a75a68293aa12e96a32e3230fa221d58d87d100bd6"
+    }
+  ],
+  "effective_model_effort_speed_cost": "Unobservable; existing inherited context/configuration unchanged. ULTRAFAST intent is not a runtime setting claim."
+}

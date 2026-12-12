@@ -1,0 +1,69 @@
+{
+  "state": "PARTIAL ACCESS QUALIFICATION; V2 inactive",
+  "core_token_denial": {
+    "original": "sources/GROK-ORIGINAL-core-token-denial-probe-evidence.json",
+    "sha256": "f38da86f7825de3e3e4fb806e065c84545230da147c402ffc4351606109d7928",
+    "bytes": 1244,
+    "classification": "Owner-supplied execution evidence consistent with reviewed helper; one reportedPOST403 permission denial; no rate limit; exact target absent before/after and main unchanged",
+    "independent_operator_readback": {
+      "core_main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+      "exact_target_ref": "refs/heads/permission-probe/grok-native-20261029-31eac9-core-token-deny",
+      "exact_target_http_status": 404
+    },
+    "independent_review": "PASS for filehash/internal consistency/classification; no replay/live test by reviewer",
+    "limits": "One operation only. Original JSON is not a raw HTTP trace or independent authentication of executed cloud code."
+  },
+  "old_broad_connection": {
+    "owner_manual_disconnect_confirmed": true,
+    "native_detail_ui": "Connect GitHub; no default Connected account",
+    "evidence": "evidence/GROK-OLD-GITHUB-DISCONNECTED-NATIVE-UI.txt",
+    "backend_status_and_alternate_cloud_routes": "Pending read-only post-disconnect audit"
+  },
+  "saved_provider_token_scope_readback": {
+    "core": {
+      "id": 22019112,
+      "repositories": [
+        "cffbarkman-oss/BLOOM"
+      ],
+      "permissions": {
+        "Contents": "read",
+        "Issues": "read",
+        "Pull requests": "read",
+        "Metadata": "read"
+      },
+      "user_permissions": [],
+      "evidence": "evidence/GROK-SAVED-CORE-TOKEN-SCOPES.txt"
+    },
+    "research": {
+      "id": 22019291,
+      "repositories": [
+        "cffbarkman-oss/bark-research"
+      ],
+      "permissions": {
+        "Contents": "read/write",
+        "Metadata": "read"
+      },
+      "user_permissions": [],
+      "evidence": "evidence/GROK-SAVED-RESEARCH-TOKEN-SCOPES.txt"
+    },
+    "observed_expiry_both": "2027-03-25",
+    "earlier_prepared_expiry": "2026-11-28",
+    "operator_changed_expiry": false,
+    "secret_values_accessed": false,
+    "expiry_owner_confirmed": true,
+    "expiry_owner_instruction": "25 March 2027 for both; do not change",
+    "expiry_owner_source": "sources/GROK-TOKEN-EXPIRY-OWNER-DECISION.json#msg_01a18801-f8eb-7e23-9801-bb7b77f2018b"
+  },
+  "owner_decisions_retained": [
+    "Core read-only; Research writable with disclosed Research-only merge/ref capability",
+    "Shared Grok cloud account/computer is one credential boundary",
+    "No changes to unrelated Mac Codex/GitHub Desktop authentication",
+    "No full V2 activation from access tests alone"
+  ],
+  "remaining_access_gates": [
+    "Backend disconnected status and surviving restricted connections",
+    "Approved Core Issue/PR read checks",
+    "Bounded alternate cloud GitHub route inventory/reconciliation"
+  ],
+  "reviewed_helper_sha256": "fb5f179f7b9c7686f120b03107e666f6df85d183f4f78a88f5386963a7f43841"
+}

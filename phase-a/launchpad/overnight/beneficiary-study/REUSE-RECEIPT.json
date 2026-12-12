@@ -1,0 +1,47 @@
+{
+  "packet": "PS01-B/D",
+  "date": "2026-10-26",
+  "base": "4786a6011dfda1d519b8a209029680da07bdc66d",
+  "approach": "D: display-only adapter around accepted recorded vectors and supplied scenario cards; reuse existing validation, rendering patterns and CDP helper",
+  "sources": [
+    {
+      "path": "phase-a/launchpad/entitlement/RESULTS.json",
+      "sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    },
+    {
+      "path": "phase-a/launchpad/ui/style.css",
+      "sha256": "2ff03bc53540681bb5db438c09aa38e6ac0eb0781454d11b36d29a41a9a3dad4"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/04-ONBOARDING-AND-HELP.md",
+      "sha256": "451e5c1e0d90a43bfb7c35b20c4cd5ca5cb2192c283ab4c676c72ee28d8879d0"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/02-REHEARSAL-SCRIPTS.md",
+      "sha256": "f39ec3072edd8889e8a84ea5ccaa7a3c78aece30168928609268dadbd42605f6"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01/received/TASK-SUPPLY.md",
+      "sha256": "2a4dca9217abc1f883d5539d9dcc596ff56dc58ebafb6333336a78d60f017723"
+    }
+  ],
+  "accepted_model_executed_or_changed": false,
+  "scenario_basis": "Five/backing/pending/paid and100 split60/40 ->future100split50/50 are PS01 synthetic cards, not accepted model outputs",
+  "new_claim_accounting_engine": false,
+  "persistent_financial_state_or_mutation_API": false,
+  "new_dependencies_spend_or_external_calls": false,
+  "independent_review": "PENDING",
+  "production_qualification": "NOT_RUN"
+}

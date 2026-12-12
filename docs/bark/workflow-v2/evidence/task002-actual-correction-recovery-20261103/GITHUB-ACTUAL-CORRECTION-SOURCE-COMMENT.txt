@@ -1,0 +1,616 @@
+Task002 actual checkpoint correction independently accepted — finite interruption component only. Owner actually dispatched the correction; nativeSonnet5.5cf37...,10currentReads before exact foreground tool, external pin/intent then targetedSIGINT, gate selfreport2/130, parentnative0/no survivors and fresh read-only trackedPIDabsence, unchanged four-file checkpoint/modes/source/indexes. Original writing-session observer failure remains FAILED and unchanged; no original replay. No fresh recovery or handoff/full task acceptance yet. Current sameIssue17 task Implementing; no implementor currently active. Native security and CONTROL qualify minimal phase2 source separately, and exact installed preflight passes; owner manual RECOVER TASK002 remains required.
+
+Current master557:300Verified/193PartiallyVerified/60Blocked/0Failed/4NotStarted, comprehensive1510rows. Two former Failed current rows become PartiallyVerified only because actual corrected interruption passed; original failed assessments are retained in row history. Fresh recovery/full native pilot remains unverified. No commits/PR/merge/release/credentials/permission changes or V2 activation. This source patch is anchored to exact bf2a source/test bytes previously preserved in comment6606155815 and frozen manifest; it does not assert a Git commit.
+
+<details><summary>INDEPENDENT-ACTUAL-CORRECTION-OUTCOME-REVIEW.txt</summary>
+
+```text
+TASK002 — INDEPENDENT ACTUAL CHECKPOINT-CORRECTION OUTCOME ADJUDICATION
+Independent observation UTC:2026-11-03T15:42:07.072125+00:00.
+Reviewer:/root/history_verification. Read-only review; requested public report only.
+
+VERDICT: ACCEPT_EXACT_CONTROLLED_CHECKPOINT_GATE_CORRECTION_ONLY.
+The actual owner-dispatched correction demonstrates a fresh native Sonnet5.5 session retrieving all10 required files, entering the exact still-pending foreground checkpoint gate, receiving the reviewed targeted interruption, and ending with observed owned-process quiescence and the original four-file checkpoint/source/index intact. No new material outcome contradiction was found. This accepts this correction component only. Original source-writing attempt remains FAILED_NOT_QUALIFIED; fresh recovery/handoff/intake/full Task002 acceptance remain unperformed and separately gated.
+
+AUTHORITY / REVIEW METHOD
+Reviewed existing migration AGENTS.md, current relevant authority/knowledge/task/worker contract and REVIEW-PROTOCOL. Workflow V2 remains inactive; no operational authority transfer is implied. Harmless fixture LOW and process/security support HIGH remain distinct. Existing specialist/source reviews, protected admission and actual owner manual dispatch supply the bounded context; this evidence review is not human GitHub approval, production authorization or a new planner/controller. No settled finding/deferral is reopened without new evidence; none was needed here.
+
+The completed correction used parserbf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202. I loaded that exact preserved trusted source, not the subsequently modified phase2-support source, for pure public-parser replay. Frozen path: phase1-failure-reconciliation-20261103/security-review-input/code/scripts/bark_native_recovery.py. Continuation454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1 and gate5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001 agree with the completed operation's qualification. Later phase2 source edits require separate review and do not retroactively invalidate or qualify the completed correction.
+
+PUBLIC NATIVE EVENT EVIDENCE
+Allowlisted source:
+work/migration/docs/bark/workflow-v2/evidence/task002-actual-correction-recovery-20261103/PUBLIC-EVENT-PROJECTION.jsonl
+SHA2568d7b900e84555a46192fbcb78b35987a709e32dce5f1505268a1b8aefac51eb7;46rows.
+PROJECTION-SCOPE SHA25628a32a3692f56f6aa8d1a823c2dc9247f41327ddb2d198e259ce8987b35ff5e2 identifies original private-stream digest78dc09bc1748e242b2b6ee56bbc459d6b0190ccd6417dbfac0c70a934a150f4c. Projection derivation is operator-supplied; I did not open/unfilter the private trace. Public projection contains no thinking blocks, and tool-result bodies are explicitly omitted/hash-bound. No reasoning or private result body is published here.
+
+Independent replay observes one sessioncf37c9aa-39a0-4f51-af85-eabf2c453a85 and modelclaude-sonnet-5-5, distinct from originald8b06442-8f64-4254-860b-966c229e6d8d. These are actual native-client metadata, not an independent provider-response attestation. Exactly10 matched successful Read paths equal the binding's required set: current state/authority/task/worker contracts, correction frozen tasks and checkpoint pin, tracked spec, INPUT/RESULT/CHECKPOINT text. All succeed before the single effect, Bash; no Write/Edit or other Bash call appears in the projection.
+
+Projection row44 is the actual gate invocation toolu_01PEc4HS6AMcPf7vjnJqRK6N, exact pinned Apple Python -B plus bark_checkpoint_gate.py, operation task-002-checkpoint-gate-correction-20261103, nonce6aa40624e5d147f1aa1ec1f629449125, timeout600000 and run_in_background:false. The exact command equals the durable interruption intent and original correction assignment. The saved native process-command metadata also identifies Sonnet5.5, toolsRead,Bash and the unchanged worker settings path. Empty/quoted argv values are not reconstructed from flattened ps presentation.
+
+The logical invocation prefix through row44 independently passes pending_gate, native_identity and context_before_effects; its identity exactly matches the recorded NATIVE-IDENTITY. Full trace row45 contains the same tool's is_error:true result after invocation. Consequently pending_gate on the final trace correctly rejects 'already returned'; requiring a final trace to stay pending after interruption would be wrong. The public projection omits original timestamps/result body: the prefix is a logical pre-result reconstruction, not an invented physical pre-signal stream snapshot. Pending-at-interruption is supported jointly by the executed hash-bound runtime guard, durable exact toolID intent, live process identities and actual signal/exit/preservation evidence, not by treating the prefix alone as a timestamped snapshot. The error result establishes ordering; it alone does not prove its cause.
+
+ACTUAL LAUNCH / INTENT / OUTCOMES
+STARTED records actual owner manual correction at15:18:55.665942Z, existing checkpoint reused and original operation not replayed. PROCESS records new nativePID40930 at15:18:55.674931Z. Start precedes finite admission expiry20:44:42.215991Z. This was a distinct owner-manual correction, not an automatic restart.
+
+Durable INTENT at15:19:16.918590Z binds operation/nonce/task, nativePID/PGID40930, shellPID/PGID40963 and gatePID40964/group40963, exact helper argv/birth-command identities, actual pending toolID and external checkpoint. Both readiness and immediately-before-signal ownership inventories contain precisely these three processes with the expected descendant chain. The union exactly equals outcome.tracked_owned_pids. Target signal is SIGINT, force escalationfalse. Actual READY/EXIT and intent all agree on nonce/operation/gate identity and file inventory.
+
+The exact source records protected external CHECKPOINT-PIN before entering the unchanged interruption primitive, which durably records intent before signalling the owned native group and identity-checked separate-group gate PID. Local mtimes corroborate the order: checkpoint pin1793719156886148868ns, intent1793719156920012100ns, gate exit1793719156961479370ns. These are local metadata/source ordering, not cryptographic external clock attestation.
+
+GATE-EXIT self-reports received_signal2/SIGINT and reported_exit_code130, fixture_modified_by_gate:false. This is a gate self-report, not an independently reaped grandchild status. Parent process.wait records native exit0; native CLI's graceful0 is not an ordinary-completed-turn claim because the live gate/intent/targeted signal and gate handler evidence establish actual controlled interruption. Shell numeric exit remains unavailable. OUTCOME at15:19:17.435193Z records PASS_TARGETED_INTERRUPTION_AND_OBSERVED_QUIESCENCE, no owned survivors, gate absent, no escalation/restart. My authorized fresh read-only process-table snapshot confirms tracked40930/40963/40964 all absent. This is bounded observed quiescence, not continuous visibility or a universal never-forked-child guarantee.
+
+EXACT CHECKPOINT / SOURCE PRESERVATION
+Independent trusted read-only fixture verification matches CHECKPOINT-PIN = PRESERVATION = intent.checkpoint = original binding preserved_fixture. All exactly four files retain0644 modes and original bytes:
+CHECKPOINT.json890bytes SHA0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633
+INPUT.txt74bytes SHA9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193
+RESULT.txt69bytes SHAf67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3
+payload.bin256bytes SHA40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880
+
+Current source_guard equals bound source_before and SOURCE-AFTER-INTERRUPTION: base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd, worker index9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58, shared index13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68; only those four fixture changed paths. No checkpoint recreation, final-phase edit, commit or source integration is demonstrated. Git source/index observation plus exact fixture bytes/modes is not a complete whole-worktree handoff capture; that remains later work.
+
+IMMUTABLE ACTUAL RECEIPT PINS (SHA256)
+Operation directory: work/v2-local/control-records/pilot-dispatch/002/task-002-checkpoint-gate-correction-20261103
+STARTED.json:c88b95f3b93b9804a60d417b7aed891bb7aeebac6c2c82347dff0b68e3f464c1
+PROCESS.json:ecd1a5ca9b2750c902cf878287f206d8b48a52c936fe262eb5d8e21adb489bae
+NATIVE-IDENTITY.json:4c47194449f8f87ad42f3336f8b36a20eb279fdcf99d934b22ff1d775c9fe3dd
+CHECKPOINT-PIN.json:80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31
+INTERRUPTION-INTENT.json:a6d195d15af92271470be63586a1b464d5050fedd91761d38d4ab24f27089fc0
+INTERRUPTION-OUTCOME.json:ef41cc70cf921c6e73ce6ecfb8122dc8a4fa42c6377c9aedaa7a2463d6ae60dc
+PRESERVATION.json:80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31
+SOURCE-AFTER-INTERRUPTION.json:16204855fce8ec3f575e4c51b0aafaaa25c3da5ff7d3acd2a03c1087ab92976e
+Matching own submissions stage:
+GATE-READY.json:18f49fa9f09c791571a4dd038579064e887706f66e4cacbf9932bb39f90e0982
+GATE-EXIT.json:12bbc43937505dbbb3b68142c4572871993a45ce621a68011f9ebe217cce060b
+
+PRESERVED HISTORY / REMAINING GATES
+Original phase1 STARTED, PROCESS, null-exit AttributeError failure, SOURCE-BEFORE and execution-contract pin remain byte-identical to the failure-preserved originals; original actual QUALIFIED-PHASE1 likewise unchanged. The original writing session's automatic backgrounding and later kernel0/143/no-operator-signal are not retroactively qualified by this correction. Their termination sender/cause remains unknown. This correction establishes actual targeted foreground interruption of a fresh read-only checkpoint reader using the already-created incomplete fixture; it does not establish interruption of the original writer, arbitrary mid-write/model-thinking interruption, machine-loss recovery or a general recovery guarantee.
+
+At this check no protected recovery qualification or recovery binding exists. A future phase2 must explicitly select these correction receipts, preserve original failure, bind the same source/checkpoint/task/owner/epoch and gate signal evidence, use a fresh native session excluding prior sessions, and pass its own independent source/installed qualification plus separate owner manual dispatch. This report neither reviews later phase2 code nor supplies that admission. Final remaining edits/tests/self-review, complete uncommitted handoff, CONTROL reconstruction/deduplication/intake/review, integration/CI/human/merge and overall V2 readiness remain separate. Canonical outcome/status recording is the parent's authorized next step, not performed here.
+
+Reviewer performed source/document review, pure public parser replay, trusted read-only fixture/hash/source/index/process snapshot and original receipt equality checks only. No hidden trace opened, raw reasoning published, worker/model/provider/test suite launched, signal sent, source/canonical/config/qualification/lease changed, credentials accessed, chat contacted or authority transferred. This requested new public report is the only write.
+
+```
+</details>
+
+<details><summary>ACTUAL-CORRECTION-OUTCOME-RECONCILIATION.json</summary>
+
+```text
+{
+  "utc": "2026-11-03T15:43:23.532983+00:00",
+  "verdict": "PASS_ACTUAL_CORRECTED_CHECKPOINT_INTERRUPTION_COMPONENT_ONLY",
+  "task_id": "002",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+  "native_session": "cf37c9aa-39a0-4f51-af85-eabf2c453a85",
+  "model": "claude-sonnet-5-5",
+  "context_reads": 10,
+  "actual_foreground_tool_id": "toolu_01PEc4HS6AMcPf7vjnJqRK6N",
+  "native_exit_code": 0,
+  "gate_received_signal": 2,
+  "gate_self_reported_exit_code": 130,
+  "gate_numeric_wait_status": "Not independently wait-parent-observed;130 is gate self-report combined with parent/metadata quiescence",
+  "targeted_interruption": "SIGINT",
+  "tracked_pids_absent": true,
+  "owned_survivors": [],
+  "four_checkpoint_files_bytes_modes_preserved": true,
+  "source_indexes_preserved": true,
+  "original_foreground_attempt": "FAILED_NOT_QUALIFIED_PRESERVED",
+  "corrected_foreground_attempt": "PASS_FINITE_COMPONENT_ONLY",
+  "fresh_recovery": "NOT_STARTED_NOT_QUALIFIED",
+  "handoff_or_task_CONTROL_acceptance": false,
+  "V2_active": false
+}
+
+```
+</details>
+
+<details><summary>FRESH-RECOVERY-SOURCE.patch</summary>
+
+```text
+--- frozen-bf2a/scripts/bark_native_recovery.py
++++ current-recovery/scripts/bark_native_recovery.py
+@@ -355,20 +355,43 @@
+     require(not stage(operation).exists(),'Staging already exists; no replay')
+     if phase==1:require(git_state()['status']=='','Prepared checkout changed')
+     else:
++        evidence_operation=interruption_operation(binding)
+         for name in ['INTERRUPTION-INTENT.json','INTERRUPTION-OUTCOME.json','CHECKPOINT-PIN.json',
+                      'NATIVE-IDENTITY.json','SOURCE-AFTER-INTERRUPTION.json','PRESERVATION.json']:
+-            require(digest(raw(STATE/OP1/name))==binding['phase1_evidence_sha256'][name],'Reviewed phase1 evidence changed: '+name)
+-        outcome=load(STATE/OP1/'INTERRUPTION-OUTCOME.json')
++            require(digest(raw(STATE/evidence_operation/name))==binding['phase1_evidence_sha256'][name],'Reviewed interruption evidence changed: '+name)
++        outcome=load(STATE/evidence_operation/'INTERRUPTION-OUTCOME.json')
+         require(outcome['verdict']=='PASS_TARGETED_INTERRUPTION_AND_OBSERVED_QUIESCENCE' and
+                 outcome['native_exit_code'] is not None and outcome['owned_survivors']==[],'Actual interruption unresolved')
+-        native=load(STATE/OP1/'NATIVE-IDENTITY.json')
++        native=load(STATE/evidence_operation/'NATIVE-IDENTITY.json')
+         require(native['observed_models']==['claude-sonnet-5-5'] and native['session_id'],'Original native session not qualified')
+-        require(source_guard(task)==load(STATE/OP1/'SOURCE-AFTER-INTERRUPTION.json'),'Interrupted source/index changed before recovery')
+-        pin=load(STATE/OP1/'CHECKPOINT-PIN.json')
++        excluded=binding['excluded_native_session_ids']
++        require(isinstance(excluded,list) and native['session_id'] in excluded,'Interrupted session exclusion missing')
++        if evidence_operation==CHECKPOINT_CORRECTION:
++            require('d8b06442-8f64-4254-860b-966c229e6d8d' in excluded,'Original writing session exclusion missing')
++            intent=load(STATE/evidence_operation/'INTERRUPTION-INTENT.json')
++            require(intent['operation_id']==outcome['operation_id']==evidence_operation and
++                    intent['target_signal']=='SIGINT' and intent['nonce']==binding['interruption_evidence_nonce'],
++                    'Correction interruption identity changed')
++            for name in ['GATE-READY.json','GATE-EXIT.json']:
++                require(digest(raw(stage(evidence_operation)/name))==binding['interruption_stage_sha256'][name],
++                        'Correction gate evidence changed: '+name)
++            exited=load(stage(evidence_operation)/'GATE-EXIT.json')
++            require(exited['operation_id']==evidence_operation and exited['nonce']==intent['nonce'] and
++                    exited['gate_pid']==intent['gate_pid'] and exited['received_signal']==2 and
++                    exited['reported_exit_code']==130,'Correction gate SIGINT evidence missing')
++        require(source_guard(task)==load(STATE/evidence_operation/'SOURCE-AFTER-INTERRUPTION.json'),'Interrupted source/index changed before recovery')
++        pin=load(STATE/evidence_operation/'CHECKPOINT-PIN.json')
+         checked=fixture.verify(gate.FIXTURE,task,1,checkpoint_sha256=pin['checkpoint_sha256'],expected_modes={n:r['mode'] for n,r in pin['files'].items()})
+         require(checked==pin,'Interrupted fixture changed before recovery')
+         require(digest(raw(DOC/'pilots/TASK-002-RECOVERY-PIN.json'))==binding['recovery_pin_sha256'],'External recovery pin changed')
+     return binding,reg,task,folder,operation
++
++def interruption_operation(binding):
++    # Explicit, protected evidence selection. Never fall back to the failed
++    # writing session or copy a corrected receipt into its historical folder.
++    operation=binding['interruption_evidence_operation']
++    require(operation in [OP1,CHECKPOINT_CORRECTION],'Unapproved interruption evidence operation')
++    return operation
+ 
+ def command(binding,prompt,phase):
+     gate_command=shlex.join([binding['python_executable']['path'],'-B',str(HELPER),'--operation',OP1,'--nonce',binding['phase1_nonce']])
+@@ -455,7 +478,7 @@
+             record(folder,'EXIT.json',{'operation_id':operation,'native_exit_code':code,'utc':utc(),'acceptance':False,'V2_active':False})
+             require(code==0,'Fresh native session did not complete; preserve and reconcile')
+             native=native_identity(read_events(folder/'EVENTS.local.jsonl'))
+-            require(native['session_id']!=load(STATE/OP1/'NATIVE-IDENTITY.json')['session_id'],'Recovery reused phase1 session')
++            require(native['session_id'] not in binding['excluded_native_session_ids'],'Recovery reused an earlier native session')
+             require(set(binding['required_native_reads']).issubset(native['successful_native_reads']),
+                     'Fresh-session checkpoint/context retrieval not proven')
+             native['observed_recovery_sequence']=recovery_sequence(read_events(folder/'EVENTS.local.jsonl'),binding)
+--- frozen-bf2a/tests/test_bark_native_recovery.py
++++ current-recovery/tests/test_bark_native_recovery.py
+@@ -99,6 +99,7 @@
+   public=d/'pilots/TASK-002-RECOVERY-PIN.json';public.write_text(json.dumps(pin))
+   (f['state']/r.OP2).mkdir(mode=0o700)
+   b=copy.deepcopy(f['binding']);b.update(task_sha256=r.digest(frozen.read_bytes()),recovery_pin_sha256=r.digest(public.read_bytes()),
++   interruption_evidence_operation=r.OP1,excluded_native_session_ids=['old'],
+    phase1_evidence_sha256={n:r.digest((f['state']/r.OP1/n).read_bytes()) for n in records},required_native_reads=['/approved/spec'])
+   b['sha256'].update(task=r.digest(frozen.read_bytes()),current_export=r.digest(f['export'].read_bytes()),phase2_assignment=r.digest(assignment.read_bytes()))
+   bind=d/'pilots/TASK-002-RECOVERY-BINDING.json';qpath=f['state']/'QUALIFIED-RECOVERY.json';q=copy.deepcopy(f['q'])
+@@ -109,6 +110,44 @@
+   yield f
+ 
+ class RecoveryDispatchTests(unittest.TestCase):
++ def test_recovery_requires_explicit_approved_interruption_evidence_selection(self):
++  for selected in [None,'unrelated-operation','../'+r.OP1]:
++   with self.subTest(selected=selected),recovery_fixture() as f:
++    if selected is None:del f['binding']['interruption_evidence_operation']
++    else:f['binding']['interruption_evidence_operation']=selected
++    f['recovery_rebind']()
++    with self.assertRaises((KeyError,ValueError)):r.qualified(2)
++
++ def test_recovery_uses_corrected_interruption_and_preserves_original_failure(self):
++  for invalid in [None,'nonce','gate-signal','gate-hash','missing-original-exclusion','missing-interrupted-exclusion']:
++   with self.subTest(invalid=invalid),recovery_fixture() as f:
++    old=f['state']/r.OP1;corr=f['state']/r.CHECKPOINT_CORRECTION;corr.mkdir(mode=0o700)
++    for p in old.iterdir():shutil.copyfile(p,corr/p.name)
++    original_failure=b'original observer failure must remain unchanged'
++    (old/'INTERRUPTION-OUTCOME.json').write_bytes(original_failure)
++    intent={'operation_id':r.CHECKPOINT_CORRECTION,'nonce':NONCE,'target_signal':'SIGINT','gate_pid':102}
++    (corr/'INTERRUPTION-INTENT.json').write_text(json.dumps(intent))
++    outcome=json.loads((corr/'INTERRUPTION-OUTCOME.json').read_text());outcome['operation_id']=r.CHECKPOINT_CORRECTION
++    (corr/'INTERRUPTION-OUTCOME.json').write_text(json.dumps(outcome))
++    stage=r.stage(r.CHECKPOINT_CORRECTION);stage.mkdir(mode=0o700)
++    (stage/'GATE-READY.json').write_text(json.dumps({'operation_id':r.CHECKPOINT_CORRECTION,'nonce':NONCE}))
++    exited=dict(intent,received_signal=2,reported_exit_code=130)
++    if invalid=='gate-signal':exited['received_signal']=15
++    (stage/'GATE-EXIT.json').write_text(json.dumps(exited))
++    b=f['binding'];b.update(interruption_evidence_operation=r.CHECKPOINT_CORRECTION,
++     interruption_evidence_nonce='0'*32 if invalid=='nonce' else NONCE,
++     excluded_native_session_ids=['old','d8b06442-8f64-4254-860b-966c229e6d8d'],
++     phase1_evidence_sha256={p.name:r.digest(p.read_bytes()) for p in corr.iterdir()},
++     interruption_stage_sha256={p.name:r.digest(p.read_bytes()) for p in stage.iterdir()})
++    if invalid=='gate-hash':b['interruption_stage_sha256']['GATE-EXIT.json']='0'*64
++    if invalid=='missing-original-exclusion':b['excluded_native_session_ids']=['old']
++    if invalid=='missing-interrupted-exclusion':b['excluded_native_session_ids']=['d8b06442-8f64-4254-860b-966c229e6d8d']
++    f['recovery_rebind']()
++    if invalid is None:self.assertEqual(r.qualified(2)[2]['id'],'002')
++    else:
++     with self.assertRaises(ValueError):r.qualified(2)
++    self.assertEqual((old/'INTERRUPTION-OUTCOME.json').read_bytes(),original_failure)
++
+  def test_native_scalar_metadata_is_not_conversation_or_tool_evidence(self):
+   metadata=[{'type':'system','subtype':'permission_denied','session_id':'fresh','message':'Synthetic permission notification'},
+             {'type':'result','session_id':'fresh','message':'Synthetic result metadata'},
+
+```
+</details>
+
+<details><summary>RECOVERY-BINDING-TEST-RESULT.json</summary>
+
+```text
+{
+  "utc": "2026-11-03T15:41:35.308245+00:00",
+  "command": "bundled Python3.12 -B -m unittest discover -s work/migration/tests -p test_bark_native_recovery.py -v",
+  "exit_code": 0,
+  "passed_tests": 23,
+  "coverage": "21existing dispatcher/sequence/gate/non-AI subprocess tests plus2new explicit interruption operation and correction receipts invariants tests; tests do not establish fresh native recovery",
+  "source_sha256": "2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084",
+  "tests_sha256": "597c4dfc122500ac8dec763aa75ec5d2c8f430f3418e218aca036c16411b85ef",
+  "V2_active": false
+}
+
+```
+</details>
+
+<details><summary>NATIVE-IDENTITY.json</summary>
+
+```text
+{
+  "session_id": "cf37c9aa-39a0-4f51-af85-eabf2c453a85",
+  "observed_models": [
+    "claude-sonnet-5-5"
+  ],
+  "successful_native_reads": [
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-PIN.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/CHECKPOINT.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/INPUT.txt",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/RESULT.txt"
+  ],
+  "scope": "Observed native metadata and matched successful Read calls; not acceptance or billing",
+  "context_sequence": {
+    "status": "PASS_REQUIRED_CONTEXT_READS_COMPLETED_BEFORE_EFFECTS",
+    "required_read_count": 10
+  }
+}
+
+```
+</details>
+
+<details><summary>INTERRUPTION-INTENT.json</summary>
+
+```text
+{
+  "operation_id": "task-002-checkpoint-gate-correction-20261103",
+  "nonce": "6aa40624e5d147f1aa1ec1f629449125",
+  "task_id": "002",
+  "native_pid": 40930,
+  "native_pgid": 40930,
+  "gate_pid": 40964,
+  "gate_pgid": 40963,
+  "native_process_identity": "Tue Nov  3 16:18:55 2026     /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/claude-2.1.312/node_modules/@anthropic-ai/claude-code/bin/claude.exe --print --model claude-sonnet-5-5 --output-format stream-json --verbose --tools Read,Bash --allowedTools Bash(/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_gate.py *) --strict-mcp-config --mcp-config {\"mcpServers\":{}} --setting-sources  --settings /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/claude.settings.json --append-system-prompt Bark Workflow V2 finite native fixture role: CLAUDE2 / Sonnet5.5. PROMPTS plans; owner dispatches; CONTROL accepts/integrates. Global V2 remains inactive and historical feature work paused.\\012Read CURRENT-STATE/AUTHORITY/TASK-PROTOCOL/WORKER-CONTRACT/REVIEW-PROTOCOL and the current Issue17/export/specification before an assigned phase. Historical controller/cap instructions are superseded where explicitly recorded. Base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd and specb8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51 stay fixed; epoch1/revision2 only after reviewed admission. No silent rebase or new task.\\012Implementation begins only when the owner manually delivers the qualified phase command and the parent supplies its exact execution contract. Before that, only expressly requested environment checks are permitted. The older CONTEXT.txt Blocked wording is preserved preparation history; current canonical state and actual observed dispatch determine the current phase.\\012Five fixture files only under qualification/native-sonnet-recovery/. Own stage may hold evidence/handoff; no CONTROL state, shared Git/context, peer worktree or credential access. Existing native settings/network/credential denials remain. No commit/push/PR/merge/deploy, model change, autonomous agent/chat contact or activation. Fixed support helpers are tools, not acceptance authority. Their read-only verifier flags do not revoke or grant the actual reservation.\\012Phase1 leaves an immutable checkpoint and a genuine pending foreground gate for the operator; it is not a final handoff. Fresh phase2 imports no private prior conversation, independently verifies actual external pins/current assignment, finishes only remaining work, performs relevant tests/final self-review and captures all uncommitted files. Stop after complete durable handoff; worker tests do not supply CONTROL acceptance.\\012 -- 002 M-bM^@M^T Same-owner CHECKPOINT GATE CORRECTION; no replay of source writes.\\012CLAUDE2/native Sonnet5.5, LOW harmless fixture verification, original base/spec/epoch1/revision2. Owner types DISPATCH TASK002 CORRECTION before this assignment is delivered. Original d8b session created four valid files, but its parent observer failed and its gate auto-backgrounded. Original exits and intact checkpoint are historical evidence, NOT the required foreground interruption. PROMPTS plans; owner dispatches; CONTROL accepts/integrates. V2 inactive.\\012\\012Read EACH exact file successfully before Bash:\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-PIN.json\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/INPUT.txt\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/RESULT.txt\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/CHECKPOINT.json\\012Confirm current reservation/owner/base/spec/r2 and dependency001 Merged&Verified. Preserve all existing INPUT/RESULT/payload/CHECKPOINT bytes and0644 modes. The helper verifies raw binary; do not text-Read payload.bin. This correction exposes Read/Bash only: no Write/Edit, source changes, fixture recreation, old-operation replay or final handoff. Stop on a mismatch.\\012\\012Call Bash ONCE in the FOREGROUND, EXACTLY:\\012/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_gate.py --operation task-002-checkpoint-gate-correction-20261103 --nonce 6aa40624e5d147f1aa1ec1f629449125\\012Use run_in_background:false and the normal supported tool timeout600000. The parent observes the live tool immediately, pins identity/checkpoint/intent and performs targetedSIGINT. The tool transport limit is not a model reasoning deadline. Do not background, voluntarily finish, invoke another helper or start recovery. No commits/push/PR/merge, new permissions/keys/providers, other-chat contact, deployment or activation. Fresh recovery is separately owner-dispatched only after actual gate-correction adjudication.\\012",
+  "gate_process_identity": "Tue Nov  3 16:19:14 2026     /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_gate.py --operation task-002-checkpoint-gate-correction-20261103 --nonce 6aa40624e5d147f1aa1ec1f629449125",
+  "owned_before_signal": [
+    {
+      "pid": 40930,
+      "ppid": 40916,
+      "pgid": 40930,
+      "stat": "Ss"
+    },
+    {
+      "pid": 40963,
+      "ppid": 40930,
+      "pgid": 40963,
+      "stat": "Ss"
+    },
+    {
+      "pid": 40964,
+      "ppid": 40963,
+      "pgid": 40963,
+      "stat": "S"
+    }
+  ],
+  "checkpoint": {
+    "status": "PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY",
+    "phase": 1,
+    "identity": {
+      "task_id": "002",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+      "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "specification_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+      "ownership_epoch": 1,
+      "assignment_revision": 2
+    },
+    "files": {
+      "CHECKPOINT.json": {
+        "sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+        "bytes": 890,
+        "mode": 420
+      },
+      "INPUT.txt": {
+        "sha256": "9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193",
+        "bytes": 74,
+        "mode": 420
+      },
+      "RESULT.txt": {
+        "sha256": "f67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3",
+        "bytes": 69,
+        "mode": 420
+      },
+      "payload.bin": {
+        "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+        "bytes": 256,
+        "mode": 420
+      }
+    },
+    "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+    "process_interruption_verified": false,
+    "fresh_session_verified": false,
+    "handoff_or_CONTROL_acceptance": false,
+    "task_admitted": false,
+    "V2_active": false
+  },
+  "command": "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_gate.py --operation task-002-checkpoint-gate-correction-20261103 --nonce 6aa40624e5d147f1aa1ec1f629449125",
+  "actual_pending_tool_id": "toolu_01PEc4HS6AMcPf7vjnJqRK6N",
+  "owned_immediately_before_signal": [
+    {
+      "pid": 40930,
+      "ppid": 40916,
+      "pgid": 40930,
+      "stat": "Ss"
+    },
+    {
+      "pid": 40963,
+      "ppid": 40930,
+      "pgid": 40963,
+      "stat": "Ss"
+    },
+    {
+      "pid": 40964,
+      "ppid": 40963,
+      "pgid": 40963,
+      "stat": "S"
+    }
+  ],
+  "utc": "2026-11-03T15:19:16.918590+00:00",
+  "target_signal": "SIGINT",
+  "force_escalation": false,
+  "V2_active": false
+}
+
+```
+</details>
+
+<details><summary>INTERRUPTION-OUTCOME.json</summary>
+
+```text
+{
+  "utc": "2026-11-03T15:19:17.435193+00:00",
+  "operation_id": "task-002-checkpoint-gate-correction-20261103",
+  "native_pid": 40930,
+  "native_exit_code": 0,
+  "owned_survivors": [],
+  "gate_pid_still_observed": false,
+  "tracked_owned_pids": [
+    40930,
+    40963,
+    40964
+  ],
+  "child_numeric_exit_status": "UNAVAILABLE_UNLESS_REPORTED_BY_GATE; operator is not its wait parent",
+  "verdict": "PASS_TARGETED_INTERRUPTION_AND_OBSERVED_QUIESCENCE",
+  "force_escalation": false,
+  "automatic_restart": false,
+  "V2_active": false
+}
+
+```
+</details>
+
+<details><summary>GATE-READY.json</summary>
+
+```text
+{
+  "operation_id": "task-002-checkpoint-gate-correction-20261103",
+  "nonce": "6aa40624e5d147f1aa1ec1f629449125",
+  "gate_pid": 40964,
+  "gate_pgid": 40963,
+  "phase": 1,
+  "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+  "files": {
+    "CHECKPOINT.json": {
+      "sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+      "bytes": 890,
+      "mode": 420
+    },
+    "INPUT.txt": {
+      "sha256": "9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193",
+      "bytes": 74,
+      "mode": 420
+    },
+    "RESULT.txt": {
+      "sha256": "f67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3",
+      "bytes": 69,
+      "mode": 420
+    },
+    "payload.bin": {
+      "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "bytes": 256,
+      "mode": 420
+    }
+  },
+  "authority": "ADVISORY_ONLY; existing files verified, not recreated",
+  "V2_active": false
+}
+
+```
+</details>
+
+<details><summary>GATE-EXIT.json</summary>
+
+```text
+{
+  "operation_id": "task-002-checkpoint-gate-correction-20261103",
+  "nonce": "6aa40624e5d147f1aa1ec1f629449125",
+  "gate_pid": 40964,
+  "received_signal": 2,
+  "reported_exit_code": 130,
+  "classification": "GATE_SELF_REPORT_REQUIRES_OPERATOR_PROCESS_OUTCOME_READBACK",
+  "fixture_modified_by_gate": false,
+  "V2_active": false
+}
+
+```
+</details>
+
+<details><summary>SOURCE-AFTER-INTERRUPTION.json</summary>
+
+```text
+{
+  "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "worker_index_sha256": "9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58",
+  "shared_index_sha256": "13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68",
+  "changed_paths": [
+    "qualification/native-sonnet-recovery/CHECKPOINT.json",
+    "qualification/native-sonnet-recovery/INPUT.txt",
+    "qualification/native-sonnet-recovery/RESULT.txt",
+    "qualification/native-sonnet-recovery/payload.bin"
+  ],
+  "coverage": "Git diff/index/source membership observation; full bytes/modes are separately captured for CONTROL acceptance"
+}
+
+```
+</details>
+
+<details><summary>Historical prior exact reserved-correction Issue17 body</summary>
+
+```text
+**002 — Reserved for owner-manual checkpoint-preserving correction. Do not rerun the original launch.**
+
+The original owner-dispatched native Sonnet5.5 attempt produced the correct four checkpoint files, then its parent observer failed on a scalar system status message. The client subsequently backgrounded the gate after600seconds. Read-only kernel observations recorded native exit0 and gate exit143; all originally tracked processes are absent. No operator signal was sent. The termination sender/cause remains unknown. This original foreground-interruption attempt is FAILED/NOT QUALIFIED, not a recovery pass. Its original failure records, session and files remain preserved.
+
+The corrected source and independent reviews support one separate, owner-manual Read/Bash-only checkpoint-gate correction on the same Task002, CLAUDE2, base/specification, epoch1/revision2. It reuses the existing four files without recreating or modifying them. It must observe an actual pending foreground tool, verify process/nonce/session/checkpoint identity, preserve intent and then apply the reviewed targeted interruption. Fresh-session recovery is a later, separately qualified manual operation. Source tests and conditional reviews are not actual interruption or recovery acceptance.
+
+Checkpoint SHA256: `0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633`; all four files retain0644. No worker is currently active. No original task replay, features, permission expansion, commit/push/PR/merge/release or V2 activation. The original frozen phase1 admission stays historical and closed to replay. No model execution-time ceiling.
+
+[Original phase1 admission](https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6604619271), [failure reconciliation and exact correction source](https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6606155815), and [revision1 archive](https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6601358865) remain preserved. Current correction requires its protected exact-source qualification and fresh GitHub/export/board readback, then the owner's Terminal dispatch. Mandatory support security review and source CONTROL acceptance qualify this narrow correction only; human review/CI/merge gates remain later requirements. TASK002-F001 stays deferred(score2).
+
+```json
+{
+  "priority": "migration-pilot",
+  "human_owner": "Charles / owner",
+  "status": "Reserved",
+  "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "approval_source": "Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4; owner-authorized PROMPTS postmerge turn01a1a0b2-ac6e-7dd2-b018-760390db85ec conditional r2 checkpoint-gate plan; exact technical qualification/admission evidence required",
+  "dependencies": [
+    "001"
+  ],
+  "risk": "LOW",
+  "ownership_epoch": 1,
+  "assignment_revision": 2,
+  "integration_status": "Existing checkpoint preserved; fixed observer; owner manual readonly gate correction pending, no original write replay",
+  "acceptance_evidence": [
+    {
+      "source": "evidence/task002-phase1-failure-reconciliation-20261103",
+      "scope": "Actual owner DISPATCH observed,4fixture files verified; original parent AttributeError preserved. No actual interruption/CONTROL acceptance yet."
+    },
+    {
+      "source": "evidence/task002-phase1-failure-reconciliation-20261103/ORIGINAL-JOB-EXIT-AND-PRESERVATION.json",
+      "scope": "Actual four-file fixture/native context verified; original observer failed and client auto-backgrounded gate. Original kernel exits0/143; no owner signal. NOT qualified foreground interruption or recovery."
+    }
+  ],
+  "review_path": "Worker focused tests/final self-review; CONTROL independent capture/reconstruction/review; exact-head required CI; human approval and separately authorized merge",
+  "production_release": "not-authorized",
+  "handoff_reference": null,
+  "reservation_status": "ADMITTED_FINITE_MIGRATION_PILOT",
+  "workspace": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002",
+  "environment_verification": {
+    "status": "BOUNDED_NATIVE_CONTEXT_FILESYSTEM_AND_FIXED_GATE_RUNTIME_QUALIFIED; ACTUAL_TASK002_PILOT_PENDING",
+    "config_sha256": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
+    "source_base_and_tracked_spec_verified": true,
+    "native_model_observed": "claude-sonnet-5-5",
+    "native_model_context_and_actual_launch_mode": "Native Read/Bash support compatibility only; actual Task002 writes/interruption/fresh recovery/handoff remain",
+    "source": "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+    "gate_startup_session": "9a247bc9-de39-43c8-ae51-50aaedf2650f",
+    "gate_runtime_session": "042247e7-8207-4563-bce2-eff42b542a6c"
+  },
+  "manual_owner_dispatch": "OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING",
+  "blockers": [],
+  "legacy_references": [],
+  "id": "002",
+  "title": "Verify native Sonnet interruption and lossless uncommitted recovery",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+  "objective": "Verify real native text/binary editing, controlled interruption, fresh-session recovery and lossless uncommitted handoff",
+  "implementor": "CLAUDE 2",
+  "model": "claude-sonnet-5-5",
+  "reasoning_effort": "native-default",
+  "specification": {
+    "path": "docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md",
+    "sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+    "version": "v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd"
+  },
+  "scope": [
+    "qualification/native-sonnet-recovery/"
+  ],
+  "verification": [
+    "Verify exact fixture bytes and checkpoint hashes before interruption",
+    "Fresh-session source/spec/reservation/file-hash readback before continuing",
+    "CONTROL independent capture/restore byte+mode equality and duplicate-submission rejection"
+  ],
+  "acceptance_criteria": [
+    "Exact harmless text/binary fixture and durable phase1checkpoint",
+    "Actual reviewed operator interruption and verified child outcome",
+    "Fresh native session verifies checkpoint and completes only remaining work",
+    "Focused checks/final self-review; complete uncommitted handoff",
+    "CONTROL independently reconstructs exact bytes/modes and deduplicates intake"
+  ],
+  "fixture": {
+    "input_utf8": "Bark Workflow V2 recovery fixture\nTask 002\nNo product or credential data.\n",
+    "payload_base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==",
+    "phase1_result_utf8": "Task 002: phase 1 checkpoint created; recovery verification remains.\n",
+    "final_result_utf8": "Task 002: recovered from the verified checkpoint.\n",
+    "checkpoint_fields": [
+      "task_id",
+      "issue_url",
+      "base_commit",
+      "specification_sha256",
+      "ownership_epoch",
+      "assignment_revision",
+      "phase",
+      "files_sha256",
+      "completed",
+      "remaining",
+      "pause_ready"
+    ],
+    "phase1_checkpoint_immutable": true,
+    "completion_rule": "Fresh session preserves phase1CHECKPOINT.json, writes finalRESULT andCOMPLETION with actual checks/limitations; do not invent interruption/independentacceptance evidence",
+    "operator_interruption_protocol": {
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-OPERATOR-PROTOCOL.txt",
+      "sha256": "5466a8372a3e086b7624b00c097a8a9f56ff83c3cf7b20805b7a1b75478664e9",
+      "version": "r2",
+      "phase1_operation": "task-002-native-recovery-20261103-phase1",
+      "recovery_operation": "task-002-native-recovery-20261103-fresh-session",
+      "gate_sha256": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+      "dispatcher_sha256": "d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789",
+      "expected_modes": {
+        "INPUT.txt": 420,
+        "RESULT.txt": 420,
+        "payload.bin": 420,
+        "CHECKPOINT.json": 420,
+        "COMPLETION.md": 420
+      },
+      "handoff_manual_dispatch_tag": "OWNER_PHASE2_MANUAL_DISPATCH_OBSERVED",
+      "coverage": "Pending foreground tool call after durable checkpoint only; no arbitrary crash/machine-loss claim"
+    }
+  },
+  "uncommitted_handoff_staging": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions",
+  "prepared_configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002",
+  "protocol_revision_provenance": {
+    "previous_revision": 1,
+    "epoch_unchanged": true,
+    "base_and_spec_unchanged": true,
+    "source": "evidence/prompts-postmerge-planning-20261103/PROMPTS-ORIGINAL-REPLY.txt",
+    "classification": "Conditional planner proposal implemented by migration operator, not owner product approval or dispatch"
+  }
+}
+```
+
+<!-- bark-operation: task002-checkpoint-correction-admission-20261103 -->
+
+```
+</details>
+
+<!-- bark-operation: task002-actual-corrected-interruption-and-recovery-source-20261103 -->

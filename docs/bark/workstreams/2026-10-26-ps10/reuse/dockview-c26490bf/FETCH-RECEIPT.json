@@ -1,0 +1,36 @@
+{
+  "repository": "dockview/dockview",
+  "commit": "c26490bfb23e059ba00b19b7a85cf3caf5824fd9",
+  "rows": [
+    {
+      "path": "source/packages/dockview-core/package.json.txt",
+      "upstream_path": "packages/dockview-core/package.json",
+      "git_blob": "8518f1a509674aa4a8a96221151aab7f3546aa14",
+      "url": "https://github.com/dockview/dockview/blob/c26490bfb23e059ba00b19b7a85cf3caf5824fd9/packages/dockview-core/package.json"
+    },
+    {
+      "path": "source/README.md.txt",
+      "upstream_path": "README.md",
+      "git_blob": "c4deb19c5d2b86f39465a211dd88aa0619d51706",
+      "url": "https://github.com/dockview/dockview/blob/c26490bfb23e059ba00b19b7a85cf3caf5824fd9/README.md"
+    },
+    {
+      "path": "source/LICENCE.md.txt",
+      "upstream_path": "LICENCE.md",
+      "git_blob": "cc56fdd634847cd60afd79b994826ccc47c5d983",
+      "url": "https://github.com/dockview/dockview/blob/c26490bfb23e059ba00b19b7a85cf3caf5824fd9/LICENCE.md"
+    },
+    {
+      "path": "source/packages/dockview-core/LICENCE.md.txt",
+      "upstream_path": "packages/dockview-core/LICENCE.md",
+      "git_blob": "7ec9c34314180c0f160839b8fdc80f74d0c2dadd",
+      "url": "https://github.com/dockview/dockview/blob/c26490bfb23e059ba00b19b7a85cf3caf5824fd9/packages/dockview-core/LICENCE.md"
+    }
+  ],
+  "initial_probe": {
+    "path": "LICENSE",
+    "result": "404; corrected to repository-declared LICENCE.md and package licence"
+  },
+  "executed": false,
+  "installed": false
+}

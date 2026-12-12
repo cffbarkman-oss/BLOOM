@@ -1,0 +1,34 @@
+{
+  "observed_at": "2026-10-26T20:26:15.591328+00:00",
+  "root_branch": "workstreams/ps04-integration-2026-10-26",
+  "accepted_runtime_code": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+  "accepted_outcomes": 5,
+  "time_caps": "Superseded by PS10; do not stop on old allowances",
+  "network_permission": "Owner approved and reports Republish; fresh bound VM20:18:27 stillold269/nohost. Supported pilot-only continuation/rebind control unavailable. Private quiescent journal backup53,248bytes preserved without credentials; no transfer/restore/dispatch.",
+  "sdk_original_attempt": {
+    "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+    "turn": "01a17975-114f-7072-99da-623de339c943",
+    "result": "CONNECT403 chatgpt.com:443; no tool/task output/usage",
+    "stopped": "turn_aborted18:53:46.040; CLI/controller gone",
+    "original_controller_cancel_defect": "preserved; external root intent not retroactive SQL PASS"
+  },
+  "active_owners": {
+    "overnight_interface": "I05 actual entry driver selector correction; runtime3c09 unchanged",
+    "overnight_journal": "P10 saved-view original proof and common view-envelope contract, separate chartworktree",
+    "phase_a_routed_review": "P09 exact092d component review; I05 exactcomposition next",
+    "root": "Canonical I05 integration and exact supported pilot continuation checkpoint"
+  },
+  "next": [
+    "Close P09 finite review and I05 exact integration/browser evidence",
+    "P10 coherent explicit current-view save/review/load with legacy/source retention and independent review",
+    "Owner/admin-supported pilot-only continuation task against republished environment; do not move currentWORKING product task or copy credentials",
+    "Actual model task/recovery/successor remain blocked/notrun, native entry preparation-only until minimal checked invocation wiring"
+  ],
+  "unaccepted_integration_candidate": "3c09a651b4d0373a2fff53d4009a2f73638850f3",
+  "sdk_offline": {
+    "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+    "review": "acedc98a865d3f342d42bb41696e18c344bd9526",
+    "state": "ACCEPTED_FINITE_OFFLINE_ONLY",
+    "real_model_task_recovery_progression": "BLOCKED_NOT_RUN"
+  }
+}

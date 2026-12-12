@@ -1,0 +1,167 @@
+{
+  "task": "N42",
+  "base": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+  "preparedAt": "2026-10-26T08:08:52.246Z",
+  "authority": "One initial run per three fixed scenarios. No repeat planned; aggregate runner ceiling600000ms including setup/cleanup. No runtime edits.",
+  "sources": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "50c7df3ea1e3042edcd9cf1d96c833996d3af0da9cdf7370633bcbf9dced6d59",
+      "gitBlob": "5b3fbfc64e70406fc88593f18d14ad2168899d0f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "dce3fe4ea268ef7d1c7172effaafb4ed4f1cfdee32636df9b05156b4d8e4f874",
+      "gitBlob": "3048bfdf767c02a6d4e3de2fb33a4e1d43f0f6c5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "5bff779a7867378d2a461cf23ef63222fd9f9d1a657fa8a21a1d2aa8980bcce4",
+      "gitBlob": "413c3eb6c58f192debf4a0f9f5af8cfc93e911ed"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "77c56b03583693581aa7b90f4f0741190cbbfe5279a957a7465bb791c06f4e4c",
+      "gitBlob": "8f91a28ba60832a1f22f42fe561f69468cedc9a8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8",
+      "gitBlob": "b21ae30d913c04a279f6f4523095c983d7d35dd2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259",
+      "gitBlob": "a2deaa112eb422cdb80f8d390db4ebad7b3298e2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca",
+      "gitBlob": "614341ee0212a29dea9ced6a32304043b69208c0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "92595781bfad8bd548657bc8b20929de7259ea2e5bdc864189ed75799530da54",
+      "gitBlob": "95d851228ed3078c64aa9b6e3bf5b1e14feb0ed5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "b668b9e33ec8d91ca5ee53884ee6d9896f48ce7a5924753153fa7d0a8c4592da",
+      "gitBlob": "480aad4713e5cf6af15660e15e60a854b5346345"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/LICENSE.txt",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823",
+      "gitBlob": "174e92640b47a53b080f369188c83cced8cde52e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e",
+      "gitBlob": "37971d0b7b5ec7110b759e73301c8fede45db174"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+      "gitBlob": "7253e1eeaae01e97edfce78e4d1475e18d6595b7"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "e5b882bf6085ca84f450fcc7c64d8a3adbda436ed9d9cac6220af55c40aedd87",
+      "gitBlob": "1f307ddf1553cfc668fb8b08739c4e9d01eaf2dd"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md",
+      "revision": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "sha256": "040ead734bc5f2f6b399ea6d6d3b7542647d38d513761b91179fd5bc1ba285ad",
+      "gitBlob": "8e36e5ff916de1adff4da1a0ecac6987fb46a62d"
+    }
+  ],
+  "ownSources": [
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/measure.mjs",
+      "sha256": "e5597b4f8189e0891c5dce02dcd19029ddf23b96d292cc3055e661a1b88bb45b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/scenarios.mjs",
+      "sha256": "9a313687d39d4cee3df27596824a2de1a5557020f886d3ff75fe5ac98a3a5cd9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/statistics.mjs",
+      "sha256": "d86416bfb0bc28a981c57123e3acd49a84e2175b64b95c9735f6df3b0e20f9b0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/statistics.test.mjs",
+      "sha256": "de960a37adf3661cc49d1ef45afefdb2b9402d635a7425384287951f7570c760"
+    }
+  ],
+  "runnerSha256": "e5597b4f8189e0891c5dce02dcd19029ddf23b96d292cc3055e661a1b88bb45b",
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "scenarios": [
+    {
+      "id": "ordinary",
+      "description": "Ordinary120-bar fixture; no drawings; existing SMA/ROC on, other optional studies off",
+      "rows": 0,
+      "bytes": 214,
+      "legacyBytes": 159,
+      "globalPayloadCeiling": 80591,
+      "barCount": 120,
+      "sha256": "9d77e5c878ef053b64a69bd3a9b642295b15cd191221a6c8bc05371f46380f21"
+    },
+    {
+      "id": "representative",
+      "description": "12 visible horizontal/trend/text drawings spread over fixture, all existing studies on",
+      "rows": 12,
+      "bytes": 2131,
+      "legacyBytes": 1900,
+      "globalPayloadCeiling": 80591,
+      "barCount": 120,
+      "sha256": "cff84be5922478733fe7538cfe8f01704eca67b86337e0377d5e0b5c05941b05"
+    },
+    {
+      "id": "byte-boundary",
+      "description": "Maximum admitted count for fixed visible one-anchor text row shape, then text filled to existing legacy byte envelope; overlapping midpoint anchors. Not a universal worst-case workload.",
+      "nextRowRejected": true,
+      "remainingLegacyBytes": 0,
+      "rows": 515,
+      "bytes": 73312,
+      "legacyBytes": 65536,
+      "globalPayloadCeiling": 80591,
+      "barCount": 120,
+      "sha256": "1ff1584ca0cb68b7af410fd5bbda17190ff4105386f1f688e298000595fa96c6"
+    }
+  ],
+  "viewport": {
+    "width": 1440,
+    "height": 1050,
+    "deviceScaleFactor": 1,
+    "mobile": false
+  },
+  "warmup": "One native Zoom-in / Fit pair per scenario; excluded",
+  "controls": "Ten alternating native Zoom-in/Fit pairs,10samples each. Same fixture each scenario. Each action must change range and sampled main-chart canvas buffer.",
+  "endpoint": "Browser click capture performance.now() to first post-chartStudy.whenSettled requestAnimationFrame callback with changed sampled canvas buffer and logical range. Canvas readback/snapshot overhead INCLUDED. Not compositor/physical display latency.",
+  "canvasReadback": "All main-chart canvas pixels are read; fixed32x16 samples per canvas feedFNV32. Baseline read before event excluded and recorded. Endpoint reads included and recorded; sampling does not prove every pixel painted.",
+  "frames": "3000ms requestAnimationFrame callback timestamp window during two opposing native drag/wheel sequences;N timestamps ->N-1 interval deltas. Includes settling/idle and instrumentation; not actual rendering FPS. Native event timestamps recorded to identify in-window gestures.",
+  "load": "NavigationTiming fields plus Node command-to-first-ready observation (polling/CDP included), reported separately from controls",
+  "scriptDelay": "LongTask entries if supported;>=50ms API events only, not full CPU/script timing",
+  "statistics": "Median ordinary midpoint; p95 nearest-rank sorted[ceil(.95*N)-1]; max; empty null. Separate controls, each denominator explicit.",
+  "limitations": [
+    "headless existing Chromium on shared host",
+    "no physical GPU/display/device/battery/thermal measurements",
+    "no production input/latency/FPS target acceptance",
+    "no regression threshold chosen",
+    "no remote transport, package installation or financial stage"
+  ]
+}

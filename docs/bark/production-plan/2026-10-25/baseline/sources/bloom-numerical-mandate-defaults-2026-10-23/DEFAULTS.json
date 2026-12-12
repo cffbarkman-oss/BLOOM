@@ -1,0 +1,103 @@
+{
+  "status": "proposed_awaiting_owner_choice",
+  "recommended_option": 2,
+  "basis": "Unvalidated editable pilot hypotheses; unleveraged spot sizing only, not all-product permission package",
+  "denominator": "Reliably valued current mandate net equity; projected post-action checks include costs. Loss triggers use flow-neutral unit value.",
+  "templates": [
+    {
+      "template": "Build a Position",
+      "max_entry_pct": 10,
+      "max_trading_asset_pct": 80,
+      "min_undeployed_reserve_pct": 20,
+      "rolling_24h_loss_pause_pct": 5,
+      "drawdown_pause_pct": 15
+    },
+    {
+      "template": "Follow Trends",
+      "max_entry_pct": 2,
+      "max_trading_asset_pct": 10,
+      "min_undeployed_reserve_pct": 20,
+      "rolling_24h_loss_pause_pct": 5,
+      "drawdown_pause_pct": 15
+    },
+    {
+      "template": "Trade Pullbacks and Ranges",
+      "max_entry_pct": 2,
+      "max_trading_asset_pct": 10,
+      "min_undeployed_reserve_pct": 25,
+      "rolling_24h_loss_pause_pct": 5,
+      "drawdown_pause_pct": 15
+    },
+    {
+      "template": "Trade Events and Narratives",
+      "max_entry_pct": 1,
+      "max_trading_asset_pct": 5,
+      "min_undeployed_reserve_pct": 30,
+      "rolling_24h_loss_pause_pct": 5,
+      "drawdown_pause_pct": 15
+    },
+    {
+      "template": "Follow Selected Wallets",
+      "max_entry_pct": 2,
+      "max_trading_asset_pct": 10,
+      "min_undeployed_reserve_pct": 20,
+      "rolling_24h_loss_pause_pct": 5,
+      "drawdown_pause_pct": 15
+    },
+    {
+      "template": "Explore New Launches",
+      "max_entry_pct": 0.5,
+      "max_trading_asset_pct": 2,
+      "min_undeployed_reserve_pct": 50,
+      "rolling_24h_loss_pause_pct": 3,
+      "drawdown_pause_pct": 10
+    },
+    {
+      "template": "Manage My Portfolio",
+      "max_entry_pct": 2,
+      "max_trading_asset_pct": 10,
+      "min_undeployed_reserve_pct": 20,
+      "rolling_24h_loss_pause_pct": 5,
+      "drawdown_pause_pct": 15
+    }
+  ],
+  "shared": {
+    "new_entry_authority_days": 30,
+    "review_reminder_days": 7,
+    "automatic_renewal": false,
+    "user_selects_capital": true,
+    "reinvest_within_existing_formula_proposed": true,
+    "single_source_allocation_pct_for_AI_copy_template": 25,
+    "additional_strategy_family_cap": null,
+    "loss_response": "pause new exposure, cancel risk-increasing pending orders where feasible, notify, preserve separately authorized management",
+    "resume": "explicit user confirmation, continuing triggers not silently reset",
+    "duration_warning": "30 days applies to new entries; qualified maintenance/exits have separate authority and funding",
+    "entry_semantics": "aggregate partial/child orders of the same new exposure decision; cumulative position caps also apply",
+    "nested_semantics": "apply stricter adopted child constraints; shared reserves not multiplied across families",
+    "no_forced_liquidation": true,
+    "discretionary_values_user_editable": true,
+    "not_default_spend_permission": [
+      "slippage",
+      "impact",
+      "gas/priority",
+      "retries",
+      "borrowing",
+      "leverage",
+      "collateral",
+      "cross-chain in-flight exposure",
+      "locked allocation",
+      "maintenance budget"
+    ]
+  },
+  "approved_leverage_preserved": "Start from qualified provider-permitted range, mandatory constraints and user bounds; no invented universal category maxima.",
+  "does_not_change": [
+    "strategy families",
+    "seven template menu",
+    "broad autonomy",
+    "network depth targets",
+    "paper capital",
+    "league metric",
+    "community rank tables",
+    "unlimited-order aspiration"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "status": "IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "task": "N28",
+  "results": [
+    "actual current export roundtrip through native file input, exact diff, keyboard consent/application and Undo; curve context/disclosures/saved journal unchanged",
+    "direct matching export applies only after review; Cancel keeps appearance; N24 persistence occurs only at separate deliberate Save",
+    "wrong context/fingerprint, unknown version, authority/extra fields, malformed/oversized input and canceled selection reject without altering valid preview or saved slots",
+    "HTML/script-shaped allowed text remains escaped in review and accepted preview; no element execution or external asset",
+    "delayed native file read cannot overwrite a newer accepted user edit",
+    "delayed first file cannot replace a newer inspected file/source identity",
+    "delayed file from another path cannot switch the current fixture context or restore obsolete review",
+    "inspection preview response is also fenced, not just the local file read",
+    "late final application response cannot replace newer editor text or persist a file",
+    "failed or substituted application preview retains the old valid appearance and requires a new review",
+    "desktop/390/320px native controls/diff wrap without overflow or decorative green; five disclosures intact, only deliberate test Save wrote a record"
+  ],
+  "shots": [
+    {
+      "file": "import-evidence/desktop-inspected-import.png",
+      "width": 1440,
+      "height": 1050,
+      "greenPixels": 0,
+      "sha256": "e5970bda70c1bc00b71dca442a2b26f0d5022ea795f443c096185d323ab4891a"
+    },
+    {
+      "file": "import-evidence/mobile-import-review.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "8312530a4b3a4cde41460bcd6c0f94ecc60229e6719229625579ba9ec6678abd"
+    },
+    {
+      "file": "import-evidence/narrow-import-review.png",
+      "width": 320,
+      "height": 900,
+      "greenPixels": 0,
+      "sha256": "6417c23a60e8178f544229f1c2907dc975e9f4deffc9b7e8c74bcd584b69a084"
+    }
+  ],
+  "newContractTests": 6,
+  "exportAddendumTests": 5,
+  "localFileLimitBytes": 65536,
+  "previewTransportBytes": 65536,
+  "importPersists": false,
+  "contextChangedByFile": false,
+  "realAccounts": false,
+  "nativeDevices": "NOT_RUN",
+  "participants": 0,
+  "additionalSpendAuthorized": 0,
+  "cleanup": "Native temporary files, journal directory, browser/profile and harness closed/removed in finally"
+}

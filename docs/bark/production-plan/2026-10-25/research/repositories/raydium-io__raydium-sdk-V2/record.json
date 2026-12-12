@@ -1,0 +1,52 @@
+{
+  "repo": "raydium-io/raydium-sdk-V2",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "e2e8bcd865189c994682a9477ec8eaf1e2da8aaf",
+  "truncated": false,
+  "files": 174,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "url": "https://github.com/raydium-io/raydium-sdk-V2/blob/e2e8bcd865189c994682a9477ec8eaf1e2da8aaf/LICENSE"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2351,
+      "sha256": "6ebe4e2058892e595860d761fc6834833d327b04f86c6513da3a563e196b4bd5",
+      "url": "https://github.com/raydium-io/raydium-sdk-V2/blob/e2e8bcd865189c994682a9477ec8eaf1e2da8aaf/package.json"
+    },
+    {
+      "path": "src/api/api.ts",
+      "bytes": 11210,
+      "sha256": "dcff7746d7d075e2833fdad7cb75b86bf39a9469457efc92b18ec4ba05763ca4",
+      "url": "https://github.com/raydium-io/raydium-sdk-V2/blob/e2e8bcd865189c994682a9477ec8eaf1e2da8aaf/src/api/api.ts"
+    },
+    {
+      "path": "src/api/index.ts",
+      "bytes": 95,
+      "sha256": "2e75ce8ed095c2b5a222b17f72e3b214228d725e9dc8aaa55192e6ec5484d1d9",
+      "url": "https://github.com/raydium-io/raydium-sdk-V2/blob/e2e8bcd865189c994682a9477ec8eaf1e2da8aaf/src/api/index.ts"
+    },
+    {
+      "path": "src/api/type.ts",
+      "bytes": 13760,
+      "sha256": "b5d2cda5eeed812d25badeeecaccbef35e82d26a3e1307b68a58ba5fc3ae673b",
+      "url": "https://github.com/raydium-io/raydium-sdk-V2/blob/e2e8bcd865189c994682a9477ec8eaf1e2da8aaf/src/api/type.ts"
+    },
+    {
+      "path": "src/index.ts",
+      "bytes": 159,
+      "sha256": "d9ead77f3b9db098367c1d5cb626d3dd888de618e27ac9724dc54c73d6a915f2",
+      "url": "https://github.com/raydium-io/raydium-sdk-V2/blob/e2e8bcd865189c994682a9477ec8eaf1e2da8aaf/src/index.ts"
+    },
+    {
+      "path": "test/init.ts",
+      "bytes": 430,
+      "sha256": "841367753473db1b080bb0192cecd0a1f879bf27b929c059eac897eb69331699",
+      "url": "https://github.com/raydium-io/raydium-sdk-V2/blob/e2e8bcd865189c994682a9477ec8eaf1e2da8aaf/test/init.ts"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "status": "PASS_EXACT_CORRECTION_SOURCE_AND_RETAINED_STATS",
+  "candidate": "e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
+  "currentChangedSourceEntries": 4,
+  "unchangedOriginalRuntimeAndChecks": 13,
+  "unchangedReuse": 16,
+  "historicalReceipts": 2,
+  "correctedEvidenceArtifacts": 19,
+  "originalCurrentAndProofFoldersUnchanged": true,
+  "v4ParserUnchanged": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca",
+  "serverUnchanged": "065479f959d1586057abaadf40b35c2eb140d9b948f1a8b7ac6074a7be699627",
+  "actualSelectorCorruptionsRejected": [
+    {
+      "file": "app.js",
+      "sourceSelectorExit": 1
+    },
+    {
+      "file": "workspace-v2.js",
+      "sourceSelectorExit": 1
+    }
+  ],
+  "retainedTimingSamplesNotRerun": 24,
+  "recomputedDescriptiveMedians": {
+    "current": {
+      "explicit-current-window-load": {
+        "synchronousMs": 30,
+        "settledMs": 92.79999999701977
+      },
+      "legacy-controls-drawings-load": {
+        "synchronousMs": 29.599999994039536,
+        "settledMs": 93.20000000298023
+      },
+      "workspace-current-window-load:2": {
+        "synchronousMs": 3.7000000029802322,
+        "settledMs": 160.70000000298023
+      },
+      "workspace-current-window-load:8": {
+        "synchronousMs": 9.600000008940697,
+        "settledMs": 393.1000000089407
+      }
+    },
+    "natural-width-fix": {
+      "explicit-current-window-load": {
+        "synchronousMs": 79.1000000089407,
+        "settledMs": 170.6000000089407
+      },
+      "legacy-controls-drawings-load": {
+        "synchronousMs": 32.70000000298023,
+        "settledMs": 101.20000000298023
+      },
+      "workspace-current-window-load:2": {
+        "synchronousMs": 13.700000002980232,
+        "settledMs": 408.6000000089407
+      },
+      "workspace-current-window-load:8": {
+        "synchronousMs": 36.8999999910593,
+        "settledMs": 954.2999999970198
+      }
+    }
+  },
+  "p95OrCh22PerformanceAcceptance": false,
+  "nativeModelFinancialCalls": 0
+}

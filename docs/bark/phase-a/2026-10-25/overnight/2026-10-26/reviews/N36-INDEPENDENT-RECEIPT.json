@@ -1,0 +1,12 @@
+{
+  "candidate": "ff58be4659d13fd694ec96898b77cf0937ea9d92",
+  "sourcePins": 9,
+  "currentRuntimePins": 2,
+  "candidateArtifactPins": 12,
+  "hashes": {
+    "n36-independent.mjs": "fcb7aba8ad5421958d4f572bf43950ea3f04f9ba197d7604fcdec1182e508c0c",
+    "N36-INDEPENDENT-RESULTS.json": "7e66d6203062d1d7b7cc869e17c20e82d8f5b0be29a8081bbb222f81985fc58d",
+    "N36-BROWSER-RESULTS.json": "7cc07a155eec7a72be675c96dcd662266282b261f53752527ecb5356d5c7ea4c",
+    "N36-DRAWINGS-REGRESSION.json": "201b54f4c2142a5b46a01e2decb84608247ff8fb6b900caf3031ef351f7924fc"
+  }
+}

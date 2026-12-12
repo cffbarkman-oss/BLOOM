@@ -1,0 +1,130 @@
+{
+  "candidate": "f146e762b055060d67b863a062251b2facd32ad5",
+  "startedUtc": "2026-10-27T16:38:29.671Z",
+  "source": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "6889e35086347df66eafdd3c3b80e1d86649221fa250e811b065fedbdfe4f8f3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "sha256": "c4dc6ab62fc4fc7a3f6e59e77cc4f648536c8f8534b4971489ca0b591d84becc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "e9d0faf6c57ff1a3731ce92a7fa113c49b5d71da5a03ac3e1b6570e5e5555d29"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "sha256": "bc1d932452daf873f22e61fc3cedbe2a9cbcb793e98a761579062cb8054b1e0f"
+    }
+  ],
+  "cases": [
+    {
+      "path": "curve",
+      "name": "genuine-response-substitution-permission-version",
+      "refused": true
+    },
+    {
+      "path": "curve",
+      "name": "genuine-response-substitution-revoked",
+      "refused": true
+    },
+    {
+      "path": "curve",
+      "name": "genuine-response-substitution-study",
+      "refused": true
+    },
+    {
+      "path": "curve",
+      "name": "genuine-response-substitution-plan",
+      "refused": true
+    },
+    {
+      "path": "curve",
+      "name": "genuine-response-substitution-asset-decimals",
+      "refused": true
+    },
+    {
+      "path": "curve",
+      "name": "genuine-response-substitution-core",
+      "refused": true
+    },
+    {
+      "path": "curve",
+      "name": "genuine-response-substitution-network",
+      "refused": true
+    },
+    {
+      "path": "curve",
+      "name": "genuine-response-substitution-archive",
+      "refused": true
+    },
+    {
+      "path": "curve",
+      "name": "held-export-invalidated-by-genuine-exact-retry",
+      "originalRequestBytesEqual": true,
+      "noDownloadedFile": true,
+      "journalUnchanged": true
+    },
+    {
+      "path": "direct",
+      "name": "genuine-response-substitution-permission-version",
+      "refused": true
+    },
+    {
+      "path": "direct",
+      "name": "genuine-response-substitution-revoked",
+      "refused": true
+    },
+    {
+      "path": "direct",
+      "name": "genuine-response-substitution-study",
+      "refused": true
+    },
+    {
+      "path": "direct",
+      "name": "genuine-response-substitution-plan",
+      "refused": true
+    },
+    {
+      "path": "direct",
+      "name": "genuine-response-substitution-asset-decimals",
+      "refused": true
+    },
+    {
+      "path": "direct",
+      "name": "genuine-response-substitution-core",
+      "refused": true
+    },
+    {
+      "path": "direct",
+      "name": "genuine-response-substitution-network",
+      "refused": true
+    },
+    {
+      "path": "direct",
+      "name": "genuine-response-substitution-archive",
+      "refused": true
+    },
+    {
+      "path": "direct",
+      "name": "held-export-invalidated-by-genuine-exact-retry",
+      "originalRequestBytesEqual": true,
+      "noDownloadedFile": true,
+      "journalUnchanged": true
+    }
+  ],
+  "scope": "Exact prepared creator support read only; no domain implementation or new execution authority",
+  "status": "PASS",
+  "cleanup": "browser and harness closed; owned temporary studies removed",
+  "finishedUtc": "2026-10-27T16:38:32.565Z"
+}

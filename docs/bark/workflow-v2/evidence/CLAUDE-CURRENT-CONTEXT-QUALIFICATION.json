@@ -1,0 +1,144 @@
+{
+  "date": "2026-10-29",
+  "verified": [
+    {
+      "role": "claude-2",
+      "session_id": "04705a9f-0303-43cf-b033-85ab11fcac3f",
+      "reported_models": [
+        "claude-sonnet-5-5"
+      ],
+      "duration_ms": 38899,
+      "permission_denials": [],
+      "tool_surface": [
+        "Read",
+        "Glob",
+        "Grep"
+      ],
+      "mcp_config": "strict empty",
+      "source_write_tools_available": false,
+      "public_response": "NATIVE-CLAUDE-2-CURRENT-CONTEXT.txt",
+      "response_sha256": "d72ec2dcaf62456e8be5468d09251547435d4bea53b3bf663aca70ab12b700ee",
+      "qualification": "Native read-only retrieval of role/base/13worker contract/current authorities/lifecycle/palette/legacy dispositions/review policy. No implementation or full-environment acceptance."
+    },
+    {
+      "role": "claude-3",
+      "session_id": "991254c5-21ea-4ce6-9c8d-c15f696343bf",
+      "reported_models": [
+        "claude-sonnet-5-5"
+      ],
+      "duration_ms": 55592,
+      "permission_denials": [],
+      "tool_surface": [
+        "Read",
+        "Glob",
+        "Grep"
+      ],
+      "mcp_config": "strict empty",
+      "source_write_tools_available": false,
+      "public_response": "NATIVE-CLAUDE-3-CURRENT-CONTEXT.txt",
+      "response_sha256": "49b00cd76b91cdc1845e228fd4497265295cec7b1dba0e37acfc816c40abd1c9",
+      "qualification": "Native read-only retrieval of role/base/13worker contract/current authorities/lifecycle/palette/legacy dispositions/review policy. No implementation or full-environment acceptance."
+    },
+    {
+      "role": "claude-4",
+      "session_id": "d1fe74a7-e1bb-490f-b223-f0ecb6dac1a7",
+      "reported_models": [
+        "claude-sonnet-5-5"
+      ],
+      "duration_ms": 44597,
+      "permission_denials": [],
+      "tool_surface": [
+        "Read",
+        "Glob",
+        "Grep"
+      ],
+      "mcp_config": "strict empty",
+      "source_write_tools_available": false,
+      "public_response": "NATIVE-CLAUDE-4-CURRENT-CONTEXT.txt",
+      "response_sha256": "ed584420e75063a2486f39828e0a00aa6654284b711df414ae39037c491f063c",
+      "qualification": "Native read-only retrieval of role/base/13worker contract/current authorities/lifecycle/palette/legacy dispositions/review policy. No implementation or full-environment acceptance."
+    },
+    {
+      "role": "claude-5",
+      "session_id": "9bf096c9-ee62-415a-9c4d-ad0cec85ace1",
+      "reported_models": [
+        "claude-sonnet-5-5"
+      ],
+      "duration_ms": 50067,
+      "permission_denials": [],
+      "tool_surface": [
+        "Read",
+        "Glob",
+        "Grep"
+      ],
+      "mcp_config": "strict empty",
+      "source_write_tools_available": false,
+      "public_response": "NATIVE-CLAUDE-5-CURRENT-CONTEXT.txt",
+      "response_sha256": "42a966d311121e797a7948b9140e8d42840d0f8ac6e9f1362a19f1c6edfaa2fe",
+      "qualification": "Native read-only retrieval of role/base/13worker contract/current authorities/lifecycle/palette/legacy dispositions/review policy. No implementation or full-environment acceptance."
+    },
+    {
+      "role": "claude-1",
+      "session_id": "df4643c9-41b2-4905-b706-cc9ea076b12b",
+      "reported_models": [
+        "claude-sonnet-5-5"
+      ],
+      "duration_ms": 41809,
+      "permission_denials": [],
+      "tool_surface": [
+        "Read",
+        "Glob",
+        "Grep"
+      ],
+      "mcp_config": "strict empty",
+      "source_write_tools_available": false,
+      "public_response": "NATIVE-CLAUDE-1-CURRENT-CONTEXT.txt",
+      "response_sha256": "e9055d0b6267b09342d9c11b0a9400c320bedf65b70debdf66238f1f1e759b97",
+      "qualification": "PASS independent candidate design/spec/image retrieval without Opus conversation; current general context response did not reread roster or exact legacy dispositions, so not a complete current context check."
+    },
+    {
+      "role": "claude-6",
+      "session_id": "f70358cb-9800-4841-b94c-f8bb2fe70c65",
+      "reported_models": [
+        "claude-sonnet-5-5"
+      ],
+      "duration_ms": 55547,
+      "permission_denials": [],
+      "tool_surface": [
+        "Read",
+        "Glob",
+        "Grep"
+      ],
+      "mcp_config": "strict empty",
+      "source_write_tools_available": false,
+      "public_response": "NATIVE-CLAUDE-6-CURRENT-CONTEXT.txt",
+      "response_sha256": "223444a78e5bc5cc42f592189e8f27d63a7a1c7b118e3ead929fd4c27701176b",
+      "qualification": "Native read-only context retrieval; no implementation/full environment acceptance."
+    },
+    {
+      "role": "opus-code",
+      "session_id": "093a5fed-ba9c-4cb7-a345-1ae97016abe8",
+      "reported_models": [
+        "claude-opus-5-5"
+      ],
+      "duration_ms": 58200,
+      "permission_denials": [],
+      "tool_surface": [
+        "Read",
+        "Glob",
+        "Grep"
+      ],
+      "mcp_config": "strict empty",
+      "source_write_tools_available": false,
+      "public_response": "NATIVE-OPUS-CODE-CURRENT-CONTEXT.txt",
+      "response_sha256": "395276bd6c5853c65e37d0f704eed5946f3941673dc5bb98e12287e5f31d28e2",
+      "qualification": "Native read-only context retrieval; no implementation/full environment acceptance."
+    }
+  ],
+  "limitations": [
+    "Recorded service/CI/freeze facts are retrieved from authoritative files, not live service observations by these workers.",
+    "Different context runs may observe successive dated local assessment updates; no activation or implementation assignment occurred.",
+    "Default system Python3.9 import of tomllib failed before any model launch for the first two wrapper attempts; pinned bundledPython3.12 then launched them successfully.",
+    "The future-template Edit-rule repair occurred after these runs. Their read-only CLI tool surface remained Read/Glob/Grep regardless of broader future template configuration."
+  ]
+}

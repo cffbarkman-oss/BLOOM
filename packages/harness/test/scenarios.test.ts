@@ -75,7 +75,7 @@ test("scenario report includes every scenario, pass count and explicit not-cover
   assert.equal(report.scenarioCount, 14);
   assert.equal(report.passes, 4);
   assert.equal(report.notCovered.length, 10);
-  assert.equal(report.checkedAssertions, 22);
+  assert.equal(report.checkedAssertions, 30);
   assert.equal(report.passes + report.notCovered.length, report.scenarioCount);
   assert.deepEqual(report.notCovered.map(s => s.id), scenarios.filter(s => s.steps.some(step => step.kind === "frontier")).map(s => s.id));
   t.diagnostic(formatHarnessResult(report));
@@ -141,6 +141,44 @@ test("a frontier declaration never masks a failed implemented assertion", async 
   }, config), /Scenario curve-launch: assertion project-validation failed/);
   await assert.rejects(runHarness(config, []), /No harness scenarios/);
   await assert.rejects(runHarness(config, [original, original]), /Duplicate scenario/);
+
+  // Task 004 (BLOOM #34) buy/sell recovery contract cases, pinning owner decision 6 Dec 2026 #7.
+  const recoveryCases = [
+    ["unknown-outcome", "order-unknown-outcome"], ["unknown-outcome", "order-expiry-without-proof"],
+    ["interruption-recovery", "order-partial-fill"], ["double-submit", "order-double-submit"],
+  ] as const;
+  // Named and not asserted. The two closures and the settlement input check wait for
+  // prot-01c-unproven-closures. The retry after both proofs, and a height-only release refused while
+  // complete proof releases, need the reconciler's test profile, which this harness does not set.
+  // same-intent-new-request and held-order-after-restart have no queue item yet.
+  const recoveryNotCovered = [
+    ["unknown-outcome", ["sender-refusal-closes-signed-order", "wallet-handoff-closes-at-expiry",
+      "same-intent-new-request", "held-order-after-restart", "height-only-release-refused-complete-proof-releases"]],
+    ["interruption-recovery", ["retry-after-both-proofs-with-fresh-consent", "settlement-input-validation"]],
+  ] as const;
+  for (const [id, names] of recoveryNotCovered) {
+    const listed = (await runScenario(scenario(id), config)).notCovered.map(step => step.expected).join("\n");
+    for (const name of names) assert.ok(listed.includes(name), id + " must list " + name + " as not covered");
+  }
+  for (const [id, action] of recoveryCases) {
+    const recovery = scenario(id);
+    const steps = recovery.steps.flatMap(step => step.kind === "assert" && step.action === action ? [step] : []);
+    // Every case is declared once for a buy and once for a sell.
+    assert.deepEqual(steps.map(step => step.input?.side), ["buy", "sell"], id + "/" + action);
+    // A case fails on a route reported as offered, on a changed state or remaining quantity,
+    // and on a side that is neither buy nor sell. A not-covered entry beside it masks none of these.
+    const failed = new RegExp("Scenario " + id + ": assertion " + action + " failed");
+    const beside = recovery.steps.filter(step => step.kind === "frontier");
+    for (const step of steps) {
+      const refused = step.expected.refused;
+      assert.ok(Array.isArray(refused) && refused.length === 10);
+      for (const changed of [
+        { ...step, expected: { ...step.expected, refused: refused.slice(1), offered: [refused[0]] } },
+        { ...step, expected: { ...step.expected, [action === "order-partial-fill" ? "remaining" : "state"]: "SYNTHETIC mismatch" } },
+        { ...step, input: { side: "hold" } },
+      ]) await assert.rejects(runScenario({ ...recovery, steps: [...beside, changed] }, config), failed);
+    }
+  }
 });
 
 test("preferred and alternate configuration stay planning-only and all scenarios run against both", async () => {
@@ -152,7 +190,7 @@ test("preferred and alternate configuration stay planning-only and all scenarios
   assert.equal(report.config.planning.maxSupply, alternate.planning.maxSupply);
   assert.equal(report.scenarioCount, 14);
   assert.equal(report.passes, 4);
-  assert.equal(report.checkedAssertions, 22);
+  assert.equal(report.checkedAssertions, 30);
   assert.equal(report.notCovered.length, 10);
   assert.throws(() => parseHarnessConfig({
     ...config,

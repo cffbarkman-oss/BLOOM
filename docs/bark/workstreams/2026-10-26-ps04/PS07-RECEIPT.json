@@ -1,0 +1,45 @@
+{
+  "packet": "PS07",
+  "first_observed_utc": "2026-10-26T12:29:51Z",
+  "preserved_utc": "2026-10-26T12:34:51.346887+00:00",
+  "source_path": "docs/bark/workstreams/2026-10-26-ps04/received/PS07.txt",
+  "source_sha256": "86bd3aeb7ce06e3ef9eb34f45ac4b73c7590957c06ed4c97212ab6dac5a58679",
+  "expected_sender_hash": null,
+  "disposition": "Approvedforwardedrecommendationdirections; evidence-dependentprices/caps/compatibility/funding/appointmentsremainunverified. PS06three-monthtargetgoverns; no capsreset.",
+  "original_strategy": {
+    "path": "docs/bark/production-plan/2026-10-25/OWNER-REQUEST.txt",
+    "line_count": 1053,
+    "sha256": "d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43",
+    "matches_preserved_commit": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+    "selective_reread_ranges": [
+      "44-61",
+      "350-363",
+      "610-621",
+      "680-691",
+      "895-906",
+      "962-973"
+    ],
+    "whole_history_rerun": false,
+    "Mac_path_accessed": false
+  },
+  "actual_owner_state": {
+    "product_author": "STOPPED12:28:08frozenaaf1ce1; waitingreview, notprovenstall",
+    "product_reviewer": "Startedactual12:30:26.277155; conservativelease12:29:51.739512",
+    "integrator": "rootnewchartsourceguard",
+    "architecture_author": "STOPPED12:30:25frozenPS06amendment; nowP03independentread-onlycomparison"
+  },
+  "successors": [
+    "P02samechartfileswaitsP01acceptance",
+    "P03independentN48receipt/lookupcomparison, no runtimeedituntiladmission"
+  ],
+  "qualified_reviewer": null,
+  "reviewer_shortlist_preference": [
+    "Neodyme",
+    "Sec3alternative"
+  ],
+  "legal_work": "owner/hiredlegalteam",
+  "runway_target_months": 3,
+  "runway_comparison_months": 6,
+  "caps_reset": false,
+  "new_financial_implementation": false
+}

@@ -1,0 +1,109 @@
+{
+  "status": "PUBLIC_SOURCE_RESTORATION_MAP_ONLY_NOT_EXECUTED",
+  "source_manifest_sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4",
+  "destination": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108",
+  "files": [
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/MANIFEST.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/MANIFEST.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/EXTRA-QUALIFICATION-TEMPLATE.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/EXTRA-QUALIFICATION-TEMPLATE.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/LAUNCH-TEMPLATE.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/LAUNCH-TEMPLATE.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/OBSERVED-FACTS.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/OBSERVED-FACTS.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/OFFLINE-TESTS-R3.txt",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/OFFLINE-TESTS-R3.txt"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/OFFLINE-TESTS.txt",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/OFFLINE-TESTS.txt"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/OWNER-ENTRY-FIRST-TEST-FAILURE.txt",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/OWNER-ENTRY-FIRST-TEST-FAILURE.txt"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/OWNER-ENTRY-OFFLINE-TESTS-R3.txt",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/OWNER-ENTRY-OFFLINE-TESTS-R3.txt"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/OWNER-ENTRY-OFFLINE-TESTS.txt",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/OWNER-ENTRY-OFFLINE-TESTS.txt"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/POLICY-PROOF-TEMPLATE.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/POLICY-PROOF-TEMPLATE.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/README.md",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/README.md"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/REVISION-R2.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/REVISION-R2.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/REVISION-R3.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/REVISION-R3.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/SOURCE-ANALYSIS.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/SOURCE-ANALYSIS.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/SOURCE-PINS.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/SOURCE-PINS.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/before/bark_control_merge.py",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/before/bark_control_merge.py"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/before/test_bark_control_merge.py",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/before/test_bark_control_merge.py"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/evidence/third-rule/ACTUAL-RULE-26780130.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/evidence/third-rule/ACTUAL-RULE-26780130.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/evidence/third-rule/CREATE-READBACK.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/evidence/third-rule/CREATE-READBACK.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/evidence/third-rule/POSTCREATION-INDEPENDENT-REVIEW.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/evidence/third-rule/POSTCREATION-INDEPENDENT-REVIEW.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/evidence/third-rule/ROOT-POLICY-REVIEW.json",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/evidence/third-rule/ROOT-POLICY-REVIEW.json"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/owner_entry.py",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/owner_entry.py"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/ref_fence_adapter.py",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/ref_fence_adapter.py"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/test_owner_entry.py",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/test_owner_entry.py"
+    },
+    {
+      "repository_path": "docs/bark/workflow-v2/permission-tests/control-ref-fence-source-20261108/source/test_ref_fence_adapter.py",
+      "protected_reviewed_local_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/test_ref_fence_adapter.py"
+    }
+  ],
+  "no_operation_admission": true,
+  "no_secret_included": true
+}

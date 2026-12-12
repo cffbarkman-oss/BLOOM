@@ -1,0 +1,37 @@
+{
+  "schema": "BARK_AUTH_INSTALLATION_V1",
+  "review_status": "PREPARED_NOT_INSTALLED_NOT_REVIEWED",
+  "installed_sha256": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/common.py": "36e224a372a627287d2ab917c9e29f657258604bb8703a46174ea6c621c5bb56",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/entry.py": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/native_factory.py": "ca508cf284d42c9ded94400d6e82a453d5c3e16cd2b1d0a7ba2039265787ac75",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/profiles.py": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/provider_identity.py": "7a95672decc6a41333273ed4cbd90714734c62f3ba3e49dd8a14c63c82b8bd9e",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/resolver.py": "6101caeca9d1141c004ffce0c18ec4ada5c4a7f362f6c6f27d294a75a7ec6a9f",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/storage.py": "ab76522eeb58eaba490d8efe7d7817e61bddee85c7c30a99e6b5d0645cb74f8a",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/storage_observation.py": "a24084ff0cbdca611df15d6d7de94e828e59e4f370ce1b2c8d905f0526b44796",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/owner_driver.py": null
+  },
+  "external_sha256": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/run_candidate.py": "319684d7bf58c3546bbe5224eb836ccef86a405586d54d4e1b501700b35c8229",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/pilot_adapter.py": "ec2fc85fffc32362ac57204840ea6b102ce83242e86a797e70a7f6b1d4bde723",
+    "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex": "58a91f6ea19bea477ae3a2ec48d619f0039afe75d3476260747e11d201fa7cea",
+    "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3": "9d1335796350848c36dc2711a3298e096deebee18c85f1ab36edd8747fdf85eb",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/models.json": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/config.toml": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/models.json": "b1d3cf384742caaf661f891dfae58d7ee9b8933ab9abc9157a2210125aa35970",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/config.toml": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/models.json": "ed5a938fbfef739af84214dac27fc46ed40bfcdbed676881196fcb88a436be7c",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/config.toml": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/models.json": "331f3c897708aff9df5ac822e5f4dd4f20612fb593b471747b046b4261fa9ddd",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/config.toml": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/models.json": "62adb14f407275ec3bd8564f1897d59d3401dd7858de7ce6f45a1c598f304fbb"
+  },
+  "missing": [
+    "review and pin actual owner_driver source",
+    "required code publication/CI/human review",
+    "protected exact-byte installation and readback"
+  ],
+  "applied": false
+}

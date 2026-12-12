@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps04/reviews/p01-final-source-audit.py", line 16, in <module>
+    assert sha((r/(p+'save-confirmation-fix/SOURCE-SAVE-CONFIRMATION.json')).read_bytes())=='fab84788c99a2c0d49032f70afdbeb4c03f869e9b35360ac3d4043e258e0cf78'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

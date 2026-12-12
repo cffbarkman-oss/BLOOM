@@ -1,0 +1,428 @@
+{
+  "reviewCandidate": "80b028f20170648eebec3af380f901973bb8a601",
+  "checks": [
+    "both actual independent runs:25 trusted target-matched taps/19 non-click touch-scroll gestures/13 explicitly non-touch setup steps/6 exact390x844 PNGs each; all source bytes verified",
+    "strengthened current guard reads and rejects independent kernel and served SVG corruptions; actual shared files equal each selected commit",
+    "independent real Chromium fixture: covered and disabled controls cannot count as successful taps; offscreen target requires actual touch scroll and one trusted activation"
+  ],
+  "runs": [
+    {
+      "runtime": "ff8d1e87328d19c33966bf71e37720de9fbcdbba",
+      "files": 48,
+      "reportSha256": "24508699a08234e43d45bf75f353811b4a6862264253ed90d7c8dd30fec929a8",
+      "taps": 25,
+      "scrolls": 19,
+      "setup": 13,
+      "screens": 6
+    },
+    {
+      "runtime": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+      "files": 55,
+      "reportSha256": "bac06be8656bb4d220f3afe951941092faf0ae8008425601a432cbc5e61a717d",
+      "taps": 25,
+      "scrolls": 19,
+      "setup": 13,
+      "screens": 6
+    }
+  ],
+  "driverChallenge": [
+    {
+      "kind": "trusted-touch-scroll",
+      "label": "reveal #deep",
+      "from": {
+        "x": 382,
+        "y": 807
+      },
+      "to": {
+        "x": 382,
+        "y": 37
+      },
+      "events": [
+        {
+          "expectedMatch": false,
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchstart",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchend",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        }
+      ]
+    },
+    {
+      "kind": "trusted-touch-scroll",
+      "label": "reveal #deep",
+      "from": {
+        "x": 382,
+        "y": 807
+      },
+      "to": {
+        "x": 382,
+        "y": 37
+      },
+      "events": [
+        {
+          "expectedMatch": false,
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchstart",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchmove",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": false,
+          "type": "touchend",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BODY",
+            "id": "",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        }
+      ]
+    },
+    {
+      "kind": "trusted-touch-tap",
+      "selector": "#deep",
+      "point": {
+        "x": 110,
+        "y": 382
+      },
+      "hit": {
+        "matched": true,
+        "tag": "BUTTON",
+        "id": "deep",
+        "name": ""
+      },
+      "events": [
+        {
+          "expectedMatch": true,
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": {
+            "tag": "BUTTON",
+            "id": "deep",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": true,
+          "type": "touchstart",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BUTTON",
+            "id": "deep",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": true,
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": {
+            "tag": "BUTTON",
+            "id": "deep",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": true,
+          "type": "touchend",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": {
+            "tag": "BUTTON",
+            "id": "deep",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        },
+        {
+          "expectedMatch": true,
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": {
+            "tag": "BUTTON",
+            "id": "deep",
+            "name": "",
+            "lane": "",
+            "cancel": ""
+          }
+        }
+      ]
+    }
+  ],
+  "physicalDevice": false,
+  "participants": 0,
+  "financialQualification": false
+}

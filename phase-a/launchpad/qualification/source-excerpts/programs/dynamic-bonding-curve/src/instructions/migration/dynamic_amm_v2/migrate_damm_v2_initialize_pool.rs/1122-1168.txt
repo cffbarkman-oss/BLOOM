@@ -1,0 +1,47 @@
+    msg!("transfer ownership of the first position");
+    ctx.accounts.set_authority_for_position(
+        &ctx.accounts.first_position_nft_account.to_account_info(),
+        first_position_owner,
+        const_pda::pool_authority::BUMP,
+    )?;
+
+    if let Some((_, second_position_nft_account)) = second_position_accounts.as_ref() {
+        msg!("set authority for second position");
+        ctx.accounts.set_authority_for_position(
+            second_position_nft_account,
+            second_position_owner,
+            const_pda::pool_authority::BUMP,
+        )?;
+    }
+
+    msg!("apply the transfer fee authority option");
+    ctx.accounts.apply_transfer_fee_authority_option(
+        &config,
+        virtual_pool.creator,
+        const_pda::pool_authority::BUMP,
+    )?;
+
+    virtual_pool.update_after_create_pool();
+
+    ctx.accounts.base_vault.reload()?;
+    ctx.accounts.quote_vault.reload()?;
+
+    // transfer fee will lower the amount of tokens migrated to dammv2 in order to init the pool at the fixed migration price
+    // we will scale down either the quote or base based on the transfer fee.
+    let total_deposited_base_amount =
+        initial_base_vault_amount.safe_sub(ctx.accounts.base_vault.amount)?;
+    let protocol_migration_base_fee = protocol_migration_base_fee.safe_add(
+        excluded_protocol_fee_migration_base_amount.saturating_sub(total_deposited_base_amount),
+    )?;
+
+    let total_deposited_quote_amount =
+        initial_quote_vault_amount.safe_sub(ctx.accounts.quote_vault.amount)?;
+    let protocol_migration_quote_fee = protocol_migration_quote_fee.safe_add(
+        excluded_protocol_fee_migration_quote_amount.saturating_sub(total_deposited_quote_amount),
+    )?;
+
+    virtual_pool.save_protocol_liquidity_migration_fee(
+        protocol_migration_base_fee,
+        protocol_migration_quote_fee,
+    );
+

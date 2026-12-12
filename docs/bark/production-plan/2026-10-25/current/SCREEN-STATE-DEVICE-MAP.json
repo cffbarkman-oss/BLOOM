@@ -1,0 +1,1205 @@
+[
+  {
+    "id": "S01",
+    "title": "Account onboarding",
+    "packages": [
+      "P04",
+      "P05",
+      "P25"
+    ],
+    "actions": "Sign in, create profile, enroll device, choose display mode",
+    "fields": "identity methods; handle; locale; eligibility state; recovery readiness",
+    "permission": "Account owner; verified sign-in does not prove wallet control",
+    "acceptance": "Sign-in collision offers account linking only after both identities are proved; no automatic wallet merge",
+    "device": "Desktop split form/help; mobile focused stepper, accessible passkey fallback",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S02",
+    "title": "Recovery and independent exit",
+    "packages": [
+      "P05"
+    ],
+    "actions": "Enroll kit/device; rehearse exit; recover; revoke lost session",
+    "fields": "factors; recovery restrictions; wallet IDs; message-key status",
+    "permission": "User root/factor proof; support can guide but never sign",
+    "acceptance": "A fresh recovered credential cannot create an unapproved withdrawal; existing independent exit remains usable",
+    "device": "Desktop checklist with device scan; mobile secure native authentication; no secrets in screenshots/logs",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S03",
+    "title": "Wallet/account hub",
+    "packages": [
+      "P05",
+      "P26"
+    ],
+    "actions": "Create addresses; link/unlink external wallet; select live/paper/event account",
+    "fields": "chain ID; address; ownership proof; pending/reserved/spendable; custody label",
+    "permission": "Account owner plus fresh wallet proof for linking",
+    "acceptance": "Unlink hides access and revokes future delegated access but does not erase settled history or external funds",
+    "device": "Desktop multi-wallet grid; mobile grouped list with permanent mode badge",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S04",
+    "title": "Fund and withdraw",
+    "packages": [
+      "P06"
+    ],
+    "actions": "Select rail/currency; inspect quote; fund; cash out; track refund",
+    "fields": "all-in fee; recipient; settlement status; refund path; source/target chain",
+    "permission": "Root/manual permission; withdrawals never inherit trade-only mandate",
+    "acceptance": "Reversible fiat credit is not margin collateral; failed refund remains visible until reconciled",
+    "device": "Desktop quote comparison; mobile review/confirm sheet with copy-address verification",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S05",
+    "title": "Discover and filters",
+    "packages": [
+      "P07",
+      "P08"
+    ],
+    "actions": "Browse All; combine presets; edit/save; search contract",
+    "fields": "token chain/address; labels; filter predicates; unknown handling; coverage",
+    "permission": "Public/eligible viewer; filter edits user-owned",
+    "acceptance": "A filtered-out token is still found by exact address and wallet link; unknown is not low risk",
+    "device": "Desktop dense screener; mobile compact cards/list with advanced filter drawer",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S06",
+    "title": "Token investigation",
+    "packages": [
+      "P07",
+      "P08",
+      "P09"
+    ],
+    "actions": "Inspect five-area evidence; developer graph; description; route to trade/chat",
+    "fields": "market/token/wallet/portfolio/social facts; source ages; conflicts; risk labels",
+    "permission": "Audience and entitlement per fact; essential warnings visible to all",
+    "acceptance": "Thin/unknown evidence remains explicit on direct search, feed entry and wallet entry alike",
+    "device": "Desktop chart/evidence/ticket panels; mobile Overview/Chart/Intel/Community tabs",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S07",
+    "title": "Advanced chart workspace",
+    "packages": [
+      "P03"
+    ],
+    "actions": "Draw; indicators; compare; replay; save layout; prepare order",
+    "fields": "real/synthetic candles; quote/MC basis; symbol identity; evidence/order overlays",
+    "permission": "Read permission; trading overlay invokes same order authority",
+    "acceptance": "Dragging an order never changes it until confirmation under applicable session; Heikin Ashi is not a fill price",
+    "device": "Desktop 1/2/4/8 panes; mobile full-screen one chart with comparison and focused tools",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S08",
+    "title": "Manual order ticket",
+    "packages": [
+      "P10"
+    ],
+    "actions": "Buy/sell; set amount; limit/stop/bracket; inspect route; confirm",
+    "fields": "account/mode; amount; fees; min receive; price impact; authority; quote expiry",
+    "permission": "Manual scope or individually approved assistant proposal",
+    "acceptance": "Expired quote or changed amount requires fresh authorization; double-click makes one economic order",
+    "device": "Desktop persistent ticket/hotkeys; mobile thumb-access sheet, no hidden fees",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S09",
+    "title": "Orders and execution receipt",
+    "packages": [
+      "P10"
+    ],
+    "actions": "Inspect; cancel; replace; resolve uncertain status",
+    "fields": "intent; reservations; attempts; tx hashes; fill; fees; provider and chain clocks",
+    "permission": "Account owner; cancel requested is distinct from confirmed canceled",
+    "acceptance": "Cancel-versus-fill resolves from receipts; a timeout never permits duplicate fresh spending",
+    "device": "Desktop sortable live table; mobile grouped order cards plus event timeline",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S10",
+    "title": "Cross-chain transfer",
+    "packages": [
+      "P06",
+      "P10"
+    ],
+    "actions": "Choose route; approve source; track destination; retry safe step; refund",
+    "fields": "source finality; in-transit amount; destination spendability; fee breakdown",
+    "permission": "Explicit bridge permission and approved destination",
+    "acceptance": "Destination swap failure leaves honest destination/refund state; no atomic-success fiction",
+    "device": "Desktop multi-step timeline; mobile resumable tracking with background notification",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S11",
+    "title": "Portfolio and positions",
+    "packages": [
+      "P08",
+      "P16",
+      "P26"
+    ],
+    "actions": "Inspect positions; close; compare periods; export; ask assistant",
+    "fields": "net PnL; cash flows; costs; marks; valuation uncertainty; ledger version",
+    "permission": "Owner or explicitly public fields; linked wallet proof does not grant public visibility",
+    "acceptance": "A deposit/withdrawal changes equity but not earned profit; corrected events update one versioned view",
+    "device": "Desktop allocation/performance/position panels; mobile summary with detailed drilldown",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S12",
+    "title": "Leverage workspace",
+    "packages": [
+      "P12"
+    ],
+    "actions": "Select market/margin; long/short; reduce; add authorized collateral; exit",
+    "fields": "venue; actual collateral; haircut; liquidation estimate; funding; notional; margin",
+    "permission": "Venue eligibility plus explicit leverage/margin authority",
+    "acceptance": "Price gap and funding stress must expose negative-equity/ADL outcomes; no guarantee of loss ceiling",
+    "device": "Desktop depth/risk/ticket; mobile risk-first editor with all controls accessible",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S13",
+    "title": "DeFi action workspace",
+    "packages": [
+      "P13"
+    ],
+    "actions": "Stake/redeem; supply/withdraw; borrow/repay; add/remove LP",
+    "fields": "protocol/version; lock/unbond; debt; allowance; exit graph; costs",
+    "permission": "Each action and protocol explicitly admitted in permission scope",
+    "acceptance": "Unbond requested is not spendable; borrow-bridge-repay interruption preserves debt and maintenance obligations",
+    "device": "Desktop action graph; mobile guided steps with persistent obligations",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S14",
+    "title": "AI assistant",
+    "packages": [
+      "P15"
+    ],
+    "actions": "Ask; inspect evidence; draft action; approve task; follow up",
+    "fields": "model/task provenance; retrieved facts; uncertainty; tools; allowance; proposed action",
+    "permission": "Read scope separate from task execution; untrusted content grants no tools",
+    "acceptance": "A malicious post asking to transfer funds cannot create a signing request; free users retain feedback/follow-up",
+    "device": "Desktop side panel; mobile context sheet with full-screen conversation option",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S15",
+    "title": "Mandate creation and template editor",
+    "packages": [
+      "P14",
+      "P15"
+    ],
+    "actions": "Choose one/many/seven families; edit bounds; simulate; approve",
+    "fields": "capital; reserve; aggregate/per-family limits; allowed actions/chains; expiry; exit budget",
+    "permission": "Fresh explicit mandate approval; paid entitlement where required",
+    "acceptance": "Changing a template cannot silently expand a running mandate; revised scope produces a new version",
+    "device": "Desktop side-by-side editable form/conversation; mobile guided pages with full review",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S16",
+    "title": "Automation control room",
+    "packages": [
+      "P10",
+      "P14",
+      "P15"
+    ],
+    "actions": "Pause entries; revoke; close approved positions; group controls; save layout",
+    "fields": "effective permissions; worker health; reservations; last decision; pending obligations",
+    "permission": "Owner per mandate; bulk actions retain per-item result",
+    "acceptance": "Pause entries preserves authorized maintenance; revoke prevents all future signing, including protective actions",
+    "device": "Desktop configurable panels/groups; mobile status and emergency controls plus focused configuration",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S17",
+    "title": "Copy discovery and setup",
+    "packages": [
+      "P11"
+    ],
+    "actions": "Search opt-in/public observable sources; inspect history; allocate; enable",
+    "fields": "source identity; history coverage; lag; public/opt-in status; allocation",
+    "permission": "Privacy rules; no private action disclosure; own trading mandate",
+    "acceptance": "An unseen source exit is marked unobservable; no invented win-rate; stale entry skipped under approved rule",
+    "device": "Desktop comparison table; mobile source cards and allocation editor",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S18",
+    "title": "Performance feedback and replay",
+    "packages": [
+      "P16",
+      "P21"
+    ],
+    "actions": "Review decisions; ask follow-up; export image/overlay/video",
+    "fields": "live/paper; period; net costs; evidence; decisions vs outcomes; privacy preview",
+    "permission": "Owner; public share only selected permissible facts",
+    "acceptance": "Large profit can receive negative process feedback; downloaded share is labeled with mode/time/accounting version",
+    "device": "Desktop replay/editor; mobile export presets and redaction preview",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S19",
+    "title": "Paper account and simulator",
+    "packages": [
+      "P16"
+    ],
+    "actions": "Top up practice; select competition ledger; trade/AI/copy",
+    "fields": "virtual balances; simulator version; depth/latency assumptions; reset history",
+    "permission": "Practice owner; competition settings frozen by event",
+    "acceptance": "Practice reset cannot change event capital or league standings; simulated gas is not a real chain payment",
+    "device": "Desktop mode switch separate account; mobile persistent PAPER banner",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S20",
+    "title": "B feed and source research",
+    "packages": [
+      "P17"
+    ],
+    "actions": "Following/Discover/Live; inspect X source; filter topic; open token",
+    "fields": "Ruff/X identity; attribution; source/receipt/display times; relevance reason",
+    "permission": "Audience filter before ranking or AI indexing",
+    "acceptance": "Deleted X content loses cached display/search/AI access; retained authorized audit metadata does not republish it",
+    "device": "Desktop feed/research panels; mobile feed and entity sheet",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S21",
+    "title": "Publishing Ruffs and theses",
+    "packages": [
+      "P18"
+    ],
+    "actions": "Draft; attach coin/link/media; publish; edit; repost; delete",
+    "fields": "audience; content version; attachments; citations; sponsorship label",
+    "permission": "Author; moderator actions separate from authorship",
+    "acceptance": "Audience narrowing invalidates old search/notification previews; edit history does not leak private versions",
+    "device": "Desktop composer/research links; mobile composer with safe upload/resume",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S22",
+    "title": "Profile, friendships and achievements",
+    "packages": [
+      "P18",
+      "P21"
+    ],
+    "actions": "Follow/unfollow; manage friends; inspect rank/league/badges",
+    "fields": "independent achievement tracks; current league; permanent Diamond route; public settings",
+    "permission": "Owner controls permitted disclosures; viewer permissions apply",
+    "acceptance": "Any approved track can qualify rank; subscription is never evidence of skill or reputation",
+    "device": "Desktop profile/art/details; mobile badge carousel with exact progress drilldowns",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S23",
+    "title": "Direct messages",
+    "packages": [
+      "P18"
+    ],
+    "actions": "Request; accept; send; block; recover message keys",
+    "fields": "request state; audience; delivery/read status; key availability",
+    "permission": "Mutual friends bypass initial request; nonfriends need acceptance",
+    "acceptance": "Blocked users cannot bypass through notifications, search or bot summaries; lost keys show unreadable rather than fake recovery",
+    "device": "Desktop conversations beside workspace; mobile native inbox and notification redaction",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S24",
+    "title": "Project and group rooms",
+    "packages": [
+      "P18"
+    ],
+    "actions": "Join; public/holder/tier room; creator announce; pin; report",
+    "fields": "room policy; membership proof age; verified creator authority; rank allowances",
+    "permission": "Announcement posting requires creator role; reading public; room-specific proofs",
+    "acceptance": "Holder proof expiry removes restricted access without exposing holdings; ownership never erases warning labels",
+    "device": "Desktop channel tree; mobile room list with chat and pinned messages",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S25",
+    "title": "Calls, stage and livestream",
+    "packages": [
+      "P19"
+    ],
+    "actions": "Call friends; host stage; attach project/profile/group stream; record with consent",
+    "fields": "participants; audience; E2EE/managed mode; recording/transcript state",
+    "permission": "Host/audience permission; recording and AI processing opt-in",
+    "acceptance": "Private call cannot appear in public B; consent change stops future recording; removed guest cannot rejoin via old token",
+    "device": "Desktop stage/chat/screen share; mobile adaptive stream, background/audio controls",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S26",
+    "title": "Moderation and appeals",
+    "packages": [
+      "P18",
+      "P21",
+      "P29"
+    ],
+    "actions": "Report; triage; restrict role/content; review award; appeal",
+    "fields": "evidence; conflicts; scope; review history; policy version; deadlines",
+    "permission": "Scoped moderator/reviewer; independent appeal where required",
+    "acceptance": "Moderator cannot edit financial ledger, seize funds or approve own progression; restriction does not erase permanent earned rights without approved process",
+    "device": "Desktop case queue; mobile urgent triage and full case review",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S27",
+    "title": "Tournament discovery and entry",
+    "packages": [
+      "P20"
+    ],
+    "actions": "Inspect rules/prizes; join live/paper/team; create competition account",
+    "fields": "entry terms; fixed capital; scoring; funded prize proof; exclusions; time zone",
+    "permission": "Participant eligibility and event capacity; clear payment confirmation",
+    "acceptance": "Unfunded prize is never promised as available; outside transfers do not count as competition profit/capital",
+    "device": "Desktop event directory/comparison; mobile event card and entry checklist",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S28",
+    "title": "Organizer tournament editor",
+    "packages": [
+      "P20"
+    ],
+    "actions": "Set capital, period, scoring, teams, prizes; publish; cancel",
+    "fields": "versioned rules; funding owner; tie/cancel/payout settings; group permission",
+    "permission": "Dev/platform admin or authorized group owner/moderator within funded scope",
+    "acceptance": "Published active rules cannot silently change; amendment requires lawful/approved participant treatment and audit",
+    "device": "Desktop rule builder; mobile guided editor with same settings",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S29",
+    "title": "Leagues and leaderboards",
+    "packages": [
+      "P16",
+      "P20",
+      "P21"
+    ],
+    "actions": "Choose live/paper; inspect 24h/7d/30d/all-time; monthly league",
+    "fields": "net cash profit; qualified history; cohort/cutoffs; pending corrections; badge status",
+    "permission": "Public permitted values; private evidence remains private",
+    "acceptance": "11,100-user activation and 100/1000/10000/open scheme preserved; sparse eligible cohorts show vacancies",
+    "device": "Desktop league tables/history; mobile ranked cards and evidence drilldown",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S30",
+    "title": "Event settlement and claims",
+    "packages": [
+      "P20",
+      "P26"
+    ],
+    "actions": "View provisional/final results; appeal; claim prize; inspect correction",
+    "fields": "scoring version; finalization window; payout asset/address; funding balance",
+    "permission": "Participant claim proof; organizer cannot pay twice",
+    "acceptance": "Duplicate payout callback credits once; unresolved material dispute preserves funds; correction never forges historical transfer",
+    "device": "Desktop event ledger; mobile claim receipt and status",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S31",
+    "title": "Creator quick launch",
+    "packages": [
+      "P22"
+    ],
+    "actions": "Choose chain(s), curve/direct, template; enter identity; preview; launch",
+    "fields": "supply; quote asset; fees; creator buy optional; protections; simulation result",
+    "permission": "Creator funding/signature; technical and supplied eligibility blockers",
+    "acceptance": "Risk labels alone do not block technically valid permitted launch; invalid supply/authority/configuration does",
+    "device": "Desktop quick form/preview; mobile short stepper, AI optional",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "S32",
+    "title": "Creator customization",
+    "packages": [
+      "P22"
+    ],
+    "actions": "Design token/project page; select reviewed mechanics; preview",
+    "fields": "original visual assets; template version; optional vesting allocation; audiences",
+    "permission": "Creator; reviewed mechanical options only",
+    "acceptance": "Visual edits cannot change contract economics; unreviewed mechanics cannot enter quick-launch path",
+    "device": "Desktop design/control panels; mobile preview/editor with advanced sheets",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "S33",
+    "title": "Launch funding and deployment",
+    "packages": [
+      "P22"
+    ],
+    "actions": "Fund exact required assets; approve deploy; recover incomplete attempt",
+    "fields": "per-chain intent; config hash; cost ceiling; receipts; residual/refund addresses",
+    "permission": "Explicit deployment and spending authorization per step",
+    "acceptance": "One chain succeeds and another fails: show partial launch, never mint duplicate canonical supply on retry",
+    "device": "Desktop chain matrix; mobile per-chain checklist and persistent global supply indicator",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "S34",
+    "title": "Migration and liquidity dashboard",
+    "packages": [
+      "P22"
+    ],
+    "actions": "Inspect graduation; protected LP; retry/recover migration",
+    "fields": "gross/net tokens/quote; provider deductions; position owner; locks; claims",
+    "permission": "Protected controller actions only; no private withdrawal path",
+    "acceptance": "Timed 11% portion never becomes creator-withdrawable; failed migration preserves conservation and recoverable state",
+    "device": "Desktop pool/authority diagram; mobile timeline and protection details",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "S35",
+    "title": "Creator rewards and boosts",
+    "packages": [
+      "P23",
+      "P24"
+    ],
+    "actions": "Set creator-share destinations; claim; nominate boost; inspect decision",
+    "fields": "own reward share; payable liabilities; charity/holder adapter; uncommitted fund",
+    "permission": "Beneficial owner; separate boost approval and funding",
+    "acceptance": "Protected liquidity, cashback and referral liabilities cannot fund boost; undeliverable rewards remain liabilities",
+    "device": "Desktop allocations/fund ledger; mobile destination editor and claim receipt",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "S36",
+    "title": "Billing, rewards and referral",
+    "packages": [
+      "P24"
+    ],
+    "actions": "Compare free/paid; subscribe; manage renewal; inspect cashback/referral",
+    "fields": "price currency/tax; units; qualifying fee base; period; expiry obligations",
+    "permission": "Account payer; role/reputation independent",
+    "acceptance": "Mobile/web entitlements converge after verified purchase; payment retry never duplicates subscription or reward",
+    "device": "Desktop pricing/usage/ledger; mobile store-aware billing and restore purchases",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S37",
+    "title": "Privacy, notifications and exports",
+    "packages": [
+      "P18",
+      "P25",
+      "P26"
+    ],
+    "actions": "Set audience/action alerts; export; delete; revoke share",
+    "fields": "per-event preferences; follower disclosures; retention schedule; export progress",
+    "permission": "Owner plus recipient consent; notification never grants access",
+    "acceptance": "Trade-broadcast off applies before fan-out; deletion covers derived search/AI/media caches subject to explicit hold category",
+    "device": "Desktop policy matrix; mobile grouped toggles and review",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S38",
+    "title": "Support and incident status",
+    "packages": [
+      "P04",
+      "P29"
+    ],
+    "actions": "Report issue; attach redacted evidence; track escalation; inspect outage",
+    "fields": "case ID; category; response status; independent exit link",
+    "permission": "User own case; staff scoped case access",
+    "acceptance": "AI cannot promise refund, recover private keys or mark a transaction failed from timeout",
+    "device": "Desktop support/status panel; mobile emergency access even when trade services degraded",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S39",
+    "title": "Admin eligibility/configuration",
+    "packages": [
+      "P25",
+      "P29"
+    ],
+    "actions": "Publish versioned capability policy; propose settings; emergency pause",
+    "fields": "approvals; diff; effective time; rights affected; region policy evidence",
+    "permission": "Least privilege; dual approval for financial changes; no owner master-funds key",
+    "acceptance": "An admin cannot retroactively weaken signed user protection or mutate settled ledger history",
+    "device": "Desktop full audit console; mobile urgent read/approved emergency controls only",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S40",
+    "title": "Operations and supplier health",
+    "packages": [
+      "P27",
+      "P29"
+    ],
+    "actions": "Inspect queues; isolate route; reconcile; restore; verify coverage",
+    "fields": "provider versions; financial outbox; alert ownership; SLO; budget",
+    "permission": "Named operators with scoped access and independent financial approvals",
+    "acceptance": "Loss of DB quorum fails closed for new signing; existing on-chain state reconciled before restart",
+    "device": "Desktop operational console; mobile paging/ack with no unsafe bulk maintenance",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S41",
+    "title": "Saved layouts and workspace sharing",
+    "packages": [
+      "P02",
+      "P03"
+    ],
+    "actions": "Save/import device layout; group panels; version and revoke link",
+    "fields": "panel types; public entity references; nonsecret settings",
+    "permission": "Owner; import grants no account/mandate access",
+    "acceptance": "Shared layout strips private wallet/list/position IDs; concurrent edit offers conflict instead of silent overwrite",
+    "device": "Desktop flexible grid; mobile independent tab/sheet arrangement",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "S42",
+    "title": "Verification and account lifecycle",
+    "packages": [
+      "P05",
+      "P25"
+    ],
+    "actions": "Prove identity/creator affiliation; appeal; change residence; close account",
+    "fields": "claim kind; evidence expiry; service eligibility; exit obligations",
+    "permission": "Scoped verification provider and reviewers; label meanings distinct",
+    "acceptance": "Identity verification is not performance endorsement; eligibility change cannot liquidate without authority",
+    "device": "Desktop claim dashboard; mobile guided verification with minimal data",
+    "states": [
+      "initial",
+      "empty",
+      "loading",
+      "ready",
+      "stale",
+      "conflict",
+      "offline",
+      "denied",
+      "pending",
+      "partial",
+      "success",
+      "recovery"
+    ],
+    "test_status": "not_run",
+    "phase_override": null
+  }
+]

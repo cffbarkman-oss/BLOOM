@@ -1,0 +1,17 @@
+# N25 independent review
+
+Accepted only as a read-only declared-register consistency checker at `47e98b617f854461c0138bd1143a93ef5fe991d2`, correcting original `4864eacec85333c9a142a9aa323013412e761ed1`. P2 supplied source-binding gap closed. No remaining material findings. Exact disposable copy used; root/actor worktrees untouched. Configuration unchanged; effective settings unobservable.
+
+Read full checker/tests/report/register and correction receipt. Original checks skipped falsey `review.candidate` and ignored actual N05 `source_candidate` alias. Real-register copies with null/empty/false/zero/list candidate or unknown mismatched alias incorrectly passed, using actual Git-object checks. The byte-unchanged independent repro (`9b0ee2f7277f931739af2d207471a36f60533ededc3f245a7aca185431feb5b5`) now exits0, rejecting all six exact corruptions; original exits1. Every present candidate/source_candidate must be a valid nonempty ref matching the task candidate. Assembly remains intentionally separate. Older receipts with neither field remain an explicit compatibility limitation, not authenticated source binding.
+
+Actual verification:
+
+- Original8 unit groups/current frozen register pass. Final supplied10 groups pass and final exact frozen register reports PASS for30 tasks/20 accepted. These counts and registered owners describe that snapshot, not actual live agents or later root state.
+- `python3 docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n25-independent.py /tmp/bark-n25-final`: four independent groups pass with43 negative cases, including unknown/malformed refs/dependencies, integration cycles, normalized nested lease overlap, duplicate owners,2-implementer/4-context limits, clean review markers, actual absent Git objects, moving/shell-shaped refs, exact zero-spend/stage/schema/deadline flags and incomplete active/accepted prerequisites.
+- Exact start/deadline microseconds and naive-time refusal tested. Closed windows return no dependency-ready candidates and preserve history. Real CLI malformed-binding input exits1 with JSON FAIL/no_action_taken. Register and all input copies remain byte-identical. No shell-shaped ref executes. Actual commit probes use argument-array `git cat-file`, never provider/network.
+
+The code writes no register, does not admit/schedule/dispatch/cancel, change owner/model/capacity/clock, inspect protected code, or launch financial work. No original Phase-A checker/register or component source is changed. New source/test hashes match the correction receipt; disposable checkout clean.
+
+Limits are substantive: it verifies declared structure/markers and retained task/review Git objects, not review content/quality, actual leases/file access, real agent count, source equivalence or authorization. Missing legacy source bindings remain unverified; assembly is not a source-candidate equality field. Dependency-ready output is a build-dependency signal requiring separate manual admission, not a promise of capacity or integration/public readiness. No semantic/security/production acceptance or new stage follows. No install/provider/external network/inference/settings/spend.
+
+Independent script `2295277f3ea62ee4c8c3c18bd7977eab7d087b851d6349df28acb2584ab2f1ea`; result `f9b2d038f4433440c86ac7604a2822361a886106b468b12ac1d00621ccda0820`. Original/final exact corruptions, real snapshots and actual runner outputs preserved. Observed elapsed times are not performance awards.

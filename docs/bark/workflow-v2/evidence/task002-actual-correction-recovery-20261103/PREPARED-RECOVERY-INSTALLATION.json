@@ -1,0 +1,14 @@
+{
+  "utc": "2026-11-03T15:44:18.453044+00:00",
+  "status": "PREPARED_NOT_QUALIFIED_NO_OWNER_DISPATCH",
+  "source_sha256": "2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084",
+  "binding_sha256": "37619826e83dc491d98d13f653939185b555a49aba36fc58cdbffc7d1ecb1605",
+  "frozen_recovery_sha256": "0a4142b92a52cda3e51a1589886ea825899e7a4189aa976546a06bf0a339a591",
+  "admission_valid_until": "2026-11-03T21:44:18.270179+00:00",
+  "source_and_dependencies_unchanged": true,
+  "task_scope_base_owner_unchanged": true,
+  "recovery_q_absent": true,
+  "recovery_folder_empty": true,
+  "recovery_stage_absent": true,
+  "V2_active": false
+}

@@ -1,0 +1,30 @@
+# Corrected pilot candidate — real model task blocked by host transport
+
+The first actual native attempt persisted session `01a17975-04f8-7da0-a885-797fd44c57cc` and turn `01a17975-114f-7072-99da-623de339c943`, configured as the same approved `gpt-6.1-sol`/`xhigh`. It failed before any task/tool output: the proxy rejected CONNECT to **chatgpt.com:443 with HTTP403**. Its observed1751.689 seconds and35 stream errors are failure/overhead evidence. Actual model tokens, effective speed and cost remain unknown; no zero-cost claim or successful model-execution/recovery claim follows.
+
+Root committed canonical cancel intent `df7d500f819815e52ac8a8188c42a177c15e370c` before one verified-PID SIGINT. Both known processes are gone and the own native turn records `turn_aborted`. No checkpoint or task edit was produced. The original loaded controller, initial SQL snapshot and actual failed evidence remain. Root intent is not relabelled a passed SQL-cancel test. After positive process/turn reconciliation, the journal acquired fence2 and retained the same session in `reconciling`; no new SDK request occurred.
+
+The current native runner is **preparation-only**. Start/resume hard-fail while host permission is pending. PROMPTS already asked the owner about the narrow permission; this report creates no duplicate question, host-policy edit, endpoint/account/key fallback or network bypass. Root owns the host proposal and rollback. Model-generated tool network remains disabled independently of trusted CLI transport.
+
+## Corrected offline increment
+
+- Safe event types/IDs, timestamps, usage fields and error category/status/host/port are fsynced as events arrive. No reasoning, prompt, command payload, URL path, env/header value or credential is logged by the corrected projection.
+- CONNECT403/access denial stops immediately; two equivalent stream failures stop the failing scope. Cancellation state and outbox commit before AbortSignal. Duplicate pending cancellation after controller restart requires reconciliation rather than another signal.
+- `turn.failed` persists failure with nonzero outcome. Missing or conflicting terminal events leave reconciliation instead of claiming completion. Exact duplicate completion is inert.
+- Diagnostic windows are15 seconds after an observed connection failure and5 minutes of unobserved stream idle, using installed provider timeout magnitudes. Observable healthy work resets idle; total engineering/task work duration is unlimited. These are local adapter diagnostics, not a production SLA or proof that a quiet model failed. No provider/model configuration was changed to implement them.
+- PID/start-time identity verifies process termination; mutable process names cannot falsely mark a live process terminal. The initial local test exposed that issue, and its failure plus a deliberate rename regression are retained.
+- Existing nonsecret runtime ID selectors are restored by reference in preparation only; shell tool environment still inherits none. This is context preservation, **not** evidence that it fixes the denied host. No alternate endpoint, account, model, tier or API key was introduced.
+
+The native transport branch that ran the first attempt is archived verbatim under `initial-actual-controller/`. The corrected event/cancel/terminal primitives are offline-tested in `model-control.mjs`; the current executable native runner cannot issue a second request. Actual wiring/changed-boundary model qualification remains blocked until host capability and root admission, not silently enabled by a successful unit test.
+
+## Checks and evidence
+
+Final local commands are recorded in `VERIFICATION-COMMANDS.json`:19 SQLite groups,18 Node groups (12 focused controls plus6 official-SDK synthetic transport fixtures), and4 parse-only route-closure negative/control groups. The route task's original manual result covers18 creator/8 order fixed browser modules without evaluation or API actions. These tests are useful candidate evidence, not independent review, actual model task success, operating availability or financial qualification.
+
+`CASE-MATRIX.json` labels PASS_LOCAL, failed original ordering, blocked/not-run model milestones and pending independent acceptance separately. In particular, actual model recovery, real automatic successor progression and live-worker storage-failure recovery are not qualified. AE-T02's accepted/integrated P04/I02 pins are now recorded, but it was not dispatched. The canonical queue remains with root; these are reference capsules/attempt state, not a second scheduler.
+
+The official project-local SDK0.159.2 matches existing CLI0.159.2; registry SHA512 pins, exact lock, Apache-2.0 license and installed module hashes are retained. Optional platform binaries/install scripts were disabled. Existing Node/Python sqlite3/bwrap are reused; no global/root dependency edits or new service exist. Official matching-source snapshots are configuration evidence, not copied application implementation or a security verdict.
+
+`REPORT.md`/commit93439b8 preserve the earlier zero-model-call preflight state. `ACTUAL-START-RESULT.json`, sanitized host/status receipt, own-session structural metadata and before/after journal checkpoints provide the later actual-attempt result. Only the known own-session structural metadata was projected; no raw rollout was copied. The author and metadata helpers did not read auth files; the trusted CLI used its existing host-managed authentication by reference. Known system/user config projections emitted approved structural names/booleans only, never raw values or URL configuration.
+
+Rollback: leave admissions stopped, retain the blocked attempt/session/source/dirty artifacts and journal, close known writers, keep existing WORKING/manual product ownership. Do not reset/delete worktrees or replay uncertain effects. No active model worker remains. Project-local dependencies may remain inert. Permanent adoption is not recommended from this partial candidate; root's exact independent review and later real model task/recovery/progression remain required.

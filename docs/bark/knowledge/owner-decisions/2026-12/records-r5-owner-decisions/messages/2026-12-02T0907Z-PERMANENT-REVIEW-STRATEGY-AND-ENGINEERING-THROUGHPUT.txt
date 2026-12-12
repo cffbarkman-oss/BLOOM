@@ -1,0 +1,50 @@
+BARK — PERMANENT REVIEW STRATEGY AND ENGINEERING THROUGHPUT
+
+I want Bark to use a risk-based, cross-model independent review system rather than automatically requiring both reviewers for every implementation.
+
+Default routing
+
+* Claude Sonnet or Opus implementations: independent SOL/Astra REVIEW.
+* GPT Sol or Astra implementations: independent OPUS REVIEW.
+* Other model families: select the most appropriate independent reviewer.
+
+Review levels
+
+ROUTINE:
+Low-risk styling, documentation, copy and minor corrections. Worker self-review, relevant automated checks and CONTROL acceptance, where existing requirements permit.
+
+STANDARD:
+Ordinary product features, components, APIs, application logic and bug fixes. One independent cross-model reviewer, relevant automated tests and CONTROL acceptance.
+
+CRITICAL:
+Financial execution, smart contracts, custody, transaction signing, authentication, security boundaries, privileged publishing, allocator exclusivity and other high-impact changes. Both independent reviewers and CONTROL acceptance.
+
+Classify tasks according to actual risk and potential consequences, not file count.
+
+Correction policy
+
+Workers should implement, test, debug, refactor where justified and self-review before submitting coherent completed implementations.
+
+Do not independently review every intermediate edit.
+
+The original reviewer normally verifies corrections and affected behavior. Preserve accepted findings and evidence.
+
+Escalate to a second reviewer when justified by risk, material changes, unresolved disagreement or explicit requirements.
+
+Throughput
+
+Assign reviews across both reviewers in parallel. Avoid creating a review bottleneck as HP and netcup implementation capacity expands.
+
+Maintain comprehensive tests, independent verification, exact-artifact acceptance and high engineering quality.
+
+Authority
+
+Inspect the existing approved workflow and review requirements.
+
+Coordinate with CONTROL to identify any necessary policy changes. Do not silently override existing mandatory gates or weaken protected requirements.
+
+Record this as the intended permanent operating strategy.
+
+Do not make adoption of this strategy a new prerequisite for the first two qualified implementations. Do not initiate another comprehensive workflow redesign.
+
+Prioritize actual Bark product development.

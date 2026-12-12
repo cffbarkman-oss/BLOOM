@@ -1,0 +1,69 @@
+{
+  "admission_expires": "2026-11-08T01:58:50.577294+00:00",
+  "base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "branch": "workstreams/ps04-integration-2026-10-26",
+  "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+  "known_writer_routes": [
+    {
+      "evidence": "Existing exact owner gate MERGE PR24 and root current operation hold; freshPR/ref/rules reads in FACTUAL-OBSERVATIONS.json",
+      "held": true,
+      "qualification": "PENDING OWNER ENTRY: owner will make no concurrent Bark branch writes, merges, PR-base edits, protection/admin or credential-route changes until explicit operator release. Legitimate administration paths are not globally revoked. held is a prospective source-integration exclusion under the exact MERGE PR24 owner phrase, not evidence that an unavailable host or process is stopped. It must not be consumed before that owner entry.",
+      "route": "owner_manual_and_browser"
+    },
+    {
+      "evidence": "Fresh sole App5541072 branch bypass; exact immutable PR24 source; root-controlled typed App interface",
+      "held": true,
+      "qualification": "Root holds all new Bark worker dispatch and integration/publication mutations except this one reviewed App merge. Owner phrase admits only exacthead/base/tree and retains hold after any uncertain result. held is a prospective source-integration exclusion under the exact MERGE PR24 owner phrase, not evidence that an unavailable host or process is stopped. It must not be consumed before that owner entry.",
+      "route": "control_operator_and_app"
+    },
+    {
+      "evidence": "Owner freeze e6aa8577 original receipt; verified671803 export; freshglobal source rule26770475 and nonintegration freeze26780130",
+      "held": true,
+      "qualification": "OldWORKING sourceGitHub routes have no branch-rule bypass; all other branch targets are immutable. Preserved leases/results are not replayed. Cloudhost execution remains UNKNOWN and no chat recovery/contact is assumed. held is a prospective source-integration exclusion under the exact MERGE PR24 owner phrase, not evidence that an unavailable host or process is stopped. It must not be consumed before that owner entry.",
+      "route": "old_working_coordinator"
+    },
+    {
+      "evidence": "Verified destination generation4 backup629959 and preserved terminal attempts/acknowledgements; freshsource ref rules",
+      "held": true,
+      "qualification": "Oldsource remains relinquished; destination terminal attempts and ACKs retained, not restarted. No SDK Store is opened. Known nonCONTROL source route is fenced; unknown remote CPU state is not asserted. held is a prospective source-integration exclusion under the exact MERGE PR24 owner phrase, not evidence that an unavailable host or process is stopped. It must not be consumed before that owner entry.",
+      "route": "sdk_destination"
+    },
+    {
+      "evidence": "TASK-INDEX-OBSERVATION.json:only001/002,no003; PROCESS-METADATA-OBSERVATION.json:a07142ccc9d277e8f0e46bdc4ef07f5ce88cd72ebb7045312c5d7a127b223b2f at2026-11-08T01:28:30.898014+00:00; preserved legacyClaude retirement and currentsource-rule denial.",
+      "held": true,
+      "qualification": "33selectedruntimePIDs had readableCWD;10Barkmatches allcurrentrootoperator/reviewcontexts by rootclassification, noneunderworkerworktrees. This is boundedmetadata, notidleness proof. Root willhold all newBarkdispatch/integrationwrites during the oneowner merge; publishedPRhead is immutable and ordinaryGitHubsource routes are fenced. PENDING owner/manual exclusion becomes effective only on MERGE PR24; never imply globalprocess shutdown.",
+      "route": "native_and_local_workers"
+    },
+    {
+      "evidence": "ScopedGrok Core-read/Research-write history and originalconnection removal; currentBLOOM branch/tag/other-ref rules",
+      "held": true,
+      "qualification": "Known Grok/oldsharedconnector source credentials are outside soleCONTROLApp bypass. Research activity cannot mutateBLOOM source. Potential PRmetadata edits cannot redirect a successful merge into frozen other refs; no claim currentGrok host is shut down. held is a prospective source-integration exclusion under the exact MERGE PR24 owner phrase, not evidence that an unavailable host or process is stopped. It must not be consumed before that owner entry.",
+      "route": "grok_cursor_cloud_routes"
+    },
+    {
+      "evidence": "Fresh5open integrationPRs allauto_merge null;6checks complete; preservedworkflow contents:read/persistcredentials:false/noCONTROLsecret observations",
+      "held": true,
+      "qualification": "No currentauto-merge route observed. Workflow tokens have no currentbranch bypass; all nonintegration refs are immutable. New checkstate/rule/PRchanges must fail preflight or trigger reconciliation. No globalActions shutdown claim. held is a prospective source-integration exclusion under the exact MERGE PR24 owner phrase, not evidence that an unavailable host or process is stopped. It must not be consumed before that owner entry.",
+      "route": "github_auto_merge_and_workflows"
+    }
+  ],
+  "operation_id": "pr24-reviewed-source-merge-20261108",
+  "owner_gate": "EXPLICIT_FINAL_TTY_PHRASE_ALSO_CONFIRMS_PROSPECTIVE_HOLD",
+  "owner_phrase": "MERGE PR24",
+  "owner_phrase_entered": false,
+  "preparation_status": "CANDIDATE_ONLY_NOT_EFFECTIVE_BEFORE_OWNER_ENTRY",
+  "process_metadata_sha256": "a07142ccc9d277e8f0e46bdc4ef07f5ce88cd72ebb7045312c5d7a127b223b2f",
+  "qualification_scope": "Known GitHub source integration paths under observedrules and pendingprospectiveownerhold; not everyCPUprocess, allmetadatawritepath or administrator capability.",
+  "release_rule": "EXPLICIT_OPERATOR_RELEASE_AFTER_POSTMERGE_OR_RECONCILIATION",
+  "repository": "cffbarkman-oss/BLOOM",
+  "revision": "R2_PROCESS_METADATA_REFRESH",
+  "trust_model": "TRUSTED_OWNER_WRITER_EXCLUSION_NOT_SERVER_ATOMICITY",
+  "unresolved_observations": [
+    "OldWORKING and SDK host runtime unknown",
+    "Legitimate admins can alterrules; prospective ownerhold excludes changes, exactpolicy is reread insideAppentry",
+    "No server atomicbaseCAS; nonintegration freeze plus exactpostmergeproof limitsPRretargetrisk",
+    "Bounded localprocess observation cannot exclude custom executables, elsewhere-CWD writers or remotehosts; no universalquiescence claim."
+  ],
+  "unresolved_routes": [],
+  "valid_from": "2026-11-08T01:28:50.577294+00:00"
+}

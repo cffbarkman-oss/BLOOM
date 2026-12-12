@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "scope": "PS04_EXISTING_STUDIES_CURRENT_V4_COMPATIBILITY",
+  "checks": [
+    {
+      "name": "v1-real-browser-compatible-restore",
+      "status": "PASS",
+      "detail": "Actual old v1 save restores controls/drawings with optional studies off; stored v1 bytes unchanged"
+    },
+    {
+      "name": "data-and-warmup-values",
+      "status": "PASS",
+      "detail": "Fixture first EMA seed 0.11975 and RSI gain 73/loss 37 =>66.36 match accessible table; warm-up stays unavailable"
+    },
+    {
+      "name": "keyboard-and-optional-renderer-lines",
+      "status": "PASS",
+      "detail": "Native Space enables optional EMA; RSI has named region, correct span lengths and unchanged candles"
+    },
+    {
+      "name": "insufficient-bars-visible-unknown",
+      "status": "PASS",
+      "detail": "15-minute 8-bar view cannot seed EMA10/RSI14; visible status/table stay unavailable, no zero line"
+    },
+    {
+      "name": "browser-module-gap-contract",
+      "status": "PASS",
+      "detail": "Browser module returns separate valid spans around missing source time; no synthesized zero bar or bridge"
+    },
+    {
+      "name": "responsive-values-and-disclosure",
+      "status": "PASS",
+      "detail": "Desktop/narrow resize preserves calculation data; visible formula/warm-up and optional focused RSI retained"
+    },
+    {
+      "name": "v2-save-real-reload",
+      "status": "PASS",
+      "detail": "New v2 save retains new toggles and prior annotations across actual reload"
+    },
+    {
+      "name": "bad-new-control-preserves-view",
+      "status": "PASS",
+      "detail": "Unsupported v2 study flag rejects without replacing current presentation or stored bytes"
+    },
+    {
+      "name": "portable-v2-explicit-restart",
+      "status": "PASS",
+      "detail": "Actual v2 export/import restores optional controls and old drawings across a new server/browser origin"
+    }
+  ],
+  "shots": [],
+  "externalTransport": 0,
+  "vendorChanged": false,
+  "financialOrOrderEffect": false
+}

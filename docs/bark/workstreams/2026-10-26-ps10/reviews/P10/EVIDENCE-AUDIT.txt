@@ -1,0 +1,38 @@
+{
+  "status": "PASS_SOURCE_AND_EVIDENCE_NOT_CANDIDATE_ACCEPTANCE",
+  "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+  "currentRuntime": 11,
+  "checks": 5,
+  "unchangedReuse": 16,
+  "historicalReceipts": 2,
+  "evidenceArtifacts": 14,
+  "originalProofEvidenceUnchanged": true,
+  "actualSourceCorruptionsRejected": [
+    "phase-a/launchpad/overnight/chart-study/current-view.mjs",
+    "phase-a/launchpad/overnight/chart-study/workspace-v2.js"
+  ],
+  "resourceSamplesNotRerun": 12,
+  "recomputedDescriptiveMedians": {
+    "explicit-current-window-load": {
+      "synchronousMs": 30,
+      "settledMs": 92.79999999701977,
+      "lastObservedHeap": 5636356
+    },
+    "legacy-controls-drawings-load": {
+      "synchronousMs": 29.599999994039536,
+      "settledMs": 93.20000000298023,
+      "lastObservedHeap": 5750504
+    },
+    "workspace-current-window-load:2": {
+      "synchronousMs": 3.7000000029802322,
+      "settledMs": 160.70000000298023,
+      "lastObservedHeap": 10303016
+    },
+    "workspace-current-window-load:8": {
+      "synchronousMs": 9.600000008940697,
+      "settledMs": 393.1000000089407,
+      "lastObservedHeap": 35668284
+    }
+  },
+  "productionPerformanceQualification": false
+}

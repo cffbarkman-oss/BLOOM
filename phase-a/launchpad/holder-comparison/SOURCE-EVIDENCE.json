@@ -1,0 +1,441 @@
+{
+  "schema": 1,
+  "meaning": "Public source text observations only. Portable hashes check delivered excerpts; --cache-root additionally checks exact full Git objects. No vendor code, SDK or protocol executed; no deployment/version/license clearance inferred.",
+  "repositories": [
+    {
+      "name": "damm-v2",
+      "repository": "MeteoraAg/damm-v2",
+      "commit": "5398b5c7c534de014091132da37c6478cce671a8",
+      "git_commit_verified": true,
+      "tree": "e327c2f597a6152a82f7afae2a0df0fa14ad8bdd"
+    },
+    {
+      "name": "cp-amm-sdk",
+      "repository": "MeteoraAg/cp-amm-sdk",
+      "commit": "7ba4162ed925c609b6737010ecd73835edf7b2cd",
+      "git_commit_verified": true,
+      "tree": "fb046e2ee59cfd82751ec4de2afe2775ea4f12c4"
+    },
+    {
+      "name": "squads",
+      "repository": "Squads-Protocol/v4",
+      "commit": "af94153ff77a28b6effe46b9c94baaa93742b48c",
+      "git_commit_verified": true,
+      "tree": "50334773766abb7e83fea60dab887bb0a07b503e"
+    }
+  ],
+  "sources": [
+    {
+      "repository": "damm-v2",
+      "source": "license.md",
+      "git_blob_sha1": "46610fa32e1ebfc60e61f8cd713019c35365b1b6",
+      "source_sha256": "f5fd01dfb4f78c449fbec7d1fccb3c428a05254c1799287735fba643147ea015",
+      "source_bytes": 4673,
+      "url": "https://github.com/MeteoraAg/damm-v2/blob/5398b5c7c534de014091132da37c6478cce671a8/license.md",
+      "excerpts": [
+        {
+          "lines": [
+            1,
+            54
+          ],
+          "local": "source-excerpts/damm-v2/license.md/1-54.txt",
+          "bytes": 4673,
+          "sha256": "f5fd01dfb4f78c449fbec7d1fccb3c428a05254c1799287735fba643147ea015"
+        }
+      ]
+    },
+    {
+      "repository": "damm-v2",
+      "source": "CHANGELOG.md",
+      "git_blob_sha1": "aea3f822e43f6e9fef462f629273482dbee21acb",
+      "source_sha256": "1b233a3d11ba4654553f2edb3c2661f13c4cec58bf3926416bbc09205f77413c",
+      "source_bytes": 14076,
+      "url": "https://github.com/MeteoraAg/damm-v2/blob/5398b5c7c534de014091132da37c6478cce671a8/CHANGELOG.md",
+      "excerpts": [
+        {
+          "lines": [
+            64,
+            78
+          ],
+          "local": "source-excerpts/damm-v2/CHANGELOG.md/64-78.txt",
+          "bytes": 2053,
+          "sha256": "ecc41d8045df8319fa739d49a75443f84a8451e364c17ca75065f5d2199125db"
+        }
+      ]
+    },
+    {
+      "repository": "damm-v2",
+      "source": "programs/cp-amm/src/state/position.rs",
+      "git_blob_sha1": "f12c0605beefcb26ef7bb154d03c6584cab81aa2",
+      "source_sha256": "a911d15cc949331c46a5b258bf626ddfce11badcfe83033c03c044238485fe41",
+      "source_bytes": 21319,
+      "url": "https://github.com/MeteoraAg/damm-v2/blob/5398b5c7c534de014091132da37c6478cce671a8/programs/cp-amm/src/state/position.rs",
+      "excerpts": [
+        {
+          "lines": [
+            22,
+            47
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/state/position.rs/22-47.txt",
+          "bytes": 775,
+          "sha256": "b174e15e15de8a527ac9e5afa6bf447af34ca260eb55a7cf64081e80a557e1e5"
+        },
+        {
+          "lines": [
+            164,
+            187
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/state/position.rs/164-187.txt",
+          "bytes": 843,
+          "sha256": "789e9309b5da054b00c7a49d680af7122054dd9622131b2920396c2eded7782c"
+        },
+        {
+          "lines": [
+            354,
+            362
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/state/position.rs/354-362.txt",
+          "bytes": 343,
+          "sha256": "c0405dc41548594875d6830cf5b542a9b652619f200e16e9ae7fdfae8de53eb3"
+        },
+        {
+          "lines": [
+            427,
+            446
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/state/position.rs/427-446.txt",
+          "bytes": 618,
+          "sha256": "3dbbb58b9aba545df78bbcadc491458fb5401a8ec4679cb731dd3299ec7b3a32"
+        },
+        {
+          "lines": [
+            535,
+            611
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/state/position.rs/535-611.txt",
+          "bytes": 2451,
+          "sha256": "30b45c81a4356bee1195136935e7a1a211dbd12f3ebd67c2398021b5b4249f74"
+        }
+      ]
+    },
+    {
+      "repository": "damm-v2",
+      "source": "programs/cp-amm/src/instructions/ix_claim_position_fee.rs",
+      "git_blob_sha1": "226f10817d1f40a6924cee2653e24cb3da0e15ae",
+      "source_sha256": "51cbb17b5f250c354b8fffe8a3f5333621fc37091fac413bb9a1b2fbefdc2510",
+      "source_bytes": 4258,
+      "url": "https://github.com/MeteoraAg/damm-v2/blob/5398b5c7c534de014091132da37c6478cce671a8/programs/cp-amm/src/instructions/ix_claim_position_fee.rs",
+      "excerpts": [
+        {
+          "lines": [
+            55,
+            63
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/instructions/ix_claim_position_fee.rs/55-63.txt",
+          "bytes": 317,
+          "sha256": "6da20f89ea3b00e8b6c87438d08f5dfe34062b6779edd56c38d771ea63126be0"
+        },
+        {
+          "lines": [
+            72,
+            102
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/instructions/ix_claim_position_fee.rs/72-102.txt",
+          "bytes": 1150,
+          "sha256": "8febdee9722c46990d4a137d772a6932321d8cd5cec75b8339b958da353172a2"
+        }
+      ]
+    },
+    {
+      "repository": "damm-v2",
+      "source": "programs/cp-amm/src/instructions/ix_remove_liquidity.rs",
+      "git_blob_sha1": "6fa259c97b961cfea791de11f6580c00a4c3ed16",
+      "source_sha256": "9046051b6f7a6ebd7421d27849c8a21ff954e86bcc4cba0fa34bb7d5abb62419",
+      "source_bytes": 6721,
+      "url": "https://github.com/MeteoraAg/damm-v2/blob/5398b5c7c534de014091132da37c6478cce671a8/programs/cp-amm/src/instructions/ix_remove_liquidity.rs",
+      "excerpts": [
+        {
+          "lines": [
+            98,
+            126
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/instructions/ix_remove_liquidity.rs/98-126.txt",
+          "bytes": 1076,
+          "sha256": "f6eea51ae4988df7eef1a63c398d3596be60db4ab5f07d2b283252b9298d2ea2"
+        },
+        {
+          "lines": [
+            158,
+            166
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/instructions/ix_remove_liquidity.rs/158-166.txt",
+          "bytes": 272,
+          "sha256": "a4c28482000dbb7507e08a43af1fc04233e12a05a5ed09b540997b5b9ecb9294"
+        }
+      ]
+    },
+    {
+      "repository": "damm-v2",
+      "source": "programs/cp-amm/src/instructions/ix_update_delegate_permission.rs",
+      "git_blob_sha1": "ac0130b65b0a920a424f673edcb7e7466dab1f24",
+      "source_sha256": "92598534e511615dacea5f3512691496d9cc83c88aaeb8b4c30dfe6865e6d0b4",
+      "source_bytes": 1830,
+      "url": "https://github.com/MeteoraAg/damm-v2/blob/5398b5c7c534de014091132da37c6478cce671a8/programs/cp-amm/src/instructions/ix_update_delegate_permission.rs",
+      "excerpts": [
+        {
+          "lines": [
+            10,
+            16
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/instructions/ix_update_delegate_permission.rs/10-16.txt",
+          "bytes": 500,
+          "sha256": "493c5749a6c0a496ac8996450430829061a18f50646a57b2de8feca1b8904061"
+        },
+        {
+          "lines": [
+            23,
+            44
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/instructions/ix_update_delegate_permission.rs/23-44.txt",
+          "bytes": 715,
+          "sha256": "4b4419eddd9e260aff9c6b68bcd4237bb0531409923c23c490a90b5b6def9bd1"
+        }
+      ]
+    },
+    {
+      "repository": "damm-v2",
+      "source": "programs/cp-amm/src/instructions/ix_permanent_lock_position.rs",
+      "git_blob_sha1": "2a9e4be35771df0dc46b1490d397939f875eae49",
+      "source_sha256": "85e0d5aec1dd4c41e80fbde5a65a2d79433fd2952c8b30bac1cf5aa4a0209976",
+      "source_bytes": 2148,
+      "url": "https://github.com/MeteoraAg/damm-v2/blob/5398b5c7c534de014091132da37c6478cce671a8/programs/cp-amm/src/instructions/ix_permanent_lock_position.rs",
+      "excerpts": [
+        {
+          "lines": [
+            44,
+            59
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/instructions/ix_permanent_lock_position.rs/44-59.txt",
+          "bytes": 678,
+          "sha256": "6acdf82ddb5bb2927b70dd826a6ed0ae481989ed0809361f2b69b77100d4a912"
+        }
+      ]
+    },
+    {
+      "repository": "damm-v2",
+      "source": "programs/cp-amm/src/instructions/ix_split_position.rs",
+      "git_blob_sha1": "13a76d25ea05aedba9dd825e5a25df7b28a5a735",
+      "source_sha256": "a2536e2ac44d50871e0d9b69090c6d2232ef386d9a86d62139a7d7f88c6d5c53",
+      "source_bytes": 4985,
+      "url": "https://github.com/MeteoraAg/damm-v2/blob/5398b5c7c534de014091132da37c6478cce671a8/programs/cp-amm/src/instructions/ix_split_position.rs",
+      "excerpts": [
+        {
+          "lines": [
+            103,
+            138
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/instructions/ix_split_position.rs/103-138.txt",
+          "bytes": 1196,
+          "sha256": "0d84fe3142021d58c538bf039b9a2a60e4859a30898db19fc4ec4bc94492fb64"
+        }
+      ]
+    },
+    {
+      "repository": "damm-v2",
+      "source": "programs/cp-amm/src/instructions/ix_close_position.rs",
+      "git_blob_sha1": "48845ab07b2e65022d996f1f6c45a59bf75c6eca",
+      "source_sha256": "6de0f5b353d2e7dbe0f719eec6fe3fcb7352b59980a9894bb7fc13759dbfe38f",
+      "source_bytes": 3165,
+      "url": "https://github.com/MeteoraAg/damm-v2/blob/5398b5c7c534de014091132da37c6478cce671a8/programs/cp-amm/src/instructions/ix_close_position.rs",
+      "excerpts": [
+        {
+          "lines": [
+            20,
+            27
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/instructions/ix_close_position.rs/20-27.txt",
+          "bytes": 308,
+          "sha256": "c5cc6b22bc9193005ba1a7c1bdc2a681f7258476b2d56836bdf7c726c898362d"
+        },
+        {
+          "lines": [
+            43,
+            56
+          ],
+          "local": "source-excerpts/damm-v2/programs/cp-amm/src/instructions/ix_close_position.rs/43-56.txt",
+          "bytes": 484,
+          "sha256": "28845b21973f21cce66cb20a795d5da21a216f41b7fabf0c2d2f368a2c54c5b9"
+        }
+      ]
+    },
+    {
+      "repository": "cp-amm-sdk",
+      "source": "LICENSE",
+      "git_blob_sha1": "f3d292ff19c0b215e4871c1cec0d2ff70242687d",
+      "source_sha256": "c74e2ec3078823228742dba9f9e9b79ec0fffdb4bcdd79295130cf42b4ed1020",
+      "source_bytes": 1064,
+      "url": "https://github.com/MeteoraAg/cp-amm-sdk/blob/7ba4162ed925c609b6737010ecd73835edf7b2cd/LICENSE",
+      "excerpts": [
+        {
+          "lines": [
+            1,
+            21
+          ],
+          "local": "source-excerpts/cp-amm-sdk/LICENSE/1-21.txt",
+          "bytes": 1064,
+          "sha256": "c74e2ec3078823228742dba9f9e9b79ec0fffdb4bcdd79295130cf42b4ed1020"
+        }
+      ]
+    },
+    {
+      "repository": "cp-amm-sdk",
+      "source": "src/CpAmm.ts",
+      "git_blob_sha1": "f11aad859e630c87e66e1db87bdf8d2e86940373",
+      "source_sha256": "9a8e307fa84e75910864fda9bb36843cb9d31ffc2900b01810e9dfeebe2fb4d4",
+      "source_bytes": 111034,
+      "url": "https://github.com/MeteoraAg/cp-amm-sdk/blob/7ba4162ed925c609b6737010ecd73835edf7b2cd/src/CpAmm.ts",
+      "excerpts": [
+        {
+          "lines": [
+            292,
+            329
+          ],
+          "local": "source-excerpts/cp-amm-sdk/src/CpAmm.ts/292-329.txt",
+          "bytes": 924,
+          "sha256": "0ccc902c1cd50cb9224e45103439f221a213559cd177c9456e9dc28348506921"
+        },
+        {
+          "lines": [
+            332,
+            376
+          ],
+          "local": "source-excerpts/cp-amm-sdk/src/CpAmm.ts/332-376.txt",
+          "bytes": 1094,
+          "sha256": "60355f3139f7353a920dd521fe4477eff12fe91a6c9104ae3d46359a7be6bed5"
+        },
+        {
+          "lines": [
+            3062,
+            3086
+          ],
+          "local": "source-excerpts/cp-amm-sdk/src/CpAmm.ts/3062-3086.txt",
+          "bytes": 705,
+          "sha256": "cf3c31ca81dc24a312a1685cb0e2e7ce45878c3fb140bec9bb6580845667dc16"
+        }
+      ]
+    },
+    {
+      "repository": "squads",
+      "source": "LICENSE",
+      "git_blob_sha1": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+      "source_sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+      "source_bytes": 34523,
+      "url": "https://github.com/Squads-Protocol/v4/blob/af94153ff77a28b6effe46b9c94baaa93742b48c/LICENSE",
+      "excerpts": [
+        {
+          "lines": [
+            1,
+            661
+          ],
+          "local": "source-excerpts/squads/LICENSE/1-661.txt",
+          "bytes": 34523,
+          "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
+        }
+      ]
+    },
+    {
+      "repository": "squads",
+      "source": "README.md",
+      "git_blob_sha1": "4ce43bd117c7c0b34b0444846801ae7b7595c7e9",
+      "source_sha256": "f33f94b35ac23ad765ee546bfa1794e8ebbeefd9ba458d57c3eca548da79b080",
+      "source_bytes": 9413,
+      "url": "https://github.com/Squads-Protocol/v4/blob/af94153ff77a28b6effe46b9c94baaa93742b48c/README.md",
+      "excerpts": [
+        {
+          "lines": [
+            3,
+            7
+          ],
+          "local": "source-excerpts/squads/README.md/3-7.txt",
+          "bytes": 638,
+          "sha256": "721d7489832a2a381937fa5eab5adccf58fdbdf5378b63a5eca87764156fd79e"
+        },
+        {
+          "lines": [
+            34,
+            38
+          ],
+          "local": "source-excerpts/squads/README.md/34-38.txt",
+          "bytes": 958,
+          "sha256": "6767a2e9f2d7837db0982008b9c5cb273e708c30e3584e4050ec22bb1fd28ab8"
+        }
+      ]
+    },
+    {
+      "repository": "squads",
+      "source": "programs/squads_multisig_program/src/instructions/vault_transaction_execute.rs",
+      "git_blob_sha1": "a5ff077f47e79d6ee2c1b5ff0e41c4534323ca1c",
+      "source_sha256": "ac9161ec101bc96a13e32a329f69734823df478d308718918f4f8608a5376d97",
+      "source_bytes": 5226,
+      "url": "https://github.com/Squads-Protocol/v4/blob/af94153ff77a28b6effe46b9c94baaa93742b48c/programs/squads_multisig_program/src/instructions/vault_transaction_execute.rs",
+      "excerpts": [
+        {
+          "lines": [
+            69,
+            73
+          ],
+          "local": "source-excerpts/squads/programs/squads_multisig_program/src/instructions/vault_transaction_execute.rs/69-73.txt",
+          "bytes": 251,
+          "sha256": "c6fb2023a00e5b259fad590ba6d8cbadbe0cc93c856887607e760c9380a84bc1"
+        },
+        {
+          "lines": [
+            126,
+            146
+          ],
+          "local": "source-excerpts/squads/programs/squads_multisig_program/src/instructions/vault_transaction_execute.rs/126-146.txt",
+          "bytes": 842,
+          "sha256": "1b55337f801be04cebf28101726b162358a091639ba45c95fdd2882b9f82ed7b"
+        }
+      ]
+    },
+    {
+      "repository": "squads",
+      "source": "programs/squads_multisig_program/src/utils/executable_transaction_message.rs",
+      "git_blob_sha1": "aaafea7f205e1f9693eb2924187bc9075929bf9a",
+      "source_sha256": "359d9ffa7a94be46482760eb936359be184b4ebfedbb4733b3933b012298c4a3",
+      "source_bytes": 13649,
+      "url": "https://github.com/Squads-Protocol/v4/blob/af94153ff77a28b6effe46b9c94baaa93742b48c/programs/squads_multisig_program/src/utils/executable_transaction_message.rs",
+      "excerpts": [
+        {
+          "lines": [
+            192,
+            212
+          ],
+          "local": "source-excerpts/squads/programs/squads_multisig_program/src/utils/executable_transaction_message.rs/192-212.txt",
+          "bytes": 971,
+          "sha256": "7e57e181d7636cf0214bace61ff399c9ac0c27350eb3fcea6098bc235bd2569d"
+        }
+      ]
+    },
+    {
+      "repository": "squads",
+      "source": "programs/squads_multisig_program/src/instructions/config_transaction_execute.rs",
+      "git_blob_sha1": "06851e1c5ee72e84d52eccb418c01282d3242f6d",
+      "source_sha256": "cea14a8043960c1d663a5187ed3071e51f06a844e3b030a6b609ec66a565e221",
+      "source_bytes": 10295,
+      "url": "https://github.com/Squads-Protocol/v4/blob/af94153ff77a28b6effe46b9c94baaa93742b48c/programs/squads_multisig_program/src/instructions/config_transaction_execute.rs",
+      "excerpts": [
+        {
+          "lines": [
+            110,
+            134
+          ],
+          "local": "source-excerpts/squads/programs/squads_multisig_program/src/instructions/config_transaction_execute.rs/110-134.txt",
+          "bytes": 933,
+          "sha256": "d9392ffca2374008ad0562ad1943887a412f0d76c8c4d9a06b854a2fe928dadd"
+        }
+      ]
+    }
+  ]
+}

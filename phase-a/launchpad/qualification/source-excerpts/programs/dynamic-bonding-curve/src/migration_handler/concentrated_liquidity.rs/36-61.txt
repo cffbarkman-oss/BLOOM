@@ -1,0 +1,26 @@
+    fn get_migration_protocol_fees(
+        &self,
+        _deposit_base_amount: u64,
+        deposit_quote_amount: u64,
+        migration_fee_bps: u16,
+    ) -> Result<(u64, u64)> {
+        let quote_fee_amount = safe_mul_div_cast_u64(
+            deposit_quote_amount,
+            migration_fee_bps.into(),
+            BASIS_POINT_MAX,
+            Rounding::Down,
+        )?;
+        let fee_liquidity = get_initial_liquidity_from_delta_quote(
+            quote_fee_amount,
+            MIN_SQRT_PRICE,
+            self.migration_sqrt_price,
+        )?;
+
+        let base_fee_amount = get_delta_amount_base_unsigned(
+            self.migration_sqrt_price,
+            MAX_SQRT_PRICE,
+            fee_liquidity,
+            Rounding::Down,
+        )?;
+        Ok((base_fee_amount, quote_fee_amount))
+    }

@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "scope": "PS04_P01_DEVICE_WORKSPACE",
+  "checks": [
+    {
+      "name": "two-desktop-price-plots",
+      "status": "PASS",
+      "detail": "Two actual existing candlestick canvases visible side by side in1440×1100; independent editors, not duplicate headings or study panels."
+    },
+    {
+      "name": "independent-controls",
+      "status": "PASS",
+      "detail": "Intervals, scale and study selections remain independently validated per price pane."
+    },
+    {
+      "name": "independent-drawings",
+      "status": "PASS",
+      "detail": "Actual pane-A drawing form adds a validated drawing only to A."
+    },
+    {
+      "name": "mobile-profile-and-separate-save",
+      "status": "PASS",
+      "detail": "Mobile starts from explicitly independent defaults, focus B is labelled/inert A excluded; explicit new-key save preserves both profiles without any legacy writes."
+    },
+    {
+      "name": "reload-and-resize-roundtrip",
+      "status": "PASS",
+      "detail": "Reload restores separately saved device settings, desktop controls/drawing and active pane survive mobile changes."
+    },
+    {
+      "name": "legacy-write-boundary",
+      "status": "PASS",
+      "detail": "Workspace save and forced embedded legacy-save/restore controls never write original or named-library bytes."
+    },
+    {
+      "name": "quota-preserves-current-and-bytes",
+      "status": "PASS",
+      "detail": "Injected localStorage quota refusal retains current unsaved presentations and previously saved workspace bytes; no success claim."
+    },
+    {
+      "name": "corrupt-conflict-and-stale-load",
+      "status": "PASS",
+      "detail": "Malformed stored data and conflicting save retain bytes/views. Pane edit invalidates reviewed load; explicit fresh valid review/apply restores saved settings."
+    },
+    {
+      "name": "unchanged-legacy-import-per-pane",
+      "status": "PASS",
+      "detail": "Actual existing v1 import upgrades through original parser in A, preserving drawing/default-off studies without touching B or any saved workspace."
+    },
+    {
+      "name": "held-import-and-latest-device",
+      "status": "PASS",
+      "detail": "Held old file read cannot overwrite newer device application. Rapid resize converges to latest desktop profile without losing either device or auto-saving."
+    },
+    {
+      "name": "keyboard-accessibility-and-320px",
+      "status": "PASS",
+      "detail": "Named pane iframes/focus controls appear in browser AX, real Enter selects focused pane, inactive mobile context is inert and320px view has no horizontal overflow."
+    },
+    {
+      "name": "trusted-browser-touch",
+      "status": "PASS",
+      "detail": "Actual CDP touch events hit the measured Focus A button and switch to that mobile context. Browser emulation only; no physical-device or human screen-reader acceptance."
+    }
+  ],
+  "plots": [
+    {
+      "x": 33,
+      "y": 704.546875,
+      "width": 667,
+      "height": 310,
+      "canvases": 7
+    },
+    {
+      "x": 739,
+      "y": 703.546875,
+      "width": 669,
+      "height": 310,
+      "canvases": 7
+    }
+  ],
+  "browserOnly": true,
+  "physicalDevice": false
+}

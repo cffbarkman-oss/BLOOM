@@ -1,0 +1,40 @@
+{
+  "task": "N48_PS03_A_WALLET_RELOAD_PROOF_ONLY",
+  "as_of": "2026-10-26T11:28:26.565289+00:00",
+  "actual_base": "6b73a25eba4725bad6de9d7cbecbb7e495f0c753",
+  "initial_source_inspection_started_utc": "2026-10-26T11:26:15Z",
+  "runtime_edits": false,
+  "independent_acceptance": "NOT_CLAIMED",
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/RESULTS.json",
+      "sha256": "cc060e532cd2d80762f47aa503c62fe1b7059e2e8292f27f91aea32b81b6c852",
+      "bytes": 47754
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/audit.mjs",
+      "sha256": "d5eba63af9c4560af652b8b330782bf71d283c0c759b33b5d2c6d7d2196e607a",
+      "bytes": 2260
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/lost-revoke-ack-after-real-reload.png",
+      "sha256": "d08fdaba1ac494e533e036c35d9cf2617206b14ff3dac6b57adc38a5da5ef4e5",
+      "bytes": 155342
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/lost-revoke-ack-before-reload.png",
+      "sha256": "5d7c96a388a9929cfc977f0bb7d15e2ffb3829dd3dde4ce2e18fefe9d1f93578",
+      "bytes": 166517
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/repro.mjs",
+      "sha256": "cb373e9c9332b44977b6bd2b7d1df318ce29980da507524ca67467962d1bf355",
+      "bytes": 7420
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RELOAD-REPORT.md",
+      "sha256": "b9d0a3fb9669ea5d0a0440852a6e1e882d4f32f72051551d17630e184d3c0d66",
+      "bytes": 6293
+    }
+  ]
+}

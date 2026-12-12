@@ -23,6 +23,32 @@
         "claim": 403,
         "draftCalls": 0
       }
+    },
+    {
+      "kind": "assert",
+      "action": "order-double-submit",
+      "input": { "side": "buy" },
+      "expected": {
+        "entryStatus": "submitted",
+        "state": "submitted",
+        "submissions": 1,
+        "inFlight": 1,
+        "refused": ["entry-cancel", "entry-requote", "entry-sign", "entry-submit", "register-again", "sign-again", "submit-again", "close-as-rejected", "same-signature", "fresh-consent"],
+        "offered": []
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "order-double-submit",
+      "input": { "side": "sell" },
+      "expected": {
+        "entryStatus": "submitted",
+        "state": "submitted",
+        "submissions": 1,
+        "inFlight": 1,
+        "refused": ["entry-cancel", "entry-requote", "entry-sign", "entry-submit", "register-again", "sign-again", "submit-again", "close-as-rejected", "same-signature", "fresh-consent"],
+        "offered": []
+      }
     }
   ]
 }

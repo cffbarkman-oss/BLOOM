@@ -1,0 +1,16 @@
+{
+  "observed_utc": "2026-10-26T08:01:12.326653+00:00",
+  "reason": "Original library runner selected correct runtime but emitted old original-assembly/node15 metadata; preserve raw output and correct generator and separate run",
+  "node_transcript": {
+    "path": "phase-a/launchpad/overnight/workspace-index/assembly-library/NODE-RESULTS.txt",
+    "sha256": "caa075693e3be54e570a0d3ac834c64c4b8e5ce40e92aa59725eb27a4e71581e",
+    "passed": 17
+  },
+  "corrected_browser_report": "phase-a/launchpad/overnight/workspace-index/assembly-library/receipt-fix/BROWSER-RESULTS.json",
+  "corrected_browser_sha256": "dfb2012d95c50962997679ca0108ec5f9728338148704afdce134104fd309ab4",
+  "original_browser_sha256": "f157a76896a636da64199b530fd419a4b5056ce6c60ffd668c932381c5359cd3",
+  "browser_groups": 7,
+  "captures": 4,
+  "runtime_unchanged": true,
+  "production": false
+}

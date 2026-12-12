@@ -1,0 +1,80 @@
+{
+  "label": "SYNTHETIC_UNSENT_LOCAL_SUPPORT_DRAFT_NO_STAFFED_SERVICE",
+  "schema": "bark.support-draft.v1",
+  "status": "NOT_SUBMITTED",
+  "sourceApplicationRevision": 6,
+  "evidenceDigest": "cfcf08e4251d5a3f84c1fb75504abe827c11d876e0bbf9cd010e21ac45d8c3ee",
+  "evidence": {
+    "study": 1,
+    "selection": "study-1:creator",
+    "kind": "CREATOR_LOCAL_FIXTURE",
+    "source": {
+      "coreRevision": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "path": "curve",
+      "qualification": "Historical zero-deduction curve fixture; not Configuration A qualification.",
+      "fees": "Historical illustrative fee preview, including a 10% cashback fixture that is not a current rank tier; not production charges."
+    },
+    "intent": {
+      "reference": "mock-operation-curve-6",
+      "familyReference": "mock-family-6a1ad048dc4000f74634",
+      "configurationDigest": "da33c407a138e170248c1a7af2dba9a567c1404480054c4d2b3402d969c2ce99",
+      "reviewDigest": "315e3052740f2c0cb04b107a9b04bc8d92a80b608ffaeea24c38bd62a7708adb",
+      "planDigest": "285fc3927792ea31e3d80571d2e21c9e076af611192debaf4f8b13bdfb812d81",
+      "requestedScope": "Unsigned, nonbroadcastable local creator lifecycle only",
+      "permissionVersion": "localMock.v1",
+      "revoked": false
+    },
+    "assets": {
+      "base": "mock-base-token",
+      "quote": "mock-quote-token",
+      "baseDecimals": 6,
+      "quoteDecimals": 6
+    },
+    "recordedCostContext": {
+      "budgetUnits": "100000000",
+      "maximumCostUnits": "5000000",
+      "maximumCreatorDebitUnits": "5000000",
+      "illustratedTradeFeeUnits": "171163913",
+      "spentCostUnits": "0",
+      "unknownReservedCostUnits": "1000000"
+    },
+    "outcome": {
+      "stage": "MOCK_RECOVERY_PENDING",
+      "pendingCommandReference": "mock-ui-command-0",
+      "pendingCommand": "MOCK_CREATE_TOKEN",
+      "status": "UNKNOWN_REQUIRES_RECONCILIATION",
+      "partial": "NOT_REPRESENTED_BY_THIS_CREATOR_FIXTURE"
+    },
+    "history": [
+      {
+        "reference": "mock-receipt-da9b53257ce913bbbd18",
+        "sequence": 1,
+        "commandReference": "mock-ui-command-0",
+        "status": "MOCK_UNKNOWN",
+        "stage": "MOCK_RECOVERY_PENDING",
+        "costUnits": "0",
+        "relatedReceiptReference": null,
+        "digest": "f5713d22b4ccaec375bd20f7562ab7af69111650da8aa43078acd7399c2007fe"
+      }
+    ],
+    "missing": [
+      "No authenticated chain/provider receipt, finality or production funding evidence.",
+      "No submitted support case, decision, appeal or payment record."
+    ]
+  },
+  "discrepancy": {
+    "text": "[REDACTED]\nExpected and observed creator record",
+    "redactions": 1,
+    "classification": "User-entered fictional description; not verified evidence or financial authority"
+  },
+  "limitations": [
+    "Read-only draft; no transaction, retry, reconciliation, reservation change or case submission.",
+    "Missing is unknown, never fabricated; partial fills are not represented by these fixtures.",
+    "Correction of owed balances, recovery and additional attributable loss are separate. No assessment or payment is made.",
+    "An independent appeal belongs to the future staffed process. Inactivity does not cancel owed funds; case closure is not proof of payment.",
+    "Never enter real secrets, addresses or private records. Pattern redaction cannot recognize every secret. Review all text before keeping an export."
+  ],
+  "network": "none",
+  "signing": "NONE",
+  "caseId": null
+}

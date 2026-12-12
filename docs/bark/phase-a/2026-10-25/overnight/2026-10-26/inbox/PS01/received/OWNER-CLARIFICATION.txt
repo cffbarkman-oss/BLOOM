@@ -1,0 +1,10 @@
+BARK — PROMPTS: QUEUE CONTINUATION CLARIFICATION
+The previous Phase A task queue being exhausted does not mean Bloom development is finished.
+I have authorized BARK — WORKING to perform a new bounded nine-hour offline development window.
+Your responsibility is to keep a rolling backlog of useful, dependency-aware tasks within that authorization and provide them to WORKING through the verified coordination mechanism.
+WORKING should complete all eligible authorized tasks before becoming idle. If one task is blocked by a decision or permission, identify other independent authorized work and continue.
+Do not allow the previous exhausted queue to prevent execution under the new authorization.
+Prioritize actual launchpad implementation, then marketplace foundations and essential engineering infrastructure.
+If genuinely no authorized work remains, prepare the exact additional approval required rather than inventing authority or unnecessary tasks.
+Avoid duplicate planning, repetitive research, and idle periods caused by poor coordination.
+The objective is continuous useful engineering progress throughout the authorized execution window, not stopping after the first batch of tasks.

@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "scope": "P14_SOURCE_DESIGN_ONLY",
+  "base": "29406822b6ee17a0e4c04a87cc77619505e19955",
+  "sourcePins": [
+    {
+      "revision": "29406822b6ee17a0e4c04a87cc77619505e19955",
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.js",
+      "sha256": "e24014ea44ca1c31492becb2182498cca7beaee6a7ce902cea1f3bf6bdd00260"
+    },
+    {
+      "revision": "29406822b6ee17a0e4c04a87cc77619505e19955",
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "be42a6ff984c6d40d1c96d1c7e452f36a6b37467e5222d082f614b957d38d6e4"
+    },
+    {
+      "revision": "29406822b6ee17a0e4c04a87cc77619505e19955",
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    },
+    {
+      "revision": "29406822b6ee17a0e4c04a87cc77619505e19955",
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-ui.js",
+      "sha256": "cacdbaccda38153323971ae11c8e740b31fdcb42194a5b9a1c198150275de4d6"
+    },
+    {
+      "revision": "29406822b6ee17a0e4c04a87cc77619505e19955",
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P13/RECEIPT.json",
+      "sha256": "97e68db8612425cc11324ce95ca5864f75fdec5c711a370c1364a93e6430807b"
+    },
+    {
+      "revision": "29406822b6ee17a0e4c04a87cc77619505e19955",
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P13/VERDICT.md",
+      "sha256": "4c6f214f7623601fea987671cbffec704fd21f27c155841bf90a950f6dcd9013"
+    },
+    {
+      "revision": "29406822b6ee17a0e4c04a87cc77619505e19955",
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/NATIVE-API-SUCCESSOR.md",
+      "sha256": "a6206bf119a408332dc60e543037a7093a85862a786892f30b14b5c92cc22099"
+    },
+    {
+      "revision": "29406822b6ee17a0e4c04a87cc77619505e19955",
+      "path": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+      "sha256": "29147c303140d10ffc6667269e89248edd0714b2959037d1f6cc5334b8d3ac0f"
+    },
+    {
+      "revision": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "5349dc8e8c85a8aa0f01701f7de9b99d29382fed61ecaf9dbde5cccd7f2eae3c"
+    },
+    {
+      "revision": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "62246b9c0a2f1cf1245ae6a069ebae7f27029e6a2bd78603baa9b16777ebcba5"
+    }
+  ],
+  "runtimeEdits": false,
+  "runtimeOrBrowserChecks": false,
+  "newPerformanceObservation": false
+}

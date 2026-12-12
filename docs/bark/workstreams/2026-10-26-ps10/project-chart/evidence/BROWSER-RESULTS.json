@@ -1,0 +1,44 @@
+{
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": [
+    {
+      "name": "orchard-actual-renderer-binding",
+      "status": "PASS",
+      "detail": "Actual synthetic2.0000 first open, associated identity/units/source/timeline and no standalone launch/trade markers."
+    },
+    {
+      "name": "bound-save-retains-legacy-keys",
+      "status": "PASS",
+      "detail": "Explicit new instrument/dataset save contains accepted presentation; four existing standalone/workspace/library raw keys remain separate."
+    },
+    {
+      "name": "same-project-only-presentations",
+      "status": "PASS",
+      "detail": "Lantern uses0.5000 first open and separate volume/data/key; Orchard presentation is rejected without chart change."
+    },
+    {
+      "name": "reviewed-load-cancel-and-focus",
+      "status": "PASS",
+      "detail": "No automatic restore. Review/cancel preserves current view; explicit confirm restores drawings/interval with deliberate focus."
+    },
+    {
+      "name": "unavailable-without-fallback",
+      "status": "PASS",
+      "detail": "Echo missing/unknown/missing/duplicate/malicious selectors display unavailable and mount no price plot."
+    },
+    {
+      "name": "320-390-reflow",
+      "status": "PASS",
+      "detail": "Outer identity/source reader and actual inner chart/table/editor fit narrow emulated viewports; table retains its scrollable region."
+    },
+    {
+      "name": "native-keyboard-and-AX",
+      "status": "PASS",
+      "detail": "Enter on named project navigation selects and focuses new identity heading; actual AX includes named chart frame. Not human screen-reader acceptance."
+    }
+  ],
+  "bundleHash": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "browserEmulationOnly": true,
+  "liveData": false,
+  "authority": false
+}

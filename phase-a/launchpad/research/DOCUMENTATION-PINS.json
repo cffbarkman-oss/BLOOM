@@ -1,0 +1,29 @@
+{
+  "observed_at": "2026-10-25T21:04:48.269606+00:00",
+  "repositories": [
+    {
+      "repository": "raydium-io/raydium-docs-v1",
+      "commit": "36823847c22064f9ba0aa4d931f2a181fbbcd5a5",
+      "head_observation": "36823847c22064f9ba0aa4d931f2a181fbbcd5a5\tHEAD",
+      "retention": "Only selected official documentation source files retained, no full tree or rendered website equivalence claimed"
+    },
+    {
+      "repository": "MeteoraAg/docs",
+      "commit": "c4cf8143ab29390dddab9b0cbfdc80b07572c756",
+      "head_observation": "c4cf8143ab29390dddab9b0cbfdc80b07572c756\tHEAD",
+      "retention": "Only selected official documentation source files retained, no full tree or rendered website equivalence claimed"
+    },
+    {
+      "repository": "solana-foundation/solana-com",
+      "commit": "82302aeb60c3f274f7a7e650a84041b1c2eff708",
+      "head_observation": "82302aeb60c3f274f7a7e650a84041b1c2eff708\tHEAD",
+      "retention": "Only selected official documentation source files retained, no full tree or rendered website equivalence claimed"
+    },
+    {
+      "repository": "raydium-io/raydium-docs",
+      "commit": "09d705ffc044430a6d6aa888f096f176df7077af",
+      "head_observation": "09d705ffc044430a6d6aa888f096f176df7077af\tHEAD",
+      "retention": "Only selected official documentation source files retained, no full tree or rendered website equivalence claimed"
+    }
+  ]
+}

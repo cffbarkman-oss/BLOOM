@@ -1,0 +1,1 @@
+Preserved original R1 and R2 ref-fence source history, including the two-rule predecessor before the actual third rule. Decode only into a new inspection directory. All regular-file bytes and modes were scanned and verified through a deterministic archive roundtrip; no archived code was executed.

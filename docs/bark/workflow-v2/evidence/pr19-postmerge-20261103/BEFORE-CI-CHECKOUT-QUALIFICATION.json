@@ -1,0 +1,167 @@
+{
+  "observed_utc": "2026-11-03T08:58:56.279314+00:00",
+  "verdict": "PASS_EXACT_PR19_MERGE_AND_MERGED_HEAD_CI_INDEPENDENT_ADJUDICATION_PENDING",
+  "operation_id": "task-001-pr19-merge-reconciled-20261102",
+  "PR": "https://github.com/cffbarkman-oss/BLOOM/pull/19",
+  "head": "42401a20069c127773eeee896f30289d9263f1bb",
+  "previous_base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "merge_commit": "e220c1f57da6da568202988886523119d2aa7138",
+  "tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+  "ordered_parents": [
+    "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "42401a20069c127773eeee896f30289d9263f1bb"
+  ],
+  "merged_at": "2026-11-02T20:08:17Z",
+  "merged_by": "bark-control-cffbarkman-oss[bot]",
+  "complete_accepted_remote_leaf_tree": 5945,
+  "required_checks_passed": 6,
+  "workflow_runs_passed": 4,
+  "actual_test_logs": [
+    {
+      "job_id": 125521048767,
+      "python_total_pass": 149,
+      "suite_counts": [
+        30,
+        20,
+        13,
+        14,
+        16,
+        1,
+        4,
+        12,
+        39
+      ],
+      "sha256": "7d7c2c23b3566f7b0249ade39b04f4a26416ea5cbc889415b17adb9e605b9d96"
+    },
+    {
+      "job_id": 125521093384,
+      "python_total_pass": 149,
+      "suite_counts": [
+        30,
+        20,
+        13,
+        14,
+        16,
+        1,
+        4,
+        12,
+        39
+      ],
+      "sha256": "67da7a199b3a8a763822d6d7d53956617d417aa5d8cecbd31d000752e4118164"
+    },
+    {
+      "job_id": 125521048902,
+      "kernel_pass": 11,
+      "workspace_pass": 10,
+      "HTTP_listener": "PASS_ACTUAL_HOSTED_EXECUTION",
+      "skipped": 0,
+      "sha256": "0c267a9a0ca2dd7e53d8819d1e157ab25ad15828b0175277da16bf3b20675eac"
+    },
+    {
+      "job_id": 125521092784,
+      "kernel_pass": 11,
+      "workspace_pass": 10,
+      "HTTP_listener": "PASS_ACTUAL_HOSTED_EXECUTION",
+      "skipped": 0,
+      "sha256": "7853a17e90a1cf3e6b494edfda3cc4edb20d39a81ad66efd9de23ef3a52bdeed"
+    }
+  ],
+  "original_records": {
+    "ADMITTED": {
+      "sha256": "2098b0decba6b6ff67cb6cd0f5e3219ecb0f6aaf8e4d4bf1214ce5a7f70a3e74",
+      "record": {
+        "V2_active": false,
+        "admitted_utc": "2026-11-02T20:07:47.142748+00:00",
+        "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "head": "42401a20069c127773eeee896f30289d9263f1bb",
+        "merge_attempted": false,
+        "merge_source_sha256": "de65927713304e8f27eebfeb60194d17a07f313413a7996c405d550e4c9bcd04",
+        "operation_id": "task-001-pr19-merge-reconciled-20261102",
+        "original_operation": "task-001-pr19-merge-20261102",
+        "owner_authorized_merge": true
+      }
+    },
+    "STARTED": {
+      "sha256": "081edcd19c4faf170ae31fb5a1ac2730760ce87bb0473f0846011d79f509fb0a",
+      "record": {
+        "GitHub_mergeable_state": "clean",
+        "PR": 19,
+        "V2_active": false,
+        "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "checks_passed": 6,
+        "head": "42401a20069c127773eeee896f30289d9263f1bb",
+        "helper_sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+        "merge_method": "merge",
+        "merge_source_sha256": "de65927713304e8f27eebfeb60194d17a07f313413a7996c405d550e4c9bcd04",
+        "operation_id": "task-001-pr19-merge-reconciled-20261102",
+        "owner_authorized_merge": true,
+        "owner_confirmed": true,
+        "release_rule": "EXPLICIT_OPERATOR_RELEASE_AFTER_POSTMERGE_OR_RECONCILIATION",
+        "review_id": 5738326006,
+        "server_base_CAS": false,
+        "tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+        "trust_model": "TRUSTED_OWNER_WRITER_EXCLUSION_NOT_SERVER_ATOMICITY",
+        "writer_exclusion_sha256": "042c16a960cd9daf0ec4bfe40839c504bf6b634ff1b531b3d35c597908fbba05"
+      }
+    },
+    "PUT-RESULT": {
+      "sha256": "7878f154f335477589455f17794106da87b9dda87d7c78a031363aafd90e6b71",
+      "record": {
+        "merged": true,
+        "message": "Pull Request successfully merged",
+        "sha": "e220c1f57da6da568202988886523119d2aa7138"
+      }
+    },
+    "FAILURE": {
+      "sha256": "0943430b48bd24a24e81cc6ff77366afb0a44be4335e7c11db1db39a2f52acc6",
+      "record": {
+        "V2_active": false,
+        "automatic_retry_allowed": false,
+        "credential_values_recorded": false,
+        "error_class": "BoundaryError",
+        "http_status": null,
+        "last_phase": "READ_PR",
+        "merge_put_attempted": true,
+        "operation_id": "task-001-pr19-merge-reconciled-20261102"
+      }
+    }
+  },
+  "post_merge_failure_reconciliation": "PUT result confirms success. Failure phase READ_PR with null HTTP; exact failed original response/field unrecorded. Current pure pr_identity passes; cause not reconstructed as fact.",
+  "original_helper_rerun": false,
+  "merge_put_replayed": false,
+  "protected_COMPLETE_fabricated": false,
+  "worker_preservation": {
+    "unchanged_three_source_hashes": {
+      "scripts/bark_scorecard.py": "7f38faad90eb2bde823484aca4ae143543892a7131874ec2f5a15e1b53422ae2",
+      "tests/test_bark_scorecard.py": "d2373056e6a0fafd3dd9f20a9974b54df93228ed153ac5657fc128a87eb240a1",
+      "docs/bark/workflow-v2/SCORECARD-REPORT.md": "86d7f8d7ec0d34948fb5b43891ad5817eb0b1726c6f1047fae7411b2f20e356c"
+    },
+    "reservation_reassigned": false
+  },
+  "main_unchanged": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "production_release": false,
+  "writer_hold_release": "PENDING_FINAL_RECONCILIATION; no automatic global feature resumption",
+  "V2_active": false,
+  "task_status": "PR / CI pending independent final adjudication and canonical update",
+  "evidence_hashes": {
+    "ALL-RUNS.json": "939151e09808491dd72b76d936a576d8311c287afb584ad963980cf655b0bcd4",
+    "CHECKS.json": "abe32706f71c08382f6dfd443baf9036ba8f500fba021e24a575d206e193d42f",
+    "COMMIT.json": "d3d0d8ecf69b548271dbf541c1b81cabf705827bb238938539b4ba30fbf1a348",
+    "JOB-125521048767.log": "7d7c2c23b3566f7b0249ade39b04f4a26416ea5cbc889415b17adb9e605b9d96",
+    "JOB-125521048902.log": "0c267a9a0ca2dd7e53d8819d1e157ab25ad15828b0175277da16bf3b20675eac",
+    "JOB-125521092784.log": "7853a17e90a1cf3e6b494edfda3cc4edb20d39a81ad66efd9de23ef3a52bdeed",
+    "JOB-125521093384.log": "67da7a199b3a8a763822d6d7d53956617d417aa5d8cecbd31d000752e4118164",
+    "MAIN-REF.json": "84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344",
+    "ORIGINAL-ADMITTED.json": "2098b0decba6b6ff67cb6cd0f5e3219ecb0f6aaf8e4d4bf1214ce5a7f70a3e74",
+    "ORIGINAL-FAILURE.json": "0943430b48bd24a24e81cc6ff77366afb0a44be4335e7c11db1db39a2f52acc6",
+    "ORIGINAL-PUT-RESULT.json": "7878f154f335477589455f17794106da87b9dda87d7c78a031363aafd90e6b71",
+    "ORIGINAL-STARTED.json": "081edcd19c4faf170ae31fb5a1ac2730760ce87bb0473f0846011d79f509fb0a",
+    "PR-JOBS-0.json": "d36063626859f8476098815113d1558817ce1550141ffe439df997aa26d381c5",
+    "PR-JOBS-1.json": "a2f42256938784c8725a99664ce7e3d1c82445af5a95559ee7442e85b12029f2",
+    "PR19.json": "0ae70f93fab0c28e0806d442df133a525ce88fd60199c533b659435337ce60f9",
+    "PUSH-JOBS-0.json": "b6a6d35b916e87ae88fb2525f58490ca4754d37607a7791ae99ee5b628caec2f",
+    "PUSH-JOBS-1.json": "22585fadf24d196f4898ffb2ddfa5ce49e4ff164b4ebc3fa62cef000e0853145",
+    "PUSH-RUNS.json": "5797d630851a239d61661e2280f0d3e4cb90101dfd2d43bd14fbe5776c3b77fa",
+    "TARGET-REF.json": "30812191cc4569497f53fa48013b579ef2df07a5b3c9777b2667b126a0dbf49e"
+  }
+}

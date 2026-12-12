@@ -1,0 +1,14 @@
+{
+  "status": "FAIL",
+  "checks": [],
+  "screenshots": [],
+  "error": {
+    "message": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":60,\"scriptId\":\"30\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: missing ) after argument list\",\"objectId\":\"4002833927744570747.3.2\"}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":60,\"scriptId\":\"30\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: missing ) after argument list\",\"objectId\":\"4002833927744570747.3.2\"}}\n    at Object.evaluate (file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/browser.mjs:14:132)\n    at async entry (file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/workspace-yield-integration-browser-check.mjs:29:497)\n    at async file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/workspace-yield-integration-browser-check.mjs:35:432"
+  },
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

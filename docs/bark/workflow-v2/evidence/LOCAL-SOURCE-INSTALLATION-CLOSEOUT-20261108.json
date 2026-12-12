@@ -1,0 +1,777 @@
+{
+  "P02_scope_gap": {
+    "candidate_status": "ACCEPT_SOURCE_PREPARATION_PENDING_ACTUAL_NATIVE_PUBLIC_PROOF",
+    "installed_policy": "Current installed renderer permits whole task-worktree write; handoff/source-scope validation is not an operating-system per-file denial.",
+    "next_action": "Finish exact-profile native public-dummy scope validation, then source/adoption gates before any owner key or Task003 worker dispatch. Do not rerun the consumed installer.",
+    "not_yet_done": [
+      "Actual current-native public-dummy verification of exact effective profile",
+      "Separate reviewed versioned source adoption with all required gates",
+      "Task003 allocation/admission/owner hidden key entry/model execution"
+    ],
+    "prepared_fix": "Separately reviewed source candidate changes admitted task root to read-only plus the exact six allowed leaves writable;14author tests and3additional independent scope vectors pass.",
+    "status": "PENDING_ACTUAL_NATIVE_PROOF_AND_ADOPTION"
+  },
+  "facts": {
+    "Task003_allocated_by_installation": false,
+    "V2_active": false,
+    "before_originals_retained": 7,
+    "before_snapshots_retained": 7,
+    "dormant_installation_records": 1,
+    "historical_worker_feature_SDK_pauses": "RETAINED",
+    "installation_operation": "install-reviewed-auth-agents-20261108",
+    "installed_source_files": 9,
+    "journal_exact_events": 103,
+    "model_or_key_use": false,
+    "one_shot_COMPLETE": true,
+    "operational_CONTROL_transfer": false,
+    "ordinary_profiles_updated": 7,
+    "private_directories": 12,
+    "profile_change": "Appends [agents] enabled=false only; existing before bytes and0644 modes retained.",
+    "source_maintenance": "CLOSED_AFTER_INDEPENDENT_READBACK",
+    "task_index_at_installation_readback": [
+      1,
+      2
+    ],
+    "two_PR24_merge_holds": "RELEASED_VERIFIED_BY_SEPARATE_ROOT_RECEIPT"
+  },
+  "inputs": [
+    {
+      "bytes": 16009,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/independent-postapply/REPORT.json",
+      "sha256": "050223ce113086eaf0d46dc51721a74dd4a8b2f5956b61457a24847f89343319"
+    },
+    {
+      "bytes": 529,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/MAINTENANCE-CLOSED.json",
+      "sha256": "87520cd1474a1ecdddae22873cba42ac4dd7b1fd7b12646040e87fe9902eebfa"
+    },
+    {
+      "bytes": 172,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/COMPLETE.json",
+      "sha256": "a2a0c66d9e095fe969e06bc09b191f5c7b5bd5725d510dd114f08a28bade3d0b"
+    },
+    {
+      "bytes": 175,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/STARTED.json",
+      "sha256": "288ae74e0c521399e9e1ba5330d7c760792f7702a7ba02634f11a6605b49b615"
+    },
+    {
+      "bytes": 1254,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/ADMISSION.json",
+      "sha256": "bb528a537314ecb2c3ea7343e7c0d4e6627bfd2bcc74ff1ade82444eaa1c10a4"
+    },
+    {
+      "bytes": 2324,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-hold-releases/pr24-verified-closeout-20261108.json",
+      "sha256": "b5f8d5e159e5ec19b392cd99144b9e595509ebe12eeffd5701ecb2d9aa78d2c5"
+    },
+    {
+      "bytes": 11318,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/independent-review/REPORT.json",
+      "sha256": "4c7235e3992ed5b8648346e70f4a3cb2d71109b50697cc5a2de235ba41b3bb27"
+    },
+    {
+      "bytes": 1752,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/independent-review/REPORT.json",
+      "sha256": "7b993a00ead1d732f723c32f4543bb27604106b0706a1ac1272495f4c8a69ce3"
+    },
+    {
+      "bytes": 2091,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/MANIFEST.json",
+      "sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f"
+    },
+    {
+      "bytes": 3578,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/README.md",
+      "sha256": "5cb0e0a8b14923700522cad27ce9d2b1209cbab962d985b33f4ffb36703ebc05"
+    }
+  ],
+  "limits": [
+    "This is a local metadata update and is not GitHub source publication.",
+    "No whole-machine process shutdown, absence of every credential route, worker qualification, concurrency or operational activation is inferred.",
+    "All1510requirement rows/statuses and112prior evidence records stay exact; historical failures remain."
+  ],
+  "prepared_utc": "2026-11-08T02:31:43.058546+00:00",
+  "receipts": {
+    "ADMISSION-REPORT.json": {
+      "before_state": [
+        {
+          "after_sha256": "36e224a372a627287d2ab917c9e29f657258604bb8703a46174ea6c621c5bb56",
+          "before": "ABSENT",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/common.py",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c",
+          "before": "ABSENT",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/entry.py",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "ca508cf284d42c9ded94400d6e82a453d5c3e16cd2b1d0a7ba2039265787ac75",
+          "before": "ABSENT",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/native_factory.py",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8",
+          "before": "ABSENT",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/profiles.py",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "7a95672decc6a41333273ed4cbd90714734c62f3ba3e49dd8a14c63c82b8bd9e",
+          "before": "ABSENT",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/provider_identity.py",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "6101caeca9d1141c004ffce0c18ec4ada5c4a7f362f6c6f27d294a75a7ec6a9f",
+          "before": "ABSENT",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/resolver.py",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "ab76522eeb58eaba490d8efe7d7817e61bddee85c7c30a99e6b5d0645cb74f8a",
+          "before": "ABSENT",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/storage.py",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "a24084ff0cbdca611df15d6d7de94e828e59e4f370ce1b2c8d905f0526b44796",
+          "before": "ABSENT",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/storage_observation.py",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "d5668a19532b889a53ff56b0028ddfa341e72b437e52b792cbd767036fe99a5f",
+          "before": "ABSENT",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/owner_driver.py",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "74a62409bc4f06b9f350933cb5aa46eb4870658fb5759a4e1cea751ac93857b0",
+          "before": {
+            "device": 16777231,
+            "inode": 78306849,
+            "mode": 420,
+            "sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a"
+          },
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/config.toml",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed",
+          "before": {
+            "device": 16777231,
+            "inode": 78312815,
+            "mode": 420,
+            "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e"
+          },
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "df819d21de6886afff7e7532078abdd852294af6e9ea4da5334d1cf619209b51",
+          "before": {
+            "device": 16777231,
+            "inode": 78319493,
+            "mode": 420,
+            "sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f"
+          },
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/config.toml",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "4a5c498eeccb517a31366a7bff357fcf72117bbae92a0fffba7774162c950142",
+          "before": {
+            "device": 16777231,
+            "inode": 78326049,
+            "mode": 420,
+            "sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7"
+          },
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/config.toml",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "80235a8ce158b4bc6f5d60f19267c5b93c4884ec1902d3990de308d1641575fc",
+          "before": {
+            "device": 16777231,
+            "inode": 78332693,
+            "mode": 420,
+            "sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958"
+          },
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/config.toml",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "13cb2cf8df90322ef9e2b13c76583e8675d6b0f90e5ebaff56a6de9373c38ca0",
+          "before": {
+            "device": 16777231,
+            "inode": 78339448,
+            "mode": 420,
+            "sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8"
+          },
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/config.toml",
+          "published_payload_verified": true
+        },
+        {
+          "after_sha256": "1654d72ee855c220d110f200864e0a5ee014aff4935bc13f25415d4a9ffe03e5",
+          "before": {
+            "device": 16777231,
+            "inode": 78381229,
+            "mode": 420,
+            "sha256": "c24c94b68c49ce613b8becc7cd5e96c277277d676bfa5fe0382a054f3bbd3e9d"
+          },
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/config.toml",
+          "published_payload_verified": true
+        }
+      ],
+      "expires_at": "2026-11-08T02:57:22.831734+00:00",
+      "extra_installed_record": "One pinned nonsecret dormant installation.json, all new scaffold directories absent",
+      "independent_actions": {
+        "auth_calls": 0,
+        "install_calls": 0,
+        "key_reads": 0,
+        "network_calls": 0,
+        "runtime_calls": 0,
+        "target_mutations": 0,
+        "task_allocations": 0
+      },
+      "inputs": [
+        {
+          "bytes": 1254,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/ADMISSION-CANDIDATE.json",
+          "sha256": "bb528a537314ecb2c3ea7343e7c0d4e6627bfd2bcc74ff1ade82444eaa1c10a4"
+        },
+        {
+          "bytes": 5238,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/MAINTENANCE-RECEIPT.json",
+          "sha256": "571a667acd81c4267113bab1fef348470041e445bb8f40e294da5fa4b19c5b59"
+        },
+        {
+          "bytes": 6091,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/SOURCE-BINDING.json",
+          "sha256": "8e5f1beaeaa1066b8ffc245f90143909aff1e076ac61d68fae64e7efe6996a90"
+        },
+        {
+          "bytes": 2543,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/PROCESS-METADATA.json",
+          "sha256": "6648116df99f4a623a769ec24eef7db149e34e40c334bb0b9a4ae83738bf3385"
+        },
+        {
+          "bytes": 18561,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/auth-installation-preparation-20261108/install_reviewed_source.py",
+          "sha256": "ae73cd53fac98f0148debaed0d9017116f53d16978f976a09b58de8af4eadf73"
+        },
+        {
+          "bytes": 8556,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/auth-installation-preparation-20261108/INSTALLATION-PLAN.json",
+          "sha256": "81a180944fa721b6d6571b5fbc55f44cbb7f9cbcea00d8ce9188f9cd67f00967"
+        },
+        {
+          "bytes": 3794,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/auth-installation-preparation-20261108/independent-review-r2/REPORT.json",
+          "sha256": "285a9ccf423d418048e3cf0d9647090bf351afe741206c51a48491e3ccf57c1a"
+        },
+        {
+          "bytes": 27300776,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/requests/deepseek-auth-driver-source-20261108.json",
+          "sha256": "72a2c382f73fb5f4ad725d6ab87a44117c84e4a14a7ab750acaafb7260534aba"
+        },
+        {
+          "bytes": 8858,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-hosted-ci-installation-readiness-20261108/CI-REPORT.json",
+          "sha256": "85e9fff1a3e0b1145650b288d7610dcde6a7d8b4a96493e68900c470e1d64f29"
+        },
+        {
+          "bytes": 2260,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-readiness-20261108/HUMAN-REVIEW-VERIFIED.json",
+          "sha256": "3e324902b81746715ae35cc9a85da53c4f2e8abf1b48b0cd9488fff41f25f5b4"
+        },
+        {
+          "bytes": 18612,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/REPORT.json",
+          "sha256": "726fd41597938529dbc2523cc4991bddc120275571766a4b200d4a385935676b"
+        },
+        {
+          "bytes": 2324,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-hold-releases/pr24-verified-closeout-20261108.json",
+          "sha256": "b5f8d5e159e5ec19b392cd99144b9e595509ebe12eeffd5701ecb2d9aa78d2c5"
+        }
+      ],
+      "maintenance_qualification": "Trusted owner/operator exclusion plus bounded PID/CWD metadata. Metadata does not prove active writes or universal process quiescence; no such claim made. Other agents are not authorized profile writers.",
+      "observed_utc": "2026-11-08T02:28:28.131593+00:00",
+      "operation_id": "install-reviewed-auth-agents-20261108",
+      "profile_diff_only": "Appends literal [agents] enabled = false; all before bytes and modes exact",
+      "profile_targets": 7,
+      "pure_checks": [
+        "Exact fixed reviewed installer bytes compiled; only load_plan and validate_admission called, no LocalFS/Installer/apply/main",
+        "All16payloads match exact published request entries and binding",
+        "Source and auth directories absent; seven profiles match reviewed preimages/modes and no symlink paths",
+        "Same published f7 head matches CI and owner review5815929826; independently confirmed fade merge/CI stays distinct",
+        "Original and corrected merge window released by separate root receipt; historical feature/worker pauses remain",
+        "No consumed installation journal exists"
+      ],
+      "remaining_apply_conditions": [
+        "Root must create the exact protected admission and private operation directory using existing guarded mechanism.",
+        "Recheck current before images and unchanged protected admission at apply; stop on any drift/expiry.",
+        "Run exact reviewed installer once; any partial failure requires reconciliation, no automatic retry.",
+        "Read back all17installedfiles and12directories after success; installation does not qualify real models or activate V2."
+      ],
+      "schema": "BARK_FIXED_INSTALL_ADMISSION_REVIEW_V1",
+      "source_targets": 9,
+      "verdict": "PASS_FIXED_LOCAL_INSTALLATION_ADMISSION_READY_UNTIL_EXPIRY"
+    },
+    "COMPLETE.json": {
+      "V2_active": false,
+      "files": 17,
+      "real_key_or_provider_used": false,
+      "status": "PASS_LOCAL_SOURCE_AND_DORMANT_METADATA_INSTALLATION",
+      "worker_started": false
+    },
+    "INSTALLER-REPORT.json": {
+      "directories": [
+        {
+          "entries": [
+            "common.py",
+            "entry.py",
+            "native_factory.py",
+            "owner_driver.py",
+            "profiles.py",
+            "provider_identity.py",
+            "resolver.py",
+            "storage.py",
+            "storage_observation.py"
+          ],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1"
+        },
+        {
+          "entries": [
+            "active",
+            "admissions",
+            "assignments",
+            "installation.json",
+            "locks",
+            "operations"
+          ],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth"
+        },
+        {
+          "entries": [],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/admissions"
+        },
+        {
+          "entries": [],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/assignments"
+        },
+        {
+          "entries": [],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/locks"
+        },
+        {
+          "entries": [],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/active"
+        },
+        {
+          "entries": [
+            "working-2",
+            "working-3",
+            "working-4",
+            "working-5",
+            "working-6"
+          ],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/operations"
+        },
+        {
+          "entries": [],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/operations/working-2"
+        },
+        {
+          "entries": [],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/operations/working-3"
+        },
+        {
+          "entries": [],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/operations/working-4"
+        },
+        {
+          "entries": [],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/operations/working-5"
+        },
+        {
+          "entries": [],
+          "mode": 448,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/operations/working-6"
+        }
+      ],
+      "inputs": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/ACTUAL-INSPECT.json",
+          "sha256": "b8c1d655cb896f33b390a6b74be3653bc13f5ccaea793f7ad085bcc8cf6769aa"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/ACTUAL-APPLY-RESULT.json",
+          "sha256": "f496baddbef94926eaf6b783f8a7d1e765052fbbf5a2a73d4daf8d32b41b4f43"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/independent-review/REPORT.json",
+          "sha256": "4c7235e3992ed5b8648346e70f4a3cb2d71109b50697cc5a2de235ba41b3bb27"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/auth-installation-preparation-20261108/INSTALLATION-PLAN.json",
+          "sha256": "81a180944fa721b6d6571b5fbc55f44cbb7f9cbcea00d8ce9188f9cd67f00967"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/auth-installation-preparation-20261108/install_reviewed_source.py",
+          "sha256": "ae73cd53fac98f0148debaed0d9017116f53d16978f976a09b58de8af4eadf73"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/ADMISSION.json",
+          "sha256": "bb528a537314ecb2c3ea7343e7c0d4e6627bfd2bcc74ff1ade82444eaa1c10a4"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/STARTED.json",
+          "sha256": "288ae74e0c521399e9e1ba5330d7c760792f7702a7ba02634f11a6605b49b615"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/COMPLETE.json",
+          "sha256": "a2a0c66d9e095fe969e06bc09b191f5c7b5bd5725d510dd114f08a28bade3d0b"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/independent-postapply/verify_readback.py",
+          "sha256": "c20384d534523bb8aab1794e5a0a2daeb2767bc30d940c8c0071b0b79951a45e"
+        }
+      ],
+      "installed": [
+        {
+          "bytes": 8709,
+          "links": 1,
+          "mode": 384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/common.py",
+          "sha256": "36e224a372a627287d2ab917c9e29f657258604bb8703a46174ea6c621c5bb56"
+        },
+        {
+          "bytes": 18276,
+          "links": 1,
+          "mode": 384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/entry.py",
+          "sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c"
+        },
+        {
+          "bytes": 14452,
+          "links": 1,
+          "mode": 384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/native_factory.py",
+          "sha256": "ca508cf284d42c9ded94400d6e82a453d5c3e16cd2b1d0a7ba2039265787ac75"
+        },
+        {
+          "bytes": 3284,
+          "links": 1,
+          "mode": 384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/profiles.py",
+          "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+        },
+        {
+          "bytes": 1361,
+          "links": 1,
+          "mode": 384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/provider_identity.py",
+          "sha256": "7a95672decc6a41333273ed4cbd90714734c62f3ba3e49dd8a14c63c82b8bd9e"
+        },
+        {
+          "bytes": 5532,
+          "links": 1,
+          "mode": 384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/resolver.py",
+          "sha256": "6101caeca9d1141c004ffce0c18ec4ada5c4a7f362f6c6f27d294a75a7ec6a9f"
+        },
+        {
+          "bytes": 2067,
+          "links": 1,
+          "mode": 384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/storage.py",
+          "sha256": "ab76522eeb58eaba490d8efe7d7817e61bddee85c7c30a99e6b5d0645cb74f8a"
+        },
+        {
+          "bytes": 5567,
+          "links": 1,
+          "mode": 384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/storage_observation.py",
+          "sha256": "a24084ff0cbdca611df15d6d7de94e828e59e4f370ce1b2c8d905f0526b44796"
+        },
+        {
+          "bytes": 48543,
+          "links": 1,
+          "mode": 384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/owner_driver.py",
+          "sha256": "d5668a19532b889a53ff56b0028ddfa341e72b437e52b792cbd767036fe99a5f"
+        },
+        {
+          "bytes": 2677,
+          "links": 1,
+          "mode": 420,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/config.toml",
+          "sha256": "74a62409bc4f06b9f350933cb5aa46eb4870658fb5759a4e1cea751ac93857b0"
+        },
+        {
+          "bytes": 3008,
+          "links": 1,
+          "mode": 420,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml",
+          "sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed"
+        },
+        {
+          "bytes": 3008,
+          "links": 1,
+          "mode": 420,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/config.toml",
+          "sha256": "df819d21de6886afff7e7532078abdd852294af6e9ea4da5334d1cf619209b51"
+        },
+        {
+          "bytes": 3008,
+          "links": 1,
+          "mode": 420,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/config.toml",
+          "sha256": "4a5c498eeccb517a31366a7bff357fcf72117bbae92a0fffba7774162c950142"
+        },
+        {
+          "bytes": 3008,
+          "links": 1,
+          "mode": 420,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/config.toml",
+          "sha256": "80235a8ce158b4bc6f5d60f19267c5b93c4884ec1902d3990de308d1641575fc"
+        },
+        {
+          "bytes": 3008,
+          "links": 1,
+          "mode": 420,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/config.toml",
+          "sha256": "13cb2cf8df90322ef9e2b13c76583e8675d6b0f90e5ebaff56a6de9373c38ca0"
+        },
+        {
+          "bytes": 2699,
+          "links": 1,
+          "mode": 420,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/config.toml",
+          "sha256": "1654d72ee855c220d110f200864e0a5ee014aff4935bc13f25415d4a9ffe03e5"
+        },
+        {
+          "bytes": 5117,
+          "links": 1,
+          "mode": 384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/installation.json",
+          "sha256": "a18918dcc4d06335fca6c4b09f820ee50073fe60fa16de7f232a68bded913cf7"
+        }
+      ],
+      "journal": {
+        "complete_sha256": "a2a0c66d9e095fe969e06bc09b191f5c7b5bd5725d510dd114f08a28bade3d0b",
+        "event_counts": {
+          "before-preserved": 7,
+          "installed": 17,
+          "link-target-intent": 17,
+          "mkdir-intent": 14,
+          "move-before-intent": 7,
+          "snapshot-before-intent": 7,
+          "stage-intent": 17,
+          "unlink-stage-intent": 17
+        },
+        "events": 103,
+        "exact_expected_event_sequence": true,
+        "source_admission_sha256": "bb528a537314ecb2c3ea7343e7c0d4e6627bfd2bcc74ff1ade82444eaa1c10a4",
+        "staging_empty": true,
+        "started_sha256": "288ae74e0c521399e9e1ba5330d7c760792f7702a7ba02634f11a6605b49b615",
+        "unexpected_entries": []
+      },
+      "no_task_admissions_or_keys_in_installed_scaffold": true,
+      "observed_utc": "2026-11-08T02:29:21.169264+00:00",
+      "operation_id": "install-reviewed-auth-agents-20261108",
+      "preserved_before": [
+        {
+          "index": 9,
+          "original_inode_retained": true,
+          "original_mode": 420,
+          "original_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/9",
+          "sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a",
+          "snapshot_mode": 384,
+          "snapshot_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-9"
+        },
+        {
+          "index": 10,
+          "original_inode_retained": true,
+          "original_mode": 420,
+          "original_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/10",
+          "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+          "snapshot_mode": 384,
+          "snapshot_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-10"
+        },
+        {
+          "index": 11,
+          "original_inode_retained": true,
+          "original_mode": 420,
+          "original_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/11",
+          "sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f",
+          "snapshot_mode": 384,
+          "snapshot_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-11"
+        },
+        {
+          "index": 12,
+          "original_inode_retained": true,
+          "original_mode": 420,
+          "original_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/12",
+          "sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7",
+          "snapshot_mode": 384,
+          "snapshot_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-12"
+        },
+        {
+          "index": 13,
+          "original_inode_retained": true,
+          "original_mode": 420,
+          "original_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/13",
+          "sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958",
+          "snapshot_mode": 384,
+          "snapshot_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-13"
+        },
+        {
+          "index": 14,
+          "original_inode_retained": true,
+          "original_mode": 420,
+          "original_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/14",
+          "sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8",
+          "snapshot_mode": 384,
+          "snapshot_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-14"
+        },
+        {
+          "index": 15,
+          "original_inode_retained": true,
+          "original_mode": 420,
+          "original_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/15",
+          "sha256": "c24c94b68c49ce613b8becc7cd5e96c277277d676bfa5fe0382a054f3bbd3e9d",
+          "snapshot_mode": 384,
+          "snapshot_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-15"
+        }
+      ],
+      "reviewer_mutations": "Only this separate review source/receipt; no installation, profile, journal, task or admission mutation.",
+      "schema": "BARK_INSTALLER_INDEPENDENT_POSTAPPLY_V1",
+      "scope_limits": [
+        "All17installedfiles/12dirs/beforeimages/journal verified; no whole-filesystem absence claim.",
+        "Profiles remain dormant until separate admitted owner-dispatched qualification.",
+        "No real key/provider/model execution, operational CONTROL transfer or V2 activation established by installation.",
+        "All7originals and7snapshots retained. No retry or automatic rollback.",
+        "Initial reviewer equality check compared compact terminal result to richer journal result and failed; corrected to exact projection plus explicit retained false booleans. Installed data was not changed."
+      ],
+      "task_index_readonly": {
+        "installer_wrote_task_index": false,
+        "records": [
+          [
+            1,
+            "bark-v2-owner-scorecard-pilot",
+            "https://github.com/cffbarkman-oss/BLOOM/issues/16"
+          ],
+          [
+            2,
+            "bark-v2-native-sonnet-recovery-pilot",
+            "https://github.com/cffbarkman-oss/BLOOM/issues/17"
+          ]
+        ],
+        "sha256_before_and_after": "3400ddfdf73b257ad3cd93ab435c7252ae7d26a13499e87f0871822482e4fa5b"
+      },
+      "verdict": "PASS_EXACT17_FILE_LOCAL_INSTALLATION_AND_PRESERVED_BEFORE_IMAGES",
+      "worker_launch_claim": "Installer has no subprocess/native/provider path; COMPLETE records worker_started=false. No process scans here; not universal process-history proof."
+    },
+    "MAINTENANCE-CLOSED.json": {
+      "V2_active": false,
+      "closed_utc": "2026-11-08T02:30:00.725071+00:00",
+      "independent_report_sha256": "050223ce113086eaf0d46dc51721a74dd4a8b2f5956b61457a24847f89343319",
+      "new_worker_or_provider_run": false,
+      "operation_id": "install-reviewed-auth-agents-20261108",
+      "release_scope": "This installation-only source/profile write window. All feature, legacy controller, SDK and worker dispatch pauses remain.",
+      "schema": "BARK_INSTALLATION_MAINTENANCE_CLOSEOUT_V1",
+      "verdict": "VERIFIED_LOCAL_INSTALLATION_COMPLETE"
+    },
+    "SCOPE-REPORT.json": {
+      "P02_assessment": "This corrects the declared write allowlist, but P02 is not technically verified by source rendering or these pure tests. Existing whole-worktree policy could not prove unrelated-write denial.",
+      "additional_scope_vectors": 3,
+      "author_tests": 14,
+      "manifest_sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f",
+      "members_verified": 13,
+      "new_grants_checked": 7,
+      "not_performed": [
+        "profile/source installation",
+        "OS/native permission test",
+        "provider/model/key call",
+        "task admission",
+        "GitHub mutation",
+        "activation"
+      ],
+      "originals_unchanged": true,
+      "required_next_gate": "Actual current-native public dummy test with this exact effective profile must prove in-scope edits, binary write, create both new leaves, chmod/delete and out-of-scope existing/new sibling/temp/rename refusal. Preserve unchanged private/Git/network evidence only where profile applicability remains exact; no actual private value probe.",
+      "reviewed_utc": "2026-11-08T02:30:40.032204+00:00",
+      "schema": "BARK_TASK003_SIX_FILE_PROFILE_SOURCE_REVIEW_V1",
+      "scope_preservation": [
+        "Old dormant own-worktree grant removed only for an admitted task root.",
+        "Existing approved context and TMP grants, network=false, agent restrictions, auth settings and baseprofile bytes retained.",
+        "Missing, extra, duplicate, traversal, absolute or reordered scope and invalid root fail; no parent directory write fallback."
+      ],
+      "source_changes": "profiles.render makes task root read-only and only six common.SCOPE leaves writable; entry supplies the already validated binding.scope; all other entry AST unchanged.",
+      "verdict": "ACCEPT_SOURCE_PREPARATION_PENDING_ACTUAL_NATIVE_PUBLIC_PROOF"
+    },
+    "STARTED.json": {
+      "automatic_retry": false,
+      "operation_id": "install-reviewed-auth-agents-20261108",
+      "plan_sha256": "81a180944fa721b6d6571b5fbc55f44cbb7f9cbcea00d8ce9188f9cd67f00967"
+    },
+    "pr24-verified-closeout-20261108.json": {
+      "CONTROL_transfer": false,
+      "V2_active": false,
+      "basis": {
+        "independent_remote_merged_head_CI": "726fd41597938529dbc2523cc4991bddc120275571766a4b200d4a385935676b",
+        "local_result": "854166278c32fe425ae5756673ab077ce67c74e3f7b6198b142efdc885690b51",
+        "main_unchanged": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+        "merge_commit": "fade54570607e39a082b0918035d632498906709",
+        "unresolved_merge_effect": false
+      },
+      "canonical_closeout_sha256": "9decd8ad39ad8c528d68f8abc47488351c5aec7dcae7e5d75cf6e6d6b5f321f6",
+      "credential_or_permission_change": false,
+      "final_refs_sha256": "8f9f5d0b26ad09ff52912f395e820f9172197fb1c427109dd9b98d9b6b714efe",
+      "old_WORKING_SDK_feature_pauses_retained": true,
+      "operator": "temporary migration operator under existing owner mandate",
+      "prepared_utc": "2026-11-08T02:26:25.228833+00:00",
+      "production_release": false,
+      "release_effect": "Only the original and corrected PR24 merge critical window is closed. Existing feature, old WORKING, SDK and worker pauses remain; no launch or authority transfer.",
+      "released_utc": "2026-11-08T02:26:58.269270+00:00",
+      "required_final_root_action": "Verify references remain at observed merged head and main; record a separate explicit release receipt for these two linked holds only. Do not rewrite original admission/hold/COMPLETE records.",
+      "schema": "BARK_PR24_MERGE_WINDOW_RELEASE_CANDIDATE_V1",
+      "scope": "Only two added PR24 merge-window holds; no other pause or permission is changed",
+      "source_holds": [
+        {
+          "modify_original": false,
+          "operation_id": "pr24-reviewed-source-merge-20261108",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-holds/pr24-reviewed-source-merge-20261108.json",
+          "sha256": "301a58e83c52883b43ad78958c1745aba4ef3553407e143cc7333e176c732f61"
+        },
+        {
+          "modify_original": false,
+          "operation_id": "pr24-timezone-reconciled-merge-20261108",
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-holds/pr24-timezone-reconciled-merge-20261108.json",
+          "sha256": "e64d12ed194e67d2de34ba653d5dd763c9b18c0391d431f5b1fc9f32b3da9bf4"
+        }
+      ],
+      "status": "RELEASED_VERIFIED",
+      "worker_dispatch_allowed_by_this_proposal": false
+    }
+  },
+  "schema": "BARK_INSTALLED_SOURCE_AND_SCOPED_MAINTENANCE_OBSERVATIONS_V1",
+  "scope": "Exact17file local source/profile/dormant-record installation and closure of its maintenance window; distinct completed PR24 two-hold release. No requirement status promotion."
+}

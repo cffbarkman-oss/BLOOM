@@ -1,0 +1,15 @@
+test_blocked_path_keeps_every_original_pr_identity_axis (__main__.Tests.test_blocked_path_keeps_every_original_pr_identity_axis) ... ok
+test_changed_live_rule_or_caller_scope_rejected (__main__.Tests.test_changed_live_rule_or_caller_scope_rejected) ... ok
+test_missing_owner_hold_or_start_receipt_failure_prevents_put (__main__.Tests.test_missing_owner_hold_or_start_receipt_failure_prevents_put) ... ok
+test_non_ref_mergeability_states_are_not_exempt (__main__.Tests.test_non_ref_mergeability_states_are_not_exempt) ... ok
+test_old_clean_predicate_rejects_ref_exemption_but_scoped_adapter_preserves_blocked_fact (__main__.Tests.test_old_clean_predicate_rejects_ref_exemption_but_scoped_adapter_preserves_blocked_fact) ... ok
+test_original_base_head_review_ci_automerge_checks_still_block (__main__.Tests.test_original_base_head_review_ci_automerge_checks_still_block) ... ok
+test_other_bypass_actor_or_classic_weakening_rejected (__main__.Tests.test_other_bypass_actor_or_classic_weakening_rejected) ... ok
+test_postmerge_tree_parents_actor_ref_and_main_remain_required (__main__.Tests.test_postmerge_tree_parents_actor_ref_and_main_remain_required) ... ok
+test_proof_wrong_hash_or_stale_or_other_operation_rejected_before_put (__main__.Tests.test_proof_wrong_hash_or_stale_or_other_operation_rejected_before_put) ... ok
+test_server_denial_has_one_attempt_no_async_or_retry (__main__.Tests.test_server_denial_has_one_attempt_no_async_or_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.021s
+
+OK

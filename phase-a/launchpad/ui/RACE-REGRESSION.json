@@ -1,0 +1,180 @@
+{
+  "schema": "Bark.LP-A02.render-barrier-regression.v1",
+  "status": "THREE_FIXED_FRESH_RUNS_PASSED",
+  "priorCandidate": "6ef826294760b9a1a0f0331611e8a195fefeb898",
+  "reviewedFailure": "Independent reviewer reproduced mobile touch->review timeout and delayed focus frame resetting deliberate scroll after a state/version predicate. Product permission/domain core unaffected.",
+  "cause": "State publication preceded requestAnimationFrame focus/scroll; prior runner waited for state or two generic frames, not completion of the specific render.",
+  "fix": "Observable render generation/completed version and whenSettled promise; compound save->validate interaction remains unsettled; call awaits render; superseded generation focus cannot apply; enter/step/mobiletouch/capture helpers await completion.",
+  "negativeControl": "At a real manual unknown step, hold animation frames after state publication; require new state/old completedVersion/settledfalse and blocked completion waiter; release exactly those frames; require completedVersion=current, subsequent scroll220 and resolution focus persist.",
+  "developmentCheck": "First implementation held busy through DOM rendering and disabled controls; full suite caught it. Corrected before these three fixed runs: render completion gates new calls independently of request busy flag. No retry-until-pass or timeout increase.",
+  "sourceHashes": {
+    "app.js": "74ab854ca52be5fbc7a928b8b71ca6c7d10b420c57be582fb8df31b728ab50d3",
+    "check.mjs": "be2c3a490e01a25bc616c66aeb13054e0a35e0d49dfb0bf493ff68d21f2e8cdb",
+    "capture.mjs": "7f2479241e14928e4219aaf1fb6157af3ba4ed06735dc2cad79d5e2ed9497fa2"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "command": "node phase-a/launchpad/ui/check.mjs",
+      "freshHarnessAndBrowserProfile": true,
+      "exitCode": 0,
+      "elapsedSeconds": 7.751,
+      "passLines": [
+        "PASS U01",
+        "PASS U02",
+        "PASS U03",
+        "PASS U05",
+        "PASS U04",
+        "PASS U06",
+        "PASS U08",
+        "PASS U07",
+        "PASS U12",
+        "PASS U10",
+        "PASS U11",
+        "PASS U09"
+      ],
+      "sourceHashes": {
+        "app.js": "74ab854ca52be5fbc7a928b8b71ca6c7d10b420c57be582fb8df31b728ab50d3",
+        "check.mjs": "be2c3a490e01a25bc616c66aeb13054e0a35e0d49dfb0bf493ff68d21f2e8cdb",
+        "capture.mjs": "7f2479241e14928e4219aaf1fb6157af3ba4ed06735dc2cad79d5e2ed9497fa2"
+      },
+      "caseCount": 12,
+      "renderOrder": {
+        "beforeRelease": {
+          "stateVersion": 42,
+          "renderGeneration": 59,
+          "completedRenderGeneration": 58,
+          "completedVersion": 41,
+          "busy": false,
+          "interactions": 0,
+          "settled": false
+        },
+        "afterRelease": {
+          "stateVersion": 42,
+          "renderGeneration": 59,
+          "completedRenderGeneration": 59,
+          "completedVersion": 42,
+          "busy": false,
+          "interactions": 0,
+          "settled": true
+        },
+        "scrollAfterBarrier": 220,
+        "focusAfterBarrier": "resolution",
+        "heldFrameCount": "focus and completion frames explicitly held/released, no timeout increase"
+      },
+      "all10FrozenArtifactBytesUnchanged": true
+    },
+    {
+      "run": 2,
+      "command": "node phase-a/launchpad/ui/check.mjs",
+      "freshHarnessAndBrowserProfile": true,
+      "exitCode": 0,
+      "elapsedSeconds": 7.707,
+      "passLines": [
+        "PASS U01",
+        "PASS U02",
+        "PASS U03",
+        "PASS U05",
+        "PASS U04",
+        "PASS U06",
+        "PASS U08",
+        "PASS U07",
+        "PASS U12",
+        "PASS U10",
+        "PASS U11",
+        "PASS U09"
+      ],
+      "sourceHashes": {
+        "app.js": "74ab854ca52be5fbc7a928b8b71ca6c7d10b420c57be582fb8df31b728ab50d3",
+        "check.mjs": "be2c3a490e01a25bc616c66aeb13054e0a35e0d49dfb0bf493ff68d21f2e8cdb",
+        "capture.mjs": "7f2479241e14928e4219aaf1fb6157af3ba4ed06735dc2cad79d5e2ed9497fa2"
+      },
+      "caseCount": 12,
+      "renderOrder": {
+        "beforeRelease": {
+          "stateVersion": 42,
+          "renderGeneration": 59,
+          "completedRenderGeneration": 58,
+          "completedVersion": 41,
+          "busy": false,
+          "interactions": 0,
+          "settled": false
+        },
+        "afterRelease": {
+          "stateVersion": 42,
+          "renderGeneration": 59,
+          "completedRenderGeneration": 59,
+          "completedVersion": 42,
+          "busy": false,
+          "interactions": 0,
+          "settled": true
+        },
+        "scrollAfterBarrier": 220,
+        "focusAfterBarrier": "resolution",
+        "heldFrameCount": "focus and completion frames explicitly held/released, no timeout increase"
+      },
+      "all10FrozenArtifactBytesUnchanged": true
+    },
+    {
+      "run": 3,
+      "command": "node phase-a/launchpad/ui/check.mjs",
+      "freshHarnessAndBrowserProfile": true,
+      "exitCode": 0,
+      "elapsedSeconds": 7.675,
+      "passLines": [
+        "PASS U01",
+        "PASS U02",
+        "PASS U03",
+        "PASS U05",
+        "PASS U04",
+        "PASS U06",
+        "PASS U08",
+        "PASS U07",
+        "PASS U12",
+        "PASS U10",
+        "PASS U11",
+        "PASS U09"
+      ],
+      "sourceHashes": {
+        "app.js": "74ab854ca52be5fbc7a928b8b71ca6c7d10b420c57be582fb8df31b728ab50d3",
+        "check.mjs": "be2c3a490e01a25bc616c66aeb13054e0a35e0d49dfb0bf493ff68d21f2e8cdb",
+        "capture.mjs": "7f2479241e14928e4219aaf1fb6157af3ba4ed06735dc2cad79d5e2ed9497fa2"
+      },
+      "caseCount": 12,
+      "renderOrder": {
+        "beforeRelease": {
+          "stateVersion": 42,
+          "renderGeneration": 59,
+          "completedRenderGeneration": 58,
+          "completedVersion": 41,
+          "busy": false,
+          "interactions": 0,
+          "settled": false
+        },
+        "afterRelease": {
+          "stateVersion": 42,
+          "renderGeneration": 59,
+          "completedRenderGeneration": 59,
+          "completedVersion": 42,
+          "busy": false,
+          "interactions": 0,
+          "settled": true
+        },
+        "scrollAfterBarrier": 220,
+        "focusAfterBarrier": "resolution",
+        "heldFrameCount": "focus and completion frames explicitly held/released, no timeout increase"
+      },
+      "all10FrozenArtifactBytesUnchanged": true
+    }
+  ],
+  "captureVerification": {
+    "command": "node phase-a/launchpad/ui/capture.mjs --verify",
+    "all10FrozenArtifactBytesUnchanged": true,
+    "semanticCaptureMetadataEquivalent": true,
+    "frozenRequestTotal": 36,
+    "observedRequestTotal": 35,
+    "policy": "Only informational total differs; no CAPTURE.json rewrite/hash refresh, external requests/errors/rects/state and all artifact bytes must still match."
+  },
+  "corePolicyKernelArtChanged": false,
+  "independentReview": "PENDING"
+}

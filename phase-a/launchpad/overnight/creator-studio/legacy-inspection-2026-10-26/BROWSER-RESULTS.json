@@ -1,0 +1,41 @@
+{
+  "task": "N43/PS02-A",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "Exact independent persisted curve fixture is fully shown as inert744-character canonical text, separate from valid preview and unavailable normal metadata; no mutation",
+    "Explicit download contains only selected allowlisted content/context, is rejected by standard import, preserves all state and returns keyboard focus on Escape; desktop/390/320 reflow",
+    "Missing/wrong receipt, raw body tamper and coherent known-revision body conflict remain unknown; no partial content or recovery export",
+    "Held reads/download hashing lose to path/edit/cancel and never overwrite editor, metadata or journal",
+    "Actual post-start journal corruption returns unknown fixed receipt failure without file/token disclosure or replacement writes",
+    "Separately derived actual direct persisted fixture preserves Unicode/markup and744canonicalURL inertly, exports selected direct only and never mutates current direct renderer/metadata"
+  ],
+  "shots": [
+    {
+      "name": "exact-curve-desktop.png",
+      "width": 1440,
+      "height": 1050
+    },
+    {
+      "name": "exact-curve-mobile.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "exact-curve-narrow.png",
+      "width": 320,
+      "height": 900
+    },
+    {
+      "name": "derived-persisted-direct.png",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "independentCurveFixtureSha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98",
+  "curveFixture": "EXACT_INDEPENDENT_BYTES",
+  "directFixture": "SEPARATELY_DERIVED_ACTUAL_PERSISTED",
+  "rendererOnlyInspection": "NOT_USED_FOR_PERSISTENCE_CLAIMS",
+  "physicalDevices": "NOT_RUN",
+  "externalTransport": false,
+  "newJournalWritesFromInspection": 0
+}

@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "scope": "N32_DOCUMENTED_SOURCE_AND_BYTE_PRESERVATION",
+  "sources": 19,
+  "files": 17,
+  "oldFiles": 53,
+  "initialStateUnchanged": true
+}

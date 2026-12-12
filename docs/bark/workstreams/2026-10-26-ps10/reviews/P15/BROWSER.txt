@@ -1,0 +1,13 @@
+file:///workspace/BARK-review-p15-55/phase-a/launchpad/overnight/order-study/support-browser-check.mjs:37
+if(failure)throw Error(failure.message);console.log(JSON.stringify({status:'PASS',checks:checks.length,output}));
+                 ^
+
+Error: Expected values to be strictly equal:
++ actual - expected
+
++ 'Prepare an unsent order support draftSYNTHETIC · UNSENT · NO STAFFED SERVICE. This reads only the selected manual MOCK-BASE / MOCK-Q trail. Orchard and other selected project cards do not identify this book. No case submission, retry, reconciliation, reservation change, assessment or payment.This is a read-only draft from the local manual order study. Quantities are whole synthetic units; prices use the recorded 100 scale. Unknown/partial is not failed or paid.Selected order or intentorder mock-order-1-limitintent mock-intent-1Fictional discrepancy: expected versus observedNever enter real secrets, addresses or private records. Common patterns are redacted, but no filter recognizes every secret. Review the complete export.Preview selected evidenceRead current saved evidenceDownload reviewed unsent draftClose draftNo case or financial action is submitted. Saved evidence revision 8; live workbench revision 8.Preview the selected current evidence before export.No per-receipt amount/status/timestamp history is retained. Receipt IDs/digests are references, not chain proof. Fees and real finality/funding/payment are unavailable, not zero. Corrections, recovery and additional compensation remain separate; closure is not payment and independent appeal belongs to a future staffed process. Nothing is stored by this dialog.'
+- ''
+
+    at file:///workspace/BARK-review-p15-55/phase-a/launchpad/overnight/order-study/support-browser-check.mjs:37:18
+
+Node.js v24.19.0

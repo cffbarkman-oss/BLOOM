@@ -1,0 +1,13 @@
+{
+  "conservative_start_utc": "2026-10-26T13:02:17.963849+00:00",
+  "actual_first_tool_utc": "2026-10-26T13:02:37.922467+00:00",
+  "reported_capacity_interruption_utc": "2026-10-26T13:11Z",
+  "one_same_configuration_resume_first_tool_utc": "2026-10-26T13:11:52.578640903Z",
+  "completed_checks_repeated_after_resume": false,
+  "final_stop_utc": "2026-10-26T13:14:02.120101+00:00",
+  "conservative_elapsed_seconds": 704.156252,
+  "actual_first_tool_to_stop_seconds": 684.197634,
+  "hard_stop_utc": "2026-10-26T13:22:17.963849Z",
+  "stopped_early": true,
+  "successor_preparation": false
+}

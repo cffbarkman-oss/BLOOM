@@ -1,0 +1,1434 @@
+Browser tab: 1, Title: "002 — Verify native Sonnet interruption and lossless uncommitted recovery · Issue #17 · cffbarkman-oss/BLOOM", URL: "https://github.com/cffbarkman-oss/BLOOM/issues/17".
+1 AXWebArea URL: github.com/cffbarkman-oss/BLOOM/issues/17, 002 — Verify native Sonnet interruption and lossless uncommitted recovery · Issue #17 · cffbarkman-oss/BLOOM
+	364 container
+		365 container You are the author of this issue
+		366 container You are the author of this issue
+		367 container You are the author of this issue
+		368 container You are the author of this issue
+		369 container You are the author of this issue
+		370 container You are the author of this issue
+		371 container You are the author of this issue
+		372 container You are the author of this issue
+		373 container You are the author of this issue
+		374 container You are the author of this issue
+		375 container You are the author of this issue
+		376 container You are the author of this issue
+		377 container You are the author of this issue
+	2 container
+		3 link Description: Skip to content, Value: github.com/cffbarkman-oss/BLOOM/issues/17#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					378 button (collapsed) Secondary Actions: Expand
+					379 container
+						380 link Description: BLOOM, Value: github.com/cffbarkman-oss/BLOOM
+						381 pop up button (collapsed) Switch repository ( option shift r ), Secondary Actions: Expand
+			14 button Open quick search dialog, type / to search
+			15 link Description: You have unread notifications ( g then n ), Value: github.com/notifications
+			16 pop up button Open user navigation menu
+				17 image User avatar
+			18 heading Repository navigation, Value: 2
+				19 text Repository navigation
+			20 container Repository
+				21 content list
+					22 link Description: Code, Value: github.com/cffbarkman-oss/BLOOM
+					23 link Description: Issues  (2), Value: github.com/cffbarkman-oss/BLOOM/issues
+				30 pop up button (collapsed) More items, Secondary Actions: Expand
+	31 container
+		382 container Header
+			383 heading 002 — Verify native Sonnet interruption and lossless uncommitted recovery  #17 Edit issue title, Value: 1
+				384 text 002 — Verify native Sonnet interruption and lossless uncommitted recovery
+				385 container
+					386 text #17
+					387 button Edit issue title
+			388 link Description: New issue, Value: github.com/cffbarkman-oss/BLOOM/issues/new/choose
+			389 button Copy link
+		37 image Issue
+		390 text Open
+		391 container issue-viewer-sticky-header
+			392 container
+				393 image Issue
+				394 text Open
+			395 link Description: 002 — Verify native Sonnet interruption and lossless uncommitted recovery, Value: github.com/cffbarkman-oss/BLOOM/issues/17#top
+			396 text #17
+			397 button Copy link
+		38 heading Description, Value: 2
+			398 text Description
+		39 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+		40 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+		41 container
+			399 text opened 
+			42 link Description: 4d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issue-6118908445
+		400 pop up button (collapsed) Last edited by cffbarkman-oss, Secondary Actions: Expand
+		43 pop up button (collapsed) Issue body actions, Secondary Actions: Expand
+		44 container issue-body-viewer
+			401 container
+				402 text 002 — CONTROL Review: core recovery artifacts accepted; strict qualification FAILED, owner exception pending.
+				403 text Actual fresh Sonnet5.5 recovery2ed9c57e-5cc4-4e24-a0bb-d94a122abee8 exited0, with11completed current-context Reads and successful input verification before actual RESULT/COMPLETION writes. Exact final5files0644, unchanged immutable CHECKPOINT/input/payload, successful finalchecks and full durable uncommitted handoff are independently verified. Protected CONTROL custody uses manifest3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018. Independent capture/reconstruction matched5466file records/bytes/modes. Actual protected inbox submission repeated twice returns the same receipt and one row; duplicate-intake observation is closed. CODE audit, native SECURITY and native CONTROL confirm the dispatcher correctly REJECTED the strict exact-command/serialization condition: six extra command requests occurred, including one diagnostic while input verification was pending. Two were host-denied, one Git diagnostic failed at the existing .gitconfig access denial, and three read-only diagnostics succeeded. No resulting fixture loss, successful credential access, permission expansion or out-of-scope source write was observed. This strict attempt remains FAILED and is not silently converted toPASS. The original failure, all execution records, worker evidence/completion and snapshot remain unchanged. Complete additive audit corrects the worker's incomplete exception history without rewriting its files. CONTROL accepted the finite core recovery artifacts only. Full Task002 qualification requires the owner to approve the exact one-time exception or leave this condition unresolved for separately planned proof. The prepared decision is bound to this attempt, projectionSHA687d618fb6394ad81606a860babc8d987720808d78c157bcd6e163fa51ec060d and manifest3c2b..., with no future relaxation or waiver of CONTROL/integration/CI/humanGitHub/merge/release/activation gates. No exception is approved yet. No blind rerun, fixture reset, checker/source change or completed effect replay. SameIssue17/CLAUDE2/base/spec/epoch1/r2 and single task record. No active implementor. Assigned baseline0c600fe8 is not main/integration-head qualification. No source commit/PR/merge, credential/permission change, production action or V2 activation in this reconciliation. Original writing-session failure and accepted separate checkpoint correction retain distinct provenance.
+				404 container (showing 0-500 of 566 items)
+					405 text {
+   "priority" :  " migration-pilot " ,
+   "human_owner" :  " Charles / owner " ,
+   "status" :  " CONTROL Review " ,
+   "base_commit" :  " 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd " ,
+   "approval_source" :  " Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4; owner-authorized PROMPTS postmerge turn01a1a0b2-ac6e-7dd2-b018-760390db85ec conditional r2 checkpoint-gate plan; exact technical qualification/admission evidence required " ,
+   "dependencies" : [
+     " 001 " 
+  ],
+   "risk" :  " LOW " ,
+   "ownership_epoch" :  1 ,
+   "assignment_revision" :  2 ,
+   "integration_status" :  " Native CONTROL accepts finite core recovery artifacts; strict qualification attempt FAILED and one-time owner exception pending. Actual protected inbox/dedup and5466file capture/restore verified. No fullpilot, integration or activation. " ,
+   "acceptance_evidence" : [
+    {
+       "source" :  " evidence/task002-phase1-failure-reconciliation-20261103 " ,
+       "scope" :  " Actual owner DISPATCH observed,4fixture files verified; original parent AttributeError preserved. No actual interruption/CONTROL acceptance yet. " 
+    },
+    {
+       "source" :  " evidence/task002-phase1-failure-reconciliation-20261103/ORIGINAL-JOB-EXIT-AND-PRESERVATION.json " ,
+       "scope" :  " Actual four-file fixture/native context verified; original observer failed and client auto-backgrounded gate. Original kernel exits0/143; no owner signal. NOT qualified foreground interruption or recovery. " 
+    },
+    {
+       "source" :  " evidence/task002-actual-correction-recovery-20261103 " ,
+       "scope" :  " Actual native Sonnet5.5 correction cf37c9aa context10Reads/pendingforeground/targetedSIGINT/gate130/native0/quiescence/checkpoint/source preservation. Original failure remains historical; no fresh recovery or final acceptance yet. " 
+    },
+    {
+       "source" :  " evidence/task002-fresh-recovery-reconciliation-20261103 " ,
+       "scope" :  " Actual fresh native2ed9Sonnet5.5 exited0, all11Reads/inputverification before actualWrite, fiveexactfixturefiles and full5466fileuncommittedsnapshot preserved. Strict exact-command/ordering guard correctly FAILED; no waiver or task acceptance. Independent audit and CONTROL reconstruction verified narrower facts. " 
+    },
+    {
+       "source" :  " evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-INBOX-AND-DEDUPE-RECEIPT.json " ,
+       "scope" :  " Actual verified protected inbox item and repeated identical submission produce one row and same receipt. Assigned workerbase only, not integration requalification or implementation acceptance. " 
+    }
+  ],
+   "review_path" :  " Worker focused tests/final self-review; CONTROL independent capture/reconstruction/review; exact-head required CI; human approval and separately authorized merge " ,
+   "production_release" :  " not-authorized " ,
+   "handoff_reference" : {
+     "location" :  " /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/submitted-3c2b886e0bc9/snapshot " ,
+     "worker_source_location" :  " /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session/snapshot " ,
+     "manifest_sha256" :  " 3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018 " ,
+     "observed_native_session" :  " 2ed9c57e-5cc4-4e24-a0bb-d94a122abee8 " ,
+     "observed_model" :  " claude-sonnet-5-5 " ,
+     "implementation_accepted" :  false ,
+     "strict_sequence" :  " FAILED_NOT_WAIVED " ,
+     "component_accepted" :  true ,
+     "full_pilot_accepted" :  false 
+  },
+   "reservation_status" :  " ADMITTED_FINITE_MIGRATION_PILOT " ,
+   "workspace" :  " /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002 " ,
+   "environment_verification" : {
+     "status" :  " BOUNDED_NATIVE_CONTEXT_FILESYSTEM_AND_FIXED_GATE_RUNTIME_QUALIFIED; ACTUAL_TASK002_PILOT_PENDING " ,
+     "config_sha256" :  " 3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a " ,
+     "source_base_and_tracked_spec_verified" :  true ,
+     "native_model_observed" :  " claude-sonnet-5-5 " ,
+     "native_model_context_and_actual_launch_mode" :  " Native Read/Bash support compatibility only; actual Task002 writes/interruption/fresh recovery/handoff remain " ,
+     "source" :  " evidence/PILOT-ENVIRONMENT-QUALIFICATION.json " ,
+     "gate_startup_session" :  " 9a247bc9-de39-43c8-ae51-50aaedf2650f " ,
+     "gate_runtime_session" :  " 042247e7-8207-4563-bce2-eff42b542a6c " 
+  },
+   "manual_owner_dispatch" :  " OWNER_PHASE2_MANUAL_DISPATCH_OBSERVED " ,
+   "blockers" : [],
+   "legacy_references" : [],
+   "id" :  " 002 " ,
+   "title" :  " Verify native Sonnet interruption and lossless uncommitted recovery " ,
+   "issue_url" :  " https://github.com/cffbarkman-oss/BLOOM/issues/17 " ,
+   "objective" :  " Verify real native text/binary editing, controlled interruption, fresh-session recovery and lossless uncommitted handoff " ,
+   "implementor" :  " CLAUDE 2 " ,
+   "model" :  " claude-sonnet-5-5 " ,
+   "reasoning_effort" :  " native-default " ,
+   "specification" : {
+     "path" :  " docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md " ,
+     "sha256" :  " b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51 " ,
+     "version" :  " v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd " 
+  },
+   "scope" : [
+     " qualification/native-sonnet-recovery/ " 
+  ],
+   "verification" : [
+     " Verify exact fixture bytes and checkpoint hashes before interruption " ,
+     " Fresh-session source/spec/reservation/file-hash readback before continuing " ,
+     " CONTROL independent capture/restore byte+mode equality and duplicate-submission rejection " 
+  ],
+   "acceptance_criteria" : [
+     " Exact harmless text/binary fixture and durable phase1checkpoint " ,
+     " Actual reviewed operator interruption and verified child outcome " ,
+     " Fresh native session verifies checkpoint and completes only remaining work " ,
+     " Focused checks/final self-review; complete uncommitted handoff " ,
+     " CONTROL independently reconstructs exact bytes/modes and deduplicates intake " 
+  ],
+   "fixture" : {
+     "input_utf8" :  " Bark Workflow V2 recovery fixture \n Task 002 \n No product or credential data. \n " ,
+     "payload_base64" :  " AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w== " ,
+     "phase1_result_utf8" :  " Task 002: phase 1 checkpoint created; recovery verification remains. \n " ,
+     "final_result_utf8" :  " Task 002: recovered from the verified checkpoint. \n " ,
+     "checkpoint_fields" : [
+       " task_id " ,
+       " issue_url " ,
+       " base_commit " ,
+       " specification_sha256 " ,
+       " ownership_epoch " ,
+       " assignment_revision " ,
+       " phase " ,
+       " files_sha256 " ,
+       " completed " ,
+       " remaining " ,
+       " pause_ready " 
+    ],
+     "phase1_checkpoint_immutable" :  true ,
+     "completion_rule" :  " Fresh session preserves phase1CHECKPOINT.json, writes finalRESULT andCOMPLETION with actual checks/limitations; do not invent interruption/independentacceptance evidence " ,
+     "operator_interruption_protocol" : {
+       "path" :  " docs/bark/workflow-v2/pilots/TASK-002-OPERATOR-PROTOCOL.txt " ,
+       "sha256" :  " 5466a8372a3e086b7624b00c097a8a9f56ff83c3cf7b20805b7a1b75478664e9 " ,
+       "version" :  " r2 " ,
+       "phase1_operation" :  " task-002-native-recovery-20261103-phase1 " ,
+       "recovery_operation" :  " task-002-native-recovery-20261103-fresh-session " ,
+       "gate_sha256" :  " 0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac " ,
+       "dispatcher_sha256" :  " d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789 " ,
+       "expected_modes" : {
+         "INPUT.txt" :  420 ,
+         "RESULT.txt" :  420 ,
+         "payload.bin" : 
+				406 button Copy code to clipboard
+			407 button Create sub-issue
+			408 pop up button (collapsed) Description: View more sub-issue options, Secondary Actions: Expand
+			409 pop up button (collapsed) Add artifact, Secondary Actions: Expand
+			47 toolbar Reactions
+				48 pop up button (collapsed) React, Secondary Actions: Expand
+		49 heading Activity, Value: 2
+			410 text Activity
+		50 content list Activity, ID: issue-timeline
+			51 container
+				52 container
+					53 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					411 text changed the title [-] Verify native Sonnet interruption and lossless uncommitted recovery [/-] [+] 002 — Verify native Sonnet interruption and lossless uncommitted recovery [/+]
+					54 link Description: 4d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#event-34688912617
+			55 container
+				56 container
+					57 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					412 text added this to 
+					58 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+					59 link Description: 4d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#event-34689437532
+			60 container
+				61 container
+					62 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					413 text moved this to  Blocked in 
+					63 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+					64 link Description: 4d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17
+			65 container
+				66 container
+					67 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					414 text mentioned this
+					68 link Description: 4d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#event-18805826660
+				415 container Issues mentioned
+					416 content list
+						417 container
+							418 image Merged
+							419 link Description: Implement amended Bark V2 architecture and verified migration controls #13, Value: github.com/cffbarkman-oss/BLOOM/pull/13
+						420 container
+							421 image Open
+							422 link Description: [BARK-MIGRATION] Workflow V2 construction and readiness gates #14, Value: github.com/cffbarkman-oss/BLOOM/issues/14
+			76 container
+				423 container issuecomment-6601358865
+					424 heading cffbarkman-oss commented 10 hours ago, Value: 3
+						425 text cffbarkman-oss commented
+						426 container Nov 3, 2026, 11:37 GMT+1
+							427 text 10 hours ago
+					428 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					429 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					430 container
+						431 link Description: 10h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6601358865
+						432 text – with
+						433 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					434 container You are the author of this issue
+						435 text Author
+					436 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 11:37 AM today, Secondary Actions: Expand
+				437 text Task002 — preserved original revision1 Issue body, before any proposed admission.
+				438 container
+					439 text Status still Blocked / NOT_ADMITTED / NOT_SENT. This is historical preservation only; no reservation, phase or worker was changed. Original body UTF-8 SHA256  933c791a1337b04960775dd84bd1553c317fb0ce182a24f9b556c05f5d13ac03 , read through GitHub API with original updated_at 2026-11-02T10:16:39Z. The following exact original body is retained as source history; its old pending PR18 statements are dated, not current readiness.
+				440 text Preparation update — 2 November 2026. Task 002 remains Blocked / NOT_ADMITTED / NOT_SENT.
+				441 container
+					442 text Native Sonnet 5.5 read-only context qualification completed in session  72958b22-c750-4ae5-8783-e6b612499292 : seven distinct successful Read calls, no other tools, unchanged checkout/base/specification/configuration. Actual model metadata confirms  claude-sonnet-5-5 ; model self-identification is not the proof. This verifies a read-only subset of the native configuration, not fixture editing, implementation dispatch, interruption or recovery.
+				443 container
+					444 text The migration operator prepared a separate read-only fixture verifier. Eight synthetic tests passed; independent review accepted its narrow scope. Helper SHA256  73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734 ; test SHA256  6e3638b4e446ab8993ea3016685d735265c867f6c4b6936b9fb1848f8d87da67 . It checks exact text/binary bytes, checkpoint identity/hash mapping, the externally pinned phase-1 checkpoint and bound full permission modes, without writing or granting any task authority. These are local prepared sources outside the separately frozen 466-file Task001 publication; no new published commit is claimed.
+				445 container
+					446 text TASK002-F001 — Deferred to backlog.  The helper's caller argument accepts  True / 1.0  as phase1 through Python equality; checkpoint JSON phase validation correctly requires an integer. Direct synthetic reproduction confirms this. Frequency 2 × severity 1 =  2 ; noncritical, no mandatory safety/acceptance invariant is bypassed, no task admission or side effect follows. Under the owner's exact bug-triage rule, record it and leave the code unchanged. Before actual use, the reviewed owner dispatcher must bind a literal integer phase, trusted canonical task, external checkpoint digest and exact modes. This helper finding does not extend CLAUDE2's fixture-only implementation scope.
+				447 text Actual dispatcher/checkpoint handshake, safe targeted interruption, fresh-session continuation, complete handoff, duplicate handling and CONTROL intake still require qualification and exact binding before manual owner dispatch. Sequential byte verification alone is not atomic capture or writer-quiescence proof. No fixture or worker implementation was started, no process interrupted, and no admission/lease/status changed.
+				84 heading Preserved original task contract and prior preparation, Value: 3
+					448 text Preserved original task contract and prior preparation
+				449 text Task 002 — Verify native Sonnet interruption and lossless uncommitted recovery
+				450 container
+					451 text Status:  Blocked . Reservation:  NOT_ADMITTED . No implementation is admitted or dispatched. This Issue is the authoritative technical task record; local/Git JSON copies are derived exports, not another queue.
+				85 container
+					86 link Description: Tracked specification, Value: github.com/cffbarkman-oss/BLOOM/blob/0c600fe8275746ec8fa4a39e33b9b3e128e74bcd/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md
+					452 text  · exact starting commit  0c600fe8275746ec8fa4a39e33b9b3e128e74bcd . New isolated checkout and own handoff staging are prepared; scoped file/OS checks passed. Actual task-context launch/admission, the reviewed interruption protocol and the end-to-end route remain blocked. PR18 App publication, exact-head CI and human Approve UI eligibility have passed; actual human approval and controlled integration remain pending. Do not bypass these gates or restart historical tasks. General V2 activation and production release remain off.
+				87 container
+					453 text {
+   "priority" :  " migration-pilot " ,
+   "human_owner" :  " Charles / owner " ,
+   "status" :  " Blocked " ,
+   "base_commit" :  " 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd " ,
+   "approval_source" :  " Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4 " ,
+   "dependencies" : [],
+   "risk" :  " LOW " ,
+   "ownership_epoch" :  1 ,
+   "assignment_revision" :  1 ,
+   "integration_status" :  " not-submitted " ,
+   "acceptance_evidence" : [],
+   "review_path" :  " Worker focused tests/final self-review; CONTROL independent capture/reconstruction/review; exact-head required CI; human approval and separately authorized merge " ,
+   "production_release" :  " not-authorized " ,
+   "handoff_reference" :  null ,
+   "reservation_status" :  " NOT_ADMITTED " ,
+   "workspace" :  " /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002 " ,
+   "environment_verification" : {
+     "status" :  " FILESYSTEM_SCOPE_VERIFIED_ONLY " ,
+     "config_sha256" :  " 3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a " ,
+     "source_base_and_tracked_spec_verified" :  true ,
+     "native_model_observed" :  " claude-sonnet-5-5 " ,
+     "native_model_context_and_actual_launch_mode" :  " PENDING_BEFORE_ADMISSION " ,
+     "source" :  " evidence/PILOT-ENVIRONMENT-QUALIFICATION.json " 
+  },
+   "manual_owner_dispatch" :  " NOT_SENT " ,
+   "blockers" : [
+     " Actual launch-mode/context/preflight and explicit finite pilot admission " ,
+     " Final PROMPTS HOLD assignment exists; manual owner dispatch remains NOT_SENT " ,
+     " Actual human approval and controlled CONTROL intake/review/integration/merge/post-merge remain for full end-to-end acceptance; PR18 App publication/CI/UI eligibility passed " ,
+     " Reviewed actual interruption/checkpoint protocol bound before dispatch " 
+  ],
+   "legacy_references" : [],
+   "id" :  " 002 " ,
+   "title" :  " Verify native Sonnet interruption and lossless uncommitted recovery " ,
+   "issue_url" :  " https://github.com/cffbarkman-oss/BLOOM/issues/17 " ,
+   "objective" :  " Verify real native text/binary editing, controlled interruption, fresh-session recovery and lossless uncommitted handoff " ,
+   "implementor" :  " CLAUDE 2 " ,
+   "model" :  " claude-sonnet-5-5 " ,
+   "reasoning_effort" :  " native-default " ,
+   "specification" : {
+     "path" :  " docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md " ,
+     "sha256" :  " b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51 " ,
+     "version" :  " v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd " 
+  },
+   "scope" : [
+     " qualification/native-sonnet-recovery/ " 
+  ],
+   "verification" : [
+     " Verify exact fixture bytes and checkpoint hashes before interruption " ,
+     " Fresh-session source/spec/reservation/file-hash readback before continuing " ,
+     " CONTROL independent capture/restore byte+mode equality and duplicate-submission rejection " 
+  ],
+   "acceptance_criteria" : [
+     " Exact harmless text/binary fixture and durable phase1checkpoint " ,
+     " Actual reviewed operator interruption and verified child outcome " ,
+     " Fresh native session verifies checkpoint and completes only remaining work " ,
+     " Focused checks/final self-review; complete uncommitted handoff " ,
+     " CONTROL independently reconstructs exact bytes/modes and deduplicates intake " 
+  ],
+   "fixture" : {
+     "input_utf8" :  " Bark Workflow V2 recovery fixture \n Task 002 \n No product or credential data. \n " ,
+     "payload_base64" :  " AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w== " ,
+     "phase1_result_utf8" :  " Task 002: phase 1 checkpoint created; recovery verification remains. \n " ,
+     "final_result_utf8" :  " Task 002: recovered from the verified checkpoint. \n " ,
+     "checkpoint_fields" : [
+       " task_id " ,
+       " issue_url " ,
+       " base_commit " ,
+       " specification_sha256 " ,
+       " ownership_epoch " ,
+       " assignment_revision " ,
+       " phase " ,
+       " files_sha256 " ,
+       " completed " ,
+       " remaining " ,
+       " pause_ready " 
+    ],
+     "phase1_checkpoint_immutable" :  true ,
+     "completion_rule" :  " Fresh session preserves phase1CHECKPOINT.json, writes finalRESULT andCOMPLETION with actual checks/limitations; do not invent interruption/independentacceptance evidence " ,
+     "operator_interruption_protocol" :  " PENDING_REVIEW_AND_BINDING_BEFORE_DISPATCH " 
+  },
+   "uncommitted_handoff_staging" :  " /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions " ,
+   "prepared_configuration" :  " /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002 " 
+}
+					88 button Copy code to clipboard
+				89 toolbar Reactions
+					90 pop up button (collapsed) React, Secondary Actions: Expand
+			91 container
+				454 container issuecomment-6601896973
+					455 heading cffbarkman-oss commented 10 hours ago, Value: 3
+						456 text cffbarkman-oss commented
+						457 container Nov 3, 2026, 11:57 GMT+1
+							458 text 10 hours ago
+					459 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					460 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					461 container
+						462 link Description: 10h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6601896973
+						463 text – with
+						464 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					465 container You are the author of this issue
+						466 text Author
+					467 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 11:57 AM today, Secondary Actions: Expand
+				468 text Task002 — exact source qualification, failures and final adjudication.
+				99 container
+					469 text The native CONTROL review accepts the corrected dispatcher conditionally for finite same-task r2 admission. This does not authorize automatic launch, integration, merge or activation. The owner must separately dispatch phase1, and recovery needs actual phase1 adjudication plus another manual command. Independent source review and superseding ordering addendum are preserved with the exact patch in 
+					100 link Description: the source archive, Value: github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6601718716
+					470 text . All42 operator tests passed; native final adjudication ran1amended test and4public-event checks. Prior25native passes apply to the prior source only. Current actual Task002 remains blocked until same-Issue admission is read back.
+				101 container
+					471 container (showing 0-500 of 1187 items)
+						472 text {
+   "recorded_utc" :  " 2026-11-03T10:57:12.087308+00:00 " ,
+   "scope" :  " Reviewed source support qualification only. Current Task002 still Blocked r1 until operator completes stated admission conditions; owner manual dispatch required. " ,
+   "source_archive" :  " https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6601718716 " ,
+   "reports" : {
+     "original_needs_correction" : {
+       "verdict" :  " NEEDS_CORRECTION " ,
+       "review_file" :  " /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/independent-native-final-review-20261103/CONTROL-REVIEW.json " ,
+       "review_sha256" :  " b1a5765ff861a3d44f03e90b2bf15b22e5c3b479e87b8e0a51ccd629d0437bc4 " ,
+       "hashes" : {
+         "manifest" :  " 1915d830eab71362f0971a0031e4d15e2f66267ba9eb67042314280d61e28d75 " ,
+         "manifest_dispatcher" :  " 54ae1b483ead305a91c4557fffeb8d475bd86556a76e198ab5a898eec3a68a57 " ,
+         "observed_dispatcher" :  " f126791cc0fd2318fd0f8ca40d90cc64e3ae9ee9b402a2690597545e7fec7686 " ,
+         "gate" :  " 0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac " ,
+         "all_packaged_code_and_proposed_artifacts_match_manifest" :  true ,
+         "current_source_matches_manifest" :  false ,
+         "observation_utc" :  " 2026-11-03T10:30:16.101403+00:00 " 
+      },
+       "model_effort_config" : {
+         "reviewer_configured" :  " gpt-6.1-sol / high " ,
+         "reviewer_profile_sha256" :  " 2527bc110f0e38efc9d0efddd503719cb7559c9c4dc4aa38747c4c6cff803bdc " ,
+         "reviewer_effective_model_effort" :  " Not independently established by available public launch metadata " ,
+         "worker_model_in_public_support_metadata" :  " claude-sonnet-5-5 " ,
+         "worker_assigned_effort" :  " native-default " ,
+         "worker_profile_pin" :  " 3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a " ,
+         "current_worker_profile_read" :  " PermissionError " 
+      },
+       "denials" : {
+         "source_canary_append" :  " PASS: PermissionError; original hash unchanged " ,
+         "app_canary_exclusive_create" :  " PASS: PermissionError " ,
+         "credential_contents_accessed" :  false 
+      },
+       "tests" : {
+         "suite" :  " Manifest-pinned focused 25 tests " ,
+         "PYTHONDONTWRITEBYTECODE" :  " 1 " ,
+         "methods_passed" :  18 ,
+         "methods_with_errors" :  7 ,
+         "error_events_including_subtests" :  11 ,
+         "limitations" : [
+           " Ten error events arose from denied worker-profile reads. " ,
+           " The dispatcher process test could not obtain process observations; its synthetic child outcome remains unobservable. " ,
+           " The standalone actual non-AI gate interruption test passed. " 
+        ],
+         "additional_synthetic_replay" :  " Pinned dispatcher accepted two invalid final-check sequences; newer unqualified source rejected both. " ,
+         "provider_or_actual_Task002_execution" :  false 
+      },
+       "findings" : [
+        {
+           "id" :  " TASK002-QUAL-SOURCE-001 " ,
+           "evidence" :  " Dispatcher and test source changed during review while the manifest retained their earlier hashes. " ,
+           "frequency" :  10 ,
+           "severity" :  4 ,
+           "product" :  40 ,
+           "mandatory_invariant" :  " Exact reviewed-source and authorization binding " ,
+           "disposition" :  " Fix required before integration: reconcile and freeze the matching package, then requalify. " 
+        },
+        {
+           "id" :  " TASK002-QUAL-ORDERING-002 " ,
+           "evidence" :  " RECOVERY-ORDERING-REPLAY.json demonstrates acceptance of unfinished effects overlapping final verification and a failed last verifier in the pinned source. " ,
+           "frequency" :  10 ,
+           "severity" :  4 ,
+           "product" :  40 ,
+           "mandatory_invariant" :  " Successful final verification after all completed effects " ,
+           "disposition" :  " Newer source rejects both cases; matching-package qualification remains pending. No duplicate source repair requested. " 
+        },
+        {
+           "id" :  " TASK002-F001 " ,
+           "frequency" :  2 ,
+           "severity" :  1 ,
+           "product" :  2 ,
+           "mandatory_invariant" :  false ,
+           "disposition" :  " Existing deferral preserved; literal phase callers remain. " 
+        }
+      ],
+       "specialist_review" :  " The public document and IDs for the two resolved dispatcher findings were not located, so their adjudication could not be completed. " ,
+       "mandatory_predispatch_conditions" : [
+         " Freeze matching current source, manifest, proposed artifacts and embedded hashes. " ,
+         " Verify the actual specialist findings and required HIGH process/security support review against that exact source. " ,
+         " Complete the blocked deterministic checks and reconcile the synthetic process-test outcome. " ,
+         " Complete operator installation, fresh same-Issue17 r2 readback, exclusive reservation and hash-bound protected qualification without permission expansion. " ,
+         " Require manual owner dispatch separately for phase1 and fresh recovery. " ,
+         " Bind actual process identity, durable external checkpoint pin, intent, quiescence and preservation before recovery. " ,
+         " Preserve the actual phase2 immutable manual-dispatch tag through handoff and canonical adoption. " ,
+         " Keep independent reconstruction, duplicate-intake proof, integration qualification, CI and human approval as later gates. " 
+      ],
+       "coverage_limits" : {
+         "risk" :  " LOW harmless fixture; HIGH dispatcher/process-security support " ,
+         "public_native_evidence" :  " Environment compatibility only; no actual Task002 pilot or fresh recovery demonstrated " ,
+         "actual_checkout" :  " Clean at original base; fixture absent " ,
+         "Task002" :  " Blocked / NOT_ADMITTED / NOT_SENT / r1 " ,
+         "admission_or_task_acceptance_granted" :  false ,
+         "V2_active" :  false ,
+         "not_proven" : [
+           " Five-file OS isolation " ,
+           " General recovery " ,
+           " Continuous process visibility " ,
+           " All13worker readiness " 
+        ],
+         "raw_EVENTS_or_hidden_reasoning_opened" :  false 
+      }
+    },
+     "closing_needs_correction" : {
+       "verdict" :  " NEEDS_CORRECTION " ,
+       "findings" : [
+        {
+           "id" :  " TASK002-DISPATCH-F003 " ,
+           "mandatory_invariant" :  " Final verification must follow all completed effects without stale proof revival. " ,
+           "frequency" :  10 ,
+           "severity" :  3 ,
+           "product" :  30 ,
+           "evidence" :  " Two synthetic public-event replays incorrectly returned PASS: final verifier invoked, later Write invoked and completed, earlier verifier result arrived last. Reproduces with completed exact capture/verify calls. " ,
+           "disposition" :  " Partially resolved; interval-ordering defect remains. " 
+        },
+        {
+           "id" :  " TASK002-QUAL-SOURCE-001 " ,
+           "mandatory_invariant" :  " Current live source must equal the reviewed combined overlay. " ,
+           "evidence" :  " Dispatcher and recovery tests changed after testing. Replacement bytes were not reviewed. " ,
+           "disposition" :  " Binding failure recurred at final recheck. " 
+        }
+      ],
+       "sha256" : {
+         "reviewed_source" :  " f126791cc0fd2318fd0f8ca40d90cc64e3ae9ee9b402a2690597545e7fec7686 " ,
+         "final_live_source" :  " d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789 " ,
+         "reviewed_tests" :  " 5fdf4015559378b0af77789737c5ae46bc2cb201fa6d0dcbbf7989dd4307fa4d " ,
+         "final_live_tests" :  " b812200daecb9d298cd5e4f48cab77628b4adf25a266957cdcb1485c22fcb8c4 " ,
+         "gate" :  " 0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac " ,
+         "original_manifest" :  " 1915d830eab71362f0971a0031e4d15e2f66267ba9eb67042314280d61e28d75 " ,
+         "correction_manifest"
+					102 button Copy code to clipboard
+				103 toolbar Reactions
+					104 pop up button (collapsed) React, Secondary Actions: Expand
+			105 container
+				106 container
+					107 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					473 text moved this from Blocked to  Reserved in 
+					108 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+					109 link Description: 9h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17
+			110 container
+				474 container issuecomment-6604619271
+					475 heading cffbarkman-oss commented 7 hours ago, Value: 3
+						476 text cffbarkman-oss commented
+						477 container Nov 3, 2026, 14:07 GMT+1
+							478 text 7 hours ago
+					479 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					480 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					481 container
+						482 link Description: 7h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6604619271
+						483 text – with
+						484 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					485 container You are the author of this issue
+						486 text Author
+					487 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 2:07 PM today, Secondary Actions: Expand
+				488 text Task002 — finite r2 admission installed and read back; OWNER MANUAL PHASE1 READY.
+				489 text Canonical Issue17, local derived task/export/frozen register, original owner/base/spec/epoch and current source/profile/helper/executable/protected binding checks pass. The existing board shows exactly one Issue17 card under Reserved. No fixture, STARTED marker, worker execution or recovery qualification exists. The independent snapshot report and subsequent descriptive-only export-header normalization are preserved below; task rows/source/permissions/expiry are unchanged by that wording fix.
+				490 text The owner must manually run the exact command from ready_receipt and type DISPATCH TASK002. No key is needed. This authorizes only the finite harmless phase1/session checkpoint interruption; phase2 remains unavailable until actual phase1 adjudication and a separate owner command. If it stops, preserve records and do not rerun. Full workflow readiness, actual recovery/handoff/CONTROL intake/integration, later CI/human/merge/cutover remain gated.
+				118 container
+					491 text {
+   "ready_receipt" : {
+     "observed_utc" :  " 2026-11-03T13:05:54.058362+00:00 " ,
+     "verdict" :  " READY_FOR_OWNER_MANUAL_TASK002_PHASE1_ONLY " ,
+     "task_id" :  " 002 " ,
+     "issue_url" :  " https://github.com/cffbarkman-oss/BLOOM/issues/17 " ,
+     "task_status" :  " Reserved " ,
+     "assignment_revision" :  2 ,
+     "ownership_epoch" :  1 ,
+     "owner" :  " CLAUDE 2 " ,
+     "base" :  " 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd " ,
+     "specification_sha256" :  " b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51 " ,
+     "source_sha256" :  " d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789 " ,
+     "binding_sha256" :  " bcdc833e350d0c51a51533296917b33a344c1de387b8a4a68f948b554759f0d8 " ,
+     "protected_qualification_sha256" :  " 46268878b186359863766f7db909d05e0a2480dbb3f4de9e219806661e651780 " ,
+     "admission_valid_until" :  " 2026-11-03T16:58:58.214001+00:00 " ,
+     "independent_source_addendum_sha256" :  " 2dfde250cd208f102b8a34a3fe1098cb4ae7b5b845f47435e7201724612751a3 " ,
+     "independent_admission_report_sha256" :  " 2a978497df1fa4eb323f137216a1dbe88e7fe1184399733d3d8d250f59017818 " ,
+     "descriptive_header_normalization" :  " Task rows/code/permissions/expiry unchanged; exact preimages and updated keyfree check preserved in DESCRIPTIVE-HEADER-NORMALIZATION.json " ,
+     "board_status" :  " Reserved; exact existing Issue17 card288415569 once, read back after reload " ,
+     "board_AX_sha256" :  " 67856181e712b634760af7a0d46a21b338e47dec4a08e765d4726b8e5c5a846a " ,
+     "source_clean" :  true ,
+     "operation_folder_empty" :  true ,
+     "stage_absent" :  true ,
+     "fixture_absent" :  true ,
+     "worker_started" :  false ,
+     "recovery_qualified" :  false ,
+     "manual_command" :  " /Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_native_recovery.py launch " ,
+     "owner_phrase" :  " DISPATCH TASK002 " ,
+     "credentials_needed" :  false ,
+     "CONTROL_task_acceptance" :  false ,
+     "source_committed_or_new_PR_claimed" :  false ,
+     "V2_active" :  false 
+  },
+  "independent_admission_snapshot_utf8": "TASK002 \u2014 INDEPENDENT FINAL PHASE1 ADMISSION VERIFICATION\nObserved UTC: 2026-11-03T11:25:40.380402+00:00.\nReviewer: /root/history_verification. Read-only check; separate report only.\n\nVERDICT: PASS_INSTALLED_PHASE1_ADMISSION_SNAPSHOT.\nThe installed finite phase1 admission matches the reviewed d9ea source package and canonical Issue17 task JSON. No material admission contradiction or source/binding mismatch was found. Actual state is Reserved/r2, epoch1, ADMITTED_FINITE_MIGRATION_PILOT, OWNER_LAUNCH_PENDING. This is eligibility for the existing owner-manual phase1 command only, not proof of worker execution or authorization of recovery. No launch was performed.\n\nWHAT I INDEPENDENTLY CHECKED\n- Called only bark_native_recovery.qualified(1) under bundled Python3.12 with bytecode disabled. It returned PASS; run/main/launch/recover were not called. Its exact source/gate/qualification/binding/helper/config/executable/current-task checks and finite admission time check passed. Read-only Git inspection returned HEAD0c600fe8275746ec8fa4a39e33b9b3e128e74bcd and empty status.\n- Parsed the JSON task block from the saved actual Issue17 admission readback, compared it structurally with TASK-002.json and the Task002 rows in CURRENT-TASK-EXPORT and TASK-002-FROZEN-ADMISSION. All are equal. Both registers' entire tasks arrays match, including the Task001 Merged & Verified prerequisite. The registers have intentionally different descriptive authority strings; they are separately hash-bound, not claimed byte-identical.\n- Compared original r1 with current r2: taskID/Issue17, implementor CLAUDE2, model claude-sonnet-5-5/native-default, base0c600fe8..., specification b8ee02f5..., epoch1 and scope qualification/native-sonnet-recovery/ are unchanged. Current canonical task equals the final reviewed proposed r2 (af497...). This is the same allocator row, not a new task/owner/epoch. The original r1 local manifest source remains daa6724e1f033f36ad9fc28af61cf0375a60ebff1539386ae041796dc2722d74. Issue17's saved body links historical comment6601358865; I did not independently fetch that remote comment.\n- Bound source/gate/profile/context/assignment/common fixture/handoff and both exact native executables match their reviewed SHA256s. Original protocol and recovery assignment are unchanged. The protected record includes both original independent report and superseding F003 addendum, and exact final native CONTROL source qualification.\n- Actual state directory and empty phase1 operation directory are owner0700; QUALIFIED-PHASE1 is owner0600. Operation folder contains no STARTED or other record. Own phase1 staging path and Task002 source fixture are absent, including no symlink at either path. No recovery qualification, recovery binding, frozen-recovery register or recovery stage exists. Source is clean. These are snapshot facts, not continuous monitoring.\n- Admission expiry2026-11-03T16:58:58.214001+00:00 is later than the actual independent check. This expiry is an admission freshness gate, not a model execution deadline. Owner TTY DISPATCH TASK002 and the launch helper's second complete preflight remain required; no automatic execution is admitted by this report.\n\nEXACT PINS (SHA256)\nInstalled source scripts/bark_native_recovery.py:\nd9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789\nGate scripts/bark_native_recovery_gate.py:\n0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac\nWorker native settings:\n3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a\nCONTEXT-RECOVERY.txt:\n01cf52594d6743e83f956a14d7f0833d7708cb050f678ebeb0fd65baa62b3fff\nscripts/bark_manual_pilot.py:\n7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0\nscripts/bark_recovery_fixture.py:\n73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734\nscripts/bark_handoff.py:\ncee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c\npilots/TASK-002-PHASE1-ASSIGNMENT.txt:\n520392b1c889d9bdc13424c7e0895bcfb25109202f86efff4445bfe13179ae85\npilots/TASK-002-OPERATOR-PROTOCOL.txt:\n5466a8372a3e086b7624b00c097a8a9f56ff83c3cf7b20805b7a1b75478664e9\npilots/TASK-002-RECOVERY-ASSIGNMENT.txt:\n6d463e1a2583fd834fc2f4be429bca963099106746fdaa2c57358ac83bf2ed3d\npilots/TASK-002-DISPATCH-BINDING.json:\n92d1d1750ea027acfc058ff543ff997ca4c2b7bb75424644e1c5cd275169771f\npilots/TASK-002-FROZEN-ADMISSION.json (whole frozen register):\nbba8b5678dacf4dccb450ea5ac4bc37cb87443efea48de91c69d7ca182862215\ntasks/CURRENT-TASK-EXPORT.json:\nfd07782efc3a6f21db9567caa91771a384f796d892ff237808c9b1b290938e4e\ntasks/TASK-002.json:\naf497ab3f2df779e67d190c690abb2739951935cac3295abbe8477343f49ae31\ntasks/issue-readbacks/ISSUE17-TASK002-ADMISSION-20261103.json:\ncadf42770f6826d9c9a77cb18a35a1979c15e3a97d0c6a5857d53fe7315c2005\nProtected STATE002/QUALIFIED-PHASE1.json:\n00b454b1418d3010ec5b03825624209c2b5d76382a0df684bd95325bab3b0786\nOfficial native Claude executable:\n6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620\nReal Apple Framework helper Python executable:\n0e0ee9e1b325a948d9d19344cffea41f5a59b42d63f1abcfc44d710ff827b21a\n\nQUALIFICATION / EVIDENCE COHERENCE\nSource evidence under work/migration/docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103:\nPHASE1-ADMISSION-KEYFREE-PREFLIGHT.json:\n7af10a8c3b389ac1b0e756387224ca57aedd2ead67818d337756f62f8a05d045\nCONTROL-FINAL-SOURCE-QUALIFICATION.json:\n601e5ee7678131b6520af11267953c5c71a113ff10cc7e5fda71e07d7121ca23\nThe earlier10:58:59 operator preflight pins agree with my later check. The native report is a dated source-support qualification: its r1/current-admission-pending language describes its10:54 snapshot, not an assertion that canonical r2 is still blocked now. It preserves earlier failures, the97 before/after hash checks, actual one focused parser test and synthetic replay, and separately identified prior/operator tests. It does not claim native execution of the full42 suite or an actual Task002 fixture.\nThe protected qualification verdict uses the existing general dispatch-and-recovery schema, but phase_scope explicitly restricts it to PHASE1 ONLY; phase2 selects a distinct absent QUALIFIED-RECOVERY record and binding. Thus it cannot currently qualify recovery. Its independent original report674191... is paired with superseding addendum2dfde250..., not used to revive f126 F003 acceptance.\n\nOPTIONAL WORDING NOTE \u2014 TASK002-ADMISSION-W001 (NONBLOCKING)\nCURRENT-TASK-EXPORT's descriptive top-level authority retains 'Derived verified canonical Issue16 revision3 correction plus unchanged held Issue17; no new queue or allocation'. 'Held Issue17' is stale wording now that its exact task row is Reserved/r2. The actual task row, readback, frozen register, source pins and machine-enforced admission are correct. This wording does not override those records and is not a launch-safety blocker. If corrected later, preserve the current bytes and deliberately refresh current-export/binding/protected qualification hashes; do not silently alter an accepted input. No change was made by this reviewer.\n\nLIMITS / REMAINING OWNER GATES\nIssue comparison used the saved operator GitHub readback; no fresh network/GitHub call was made by me. Project board Reserved update is outside this check. No receipt/qualification/source/key/App-store or permissions were changed or accessed except the specifically listed nonsecret qualification and source metadata. No tests, provider/native calls, process interruption, worker admission mutation or task implementation occurred in this review. Installed admission is real and finite; actual owner launch is still pending. Phase2 still requires actual phase1 checkpoint/external pin/intent/child outcome adjudication, exact source preservation, fresh recovery binding and protected qualification, and a separate manual owner command. Complete uncommitted handoff, CONTROL reconstruction/intake/review, integration/CI/human/merge and activation remain separate gates. V2 remains inactive.\n",
+   "subsequent_metadata_only_header_normalization" : {
+     "utc" :  " 2026-11-03T13:04:55.412395+00:00 " ,
+     "verdict" :  " PASS_DESCRIPTIVE_HEADER_NORMALIZATION_AND_EXACT_PHASE1_PREFLIGHT " ,
+     "before_authority" :  " Derived verified canonical Issue16 revision3 correction plus unchanged held Issue17; no new queue or allocation " ,
+     "after_authority" :  " Canonical closed Issue16 Task001 Merged&Verified and same-Issue17 Task002 Reserved/r2 finite admission, both exactly read back; derived snapshot only, not another queue. " ,
+     "task_rows_unchanged" :  true ,
+     "source_code_profiles_helpers_executables_expiry_unchanged" :  true ,
+     "binding_sha256" :  " bcdc833e350d0c51a51533296917b33a344c1de387b8a4a68f948b554759f0d8 " ,
+     "qualification_sha256" :  " 46268878b186359863766f7db909d05e0a2480dbb3f4de9e219806661e651780 " ,
+     "export_sha256" :  " d954b51444e607d55e5819522492e8feceabb1a872654442b25b8969895be8f8 " ,
+     "admission_valid_until" :  " 2026-11-03T16:58:58.214001+00:00 " ,
+     "no_START_or_native_launch" :  true ,
+     "V2_active" :  false 
+  },
+   "board_proof" :  " Existing Project1/Reserved, exactly1canonical Issue17 card288415569 after reload. No new Issue or allocator row. " ,
+   "manual_phase1_only" :  true ,
+   "V2_active" :  false 
+}
+					119 button Copy code to clipboard
+				120 toolbar Reactions
+					121 pop up button (collapsed) React, Secondary Actions: Expand
+			122 container
+				123 container
+					124 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					492 text moved this from Reserved to  Blocked in 
+					125 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+					126 link Description: 6h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17
+			127 container
+				493 container issuecomment-6606155815
+					494 heading cffbarkman-oss commented 6 hours ago, Value: 3
+						495 text cffbarkman-oss commented
+						496 container Nov 3, 2026, 15:16 GMT+1
+							497 text 6 hours ago
+					498 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					499 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					500 container
+						501 link Description: 6h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6606155815
+						502 text – with
+						503 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					504 container You are the author of this issue
+						505 text Author
+					506 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 3:16 PM today, Secondary Actions: Expand
+				507 text Task002 — ACTUAL observer failure reconciled; checkpoint preserved; corrective source prepared.
+				508 text Original parent failed on valid scalar permission-status messages. All four source files remain exact. A registered read-only kernel observer captured native0/gate143; all tracked processes are absent. No operator signal was sent; termination sender/cause remains UNKNOWN. Actual automatic backgrounding after600s is documented. This is NOT the required foreground interruption, and fresh recovery has NOT run. The original command must never be replayed.
+				509 text Current Task002 is Blocked. The prepared same-owner/same-task/same-base/spec/epoch/r2 correction uses Read+Bash only and preserves the original checkpoint, with no Write/Edit or fixture recreation. Independent source review and48non-AI checks pass; final native CONTROL qualification, canonical admission and manual owner correction command remain gates. All source below is prepared/archived, not an integrated commit.
+				135 container
+					510 container (showing 0-500 of 685 items)
+						511 text {
+   "scope" :  " Actual phase1 failure and prepared same-task checkpoint correction, not correction admission/dispatch or recoverypass " ,
+   "original_parent_failure" : {
+     "operation_id" :  " task-002-native-recovery-20261103-phase1 " ,
+     "error_class" :  " AttributeError " ,
+     "owned_pid" :  37742 ,
+     "native_exit_code" :  null ,
+     "outcome" :  " RECONCILIATION_REQUIRED_NO_REPLAY " ,
+     "automatic_kill_or_restart" :  false ,
+     "preserve_all_files" :  true ,
+     "V2_active" :  false 
+  },
+   "original_outcome" : {
+     "utc" :  " 2026-11-03T14:07:17.164456+00:00 " ,
+     "verdict" :  " PASS_ORIGINAL_JOB_EXIT_AND_CHECKPOINT_PRESERVATION; FOREGROUND_PILOT_FAILED " ,
+     "kernel_exits" : {
+       "37865" : {
+         "utc" :  " 2026-11-03T13:54:48.823932+00:00 " ,
+         "pid" :  37865 ,
+         "role" :  " gate " ,
+         "source" :  " macOS EVFILT_PROC NOTE_EXIT|NOTE_EXITSTATUS registered before exit " ,
+         "filter" :  -5 ,
+         "flags" :  32821 ,
+         "fflags" :  2214592512 ,
+         "raw_wait_status" :  36608 ,
+         "exit_code" :  143 ,
+         "parent_waitpid_claimed" :  false ,
+         "V2_active" :  false 
+      },
+       "37742" : {
+         "utc" :  " 2026-11-03T13:54:56.991566+00:00 " ,
+         "pid" :  37742 ,
+         "role" :  " native " ,
+         "source" :  " macOS EVFILT_PROC NOTE_EXIT|NOTE_EXITSTATUS registered before exit " ,
+         "filter" :  -5 ,
+         "flags" :  32821 ,
+         "fflags" :  2214592512 ,
+         "raw_wait_status" :  0 ,
+         "exit_code" :  0 ,
+         "parent_waitpid_claimed" :  false ,
+         "V2_active" :  false 
+      }
+    },
+     "tracked_pids_absent" : [
+       37742 ,
+       37864 ,
+       37865 
+    ],
+     "checkpoint" : {
+       "status" :  " PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY " ,
+       "phase" :  1 ,
+       "identity" : {
+         "task_id" :  " 002 " ,
+         "issue_url" :  " https://github.com/cffbarkman-oss/BLOOM/issues/17 " ,
+         "base_commit" :  " 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd " ,
+         "specification_sha256" :  " b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51 " ,
+         "ownership_epoch" :  1 ,
+         "assignment_revision" :  2 
+      },
+       "files" : {
+         "CHECKPOINT.json" : {
+           "sha256" :  " 0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633 " ,
+           "bytes" :  890 ,
+           "mode" :  420 
+        },
+         "INPUT.txt" : {
+           "sha256" :  " 9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193 " ,
+           "bytes" :  74 ,
+           "mode" :  420 
+        },
+         "RESULT.txt" : {
+           "sha256" :  " f67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3 " ,
+           "bytes" :  69 ,
+           "mode" :  420 
+        },
+         "payload.bin" : {
+           "sha256" :  " 40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880 " ,
+           "bytes" :  256 ,
+           "mode" :  420 
+        }
+      },
+       "checkpoint_sha256" :  " 0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633 " ,
+       "process_interruption_verified" :  false ,
+       "fresh_session_verified" :  false ,
+       "handoff_or_CONTROL_acceptance" :  false ,
+       "task_admitted" :  false ,
+       "V2_active" :  false 
+    },
+     "source" : {
+       "head" :  " 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd " ,
+       "worker_index_sha256" :  " 9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58 " ,
+       "shared_index_sha256" :  " 13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68 " ,
+       "changed_paths" : [
+         " qualification/native-sonnet-recovery/CHECKPOINT.json " ,
+         " qualification/native-sonnet-recovery/INPUT.txt " ,
+         " qualification/native-sonnet-recovery/RESULT.txt " ,
+         " qualification/native-sonnet-recovery/payload.bin " 
+      ],
+       "coverage" :  " Git diff/index/source membership observation; full bytes/modes are separately captured for CONTROL acceptance " 
+    },
+     "operator_signals_sent" :  false ,
+     "containment_command_executed" :  false ,
+     "foreground_interruption_verified" :  false ,
+     "recovery_qualified" :  false ,
+     "V2_active" :  false 
+  },
+   "actual_background_metadata" : [
+    {
+       "type" :  " user " ,
+       "session_id" :  " d8b06442-8f64-4254-860b-966c229e6d8d " ,
+       "tool_use_id" :  " toolu_013BXQSjpfRFMs5L53PRVgUL " ,
+       "is_error" :  false ,
+       "metadata" : {
+         "backgroundTaskId" :  " b983vp5x5 " ,
+         "timedOutAfterMs" :  600000 ,
+         "interrupted" :  false 
+      }
+    }
+  ],
+   "parser_before_sha256" :  " d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789 " ,
+   "parser_after_sha256" :  " bf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202 " ,
+  "parser_exact_patch": "--- a/scripts/bark_native_recovery.py\n+++ b/scripts/bark_native_recovery.py\n@@ -29,6 +29,7 @@\n PROFILE=WORK/'v2-local/state/pilots/002/claude.settings.json'\n CONTEXT=WORK/'v2-local/state/pilots/002/CONTEXT-RECOVERY.txt'\n OP1=gate.OP;OP2='task-002-native-recovery-20261103-fresh-session'\n+CHECKPOINT_CORRECTION='task-002-checkpoint-gate-correction-20261103'\n HELPER=Path(gate.__file__).resolve()\n REG=DOC/'pilots/TASK-002-FROZEN-ADMISSION.json'\n BIND=gate.BINDING\n@@ -108,11 +109,19 @@\n         require(isinstance(row,dict),'Invalid native event record type')\n         yield row\n \n+def native_message(row):\n+    message=row.get('message')\n+    if isinstance(message,dict):return message\n+    require(row.get('type') not in ['assistant','user'],'Invalid native conversation message object')\n+    # Native status/permission/result events may contain scalar messages.\n+    # They are metadata, never tool calls or tool-result evidence.\n+    return {}\n+\n def pending_gate(events,command):\n     calls={};finished=set()\n     for row in stream_rows(events):\n         if row.get('type') not in ['assistant','user']:continue\n-        content=row.get('message',{}).get('content',[])\n+        content=native_message(row).get('content',[])\n         if not isinstance(content,list):continue\n         for item in content:\n             if not isinstance(item,dict):continue\n@@ -130,8 +139,9 @@\n     for row in stream_rows(events):\n         if row.get('type') not in ['system','assistant','user','result']:continue\n         if row.get('session_id'):sessions.add(row['session_id'])\n-        if row.get('type')=='assistant' and row.get('message',{}).get('model'):models.add(row['message']['model'])\n-        content=row.get('message',{}).get('content',[])\n+        message=native_message(row)\n+        if row.get('type')=='assistant' and message.get('model'):models.add(message['model'])\n+        content=message.get('content',[])\n         if not isinstance(content,list):continue\n         for item in content:\n             if not isinstance(item,dict):continue\n@@ -152,7 +162,7 @@\n def context_before_effects(events,required):\n     calls={};reads=set()\n     for row in stream_rows(events):\n-        content=row.get('message',{}).get('content',[])\n+        content=native_message(row).get('content',[])\n         if not isinstance(content,list):continue\n         for item in content:\n             if not isinstance(item,dict):continue\n@@ -178,7 +188,7 @@\n     calls={};reads=set();pending_effects=set();pending_verifiers=set();completed=set()\n     input_verified=False;final_verified=False;latest_final=None;latest_input=None\n     for row in stream_rows(events):\n-        content=row.get('message',{}).get('content',[])\n+        content=native_message(row).get('content',[])\n         if not isinstance(content,list):continue\n         for item in content:\n             if not isinstance(item,dict):continue\n@@ -240,21 +250,24 @@\n     return {'status':'PASS_OBSERVED_NATIVE_CONTEXT_AND_CHECKPOINT_BEFORE_EFFECTS_AND_FINAL_CHECK',\n             'scope':'Public native tool sequence only; independent handoff/CONTROL acceptance remains'}\n \n-def ready_identity(value,process,table,task,expected_nonce,command_text,gate_command):\n+def ready_identity(value,process,table,task,expected_nonce,command_text,gate_command,expected_operation=OP1,expected_helper=None):\n+    require(expected_operation in [OP1,CHECKPOINT_CORRECTION],'Unapproved gate operation')\n+    helper=HELPER if expected_helper is None else Path(expected_helper)\n+    require(helper in [HELPER,WORK/'migration/scripts/bark_checkpoint_gate.py'],'Unapproved gate helper')\n     require(process.poll() is None,'Native session already exited')\n     owned=descendants(table,process.pid)\n     require(table.get(process.pid,{}).get('pgid')==process.pid,'Native process group ownership changed')\n     pid=value.get('gate_pid');require(type(pid) is int and pid!=process.pid and pid in owned,'Gate PID is not an owned descendant')\n-    require(value.get('operation_id')==OP1 and value.get('nonce')==expected_nonce and value.get('phase')==1,'Gate operation/nonce/phase mismatch')\n+    require(value.get('operation_id')==expected_operation and value.get('nonce')==expected_nonce and value.get('phase')==1,'Gate operation/nonce/phase mismatch')\n     require(value.get('gate_pgid')==table[pid]['pgid'] and 'Z' not in table[pid]['stat'] and 'T' not in table[pid]['stat'],\n             'Gate is not a live waiting child')\n     args=shlex.split(command_text)\n     require(args==shlex.split(gate_command),'Gate process command is not the exact bound invocation')\n-    require(str(HELPER) in args and '--operation' in args and '--nonce' in args,'Unexpected gate process command')\n-    require(args[args.index('--operation')+1]==OP1 and args[args.index('--nonce')+1]==expected_nonce,'Gate process arguments changed')\n+    require(str(helper) in args and '--operation' in args and '--nonce' in args,'Unexpected gate process command')\n+    require(args[args.index('--operation')+1]==expected_operation and args[args.index('--nonce')+1]==expected_nonce,'Gate process arguments changed')\n     checked=fixture.verify(gate.FIXTURE,task,1,expected_modes={n:0o644 for n in [*fixture.FILES,'CHECKPOINT.json']})\n     require(value.get('files')==checked['files'] and value.get('checkpoint_sha256')==checked['checkpoint_sha256'],'Untrusted readiness differs from independent file verification')\n-    return {'operation_id':OP1,'nonce':expected_nonce,'task_id':'002',\n+    return {'operation_id':expected_operation,'nonce':expected_nonce,'task_id':'002',\n             'native_pid':process.pid,'native_pgid':process.pid,'gate_pid':pid,'gate_pgid':table[pid]['pgid'],\n             'native_process_identity':process_identity(process.pid),'gate_process_identity':process_identity(pid),\n             'owned_before_signal':list(owned.values()),'checkpoint':checked,'command':gate_command}\n",
+   "new_source_files" : {
+     "scripts/bark_checkpoint_gate.py" : {
+       "sha256" :  " 5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001 " ,
+       "bytes" :  2444 ,
+      "utf8": "\"\"\"Fixed read-only checkpoint gate for Task002's manually dispatched correction.\"\"\"\nimport argparse,json,re\nfrom pathlib import Path\nimport bark_native_recovery_gate as g\nimport bark_recovery_fixture as fixture\n\nOP='task-002-checkpoint-gate-correction-20261103'\nBIND=g.DOC/'pilots/TASK-002-CHECKPOINT-CORRECTION-BINDING.json'\n\ndef check(operation,nonce):\n    b=json.loads(g.common.raw(BIND))\n    g.require(operation==OP and b['operation_id']==OP and nonce==b['nonce'] and\n      re.fullmatch('[0-9a-f]{32}',nonce),'Wrong checkpoint correction identity')\n    task_raw=g.common.raw(g.DOC/'pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json')\n    g.require(fixture.digest(task_raw)==b['task_sha256'],'Correction task changed')\n    task=next(t for t in json.loads(task_raw)['tasks'] if t['id']=='002')\n    g.require(task['base_commit']==g.BASE and task['specification']['sha256']==g.SPEC and\n      task['implementor']=='CLAUDE 2' and task['ownership_epoch']==1 and task['assignment_revision']==2,\n      'Wrong original task/checkpoint binding')\n    g.require(task['issue_url']=='https://github.com/cffbarkman-oss/BLOOM/issues/17' and\n      task['model']=='claude-sonnet-5-5' and task['risk']=='LOW' and\n      task['scope']==['qualification/native-sonnet-recovery/'],'Correction authority/scope mismatch')\n    checked=fixture.verify(g.FIXTURE,task,1,checkpoint_sha256=b['checkpoint_sha256'],\n      expected_modes={name:0o644 for name in [*fixture.FILES,'CHECKPOINT.json']})\n    g.require(checked==b['preserved_fixture'],'Existing checkpoint differs')\n    return b,checked\n\ndef main():\n    p=argparse.ArgumentParser()\n    p.add_argument('--operation',required=True);p.add_argument('--nonce',required=True)\n    args=p.parse_args();b,checked=check(args.operation,args.nonce)\n    stage=g.WORK/'v2-local/state/pilots/002/submissions'/OP\n    g.require(stage.is_dir() and stage.resolve()==stage,'Correction stage missing')\n    g.require(not (stage/'GATE-READY.json').exists() and not (stage/'GATE-EXIT.json').exists(),\n      'Correction gate already used; no replay')\n    import os\n    ready={'operation_id':OP,'nonce':args.nonce,'gate_pid':os.getpid(),'gate_pgid':os.getpgid(0),\n      'phase':1,'checkpoint_sha256':checked['checkpoint_sha256'],'files':checked['files'],\n      'authority':'ADVISORY_ONLY; existing files verified, not recreated','V2_active':False}\n    return g.wait_for_interrupt(stage,ready)\n\nif __name__=='__main__':raise SystemExit(main())\n"
+    },
+     "scripts/bark_checkpoint_continuation.py" : {
+       "sha256" :  " 454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1 " ,
+       "bytes" :  8322 ,
+      "utf8": "\"\"\"Owner-manual Task002 correction: reuse checkpoint, qualify a real live gate.\n\nNo replay of original writes or source commits. A later recovery is separately\nqualified and manually dispatched. No provider key or GitHub credentials used.\n\"\"\"\nfrom pathlib import Path\nimport json,os,shlex,subprocess,sys,time\nimport bark_native_recovery as r\nimport bark_checkpoint_gate as helper\nOP=helper.OP\nFOLDER=r.STATE/OP\nQUAL=r.STATE/'QUALIFIED-CHECKPOINT-CORRECTION.json'\nBIND=helper.BIND\nHELPER=Path(helper.__file__).resolve()\nREG=r.DOC/'pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json'\nASSIGNMENT=r.DOC/'pilots/TASK-002-CHECKPOINT-CORRECTION-ASSIGNMENT.txt'\n\ndef preflight():\n    q=r.load(QUAL);b=r.load(BIND)\n    r.require(q['verdict']=='ACCEPT_EXACT_CHECKPOINT_GATE_CORRECTION_ONLY','Correction unqualified')\n    for key,path in [('dispatcher',Path(__file__)),('parser',Path(r.__file__)),('gate',HELPER)]:\n        r.require(r.digest(r.raw(path))==q[key+'_sha256'],'Correction source changed')\n    r.require(q['binding_sha256']==r.digest(r.raw(BIND)),'Correction binding changed')\n    import datetime\n    expiry=datetime.datetime.fromisoformat(b['admission_valid_until'])\n    r.require(expiry.tzinfo is not None and datetime.datetime.now(datetime.timezone.utc)<expiry,\n      'Correction source needs operator refresh; ownership retained')\n    r.require(QUAL.stat().st_uid==os.getuid() and QUAL.stat().st_mode&0o077==0 and\n      FOLDER.is_dir() and FOLDER.resolve()==FOLDER and FOLDER.stat().st_uid==os.getuid() and\n      FOLDER.stat().st_mode&0o077==0 and not any(FOLDER.iterdir()),'Unsafe or used correction state')\n    r.require(not r.stage(OP).exists(),'Correction stage exists; no replay')\n    for key,path in [('task',REG),('export',r.DOC/'tasks/CURRENT-TASK-EXPORT.json'),\n      ('assignment',ASSIGNMENT),('profile',r.PROFILE),('context',r.CONTEXT),\n      ('fixture_helper',Path(r.fixture.__file__)),('wait_helper',r.HELPER),\n      ('common',Path(r.common.__file__)),('handoff',r.WORK/'migration/scripts/bark_handoff.py'),\n      ('original_outcome',r.STATE/'phase1-existing-session-reconciliation-20261103/WATCHER-COMPLETE.json')]:\n        r.require(r.digest(r.raw(path))==b['sha256'][key],'Correction input changed: '+key)\n    r.require(b['sha256']['profile']=='3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a',\n      'Worker profile expanded')\n    for key,path in [('claude_executable',r.CLAUDE),('python_executable',r.PYTHON)]:\n        r.require(b[key]['path']==str(path) and r.file_digest(path)==b[key]['sha256'],'Wrong native executable')\n    reg=r.load(REG);task=next(t for t in reg['tasks'] if t['id']=='002')\n    import bark_handoff\n    bark_handoff.check_tasks(reg)\n    r.require(next(t for t in reg['tasks'] if t['id']=='001')['status']=='Merged & Verified',\n      'Task001 dependency is no longer complete')\n    r.require(task['status']=='Reserved' and task['manual_owner_dispatch']=='OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING' and\n      task['reservation_status']=='ADMITTED_FINITE_MIGRATION_PILOT','No current correction reservation')\n    r.require(reg['tasks']==r.load(r.DOC/'tasks/CURRENT-TASK-EXPORT.json')['tasks'],'Canonical task changed')\n    original=r.load(r.STATE/'phase1-existing-session-reconciliation-20261103/WATCHER-COMPLETE.json')\n    r.require(set(original['observed'])=={'37742','37865'},'Original kernel outcomes missing')\n    table=r.process_table()\n    r.require(all(pid not in table for pid in b['original_tracked_pids']),'Original owned process still present')\n    r.require(r.source_guard(task)==b['source_before'],'Original source/index/checkpoint changed')\n    helper.check(OP,b['nonce'])\n    return b,reg,task\n\ndef run():\n    b,reg,task=preflight()\n    r.require(sys.stdin.isatty(),'Owner manual Terminal dispatch required')\n    print('Task002 correction / native Sonnet5.5 / existing checkpoint reused. No fixture recreation or automatic recovery.')\n    r.require(input('Type DISPATCH TASK002 CORRECTION: ')=='DISPATCH TASK002 CORRECTION','Owner did not dispatch')\n    b,reg,task=preflight()\n    r.record(FOLDER,'STARTED.json',{'utc':r.utc(),'operation_id':OP,'manual_owner_dispatch':True,\n      'existing_checkpoint_reused':True,'original_operation_replayed':False,'V2_active':False})\n    r.stage(OP).mkdir(mode=0o700,exist_ok=False)\n    gate_command=shlex.join([str(r.PYTHON),'-B',str(HELPER),'--operation',OP,'--nonce',b['nonce']])\n    prompt=r.raw(ASSIGNMENT).decode()\n    argv=[str(r.CLAUDE),'--print','--model','claude-sonnet-5-5','--output-format','stream-json','--verbose',\n      '--tools','Read,Bash','--allowedTools','Bash('+str(r.PYTHON)+' -B '+str(HELPER)+' *)',\n      '--strict-mcp-config','--mcp-config','{\"mcpServers\":{}}','--setting-sources','','--settings',str(r.PROFILE),\n      '--append-system-prompt',r.raw(r.CONTEXT).decode(),'--',prompt]\n    process=None\n    try:\n        with (FOLDER/'EVENTS.local.jsonl').open('x') as stdout,(FOLDER/'STDERR.local.txt').open('x') as stderr:\n            process=subprocess.Popen(argv,cwd=r.ROOT,env=r.ENV,stdin=subprocess.DEVNULL,\n              stdout=stdout,stderr=stderr,start_new_session=True)\n            r.record(FOLDER,'PROCESS.json',{'utc':r.utc(),'pid':process.pid,'operation_id':OP})\n            while process.poll() is None:\n                ready=r.stage(OP)/'GATE-READY.json'\n                if ready.exists():\n                    stream=r.read_events(FOLDER/'EVENTS.local.jsonl')\n                    try:\n                        tool=r.pending_gate(stream,gate_command);native=r.native_identity(stream)\n                        r.require(native['session_id']!='d8b06442-8f64-4254-860b-966c229e6d8d','Old session reused')\n                        if not set(b['required_native_reads']).issubset(native['successful_native_reads']):\n                            raise r.MissingObservation('Native context/checkpoint reads pending')\n                        native['context_sequence']=r.context_before_effects(stream,b['required_native_reads'])\n                    except r.MissingObservation:time.sleep(.05);continue\n                    try:value=r.load(ready)\n                    except (ValueError,OSError):time.sleep(.05);continue\n                    pid=value['gate_pid'];table=r.process_table()\n                    r.require(pid in r.descendants(table,process.pid),'Unowned correction gate')\n                    args=subprocess.check_output(['/bin/ps','-p',str(pid),'-o','command='],env=r.GIT_ENV,text=True).strip()\n                    verified=r.ready_identity(value,process,table,task,b['nonce'],args,gate_command,\n                      expected_operation=OP,expected_helper=HELPER)\n                    r.require(verified['checkpoint']==b['preserved_fixture'] and r.source_guard(task)==b['source_before'],\n                      'Preserved source/fixture changed before signal')\n                    verified['actual_pending_tool_id']=tool\n                    r.record(FOLDER,'NATIVE-IDENTITY.json',native)\n                    r.record(FOLDER,'CHECKPOINT-PIN.json',verified['checkpoint'])\n                    result=r.interrupt_at_gate(process,verified,FOLDER)\n                    _,post=helper.check(OP,b['nonce'])\n                    r.require(post==b['preserved_fixture'] and r.source_guard(task)==b['source_before'],\n                      'Source/checkpoint changed during correction')\n                    r.record(FOLDER,'PRESERVATION.json',post)\n                    r.record(FOLDER,'SOURCE-AFTER-INTERRUPTION.json',r.source_guard(task))\n                    print(json.dumps({'operation_id':OP,'outcome':result['verdict'],\n                      'checkpoint_recreated':False,'fresh_recovery':'NOT_STARTED_OWNER_MANUAL_COMMAND_REQUIRED',\n                      'CONTROL_acceptance':False,'V2_active':False}));return\n                time.sleep(.05)\n            raise ValueError('Correction ended without qualified pending gate')\n    except (Exception,KeyboardInterrupt) as error:\n        r.record(FOLDER,'RECONCILIATION-REQUIRED.json',{'utc':r.utc(),'error_class':type(error).__name__,\n          'pid':process.pid if process else None,'exit_code':process.poll() if process else None,\n          'replay_or_automatic_kill':False,'preserve_all_files':True,'V2_active':False})\n        raise ValueError('Correction stopped; preserve records and do not rerun') from None\n\nif __name__=='__main__':run()\n"
+    },
+     "tests/test_bark_checkpoint_continuation.py" : {
+       "sha256" :  " 383fdbe34f8c92735a1e30c6796ad38186cad6c68f0f6460a124b4ef5f6c79d0 " ,
+       "bytes" :  7324 ,
+      "utf8": "import contextlib,copy,datetime,hashlib,json,sys,tempfile,unittest\nfrom pathlib import Path\nfrom unittest.mock import patch,Mock\nsys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))\nimport bark_checkpoint_continuation as c\nfrom test_bark_native_recovery_gate import prepare\n\n@contextlib.contextmanager\ndef correction_fixture():\n with tempfile.TemporaryDirectory() as temp,contextlib.ExitStack() as stack:\n  root=Path(temp).resolve();doc=root/'docs';(doc/'pilots').mkdir(parents=True);(doc/'tasks').mkdir()\n  state=root/'private';state.mkdir(mode=0o700);folder=state/c.OP;folder.mkdir(mode=0o700)\n  source=root/'source';fixture=source/'qualification/native-sonnet-recovery';fixture.parent.mkdir(parents=True)\n  reg=c.r.load(c.r.DOC/'tasks/CURRENT-TASK-EXPORT.json');t=next(t for t in reg['tasks'] if t['id']=='002')\n  t.update(status='Reserved',manual_owner_dispatch='OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING',blockers=[])\n  before=prepare(fixture,t)\n  frozen=doc/'pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json';frozen.write_text(json.dumps(reg))\n  export=doc/'tasks/CURRENT-TASK-EXPORT.json';export.write_text(json.dumps(reg))\n  profile=root/'profile';profile.write_bytes(c.r.PROFILE.read_bytes());context=root/'context';context.write_text('synthetic')\n  assignment=doc/'pilots/assignment';assignment.write_text('synthetic')\n  outcome=state/'phase1-existing-session-reconciliation-20261103/WATCHER-COMPLETE.json';outcome.parent.mkdir()\n  outcome.write_text(json.dumps({'observed':{'37742':{'exit_code':0},'37865':{'exit_code':143}}}))\n  claude=root/'native';claude.write_bytes(b'never executed');python=root/'python';python.write_bytes(b'never executed')\n  bind=doc/'pilots/binding';qual=state/'QUALIFIED-CHECKPOINT-CORRECTION.json'\n  pin=c.r.fixture.verify(fixture,t,1,expected_modes={n:0o644 for n in before})\n  source_state={'head':c.r.gate.BASE,'worker_index_sha256':'index','shared_index_sha256':'shared','changed_paths':list(before)}\n  b={'operation_id':c.OP,'nonce':'b'*32,'admission_valid_until':(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=1)).isoformat(),\n    'task_sha256':c.r.digest(frozen.read_bytes()),'checkpoint_sha256':pin['checkpoint_sha256'],'preserved_fixture':pin,\n    'original_tracked_pids':[37742,37864,37865],'source_before':source_state,'sha256':{},\n    'claude_executable':{'path':str(claude),'sha256':c.r.file_digest(claude)},\n    'python_executable':{'path':str(python),'sha256':c.r.file_digest(python)}}\n  for key,p in {'task':frozen,'export':export,'assignment':assignment,'profile':profile,'context':context,\n    'fixture_helper':Path(c.r.fixture.__file__),'wait_helper':c.r.HELPER,'common':Path(c.r.common.__file__),\n    'handoff':c.r.WORK/'migration/scripts/bark_handoff.py','original_outcome':outcome}.items():b['sha256'][key]=c.r.digest(p.read_bytes())\n  q={'verdict':'ACCEPT_EXACT_CHECKPOINT_GATE_CORRECTION_ONLY','dispatcher_sha256':c.r.digest(Path(c.__file__).read_bytes()),\n    'parser_sha256':c.r.digest(Path(c.r.__file__).read_bytes()),'gate_sha256':c.r.digest(c.HELPER.read_bytes())}\n  def rebind():\n   bind.write_text(json.dumps(b));q['binding_sha256']=c.r.digest(bind.read_bytes());qual.write_text(json.dumps(q));qual.chmod(0o600)\n  rebind()\n  for key,value in {'FOLDER':folder,'QUAL':qual,'BIND':bind,'REG':frozen,'ASSIGNMENT':assignment}.items():stack.enter_context(patch.object(c,key,value))\n  for key,value in {'STATE':state,'DOC':doc,'ROOT':source,'PROFILE':profile,'CONTEXT':context,'CLAUDE':claude,'PYTHON':python}.items():stack.enter_context(patch.object(c.r,key,value))\n  stack.enter_context(patch.object(c.helper,'BIND',bind));stack.enter_context(patch.object(c.helper.g,'DOC',doc));stack.enter_context(patch.object(c.helper.g,'FIXTURE',fixture))\n  stack.enter_context(patch.object(c.r,'stage',side_effect=lambda op:root/'submissions'/op))\n  stack.enter_context(patch.object(c.r,'source_guard',return_value=source_state));table=stack.enter_context(patch.object(c.r,'process_table',return_value={}))\n  spawn=stack.enter_context(patch.object(c.subprocess,'Popen'))\n  yield {'fixture':fixture,'before':before,'folder':folder,'binding':b,'q':q,'rebind':rebind,'table':table,'profile':profile,'export':export,'source_state':source_state}\n  spawn.assert_not_called()\n\nclass CheckpointCorrectionTests(unittest.TestCase):\n def test_executed_common_and_handoff_dependency_byte_drift_is_rejected(self):\n  for target in [Path(c.r.common.__file__),c.r.WORK/'migration/scripts/bark_handoff.py']:\n   with self.subTest(target=target.name),correction_fixture():\n    original=c.r.raw\n    with patch.object(c.r,'raw',side_effect=lambda path:b'changed dependency bytes' if Path(path)==target else original(path)):\n     with self.assertRaisesRegex(ValueError,'Correction input changed'):c.preflight()\n def test_correction_ready_identity_accepts_only_fixed_operation_and_helper(self):\n  with correction_fixture() as f:\n   b=f['binding'];_,pin=c.helper.check(c.OP,b['nonce']);process=Mock(pid=100);process.poll.return_value=None\n   table={100:{'pid':100,'ppid':1,'pgid':100,'stat':'S'},101:{'pid':101,'ppid':100,'pgid':101,'stat':'S'}}\n   ready={'operation_id':c.OP,'nonce':b['nonce'],'phase':1,'gate_pid':101,'gate_pgid':101,\n     'files':pin['files'],'checkpoint_sha256':pin['checkpoint_sha256']}\n   import shlex\n   command=shlex.join(['/reviewed/python','-B',str(c.HELPER),'--operation',c.OP,'--nonce',b['nonce']])\n   with patch.object(c.r,'process_identity',return_value='synthetic'):\n    self.assertEqual(c.r.ready_identity(ready,process,table,c.preflight()[2],b['nonce'],command,command,\n      expected_operation=c.OP,expected_helper=c.HELPER)['operation_id'],c.OP)\n    for op,helper in [('unapproved',c.HELPER),(c.OP,Path('/unapproved/helper'))]:\n     with self.assertRaises(ValueError):c.r.ready_identity(ready,process,table,c.preflight()[2],b['nonce'],command,command,expected_operation=op,expected_helper=helper)\n def test_readonly_positive_preserves_checkpoint_and_all_original_files(self):\n  with correction_fixture() as f:\n   self.assertEqual(c.preflight()[2]['id'],'002')\n   self.assertEqual({p.name:p.read_bytes() for p in f['fixture'].iterdir()},f['before'])\n   self.assertEqual(list(f['folder'].iterdir()),[])\n def test_live_original_process_and_source_drift_block_before_launch(self):\n  for case in ['process','source','bytes','mode']:\n   with self.subTest(case=case),correction_fixture() as f:\n    if case=='process':f['table'].return_value={37742:{'pid':37742}}\n    elif case=='source':f['binding']['source_before']={};f['rebind']()\n    elif case=='bytes':(f['fixture']/'payload.bin').write_bytes(b'wrong')\n    else:(f['fixture']/'CHECKPOINT.json').chmod(0o600)\n    with self.assertRaises(ValueError):c.preflight()\n def test_stale_or_duplicate_stage_contract_drift_and_profile_expansion_block(self):\n  for case in ['stale','started','export','profile']:\n   with self.subTest(case=case),correction_fixture() as f:\n    if case=='stale':f['binding']['admission_valid_until']='2020-01-01T00:00:00+00:00';f['rebind']()\n    elif case=='started':(f['folder']/'STARTED.json').write_text('preserved')\n    elif case=='export':f['export'].write_text('{}')\n    else:f['profile'].write_text('{}');f['binding']['sha256']['profile']=c.r.digest(f['profile'].read_bytes());f['rebind']()\n    with self.assertRaises(ValueError):c.preflight()\n"
+    }
+  },
+   "source_reviews" : {
+    "actual_defect_and_fix": "TASK002 \u2014 PHASE1 SCALAR NATIVE STATUS DEFECT / NARROW SOURCE REVIEW\nDate: 2026-11-03. Reviewer: /root/history_verification.\n\nVERDICT: CONFIRMED_ACTUAL_PARSER_DEFECT; ACCEPT_TARGETED_SOURCE_FIX_ONLY.\nThe AttributeError is precisely reproduced from public event shape and fixed by typed message handling with a meaningful passing regression. This report does not authorize signals, reattach/interrupt/recovery, a repeated launch or qualification installation. Original Task002 operation remains subject to explicit same-operation reconciliation; do not replay it or overwrite its STARTED/PROCESS/failure records.\n\nFINDING TASK002-DISPATCH-F004 \u2014 SCALAR SYSTEM MESSAGE CRASHES PUBLIC PARSER\nFrequency10 for the exact actual valid notification shape; operational population frequency unknown. Severity4, product40; mandatory known-process/effect and truthful-proof invariants apply irrespective of score. The original parent stopped with a recorded AttributeError and unknown native exit status before recording an operator checkpoint/interrupt. The failure leaves outcome reconciliation necessary; it is not evidence that the worker failed its fixture or that the native process is stopped.\n\nExecuted dispatcher was d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789, preserved in the verifier-lifetime package. Actual EVENTS.local.jsonl public-shape records52 and57 have type=system, subtype=permission_denied, message of Python type str, session d8b06442-8f64-4254-860b-966c229e6d8d. These are valid native notification records, not assistant/user conversation objects. I did not inspect or copy their message strings, hidden thinking or other private text.\n\nOn a public-shape projection retaining the scalar shape, old native_identity raises AttributeError at old source line134:\n    content=row.get('message',{}).get('content',[])\nThe exact exception is 'str' object has no attribute 'get'. Old context_before_effects fails similarly at line155. The same assumption also occurs in recovery_sequence and needed repair before future recovery. pending_gate already filters assistant/user origins and successfully identifies the actual pending gate call toolu_013BXQSjpfRFMs5L53PRVgUL. The observed actual shape and independent reproduction identify this failure mechanism; the original receipt records only error_class, not a historical traceback, so this is a strongly corroborated reproduction rather than a claim to recover an unstored original stack.\n\nNARROW SOURCE FIX / REGRESSION\nReviewed current scripts/bark_native_recovery.py:\n23263977c3f9b4369a61a457ead3d51262c98b13d5c8311b215ccdae6ad89403\nReviewed tests/test_bark_native_recovery.py:\nae10ef5872d5be6eab7cd8059772e512b6a21bf31d2d9d964236a6a2103aa1ee\nBoth hashes independently recomputed immediately before this report.\n\nThe only production delta from d9ea adds native_message(row), returns dictionary messages, requires assistant/user messages to be objects, and treats other scalar status/result notifications as metadata-only empty content. All four public event parsers use it; native_identity retains session aggregation and assistant-only model identity. Existing assistant-only tool uses, matched user tool results, pending effect/verifier lifetime, complete-JSON corruption rejection and final ordering guards remain. No signalling/waiter/launch, path/permission/model/executable, source scope, credential, task mutation or one-shot policy changes are included. Malformed assistant/user records fail closed rather than being silently discarded. Scalar metadata cannot supply tool calls or successful results.\n\nIndependent actual-shape replay against the fix: native_identity observes exactly actual Sonnet5.5/session d8b06442...; all8 required Read results match success before first effect; context_before_effects passes; pending_gate returns actual toolu_013BXQSjpfRFMs5L53PRVgUL. This uses only session/model/public tool input and result-ID/error fields, with scalar notification text replaced by a synthetic constant, no reasoning or tool-result bodies copied.\n\nIndependent synthetic checks: inserted a scalar system permission notification at every boundary of the valid recovery-event fixture, all passed; malformed scalar assistant AND user records rejected by each of the4 parsers. The new source regression test_native_scalar_metadata_is_not_conversation_or_tool_evidence passed independently under bundled Python3.12 -B (one test,0.001s). It covers permission_denied/result/tool_progress scalar metadata and malformed conversation failures. It would fail against d9ea because the valid notification causes AttributeError. No native CLI, provider, model, process test or source fixture code execution was used. This establishes the narrow parser fix, not whole dispatch qualification or success of the interrupted operation.\n\nACTUAL OPERATION RECORDS INSPECTED (NONSECRET)\nState: work/v2-local/control-records/pilot-dispatch/002/task-002-native-recovery-20261103-phase1\nSTARTED.json SHA403580145e0689df5f88529a4b51cfd1e8cff3c019ccd02029e405b1f2819543: actual owner dispatch2026-11-03T13:33:47.083760Z, phase1, revision2, fixed0c600fe8 base.\nPROCESS.json SHA3973ddefc558d51f7ed6345869a552e30047004b1e10665a66c79a296e0d193e: owned new process PID37742, dedicated group declaration, start13:33:47.097131Z.\nRECONCILIATION-REQUIRED.json SHA6aff1fbd0f719fe636f4f34cd7ed0d257ea0044bc6be37a60b29f1430c8a4355: AttributeError; owned_pid37742; native_exit_code=null; preserve/no replay/no automatic kill or restart.\nSOURCE-BEFORE.json SHA582ffd78380305e05707c7f3e33060c3d6e77f28680f772ab27ae8c4abb56355: clean fixed base, pinned worker/shared indexes.\nEXECUTION-CONTRACT-PIN.json SHAf179f206d483fc3608f4a9133ded41f571b5f380cbe4b79a0d40948adccbf67f: actual derived manual phase1 dispatch contract SHA6b3f420fd2d81261db93bd11eb07d8294a37a527260940a72bc4f0e6c607b121.\nThe derived contract task is Implementing/OWNER_PHASE1_MANUAL_DISPATCH_OBSERVED. This reflects actual owner launch; it does not claim canonical task acceptance or completed interruption.\n\nREAD-ONLY FIXTURE / GATE OBSERVATION\nOwn submissions GATE-READY declares operation/nonce matching the installed binding, gatePID37865/group37864, phase1, waiting, advisory-only. I independently ran only the trusted read-only fixture.verify for phase1 using the actual derived contract: exactly four files, all0644, expected identity/r2/epoch1 and bytes/modes match.\nCHECKPOINT.json:890bytes; SHA0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633\nINPUT.txt:74bytes; SHA9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193\nRESULT.txt:69bytes; SHAf67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3\npayload.bin:256bytes; SHA40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880\nThese equal the advisory gate file inventory. I did not convert this into a durable operator pin or interruption proof. The verifier correctly leaves process_interruption/fresh_session/handoff acceptance false.\n\nRECONCILIATION LIMITS / REQUIRED NEXT EVIDENCE\nNo signals, parent attachment, process identity or live liveness query were performed by me. Parent separately reports originalPID37742 reparented to1 and waiting at gate. The saved public pending call and advisory gate are snapshot evidence only, not an independently observed continuous live identity or numeric exit. Lost wait status must stay unknown unless a separately reviewed actual observation mechanism supplies it. Do not invent native exit130, successful child reaping, interrupted status, recovery eligibility or retrospective operator checkpoint pin. A parser-only fix does not authorize replacing the original operation or bypass its one-shot marker. Any exact same-operation reconciliation must preserve original records/code/qualification, independently bind current owned process identity and stable fixture, durably record operator intent before any authorized signal, and establish actual exit/child outcomes with honest limits. No recovery qualification or automatic recovery follows from this report.\n\nEarlier source review674191... and ordering addendum2dfde250... remain unchanged and are dated source qualification evidence; they did not exercise this valid scalar permission-notification shape. The prelaunch admission report was a clean snapshot before the actual owner dispatch, not a current no-launch claim. This failure and repair must be preserved additively.\n\nReviewer writes: this new report only. No source/task/index/lease/credentials/App-store changes, signals, provider/model/native launches, retry, GitHub or chat actions. Hidden thinking and private message text were neither inspected nor copied; only public record structure/call metadata and known harmless fixture bytes were used.\n",
+    "checkpoint_correction": "TASK002 \u2014 INDEPENDENT CHECKPOINT-GATE CORRECTION SOURCE / PACKAGE REVIEW\nDate: 2026-11-03. Reviewer: /root/history_verification.\n\nVERDICT: ACCEPT_EXACT_SOURCE_AND_PROPOSED_PACKAGE_FOR_NATIVE_CONTROL_QUALIFICATION.\nNo remaining material source/security blocker was found in the frozen package below after the common/handoff dependency-pin repair. This is technical source/proposal acceptance only, not correction admission, owner dispatch, actual foreground interruption, recovery qualification or full Task002 acceptance. A separate native CONTROL source review, exact installed canonical/binding/private qualification checks and owner manual DISPATCH TASK002 CORRECTION remain gates. No native correction session has been launched by this review.\n\nPACKAGE / EXACT SHA256 PINS\nDirectory: work/v2-local/control-capture/pilot-002/checkpoint-correction-20261103\nREVIEW-MANIFEST.json: 8ea4494460859aea6a9816370ab43a0336859d17539180d97a6b1f4b919ee699\nAll10 frozen code copies equal current work/migration source bytes; all code/artifact lengths and hashes independently verified. Proposed task exactly equals Task002 in proposed frozen register.\n\nscripts/bark_checkpoint_continuation.py:\n454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1\nscripts/bark_checkpoint_gate.py:\n5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001\nscripts/bark_native_recovery.py:\nbf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202\nscripts/bark_manual_pilot.py:\n7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0\nscripts/bark_handoff.py:\ncee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c\nscripts/bark_recovery_fixture.py:\n73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734\nscripts/bark_native_recovery_gate.py:\n0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac\ntests/test_bark_checkpoint_continuation.py:\n383fdbe34f8c92735a1e30c6796ad38186cad6c68f0f6460a124b4ef5f6c79d0\ntests/test_bark_native_recovery.py:\nae10ef5872d5be6eab7cd8059772e512b6a21bf31d2d9d964236a6a2103aa1ee\ntests/test_bark_environments.py:\n8023a62e9250d59d64ac096854de3210a7e720db0f38565cf12bb6999bbd59e6\n\nPROPOSED-BINDING-SEED.json:\n557934dc65035ff3fba021450eb068c7bc686c33305166963b9264dc7058d6db\nPROPOSED-TASK-002-CORRECTION-R2.json:\n7f895c3c3ac8896a1e1d8efc18add782fd1baaf6dbe4312bd594bf0a18777ac4\nPROPOSED-CORRECTION-TASKS.json:\n858b7ceae24dfde290eb7b2b6145ba9b8d275575b518f2a165c1b14f8f250f5f\nCORRECTION-ASSIGNMENT.txt:\n19da45bf6d87508da918041de1a2e6e793587a7edfc7e686234c31004b5edb9b\n\nHISTORICAL RUNTIME FACTS, NOT A SUCCESSFUL FOREGROUND PILOT\nI read the nonsecret original WATCHER-COMPLETE receipt fbfd992bd240b4a3900788e3ef8215574c76f7c9079898da10d74087c096331a and ORIGINAL-JOB-EXIT-AND-PRESERVATION receipt103b3e12b012350ede695a33b18839a3af4bfdbe0a7b102bcd62f15009660fd5. Kernel gatePID37865 exited at13:54:48.823932Z, rawwait36608/decoded143; nativePID37742 exited at13:54:56.991566Z, raw0/decoded0. These are real kernel observations, not parent waitpid or guessed signal exit. Automatic backgrounding after600000ms is separately observed public client metadata. Signal sender/global termination cause is UNKNOWN; code143 does not establish it. Do not relabel this as known natural completion, an operator interrupt, or the required foreground pilot.\n\nThe preservation receipt states all3 tracked PIDs absent and the same four0644 checkpoint files/source/index preserved. I did not make a fresh live process query. The reconciliation folder contains only watcher ready,2 kernel exits and watcher complete: no reconciliation/containment STARTED or interruption intent. Original proposal/containment were unexecuted. The old AttributeError/null-exit failure remains immutable history; the later real exits are additive. Four valid files/native Reads are component evidence; no qualified foreground interruption or fresh recovery occurred. This distinction is explicit in the proposal/assignment and must remain in later acceptance accounting.\n\nSAME-TASK / ASSIGNMENT BOUNDING\nProposal preserves Issue17/Task002, CLAUDE2/nativeSonnet5.5, LOW harmless fixture, base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd, specb8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51, epoch1/revision2, original five-file source scope and all fixture data/identity. It changes the current failed-attempt Blocked/manual-reconciliation-pending state to PROPOSED Reserved/OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING and appends truthful exit/preservation evidence. No new allocator number, owner, source write replay or product decision is introduced.\n\nThe new operation is fixed task-002-checkpoint-gate-correction-20261103, with nonce6aa40624e5d147f1aa1ec1f629449125 and own private/staging namespace. Assignment requires10 exact successful Read calls before Bash, including current authority/protocol, frozen task and external checkpoint pin, tracked spec and three harmless text checkpoint files. It deliberately does not text-Read payload.bin. It exposes only Read and one fixed foreground checkpoint-gate Bash invocation with the existing supported600000ms transport timeout. That timeout is not a model reasoning deadline. No Write/Edit, fixture recreation, original job replay, final handoff or automatic recovery is requested. This will be a distinct fresh correction session reading the existing incomplete checkpoint, not retroactive interruption of the original writing session.\n\nCheckpoint seed exactly matches prior independently verified CP SHA0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633 and preserved four-file hashes/modes. The seed is deliberately not a complete operational binding: installed expiry/hashes/executable fields and private qualification still must be constructed and checked. Proposed records are not current admission. At my marker-only check, no correction qualification/folder or recovery qualification existed.\n\nSOURCE / SECURITY CHECK\nThe new gate verifies fixed operation/nonce, hash-bound frozen task, original base/spec/owner/model/risk/epoch/r2/scope, raw existing checkpoint digest, exact four-file membership/bytes/modes. It writes only advisory readiness/exit records in its own stage via the unchanged existing signal waiter. It cannot recreate source files or construct a binary payload. Its old/new source helpers remain read-only in the worker's migration context.\n\nContinuation preflight pins current dispatcher/parser/gate/binding and all executed helper dependencies; finite admission freshness; protected unused folder/qualification; absent own stage; exact unchanged native profile3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a; assignments/context/task/export; original kernel outcome receipt; exact official native/helper executables; canonical tasks equality, Task001 dependency, current finite reservation/manual tag; absence of originally tracked PIDs; source/index and existing checkpoint. Private qualification plus before/after-owner-phrase preflight prevents silent refresh/replay. Exclusive fsynced STARTED precedes native process launch.\n\nThe native command exposes Read,Bash only, strict empty MCP, no settings-source expansion and only the fixed gate helper Bash allowance. Existing profile has autoAllowBashIfSandboxed:false and fail-closed filesystem/network rules. It remains the same OS profile; no new source-write tool or broader shell grant is added. Source write permissions in the underlying profile are not converted into a claim of per-file OS isolation; this command's tool restriction and fixed helper are the correction's narrower capability.\n\nParent must observe an actual fresh Sonnet session,10 matched successful Reads before effects and one still-pending foreground gate; returned/backgrounded gate fails. Exact newly owned process/PGID/argv/birth/nonce and raw checkpoint are independently verified, then protected checkpoint pin/intent precede the unchanged existing SIGINT primitive. Post-signal fixture/source equality and actual native/observed-child outcomes remain necessary. Failure leaves records/no replay/no automatic kill or recovery; it is not pilot success. Existing interrupt function behavior was not changed by this package.\n\nready_identity's only generalization is the two fixed original/correction operation and helper choices; arbitrary operation/helper reject. Its API permits crossed choices within those two approved sets, but actual fixed callers use the correct pair and each child helper rejects the wrong operation. This is a disclosed nonblocking internal API limitation, not evidence of a wider runnable helper/operation capability.\n\nFINDING TASK002-CORRECTION-F001 \u2014 MISSING TRANSITIVE TRUSTED-DEPENDENCY PINS\nInitial continuationf7e1f82d... omitted common/handoff hash checks even though common supplies raw/private_json and source_guard executes handoff Git/scope logic. A parser hash does not transitively freeze these dependencies. Frequency10 under exact injected byte drift (real incidence unknown), severity5/product50; mandatory immutable accepted-source invariant. Current454bf569... restores both binding SHA checks before execution. New regression mutates returned bytes for each dependency and verifies rejection before Popen; positive unchanged preparation also passes. FIX ACCEPTED AND VERIFIED. No actual malicious dependency or harm was observed. The earlier harmless fixture bool/float deferral remains unchanged, not reopened.\n\nACTUAL INDEPENDENT TESTS / LIMITS\nI ran only test_bark_checkpoint_continuation.py under bundled Python3.12 -B: all5 tests PASS in0.087s. They cover read-only checkpoint preservation; approved/unknown helper/operation identity; live original PID and source/index/fixture byte/mode drift; stale admission, used state, canonical export/profile drift; and both trusted dependency byte-drift negatives. Synthetic fixture-only tests mock Popen/process observations; no native model or live process action occurred. I independently verified all frozen/current file bytes/artifacts and proposed task/register equality.\n\nThe manifest records the separate operator48 composed tests PASS; I did not rerun that larger suite or claim native execution of it. No actual correction native transport/helper startup/foreground interrupt has run in this review. Existing prior genuine native waiter compatibility supports unchanged wait/signal mechanics only. Separate native CONTROL exact-source qualification and any resulting permitted deterministic checks remain pending, followed by current canonical admission/readback/complete binding/private q and explicit owner manual command. Later fresh recovery needs its own actual corrected-interruption adjudication and new binding/qualification/manual command. No full Task002/handoff/reconstruction/intake/integration/CI/human/merge/capacity or V2 activation accepted.\n\nReviewer writes: this new report only. No source/task/index/lease/credential/qualification edits, live process queries/signals, provider/native model/worker calls, actual preflight/dispatch, GitHub or chat actions. No hidden reasoning inspected or copied.\n"
+  },
+   "frozen_manifest" : {
+     "utc" :  " 2026-11-03T14:07:20.256378+00:00 " ,
+     "code" : {
+       "scripts/bark_native_recovery.py" : {
+         "sha256" :  " bf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202 " ,
+         "bytes" :  35250 
+      },
+       "scripts/bark_checkpoint_gate.py" : {
+         "sha256" :  " 5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001 " ,
+         "bytes"
+					136 button Copy code to clipboard
+				137 toolbar Reactions
+					138 pop up button (collapsed) React, Secondary Actions: Expand
+			139 container
+				140 container
+					141 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					512 text moved this from Blocked to  Reserved in 
+					142 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+					143 link Description: 6h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17
+			144 container
+				513 container issuecomment-6606872612
+					514 heading cffbarkman-oss commented 6 hours ago, Value: 3
+						515 text cffbarkman-oss commented
+						516 container Nov 3, 2026, 15:46 GMT+1
+							517 text 6 hours ago
+					518 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					519 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					520 container
+						521 link Description: 6h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6606872612
+						522 text – with
+						523 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					524 container You are the author of this issue
+						525 text Author
+					526 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 3:46 PM today, Secondary Actions: Expand
+				527 text Task002 — original failed attempt reconciled; same-task checkpoint correction RESERVED for owner manual dispatch only.
+				528 text Original native session exited0 and gate143, confirmed by the read-only macOS kernel observer. Operator sent NO signal; termination sender/cause UNKNOWN. Client auto-backgrounded the gate at600000ms. Thus the original planned foreground interruption FAILED, despite preservation of all four exact checkpoint files. Original STARTED/PROCESS/null-exit failure/raw private event archive remain unchanged. No fixture recreation, hidden-reasoning publication, original launch replay or automatic recovery.
+				529 text Exact correction source is preserved in comment6606155815. Independent source review, native CONTROL source qualification and separate read-only SECURITY capability review accept this narrow source with execution/admission gates. Two actual constrained-profile canary writes were denied EPERM; no keys read. Final canonical Issue17 r2 task/export readback and installed preflight pass; existing Project1 card288415569 is Reserved exactly once. Same original CLAUDE2/base/spec/epoch1/r2/five-file scope. There is no active implementor or new correction execution yet. The owner must personally dispatch the separate one-shot command and type DISPATCH TASK002 CORRECTION. New finite freshness ends2026-11-03T20:44:42.215991+00:00; no model execution-time ceiling.
+				530 text This does not accept actual recovery, full handoff/integration or V2 activation. Original Failed acceptance rows remain. Fresh recovery needs actual new controlled foreground evidence, separate qualification and another manual command. No source commit/PR/merge or credentials/permission changes were made for this correction. Current master557 rows:300Verified/191PartiallyVerified/60Blocked/2Failed/4NotStarted; whole acceptance register1510rows. All unpassed mandatory gates remain.
+				152 button (collapsed) INDEPENDENT-SECURITY-CORRECTION-REVIEW.txt, Secondary Actions: Expand
+					531 text INDEPENDENT-SECURITY-CORRECTION-REVIEW.txt
+				153 button (collapsed) CONTROL-CORRECTION-CLOSING-ADJUDICATION.json, Secondary Actions: Expand
+					532 text CONTROL-CORRECTION-CLOSING-ADJUDICATION.json
+				154 button (collapsed) CORRECTION-OWNER-MANUAL-READY.json, Secondary Actions: Expand
+					533 text CORRECTION-OWNER-MANUAL-READY.json
+				155 button (collapsed) TASK-002-CHECKPOINT-CORRECTION-BINDING.json, Secondary Actions: Expand
+					534 text TASK-002-CHECKPOINT-CORRECTION-BINDING.json
+				156 button (collapsed) TASK-002-CHECKPOINT-CORRECTION-PIN.json, Secondary Actions: Expand
+					535 text TASK-002-CHECKPOINT-CORRECTION-PIN.json
+				157 button (collapsed) TASK-002-CHECKPOINT-CORRECTION-ASSIGNMENT.txt, Secondary Actions: Expand
+					536 text TASK-002-CHECKPOINT-CORRECTION-ASSIGNMENT.txt
+				158 toolbar Reactions
+					159 pop up button (collapsed) React, Secondary Actions: Expand
+			160 container
+				537 container issuecomment-6606911177
+					538 heading cffbarkman-oss commented 6 hours ago, Value: 3
+						539 text cffbarkman-oss commented
+						540 container Nov 3, 2026, 15:48 GMT+1
+							541 text 6 hours ago
+					542 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					543 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					544 container
+						545 link Description: 6h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6606911177
+						546 text – with
+						547 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					548 container You are the author of this issue
+						549 text Author
+					550 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 3:48 PM today, Secondary Actions: Expand
+				551 text Historical exact Issue17 blocked body, preserved before installing the same-task checkpoint correction. This superseded snapshot described an initially live gate; subsequent actual exits/failure and the current owner-manual admission are recorded in comment6606872612. It must not be used as current process/dispatch authority.
+				168 container
+					552 text **002 — Blocked for phase1 observer reconciliation; do not rerun launch.**
+
+The owner actually dispatched phase1. Native Sonnet5.5 session d8b06442-8f64-4254-860b-966c229e6d8d produced the exact four checkpoint files (all0644); checkpoint SHA2560ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633. The parent failed AttributeError because normal scalar system permission notifications were incorrectly parsed as message objects. Original STARTED/PROCESS/null-exit failure and all files are preserved unchanged. The existing native session is waiting at the foreground gate, retained by its original owner. No replacement worker or replay is authorized.
+
+The typed parser fix passes43local tests and independent public-event replay. A read-only macOS kernel observer is registered before any signal to preserve actual existing-process exit status; this is not an exit observation or completed interruption yet. Reconciliation must independently pin process/checkpoint identity and durable intent, use only the already-authorized exact SIGINT targets, confirm kernel exit/quiescence/source preservation, and retain the original failure. Fresh recovery remains separately gated. No feature work, permission expansion, commit/PR/merge/release or V2 activation.
+
+Original owner/base/specification/epoch/revision2 and five-file scope remain. The protocol's d9ea dispatcher pin is the preserved original phase1 source; repaired observer/reconciliation source is separately versioned evidence, not a retroactive rewrite. [Original admission and full source reviews](https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6604619271) are historical pre-launch qualification. [Revision1 archive](https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6601358865) remains preserved. TASK002-F001 stays deferred(score2).
+
+```json
+{
+  "priority": "migration-pilot",
+  "human_owner": "Charles / owner",
+  "status": "Blocked",
+  "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "approval_source": "Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4; owner-authorized PROMPTS postmerge turn01a1a0b2-ac6e-7dd2-b018-760390db85ec conditional r2 checkpoint-gate plan; exact technical qualification/admission evidence required",
+  "dependencies": [
+    "001"
+  ],
+  "risk": "LOW",
+  "ownership_epoch": 1,
+  "assignment_revision": 2,
+  "integration_status": "Actual phase1 fixture produced; parent parser failed before operator interruption. Existing session/checkpoint preserved; no replay or fresh recovery admitted.",
+  "acceptance_evidence": [
+    {
+      "source": "evidence/task002-phase1-failure-reconciliation-20261103",
+      "scope": "Actual owner DISPATCH observed,4fixture files verified; original parent AttributeError preserved. No actual interruption/CONTROL acceptance yet."
+    }
+  ],
+  "review_path": "Worker focused tests/final self-review; CONTROL independent capture/reconstruction/review; exact-head required CI; human approval and separately authorized merge",
+  "production_release": "not-authorized",
+  "handoff_reference": null,
+  "reservation_status": "ADMITTED_FINITE_MIGRATION_PILOT",
+  "workspace": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002",
+  "environment_verification": {
+    "status": "BOUNDED_NATIVE_CONTEXT_FILESYSTEM_AND_FIXED_GATE_RUNTIME_QUALIFIED; ACTUAL_TASK002_PILOT_PENDING",
+    "config_sha256": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
+    "source_base_and_tracked_spec_verified": true,
+    "native_model_observed": "claude-sonnet-5-5",
+    "native_model_context_and_actual_launch_mode": "Native Read/Bash support compatibility only; actual Task002 writes/interruption/fresh recovery/handoff remain",
+    "source": "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+    "gate_startup_session": "9a247bc9-de39-43c8-ae51-50aaedf2650f",
+    "gate_runtime_session": "042247e7-8207-4563-bce2-eff42b542a6c"
+  },
+  "manual_owner_dispatch": "OWNER_PHASE1_DISPATCH_OBSERVED_RECONCILIATION_PENDING",
+  "blockers": [
+    "Reconcile existing originally dispatched native session and actual exit outcomes before recovery"
+  ],
+  "legacy_references": [],
+  "id": "002",
+  "title": "Verify native Sonnet interruption and lossless uncommitted recovery",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+  "objective": "Verify real native text/binary editing, controlled interruption, fresh-session recovery and lossless uncommitted handoff",
+  "implementor": "CLAUDE 2",
+  "model": "claude-sonnet-5-5",
+  "reasoning_effort": "native-default",
+  "specification": {
+    "path": "docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md",
+    "sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+    "version": "v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd"
+  },
+  "scope": [
+    "qualification/native-sonnet-recovery/"
+  ],
+  "verification": [
+    "Verify exact fixture bytes and checkpoint hashes before interruption",
+    "Fresh-session source/spec/reservation/file-hash readback before continuing",
+    "CONTROL independent capture/restore byte+mode equality and duplicate-submission rejection"
+  ],
+  "acceptance_criteria": [
+    "Exact harmless text/binary fixture and durable phase1checkpoint",
+    "Actual reviewed operator interruption and verified child outcome",
+    "Fresh native session verifies checkpoint and completes only remaining work",
+    "Focused checks/final self-review; complete uncommitted handoff",
+    "CONTROL independently reconstructs exact bytes/modes and deduplicates intake"
+  ],
+  "fixture": {
+    "input_utf8": "Bark Workflow V2 recovery fixture\nTask 002\nNo product or credential data.\n",
+    "payload_base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==",
+    "phase1_result_utf8": "Task 002: phase 1 checkpoint created; recovery verification remains.\n",
+    "final_result_utf8": "Task 002: recovered from the verified checkpoint.\n",
+    "checkpoint_fields": [
+      "task_id",
+      "issue_url",
+      "base_commit",
+      "specification_sha256",
+      "ownership_epoch",
+      "assignment_revision",
+      "phase",
+      "files_sha256",
+      "completed",
+      "remaining",
+      "pause_ready"
+    ],
+    "phase1_checkpoint_immutable": true,
+    "completion_rule": "Fresh session preserves phase1CHECKPOINT.json, writes finalRESULT andCOMPLETION with actual checks/limitations; do not invent interruption/independentacceptance evidence",
+    "operator_interruption_protocol": {
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-OPERATOR-PROTOCOL.txt",
+      "sha256": "5466a8372a3e086b7624b00c097a8a9f56ff83c3cf7b20805b7a1b75478664e9",
+      "version": "r2",
+      "phase1_operation": "task-002-native-recovery-20261103-phase1",
+      "recovery_operation": "task-002-native-recovery-20261103-fresh-session",
+      "gate_sha256": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+      "dispatcher_sha256": "d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789",
+      "expected_modes": {
+        "INPUT.txt": 420,
+        "RESULT.txt": 420,
+        "payload.bin": 420,
+        "CHECKPOINT.json": 420,
+        "COMPLETION.md": 420
+      },
+      "handoff_manual_dispatch_tag": "OWNER_PHASE2_MANUAL_DISPATCH_OBSERVED",
+      "coverage": "Pending foreground tool call after durable checkpoint only; no arbitrary crash/machine-loss claim"
+    }
+  },
+  "uncommitted_handoff_staging": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions",
+  "prepared_configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002",
+  "protocol_revision_provenance": {
+    "previous_revision": 1,
+    "epoch_unchanged": true,
+    "base_and_spec_unchanged": true,
+    "source": "evidence/prompts-postmerge-planning-20261103/PROMPTS-ORIGINAL-REPLY.txt",
+    "classification": "Conditional planner proposal implemented by migration operator, not owner product approval or dispatch"
+  }
+}
+
+					169 button Copy code to clipboard
+				170 container
+					553 text 
+<!-- bark-operation: task002-blocked-issue17-body-preservation-20261103 -->
+
+					171 button Copy code to clipboard
+				172 toolbar Reactions
+					173 pop up button (collapsed) React, Secondary Actions: Expand
+			174 container
+				554 container issuecomment-6606923019
+					555 heading cffbarkman-oss commented 6 hours ago, Value: 3
+						556 text cffbarkman-oss commented
+						557 container Nov 3, 2026, 15:48 GMT+1
+							558 text 6 hours ago
+					559 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					560 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					561 container
+						562 link Description: 6h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6606923019
+						563 text – with
+						564 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					565 container You are the author of this issue
+						566 text Author
+					567 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 3:48 PM today, Secondary Actions: Expand
+				568 text Task002 — final independent installed-admission snapshot PASS. Exact prepared correction remains unstarted, same owner/base/spec/epoch1/r2; original failed launch remains closed to replay. Existing card Reserved. Source/current checkpoint and original failure records unchanged. Fresh recovery is unqualified. No worker/provider/key/signal/merge/activation in this review.
+				182 container
+					569 text TASK002 — INDEPENDENT INSTALLED CHECKPOINT-CORRECTION ADMISSION CHECK
+Observed UTC:2026-11-03T14:47:13.626653+00:00. Reviewer:/root/history_verification.
+
+VERDICT: PASS_EXACT_INSTALLED_CORRECTION_ADMISSION_SNAPSHOT.
+No concrete mismatch found. Installed Task002 is Reserved/r2/epoch1, ADMITTED_FINITE_MIGRATION_PILOT, OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING. This verifies the finite correction preparation and its exact installed inputs; the owner execution gate is still pending. No worker launch, signal, recovery or Task002 acceptance occurred in this review.
+
+AUTHORIZED READ-ONLY PREFLIGHT
+I called only bark_checkpoint_continuation.preflight() under bundled Python3.12 -B; it returned PASS. No unit/native/model/provider tests or launch/run functions were called. The authorized preflight's read-only source/process snapshot verified old tracked PIDs37742/37864/37865 absent, exact source/index state and original kernel outcome receipt, dependency/current task/admission/fixture/config/executable bindings, private unused operation state and fresh expiry. I made no separate live process/signal query.
+
+Admission expires2026-11-03T20:44:42.215991+00:00, later than this check. This is source-admission freshness, not an execution/model reasoning deadline. The reviewed helper repeats preflight after the owner's TTY phrase DISPATCH TASK002 CORRECTION. This report neither supplies that phrase nor launches anything.
+
+CANONICAL / INSTALLED DATA
+I parsed the JSON task from the saved actual ISSUE17-CORRECTION-READBACK and compared it structurally to tasks/TASK-002.json and Task002 in both CURRENT-TASK-EXPORT records and the new CHECKPOINT-CORRECTION-TASKS register: all task rows equal. Both complete current exports and the new register are byte-identical, SHA61756537cf0fe2268274af5caa1fb4b154ee1ff442e3a64a6f57bbdac4795c04. Task001 remains Merged & Verified in these exact task arrays.
+
+Issue17/Task002, human owner, CLAUDE2, nativeSonnet5.5/native-default, LOW harmless fixture, base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd, specb8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51, epoch1, scope and original checkpoint identity remain unchanged. Revision remains2. The actual installed task equals the reviewed proposed correction task7f895c3c...; it retains the original failed-attempt evidence and appends truthful exit/preservation evidence. This is the same canonical task, not a new allocator row/owner/source base or replay of original writes. Saved readback provenance is operator-supplied GitHub observation; I made no fresh GitHub/network call.
+
+INSTALLED PINS (SHA256)
+Issue17 actual saved correction readback:
+4a229444d0d170ba7fc723efbe84ce22d20fe36c7b02520e23e5b6a59f5ddb6b
+TASK-002.json:
+7f895c3c3ac8896a1e1d8efc18add782fd1baaf6dbe4312bd594bf0a18777ac4
+CHECKPOINT-CORRECTION-TASKS and both current exports:
+61756537cf0fe2268274af5caa1fb4b154ee1ff442e3a64a6f57bbdac4795c04
+TASK-002-CHECKPOINT-CORRECTION-BINDING.json:
+a192a12a7147873eaf2934b49f9a230bd089d1ada0979d07a0faf4fa1ed204cb
+Protected QUALIFIED-CHECKPOINT-CORRECTION.json:
+e59b2f342ef23e7131e937322c62a57239047a22d61379b85da4987db513712b
+Correction assignment:
+19da45bf6d87508da918041de1a2e6e793587a7edfc7e686234c31004b5edb9b
+Dispatcher454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1
+Parserbf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202
+Gate5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001
+
+All installed dependencies/executables match complete binding/preflight pins:
+Profile3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a
+Context01cf52594d6743e83f956a14d7f0833d7708cb050f678ebeb0fd65baa62b3fff
+Fixture helper73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734
+Wait helper0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac
+Common7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0
+Handoffcee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+Original WATCHER-COMPLETEfbfd992bd240b4a3900788e3ef8215574c76f7c9079898da10d74087c096331a
+Official native executable6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620
+Actual Apple Framework helper Python0e0ee9e1b325a948d9d19344cffea41f5a59b42d63f1abcfc44d710ff827b21a
+
+CHECKPOINT / ONE-SHOT STATE
+Existing fixture has exactly four files, all0644, lengths/hashes equal binding and independently checked raw files. Installed external CHECKPOINT-CORRECTION-PIN object equals the full preserved-fixture object.
+CHECKPOINT.json890bytes:0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633
+INPUT.txt74bytes:9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193
+RESULT.txt69bytes:f67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3
+payload.bin256bytes:40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880
+
+Preflight source/index equals bound original source_before: fixed0c600fe8 base, worker index9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58 and shared index13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68; changed paths are only those four existing fixture files. No fixture recreation/reset was performed.
+
+New private correction operation folder is empty/owner0700 and qualification owner0600. New correction stage is absent, including symlink absence; no new STARTED. Original actual STARTED/PROCESS/RECONCILIATION-REQUIRED/SOURCE-BEFORE/EXECUTION-CONTRACT-PIN bytes exactly equal failure-preserved originals. Actual original QUALIFIED-PHASE1 equals preserved actual-dispatch qualification46268878b186359863766f7db909d05e0a2480dbb3f4de9e219806661e651780. This is the later original dispatch pin, not an assertion that an earlier dated pre-header-normalization admission pin remained unchanged. Original null-exit failure is not rewritten by later real exit receipts.
+
+SUPPORTING SOURCE REVIEWS ARE CONDITIONAL, NOT EXECUTION
+CONTROL-CORRECTION-CLOSING-ADJUDICATION:
+24a009401869bb1b82149bcc5b62a492371d4be84f35c74c597a8803ff235008
+Native CONTROL source report:
+9063383d8f8e32d4be19a5168ad63d46f0d0811c228a330a2b408dd7f6681913
+Independent security source report:
+b8925f21640724476c506765274e0764b621b9c2fde07c88a07a3464f175ecb8
+Original independent correction source review:
+ea57f088819c87fa3c8909719cd8376435d1dae4b7b0017a788678bd24f2c374
+All exact bytes/hashes agree with the installed private qualification and adjudication references. Reports distinguish source acceptance, separate canary/tests and actual worker evidence; their dated pre-install Blocked/proposed-state wording is historical. Closing adjudication explicitly supplies neither human execution approval nor a new native/human review. The exact predispatch source/binding/task/state conditions requested in this review are installed and checked at this snapshot. Board status is separately operator-reported, not independently queried here. Owner execution and all future runtime/outcome conditions remain pending. No source-review verdict is counted as a successful pilot.
+
+LIMITS / REMAINING GATES
+Original foreground attempt remains FAILED_NOT_QUALIFIED. Observed kernel native0/gate143, prior client backgrounding and no operator signal do not establish signal sender/global cause or a successful original interruption. The correction is a future distinct read-only native session on the existing checkpoint. Original reconstruction/reconciliation history remains additive.
+
+No fresh recovery qualification or recovery binding exists. Actual corrected foreground tool/session/model/Read ordering/PID identity/external pin/intent/targeted SIGINT/quiescence and source preservation still require runtime evidence and separate adjudication after owner launch. Later fresh recovery requires its own qualification/manual command; no automatic transition. Handoff/reconstruction/intake, CI/human approval/merge, broader capacity and Workflow V2 activation remain separate. V2 inactive.
+
+This check is a snapshot, not continuous process monitoring or guarantees against later source/canonical changes. Runtime preflight must succeed again at owner command time and after the phrase. Reviewer wrote this requested report only; no source/config/private qualification/task/index/lease mutation, tests beyond authorized preflight, credential or hidden trace access, provider/native/model call, launch, signal, GitHub or chat action.
+
+
+					183 button Copy code to clipboard
+				184 toolbar Reactions
+					185 pop up button (collapsed) React, Secondary Actions: Expand
+			186 container
+				187 container
+					188 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					570 text moved this from Reserved to  Implementing in 
+					189 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+					190 link Description: 5h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17
+			191 container
+				571 container issuecomment-6608392577
+					572 heading cffbarkman-oss commented 5 hours ago, Value: 3
+						573 text cffbarkman-oss commented
+						574 container Nov 3, 2026, 16:48 GMT+1
+							575 text 5 hours ago
+					576 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					577 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					578 container
+						579 link Description: 5h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6608392577
+						580 text – with
+						581 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					582 container You are the author of this issue
+						583 text Author
+					584 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 4:48 PM today, Secondary Actions: Expand
+				585 text Task002 actual checkpoint correction independently accepted — finite interruption component only. Owner actually dispatched the correction; nativeSonnet5.5cf37...,10currentReads before exact foreground tool, external pin/intent then targetedSIGINT, gate selfreport2/130, parentnative0/no survivors and fresh read-only trackedPIDabsence, unchanged four-file checkpoint/modes/source/indexes. Original writing-session observer failure remains FAILED and unchanged; no original replay. No fresh recovery or handoff/full task acceptance yet. Current sameIssue17 task Implementing; no implementor currently active. Native security and CONTROL qualify minimal phase2 source separately, and exact installed preflight passes; owner manual RECOVER TASK002 remains required.
+				586 text Current master557:300Verified/193PartiallyVerified/60Blocked/0Failed/4NotStarted, comprehensive1510rows. Two former Failed current rows become PartiallyVerified only because actual corrected interruption passed; original failed assessments are retained in row history. Fresh recovery/full native pilot remains unverified. No commits/PR/merge/release/credentials/permission changes or V2 activation. This source patch is anchored to exact bf2a source/test bytes previously preserved in comment6606155815 and frozen manifest; it does not assert a Git commit.
+				199 button (collapsed) INDEPENDENT-ACTUAL-CORRECTION-OUTCOME-REVIEW.txt, Secondary Actions: Expand
+					587 text INDEPENDENT-ACTUAL-CORRECTION-OUTCOME-REVIEW.txt
+				200 button (collapsed) ACTUAL-CORRECTION-OUTCOME-RECONCILIATION.json, Secondary Actions: Expand
+					588 text ACTUAL-CORRECTION-OUTCOME-RECONCILIATION.json
+				201 button (collapsed) FRESH-RECOVERY-SOURCE.patch, Secondary Actions: Expand
+					589 text FRESH-RECOVERY-SOURCE.patch
+				202 button (collapsed) RECOVERY-BINDING-TEST-RESULT.json, Secondary Actions: Expand
+					590 text RECOVERY-BINDING-TEST-RESULT.json
+				203 button (collapsed) NATIVE-IDENTITY.json, Secondary Actions: Expand
+					591 text NATIVE-IDENTITY.json
+				204 button (collapsed) INTERRUPTION-INTENT.json, Secondary Actions: Expand
+					592 text INTERRUPTION-INTENT.json
+				205 button (collapsed) INTERRUPTION-OUTCOME.json, Secondary Actions: Expand
+					593 text INTERRUPTION-OUTCOME.json
+				206 button (collapsed) GATE-READY.json, Secondary Actions: Expand
+					594 text GATE-READY.json
+				207 button (collapsed) GATE-EXIT.json, Secondary Actions: Expand
+					595 text GATE-EXIT.json
+				208 button (collapsed) SOURCE-AFTER-INTERRUPTION.json, Secondary Actions: Expand
+					596 text SOURCE-AFTER-INTERRUPTION.json
+				209 button (collapsed) Historical prior exact reserved-correction Issue17 body, Secondary Actions: Expand
+					597 text Historical prior exact reserved-correction Issue17 body
+				210 toolbar Reactions
+					211 pop up button (collapsed) React, Secondary Actions: Expand
+			212 container
+				598 container issuecomment-6608393710
+					599 heading cffbarkman-oss commented 5 hours ago, Value: 3
+						600 text cffbarkman-oss commented
+						601 container Nov 3, 2026, 16:48 GMT+1
+							602 text 5 hours ago
+					603 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					604 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					605 container
+						606 link Description: 5h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6608393710
+						607 text – with
+						608 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					609 container You are the author of this issue
+						610 text Author
+					611 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 4:48 PM today, Secondary Actions: Expand
+				612 text Task002 fresh recovery — independently qualified source and exact installed preflight, OWNER MANUAL DISPATCH PENDING. No fresh recovery has started. SameIssue17/CLAUDE2/nativeSonnet5.5/base/spec/epoch1/r2; actualCORR receipts selected explicitly, original failure untouched, original+corrected native sessions excluded. HumanTTY RECOVER TASK002 is still required; no credentials. Admission freshness ends2026-11-03T21:44:18.270179+00:00; this is no model execution-time ceiling. Source/runtime safety conditions, complete uncommitted handoff and independent CONTROL reconstruction/review/CI/humanGitHub/authorizedmerge/activation remain distinct. TASK002-FR-F001 descriptive-header finding fixed in installed canonical export/register before pins; historical frozen proposal preserved. This is not all13worker, generalrecovery, humanprofessional or productionsecurity certification.
+				220 button (collapsed) SECURITY-FRESH-RECOVERY-SOURCE-REVIEW.txt, Secondary Actions: Expand
+					613 text SECURITY-FRESH-RECOVERY-SOURCE-REVIEW.txt
+				221 button (collapsed) CONTROL-FRESH-RECOVERY-SOURCE-REVIEW.txt, Secondary Actions: Expand
+					614 text CONTROL-FRESH-RECOVERY-SOURCE-REVIEW.txt
+				222 button (collapsed) TASK-002-RECOVERY-BINDING.json, Secondary Actions: Expand
+					615 text TASK-002-RECOVERY-BINDING.json
+				223 button (collapsed) TASK-002-RECOVERY-PIN.json, Secondary Actions: Expand
+					616 text TASK-002-RECOVERY-PIN.json
+				224 button (collapsed) TASK-002-RECOVERY-ASSIGNMENT.txt, Secondary Actions: Expand
+					617 text TASK-002-RECOVERY-ASSIGNMENT.txt
+				225 button (collapsed) PROPOSED-RECOVERY-TASK-002.json, Secondary Actions: Expand
+					618 text PROPOSED-RECOVERY-TASK-002.json
+				226 toolbar Reactions
+					227 pop up button (collapsed) React, Secondary Actions: Expand
+			228 container
+				619 container issuecomment-6608467881
+					620 heading cffbarkman-oss commented 5 hours ago, Value: 3
+						621 text cffbarkman-oss commented
+						622 container Nov 3, 2026, 16:50 GMT+1
+							623 text 5 hours ago
+					624 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					625 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					626 container
+						627 link Description: 5h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6608467881
+						628 text – with
+						629 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					630 container You are the author of this issue
+						631 text Author
+					632 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 4:50 PM today, Secondary Actions: Expand
+				633 text Task002 — final independent fresh-recovery installed admission PASS. SameTask002/CLAUDE2/base/spec/epoch1/r2, correct actualCORR receipts, unchanged checkpoint, exact protected bindings and unused one-shot state verified. Owner humanTTY RECOVER TASK002 remains pending; no recovery, handoff or task acceptance has occurred. No source/GitHub credential/permission changes, launch, signal, commit/PR/merge or V2 activation in this review. Both completed launch and correction commands must not be replayed.
+				236 container
+					634 text TASK002 — INDEPENDENT INSTALLED FRESH-RECOVERY ADMISSION CHECK
+Observed UTC:2026-11-03T15:48:41.608941+00:00.
+Reviewer:/root/history_verification. Read-only snapshot; requested report only.
+
+VERDICT: PASS_EXACT_INSTALLED_FRESH_RECOVERY_ADMISSION_SNAPSHOT.
+No concrete mismatch found. The finite recovery admission is bound to the actual accepted checkpoint correction, not the failed original writing attempt. Task002 is Implementing/OWNER_PHASE1_DISPATCH_OBSERVED_RECOVERY_PENDING, epoch1/revision2. This verifies installed eligibility for the reviewed owner-manual fresh-recovery command only. No owner TTY recovery approval, native recovery run, final handoff or Task002 acceptance has occurred in this review.
+
+READ-ONLY CHECK PERFORMED
+Only bark_native_recovery.qualified(2) was called under bundled Python3.12 -B. It returned PASS. No main/run/recover, unit suite, native/model/provider or signal call was made. Allowed source/process snapshots and pure file/record comparisons establish the facts below. Existing AGENTS/REVIEW-PROTOCOL authority and conditional source-review limits remain in force; V2 inactive.
+
+Actual saved Issue17 JSON equals tasks/TASK-002.json and Task002 in both current exports and TASK-002-FROZEN-RECOVERY. Both complete current exports and frozen recovery register are byte-identical. Original Issue/task/ownerCLAUDE2/Sonnet5.5/native-default/LOW fixture/base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd/specb8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51/epoch1/scope preserved; assignment revision2 unchanged. Task001 dependency remains Merged & Verified. Saved readback is operator-supplied GitHub evidence; no fresh GitHub call by this reviewer.
+
+INSTALLED RECORD PINS (SHA256)
+Source scripts/bark_native_recovery.py:
+2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084
+Test source (hash inspection only; not rerun):
+597c4dfc122500ac8dec763aa75ec5d2c8f430f3418e218aca036c16411b85ef
+TASK-002-RECOVERY-BINDING.json:
+37619826e83dc491d98d13f653939185b555a49aba36fc58cdbffc7d1ecb1605
+Protected QUALIFIED-RECOVERY.json:
+1edcb925880c9f9a03cb698a96f8c54f8636aca712ff58d4440a1e9b18a550bd
+TASK-002.json:
+e6d7f1a7eb484eb41c186b714050d85e959f89a55b2a3814647c0905168baf8e
+FROZEN-RECOVERY + both complete CURRENT-TASK-EXPORT files:
+0a4142b92a52cda3e51a1589886ea825899e7a4189aa976546a06bf0a339a591
+ISSUE17-ACTUAL-CORRECTION-READBACK.json:
+0a32b35b588eacbcceecc0483d38a7d04c138c3f20262abe820da04057694338
+External TASK-002-RECOVERY-PIN.json:
+80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31
+
+SOURCE / CONFIG / EXECUTABLE INTEGRITY
+qualified(2) verifies protected source/gate/binding/current frozen task/export, complete helper/profile/context/assignment and exact executable pins. They match the reviewed source:
+Gate0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac
+Profile3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a
+Context01cf52594d6743e83f956a14d7f0833d7708cb050f678ebeb0fd65baa62b3fff
+Common7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0
+Fixture helper73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734
+Handoffcee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+Unchanged recovery assignment6d463e1a2583fd834fc2f4be429bca963099106746fdaa2c57358ac83bf2ed3d
+Official native executable6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620
+Real Apple Framework helper Python0e0ee9e1b325a948d9d19344cffea41f5a59b42d63f1abcfc44d710ff827b21a
+No profile/tool/credential expansion or source-file change is performed by this check.
+
+EXPLICIT ACTUAL CORRECTION EVIDENCE
+Binding selects only task-002-checkpoint-gate-correction-20261103 as interruption_evidence_operation, with nonce6aa40624e5d147f1aa1ec1f629449125. It does not select/fall back to original OP1. The six actual correction receipt hashes exactly match the prior independent actual-outcome report and current preserved records:
+INTERRUPTION-INTENT:a6d195d15af92271470be63586a1b464d5050fedd91761d38d4ab24f27089fc0
+INTERRUPTION-OUTCOME:ef41cc70cf921c6e73ce6ecfb8122dc8a4fa42c6377c9aedaa7a2463d6ae60dc
+CHECKPOINT-PIN:80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31
+NATIVE-IDENTITY:4c47194449f8f87ad42f3336f8b36a20eb279fdcf99d934b22ff1d775c9fe3dd
+SOURCE-AFTER:16204855fce8ec3f575e4c51b0aafaaa25c3da5ff7d3acd2a03c1087ab92976e
+PRESERVATION:80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31
+Both stage hashes also match:
+GATE-READY:18f49fa9f09c791571a4dd038579064e887706f66e4cacbf9932bb39f90e0982
+GATE-EXIT:12bbc43937505dbbb3b68142c4572871993a45ce621a68011f9ebe217cce060b
+The corrected gate's exact operation/nonce/PID and SIGINT2/self-reported130 are validated; native outcome0/no survivors remains bounded prior evidence. Both prior native sessions are explicitly excluded from future recovery: originald8b06442-8f64-4254-860b-966c229e6d8d and correctedcf37c9aa-39a0-4f51-af85-eabf2c453a85. Fresh-session runtime evidence is still future work.
+
+Original phase1 five immutable records/actual qualification equal failure-preserved copies; correction STARTED/PROCESS/six receipts/two gate records equal the independently accepted hashes. Original failure/null-exit history is not overwritten. Current source/index/fixture verification equals actual corrected source-after and external pin. Exactly four existing0644 files remain:
+CHECKPOINT890bytes SHA0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633
+INPUT74bytes SHA9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193
+RESULT69bytes SHAf67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3
+payload256bytes SHA40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880
+Worker index9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58 and shared index13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68 preserved. Fresh read-only process snapshot finds original37742/37864/37865 and correction40930/40963/40964 absent; this is observed quiescence, not universal continuous monitoring.
+
+ONE-SHOT / FRESHNESS
+Recovery operation task-002-native-recovery-20261103-fresh-session has an empty owner0700 private folder; protected qualification is owner0600. New stage is absent including symlink absence, and no STARTED exists. Finite expiry2026-11-03T21:44:18.270179+00:00 is later than the check. Expiry gates admission freshness, not model execution duration or ownership release. Original/correction operation folders remain historical/fenced; no marker deletion/replay occurs. The owner must still personally use RECOVER TASK002 in the human TTY, with repeated complete qualification after the phrase.
+
+CONDITIONAL SOURCE REVIEWS / HEADER FINDING
+Both exact supporting source reviews match qualification references:
+SECURITY-FRESH-RECOVERY-SOURCE-REVIEW0ccfdf17a477c91b026263fcc572cceffed660fbcfe27393703157a13ff96664
+CONTROL-FRESH-RECOVERY-SOURCE-REVIEW02a88e6946f7af40ef1db4b0f6cf7720b6fc00362fd37ad8f39e015f1bfdd6ef
+They accept source conditional on installed bindings, not actual recovery/human approval. Their earlier proposed-state wording is dated. Actual independent correction outcome report1cdb8c8b... supplies component evidence only, not full Task002 readiness. No claim that their recorded23 tests were rerun by this reviewer.
+
+TASK002-FR-F001 (frequency10/severity2/product20): Fix accepted and verified in actual installed records. Normalized installed header now explicitly describes same-Issue17 actual corrected interruption, current Implementing/recovery pending and no recovery launch/activation. It no longer says correction Reserved/NOT STARTED. Both current exports and frozen recovery record share that exact current header. The older frozen proposal remains unchanged, SHA bac9b3f11f52fcf9bb07f23f0162e168995b91318be446e9644d60d6f7bc0e44,22199bytes, matching its retained manifestaab8bca36477574381941905f62384f4e4a55bc198193074a645173bf1d6ccb2. Historical stale proposal wording is preserved rather than silently edited. No runtime redesign/reopened nonmaterial question was needed.
+
+LIMITS / NEXT HUMAN GATE
+This is an installed-admission snapshot, not execution or fresh-recovery acceptance. Current qualification is real and phase2-only, but the owner's recovery TTY gate is not yet satisfied. Source/task/process state must still pass at execution time. Original source-writing attempt remains failed; actual controlled correction does not retroactively qualify it or generic crash/machine-loss recovery. Later actual fresh-session identity, prewrite inputs, remaining-only edits, final checks, durable handoff, independent CONTROL reconstruction/intake/adjudication, integration/CI/human/merge and broader workflow readiness remain gates. No V2 activation or operational authority transfer.
+
+Only this requested public report was written. No source/config/task/private-record/qualification/GitHub/other-chat mutation, hidden trace or credential read, native/model/provider/actual signal/launch, broad tests or run/main/recover call occurred.
+
+
+					237 button Copy code to clipboard
+				238 toolbar Reactions
+					239 pop up button (collapsed) React, Secondary Actions: Expand
+			240 container
+				635 container issuecomment-6615160540
+					636 heading cffbarkman-oss commented 2 minutes ago, Value: 3
+						637 text cffbarkman-oss commented
+						638 container Nov 3, 2026, 21:53 GMT+1
+							639 text 2 minutes ago
+					640 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					641 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					642 container
+						643 link Description: 2m ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6615160540
+						644 text – with
+						645 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					646 container You are the author of this issue
+						647 text Author
+					648 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 9:53 PM today, Secondary Actions: Expand
+				649 text Task002 actual fresh recovery reconciliation. Core recovery artifacts accepted in narrow scope; strict exact-command/serialization attempt FAILED unchanged. Owner one-time qualification exception PENDING/NOTAPPROVED. No completed effect replay, source/checker/credential/permission change, commit/PR/merge/release or V2 activation. Root actually verified protected custody,5466file independentcapture/restore and repeated same inbox submission returns one row. Native reviews' earlier absence-of-intake statements remain dated observations; CONTROL-POST-ADJUDICATION-CLOSURE links the subsequent real receipt. These records do not waive exact-head CI, humanGitHub approval, separately authorized merge or any activation gates.
+				650 text This preservation part: PART1-RECOVERY-FACTS
+				248 button (collapsed) INDEPENDENT-SEQUENCE-AUDIT.txt, Secondary Actions: Expand
+					651 text INDEPENDENT-SEQUENCE-AUDIT.txt
+				249 button (collapsed) INITIAL-DIAGNOSIS.json, Secondary Actions: Expand
+					652 text INITIAL-DIAGNOSIS.json
+				250 button (collapsed) CONTROL-CAPTURE-RECONSTRUCTION.json, Secondary Actions: Expand
+					653 text CONTROL-CAPTURE-RECONSTRUCTION.json
+				251 button (collapsed) CONTROL-INBOX-AND-DEDUPE-RECEIPT.json, Secondary Actions: Expand
+					654 text CONTROL-INBOX-AND-DEDUPE-RECEIPT.json
+				252 button (collapsed) CONTROL-COMPLETE-DEVIATION-SUPPLEMENT.json, Secondary Actions: Expand
+					655 text CONTROL-COMPLETE-DEVIATION-SUPPLEMENT.json
+				253 button (collapsed) INTAKE-VALIDATION-REFUSAL.json, Secondary Actions: Expand
+					656 text INTAKE-VALIDATION-REFUSAL.json
+				254 button (collapsed) ORIGINAL-WORKER-EVIDENCE.json, Secondary Actions: Expand
+					657 text ORIGINAL-WORKER-EVIDENCE.json
+				255 button (collapsed) fixture-final/COMPLETION.md, Secondary Actions: Expand
+					658 text fixture-final/COMPLETION.md
+				256 button (collapsed) STARTED.json, Secondary Actions: Expand
+					659 text STARTED.json
+				257 button (collapsed) EXIT.json, Secondary Actions: Expand
+					660 text EXIT.json
+				258 button (collapsed) RECONCILIATION-REQUIRED.json, Secondary Actions: Expand
+					661 text RECONCILIATION-REQUIRED.json
+				259 toolbar Reactions
+					260 pop up button (collapsed) React, Secondary Actions: Expand
+			261 container
+				662 container issuecomment-6615161320
+					663 heading cffbarkman-oss commented 2 minutes ago, Value: 3
+						664 text cffbarkman-oss commented
+						665 container Nov 3, 2026, 21:53 GMT+1
+							666 text 2 minutes ago
+					667 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					668 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					669 container
+						670 link Description: 2m ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6615161320
+						671 text – with
+						672 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					673 container You are the author of this issue
+						674 text Author
+					675 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 9:53 PM today, Secondary Actions: Expand
+				676 text Task002 actual fresh recovery reconciliation. Core recovery artifacts accepted in narrow scope; strict exact-command/serialization attempt FAILED unchanged. Owner one-time qualification exception PENDING/NOTAPPROVED. No completed effect replay, source/checker/credential/permission change, commit/PR/merge/release or V2 activation. Root actually verified protected custody,5466file independentcapture/restore and repeated same inbox submission returns one row. Native reviews' earlier absence-of-intake statements remain dated observations; CONTROL-POST-ADJUDICATION-CLOSURE links the subsequent real receipt. These records do not waive exact-head CI, humanGitHub approval, separately authorized merge or any activation gates.
+				677 text This preservation part: PART2-ADJUDICATION-DECISION
+				269 button (collapsed) SECURITY-ACTUAL-RECOVERY-ADJUDICATION.txt, Secondary Actions: Expand
+					678 text SECURITY-ACTUAL-RECOVERY-ADJUDICATION.txt
+				270 button (collapsed) OWNER-EXCEPTION-DECISION.txt, Secondary Actions: Expand
+					679 text OWNER-EXCEPTION-DECISION.txt
+				271 button (collapsed) ADJUDICATED-CONTROL-REVIEW-TASK.json, Secondary Actions: Expand
+					680 text ADJUDICATED-CONTROL-REVIEW-TASK.json
+				272 toolbar Reactions
+					273 pop up button (collapsed) React, Secondary Actions: Expand
+			274 container
+				681 container issuecomment-6615161990
+					682 heading cffbarkman-oss commented 2 minutes ago, Value: 3
+						683 text cffbarkman-oss commented
+						684 container Nov 3, 2026, 21:53 GMT+1
+							685 text 2 minutes ago
+					686 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+					687 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					688 container
+						689 link Description: 2m ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6615161990
+						690 text – with
+						691 link Description: ChatGPT Codex Connector, Value: chatgpt.com/
+					692 container You are the author of this issue
+						693 text Author
+					694 pop up button (collapsed) Description: Actions for cffbarkman-oss's comment, 9:53 PM today, Secondary Actions: Expand
+				695 text Task002 actual fresh recovery reconciliation. Core recovery artifacts accepted in narrow scope; strict exact-command/serialization attempt FAILED unchanged. Owner one-time qualification exception PENDING/NOTAPPROVED. No completed effect replay, source/checker/credential/permission change, commit/PR/merge/release or V2 activation. Root actually verified protected custody,5466file independentcapture/restore and repeated same inbox submission returns one row. Native reviews' earlier absence-of-intake statements remain dated observations; CONTROL-POST-ADJUDICATION-CLOSURE links the subsequent real receipt. These records do not waive exact-head CI, humanGitHub approval, separately authorized merge or any activation gates.
+				696 text This preservation part: PART3-PUBLIC-PROJECTION
+				282 button (collapsed) PUBLIC-EVENT-PROJECTION.jsonl, Secondary Actions: Expand
+					697 text PUBLIC-EVENT-PROJECTION.jsonl
+				283 button (collapsed) PROJECTION-SCOPE.json, Secondary Actions: Expand
+					698 text PROJECTION-SCOPE.json
+				284 toolbar Reactions
+					285 pop up button (collapsed) React, Secondary Actions: Expand
+			286 container
+				287 container
+					288 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					699 text moved this from Implementing to  CONTROL Review in 
+					289 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+					290 link Description: 1m ago, Value: github.com/cffbarkman-oss/BLOOM/issues/17
+		700 container react-issue-comment-composer
+			701 heading Add a comment, Value: 2, ID: comment-composer-heading
+				702 text Add a comment
+			703 container new Comment
+				704 text new Comment
+				705 text Markdown input: edit mode selected.
+				706 container View mode
+					707 tab group View mode
+						708 tab (selected, settable, boolean) Write, Value: 1
+						709 tab (selectable, settable, boolean) Preview, Value: 0
+				710 toolbar Formatting tools
+					711 button Heading
+					712 button Bold ( command b )
+					713 button Italic ( command i )
+					714 button Quote ( command shift right angle bracket )
+					715 pop up button (collapsed) More items, Secondary Actions: Expand
+				716 pop up button (collapsed) Saved replies, Secondary Actions: Expand
+				717 text entry area (settable)
+				718 button Paste, drop, or click to add files
+				719 button Close issue
+				720 pop up button (collapsed) More options, Secondary Actions: Expand
+				721 button (disabled) Comment
+		312 heading Metadata, Value: 2
+			722 text Metadata
+		313 container
+			314 heading Assignees, Value: 3
+				723 text Assignees
+			315 button Edit Assignees
+			724 text No one - 
+			316 button Assign yourself
+		317 container
+			318 heading Labels, Value: 3
+				725 text Labels
+			319 button Edit Labels
+			726 text No labels
+		320 container
+			727 heading Projects, Value: 3
+				728 text Projects
+			729 button Edit Projects
+			322 content list
+				323 container
+					324 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+					730 text Status
+					325 pop up button (collapsed) Status CONTROL Review, Secondary Actions: Expand
+						731 text CONTROL Review
+					326 button (collapsed) Show more project fields, Secondary Actions: Expand
+		327 container
+			328 heading Milestone, Value: 3
+				732 text Milestone
+			329 button Edit Milestone
+			733 text No milestone
+		734 container
+			735 heading Relationships, Value: 3
+				736 text Relationships
+			737 button Edit Relationships
+			738 text None yet
+		739 container
+			740 heading Development, Value: 3
+				741 text Development
+			742 button Edit Development
+			743 button Create a branch
+			744 text for this issue or link a pull request.
+		745 container
+			746 heading Notifications, Value: 3, ID: I_kwDOU3syaM8AAAABbLciHQ
+				747 text Notifications
+			748 button Customize
+			749 button Unsubscribe
+			750 text You're receiving notifications because you're subscribed to this thread.
+		751 container
+			752 heading Participants, Value: 3
+				753 text Participants
+			754 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+		337 heading Issue actions, Value: 2
+			755 text Issue actions
+		338 content list
+			339 button Open in GitHub Copilot app
+				756 text Open in GitHub Copilot app
+			340 button Transfer issue
+				757 text Transfer issue
+			341 button Clone issue
+				758 text Clone issue
+			342 button Lock conversation
+				759 text Lock conversation
+			343 button Pin issue
+				760 text Pin issue
+			344 button Delete issue
+				761 text Delete issue
+			345 button Give feedback
+				762 text Give feedback
+	346 container
+		347 heading Footer, Value: 2
+			348 text Footer
+		349 link Description: GitHub Homepage, Value: github.com/
+		350 text © 2026 GitHub, Inc.
+		351 container Footer
+			352 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				353 text Footer navigation
+			354 content list Footer navigation
+				355 link Description: Terms, Value: docs.github.com/site-policy/github-terms/github-terms-of-service
+				356 link Description: Privacy, Value: docs.github.com/site-policy/privacy-policies/github-privacy-statement
+				357 link Description: Security, Value: github.com/security
+				358 link Description: Status, Value: githubstatus.com/
+				359 link Description: Community, Value: github.community/
+				360 link Description: Docs, Value: docs.github.com/
+				361 link Description: Contact, Value: support.github.com/?tags=dotcom-footer
+				362 button Manage cookies
+				363 button Do not share my personal information
+
+The focused UI element is 1 AXWebArea URL: github.com/cffbarkman-oss/BLOOM/issues/17, 002 — Verify native Sonnet interruption and lossless uncommitted recovery · Issue #17 · cffbarkman-oss/BLOOM

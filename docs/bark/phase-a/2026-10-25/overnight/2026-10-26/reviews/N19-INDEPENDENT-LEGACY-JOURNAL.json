@@ -1,0 +1,146 @@
+{
+  "candidate": "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
+  "scope": "frozen original synthetic journal, no keys/address/provider/financial state",
+  "modelSha256": "7d0ba3382ce88d210118d516294132c5e18941bcf439ef4a8e1dec2b893f09dd",
+  "exactLegacyRequest": {
+    "requestId": "independent-legacy-2",
+    "expectedVersion": 1,
+    "actorId": "mock-operator",
+    "action": "dry-run",
+    "payload": {
+      "path": "manual-session",
+      "walletId": "embedded-fixture",
+      "action": "buy",
+      "chain": "mock-solana",
+      "asset": "fixture-base",
+      "costUnits": 1,
+      "recipient": "reviewed"
+    }
+  },
+  "expectedUser": {
+    "mode": "FICTIONAL_WALLET_BOUNDARIES_V1",
+    "version": 3,
+    "actorId": "mock-user",
+    "actors": [
+      {
+        "id": "mock-user",
+        "name": "Fictional user · root-control requirement"
+      },
+      {
+        "id": "mock-operator",
+        "name": "Fictional support · guidance only"
+      }
+    ],
+    "actorWarning": "Local fictional actor selector is not authentication. No keys, addresses, credentials, signing or execution.",
+    "clockMinutes": 1000,
+    "account": {
+      "epoch": 0,
+      "method": null,
+      "signedIn": false
+    },
+    "wallets": [
+      {
+        "id": "embedded-fixture",
+        "available": true,
+        "kind": "embedded",
+        "root": "user requirement; implementation unqualified",
+        "productionQualified": false
+      },
+      {
+        "id": "linked-fixture",
+        "available": false,
+        "kind": "linked",
+        "root": "external user control; fixture only",
+        "productionQualified": false
+      }
+    ],
+    "proof": null,
+    "device": null,
+    "session": null,
+    "standing": {
+      "label": "Separately supplied standing-mandate fixture; no activation endpoint",
+      "newRiskPaused": false,
+      "suppliedValid": true,
+      "walletId": "embedded-fixture"
+    },
+    "recovery": null,
+    "exitEvidence": "unknown",
+    "exitQualification": "Unknown/missing independent exit evidence; not qualified",
+    "history": [
+      {
+        "clockMinutes": 987,
+        "label": "Manual synthetic clock advanced; no background timer or execution.",
+        "number": 1
+      },
+      {
+        "clockMinutes": 987,
+        "label": "Dry-run policy inspection only; no transaction or authority change.",
+        "number": 2
+      },
+      {
+        "clockMinutes": 1000,
+        "label": "Manual synthetic clock advanced; no background timer or execution.",
+        "number": 3
+      }
+    ],
+    "unresolvedHistory": [
+      {
+        "id": "unresolved-fixture",
+        "status": "unknown",
+        "meaning": "Supplied unresolved outcome remains; revoke, expiry and unlink never mark it failed, paid or recovered."
+      }
+    ],
+    "lastCheck": null,
+    "operatorGuidance": "Support may guide. It cannot prove wallet ownership, waive factors, expand a grant, reconstruct a key or sign. Independent existing user exit remains separate."
+  },
+  "originalOperator": {
+    "mode": "FICTIONAL_WALLET_BOUNDARIES_V1",
+    "version": 3,
+    "actorId": "mock-operator",
+    "actors": [
+      {
+        "id": "mock-user",
+        "name": "Fictional user · root-control requirement"
+      },
+      {
+        "id": "mock-operator",
+        "name": "Fictional support · guidance only"
+      }
+    ],
+    "actorWarning": "Local fictional actor selector is not authentication. No keys, addresses, credentials, signing or execution.",
+    "clockMinutes": null,
+    "account": null,
+    "wallets": [],
+    "proof": null,
+    "device": null,
+    "session": null,
+    "standing": null,
+    "recovery": null,
+    "exitEvidence": null,
+    "exitQualification": null,
+    "history": [],
+    "unresolvedHistory": [],
+    "lastCheck": {
+      "action": "buy",
+      "authorityGranted": false,
+      "clockMinutes": 987,
+      "execution": "UNAVAILABLE — dry-run policy inspection is not signing or execution",
+      "path": "manual-session",
+      "policy": "BLOCKED",
+      "reason": "Operator assistance never grants root, factor, wallet or transaction authority."
+    },
+    "operatorGuidance": "Support may guide. It cannot prove wallet ownership, waive factors, expand a grant, reconstruct a key or sign. Independent existing user exit remains separate."
+  },
+  "files": [
+    {
+      "name": "events.ndjson",
+      "sha256": "96724032ae9d9940db2f6b7b45c8bfa5b5d97db2dc6c5287e6ace7995e95af6e",
+      "base64": "eyJoYXNoIjoiMjZhNjQzMjIyNzdhM2U3NjI1MWZjY2U1OTBhOTFiNWJhODYwNGQyMzhmMjFiMjlhNDRlZDNhZDg3NmJiMjIwYiIsImluaXRpYWxTdGF0ZSI6eyJhY2NvdW50Ijp7ImVwb2NoIjowLCJtZXRob2QiOm51bGwsInNpZ25lZEluIjpmYWxzZX0sImNoZWNrcyI6eyJtb2NrLW9wZXJhdG9yIjpudWxsLCJtb2NrLXVzZXIiOm51bGx9LCJjbG9ja01pbnV0ZXMiOjAsImRldmljZSI6bnVsbCwiZXhpdEV2aWRlbmNlIjoidW5rbm93biIsImhpc3RvcnkiOltdLCJtb2RlIjoiRklDVElPTkFMX1dBTExFVF9CT1VOREFSSUVTX1YxIiwibmV4dFByb29mIjoxLCJuZXh0U2Vzc2lvbiI6MSwicHJpdmF0ZUNhbmFyeSI6IlBSSVZBVEVfV0FMTEVUX0ZJWFRVUkVfTk9fUFJPSkVDVElPTiIsInByb29mIjpudWxsLCJyZWNvdmVyeSI6bnVsbCwic2Vzc2lvbiI6bnVsbCwic3RhbmRpbmciOnsibGFiZWwiOiJTZXBhcmF0ZWx5IHN1cHBsaWVkIHN0YW5kaW5nLW1hbmRhdGUgZml4dHVyZTsgbm8gYWN0aXZhdGlvbiBlbmRwb2ludCIsIm5ld1Jpc2tQYXVzZWQiOmZhbHNlLCJzdXBwbGllZFZhbGlkIjp0cnVlLCJ3YWxsZXRJZCI6ImVtYmVkZGVkLWZpeHR1cmUifSwidmVyc2lvbiI6MCwid2FsbGV0cyI6eyJlbWJlZGRlZC1maXh0dXJlIjp7ImF2YWlsYWJsZSI6dHJ1ZSwia2luZCI6ImVtYmVkZGVkIiwicm9vdCI6InVzZXIgcmVxdWlyZW1lbnQ7IGltcGxlbWVudGF0aW9uIHVucXVhbGlmaWVkIn0sImxpbmtlZC1maXh0dXJlIjp7ImF2YWlsYWJsZSI6ZmFsc2UsImtpbmQiOiJsaW5rZWQiLCJyb290IjoiZXh0ZXJuYWwgdXNlciBjb250cm9sOyBmaXh0dXJlIG9ubHkifX19LCJraW5kIjoiaGVhZGVyIiwic2NoZW1hIjoxfQp7Imhhc2giOiI2NDM0OWZlMmExNzIwMmNlMjVmNDYzZGYzMDY2MDA0MjdkOWU4MjcxNThhMjVlZGM4YmI0OGIxZDE3YzA0M2RjIiwia2luZCI6InRyYW5zaXRpb24iLCJwcmV2aW91cyI6IjI2YTY0MzIyMjc3YTNlNzYyNTFmY2NlNTkwYTkxYjViYTg2MDRkMjM4ZjIxYjI5YTQ0ZWQzYWQ4NzZiYjIyMGIiLCJyZXF1ZXN0Ijp7ImFjdGlvbiI6ImNsb2NrIiwiZXhwZWN0ZWRWZXJzaW9uIjowLCJwYXlsb2FkIjp7ImFjdG9ySWQiOiJtb2NrLXVzZXIiLCJkYXRhIjp7ImFkdmFuY2VNaW51dGVzIjo5ODd9fSwicmVxdWVzdElkIjoiaW5kZXBlbmRlbnQtbGVnYWN5LTEifSwic2NoZW1hIjoxLCJzZXF1ZW5jZSI6MSwic3RhdGUiOnsiYWNjb3VudCI6eyJlcG9jaCI6MCwibWV0aG9kIjpudWxsLCJzaWduZWRJbiI6ZmFsc2V9LCJjaGVja3MiOnsibW9jay1vcGVyYXRvciI6bnVsbCwibW9jay11c2VyIjpudWxsfSwiY2xvY2tNaW51dGVzIjo5ODcsImRldmljZSI6bnVsbCwiZXhpdEV2aWRlbmNlIjoidW5rbm93biIsImhpc3RvcnkiOlt7ImNsb2NrTWludXRlcyI6OTg3LCJsYWJlbCI6Ik1hbnVhbCBzeW50aGV0aWMgY2xvY2sgYWR2YW5jZWQ7IG5vIGJhY2tncm91bmQgdGltZXIgb3IgZXhlY3V0aW9uLiIsIm51bWJlciI6MX1dLCJtb2RlIjoiRklDVElPTkFMX1dBTExFVF9CT1VOREFSSUVTX1YxIiwibmV4dFByb29mIjoxLCJuZXh0U2Vzc2lvbiI6MSwicHJpdmF0ZUNhbmFyeSI6IlBSSVZBVEVfV0FMTEVUX0ZJWFRVUkVfTk9fUFJPSkVDVElPTiIsInByb29mIjpudWxsLCJyZWNvdmVyeSI6bnVsbCwic2Vzc2lvbiI6bnVsbCwic3RhbmRpbmciOnsibGFiZWwiOiJTZXBhcmF0ZWx5IHN1cHBsaWVkIHN0YW5kaW5nLW1hbmRhdGUgZml4dHVyZTsgbm8gYWN0aXZhdGlvbiBlbmRwb2ludCIsIm5ld1Jpc2tQYXVzZWQiOmZhbHNlLCJzdXBwbGllZFZhbGlkIjp0cnVlLCJ3YWxsZXRJZCI6ImVtYmVkZGVkLWZpeHR1cmUifSwidmVyc2lvbiI6MSwid2FsbGV0cyI6eyJlbWJlZGRlZC1maXh0dXJlIjp7ImF2YWlsYWJsZSI6dHJ1ZSwia2luZCI6ImVtYmVkZGVkIiwicm9vdCI6InVzZXIgcmVxdWlyZW1lbnQ7IGltcGxlbWVudGF0aW9uIHVucXVhbGlmaWVkIn0sImxpbmtlZC1maXh0dXJlIjp7ImF2YWlsYWJsZSI6ZmFsc2UsImtpbmQiOiJsaW5rZWQiLCJyb290IjoiZXh0ZXJuYWwgdXNlciBjb250cm9sOyBmaXh0dXJlIG9ubHkifX19fQp7Imhhc2giOiJiMDYyODRlNzlhODExMjRlY2YxY2M4Y2EwNTA5ZDdjMmEzYjE2MGU5YmQxZmE5MTQzYTQ1ZmNjMTliNmRkODA0Iiwia2luZCI6InRyYW5zaXRpb24iLCJwcmV2aW91cyI6IjY0MzQ5ZmUyYTE3MjAyY2UyNWY0NjNkZjMwNjYwMDQyN2Q5ZTgyNzE1OGEyNWVkYzhiYjQ4YjFkMTdjMDQzZGMiLCJyZXF1ZXN0Ijp7ImFjdGlvbiI6ImRyeS1ydW4iLCJleHBlY3RlZFZlcnNpb24iOjEsInBheWxvYWQiOnsiYWN0b3JJZCI6Im1vY2stb3BlcmF0b3IiLCJkYXRhIjp7ImFjdGlvbiI6ImJ1eSIsImFzc2V0IjoiZml4dHVyZS1iYXNlIiwiY2hhaW4iOiJtb2NrLXNvbGFuYSIsImNvc3RVbml0cyI6MSwicGF0aCI6Im1hbnVhbC1zZXNzaW9uIiwicmVjaXBpZW50IjoicmV2aWV3ZWQiLCJ3YWxsZXRJZCI6ImVtYmVkZGVkLWZpeHR1cmUifX0sInJlcXVlc3RJZCI6ImluZGVwZW5kZW50LWxlZ2FjeS0yIn0sInNjaGVtYSI6MSwic2VxdWVuY2UiOjIsInN0YXRlIjp7ImFjY291bnQiOnsiZXBvY2giOjAsIm1ldGhvZCI6bnVsbCwic2lnbmVkSW4iOmZhbHNlfSwiY2hlY2tzIjp7Im1vY2stb3BlcmF0b3IiOnsiYWN0aW9uIjoiYnV5IiwiYXV0aG9yaXR5R3JhbnRlZCI6ZmFsc2UsImNsb2NrTWludXRlcyI6OTg3LCJleGVjdXRpb24iOiJVTkFWQUlMQUJMRSDigJQgZHJ5LXJ1biBwb2xpY3kgaW5zcGVjdGlvbiBpcyBub3Qgc2lnbmluZyBvciBleGVjdXRpb24iLCJwYXRoIjoibWFudWFsLXNlc3Npb24iLCJwb2xpY3kiOiJCTE9DS0VEIiwicmVhc29uIjoiT3BlcmF0b3IgYXNzaXN0YW5jZSBuZXZlciBncmFudHMgcm9vdCwgZmFjdG9yLCB3YWxsZXQgb3IgdHJhbnNhY3Rpb24gYXV0aG9yaXR5LiJ9LCJtb2NrLXVzZXIiOm51bGx9LCJjbG9ja01pbnV0ZXMiOjk4NywiZGV2aWNlIjpudWxsLCJleGl0RXZpZGVuY2UiOiJ1bmtub3duIiwiaGlzdG9yeSI6W3siY2xvY2tNaW51dGVzIjo5ODcsImxhYmVsIjoiTWFudWFsIHN5bnRoZXRpYyBjbG9jayBhZHZhbmNlZDsgbm8gYmFja2dyb3VuZCB0aW1lciBvciBleGVjdXRpb24uIiwibnVtYmVyIjoxfSx7ImNsb2NrTWludXRlcyI6OTg3LCJsYWJlbCI6IkRyeS1ydW4gcG9saWN5IGluc3BlY3Rpb24gb25seTsgbm8gdHJhbnNhY3Rpb24gb3IgYXV0aG9yaXR5IGNoYW5nZS4iLCJudW1iZXIiOjJ9XSwibW9kZSI6IkZJQ1RJT05BTF9XQUxMRVRfQk9VTkRBUklFU19WMSIsIm5leHRQcm9vZiI6MSwibmV4dFNlc3Npb24iOjEsInByaXZhdGVDYW5hcnkiOiJQUklWQVRFX1dBTExFVF9GSVhUVVJFX05PX1BST0pFQ1RJT04iLCJwcm9vZiI6bnVsbCwicmVjb3ZlcnkiOm51bGwsInNlc3Npb24iOm51bGwsInN0YW5kaW5nIjp7ImxhYmVsIjoiU2VwYXJhdGVseSBzdXBwbGllZCBzdGFuZGluZy1tYW5kYXRlIGZpeHR1cmU7IG5vIGFjdGl2YXRpb24gZW5kcG9pbnQiLCJuZXdSaXNrUGF1c2VkIjpmYWxzZSwic3VwcGxpZWRWYWxpZCI6dHJ1ZSwid2FsbGV0SWQiOiJlbWJlZGRlZC1maXh0dXJlIn0sInZlcnNpb24iOjIsIndhbGxldHMiOnsiZW1iZWRkZWQtZml4dHVyZSI6eyJhdmFpbGFibGUiOnRydWUsImtpbmQiOiJlbWJlZGRlZCIsInJvb3QiOiJ1c2VyIHJlcXVpcmVtZW50OyBpbXBsZW1lbnRhdGlvbiB1bnF1YWxpZmllZCJ9LCJsaW5rZWQtZml4dHVyZSI6eyJhdmFpbGFibGUiOmZhbHNlLCJraW5kIjoibGlua2VkIiwicm9vdCI6ImV4dGVybmFsIHVzZXIgY29udHJvbDsgZml4dHVyZSBvbmx5In19fX0KeyJoYXNoIjoiN2JjMmE2MTQ2ZDc0Mjk3OTA0MDhkNmVmODU3ZjljYTk5NjM3MjA3OTUzNjM4ZDU5MjdlNjQ3M2Q1ODU5MDEzYSIsImtpbmQiOiJ0cmFuc2l0aW9uIiwicHJldmlvdXMiOiJiMDYyODRlNzlhODExMjRlY2YxY2M4Y2EwNTA5ZDdjMmEzYjE2MGU5YmQxZmE5MTQzYTQ1ZmNjMTliNmRkODA0IiwicmVxdWVzdCI6eyJhY3Rpb24iOiJjbG9jayIsImV4cGVjdGVkVmVyc2lvbiI6MiwicGF5bG9hZCI6eyJhY3RvcklkIjoibW9jay11c2VyIiwiZGF0YSI6eyJhZHZhbmNlTWludXRlcyI6MTN9fSwicmVxdWVzdElkIjoiaW5kZXBlbmRlbnQtbGVnYWN5LTMifSwic2NoZW1hIjoxLCJzZXF1ZW5jZSI6Mywic3RhdGUiOnsiYWNjb3VudCI6eyJlcG9jaCI6MCwibWV0aG9kIjpudWxsLCJzaWduZWRJbiI6ZmFsc2V9LCJjaGVja3MiOnsibW9jay1vcGVyYXRvciI6eyJhY3Rpb24iOiJidXkiLCJhdXRob3JpdHlHcmFudGVkIjpmYWxzZSwiY2xvY2tNaW51dGVzIjo5ODcsImV4ZWN1dGlvbiI6IlVOQVZBSUxBQkxFIOKAlCBkcnktcnVuIHBvbGljeSBpbnNwZWN0aW9uIGlzIG5vdCBzaWduaW5nIG9yIGV4ZWN1dGlvbiIsInBhdGgiOiJtYW51YWwtc2Vzc2lvbiIsInBvbGljeSI6IkJMT0NLRUQiLCJyZWFzb24iOiJPcGVyYXRvciBhc3Npc3RhbmNlIG5ldmVyIGdyYW50cyByb290LCBmYWN0b3IsIHdhbGxldCBvciB0cmFuc2FjdGlvbiBhdXRob3JpdHkuIn0sIm1vY2stdXNlciI6bnVsbH0sImNsb2NrTWludXRlcyI6MTAwMCwiZGV2aWNlIjpudWxsLCJleGl0RXZpZGVuY2UiOiJ1bmtub3duIiwiaGlzdG9yeSI6W3siY2xvY2tNaW51dGVzIjo5ODcsImxhYmVsIjoiTWFudWFsIHN5bnRoZXRpYyBjbG9jayBhZHZhbmNlZDsgbm8gYmFja2dyb3VuZCB0aW1lciBvciBleGVjdXRpb24uIiwibnVtYmVyIjoxfSx7ImNsb2NrTWludXRlcyI6OTg3LCJsYWJlbCI6IkRyeS1ydW4gcG9saWN5IGluc3BlY3Rpb24gb25seTsgbm8gdHJhbnNhY3Rpb24gb3IgYXV0aG9yaXR5IGNoYW5nZS4iLCJudW1iZXIiOjJ9LHsiY2xvY2tNaW51dGVzIjoxMDAwLCJsYWJlbCI6Ik1hbnVhbCBzeW50aGV0aWMgY2xvY2sgYWR2YW5jZWQ7IG5vIGJhY2tncm91bmQgdGltZXIgb3IgZXhlY3V0aW9uLiIsIm51bWJlciI6M31dLCJtb2RlIjoiRklDVElPTkFMX1dBTExFVF9CT1VOREFSSUVTX1YxIiwibmV4dFByb29mIjoxLCJuZXh0U2Vzc2lvbiI6MSwicHJpdmF0ZUNhbmFyeSI6IlBSSVZBVEVfV0FMTEVUX0ZJWFRVUkVfTk9fUFJPSkVDVElPTiIsInByb29mIjpudWxsLCJyZWNvdmVyeSI6bnVsbCwic2Vzc2lvbiI6bnVsbCwic3RhbmRpbmciOnsibGFiZWwiOiJTZXBhcmF0ZWx5IHN1cHBsaWVkIHN0YW5kaW5nLW1hbmRhdGUgZml4dHVyZTsgbm8gYWN0aXZhdGlvbiBlbmRwb2ludCIsIm5ld1Jpc2tQYXVzZWQiOmZhbHNlLCJzdXBwbGllZFZhbGlkIjp0cnVlLCJ3YWxsZXRJZCI6ImVtYmVkZGVkLWZpeHR1cmUifSwidmVyc2lvbiI6Mywid2FsbGV0cyI6eyJlbWJlZGRlZC1maXh0dXJlIjp7ImF2YWlsYWJsZSI6dHJ1ZSwia2luZCI6ImVtYmVkZGVkIiwicm9vdCI6InVzZXIgcmVxdWlyZW1lbnQ7IGltcGxlbWVudGF0aW9uIHVucXVhbGlmaWVkIn0sImxpbmtlZC1maXh0dXJlIjp7ImF2YWlsYWJsZSI6ZmFsc2UsImtpbmQiOiJsaW5rZWQiLCJyb290IjoiZXh0ZXJuYWwgdXNlciBjb250cm9sOyBmaXh0dXJlIG9ubHkifX19fQo="
+    },
+    {
+      "name": "manifest.json",
+      "sha256": "573bb1f604228915ee4ccd0e76c3201baeb2822ebe29de0b49cf0e324b052740",
+      "base64": "eyJoZWFkSGFzaCI6IjdiYzJhNjE0NmQ3NDI5NzkwNDA4ZDZlZjg1N2Y5Y2E5OTYzNzIwNzk1MzYzOGQ1OTI3ZTY0NzNkNTg1OTAxM2EiLCJpbml0aWFsSGFzaCI6IjI2YTY0MzIyMjc3YTNlNzYyNTFmY2NlNTkwYTkxYjViYTg2MDRkMjM4ZjIxYjI5YTQ0ZWQzYWQ4NzZiYjIyMGIiLCJzY2hlbWEiOjEsInNlcXVlbmNlIjozfQ=="
+    }
+  ]
+}

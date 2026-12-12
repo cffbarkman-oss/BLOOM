@@ -1,0 +1,277 @@
+[
+  {
+    "id": "Q01",
+    "category": "Wallet and recovery",
+    "packages": [
+      "P05"
+    ],
+    "candidates": "Privy; Turnkey",
+    "cases": "Enroll passkey and independent factors; sign scoped action; revoke mid-flight; lose primary device; shut off vendor/Bark; recover/export/exit; reject opaque instruction",
+    "pass_criteria": "User-only root control and independent exit demonstrated on all wallet classes; no secret in server/model/log; no bypass by admin; policy narrowing effective before next signature",
+    "planning_duration": "2–4 weeks after runnable harness/access; external response time additional",
+    "cost_authority": "Actual wallet/signature/transaction quote; small funded gas/test principal separately authorized",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q02",
+    "category": "Data coverage and history",
+    "packages": [
+      "P07",
+      "P08",
+      "P09"
+    ],
+    "candidates": "RPC, indexers and enrichment shortlist",
+    "cases": "Sample liquid/thin/dead tokens, developer links, wallet histories and corrections across all 280 cells; compare upstream independence; backfill and stream disconnect",
+    "pass_criteria": "Every promised mandatory field has supported source or explicit release gap; timestamps/gaps/conflicts correct; deep-chain held-out quality gates met",
+    "planning_duration": "2–4 weeks initial sample; historical backfill depends on depth",
+    "cost_authority": "Bound retrieval/storage credits before acquisition; full historical quote required",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q03",
+    "category": "Spot/order/bridge execution",
+    "packages": [
+      "P06",
+      "P10"
+    ],
+    "candidates": "Jupiter V2; 0x; direct venues; Relay/Across/LI.FI",
+    "cases": "Matched sizes/routes/regions; manual/agent/copy signers; expiration; MEV; duplicate/cancel/reorg; destination failure/refund; overload and order-trigger burst",
+    "pass_criteria": "No unauthorized or duplicate economic action; costs within signed bounds; truthful finality; unexpected admitted failures <0.1% target per cohort with statistical evidence",
+    "planning_duration": "2–6 weeks after adapters, funded tests and venue access",
+    "cost_authority": "Gas/rent/tips/fees and maximum at-risk principal budget; load-test consent where needed",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q04",
+    "category": "Leverage markets/collateral",
+    "packages": [
+      "P12"
+    ],
+    "candidates": "Qualified external providers only",
+    "cases": "Pin instruments/oracles/haircuts; stress gaps, concentration, liquidation, funding, ADL, withdrawals, isolated/shared collateral and revoked authority",
+    "pass_criteria": "Named products support claimed collateral and range; independently reviewed risk/exit graph; no Bark balance-sheet guarantee; eligibility input supplied",
+    "planning_duration": "2–6 weeks plus provider/reviewer lead time",
+    "cost_authority": "Venue fees/funding/test losses; separate maintenance obligations",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q05",
+    "category": "Advanced DeFi action graphs",
+    "packages": [
+      "P13",
+      "P14"
+    ],
+    "candidates": "Pinned existing protocol versions",
+    "cases": "Execute stake/unbond, supply/withdraw, borrow/repay, LP/exit and approved composites; interrupt every step; test allowance boundaries and insolvency",
+    "pass_criteria": "Every approved action has a qualified implementation path and authorized unwind; new debt topologies cannot enter through substitution",
+    "planning_duration": "2–6 weeks after adapters; longer for complex composites",
+    "cost_authority": "Protocol/gas fees, security review and funded maintenance",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q06",
+    "category": "AI routing and strategy evaluation",
+    "packages": [
+      "P14",
+      "P15"
+    ],
+    "candidates": "Saved model study and task pools",
+    "cases": "Frozen representative tasks, prompt injection, schema/permission validation, evidence/Q&A/token descriptions/acting assistant; historical strategy walk-forward",
+    "pass_criteria": "Task quality gates met by free/paid pools; no policy escape; incremental model cost justified; outcome is not a guaranteed-profit claim",
+    "planning_duration": "Small pipeline checks when ready; broad study after representative data/UI contracts",
+    "cost_authority": "Use preserved approved experiment design; numerical paid execution cap still separate",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q07",
+    "category": "Paper/live performance",
+    "packages": [
+      "P16"
+    ],
+    "candidates": "Bark simulator against qualified providers",
+    "cases": "Replay known depth, queue/fees, taxes, debt, bridge delay, reorg and cash flows; compare contemporaneous live samples",
+    "pass_criteria": "Accounting fixtures reconcile; no look-ahead or impossible liquidity; per-regime error report; invalid results excluded from competitive claims",
+    "planning_duration": "2–4 weeks after live samples and simulator",
+    "cost_authority": "Data cost plus authorized matched live trades",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q08",
+    "category": "X/B feed",
+    "packages": [
+      "P17"
+    ],
+    "candidates": "Direct X; specialist; hybrid",
+    "cases": "Known relevant/irrelevant/ambiguous corpus; acquisition lag/missingness; source delete; rate limit; multilingual asset disambiguation",
+    "pass_criteria": "Attribution/audience correct, 1s/3s internal pilot measured separately from upstream; acquisition cost and recall known",
+    "planning_duration": "1–3 weeks sample plus supplier access",
+    "cost_authority": "Post/user reads, stream/enterprise quote and classifier usage",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q09",
+    "category": "Community/privacy/moderation",
+    "packages": [
+      "P18",
+      "P21"
+    ],
+    "candidates": "Bark policy engine and proof adapters",
+    "cases": "All audience routes, proof expiry, wrappers, blocks, awards/farming, conflicts/appeals, large-room spam",
+    "pass_criteria": "No cross-audience leak; no double-award; inherited rank rules exact; accountable moderation coverage",
+    "planning_duration": "2–4 weeks after integrated UI",
+    "cost_authority": "Moderation service/people coverage; proof RPC/retention",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q10",
+    "category": "Media",
+    "packages": [
+      "P19"
+    ],
+    "candidates": "LiveKit; Daily",
+    "cases": "8/16/32 calls, stage, broadcast to 1000 target; native congestion/background/battery; E2EE and recording/transcript/delete",
+    "pass_criteria": "Privacy modes true; consent enforced; acceptable measured device quality; per-viewer/GB cost; funded capacity",
+    "planning_duration": "1–3 weeks runnable clients; global/device sampling may extend",
+    "cost_authority": "Connection/participant minutes, bandwidth, transcoding, recording, AI and support",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q11",
+    "category": "Competitions and progression",
+    "packages": [
+      "P16",
+      "P20",
+      "P21"
+    ],
+    "candidates": "Event ledger/simulator",
+    "cases": "Deposit and withdrawal exploits, fake marks, self-trades, team collusion, rule freeze, corrected standings, prize duplicates",
+    "pass_criteria": "Reproducible scores; cash PnL/founding rules/permanent Diamond preserved; no unbacked promise",
+    "planning_duration": "1–3 weeks after ledger and simulator",
+    "cost_authority": "Prize/maintenance funding distinct from testing expense",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q12",
+    "category": "Launchpad",
+    "packages": [
+      "P22",
+      "P23"
+    ],
+    "candidates": "16 chain/path templates",
+    "cases": "Pin code/config/fees; solve integer supply/net pool; final-fill; duplicate deployment; adversarial admin; failed migration; representation replay; claim/boost accounting",
+    "pass_criteria": "All supply/principal/user-right invariants hold; independent security/economics sign-off; exact numerical configuration complete",
+    "planning_duration": "3–8+ weeks after implementation; audits/provider changes extend",
+    "cost_authority": "Deployment gas/rent, audit quote, test funds, protected LP not operating money",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md",
+    "phase_override": "F"
+  },
+  {
+    "id": "Q13",
+    "category": "Billing and economics",
+    "packages": [
+      "P24"
+    ],
+    "candidates": "Payment/store/route/model suppliers",
+    "cases": "Heavy-use free/paid usage; fees+cashback+referral waterfall; refunds; chargeback; plan change; store callback duplicates",
+    "pass_criteria": "No hidden fee or duplicate charge; production unit economics supported without quality cut; user approves final schedule",
+    "planning_duration": "1–3 weeks measured product usage plus quotes",
+    "cost_authority": "Exact payment/store terms and tax inputs from responsible team",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q14",
+    "category": "Infrastructure/security/recovery",
+    "packages": [
+      "P27",
+      "P29"
+    ],
+    "candidates": "Managed core/isolated workers",
+    "cases": "DB loss, queue replay, signer outage, compromised worker, failed restore, load burst, DDoS and operator drills",
+    "pass_criteria": "No acknowledged financial commit loss; tested 30m RTO baseline; no unresolved critical security issues; reconciliation before signing resumes",
+    "planning_duration": "3–6 weeks integrated system plus independent review",
+    "cost_authority": "Sized cloud/backup/observability, reviewer and operator quotes",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q15",
+    "category": "Device/design/accessibility/locales",
+    "packages": [
+      "P01",
+      "P02",
+      "P03",
+      "P04"
+    ],
+    "candidates": "Physical set + rented matrix; renderers",
+    "cases": "20 journeys and critical states; low/mid/high hardware; browser/native; all 16 locales incl RTL, zoom, screen reader; design review",
+    "pass_criteria": "Approved pilot task/comprehension thresholds; no critical control clipping; numerical/financial meaning preserved; owner visual sign-off",
+    "planning_duration": "2–4 weeks integrated clients, translations and reviewers",
+    "cost_authority": "Device minutes/slots, physical devices, original art, localization/reviewer quotes",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "Q16",
+    "category": "Eligibility/records/operator handoff",
+    "packages": [
+      "P25",
+      "P26",
+      "P28",
+      "P29",
+      "P30",
+      "P31"
+    ],
+    "candidates": "Supplied legal matrix, appointed people, owner",
+    "cases": "Exercise eligibility changes, exits, exports, dual approval, escalation; reconcile build checkout and spending authority",
+    "pass_criteria": "Named responsible operators, supplied determinations, funded cap and explicit WORKING authorization; no AstraSol assumed access",
+    "planning_duration": "External inputs determine date; no guaranteed turnaround",
+    "cost_authority": "Actual appointments, contracts, funds and authorization; no manufactured price",
+    "status": "not_run",
+    "evidence": [],
+    "supplier_award": null,
+    "governing_overlay": "../01-RECONCILIATION.md"
+  }
+]

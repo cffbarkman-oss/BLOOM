@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "candidate": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+  "selectedFiles": 25,
+  "inheritedGitAndCurrentBytes": 13,
+  "actualFileControls": [
+    "phase-a/launchpad/overnight/community-study/context-gate.mjs",
+    "phase-a/launchpad/overnight/community-study/model.mjs"
+  ],
+  "restoredVerifierPass": true,
+  "ownBrowserGroups": 8,
+  "ownShotHashesVerified": [
+    "desktop-orchard-public-scope.png",
+    "mobile390-orchard-context.png",
+    "narrow320-orchard-context.png",
+    "narrow320-max-unknown-unavailable.png"
+  ],
+  "savedBrowserGroups": 8,
+  "originalBrowserFailurePreserved": true
+}

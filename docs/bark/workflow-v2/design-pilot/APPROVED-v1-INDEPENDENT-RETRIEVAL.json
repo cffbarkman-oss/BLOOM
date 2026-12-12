@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-30",
+  "verdict": "PASS_FRESH_NATIVE_APPROVED_DESIGN_RETRIEVAL",
+  "role": "CLAUDE1",
+  "model": "claude-sonnet-5-5",
+  "session_id": "3eb16f13-940b-40a3-9db7-13923930697d",
+  "source_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "approved_spec_sha256": "b5c40a5996e6721d97c9b08092c93bacac24782e9d166b7ed87f95e3ecaf741c",
+  "manifest_sha256": "8198622f05391355b065c250fd49e4daaa08dd4a6c066291abf020e5cf99daf5",
+  "actual_read_tool_paths": [
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/design-pilot/APPROVED-ROADMAP-DESIGN-v1.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/design-pilot/APPROVED-BASELINE-v1.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/requests/DESIGN-PILOT-APPROVAL-SCOPE.txt",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/design-pilot/NATIVE-COMPOSITION-1.png",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/design-pilot/NATIVE-COMPOSITION-2.png"
+  ],
+  "tool_ids_deduplicated": true,
+  "unique_tool_calls": 6,
+  "unique_source_files": 6,
+  "other_tools": [],
+  "read_without_Opus_chat": true,
+  "public_response_sha256": "e613db38521672c88c4ccbc60cd7eac9ac5b92f2b29600a0e86922d90dac3e10",
+  "scope": "Read-only actual new native session, approvedspec/manifest/scope/originalowner message and desktop/mobilePNG; not Task002implementation",
+  "model_hash_claim": "Manifest/document-reported only; no model shell/hash recomputation",
+  "operator_byte_verification": "All22files at sourcecommit exactGitHubbase64readback; approvedinput hashes and settings unchanged before/after native call",
+  "worktree_clean_after": true,
+  "permission_denials": [],
+  "reported_list_price_usd": 0.09230279999999999,
+  "actual_account_charge_usd": null,
+  "cost_limit": "CLI list-price telemetry is not an observed provider/account charge",
+  "limitations": [
+    "Static partialcandidate images retain originalPROPOSEDtags; currentCoreapprovedbaselinecontrols adoption",
+    "ThirdstatePNGnot reread; no runtime,device,screenreader,performance orpixelmatch acceptance",
+    "No implementationtask/reservation/commit/merge/activation"
+  ]
+}

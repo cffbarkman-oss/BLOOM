@@ -1,0 +1,82 @@
+{
+  "archive_sha256": "bac22e8874b3339b798c5da8b8f1ea652fe251956b41084ce0e440a233d6737f",
+  "assignment_revision": 2,
+  "authority": "Worker handoff verification only; not CONTROL acceptance or an authoritative external manifest pin",
+  "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "capture": {
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+      "capture",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-20261101/EXECUTION-CONTRACT.json",
+      "001",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-20261101/EVIDENCE.json",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-20261101/snapshot"
+    ],
+    "exit_code": 0,
+    "observed_tool_session": 13434,
+    "result": "PASS: capture; no integration or production action"
+  },
+  "changed_files": {
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md": {
+      "bytes": 3746,
+      "mode": "0o644",
+      "sha256": "81d82366324dfb2f3f3ce21569ccce02ddf5b7f48d3d3c39ea51c49289bd4d59"
+    },
+    "scripts/bark_scorecard.py": {
+      "bytes": 10674,
+      "mode": "0o644",
+      "sha256": "7dc0c44fb92486a697a12ae85cdf87cbab0849d8fbe4b78330d4c505a0396e28"
+    },
+    "tests/test_bark_scorecard.py": {
+      "bytes": 9275,
+      "mode": "0o644",
+      "sha256": "20159bf34fc1d48aa207869a127944a5db29d8a21dace0c1726f34bc3d9e0654"
+    }
+  },
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+  "manifest_sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+  "operation_id": "task-001-owner-scorecard-20261101",
+  "ownership_epoch": 1,
+  "recorded_utc": "2026-11-01T19:07:24.444539+00:00",
+  "recovery_checkpoint": {
+    "completed": [
+      "implementation",
+      "13 focused tests",
+      "diff check",
+      "final seven-criterion self-review",
+      "complete capture",
+      "same-helper snapshot verification",
+      "current source bytes/modes match checkpoint and manifest"
+    ],
+    "next_external_steps": [
+      "operator independently pins manifest digest on canonical Issue16 and submits via protected route",
+      "CONTROL independently reconstructs/reviews and accepts or requests correction"
+    ],
+    "no_CONTROL_index_write": true,
+    "phase": "UNCOMMITTED_HANDOFF_CAPTURED_AND_VERIFIED_STOPPED",
+    "preserve_checkout": true,
+    "remaining_worker_steps": [],
+    "unknown_receipt_rule": "Read back existing receipt and verify hashes; do not blindly repeat capture/submission."
+  },
+  "self_review_complete": true,
+  "snapshot": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-20261101/snapshot",
+  "specification": {
+    "path": "docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+    "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+    "version": "v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd"
+  },
+  "task_id": "001",
+  "verify": {
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+      "verify",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-20261101/snapshot"
+    ],
+    "evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-20261101/snapshot-verify.log",
+    "exit_code": 0,
+    "result": "PASS: verify; no integration or production action"
+  }
+}

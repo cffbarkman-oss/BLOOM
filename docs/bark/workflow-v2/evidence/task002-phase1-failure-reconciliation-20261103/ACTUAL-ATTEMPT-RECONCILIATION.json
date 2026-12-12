@@ -1,0 +1,23 @@
+{
+  "utc": "2026-11-03T14:14:29.673807+00:00",
+  "task_id": "002",
+  "status": "Blocked",
+  "owner": "CLAUDE 2",
+  "ownership_epoch": 1,
+  "assignment_revision": 2,
+  "original_manual_dispatch": true,
+  "native_session": "d8b06442-8f64-4254-860b-966c229e6d8d",
+  "original_parent_error": "AttributeError on scalar native system permission message",
+  "checkpoint_verified": true,
+  "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+  "original_kernel_native_exit": 0,
+  "original_kernel_gate_exit": 143,
+  "operator_signal_sent": false,
+  "tracked_original_processes_absent": true,
+  "termination_sender_or_cause": "UNKNOWN; no operator signal, automatic backgrounding metadata observed",
+  "original_foreground_interruption": "FAILED_NOT_QUALIFIED",
+  "fresh_recovery": "NOT_STARTED_NOT_QUALIFIED",
+  "checkpoint_correction": "PROPOSED_SOURCE_REVIEW; no new worker launched",
+  "source_fix_tests": 48,
+  "V2_active": false
+}

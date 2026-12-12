@@ -1,0 +1,1218 @@
+{
+  "task": "PS10-P13",
+  "status": "OBSERVATIONS_RECORDED_NO_PERFORMANCE_VERDICT",
+  "startedUtc": "2026-10-26T22:12:19.514Z",
+  "runtimeCommit": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/saved-view-responsiveness-check.mjs",
+    "sha256": "c698d87a067d0ab3bef7003d677798d4234eca612703fb3c93e35f1f2c30ea11"
+  },
+  "source": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "be42a6ff984c6d40d1c96d1c7e452f36a6b37467e5222d082f614b957d38d6e4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-source.mjs",
+      "sha256": "60e6d8e0bb263f08dd24130a6b107b477804738327c6de4a3de04a5ff2980828"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-ui.js",
+      "sha256": "cacdbaccda38153323971ae11c8e740b31fdcb42194a5b9a1c198150275de4d6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view.css",
+      "sha256": "b3f9a284e6dbb9cb7286bea1d861fd08dc51d9a57fa7df2cbaa6f04a14fcf944"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view.mjs",
+      "sha256": "a2e7252ae9bee0c88021f1c5f7cbf76043239323716e0dae8a4156e464fdc3aa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+      "sha256": "9c7d08b9df8f287e7e0ea5705c33dd333b1cf596aaedc58d3b48b9bc60476e43"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.css",
+      "sha256": "f519f3d422b8fd6dd899a106420ed0209c14decf57f88d0387c2f7f05a070b28"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.html",
+      "sha256": "93a1407c63ec534f1e264d69e202ca6946b2ab490b88db9659a862fbd3185533"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "sha256": "6bd737e484769e98215322f1373ebf2a30b4d24812fed44793a3adce99de74e3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
+      "sha256": "2db86a58296b90378c7dede489692b35266d531e7b8a9a20a5655bcf13bc06b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "b517ce7dcbcd2db0d8d491be3ec00f4bd164004457e9772f94e6c34abd45d674"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "sha256": "fc9b4d9abde558ad8770c8221a8e77371b307b169c24e4358ad16b388fa86bf1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/pane.css",
+      "sha256": "73341e7f672cf69cabd8e21aba1ef04f2536158a1ddfb34e9d6a86d9b196fe92"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-controls.js",
+      "sha256": "3a009ac1c5a01dfaa2b56b8ee3c20890c90d260d129ee10a0e2b4590c4797a51"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.js",
+      "sha256": "dc7569aef78f0acd6bb8a58e25835ea3cf20347c913f17f562c76ca723f16052"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.mjs",
+      "sha256": "769a1fc93d3ed0ba76b4b41a2011863e4453b88bf777c044ec48a916b2066267"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-pane.css",
+      "sha256": "65f2aa3ff9d5f4ea37f056f4126dbc37fe8ce7f84823e90d6d10b61bc45c5e8e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-pane.js",
+      "sha256": "565af2914a27c4b4be05bdcef79e479ea5dff0a1f1d6deba3e4214f6f77382c9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-reader.mjs",
+      "sha256": "585c701720121c442f0f551c38e21aaf4affeacfebbcf791b99c94d96319c295"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.css",
+      "sha256": "087765baae5d5f189e19e3776d22f1041800c550cd6aa0683f3581ea1713dfb2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.html",
+      "sha256": "6da120f9b04057554a79028c393db0e19170ef74e562233c903da73def613610"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.js",
+      "sha256": "96b9b4543e33b84610c4d188feca06da38c05526b753a862d3374eace2ca7b6e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "065479f959d1586057abaadf40b35c2eb140d9b948f1a8b7ac6074a7be699627"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "d215eff8dda8fa0bad91ead155a06ec1f2d18affa0ef29712e06819137210631"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-metrics.mjs",
+      "sha256": "6e4ca00ebb3302161f7997e5cc828c2991b7def7c3673bb0a2262f78925663c8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-recovery-metrics.mjs",
+      "sha256": "5844c6c557104964e2301a22d9f9f7a024bdff32371418c1d6dfa51b9b660722"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-storage.mjs",
+      "sha256": "12b5f50c5f420f5b697f2798dc6a12c23a3381297e7d2089ac56dc0ab406e316"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.css",
+      "sha256": "0a958c59dde3f93c156c20bc3e2f36b746f8d3e2ac783a1aad6cdd46b2710861"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.html",
+      "sha256": "7519753108a485133d6bf53c79c187826ab960243a0daa2206bf9417c77b1237"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.js",
+      "sha256": "e24014ea44ca1c31492becb2182498cca7beaee6a7ce902cea1f3bf6bdd00260"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/browser.mjs",
+      "sha256": "6f9e610aa60cd3bafd789c15d2728ae56a5bef1fddb9443af0d209d61884a2e1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "0d42d6e9ee47300d2feb99ce46010126ad8bfda6713416cb86037e1d9072ab85"
+    }
+  ],
+  "scenario": "One fixed representable1440px eight-price-pane saved-view restore; one ordinary trusted typing clock control and one trusted key probe scheduled25ms after sending native Confirm Enter. Scheduling25ms is an input stimulus, not a performance threshold.",
+  "limits": [
+    "Input command→listener includes protocol/queue/scheduling; it is not automatically pure main-thread blocking.",
+    "Event Timing is thresholded/optional; absent or ambiguous probe entries are UNKNOWN, never zero.",
+    "Longtask entries omit shorter tasks; elapsed time outside their union is not proof of asynchronous waiting.",
+    "Root/iframe task intervals may duplicate; normalized intervals are unioned, never summed.",
+    "Probe key delivery is observed; text acceptance/product action is not claimed when focus changes during restore.",
+    "No production p95/FPS/native-device/CH22 or full renderer benchmark claim."
+  ],
+  "setup": [
+    {
+      "kind": "fixed-fictional-target",
+      "viewport": {
+        "width": 1440,
+        "height": 1050
+      },
+      "targetCount": 8,
+      "windows": {
+        "a": {
+          "kind": "logical",
+          "interval": 1,
+          "from": 17.849999999999994,
+          "to": 101.15
+        },
+        "b": {
+          "kind": "logical",
+          "interval": 1,
+          "from": 17.850000000000023,
+          "to": 101.15
+        },
+        "c": {
+          "kind": "logical",
+          "interval": 1,
+          "from": 17.849999999999994,
+          "to": 101.15
+        },
+        "d": {
+          "kind": "logical",
+          "interval": 1,
+          "from": 17.849999999999994,
+          "to": 101.15
+        },
+        "e": {
+          "kind": "logical",
+          "interval": 1,
+          "from": 17.849999999999994,
+          "to": 101.15
+        },
+        "f": {
+          "kind": "logical",
+          "interval": 1,
+          "from": 17.849999999999994,
+          "to": 101.15
+        },
+        "g": {
+          "kind": "logical",
+          "interval": 1,
+          "from": 17.849999999999994,
+          "to": 101.15
+        },
+        "h": {
+          "kind": "logical",
+          "interval": 1,
+          "from": 17.849999999999994,
+          "to": 101.15
+        }
+      },
+      "profileSha256": "cac0b79c249ff30445a541fd5fcf3c5d971cf46db1f4832d546248bfcffc80b0",
+      "alteredCurrentPane": "A EMA changed after save; restore is not a no-op",
+      "setupControls": "Existing UI controls programmatically exercised as fixture setup, outside measured interval; measurement input itself is native CDP."
+    }
+  ],
+  "telemetry": {
+    "restoreCommandEpoch": 1793052742859,
+    "probeCommandEpoch": 1793052742885,
+    "actualProbeScheduleMs": 26,
+    "restoreStart": {
+      "now": 2877.800000011921,
+      "epoch": 1793052742860.3,
+      "isTrusted": true
+    },
+    "qualifiedAck": {
+      "now": 3599.9000000059605,
+      "epoch": 1793052743582.4
+    },
+    "restoreElapsedMs": 722.099853515625,
+    "probe": {
+      "key": "k",
+      "isTrusted": true,
+      "eventStamp": 2902.4000000059605,
+      "listenerNow": 3326.4000000059605,
+      "listenerEpoch": 1793052743308.9,
+      "target": {
+        "tag": "BUTTON",
+        "id": "views-confirm"
+      }
+    },
+    "probeTimestampInsideObservedRestore": true,
+    "timestampMappingValidated": true,
+    "rawTimestampToListenerMs": 424,
+    "timestampToListenerMs": 424,
+    "timestampToListenerStatus": "OBSERVED_TRANSPORT_QUEUE_AND_DELIVERY",
+    "ordinaryControlRawTimestampToListenerMs": 3.60009765625,
+    "eventTiming": {
+      "observerStatus": "OBSERVING_MINIMUM16MS",
+      "matchingEntries": 1,
+      "status": "OBSERVED_THRESHOLD_ELIGIBLE_ENTRY",
+      "processingDelayMs": 423.90000000596046,
+      "entry": {
+        "name": "keydown",
+        "startTime": 2902.4000000059605,
+        "epochStart": 1793052742884.9,
+        "duration": 472,
+        "processingStart": 3326.300000011921,
+        "processingEnd": 3326.4000000059605,
+        "interactionId": 3526,
+        "target": {
+          "tag": "BUTTON",
+          "id": "views-confirm"
+        }
+      }
+    },
+    "longtasks": {
+      "status": "OBSERVED_ABOVE_API_LONGTASK_THRESHOLD",
+      "union": {
+        "intervals": [
+          {
+            "scope": "root",
+            "start": 1793052742860.3,
+            "end": 1793052743303.2002
+          }
+        ],
+        "durationMs": 442.900146484375
+      },
+      "elapsedNotCoveredByObservedLongtasksMs": 279.19970703125,
+      "interpretation": "Uncovered elapsed includes short tasks, scheduling, paint and asynchronous waits. It is not automatically idle/async time. No task durations are summed across duplicate frame entries."
+    },
+    "beforeMetrics": {
+      "status": "OBSERVED",
+      "values": {
+        "Nodes": 65839,
+        "LayoutDuration": 0.245799,
+        "RecalcStyleDuration": 0.189439,
+        "ScriptDuration": 0.605706,
+        "TaskDuration": 2.235781,
+        "JSHeapUsedSize": 23750764
+      }
+    },
+    "afterMetrics": {
+      "status": "OBSERVED",
+      "values": {
+        "Nodes": 53643,
+        "LayoutDuration": 0.256771,
+        "RecalcStyleDuration": 0.198187,
+        "ScriptDuration": 0.687965,
+        "TaskDuration": 2.933507,
+        "JSHeapUsedSize": 20774816
+      }
+    },
+    "traces": [
+      {
+        "label": "root",
+        "timeOrigin": 1793052739982.5,
+        "installedAt": 2805.2000000029802,
+        "clock": {
+          "dateNow": 1793052742787,
+          "epochNow": 1793052742787.7
+        },
+        "supported": {
+          "longtask": true,
+          "event": true
+        },
+        "observerStatus": {
+          "longtask": "OBSERVING",
+          "event": "OBSERVING_MINIMUM16MS"
+        },
+        "keys": [
+          {
+            "key": "j",
+            "isTrusted": true,
+            "eventStamp": 2812.4000000059605,
+            "listenerNow": 2816,
+            "listenerEpoch": 1793052742798.5,
+            "target": {
+              "tag": "INPUT",
+              "id": "views-name"
+            }
+          },
+          {
+            "key": "Enter",
+            "isTrusted": true,
+            "eventStamp": 2876.4000000059605,
+            "listenerNow": 2877.800000011921,
+            "listenerEpoch": 1793052742860.3,
+            "target": {
+              "tag": "BUTTON",
+              "id": "views-confirm"
+            }
+          },
+          {
+            "key": "k",
+            "isTrusted": true,
+            "eventStamp": 2902.4000000059605,
+            "listenerNow": 3326.4000000059605,
+            "listenerEpoch": 1793052743308.9,
+            "target": {
+              "tag": "BUTTON",
+              "id": "views-confirm"
+            }
+          }
+        ],
+        "longtasks": [
+          {
+            "name": "same-origin-descendant",
+            "startTime": 381,
+            "duration": 63,
+            "epochStart": 1793052740363.5,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-b"
+              }
+            ]
+          },
+          {
+            "name": "same-origin-descendant",
+            "startTime": 444.20000000298023,
+            "duration": 53,
+            "epochStart": 1793052740426.7,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-b"
+              }
+            ]
+          },
+          {
+            "name": "same-origin-descendant",
+            "startTime": 1091.800000011921,
+            "duration": 52,
+            "epochStart": 1793052741074.3,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-c"
+              }
+            ]
+          },
+          {
+            "name": "self",
+            "startTime": 1978.800000011921,
+            "duration": 58,
+            "epochStart": 1793052741961.3,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          },
+          {
+            "name": "self",
+            "startTime": 2877.6000000089407,
+            "duration": 443,
+            "epochStart": 1793052742860.1,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "name": "keydown",
+            "startTime": 2812.4000000059605,
+            "epochStart": 1793052742794.9,
+            "duration": 24,
+            "processingStart": 2815.6000000089407,
+            "processingEnd": 2816.1000000089407,
+            "interactionId": 3512,
+            "target": {
+              "tag": "INPUT",
+              "id": "views-name"
+            }
+          },
+          {
+            "name": "keypress",
+            "startTime": 2812.4000000059605,
+            "epochStart": 1793052742794.9,
+            "duration": 24,
+            "processingStart": 2816.1000000089407,
+            "processingEnd": 2821.9000000059605,
+            "interactionId": 3512,
+            "target": {
+              "tag": "INPUT",
+              "id": "views-name"
+            }
+          },
+          {
+            "name": "keyup",
+            "startTime": 2812.4000000059605,
+            "epochStart": 1793052742794.9,
+            "duration": 24,
+            "processingStart": 2821.9000000059605,
+            "processingEnd": 2821.9000000059605,
+            "interactionId": 3512,
+            "target": {
+              "tag": "INPUT",
+              "id": "views-name"
+            }
+          },
+          {
+            "name": "beforeinput",
+            "startTime": 2816.2000000029802,
+            "epochStart": 1793052742798.7,
+            "duration": 16,
+            "processingStart": 2816.2000000029802,
+            "processingEnd": 2816.2000000029802,
+            "interactionId": 0,
+            "target": {
+              "tag": "INPUT",
+              "id": "views-name"
+            }
+          },
+          {
+            "name": "input",
+            "startTime": 2816.7000000029802,
+            "epochStart": 1793052742799.2,
+            "duration": 16,
+            "processingStart": 2816.800000011921,
+            "processingEnd": 2821.7000000029802,
+            "interactionId": 0,
+            "target": {
+              "tag": "INPUT",
+              "id": "views-name"
+            }
+          },
+          {
+            "name": "keydown",
+            "startTime": 2876.4000000059605,
+            "epochStart": 1793052742858.9,
+            "duration": 496,
+            "processingStart": 2877.6000000089407,
+            "processingEnd": 2877.800000011921,
+            "interactionId": 3519,
+            "target": {
+              "tag": "BUTTON",
+              "id": "views-confirm"
+            }
+          },
+          {
+            "name": "keypress",
+            "startTime": 2876.4000000059605,
+            "epochStart": 1793052742858.9,
+            "duration": 496,
+            "processingStart": 2877.800000011921,
+            "processingEnd": 3320.9000000059605,
+            "interactionId": 3519,
+            "target": {
+              "tag": "BUTTON",
+              "id": "views-confirm"
+            }
+          },
+          {
+            "name": "click",
+            "startTime": 2876.4000000059605,
+            "epochStart": 1793052742858.9,
+            "duration": 496,
+            "processingStart": 2877.800000011921,
+            "processingEnd": 3320.9000000059605,
+            "interactionId": 3519,
+            "target": {
+              "tag": "BUTTON",
+              "id": "views-confirm"
+            }
+          },
+          {
+            "name": "keyup",
+            "startTime": 2876.4000000059605,
+            "epochStart": 1793052742858.9,
+            "duration": 496,
+            "processingStart": 3326.1000000089407,
+            "processingEnd": 3326.1000000089407,
+            "interactionId": 3519,
+            "target": {
+              "tag": "BUTTON",
+              "id": "views-confirm"
+            }
+          },
+          {
+            "name": "keydown",
+            "startTime": 2902.4000000059605,
+            "epochStart": 1793052742884.9,
+            "duration": 472,
+            "processingStart": 3326.300000011921,
+            "processingEnd": 3326.4000000059605,
+            "interactionId": 3526,
+            "target": {
+              "tag": "BUTTON",
+              "id": "views-confirm"
+            }
+          },
+          {
+            "name": "keypress",
+            "startTime": 2902.4000000059605,
+            "epochStart": 1793052742884.9,
+            "duration": 472,
+            "processingStart": 3326.4000000059605,
+            "processingEnd": 3326.4000000059605,
+            "interactionId": 3526,
+            "target": {
+              "tag": "BUTTON",
+              "id": "views-confirm"
+            }
+          },
+          {
+            "name": "keyup",
+            "startTime": 2902.4000000059605,
+            "epochStart": 1793052742884.9,
+            "duration": 472,
+            "processingStart": 3326.4000000059605,
+            "processingEnd": 3326.4000000059605,
+            "interactionId": 3526,
+            "target": {
+              "tag": "BUTTON",
+              "id": "views-confirm"
+            }
+          }
+        ],
+        "restoreStart": {
+          "now": 2877.800000011921,
+          "epoch": 1793052742860.3,
+          "isTrusted": true
+        },
+        "ack": {
+          "now": 3599.9000000059605,
+          "epoch": 1793052743582.4
+        },
+        "rejection": null
+      },
+      {
+        "label": "v2-frame-a",
+        "timeOrigin": 1793052740194.2,
+        "installedAt": 2593.8999999910593,
+        "clock": {
+          "dateNow": 1793052742788,
+          "epochNow": 1793052742788.0999
+        },
+        "supported": {
+          "longtask": true,
+          "event": true
+        },
+        "observerStatus": {
+          "longtask": "OBSERVING",
+          "event": "OBSERVING_MINIMUM16MS"
+        },
+        "keys": [],
+        "longtasks": [
+          {
+            "name": "same-origin",
+            "startTime": 169.3999999910593,
+            "duration": 63,
+            "epochStart": 1793052740363.5999,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-b"
+              }
+            ]
+          },
+          {
+            "name": "same-origin",
+            "startTime": 232.59999999403954,
+            "duration": 53,
+            "epochStart": 1793052740426.8,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-b"
+              }
+            ]
+          },
+          {
+            "name": "same-origin",
+            "startTime": 880.2000000029802,
+            "duration": 52,
+            "epochStart": 1793052741074.4,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-c"
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 1767.2000000029802,
+            "duration": 58,
+            "epochStart": 1793052741961.4,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 2666,
+            "duration": 443,
+            "epochStart": 1793052742860.2,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          }
+        ],
+        "events": [],
+        "restoreStart": null,
+        "ack": null,
+        "rejection": null
+      },
+      {
+        "label": "v2-frame-b",
+        "timeOrigin": 1793052740197.1,
+        "installedAt": 2591,
+        "clock": {
+          "dateNow": 1793052742788,
+          "epochNow": 1793052742788.1
+        },
+        "supported": {
+          "longtask": true,
+          "event": true
+        },
+        "observerStatus": {
+          "longtask": "OBSERVING",
+          "event": "OBSERVING_MINIMUM16MS"
+        },
+        "keys": [],
+        "longtasks": [
+          {
+            "name": "self",
+            "startTime": 166.5,
+            "duration": 63,
+            "epochStart": 1793052740363.6,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-b"
+              }
+            ]
+          },
+          {
+            "name": "self",
+            "startTime": 229.70000000298023,
+            "duration": 53,
+            "epochStart": 1793052740426.8,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-b"
+              }
+            ]
+          },
+          {
+            "name": "same-origin",
+            "startTime": 877.3000000119209,
+            "duration": 52,
+            "epochStart": 1793052741074.4001,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-c"
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 1764.300000011921,
+            "duration": 58,
+            "epochStart": 1793052741961.4001,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 2663.1000000089407,
+            "duration": 443,
+            "epochStart": 1793052742860.2002,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          }
+        ],
+        "events": [],
+        "restoreStart": null,
+        "ack": null,
+        "rejection": null
+      },
+      {
+        "label": "v2-frame-c",
+        "timeOrigin": 1793052740780.2,
+        "installedAt": 2008,
+        "clock": {
+          "dateNow": 1793052742788,
+          "epochNow": 1793052742788.2
+        },
+        "supported": {
+          "longtask": true,
+          "event": true
+        },
+        "observerStatus": {
+          "longtask": "OBSERVING",
+          "event": "OBSERVING_MINIMUM16MS"
+        },
+        "keys": [],
+        "longtasks": [
+          {
+            "name": "self",
+            "startTime": 294.20000000298023,
+            "duration": 52,
+            "epochStart": 1793052741074.4,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-c"
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 1181.2000000029802,
+            "duration": 58,
+            "epochStart": 1793052741961.4,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 2080,
+            "duration": 443,
+            "epochStart": 1793052742860.2,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          }
+        ],
+        "events": [],
+        "restoreStart": null,
+        "ack": null,
+        "rejection": null
+      },
+      {
+        "label": "v2-frame-d",
+        "timeOrigin": 1793052740782.6,
+        "installedAt": 2005.6000000089407,
+        "clock": {
+          "dateNow": 1793052742788,
+          "epochNow": 1793052742788.2002
+        },
+        "supported": {
+          "longtask": true,
+          "event": true
+        },
+        "observerStatus": {
+          "longtask": "OBSERVING",
+          "event": "OBSERVING_MINIMUM16MS"
+        },
+        "keys": [],
+        "longtasks": [
+          {
+            "name": "same-origin",
+            "startTime": 291.80000001192093,
+            "duration": 52,
+            "epochStart": 1793052741074.4001,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-c"
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 1178.800000011921,
+            "duration": 58,
+            "epochStart": 1793052741961.4001,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 2077.6000000089407,
+            "duration": 443,
+            "epochStart": 1793052742860.2002,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          }
+        ],
+        "events": [],
+        "restoreStart": null,
+        "ack": null,
+        "rejection": null
+      },
+      {
+        "label": "v2-frame-e",
+        "timeOrigin": 1793052740785.2,
+        "installedAt": 2002.9000000059605,
+        "clock": {
+          "dateNow": 1793052742788,
+          "epochNow": 1793052742788.0999
+        },
+        "supported": {
+          "longtask": true,
+          "event": true
+        },
+        "observerStatus": {
+          "longtask": "OBSERVING",
+          "event": "OBSERVING_MINIMUM16MS"
+        },
+        "keys": [],
+        "longtasks": [
+          {
+            "name": "same-origin",
+            "startTime": 289.1000000089407,
+            "duration": 52,
+            "epochStart": 1793052741074.3,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-c"
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 1176.1000000089407,
+            "duration": 58,
+            "epochStart": 1793052741961.3,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 2074.9000000059605,
+            "duration": 443,
+            "epochStart": 1793052742860.0999,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          }
+        ],
+        "events": [],
+        "restoreStart": null,
+        "ack": null,
+        "rejection": null
+      },
+      {
+        "label": "v2-frame-f",
+        "timeOrigin": 1793052740787.5,
+        "installedAt": 2000.7999999970198,
+        "clock": {
+          "dateNow": 1793052742788,
+          "epochNow": 1793052742788.3
+        },
+        "supported": {
+          "longtask": true,
+          "event": true
+        },
+        "observerStatus": {
+          "longtask": "OBSERVING",
+          "event": "OBSERVING_MINIMUM16MS"
+        },
+        "keys": [],
+        "longtasks": [
+          {
+            "name": "same-origin",
+            "startTime": 286.90000000596046,
+            "duration": 52,
+            "epochStart": 1793052741074.4,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-c"
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 1173.9000000059605,
+            "duration": 58,
+            "epochStart": 1793052741961.4,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 2072.7000000029802,
+            "duration": 443,
+            "epochStart": 1793052742860.2,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          }
+        ],
+        "events": [],
+        "restoreStart": null,
+        "ack": null,
+        "rejection": null
+      },
+      {
+        "label": "v2-frame-g",
+        "timeOrigin": 1793052740790.1,
+        "installedAt": 1998.0999999940395,
+        "clock": {
+          "dateNow": 1793052742788,
+          "epochNow": 1793052742788.2002
+        },
+        "supported": {
+          "longtask": true,
+          "event": true
+        },
+        "observerStatus": {
+          "longtask": "OBSERVING",
+          "event": "OBSERVING_MINIMUM16MS"
+        },
+        "keys": [],
+        "longtasks": [
+          {
+            "name": "same-origin",
+            "startTime": 284.20000000298023,
+            "duration": 52,
+            "epochStart": 1793052741074.3,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-c"
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 1171.2000000029802,
+            "duration": 58,
+            "epochStart": 1793052741961.3,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 2070,
+            "duration": 443,
+            "epochStart": 1793052742860.1,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          }
+        ],
+        "events": [],
+        "restoreStart": null,
+        "ack": null,
+        "rejection": null
+      },
+      {
+        "label": "v2-frame-h",
+        "timeOrigin": 1793052740792.2,
+        "installedAt": 1996.2000000029802,
+        "clock": {
+          "dateNow": 1793052742788,
+          "epochNow": 1793052742788.4
+        },
+        "supported": {
+          "longtask": true,
+          "event": true
+        },
+        "observerStatus": {
+          "longtask": "OBSERVING",
+          "event": "OBSERVING_MINIMUM16MS"
+        },
+        "keys": [],
+        "longtasks": [
+          {
+            "name": "same-origin",
+            "startTime": 282.20000000298023,
+            "duration": 52,
+            "epochStart": 1793052741074.4,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "iframe",
+                "containerId": "v2-frame-c"
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 1169.2000000029802,
+            "duration": 58,
+            "epochStart": 1793052741961.4,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          },
+          {
+            "name": "same-origin-ancestor",
+            "startTime": 2068,
+            "duration": 443,
+            "epochStart": 1793052742860.2,
+            "attribution": [
+              {
+                "name": "unknown",
+                "containerType": "window",
+                "containerId": null
+              }
+            ]
+          }
+        ],
+        "events": [],
+        "restoreStart": null,
+        "ack": null,
+        "rejection": null
+      }
+    ]
+  },
+  "cleanup": {
+    "browserClosed": true,
+    "harnessClosed": true
+  },
+  "cdpPerformanceStatus": "ENABLED",
+  "clockControl": {
+    "hostBefore": 1793052742789,
+    "hostAfter": 1793052742790,
+    "browserClock": {
+      "dateNow": 1793052742789,
+      "timeOrigin": 1793052739982.5,
+      "now": 2807.1000000089407
+    },
+    "hostDateWithinSandwich": true,
+    "clockToleranceMs": 2,
+    "precisionNote": "2ms validates epoch/relative timestamp mapping and ordinary wall-clock quantization only; it is not a responsiveness threshold.",
+    "controlEpoch": 1793052742795,
+    "control": {
+      "key": "j",
+      "isTrusted": true,
+      "eventStamp": 2812.4000000059605,
+      "listenerNow": 2816,
+      "listenerEpoch": 1793052742798.5,
+      "target": {
+        "tag": "INPUT",
+        "id": "views-name"
+      }
+    },
+    "relativeDelta": -0.10009765625,
+    "epochDelta": -1793052739982.6,
+    "validatedBasis": "RELATIVE_TO_TIME_ORIGIN"
+  },
+  "screenshot": {
+    "path": "eight-pane-after-observed-restore.png",
+    "sha256": "a2cf044a17c4581829a877930cf6902c409b3f1ce3d77b9bf22d836edf237091",
+    "visualAcceptance": "NOT_ASSESSED_BY_THIS_TIMING_DRIVER"
+  },
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "finishedUtc": "2026-10-26T22:12:23.820Z"
+}

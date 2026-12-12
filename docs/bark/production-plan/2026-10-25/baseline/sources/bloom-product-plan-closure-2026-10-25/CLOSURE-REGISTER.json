@@ -1,0 +1,364 @@
+[
+  {
+    "id": "P01",
+    "source_ids": [
+      "004",
+      "005"
+    ],
+    "title": "Acceptance and device evidence",
+    "preserve": "Approved journey, intelligence, accessibility and device targets.",
+    "remaining_and_recommendation": "Freeze held-out tasks, scoring examples, comparator access, exact device versions and cohorts. Recommend per-area/per-network results and real low/mid/high devices; retain zero critical integrity errors.",
+    "closure_stage": "Contracts now; measured acceptance before release claims."
+  },
+  {
+    "id": "P02",
+    "source_ids": [
+      "008",
+      "009",
+      "010"
+    ],
+    "title": "Visual identity and names",
+    "preserve": "Art-gallery direction, graphite/metallic/color balance, B/Bloops and rank structure.",
+    "remaining_and_recommendation": "Render desktop/mobile concepts, warnings, profile/achievement art and league names. Recommend compact trading controls with original art concentrated on identity/community surfaces. Owner chooses actual rendered identity and final names; a text palette is not visual approval.",
+    "closure_stage": "Owner visual review before design freeze; legal team owns clearance."
+  },
+  {
+    "id": "P03",
+    "source_ids": [
+      "013",
+      "014"
+    ],
+    "title": "Advanced charting",
+    "preserve": "Advanced charts, drawings, indicators, layouts, evidence/order overlays and device optimization.",
+    "remaining_and_recommendation": "Use TradingView Trading Platform behavior as a reference for independently written functionality. Inventory exact chart types, indicators, drawings, replay, alerts, hotkeys, order gestures, saved layouts and cross-device sync. Recommend a Bloom-owned interaction layer and replaceable rendering/data adapters; compare original engine and suitable components on correctness, performance and total maintenance. Explicitly decide whether Pine-language compatibility or a custom strategy tester is desired rather than inferring it from a brand name.",
+    "closure_stage": "Feature contract now; engine/vendor selection after measured comparison."
+  },
+  {
+    "id": "P04",
+    "source_ids": [
+      "007"
+    ],
+    "title": "Localization and support",
+    "preserve": "Sixteen planned locales and reviewed critical translations.",
+    "remaining_and_recommendation": "Specify RTL behavior, number/currency formatting, error/support translations and escalation per locale. Recommend comprehension tests for recovery, mandates and fees; do not ask for the language list again.",
+    "closure_stage": "Specification now; per-locale acceptance before release."
+  },
+  {
+    "id": "P05",
+    "source_ids": [
+      "019",
+      "020",
+      "021",
+      "023",
+      "025"
+    ],
+    "title": "Wallet recovery and devices",
+    "preserve": "User root control, independent exits, separate message keys, session/24-hour recovery baseline.",
+    "remaining_and_recommendation": "Complete recovery-kit and hardware/second-device contracts, enrollment, total-vendor-outage exit and lost-message-key behavior. Compare Privy/Turnkey on identical cases across chains. Recommend user-control and independent-exit gates before latency/cost ranking; test the approved exception rules rather than invent new waiting periods.",
+    "closure_stage": "Contract before integration; supplier and recovery claims after evidence."
+  },
+  {
+    "id": "P06",
+    "source_ids": [
+      "026"
+    ],
+    "title": "Funding and cash-out",
+    "preserve": "Partner funding; reversible deposits do not become settled leverage collateral.",
+    "remaining_and_recommendation": "Select fiat assets/rails, on/off-ramp suppliers, limits, fee disclosure, settlement and failed/refunded flows. Recommend direct user-wallet funding where qualified and one all-in quote. Eligibility comes from legal team; product owns clear state and recovery.",
+    "closure_stage": "Specification now; named rails after terms/tests."
+  },
+  {
+    "id": "P07",
+    "source_ids": [
+      "027",
+      "028",
+      "039"
+    ],
+    "title": "Data and history",
+    "preserve": "Five areas, eight chains, independent verification and useful failed-project-inclusive history.",
+    "remaining_and_recommendation": "Complete every field/chain/history/source cell, earliest reliable date, gaps, shared upstreams and fallback. Recommend selective indexing/backfill plus independent material-fact checks. Design capped early samples before collection; broad model study remains deferred.",
+    "closure_stage": "Data contracts now; source awards after samples and external permission input."
+  },
+  {
+    "id": "P08",
+    "source_ids": [
+      "029",
+      "030",
+      "031"
+    ],
+    "title": "Evidence and valuations",
+    "preserve": "Pilot freshness/conflict values; separate completeness/confidence; no blended safety score.",
+    "remaining_and_recommendation": "Bind exact source precedence, field weights, stale states, corrections and versioned transformations. Recommend canonical historical authority/accounting and size-aware executable prices for actions; test approved thresholds against actual streams.",
+    "closure_stage": "Specification now; calibration after data tests."
+  },
+  {
+    "id": "P09",
+    "source_ids": [
+      "032",
+      "033",
+      "034",
+      "036",
+      "037"
+    ],
+    "title": "Developer and manipulation intelligence",
+    "preserve": "Evidence-labelled graphs, attribution limits, source-match meaning and similarity baselines.",
+    "remaining_and_recommendation": "Freeze labelled examples for developer history, bundles, insiders, source/authority matches and historical analogues. Recommend factual observations first and separately calibrated inference; define false-positive/negative acceptance, correction cases and unsupported states. Preserve three-project and 30-comparable pilot rules pending evaluation.",
+    "closure_stage": "Methodology now; inference/public claims after held-out evaluation."
+  },
+  {
+    "id": "P10",
+    "source_ids": [
+      "040",
+      "041",
+      "042",
+      "046",
+      "047"
+    ],
+    "title": "Execution speed routes and order capacity",
+    "preserve": "External providers, separate timing clocks, sub-half-second ambition, failure target and unlimited-order aim.",
+    "remaining_and_recommendation": "Bind route versions/actions/assets; compare actual independent fallbacks, MEV, gas and all-in charges. Test parent/child orders, cancel races, duplicates, reorgs and cross-chain spendability. Recommend event-indexed fair scheduling and explicit overload admission; no silently inactive accepted orders. Preserve approved class-specific protections and gas reserves.",
+    "closure_stage": "Contract now; provider awards and numerical claims after representative tests."
+  },
+  {
+    "id": "P11",
+    "source_ids": [
+      "049"
+    ],
+    "title": "Copy-source qualification",
+    "preserve": "Standalone copy scope, privacy, allocation and stale-signal baseline.",
+    "remaining_and_recommendation": "Specify incomplete history, inaccessible positions, delayed/missed signals and source-asset changes. Recommend timestamped replay against executable conditions and separate observable activity from qualified performance.",
+    "closure_stage": "State/label contract now; source admission after evidence."
+  },
+  {
+    "id": "P12",
+    "source_ids": [
+      "050",
+      "051",
+      "052",
+      "053",
+      "054"
+    ],
+    "title": "Leverage markets and collateral",
+    "preserve": "External financing, isolated memecoins, genuine shared collateral and provider-permitted range.",
+    "remaining_and_recommendation": "For each venue/market/collateral record exact IDs, oracle, stressed depth, concentration, haircut, margin and liquidation/exit rules. Recommend stable collateral/majors as initial evaluation set plus separately reviewed established memecoins; no arbitrary coin-count promise. Protective top-ups/reductions need specific user authority and cost bounds.",
+    "closure_stage": "Policy now; named lists and risk values after technical/provider evidence and eligibility input."
+  },
+  {
+    "id": "P13",
+    "source_ids": [
+      "055"
+    ],
+    "title": "Lending staking and LP actions",
+    "preserve": "Approved action categories, bounded autonomy and qualified exits.",
+    "remaining_and_recommendation": "Choose exact protocol versions and action adapters including locks, debt, claims, allowances and interrupted exits. Recommend a small qualified implementation set for each promised action before interchangeable alternatives; preserve all approved action categories.",
+    "closure_stage": "Action graph now; protocol admission after security/execution tests."
+  },
+  {
+    "id": "P14",
+    "source_ids": [
+      "056"
+    ],
+    "title": "Executable AI strategies",
+    "preserve": "Seven families, user subsets, portfolio reallocation and C01-C11 compositions.",
+    "remaining_and_recommendation": "Specify entry/exit/invalidation signals, sizing, rebalance triggers, adaptive ranges, conflicts and no-trade states. Recommend versioned decision/action graphs with independent permission enforcement; preserve approved numerical mandate/advanced-action limits. Profitable coefficients require data.",
+    "closure_stage": "Behavior contract now; concrete live implementation after evaluation."
+  },
+  {
+    "id": "P15",
+    "source_ids": [
+      "057",
+      "060",
+      "061"
+    ],
+    "title": "Model routing allowances and expiry",
+    "preserve": "Different free/paid pools, quality-first routing, pilot units and protective-maintenance rules.",
+    "remaining_and_recommendation": "Freeze task quality rubrics, allowed tools/context, fallback and cost accounting. Include token descriptions and task-executing assistant. Keep 100/1000/4000 units and seven-day spot/copy maintenance as approved test baselines; derivative/debt exit horizons need actual funding. Recommend model awards only after the saved representative study.",
+    "closure_stage": "Study/service contract now; model choice and production allowances after measurement."
+  },
+  {
+    "id": "P16",
+    "source_ids": [
+      "062",
+      "063"
+    ],
+    "title": "Paper realism accounting and benchmarks",
+    "preserve": "Distinct ledgers, layered net accounting, cash-PnL leagues and approved flow treatment.",
+    "remaining_and_recommendation": "Finish depth/size/latency/queue/fees/funding/liquidation/bridge adapters and uncertain/negative-equity examples. Recommend timestamp-matched live/paper calibration and common accounting fixtures; benchmark by actual strategy exposure and costs. Prevent paper books from reusing impossible liquidity for competition claims.",
+    "closure_stage": "Accounting and fill contract now; realism claims after calibration."
+  },
+  {
+    "id": "P17",
+    "source_ids": [
+      "064",
+      "065"
+    ],
+    "title": "X acquisition and B freshness",
+    "preserve": "Attributed relevant imports, deduplication and separate source/processing lag.",
+    "remaining_and_recommendation": "Qualify receipt latency/completeness, relevance examples, topic priority, corrections/deletions and overload. Recommend deterministic fast paths with model escalation for ambiguity; no assumption that a model supplies real-time posts. Legal team supplies rights determinations.",
+    "closure_stage": "Pipeline contract now; feed awards/thresholds after samples and terms."
+  },
+  {
+    "id": "P18",
+    "source_ids": [
+      "073",
+      "074",
+      "077",
+      "078",
+      "079"
+    ],
+    "title": "Communities proofs and moderation",
+    "preserve": "Room types, existing rank/group governance, proof-refresh baseline and sponsor separation.",
+    "remaining_and_recommendation": "Define holding forms, per-chain dust, creator-control recovery, evidence disputes, spam taxonomy and moderator playbooks. Recommend private proof adapters, no double counting wrappers, measured staffing/load for large official rooms, and exact sponsor slots following approved caps.",
+    "closure_stage": "Contracts now; proof/capacity after tests; external input for applicable restrictions."
+  },
+  {
+    "id": "P19",
+    "source_ids": [
+      "080",
+      "081",
+      "082"
+    ],
+    "title": "Calls livestreams and media AI",
+    "preserve": "Managed-first/later self-operation, privacy/consent and pilot capacities/allowances.",
+    "remaining_and_recommendation": "Compare providers on actual call/broadcast concurrency, mobile battery/network, encryption, recording and deletion. Recommend adaptive quality and broadcast delivery for spectators; preserve 8/16/32 call baselines and explicit AI-processing modes.",
+    "closure_stage": "Experience now; provider/capacity/production cost after tests."
+  },
+  {
+    "id": "P20",
+    "source_ids": [
+      "090",
+      "091"
+    ],
+    "title": "Prizes and paid events",
+    "preserve": "Funded prizes, official/group scope, dedicated accounts and approved scoring/entry direction.",
+    "remaining_and_recommendation": "Specify each event's prize inventory, currencies, source, funding proof, cancellations and payout responsibility. Recommend only funded public promises; creator-defined tournament settings remain supported. The $5k-$25k planning range is not funding approval. Legal team supplies event/participant eligibility.",
+    "closure_stage": "Event specification now; funds and terms before entry opens."
+  },
+  {
+    "id": "P21",
+    "source_ids": [
+      "093"
+    ],
+    "title": "Production progression calibration",
+    "preserve": "Independent reputation/live/paper routes, approved awards/caps and permanent Diamond.",
+    "remaining_and_recommendation": "Test existing tables against honest, sparse-history, manipulation and farming cases. Recommend retain pilot settings unless measured issues justify an explicit prospective change; preserve earned-right safeguards. Do not repeat governance votes.",
+    "closure_stage": "Test protocol now; production calibration after pilot."
+  },
+  {
+    "id": "P22",
+    "source_ids": [
+      "095",
+      "096",
+      "097",
+      "098",
+      "100",
+      "102"
+    ],
+    "title": "Launchpad supply templates and migration",
+    "preserve": "Eight-chain target, primary market, canonical supply, protected LP and numerical baseline.",
+    "remaining_and_recommendation": "Pin contract versions, quote assets, transport, fee equations and migration recovery. Resolve the known 800m/200m deduction conflict without hidden supply/pool changes. Recommend compatible configuration or explicit cost reserve first; show exact alternatives if allocation must change. Freeze native-unit targets before deposits.",
+    "closure_stage": "Equations/action graphs now; exact final values after arithmetic/security/provider tests."
+  },
+  {
+    "id": "P23",
+    "source_ids": [
+      "103",
+      "106"
+    ],
+    "title": "Boosts and reward destinations",
+    "preserve": "Protected liquidity exclusion, creator-share limits, beneficiary rights and pilot boost rules.",
+    "remaining_and_recommendation": "Specify destination adapters, eligibility evidence, fund balances and undeliverable claims. Recommend retained pilot caps with explicit actual programme funding; costs/recipient qualification precede awards. Legal team reviews destination restrictions.",
+    "closure_stage": "Mechanics now; funding and production destinations after qualification."
+  },
+  {
+    "id": "P24",
+    "source_ids": [
+      "107",
+      "108",
+      "109",
+      "110",
+      "111",
+      "114",
+      "115"
+    ],
+    "title": "Prices fees rewards and billing",
+    "preserve": "Free/two-paid structure, provisional prices/rates, cashback/referrals and regional fairness.",
+    "remaining_and_recommendation": "Cost each product and heavy-user case, including models, providers, media, support, refunds and expiry obligations. Recommend keep pilot numbers as test inputs, preserve quality, and revise price/allowance explicitly if economics fail. Specify regional reductions/credits and transparent web/mobile differences.",
+    "closure_stage": "Billing/economics now; production price sheet after cost evidence and owner commitment."
+  },
+  {
+    "id": "P25",
+    "source_ids": [
+      "116",
+      "117",
+      "119"
+    ],
+    "title": "Legal-team inputs and product eligibility",
+    "preserve": "Global launch; R1/R2/R4/R5; younger-learning direction; no company exists.",
+    "remaining_and_recommendation": "Legal team owns entity, licensing, eligibility, rights, legal retention and tax findings. Here specify a versioned capability matrix consumed by UI/actions/billing/lifecycle, data-minimized verification and permitted exit behavior. Unknown eligibility is not enabled by default. This is an external dependency, not continuing legal research in Prompts.",
+    "closure_stage": "Product interface now; supplied determinations before affected live/public behavior."
+  },
+  {
+    "id": "P26",
+    "source_ids": [
+      "118"
+    ],
+    "title": "User records and exports",
+    "preserve": "Reconciled CSV/JSON, correction versions and no tax-outcome promise.",
+    "remaining_and_recommendation": "Freeze transaction/position/fee/funding/flow schema with source IDs and attribution. Recommend exports reconciling to the same app ledger and explicit portability for settings/research/permitted social data; accounting team supplies reporting requirements.",
+    "closure_stage": "Schema now; reconciliation/export compatibility before release."
+  },
+  {
+    "id": "P27",
+    "source_ids": [
+      "120",
+      "127"
+    ],
+    "title": "Infrastructure and reliability",
+    "preserve": "Modular core, isolated workers, authoritative ledger and approved SLO/recovery baselines.",
+    "remaining_and_recommendation": "Choose exact cloud, database, queues/search and regions against measured workloads and failure domains. Recommend managed foundations, independent restore drills, global client measurements and reconciliation before resuming signatures.",
+    "closure_stage": "Architecture now; vendor/region and claimed reliability after evidence."
+  },
+  {
+    "id": "P28",
+    "source_ids": [
+      "121"
+    ],
+    "title": "Product budget and capacity",
+    "preserve": "Quality-first, GPT engineers, independent assurance and explicit spending authority.",
+    "remaining_and_recommendation": "Build a product-only ledger of accepted packages, GPT consumption, tools, data, infra, experiments, art/localization, assurance and coverage. Recommend low/base/high usage scenarios and staged funded milestones; keep prizes/maintenance/reserves separate. Old human person-weeks are not GPT-throughput estimates.",
+    "closure_stage": "Workload model now; actual funding envelope after quotes and measured delivery."
+  },
+  {
+    "id": "P29",
+    "source_ids": [
+      "122",
+      "123",
+      "124"
+    ],
+    "title": "Responsible operators and review",
+    "preserve": "Independent assurance, human sensitive-case coverage, scoped admin powers and protected rights.",
+    "remaining_and_recommendation": "Name primary/backups, contacts, conflicts, security reviewers and key holders; prove coverage and drills. Recommend contracted coverage where needed, genuinely independent financial approvers and no AI-only recovery exceptions. Existing quorum/delay numbers remain pilot baselines.",
+    "closure_stage": "Responsibility contract now; named appointments/drills before unattended live operation."
+  },
+  {
+    "id": "P30",
+    "source_ids": [
+      "125"
+    ],
+    "title": "AstraSol interface boundaries",
+    "preserve": "Priority/separation and full-quality Bloom work.",
+    "remaining_and_recommendation": "Recover ownership, versioned interfaces, data meanings, quotas, cost attribution and failure behavior. Recommend isolated Bloom fixtures until separately approved shared-service access; do not duplicate or consume AstraSol services by assumption.",
+    "closure_stage": "Ownership contract before integration; separate access authorization."
+  },
+  {
+    "id": "P31",
+    "source_ids": [
+      "126"
+    ],
+    "title": "WORKING delivery authorization",
+    "preserve": "Planning here, preserved existing work and bounded checkpoints.",
+    "remaining_and_recommendation": "Reconcile actual checkout/checkpoint evidence before new build handoff. Recommend one integrated trader/creator slice with internal state and explicit synthetic external dependencies first, then qualified integrations; each milestone has acceptance, scope, cost/stop limits and owner start authorization.",
+    "closure_stage": "Plan now; no implementation starts from this review."
+  }
+]

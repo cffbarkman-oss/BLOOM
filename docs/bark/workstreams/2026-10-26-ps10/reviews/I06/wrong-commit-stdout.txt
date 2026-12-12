@@ -1,0 +1,7 @@
+{
+  "status": "FAIL",
+  "integratedCodeCommit": "c1c226cb6039bab45cba4637b506745a76576826",
+  "result": "/workspace/BARK-review-i06-results/negative/wrong-commit/CHECKS.json",
+  "stages": [],
+  "error": "CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT phase-a/launchpad/overnight/beneficiary-study/app.js\n+ actual - expected\n\n+ 'c34b4c48b088e5fffe0178c83c45dec7db36480bc6bb689c9d7ebb001d2d9a83'\n- 'a24ceb6e2c0e6d97d288c880fe16bbc8475dc2adf579f10af460c179219e73e1'\n"
+}

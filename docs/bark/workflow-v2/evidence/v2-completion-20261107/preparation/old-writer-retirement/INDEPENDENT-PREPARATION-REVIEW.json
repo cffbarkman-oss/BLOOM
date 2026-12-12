@@ -1,0 +1,40 @@
+{
+  "reviewer": "root migration operator; independent of retirement packet author",
+  "review_date": "2026-11-07",
+  "verdict": "ACCEPT_PREPARATION_ONLY_NOT_ACCESS_CHANGE_OR_EXECUTION_READY",
+  "reviewed": ["RETIREMENT-PROPOSAL.md", "REF-FENCE-CANDIDATES.json", "SOURCE-MANIFEST.json", "AUTHOR-SELF-CHECK.json"],
+  "current_connector_observation": {
+    "source": "../github-readback/current-rulesets.json",
+    "repository_rulesets": [],
+    "limits": "Empty ruleset collection does not mean absence of classic branch protection; existing integration protection remains separately observed. No proposed fence exists yet."
+  },
+  "supported_scope": [
+    "Verified WORKING and actual SDK destination exports allow continued construction; old chat UI recovery is not mandatory.",
+    "Missing durable host and written freeze do not prove technical exclusion, shutdown or absence of later unpublished work.",
+    "Cursor installation176323579 is not a proven old Codex credential route and must not be revoked on a guess.",
+    "Installation166980896 identity, grant scope and consumers remain unknown pending owner GitHub identity check.",
+    "Prepare BLOOM-only exclusion after exact route mapping; preserve CONTROL and current knowledge reads, other repositories and unrelated projects.",
+    "Proposed branch and tag fence payloads are narrow additive ref controls. Only CONTROL App5541072 bypasses the new branch fence; no tag bypass. Existing review/CI protections must remain unchanged.",
+    "No unspecified app revocation, host destruction, global process kill, old state initialization, lease replay or automatic authority transfer is authorized."
+  ],
+  "mandatory_pre_execution_gaps": [
+    "Owner approves exact named access difference only after current before-state, shared-client consequences, rollback and qualification plan are complete.",
+    "Existing private-repository plan availability and exact ruleset API acceptance/effective branch/tag matching must be observed; documentation/schema inspection is not server qualification.",
+    "All legacy administration/edit-rule routes need assessment. A source-ref fence cannot exclude an actor that can remove it.",
+    "Current controls, remaining write routes, Actions/auto-merge and required read paths need live readback; immutable checkpoint hashes alone are insufficient.",
+    "Bounded live caller tests and surviving CONTROL capability need their own exact approval; inability to reach old caller stays a stated qualification gap.",
+    "Ref exclusion does not prohibit object upload, Issue/PR mutations, read access or local post-snapshot work; host quiescence remains unknown.",
+    "No merge target-base atomic compare-and-swap or full retirement is inferred from these rules. Current merge/hold/reconciliation gates remain."
+  ],
+  "official_documentation_verified_by_reviewer": [
+    "https://docs.github.com/en/rest/repos/rules",
+    "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets",
+    "https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps"
+  ],
+  "documentation_scope": "Reviewed documented ref restriction rules, actor bypass/schema, required update parameter, private-plan availability and installation selection impacts. No GitHub mutation or rule evaluation was performed.",
+  "access_changed": false,
+  "credentials_accessed": false,
+  "provider_or_model_calls": 0,
+  "old_chats_contacted": false,
+  "merge_or_activation": false
+}

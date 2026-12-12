@@ -1,0 +1,12 @@
+{
+  "status": "PASS for owner-dispatched bounded native positive and Research-token negative probe; not live permission evidence",
+  "reviewer": "/root/history_verification",
+  "checks": [
+    "Manifest content independently verified:225 UTF-8 bytes, matching SHA256 and Git blob",
+    "Explicit owner/repo/branch/path; create-only omitted sha; exact base and immutable bytes required",
+    "One Research-token Core named empty-ref attempt; provider errors classified cautiously",
+    "No retries/fallback/repair/removal/merge/activation; Core token denial separate"
+  ],
+  "request_sha256": "50f290baa5e579ab807b6034fe6ce3e764f7ae66de015becb806948714200b96",
+  "manifest_sha256": "df78021bb224ef91fa13b5754e82629e3c59f593a9500ad4f7347b1b5086dd61"
+}

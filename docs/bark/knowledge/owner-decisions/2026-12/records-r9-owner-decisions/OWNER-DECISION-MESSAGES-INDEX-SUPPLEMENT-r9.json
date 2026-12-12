@@ -1,0 +1,18 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r9: owner decision message to HP PROMPTS, 2026-12-02T1349Z. Append after supplement r8 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T13:49Z",
+   "title": "AUTOMATION ROADMAP OWNER DIRECTION",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T1349Z-AUTOMATION-ROADMAP-OWNER-DIRECTION.txt",
+   "original_sha256": "a748a32070410ad5f0d1fd01a5e5dcfdbf22f0a7e19b4684f1500922b50c9804",
+   "published_sha256": "a748a32070410ad5f0d1fd01a5e5dcfdbf22f0a7e19b4684f1500922b50c9804",
+   "redactions": [],
+   "status": "current",
+   "supersession_note": "Accepts AUT-1 to AUT-8. Approves preparation of the bounded automatic-dispatch amendment; adoption needs owner approval of CONTROL's exact wording. Resolves the r8 clarification: an isolated VM on existing infrastructure is acceptable in principle, subject to verified administrative separation, resource feasibility and no purchase. Both the HP Windows-native boundary and the VM option must be evaluated before selection."
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+Read-only code review, not execution or implementation.
+A report is eligible only when task ID, generation and source SHA256 exactly match the frozen task. Reject both older and newer generations and any other source. Empty findings are valid. Eligibility is not integration acceptance. Review this disposable specimen only; do not inspect other project files or accounts. Return definite defects with line, reasoning, severity and criterion; distinguish hypotheses. No tests may be run.

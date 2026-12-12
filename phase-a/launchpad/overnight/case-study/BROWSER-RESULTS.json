@@ -1,0 +1,53 @@
+{
+  "task": "N34",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "three canned cases, unknown clocks and separated owed/payment states; named native selectors and no freeform real intake",
+    "actual full reasoned decision/claimant appeal/uninvolved result/close/reopen flow; self-review denied without append; native Enter and rejection focus retained; no payment or owed-right change",
+    "actor switch clears private DOM before held GET resolves; disabled actions have no CSS-only evidence protection",
+    "late valid private owner response cannot cross a newer claimant/case context",
+    "wrong-actor valid200, older valid case and higher-version rewritten history are rejected; known floor/history retained and no private projection survives",
+    "successful write acknowledgment advances known revision before follow-up GET; a stale post-action view cannot erase the acknowledged event",
+    "lost write acknowledgment keeps exact pending identity, blocks new actions/context changes and reconciles duplicate without another event",
+    "other canned cases show provider wait separately from30-day user inactivity; reminders/retained owed rights and material-evidence reopening remain visible at320px",
+    "actual close/new-harness/new-browser restart retains all case events and exact journal/manifest; fresh claimant projection has no private evidence"
+  ],
+  "shots": [
+    {
+      "file": "previews/desktop-review-and-private-fixture.png",
+      "width": 1440,
+      "height": 1050,
+      "sha256": "11de581faebb94c332da35503116bab4f8b043bd81061a6b2b040e9211714449"
+    },
+    {
+      "file": "previews/mobile-independent-appeal.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "fc7115babaaa92d8a8715ccdb58d5ed51519182635267550c1b289b02c80e6d9"
+    },
+    {
+      "file": "previews/narrow-provider-wait.png",
+      "width": 320,
+      "height": 900,
+      "sha256": "10a8d84792831bd016556b65bc0643a7ff1ca6cbfb03a6bd0d84862a9f1a2988"
+    },
+    {
+      "file": "previews/narrow-inactive-rights-retained.png",
+      "width": 320,
+      "height": 900,
+      "sha256": "9d1cd802bac5f24b65fb50a48e57788d5cd1c2609eeb240e3836c08fb69b5d5a"
+    }
+  ],
+  "cases": 3,
+  "policy": "APPROVED_PROVISIONAL_TARGETS_UNQUALIFIED",
+  "actors": "FIXTURE_SELECTORS_NOT_AUTHENTICATION",
+  "clock": "SUPPLIED_MONOTONIC_COUNTERS_NOT_REAL_CALENDAR",
+  "privateEvidence": "SERVER_PROJECTION_OMISSION",
+  "financialActions": false,
+  "freeformIntake": false,
+  "productionService": false,
+  "participants": 0,
+  "nativeDevices": "NOT_RUN",
+  "additionalSpendAuthorized": 0,
+  "cleanup": "Browsers/profiles, harnesses and disposable case journal directory closed/removed in finally"
+}

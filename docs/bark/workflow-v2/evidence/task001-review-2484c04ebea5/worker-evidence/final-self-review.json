@@ -1,0 +1,21 @@
+{
+  "result": "PASS",
+  "self_review_complete": true,
+  "checks": [
+    "Complete original implementation, tests and report documentation reviewed against specification criteria 1\u20137 and TASK001-F001.",
+    "Exact source comparison to revision2 proves the sole implementation correction is sorted-copy charge-source presentation. measure, validation, arithmetic and CLI JSON path unchanged.",
+    "Canonical JSON sort key supports supplied JSON source content without changing displayed values; sorted retains duplicate entries and does not mutate the measurement list.",
+    "New regression verifies complete Markdown equality across eight task/sample-order permutations, same-worker/model multi-task charges 0.1 + 0.2 = 0.3, four retained samples including duplicate sources, and input/measurement deep equality.",
+    "Original CONTROL ordering-forward/reverse fixtures now produce byte-identical Markdown.",
+    "All original 13 tests plus new regression pass. Existing missing-cost JSON failure is retained by its original focused test; TASK001-F002 remains separate backlog at canonical Issue16.",
+    "Provenance, task categories/evidence, missing-data qualifications, inert formatting, no live-process/throughput claim and documentation preserved.",
+    "No network, credentials, state authority, new tasks, dependencies or execution capabilities added. Scope remains the three approved files."
+  ],
+  "acceptance_exceptions": [],
+  "limitations": [
+    "Worker checks are not CONTROL acceptance; independent reconstruction/re-review, integration CI, human review and separately authorized merge remain.",
+    "Runtime model/profile verified via operator-bound contract and owner manual dispatch statement; independent runtime introspection unavailable.",
+    "Apple Python launcher emitted sandbox-denied xcrun cache warnings; checks exited successfully. No permissions expanded.",
+    "TASK001-F002 pre-existing missing-cost Decimal JSON failure deliberately preserved; canonical Issue16 and original CONTROL review retain backlog finding."
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "status": "FAIL",
+  "startedUtc": "2026-10-27T13:39:27.528Z",
+  "source": [
+    {
+      "name": "workspace-v2.js",
+      "sha256": "7e4140b04abc9448c2453d3cee055b97fb5a52db15a5e9def361b4af3f6f2912"
+    },
+    {
+      "name": "app.js",
+      "sha256": "62246b9c0a2f1cf1245ae6a069ebae7f27029e6a2bd78603baa9b16777ebcba5"
+    },
+    {
+      "name": "current-view.mjs",
+      "sha256": "48abeb2e8bfc6c4d188f847de3c6e3fd1823070905dbd61a4075e634e1c4dac6"
+    },
+    {
+      "name": "presentation.mjs",
+      "sha256": "680209233a0938a4559cf02b183a7c9443c9cbfac0ed0bfe5f775e949b55e96e"
+    }
+  ],
+  "groups": [
+    {
+      "name": "future",
+      "applied": [
+        "a"
+      ],
+      "edits": [
+        {
+          "id": "h",
+          "before": 7,
+          "after": 8
+        }
+      ],
+      "allOwnedGuardRejected": true,
+      "storedBytesUnchanged": true,
+      "afterDevice": "desktop"
+    }
+  ],
+  "scope": "EXISTING_MOUNTED_WORKSPACE_TRANSACTION_ONLY",
+  "injection": "Wrappers call the real frozen pane bridge; scheduled existing-control edits model child intent while parent busy. They are not trusted gestures. Native input delivery is measured separately by unchanged P13.",
+  "cleanup": "browser and loopback harness closed",
+  "error": {
+    "message": "Expected values to be strictly equal:\n\n0 !== 1\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 1\n\n    at file:///workspace/BARK-ps10-workspace-yield/phase-a/launchpad/overnight/chart-study/workspace-yield-check.mjs:38:45"
+  },
+  "failureProjection": {
+    "status": "Named layout action rejected; current chart retained. The saved entry changed. Refresh the list and review again.",
+    "outer": {
+      "device": "desktop",
+      "desired": "desktop",
+      "state": {
+        "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V2",
+        "revision": 0,
+        "desktop": {
+          "count": 8,
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 5,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false,
+                "priceView": "ohlc"
+              },
+              "drawings": [
+                {
+                  "type": "horizontal",
+                  "anchors": [
+                    {
+                      "time": 1793017800,
+                      "priceUnits": 1293
+                    }
+                  ],
+                  "text": "",
+                  "tone": "accent",
+                  "id": "drawing-1",
+                  "hidden": false,
+                  "locked": false
+                }
+              ]
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 5,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false,
+                "priceView": "candles"
+              },
+              "drawings": []
+            },
+            "c": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 5,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false,
+                "priceView": "candles"
+              },
+              "drawings": []
+            },
+            "d": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 5,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false,
+                "priceView": "candles"
+              },
+              "drawings": []
+            },
+            "e": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 5,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false,
+                "priceView": "candles"
+              },
+              "drawings": []
+            },
+            "f": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 5,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false,
+                "priceView": "candles"
+              },
+              "drawings": []
+            },
+            "g": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 5,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false,
+                "priceView": "candles"
+              },
+              "drawings": []
+            },
+            "h": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 5,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false,
+                "priceView": "candles"
+              },
+              "drawings": []
+            }
+          }
+        },
+        "mobile": {
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 5,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false,
+                "priceView": "candles"
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 5,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false,
+                "priceView": "candles"
+              },
+              "drawings": []
+            }
+          }
+        }
+      },
+      "busy": false,
+      "dirty": true,
+      "saveUnknown": false,
+      "review": false,
+      "namedReview": false,
+      "tools": null,
+      "mounted": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h"
+      ]
+    },
+    "trace": {
+      "mode": "applied",
+      "applied": [],
+      "flushes": [],
+      "edits": []
+    }
+  },
+  "finishedUtc": "2026-10-27T13:39:34.448Z"
+}

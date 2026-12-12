@@ -1,0 +1,34 @@
+{
+  "date": "2026-10-29",
+  "model": "claude-opus-5-5",
+  "source_session_id": "d6dddc81-4b6b-4b22-93a1-a1c30e109fe3",
+  "file_key": "pvZrEe3fI4U3Je20FrV5aO",
+  "file_url": "https://www.figma.com/design/pvZrEe3fI4U3Je20FrV5aO",
+  "calls": [
+    {
+      "id": "toolu_01JnG1QPF54L6UPZWL49k6wV",
+      "name": "mcp__plugin_figma_figma__use_figma",
+      "input": {
+        "fileKey": "pvZrEe3fI4U3Je20FrV5aO",
+        "sessionId": "9b6c7d84-8c3d-4e68-b608-ed8bbf59e52f",
+        "skillNames": "figma-use,figma-generate-design",
+        "description": "Single permission probe: create one empty 320x120 technical frame to the right of existing content (idempotent by name).",
+        "code": "const name=\"MCP access verification f9c0 \u2014 not a product design\"; const children=figma.currentPage.children; const old=children.find(n=>n.name===name); if(old) return {createdNodeIds:[],existingNodeId:old.id,name:old.name,width:old.width,height:old.height}; const x=Math.max(0,...children.filter(n=>\"x\" in n && \"width\" in n).map(n=>n.x+n.width))+200; const frame=figma.createFrame(); frame.name=name; frame.resize(320,120); frame.x=x; frame.y=0; return {createdNodeIds:[frame.id],name:frame.name,width:frame.width,height:frame.height,pageId:figma.currentPage.id,fileKey:figma.fileKey};"
+      }
+    }
+  ],
+  "public_tool_results": [
+    {
+      "tool_use_id": "toolu_01JnG1QPF54L6UPZWL49k6wV",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"createdNodeIds\":[\"3:2\"],\"name\":\"MCP access verification f9c0 \u2014 not a product design\",\"width\":320,\"height\":120,\"pageId\":\"0:1\",\"fileKey\":\"pvZrEe3fI4U3Je20FrV5aO\"}"
+        }
+      ],
+      "is_error": false
+    }
+  ],
+  "scope": "Dedicated new validation Draft only; not product design acceptance",
+  "actual_account_cost": null
+}

@@ -1,0 +1,25 @@
+{
+  "PR19_current_metadata": "Connector fetch_pr returned error; current PR merge state/head binding not certified",
+  "all_process_cwd_scan_bark": [],
+  "collaboration_registry": "Only /root running; no worker contacted",
+  "common_git_locks": [],
+  "final_observation_utc": "2026-11-02T15:53:11Z",
+  "framework_children_seen": "Only current read-only inspection bash/python",
+  "framework_pid": 447,
+  "freeze": "All old feature admission/scheduling/integration remains frozen through migration operator postmerge or uncertain-effect reconciliation. No automatic release on time expiry. No V2 activation or authority transfer.",
+  "freeze_receipt_retrieved_at_commit": "e6aa8577b324064b38ec5bb60e336e125ecf2680",
+  "guard_pending_sidecars": [],
+  "journal_opened_or_initialized": false,
+  "known_future_write_path": "Manual/coordinator Git/GitHub calls, queue_guard apply/recover and externally restarted sessions remain technically possible; legacy entrypoints do not consume freeze notice",
+  "outbound_writes_attempted": false,
+  "remote_branch": "workstreams/ps04-integration-2026-10-26",
+  "remote_branch_sha": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "second_process_scan_utc": "2026-11-02T15:53:10.745066Z",
+  "supplied_PR19_head_readable": "42401a20069c127773eeee896f30289d9263f1bb",
+  "uncertainty": [
+    "External Mac/SDK destination/other-host sessions and schedulers not inspected",
+    "No global technical/credential/ACL fence inspected or claimed",
+    "Untracked names/status unchanged; not a fresh exhaustive hash audit of ignored/untracked payload bytes",
+    "Remote read is point-in-time; no claim of exclusive GitHub write capability or branch lock"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "scope": "Exact local projection source, frozen preparation inventory, receipt and independent preflight; additional to original106-file preparation inventory. Not GitHub publication.",
+  "files": [
+    {
+      "path": "local-projection/reconcile_current_knowledge.py",
+      "bytes": 21752,
+      "sha256": "cef4719e424a4bc7596a67f9adfe42b65db6a3fdf84eb92e1579d5ba2794e270"
+    },
+    {
+      "path": "local-projection/FROZEN-INPUTS.json",
+      "bytes": 20069,
+      "sha256": "113eddcb02de9d5b750db68a6b8ade95e6117742905119c3267204700dfe7283"
+    },
+    {
+      "path": "local-projection/LOCAL-CANONICAL-UPDATE.json",
+      "bytes": 2229,
+      "sha256": "c1ac0f574faed3b50fafd5678420a726edb65fd0f446292d5e08bf9d10cf472c"
+    },
+    {
+      "path": "local-projection/STATUS.md",
+      "bytes": 3074,
+      "sha256": "c927582d38e3d53de53de055c39f7611e3224950d42dead329e4a537819803cb"
+    },
+    {
+      "path": "local-projection/canonical-projection-review/SOURCE-REVIEW.json",
+      "bytes": 6775,
+      "sha256": "3aae14c600c6c0ec5c28efea9fd434e61ae92966075b5ebdbf1217aca7443d0e"
+    },
+    {
+      "path": "local-projection/canonical-projection-review/FROZEN-INPUT-PREFLIGHT.json",
+      "bytes": 26204,
+      "sha256": "c91f7c4a55b972478a8046eb5915d952e2fa93848d5b48eaa2a0c096a380ee12"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "status": "inspected",
+  "recordedAt": "2026-10-25T19:47:07.624068+00:00",
+  "inspected": [
+    {
+      "file": "obsidian-champagne-desktop.png",
+      "sha256": "c503d48d74721276b0a0f869cf523756cda78a080acc93bb6fbfb9d2275938e5",
+      "method": "Direct view_image inspection of final full-page PNG",
+      "observations": "Warm champagne accents and cream dog hold a restrained luxury character on dark charcoal/plum. Neutral lilac chart is distinct from gold controls. Gray wordmarks remove intrinsic emoji green.",
+      "layout": "Original desktop two-column / mobile vertical composition retained; no visible horizontal clipping or missing panels; illustration shapes retained.",
+      "caveat": "Source intentionally retains very small captions and large blank desktop ticket panel; unchanged for fair colour comparison, not accepted production UX."
+    },
+    {
+      "file": "midnight-iris-desktop.png",
+      "sha256": "4e03364cc73e5af123bb4fa6a14c024963549398f1d3704d1fe62e706f0b1ec2",
+      "method": "Direct view_image inspection of final full-page PNG",
+      "observations": "Cool iris accents, moon and illustration read coherently on midnight blue. Blue chart remains visibly distinct from neutral uncertainty labels. Gray wordmarks are consistent.",
+      "layout": "Original desktop two-column / mobile vertical composition retained; no visible horizontal clipping or missing panels; illustration shapes retained.",
+      "caveat": "Source intentionally retains very small captions and large blank desktop ticket panel; unchanged for fair colour comparison, not accepted production UX."
+    },
+    {
+      "file": "paper-moon-slate-ivory-desktop.png",
+      "sha256": "4c0f2f0084da7c333ea09b7888842afa2552cc049babd6201b7c2b7496dd0290",
+      "method": "Direct view_image inspection of corrected dark full-page PNG",
+      "observations": "Corrected DARK Paper Moon hierarchy: muted slate surfaces, exact original ivory ink, pastel cool moon/accent and ivory dog. Original Paper Moon CSS/art palette evidence informs colour luminance only. Night Orchard geometry, fonts and responsive composition remain fixed. No visible green or clipping.",
+      "layout": "Original desktop two-column / mobile vertical composition retained; no visible horizontal clipping or missing panels; illustration shapes retained.",
+      "caveat": "Source intentionally retains very small captions and large blank desktop ticket panel; unchanged for fair colour comparison, not accepted production UX."
+    },
+    {
+      "file": "obsidian-champagne-mobile.png",
+      "sha256": "9bf33da21cadda6d99efb6ffecae289d4a55d5f944bcd6995a3f2f7e279d9be5",
+      "method": "Direct view_image inspection of final full-page PNG",
+      "observations": "Warm champagne accents and cream dog hold a restrained luxury character on dark charcoal/plum. Neutral lilac chart is distinct from gold controls. Gray wordmarks remove intrinsic emoji green.",
+      "layout": "Original desktop two-column / mobile vertical composition retained; no visible horizontal clipping or missing panels; illustration shapes retained.",
+      "caveat": "Source intentionally retains very small captions and large blank desktop ticket panel; unchanged for fair colour comparison, not accepted production UX."
+    },
+    {
+      "file": "midnight-iris-mobile.png",
+      "sha256": "a534be677948682b0c63e793bed30da87e9796351457cd8b97f350fd646c2429",
+      "method": "Direct view_image inspection of final full-page PNG",
+      "observations": "Cool iris accents, moon and illustration read coherently on midnight blue. Blue chart remains visibly distinct from neutral uncertainty labels. Gray wordmarks are consistent.",
+      "layout": "Original desktop two-column / mobile vertical composition retained; no visible horizontal clipping or missing panels; illustration shapes retained.",
+      "caveat": "Source intentionally retains very small captions and large blank desktop ticket panel; unchanged for fair colour comparison, not accepted production UX."
+    },
+    {
+      "file": "paper-moon-slate-ivory-mobile.png",
+      "sha256": "5cdb0fc0988a230acd1098263f888e755179e9401ab5a59c876424219b0ba63c",
+      "method": "Direct view_image inspection of corrected dark full-page PNG",
+      "observations": "Corrected DARK Paper Moon hierarchy: muted slate surfaces, exact original ivory ink, pastel cool moon/accent and ivory dog. Original Paper Moon CSS/art palette evidence informs colour luminance only. Night Orchard geometry, fonts and responsive composition remain fixed. No visible green or clipping.",
+      "layout": "Original desktop two-column / mobile vertical composition retained; no visible horizontal clipping or missing panels; illustration shapes retained.",
+      "caveat": "Source intentionally retains very small captions and large blank desktop ticket panel; unchanged for fair colour comparison, not accepted production UX."
+    },
+    {
+      "file": "comparison.png",
+      "sha256": "b4745d363bb3b990ddaa19e936852f2560e8c73ac7bba972c8c5b2685a5dd254",
+      "method": "Direct view_image inspection",
+      "observations": "Corrected external comparison presents three dark palettes. Third card clearly labels Dark Slate & Ivory and describes original dark Paper Moon luminance. All six full PNG links remain available; first two pairs are frozen."
+    }
+  ],
+  "visualDecision": "No final palette selected; Obsidian & Champagne remains recommendation for owner review only.",
+  "automatedSupport": "All six PNGs have zero green-hue pixels in the defined 70\u2013170 degree/chroma > .015 audit; every original-relative non-colour invariant passes.",
+  "correction": "Earlier light interpretation of variant3 superseded. First two pairs and their previous direct inspections remain unchanged; corrected variant3 desktop/mobile and updated compact PNG directly inspected."
+}

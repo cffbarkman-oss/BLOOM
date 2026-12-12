@@ -1,0 +1,63 @@
+{
+  "all_existing_helper_definition_ASTs_exact": true,
+  "exact_publication_mirrors": 32,
+  "findings": [],
+  "frozen_members_before_after": 41,
+  "helper_R2_byteprefix_exact": true,
+  "manifest": {
+    "bytes": 8682,
+    "sha256": "bbb8091ed75424b77104121ed57c025238e81bfce40a83fde743e9ef043f6f9e"
+  },
+  "not_performed": [
+    "Native/model/provider/key action",
+    "GitHub write",
+    "Installed source change",
+    "Updater application",
+    "Real task allocation"
+  ],
+  "observed_counts": {
+    "nested_execution_total_including_repeats": 428,
+    "new_hosted_metadata_negatives": 5,
+    "new_updater_methods": 29,
+    "outer_all": 9
+  },
+  "remaining_gate": "Actual newly published repaired-head hosted CI has not run; passing local source views does not establish actual updater admission, installation, worker or provider execution.",
+  "reviewed_utc": "2026-11-08T03:22:17.082735+00:00",
+  "runs": [
+    {
+      "exit": 0,
+      "log": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/independent-review/scope.txt",
+      "mode": "scope",
+      "sha256": "25e6248d9a6e6b3f9d1b4a761414fddb1a05c0d6fa08da347b7dce1ac6042869"
+    },
+    {
+      "exit": 0,
+      "log": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/independent-review/guard.txt",
+      "mode": "guard",
+      "sha256": "3885c8e5bcdc9ac502a3880947a2a587b97ae9211211fa2adf250e130b8f2fe1"
+    },
+    {
+      "exit": 0,
+      "log": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/independent-review/all.txt",
+      "mode": "all",
+      "sha256": "b22ba6cd4b802806c8126b5de918837d7feb204ab0159996f02092ff9ac80006"
+    }
+  ],
+  "runtime": {
+    "effects": "Existing source views trap process/network/input/key/native/FD/signal/store APIs. Independent outer wrapper additionally forbids os exec/fork/system/signals and SQLite. Only original unchanged benchmark local temporary Git/Python children remain explicitly allowed.",
+    "isolation": "-I -B, fresh process per run, literal noncredential env/publicHOME, owner-source search filtered for bark imports",
+    "python": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "python_sha256": "9d1335796350848c36dc2711a3298e096deebee18c85f1ab36edd8747fdf85eb"
+  },
+  "schema": "BARK_SCOPE_UPDATER_HOSTED_CI_EXTENSION_R3_INDEPENDENT_REVIEW_V1",
+  "source_properties": [
+    "Appends one fixed scope-upgrade view only; original R2 helper/effect/source-loading guards remain byte-for-byte prefix and old definition ASTs exact.",
+    "Exactly25 runtime aliases plus one separately hash-pinned metadata-fault source; no undeclared source name accepted. Packet26source bytes/modes checked before and after.",
+    "Temporary fake source metadata covers only fixed alias regular files and lexical ancestors; unknown lstat/is_symlink/resolve fails and patch restoration is checked. This is explicitly synthetic metadata, not live inode/path permission qualification.",
+    "New ninth outer case requires29unchanged updater methods and5metadata faults; missing alias/hash drift/unknown metadata/before-mode drift/after-mode drift are exercised in hosted discovery.",
+    "Existing named-import eight guards retained, with only necessary helperpin/classcount expectations. No workflow YAML or installed source changes."
+  ],
+  "unchanged_updater_sha256": "b024e62ad61357187dd7846a84425d5bfd251d81e307e04ae5c2623370c9d699",
+  "unchanged_updater_tests_sha256": "5b40e72e4c7fe9ca8ca91b22af295db97beb1e9be3823a00749061ae2aa2fd11",
+  "verdict": "PASS_EXACT_PUBLIC_SOURCE_ALIAS_METADATA_VIEW_AND_HOSTED_FAULT_GUARDS"
+}

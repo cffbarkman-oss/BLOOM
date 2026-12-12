@@ -1,0 +1,16 @@
+Browser tab: 1, Title: "[BARK-MIGRATION] Workflow V2 construction and readiness gates · BARK — Development & Integration", URL: "https://github.com/users/cffbarkman-oss/projects/1/views/1?pane=issue&itemId=286497906&issue=cffbarkman-oss%7CBLOOM%7C14".
+1 AXWebArea [BARK-MIGRATION] Workflow V2 construction and readiness gates · BARK — Development & Integration, URL: github.com/users/cffbarkman-oss/projects/1/views/1?pane=issue&itemId=286497906&issue=cffbarkman-oss%7CBLOOM%7C14
+		3 container Side panel: Issue: [BARK-MIGRATION] Workflow V2 construction and readiness gates
+						7 heading [BARK-MIGRATION] Workflow V2 construction and readiness gates #14 Edit issue title, Value: 1
+							8 text [BARK-MIGRATION] Workflow V2 construction and readiness gates
+						27 link Description: [BARK-MIGRATION] Workflow V2 construction and readiness gates, Value: github.com/cffbarkman-oss/BLOOM/issues/14
+								438 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+								444 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+								450 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+								151 text BARK — Development & Integration Status
+								152 pop up button (collapsed) Status blocked, Secondary Actions: Expand
+									153 text blocked
+					205 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+						214 heading BARK — Development & Integration, Value: 1
+							215 text BARK — Development & Integration
+The focused UI element is 152 pop up button (collapsed) Status blocked, Secondary Actions: Expand

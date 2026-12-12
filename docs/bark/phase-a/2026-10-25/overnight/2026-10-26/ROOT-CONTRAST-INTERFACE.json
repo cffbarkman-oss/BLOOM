@@ -1,0 +1,343 @@
+{
+  "type": "ROOT_FINITE_RENDERED_TEXT_CONTRAST_PROBE",
+  "results": [
+    {
+      "folder": "interface",
+      "state": "initial",
+      "checked": 44,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "explore-initial",
+      "checked": 153,
+      "failures": [
+        {
+          "text": "All active groups must match; any selected value within one group may match. No numeric ri",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            30,
+            30,
+            38
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.3425,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Apply filter edits first. Save/Update uses the effective feed rules shown above and does n",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            30,
+            30,
+            38
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.3425,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Deletion removes the current definition, not projects, holdings, effective rules or local ",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            30,
+            30,
+            38
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.3425,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Buy amount: MOCK-Q budget. Sell amount: project token units. Up to six decimals.",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            30,
+            30,
+            38
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.3425,
+          "threshold": 4.5,
+          "pass": false
+        }
+      ],
+      "skipped": [
+        {
+          "text": "LOCAL FIXTURE",
+          "reason": "opacity or background-image requires separate paint analysis"
+        },
+        {
+          "text": "Price history is unavailable.",
+          "reason": "opacity or background-image requires separate paint analysis"
+        },
+        {
+          "text": "No invented chart, return or safety score.",
+          "reason": "opacity or background-image requires separate paint analysis"
+        }
+      ],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "activity-initial",
+      "checked": 35,
+      "failures": [
+        {
+          "text": "Archiving retains completed history. Fresh synthetic balances in a new study are not a ref",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            30,
+            30,
+            38
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.3425,
+          "threshold": 4.5,
+          "pass": false
+        }
+      ],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "positions-initial",
+      "checked": 134,
+      "failures": [
+        {
+          "text": "Six decimal atomic units; fractional display marks retain their exact remainder rather tha",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            34.968,
+            34.212,
+            40.673
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.1301,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Exact fixture identity: quote · none",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            31.8,
+            31.8,
+            39.736
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.2533,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Exact fixture identity: mock-lantern · mock-solana",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            31.8,
+            31.8,
+            39.736
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.2533,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Navigation only. Existing quote and pending outcome stay bound to their own asset.",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            31.8,
+            31.8,
+            39.736
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.2533,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Exact fixture identity: mock-orchard · mock-solana",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            31.8,
+            31.8,
+            39.736
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.2533,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Navigation only. Existing quote and pending outcome stay bound to their own asset.",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            31.8,
+            31.8,
+            39.736
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.2533,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Six decimal atomic units; fractional display marks retain their exact remainder rather tha",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            34.968,
+            34.212,
+            40.673
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.1301,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Exact fixture identity: mock-orchard · mock-solana",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            31.8,
+            31.8,
+            39.736
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.2533,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Navigation only. Existing quote and pending outcome stay bound to their own asset.",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            31.8,
+            31.8,
+            39.736
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.2533,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Exact fixture identity: mock-orchard-echo · mock-solana",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            31.8,
+            31.8,
+            39.736
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.2533,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "Navigation only. Existing quote and pending outcome stay bound to their own asset.",
+          "element": "p",
+          "class": "micro",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            31.8,
+            31.8,
+            39.736
+          ],
+          "fontSize": "11px",
+          "fontWeight": "400",
+          "ratio": 4.2533,
+          "threshold": 4.5,
+          "pass": false
+        }
+      ],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "creator-reviewed",
+      "checked": 58,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "creator-planned",
+      "checked": 51,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ]
+}

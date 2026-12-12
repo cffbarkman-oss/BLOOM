@@ -1,0 +1,61 @@
+{
+  "recorded_utc": "2026-11-02T13:29:00.706689+00:00",
+  "verdict": "ORIGINAL_OBJECTS_PRESERVED_DRAFT_PUBLICATION_FAILED_RECOVERY_PENDING",
+  "operation": "task-001-master-checklist-20261102",
+  "observed_effects": {
+    "blobs": 466,
+    "tree": 1,
+    "commit": 1,
+    "branch": 0,
+    "PR": 0
+  },
+  "existing_commit": "a59661231190f5da043d5e3364549e6db0fd066b",
+  "existing_tree": "31b09287f89dabc0b52d45fec2d7c39c628ef09b",
+  "source_parent": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+  "original_records": "ORIGINAL-OPERATION-PRESERVATION.json",
+  "commit_identity_readback": "EXISTING-COMMIT-METADATA.json",
+  "identity": "APP_AUTHOR_GITHUB_VERIFIED_SERVICE_COMMITTER",
+  "original_branch_search": {
+    "exact_query": "control/task-001-master-checklist-20261102",
+    "branches": [],
+    "cursor": null
+  },
+  "original_PR_search": {
+    "head": "control/task-001-master-checklist-20261102",
+    "state": "all",
+    "results": []
+  },
+  "diagnosis": {
+    "evidence": "Original transport rejects any rel=next; realcommitfetch returns300of466fileentries, exactstaticidentity and expectedtree; documentedGitHubpagination repeatsstaticcommitmetadata. Synthetictransporttest reproducesguardfailure.",
+    "limits": "Original raw responseheaders and BoundaryError message were not recorded; exactoriginalexceptionmessage is an inference, not a preserved raw header.",
+    "findings": [
+      {
+        "id": "CONTROL-PUBLISH-COMMIT-DIFF-PAGINATION",
+        "frequency": 10,
+        "frequency_scope": "Deterministic in the affected >300-file commit path; organization-wide incidence unknown",
+        "severity": 3,
+        "product": 30,
+        "status": "Fix required before integration",
+        "requirement_violation": true,
+        "reason": "Current exact draft stopped afterimmutable upload because diff-file pagination was incorrectly required for identity. No source loss or unauthorized branch write."
+      },
+      {
+        "id": "CONTROL-RECOVERY-REQUEST-BOUND",
+        "frequency": 10,
+        "frequency_scope": "Current40.5MB originalrequest necessarily exceeds previous16MB recoveryreadbound",
+        "severity": 3,
+        "product": 30,
+        "status": "Fix required before integration",
+        "requirement_violation": true,
+        "reason": "Recoverymust accept the samealreadybounded64MBrequestformat as the qualified publisher; no grant/credential expansion."
+      }
+    ]
+  },
+  "repair": "Registered exactcommitidentityGET uses fixed per_page=1, may receive paged diff, stripsfiles/stats and validatesexactSHA. FullGitblob/tree/PRcompleteness and8MBresponse/4MBfile/32MBbundle/64MBrequestbounds retained. Recoveryusesmatching64MBrequestreadbound.",
+  "synthetic_tests": 39,
+  "specialist_and_CONTROL_qualification": "PENDING_BEFORE_PROTECTED_RECOVERY_INTENT",
+  "no_original_object_replay": true,
+  "no_new_remote_writes_by_operator": true,
+  "merge": false,
+  "V2_active": false
+}

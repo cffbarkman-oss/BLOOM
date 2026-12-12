@@ -1,0 +1,28 @@
+{
+  "scope": "I10_TEST_SOURCE_PREPARATION_ONLY",
+  "checkedUtc": "2026-10-27T16:05:57.168429+00:00",
+  "base": "6b6a0ec2",
+  "componentSemantics": "f241bed6b7593f270af854eb94eae1fedb854b81",
+  "nodeSyntax": "PASS",
+  "generatedExpressions": "PASS_SOURCE_ONLY",
+  "actualBrowserJourney": "NOT_RUN_WAITING_ACCEPTED_ASSEMBLY",
+  "runtimeFilesChanged": [],
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/notification-export-integration-browser-check.mjs",
+      "sha256": "61f697d9e5da02e693ee87c6f66fb71452ed45194684c0bb4767bbda9166280a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/notification-export-integration-driver/EXPRESSION-RESULTS.json",
+      "sha256": "8d88afe4f7d45c12cbeaba83ae127f25ae7a6505ed491a1dd6728cccc3b2afcc"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/notification-export-integration-driver/PREPARATION.md",
+      "sha256": "7f629e0ae2cc09b1bf3a473681239ab8f69f3b526f4b6ca8d4c99c1e4e9904a4"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/notification-export-integration-driver/expression-check.mjs",
+      "sha256": "fdef409e55f51234225c0269ff22bef7589c3eb204d72336a4a735d5ad400201"
+    }
+  ]
+}

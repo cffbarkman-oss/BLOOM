@@ -1,0 +1,18 @@
+{
+  "status": "PASS_CODEC_SOURCE_ONLY",
+  "candidate": "8b22222dee875870f2ac085494ec0b254ad33152",
+  "changedProductFiles": [
+    "phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/presentation.test.mjs",
+    "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+    "phase-a/launchpad/overnight/chart-study/presentation.test.mjs"
+  ],
+  "sourceAndEvidenceEntries": 7,
+  "unchangedRuntimePins": 11,
+  "predecessorSourcePins": 3,
+  "actualCorruptionsRejected": [
+    "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+    "phase-a/launchpad/overnight/chart-study/data.mjs"
+  ],
+  "currentParserSha256": "680209233a0938a4559cf02b183a7c9443c9cbfac0ed0bfe5f775e949b55e96e",
+  "consumerIntegration": "NOT_RUN_NOT_ACCEPTED"
+}

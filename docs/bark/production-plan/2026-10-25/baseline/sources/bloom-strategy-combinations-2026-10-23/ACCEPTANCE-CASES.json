@@ -1,0 +1,65 @@
+{
+  "kind": "planning_only",
+  "cases": [
+    {
+      "scenario": "Borrow succeeds bridge fails",
+      "expected": "Debt remains and interest accrues; bounded repayment/recovery, no invented investment result",
+      "status": "not_run"
+    },
+    {
+      "scenario": "Bridge succeeds trade fails",
+      "expected": "Track destination asset; no repeated source debit",
+      "status": "not_run"
+    },
+    {
+      "scenario": "Hedge fills base leg fails",
+      "expected": "Reconcile gross exposure; apply specifically authorized partial-state response",
+      "status": "not_run"
+    },
+    {
+      "scenario": "Copy source performs complex transaction",
+      "expected": "Do not infer permission to reproduce debt or arbitrary calls",
+      "status": "not_run"
+    },
+    {
+      "scenario": "Supply deemed reserve",
+      "expected": "Exclude unavailable committed funds from free reserve",
+      "status": "not_run"
+    },
+    {
+      "scenario": "Provider replacement same underlying dependency",
+      "expected": "Preserve aggregate exposure accounting",
+      "status": "not_run"
+    },
+    {
+      "scenario": "Pledged bought asset used for more borrowing",
+      "expected": "Reject recursive topology absent separately approved composition",
+      "status": "not_run"
+    },
+    {
+      "scenario": "Borrowed money used as margin",
+      "expected": "Not admitted by spot-deployment pattern",
+      "status": "not_run"
+    },
+    {
+      "scenario": "Requote across multiple legs",
+      "expected": "All original budget/minimum and mandate bounds still apply",
+      "status": "not_run"
+    },
+    {
+      "scenario": "Child launch strategy under portfolio",
+      "expected": "Stricter adopted child bounds remain",
+      "status": "not_run"
+    },
+    {
+      "scenario": "New-entry expiry with debt",
+      "expected": "Use qualified maintenance authority, not forced sale or new debt",
+      "status": "not_run"
+    },
+    {
+      "scenario": "Unsupported paper mechanics",
+      "expected": "Mark gap, no fabricated faithful paper result",
+      "status": "not_run"
+    }
+  ]
+}

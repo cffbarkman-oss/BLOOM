@@ -1,0 +1,68 @@
+{
+  "candidate": "a0bb766c805b749a0009de01af3f5c4343710616",
+  "startedUtc": "2026-10-27T17:11:54.403Z",
+  "controls": [
+    {
+      "name": "missing-studio-verification-path",
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-PENDING-SUPPORT.json",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "c05833ad4b03f618831ca81b0e96cd82ab4f65cd7ca990482f8fe36659d29e94"
+    },
+    {
+      "name": "duplicated-active-studio-path",
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-PENDING-SUPPORT.json",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "5e18f8300d3d8dbc3398068e0ac5f75b9bfb06f17fa78c74c3be09c6efbfbb06"
+    },
+    {
+      "name": "mismatched-studio-source-task",
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-PENDING-SUPPORT.json",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "8b44e62a46d969c6cd4addbce12ba417a13962f0d23731c67c61698dd9ae76c7"
+    },
+    {
+      "name": "mismatched-studio-candidate-binding",
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-PENDING-SUPPORT.json",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "6c23d7a185e5e28aae3636f39f27ca5bf5251e52cfb5a56223414ea96a993ae7"
+    },
+    {
+      "name": "actual-previous-I10-manifest",
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-NOTIFICATION-EXPORT.json",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "f28ada11579054c828aaa9fda9ec9904c937bc5e26e0e9983f7a1d0c2eb93056"
+    },
+    {
+      "name": "actual-old-candidate02-studio",
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "12ed273649d681d46c83eb88c8d5a1c0e1adad6081a6b7e80d52652ccd5b0537"
+    },
+    {
+      "name": "helper-refused-before-execution",
+      "path": "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-integration/history-read.mjs",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "8e8b9d79b8b46f9aacf023bce7b481ddcb6e775cd40ae8e12fe4dfcacd611f96"
+    },
+    {
+      "name": "actual-adapter-body",
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-admission-2026-10-26/runtime-check.mjs",
+      "rejected": true,
+      "exitCode": 1,
+      "diagnosticSha256": "912ea9498c2e3f34cd11d8186ee0cb4bada2fb12ead87007f6622537e7ac31ac"
+    }
+  ],
+  "status": "FAIL",
+  "error": {
+    "message": "new-driver-exact-code-before-stages",
+    "stack": "AssertionError [ERR_ASSERTION]: new-driver-exact-code-before-stages\n    at mutate (file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/I11/i11-controls.mjs:12:221)\n    at async file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/I11/i11-controls.mjs:25:2"
+  },
+  "finishedUtc": "2026-10-27T17:12:00.241Z"
+}

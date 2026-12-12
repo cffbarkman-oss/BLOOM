@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Positive exact receipt returns current-higher safe projection and original acceptance version",
+    "13 descriptor mutations plus foreign-actor/malformed/method/path/token/origin/credential controls reject without ACK",
+    "Every independent lookup branch preserves log/manifest/current safe state; no fallback /api/action",
+    "Different descriptor introduced during held positive lookup is never deleted or mistaken for resolved; no action POST",
+    "After stale storage cleanup, operator projection/control/text contains no user receipt/session/history/clock"
+  ],
+  "descriptorMutationControls": 13,
+  "dispatchesBeforeLookup": 2,
+  "dispatchesAfterAllLookups": 2,
+  "storedFilesBytePreserved": 2,
+  "scope": "Finite fictional receipt/projection boundary; no real wallet/security qualification"
+}

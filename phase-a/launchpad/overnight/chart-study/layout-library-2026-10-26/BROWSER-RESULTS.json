@@ -1,0 +1,31 @@
+{
+  "task": "N39",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "Two independent snapshots explicitly switch; cancel preserves chart; original saved slot remains byte-identical",
+    "Reload lists without named autoload; names are literal, duplicates reject, rename/replace/delete are explicit and do not mutate current chart on deletion",
+    "Quota and corrupt storage preserve old bytes/current chart; same-version changed entry is rejected at confirmation",
+    "Newer chart intent rejects old confirmation; named load invalidates an earlier delayed file import",
+    "Named controls appear in accessibility tree; keyboard selection retains focus and desktop/390/320px layouts reflow",
+    "Maximum valid legacy layout survives named snapshot/save/switch with full drawings, controls and locks; legacy slot untouched"
+  ],
+  "shots": [
+    {
+      "name": "desktop-library.png",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "mobile-library.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "narrow-library.png",
+      "width": 320,
+      "height": 900
+    }
+  ],
+  "externalTransport": false,
+  "physicalDevices": "NOT_RUN"
+}

@@ -1,0 +1,17 @@
+{
+  "packet": "PS01-R",
+  "source": "Owner-authorized PROMPTS supplied note; no independent repository fetch by WORKING",
+  "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-R/REUSE-NOTE.md",
+  "sha256": "9767388ea9888e253e788587e86d5484b986113e12115ba3180b866896390696",
+  "expected_hash_supplied": null,
+  "pinned_repository": "https://github.com/lalalune/pumpfun-source",
+  "pin": "870afda90abeef65fbcca3a40de00ef01cff4c9b",
+  "category": "D study reference only",
+  "component_admitted": false,
+  "disposition": "DEFERRED_NO_CURRENT_BLOCKING_GAP; do not duplicate N04 or interrupt PS01 implementation/review",
+  "possible_later_use": "Creator-fee recipient and migration/rollback comparison under separately admitted source/qualification scope",
+  "license_status": "Supplied note reports no root detected license; truncated tree not blanket absence proof",
+  "downloads_or_execution": 0,
+  "polling_or_new_tasks": 0,
+  "new_authority": false
+}

@@ -1,0 +1,23 @@
+{
+  "status": "PASS_LOCAL_INTEGRATION_NOT_INDEPENDENT_ACCEPTANCE",
+  "integratedCodeCommit": "a0bb766c805b749a0009de01af3f5c4343710616",
+  "result": "/workspace/BARK-review-i11-runtime/CHECKS.json",
+  "stages": [
+    {
+      "name": "node",
+      "exitCode": 0
+    },
+    {
+      "name": "pending-source",
+      "exitCode": 0
+    },
+    {
+      "name": "pending-support",
+      "exitCode": 0
+    },
+    {
+      "name": "studio-history",
+      "exitCode": 0
+    }
+  ]
+}

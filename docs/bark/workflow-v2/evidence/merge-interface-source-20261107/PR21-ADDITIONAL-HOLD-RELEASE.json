@@ -1,0 +1,20 @@
+{
+  "utc": "2026-11-07T00:12:00.543737+00:00",
+  "operation_id": "deepseek-fixture-pr21-merge-20261106",
+  "verdict": "RELEASE_ADDITIONAL_PR21_WRITER_HOLD_AFTER_EXACT_POSTMERGE_AND_DIRECT_CI_VERIFICATION",
+  "merge_commit": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "postmerge_verification_sha256": "881c8d5d81f89c33e68bd1804ce4572d36f20c79807acb27b4e832059ef7603c",
+  "independent_review_sha256": "f1a097e8496f9a721b1fea633fdcbc24d31acef7b63f65325c4be1716014f3ef",
+  "final_base_sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "main_unchanged": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "operation_records_preserved_exactly": true,
+  "actual_CI_logs_and_GitHub_readbacks_durably_preserved": true,
+  "github_closeout_publication": "FOLLOWUP_METADATA_ONLY",
+  "release_scope": "Only the additional one-operation PR21 exclusion window. Existing old-WORKING/SDK/feature-development pauses remain; no automatic worker/task/provider launch, integration authority transfer, credential reconnection or production change.",
+  "writer_hold_released": true,
+  "original_hold_metadata_rewritten": false,
+  "original_COMPLETE_rewritten": false,
+  "new_task_allocated": false,
+  "operational_CONTROL_transfer": false,
+  "V2_active": false
+}

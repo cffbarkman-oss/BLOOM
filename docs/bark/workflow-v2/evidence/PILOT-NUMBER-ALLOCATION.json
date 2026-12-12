@@ -1,0 +1,16 @@
+{
+  "authority": "One CONTROL-owned index; Issues remain authoritative; no reservation/admission",
+  "state": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/task-index.sqlite",
+  "allocations": [
+    {
+      "id": "001",
+      "title": "Add a readable evidence-qualified owner report to the existing workflow scorecard",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16"
+    },
+    {
+      "id": "002",
+      "title": "Verify native Sonnet interruption and lossless uncommitted recovery",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17"
+    }
+  ]
+}

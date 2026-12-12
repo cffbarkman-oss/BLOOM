@@ -1,0 +1,274 @@
+{
+  "archive_bytes": 111906,
+  "archive_file": "REF-FENCE-HISTORY.tar.gz.b64",
+  "archive_sha256": "d07855f80bebacc7bf1c48faf772c30ca7ccd1888c47d3fd9d34a0b90f8b87b2",
+  "automatic_execution": false,
+  "file_count": 43,
+  "files": [
+    {
+      "bytes": 1857,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/MANIFEST.json",
+      "sha256": "f715c816a4d9e216ab3d5f689967033f4e25b13ac2ce4b38dc566d8ba97c4e11"
+    },
+    {
+      "bytes": 1841,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/OBSERVED-FACTS.json",
+      "sha256": "9c4a8bd1b5e31935968dd77e0105eba00630c4294ce9da3093858ee15f0d05ff"
+    },
+    {
+      "bytes": 1551,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/OFFLINE-TESTS.txt",
+      "sha256": "c05950656ac626a00cf6bc77bd8dffe45686ce7968fd44c450b21fc8510538fc"
+    },
+    {
+      "bytes": 2426,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/POLICY-PROOF-TEMPLATE.json",
+      "sha256": "4b9e49132c8c523fa65cc2e5ccc8f88c29eb0160a911a52eaee27a6a0801029d"
+    },
+    {
+      "bytes": 2779,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/README.md",
+      "sha256": "278c0d93ac0fc8b5b8e2fd030f13c6e886f0f614c85f6e2507e9e5d96b31438e"
+    },
+    {
+      "bytes": 1624,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/SNAPSHOT.json",
+      "sha256": "388a8dd3706c7e2a9a9d6788bb7af53245c973a6ffd4832599768c3dda675ee4"
+    },
+    {
+      "bytes": 2092,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/SOURCE-ANALYSIS.json",
+      "sha256": "5bc1bd4ce6b4786247fa31debc4e7759b0ed039e663eadc41b0070ba15fd4bdc"
+    },
+    {
+      "bytes": 2724,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/SOURCE-PINS.json",
+      "sha256": "db535444431c8d55c524bd10096f5ed3b210a624446059fdc023384b5588f964"
+    },
+    {
+      "bytes": 25670,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/before/bark_control_merge.py",
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+    },
+    {
+      "bytes": 32199,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/before/test_bark_control_merge.py",
+      "sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87"
+    },
+    {
+      "bytes": 12549,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/ref_fence_adapter.py",
+      "sha256": "50a8ae5cea1f2a7581dffe5a738884abefa2acb19e962641e047c883de984263"
+    },
+    {
+      "bytes": 9321,
+      "mode": "0o644",
+      "path": "preserved-r1-library-only/test_ref_fence_adapter.py",
+      "sha256": "3df722b6a9ea5f67c3829041ad5236199bbdac8088abd001fca74e806b650104"
+    },
+    {
+      "bytes": 952,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/EXTRA-QUALIFICATION-TEMPLATE.json",
+      "sha256": "770d44c89bcb80d9a88680550c27755dac0c2651532558ceafdff38edb31dd0e"
+    },
+    {
+      "bytes": 646,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/LAUNCH-TEMPLATE.json",
+      "sha256": "441228ee2df1ae975ff7727a5c280aee5dd0a35a5012be4fb7f15b920cecd49c"
+    },
+    {
+      "bytes": 2903,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/MANIFEST.json",
+      "sha256": "500ea010bc5270e0ed3c41790bdaf59bf3cc62e84995bfd3fd0412ed5013ab6a"
+    },
+    {
+      "bytes": 1841,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/OBSERVED-FACTS.json",
+      "sha256": "9c4a8bd1b5e31935968dd77e0105eba00630c4294ce9da3093858ee15f0d05ff"
+    },
+    {
+      "bytes": 1551,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/OFFLINE-TESTS.txt",
+      "sha256": "c05950656ac626a00cf6bc77bd8dffe45686ce7968fd44c450b21fc8510538fc"
+    },
+    {
+      "bytes": 2250,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/OWNER-ENTRY-FIRST-TEST-FAILURE.txt",
+      "sha256": "29b9298a08dc82389d4ac84dd2150ccfcb5386744da2a6ec7d220a86e2466613"
+    },
+    {
+      "bytes": 1158,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/OWNER-ENTRY-OFFLINE-TESTS.txt",
+      "sha256": "a38c1c114f0b301bae97de4883d51721d8236efdd3d7fb035d9d40ac89f64dc0"
+    },
+    {
+      "bytes": 2426,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/POLICY-PROOF-TEMPLATE.json",
+      "sha256": "4b9e49132c8c523fa65cc2e5ccc8f88c29eb0160a911a52eaee27a6a0801029d"
+    },
+    {
+      "bytes": 3947,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/README.md",
+      "sha256": "26417b9d77bb72a1adec17ed26491802ce87ad214d7c1e6b50e6ebf16ac195cf"
+    },
+    {
+      "bytes": 716,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/REVISION-R2.json",
+      "sha256": "1495f50def5aba9ceb58e722b78869c966f29864053ed76d82e913971ab96d66"
+    },
+    {
+      "bytes": 4653,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/SNAPSHOT.json",
+      "sha256": "37644468be6fd7a62fad287e589b2561a12950d8e4db711ad08ecec0f90aac81"
+    },
+    {
+      "bytes": 2092,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/SOURCE-ANALYSIS.json",
+      "sha256": "5bc1bd4ce6b4786247fa31debc4e7759b0ed039e663eadc41b0070ba15fd4bdc"
+    },
+    {
+      "bytes": 2724,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/SOURCE-PINS.json",
+      "sha256": "db535444431c8d55c524bd10096f5ed3b210a624446059fdc023384b5588f964"
+    },
+    {
+      "bytes": 25670,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/before/bark_control_merge.py",
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+    },
+    {
+      "bytes": 32199,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/before/test_bark_control_merge.py",
+      "sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87"
+    },
+    {
+      "bytes": 8718,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/owner_entry.py",
+      "sha256": "23d9f2e862c7dbff02705fe8a2428117f6c9b3d129745ad813530223b5d5a121"
+    },
+    {
+      "bytes": 1857,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/MANIFEST.json",
+      "sha256": "f715c816a4d9e216ab3d5f689967033f4e25b13ac2ce4b38dc566d8ba97c4e11"
+    },
+    {
+      "bytes": 1841,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/OBSERVED-FACTS.json",
+      "sha256": "9c4a8bd1b5e31935968dd77e0105eba00630c4294ce9da3093858ee15f0d05ff"
+    },
+    {
+      "bytes": 1551,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/OFFLINE-TESTS.txt",
+      "sha256": "c05950656ac626a00cf6bc77bd8dffe45686ce7968fd44c450b21fc8510538fc"
+    },
+    {
+      "bytes": 2426,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/POLICY-PROOF-TEMPLATE.json",
+      "sha256": "4b9e49132c8c523fa65cc2e5ccc8f88c29eb0160a911a52eaee27a6a0801029d"
+    },
+    {
+      "bytes": 2779,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/README.md",
+      "sha256": "278c0d93ac0fc8b5b8e2fd030f13c6e886f0f614c85f6e2507e9e5d96b31438e"
+    },
+    {
+      "bytes": 1624,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/SNAPSHOT.json",
+      "sha256": "388a8dd3706c7e2a9a9d6788bb7af53245c973a6ffd4832599768c3dda675ee4"
+    },
+    {
+      "bytes": 2092,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/SOURCE-ANALYSIS.json",
+      "sha256": "5bc1bd4ce6b4786247fa31debc4e7759b0ed039e663eadc41b0070ba15fd4bdc"
+    },
+    {
+      "bytes": 2724,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/SOURCE-PINS.json",
+      "sha256": "db535444431c8d55c524bd10096f5ed3b210a624446059fdc023384b5588f964"
+    },
+    {
+      "bytes": 25670,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/before/bark_control_merge.py",
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+    },
+    {
+      "bytes": 32199,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/before/test_bark_control_merge.py",
+      "sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87"
+    },
+    {
+      "bytes": 12549,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/ref_fence_adapter.py",
+      "sha256": "50a8ae5cea1f2a7581dffe5a738884abefa2acb19e962641e047c883de984263"
+    },
+    {
+      "bytes": 9321,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/preserved-r1-library-only/test_ref_fence_adapter.py",
+      "sha256": "3df722b6a9ea5f67c3829041ad5236199bbdac8088abd001fca74e806b650104"
+    },
+    {
+      "bytes": 12549,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/ref_fence_adapter.py",
+      "sha256": "50a8ae5cea1f2a7581dffe5a738884abefa2acb19e962641e047c883de984263"
+    },
+    {
+      "bytes": 8210,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/test_owner_entry.py",
+      "sha256": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013"
+    },
+    {
+      "bytes": 9321,
+      "mode": "0o644",
+      "path": "preserved-r2-two-rules/test_ref_fence_adapter.py",
+      "sha256": "3df722b6a9ea5f67c3829041ad5236199bbdac8088abd001fca74e806b650104"
+    }
+  ],
+  "folders": [
+    "preserved-r1-library-only",
+    "preserved-r2-two-rules"
+  ],
+  "raw_content_secret_scan": "PASS_EXISTING_HANDOFF_VALIDATOR",
+  "roundtrip": "ALL_EXACT_BYTES_MODES_NAMES_LENGTHS",
+  "schema": "BARK_PUBLIC_SOURCE_HISTORY_ARCHIVE_V1"
+}

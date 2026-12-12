@@ -1,0 +1,27 @@
+{
+  "url": "https://github.com/users/cffbarkman-oss/projects/1/settings/fields/Status",
+  "labels": [
+    "Proposed",
+    "Implementing",
+    "Merged & Verified",
+    "Ready",
+    "Reserved",
+    "Ready for CONTROL",
+    "CONTROL Review",
+    "accepted",
+    "PR / CI",
+    "merged",
+    "rejected",
+    "Blocked",
+    "Needs Correction",
+    "Cancelled or Superseded",
+    "Awaiting Owner Decision"
+  ],
+  "existing_board_reused": true,
+  "legacy_options_preserved": [
+    "accepted",
+    "merged",
+    "rejected"
+  ],
+  "activation": false
+}

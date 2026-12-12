@@ -1,0 +1,20 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r7: owner decision message to HP PROMPTS, 2026-12-02T0924Z. Append after supplement r6 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T09:24Z",
+   "title": "FINAL REVIEW POLICY OWNER APPROVAL",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T0924Z-FINAL-REVIEW-POLICY-OWNER-APPROVAL.txt",
+   "original_sha256": "0da334d9faa44c9510ac6437bbc66a0e72aa9a914345ea02bde78180bc9becc7",
+   "published_sha256": "0da334d9faa44c9510ac6437bbc66a0e72aa9a914345ea02bde78180bc9becc7",
+   "redactions": [],
+   "status": "current",
+   "approves": "CONTROL's adopted review overlay: CONTROL.md SHA-256 c1b07cd00832015ffb7a140631e2bee6a7daa3d93436a1203517097123dc6e46 (CONTROL-stated source manifest 7ce2b2cf18d7b59012c70c3336dc5f260a9c2e6ede45a3cdce763ebdc6014311)",
+   "related": "Original strategy message 2026-12-02T0907Z (9dadf82bd97ec452bab72bf9c567aef251801915be7589d29a3ba2f0366c86eb), supplement r5",
+   "supersession_note": "Makes the 0907Z strategy operative as CONTROL's adopted text. Supersedes, as planning, PROMPTS's own proposed paragraph (review-strategy 01 §3) where CONTROL's text differs. Supersedes the automatic two-reviewer practice for later ordinary implementations; Task 004 and T008 keep both reviewers."
+  }
+ ]
+}

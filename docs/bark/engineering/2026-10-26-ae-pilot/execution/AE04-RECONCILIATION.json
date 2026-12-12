@@ -1,0 +1,69 @@
+{
+  "scope": "AE04_POST_SIGINT_RECONCILIATION",
+  "observedUtc": "2026-10-26T18:55:03.936344+00:00",
+  "knownProcesses": [
+    {
+      "pid": 414921,
+      "exists": false,
+      "terminal": true
+    },
+    {
+      "pid": 414888,
+      "exists": false,
+      "terminal": true
+    }
+  ],
+  "ownSessionLastMetadata": [
+    {
+      "timestamp": "2026-10-26T18:24:37.778Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.778Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.780Z",
+      "type": "world_state",
+      "eventCategory": null
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.781Z",
+      "type": "turn_context",
+      "eventCategory": null,
+      "turn_id": "01a17975-114f-7072-99da-623de339c943",
+      "model": "gpt-6.1-sol",
+      "effort": "xhigh"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.798Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.799Z",
+      "type": "event_msg",
+      "eventCategory": "item_completed",
+      "turn_id": "01a17975-114f-7072-99da-623de339c943",
+      "thread_id": "01a17975-04f8-7da0-a885-797fd44c57cc"
+    },
+    {
+      "timestamp": "2026-10-26T18:53:46.034Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T18:53:46.040Z",
+      "type": "event_msg",
+      "eventCategory": "turn_aborted",
+      "turn_id": "01a17975-114f-7072-99da-623de339c943"
+    }
+  ],
+  "usage": null,
+  "taskCanaryExists": false,
+  "checkpointExists": false,
+  "sqlCancelOrderQualified": false,
+  "correctedResumeDispatched": false
+}

@@ -1,0 +1,132 @@
+{
+  "interval": 15,
+  "rows": 8,
+  "plots": [
+    {
+      "name": "price",
+      "visible": true,
+      "paneWidth": 290,
+      "priceScaleWidth": 70,
+      "range": {
+        "from": 0,
+        "to": 7
+      },
+      "points": [
+        {
+          "index": 0,
+          "time": 1793016000,
+          "x": 17.125,
+          "pageX": 32.125
+        },
+        {
+          "index": 4,
+          "time": 1793019600,
+          "x": 162.125,
+          "pageX": 177.125
+        },
+        {
+          "index": 7,
+          "time": 1793022300,
+          "x": 270.875,
+          "pageX": 285.875
+        }
+      ]
+    },
+    {
+      "name": "roc",
+      "visible": true,
+      "paneWidth": 290,
+      "priceScaleWidth": 70,
+      "range": {
+        "from": -1,
+        "to": 6
+      },
+      "points": [
+        {
+          "index": 0,
+          "time": 1793016000,
+          "x": 53.375,
+          "pageX": 68.375
+        },
+        {
+          "index": 4,
+          "time": 1793019600,
+          "x": 198.375,
+          "pageX": 213.375
+        },
+        {
+          "index": 7,
+          "time": 1793022300,
+          "x": 307.125,
+          "pageX": 322.125
+        }
+      ]
+    },
+    {
+      "name": "rsi",
+      "visible": true,
+      "paneWidth": 290,
+      "priceScaleWidth": 70,
+      "range": null,
+      "points": [
+        {
+          "index": 0,
+          "time": 1793016000,
+          "x": null,
+          "pageX": 15
+        },
+        {
+          "index": 4,
+          "time": 1793019600,
+          "x": null,
+          "pageX": 15
+        },
+        {
+          "index": 7,
+          "time": 1793022300,
+          "x": null,
+          "pageX": 15
+        }
+      ]
+    },
+    {
+      "name": "macd",
+      "visible": true,
+      "paneWidth": 290,
+      "priceScaleWidth": 70,
+      "range": {
+        "from": 0,
+        "to": 7
+      },
+      "points": [
+        {
+          "index": 0,
+          "time": 1793016000,
+          "x": 17.125,
+          "pageX": 32.125
+        },
+        {
+          "index": 4,
+          "time": 1793019600,
+          "x": 162.125,
+          "pageX": 177.125
+        },
+        {
+          "index": 7,
+          "time": 1793022300,
+          "x": 270.875,
+          "pageX": 285.875
+        }
+      ]
+    }
+  ],
+  "macdDomainHidden": true,
+  "available": {
+    "bandMiddle": 0,
+    "bandUpper": 0,
+    "bandLower": 0,
+    "macd": 0,
+    "macdSignal": 0,
+    "macdHistogram": 0
+  }
+}

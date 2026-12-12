@@ -1,0 +1,16 @@
+{
+  "created_utc": "2026-11-02T15:20:06.174828+00:00",
+  "status": "FROZEN_CODE_FOR_INDEPENDENT_QUALIFICATION_ONLY",
+  "PR": 19,
+  "head": "42401a20069c127773eeee896f30289d9263f1bb",
+  "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "review": 5738326006,
+  "owner_writer_hold": "PENDING_GENUINE_CONFIRMATION",
+  "merge_qualification": "PENDING",
+  "files": {
+    "code/scripts/bark_control_app.py": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+    "code/scripts/bark_control_merge_pr19.py": "10c71c210b5466807246617a637337638047dee20918d5fc27c84e7d01b672a9",
+    "code/tests/test_bark_control_merge_pr19.py": "7d1c3a08de2880a16bde1e661ac003ede476e901398cca718b1bc432ad37a8a2"
+  },
+  "V2_active": false
+}

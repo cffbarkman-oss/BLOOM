@@ -1,0 +1,36 @@
+AFTER_INITIAL {"state":true,"status":"Applied reviewed fresh workspace. Original keys unchanged. Save remains deliberate.","errors":[]}
+PLOTS 1 [{"id":"v2-card-a","x":22,"y":398.5,"width":1396,"height":674,"canvas":7}]
+PLOTS 2 [{"id":"v2-card-a","x":21,"y":397.5,"width":693,"height":674,"canvas":7},{"id":"v2-card-b","x":727,"y":398.5,"width":691,"height":674,"canvas":7}]
+PLOTS 4 [{"id":"v2-card-a","x":21,"y":397.5,"width":693,"height":309,"canvas":7},{"id":"v2-card-b","x":726,"y":397.5,"width":693,"height":309,"canvas":7},{"id":"v2-card-c","x":21,"y":762.5,"width":693,"height":309,"canvas":7},{"id":"v2-card-d","x":727,"y":763.5,"width":691,"height":309,"canvas":7}]
+PLOTS 8 [{"id":"v2-card-a","x":21,"y":397.5,"width":341,"height":309,"canvas":7},{"id":"v2-card-b","x":373.5,"y":397.5,"width":341,"height":309,"canvas":7},{"id":"v2-card-c","x":726,"y":397.5,"width":341,"height":309,"canvas":7},{"id":"v2-card-d","x":1078.5,"y":397.5,"width":341,"height":309,"canvas":7},{"id":"v2-card-e","x":21,"y":762.5,"width":341,"height":309,"canvas":7},{"id":"v2-card-f","x":373.5,"y":762.5,"width":341,"height":309,"canvas":7},{"id":"v2-card-g","x":726,"y":762.5,"width":341,"height":309,"canvas":7},{"id":"v2-card-h","x":1079.5,"y":763.5,"width":339,"height":309,"canvas":7}]
+{
+  "status": "PASS",
+  "scope": "PS10_ACTUAL_CHART_WORKSPACE_V2",
+  "runStartedUtc": "2026-10-26T17:37:25.274Z",
+  "runCompletedUtc": "2026-10-26T17:37:35.264Z",
+  "sourceStableDuringRun": true,
+  "checks": [
+    {
+      "name": "explicit-fresh-review",
+      "status": "PASS",
+      "detail": "Fresh seed is deliberately selected and reviewed; apply changes views only and writes no key."
+    },
+    {
+      "name": "actual-1-2-4-8-price-plots",
+      "status": "PASS",
+      "detail": "All requested desktop counts create actual pinned-renderer price canvases with compact price-first sizing and explicit active identity."
+    },
+    {
+      "name": "focused-tools-and-hidden-retention",
+      "status": "PASS",
+      "detail": "The original editor changes only H; keyboard Escape closes modal tools and restores focus. H survives8→1→8 without affecting A."
+    },
+    {
+      "name": "mobile-and-reviewed-reload",
+      "status": "PASS",
+      "detail": "Independent mobile changes and all desktop extras persist only after Save. Reload requires explicit saved-V2 review/apply; resize never writes."
+    }
+  ],
+  "physicalDevice": false,
+  "productionFeed": false
+}

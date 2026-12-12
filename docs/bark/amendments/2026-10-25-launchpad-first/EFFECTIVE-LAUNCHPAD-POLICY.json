@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "kind": "current_owner_policy_overlay_not_rewritten_history",
+  "current_marketplace_meaning": "Token discovery, buying and selling; second after initial Solana launchpad",
+  "far_future_initiative": "far-future research/tools store",
+  "original_launchpad_capsule": {
+    "path": "phase-a/launchpad/history/CAPSULE.json",
+    "sha256": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+    "status": "HISTORICAL_SOURCE_ONLY wherever superseded; original LP02/H13 and purpose labels are not current authority"
+  },
+  "overrides": {
+    "LP02": {
+      "marketplace_kind": "TOKEN_DISCOVERY_BUYING_SELLING",
+      "original_vote_context": "HISTORICAL_NOT_CURRENT_TOKEN_REQUIREMENTS",
+      "store": "FAR_FUTURE_RESEARCH_TOOLS_STORE"
+    },
+    "H13": {
+      "implementation": "NO_MARKETPLACE_IN_LOCAL_SLICE",
+      "preserve_approved_trading_permissions": true,
+      "store_split_applies_to_token_trades": false
+    },
+    "G05": {
+      "initiative": "FAR_FUTURE_RESEARCH_TOOLS_STORE",
+      "current_token_marketplace_requirement": false
+    }
+  },
+  "governing_marketplace_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
+  "governing_owner_clarification": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md",
+  "execution_authority": "No added implementation/spend/funds/insurance/deployment/release authority; old source hash identifies evidence, not a permission grant",
+  "provider_aware_net_targets": {
+    "approved_direction": "ExistingOption2provider-awarenet-targetrecalibration",
+    "preserve": "1bmaximum/200mNETbase/25kNETquote; protectedrights/CandidateA/numericalpilots",
+    "sale_reference": "800m iszero-deductionreference, notimmutablewhenapprovedprovider-awaregrossrecalibrationneeded",
+    "source": "NET-TARGET-CLARIFICATION-2026-10-26.md",
+    "production_parameters": "UNQUALIFIED;exactinteger/fee-mode/deploymenttestsrequired",
+    "provisional_owner_selection": "Configuration A: recalibrated provider-awareNETtargets +existing0.68%curveHYPOTHESIS",
+    "historical_mock_scope": "Existing800m/200mzero-deductionfixture isnotrecalibratedDBC/configuration acceptance; newbranch-specificcases separate"
+  }
+}

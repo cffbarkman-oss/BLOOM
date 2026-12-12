@@ -1,0 +1,71 @@
+{
+  "status": "FAIL",
+  "boundary": "I02_PROJECT_READER_AND_ORDER_HANDOFF",
+  "startedUtc": "2026-10-26T18:13:39.210Z",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs",
+    "sha256": "a27aad324b10b560d95461e6928aafaccc9710ae0f62db742358a90bd588447e"
+  },
+  "checks": [],
+  "journeys": [],
+  "screenshots": [],
+  "linkActivation": "Native keyboard for index/Explore/project selectors. Exact targetblank hrefs are then followed with Page.navigate in the controlled browser; actual native popup behavior belongs to frozen P03/P05 component evidence.",
+  "fullLayoutCampaignRepeated": false,
+  "financialQualification": false,
+  "participants": 0,
+  "physicalDevice": "NOT_RUN",
+  "humanAssistiveTechnology": "NOT_RUN",
+  "pixelDiffBaseline": "NOT_RUN",
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":88,\"scriptId\":\"29\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"29\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":94},{\"functionName\":\"\",\"scriptId\":\"29\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":200}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"Error\",\"description\":\"Error: REQUIRED_VISIBLE_JOURNEY_TARGET_MISSING\\n    at <anonymous>:1:95\\n    at <anonymous>:1:201\",\"objectId\":\"464688117348618708.3.2\"}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":88,\"scriptId\":\"29\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"29\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":94},{\"functionName\":\"\",\"scriptId\":\"29\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":200}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"Error\",\"description\":\"Error: REQUIRED_VISIBLE_JOURNEY_TARGET_MISSING\\n    at <anonymous>:1:95\\n    at <anonymous>:1:201\",\"objectId\":\"464688117348618708.3.2\"}}\n    at Object.evaluate (file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/browser.mjs:14:132)\n    at async enter (file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs:23:32)\n    at async explore (file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs:26:495)\n    at async file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs:32:88"
+  },
+  "lastObserved": {
+    "url": "http://127.0.0.1:45945/",
+    "title": "Bark · Local launchpad workspace",
+    "text": "ISOLATED LOCAL STUDY · SYNTHETIC ASSETS · NO SIGNING OR LIVE TRANSACTIONS\nbark\nA CLEARER START\nCreate\nExplore\nActivity\nPositions\nOpen manual orders\nStudy 1 · saved revision 1\n\nSeparate synthetic journal and balances. No shared wallet, positions or authority.\n\nYOUR LOCAL WORKSPACE\nAn idea, with a clear next step.\n\nBuild a mock project. Read the terms. Follow its outcome.\n\nLOCAL JOURNAL\nProject details\nEDITABLE DRAFT\nProject name\nTicker\nCreation path\nCurve → pool\nDirect-funded pool\nDescription\nSave and validate\n\nOptional AI assistance is not connected in this study. No generated content or image is published.\n\n01 / PREPARE\nGive your idea a clear start.\n\nChoose a creation path and review a local, synthetic plan. Every accepted step is saved in this study.\n\nPath\nCurve → pool\nAsset identities\nmock-base-token / mock-quote-token\nPublish or launch\nUnavailable\nOptional appearance handoff\n\nNo appearance attached. Creation remains available without one.\n\nReview a local appearance export\nBefore you proceed\n\nThis retained historical fixture uses a zero-deduction curve. It is not Configuration A qualification.\n\nNetwork\nNone\nWallet signing\nUnavailable\nProvider\nUnqualified\nSaved locally\nAfter each accepted action\nStudy revision\n1\nProtection remains unqualified\n\nNo mock flag proves deployed liquidity protection. Signing in, AI drafting or this screen grants no financial authority.\n\nFictional data · no real orders or payments\nProduction, protection and funded settlement unqualified"
+  },
+  "transport": {
+    "errors": [],
+    "consoleErrors": [],
+    "blocked": [],
+    "requests": [
+      "http://127.0.0.1:45489/",
+      "http://127.0.0.1:45489/style.css",
+      "http://127.0.0.1:45489/app.js",
+      "http://127.0.0.1:45489/api/index",
+      "http://127.0.0.1:45489/favicon.ico",
+      "http://127.0.0.1:45945/",
+      "http://127.0.0.1:45945/style.css",
+      "http://127.0.0.1:45945/app.js",
+      "http://127.0.0.1:45945/context-links.mjs",
+      "http://127.0.0.1:45945/watchlist-ui.js",
+      "http://127.0.0.1:45945/appearance-handoff-ui.js",
+      "http://127.0.0.1:45945/positions-ui.js",
+      "http://127.0.0.1:45945/activity-ui.js",
+      "http://127.0.0.1:45945/presets-ui.js",
+      "http://127.0.0.1:45945/support-ui.js",
+      "http://127.0.0.1:45945/discovery-ui.js",
+      "http://127.0.0.1:45945/context-contract/index.mjs",
+      "http://127.0.0.1:45945/study-navigation.mjs",
+      "http://127.0.0.1:45945/watchlist.mjs",
+      "http://127.0.0.1:45945/appearance.mjs",
+      "http://127.0.0.1:45945/import-contract.mjs",
+      "http://127.0.0.1:45945/action-response.mjs",
+      "http://127.0.0.1:45945/chart-study/data.mjs",
+      "http://127.0.0.1:45945/interface/action-response.mjs",
+      "http://127.0.0.1:45945/context-contract/facts.mjs",
+      "http://127.0.0.1:45945/context-style.css",
+      "http://127.0.0.1:45945/api/state",
+      "http://127.0.0.1:45945/favicon.ico",
+      "http://127.0.0.1:45945/orchard.svg"
+    ]
+  },
+  "finishedUtc": "2026-10-26T18:13:40.181Z"
+}

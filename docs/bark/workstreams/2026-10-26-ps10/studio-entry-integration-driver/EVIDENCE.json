@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "scope": "I05_CHANGED_WORKSPACE_STUDIO_ENTRY_ONLY",
+  "runtimeCommit": "3c09a651b4d0373a2fff53d4009a2f73638850f3",
+  "driverCommit": "5e59da80256b993d9969ffc609a68071287f3514",
+  "initialDriverCommit": "f6d25ab1f5759c470519a0c17153b5abc07437bf",
+  "reviewReadyUtc": "2026-10-26T20:26:39.661017+00:00",
+  "results": "evidence/attempt-02/BROWSER-RESULTS.json",
+  "browserGroups": 8,
+  "screenshots": 6,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED",
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/studio-entry-integration-browser-check.mjs",
+      "sha256": "bbde90b240cd028b786ead4975405e171b65f3ec025a1536fee4758ac3449f46"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/studio-entry-integration-driver/README.md",
+      "sha256": "8222665a6539222e614e96c40eddcdac1f794f4ce3f2cb4767cc404a08053a57"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/studio-entry-integration-driver/evidence/attempt-01/BROWSER-RESULTS.json",
+      "sha256": "de1b19612f5d492ffd65ffade3c96697799c371333b311fe205a93c60cb65082"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/studio-entry-integration-driver/evidence/attempt-02/BROWSER-RESULTS.json",
+      "sha256": "1814ac90b21516f956511806abea72b4fb9fba3b13880cef29eca07138f02bd4"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/studio-entry-integration-driver/evidence/attempt-02/creator-curve-1440-manual-studio-handoff.png",
+      "sha256": "414f927027491964d2181d08cc6802a6ec9703a23fae7e908753655d5f1e60e3"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/studio-entry-integration-driver/evidence/attempt-02/creator-direct-1440-manual-studio-handoff.png",
+      "sha256": "e181a42a8450ef2d2c81932928dc4b26a1cf71f32b0861b81624f0a78b3f2a55"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/studio-entry-integration-driver/evidence/attempt-02/creator-direct-320-manual-studio-handoff.png",
+      "sha256": "283dbcee5e15f4ea93b1cf4386094005ca70fe7c4a18712bba11c4cd4f53ee50"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/studio-entry-integration-driver/evidence/attempt-02/creator-direct-390-manual-studio-handoff.png",
+      "sha256": "81cd1b0c19c1f3899a34ee7f16c0e787e4f1442a1e2a816ee1ceb53d4ebd9e08"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/studio-entry-integration-driver/evidence/attempt-02/no-studio-320-disconnected-manual-creation.png",
+      "sha256": "008f3ac5faa9868f59d70e8d178c2ddcce5f8f2fd4b5ae6ad75a33452143558b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/studio-entry-integration-driver/evidence/attempt-02/studio-390-prewritten-manual-only-no-context-transfer.png",
+      "sha256": "bd0d6859de99f8d6f7e67ce308bb74c0f585d4698dc8f4a9c9b803b0230db21d"
+    }
+  ]
+}

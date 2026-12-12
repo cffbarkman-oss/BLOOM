@@ -1,0 +1,86 @@
+{
+  "task": "N29",
+  "base": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+  "scope": "Explicit optional companion startup and read-only actual-handle navigation, existing shared close/signal lifecycle",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "2711baf17a3407d3ec54d0d30472e7e07888609c23aedb32e83d4d82ecbc6c8d"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/TASK-REGISTER.json",
+      "sha256": "499ee7c457fb070bb9cd9bb35891c24b65113f80cf1825ee70e9fddc364be99d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "d3f08f7c5fdb61b585cc0f786f70adf7b71750514b10ffcae6a3a02afc553885"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/launcher.test.mjs",
+      "sha256": "09529881a5f9fc02f3ce0823c78d68ab767928c21b4de2ffbb93c8c08f09501c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "2691a8484daa87d3b7094e4a57087b1c34fce8dd1779b3fc6b8030b896fe342d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "cd2d06d34b6098cca7e7ba34adb85b0066af0d777542b1537811b6c0df1ed676"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "99b6f4d0edc9c18def47453755b43582ed76954d92efd56f1fddcb1e36571907"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "5d43bbc72deea23324ea154468b9bc5b6f806f090aa4e68b90aba49fc6b2f6d2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "91bcc71fa773201f2a61222e3b282ce9c76461101e649426dee1515900e5ede7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sha256": "538defa9ce7fb7ca839422a44464cab549bdcb412830ea68900b0e93f6cbe96b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "fd7509bca020604c141c2b4d2e65a2c1caadd5b26303afad24f50e94e3158af0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/progression-study/server.mjs",
+      "sha256": "b0b58b81643e3a3d7db0372db361a30b22199e48bfeea68e943b35eaf25ecc2a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "sha256": "a0a341a0e4be634d8613574eea1e394602de8edfb5b7249ffe808c4af7df0dbd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/boost-study/server.mjs",
+      "sha256": "31430078dc0cbbeef618f31441cc853bfcac45812515bdd1fea1bc5bda7eb515"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/cash-statement-study/server.mjs",
+      "sha256": "93b4d795b6c55b2f9bbf26cb9a786787adb74bbe417e0960216eb098b5614e2c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/server.mjs",
+      "sha256": "6bcee48dff7c6fbeaaaf2865e3664d660132b598d8bf03abd82b795564cdb828"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    },
+    {
+      "path": "phase-a/launchpad/ui/pixels.mjs",
+      "sha256": "5505307e4c0443d2140c6974368f4088e8b571e9df80b2969c7e39b79497ad15"
+    }
+  ],
+  "acceptanceContext": {
+    "N20": "accepted01af766 / reviewer6161d0e4",
+    "N22": "accepted80cd672 / reviewercf990d01",
+    "N28": "Current integration still awaits its independent compatibility acceptance; not relabelled"
+  },
+  "reuse": "Existing harnesses remain separate; exact chart byte gate untouched; test browser helper copied with an allowlist of actually started loopback origins",
+  "exclusions": "No external URL input, proxy, iframe, daemon, scheduler, shared accounts/tokens/balances, package or provider call"
+}

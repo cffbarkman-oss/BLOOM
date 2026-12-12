@@ -1,0 +1,82 @@
+{
+  "recorded_utc": "2026-11-01T14:29:33.065650+00:00",
+  "purpose": "Complete uncommitted benchmark fixture preservation; NOT a CONTROL intake or live task allocation",
+  "base": "6749e186b9ec5176e134a801cd88085f4d3e69cd",
+  "files": [
+    {
+      "path": "SPEC.md",
+      "mode": 420,
+      "size": 1142,
+      "sha256": "1f916f38ca93ffe2e27096727a45a978081cb3ce110d194902073e8dd5a9dda6"
+    },
+    {
+      "path": "fixture.py",
+      "mode": 420,
+      "size": 2103,
+      "sha256": "3e06c3a4508729787123ba8de9a0bf7ee9efc82a65eb384fc9a16a66d22557dd"
+    },
+    {
+      "path": "tests.py",
+      "mode": 420,
+      "size": 1913,
+      "sha256": "f68518b1f54ccfa516d39f68586da088ce8e937865937588950d92ab00e3a3ee"
+    }
+  ],
+  "artifact_hashes": {
+    "PREPARED.json": {
+      "size": 7337,
+      "sha256": "c4cb1eec31523fbaa3ce54f9d426d3ff8f470d9313facb28829f62a4efc4b278",
+      "mode": "0o644"
+    },
+    "HARNESS-STARTED.json": {
+      "size": 166,
+      "sha256": "100a24e0ec7459292ae9566433e26737a804ffd3ce0995e425093eb75d336687",
+      "mode": "0o644"
+    },
+    "MODEL-AVAILABILITY-HARNESS.json": {
+      "size": 773,
+      "sha256": "b923093f5273e62d9c517b8e32ba227f4e018dd6eaf7fd4d6883666f6acbf6f3",
+      "mode": "0o644"
+    },
+    "operator-evidence/harness-RESULT.json": {
+      "size": 893,
+      "sha256": "a9aecafce90155afe124c16d67ac881ff5908f194da4a8d03aacd751d8160c34",
+      "mode": "0o644"
+    },
+    "operator-evidence/harness-events.jsonl": {
+      "size": 27412,
+      "sha256": "37b6bd2a649668922df0b17414ed1622d52fe63d54f34972ff90f20d258e5994",
+      "mode": "0o644"
+    },
+    "operator-evidence/codex-RESULT.json": {
+      "size": 863,
+      "sha256": "80730252a631c07ef12969b416eae1cef4e7828753ddaf7c12b71afe2658e6ea",
+      "mode": "0o644"
+    },
+    "operator-evidence/CODEX-BASE-RECONCILIATION.json": {
+      "size": 526,
+      "sha256": "9cdd5fe5c8412dc3190982bd2bcc02b615d695fc33f0ae64abe2334debd4a147",
+      "mode": "0o644"
+    },
+    "harness-state/benchmark.patch.yml": {
+      "size": 1137,
+      "sha256": "38ba526c30bdab47f6717f953770d5907f32ad6d4e558e95b854af1fa32ffac2",
+      "mode": "0o644"
+    },
+    "sandbox-profile/config.toml": {
+      "size": 979,
+      "sha256": "a62d316dcf776a7dd858e78f997ce4c26b2c2b8786902046b7cc2e097c1ad82b",
+      "mode": "0o644"
+    },
+    "harness-verifier/config.toml": {
+      "size": 868,
+      "sha256": "c1dba1fba57ecd4f6e15139ac6f295d2b3e0bf6ed0c5a37ca101e7a3c5652ad3",
+      "mode": "0o644"
+    }
+  },
+  "bundle_sha256": "c02e5154ede6578768a1cd906c82ea9b93f2ce3743fb64a18ba86455628a45a4",
+  "exact_restore_verified": true,
+  "model_written_code_executed": false,
+  "commits_created": false,
+  "task_or_authority_changed": false
+}

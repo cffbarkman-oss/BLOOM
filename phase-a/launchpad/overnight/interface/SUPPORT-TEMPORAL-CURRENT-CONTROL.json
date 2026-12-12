@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "baseline": "CURRENT_WORKSPACE_LAYERED_RECEIPTS",
+  "actualWorkspaceSource": "phase-a/launchpad/overnight/interface/support-ui.js",
+  "method": "Child-process readFile corruption injection; no source edit",
+  "result": "CORRECTED_CURRENT_SUPPORT_UI_REJECTED",
+  "scope": "Current N27 corrected runtime only; later runtimes require explicit committed successor receipt"
+}

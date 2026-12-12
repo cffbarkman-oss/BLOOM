@@ -1,0 +1,8 @@
+{
+  "utc_recorded": "2026-10-29T20:05:26.547805+00:00",
+  "status": "OWNER_APPROVED_SETUP_AND_QUALIFICATION_ONLY",
+  "source": "Direct owner response in this chat to call_ca16f4d891704a898e575fa2d730e444",
+  "answer": "Approve the scoped CONTROL App setup",
+  "reviewed_decision_sha256": "aeef98c88d8e7efe21d4b605c4ddd845136063f6ccf04a129ba9ec9b449ca540",
+  "scope": "One Core-only CONTROL GitHub App; Contents/PR/Issues write, Actions/Checks/Metadata read; no other repository/account/admin/workflow/secrets permissions. Protected interface must reject approvals/review dismissal/releases/deployments. No merge/activation approval."
+}

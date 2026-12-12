@@ -1,0 +1,10 @@
+{
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "Reading additional input from stdin...\n2026-10-28T17:42:05.756728Z  WARN codex_models_manager::model_info: Unknown model gpt-5.6-luna is used. This will use fallback model metadata.\n2026-10-28T17:42:05.776257Z  WARN codex_core::session::startup_prewarm: startup auth prewarm failed: Missing environment variable: `DEEPSEEK_API_KEY`.\nOpenAI Codex v0.164.0-alpha.11.1\n--------\nworkdir: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/model-probes\nmodel: deepseek-flash\nprovider: deepseek\napproval: never\nsandbox: read-only\nreasoning effort: high\nreasoning summaries: none\nsession id: 01a1839a-d84c-7da0-aeb7-23c2b176a86b\n--------\nuser\nConfiguration validation only. No tools, file changes, other agents, or project work.\n2026-10-28T17:42:05.838559Z  WARN codex_core_plugins::manager: failed to warm featured plugin ids cache error=remote featured plugin request to https://chatgpt.com/backend-api/plugins/featured?platform=codex failed with status 401 Unauthorized: {\"detail\":\"Unauthorized\"}\nERROR: Missing environment variable: `DEEPSEEK_API_KEY`.\nERROR: Missing environment variable: `DEEPSEEK_API_KEY`.\n",
+  "auth_present": false,
+  "provider": "deepseek",
+  "isolated_home": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/prepared-working-2-home",
+  "requested_model": "deepseek-flash / DeepSeek-V4.1-Flash-1017",
+  "limits": "Configuration validation with deliberately absent key; no authenticated model test."
+}

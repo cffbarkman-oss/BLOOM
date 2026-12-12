@@ -1,0 +1,15 @@
+{
+  "status": "PASS_LOCAL_INTEGRATION_NOT_INDEPENDENT_ACCEPTANCE",
+  "integratedCodeCommit": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "result": "/workspace/BARK-review-i07-runtime/CHECKS.json",
+  "stages": [
+    {
+      "name": "node",
+      "exitCode": 0
+    },
+    {
+      "name": "price-view",
+      "exitCode": 0
+    }
+  ]
+}

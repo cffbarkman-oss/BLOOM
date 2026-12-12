@@ -1,0 +1,70 @@
+{
+  "repo": "lalalune/daosfun-source",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "a39151699bcf1479c1a7a9e09daf522e91794831",
+  "truncated": false,
+  "files": 1428,
+  "samples": [
+    {
+      "path": "Cargo.toml",
+      "bytes": 298,
+      "sha256": "0a3f3ac96523ebd22f3db29a66a398c293ea30705da2d61f9fe9ea37347cb6b7",
+      "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/Cargo.toml"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 1393,
+      "sha256": "99329e46b043ba029e525153a6be16e1c7ce55ab8b4643ff5cc071bc8ef88182",
+      "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/SECURITY.md"
+    },
+    {
+      "path": "audit/AUDIT.md",
+      "bytes": 40633,
+      "sha256": "4eb685c14780b6aad2e0e4328416b94e1c71a9d58ec7f1742530a1ec592aa67a",
+      "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/audit/AUDIT.md"
+    },
+    {
+      "path": "programs/dao-v1/src/bonding_handlers.rs",
+      "bytes": 218,
+      "sha256": "ce5942ec6a67bdc1dee09c9f6aef24cacfafb41750c5f291b145c5de5be55c32",
+      "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/programs/dao-v1/src/bonding_handlers.rs"
+    },
+    {
+      "path": "programs/dao-v1/src/cosign_instructions/cosign_init.rs",
+      "bytes": 464,
+      "sha256": "9a66678cca9fbcfa8223e317edc833eba0cab601877ad55aa49f3dcac983dad5",
+      "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/programs/dao-v1/src/cosign_instructions/cosign_init.rs"
+    },
+    {
+      "path": "programs/dao-v1/src/cosign_instructions/cosign_update_signer.rs",
+      "bytes": 310,
+      "sha256": "be240cdc47090d15d7295da3d56522dbb238d4ce82d14dd81d2504c9bcabc297",
+      "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/programs/dao-v1/src/cosign_instructions/cosign_update_signer.rs"
+    },
+    {
+      "path": "programs/dao-v1/src/lib.rs",
+      "bytes": 8808,
+      "sha256": "ae191cc202241e2a823278d96fd31ad1106195c52f20450eaa33c557fbaee461",
+      "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/programs/dao-v1/src/lib.rs"
+    },
+    {
+      "path": "programs/fundraise/src/lib.rs",
+      "bytes": 417,
+      "sha256": "cd5e5e83328fd544c58a78f9e3ad9fabc83578fd627b26d8dc119f0fd9b2e2be",
+      "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/programs/fundraise/src/lib.rs"
+    },
+    {
+      "path": "scripts/security_tests.py",
+      "bytes": 1508,
+      "sha256": "ee61d320dd94df0cf78826884fbd3f830cd078466704a2b27ff33fbb2b739fe1",
+      "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/scripts/security_tests.py"
+    },
+    {
+      "path": "scripts/test_variant.py",
+      "bytes": 3121,
+      "sha256": "23fa7bb6178c36c648ba26bf34401821d9605cfea055b4cb25a3603b93bb9edc",
+      "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/scripts/test_variant.py"
+    }
+  ]
+}

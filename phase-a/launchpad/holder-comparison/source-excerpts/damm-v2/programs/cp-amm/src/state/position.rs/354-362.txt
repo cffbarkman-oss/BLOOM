@@ -1,0 +1,9 @@
+    pub fn is_empty(&self) -> Result<bool> {
+        // check reward
+        for i in 0..NUM_REWARDS {
+            if self.get_total_reward(i)? != 0 {
+                return Ok(false);
+            }
+        }
+        // check liquidity and fee
+        Ok(self.get_total_liquidity()? == 0 && self.fee_a_pending == 0 && self.fee_b_pending == 0)

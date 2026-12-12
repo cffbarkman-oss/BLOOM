@@ -1,0 +1,38 @@
+[
+  {
+    "title": "European Commission rights guidance",
+    "url": "https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/dealing-requests-individuals_en",
+    "checked": "2026-10-23",
+    "finding_and_limit": "Erasure is subject to specified conditions and exceptions; response generally without undue delay within one month. Not a worldwide or Bloom-specific legal clearance."
+  },
+  {
+    "title": "Irish DPC storage limitation",
+    "url": "https://dataprotection.ie/en/faqs/responsibilities-data-controllers/how-long-should-personal-data-be-held-meet-obligations-imposed-gdpr",
+    "checked": "2026-10-23",
+    "finding_and_limit": "No universal GDPR retention periods by data class; purposes and actual obligations determine duration."
+  },
+  {
+    "title": "ICO erasure and backups",
+    "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-erasure/",
+    "checked": "2026-10-23",
+    "finding_and_limit": "Transparent treatment and beyond-use backups; UK guidance marked under review. No approval of Bloom numerical defaults."
+  },
+  {
+    "title": "IETF MLS RFC 9420",
+    "url": "https://www.rfc-editor.org/rfc/rfc9420.html",
+    "checked": "2026-10-23",
+    "finding_and_limit": "Standards-based group message encryption is technically available; not a qualified implementation or recovery solution for Bloom."
+  },
+  {
+    "title": "LiveKit encryption",
+    "url": "https://docs.livekit.io/transport/encryption/",
+    "checked": "2026-10-23",
+    "finding_and_limit": "Media/data E2EE differs from server-readable signaling; application key responsibility matters. Candidate evidence only, no selection."
+  },
+  {
+    "title": "EDPB opinion 28/2024",
+    "url": "https://www.edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf",
+    "checked": "2026-10-23",
+    "finding_and_limit": "AI anonymity and lawful personal-data processing cannot be presumed. Does not establish provider-specific zero retention or training rules."
+  }
+]

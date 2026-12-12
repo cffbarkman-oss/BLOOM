@@ -1,0 +1,37 @@
+{
+  "utc": "2026-11-07T13:12:14.587837+00:00",
+  "reviewer": "/root/pr22_remote_verification",
+  "verdict": "PASS_TEST_ONLY_SYNTHETIC_FIXTURE_CORRECTION",
+  "candidate_sha256": "141a713b699254f5ae45ac45a80b816c7027102ebb9bfd63d108849db426c122",
+  "before_sha256": "eacd8ca1785453b86eacb664c81c1fe94f0cd852600fc72f314825d5ae10c9ae",
+  "findings": [],
+  "checks": [
+    "Fixture builds task records from the synthetic test_bark_native_recovery_gate.task function; does not read authoritative CURRENT-TASK-EXPORT.",
+    "Task002 identity retains CLAUDE2/model/base/specification/scope/ownership_epoch1/assignment_revision2 and a complete handoff contract; Task001 is a synthetic completed dependency.",
+    "Actual unmodified correction preflight enforces reservation_status plus task status/manual dispatch; fixture hashes and current/frozen parity are rebound correctly.",
+    "All five original test method ASTs unchanged; adds two regression methods.",
+    "Rebound completed and unadmitted reservations are rejected by the production guard, not an injected guard or relaxed assertion.",
+    "Independent seven-test run passes with zero skips, forbidden-event attempts, external processes, process signals, sockets, real keys or model logs.",
+    "Original installed test remains unchanged; candidate isolated production helpers match installed source byte for byte."
+  ],
+  "focused_result_sha256": "db59f200d8fd551d06e86d2bdbd9706ed53f855298fae5f54c9aa011afb0dcd6",
+  "unchanged_production_helpers": {
+    "bark_checkpoint_continuation.py": "454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1",
+    "bark_native_recovery.py": "2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084",
+    "bark_checkpoint_gate.py": "5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001",
+    "bark_native_recovery_gate.py": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+    "bark_handoff.py": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+  },
+  "original_method_ASTs_preserved": 5,
+  "new_test_methods": [
+    "test_rebound_completed_or_unadmitted_reservation_still_rejected",
+    "test_synthetic_fixture_does_not_read_authoritative_task_export"
+  ],
+  "limits": [
+    "Finite synthetic preflight regression only; no worker admission, replay, live process qualification, credentials, hosted CI or activation.",
+    "Did not rerun the broader suite or its unrelated ps EPERM blocked test.",
+    "Publication and required owner decisions are outside this review; no publisher or permission change is required by this test correction."
+  ],
+  "remote_mutations": false,
+  "V2_active": false
+}

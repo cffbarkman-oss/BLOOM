@@ -1,0 +1,34 @@
+{
+  "commit": "a041065663c3bbb4f04397da282182b8fc940eb1",
+  "setup_correction": "Initial coordinator Python runner had unmatched bracket before execution; corrected without source changes or tests skipped",
+  "checks": [
+    {
+      "command": [
+        "node",
+        "--check",
+        "phase-a/launchpad/overnight/creator-studio/app.js"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "phase-a/launchpad/overnight/creator-studio/model.test.mjs",
+        "phase-a/launchpad/overnight/creator-studio/draft-storage.test.mjs",
+        "phase-a/launchpad/overnight/creator-studio/import-contract.test.mjs"
+      ],
+      "exit_code": 1
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+        "a041065663c3bbb4f04397da282182b8fc940eb1"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

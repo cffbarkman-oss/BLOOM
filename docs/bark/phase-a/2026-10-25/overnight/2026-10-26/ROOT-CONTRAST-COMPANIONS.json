@@ -1,0 +1,121 @@
+{
+  "type": "ROOT_FINITE_RENDERED_TEXT_CONTRAST_PROBE",
+  "results": [
+    {
+      "folder": "community-study",
+      "checked": 47,
+      "failures": [
+        {
+          "text": "REV 1 · visible",
+          "element": "small",
+          "class": "",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            30,
+            30,
+            38
+          ],
+          "fontSize": "9px",
+          "fontWeight": "400",
+          "ratio": 4.3425,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "text": "mock-message-1",
+          "element": "code",
+          "class": "",
+          "foreground": "rgb(133, 129, 139)",
+          "background": [
+            30,
+            30,
+            38
+          ],
+          "fontSize": "9px",
+          "fontWeight": "400",
+          "ratio": 4.3425,
+          "threshold": 4.5,
+          "pass": false
+        }
+      ],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "notification-study",
+      "checked": 36,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "progression-study",
+      "checked": 393,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "wallet-boundary-study",
+      "checked": 64,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "boost-study",
+      "checked": 77,
+      "failures": [],
+      "skipped": [
+        {
+          "text": "Fictional review of the current evidence revision",
+          "reason": "opacity or background-image requires separate paint analysis"
+        },
+        {
+          "text": "Review outcome",
+          "reason": "opacity or background-image requires separate paint analysis"
+        },
+        {
+          "text": "Recorded reason",
+          "reason": "opacity or background-image requires separate paint analysis"
+        }
+      ],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "cash-statement-study",
+      "checked": 119,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "creation-assistance-study",
+      "checked": 58,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ]
+}

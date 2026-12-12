@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';import {resolve,join} from 'node:path';import {pathToFileURL} from 'node:url';import {mkdtemp,writeFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {execFileSync} from 'node:child_process';
+const root=resolve(process.argv[2]),load=p=>import(pathToFileURL(join(root,p)).href),{startStudioHarness}=await load('phase-a/launchpad/overnight/creator-studio/server.mjs'),{defaultAppearance}=await load('phase-a/launchpad/overnight/creator-studio/appearance.mjs'),{browser}=await load('phase-a/launchpad/ui/browser.mjs');
+const f=JSON.parse(execFileSync('git',['show','ac2866a8bc606143d0dfcdb6291d99bd641347fc:docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-LEGACY-UNICODE-JOURNAL.json'],{cwd:root})),directory=await mkdtemp(join(tmpdir(),'bark-n43-stale-'));let h,b;
+try{
+ await writeFile(join(directory,'events.ndjson'),f.log);await writeFile(join(directory,'manifest.json'),f.manifest);h=await startStudioHarness({directory});b=await browser(h.origin);await b.send('Page.navigate',{url:h.origin});await b.wait('window.studioProbe?.ready&&studioDraftProbe.ready&&studioLegacyProbe.ready');
+ await b.evaluate(`window.realFetch=fetch;window.fetch=async(...a)=>{const r=await realFetch(...a);if(a[0]==='/api/drafts'&&a[1]?.headers?.['X-Bark-Inspection']){window.oldInspectionText=await r.clone().text();window.oldInspectionHeaders=[...r.headers]}return r}`);
+ assert.equal(await b.evaluate('studioLegacyProbe.inspect()'),true);await b.evaluate('studioLegacyProbe.close();window.fetch=realFetch');
+ const save=await fetch(h.origin+'/api/drafts/save',{method:'POST',headers:{Origin:h.origin,'Content-Type':'application/json','X-Bark-Fixture-Token':h.token},body:JSON.stringify({requestId:'independent-normal-valid-overwrite',expectedVersion:2,path:'curve',expectedDraftVersion:1,appearance:{...defaultAppearance(),displayName:'New acknowledged valid slot'}})});assert.equal(save.status,200);
+ await b.evaluate('studioDraftProbe.refresh()');const known=await b.evaluate('studioDraftProbe.snapshot()');assert.equal(known.version,3);assert.equal(known.drafts.curve.revision,2);
+ const normalInspector=await fetch(h.origin+'/api/drafts',{headers:{'X-Bark-Fixture-Token':h.token,'X-Bark-Inspection':'readonly-legacy-v1','X-Bark-Inspection-Path':'curve'}});assert.equal(normalInspector.status,503);
+ await b.evaluate(`window.fetch=async(...a)=>a[0]==='/api/drafts'&&a[1]?.headers?.['X-Bark-Inspection']?new Response(oldInspectionText,{status:200,headers:oldInspectionHeaders}):realFetch(...a)`);
+ const accepted=await b.evaluate('studioLegacyProbe.inspect()'),shown=await b.evaluate('studioLegacyProbe.snapshot()'),label=await b.evaluate('document.getElementById("legacy-inspection-identity").textContent');
+ console.log(JSON.stringify({root,currentKnownMetadata:known,realCurrentInspectionStatus:normalInspector.status,replayedOldAccepted:accepted,shown,label},null,2));
+ assert.equal(accepted,false,'Do not accept an old genuine receipt below the version/revision already observed by normal saved metadata');
+}finally{await b?.close();await h?.close();await rm(directory,{recursive:true,force:true});}

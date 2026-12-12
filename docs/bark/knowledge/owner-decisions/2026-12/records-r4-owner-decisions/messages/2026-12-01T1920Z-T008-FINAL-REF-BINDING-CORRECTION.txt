@@ -1,0 +1,23 @@
+BARK — T008 FINAL REF-BINDING CORRECTION
+
+Opus passed r4. Astra identified one remaining ref-to-executed-commit binding defect, which CONTROL sustained.
+
+I approve the following exact sentence for insertion immediately after r4’s first sentence:
+
+“For every hosted case and its pristine counterpart, require the authorized remote ref at CONTROL’s independent readback to resolve to the exact commit SHA executed by the identified hosted run and attempt.”
+
+Preserve the original r4 and all earlier specification and review evidence.
+
+Seal the corrected amendment and updated specification digest set.
+
+Include CONTROL’s existing Gate H0 requirements without expanding the initial implementation prerequisites.
+
+Coordinate with CONTROL for focused concurrence from both reviewers on this exact correction and its interaction with the existing byte-binding requirements.
+
+Do not repeat broad specification reviews or WORKING 2’s qualification.
+
+The later hosted-control publication, integration restrictions and landing verification must remain separate from initial uncommitted implementation admission.
+
+Task 004 and the exclusive HP handover remain the immediate priorities.
+
+No premature reservation, dispatch or publication.

@@ -1,0 +1,49 @@
+{
+  "scope": "N47_CORRECTION",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "normal-bound-control",
+      "status": "PASS",
+      "detail": "Matching genuine preference response adopted; generic feedback retained."
+    },
+    {
+      "name": "prior-response-refused",
+      "status": "PASS",
+      "detail": "Genuine prior same-reader ACK rejected; last verified false remains labelled unresolved, replacement mutation blocked, exact retry enabled."
+    },
+    {
+      "name": "refresh-keeps-request",
+      "status": "PASS",
+      "detail": "Refresh may show current verified true but never clears unresolved identity; forced replacement submit makes no request."
+    },
+    {
+      "name": "per-actor-isolation-and-later-retry",
+      "status": "PASS",
+      "detail": "Other actors see no reader pending state; source mutation remains usable. Returning reader retains identity and exact retry after intervening action adopts current projection."
+    },
+    {
+      "name": "verified-rejection",
+      "status": "PASS",
+      "detail": "Real stale-version409 verifies request/current projection and clears pending without claiming acceptance."
+    },
+    {
+      "name": "uncertain-outcomes-retain-exact-request",
+      "status": "PASS",
+      "detail": "Network,503,malformed200,view tamper and wrong-actor outcomes adopt no response state; each retains exact retry and recovers from accepted or not-submitted outcome."
+    },
+    {
+      "name": "asynchronous-hash-fence",
+      "status": "PASS",
+      "detail": "Hash verification remains pending with actor and mutation controls disabled; valid matching result commits only after verification. Generation/actor is checked again after awaited verifier."
+    },
+    {
+      "name": "browser-safety-and-mobile",
+      "status": "PASS",
+      "detail": "390px reflow, named AX form, no browser/console/blocked/external requests."
+    }
+  ],
+  "realNotifications": 0,
+  "externalTransport": 0,
+  "productionAuthentication": false
+}

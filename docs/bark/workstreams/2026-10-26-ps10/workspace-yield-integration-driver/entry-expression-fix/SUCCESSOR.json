@@ -1,0 +1,39 @@
+{
+  "scope": "I09_ENTRY_GENERATED_EXPRESSION_DRIVER_ONLY_FIX",
+  "checkedUtc": "2026-10-27T15:09:57.880440+00:00",
+  "originalDriverCommit": "4c7fc1bc99a997c6eb925870fe82d2e2a9fa27d7",
+  "originalRunRuntime": "e139b88d6705458059d46a416db0beec846a3ab4",
+  "originalFailureReceipt": "6c0cb54a",
+  "nodeModuleSyntax": "PASS",
+  "generatedEvaluateExpressions": 8,
+  "generatedWaitExpressions": 3,
+  "oldEmbeddedSyntaxNegative": "PASS_REPRODUCED_SYNTAXERROR",
+  "actualBrowserRerun": "NOT_RUN_ROOT_OWNED",
+  "runtimeChanged": false,
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/workspace-yield-integration-browser-check.mjs",
+      "sha256": "1140f2e93c797e2f33b7cece6d73cba33699094c8d602f2493fba0895b7b1a5c"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield-integration-driver/entry-expression-fix/CHECK-ATTEMPT01-ERROR.txt",
+      "sha256": "a374f1d66a3bd6af128349f4a73ad1f6bbcbef39511ec848861f00fa09e63141"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield-integration-driver/entry-expression-fix/CHECK-RESULTS.json",
+      "sha256": "21c05c2565b4c633d3fabaeff5b83f556e2995ceea5b61ffe6946d0b67beb527"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield-integration-driver/entry-expression-fix/ORIGINAL-FAILURE.json",
+      "sha256": "d980810f9968b15ca9941204bd454aad7dd6340bab3ff7334ff9afb9e36d7a3a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield-integration-driver/entry-expression-fix/README.md",
+      "sha256": "20bc6babf3f68b563836f4317ad5f09ea48ac16281c2c38d4033c583b7f870ac"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield-integration-driver/entry-expression-fix/check.mjs",
+      "sha256": "46cc0706566a310fcc5720df13174cfcdc8002d6a81429159735a2d2e1ec32d6"
+    }
+  ]
+}

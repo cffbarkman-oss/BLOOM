@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "checks": [
+    "19 malformed/canonical/duplicate/query/static/API/method/origin/credential controls preserve both journals",
+    "Trusted browser touch on measured44px+ exact separate link preserves reviewed quote/checked consent and creator log/manifest",
+    "Wrong-identity resolved context is rejected without rebuilding or clearing reviewed manual scenario/consent",
+    "Held older valid context cannot replace newer malformed selector; book/review/consent/durable bytes unchanged and no context action dispatch"
+  ],
+  "httpNegativeControls": 19,
+  "measuredTouchTargetHeight": 55,
+  "nativeTouchOpenedExactDestination": true,
+  "quoteConsentPreserved": true,
+  "bookConsentPreserved": true,
+  "chartReaderTested": false,
+  "scope": "Existing read-only interface/order consumers only"
+}

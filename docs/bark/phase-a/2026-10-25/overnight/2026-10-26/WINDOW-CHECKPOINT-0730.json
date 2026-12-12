@@ -1,0 +1,27 @@
+{
+  "observed_utc": "2026-10-26T07:27:24.909892Z",
+  "state": "PRIOR_BATCHES_ACCEPTED_N35_ACTIVE",
+  "source_head": "f6d2102fb68350ed6c1a0774bdbf01c4f9fc4aaf",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "accepted_components": 33,
+  "active_implementation": [
+    "N35"
+  ],
+  "current_node": {
+    "passed": 379,
+    "files": 44,
+    "receipt": "ROOT-NODE-AFTER-REFRESH-FIX.txt"
+  },
+  "post_refresh_touch": {
+    "runtime_commit": "1f30b0972905b21244f8c5793a047f07843fb190",
+    "flows": 5,
+    "trusted_taps": 25,
+    "trusted_scrolls": 19,
+    "receipt": "../../../../../../phase-a/launchpad/overnight/mobile-check/post-refresh-fix-20261026/RESULTS.json"
+  },
+  "production": false,
+  "new_spend_authorized": 0,
+  "model_cost_usage_speed": null,
+  "no_window_reset": true
+}

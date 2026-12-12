@@ -1,0 +1,986 @@
+{
+  "version": 1,
+  "recorded_utc": "2026-11-01T20:41:36.430506+00:00",
+  "verdict": "BLOCKED",
+  "qualification": "Finite Task001 and authorized migration integration qualification only; not publication/activation acceptance",
+  "candidate": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+  "output_root": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101",
+  "external_manifest": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/CANDIDATE-MASTER-20261101-MANIFEST.json",
+  "external_manifest_sha256": "ab6bc2070ef21351be60e771661669c61a7f50c2c8276823006b5d5856ec920d",
+  "external_pin_authority": "Owner launch-envelope SHA256 independently verified before candidate execution; fresh output.mkdir(exist_ok=False) succeeded",
+  "integration_parent": {
+    "commit": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+    "tree": "4c361df8b637fe04b6f81df127cdf6e34028fc9b",
+    "files": 5495,
+    "materialized_base_sha256": "070bb1a732ea2393dddf404b8634bf0f8a6d7665ec56ee89bac31d64929d4a2e",
+    "independent_tree_recomputation": true,
+    "actual_readonly_git_commit_raw_sha1_verified": true,
+    "new_candidate_not_preapproved_by_PR18": true
+  },
+  "candidate_tree": "03fecfb2fe9e8abed18dbfcfcc2ec1077c39a574",
+  "candidate_source_files": 5781,
+  "changes": 308,
+  "inherited_unchanged_files": 5473,
+  "supplemental_files": 305,
+  "component": {
+    "external_handoff_sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+    "accepted_review_sha256": "8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577",
+    "prior_review_sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+    "assignment": {
+      "id": "001",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+      "implementor": "WORKING 1",
+      "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "specification": {
+        "path": "docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+        "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+        "version": "v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd"
+      },
+      "ownership_epoch": 1,
+      "assignment_revision": 3,
+      "scope": [
+        "scripts/bark_scorecard.py",
+        "tests/test_bark_scorecard.py",
+        "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+      ]
+    },
+    "source_files": [
+      {
+        "path": "scripts/bark_scorecard.py",
+        "mode": "100644",
+        "before_sha": "b60ecb29ed8a9f784bc2b0388f60a8d253f290fb",
+        "sha": "9e802f486ca41e88f84a9e8144f14b693b2528b7",
+        "sha256": "7f38faad90eb2bde823484aca4ae143543892a7131874ec2f5a15e1b53422ae2",
+        "bytes": 10752,
+        "provenance": "AcceptedTask001revision3 external2484... review8c48... exact uncommitted bytes"
+      },
+      {
+        "path": "tests/test_bark_scorecard.py",
+        "mode": "100644",
+        "before_sha": "429c1ef68056f5b787f34ff333f8b1c119b910fe",
+        "sha": "bf672856a72edf74038a2bf5e08a351f920c390a",
+        "sha256": "d2373056e6a0fafd3dd9f20a9974b54df93228ed153ac5657fc128a87eb240a1",
+        "bytes": 11233,
+        "provenance": "AcceptedTask001revision3 external2484... review8c48... exact uncommitted bytes"
+      },
+      {
+        "path": "docs/bark/workflow-v2/SCORECARD-REPORT.md",
+        "mode": "100644",
+        "before_sha": null,
+        "sha": "c1921ee554da5274c0de379776d7d9250621c9f5",
+        "sha256": "86d7f8d7ec0d34948fb5b43891ad5817eb0b1726c6f1047fae7411b2f20e356c",
+        "bytes": 3881,
+        "provenance": "AcceptedTask001revision3 external2484... review8c48... exact uncommitted bytes"
+      }
+    ],
+    "current_last_review_sha256": "8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577",
+    "bark_review_integration_ready_with_current_accepted_prior": true,
+    "revision2_history_prefix_and_fingerprints_preserved": true,
+    "findings_retained_unchanged": [
+      {
+        "code": "NONCANONICAL_CHARGE_SOURCE_PRESENTATION",
+        "confidence": "HIGH: independently reproduced from exact reconstructed source",
+        "critical": false,
+        "decision": "Original score 5 warrants assessment; criterion 5 required the bounded correction. Independent exact revision3 source inspection and new tests verify a sorted presentation copy; measure/default JSON and original source data remain unchanged. Component correction accepted; integration, CI and human gates remain.",
+        "description": "Reordering an otherwise identical set of tasks changes the Markdown worker charge-source list. Task rows are sorted, but the display consumes measure().cost_sources in input task order. The existing permutation test has no charge samples and misses this behavior.",
+        "disposition": "Fix accepted and verified",
+        "evidence": "logs/ordering-forward.json and logs/ordering-reverse.json contain the same two tasks and same sourced 0.1/0.2 charges. logs/ordering-forward.md versus logs/ordering-reverse.md differ only in Charge sources: [receipt-A, receipt-B] versus [receipt-B, receipt-A]; total remains 0.3. logs/ordering-permutation.diff and failing independent_checks.py:test_deterministic_charge_source_order_across_task_permutation preserve the reproduction.",
+        "file": "scripts/bark_scorecard.py:145; tests/test_bark_scorecard.py:92",
+        "fingerprint": "998591a1a2cc46ff9ed410dc5fc1a2ba1b86070f0f93235cee07c924fc0bc80c",
+        "frequency": 5,
+        "history": [
+          {
+            "evidence": "Independent two-task permutation reproduction; original submission c86b277a3287.",
+            "status": "Fix required before integration"
+          },
+          {
+            "changed_implementation": "Revision3 display-only sorted copy; manifest 2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+            "new_evidence": "logs/independent-8.stderr; tests/independent_checks.py:test_original_F001_reproduces_only_in_revision2 and test_1296_task_AND_sample_permutations_preserve_measure_and_multiplicity; logs/revision2-ordering-forward.md differs from reverse, logs/corrected-ordering-forward.md equals reverse; logs/strong-ordering-summary.json; logs/revision2-bark_scorecard.py.diff; CAPTURE-RECONSTRUCTION.json.",
+            "recorded_utc": "2026-11-01T20:20:15.489395+00:00",
+            "status": "Fix accepted and verified"
+          }
+        ],
+        "id": "TASK001-F001",
+        "mandatory_invariant": false,
+        "score": 5,
+        "score_rationale": "Frequency 5 estimates a moderately common condition: multiple charged tasks attributed to one worker arrive in a different export order. Severity 1: cosmetic/report reproducibility impact; no altered charge total or lost data. Scores are ordinal review judgments, not measured probabilities.",
+        "severity": 1,
+        "verification_evidence": "logs/independent-8.stderr; tests/independent_checks.py:test_original_F001_reproduces_only_in_revision2 and test_1296_task_AND_sample_permutations_preserve_measure_and_multiplicity; logs/revision2-ordering-forward.md differs from reverse, logs/corrected-ordering-forward.md equals reverse; logs/strong-ordering-summary.json; logs/revision2-bark_scorecard.py.diff; CAPTURE-RECONSTRUCTION.json."
+      },
+      {
+        "backlog_reference": "https://github.com/cffbarkman-oss/BLOOM/issues/16 — pre-existing default-JSON limitation already recorded in authoritative ISSUE16-READY-CONTROL-20261101.json body; durable detailed finding TASK001-F002 in /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/CONTROL-REVIEW.json. No new remote issue/comment was created.",
+        "code": "PREEXISTING_MISSING_COST_JSON_SERIALIZATION",
+        "confidence": "HIGH: original and candidate CLI independently reproduced",
+        "critical": false,
+        "decision": "Separate pre-existing issue, not a Task001 acceptance violation or new regression. Approved specification criterion 1 expressly preserves default JSON behavior and unchanged measure calculations; current owner instruction 5 reiterates this preservation. A later correction needs its own authorized scope. This deferral follows explicit scope/preservation authority, not the low-score shortcut. No new acceptance exception is granted.",
+        "description": "A supplied worker without cost samples leaves account_cost=Decimal(0) in measure output while actual_account_cost_usd is null; default JSON serialization raises TypeError. This defect exists in the independently read pinned original source and is preserved by the submission.",
+        "disposition": "Deferred to backlog",
+        "evidence": "logs/independent-cli/missing-cost-base, missing-cost-candidate-default and missing-cost-candidate-json each record exit 1 and TypeError: Object of type Decimal is not JSON serializable. The same fixture in missing-cost-candidate-markdown exits 0 and shows actual cost unavailable. AST source-segment comparison verifies require/timestamp/seconds/measure unchanged. INDEPENDENT-CLI-RUNS.json binds commands, input hashes and exits.",
+        "file": "scripts/bark_scorecard.py:61 and :163 (original base :60 and :75)",
+        "fingerprint": "14d4fa2f7242bde31a70539705cd9f6993173ed6e9aebd61511225c3092e0f7c",
+        "frequency": 7,
+        "history": [
+          {
+            "evidence": "Pinned original source and candidate reproduce the same serialization error; authoritative Issue16 already discloses it.",
+            "status": "Deferred to backlog"
+          }
+        ],
+        "id": "TASK001-F002",
+        "mandatory_invariant": false,
+        "score": 21,
+        "score_rationale": "Missing actual account-charge samples are common in evidence-qualified exports (frequency 7); affected JSON reports fail entirely (severity 3). This is an ordinary availability defect, not changed accounting or silently invented charges; no financial execution/data loss occurs.",
+        "severity": 3
+      }
+    ],
+    "independent_reconstruction3file_bytes_modes_equal": true,
+    "integration_preimages_equal_assigned_base": true,
+    "all5462file_previous_capture_reconstruction": "Accepted8c48record and exact external snapshot pin preserved; this session reviews full5781integration candidate, not another live worker capture."
+  },
+  "supplemental_code_pins": {
+    "scripts/bark_control_publish.py": {
+      "sha256": "af878d982ded2c322f7d85fee671eb3bb0342302b0252400dbcb0055f9fc6589",
+      "sha": "429ab29f5ba948ed317f4e6119e9aa40300d2a65",
+      "before_sha": "c038cf280789992e1e364f4685bf0e6ebc0be339",
+      "mode": "100644",
+      "bytes": 25232
+    },
+    "scripts/bark_manual_pilot.py": {
+      "sha256": "7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0",
+      "sha": "9d3ce2580646659d3ef064bdd45f96af440cfff4",
+      "before_sha": null,
+      "mode": "100644",
+      "bytes": 15022
+    },
+    "scripts/check_bark_workflow.py": {
+      "sha256": "d2c2b33ed30e108a8e94d8639d2f29811e0540e664deaa97f0e9c0931b999c5b",
+      "sha": "e2d8988eb778db3198025dfe147bceadb7ddbe2a",
+      "before_sha": "6acefb2b223646c89c071cb981e3545ad088ad70",
+      "mode": "100644",
+      "bytes": 12744
+    },
+    "tests/test_bark_control_publish.py": {
+      "sha256": "2693de38ae10248451defee7015b1ff29d37bb1aca335ab12085fd39f3355351",
+      "sha": "6f3460448cb6ff46b0d07a83fd2608ceb2810914",
+      "before_sha": "16346377e54ae52fe2fcdb2bf524d20dad929049",
+      "mode": "100644",
+      "bytes": 33835
+    },
+    "tests/test_bark_environments.py": {
+      "sha256": "5044e5eb71a7d0263751ca05798d83d1675556f35310080ef0d502bdc3c9816d",
+      "sha": "6f47ea52994c57ccd5bcbe46cb8b7b2f5f7dda59",
+      "before_sha": "10dfa387d79dca6083ad03d12bf71b72f8bd5524",
+      "mode": "100644",
+      "bytes": 16643
+    }
+  },
+  "source_entrypoint_history_review": {
+    "verdict": "PASS_FINITE_SOURCE_AND_BINDING_REVIEW_NOT_MASTER_OPERATIONAL_ACCEPTANCE",
+    "scope": "3 accepted worker files plus305 owner-authorized migration construction files; not attributed to worker scope",
+    "risk": "MEDIUM for bounded typed publisher root-document/parent allowlist extension; accepted Task001 remains LOW",
+    "reviewer": "BARK CONTROL native gpt-6.1-sol High in existing restricted pilot profile",
+    "specialist_evidence": {
+      "source": "docs/bark/workflow-v2/evidence/MASTER-PUBLISHER-ENTRYPOINT-EXTENSION-REVIEW-20261101.json",
+      "sha256": "3d671e241fb5fa257f658cad1911850289efb63ac97297b3a536bd583b44d8d7",
+      "reuse_limit": "Prior read-only exact publisher diff review reused as scoped evidence. Current native CONTROL independently read actual diff and tests. No new subagent/chat dispatched; no assertion of a newly appointed specialist or production security verdict."
+    },
+    "entrypoints": {
+      "prefix_bytes_each": 2600,
+      "historical_AGENTS_and_CLAUDE_suffixes": "byte-for-byte approved CB bodies",
+      "linked_rules": "all7 referenced files present/read; target authority, inactive cutover, manual owner dispatch, canonical Issue/reservation, owner decision and least-privilege isolation maintained",
+      "historical_queues": "explicitly historical; no old/task checkout changed"
+    },
+    "historical_integrity_extension": {
+      "original28decision_prefix": "exact canonical hash6bd217a14a2de66152063eb4ba9a5690a2a141038a74e2f6df1c04eb8914829d and comparison to approved tree",
+      "new_decision": "V2-29 exact pinned adoption/source/checklist",
+      "coverage": "557distinct master checkbox IDs,943 retained prior clause identities/text/provenance/stages/legacy statuses,10 separate unverified stage conjunctions,62 hashed evidence catalog entries",
+      "old_checks": "149 exact answers/31packages/6checks and existing credential-pattern scan retained",
+      "negative_controls": "9/9 actual in-memory corruption controls rejected by candidate checker",
+      "qualification": "Coverage/schema/hash checks do not independently certify288 matrix Verified assertions or all557 mandatory behaviors."
+    },
+    "publisher": {
+      "actual_code_sha256": "af878d982ded2c322f7d85fee671eb3bb0342302b0252400dbcb0055f9fc6589",
+      "new_parent_branch": "control/control-authentication-recovery-20261031",
+      "parent_semantics": "Fixed added branch spelling; exact parent SHA remains bound by protected acceptance, checked before effects and reread before branch creation. CB SHA is not hardcoded globally; this candidate is independently pinned tocbcd89ae.",
+      "root_docs": [
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "root_docs_mode": "100644 only; deletion forbidden",
+      "unchanged_controls": "No new repository/.github/arbitrary root/API route/credential/approval/dismissal/merge/release/deploy surface. Existing preimage, accepted bundle/code qualification, identity and one-shot/recovery gates retained.",
+      "execution": "Synthetic fake-client tests only; no App CLI/state/credential/request/acceptance opened."
+    },
+    "manual_guard": "Actual new script read; exact task/base/spec/scope/epoch/revision, finite profile/features/network, source freshness, original completed outcome/full source/index pins, one-shot markers, manual TTY DISPATCH and owned-child uncertainty preservation remain. Imported/tested only against synthetic fixtures; never invoked to launch a worker.",
+    "readiness_and_lifecycle": "All13 worker axes separate configuration/auth/model/context/handoff/recovery/integration/activity/concurrency. All remain inactive/integration_accepted=false. Explicit lifecycle table maintains same task/owner/history, manual dispatch and separate CI/human/merge/postmerge/production gates.",
+    "dated_history_limits": "Older pending/revision2 prose remains in readiness/ledger/matrix alongside explicit accepted current Task001 record. Read current-state/current exact export and accepted8c48review; do not replay original operations or interpret stale prose as new assignment drift.",
+    "source_repair_performed": false
+  },
+  "binding_and_structure": "binding-and-structure-review.json",
+  "shared_current_context": "shared-current-context.json",
+  "actual_tests": {
+    "source_approval_checker": {
+      "exit": 0,
+      "stdout": "logs/workflow-check.stdout",
+      "stderr": "logs/workflow-check.stderr"
+    },
+    "static_integrity": {
+      "exit": 0,
+      "stdout": "logs/static-check.stdout",
+      "stderr": "logs/static-check.stderr"
+    },
+    "python_complete_suite": {
+      "tests": 136,
+      "passed": 136,
+      "failed": 0,
+      "exit": 0,
+      "module_pass_counts": {
+        "test_bark_control_app": 12,
+        "test_bark_control_publish": 33,
+        "test_bark_deepseek_preparation": 1,
+        "test_bark_environments": 15,
+        "test_bark_handoff": 30,
+        "test_bark_review": 13,
+        "test_bark_scorecard": 14,
+        "test_bark_source_history": 4,
+        "test_bark_task_records": 13
+      },
+      "accepted_scorecard_tests_included": 14,
+      "log": "logs/python-complete-suite-fixture-env.stderr"
+    },
+    "scorecard_additional": {
+      "checks": 8,
+      "passed": 8,
+      "ordering_permutations": 1296,
+      "original_F001_revision2_reproduced_corrected_candidate_passes": true,
+      "F002_original_behavior_preserved": true,
+      "adaptation": "tests/independent-adaptation.json",
+      "log": "logs/independent-scorecard-8-checks.stderr"
+    },
+    "checker_negative_controls": {
+      "tests": 9,
+      "passed": 9,
+      "results": "checker-negative-results.json"
+    },
+    "typescript": {
+      "version": "5.9.3",
+      "manifest_verification": "typescript-verification.json",
+      "build_exit": 0,
+      "output": "candidate phase-a/dist",
+      "original_outDir": "public/runtime",
+      "deviation": "--outDir phase-a/dist explicitly keeps generated output within owner supplied boundary; exact default sequence blocked"
+    },
+    "kernel_policy": {
+      "exit": 1,
+      "passed": 0,
+      "failed_test_file_entries": 3,
+      "cause": "Missing generated public/runtime modules; actual substantive kernel/policy assertions not qualified",
+      "log": "logs/kernel-policy-tests-dist-boundary-correct-cwd.stdout"
+    },
+    "history_restore": {
+      "exit": 0,
+      "objects": 94,
+      "refs": 0,
+      "destination": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/source-history.git",
+      "log": "logs/source-history-restore.stdout"
+    },
+    "workspace": {
+      "exit": 1,
+      "tests": 10,
+      "passed": 9,
+      "failed": 1,
+      "failure": "listen EPERM 127.0.0.1",
+      "approved_base_same_failure": true,
+      "log": "logs/workspace-contract-empty-openssl-config.stdout",
+      "scope": "GIT_DIR only Node workspace subprocess; real Git directory read-only, alternate objects only NEW output store; no Python fixture inherited GIT_DIR."
+    }
+  },
+  "every_logged_command": [
+    {
+      "name": "approved-base-commit",
+      "command": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "--git-dir=/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "cat-file",
+        "-p",
+        "cbcd89ae81b7a005be14597c9176480e18cfa838"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:34:36.242463+00:00",
+      "ended_utc": "2026-11-01T20:34:36.259836+00:00",
+      "exit_code": 0,
+      "stdout": "logs/approved-base-commit.stdout",
+      "stderr": "logs/approved-base-commit.stderr",
+      "stdout_sha256": "09720bf3822acab9ad79288cc62f3a242e352df6497a029bf658dbfd7fc3a98e",
+      "stdout_bytes": 1183,
+      "stderr_sha256": "f8d828dfdce0e50559acb1c0b8ed0f70f6531ad238b1857229e4bea24b25b7fe",
+      "stderr_bytes": 280
+    },
+    {
+      "name": "approved-base-loopback-comparison",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-name-pattern=^navigation server exposes only its read-only local projection with no proxy or credentials$",
+        "phase-a/launchpad/overnight/workspace-index/index.test.mjs"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/approved-base",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false",
+        "OPENSSL_CONF": "/dev/null",
+        "GIT_DIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "GIT_WORK_TREE": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/approved-base",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/source-history.git/objects"
+      },
+      "started_utc": "2026-11-01T20:39:30.346460+00:00",
+      "ended_utc": "2026-11-01T20:39:30.735363+00:00",
+      "exit_code": 1,
+      "stdout": "logs/approved-base-loopback-comparison.stdout",
+      "stderr": "logs/approved-base-loopback-comparison.stderr",
+      "stdout_sha256": "188449d7b80a9809f05ab5fcd39f669f85a1dfc510bc368ff40f1894922a98af",
+      "stdout_bytes": 792,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "checker-negative-controls-corrected-harness",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/checker_negative_controls.py"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:37:32.074231+00:00",
+      "ended_utc": "2026-11-01T20:37:32.338494+00:00",
+      "exit_code": 0,
+      "stdout": "logs/checker-negative-controls-corrected-harness.stdout",
+      "stderr": "logs/checker-negative-controls-corrected-harness.stderr",
+      "stdout_sha256": "0e4bcc5af4e9790f5fd0dc7db616d96e992d80ddcf744ec1d027e2d283557d37",
+      "stdout_bytes": 26,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "checker-negative-controls",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/checker_negative_controls.py"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:37:15.806695+00:00",
+      "ended_utc": "2026-11-01T20:37:16.500164+00:00",
+      "exit_code": 1,
+      "stdout": "logs/checker-negative-controls.stdout",
+      "stderr": "logs/checker-negative-controls.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr_sha256": "d41117b85771d3517291b93475095ccc1fc04ef9a0b8ac4be2c7016bf6e85ce2",
+      "stderr_bytes": 866
+    },
+    {
+      "name": "final-source-integrity",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/verify_integrity.py",
+        "after"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:41:32.489645+00:00",
+      "ended_utc": "2026-11-01T20:41:36.394022+00:00",
+      "exit_code": 0,
+      "stdout": "logs/final-source-integrity.stdout",
+      "stderr": "logs/final-source-integrity.stderr",
+      "stdout_sha256": "bb50656ccb4982ece7ca50651a1cc8743b3f2f28d1ab4b022394a6fc87fcc52c",
+      "stdout_bytes": 5144,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "independent-scorecard-8-checks",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tests/independent_checks.py"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:37:00.564542+00:00",
+      "ended_utc": "2026-11-01T20:37:01.035012+00:00",
+      "exit_code": 0,
+      "stdout": "logs/independent-scorecard-8-checks.stdout",
+      "stderr": "logs/independent-scorecard-8-checks.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr_sha256": "db87d4439f39cc5df1007594f9392f3d5f2f1b47d2be51f4291bdc2904a760bd",
+      "stderr_bytes": 1302
+    },
+    {
+      "name": "kernel-policy-tests-dist-boundary-correct-cwd",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "test/kernel.test.mjs",
+        "test/policies.test.mjs",
+        "test/resume.test.mjs"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101/phase-a",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false",
+        "OPENSSL_CONF": "/dev/null"
+      },
+      "started_utc": "2026-11-01T20:39:07.527792+00:00",
+      "ended_utc": "2026-11-01T20:39:07.892863+00:00",
+      "exit_code": 1,
+      "stdout": "logs/kernel-policy-tests-dist-boundary-correct-cwd.stdout",
+      "stderr": "logs/kernel-policy-tests-dist-boundary-correct-cwd.stderr",
+      "stdout_sha256": "11f1ba66857ec8de0da939002458d40944d2c2db6040a405a42ced404f673cb9",
+      "stdout_bytes": 5655,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "kernel-policy-tests-dist-boundary",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "phase-a/test/kernel.test.mjs",
+        "phase-a/test/policies.test.mjs",
+        "phase-a/test/resume.test.mjs"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false",
+        "OPENSSL_CONF": "/dev/null"
+      },
+      "started_utc": "2026-11-01T20:38:36.782862+00:00",
+      "ended_utc": "2026-11-01T20:38:37.082501+00:00",
+      "exit_code": 1,
+      "stdout": "logs/kernel-policy-tests-dist-boundary.stdout",
+      "stderr": "logs/kernel-policy-tests-dist-boundary.stderr",
+      "stdout_sha256": "875178fd97a863f0d3803ff1e7020de5efadb1b339a14363ea3f9ed06c0d69aa",
+      "stdout_bytes": 5146,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "python-complete-suite-fixture-env",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_*.py",
+        "-v"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0"
+      },
+      "started_utc": "2026-11-01T20:35:07.242319+00:00",
+      "ended_utc": "2026-11-01T20:35:35.103655+00:00",
+      "exit_code": 0,
+      "stdout": "logs/python-complete-suite-fixture-env.stdout",
+      "stderr": "logs/python-complete-suite-fixture-env.stderr",
+      "stdout_sha256": "3c0c60b0c92e7a0fa4fa7197c2600e07a1703a86f9415d820aa6351aa3dd64cb",
+      "stdout_bytes": 462,
+      "stderr_sha256": "9ff603a496c8a6f3d7a4a45dd10426d50f81423080ea5249cd5a318e2bad0dc0",
+      "stderr_bytes": 19833
+    },
+    {
+      "name": "python-complete-suite",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_*.py",
+        "-v"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:34:31.070893+00:00",
+      "ended_utc": "2026-11-01T20:34:39.358375+00:00",
+      "exit_code": 1,
+      "stdout": "logs/python-complete-suite.stdout",
+      "stderr": "logs/python-complete-suite.stderr",
+      "stdout_sha256": "3c0c60b0c92e7a0fa4fa7197c2600e07a1703a86f9415d820aa6351aa3dd64cb",
+      "stdout_bytes": 462,
+      "stderr_sha256": "833575d35d5c52a10502a23c954d128621c44ba1bf2198d656f70d357fa15b82",
+      "stderr_bytes": 20467
+    },
+    {
+      "name": "source-history-restore",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "scripts/restore_bark_source_objects.py",
+        "--destination",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/source-history.git"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:34:43.291605+00:00",
+      "ended_utc": "2026-11-01T20:34:43.406224+00:00",
+      "exit_code": 0,
+      "stdout": "logs/source-history-restore.stdout",
+      "stderr": "logs/source-history-restore.stderr",
+      "stdout_sha256": "61e0f634dfd29e783c3282531c88685efe8a854fb90f5b245adf736c876f55f2",
+      "stdout_bytes": 352,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "static-check",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "scripts/check-static.py"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:34:31.035167+00:00",
+      "ended_utc": "2026-11-01T20:34:31.070507+00:00",
+      "exit_code": 0,
+      "stdout": "logs/static-check.stdout",
+      "stderr": "logs/static-check.stderr",
+      "stdout_sha256": "0947d152b33a1bbf4ecffa07666ca5f93baef78ac21656f8121f2fdd8dacfc42",
+      "stdout_bytes": 175,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "typescript-build-authorized-dist",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/test-dependencies/typescript/bin/tsc",
+        "-p",
+        "phase-a/tsconfig.json",
+        "--outDir",
+        "phase-a/dist"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false",
+        "OPENSSL_CONF": "/dev/null"
+      },
+      "started_utc": "2026-11-01T20:38:25.755283+00:00",
+      "ended_utc": "2026-11-01T20:38:26.576669+00:00",
+      "exit_code": 0,
+      "stdout": "logs/typescript-build-authorized-dist.stdout",
+      "stderr": "logs/typescript-build-authorized-dist.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "workflow-check",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "scripts/check_bark_workflow.py"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:34:30.795996+00:00",
+      "ended_utc": "2026-11-01T20:34:31.034582+00:00",
+      "exit_code": 0,
+      "stdout": "logs/workflow-check.stdout",
+      "stderr": "logs/workflow-check.stderr",
+      "stdout_sha256": "d62de9757a6508c911c3c025804de75c8d65fa9de48f5c13edf05f610db15757",
+      "stdout_bytes": 268,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "workspace-contract-empty-openssl-config",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "phase-a/launchpad/overnight/workspace-index/index.test.mjs"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false",
+        "OPENSSL_CONF": "/dev/null",
+        "GIT_DIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "GIT_WORK_TREE": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/source-history.git/objects"
+      },
+      "started_utc": "2026-11-01T20:35:08.495736+00:00",
+      "ended_utc": "2026-11-01T20:39:01.679479+00:00",
+      "exit_code": 1,
+      "stdout": "logs/workspace-contract-empty-openssl-config.stdout",
+      "stderr": "logs/workspace-contract-empty-openssl-config.stderr",
+      "stdout_sha256": "63ea970a24f7495262dd1c6ba6a5b11b9335738c42702ea3d9ab2d43b182d463",
+      "stdout_bytes": 3632504,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "workspace-contract",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "phase-a/launchpad/overnight/workspace-index/index.test.mjs"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false",
+        "GIT_DIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "GIT_WORK_TREE": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/source-history.git/objects"
+      },
+      "started_utc": "2026-11-01T20:34:48.833273+00:00",
+      "ended_utc": "2026-11-01T20:34:49.085243+00:00",
+      "exit_code": 1,
+      "stdout": "logs/workspace-contract.stdout",
+      "stderr": "logs/workspace-contract.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr_sha256": "61cc9a1a3de30e0e4bd77c575ad165e2f1bfe6d9542d49ee4cf40cdb0a3f24d8",
+      "stderr_bytes": 314
+    }
+  ],
+  "failures_and_corrections_preserved": [
+    {
+      "run": "python-complete-suite",
+      "result": "136run/135pass/1fail",
+      "cause": "CONTROL harness overrode all fixture fsmonitor via GIT_CONFIG_COUNT; unsafe positive control could not fire",
+      "correction": "Removed only command-config override for synthetic Python fixture subprocesses. Global/system config remain disabled; candidate handoff code independently disables fsmonitor/hooks. Unchanged entire136suite then passed."
+    },
+    {
+      "run": "workspace-contract",
+      "result": "exit1before tests",
+      "cause": "Node startup denied reading /System/Library/OpenSSL/openssl.cnf",
+      "correction": "OPENSSL_CONF=/dev/null; no permission change. Actual10tests then ran."
+    },
+    {
+      "run": "checker-negative-controls",
+      "result": "Harness assertion failed on original149case because ../path was not normalized; target corruption not injected",
+      "correction": "Preserved initial harness as checker_negative_controls-attempt1.py; normalized only in-memory matching paths. All9negative cases then passed; no candidate edits."
+    },
+    {
+      "run": "kernel-policy-tests-dist-boundary",
+      "result": "exit1/3fail entries",
+      "cause": "Initial invocation used repository cwd; resume fixture tools path also failed. Missing public/runtime remained a separate issue.",
+      "correction": "Reran existing tests from phase-a, matching package script cwd; missing public/runtime still blocks."
+    },
+    {
+      "run": "initial-readonly-Git-probe",
+      "result": "exit128",
+      "cause": "First cat-file probe inherited host global config and encountered denied ~/.gitconfig plus xcrun cache warnings. No credential contents read.",
+      "correction": "Logged clean environment disables global/system config/hooks/fsmonitor, TMPDIR owned. Actual read-only Git commit/tree verification passed."
+    }
+  ],
+  "integrity": {
+    "before": "integrity-before.json",
+    "after": "integrity-after.json",
+    "status": "PASS",
+    "candidate_source_tree_unchanged": true,
+    "complete_source_bytes_and_posix_modes_unchanged": true,
+    "approved_base_membership_every_blob_mode_and_tree_verified": true,
+    "all_changed_preimages_verified": true,
+    "generated_exclusion_only": "phase-a/dist",
+    "generated_artifacts": "generated-artifacts.json",
+    "github_workflows": "inherited exactly",
+    "source_edit_or_repair": false,
+    "old_root_index_and_worktrees": "No write attempted; real Git and worker checkout remain read-only under existing OS profile. Git mutation only synthetic temporary test repos and NEW output-owned94object lookup as explicitly authorized. No operational marker deleted/reset/replayed."
+  },
+  "blockers": [
+    {
+      "id": "INTEGRATION-ENV-01",
+      "classification": "ENVIRONMENTAL_BLOCK_NOT_CONFIRMED_SOURCE_REGRESSION",
+      "check": "workspace navigation HTTP contract",
+      "observed": "9of10workspace tests passed; remaining test failed listen EPERM 127.0.0.1. Identical approved-base test fails same way.",
+      "evidence": [
+        "logs/workspace-contract-empty-openssl-config.stdout",
+        "logs/approved-base-loopback-comparison.stdout"
+      ],
+      "next_gate": "Actual listener test needs a separately authorized suitable execution environment or exact hosted CI after publication; do not broaden this profile/network."
+    },
+    {
+      "id": "INTEGRATION-BUILD-01",
+      "classification": "REQUESTED_OUTPUT_BOUNDARY_CONFLICT",
+      "check": "existing phase-a npm-test sequence",
+      "observed": "Pinned tsconfig outDir is public/runtime; existing test imports and resume-step require public/runtime. Owner permits only dist source exclusion. Compiler passed with --outDir phase-a/dist; existing3test files failed from missing public/runtime modules. Tests/config untouched.",
+      "evidence": [
+        "logs/typescript-build-authorized-dist.command.json",
+        "logs/kernel-policy-tests-dist-boundary-correct-cwd.stdout"
+      ],
+      "pending_owner_clarification": "Allow exact existing build output phase-a/public/runtime as generated artifact and source-membership exclusion, or retain dist-only and leave this check BLOCKED. No answer observed at report creation.",
+      "next_gate": "Only after actual boundary clarification, run unchanged tsc -p tsconfig.json and node --test test/*.test.mjs from candidate phase-a; preserve outputs and recheck source membership with specifically authorized exclusions."
+    }
+  ],
+  "honest_limits": [
+    "No unrestricted host execution, package install/download, network permission expansion, real credential-store access, task-index writes, worker/chat dispatch, GitHub writes, publication, CI run, human review, merge/deploy or activation.",
+    "Existing tests clean their own ephemeral temporary fixtures; all surviving test/build/lookup artifacts, exact stdout/stderr/exits and harness corrections are retained. No cleanup of output artifacts was performed by CONTROL.",
+    "xcrun cache write denials under /var/folders were preserved as actual warnings; they did not prevent9workspace integrity tests from passing.",
+    "Source checker and matrix hash validation do not prove inaccessible history, current remote state, all557master behaviors, effective operational cutover, production/security acceptance or genuinely independent new human approval.",
+    "Historical PR18 CI/human approval belongs only tocbcd89ae and does not approve candidate03fecfb2."
+  ],
+  "next_gates": [
+    "Resolve only the concrete generated-output boundary before full kernel/policy qualification; no source repairs in this session.",
+    "Preserve loopback denial as environmental; exact hosted CI remains mandatory after any separately authorized typed draft publication.",
+    "Separate exact bundle/code qualification through CONTROL reviewed typed procedure, publication authorization, exact-head hosted CI, genuine required human approval, separately authorized merge and post-merge verification remain.",
+    "Task002 and all other tasks remain unadmitted. Operational transfer/cutover/activation and production release remain separate gates."
+  ],
+  "V2_active": false,
+  "publication_authorized_by_report": false,
+  "stop_after_report": true
+}

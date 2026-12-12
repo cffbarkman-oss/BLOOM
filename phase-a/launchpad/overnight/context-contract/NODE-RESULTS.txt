@@ -1,0 +1,23 @@
+✔ authored facts exactly match inspectable JSON and pinned source price/identity observations (28.980626ms)
+✔ exact identity matches with duplicate ticker separate and no network/label fallback (0.985611ms)
+✔ strict selector rejects getters/symbol/hidden/extras/prototype without executing accessors (0.50259ms)
+✔ context is frozen exact V1 and input mismatches/extra fields never become authoritative (15.863355ms)
+✔ golden first two new Orchard bars and Lantern bars obey explicitly authored rebase, not Moss relabeling (12.231073ms)
+✔ complete fixed UTC timeline and untimestamped anchor semantics never imply market freshness/performance (7.125184ms)
+✔ denomination scales and lossless chart display scale remain separate with exact integer projection (13.67311ms)
+✔ missing and unsupported data stay null, not zero, with identity and evidence preserved (9.084876ms)
+✔ strict versioned request carries only selector/dataset/revision and rejects stale or account/price fields (2.802486ms)
+✔ standalone Moss stays explicitly unbound and cannot validate as a selected-project context (0.651479ms)
+✔ advanced-order disposition never equates selected instrument with old book/account/permission or hides recovery (5.939544ms)
+✔ async context validation captures exact selection before digest wait and never reads changed input afterward (1.469174ms)
+✔ catalogue seed is not generated latest close, live quote or order reference (6.476831ms)
+✔ selected project events, supply and real mint identities remain unavailable rather than borrowed from Moss or maximum supply (0.331769ms)
+✔ a changed numeric template fails runtime generation even if its basic OHLC validation still passes (6.619065ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 250.785613

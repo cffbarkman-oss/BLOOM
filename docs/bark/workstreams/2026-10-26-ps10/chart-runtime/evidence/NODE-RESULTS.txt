@@ -1,0 +1,19 @@
+✔ only admitted fixed V1/V2 workspace and A-H pane routes allow same-origin frames; original stays unframeable/read-only (64.746933ms)
+✔ explicit PS10 runtime overlay verifies current sources, all three historical overlays and immutable reuse; changed active bytes fail (214.490542ms)
+✔ device/pane profiles seed detached and roundtrip unchanged existing v4 presentations (4.01606ms)
+✔ strict shape/schema/device/pane controls reject unknown/private metadata atomically (1.331753ms)
+✔ legacy v1/v2/v3 presentations normalize through existing parser without changing old versions (2.212691ms)
+✔ corrupt/oversize data and accessor/symbol shape fail closed (0.855451ms)
+✔ four independently maximal accepted presentation payloads retain original per-layout bound (1195.51794ms)
+✔ V2 save advances verified baseline without writing original V1 or library keys (6.917597ms)
+✔ changed or corrupt stored source rejects before write; no state mutation or repair (2.427959ms)
+✔ quota rejection preserves prior bytes; successful write with unavailable or mismatched confirmation is typed unknown (5.894919ms)
+✔ new save uses maximum verified/current revision and rejects overflow without write (3.930684ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1278.646007

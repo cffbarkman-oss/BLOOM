@@ -1,0 +1,14 @@
+{
+  "candidate": "65837b4146bc4b86f1200533773342be79478497",
+  "previousArtifacts": 16,
+  "initialArchivedArtifacts": 8,
+  "initialReportBytePreserved": true,
+  "currentRuntimeEntries": 12,
+  "supportingFiles": 9,
+  "uniqueChangedPaths": 6,
+  "correctSelectedMetadataAndTranscript": true,
+  "capturesEqualPreviouslyInspectedLibraryImages": 4,
+  "unknownFlagsRejected": 2,
+  "historicalDirectoriesUnmodified": true,
+  "production": false
+}

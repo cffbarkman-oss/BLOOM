@@ -1,0 +1,26 @@
+{
+  "runtimeRoot": "/workspace/BARK-ps10-chart-viewport",
+  "appSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "point": {
+    "x": 159,
+    "y": 437.421875
+  },
+  "before": {
+    "from": 27.915789473684185,
+    "to": 102.92631578947368
+  },
+  "afterDrag": {
+    "from": 20.60708502024289,
+    "to": 95.61761133603238
+  },
+  "beforeWheel": {
+    "from": 31.858663967611314,
+    "to": 84.36603238866395
+  },
+  "afterWheel": {
+    "from": 43.38332793522266,
+    "to": 95.8906963562753
+  },
+  "errors": [],
+  "blocked": []
+}

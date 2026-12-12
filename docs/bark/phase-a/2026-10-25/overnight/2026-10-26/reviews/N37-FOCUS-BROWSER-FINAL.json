@@ -1,0 +1,16 @@
+{
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": [
+    "Locked row selection focuses its enabled named Unlock action; unlocked selection retains editor focus",
+    "Visibility and lock toggles retain valid focus in the affected row after replacement; no BODY focus fallthrough",
+    "Selection invalidates held earlier file import; its completion cannot replace focus or presentation"
+  ],
+  "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": "Unlock drawing edits drawing-1",
+    "disabled": false
+  },
+  "physicalDevices": "NOT_RUN",
+  "modelAndBounds": "unchanged"
+}

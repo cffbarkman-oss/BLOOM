@@ -1,0 +1,90 @@
+{
+  "verdict": "ACCEPT_EXACT_FINITE_PR21_MERGE_AND_DIRECT_MERGED_HEAD_CI",
+  "merge_commit": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "head": "d5f776c7f1b0eb38f5bc463eaac33ad696653c83",
+  "base": "7958678b1bd5905d3903e386f48093f5688a86e6",
+  "tree": "f51e2e6a1c1d797ef31c396280745d98026b538f",
+  "main_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "repository": "cffbarkman-oss/BLOOM",
+  "pr_number": 21,
+  "actor": "bark-control-cffbarkman-oss[bot]",
+  "current_pr_merge_sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "original_complete_optional_projection": "ABSENT_VERIFIED_BY_OTHER_MANDATORY_PROOFS preserved; current independent REST projection now supplies matching SHA",
+  "source_semantics": {
+    "single_put_call_in_merge_once": true,
+    "started_before_put": true,
+    "no_retry": true,
+    "successful_put_sha_mandatory": true,
+    "immutable_commit_tree_and_ordered_parents_mandatory": true,
+    "merged_closed_fixed_app_actor_mandatory": true,
+    "explicit_null_or_conflicting_pr_sha_fails": true,
+    "absent_pr_sha_not_used_as_identity_evidence": true,
+    "target_and_main_readbacks_mandatory": true
+  },
+  "attempt_inventory": [
+    "ADMITTED",
+    "STARTED",
+    "PUT-RESULT",
+    "COMPLETE"
+  ],
+  "attempt_scope": "Exactly one normal recorded operation; source has one PUT and no loop/retry. No universal external network-history claim.",
+  "CI": {
+    "check_ids": [
+      128228094965,
+      128228094477,
+      128228093530,
+      128228064021,
+      128228063823,
+      128228063673
+    ],
+    "all6_actual_merged_head_success": true,
+    "direct_push_runs": [
+      42315832183,
+      42315832224
+    ],
+    "additional_pr_context_runs": [
+      42315841139,
+      42315841392
+    ],
+    "actual_direct_job_logs": [
+      128228063823,
+      128228064021
+    ],
+    "checkout_actual_merge_sha_verified": true,
+    "python_groups": [
+      30,
+      20,
+      13,
+      14,
+      50,
+      1,
+      4,
+      12,
+      69
+    ],
+    "python_total": 213,
+    "kernel_tests": 11,
+    "workspace_tests": 10,
+    "synthetic_pr_not_substituted_for_direct_push": true
+  },
+  "hold": {
+    "operation_complete_does_not_release_hold": true,
+    "current_release_record_written_by_reviewer": false,
+    "release_condition": "Root may release only added PR21 writer window after its own complete direct merged-head CI review, final target/main readback and all verification/preservation writers finished. Retain existing old WORKING/SDK freezes. Any newly identified concurrent write or changed ref requires reconciliation.",
+    "technical_global_writer_fence_proven": false,
+    "base_server_CAS": false
+  },
+  "remaining_global_gates": [
+    "Real DeepSeek credential isolation remains failed/unqualified as previously recorded",
+    "No real DeepSeek model/task admission credited",
+    "New merge helper source still needs versioned source publication and applicable CI before overall operational acceptance",
+    "Individual13worker/parallelcapacity/recovery/cutover/metrics and any other mandatory acceptance conditions retain recorded states",
+    "No CONTROL authority transfer, production release or V2 activation"
+  ],
+  "evidence_file": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr21-postmerge-20261107/review/INDEPENDENT-GITHUB-READBACKS.json",
+  "credentials_or_other_protected_files_read": false,
+  "archived_commands_executed": false,
+  "source_or_state_mutated": false,
+  "all_reviewer_writes_finished_after_this_report": true,
+  "V2_active": false
+}

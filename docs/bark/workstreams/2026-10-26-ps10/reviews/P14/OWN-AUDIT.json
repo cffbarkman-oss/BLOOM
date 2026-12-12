@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "code": "0af42147a155a80e18994e904453fb94c3bd8799",
+  "runtime_pins": 39,
+  "check_pins": 6,
+  "artifact_pins": 16,
+  "originalP13artifacts": 6,
+  "changed_runtime": [
+    "phase-a/launchpad/overnight/chart-study/workspace-v2.js"
+  ],
+  "recomputed_one_pair": {
+    "baseline-31d": {
+      "ordinaryDelayMs": 1.699951171875,
+      "queuedDelayMs": 321.099853515625,
+      "eventTimingProcessingDelayMs": 320.90000000037253,
+      "restoreElapsedMs": 657.900146484375,
+      "probeScheduleMs": 25,
+      "positiveNormalizedTaskIntervals": 9,
+      "naiveDuplicateTaskSumMs": 3040.100830078125,
+      "mergedLongtaskUnionMs": 337.900146484375,
+      "elapsedNotCoveredMs": 320.0
+    },
+    "after-0af": {
+      "ordinaryDelayMs": 1.7001953125,
+      "queuedDelayMs": 8,
+      "eventTimingProcessingDelayMs": 7.900000000372529,
+      "restoreElapsedMs": 1141.2001953125,
+      "probeScheduleMs": 25,
+      "positiveNormalizedTaskIntervals": 0,
+      "naiveDuplicateTaskSumMs": 0,
+      "mergedLongtaskUnionMs": 0,
+      "elapsedNotCoveredMs": 1141.2001953125
+    }
+  },
+  "actual_corruption_controls": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.js",
+      "exit": 1
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/saved-view-responsiveness-check.mjs",
+      "exit": 1
+    }
+  ],
+  "new_browser_measurements": 0,
+  "performance_qualification": false
+}

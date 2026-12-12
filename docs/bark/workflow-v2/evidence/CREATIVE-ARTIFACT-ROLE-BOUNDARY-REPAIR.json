@@ -1,0 +1,14 @@
+{
+  "date": "2026-10-29",
+  "finding_id": "CREATIVE-ARTIFACT-ONLY-SOURCE-BOUNDARY",
+  "frequency": 2,
+  "severity": 8,
+  "frequency_times_severity": 16,
+  "mandatory_invariant": "Creative Architect designs controlled artifacts; it is not a source implementor",
+  "observed_configuration": "Generic dormant Claude template had source write root for the design role; the dedicated completed Figma runner already explicitly denied source writes. No unauthorized source mutation observed.",
+  "repair": "Generic Creative Architect template now permits only dedicated artifacts directory writes and explicitly denies its source worktree through native Edit and OS policy; implementors/CodeArchitect retain existing assigned roots.",
+  "generator_sha256": "01529fcc01a9f8474b0c77493f0730e9ad71b9f6191fb1d049c4331470d5f43a",
+  "independent_review": "history_verification PASS;69tests plus actual native Opus artifact/file/OS proof",
+  "native_evidence": "OPUS-ARTIFACT-PERMISSION-QUALIFICATION.json",
+  "disposition": "Fix accepted and verified for scoped template/native probe; full design approval/integration remains pending"
+}

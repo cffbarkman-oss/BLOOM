@@ -1,0 +1,37 @@
+# BARK — T008 R5A TARGETED SPECIFICATION CORRECTION
+
+I accept both independent OBJECT verdicts and CONTROL's dispositions.
+
+I authorize the narrow r5a amendment of items 1 and 2 only.
+
+## Required corrections
+
+- Distinguish load attestations from explicit exit-attempt records.
+- Record explicit nonzero exit calls and delegate them unchanged.
+- Preserve ordinary runner failures and process.exitCode behavior.
+- Restrict the guard to the intended suite processes.
+- Require exactly one correctly attributed load attestation for every executed suite, including all eight explicitly included engine suites.
+- Preserve legitimate child CLI behavior without child guard records.
+- Demonstrate prevention and independent detection separately, including the caught-error case.
+- Reject pre-seeded marker state, missing attestations and duplicate attestations.
+- Document the incompatibility with --test-force-exit.
+
+## Technical feasibility
+
+Coordinate with CONTROL to demonstrate at least one pristine run on pinned Node v24.18.1 satisfying both complete JUnit suite attribution and per-suite load attestation simultaneously.
+
+Do not assume these requirements are compatible merely because they work independently.
+
+If the existing reporter or isolation approach cannot satisfy both requirements, identify the exact limitation and propose the smallest compatible solution under the existing fallback approval procedure.
+
+## Preserve accepted requirements
+
+Items 3–5 remain unchanged.
+
+Preserve all earlier approved specification layers, hosted-publication restrictions, independent archive verification and local-only evidence classifications.
+
+Seal the exact corrected r5a amendment and prepare focused concurrence.
+
+Task 004 revision 4 proceeds independently.
+
+Do not reopen the complete specification, repeat worker qualifications or introduce unrelated requirements.

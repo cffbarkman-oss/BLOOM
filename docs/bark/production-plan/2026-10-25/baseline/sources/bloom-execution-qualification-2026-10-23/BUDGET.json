@@ -1,0 +1,99 @@
+{
+  "status": "proposed_not_authorized",
+  "currency": "USD",
+  "spent_this_task": 0,
+  "prior_ai_experiment_budget": "separate; not consumed or reused",
+  "items": [
+    {
+      "stage": "B/C",
+      "category": "quotes RPC simulation access",
+      "cap": 100
+    },
+    {
+      "stage": "D",
+      "category": "provider RPC usage",
+      "cap": 80
+    },
+    {
+      "stage": "D",
+      "category": "signatures",
+      "cap": 50
+    },
+    {
+      "stage": "D",
+      "category": "gas tips creation recovery fees",
+      "cap": 120
+    },
+    {
+      "stage": "D",
+      "category": "swap bridge charges spreads trading losses",
+      "cap": 100
+    },
+    {
+      "stage": "D",
+      "category": "reserved contingency",
+      "cap": 100
+    }
+  ],
+  "expense_and_realized_loss_allowance": 550,
+  "pilot_expense_subset": 450,
+  "test_principal_cap": 500,
+  "combined_cash_allocation": 1050,
+  "principal_guaranteed_recoverable": false,
+  "possible_total_loss": 1050,
+  "limits": {
+    "per_action_principal": 25,
+    "per_underlying_dependency_outstanding": 100,
+    "aggregate_inflight": 150,
+    "all_test_capital": 500
+  },
+  "live_pilot_max_actions": 240,
+  "canary_actions": 24,
+  "signature_cost_illustration": {
+    "count": 500,
+    "per_signature": 0.1,
+    "total": 50,
+    "is_supplier_quote": false
+  },
+  "budget_excludes_execution_of": [
+    "leverage",
+    "liquidity positions",
+    "sponsored advances",
+    "reliability campaign stage E",
+    "independent production security audit"
+  ],
+  "unresolved_costs": [
+    "actual provider access and billing cadence",
+    "taxes currency conversion and regional billing",
+    "billable signatures per complete action",
+    "mainnet gas and approval requirements",
+    "per-route minimum sizes",
+    "test tooling and production security review effort"
+  ],
+  "stop_rules": [
+    "Reserve maximum allowed action costs and recovery headroom before execution",
+    "No automatic top-up or subscription upgrade",
+    "Count refunds and returned funds through reconciliation, not as proof of successful trade",
+    "Block new exposure on budget exhaustion; preserve authorized recovery within reserved limits",
+    "Higher loss or cap request requires a fresh concrete authorization"
+  ],
+  "illustrative_reliability_campaign": {
+    "additional_not_in_550": true,
+    "n": 2995,
+    "variable_per_action_sensitivities": [
+      {
+        "unit_cost": 0.1,
+        "variable_total": 299.5
+      },
+      {
+        "unit_cost": 0.5,
+        "variable_total": 1497.5
+      },
+      {
+        "unit_cost": 2,
+        "variable_total": 5990
+      }
+    ],
+    "excludes": "principal, fixed plans, development, audits, incidental approvals/recovery and extra strata"
+  }
+}

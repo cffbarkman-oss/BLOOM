@@ -1,0 +1,107 @@
+{
+  "candidate": "55a1eaad105c8efaced669cc5f5f87256843d7e5",
+  "current_runtime": 5,
+  "readonly_base_sources": 10,
+  "test_sources": 3,
+  "actual_corruptions": [
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "exit": 1
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/support-ui.js",
+      "exit": 1
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+      "exit": 1
+    }
+  ],
+  "restored": true,
+  "historical_and_final_artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-01/BROWSER-RESULTS.json",
+      "sha256": "7d7aa6f53de0c8b9c6f09838f770036d1012151e9fc7e826540f361ad2e32e12"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-01/desktop-partial-preview.png",
+      "sha256": "b465ed485619779032ac28bc8fcca0c87111f6b4abc086dc1986f77881b36bca"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-01/failure.png",
+      "sha256": "b465ed485619779032ac28bc8fcca0c87111f6b4abc086dc1986f77881b36bca"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-02/BROWSER-RESULTS.json",
+      "sha256": "32237ee8d96c0a2ff23ba95b8f61fe46e72727822a8d29d2611c431fa5620ea4"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-02/desktop-partial-preview.png",
+      "sha256": "b465ed485619779032ac28bc8fcca0c87111f6b4abc086dc1986f77881b36bca"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-02/failure.png",
+      "sha256": "a4694cfde1eecfa6e647e2dfd68946769d2a5345390a21c938d15dc71a424a4f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-02/mobile-320-unknown-preview.png",
+      "sha256": "074595ddbd9606b929b7dae490fe007876796654fcbc6cc12bd1937f83f8e8c0"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-02/mobile-390-unknown-preview.png",
+      "sha256": "7ba78141fdad52ca6ad94484364e376d6f243374b1bb026c63ada17ecd2d851a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-03/BROWSER-RESULTS.json",
+      "sha256": "a3c57ddacd725bea8df0a045804df5158889fc8b61149c283edc7e1daa4f2e14"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-03/desktop-partial-preview.png",
+      "sha256": "5e08606cad65675cc4ada1cb386fbfc3c29a00e348bbe0b535e72f634314e28f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-03/failure.png",
+      "sha256": "a4694cfde1eecfa6e647e2dfd68946769d2a5345390a21c938d15dc71a424a4f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-03/mobile-320-unknown-preview.png",
+      "sha256": "eba66c8c68cc03b029c88f49f745758ac5d6cca70e0fd2cd184fec4b7d33ba64"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/driver-failure-03/mobile-390-unknown-preview.png",
+      "sha256": "b2cdb6e91492780e40a3f9d3b09118f9ea05b9cf4e877148467a174493d79d9b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/browser/BROWSER-RESULTS.json",
+      "sha256": "5c55e2110fe1208af349abf1e99c58e22318a3f146ee35303eb61394b4a6947f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/browser/desktop-partial-preview.png",
+      "sha256": "5e08606cad65675cc4ada1cb386fbfc3c29a00e348bbe0b535e72f634314e28f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/browser/mobile-320-unknown-preview.png",
+      "sha256": "eba66c8c68cc03b029c88f49f745758ac5d6cca70e0fd2cd184fec4b7d33ba64"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/browser/mobile-390-unknown-preview.png",
+      "sha256": "b2cdb6e91492780e40a3f9d3b09118f9ea05b9cf4e877148467a174493d79d9b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/browser-final/BROWSER-RESULTS.json",
+      "sha256": "2772c810ade6ac2dc4800ab1aa23296f11273788d8f3cf5bad7bcb54310b6eed"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/browser-final/desktop-partial-preview.png",
+      "sha256": "5e08606cad65675cc4ada1cb386fbfc3c29a00e348bbe0b535e72f634314e28f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/browser-final/mobile-320-unknown-preview.png",
+      "sha256": "eba66c8c68cc03b029c88f49f745758ac5d6cca70e0fd2cd184fec4b7d33ba64"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/implementation-01/browser-final/mobile-390-unknown-preview.png",
+      "sha256": "b2cdb6e91492780e40a3f9d3b09118f9ea05b9cf4e877148467a174493d79d9b"
+    }
+  ]
+}

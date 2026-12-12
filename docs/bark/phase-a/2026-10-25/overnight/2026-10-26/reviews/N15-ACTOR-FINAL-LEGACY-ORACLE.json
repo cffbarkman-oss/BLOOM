@@ -1,0 +1,15 @@
+{
+  "candidate": "83e8743d08a8311fbe3714677fe89096279da1a5",
+  "case": "failed actor read after source private recovery is loaded",
+  "result": {
+    "selected": "mock-source",
+    "hash": "#actor=mock-source",
+    "projectedActor": "mock-source",
+    "privateRecoveryVisible": true,
+    "sourceControlsVisible": true,
+    "status": "Local request rejected; no automatic replacement or retry. INDEPENDENT_READ_UNAVAILABLE"
+  },
+  "actualVisitorRecords": 0,
+  "passed": false,
+  "productionAuthentication": false
+}

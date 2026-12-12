@@ -1,0 +1,189 @@
+{
+  "rows": [
+    {
+      "variant": "withoutText",
+      "observed": {
+        "activeLane": "studio",
+        "projectButtons": [],
+        "events": [
+          {
+            "type": "keydown",
+            "trusted": true,
+            "key": "Enter",
+            "target": "explore"
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "key": "Enter",
+            "target": "explore"
+          }
+        ]
+      }
+    },
+    {
+      "variant": "withText",
+      "observed": {
+        "activeLane": "explore",
+        "projectButtons": [
+          "mock-orchard",
+          "mock-lantern",
+          "mock-orchard-echo",
+          "mock-orchard",
+          "mock-orchard-echo"
+        ],
+        "events": [
+          {
+            "type": "keydown",
+            "trusted": true,
+            "key": "Enter",
+            "target": "explore"
+          },
+          {
+            "type": "keypress",
+            "trusted": true,
+            "key": "Enter",
+            "target": "explore"
+          },
+          {
+            "type": "click",
+            "trusted": true,
+            "key": null,
+            "target": "explore"
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "key": "Enter",
+            "target": "H2"
+          }
+        ]
+      }
+    }
+  ],
+  "creatorAudit": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/style.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/context-links.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/watchlist-ui.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/appearance-handoff-ui.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/positions-ui.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/activity-ui.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/presets-ui.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/support-ui.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/discovery-ui.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/context-contract/index.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/study-navigation.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/watchlist.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/appearance.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/import-contract.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/action-response.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/chart-study/data.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/interface/action-response.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/context-contract/facts.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/context-style.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.ico",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/orchard.svg",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "blocked": []
+}

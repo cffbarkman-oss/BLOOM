@@ -1,0 +1,112 @@
+[
+  {
+    "package": "@openai/codex-sdk",
+    "version": "0.164.0",
+    "engines": {
+      "node": ">=18"
+    },
+    "license": "Apache-2.0",
+    "source": "https://registry.npmjs.org/@openai%2fcodex-sdk/latest",
+    "integrity": "sha512-FyhTWM4Xa8hXpWhkr9MOvROVhBqTeD+s/XCzVLzqSQXTSnGSNkdBWjv0IzZdOO29BX4LwtMjul6ogB8tOME5og=="
+  },
+  {
+    "package": "@openai/codex",
+    "version": "0.164.0",
+    "engines": {
+      "node": ">=16"
+    },
+    "license": "Apache-2.0",
+    "source": "https://registry.npmjs.org/@openai%2fcodex/latest",
+    "integrity": "sha512-TWj7UGyPRe3Pj/A3ddNAxs1te3a/W/xAd+J0LHrrFTmsSfahGMOLF/vn88D3QCIgAT3B1rm1y/Z3NYE0rx6cZQ=="
+  },
+  {
+    "package": "@upstash/context7-mcp",
+    "version": "4.4.4",
+    "engines": {
+      "node": ">=20.18.1"
+    },
+    "license": "MIT",
+    "source": "https://registry.npmjs.org/@upstash%2fcontext7-mcp/latest",
+    "integrity": "sha512-T2DkjhweDnC2mRAclDiTrPG3KI1zYKhhjgY2SMKD9PVrbEaGD8x35VsIOqpwwDc2qiKBvfYCF/jqr+jQMu5PUA=="
+  },
+  {
+    "package": "@trigger.dev/sdk",
+    "version": "4.8.1",
+    "engines": {
+      "node": ">=18.20.0"
+    },
+    "license": "MIT",
+    "source": "https://registry.npmjs.org/@trigger.dev%2fsdk/latest",
+    "integrity": "sha512-PD4+pXCWZRQFNaftP0GAOX+MnnljDJrRhs5c8JlTjcFaiVXnb4sWeEy0N5VbDUsQglZJLJI7Y1UVc0Vqpz3l9A=="
+  },
+  {
+    "package": "@playwright/test",
+    "version": "1.64.1",
+    "engines": {
+      "node": ">=20"
+    },
+    "license": "Apache-2.0",
+    "source": "https://registry.npmjs.org/@playwright%2ftest/latest",
+    "integrity": "sha512-IaYGml/nSOiZWROfPtuIL7neuu9qDOZ3TNvNljUIrhDMxiGTgPjzj/g9p9RxpS2tSepPDRY+UwAaEeiKtUvIAg=="
+  },
+  {
+    "package": "@playwright/cli",
+    "version": "0.1.22",
+    "engines": {
+      "node": ">=18"
+    },
+    "license": "Apache-2.0",
+    "source": "https://registry.npmjs.org/@playwright%2fcli/latest",
+    "integrity": "sha512-6WMkQNM4VEzqMkdr/l60X9Cr7i+tI/arK87IWz2K7pB6j8I2ZJ8KN+1JfhJDLnK+SXnab6Op8xGt4adcGLsyfA=="
+  },
+  {
+    "package": "@composio/core",
+    "version": "0.27.0",
+    "engines": {
+      "node": ">=22.22.3"
+    },
+    "license": "ISC",
+    "source": "https://registry.npmjs.org/@composio%2fcore/latest",
+    "integrity": "sha512-tkWThMKQ3NzCoIXpMioMSwVB1Lxd7Gk1h2Z+cIdw1P0d6ARYPcmwKkscJHSVknHy4qxJkBtc3Q3dFtinIoZSaA=="
+  },
+  {
+    "package": "@sentry/mcp-server",
+    "version": "0.42.0",
+    "engines": {
+      "node": ">=22.13"
+    },
+    "license": "FSL-1.1-ALv2",
+    "source": "https://registry.npmjs.org/@sentry%2fmcp-server/latest",
+    "integrity": "sha512-KmwfBOUMzJdcxeM9Iv6EN4XEjXbGyopTeKizgQr46pW35NTFTRBddVepZytVITS4pnx5pXj6bRHadSowaaRHQQ=="
+  },
+  {
+    "package": "@opentelemetry/api",
+    "version": "1.10.0",
+    "engines": {
+      "node": ">=8.0.0"
+    },
+    "license": "Apache-2.0",
+    "source": "https://registry.npmjs.org/@opentelemetry%2fapi/latest",
+    "integrity": "sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ=="
+  },
+  {
+    "package": "@opentelemetry/sdk-node",
+    "version": "0.300.0",
+    "engines": {
+      "node": ">=22.15.0"
+    },
+    "license": "Apache-2.0",
+    "source": "https://registry.npmjs.org/@opentelemetry%2fsdk-node/latest",
+    "integrity": "sha512-yRaNP91ilq0m5fBCXSo7ZTR1NDd/GPu02uq0Rur2kMw7VheHwkV8i68oYt4/vM+eofRFKYCGS5B2QrgcZS/rmw=="
+  },
+  {
+    "package": "vitest",
+    "version": "5.0.5",
+    "engines": {
+      "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+    },
+    "license": "MIT",
+    "source": "https://registry.npmjs.org/vitest/latest",
+    "integrity": "sha512-cPODOMF8YnkiiYtDdHo6n4wWmBrOBBbOIYH2d33M4l3CdNn72h+qMmO6uXffUN6A5AZFXNND/d+krS9mgkXRfg=="
+  }
+]

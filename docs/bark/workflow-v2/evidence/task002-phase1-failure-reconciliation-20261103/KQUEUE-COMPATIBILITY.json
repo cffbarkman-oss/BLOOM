@@ -1,0 +1,16 @@
+{
+  "purpose": "Known temporary non-AI orphan only; no model/Task002 process signalled",
+  "pid": 38095,
+  "ps": "38095     1 38095",
+  "registered_fflags": 2214592512,
+  "events": [
+    {
+      "ident": 38095,
+      "filter": -5,
+      "flags": 32821,
+      "fflags": 2214592512,
+      "data": 1792,
+      "decoded_exit": 7
+    }
+  ]
+}

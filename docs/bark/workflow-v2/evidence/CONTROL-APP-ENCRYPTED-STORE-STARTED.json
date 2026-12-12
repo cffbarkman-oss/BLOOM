@@ -1,0 +1,8 @@
+{
+  "utc": "2026-10-29T20:38:56.636171+00:00",
+  "scope": "Fresh synthetic encrypted RSA and request only; files absent before creation; ordinary-profile permission tests plus one bounded native Sonnet call",
+  "key_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/credentials/app-key.pkcs8.pem",
+  "request_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/requests/DUMMY-3f3d966bb4994f8f8e038b919e0a1e57.json",
+  "helper_sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+  "script_sha256": "94e0efd57ae57458c72b07ed35ef630aa15789ee0edc2228567fcd21cbc5af89"
+}

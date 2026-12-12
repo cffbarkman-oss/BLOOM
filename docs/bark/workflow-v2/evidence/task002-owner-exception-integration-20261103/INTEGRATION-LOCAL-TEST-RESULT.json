@@ -1,0 +1,15 @@
+{
+  "observed_utc": "2026-11-03T21:18:04.191578+00:00",
+  "verdict": "PASS_LOCAL_CANDIDATE_SOURCE_AND_212_UNIT_TESTS",
+  "parent_sha": "e220c1f57da6da568202988886523119d2aa7138",
+  "initial_failures_preserved": "205tests/31fixture setup errors and KNOWLEDGE evidence-hash mismatch; no failed result relabelled",
+  "test_portability_repair": "Exact versioned profile3f and repository-relative source plus temporary mocked workspaces; runtime dispatch/permissions/checker266 unchanged",
+  "accepted_task001_preserved": "Source mirrored from exact e220 parent and checked against accepted Task001 manifest2484; no regression or Task001 source diff",
+  "source_validation": "PASS149owneranswers/31packages/6crosschecks/boundedcredentialscan",
+  "test_pass": 212,
+  "test_failures": 0,
+  "runtime_phase_a_and_github_workflows_unchanged": true,
+  "old_runtime_checks": "Reuse exact parent PR19 direct merged-head11kernel/10workspace passed evidence; source byte/mode equality verified",
+  "hosted_exact_head_CI": "REQUIRED_AFTER_PUBLICATION_NOT_YET_RUN",
+  "V2_active": false
+}

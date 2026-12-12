@@ -1,0 +1,120 @@
+{
+  "files": [
+    {
+      "path": "CONTROL-CAPTURE-RECONSTRUCTION.json",
+      "bytes": 2557,
+      "sha256": "7bd4b0b70b5f2590953ea666695cfcbb2aedb85ea5de391f1bccab45497aa101"
+    },
+    {
+      "path": "EXECUTED-RECOVERY-ASSIGNMENT.txt",
+      "bytes": 6486,
+      "sha256": "6d463e1a2583fd834fc2f4be429bca963099106746fdaa2c57358ac83bf2ed3d"
+    },
+    {
+      "path": "EXECUTION-CONTRACT-PIN.json",
+      "bytes": 254,
+      "sha256": "1a0ad657c76257bba92d9dc5e7faacc36d78e55ebdfece092d9c44f3288598a5"
+    },
+    {
+      "path": "EXIT.json",
+      "bytes": 187,
+      "sha256": "3362c61b87fca28e64a3e6b96c07d12815710c0a93fb661c1f7a1c0c2a437a98"
+    },
+    {
+      "path": "INDEPENDENT-SEQUENCE-AUDIT.txt",
+      "bytes": 12419,
+      "sha256": "3fca389db5ec4865f59a4e7e0a368291fc953af45ae8c86b1b443f45f58034fb"
+    },
+    {
+      "path": "INITIAL-DIAGNOSIS.json",
+      "bytes": 739,
+      "sha256": "35e5ca7f6bed52cee48ca991723403cfcf3251551cc2e910b67a5c6bad8a8a67"
+    },
+    {
+      "path": "ORIGINAL-WORKER-EVIDENCE.json",
+      "bytes": 2383,
+      "sha256": "b4731467adb95bbae718bc99ce910c760e71b4e850fcea6bcf02343861de8108"
+    },
+    {
+      "path": "ORIGINAL-WORKER-MANIFEST.json",
+      "bytes": 1406972,
+      "sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018"
+    },
+    {
+      "path": "PROCESS.json",
+      "bytes": 172,
+      "sha256": "9e0a34e2240a940eff0a95da89e76016018a3d290db5eae8ae4ca5895d724bfe"
+    },
+    {
+      "path": "PROJECTION-SCOPE.json",
+      "bytes": 430,
+      "sha256": "392b2375fe775b485447d70a3c5bbc0191bb18455670ce9a764f3bc026f7a2cb"
+    },
+    {
+      "path": "PUBLIC-EVENT-PROJECTION.jsonl",
+      "bytes": 35672,
+      "sha256": "687d618fb6394ad81606a860babc8d987720808d78c157bcd6e163fa51ec060d"
+    },
+    {
+      "path": "RECONCILIATION-REQUIRED.json",
+      "bytes": 290,
+      "sha256": "2decbd5cb1fe0206fe6847b1bedcb181fe6f18b9dfff7f8e10ff23f6ab02c228"
+    },
+    {
+      "path": "SOURCE-BEFORE.json",
+      "bytes": 620,
+      "sha256": "16204855fce8ec3f575e4c51b0aafaaa25c3da5ff7d3acd2a03c1087ab92976e"
+    },
+    {
+      "path": "STARTED.json",
+      "bytes": 257,
+      "sha256": "a0c59620fc2dae479490f244264eeea789c2cdd312e866bb8d7cb0d56f0939fa"
+    },
+    {
+      "path": "bark_handoff.py",
+      "bytes": 19873,
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+    },
+    {
+      "path": "bark_native_recovery.py",
+      "bytes": 37064,
+      "sha256": "2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084"
+    },
+    {
+      "path": "bark_native_recovery_gate.py",
+      "bytes": 9703,
+      "sha256": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac"
+    },
+    {
+      "path": "bark_recovery_fixture.py",
+      "bytes": 5504,
+      "sha256": "73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734"
+    },
+    {
+      "path": "fixture-final/CHECKPOINT.json",
+      "bytes": 890,
+      "sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633"
+    },
+    {
+      "path": "fixture-final/COMPLETION.md",
+      "bytes": 3231,
+      "sha256": "3de5573753ee6b84147ea9cb861dba0465bd12442c7507376e25510e0ddf158c"
+    },
+    {
+      "path": "fixture-final/INPUT.txt",
+      "bytes": 74,
+      "sha256": "9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193"
+    },
+    {
+      "path": "fixture-final/RESULT.txt",
+      "bytes": 50,
+      "sha256": "c4e072da2d7de5e125932f0b687f1039621c96f64d2403eccbdfc0b7add4973f"
+    },
+    {
+      "path": "fixture-final/payload.bin",
+      "bytes": 256,
+      "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880"
+    }
+  ],
+  "scope": "Preserved actual fresh recovery protocol failure and independently reconstructed artifact facts; native CONTROL/security adjudication. No source changes, replay or waiver."
+}

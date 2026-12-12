@@ -1,0 +1,25 @@
+test_acceptance_criteria_are_not_optional (test_bark_task_records.CurrentContractTests.test_acceptance_criteria_are_not_optional) ... ok
+test_current_scope_overlap_rejected (test_bark_task_records.CurrentContractTests.test_current_scope_overlap_rejected) ... ok
+test_current_status_and_id (test_bark_task_records.CurrentContractTests.test_current_status_and_id) ... ok
+test_current_unmet_dependency_rejected (test_bark_task_records.CurrentContractTests.test_current_unmet_dependency_rejected) ... ok
+test_duplicate_canonical_issue_rejected (test_bark_task_records.CurrentContractTests.test_duplicate_canonical_issue_rejected) ... ok
+test_legacy_id_rejected_only_in_new_contract (test_bark_task_records.CurrentContractTests.test_legacy_id_rejected_only_in_new_contract) ... ok
+test_preserved_legacy_queue_cannot_enter_control_inbox (test_bark_task_records.CurrentContractTests.test_preserved_legacy_queue_cannot_enter_control_inbox) ... ok
+test_ready_for_control_requires_durable_pin (test_bark_task_records.CurrentContractTests.test_ready_for_control_requires_durable_pin) ... ok
+test_complete_source_bound_matrix_preserves_stage_gate (test_bark_task_records.MasterAcceptanceMatrixTests.test_complete_source_bound_matrix_preserves_stage_gate) ... ok
+test_duplicate_checkbox_or_legacy_identity_cannot_hide_a_contradiction (test_bark_task_records.MasterAcceptanceMatrixTests.test_duplicate_checkbox_or_legacy_identity_cannot_hide_a_contradiction) ... ok
+test_full_readiness_requires_actual_activation (test_bark_task_records.MasterAcceptanceMatrixTests.test_full_readiness_requires_actual_activation) ... ok
+test_missing_or_substituted_stage_acceptance_rejected (test_bark_task_records.MasterAcceptanceMatrixTests.test_missing_or_substituted_stage_acceptance_rejected) ... ok
+test_stage_status_and_proof_are_not_exempt (test_bark_task_records.MasterAcceptanceMatrixTests.test_stage_status_and_proof_are_not_exempt) ... ok
+test_verified_checkboxes_cannot_override_blocked_stage (test_bark_task_records.MasterAcceptanceMatrixTests.test_verified_checkboxes_cannot_override_blocked_stage) ... ok
+test_verified_master_cannot_discard_incomplete_prior_mandate (test_bark_task_records.MasterAcceptanceMatrixTests.test_verified_master_cannot_discard_incomplete_prior_mandate) ... ok
+test_concurrent_allocator_unique_and_durable (test_bark_task_records.TaskNumberTests.test_concurrent_allocator_unique_and_durable) ... ok
+test_issue_has_only_one_number (test_bark_task_records.TaskNumberTests.test_issue_has_only_one_number) ... ok
+test_number_does_not_wrap_at_999 (test_bark_task_records.TaskNumberTests.test_number_does_not_wrap_at_999) ... ok
+test_operation_replay_cannot_rebind_issue (test_bark_task_records.TaskNumberTests.test_operation_replay_cannot_rebind_issue) ... ok
+test_other_repository_rejected (test_bark_task_records.TaskNumberTests.test_other_repository_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.094s
+
+OK

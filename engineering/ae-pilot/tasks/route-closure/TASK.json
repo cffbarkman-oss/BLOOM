@@ -1,0 +1,13 @@
+{
+  "id": "AE-T01",
+  "canonical_admission": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+  "authority": "AE-PILOT-01 activation; root AE-T01 admission in existing WORKING queue",
+  "requirement": "PS12 exact integration evidence; prevent omitted transitive browser module routes beyond selected source inventories",
+  "base": "99c37f9537dd8bbb7b10b43beb3104d9cb643f44",
+  "source_entries": ["phase-a/launchpad/overnight/interface/app.js", "phase-a/launchpad/overnight/order-study/app.js"],
+  "out_boundary": ["engineering/ae-pilot/tasks/route-closure/**"],
+  "read_only": ["Existing fixed loopback static harness routes", "Existing product source identity"],
+  "exclusions": ["No model dispatch before auth/isolation proof", "No browser interaction campaign", "No API actions", "No product/server/model/journal edits", "No dynamic import or unsupported syntax silently accepted"],
+  "acceptance": ["Parse static imports without evaluating source", "Recursively resolve exact same-origin fixed module paths", "Fail on missing transitive route", "Fail on external/query/dynamic/unsupported route", "Record actual exact source and graph digests", "Independent candidate and integrated review remain required"],
+  "execution": "Manual existing-author implementation and local validation; not an SDK model outcome"
+}

@@ -1,0 +1,8 @@
+{
+  "checked_utc": "2026-10-27T16:21:02.618400+00:00",
+  "accepted_code": "8d458034de394e73b621808bea2dcc31a3b00c5f",
+  "independent_review": "3df9d03bed2c8d7c950790f5e5dd0c7bf706d00e",
+  "verified_source_files": 104,
+  "result": "All exact wrapper-pinned code bytes still equal accepted candidate after importing documentation-only review; no source change or repeated product campaign",
+  "code_changed": false
+}

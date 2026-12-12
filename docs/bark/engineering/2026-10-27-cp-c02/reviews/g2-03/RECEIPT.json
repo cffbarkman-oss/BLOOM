@@ -1,0 +1,202 @@
+{
+  "task": "CP-C02-CANDIDATE03",
+  "candidate": "f005eb86a8c79cb21ae935d8f4f785b61cd4dce1",
+  "testedMechanicalCode": "058284296150ceb880289edc94f99a3ca44219b7",
+  "testedEvidenceTree": "a97e183404c3447c58ed1bbf79a1d1adb8e1cc59",
+  "verdict": "ACCEPTED_FINITE_BEHAVIOR_ONLY_HISTORY_AND_INTEGRATION_GATES_REMAIN",
+  "findings": {
+    "G2-F01": "CLOSED_BOTH_PATHS",
+    "G2-F02": "CLOSED_BOTH_PATHS",
+    "remainingMaterialBehaviorFindings": []
+  },
+  "firstToolUtc": "2026-10-27T16:41:01.348975021Z",
+  "acceptanceStopUtc": "2026-10-27T16:45:23.211693+00:00",
+  "independentBrowserCommands": [
+    {
+      "script": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-F01/c02-pending-repro.mjs",
+      "sha256": "050b46254b8b76d4726c751f02fb32490fb37cb68eef45d5d3d63c6d08d65bf6",
+      "exitCode": 0,
+      "target": "/workspace/BARK-review-c02-03"
+    },
+    {
+      "script": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-02/c02-direct-pending.mjs",
+      "sha256": "338804f6c562f7fa427c2b6dbc3917441d1089bd1bf274e650bd30b0b1fdb841",
+      "exitCode": 0,
+      "target": "/workspace/BARK-review-c02-03"
+    },
+    {
+      "script": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-02/c02-reset-pending.mjs",
+      "sha256": "48cdd1d218c864205ff9bf494fc45e91023ef48f4825031fd37b0ed7979c74c9",
+      "exitCode": 0,
+      "target": "/workspace/BARK-review-c02-03"
+    },
+    {
+      "script": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-02/c02-direct-reset-pending.mjs",
+      "sha256": "0b9207be03f647ef57898bcf30a83d252385406ba96819b96e18bb037a4706d7",
+      "exitCode": 0,
+      "target": "/workspace/BARK-review-c02-03"
+    },
+    {
+      "script": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-undo-pending.mjs",
+      "sha256": "3d35ec9515c0f61c9d54a36aa663e5d6347b16e488f562f0929adb18f936e57e",
+      "exitCode": 0,
+      "target": "/workspace/BARK-review-c02-03"
+    }
+  ],
+  "browser": {
+    "command": "TMPDIR=/workspace/BARK-review-i07-temp node phase-a/launchpad/overnight/creator-studio/roadmap-feedback-check.mjs --output /workspace/BARK-review-c02-03-results/browser --runtime-commit 058284296150ceb880289edc94f99a3ca44219b7",
+    "groupsPass": 13,
+    "sourcePins": 16,
+    "pngs": 6,
+    "allSavedPngsByteIdentical": true,
+    "directVisualInspection": 6
+  },
+  "unit": {
+    "exactSourceExtractionFakeDOM": 7,
+    "notBrowserQualification": true
+  },
+  "negative": {
+    "wrongCandidate02RuntimePin": "REJECTED_BEFORE_BROWSER_GROUPS",
+    "originalCandidate01And02Failures": "PRESERVED_EARLIER_REVIEW_COMMITS_NOT_RELABELED"
+  },
+  "cleanTestedWorktree": true,
+  "limits": [
+    "History/source-compatibility H01 not yet accepted; no 53/53 claim.",
+    "Combined integration not accepted by this receipt.",
+    "No new performance measurement or p95/zero-cost claim.",
+    "No full-WCAG/native-device/security-specialist/financial acceptance.",
+    "No implementation edit, provider call, merge, new agent or setting change. Effective settings unobservable."
+  ],
+  "artifacts": [
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/AUTHOR-ARTIFACTS.json",
+      "sha256": "e2aba126f7416ddb8f52e77c14c2b5394aab87d01c61c4454828f4711b27bef3",
+      "bytes": 627
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/AUTHOR-TESTS.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/AUTHOR-TESTS.stdout.txt",
+      "sha256": "f6f61e14f01854cc272bd027a6fe327c6c387d48b0d009ab7f2e348b48aa450e",
+      "bytes": 931
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/REVIEW.md",
+      "sha256": "c49c79eb7f631193c44b64c828aa842be5fb068a6d83075d0a81abccf1fc665b",
+      "bytes": 5031
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/SOURCE-EQUALITY.json",
+      "sha256": "ab0ad2d3e50eeda4e9991acd8029dbe1326a776e0edb8332bc8d2b76f4ac00cd",
+      "bytes": 1075
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/browser/BROWSER-RESULTS.json",
+      "sha256": "bec73b4a8929c78d2e0acc340036119a2e1d079e2b33690fb28e60f52ecc55f8",
+      "bytes": 44780
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/browser/curve-1440-current-count-error.png",
+      "sha256": "c4956ca0e0f65de4f8550d7093a91a59caca1448b439811b8b14ba080ea1e42d",
+      "bytes": 261234
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/browser/curve-320-current-count-error.png",
+      "sha256": "7d47787e99917b1250fdfc520de17b979e5b2ebd5d03d29b820b97b243ba030d",
+      "bytes": 50307
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/browser/curve-390-current-count-error.png",
+      "sha256": "9ff898dd5ce46f1990496c3c765a3c98d25a26cc3d2ba7af43f4d31d76c909bc",
+      "bytes": 53391
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/browser/direct-1440-current-count-error.png",
+      "sha256": "1f9bf3500eb156cbc95046e4b302ff9e93f5b9a9f9b7ebcf13eb611c848de981",
+      "bytes": 250611
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/browser/direct-320-current-count-error.png",
+      "sha256": "c7c6706bc563cfa631f4b342f3b46c7b564888979dd8772e2fa361309fa9e9da",
+      "bytes": 46733
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/browser/direct-390-current-count-error.png",
+      "sha256": "7abdc061904e8db4a0ee036e6d08023a1cc156455c72f55223479c47c9a5a7ed",
+      "bytes": 49693
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-direct-input.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-direct-input.stdout.txt",
+      "sha256": "3e3c7ae5068c31d01a74eb2de927675ea26d8445543a645e876b2b8b72639e4f",
+      "bytes": 1037
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-direct-reset-pending.mjs.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-direct-reset-pending.mjs.stdout.txt",
+      "sha256": "385fe0f06b0203603173ac63ef1480789db2c2720c2e5a18991c78b30c37ffff",
+      "bytes": 713
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-original-input.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-original-input.stdout.txt",
+      "sha256": "2d10dae495236a1d0f03a96ffc2880434dafc1bfe171965b0b65119b5f30832a",
+      "bytes": 1036
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-reset-pending.mjs.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-reset-pending.mjs.stdout.txt",
+      "sha256": "edbcf1171e779863e9ce50a31ab29fcb5ce689bff3a91ba90321835250e0ee4d",
+      "bytes": 686
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-undo-pending.mjs",
+      "sha256": "3d35ec9515c0f61c9d54a36aa663e5d6347b16e488f562f0929adb18f936e57e",
+      "bytes": 3720
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-undo-pending.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/c02-undo-pending.stdout.json",
+      "sha256": "4d10d5018ecc80d0deaa312a31880713df27e79cd9cac0fa2c544daeecd78e42",
+      "bytes": 906
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/wrong-code/BROWSER-RESULTS.json",
+      "sha256": "7343949c8a47c7c0ebf8eaf76b26484e10e52b53fdc33f79b4fd44a78e834569",
+      "bytes": 1673
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/wrong-code.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/reviews/g2-03/wrong-code.stdout.txt",
+      "sha256": "6119eaa4e08691c8826194f324e5059afccb2314b9715d34db500776ff284b02",
+      "bytes": 975
+    }
+  ]
+}

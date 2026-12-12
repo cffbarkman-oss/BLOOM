@@ -1,0 +1,9 @@
+    // Slippage check
+    require!(
+        transfer_fee_excluded_amount_a >= token_a_amount_threshold,
+        PoolError::ExceededSlippage
+    );
+    require!(
+        transfer_fee_excluded_amount_b >= token_b_amount_threshold,
+        PoolError::ExceededSlippage
+    );

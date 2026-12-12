@@ -1,0 +1,21 @@
+{
+  "CI_outer_methods": 3,
+  "CI_outer_passed": true,
+  "V2_active": false,
+  "actual_native_key_provider_GitHub_or_profile_effects": false,
+  "ci_manifest_sha256": "3d678c9399957a9a1241b7e369af46eea92f7d930211a538f4f847b0f372c499",
+  "core_manifest_sha256": "054600396443c0fe73f02781b416a294ff75b9a948692f4a15f680c318afd8e1",
+  "core_test_methods": 59,
+  "core_tests_passed": true,
+  "limits": [
+    "Actual schema proof is one fixed local dummy command; not real worker/provider/security qualification.",
+    "No global tool-suppression conclusion: native observed goal tools remain exposed.",
+    "Mocked suites and portable source views do not count hosted CI or actual recovery/handoff runs."
+  ],
+  "nested_asserted_test_methods": 185,
+  "new_staged_driver_parser_encoding_bytes_match_core": true,
+  "prior_CI_hook_exact_prefix_retained_except_reviewed_helper_pin": true,
+  "regular_python_current_metadata_verified": true,
+  "shared_portability_guard_exact_prefix_retained": true,
+  "verdict": "ACCEPT_R2_SOURCE_AND_OFFLINE_CI_SCOPE_ONLY"
+}

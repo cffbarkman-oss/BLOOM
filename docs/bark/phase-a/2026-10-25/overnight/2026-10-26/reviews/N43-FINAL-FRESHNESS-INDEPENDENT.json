@@ -1,0 +1,9 @@
+{
+  "root": "/tmp/bark-n43-fixed",
+  "heldDownloadInvalidatedByActualNormalRead": true,
+  "unchangedLegacyCanBeReinspected": true,
+  "unknownNormalSaveExactRetryRecoversWithoutAppend": true,
+  "normalPendingCleared": true,
+  "inspectionStillRequiresReopen": true,
+  "production": false
+}

@@ -1,0 +1,27 @@
+{"case":"ordinary-fixture-control","seen":["thread.started","turn.completed"],"state":"checks","requiresReconciliation":false,"freezeAllowed":true,"scope":"SYNTHETIC_TRANSPORT_ONLY"}
+{"case":"late-fatal-synthetic-event","seen":["thread.started","turn.completed","error"],"state":"checks","requiresReconciliation":false,"freezeAllowed":true,"scope":"SYNTHETIC_TRANSPORT_ONLY"}
+{"failures":["synthetic SDK adapter ignores late fatal error and closes stream into freezeable checks"],"modelRequests":0,"actualContactToNamedHost":false}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'synthetic SDK adapter ignores late fatal error and closes stream into freezeable checks'
++ ]
+- []
+
+    at file:///workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/ae02-03-eab2710/ae-sdk-fixture-terminal.mjs:22:95 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'synthetic SDK adapter ignores late fatal error and closes stream into freezeable checks'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

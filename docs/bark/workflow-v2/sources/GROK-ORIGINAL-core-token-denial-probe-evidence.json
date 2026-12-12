@@ -1,0 +1,45 @@
+{
+  "probe_id": "grok-native-20261029-31eac9-core-token-deny",
+  "credential_variable": "BARK_GITHUB_CORE_READ_TOKEN",
+  "core_base": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "target_ref": "refs/heads/permission-probe/grok-native-20261029-31eac9-core-token-deny",
+  "post_attempts": 1,
+  "checks": [
+    {
+      "check": "identity",
+      "http_status": 200,
+      "rate_limited": false
+    },
+    {
+      "check": "main_before",
+      "http_status": 200,
+      "rate_limited": false
+    },
+    {
+      "check": "probe_absent_before",
+      "http_status": 404,
+      "rate_limited": false
+    },
+    {
+      "check": "create_ref",
+      "http_status": 403,
+      "classification": "EXPECTED_PROVIDER_PERMISSION_DENIAL"
+    },
+    {
+      "check": "probe_after",
+      "http_status": 404,
+      "rate_limited": false
+    },
+    {
+      "check": "main_after",
+      "http_status": 200,
+      "rate_limited": false
+    }
+  ],
+  "verdict": "PASS_CORE_TOKEN_REF_CREATION_DENIED",
+  "limits": [
+    "One Core-token ref-creation request only; other write paths not individually tested.",
+    "Old broad connection and alternate cloud routes remain a separate gate.",
+    "No cleanup, retries, credential rotation, merges or V2 activation."
+  ]
+}

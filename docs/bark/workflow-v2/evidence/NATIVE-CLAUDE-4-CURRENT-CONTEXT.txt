@@ -1,0 +1,92 @@
+Read-only check finished. I haven't claimed operational qualification, and I changed nothing. The Bash tool was disabled, so I read git state straight from the `.git` files.
+
+```json
+{
+  "role": {
+    "value": "CLAUDE 4: native Claude Code, claude-sonnet-5-5, scoped implementor. No commit, push, PR or merge.",
+    "policy_sources": ["workflow-v2/WORKER-ROSTER.json (id claude-4, lines 169-182)", "AUTHORITY.md (CLAUDE 1-6 row)", "WORKER-CONTRACT.md"],
+    "status": "environment_verified=false, active=false. Blocker: 'Complete task context/handoff qualification and reproducible current-settings launch'. native_model_boundary_verified=true (evidence/NATIVE-CLAUDE-4-BOUNDARY.json, cited by the roster, not opened by me)."
+  },
+  "observed_worktree_and_base": {
+    "filesystem_evidence": {
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-4",
+      "gitdir": "bark-core/.git/worktrees/claude-4",
+      "branch": "v2/prepared/claude-4 (worktrees/claude-4/HEAD)",
+      "branch_tip": "d9d282f871a105c2c7944383d1fc9d46ab89f05c (bark-core/.git/refs/heads/v2/prepared/claude-4)",
+      "git_status": "clean, from the session-start snapshot. I could not re-run git status."
+    },
+    "policy": "KNOWLEDGE.md calls d9d282f8 the published engineering carrier. It is not current main, not the unpublished cloud metadata delta, and not an activation event. It is not a task base. A task needs its own exact base SHA."
+  },
+  "target_implementor_count": {
+    "value": 13,
+    "sources": ["CURRENT-STATE.json current_facts.target_implementors", "WORKER-ROSTER.json target_implementors"],
+    "excludes": "Both Opus roles, PROMPTS, CONTROL, reviewers and Grok (AUTHORITY.md).",
+    "roster_counts": "configured 13, individually_verified 0, active 0, complete_environment_qualifications 0, proven_parallel_implementations 0. Native Sonnet boundary probes: 6."
+  },
+  "prompts_control_boundaries": {
+    "PROMPTS": "Sole central roadmap, priorities, decomposition, dependencies, specification, allocation, design consistency, progress, recovery and decision hub. It reads current GitHub and prepares concise owner-dispatched assignments. It sends no autonomous interchat messages, launches no workers and does no integration.",
+    "CONTROL": "Native Codex Sol High. Sole final handoff acceptance, verification, integration, commits, PR/CI, gated merge, post-merge evidence and rollback. It is not a product planner, does not do production release and cannot bypass approvals.",
+    "source": "AUTHORITY.md; TASK-PROTOCOL.md; REVIEW-PROTOCOL.md ('CONTROL alone accepts and integrates')",
+    "dispatch": "Owner dispatch is manual. No actor contacts another conversation without the owner's specific request."
+  },
+  "task_statuses_and_id_allocation": {
+    "statuses": ["Proposed", "Awaiting Owner Decision", "Ready", "Reserved", "Implementing", "Ready for CONTROL", "CONTROL Review", "Needs Correction", "PR / CI", "Merged & Verified", "Blocked", "Cancelled or Superseded"],
+    "id_allocation": "IDs run 001, 002, 003 and onward, plus a plain-English title. The canonical identity is the Core GitHub Issue URL. CONTROL keeps the protected number-to-Issue index through scripts/bark_task_records.py, and PROMPTS requests numbers through that same allocator. Workers never invent numbers. Allocate only after the Issue exists, with a stable operation ID. Retries return the same binding, and changed replay inputs fail. Numbers are never recycled. Corrections keep the same task. CP-C03/PS10 identifiers go in legacy_references metadata.",
+    "board": "The existing private Project 1 and Core Issues. Version 3 contracts enforce the current IDs and states.",
+    "source": "TASK-PROTOCOL.md"
+  },
+  "implementation_stop_rule": {
+    "text": "Before any source edit, verify one current task, reservation, owner, base, spec, scope and dependencies. Implement only the approved task, then test, self-review and submit a durable uncommitted handoff to CONTROL, and stop. Own passing tests are not CONTROL acceptance. A prepared environment with no assigned approved task stays idle.",
+    "this_session": "No feature task is assigned, so implementation is not authorized.",
+    "sources": ["WORKER-CONTRACT.md", "TASK-PROTOCOL.md", "your instruction"]
+  },
+  "design_palette_and_release_order": {
+    "palette": "Obsidian & Champagne. Green is reserved for financial gains. Dense desktop and purpose-designed mobile. (KNOWLEDGE.md; the detail is in 06-DESIGN-ART-AND-MOTION.md plus the later Obsidian owner amendment, which I did not open.)",
+    "release_order": "Complete standalone Solana launchpad, then token discovery/trading marketplace, then broader Home of DeFi expansion. This is sequencing, not cancellation. The research/tools marketplace (initiative 143) comes later and is distinct. Source: KNOWLEDGE.md, pointing to docs/bark/amendments/2026-10-25-launchpad-first/.",
+    "design_approval_state": "Not approved. CURRENT-STATE.json lists D1-D5/design approval, an immutable approved artifact and independent worker retrieval as pending."
+  },
+  "CP_C03_and_CP_R01_disposition": {
+    "CP-C03": "PRESERVED_UNACCEPTED_NOT_APPLIED. Original candidate 74536f6d462695dc2ffc1ef15c4dee512bb3ba42 stays unaccepted, with its failing browser evidence preserved. The correction patch (sha256 d08c0d02…0435) is saved evidence, not accepted code. The author reported 14 tests and static/server checks, with no browser or independent acceptance.",
+    "CP-R01": "RESULT_PENDING_COORDINATOR_ADJUDICATION. Session 8685ffa2… reviewed the original candidate, not the correction. Do not replay its stale reservation.",
+    "authority": "No lease was revoked, no result accepted, no successor launched and no runtime file changed. These are reconciled separately and never promoted by delivery alone.",
+    "sources": ["workflow-v2/quarantine/DISPOSITION.json", "CUTOVER.md lines 13-14", "KNOWLEDGE.md"],
+    "discrepancy": "The HEAD commit message ('Assign ready uninvolved zero-tool review of unaccepted chart clock candidate') does not change this disposition. Commit history is not a current task assignment."
+  },
+  "review_scoring_and_safety_override": {
+    "instruction_verbatim": "Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.",
+    "scope": "Ordinary noncritical findings only. A score of 5 or more warrants evaluation, not automatic rewriting.",
+    "safety_override": "Mandatory security, authorization, accounting, settlement, asset-integrity, financial-loss and data-loss invariants override low scores. Do not manipulate scores, and do not treat an imagined defect as confirmed without evidence.",
+    "companion_rule": "'Do not design for rare or future cases nobody asked about.' Mandatory safety and recovery cases are kept.",
+    "source": "REVIEW-PROTOCOL.md (the same quote is in WORKER-CONTRACT.md)"
+  },
+  "activation_status_and_unresolved_dependencies": {
+    "status": "V2.1 is an approved target and is inactive (CURRENT-STATE.json active=false). AUTHORITY.md says no operational transfer has occurred. CONTROL is dormant and old WORKING is frozen.",
+    "unresolved": [
+      "Actual old automatic/live-path retirement and external quiescence, including the current remote writer/scheduler.",
+      "Full task/context/permissions/handoff qualification of each environment, and a correct native launch with current settings.",
+      "Fair Harness-only DeepSeek comparison and harness selection.",
+      "Native parallel/recovery/CONTROL/CI/independent-approval/merge/post-merge pilots.",
+      "Owner/PROMPTS design approval and version pin, independent worker retrieval, Creative Architect local-output qualification and a Code Architect repair pilot.",
+      "Colleague setup, which the owner deferred, and the effective activation event."
+    ],
+    "gates": [
+      "The owner confirms no eligible independent reviewer exists. cffbarkman-oss authored PR 13, so it must not be self-approved. PR 13 is draft.",
+      "Integration-base protection (rule 85547333) requires independent approval.",
+      "New source changes need their own exact-head hosted CI. The CI pass recorded in CURRENT-STATE.json covers published 8fe26157… only.",
+      "Manual owner/CONTROL status update is the approved fallback, not a blocker."
+    ],
+    "research_mirror": "Pinned to main 7f67981c… per your instruction. I did not verify that pin or check for newer adopted sources. Task preparation must refresh any newer adopted source."
+  },
+  "evidence_vs_policy_and_limits": {
+    "filesystem_evidence": "Files I opened: CURRENT-STATE.json, AUTHORITY.md, KNOWLEDGE.md, WORKER-CONTRACT.md, TASK-PROTOCOL.md, REVIEW-PROTOCOL.md, WORKER-ROSTER.json (lines 160-245 plus grep), quarantine/DISPOSITION.json, a CUTOVER.md grep, and the worktree .git/HEAD and branch ref.",
+    "policy": "Everything stated in those documents, including the activation status, the stop rule and the review scoring rule.",
+    "not_done": [
+      "I did not open the linked evidence/*.json receipts. Their contents, including the claude-4 native boundary receipt, are cited from CURRENT-STATE.json and the roster, not independently checked.",
+      "I did not run git status and did not verify GitHub state, the Research mirror pin, or whether newer adopted sources exist.",
+      "This is not operational qualification of CLAUDE 4."
+    ]
+  }
+}
+```
+
+I'm stopping here. No files were changed, nothing was dispatched, committed or messaged, and no feature work was started.

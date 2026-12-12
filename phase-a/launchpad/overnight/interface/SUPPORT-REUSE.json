@@ -1,0 +1,53 @@
+{
+  "task": "N14",
+  "base": "4fc1fe0029994c3082314fdfe1e29e3779753058",
+  "scope": "Read-only unsent synthetic transaction support draft; no backend, financial transition, submission, adjudication or payment",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "97d649e56b1a61552783f5d78df5e1c55388730ff0cb52fd6d47a76073674f21"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/01-POLICY-AND-AUTHORITY.md",
+      "sha256": "e0d3da6a01b1cd06ed2e10c014bd0b90ea16fea0a8cedb642e6e174c73bdd5af"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/02-REHEARSAL-SCRIPTS.md",
+      "sha256": "f39ec3072edd8889e8a84ea5ccaa7a3c78aece30168928609268dadbd42605f6"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/04-ONBOARDING-AND-HELP.md",
+      "sha256": "451e5c1e0d90a43bfb7c35b20c4cd5ca5cb2192c283ab4c676c72ee28d8879d0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "6fe87164074cc9bf935e185a848f5c97de1e1ca3b2311bcfdcc8c7d2f46ea16e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "c5c5e5d7d27340661f09ced94043b741b7f95bd1ca50a815456bd319f4f4e257"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "8591751b1fe99a3bfdbee14fd2b10f71d06dce0cdc9e9c274f55d9f18feb1ee6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/style.css",
+      "sha256": "cbc2757ca3e701583648c9c424f85835be79ea276dba6abe9467132b714472b2"
+    },
+    {
+      "path": "phase-a/launchpad/ui/session.mjs",
+      "sha256": "d8703da31c2af90fad6eea70d4b8eb03c1ff339cda747949fa600cca6ae56115"
+    },
+    {
+      "path": "phase-a/launchpad/local/lifecycle.mjs",
+      "sha256": "33dff427d75d46ac7b24cde5633b66d87008d25f0ea0347853b710b7d4f8eb9d"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    }
+  ],
+  "reuse": "Existing session/trader records, loopback server, Obsidian UI, browser helper; no new package or financial arithmetic",
+  "rights": "Private original application wrapper; no copied third-party runtime or new source adoption"
+}

@@ -1,0 +1,341 @@
+{
+  "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41",
+  "cases": [
+    {
+      "options": {
+        "emaPeriod": 1,
+        "rsiPeriod": 1,
+        "interval": 1
+      },
+      "pattern": "rising",
+      "bars": 160,
+      "emaAvailable": 160,
+      "rsiAvailable": 159
+    },
+    {
+      "options": {
+        "emaPeriod": 1,
+        "rsiPeriod": 1,
+        "interval": 1
+      },
+      "pattern": "falling",
+      "bars": 160,
+      "emaAvailable": 160,
+      "rsiAvailable": 159
+    },
+    {
+      "options": {
+        "emaPeriod": 1,
+        "rsiPeriod": 1,
+        "interval": 1
+      },
+      "pattern": "flat",
+      "bars": 160,
+      "emaAvailable": 160,
+      "rsiAvailable": 159
+    },
+    {
+      "options": {
+        "emaPeriod": 1,
+        "rsiPeriod": 1,
+        "interval": 1
+      },
+      "pattern": "mixed",
+      "bars": 160,
+      "emaAvailable": 160,
+      "rsiAvailable": 159
+    },
+    {
+      "options": {
+        "emaPeriod": 1,
+        "rsiPeriod": 1,
+        "interval": 1
+      },
+      "pattern": "large",
+      "bars": 160,
+      "emaAvailable": 160,
+      "rsiAvailable": 159
+    },
+    {
+      "options": {
+        "emaPeriod": 1,
+        "rsiPeriod": 1,
+        "interval": 1
+      },
+      "pattern": "gaps/unknown/partial",
+      "bars": 158,
+      "emaAvailable": 156,
+      "rsiAvailable": 151
+    },
+    {
+      "options": {
+        "emaPeriod": 3,
+        "rsiPeriod": 3,
+        "interval": 1
+      },
+      "pattern": "rising",
+      "bars": 160,
+      "emaAvailable": 158,
+      "rsiAvailable": 157
+    },
+    {
+      "options": {
+        "emaPeriod": 3,
+        "rsiPeriod": 3,
+        "interval": 1
+      },
+      "pattern": "falling",
+      "bars": 160,
+      "emaAvailable": 158,
+      "rsiAvailable": 157
+    },
+    {
+      "options": {
+        "emaPeriod": 3,
+        "rsiPeriod": 3,
+        "interval": 1
+      },
+      "pattern": "flat",
+      "bars": 160,
+      "emaAvailable": 158,
+      "rsiAvailable": 157
+    },
+    {
+      "options": {
+        "emaPeriod": 3,
+        "rsiPeriod": 3,
+        "interval": 1
+      },
+      "pattern": "mixed",
+      "bars": 160,
+      "emaAvailable": 158,
+      "rsiAvailable": 157
+    },
+    {
+      "options": {
+        "emaPeriod": 3,
+        "rsiPeriod": 3,
+        "interval": 1
+      },
+      "pattern": "large",
+      "bars": 160,
+      "emaAvailable": 158,
+      "rsiAvailable": 157
+    },
+    {
+      "options": {
+        "emaPeriod": 3,
+        "rsiPeriod": 3,
+        "interval": 1
+      },
+      "pattern": "gaps/unknown/partial",
+      "bars": 158,
+      "emaAvailable": 146,
+      "rsiAvailable": 141
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 1
+      },
+      "pattern": "rising",
+      "bars": 160,
+      "emaAvailable": 151,
+      "rsiAvailable": 146
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 1
+      },
+      "pattern": "falling",
+      "bars": 160,
+      "emaAvailable": 151,
+      "rsiAvailable": 146
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 1
+      },
+      "pattern": "flat",
+      "bars": 160,
+      "emaAvailable": 151,
+      "rsiAvailable": 146
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 1
+      },
+      "pattern": "mixed",
+      "bars": 160,
+      "emaAvailable": 151,
+      "rsiAvailable": 146
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 1
+      },
+      "pattern": "large",
+      "bars": 160,
+      "emaAvailable": 151,
+      "rsiAvailable": 146
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 1
+      },
+      "pattern": "gaps/unknown/partial",
+      "bars": 158,
+      "emaAvailable": 111,
+      "rsiAvailable": 86
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 5
+      },
+      "pattern": "rising",
+      "bars": 160,
+      "emaAvailable": 151,
+      "rsiAvailable": 146
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 5
+      },
+      "pattern": "falling",
+      "bars": 160,
+      "emaAvailable": 151,
+      "rsiAvailable": 146
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 5
+      },
+      "pattern": "flat",
+      "bars": 160,
+      "emaAvailable": 151,
+      "rsiAvailable": 146
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 5
+      },
+      "pattern": "mixed",
+      "bars": 160,
+      "emaAvailable": 151,
+      "rsiAvailable": 146
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 5
+      },
+      "pattern": "large",
+      "bars": 160,
+      "emaAvailable": 151,
+      "rsiAvailable": 146
+    },
+    {
+      "options": {
+        "emaPeriod": 10,
+        "rsiPeriod": 14,
+        "interval": 5
+      },
+      "pattern": "gaps/unknown/partial",
+      "bars": 158,
+      "emaAvailable": 111,
+      "rsiAvailable": 86
+    },
+    {
+      "options": {
+        "emaPeriod": 14,
+        "rsiPeriod": 10,
+        "interval": 15
+      },
+      "pattern": "rising",
+      "bars": 160,
+      "emaAvailable": 147,
+      "rsiAvailable": 150
+    },
+    {
+      "options": {
+        "emaPeriod": 14,
+        "rsiPeriod": 10,
+        "interval": 15
+      },
+      "pattern": "falling",
+      "bars": 160,
+      "emaAvailable": 147,
+      "rsiAvailable": 150
+    },
+    {
+      "options": {
+        "emaPeriod": 14,
+        "rsiPeriod": 10,
+        "interval": 15
+      },
+      "pattern": "flat",
+      "bars": 160,
+      "emaAvailable": 147,
+      "rsiAvailable": 150
+    },
+    {
+      "options": {
+        "emaPeriod": 14,
+        "rsiPeriod": 10,
+        "interval": 15
+      },
+      "pattern": "mixed",
+      "bars": 160,
+      "emaAvailable": 147,
+      "rsiAvailable": 150
+    },
+    {
+      "options": {
+        "emaPeriod": 14,
+        "rsiPeriod": 10,
+        "interval": 15
+      },
+      "pattern": "large",
+      "bars": 160,
+      "emaAvailable": 147,
+      "rsiAvailable": 150
+    },
+    {
+      "options": {
+        "emaPeriod": 14,
+        "rsiPeriod": 10,
+        "interval": 15
+      },
+      "pattern": "gaps/unknown/partial",
+      "bars": 158,
+      "emaAvailable": 91,
+      "rsiAvailable": 106
+    }
+  ],
+  "availableValueComparisons": 8810,
+  "maxEmaError": 2.9802322387695312e-8,
+  "maxRsiError": 2.842170943040401e-14,
+  "sourceSha256": "28e2666be1b7855a0b560573f84300b10baf22d0566e4c722773ca75d9cc8f72",
+  "oracle": "Exact BigInt fractions, independently expressed weighted recurrences; binary64 comparisons with disclosed tolerance",
+  "financialArithmetic": false
+}

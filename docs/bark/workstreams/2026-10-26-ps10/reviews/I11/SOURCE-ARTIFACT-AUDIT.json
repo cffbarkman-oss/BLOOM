@@ -1,0 +1,50 @@
+{
+  "candidate": "a0bb766c805b749a0009de01af3f5c4343710616",
+  "savedEvidence": "29f6bf9e7902106e549c74eaff45ca00a5aa254c",
+  "selectedSourcePins": 128,
+  "savedAndFreshPinsIdenticalAndGitVerified": true,
+  "unchangedFromI10": {
+    "runtime": 12,
+    "chartSources": 32,
+    "responseSources": 12,
+    "companionSources": 8
+  },
+  "onlyChangedContextRows": [
+    "phase-a/launchpad/overnight/interface/app.js",
+    "phase-a/launchpad/overnight/interface/support-ui.js"
+  ],
+  "launcherUnchanged": true,
+  "allPreviousManifestFilesUnchanged": [
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-CONTINUATION.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-CURRENT.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-LIBRARY.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-N27.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS04-CHART.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS04-INTEGRATION.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-COMMUNITY.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-NOTIFICATION-EXPORT.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-OHLC.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-ORDER-SUPPORT.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-PROJECT.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-RECOVERY.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-RUNTIME.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-STUDIO-ENTRY.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-VIEWPORT.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-VIEWS-PROPOSALS.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-WORKSPACE-YIELD.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-RESPONSE.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-WATCHLIST.json",
+    "phase-a/launchpad/overnight/workspace-index/assembly-continuation-initial/RUNTIME-ASSEMBLY-CONTINUATION.initial.json",
+    "phase-a/launchpad/overnight/workspace-index/assembly-response-initial/RUNTIME-ASSEMBLY-RESPONSE.initial.json"
+  ],
+  "strictNewStudioSourceCounts": [
+    2,
+    9
+  ],
+  "actualNodeTests": 25,
+  "actualStudioHistoryTests": 61,
+  "actualBrowserGroups": 4,
+  "savedStageTranscriptHashesVerified": true,
+  "actualFreshImageAndDownloadEqualSaved": true
+}

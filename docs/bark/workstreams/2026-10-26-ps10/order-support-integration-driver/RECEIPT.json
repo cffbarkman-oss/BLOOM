@@ -1,0 +1,43 @@
+{
+  "task": "PS10-I08_DRIVER_PREPARATION",
+  "preparedUtc": "2026-10-27T13:40:21.039313+00:00",
+  "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/order-support-integration-browser-check.mjs",
+    "sha256": "4017c7e0b2e9ad4a85e2bd0fcc9a2390bd20d51db862458cf0c95e5f2fddbc7f"
+  },
+  "status": "PREPARED_SYNTAX_CHECK_PASS_BROWSER_NOT_RUN_AWAITING_ROOT_ASSEMBLED_PIN",
+  "acceptedComponent": "55a1eaad105c8efaced669cc5f5f87256843d7e5",
+  "independentComponentReview": "95c63438",
+  "nativeCloseOracleCorrection": "0ec816a03881dc882f074c703b260725a82a4b77",
+  "reused": [
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/browser.mjs",
+      "sha256": "6f9e610aa60cd3bafd789c15d2728ae56a5bef1fddb9443af0d209d61884a2e1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/beneficiary-proposal-integration-browser-check.mjs",
+      "sha256": "c6185a9b34377c303b7456e83371d1d8dba0f6fafd3a3750cb8cfc67a3233089"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/saved-view-integration-browser-check.mjs",
+      "sha256": "db10c0e3736d2060ccef0cce15a603d1ad1c2fb0078a433be80da557f024b0d0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "8d1eb0e3dabbbf196bf7c4e61477f02e8325f0633ce23a43cace417148c70c16"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+      "sha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-links.mjs",
+      "sha256": "295c261744accfc4edf9d5bc62805725ce08ac9aa0e4948b61a140bc5a84e930"
+    }
+  ],
+  "runtimeEdits": false,
+  "scope": "Actual configured index order link; actual creator Explore Orchard order-context href; one existing UI fixture flow then selected partial/unknown unsent support preview/revalidation/exact local file download at1440/390/320.",
+  "cli": "--output NEW_ABSOLUTE_DIRECTORY --runtime-commit EXACT_ROOT_ASSEMBLED_40_HEX --chart-bundle EXISTING_ADMITTED_ABSOLUTE_BUNDLE",
+  "activation": "No actual browser call before root publishes and admits combined runtime pin. No manual setter or launcher patch."
+}

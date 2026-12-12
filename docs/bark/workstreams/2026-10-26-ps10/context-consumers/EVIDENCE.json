@@ -1,0 +1,185 @@
+{
+  "scope": "PS10_P03_READONLY_DISCOVERY_ORDER_CONTEXT_CONSUMERS",
+  "base": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+  "acceptedContract": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+  "acceptedContractReview": "e5b139afed0c7add668f71c8c0a4a6123c201875",
+  "authorStartedUtc": "2026-10-26T16:46:13Z",
+  "reviewReadyUtc": "2026-10-26T17:05:25.213693+00:00",
+  "files": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/README.md",
+      "sha256": "aa7508962d176c8e5ba5e456cb36e3e53b59dbd6ad0ca19d199eb682861b622c"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/BROWSER-RESULTS.json",
+      "sha256": "88e41a11f2e63721d7c9b77d318614e47e72998dbf22926375ac8d8a5d064b9a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/NODE-RESULTS.txt",
+      "sha256": "7b1437ff5cdbacbe966fc7f97c1fe58e6bfda527438a9f0bfdecdd20dd0e1ea4"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/SOURCE-FIRST-RESULT.txt",
+      "sha256": "88b025b21e7aa651a56644922a0cff8e6fc7226a2e4b27419d3566f28d86875f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/attempt-01/BROWSER-RESULTS.json",
+      "sha256": "abcb3d48514ad926a00a10bfbb4385c79711f1a71e22888914b268825a1c83aa"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/attempt-01/runner.mjs",
+      "sha256": "b100473a77a0fef72f30ccc8414d7f835a6998722ec2c02a788521903fc87a43"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/attempt-02/BROWSER-RESULTS.json",
+      "sha256": "141539f8586e24d6a54c932dfdaf122ffa2952f5151b751aa68a6e1c3b9afd2f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/attempt-02/desktop-orchard-readonly-book-unmatched.png",
+      "sha256": "b8101f466abe134b5b2ed39c230087d9bfcff42a0b0dcd949f720f0b81c4989f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/attempt-02/runner.mjs",
+      "sha256": "371169fc5e5b0d25d1ee07e60297f112643879ea686f5af91319756818c6a7ab"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/desktop-orchard-readonly-book-unmatched.png",
+      "sha256": "b8101f466abe134b5b2ed39c230087d9bfcff42a0b0dcd949f720f0b81c4989f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/mobile-echo-exact-readonly-link.png",
+      "sha256": "d3253f9a15c92d1391f74f8616711e3223ccc200e9d702a524f501a46b296ca3"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/mobile-orchard-context-pending-book-preserved.png",
+      "sha256": "dcaaf010155e37a9f2458251451f3080588c1305f1d7b69191cc8f0bedcd739a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/context-consumers/evidence/narrow-max-unknown-identity-wraps.png",
+      "sha256": "e8c67b1e2da210db4d86006bec048f8fe439f149d0e78910e0307a876efdf217"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "0a7e5af3c7a10b3627e4af39d9c3575b2d79b9fb28b44b1aa031d103a9bf7826"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-browser-check.mjs",
+      "sha256": "95bd0f7215a4de117ea5b02edd585d49da7bbd3f951371b9dffccb4f241aeec0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-links.mjs",
+      "sha256": "f8bf73673500734736356852b76af563bcedaaa8b8bde061e8a7b4d22d249589"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-links.test.mjs",
+      "sha256": "8e5d9d6b98b0b23b68b55f4306782bc8b9e61dfce8771dd69c3c927cd5169f30"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-source-check.mjs",
+      "sha256": "9260d101e159ac057753f7cf2b6b6f0d614f62ebffe7959d8f8ba37ba2fa6255"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-style.css",
+      "sha256": "407e8458a2b29dda86028e0af046ee3061260351c13df71af72729206ad2f323"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "7991e384a7b513911ca8379717d78d1fd29ed79a53e09e487776d2e7bfa0a9df"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "2b1079ac479fadd703176a4720d795f6609be372fd0a281f07f06e702272bb10"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/app.js",
+      "sha256": "d3002013f471d8d16c9ceec303ffaa821bac0ae4593e6a6b83208f131c7bd138"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-card.mjs",
+      "sha256": "481c805995a16d902892edaa686c10af5042d491ddea8e8ce9eb9b8dd810698a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-route.mjs",
+      "sha256": "8f360a313b401b30de5c8333faea9463fcd15539552ba60a44e0c857f696442b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-style.css",
+      "sha256": "b8429d44a2e729960f99913d0bc729cf3e79086368b1ccb418a99b1ae09be285"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/index.html",
+      "sha256": "dfe8dbfb35885bd4d73115b3725d771b732a69167a2417a14456f14b553f06ab"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "c950f806c184fec1bb72ae041d1910cd48340e6da14a9eb1089d457986d7f270"
+    }
+  ],
+  "inherited": [
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "revision": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "revision": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+      "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/fixture-facts.json",
+      "revision": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+      "sha256": "c3be7c71d5b30357865df10793c47933e810ef85f0d8971025ffa3fe8fb6bb07"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "revision": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/discovery.mjs",
+      "revision": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "sha256": "a5480ec7ab4b14e4e30e5610e4a05ef49adcb306903902ce4d443232591aa16c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+      "revision": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "sha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/orders/index.mjs",
+      "revision": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "sha256": "6b29441e2b266747868853c842f063d15119ffb2d385d4375f132060f060c34d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "revision": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "revision": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "revision": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "revision": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "revision": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    }
+  ],
+  "limits": [
+    "Not a whole-repository dependency inventory",
+    "Chart reader/launcher integration is separate",
+    "No independent P03 acceptance claimed"
+  ]
+}

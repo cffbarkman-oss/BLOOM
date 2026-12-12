@@ -1,0 +1,52 @@
+{
+  "status": "IMPLEMENTER_CHECKS_PASSED_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "server scope denies raw journal/private report export to public, outside scope and forged actors",
+    "duplicate posts/reports deduplicate durably; ordinary server JSON excludes reporter/evidence even for reporter",
+    "public keyboard posting without tokens/rank/payment and safe literal text",
+    "creator control plus current role, recovery denial, stale fence and announcement-only conflict scope",
+    "reviewer sees escaped original/current restricted revisions before restore; correction remains absent from public server JSON and DOM",
+    "scoped restriction, public-safe history and uninvolved appeal preserve warnings/rights and private evidence",
+    "delayed private response cannot repopulate DOM after public actor switch",
+    "keyboard report dialog and assistive labels",
+    "lost response retries the identical durable request without a second post",
+    "restart retains messages/report/control epochs without exposing private data on public entry",
+    "desktop/mobile responsive neutral appearance; no external requests, exceptions or CSP errors"
+  ],
+  "shots": [
+    {
+      "file": "previews/desktop-public.png",
+      "width": 1440,
+      "height": 1050,
+      "actor": "mock-visitor",
+      "greenPixels": 0,
+      "sha256": "916765cd3b3850641b578edea988e20e12d605aca885c63414b58c8889709115"
+    },
+    {
+      "file": "previews/mobile-public.png",
+      "width": 390,
+      "height": 844,
+      "actor": "mock-visitor",
+      "greenPixels": 0,
+      "sha256": "11c3deeb79170fe28b5dac240bacf630432d6f9fc3ac755e09fc20c037db7c01"
+    },
+    {
+      "file": "previews/desktop-moderator.png",
+      "width": 1440,
+      "height": 1050,
+      "actor": "mock-moderator",
+      "greenPixels": 0,
+      "sha256": "0fcd15e03f822a374dbb98e6c5a191d59d5d475a62ce66138316b97f29c360ce"
+    }
+  ],
+  "modelTests": 13,
+  "externalRequests": 0,
+  "exceptions": 0,
+  "privateProjection": "Server whitelist and scoped endpoint; not merely hidden CSS",
+  "actorSwitching": "Fictional study selector, not authentication",
+  "newModerationTimelines": false,
+  "financialRightsChanged": false,
+  "nativeDevices": "NOT_RUN",
+  "operationalCoverage": "NOT_ESTABLISHED",
+  "cleanup": "Browser/profile/server and temporary synthetic directory closed/removed in finally"
+}

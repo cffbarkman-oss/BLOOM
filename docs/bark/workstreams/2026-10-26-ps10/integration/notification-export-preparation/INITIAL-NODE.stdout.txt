@@ -1,0 +1,54 @@
+✔ one launcher starts isolated creator/order studies, closes both and preserves restart state (225.968055ms)
+✔ unadmitted optional renderer fails startup and releases already opened journals (75.763614ms)
+✔ corrupt order journal remains intact and failed startup releases creator writer (110.600884ms)
+✔ directory and CLI inputs are explicit; unknown switches do not start services (2.164337ms)
+✔ opt-in previews retain separate origins, tokens, read-only backing and joint cleanup (53.440532ms)
+✔ preview option is explicit, unique and does not weaken the reviewed chart gate (39.062883ms)
+✔ companion index lists only started isolated handles, never tokens or shared contexts (119.043902ms)
+✔ companion durable histories survive restart separately and optional previews remain absent (120.946658ms)
+✔ late renderer failure closes every companion listener and retains durable files (69.731918ms)
+✔ explicit companion mode retains the exact admitted renderer gate (48.060449ms)
+✔ CLI SIGINT jointly stops companion listeners and keeps restart data (244.527851ms)
+✔ CLI SIGTERM jointly stops companion listeners and keeps restart data (283.40457ms)
+✔ project readers receive exact started loopback destinations, while absent renderer stays disconnected (48.683387ms)
+✔ project community receives only actually started companion; no shared journal or role (61.779621ms)
+✔ creator studio entry receives only started optional preview without journal or context transfer (41.20981ms)
+✖ original evidence and explicitly updated active runtime assembly remain verified (757.395925ms)
+✔ active runtime corruption is rejected, including admitted N27 and unchanged servers (1041.620041ms)
+✔ current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests (3464.079416ms)
+✔ index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks (1.613389ms)
+✔ navigation server exposes only its read-only local projection with no proxy or credentials (52.602805ms)
+✔ selected response-supporting sources require exact membership, candidate and active bytes (3752.763497ms)
+✔ PS04 chart source additions are explicit while prior manifests stay immutable (11102.647234ms)
+✔ PS10 project context sources require exact dependency and consumer bindings (12581.804533ms)
+✔ beneficiary proposal sources are exact while original data and model remain immutable (6001.328048ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 23
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38874.330195
+
+✖ failing tests:
+
+test at phase-a/launchpad/overnight/workspace-index/index.test.mjs:4:1
+✖ original evidence and explicitly updated active runtime assembly remain verified (757.395925ms)
+  AssertionError [ERR_ASSERTION]: CHANGED_CANDIDATE_HASH_MISMATCH
+  + actual - expected
+  
+  + 'e443674407ef58821deeec5ff25046d4c1fa63834cc30eac9e5e5406cc413c0e'
+  - undefined
+  
+      at verifyAssembly (file:///workspace/BARK-ps10-notification-assembly/phase-a/launchpad/overnight/workspace-index/source-check.mjs:69:233)
+      at async TestContext.<anonymous> (file:///workspace/BARK-ps10-notification-assembly/phase-a/launchpad/overnight/workspace-index/index.test.mjs:5:15)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'e443674407ef58821deeec5ff25046d4c1fa63834cc30eac9e5e5406cc413c0e',
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

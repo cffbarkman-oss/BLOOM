@@ -1,0 +1,62 @@
+{
+  "date": "2026-10-26 Europe/Stockholm",
+  "status": "DIRECTION_OWNER_SELECTED_PROPOSAL_ONLY_NOT_STARTED",
+  "receipt_origin": "WORKING-generated source/remap receipt. PROMPTS EVIDENCE.json was referenced but its contents were not included in the handoff.",
+  "owner_instruction": "Choose protection Option 2 and settlement Option 3, with settlement Option 2 as fallback. Prepare the qualification proposal, preserving rights and economics, with no spending or stage activation while WORKING finishes approved work.",
+  "selection_source": "docs/bark/amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md",
+  "selection_sha256": "9d02e2f558e5314ff024264dd20a5ea55482762a7e812da4ef4c507f7afea8e6",
+  "supplied_evidence_basis": "4211308393afe5195bc275f213d402e858d42f6c",
+  "files": [
+    {
+      "path": "01-ARCHITECTURE-AND-RIGHTS.md",
+      "sha256": "83a3345f9d71ec1e70d62d900608ad6afaccee0c32a72f20d78990848f65e868",
+      "bytes": 7087
+    },
+    {
+      "path": "02-QUALIFICATION-AND-ACCEPTANCE.md",
+      "sha256": "703958bf63257cb2fb1e5970f5ed96af1645554c36670f8c9fe71bc311a5d7d4",
+      "bytes": 7309
+    },
+    {
+      "path": "03-DELIVERY-COSTS-AND-AUTHORITY.md",
+      "sha256": "19fe9d3a6c93101df90e4d9bdc448f9a49eeba8ee2302d39d9ff4039397db41b",
+      "bytes": 6020
+    },
+    {
+      "path": "README.md",
+      "sha256": "fd40eb89e59308e12be9d1a0f02a9a7aa6d76d93fb262c51152dca1b5ddb357c",
+      "bytes": 1800
+    }
+  ],
+  "existing_evidence": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/HOLDER-AND-SETTLEMENT-OPTIONS.md",
+      "accepted_candidate": "f64c056a379505651fa709e12cc2bded3f7192f1",
+      "scope": "source comparison only"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md",
+      "accepted_candidate": "cc052727516c853d2fd7beacb7e7062bae679930",
+      "scope": "finite supplied-receipt arithmetic only"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+      "scope": "actual frozen independent receipts; not deployed qualification"
+    }
+  ],
+  "proposed_gates": {
+    "Q1": "NOT_STARTED_NOT_DISPATCHED",
+    "Q2": "NOT_STARTED_NOT_DISPATCHED",
+    "Q3": "NOT_STARTED_NOT_DISPATCHED",
+    "Q4": "NOT_STARTED_NOT_DISPATCHED",
+    "Q5": "NOT_STARTED_NOT_DISPATCHED",
+    "Q6": "NOT_STARTED_NOT_DISPATCHED"
+  },
+  "protection_cases_not_run": 8,
+  "settlement_cases_not_run": 10,
+  "new_agents_or_engineering_tasks": 0,
+  "stage_install_controller_SDK_network_spending_or_release_authorized": false,
+  "named_qualified_mechanism": null,
+  "cost_duration_programme_estimate": null,
+  "prior_3_5_to_6_day_estimate_scope": "Unactivated local integration slice only, excluding new controller/production work; not programme estimate"
+}

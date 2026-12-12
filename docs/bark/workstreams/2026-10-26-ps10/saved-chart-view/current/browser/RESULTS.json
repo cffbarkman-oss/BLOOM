@@ -1,0 +1,137 @@
+{
+  "status": "PASS",
+  "startedUtc": "2026-10-26T20:52:02.388Z",
+  "sources": [
+    {
+      "file": "app.js",
+      "sha256": "8cb7012256f2ae90eaf71b5aeb2cb525479a67c4bd8caef435ca45e5d70db0d4"
+    },
+    {
+      "file": "current-view.mjs",
+      "sha256": "a2e7252ae9bee0c88021f1c5f7cbf76043239323716e0dae8a4156e464fdc3aa"
+    },
+    {
+      "file": "current-view-source.mjs",
+      "sha256": "60e6d8e0bb263f08dd24130a6b107b477804738327c6de4a3de04a5ff2980828"
+    },
+    {
+      "file": "current-view-ui.js",
+      "sha256": "cacdbaccda38153323971ae11c8e740b31fdcb42194a5b9a1c198150275de4d6"
+    },
+    {
+      "file": "current-view.css",
+      "sha256": "b3f9a284e6dbb9cb7286bea1d861fd08dc51d9a57fa7df2cbaa6f04a14fcf944"
+    },
+    {
+      "file": "library.mjs",
+      "sha256": "fc9b4d9abde558ad8770c8221a8e77371b307b169c24e4358ad16b388fa86bf1"
+    },
+    {
+      "file": "library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    },
+    {
+      "file": "workspace-v2.js",
+      "sha256": "f1b19d68c4d9db37d6a1a3d4bccd7cf14ac88a90bc0b41bb86da12f58725cf8d"
+    },
+    {
+      "file": "server.mjs",
+      "sha256": "065479f959d1586057abaadf40b35c2eb140d9b948f1a8b7ac6074a7be699627"
+    }
+  ],
+  "groups": [
+    {
+      "kind": "standalone",
+      "width": 1440,
+      "saved": {
+        "from": 30.345000000000006,
+        "to": 88.655
+      },
+      "restored": {
+        "from": 30.345000000000006,
+        "to": 88.655
+      },
+      "newExplicitKey": "bark.current-chart-views.v1:single:%7B%22kind%22%3A%22standalone-fixture%22%2C%22identity%22%3A%22%7B%5C%22schema%5C%22%3A%5C%22BARK_STANDALONE_CHART_CONTEXT_V1%5C%22%2C%5C%22match%5C%22%3A%5C%22UNBOUND_STANDALONE%5C%22%2C%5C%22displayName%5C%22%3A%5C%22Moss%20%2F%20MOCK-Q%5C%22%2C%5C%22projectSelection%5C%22%3Anull%2C%5C%22instrumentId%5C%22%3Anull%2C%5C%22assetIdentity%5C%22%3Anull%2C%5C%22source%5C%22%3A%7B%5C%22kind%5C%22%3A%5C%22EXISTING_UNBOUND_STANDALONE_FIXTURE%5C%22%2C%5C%22path%5C%22%3A%5C%22phase-a%2Flaunchpad%2Fovernight%2Fchart-study%2Fdata.mjs%23fixture%5C%22%2C%5C%22pin%5C%22%3A%7B%5C%22path%5C%22%3A%5C%22phase-a%2Flaunchpad%2Fovernight%2Fchart-study%2Fdata.mjs%5C%22%2C%5C%22revision%5C%22%3A%5C%22a6ad8d830ba6952f00afb32538a4c3a0e3f5a273%5C%22%2C%5C%22sha256%5C%22%3A%5C%224a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8%5C%22%7D%7D%2C%5C%22authority%5C%22%3A%7B%5C%22kind%5C%22%3A%5C%22READ_ONLY_INSTRUMENT_AND_DATASET%5C%22%2C%5C%22accountBinding%5C%22%3Anull%2C%5C%22journalBinding%5C%22%3Anull%2C%5C%22bookBinding%5C%22%3Anull%2C%5C%22permissionBinding%5C%22%3Anull%2C%5C%22signing%5C%22%3A%5C%22NONE%5C%22%2C%5C%22orderPrearm%5C%22%3Afalse%2C%5C%22execution%5C%22%3A%5C%22UNAVAILABLE%5C%22%2C%5C%22existingAdvancedBook%5C%22%3A%5C%22mock-base%20%2F%20mock-quote%20remains%20separate%20and%20unmatched%5C%22%7D%7D%22%2C%22digest%22%3A%22010a47e6206fc94f148347102d09ee04bf5b420a0107b2b6d4e76207eedade8b%22%2C%22start%22%3A1793016000%2C%22end%22%3A1793023140%2C%22bars%22%3A120%2C%22priceScale%22%3A10000%7D",
+      "source": {
+        "kind": "standalone-fixture",
+        "identity": "{\"schema\":\"BARK_STANDALONE_CHART_CONTEXT_V1\",\"match\":\"UNBOUND_STANDALONE\",\"displayName\":\"Moss / MOCK-Q\",\"projectSelection\":null,\"instrumentId\":null,\"assetIdentity\":null,\"source\":{\"kind\":\"EXISTING_UNBOUND_STANDALONE_FIXTURE\",\"path\":\"phase-a/launchpad/overnight/chart-study/data.mjs#fixture\",\"pin\":{\"path\":\"phase-a/launchpad/overnight/chart-study/data.mjs\",\"revision\":\"a6ad8d830ba6952f00afb32538a4c3a0e3f5a273\",\"sha256\":\"4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8\"}},\"authority\":{\"kind\":\"READ_ONLY_INSTRUMENT_AND_DATASET\",\"accountBinding\":null,\"journalBinding\":null,\"bookBinding\":null,\"permissionBinding\":null,\"signing\":\"NONE\",\"orderPrearm\":false,\"execution\":\"UNAVAILABLE\",\"existingAdvancedBook\":\"mock-base / mock-quote remains separate and unmatched\"}}",
+        "digest": "010a47e6206fc94f148347102d09ee04bf5b420a0107b2b6d4e76207eedade8b",
+        "start": 1793016000,
+        "end": 1793023140,
+        "bars": 120,
+        "priceScale": 10000
+      },
+      "oldKeysUnchanged": true
+    },
+    {
+      "kind": "project",
+      "width": 390,
+      "saved": {
+        "from": 30.345000000000006,
+        "to": 88.655
+      },
+      "restored": {
+        "from": 30.345000000000006,
+        "to": 88.655
+      },
+      "newExplicitKey": "bark.current-chart-views.v1:single:%7B%22kind%22%3A%22project-dataset%22%2C%22identity%22%3A%22%7B%5C%22instrumentId%5C%22%3A%5C%22bark.synthetic.mock-solana.mock-orchard.interface-quote.v1%5C%22%2C%5C%22datasetId%5C%22%3A%5C%22bark.synthetic.mock-orchard.minute.v1%5C%22%2C%5C%22datasetRevision%5C%22%3A1%2C%5C%22selectionKey%5C%22%3A%5C%22%5B%5C%5C%5C%22mock-solana%5C%5C%5C%22%2C%5C%5C%5C%22mock-orchard%5C%5C%5C%22%5D%5C%22%2C%5C%22contextDigest%5C%22%3A%5C%22e42de488858af67e00fdda4aab3624747fe30fa0357d7f631a10da572cae894f%5C%22%2C%5C%22displayPriceScale%5C%22%3A10000%7D%22%2C%22digest%22%3A%229ada9b986e4f0b85b3cc915124486c9ba4becd2eb0b55cca9d2adf712c53b716%22%2C%22start%22%3A1793016000%2C%22end%22%3A1793023140%2C%22bars%22%3A120%2C%22priceScale%22%3A10000%7D",
+      "source": {
+        "kind": "project-dataset",
+        "identity": "{\"instrumentId\":\"bark.synthetic.mock-solana.mock-orchard.interface-quote.v1\",\"datasetId\":\"bark.synthetic.mock-orchard.minute.v1\",\"datasetRevision\":1,\"selectionKey\":\"[\\\"mock-solana\\\",\\\"mock-orchard\\\"]\",\"contextDigest\":\"e42de488858af67e00fdda4aab3624747fe30fa0357d7f631a10da572cae894f\",\"displayPriceScale\":10000}",
+        "digest": "9ada9b986e4f0b85b3cc915124486c9ba4becd2eb0b55cca9d2adf712c53b716",
+        "start": 1793016000,
+        "end": 1793023140,
+        "bars": 120,
+        "priceScale": 10000
+      },
+      "oldKeysUnchanged": true
+    },
+    {
+      "kind": "workspace-current-view-reviewed-reload",
+      "workspaceRange": {
+        "from": 30.345,
+        "to": 88.655
+      },
+      "wsLoaded": {
+        "from": 30.345,
+        "to": 88.655
+      },
+      "mobileRange": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "desktopReturn": {
+        "from": 30.345,
+        "to": 88.655
+      },
+      "allTenSlotsRetained": true,
+      "hiddenFit": true,
+      "oldV2KeyUntouched": true
+    },
+    {
+      "kind": "eight-hidden-focus-device-review",
+      "hRange": {
+        "from": 3.450000000000003,
+        "to": 19.549999999999997
+      },
+      "allEightPlotsVisible": true,
+      "hiddenRangeSurvivesDownUp": true,
+      "mobileBodyAndWindowPreserved": true,
+      "deviceChangeInvalidatesReview": true,
+      "oldV2KeyUntouched": true
+    },
+    {
+      "kind": "mobile-reviewed-full-workspace-reload",
+      "oneVisibleFocus": true,
+      "hiddenDesktopEightRetained": true,
+      "noHiddenFrameSettleDependency": true
+    },
+    {
+      "kind": "explicit-original-workspace-source-exits-view-mode",
+      "freshLegacyFit": true,
+      "noSavedKeyWritten": true
+    }
+  ],
+  "finishedUtc": "2026-10-26T20:52:13.489Z",
+  "cleanup": "browser and loopback harness closed"
+}

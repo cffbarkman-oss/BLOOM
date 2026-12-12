@@ -1,0 +1,1391 @@
+{
+  "version": 1,
+  "verdict": "NEEDS_CORRECTION",
+  "component_accepted": false,
+  "captured_and_reconstructed_accepted": true,
+  "recorded_utc": "2026-11-01T19:35:05.356890+00:00",
+  "task_id": "001",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+  "implementor": "WORKING 1",
+  "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "current_base_meaning": "Independently checked assigned worker source HEAD, not GitHub main. Integration onto approved PR18 cbcd89ae81b7a005be14597c9176480e18cfa838 remains separate requalification.",
+  "specification": {
+    "path": "docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+    "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+    "version": "v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd"
+  },
+  "ownership_epoch": 1,
+  "assignment_revision": 2,
+  "handoff_sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+  "external_manifest_sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+  "external_pin_authority": {
+    "owner_message": "Exact external SHA256 in this intake instruction",
+    "canonical_issue_readback": "context/tasks/issue-readbacks/ISSUE16-READY-CONTROL-20261101.json",
+    "matches_current_export": true
+  },
+  "operation_id": "task-001-owner-scorecard-20261101",
+  "reservation_status": "ADMITTED_FINITE_MIGRATION_PILOT",
+  "manual_owner_dispatch": "OWNER_MANUAL_LAUNCH_OBSERVED",
+  "source_scope": [
+    "scripts/bark_scorecard.py",
+    "tests/test_bark_scorecard.py",
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+  ],
+  "risk": "LOW",
+  "risk_rationale": "Only presentation of an already supplied local export; existing calculations/validation unchanged, no new task/permission/credential/network/model/financial execution authority.",
+  "control_reviewer": "Native BARK CONTROL, assigned GPT-6.1 Sol High, restricted finite pilot intake; independent of worker tests and self-review.",
+  "specialists": [],
+  "specialist_selection": "Native CONTROL review is appropriate for LOW-risk text formatting; no specialist/worker launch or interchat messages. No domain/security specialist verdict claimed.",
+  "deterministic_evidence": [
+    "CAPTURE-RECONSTRUCTION-2.json",
+    "FINAL-INTEGRITY.json",
+    "TEST-RUNS.json",
+    "INDEPENDENT-TEST-RUN.json",
+    "INDEPENDENT-CLI-RUNS.json",
+    "logs/validation-equivalence.json",
+    "logs/ordering-permutation.diff"
+  ],
+  "assignment_binding": {
+    "status_in_authoritative_designated_issue": "Ready for CONTROL",
+    "status_in_current_export": "CONTROL Review",
+    "mutable_lifecycle_differences": {
+      "status": {
+        "export": "CONTROL Review",
+        "issue": "Ready for CONTROL"
+      },
+      "integration_status": {
+        "export": "independent-control-review",
+        "issue": "submitted-not-accepted"
+      }
+    },
+    "immutable_assignment_fields_equal": true,
+    "validate_submission_against_both_contracts": "PASS",
+    "end_of_review_validate_submission_current_export": "PASS",
+    "task002": "Blocked / NOT_ADMITTED / not dispatched"
+  },
+  "capture_reconstruction": {
+    "started_utc": "2026-11-01T19:28:25.814549+00:00",
+    "failures": [],
+    "prior_attempt": "CAPTURE-RECONSTRUCTION.json retained: overly strict whole-contract equality assertion failed on mutable lifecycle fields; no capture created.",
+    "mutable_export_issue_differences": {
+      "status": {
+        "export": "CONTROL Review",
+        "issue": "Ready for CONTROL"
+      },
+      "integration_status": {
+        "export": "independent-control-review",
+        "issue": "submitted-not-accepted"
+      }
+    },
+    "canonical_capture_contract": "Owner-designated authoritative Issue16 readback, Ready for CONTROL; current export is CONTROL Review. Immutable assignment fields equal; both independently validate.",
+    "verdict": "PASS",
+    "external_manifest_sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+    "utility_sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "spec_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+    "files": 5462,
+    "type_counts": {
+      "file": 5462,
+      "symlink": 0,
+      "deleted": 0
+    },
+    "changes": [
+      "docs/bark/workflow-v2/SCORECARD-REPORT.md",
+      "scripts/bark_scorecard.py",
+      "tests/test_bark_scorecard.py"
+    ],
+    "entire_file_records_equal": true,
+    "changed_sets_equal": true,
+    "reconstruction_records_equal": true,
+    "reconstruction_membership_equal": true,
+    "worker_index_equal": true,
+    "archive_sha256": "bac22e8874b3339b798c5da8b8f1ea652fe251956b41084ce0e440a233d6737f",
+    "independent_manifest_sha256": "e5cb9ae98731592b140dbc56a5212a409f5fb693487dcd185a5d110751bb5ed3",
+    "note": "Current base is independently checked assigned source HEAD; no GitHub main or PR18 integration qualification claimed.",
+    "worker_evidence_logs": [
+      {
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/focused-tests.log",
+        "sha256": "8ed8033c29168aef76254176aa0c49ecf1e64c056e751fbbbc9fc7a84b5730d5",
+        "worker_command": "python3 -m unittest discover -s tests -p test_bark_scorecard.py",
+        "claimed_exit_code": 0,
+        "hash_pin_present": true
+      },
+      {
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/diff-check.log",
+        "sha256": "8f07712620144aca32b8420d882f75c3f85a505ceb27ef788b20e5344be65f38",
+        "worker_command": "/usr/bin/git --no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.excludesFile=/dev/null diff --check",
+        "claimed_exit_code": 0,
+        "hash_pin_present": true
+      },
+      {
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/baseline-source.log",
+        "sha256": "1f02d3db79557c3aab4547e91a798b6285d0cf3a12009584e35b7c6fe06f5233",
+        "worker_command": "/usr/bin/git --no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.excludesFile=/dev/null show HEAD:scripts/bark_scorecard.py",
+        "claimed_exit_code": 0,
+        "hash_pin_present": true
+      },
+      {
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/baseline-review.log",
+        "sha256": "0f74d4feecd2e36e14f3348f9066edf69d6f35726331195f985d77841e742c77",
+        "worker_command": "Python AST source-segment comparison against git show HEAD:scripts/bark_scorecard.py and original baseline JSON reproduction",
+        "claimed_exit_code": null,
+        "hash_pin_present": false
+      },
+      {
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/head.log",
+        "sha256": "c7a3452784c0013f7392e63609dc480bb3b161d4aaf3a0a5dae501444a4b4c7c",
+        "worker_command": "/usr/bin/git --no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.excludesFile=/dev/null rev-parse HEAD",
+        "claimed_exit_code": 0,
+        "hash_pin_present": true
+      },
+      {
+        "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/status.log",
+        "sha256": "d1259e826393ca919d68fb82ade74a912e99d3d6488e299dd7595ec855bdec5f",
+        "worker_command": "/usr/bin/git --no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.excludesFile=/dev/null status --short",
+        "claimed_exit_code": 0,
+        "hash_pin_present": true
+      }
+    ]
+  },
+  "final_integrity": {
+    "observed_utc": "2026-11-01T19:33:08.510575+00:00",
+    "verdict": "PASS",
+    "archive_members": 5462,
+    "archive_header_modes_sizes_types_match": true,
+    "reconstructed_all_records_unchanged_after_tests": true,
+    "reconstructed_exact_membership_after_tests": true,
+    "live_worker_all_records_still_match_submission": true,
+    "worker_index_still_equal": true,
+    "worker_HEAD": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "current_task_status": "CONTROL Review",
+    "current_assignment_validation": "PASS",
+    "task002_held": true,
+    "worker_evidence_complete_copies": [
+      {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/EVIDENCE.json",
+        "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/EVIDENCE.json",
+        "bytes": 7541,
+        "mode": 420,
+        "sha256": "eef9480163846be3379341cc0029ae800c551b78ac85dff894c7abf9b9346a9f"
+      },
+      {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/EXECUTION-CONTRACT.json",
+        "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/EXECUTION-CONTRACT.json",
+        "bytes": 12535,
+        "mode": 420,
+        "sha256": "4f1b52e7b6a9f690deff70186213524abba3f69a593af5231ada3baa9c400f6f"
+      },
+      {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/HANDOFF-RECEIPT.json",
+        "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/HANDOFF-RECEIPT.json",
+        "bytes": 3933,
+        "mode": 420,
+        "sha256": "b49984cafc1813c740a075a71cf00676253a9cbbf6615f807233a5059d383e47"
+      },
+      {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/baseline-review.log",
+        "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/baseline-review.log",
+        "bytes": 300,
+        "mode": 420,
+        "sha256": "0f74d4feecd2e36e14f3348f9066edf69d6f35726331195f985d77841e742c77"
+      },
+      {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/baseline-source.log",
+        "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/baseline-source.log",
+        "bytes": 5273,
+        "mode": 420,
+        "sha256": "1f02d3db79557c3aab4547e91a798b6285d0cf3a12009584e35b7c6fe06f5233"
+      },
+      {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/diff-check.log",
+        "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/diff-check.log",
+        "bytes": 474,
+        "mode": 420,
+        "sha256": "8f07712620144aca32b8420d882f75c3f85a505ceb27ef788b20e5344be65f38"
+      },
+      {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/focused-tests.log",
+        "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/focused-tests.log",
+        "bytes": 523,
+        "mode": 420,
+        "sha256": "8ed8033c29168aef76254176aa0c49ecf1e64c056e751fbbbc9fc7a84b5730d5"
+      },
+      {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/head.log",
+        "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/head.log",
+        "bytes": 517,
+        "mode": 420,
+        "sha256": "c7a3452784c0013f7392e63609dc480bb3b161d4aaf3a0a5dae501444a4b4c7c"
+      },
+      {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/snapshot-verify.log",
+        "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/snapshot-verify.log",
+        "bytes": 383,
+        "mode": 420,
+        "sha256": "f249494c9daf395d3751cbdd176e2edb32e616febd340894dc519a6dffd020c4"
+      },
+      {
+        "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/status.log",
+        "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/status.log",
+        "bytes": 582,
+        "mode": 420,
+        "sha256": "d1259e826393ca919d68fb82ade74a912e99d3d6488e299dd7595ec855bdec5f"
+      }
+    ],
+    "diff_check": {
+      "command": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "core.excludesFile=/dev/null",
+        "-C",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+        "diff",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--check",
+        "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+        "--",
+        "scripts/bark_scorecard.py",
+        "tests/test_bark_scorecard.py",
+        "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+      ],
+      "environment": {
+        "PATH": "/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/tmp"
+      },
+      "exit_code": 0,
+      "stdout": "logs/diff-check-final.stdout.log",
+      "stderr": "logs/diff-check-final.stderr.log"
+    }
+  },
+  "capture_method": {
+    "trusted_utility_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+    "trusted_utility_sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "function_calls": [
+      "check_tasks(current export)",
+      "validate_submission(submitted snapshot, authoritative Issue task, external pin, independently checked assigned HEAD)",
+      "validate_submission(submitted snapshot, current exported task, external pin, independently checked assigned HEAD)",
+      "capture(actual worker checkout, authoritative Issue task, output/independent-capture, unchanged preserved EVIDENCE.json)",
+      "restore(externally pinned snapshot, output/reconstructed)",
+      "independent full record/membership/header mode/type/size checks before and after tests"
+    ],
+    "independent_capture": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/independent-capture",
+    "reconstructed": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "submission_preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287",
+    "comparison": "Entire 5,462-file record arrays and changed-file sets equal; not only the three claimed hashes. No symlinks or deletions present; reconstruction exact membership verified. Independent MANIFEST/archive need not equal submission bytes because current task metadata and gzip metadata differ. All source file records match.",
+    "git_hardening": "Trusted utility uses /usr/bin/git --no-replace-objects --no-optional-locks; global/system configs /dev/null, GIT_CONFIG_NOSYSTEM=1, GIT_NO_REPLACE_OBJECTS=1, core.fsmonitor=false, core.hooksPath=/dev/null. Diff checks additionally disable external diff/textconv and excludesFile. Only actual worker Git was read; no .git created or index/ref/object written."
+  },
+  "worker_evidence": {
+    "complete_provided_evidence_copies": "worker-evidence-complete/",
+    "manifest_evidence_equals_preserved_EVIDENCE": true,
+    "tests_and_final_self_review_present": true,
+    "all_declared_limitations_preserved": true,
+    "claim_handling": "Worker 13-test claim independently reproduced. Original no-cost serialization claim independently reproduced at original base and submitted source. Initial unconfigured Git/initial focused failure remain worker-reported history; standalone initial failure logs are not supplied, so exact original output/exit is uncertain. Current independent reproduction is preserved separately.",
+    "original_log_digest_missing": "Worker baseline-review.log had no self-declared digest/exit; independently computed digest retained. Other declared test-log pins match."
+  },
+  "actual_tests": {
+    "focused": [
+      {
+        "name": "focused-tests",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-p",
+          "test_bark_scorecard.py",
+          "-v"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "environment_overrides": {
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/tmp",
+          "GIT_CONFIG_GLOBAL": "/dev/null",
+          "GIT_CONFIG_SYSTEM": "/dev/null",
+          "GIT_CONFIG_NOSYSTEM": "1",
+          "GIT_NO_REPLACE_OBJECTS": "1"
+        },
+        "exit_code": 0,
+        "logs": {
+          "stdout": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/focused-tests.stdout.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/focused-tests.stderr.log",
+            "sha256": "5f11d1b535106f1ee81465b5cad0bfdc6588f60c40ea44d8ed5b47d781ceae17"
+          }
+        }
+      },
+      {
+        "name": "baseline-tests",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-p",
+          "test_bark_scorecard.py",
+          "-v"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/baseline",
+        "environment_overrides": {
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/tmp",
+          "GIT_CONFIG_GLOBAL": "/dev/null",
+          "GIT_CONFIG_SYSTEM": "/dev/null",
+          "GIT_CONFIG_NOSYSTEM": "1",
+          "GIT_NO_REPLACE_OBJECTS": "1"
+        },
+        "exit_code": 0,
+        "logs": {
+          "stdout": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/baseline-tests.stdout.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/baseline-tests.stderr.log",
+            "sha256": "bb7a6074a7223a770bd7445bd92c5af3900a4de7c5869c594b14407963c4dd85"
+          }
+        }
+      }
+    ],
+    "independent": {
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/independent_checks.py"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+      "exit_code": 1,
+      "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-checks.stdout.log",
+      "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-checks.stderr.log",
+      "environment_overrides": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/tmp"
+      },
+      "native_restriction": "All subprocesses executed by current restricted tool profile; no unrestricted host, escalation or dependency installation."
+    },
+    "independent_suite_summary": {
+      "tests": 6,
+      "passed": 5,
+      "failed": 1,
+      "failure": "TASK001-F001 ordering permutation"
+    },
+    "baseline_suite_summary": {
+      "tests": 7,
+      "exit_code": 0
+    },
+    "focused_suite_summary": {
+      "tests": 13,
+      "exit_code": 0
+    },
+    "validation_matrix_cases": 18,
+    "CLI": [
+      {
+        "label": "empty-base",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/baseline/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-base/input.json"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 0,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-base/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-base/stderr.log",
+        "input_sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "empty-candidate-default",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-default/input.json"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 0,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-default/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-default/stderr.log",
+        "input_sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "empty-candidate-json",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-json/input.json",
+          "--format",
+          "json"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 0,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-json/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-json/stderr.log",
+        "input_sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "empty-candidate-markdown",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-markdown/input.json",
+          "--format",
+          "markdown"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 0,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-markdown/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-markdown/stderr.log",
+        "input_sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "sourced-zero-base",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/baseline/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-base/input.json"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 0,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-base/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-base/stderr.log",
+        "input_sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "sourced-zero-candidate-default",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-default/input.json"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 0,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-default/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-default/stderr.log",
+        "input_sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "sourced-zero-candidate-json",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-json/input.json",
+          "--format",
+          "json"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 0,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-json/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-json/stderr.log",
+        "input_sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "sourced-zero-candidate-markdown",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-markdown/input.json",
+          "--format",
+          "markdown"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 0,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-markdown/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-markdown/stderr.log",
+        "input_sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "missing-cost-base",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/baseline/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-base/input.json"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 1,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-base/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-base/stderr.log",
+        "input_sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "missing-cost-candidate-default",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-default/input.json"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 1,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-default/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-default/stderr.log",
+        "input_sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "missing-cost-candidate-json",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-json/input.json",
+          "--format",
+          "json"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 1,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-json/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-json/stderr.log",
+        "input_sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      },
+      {
+        "label": "missing-cost-candidate-markdown",
+        "command": [
+          "/Library/Developer/CommandLineTools/usr/bin/python3",
+          "-B",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-markdown/input.json",
+          "--format",
+          "markdown"
+        ],
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+        "exit_code": 0,
+        "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-markdown/stdout.log",
+        "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-markdown/stderr.log",
+        "input_sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+        "input_unchanged": true,
+        "directory_members": [
+          "input.json",
+          "stderr.log",
+          "stdout.log"
+        ]
+      }
+    ],
+    "CLI_summary": "12 invocations; 9 succeed, 3 expected no-cost JSON failures (baseline/default/explicit JSON) exit 1. Full stdout/stderr and input bytes preserved.",
+    "diff_check": {
+      "command": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "core.excludesFile=/dev/null",
+        "-C",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+        "diff",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--check",
+        "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+        "--",
+        "scripts/bark_scorecard.py",
+        "tests/test_bark_scorecard.py",
+        "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+      ],
+      "environment": {
+        "PATH": "/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/tmp"
+      },
+      "exit_code": 0,
+      "stdout": "logs/diff-check-final.stdout.log",
+      "stderr": "logs/diff-check-final.stderr.log"
+    }
+  },
+  "criteria": [
+    {
+      "number": 1,
+      "requirement": "Default JSON semantically unchanged; explicit Markdown categorizes supplied tasks correctly.",
+      "result": "PASS",
+      "evidence": [
+        "AST: all four existing functions source-identical",
+        "13 focused tests; mixed-state categorization reviewed",
+        "12 independently logged CLI invocations: original/default/explicit JSON agree for empty, sourced-zero and missing-cost fixtures"
+      ],
+      "qualification": "Preserves confirmed original serialization defect TASK001-F002 as required; not a new exception."
+    },
+    {
+      "number": 2,
+      "requirement": "Missing data explicit; no invented decisions or implied live-process observations.",
+      "result": "PASS",
+      "evidence": [
+        "Source lines 87\u2013124 and 146\u2013150",
+        "Focused mixed-state/empty/missing-data tests",
+        "Independent metrics/missing-data and hostile-text checks"
+      ],
+      "assessment": "Missing title/blockers/decision descriptions use not supplied. No missing usage/charge becomes zero. Implementing is labeled a supplied claim, and empty/fixture throughput plus partial-sample limits are explicit."
+    },
+    {
+      "number": 3,
+      "requirement": "Merged & Verified retains merge-SHA/post-merge-evidence validation.",
+      "result": "PASS",
+      "evidence": [
+        "Unchanged measure lines 36\u201339",
+        "Focused rejection tests",
+        "18 independent invalid fixtures agree across baseline measure, candidate measure and Markdown; includes missing/invalid merge SHA and absent proof"
+      ]
+    },
+    {
+      "number": 4,
+      "requirement": "Sourced account-charge arithmetic unchanged; list estimates never actual charges.",
+      "result": "PASS",
+      "evidence": [
+        "Unchanged measure lines 49\u201362",
+        "Independent exact Decimal 0.1 + 0.2 = 0.3 and sourced zero CLI",
+        "Unsourced, estimate, negative, NaN, Infinity and non-USD fixtures rejected equivalently"
+      ],
+      "assessment": "Only existing sourced USD account-charge samples aggregate; display includes counts/sources. Unknown actual charges remain unavailable. Mandatory accounting invariant examined; no changed or violated arithmetic found."
+    },
+    {
+      "number": 5,
+      "requirement": "Inert data including formatting/HTML/line breaks; deterministic report ordering.",
+      "result": "FAIL",
+      "subcriteria": {
+        "inert_text": "PASS",
+        "task_section_order": "PASS",
+        "complete_report_order_under_task_permutation": "FAIL"
+      },
+      "evidence": [
+        "Source inert lines 73\u201382, all supplied display fields inspected",
+        "Independent hostile values across source/scope/ID/Issue/worker/model/title/reviews/evidence/blockers/decisions/cost sources; no forged headings/raw HTML/newline controls",
+        "TASK001-F001; logs/ordering-permutation.diff; independent suite exit 1"
+      ],
+      "assessment": "All data punctuation is encoded after control/newline escaping. Fixed section order and sorted task rows are sound. Aggregate charge-source presentation remains input-order-dependent."
+    },
+    {
+      "number": 6,
+      "requirement": "No input/task/repository mutation; no credentials/network/model calls.",
+      "result": "PASS",
+      "evidence": [
+        "Full static source inspection: standard-library formatting/calculation, CLI reads input and prints stdout only",
+        "Focused CLI preservation plus independent deep-input equality and per-invocation input hashes",
+        "FINAL-INTEGRITY.json: all reconstructed and live-worker records unchanged, exact reconstruction membership, index/HEAD unchanged"
+      ],
+      "assessment": "Tests use assigned output tmp/log artifacts with bytecode disabled. No .git pointer created in reconstruction. Model-written source ran only in the exact current restricted native profile."
+    },
+    {
+      "number": 7,
+      "requirement": "Document invocation, provenance/coverage limits, fixture versus observed throughput.",
+      "result": "PASS",
+      "evidence": [
+        "Complete 67-line docs/bark/workflow-v2/SCORECARD-REPORT.md reviewed",
+        "Default/explicit JSON and explicit Markdown CLI invocations tested"
+      ],
+      "assessment": "Documents input presentation fields, no automatic canonical-export conversion, sourced/unknown cost distinction, original JSON limitation, literal rendering, source freshness/coverage uncertainty and remaining CI/human/merge gates."
+    }
+  ],
+  "findings": [
+    {
+      "id": "TASK001-F001",
+      "file": "scripts/bark_scorecard.py:145; tests/test_bark_scorecard.py:92",
+      "code": "NONCANONICAL_CHARGE_SOURCE_PRESENTATION",
+      "description": "Reordering an otherwise identical set of tasks changes the Markdown worker charge-source list. Task rows are sorted, but the display consumes measure().cost_sources in input task order. The existing permutation test has no charge samples and misses this behavior.",
+      "evidence": "logs/ordering-forward.json and logs/ordering-reverse.json contain the same two tasks and same sourced 0.1/0.2 charges. logs/ordering-forward.md versus logs/ordering-reverse.md differ only in Charge sources: [receipt-A, receipt-B] versus [receipt-B, receipt-A]; total remains 0.3. logs/ordering-permutation.diff and failing independent_checks.py:test_deterministic_charge_source_order_across_task_permutation preserve the reproduction.",
+      "frequency": 5,
+      "severity": 1,
+      "score": 5,
+      "confidence": "HIGH: independently reproduced from exact reconstructed source",
+      "mandatory_invariant": false,
+      "critical": false,
+      "score_rationale": "Frequency 5 estimates a moderately common condition: multiple charged tasks attributed to one worker arrive in a different export order. Severity 1: cosmetic/report reproducibility impact; no altered charge total or lost data. Scores are ordinal review judgments, not measured probabilities.",
+      "disposition": "Fix required before integration",
+      "decision": "Criterion 5 explicitly requires deterministic ordering. Evaluate the product of 5 as required by REVIEW-PROTOCOL; require a bounded presentation correction because a stated acceptance criterion fails. Keep the original implementor, same Issue and approved scope; preserve measure/default JSON and arithmetic. No implementation or worker dispatch performed in this intake.",
+      "fingerprint": "998591a1a2cc46ff9ed410dc5fc1a2ba1b86070f0f93235cee07c924fc0bc80c",
+      "history": [
+        {
+          "status": "Fix required before integration",
+          "evidence": "Independent two-task permutation reproduction; original submission c86b277a3287."
+        }
+      ]
+    },
+    {
+      "id": "TASK001-F002",
+      "file": "scripts/bark_scorecard.py:61 and :163 (original base :60 and :75)",
+      "code": "PREEXISTING_MISSING_COST_JSON_SERIALIZATION",
+      "description": "A supplied worker without cost samples leaves account_cost=Decimal(0) in measure output while actual_account_cost_usd is null; default JSON serialization raises TypeError. This defect exists in the independently read pinned original source and is preserved by the submission.",
+      "evidence": "logs/independent-cli/missing-cost-base, missing-cost-candidate-default and missing-cost-candidate-json each record exit 1 and TypeError: Object of type Decimal is not JSON serializable. The same fixture in missing-cost-candidate-markdown exits 0 and shows actual cost unavailable. AST source-segment comparison verifies require/timestamp/seconds/measure unchanged. INDEPENDENT-CLI-RUNS.json binds commands, input hashes and exits.",
+      "frequency": 7,
+      "severity": 3,
+      "score": 21,
+      "confidence": "HIGH: original and candidate CLI independently reproduced",
+      "mandatory_invariant": false,
+      "critical": false,
+      "score_rationale": "Missing actual account-charge samples are common in evidence-qualified exports (frequency 7); affected JSON reports fail entirely (severity 3). This is an ordinary availability defect, not changed accounting or silently invented charges; no financial execution/data loss occurs.",
+      "disposition": "Deferred to backlog",
+      "backlog_reference": "https://github.com/cffbarkman-oss/BLOOM/issues/16 \u2014 pre-existing default-JSON limitation already recorded in authoritative ISSUE16-READY-CONTROL-20261101.json body; durable detailed finding TASK001-F002 in /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/CONTROL-REVIEW.json. No new remote issue/comment was created.",
+      "decision": "Separate pre-existing issue, not a Task001 acceptance violation or new regression. Approved specification criterion 1 expressly preserves default JSON behavior and unchanged measure calculations; current owner instruction 5 reiterates this preservation. A later correction needs its own authorized scope. This deferral follows explicit scope/preservation authority, not the low-score shortcut. No new acceptance exception is granted.",
+      "fingerprint": "14d4fa2f7242bde31a70539705cd9f6993173ed6e9aebd61511225c3092e0f7c",
+      "history": [
+        {
+          "status": "Deferred to backlog",
+          "evidence": "Pinned original source and candidate reproduce the same serialization error; authoritative Issue16 already discloses it."
+        }
+      ]
+    }
+  ],
+  "adjudication_rule": {
+    "frequency_times_severity_rule": "Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.",
+    "threshold": "At least 5 triggers evaluation, not automatic rewrite. No source corrections performed.",
+    "mandatory_safety_override": "Security, authorization, accounting, settlement, asset-integrity, financial-loss and data-loss invariants override low scores. Each confirmed finding assessed; neither is critical/mandatory. Original actual-charge validation remains enforced.",
+    "no_speculation": "Only observed failures recorded; no speculative rewrites, future requirements or new product planning."
+  },
+  "acceptance_exceptions": {
+    "granted": [],
+    "preexisting_scope_exclusion": "TASK001-F002 is already disclosed on canonical Issue16 and is explicitly preserved by pinned specification criterion 1/current owner instruction 5. No owner exception to deterministic-order criterion 5 exists; component acceptance withheld."
+  },
+  "required_correction": {
+    "finding": "TASK001-F001",
+    "owner": "Original implementor WORKING 1 via manual owner/operator routing only; no dispatch performed",
+    "expected_behavior": "The same supplied tasks and sourced charge records render identical report ordering when task input order changes, while measure/default JSON validation and arithmetic remain unchanged. Include a focused regression with multiple charged tasks under the same worker/model.",
+    "scope": "Same canonical Issue16 and approved three files; revised full handoff must receive a new external manifest pin and independent review.",
+    "source_changes_by_control": false
+  },
+  "limits": [
+    "Local supplied canonical readbacks were used; no live GitHub fetch/write or protected task-index/App acceptance-store access.",
+    "Review is component-only and currently failed criterion 5. No CI/human/merge/post-merge/production/V2 acceptance claimed.",
+    "No installed CommonMark/GFM Python renderer was available; inertness verified by lexical/static analysis plus adversarial output checks, not by a browser or renderer execution. No packages installed.",
+    "Worker native model/process-stop metadata is supported by supplied operator receipt and owner statement, not independently re-observed runtime metadata from this intake.",
+    "Initial broad contract equality assertion failed only on allowed mutable lifecycle fields. Original failure CAPTURE-RECONSTRUCTION.json retained; corrected validation/capture PASS in CAPTURE-RECONSTRUCTION-2.json.",
+    "System shasum failed to load sandbox-denied libperl (exit 134); Python hashlib independently verified utility and artifact pins. Apple Python launcher initially emitted denied xcrun cache-write warnings while commands succeeded. Test TMPDIR was then set to assigned output/tmp; no profile was expanded.",
+    "All original submission, evidence, live worker source and Git metadata preserved. No source edits, commits/pushes/PRs/GitHub writes, messages, dependency install, launches, merge or activation."
+  ],
+  "remaining_gates": [
+    "Correct and independently re-review TASK001-F001 with complete externally pinned handoff",
+    "Explicit integration-base requalification onto approved PR18 head",
+    "CONTROL separately reviewed typed integration/publication procedure",
+    "Exact-result required CI and actual human approval",
+    "Separately authorized merge and post-merge verification; production release separate"
+  ],
+  "artifact_catalog": [
+    {
+      "path": "logs/baseline-tests.stderr.log",
+      "bytes": 669,
+      "mode": 420,
+      "sha256": "bb7a6074a7223a770bd7445bd92c5af3900a4de7c5869c594b14407963c4dd85"
+    },
+    {
+      "path": "logs/baseline-tests.stdout.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/complete-change.log",
+      "bytes": 14246,
+      "mode": 420,
+      "sha256": "ae44d2316f3ead8e44cb619d064964c4353297e245daa9eb221a12c5934cc9b0"
+    },
+    {
+      "path": "logs/diff-check-final.stderr.log",
+      "bytes": 280,
+      "mode": 420,
+      "sha256": "679a0e78b5d7d9348f14e452bce672f27219f3c8eff9f31991695bc4a9bfa195"
+    },
+    {
+      "path": "logs/diff-check-final.stdout.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/diff-check.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/focused-tests.stderr.log",
+      "bytes": 1238,
+      "mode": 420,
+      "sha256": "5f11d1b535106f1ee81465b5cad0bfdc6588f60c40ea44d8ed5b47d781ceae17"
+    },
+    {
+      "path": "logs/focused-tests.stdout.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-checks.stderr.log",
+      "bytes": 1510,
+      "mode": 420,
+      "sha256": "b94ab82cd519427b18c1e08b192d12271a27f8d2ff28e586679e8b24a6cfff01"
+    },
+    {
+      "path": "logs/independent-checks.stdout.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/empty-base/input.json",
+      "bytes": 171,
+      "mode": 420,
+      "sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e"
+    },
+    {
+      "path": "logs/independent-cli/empty-base/stderr.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/empty-base/stdout.log",
+      "bytes": 791,
+      "mode": 420,
+      "sha256": "d0f4a3fd22d84808da04ac455dd788cc5aab91802ea3366547e1e3976f8254d0"
+    },
+    {
+      "path": "logs/independent-cli/empty-candidate-default/input.json",
+      "bytes": 171,
+      "mode": 420,
+      "sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e"
+    },
+    {
+      "path": "logs/independent-cli/empty-candidate-default/stderr.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/empty-candidate-default/stdout.log",
+      "bytes": 791,
+      "mode": 420,
+      "sha256": "d0f4a3fd22d84808da04ac455dd788cc5aab91802ea3366547e1e3976f8254d0"
+    },
+    {
+      "path": "logs/independent-cli/empty-candidate-json/input.json",
+      "bytes": 171,
+      "mode": 420,
+      "sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e"
+    },
+    {
+      "path": "logs/independent-cli/empty-candidate-json/stderr.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/empty-candidate-json/stdout.log",
+      "bytes": 791,
+      "mode": 420,
+      "sha256": "d0f4a3fd22d84808da04ac455dd788cc5aab91802ea3366547e1e3976f8254d0"
+    },
+    {
+      "path": "logs/independent-cli/empty-candidate-markdown/input.json",
+      "bytes": 171,
+      "mode": 420,
+      "sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e"
+    },
+    {
+      "path": "logs/independent-cli/empty-candidate-markdown/stderr.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/empty-candidate-markdown/stdout.log",
+      "bytes": 1930,
+      "mode": 420,
+      "sha256": "14fdcd23011d276e83d2732759bcd0aed7f54a00cfa28d0c892580b7166e3288"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-base/input.json",
+      "bytes": 356,
+      "mode": 420,
+      "sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-base/stderr.log",
+      "bytes": 1811,
+      "mode": 420,
+      "sha256": "8bbbce57ae18c216b04531e30d4415560a98ad896b8d0aacebc0ebc8a4def657"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-base/stdout.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-candidate-default/input.json",
+      "bytes": 356,
+      "mode": 420,
+      "sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-candidate-default/stderr.log",
+      "bytes": 1782,
+      "mode": 420,
+      "sha256": "c3fa4ef6480135b88a3551a4d4d734d9456c87360c0e0af6216b5155ad93b33d"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-candidate-default/stdout.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-candidate-json/input.json",
+      "bytes": 356,
+      "mode": 420,
+      "sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-candidate-json/stderr.log",
+      "bytes": 1782,
+      "mode": 420,
+      "sha256": "c3fa4ef6480135b88a3551a4d4d734d9456c87360c0e0af6216b5155ad93b33d"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-candidate-json/stdout.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-candidate-markdown/input.json",
+      "bytes": 356,
+      "mode": 420,
+      "sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-candidate-markdown/stderr.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/missing-cost-candidate-markdown/stdout.log",
+      "bytes": 2301,
+      "mode": 420,
+      "sha256": "e75b5a333b15535047026f74d475817ecc4265647303b5f31d59d77c02d42138"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-base/input.json",
+      "bytes": 527,
+      "mode": 420,
+      "sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-base/stderr.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-base/stdout.log",
+      "bytes": 1086,
+      "mode": 420,
+      "sha256": "7681942084bd89bc13e6d46bdfeafa13a9fc6635dd9c54486d1c85aeec6b294b"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-candidate-default/input.json",
+      "bytes": 527,
+      "mode": 420,
+      "sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-candidate-default/stderr.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-candidate-default/stdout.log",
+      "bytes": 1086,
+      "mode": 420,
+      "sha256": "7681942084bd89bc13e6d46bdfeafa13a9fc6635dd9c54486d1c85aeec6b294b"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-candidate-json/input.json",
+      "bytes": 527,
+      "mode": 420,
+      "sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-candidate-json/stderr.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-candidate-json/stdout.log",
+      "bytes": 1086,
+      "mode": 420,
+      "sha256": "7681942084bd89bc13e6d46bdfeafa13a9fc6635dd9c54486d1c85aeec6b294b"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-candidate-markdown/input.json",
+      "bytes": 527,
+      "mode": 420,
+      "sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-candidate-markdown/stderr.log",
+      "bytes": 0,
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/independent-cli/sourced-zero-candidate-markdown/stdout.log",
+      "bytes": 2316,
+      "mode": 420,
+      "sha256": "1cc3abb6a9ffe386dc202ff23cfb65aa3b48b733d4e67c3c351b224e45bdac58"
+    },
+    {
+      "path": "logs/inert-hostile.md",
+      "bytes": 18804,
+      "mode": 420,
+      "sha256": "3c35fdcc3059cd344acb1d6ed58dc528289df50434fe561eeb2abd3f7b979052"
+    },
+    {
+      "path": "logs/ordering-forward.json",
+      "bytes": 820,
+      "mode": 420,
+      "sha256": "ce22d026000dbcad29ddd53c9b969883211ae8d6e120759120563e9c244249ca"
+    },
+    {
+      "path": "logs/ordering-forward.md",
+      "bytes": 2528,
+      "mode": 420,
+      "sha256": "39cf1836a6843c346f01cd153dfa1af2e0d3eb3139fa94526874bdd5ce23556f"
+    },
+    {
+      "path": "logs/ordering-permutation.diff",
+      "bytes": 301,
+      "mode": 420,
+      "sha256": "8e6e69c85ba250d6fbe3f97c92827ddcdf1cea304ac7befcbfd8838bf3aba714"
+    },
+    {
+      "path": "logs/ordering-reverse.json",
+      "bytes": 820,
+      "mode": 420,
+      "sha256": "6cb7110565bca86af01c80bf18d623e00b53aa0422fe7e4bec2b000078ff6701"
+    },
+    {
+      "path": "logs/ordering-reverse.md",
+      "bytes": 2528,
+      "mode": 420,
+      "sha256": "541fa6f38256952e37bacab50fc72b8023918f6590ad677f610f25127dd854e7"
+    },
+    {
+      "path": "logs/validation-equivalence.json",
+      "bytes": 4915,
+      "mode": 420,
+      "sha256": "9cd28092bf95b9cddf3ef91e18ff23d99bd836192c5103da6f2638ce7eac1224"
+    },
+    {
+      "path": "logs/worker-index-after.bin",
+      "bytes": 723266,
+      "mode": 420,
+      "sha256": "9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58"
+    },
+    {
+      "path": "logs/worker-index-before.bin",
+      "bytes": 723266,
+      "mode": 420,
+      "sha256": "9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58"
+    },
+    {
+      "path": "logs/worker-index-final.bin",
+      "bytes": 723266,
+      "mode": 420,
+      "sha256": "9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58"
+    },
+    {
+      "path": "context/AUTHORITY.md",
+      "bytes": 4472,
+      "mode": 420,
+      "sha256": "15eee1a9a37660363c236941448e4fa7250685d2ab5f7e2e678945d8a8f11681"
+    },
+    {
+      "path": "context/CURRENT-STATE.json",
+      "bytes": 15413,
+      "mode": 420,
+      "sha256": "69578b6b5885110e6754a7faa65c54c10c2a95d1b95b3e8768178a5c1b2ead79"
+    },
+    {
+      "path": "context/CURRENT-TASK-EXPORT-END.json",
+      "bytes": 13721,
+      "mode": 420,
+      "sha256": "9e7730bb63ec8f4c16940df5919bd8883379429ef6afc671949ce62686b3df01"
+    },
+    {
+      "path": "context/REVIEW-PROTOCOL.md",
+      "bytes": 3005,
+      "mode": 420,
+      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4"
+    },
+    {
+      "path": "context/TASK-PROTOCOL.md",
+      "bytes": 4206,
+      "mode": 420,
+      "sha256": "9a1ff47e6804ae51ce03b44297a36bc1d784e1aaa3784ea50998face45fd19d8"
+    },
+    {
+      "path": "context/WORKER-EVIDENCE.json",
+      "bytes": 7541,
+      "mode": 420,
+      "sha256": "eef9480163846be3379341cc0029ae800c551b78ac85dff894c7abf9b9346a9f"
+    },
+    {
+      "path": "context/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+      "bytes": 5373,
+      "mode": 420,
+      "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59"
+    },
+    {
+      "path": "context/tasks/CURRENT-TASK-EXPORT.json",
+      "bytes": 13721,
+      "mode": 420,
+      "sha256": "9e7730bb63ec8f4c16940df5919bd8883379429ef6afc671949ce62686b3df01"
+    },
+    {
+      "path": "context/tasks/issue-readbacks/ISSUE16-READY-CONTROL-20261101.json",
+      "bytes": 10481,
+      "mode": 420,
+      "sha256": "b990d496cc4da391a1084b916ebf24322327c355a458a104d50f748811b75f0c"
+    },
+    {
+      "path": "worker-evidence/baseline-review.log",
+      "bytes": 300,
+      "mode": 420,
+      "sha256": "0f74d4feecd2e36e14f3348f9066edf69d6f35726331195f985d77841e742c77"
+    },
+    {
+      "path": "worker-evidence/baseline-source.log",
+      "bytes": 5273,
+      "mode": 420,
+      "sha256": "1f02d3db79557c3aab4547e91a798b6285d0cf3a12009584e35b7c6fe06f5233"
+    },
+    {
+      "path": "worker-evidence/diff-check.log",
+      "bytes": 474,
+      "mode": 420,
+      "sha256": "8f07712620144aca32b8420d882f75c3f85a505ceb27ef788b20e5344be65f38"
+    },
+    {
+      "path": "worker-evidence/focused-tests.log",
+      "bytes": 523,
+      "mode": 420,
+      "sha256": "8ed8033c29168aef76254176aa0c49ecf1e64c056e751fbbbc9fc7a84b5730d5"
+    },
+    {
+      "path": "worker-evidence/head.log",
+      "bytes": 517,
+      "mode": 420,
+      "sha256": "c7a3452784c0013f7392e63609dc480bb3b161d4aaf3a0a5dae501444a4b4c7c"
+    },
+    {
+      "path": "worker-evidence/status.log",
+      "bytes": 582,
+      "mode": 420,
+      "sha256": "d1259e826393ca919d68fb82ade74a912e99d3d6488e299dd7595ec855bdec5f"
+    },
+    {
+      "path": "worker-evidence-complete/EVIDENCE.json",
+      "bytes": 7541,
+      "mode": 420,
+      "sha256": "eef9480163846be3379341cc0029ae800c551b78ac85dff894c7abf9b9346a9f"
+    },
+    {
+      "path": "worker-evidence-complete/EXECUTION-CONTRACT.json",
+      "bytes": 12535,
+      "mode": 420,
+      "sha256": "4f1b52e7b6a9f690deff70186213524abba3f69a593af5231ada3baa9c400f6f"
+    },
+    {
+      "path": "worker-evidence-complete/HANDOFF-RECEIPT.json",
+      "bytes": 3933,
+      "mode": 420,
+      "sha256": "b49984cafc1813c740a075a71cf00676253a9cbbf6615f807233a5059d383e47"
+    },
+    {
+      "path": "worker-evidence-complete/baseline-review.log",
+      "bytes": 300,
+      "mode": 420,
+      "sha256": "0f74d4feecd2e36e14f3348f9066edf69d6f35726331195f985d77841e742c77"
+    },
+    {
+      "path": "worker-evidence-complete/baseline-source.log",
+      "bytes": 5273,
+      "mode": 420,
+      "sha256": "1f02d3db79557c3aab4547e91a798b6285d0cf3a12009584e35b7c6fe06f5233"
+    },
+    {
+      "path": "worker-evidence-complete/diff-check.log",
+      "bytes": 474,
+      "mode": 420,
+      "sha256": "8f07712620144aca32b8420d882f75c3f85a505ceb27ef788b20e5344be65f38"
+    },
+    {
+      "path": "worker-evidence-complete/focused-tests.log",
+      "bytes": 523,
+      "mode": 420,
+      "sha256": "8ed8033c29168aef76254176aa0c49ecf1e64c056e751fbbbc9fc7a84b5730d5"
+    },
+    {
+      "path": "worker-evidence-complete/head.log",
+      "bytes": 517,
+      "mode": 420,
+      "sha256": "c7a3452784c0013f7392e63609dc480bb3b161d4aaf3a0a5dae501444a4b4c7c"
+    },
+    {
+      "path": "worker-evidence-complete/snapshot-verify.log",
+      "bytes": 383,
+      "mode": 420,
+      "sha256": "f249494c9daf395d3751cbdd176e2edb32e616febd340894dc519a6dffd020c4"
+    },
+    {
+      "path": "worker-evidence-complete/status.log",
+      "bytes": 582,
+      "mode": 420,
+      "sha256": "d1259e826393ca919d68fb82ade74a912e99d3d6488e299dd7595ec855bdec5f"
+    },
+    {
+      "path": "CAPTURE-RECONSTRUCTION.json",
+      "bytes": 991,
+      "mode": 420,
+      "sha256": "87d9bedfc4084486ac7de54cc8c9d8e9cc3869fb165047199f9eac42bf2b4c69"
+    },
+    {
+      "path": "CAPTURE-RECONSTRUCTION-2.json",
+      "bytes": 4608,
+      "mode": 420,
+      "sha256": "59ac2eea4d92c66ac636db2caa34279d8b4a76bd2b3b6ec4a2477218b6a52e59"
+    },
+    {
+      "path": "FINAL-INTEGRITY.json",
+      "bytes": 6319,
+      "mode": 420,
+      "sha256": "084ddc6b94c9c12ca129fd18017867fdcb67a4f79f53cd6597aae3719a98bdd1"
+    },
+    {
+      "path": "TEST-RUNS.json",
+      "bytes": 2695,
+      "mode": 420,
+      "sha256": "64fd5806e34c2ab52df5b82ef4a844f2a47beb68be778aef0e6f26b1d9aba892"
+    },
+    {
+      "path": "INDEPENDENT-TEST-RUN.json",
+      "bytes": 1059,
+      "mode": 420,
+      "sha256": "dae3cc8284a705d9e9ef57a9f84350a40c6547de4247ecbffcd3855a4366b560"
+    },
+    {
+      "path": "INDEPENDENT-CLI-RUNS.json",
+      "bytes": 14840,
+      "mode": 420,
+      "sha256": "a65770413c430af59af9d1d2cc4dfb7bd50601e2a6058d23c0a80f7f547b4d42"
+    },
+    {
+      "path": "independent_checks.py",
+      "bytes": 11526,
+      "mode": 420,
+      "sha256": "c9c4a97ab7e4f6d236e6d2b20d3f783d2f56ea0f061da41d9fbc41312fe060e9"
+    }
+  ],
+  "stop_after_report": true,
+  "global_V2_active": false
+}

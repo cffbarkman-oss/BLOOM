@@ -1,0 +1,105 @@
+{
+  "task": "N34",
+  "base": "05d173de610659907197885deace5948d639c637",
+  "status": "IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "sourcesReceiptSha256": "fceba56b9a3f29e0c9dc5ec291d5435989945430e5329aee6fb82406106786f8",
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/case-study/BROWSER-RESULTS.json",
+      "sha256": "f994fd5d37c4a769dff812ffe54e9f1c6f2fabdd4a3a39d552fdf9f4085a0cc1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/NODE-RESULTS.txt",
+      "sha256": "925285d1cfa4b17a420bf405a5cb49d737a0ce6a2612333a13307bde81682131"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/README.md",
+      "sha256": "3b9db35ce3ee3c12502bcaa1b99e42bbdf6f6ed3d6f9dea73b8c5b37f7a8c290"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/REUSE-RECORD.json",
+      "sha256": "fceba56b9a3f29e0c9dc5ec291d5435989945430e5329aee6fb82406106786f8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/app.js",
+      "sha256": "3bb2696b4c0104532a2e96146bea9ee3bf25f402e76d234b48555fd320760a9a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/browser-check.mjs",
+      "sha256": "16720cb222006bf5920f1972076e63ce6d7ac1b9795024da4caca1135d0b3be9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/data.mjs",
+      "sha256": "cafa1efa52c9cb14c4f2a3bf38221a2a0ad544ebd8d04f7fb92235caf15bba73"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/fixtures.mjs",
+      "sha256": "f1ca071f01497dc3142e3235e9c3ee5a0c4825743559ec101d24de26894fd6f2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/http.test.mjs",
+      "sha256": "ffb4cf52bc14ffc32a9199462c05fba095aebc72fb62ae74c470f72b3079dcf7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/index.html",
+      "sha256": "c626cbec6e84607f4f3a34d053da7108b8e65da4cc3b696d88ea95d85d99caa2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/model.mjs",
+      "sha256": "20cfe21c4437d30d3e281662295240ed096e5e5ae61432e5a1da3daaee58cc37"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/model.test.mjs",
+      "sha256": "3b075e904adf546a91ce5ff9d0d92f1eea26d4d694701d03ed385279e9f11caa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/server.mjs",
+      "sha256": "1fd76e4988cc584412572c2e53d492ee2f2241c72442fa8ab47cb576d565eb26"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/style.css",
+      "sha256": "b715080bac436fa6a56875f5bff4dd97e4332f9d065cee16c30575168e80408c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/view-contract.mjs",
+      "sha256": "5bcbee1fc9de539f4f6d5e614cc6be89c5d07082785de9af6378d8250b077401"
+    }
+  ],
+  "captures": [
+    {
+      "file": "previews/desktop-review-and-private-fixture.png",
+      "width": 1440,
+      "height": 1050,
+      "sha256": "11de581faebb94c332da35503116bab4f8b043bd81061a6b2b040e9211714449"
+    },
+    {
+      "file": "previews/mobile-independent-appeal.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "fc7115babaaa92d8a8715ccdb58d5ed51519182635267550c1b289b02c80e6d9"
+    },
+    {
+      "file": "previews/narrow-provider-wait.png",
+      "width": 320,
+      "height": 900,
+      "sha256": "10a8d84792831bd016556b65bc0643a7ff1ca6cbfb03a6bd0d84862a9f1a2988"
+    },
+    {
+      "file": "previews/narrow-inactive-rights-retained.png",
+      "width": 320,
+      "height": 900,
+      "sha256": "9d1cd802bac5f24b65fb50a48e57788d5cd1c2609eeb240e3836c08fb69b5d5a"
+    }
+  ],
+  "verification": {
+    "node": 16,
+    "browserGroups": 9,
+    "financialCalculations": false,
+    "newLibraries": false,
+    "realIntake": false,
+    "realCalendar": false,
+    "realOperators": false,
+    "actualModelSuitesRerun": false
+  },
+  "controls": "Frozen three-case source and canned evidence/reasons/identity/clock values only; selected actor/case fidelity and server-side private omission; original occurrence/receipt and all histories retained"
+}

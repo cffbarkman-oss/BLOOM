@@ -1,0 +1,7 @@
+{
+  "status": "PRESERVED_DOCUMENT_GENERATION_ORDER_FAILURE",
+  "observed_at_utc": "2026-10-26T16:40:34Z",
+  "error": "README EVIDENCE.json local link checked before planned receipt was written; subsequent source-check ENOENT for runtime EVIDENCE.json.",
+  "scope": "Receipt-generation driver only;15Nodegroups and browser module check already passed. No contract/runtime defect.",
+  "correction": "Write the planned receipts before final link/source checks; preserve this original failure."
+}

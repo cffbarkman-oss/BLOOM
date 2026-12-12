@@ -1,0 +1,10 @@
+{
+  "root": "/tmp/bark-continuation-assembly-review",
+  "manifest": "RUNTIME-ASSEMBLY-CONTINUATION.json",
+  "runtimePins": 12,
+  "independentNegativeControls": 11,
+  "cliOrigins": 13,
+  "allClosedAfterSIGTERM": true,
+  "primedWatchlistAndOrdersPreserved": true,
+  "production": false
+}

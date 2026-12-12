@@ -1,0 +1,50 @@
+[
+  {
+    "path": "N40-APPEARANCE-BROWSER.json",
+    "sha256": "7548042a32ed57b41dad40a280dea3ac104f57973fa0386f758c303c177f20d2"
+  },
+  {
+    "path": "N40-COST-BROWSER.json",
+    "sha256": "69e0763994425aca9623257cb859d942600bab91565b1f17f72c0783c1fc5316"
+  },
+  {
+    "path": "N40-DETAILS-BROWSER.json",
+    "sha256": "d8a6a6918ef706c3900856fe898cc7db32c795e267061fd1b30710b3e80db96d"
+  },
+  {
+    "path": "N40-EVIDENCE.json",
+    "sha256": "f7e25ebaf5772bbb570fb6b5e257f14f42971544015fbb77ce3b62b4eb22cfcd"
+  },
+  {
+    "path": "N40-INDEPENDENT.json",
+    "sha256": "3c497603f551f3143faec2cbe43384f9ab9f80fe4a5fd8cb67af0b1efeb5d54f"
+  },
+  {
+    "path": "N40-N27-SOURCE.json",
+    "sha256": "c3ec3a2fceced82e6e1ded0363831040b11563b2b7e2a439528b5fb136356c65"
+  },
+  {
+    "path": "N40-NODE.txt",
+    "sha256": "28c0dd56287d95de89bf86da7ca286ddcc5799735162f6710122a64ec0949654"
+  },
+  {
+    "path": "N40-REVIEW.md",
+    "sha256": "346f09b29540f668ec2780dfd9f2aea26b161bd40c7f396ae5dfb4dba8dbc4a4"
+  },
+  {
+    "path": "N40-SOURCE.json",
+    "sha256": "cda4020c3158bb75092529c080be0fd18df6b47853b8773600114667fafdb780"
+  },
+  {
+    "path": "N40-WATCHLIST-BROWSER.json",
+    "sha256": "750a54db8a9d29990c16f73809067f94b643348591954088a2e4c568cbdb4f87"
+  },
+  {
+    "path": "n40-evidence.py",
+    "sha256": "5bd1f84966a7e2caa2a30b05ea171498eca425aa0c56444069bb676b0fa9ec0d"
+  },
+  {
+    "path": "n40-independent.mjs",
+    "sha256": "1a9754940e4ef796840b11e67a98b7957178e7cccc2a01d1860899d7e9012e1f"
+  }
+]
