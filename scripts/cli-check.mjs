@@ -176,7 +176,7 @@ const cases = [
   { name: "alerts previews a discord payload with mentions suppressed", args: ["alerts", "--rules", rules, "--store", store, "--channel", "discord", "--webhook", "https://discord.com/api/webhooks/1/abc", "--json"], code: 0, contains: "allowed_mentions" },
   { name: "alerts previews a webhook payload with the rule and time", args: ["alerts", "--rules", rules, "--store", store, "--channel", "webhook", "--webhook", "https://example.com/hook", "--json"], code: 0, contains: "ruleId" },
   { name: "alerts previews a telegram payload without sending", args: ["alerts", "--rules", rules, "--store", store, "--channel", "telegram", "--chat", "123", "--json"], code: 0, contains: "\"chat_id\": \"123\"" },
-  { name: "the dry run delivers nothing", args: ["alerts", "--rules", rules, "--store", store], code: 0, contains: "a string that never appears" },
+  { name: "the dry run delivers nothing", args: ["alerts", "--rules", rules, "--store", store], code: 0, contains: "no delivery was attempted" },
   { name: "alerts from proposes rules", args: ["alerts", "from", MINT], code: 0, contains: "proposed rules for" },
   { name: "a page renders with configured facts", args: ["page", MINT, "--store", store, "--launch", launch, "--risks", risks, "--holders", holders], code: 0, contains: "supplied by file (not fetched)" },
   { name: "a malformed risks file refuses the page", args: ["page", MINT, "--store", store, "--risks", badRisks], code: 2 },
