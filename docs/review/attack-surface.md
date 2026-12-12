@@ -1074,7 +1074,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/api/src/views/r2/social.ts](../../packages/api/src/views/r2/social.ts) | `BigInt` |
 | [packages/auth/src/binding-store-file.ts](../../packages/auth/src/binding-store-file.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/auth/src/keys.ts](../../packages/auth/src/keys.ts) | `Buffer.from`, `parseAuthorization` |
-| [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.stringify`, `decodeBase58` |
+| [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.from`, `JSON.stringify`, `decodeAddress` |
 | [packages/authenticity/src/claims.ts](../../packages/authenticity/src/claims.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
 | [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcVirtualPool` |
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
