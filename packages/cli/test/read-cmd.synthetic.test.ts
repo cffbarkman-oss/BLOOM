@@ -207,6 +207,8 @@ test("frontier todos snapshot reads the generated registry including open F5 and
   // Sites are file > symbol, never file:line.
   for (const row of result.rows as { site: string }[]) assert.match(row.site, /^(?:packages|scripts)\/\S+ > \S/);
   assert.ok(result.rows.every((row: { site: string }) => !/:\d+$/.test(row.site)));
+  const sites = result.rows.map((row: { site: string }) => row.site);
+  assert.equal(new Set(sites).size, sites.length, "each site names one marker");
 });
 
 const commands = [

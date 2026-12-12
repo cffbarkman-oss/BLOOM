@@ -28,6 +28,5 @@ export function readFrontierRegistry(): readonly FrontierRegistryRow[] {
     if (!match || match[1] !== match[2]) throw new Error("Invalid frontier registry row");
     return { site: `${match[1]!} > ${unescape(match[3]!)}`, item: match[4]!, title: match[5]!, design: match[6]!, questions: match[7]! };
   });
-  if (new Set(rows.map(row => row.site)).size !== rows.length) throw new Error("Invalid frontier registry: repeated site");
   return rows;
 }

@@ -786,7 +786,7 @@ try {
   const withCode = get(artifact);
   const codeCell = `| [${code}](../${code}) | `;
   record("frontier registry keys code markers by enclosing symbol", ["Client &gt; request | [F2: ", "standalone | [F4: ",
-    'test "named" | [F6: ', "(module) | [F7: "].every(text => withCode.includes(codeCell + text)),
+    "test(named) | [F6: ", "(module) | [F7: "].every(text => withCode.includes(codeCell + text)),
   "classes, members, functions and node:test titles name the row; other code is (module)");
   put(code, codeSource("// unrelated\n\n// lines above\n"));
   put(source, "\n\n" + good.replace("{", '{\n  "note": "unrelated line",'));
@@ -798,7 +798,7 @@ try {
   put(code, `// ${marker("F4")} synthetic\nexport function standalone() {}\n` + reordered);
   const reorderedCheck = invoke("--check");
   record("frontier registry ignores reordered declarations", reorderedCheck.status === 0 && get(artifact) === withCode &&
-    ["(module) | [F7: ", "Client &gt; request | [F2: ", "standalone | [F4: ", 'test "named" | [F6: ']
+    ["(module) | [F7: ", "Client &gt; request | [F2: ", "standalone | [F4: ", "test(named) | [F6: "]
       .map(text => withCode.indexOf(codeCell + text)).every((at, index, all) => at > 0 && (index === 0 || all[index - 1] < at)),
   "rows within a file are sorted by symbol, so moving whole declarations leaves the register unchanged");
   put(code, moved);
@@ -817,7 +817,7 @@ try {
     parsed?.get("F2")?.count === 1 && parsed?.get("F7")?.count === 1 && parsed?.size === 7 &&
     (() => { try { packageFrontiers(withCode.replace(`(../${code})`, "(../packages/other/x.ts)")); return false; } catch { return true; } })(),
   "package-sections.mjs reads the symbol-keyed rows and refuses a mismatched link");
-  rmSync(join(frontierFixture, code));
+  put(code, "// synthetic: true\n");
   put(source, good);
   invoke("--write");
   for (const [name, invalid, diagnostic] of [

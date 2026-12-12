@@ -60,7 +60,7 @@ function filesUnder(dir) {
 // Rows are keyed by file and enclosing symbol, never by line (owner pick G3,
 // design B). JavaScript and TypeScript sources use the names of the enclosing
 // functions, classes, class members, function-valued variables or properties
-// and node:test titles, outermost first; a comment just above a declaration
+// and node:test titles as test(<title>), outermost first; a comment just above a declaration
 // belongs to that declaration. JSON uses the property path to the string that
 // holds the marker. Anything else, and code outside every symbol, falls back
 // to "(module)" or "(document)". Position only orders entries within a symbol.
@@ -101,9 +101,10 @@ function codeName(node) {
   if ((ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node)) && node.initializer &&
       (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer) ||
        ts.isClassExpression(node.initializer))) return node.name.getText();
+  // Titles are not quoted: a quoted run of plain words can match the secret scan's seed-phrase shape.
   if (ts.isCallExpression(node) && testCall(node.expression)) {
     const title = node.arguments[0];
-    return "test " + (title && ts.isStringLiteralLike(title) ? JSON.stringify(title.text) : "(computed title)");
+    return "test(" + (title && ts.isStringLiteralLike(title) ? title.text.replace(/\s+/g, " ") : "<computed title>") + ")";
   }
   return undefined;
 }
@@ -136,26 +137,30 @@ function collect(root) {
   const markers = [];
   const problems = [];
   for (const file of files) {
-    const text = readFileSync(join(root, file), "utf8");
+    const lines = readFileSync(join(root, file), "utf8").split(/\r?\n/);
     const found = [];
-    for (const prefix of text.matchAll(/TODO\(frontier/g)) {
-      const rest = text.slice(prefix.index + prefix[0].length);
-      const match = /^: (F\d+)\)/.exec(rest);
-      // Diagnostics name the line so the author can find the marker; the registry never does.
-      const site = `${file}:${text.slice(0, prefix.index).split(/\r?\n/).length}`;
-      if (!match) {
-        problems.push(`${site}: missing or malformed F-item; expected a single canonical frontier item`);
-        continue;
+    let start = 0; // offset of the line in the "\n"-joined text parsed below
+    for (const [index, line] of lines.entries()) {
+      for (const prefix of line.matchAll(/TODO\(frontier/g)) {
+        const rest = line.slice(prefix.index + prefix[0].length);
+        const match = /^: (F\d+)\)/.exec(rest);
+        // Diagnostics name the line so the author can find the marker; the registry never does.
+        const site = `${file}:${index + 1}`;
+        if (!match) {
+          problems.push(`${site}: missing or malformed F-item; expected a single canonical frontier item`);
+          continue;
+        }
+        const item = match[1];
+        if (!ITEMS.has(item)) {
+          problems.push(`${site}: unknown F-item ${item}; allowed F1–F17`);
+          continue;
+        }
+        found.push({ file, offset: start + prefix.index, item, question: questions(item, file) });
       }
-      const item = match[1];
-      if (!ITEMS.has(item)) {
-        problems.push(`${site}: unknown F-item ${item}; allowed F1–F17`);
-        continue;
-      }
-      found.push({ file, offset: prefix.index, item, question: questions(item, file) });
+      start += line.length + 1;
     }
     if (found.length === 0) continue;
-    const symbols = symbolsAt(file, text, found.map(marker => marker.offset));
+    const symbols = symbolsAt(file, lines.join("\n"), found.map(marker => marker.offset));
     markers.push(...found.map((marker, index) => ({ ...marker, symbol: symbols[index] })));
   }
   return { markers: keyed(markers), problems };
@@ -198,12 +203,12 @@ function render(markers) {
     "",
     "One row per occurrence, keyed by file and enclosing symbol and sorted by them. In code the",
     "symbol is the enclosing functions, classes, class members, function-valued variables or",
-    "properties and node:test titles, outermost first, joined by `>`; a comment just above a",
-    "declaration belongs to it, and code outside all of them is `(module)`. In JSON it is the",
-    "property path to the string holding the marker; other files are `(document)`. When one",
-    "symbol holds several markers, `#1`, `#2` and so on number them in source order. There are",
-    "no line numbers or totals, so unrelated line shifts leave this register unchanged; search",
-    "the file for the symbol.",
+    "properties and node:test titles as `test(<title>)`, outermost first, joined by `>`; a",
+    "comment just above a declaration belongs to it, and code outside all of them is `(module)`.",
+    "In JSON it is the property path to the string holding the marker; other files are",
+    "`(document)`. When one symbol holds several markers, `#1`, `#2` and so on number them in",
+    "source order. There are no line numbers or totals, so unrelated line shifts leave this",
+    "register unchanged; search the file for the symbol.",
     "",
     "| Source | Symbol | FRONTIER-WORK item | Question(s) |",
     "| --- | --- | --- | --- |",
