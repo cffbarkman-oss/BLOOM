@@ -61,7 +61,8 @@ function filesUnder(dir) {
 // design B). JavaScript and TypeScript sources use the names of the enclosing
 // functions, classes, class members, function-valued variables or properties
 // and node:test titles as test(<title>), outermost first; a comment just above
-// a declaration belongs to that declaration. JSON uses the property path to the
+// a declaration belongs to that declaration and an end-of-line comment to the
+// code it ends. JSON uses the property path to the
 // string that holds the marker. Anything else, and code outside every symbol,
 // falls back to "(module)" or "(document)". Position only orders entries within
 // a symbol.
@@ -81,13 +82,25 @@ function symbolsAt(file, text, offsets) {
   return offsets.map(() => "(document)");
 }
 
-// Nodes whose full range (leading trivia included) holds the offset, outermost first.
+// Nodes that hold the offset, outermost first. A child's full range includes its
+// leading trivia, but a comment that starts on the line where the previous
+// sibling ends is that sibling's trailing comment (TypeScript's own rule), so
+// `a: f, // marker` belongs to `a`, not to the property after it.
 function chain(sf, offset) {
   const nodes = [];
   let node = sf;
   while (node) {
     nodes.push(node);
-    node = ts.forEachChild(node, child => (child.pos <= offset && offset < child.end ? child : undefined));
+    let prev;
+    let next;
+    ts.forEachChild(node, child => {
+      if (child.end <= offset) { prev = child; return undefined; }
+      if (child.pos <= offset) next = child;
+      return true;
+    });
+    const trailing = prev && !sf.text.slice(prev.end, offset).includes("\n") &&
+      (!next || offset < next.getStart(sf));
+    node = trailing ? prev : next;
   }
   return nodes;
 }
@@ -205,7 +218,8 @@ function render(markers) {
     "One row per occurrence, keyed by file and enclosing symbol and sorted by them. In code the",
     "symbol is the enclosing functions, classes, class members, function-valued variables or",
     "properties and node:test titles as `test(<title>)`, outermost first, joined by `>`; a",
-    "comment just above a declaration belongs to it, and code outside all of them is `(module)`.",
+    "comment just above a declaration belongs to it, an end-of-line comment belongs to the code",
+    "it ends, and code outside all of them is `(module)`.",
     "In JSON it is the property path to the string holding the marker; other files are",
     "`(document)`. When one symbol holds several markers, `#1`, `#2` and so on number them in",
     "source order. There are no line numbers or totals, so unrelated line shifts leave this",

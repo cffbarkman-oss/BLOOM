@@ -12,7 +12,8 @@ This inventory of open limitations is not implementation, review or release appr
 One row per occurrence, keyed by file and enclosing symbol and sorted by them. In code the
 symbol is the enclosing functions, classes, class members, function-valued variables or
 properties and node:test titles as `test(<title>)`, outermost first, joined by `>`; a
-comment just above a declaration belongs to it, and code outside all of them is `(module)`.
+comment just above a declaration belongs to it, an end-of-line comment belongs to the code
+it ends, and code outside all of them is `(module)`.
 In JSON it is the property path to the string holding the marker; other files are
 `(document)`. When one symbol holds several markers, `#1`, `#2` and so on number them in
 source order. There are no line numbers or totals, so unrelated line shifts leave this
@@ -172,7 +173,6 @@ register unchanged; search the file for the symbol.
 | [packages/ledger/test/stubs.test.ts](../packages/ledger/test/stubs.test.ts) | test(no ledger operation touches protected LP principal) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test/stubs.test.ts](../packages/ledger/test/stubs.test.ts) | test(replaying a claim pays once) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test/stubs.test.ts](../packages/ledger/test/stubs.test.ts) | test(splits apply only to the creator's share) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
-| [packages/lifecycle/src/guards.ts](../packages/lifecycle/src/guards.ts) | (module) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/src/guards.ts](../packages/lifecycle/src/guards.ts) | beginFunding | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/src/guards.ts](../packages/lifecycle/src/guards.ts) | beginMigration | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/src/guards.ts](../packages/lifecycle/src/guards.ts) | observeCurveTrading | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
@@ -184,6 +184,7 @@ register unchanged; search the file for the symbol.
 | [packages/lifecycle/src/guards.ts](../packages/lifecycle/src/guards.ts) | recordFailure | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/src/guards.ts](../packages/lifecycle/src/guards.ts) | recordIncomplete | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/src/guards.ts](../packages/lifecycle/src/guards.ts) | requireReconciliation | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
+| [packages/lifecycle/src/guards.ts](../packages/lifecycle/src/guards.ts) | validateDraft | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/src/harness.ts](../packages/lifecycle/src/harness.ts) | (module) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/src/provider.ts](../packages/lifecycle/src/provider.ts) | (module) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [packages/lifecycle/src/provider.ts](../packages/lifecycle/src/provider.ts) | MockProviderAdapter &gt; plan | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |

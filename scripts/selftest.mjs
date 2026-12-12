@@ -817,6 +817,18 @@ try {
     parsed?.get("F2")?.count === 1 && parsed?.get("F7")?.count === 1 && parsed?.size === 7 &&
     (() => { try { packageFrontiers(withCode.replace(`(../${code})`, "(../packages/other/x.ts)")); return false; } catch { return true; } })(),
   "package-sections.mjs reads the symbol-keyed rows and refuses a mismatched link");
+  // An end-of-line comment belongs to the code it ends, not to the next declaration.
+  const trailing = "packages/example/src/trailing.synthetic.ts";
+  put(trailing, ["// synthetic: true", "export const guards = {",
+    `  first: () => 1, // ${marker("F8")} synthetic`, `  second: () => 2, // ${marker("F9")} synthetic`, "};",
+    `const lead = () => 1; // ${marker("F10")} synthetic`, "export function after() {}", ""].join("\n"));
+  invoke("--write");
+  const withTrailing = get(artifact);
+  rmSync(join(frontierFixture, trailing));
+  const trailingCell = `| [${trailing}](../${trailing}) | `;
+  record("frontier registry keys end-of-line markers by the code they end", ["first | [F8: ", "second | [F9: ", "lead | [F10: "]
+    .every(text => withTrailing.includes(trailingCell + text)) && !withTrailing.includes(trailingCell + "after"),
+  "a trailing comment after a property or statement names that symbol, never the next one or (module)");
   put(code, "// synthetic: true\n");
   put(source, good);
   invoke("--write");
