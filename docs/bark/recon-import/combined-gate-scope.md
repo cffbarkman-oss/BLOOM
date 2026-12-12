@@ -112,7 +112,7 @@ number 841, which the map does not have; BLOOM numbers its own records. Rule: a 
 not resolved against this register. The file is left exactly as it is: the reference is neither
 deleted nor rewritten.
 
-### CG-P1 Forbidden sources: 96 reviewed files, only while unchanged
+### CG-P1 Forbidden sources: 96 reviewed files, whole while unchanged, old lines once edited
 
 BLOOM keeps research copies of upstream files and licence paperwork that name the marked sources.
 The owner's rule for these is "retained, not shipped" (decision O7; the register for it is a separate
@@ -125,11 +125,30 @@ these hold:
    pin.
 
 Each register entry is the first 96 bits of SHA-256 over path, blob id and finding count
-(`retainedKey`). An edited file, a new file, a copy at another path, or a new marker hit in an old
-file fails again, and then needs a line approval in `config/forbidden-source-allowlist.json` like
-any bark-recon file. Path markers are otherwise never suppressible. The 22 register paths that carry
+(`retainedKey`). A new file, a copy at another path, or a new marker hit in an old file fails
+again, and then needs a line approval in `config/forbidden-source-allowlist.json` like any
+bark-recon file. Path markers are otherwise never suppressible. The 22 register paths that carry
 one are the retained copies (19), two tree listings and one research record named after the upstream
 repository.
+
+Once a register file is edited (its bytes are no longer the pinned blob), only its old marker lines
+stay out of scope (gate-forbidden-pin-lines, import-04b F3). The gate reads the pinned blob for that
+path from the object store (`git cat-file` at the pin, as for the BLOOM-owned set), checks that it
+hashes to the pinned id and is itself a register file under the three conditions above, and takes
+its marker lines. A marker finding in the edited file is set aside only when the same marker kind
+and line digest (SHA-256 of the line text) was a marker line of the pinned blob, counted per kind and
+digest. So:
+
+- a line added without a marker passes, and old marker lines may move to other line numbers;
+- a new marker line fails;
+- an old marker line copied a second time fails (the count at the pin is used up);
+- an old marker line whose text changed fails;
+- the path marker of an edited file fails, as before;
+- a copy at another path, a file that is not in the register, and a tree without the pinned commit
+  get an empty set: every finding applies, as before.
+
+The gate's success line counts the edited files and the old marker lines set aside in them separately
+from the unchanged files.
 
 Groups (the reason for every entry in the register):
 
@@ -143,9 +162,9 @@ Groups (the reason for every entry in the register):
 | D | 23 | 73 | Planning and decision records that cite the upstream repository or SDK as a reference. |
 | A | 2 | 14 | Zip archives of the planning records; the marker text is in documents and file names inside them. |
 
-The living documents in group L are expected to change. When one does, its marker lines are reported
-again: they go through the ordinary line approvals, or the pin moves and the new blob is reviewed
-and listed again. That is the intended cost of pinning by content.
+The living documents in group L are expected to change. When one does, its old marker lines stay
+out of scope by line digest, and only a new or changed marker line is reported: it goes through the
+ordinary line approvals, or the pin moves and the new blob is reviewed and listed again.
 
 Review at the second pin (`53952039`, import-02c). Five BLOOM files changed between the two pins, all
 documents; no path was added or removed, so the path count and names digest stayed the same.
