@@ -35,7 +35,7 @@ export interface MigrationConfig {
   leftoverReceiver: LeftoverReceiver;
   /** Share of the resulting LP position locked permanently, in whole bps. */
   lockBps: number;
-  /** Who owns the fee stream of the locked position. A split key needs a surplus share above 0 for both owners. */
+  /** Who owns the fee stream of the locked position. A split key is refused when the creator's surplus share is 0. */
   feeKeyOwner: FeeKeyOwner;
 }
 
@@ -78,9 +78,9 @@ function nonNegative(value: unknown, label: string): void {
 /**
  * Lists every reason a migration policy cannot be used. An empty list means it is valid.
  *
- * Every share is a whole number of basis points. A protocol share of 0 is valid, with the creator
- * taking the whole surplus, under a fee key that is not split. A split fee key needs a share above
- * 0 for both owners: the rule is checked for the creator's share and for the protocol's.
+ * Every share is a whole number of basis points. A protocol share of 0 is valid under every fee-key
+ * owner, with the creator taking the whole surplus. A split fee key is refused only when the
+ * creator's share is 0, as before.
  */
 export function validateMigrationConfig(config: MigrationConfig): MigrationError[] {
   const errors: MigrationError[] = [];
@@ -103,7 +103,11 @@ export function validateMigrationConfig(config: MigrationConfig): MigrationError
   if (!wholeBps(config.lockBps)) {
     errors.push({ code: "lock-bps-out-of-range", message: "lock share must be a whole number within 0..10000 bps" });
   }
-  if (config.feeKeyOwner === "split" && (config.surplusCreatorBps === 0 || config.surplusProtocolBps === 0)) {
+  // Only the creator's share is checked, as before. Checking the protocol's share too (the other
+  // half of CLAUDE-money-curve-010) would refuse protocol 0 and creator 10000 under a split key,
+  // the zero-fee split, which must stay valid (owner pick N6 of 8 Dec 2026; zero-fee spec row Z09).
+  // Whether a split key may carry a 0 protocol share is the owner's decision.
+  if (config.feeKeyOwner === "split" && config.surplusCreatorBps === 0) {
     errors.push({
       code: "fee-key-split-without-platform-share",
       message: "a split fee key needs a non-zero share for both owners",

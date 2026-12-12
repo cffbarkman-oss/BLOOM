@@ -61,7 +61,7 @@ test("unowned surplus is refused at validation time, not at migration", () => {
   // Every known venue, receiver and owner is still accepted, at a 0% protocol share as well.
   for (const venue of ["cpmm", "damm-v2", "pumpswap"] as const) {
     for (const leftoverReceiver of ["creator", "treasury", "burn"] as const) {
-      for (const feeKeyOwner of ["creator", "platform"] as const) {
+      for (const feeKeyOwner of ["creator", "platform", "split"] as const) {
         assert.deepEqual(codes({ venue, leftoverReceiver, feeKeyOwner }), []);
         assert.deepEqual(codes({ venue, leftoverReceiver, feeKeyOwner, surplusCreatorBps: 10_000, surplusProtocolBps: 0 }), []);
       }
@@ -141,22 +141,34 @@ test("a split fee key requires both owners to have a share", () => {
   const bad = config({ feeKeyOwner: "split", surplusCreatorBps: 0, surplusProtocolBps: 10_000 });
   assert.ok(validateMigrationConfig(bad).some((e) => e.code === "fee-key-split-without-platform-share"));
 
-  // CLAUDE-money-curve-010: the rule holds for both owners. Before, only the creator's share was
-  // checked, so a split key with a 0 bps protocol share validated.
+  // The rule checks the creator's share only, exactly as it did before. The other half of
+  // CLAUDE-money-curve-010 (refuse a split key with a 0 bps protocol share) is not applied, because
+  // it would refuse the zero-fee split under a split key (owner pick N6 of 8 Dec 2026; zero-fee spec
+  // row Z09). It waits for the owner's decision.
   const codes = (overrides: Partial<MigrationConfig>) => validateMigrationConfig(config(overrides)).map((e) => e.code);
   assert.deepEqual(codes({ feeKeyOwner: "split", surplusCreatorBps: 0, surplusProtocolBps: 10_000 }), ["fee-key-split-without-platform-share"]);
-  assert.deepEqual(codes({ feeKeyOwner: "split", surplusCreatorBps: 10_000, surplusProtocolBps: 0 }), ["fee-key-split-without-platform-share"]);
-  assert.deepEqual(codes({ feeKeyOwner: "split", surplusCreatorBps: 10_000, surplusProtocolBps: -0 }), ["fee-key-split-without-platform-share"]);
+  assert.deepEqual(codes({ feeKeyOwner: "split", surplusCreatorBps: -0, surplusProtocolBps: 10_000 }), ["fee-key-split-without-platform-share"]);
   assert.throws(() => planMigration({ quoteReserveLamports: 2n, thresholdLamports: 1n, leftoverBase: 0n, poolBase: 0n },
-    config({ feeKeyOwner: "split", surplusCreatorBps: 10_000, surplusProtocolBps: 0 })), /fee-key-split-without-platform-share/);
-  // A split key with a share above 0 for both owners is still valid, down to 1 bps on either side.
+    config({ feeKeyOwner: "split", surplusCreatorBps: 0, surplusProtocolBps: 10_000 })), /fee-key-split-without-platform-share/);
+  // A split key with a creator share above 0 is valid, down to 1 bps on either side.
   for (const [surplusCreatorBps, surplusProtocolBps] of [[5_000, 5_000], [1, 9_999], [9_999, 1]]) {
     assert.deepEqual(codes({ feeKeyOwner: "split", surplusCreatorBps, surplusProtocolBps }), []);
   }
-  // A 0% protocol share stays valid with a key that is not split: the creator owns it, or the platform does.
-  assert.deepEqual(codes({ feeKeyOwner: "creator", surplusCreatorBps: 10_000, surplusProtocolBps: 0 }), []);
-  assert.deepEqual(codes({ feeKeyOwner: "platform", surplusCreatorBps: 10_000, surplusProtocolBps: 0 }), []);
+  // A 0% protocol share is valid under every fee-key owner, the split key included, and its plan
+  // pays the creator the whole surplus and balances.
+  const input = { quoteReserveLamports: 85_000_000_007n, thresholdLamports: 85_000_000_000n, leftoverBase: 123_456n, poolBase: 0n };
+  for (const feeKeyOwner of ["creator", "platform", "split"] as const) {
+    for (const surplusProtocolBps of [0, -0]) {
+      const zeroProtocol = config({ feeKeyOwner, surplusCreatorBps: 10_000, surplusProtocolBps });
+      assert.deepEqual(validateMigrationConfig(zeroProtocol), [], feeKeyOwner);
+      const plan = planMigration(input, zeroProtocol);
+      assert.deepEqual(plan.surplus, { surplus: 7n, creator: 7n, protocol: 0n, dust: 0n, creatorCarry: 0n }, feeKeyOwner);
+      assert.equal(plan.lock.feeKeyOwner, feeKeyOwner);
+      assert.equal(planBalances(plan, input), true, feeKeyOwner);
+    }
+  }
   assert.deepEqual(codes({ feeKeyOwner: "creator", surplusCreatorBps: 0, surplusProtocolBps: 10_000 }), []);
+  assert.deepEqual(codes({ feeKeyOwner: "platform", surplusCreatorBps: 0, surplusProtocolBps: 10_000 }), []);
 });
 
 test("an invalid config refuses to produce a plan at all", () => {
