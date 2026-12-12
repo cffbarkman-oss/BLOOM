@@ -7,7 +7,9 @@
  *   offline plan   `--dry-run`, or no `--target`: prints every step and check. No network, no file.
  *   read-only      `--target devnet` without `--send`: read-only RPC and the existing read-only
  *                  scripts; every record says `mode: "dry-run"`.
- *   send           `--send`: refused today before any network or key access (see sendBlockers).
+ *   send           `--send`: refused today before any step and before any key access (see
+ *                  sendBlockers). The close-out that follows a refusal still makes read-only
+ *                  devnet reads (genesis, balance, slot) for the summary.
  *
  * This file contains no signing code and no send call. The only key access is `loadDevnetSigner`
  * (packages/frontier-gates), used to compare the key file's address with the pinned address; it
@@ -16,8 +18,11 @@
  * pass (S2, S4, S5, S6, S7) are exported here so that item composes them and independently
  * written money checks can test them.
  *
- * Exit codes: 0 passed, 1 unexpected error, 2 blocked before any send (toolchain or decision),
- * 3 hard stop. Sends are never retried.
+ * Exit codes: 0 every step of the run is recorded passed, skipped or unsupported (a call for
+ * selected steps that writes no summary exits 0 when those steps are); 1 unexpected error;
+ * 2 blocked before any send (toolchain or decision), which includes a close-out of a run that is
+ * `not-run` (no step ran) or `incomplete` (a step has no passing record); 3 hard stop. A summary
+ * says `passed` only on exit 0, and its `exitCode` is the process exit code. Sends are never retried.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -64,6 +69,8 @@ const LABELS = Object.freeze({
   localnet: "localnet rehearsal: synthetic",
 });
 const RUN_ID = /^devnet-e2e-\d{8}T\d{4}Z$/;
+// The step statuses that count toward a passed run. Anything else, `not-run` included, does not.
+const PASSING = Object.freeze(["passed", "skipped", "unsupported"]);
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 
 /** A hard stop (spec section 5): nothing further is sent, close-out runs, exit 3. */
@@ -169,7 +176,8 @@ export function validatePlan(json) {
     throw new Stop("S6", "process", "Plan: the run total must be above 0 and at most " + sol(LIMITS.runTotalMax));
 
   const venue = shape(json.venue, ["name", "legalConfirmation"], "venue");
-  if (!Object.hasOwn(VENUES, venue.name)) throw new Stop("S2", "boundary", "Plan: unknown venue");
+  // A string, not something that only converts to one: an array would pass the lookup below.
+  if (typeof venue.name !== "string" || !Object.hasOwn(VENUES, venue.name)) throw new Stop("S2", "boundary", "Plan: unknown venue");
   let legalConfirmation = null;
   if (venue.legalConfirmation !== undefined && venue.legalConfirmation !== null) {
     const { source, date } = shape(venue.legalConfirmation, ["source", "date"], "venue.legalConfirmation");
@@ -191,7 +199,7 @@ export function validatePlan(json) {
   if (!Array.isArray(json.programs)) throw new Stop("S2", "boundary", "Plan: no program allowlist");
   const programs = json.programs.map(row => {
     shape(row, ["id", "owner", "programDataSlot", "executableSha256"], "a program row");
-    if (!Object.hasOwn(expected, row.id) || typeof row.owner !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(row.owner)
+    if (typeof row.id !== "string" || !Object.hasOwn(expected, row.id) || typeof row.owner !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(row.owner)
         || !(row.programDataSlot === null || Number.isSafeInteger(row.programDataSlot) && row.programDataSlot >= 0)
         || typeof row.executableSha256 !== "string" || !/^[0-9a-f]{64}$/.test(row.executableSha256))
       throw new Stop("S2", "boundary", "Plan: a program row is not an admitted program with an owner, slot and hash");
@@ -439,11 +447,13 @@ export const STEPS = Object.freeze([
     what: "Zero-amount claim drill (8 Dec R5): read the claim balance, record `nothing to claim`, send nothing. " + SEND_NOTE,
     stops: "a claim amount that is negative, unreadable or shown as 0 when unknown" },
   { id: "D11", name: "recovery-drill", target: "devnet", kind: "send", file: "D11-recovery-drill",
-    what: "`Outcome unknown. Don't retry.` drills: A signed but never broadcast, B broadcast with the response dropped; verdict only by recoveryVerdict. " + SEND_NOTE,
+    what: "`Outcome unknown. Don't retry.` drills: A signed but never broadcast, B broadcast with the response dropped; "
+      + "verdict (`executed`, `not-executed` or `landed-failed`: finalized with an error, fee paid, trade not done) only by recoveryVerdict. " + SEND_NOTE,
     stops: "a verdict on expiry alone (S5); status and balances disagree; any resend" },
   { id: "D12", name: "closeout", target: "devnet", kind: "read", file: "summary",
-    what: "Final balance, cumulative spend against the plan, the floor check and a status for every step. Runs after a stop too.",
-    stops: "none; an unreadable balance is `unknown`, never 0" },
+    what: "Final balance, cumulative spend against the plan, the floor check and a status for every step. Runs after a stop too. "
+      + "The summary is `passed` only when every step is passed, skipped or unsupported; otherwise `not-run` or `incomplete`, exit 2.",
+    stops: "none; an unreadable balance is `unknown`, never 0; a run with a step that has no passing record is never `passed`" },
 ]);
 const WALLET_CHECKS = Object.freeze([
   ["W1", "cluster", "getGenesisHash from the fixed endpoint is the devnet hash, through requireCluster; mainnet and testnet are refused"],
@@ -530,6 +540,7 @@ async function gates() {
 
 /** W1. Returns the verified genesis hash. */
 async function verifyCluster(context) {
+  context.genesis = undefined; // Verified means verified by the latest attempt in this process.
   const { profile, requireCluster } = await gates();
   if (profile !== "devnet") throw new Blocked("decision", "BARK_FRONTIER_PROFILE=devnet is required for --target devnet (S12)");
   let hash;
@@ -596,8 +607,14 @@ async function record(context, target, file, body) {
   if (target === "devnet" && context.genesis) {
     try { slot = await rpc("getSlot", [{ commitment: "finalized" }]); } catch { /* stays unknown */ }
   }
-  const full = { cluster: target, genesis: target === "devnet" ? context.genesis ?? "unknown" : "per driver: see lines",
-    profile: target === "devnet" ? "devnet" : "test", label: LABELS[target], synthetic: target === "localnet",
+  // `target` is what was asked for. On devnet, `cluster` and `profile` are observations: they say
+  // devnet only while verifyCluster (profile and genesis hash) has succeeded in this process, and
+  // `unknown` otherwise. On localnet they name the private loopback validator and the test profile
+  // this script gives its drivers; there is no public genesis to verify.
+  const verified = target === "devnet" && context.genesis !== undefined;
+  const full = { target, cluster: target === "localnet" ? "localnet" : verified ? "devnet" : "unknown",
+    genesis: target === "devnet" ? context.genesis ?? "unknown" : "per driver: see lines",
+    profile: target === "localnet" ? "test" : verified ? "devnet" : "unknown", label: LABELS[target], synthetic: target === "localnet",
     observedAt: new Date().toISOString(), slot, commitment: "finalized", rpc: target === "devnet" ? ENDPOINT : "loopback",
     sourceCommit: context.sourceCommit, scriptSha256: context.scriptSha256, runId: context.runId, mode: context.mode,
     planSha256: context.plan.sha256, planApproved: context.plan.approved, ...body };
@@ -615,16 +632,18 @@ function earlier(context, step) {
   return found;
 }
 
-/** Gate to Phase D: the Phase L summary of this run id and plan says passed. */
+/** Gate to Phase D: the Phase L summary of this run id and plan says passed, with L1, L2 and L3 each passed. */
 function phaseLPassed(context) {
   try {
     const found = JSON.parse(readFileSync(join(context.evidence, "L3-summary.localnet.json"), "utf8"));
-    return found.runId === context.runId && found.planSha256 === context.plan.sha256 && found.status === "passed";
+    return found.runId === context.runId && found.planSha256 === context.plan.sha256 && found.status === "passed"
+      && found.exitCode === 0 && ["L1", "L2", "L3"].every(id => found.steps?.[id] === "passed");
   } catch { return false; }
 }
 
 // The existing scripts run as child processes with an explicit environment: no keypair variable,
-// no RPC override, no mainnet permission. Raw stderr is classified, not recorded.
+// no RPC override, no mainnet permission. For the devnet steps raw stderr is classified, not
+// recorded. Phase L (L1, L2) keeps the driver's raw stdout and stderr in its `.localnet.log`.
 function child(context, command, args, env, timeout = 120000) {
   const result = spawnSync(command, args, { cwd: repo, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"], env: { PATH: context.path ?? "", HOME: homedir(), ...env } });
@@ -733,7 +752,7 @@ async function existing(context, step) {
   return record(context, "devnet", step.file, { step: step.id, status: "passed", exit: run.exit, generatedAt: report.generatedAt, rows });
 }
 
-const passedOrSkipped = found => found?.status === "passed" || found?.status === "skipped" || found?.status === "unsupported";
+const passedOrSkipped = found => PASSING.includes(found?.status);
 function requireEarlier(context, step) {
   const index = STEPS.indexOf(step);
   const needed = step.id === "D12" ? [] : step.id === "D10" || step.id === "D11" ? ["D9"]
@@ -798,15 +817,36 @@ async function localnet(context, step) {
   return record(context, "localnet", step.file, { step: step.id, status: "passed", exit: run.exit, lines });
 }
 
-/** D12, and the Phase L summary: always attempted; an unreadable balance is `unknown`, never 0. */
+/**
+ * The status and exit code of a summary, from the status of every step of the target. Missing
+ * evidence is never a pass: `passed` (exit 0) needs every step recorded passed, skipped or
+ * unsupported. A run that ended in a stop, a block or an error keeps that outcome. Otherwise a run
+ * in which no step ran is `not-run`, and one with any step short of a passing record is
+ * `incomplete`; both exit 2 (nothing was sent, and the run is not a pass).
+ */
+export function summaryOutcome(steps, outcome = {}) {
+  const statuses = isRecord(steps) ? Object.values(steps) : [];
+  if (outcome.status !== "passed" && Number.isInteger(outcome.exitCode) && outcome.exitCode !== 0
+      && typeof outcome.status === "string")
+    return { status: outcome.status, exitCode: outcome.exitCode };
+  if (statuses.length > 0 && statuses.every(status => PASSING.includes(status))) return { status: "passed", exitCode: 0 };
+  return { status: statuses.every(status => status === "not-run") ? "not-run" : "incomplete", exitCode: 2 };
+}
+
+/**
+ * D12, and the Phase L summary: always attempted; an unreadable balance is `unknown`, never 0.
+ * Returns the exit code the summary records, which the process then exits with.
+ */
 async function closeOut(context, target, outcome) {
   const steps = {};
   for (const step of STEPS.filter(row => row.target === target && row.id !== "D12")) {
     let found;
     try { found = earlier(context, step); } catch { found = { status: "unknown" }; }
-    steps[step.id] = context.statuses.get(step.id) ?? found?.status ?? "not-run";
+    const status = context.statuses.get(step.id) ?? (found ? found.status : "not-run");
+    steps[step.id] = typeof status === "string" ? status : "unknown";
   }
-  const body = { step: target === "devnet" ? "D12" : "L3-summary", status: outcome.status, exitCode: outcome.exitCode, stop: outcome.stop, steps };
+  const { status, exitCode } = summaryOutcome(steps, outcome);
+  const body = { step: target === "devnet" ? "D12" : "L3-summary", status, exitCode, stop: outcome.stop, steps };
   if (target === "devnet") {
     let closing = "unknown", opening = "unknown";
     try {
@@ -822,7 +862,8 @@ async function closeOut(context, target, outcome) {
       transactionsSent: 0 }); // This file has no send call; the count changes only with the send path.
   }
   const path = await record(context, target, target === "devnet" ? "summary" : "L3-summary", body);
-  console.log("Summary: " + path);
+  console.log("Summary: " + path + " (" + status + ")");
+  return exitCode;
 }
 
 function parse(argv) {
@@ -849,12 +890,15 @@ function parse(argv) {
 
 export async function main(argv, environment) {
   let context, target;
+  // The process exits with the code the summary records. A close-out that cannot be recorded is
+  // never a pass: evidence that cannot be written is S10, exit 3.
   const finish = async (exitCode, outcome) => {
-    if (context) {
-      try { await closeOut(context, target, { exitCode, ...outcome }); }
-      catch { console.error("Close-out could not be recorded."); }
+    if (!context) return exitCode;
+    try { return await closeOut(context, target, { exitCode, ...outcome }); }
+    catch {
+      console.error("Close-out could not be recorded" + (exitCode === 0 ? " (S10): the run is not recorded as passed." : "."));
+      return exitCode === 0 ? 3 : exitCode;
     }
-    return exitCode;
   };
   try {
     const options = parse(argv);
@@ -893,8 +937,10 @@ export async function main(argv, environment) {
     const selected = STEPS.filter(step => step.target === target && step !== summary && (options.step === "all"
       || step.name === options.step || options.step === "preflight" && /^D[0-4]$/.test(step.id)));
     for (const step of selected) {
-      context.current = step;
+      // Raised before the step becomes current, so the summary keeps the status its record holds.
+      context.current = undefined;
       if (earlier(context, step)) throw new Stop("S10", "process", step.id + " is already recorded in this run id; a record is never overwritten");
+      context.current = step;
       if (target === "devnet") requireEarlier(context, step);
       if (target === "localnet") await localnet(context, step);
       else if (step.id === "D0") await preflight(context, step);
@@ -906,7 +952,8 @@ export async function main(argv, environment) {
       context.statuses.set(step.id, status);
       console.log(step.id + " " + step.name + ": " + status);
     }
-    if (options.step === "all" || options.step === "closeout") return finish(0, { status: "passed" });
+    // The summary status comes from the step map (summaryOutcome), never from reaching this line.
+    if (options.step === "all" || options.step === "closeout") return await finish(0, {});
     return 0;
   } catch (error) {
     const step = context?.current;
