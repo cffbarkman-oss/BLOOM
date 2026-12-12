@@ -54,6 +54,12 @@
     },
     {
       "path": "../runner"
+    },
+    {
+      "path": "../execution"
+    },
+    {
+      "path": "../orderentry"
     }
   ]
 }
