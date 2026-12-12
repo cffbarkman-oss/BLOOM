@@ -14,7 +14,12 @@ const interval = choices("1m", "5m", "15m", "1h", "4h", "1d");
 const historyPaging = { limit: query({ ...int, minimum: 1, maximum: 500 }), cursor: query(str) };
 const historyContinuation = { partial: literal(true), nextCursor: str, stale: literal(true) };
 const optionalContinuation = ["partial", "nextCursor", "stale"];
-const orderState = choices("quoted", "signed", "submitted", "pending", "landed", "failed", "expired", "rejected");
+// Every state the order route can return: the store's names (packages/execution/src/order-state.ts),
+// including the held unknown outcome and the reconciled absence.
+const orderState = choices("quoted", "signed", "submitted", "unknown-pending-reconciliation", "reconciled-absent",
+  "pending", "landed", "failed", "expired", "rejected");
+// The route's bounded error codes in place of a stored upstream error (packages/server/src/server.ts orderView).
+const orderError = nullable(choices("transaction-reverted", "sender-rejected", "provisional-error", "upstream-error"));
 const risk = obj({ id: str, severity: choices("low", "medium", "high"), sentence: str, evidence: str }, ["evidence"]);
 const marker = obj({ time: num, kind: choices("launch", "graduation", "fee-change", "reserve-release"), label: str, amount: units }, ["amount"]);
 const label = obj({ address: str, label: str, kind: choices("exchange", "creator", "fund", "bot", "team", "personal", "contract", "behavior"),
@@ -80,7 +85,7 @@ export const legacySchemas = {
     realizedPnl: decimal, labels: nullable(obj({ best: nullable(label), conflicts: array(label), stale: bool,
       considered: array(label), coverage: obj({ status: choices("no-rejections", "partial"),
         acceptedRows: nonnegative, rejectedRows: nonnegative, duplicateRows: nonnegative }) }, ["coverage"])), missing: array(str) }),
-  LegacyOrder: obj({ requestId: str, state: orderState, signature: nullable(str), slot: count, error: unknown,
+  LegacyOrder: obj({ requestId: str, state: orderState, signature: nullable(str), slot: count, error: orderError,
     lastValidBlockHeight: units, createdAt: num, updatedAt: num, history: array(obj({ state: orderState, at: num, note: str }, ["note"])) }),
 } satisfies Readonly<Record<string, WireSchema>>;
 
