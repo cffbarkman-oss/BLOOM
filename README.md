@@ -162,11 +162,11 @@ See [offline read API performance budgets](docs/performance.md) for the explicit
 Then, against a live endpoint.
 
 **Devnet or localnet only.** In the current round no mainnet use, real funds or devnet sending is
-authorized ([state of the project](docs/state-of-the-project.md)). These commands only read, but
-the CLI still falls back to the public mainnet RPC when neither `--rpc` nor `SOLANA_RPC_URL` is set
-(the devnet default and the `BARK_MAINNET_READ` opt-in for the CLI are a separate, gated item). So
-always set a devnet or localnet endpoint first. Mainnet reads are for the runner only, behind
-`BARK_MAINNET_READ=1` ([environment variables](docs/env.md)).
+authorized ([state of the project](docs/state-of-the-project.md)). The four commands below only
+read, but they still fall back to the public mainnet RPC when neither `--rpc` nor `SOLANA_RPC_URL`
+is set (the devnet default and the `BARK_MAINNET_READ` opt-in for the CLI are a separate, gated
+item). So always set a devnet or localnet endpoint first. Mainnet reads are for the runner only,
+behind `BARK_MAINNET_READ=1` ([environment variables](docs/env.md)).
 
 ~~~bash
 # devnet (or http://127.0.0.1:8899 for a local validator)
@@ -175,8 +175,11 @@ npm run recon -- curve <devnet-bonding-curve-address>
 npm run recon -- capture <devnet-signature> --json
 npm run recon -- holders <devnet-mint>
 npm run recon -- pool <devnet-pumpswap-pool-address>
-npm run recon -- watch --seconds 45
 ~~~
+
+**Do not run `watch` in the current round.** It ignores both `--rpc` and `SOLANA_RPC_URL` and always
+opens a subscription to the public mainnet websocket, so setting a devnet endpoint does not keep it
+off mainnet. Making it follow the configured endpoint is a CLI change for a separate, gated item.
 
 The capture command prints decoded trades, fees, launches and the balance-delta settlement that
 shows where the money actually went. The watch command is a live discovery feed: it subscribes to
