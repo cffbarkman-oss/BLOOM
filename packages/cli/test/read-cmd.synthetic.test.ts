@@ -201,8 +201,14 @@ test("frontier todos snapshot reads the generated registry including open F5 and
   assert.equal(result.count, result.rows.length);
   keys(result.rows[0], ["site", "item", "title", "questions", "design"]);
   for (const item of ["F5", "F14"]) assert.ok(result.rows.some((r: { item: string }) => r.item === item));
+  // The registry has no total (owner G3): count its table rows instead.
   const registry = readFileSync(join(root, "docs/frontier-todos.md"), "utf8");
-  assert.equal(result.count, Number(/^\*\*(\d+) markers\*\*/m.exec(registry)![1]));
+  assert.equal(result.count, registry.split("\n").filter(line => line.startsWith("| [")).length);
+  // Sites are file > symbol, never file:line.
+  for (const row of result.rows as { site: string }[]) assert.match(row.site, /^(?:packages|scripts)\/\S+ > \S/);
+  assert.ok(result.rows.every((row: { site: string }) => !/:\d+$/.test(row.site)));
+  const sites = result.rows.map((row: { site: string }) => row.site);
+  assert.equal(new Set(sites).size, sites.length, "each site names one marker");
 });
 
 const commands = [
