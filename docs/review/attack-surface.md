@@ -441,6 +441,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/program-drift.synthetic.test.mjs](../../scripts/program-drift.synthetic.test.mjs)
 - [scripts/project-docs.mjs](../../scripts/project-docs.mjs)
 - [scripts/project-docs.test.mjs](../../scripts/project-docs.test.mjs)
+- [scripts/protected-changes-index.mjs](../../scripts/protected-changes-index.mjs)
 - [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs)
 - [scripts/ranks-check.mjs](../../scripts/ranks-check.mjs)
 - [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs)
@@ -521,13 +522,13 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | Name | Source sites |
 | --- | --- |
 | `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:15`, `scripts/record-rpc.mjs:190` |
-| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:485`, `scripts/check-protected.mjs:710`, `scripts/gate-mutations.mjs:102`, `scripts/security-scan.synthetic.test.mjs:268` |
+| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:489`, `scripts/check-protected.mjs:764`, `scripts/gate-mutations.mjs:102`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_CAPTURE_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/capture-tx.mjs:20`, `scripts/ci-optional.mjs:16` |
 | `BARK_CAPTURE_PROGRAM` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:14` |
 | `BARK_CAPTURE_SIGNATURE` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:15` |
-| `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:502` |
-| `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:499`, `scripts/gate-mutations.mjs:104` |
-| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:485`, `scripts/check-protected.mjs:710`, `scripts/gate-mutations.mjs:103` |
+| `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:506` |
+| `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:503`, `scripts/gate-mutations.mjs:104` |
+| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:489`, `scripts/check-protected.mjs:764`, `scripts/gate-mutations.mjs:103` |
 | `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:86`, `packages/frontier-gates/test/guards.test.ts:313` |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:146` |
@@ -578,12 +579,12 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_VALIDATOR_BIN` | `packages/cli/src/operator-doctor.ts:391`, `packages/frontier-localnet/src/selection.ts:6` |
 | `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:150`, `packages/wallet-tracking/src/store.ts:27` |
 | `E2E_RPC_URL` | `scripts/e2e.mjs:381` |
-| `GITHUB_ACTIONS` | `packages/frontier-gates/test/guards.test.ts:276`, `scripts/check-commit-scope.mjs:502`, `scripts/unverified.mjs:134` |
+| `GITHUB_ACTIONS` | `packages/frontier-gates/test/guards.test.ts:276`, `scripts/check-commit-scope.mjs:506`, `scripts/unverified.mjs:134` |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:218`, `scripts/openapi.mjs:219` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
 | `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs:272` |
 | `GIT_NO_LAZY_FETCH` | `scripts/gen-api-changelog.mjs:272` |
-| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/gen-api-changelog.mjs:272`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:8` |
+| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/gen-api-changelog.mjs:272`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:14` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_OPTIONS` | `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:28` |
 | `NODE_TEST_CONTEXT` | `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43`, `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:27` |
@@ -691,6 +692,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs) | `writeFileSync(TARGET)` |
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `writeFile(path)` |
 | [scripts/register-git.synthetic.mjs](../../scripts/register-git.synthetic.mjs) | `mkdirSync(dirname(join(root, path)))`, `mkdtempSync(join(tmpdir(), "bark-register.synthetic."))`, `rmSync(root)`, `writeFileSync(join(root, path))` |
+| [scripts/register-self-row.mjs](../../scripts/register-self-row.mjs) | `mkdirSync(join(root, PROTECTED_FRAGMENTS))`, `writeFileSync(join(root, path))` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `writeFileSync(path)` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `writeFileSync(join(ROOT, "docs/routes.md"))` |
 | [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs) | `appendFileSync(file)` |
@@ -774,9 +776,9 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `docs/calibration-golden.json`, `docs/calibration-synthetic.md` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `.recorded.json`, `data` |
 | [scripts/check-all.mjs](../../scripts/check-all.mjs) | `gate-summary.json`, `gate-summary.synthetic.json`, `report.json` |
-| [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `README.md`, `docs/architecture.md`, `docs/audit/OPEN.md`, `docs/audit/commit-scope.json`, `docs/audit/findings.json`, `docs/audit/protected-changes.md`, `docs/audit/protected-regions.json`, `docs/claims.md`, `docs/commands.md`, `docs/dev-dependencies.md`, `docs/frontier-todos.md`, `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/GATES.md`, `docs/frontier/STATUS.md`, `docs/handoff/INDEX.md`, `docs/licences.md`, `docs/lifecycle.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/review/attack-surface.md`, `docs/routes.md`, `docs/sbom.md`, `docs/serve-flags.md`, `docs/state-of-the-project.md`, `docs/verification.md` |
+| [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `README.md`, `docs/architecture.md`, `docs/audit/OPEN.md`, `docs/audit/commit-scope.json`, `docs/audit/findings.json`, `docs/audit/protected-regions.json`, `docs/claims.md`, `docs/commands.md`, `docs/dev-dependencies.md`, `docs/frontier-todos.md`, `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/GATES.md`, `docs/frontier/STATUS.md`, `docs/handoff/INDEX.md`, `docs/licences.md`, `docs/lifecycle.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/review/attack-surface.md`, `docs/routes.md`, `docs/sbom.md`, `docs/serve-flags.md`, `docs/state-of-the-project.md`, `docs/verification.md` |
 | [scripts/check-frontier-boundary.mjs](../../scripts/check-frontier-boundary.mjs) | `package.json` |
-| [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `docs/audit/findings.json`, `docs/audit/protected-changes.md`, `docs/audit/protected-regions.json` |
+| [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `docs/audit/findings.json`, `docs/audit/protected-regions.json` |
 | [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `../docs/fixtures/recorded-tx.v2.schema.json`, `.recorded.json`, `manifest.recorded.json`, `recorded-tx.v2.schema.json` |
 | [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs) | `.recorded.json` |
 | [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `dist/gate-summary.json`, `dist/perf-budgets-report.synthetic.json`, `dist/program-drift.json`, `dist/sbom.cdx.json`, `docs/audit/OPEN.md`, `docs/frontier/STATUS.md` |
@@ -845,6 +847,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `.synthetic.json` |
 | [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs) | `../docs/fixtures/recorded-corpus-manifest.v1.schema.json`, `../docs/fixtures/recorded-corpus-record.v1.schema.json`, `.recorded.json` |
 | [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs) | `../docs/fixtures/recorded-tx.schema.json`, `../docs/fixtures/recorded-tx.synthetic.json` |
+| [scripts/register-self-row.mjs](../../scripts/register-self-row.mjs) | `README.md`, `docs/audit/protected-changes.md` |
 | [scripts/retention-purge.synthetic.mjs](../../scripts/retention-purge.synthetic.mjs) | `../packages/support/test/fixtures/retention-policy.synthetic.json`, `../packages/support/test/fixtures/retention-purge.synthetic.json` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `docs/commands.json`, `docs/env.md`, `docs/review/attack-surface.md`, `package.json` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `docs/commands.json`, `docs/routes.md`, `docs/serve.md`, `docs/surfaces.json` |
@@ -1378,7 +1381,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/check-all.mjs](../../scripts/check-all.mjs) | `JSON.stringify` |
 | [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `parseCommitRecords`, `parseCommitScopeAreas` |
 | [scripts/check-frontier-boundary.mjs](../../scripts/check-frontier-boundary.mjs) | `URL` |
-| [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `normalize`, `parseApprovals` |
+| [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `normalize`, `parseApprovals`, `parseRegister` |
 | [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseJson`, `validateClosedSchema`, `validateFile`, `validateRecordedFixture`, `validateRecordedFixturePath` |
 | [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs) | `JSON.stringify` |
 | [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `JSON.parse`, `parseWorkflowYaml`, `validateWorkflowSchema` |

@@ -6,7 +6,8 @@
  * reported by read-only Git (including prospective untracked files).
  *
  * Do not regenerate the baseline to accept a change. Record its exact new digest,
- * commit and reason in protected-changes.md; it remains pending frontier review.
+ * commit and reason in the item's fragment, protected-changes.d/<item-id>.md
+ * (protected-changes.md is frozen history); it remains pending frontier review.
  */
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
@@ -14,7 +15,8 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
-import { readGitFile, registerGit, resolveSelfRow } from "./register-self-row.mjs";
+import { readGitFile, registerGit, resolveSelfRow, registerFilesAt, isFragment, PROTECTED_CHANGES,
+  PROTECTED_FRAGMENTS, PROTECTED_FRAGMENTS_README, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { historyBlobs, nulFields } from "./security-scan-io.mjs";
 
 const HASH = /^[a-f0-9]{64}$/;
@@ -22,7 +24,9 @@ const ID = /^AUD-\d{3}$/;
 const BARK_BASELINE = "245cc8818c17c0881a7cc3d241846ad9c2319b7b";
 const BARK_ROUND2_TIP = "d7704ce676d9fd72c921025260ffd8d06cc6ff7c";
 const REGISTRY = "docs/audit/protected-regions.json";
-const CHANGES = "docs/audit/protected-changes.md";
+const CHANGES = PROTECTED_CHANGES;
+// The register is the shared file plus every fragment file in the directory.
+const REGISTER = PROTECTED_REGISTER;
 const RECON_WHOLE_PATHS = [
   "packages/execution/", "packages/txbuilder/", "packages/wallet/", "packages/launch/",
   "packages/rewards/", "packages/simulate/", "packages/embedded/", "packages/auth/",
@@ -201,6 +205,57 @@ export function parseApprovals(markdown) {
   return approvals;
 }
 
+// The approvals of a whole register: `files` lists { path, source } in the
+// order registerFilesAt gives (the shared file, then the fragments in sorted
+// path order). Every file is one table read by parseApprovals, and a row is
+// valid or invalid whichever file holds it; the same row in two files is a
+// duplicate, as it is inside one file.
+export function parseRegister(files) {
+  let approvals;
+  for (const { path, source } of files) {
+    let rows;
+    try {
+      rows = parseApprovals(typeof source === "string" ? source : source.toString("utf8"));
+    } catch (error) {
+      throw new Error(path + ": " + error.message);
+    }
+    if (approvals === undefined) {
+      approvals = rows;
+      continue;
+    }
+    for (const [key, approval] of rows) {
+      if (approvals.has(key)) throw new Error("duplicate protected change approval: " + approval.id + " (" + path + ")");
+      approvals.set(key, approval);
+    }
+  }
+  return approvals ?? parseApprovals(HEADER + "\n| --- | --- | --- | --- | --- |\n");
+}
+
+// The fragment files among the repository paths, in sorted order. Anything
+// else in the fragment directory except its README.md fails closed, so a
+// row cannot sit in a file that the gate does not read.
+export function fragmentPaths(paths) {
+  const inside = paths.filter(path => path.startsWith(PROTECTED_FRAGMENTS));
+  const stray = inside.filter(path => path !== PROTECTED_FRAGMENTS_README && !isFragment(PROTECTED_FRAGMENTS, path));
+  if (stray.length) throw new Error("unexpected entry in " + PROTECTED_FRAGMENTS + " (only <item-id>.md fragments and README.md): " + stray.join(", "));
+  return inside.filter(path => isFragment(PROTECTED_FRAGMENTS, path)).sort();
+}
+
+// The worktree register (prospective fragments included, from the
+// repository paths): the shared file, then every fragment in sorted order. A
+// tracked fragment deleted from the worktree is absent; the append-only rule
+// reports the rows it held.
+export function readRegister(root, paths) {
+  return [CHANGES, ...fragmentPaths(paths)].flatMap(path => {
+    try {
+      return [{ path, source: read(root, path).toString("utf8") }];
+    } catch (error) {
+      if (path !== CHANGES && error.code === "ENOENT") return [];
+      throw error;
+    }
+  });
+}
+
 // The well-formed pending rows of a historical register, as cell arrays.
 function pendingRows(markdown) {
   const lines = normalize(markdown).split("\n");
@@ -225,7 +280,7 @@ export function approvalIntroducesDigest({ root, approval, entry, paths, commit,
     if (approval.commit === "self") {
       // Merge-aware: a row that a merge carried in resolves to the commit
       // inside the merged side that added it (see register-self-row.mjs).
-      ({ commit, parents, mergedOnto } = resolveSelfRow(root, CHANGES, markdown => approvalIn(markdown, approval)));
+      ({ commit, parents, mergedOnto } = resolveSelfRow(root, REGISTER, markdown => approvalIn(markdown, approval)));
     } else {
       const record = registerGit(root, ["show", "-s", "--format=%H%x00%P", approval.commit]).toString("ascii").trim().split("\0");
       if (record.length !== 2) throw new Error("invalid approval commit record");
@@ -271,11 +326,8 @@ function objectIds(root, specs) {
 // validated against its introducing commit: the merge commit recorded its own
 // resolution, and a row deleted later or never valid is no record.
 function addsOwnRow(root, merge, parents, id, hash, recorded) {
-  const has = revision => {
-    const source = readGitFile(root, revision, CHANGES);
-    return source !== null && pendingRows(source.toString("utf8"))
-      .some(cells => cells[0] === id && cells[1] === hash && cells[2] === "self");
-  };
+  const has = revision => registerFilesAt(root, revision, REGISTER).some(({ source }) =>
+    pendingRows(source.toString("utf8")).some(cells => cells[0] === id && cells[1] === hash && cells[2] === "self"));
   return recorded(id, hash) && has(merge) && !parents.some(has);
 }
 
@@ -443,7 +495,7 @@ function tableRows(markdown) {
   return lines.slice(starts[0] + 2).filter(line => line.startsWith("|"));
 }
 
-// The register is append-only against the base the change is checked
+// Each register file is append-only against the base the change is checked
 // against (the pull request's base in CI, BARK_COMMIT_SCOPE_BASE): at every
 // merge base of HEAD and `base`, each table row must still be in `markdown`
 // (the register under review) byte for byte, in the same order. A deleted or
@@ -459,12 +511,13 @@ function tableRows(markdown) {
 // so a row that side inserted instead of appending is still reported. With no
 // merge base (unrelated histories, the shape of an import) no row predates
 // the history under review, and history imported under a merge is not judged
-// again. Unreadable history throws and fails closed.
-export function appendOnlyRowErrors(root, base, markdown) {
+// again. Unreadable history throws and fails closed. `path` names the file
+// (the shared file, or a fragment: a row never moves between files).
+export function appendOnlyRowErrors(root, base, markdown, path = CHANGES) {
   const head = tableRows(markdown);
   if (head === null) return ["protected changes table is missing or malformed"];
   const rowsAt = revision => {
-    const blob = readGitFile(root, revision, CHANGES);
+    const blob = readGitFile(root, revision, path);
     if (blob === null) return [];
     const rows = tableRows(blob.toString("utf8"));
     if (rows === null) throw new Error("cannot read the protected changes table at " + revision);
@@ -484,10 +537,10 @@ export function appendOnlyRowErrors(root, base, markdown) {
     const carriedRows = () => {
       if (carried) return carried;
       carried = [];
-      const path = registerGit(root, ["rev-list", "--ancestry-path", "--parents", tip, "--not", ...bases])
+      const ancestry = registerGit(root, ["rev-list", "--ancestry-path", "--parents", tip, "--not", ...bases])
         .toString("ascii").trim().split("\n").filter(Boolean).map(line => line.split(" "));
-      const inside = [...bases, ...path.map(([commit]) => commit)];
-      for (const [, ...parents] of path) {
+      const inside = [...bases, ...ancestry.map(([commit]) => commit)];
+      for (const [, ...parents] of ancestry) {
         if (parents.length < 2) continue;
         for (const parent of parents.filter(parent => !inside.includes(parent))) {
           const sideRows = rowsAt(parent);
@@ -698,10 +751,11 @@ function main() {
     if (commitExists(BARK_BASELINE) && baselineRevision !== BARK_BASELINE) {
       throw new Error("Bark protected baseline commit cannot change");
     }
-    const changes = read(root, CHANGES).toString("utf8");
+    const paths = repoPaths(root);
+    const register = readRegister(root, paths);
     const errors = checkProtected({
-      root, registry, findings: json("docs/audit/findings.json"), paths: repoPaths(root),
-      approvals: parseApprovals(changes),
+      root, registry, findings: json("docs/audit/findings.json"), paths,
+      approvals: parseRegister(register),
       commitExists, baselineRevision, legacyApprovalAllowed: legacyApprovalPolicy(root),
     });
     // The same base precedence as the commit-scope gate (CI sets
@@ -712,7 +766,18 @@ function main() {
       const base = registerGit(root, ["rev-parse", "--verify", "--quiet", "--end-of-options", baseName + "^{commit}"])
         .toString("ascii").trim();
       if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(base)) throw new Error("invalid base commit");
-      errors.push(...appendOnlyRowErrors(root, base, changes));
+      errors.push(...appendOnlyRowErrors(root, base, register[0].source));
+      // Every fragment that a merge base holds stays append-only in the same
+      // file; a fragment deleted since then is judged as an empty table.
+      const bases = registerGit(root, ["merge-base", "--all", "HEAD", base], undefined, [0, 1])
+        .toString("ascii").trim().split("\n").filter(Boolean);
+      const judged = bases.flatMap(revision => registerFilesAt(root, revision, [PROTECTED_FRAGMENTS]).map(file => file.path))
+        .filter((path, i, list) => list.indexOf(path) === i).sort();
+      for (const path of judged) {
+        const current = register.find(file => file.path === path);
+        errors.push(...appendOnlyRowErrors(root, base, current ? current.source : HEADER + "\n| --- | --- | --- | --- | --- |\n", path)
+          .map(error => path + ": " + error));
+      }
     } catch (error) {
       errors.push("cannot check that protected change rows are append-only against " + baseName + ": " + error.message);
     }

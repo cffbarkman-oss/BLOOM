@@ -5,7 +5,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy, repoPaths } from "./check-protected.mjs";
+import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy, repoPaths,
+  parseRegister, fragmentPaths } from "./check-protected.mjs";
+import { writeSelfRow, itemFromBranch, registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
+import { indexRows, formatMergedView } from "./protected-changes-index.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
 const file = "packages/example/src/source.synthetic.ts";
@@ -1165,4 +1168,224 @@ test("an import of unrelated histories passes without judging the imported histo
   branchAt(f, "deletes-after-import", host);
   setRows(f, [afterImport]);
   onlyRowError(f, deletedRow, host);
+});
+
+// Fragments: one register file per queue item in docs/audit/protected-changes.d/.
+const fragmentDir = "docs/audit/protected-changes.d/";
+const fragment = name => fragmentDir + name + ".md";
+function appendFragmentRow(f, name, id, hash) {
+  let text = table;
+  try { text = f.read(fragment(name)); } catch { /* a new fragment starts with the table header */ }
+  f.write(fragment(name), text + approvalRow(id, hash));
+}
+const fragmentRows = (f, name) => f.read(fragment(name)).slice(table.length).split(/(?<=\n)/).filter(Boolean);
+const setFragmentRows = (f, name, rows) => f.write(fragment(name), table + rows.join(""));
+
+test("rows in a fragment are accepted before and after the commit and through a two-parent merge", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  branchAt(f, "fragment-rows", fork);
+  f.write(file, initial.replace("return 1", "return 4"));
+  appendFragmentRow(f, "item-a", "pinned", regionHash(f.root, f.region));
+  passes(f);
+  f.commit("synthetic region change with its fragment row");
+  passes(f);
+  f.write(protectedFile, "// synthetic: true; changed\n");
+  appendFragmentRow(f, "item-a", exec, scopeHash(f, exec));
+  f.commit("synthetic package change with a second fragment row");
+  passes(f);
+  // The pull-request merge shape: the carried fragment rows keep their
+  // introducing commits inside the merged side.
+  branchAt(f, "merged-fragments", base);
+  mergeCommit(f, "fragment-rows");
+  passes(f, base);
+  // A second item's fragment on top; the shared file never changes.
+  f.write(protectedFile, "// synthetic: true; changed by item b\n");
+  appendFragmentRow(f, "item-b", exec, scopeHash(f, exec));
+  passes(f, base);
+  f.commit("synthetic package change with its own fragment");
+  passes(f, base);
+  assert.equal(f.read(changesPath), table);
+  // A row is valid or invalid whichever file holds it: a fragment row for an
+  // adjacent-only edit fails exactly like a shared-file row.
+  f.write(file, initial.replace("return 1", "return 6"));
+  const other = regionHash(f.root, f.region);
+  f.write(file, initial.replace("return 1", "return 4").replace("return 2", "return 3"));
+  appendFragmentRow(f, "item-c", "pinned", other);
+  fails(f, /pinned: self approval did not introduce the recorded protected digest/, base);
+});
+
+test("the same row in the shared file and a fragment, or in two fragments, fails as a duplicate", t => {
+  const f = gitFixture(t);
+  f.write(file, initial.replace("return 1", "return 4"));
+  const row = approvalRow("pinned", regionHash(f.root, f.region));
+  f.write(changesPath, table + row);
+  passes(f);
+  f.write(fragment("item-a"), table + row);
+  fails(f, /duplicate protected change approval: pinned \(docs\/audit\/protected-changes\.d\/item-a\.md\)/);
+  f.write(changesPath, table);
+  passes(f);
+  f.write(fragment("item-b"), table + row);
+  fails(f, /duplicate protected change approval: pinned \(docs\/audit\/protected-changes\.d\/item-b\.md\)/);
+  rmSync(join(f.root, fragment("item-b")));
+  passes(f);
+});
+
+test("a malformed fragment fails; README.md is ignored and any other entry in the directory fails", t => {
+  const f = gitFixture(t);
+  f.write(fragmentDir + "README.md", "# Synthetic notes\n\n" + table + "| not | a | row |\n");
+  passes(f);
+  f.write(fragment("item-a"), table);
+  passes(f);
+  for (const [text, pattern] of [
+    ["No table in this synthetic fragment.\n", /item-a\.md: protected changes table: expected one region, found 0/],
+    [table + table, /item-a\.md: protected changes table: expected one region, found 2/],
+    [table.replace("| --- | --- |", "| --- |"), /item-a\.md: malformed protected changes table/],
+    [table + "| pinned | not-a-digest | self | Synthetic reason | frontier review: pending |\n", /item-a\.md: malformed protected change row/],
+    [table + approvalRow("pinned", "a".repeat(64)).replace("frontier review: pending", "frontier review: done"), /item-a\.md: malformed protected change row/],
+  ]) {
+    f.write(fragment("item-a"), text);
+    fails(f, pattern);
+  }
+  rmSync(join(f.root, fragment("item-a")));
+  passes(f);
+  for (const stray of ["notes.txt", "nested/item-c.md", "bad name.md", ".hidden.md", "README.txt"]) {
+    f.write(fragmentDir + stray, table);
+    fails(f, /unexpected entry in docs\/audit\/protected-changes\.d\//);
+    rmSync(join(f.root, fragmentDir + stray.split("/")[0]), { recursive: true });
+  }
+  passes(f);
+  // A missing directory is fine.
+  rmSync(join(f.root, fragmentDir), { recursive: true });
+  passes(f);
+});
+
+test("register order is stable: the shared file, then fragments in sorted file-name order", t => {
+  const shared = approvalRow("whole:packages/one/", "1".repeat(64));
+  const rowA = approvalRow("whole:packages/two/", "2".repeat(64));
+  const rowB = approvalRow("whole:packages/three/", "3".repeat(64));
+  assert.deepEqual(fragmentPaths(["x.md", fragment("b"), fragmentDir + "README.md", fragment("a"), fragment("A")]),
+    [fragment("A"), fragment("a"), fragment("b")]);
+  const files = [
+    { path: changesPath, source: "# Title\n\n" + table + shared },
+    { path: fragment("a"), source: table + rowA },
+    { path: fragment("b"), source: Buffer.from(table + rowB) },
+  ];
+  assert.deepEqual([...parseRegister(files).keys()],
+    ["whole:packages/one/:" + "1".repeat(64), "whole:packages/two/:" + "2".repeat(64), "whole:packages/three/:" + "3".repeat(64)]);
+  assert.equal(parseRegister([]).size, 0);
+  assert.equal(formatMergedView(indexRows(files)),
+    "| Source | Region | New SHA-256 | Commit | Reason | Frontier review |\n| --- | --- | --- | --- | --- | --- |\n" +
+    "| " + changesPath + " " + shared + "| " + fragment("a") + " " + rowA + "| " + fragment("b") + " " + rowB);
+  assert.throws(() => indexRows([...files, { path: fragment("c"), source: table + rowA }]), /duplicate protected change approval/);
+  // Git history gives the same order, whatever order the files were written in.
+  const repo = createSyntheticRepo(t);
+  repo.write(fragment("b"), table + rowB);
+  repo.write(fragment("a"), table + rowA);
+  repo.write(fragmentDir + "README.md", "Synthetic.\n");
+  repo.write(fragmentDir + "nested/c.md", table);
+  repo.write(changesPath, table + shared);
+  repo.commit("synthetic register");
+  assert.deepEqual(registerFilesAt(repo.root, "HEAD", PROTECTED_REGISTER).map(entry => entry.path), [changesPath, fragment("a"), fragment("b")]);
+  const index = spawnSync(process.execPath, [fileURLToPath(new URL("./protected-changes-index.mjs", import.meta.url)), "--revision", "HEAD"],
+    { cwd: repo.root, encoding: "utf8" });
+  assert.equal(index.status, 0, index.stderr);
+  assert.equal(index.stdout, formatMergedView(indexRows(files)));
+});
+
+test("register-self-row writes new rows to the item's fragment, never to the shared file", t => {
+  const f = gitFixture(t);
+  f.write(file, initial.replace("return 1", "return 4"));
+  const hash = regionHash(f.root, f.region);
+  const header = id => "# Protected source changes: " + id + "\n\n" + table;
+  assert.equal(writeSelfRow(f.root, { id: "item-a", region: "pinned", sha256: hash, reason: "Synthetic reason" }), fragment("item-a"));
+  assert.equal(f.read(fragment("item-a")), header("item-a") + approvalRow("pinned", hash));
+  assert.equal(f.read(changesPath), table);
+  passes(f);
+  assert.throws(() => writeSelfRow(f.root, { id: "item-a", region: "pinned", sha256: hash, reason: "Synthetic reason" }), /already recorded/);
+  for (const bad of [{ id: "../item" }, { id: "README" }, { id: "" }, { region: "pin|ned" }, { region: " pinned" },
+    { sha256: "abc" }, { reason: "" }, { reason: "two\nlines" }]) {
+    assert.throws(() => writeSelfRow(f.root, { id: "item-z", region: "pinned", sha256: hash, reason: "Synthetic reason", ...bad }), /invalid/);
+  }
+  f.commit("synthetic region change with its fragment row");
+  passes(f);
+
+  // The CLI takes the item from the queue branch name.
+  const cli = (...args) => spawnSync(process.execPath, [fileURLToPath(new URL("./register-self-row.mjs", import.meta.url)), ...args],
+    { cwd: f.root, encoding: "utf8" });
+  branchAt(f, "queue/item-b-2026-12-12", "HEAD");
+  f.write(protectedFile, "// synthetic: true; changed\n");
+  let run = cli(exec, scopeHash(f, exec), "Synthetic reason");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /docs\/audit\/protected-changes\.d\/item-b\.md/);
+  assert.equal(f.read(fragment("item-b")), header("item-b") + approvalRow(exec, scopeHash(f, exec)));
+  assert.equal(f.read(changesPath), table);
+  passes(f);
+  // --id names the item explicitly; another branch needs it.
+  branchAt(f, "plain-branch", "HEAD");
+  run = cli(exec, scopeHash(f, exec), "Synthetic reason");
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /not queue\/<item-id>-<date>/);
+  f.write(file, initial.replace("return 1", "return 5"));
+  run = cli("--id", "item-c", "pinned", regionHash(f.root, f.region), "Synthetic reason");
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(f.read(fragment("item-c")), header("item-c") + approvalRow("pinned", regionHash(f.root, f.region)));
+  passes(f);
+  assert.notEqual(cli("pinned", "x").status, 0);
+  assert.equal(itemFromBranch("queue/gate-g2b-protected-changes-fragments-2026-12-12"), "gate-g2b-protected-changes-fragments");
+  assert.equal(itemFromBranch("main"), null);
+  assert.equal(itemFromBranch("queue/item-2026-12"), null);
+});
+
+test("fragment rows are append-only in their own file: appending passes; deleting, rewriting, reordering, moving or deleting the fragment fails", t => {
+  const f = gitFixture(t);
+  for (const marker of ["first", "second"]) {
+    f.write(protectedFile, "// synthetic: true; " + marker + "\n");
+    appendFragmentRow(f, "item-a", exec, scopeHash(f, exec));
+    f.commit("synthetic package change " + marker + " with its fragment row");
+  }
+  const base = f.git("rev-parse", "HEAD");
+  const [first, second] = fragmentRows(f, "item-a");
+  passes(f, base);
+  const deleted = /item-a\.md: protected change row of merge base [0-9a-f]{40} was deleted or rewritten: \| whole:packages\/execution\/ \|/;
+
+  branchAt(f, "fragment-deletes", base);
+  setFragmentRows(f, "item-a", [second]);
+  onlyRowError(f, deleted, base);
+  f.commit("synthetic deletion of a recorded fragment row");
+  onlyRowError(f, deleted, base);
+
+  branchAt(f, "fragment-rewrites", base);
+  setFragmentRows(f, "item-a", [first.replace("Synthetic reason", "Synthetic reworded reason"), second]);
+  fails(f, deleted, base);
+
+  branchAt(f, "fragment-reorders", base);
+  setFragmentRows(f, "item-a", [second, first]);
+  onlyRowError(f, /item-a\.md: protected change row of merge base [0-9a-f]{40} was moved out of its order/, base);
+
+  // A row never moves to another file, not even to the shared file.
+  branchAt(f, "fragment-moves", base);
+  setFragmentRows(f, "item-a", [second]);
+  setFragmentRows(f, "item-b", [first]);
+  onlyRowError(f, deleted, base);
+  rmSync(join(f.root, fragment("item-b")));
+  f.write(changesPath, table + first);
+  onlyRowError(f, deleted, base);
+
+  branchAt(f, "fragment-removed", base);
+  f.write(changesPath, table);
+  rmSync(join(f.root, fragment("item-a")));
+  fails(f, deleted, base);
+  f.commit("synthetic deletion of a fragment");
+  fails(f, deleted, base);
+
+  branchAt(f, "fragment-appends", base);
+  f.write(file, initial.replace("return 1", "return 4"));
+  const row = approvalRow("pinned", regionHash(f.root, f.region));
+  setFragmentRows(f, "item-a", [first, row, second]);
+  onlyRowError(f, /item-a\.md: protected change row was inserted before the last row of merge base [0-9a-f]{40} instead of appended: \| pinned \|/, base);
+  setFragmentRows(f, "item-a", [first, second, row]);
+  passes(f, base);
+  f.commit("synthetic region change with its appended fragment row");
+  passes(f, base);
 });

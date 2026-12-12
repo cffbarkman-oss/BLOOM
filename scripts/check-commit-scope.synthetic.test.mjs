@@ -9,7 +9,8 @@ import { checkCommitScope, parseCommitRecords, COMMIT_FORMAT, commitBoundApprova
   buildScopeAuthorization, readExternalScopeAuthorization, parseCommitScopeAreas,
   readCommitScopeAreas, ACCEPTED_ROUND4_EXCEPTIONS, AREAS_TRUNK_BOUNDARY,
   commitsAfterAreasBoundary } from "./check-commit-scope.mjs";
-import { WHOLE_PATHS, approvalIntroducesDigest, historicalWholeHash, wholeHash, parseApprovals } from "./check-protected.mjs";
+import { WHOLE_PATHS, approvalIntroducesDigest, historicalWholeHash, wholeHash, parseApprovals, parseRegister } from "./check-protected.mjs";
+import { registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
 const base = "a".repeat(40);
@@ -564,4 +565,60 @@ test("runner skip commit authorizes only the one added matching record with exac
 test("runner skip Result is parsed as a real trailer, not inferred from its subject", () => {
   const raw = Buffer.from([one, base, "astra-A02c", "r3-runner(skip): astra-A02c synthetic", "skipped"].join("\0") + "\0");
   assert.deepEqual(parseCommitRecords(raw, { subjects: true })[0].results, ["skipped"]);
+});
+
+test("a commit-bound approval may come from a fragment row, and a fragment follows the shared file's scope rules", t => {
+  const repo = createSyntheticRepo(t);
+  const scope = "packages/frontier-example/";
+  const entry = { id: "whole:" + scope, path: scope };
+  const table = "| Region | New SHA-256 | Commit | Reason | Frontier review |\n| --- | --- | --- | --- | --- |\n";
+  const shared = "docs/audit/protected-changes.md";
+  const fragment = name => "docs/audit/protected-changes.d/" + name + ".md";
+  const row = digest => "| " + entry.id + " | " + digest + " | self | Synthetic change | frontier review: pending |\n";
+  repo.write(shared, table);
+  const start = repo.commit("synthetic baseline");
+  const registryAt = () => ({ wholePaths: [entry] });
+  // The approvals location: the shared file plus every fragment.
+  const approvalsAt = id => parseRegister(registerFilesAt(repo.root, id, PROTECTED_REGISTER));
+  const introducesDigest = args => approvalIntroducesDigest({ root: repo.root, ...args });
+  const check = (id, parent) => commitBoundApproval({ commit: { id, parents: [parent] }, entry, registryAt, approvalsAt, introducesDigest });
+
+  repo.write(implPath, "// synthetic: true; one\n");
+  const firstDigest = wholeHash(repo.root, scope, [implPath]);
+  repo.write(fragment("item-a"), table + row(firstDigest));
+  const change = repo.commit("astra-A06c(synthetic): change with its fragment row", "Prompt: astra-A06c");
+  assert.equal(check(change, start), true);
+  const unchanged = repo.commit("astra-A06c(synthetic): unrelated", "Prompt: astra-A06c");
+  assert.equal(check(unchanged, change), false);
+
+  // A late fragment row approves nothing, as a late shared-file row does.
+  repo.write(implPath, "// synthetic: true; two\n");
+  const edit = repo.commit("astra-A06c(synthetic): edit without a row", "Prompt: astra-A06c");
+  repo.write(fragment("item-b"), table + row(wholeHash(repo.root, scope, [implPath])));
+  const late = repo.commit("astra-A06c(synthetic): late fragment row", "Prompt: astra-A06c");
+  assert.equal(check(edit, unchanged), false);
+  assert.equal(check(late, edit), false);
+
+  // The same row in the shared file and a fragment is a duplicate: no approval.
+  repo.write(implPath, "// synthetic: true; three\n");
+  const three = wholeHash(repo.root, scope, [implPath]);
+  repo.write(shared, table + row(three));
+  repo.write(fragment("item-c"), table + row(three));
+  const duplicate = repo.commit("astra-A06c(synthetic): duplicated row", "Prompt: astra-A06c");
+  assert.throws(() => approvalsAt(duplicate), /duplicate protected change approval/);
+  assert.equal(check(duplicate, late), false);
+  // The shared-file row alone still approves the same edit.
+  repo.git("rm", "--quiet", fragment("item-c"));
+  repo.git("commit", "--quiet", "--amend", "--no-edit");
+  assert.equal(check(repo.git("rev-parse", "HEAD"), late), true);
+
+  // Changing a fragment counts as changing the approvals under the same scope
+  // rules as the shared file: allowed for lane commits, never a runner register.
+  for (const path of [shared, fragment("item-a")]) {
+    assert.deepEqual(round3({ commits: [next("astra-A06c")], paths: [path] }).errors, []);
+    assert.deepEqual(round3({ commits: [next("wave4-85")], paths: [path] }).errors, []);
+    assert.equal(round3({ commits: [next("r3-runner", "r3-runner(status): synthetic")], paths: [path] }).errors.length, 1);
+    assert.equal(round3({ commits: [{ ...next("wave4-85"), prompts: [""], subject: "ci(item-a): synthetic" }], paths: [path],
+      itemAreas: new Map([["item-a", ["scripts/"]]]) }).errors.length, 1);
+  }
 });
