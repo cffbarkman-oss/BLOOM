@@ -424,6 +424,43 @@ test("every registered GET succeeds on seed data via the standalone client and v
   verifyDocExamples("reads", examples);
 });
 
+test("every state and error code the order route returns passes the standalone client and the OpenAPI order schema", async t => {
+  const legacy = legacyFixture(storeFor(t), fixture.clock);
+  const server = serverFor({ store: storeFor(t), now: fixture.clock, ...legacy.options });
+  const schema = document.components.schemas.LegacyOrder as { properties: Record<string, Schema> };
+  const documentedStates = (schema.properties.state as { enum: string[] }).enum;
+  const documentedErrors = ((schema.properties.error as { anyOf: Schema[] }).anyOf[0] as { enum: string[] }).enum;
+  const states = new Set<string>();
+  const errors = new Set<string | null>();
+  const bodies = new Map<string, { state: string; error: string | null; history: { state: string }[] }>();
+  for (const value of [...legacy.cases.filter(c => c.path === "/orders/:requestId"), ...legacy.orderCases]) {
+    // BarkApiClient throws on a body outside the schema; checkResponse checks the raw body against OpenAPI.
+    let response: Response | undefined;
+    const client = new BarkApiClient(origin, async (input, init) => {
+      const raw = await transport(server, value.token)(input, init);
+      response = raw.clone();
+      return raw;
+    });
+    const result = await client.request("GET /orders/:requestId", { params: { requestId: value.params!.requestId! } });
+    const body = await checkResponse("GET", value.path, response!, 200) as { state: string; error: string | null; history: { state: string }[] };
+    assert.deepEqual(result, body, value.params!.requestId + ": typed client returns the validated wire value");
+    bodies.set(value.params!.requestId!, body);
+    states.add(body.state);
+    for (const step of body.history) states.add(step.state);
+    errors.add(body.error);
+  }
+  assert.deepEqual([...states].sort(), [...documentedStates].sort(), "the fixture covers every documented order state");
+  assert.deepEqual([...errors].sort(), [null, ...documentedErrors].sort(), "the fixture covers null and every documented error code");
+  const parked = bodies.get("synthetic-contract-order-parked")!;
+  assert.equal(parked.state, "unknown-pending-reconciliation");
+  const landed = bodies.get("synthetic-contract-order-landed-after-unknown")!;
+  assert.equal(landed.state, "landed");
+  assert.ok(landed.history.some(step => step.state === "unknown-pending-reconciliation"), "the held state stays in a landed order's history");
+  // An undocumented state or a raw stored error object is still refused by the schema check.
+  assert.notDeepEqual(schemaProblems(document.components.schemas.LegacyOrder!, { ...parked, state: "undocumented" }, document.components.schemas), []);
+  assert.notDeepEqual(schemaProblems(document.components.schemas.LegacyOrder!, { ...parked, error: { raw: "upstream" } }, document.components.schemas), []);
+});
+
 test("actual projection candles page through the standalone client and respect current listing visibility", async t => {
   const market = marketFixture(fixture.clock);
   const info = market.cases.find(value => value.path === "/v1/market/:asset/candles")!;
