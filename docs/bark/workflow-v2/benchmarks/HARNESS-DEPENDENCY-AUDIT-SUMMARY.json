@@ -1,0 +1,102 @@
+{
+  "date": "2026-10-29",
+  "dependency_node_counts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 7,
+    "high": 189,
+    "critical": 0,
+    "total": 196
+  },
+  "distinct_leaf_advisories": 11,
+  "advisories": [
+    {
+      "package": "@modelcontextprotocol/client",
+      "severity": "moderate",
+      "title": "MCP TypeScript client SDK: HTTP client transports and OAuth requests followed cross-origin redirects and re-sent custom headers and request bodies",
+      "url": "https://github.com/advisories/GHSA-6prh-2h8m-c8cw",
+      "range": ">=2.0.0 <2.3.0"
+    },
+    {
+      "package": "fflate",
+      "severity": "moderate",
+      "title": "fflate unzipSync can enter an infinite loop when parsing malformed ZIP64 archives",
+      "url": "https://github.com/advisories/GHSA-px8p-9vwx-vf98",
+      "range": ">=0.8.0 <0.8.3"
+    },
+    {
+      "package": "undici",
+      "severity": "moderate",
+      "title": "undici vulnerable to Denial of Service via unbounded memory in the EventSource parser",
+      "url": "https://github.com/advisories/GHSA-4qv8-2p9j-2685",
+      "range": ">=8.0.0 <8.12.2"
+    },
+    {
+      "package": "undici",
+      "severity": "moderate",
+      "title": "undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens",
+      "url": "https://github.com/advisories/GHSA-f72v-6w45-q472",
+      "range": ">=8.0.0 <8.12.2"
+    },
+    {
+      "package": "undici",
+      "severity": "high",
+      "title": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings",
+      "url": "https://github.com/advisories/GHSA-xjj6-f33q-929c",
+      "range": ">=8.0.0 <8.12.2"
+    },
+    {
+      "package": "undici",
+      "severity": "high",
+      "title": "undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects",
+      "url": "https://github.com/advisories/GHSA-4w7w-5xrc-9h26",
+      "range": ">=8.0.0 <8.12.2"
+    },
+    {
+      "package": "undici",
+      "severity": "high",
+      "title": "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+      "url": "https://github.com/advisories/GHSA-2m5v-pch6-74hx",
+      "range": ">=8.0.0 <8.12.2"
+    },
+    {
+      "package": "undici",
+      "severity": "high",
+      "title": "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+      "url": "https://github.com/advisories/GHSA-qrxm-fqhp-jwvm",
+      "range": ">=8.0.0 <8.12.2"
+    },
+    {
+      "package": "undici",
+      "severity": "moderate",
+      "title": "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+      "url": "https://github.com/advisories/GHSA-9fm3-97px-rjf6",
+      "range": ">=8.0.0 <8.12.2"
+    },
+    {
+      "package": "undici",
+      "severity": "moderate",
+      "title": "undici vulnerable to Denial of Service via unhandled exception in the decompress interceptor",
+      "url": "https://github.com/advisories/GHSA-55wc-3pg8-jfw6",
+      "range": ">=8.0.0 <8.12.2"
+    },
+    {
+      "package": "zod",
+      "severity": "high",
+      "title": "Zod can exhaust memory while validating oversized constrained collections",
+      "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+      "range": "<4.6.6"
+    }
+  ],
+  "raw_audit_sha256": "d7a96523a5a2ae4c585eefce117dc7c1e3264928333462c5aa52d44b863cb283",
+  "package_lock_sha256": "8b06e7bb1a279460957a4a837f875bfbedf17647029f0c11c23cc07f87b72c6f",
+  "qualification": "Independent applicability review completed; wider adoption unqualified until separately pinned dependency/runtime repairs are verified. No exploit observed; existing benchmark installation/evidence retained.",
+  "review": {
+    "MCP_client": "2.2.0 affected HTTP/OAuth redirects; no configured client in fixture; qualify2.3.0 before remoteMCP.",
+    "fflate": "0.8.2 vulnerable unzipSync reachable throughOffice worker; noOfficearchives supplied. Qualify0.8.3 before document import; archive filters are not a parser fix.",
+    "undici": "External8.11.2 is used by proxy dispatcher; Node24.18.1 bundles7.29.0 outside npm audit coverage. Ordinary-fetch content-encoding/TLS1.2 renegotiation DoS can be reached by provider responses. Qualify external8.12.2+ and patched bundled runtime. No exploit observed.",
+    "zod": "4.4.3 active collection projections; oversized-input memory exhaustion remains possible. Qualify4.6.6+.",
+    "unused_preconditions": "No fixture evidence of cache, decompress-interceptor, EventSource, WebSocket, SRI or custom TLS callback use.",
+    "decision": "Bounded fixture evidence may be collected under existing constrained profile, but no broad Harness standardization/security-complete claim. Use a separately pinned installation for any dependency repair; never alter completed comparison evidence."
+  }
+}

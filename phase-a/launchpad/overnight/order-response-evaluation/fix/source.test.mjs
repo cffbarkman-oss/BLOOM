@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {verify} from '../../interface/watchlist-source-check.mjs';
+const receipt=JSON.parse(await readFile(new URL('../../interface/ORDER-ACTION-RESPONSE-EVIDENCE.json',import.meta.url),'utf8'));
+test('current two-domain source overlay verifies with original receipt history',async()=>{assert.equal((await verify(receipt)).status,'PASS');});
+for(const selected of ['phase-a/launchpad/overnight/order-study/server.mjs','phase-a/launchpad/overnight/interface/action-response.mjs'])test('corruption rejected for '+selected,async()=>{await assert.rejects(verify(receipt,async path=>{const b=await readFile(path);return path===selected?Buffer.concat([b,Buffer.from('changed')]):b;}),/Current inventory/);});
+test('accepted N44 receipt remains immutable under the successor',async()=>{await assert.rejects(verify(receipt,async path=>{const b=await readFile(path);return path==='phase-a/launchpad/overnight/interface/ACTION-RESPONSE-EVIDENCE.json'?Buffer.concat([b,Buffer.from('changed')]):b;}),/Historical receipt changed/);});

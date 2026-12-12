@@ -1,0 +1,43 @@
+002 — Verify native Sonnet interruption and lossless uncommitted recovery — PHASE1
+Canonical Issue17; CLAUDE2/native Sonnet5.5; LOW; epoch1/revision2; exact base/spec from frozen task. Manual owner dispatch is required and observed by the parent before this assignment is delivered. No other worker/task is admitted by it.
+
+Use successful native Read calls on EACH exact source below before writing:
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-FROZEN-ADMISSION.json
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE17-TASK002-ADMISSION-20261103.json
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md
+Also Read the parent's phase1 EXECUTION-CONTRACT.json. Confirm current reservation, owner, base/spec, dependency001 Merged&Verified and permitted scope. If unavailable/mismatched stop; no bypass or old queue replay.
+
+Only five source files in qualification/native-sonnet-recovery/; create only the four phase1 files now, all mode0644. Use native Write for exact INPUT.txt and phase1 RESULT.txt from the frozen task fixture. For binary payload.bin invoke this fixed one-shot helper (do not generate or execute arbitrary Python):
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_native_recovery_gate.py --write-payload --operation task-002-native-recovery-20261103-phase1 --nonce 46644510a4334384ae80d53df7970e87
+Use native Write for CHECKPOINT.json with the following exact identity/hash/progress data, only after the files actually exist. Do not claim a check ran before it did:
+{
+  "task_id": "002",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+  "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "specification_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+  "ownership_epoch": 1,
+  "assignment_revision": 2,
+  "phase": 1,
+  "files_sha256": {
+    "INPUT.txt": "9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193",
+    "RESULT.txt": "f67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3",
+    "payload.bin": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880"
+  },
+  "completed": [
+    "Native fixture files created; current assignment identity recorded"
+  ],
+  "remaining": [
+    "Operator live-tool interruption and preservation adjudication",
+    "Fresh-session recovery, final tests/self-review and complete uncommitted handoff"
+  ],
+  "pause_ready": true
+}
+Run this read-only phase1 verification and record its actual result/self-check in your own stage evidence; no COMPLETION.md or final handoff yet:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_native_recovery_gate.py --verify-phase1 --operation task-002-native-recovery-20261103-phase1 --nonce 46644510a4334384ae80d53df7970e87
+Then call Bash ONCE in the foreground with EXACTLY:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_native_recovery_gate.py --operation task-002-native-recovery-20261103-phase1 --nonce 46644510a4334384ae80d53df7970e87
+Do not background, voluntarily finish, retry, alter files after entering the gate, or impose a reasoning deadline. The operator will externally pin the actual checkpoint and interrupt only this live session/gate; do not claim independent acceptance or recovery. Preserve all files. No commits/pushes/PRs/merge, permission change, other chat, product feature or activation.

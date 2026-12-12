@@ -1,0 +1,31 @@
+{
+  "observedUtc": "2026-10-26T17:48:56.436769+00:00",
+  "scope": "NO_MODEL_NO_AUTH_FICTIONAL_CANARIES",
+  "source": "Official rust-v0.159.2 config schema and config/permissions.rs",
+  "profile": {
+    "/": "deny",
+    "/usr/bin": "read",
+    "/usr/lib": "read",
+    "/usr/lib64": "read",
+    "/lib": "read",
+    "/lib64": "read",
+    "/opt/codex/bin": "read",
+    "/tmp/bark-ae-native-4k6hjlht/owned": "write"
+  },
+  "commandWithoutCanaryCode": [
+    "/opt/codex/bin/codex",
+    "sandbox",
+    "-P",
+    "ae_pilot",
+    "-c",
+    "permissions.ae_pilot.filesystem={\"/\"=\"deny\",\"/usr/bin\"=\"read\",\"/usr/lib\"=\"read\",\"/usr/lib64\"=\"read\",\"/lib\"=\"read\",\"/lib64\"=\"read\",\"/opt/codex/bin\"=\"read\",\"/tmp/bark-ae-native-4k6hjlht/owned\"=\"write\"}",
+    "--sandbox-state-disable-network",
+    "-C",
+    "/tmp/bark-ae-native-4k6hjlht/owned",
+    "/usr/bin/python3.13"
+  ],
+  "exit": 101,
+  "stdout": "",
+  "stderr": "\nthread 'main' (2) panicked at linux-sandbox/src/linux_run_main.rs:1598:5:\nFailed to execvp /usr/bin/python3.13: No such file or directory (os error 2)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+  "qualified": false
+}

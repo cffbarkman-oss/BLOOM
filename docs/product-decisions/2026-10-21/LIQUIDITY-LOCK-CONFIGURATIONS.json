@@ -1,0 +1,74 @@
+{
+  "status": "offline_integer_calculation_not_provider_execution",
+  "reference_total_liquidity": "340282366920938463463374607431768211455",
+  "rule": "floor(floor((2^128-1)*vesting_percentage/100)*10000/(2^128-1)) before the cliff; zero at/after a full cliff release",
+  "rows": [
+    {
+      "id": "A",
+      "vesting_percentage": 11,
+      "native_unlocked_percentage": 89,
+      "cliff_seconds": 90000,
+      "bps_per_period": 0,
+      "number_of_periods": 0,
+      "frequency": 0,
+      "day_one_reported_locked_bps": 1099,
+      "passes_isolated_day_one_threshold": true,
+      "full_provider_configuration_validated": false,
+      "selected": false
+    },
+    {
+      "id": "B",
+      "vesting_percentage": 11,
+      "native_unlocked_percentage": 89,
+      "cliff_seconds": 172800,
+      "bps_per_period": 0,
+      "number_of_periods": 0,
+      "frequency": 0,
+      "day_one_reported_locked_bps": 1099,
+      "passes_isolated_day_one_threshold": true,
+      "full_provider_configuration_validated": false,
+      "selected": false
+    },
+    {
+      "id": "C",
+      "vesting_percentage": 100,
+      "native_unlocked_percentage": 0,
+      "cliff_seconds": 172800,
+      "bps_per_period": 0,
+      "number_of_periods": 0,
+      "frequency": 0,
+      "day_one_reported_locked_bps": 10000,
+      "passes_isolated_day_one_threshold": true,
+      "full_provider_configuration_validated": false,
+      "selected": false
+    },
+    {
+      "id": "rejected_10pct",
+      "vesting_percentage": 10,
+      "native_unlocked_percentage": 90,
+      "cliff_seconds": 90000,
+      "bps_per_period": 0,
+      "number_of_periods": 0,
+      "frequency": 0,
+      "day_one_reported_locked_bps": 999,
+      "passes_isolated_day_one_threshold": false,
+      "full_provider_configuration_validated": false,
+      "selected": false
+    },
+    {
+      "id": "rejected_24h",
+      "vesting_percentage": 11,
+      "native_unlocked_percentage": 89,
+      "cliff_seconds": 86400,
+      "bps_per_period": 0,
+      "number_of_periods": 0,
+      "frequency": 0,
+      "day_one_reported_locked_bps": 0,
+      "passes_isolated_day_one_threshold": false,
+      "full_provider_configuration_validated": false,
+      "selected": false
+    }
+  ],
+  "implementation_authorized": false,
+  "spending_authorized": false
+}

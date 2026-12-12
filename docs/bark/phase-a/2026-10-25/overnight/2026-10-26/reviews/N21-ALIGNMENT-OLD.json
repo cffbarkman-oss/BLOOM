@@ -1,0 +1,1244 @@
+{
+  "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
+  "sourceAppSha256": "4a59f8d4666bbc530ef2a06eec3708a8e4b3ffcdba6a052a3ea9cd54773de4e9",
+  "readOnlyDiagnosticSha256": "26f5b467b16009d40e0f23c6f45e23a4f02a498bc0e05b798032f85e2d5f2109",
+  "vendorSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "rows": [
+    {
+      "label": "1440/1/normal",
+      "maximumError": 5.974999999999909,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 1268,
+          "gutter": 54,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 62.8770833333333
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 696.8770833333333
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 1320.3104166666667
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 1270,
+          "gutter": 52,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 62.885416666666515
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 697.8854166666666
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 1322.3020833333333
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 1274,
+          "gutter": 48,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 62.90208333333317
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 699.9020833333333
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 1326.2854166666666
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "1440/1/log",
+      "maximumError": 5.974999999999909,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 1268,
+          "gutter": 54,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 62.8770833333333
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 696.8770833333333
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 1320.3104166666667
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 1270,
+          "gutter": 52,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 62.885416666666515
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 697.8854166666666
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 1322.3020833333333
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 1274,
+          "gutter": 48,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 62.90208333333317
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 699.9020833333333
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 1326.2854166666666
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "1440/5/normal",
+      "maximumError": 5.875,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 1268,
+          "gutter": 54,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 84.01041666666652
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 718.0104166666666
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 1299.1770833333333
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 1264,
+          "gutter": 58,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 83.92708333333348
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 715.9270833333334
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 1295.2604166666667
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 1274,
+          "gutter": 48,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 84.13541666666652
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 721.1354166666666
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 1305.0520833333333
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "1440/5/log",
+      "maximumError": 5.875,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 1268,
+          "gutter": 54,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 84.01041666666652
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 718.0104166666666
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 1299.1770833333333
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 1264,
+          "gutter": 58,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 83.92708333333348
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 715.9270833333334
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 1295.2604166666667
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 1274,
+          "gutter": 48,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 84.13541666666652
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 721.1354166666666
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 1305.0520833333333
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "390/1/normal",
+      "maximumError": 5.974999999999966,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 306,
+          "gutter": 54,
+          "range": {
+            "from": -1.4210854715202004e-14,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 15.275000000000034
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 168.275
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 318.725
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 302,
+          "gutter": 58,
+          "range": {
+            "from": -2.842170943040401e-14,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 15.258333333333383
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 166.25833333333335
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 314.7416666666667
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 312,
+          "gutter": 48,
+          "range": {
+            "from": -1.4210854715202004e-14,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 15.300000000000068
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 171.3
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 324.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "390/1/log",
+      "maximumError": 5.9833333333333485,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 306,
+          "gutter": 54,
+          "range": {
+            "from": -1.4210854715202004e-14,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 15.275000000000034
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 168.275
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 318.725
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 308,
+          "gutter": 52,
+          "range": {
+            "from": -2.384105960264918,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 21.258333333333383
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 172.25833333333335
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 320.7416666666667
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 312,
+          "gutter": 48,
+          "range": {
+            "from": -1.4210854715202004e-14,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 15.300000000000068
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 171.3
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 324.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "390/5/normal",
+      "maximumError": 5.875,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 306,
+          "gutter": 54,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 20.375
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 173.375
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 313.625
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 302,
+          "gutter": 58,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 20.29166666666663
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 171.29166666666666
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 309.7083333333333
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 312,
+          "gutter": 48,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 20.5
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 176.5
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 319.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "390/5/log",
+      "maximumError": 5.875,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 306,
+          "gutter": 54,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 20.375
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 173.375
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 313.625
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 302,
+          "gutter": 58,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 20.29166666666663
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 171.29166666666666
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 309.7083333333333
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 312,
+          "gutter": 48,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 20.5
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 176.5
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 319.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "320/1/normal",
+      "maximumError": 5.974999999999994,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 236,
+          "gutter": 54,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 14.983333333333348
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 132.98333333333335
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 249.01666666666668
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 238,
+          "gutter": 52,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 14.991666666666646
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 133.99166666666667
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 251.00833333333333
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 242,
+          "gutter": 48,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 15.008333333333354
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 136.00833333333333
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 254.99166666666667
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "320/1/log",
+      "maximumError": 5.974999999999994,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 236,
+          "gutter": 54,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 14.983333333333348
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 132.98333333333335
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 249.01666666666668
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 238,
+          "gutter": 52,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 14.991666666666646
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 133.99166666666667
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 251.00833333333333
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 242,
+          "gutter": 48,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 15.008333333333354
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 136.00833333333333
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 254.99166666666667
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "320/5/normal",
+      "maximumError": 5.875,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 236,
+          "gutter": 54,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 18.916666666666657
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 136.91666666666666
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 245.08333333333334
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 232,
+          "gutter": 58,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 18.833333333333343
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 134.83333333333334
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 241.16666666666666
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 242,
+          "gutter": 48,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 19.041666666666657
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 140.04166666666666
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 250.95833333333334
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "320/5/log",
+      "maximumError": 5.875,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 236,
+          "gutter": 54,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 18.916666666666657
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 136.91666666666666
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 245.08333333333334
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 232,
+          "gutter": 58,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 18.833333333333343
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 134.83333333333334
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 241.16666666666666
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 242,
+          "gutter": 48,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 19.041666666666657
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "pageX": 140.04166666666666
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "pageX": 250.95833333333334
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "native-axis-before",
+      "maximumError": 5.974999999999966,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 306,
+          "gutter": 54,
+          "range": {
+            "from": -1.4210854715202004e-14,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 15.275000000000034
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 168.275
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 318.725
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 308,
+          "gutter": 52,
+          "range": {
+            "from": -1.4210854715202004e-14,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 15.28333333333336
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 169.28333333333336
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 320.71666666666664
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 312,
+          "gutter": 48,
+          "range": {
+            "from": -1.4210854715202004e-14,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": 15.300000000000068
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 171.3
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 324.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "native-axis-after10drags-no-fit-or-resize",
+      "maximumError": 31.85428571428571,
+      "passed": false,
+      "geometry": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 280,
+          "gutter": 80,
+          "range": {
+            "from": 10.196078431372541,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": -10.724999999999966
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 142.275
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 292.725
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 308,
+          "gutter": 52,
+          "range": {
+            "from": 10.196078431372541,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": -13.197499999999991
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 155.10250000000002
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 320.5975
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 312,
+          "gutter": 48,
+          "range": {
+            "from": 10.196078431372541,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "pageX": -13.550714285714264
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "pageX": 156.935
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "pageX": 324.57928571428573
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "sourceChanged": false,
+  "diagnosticCopyOnly": true,
+  "financialEffect": false
+}

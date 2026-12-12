@@ -1,0 +1,84 @@
+{
+  "started_utc": "2026-11-01T19:28:25.814549+00:00",
+  "failures": [],
+  "prior_attempt": "CAPTURE-RECONSTRUCTION.json retained: overly strict whole-contract equality assertion failed on mutable lifecycle fields; no capture created.",
+  "mutable_export_issue_differences": {
+    "status": {
+      "export": "CONTROL Review",
+      "issue": "Ready for CONTROL"
+    },
+    "integration_status": {
+      "export": "independent-control-review",
+      "issue": "submitted-not-accepted"
+    }
+  },
+  "canonical_capture_contract": "Owner-designated authoritative Issue16 readback, Ready for CONTROL; current export is CONTROL Review. Immutable assignment fields equal; both independently validate.",
+  "verdict": "PASS",
+  "external_manifest_sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+  "utility_sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+  "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "spec_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+  "files": 5462,
+  "type_counts": {
+    "file": 5462,
+    "symlink": 0,
+    "deleted": 0
+  },
+  "changes": [
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md",
+    "scripts/bark_scorecard.py",
+    "tests/test_bark_scorecard.py"
+  ],
+  "entire_file_records_equal": true,
+  "changed_sets_equal": true,
+  "reconstruction_records_equal": true,
+  "reconstruction_membership_equal": true,
+  "worker_index_equal": true,
+  "archive_sha256": "bac22e8874b3339b798c5da8b8f1ea652fe251956b41084ce0e440a233d6737f",
+  "independent_manifest_sha256": "e5cb9ae98731592b140dbc56a5212a409f5fb693487dcd185a5d110751bb5ed3",
+  "note": "Current base is independently checked assigned source HEAD; no GitHub main or PR18 integration qualification claimed.",
+  "worker_evidence_logs": [
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/focused-tests.log",
+      "sha256": "8ed8033c29168aef76254176aa0c49ecf1e64c056e751fbbbc9fc7a84b5730d5",
+      "worker_command": "python3 -m unittest discover -s tests -p test_bark_scorecard.py",
+      "claimed_exit_code": 0,
+      "hash_pin_present": true
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/diff-check.log",
+      "sha256": "8f07712620144aca32b8420d882f75c3f85a505ceb27ef788b20e5344be65f38",
+      "worker_command": "/usr/bin/git --no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.excludesFile=/dev/null diff --check",
+      "claimed_exit_code": 0,
+      "hash_pin_present": true
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/baseline-source.log",
+      "sha256": "1f02d3db79557c3aab4547e91a798b6285d0cf3a12009584e35b7c6fe06f5233",
+      "worker_command": "/usr/bin/git --no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.excludesFile=/dev/null show HEAD:scripts/bark_scorecard.py",
+      "claimed_exit_code": 0,
+      "hash_pin_present": true
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/baseline-review.log",
+      "sha256": "0f74d4feecd2e36e14f3348f9066edf69d6f35726331195f985d77841e742c77",
+      "worker_command": "Python AST source-segment comparison against git show HEAD:scripts/bark_scorecard.py and original baseline JSON reproduction",
+      "claimed_exit_code": null,
+      "hash_pin_present": false
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/head.log",
+      "sha256": "c7a3452784c0013f7392e63609dc480bb3b161d4aaf3a0a5dae501444a4b4c7c",
+      "worker_command": "/usr/bin/git --no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.excludesFile=/dev/null rev-parse HEAD",
+      "claimed_exit_code": 0,
+      "hash_pin_present": true
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence/status.log",
+      "sha256": "d1259e826393ca919d68fb82ade74a912e99d3d6488e299dd7595ec855bdec5f",
+      "worker_command": "/usr/bin/git --no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.excludesFile=/dev/null status --short",
+      "claimed_exit_code": 0,
+      "hash_pin_present": true
+    }
+  ]
+}

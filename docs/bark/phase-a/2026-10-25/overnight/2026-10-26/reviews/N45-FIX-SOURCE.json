@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "scope": "N38_EXPLICIT_SUCCESSOR_INVENTORY",
+  "files": 127,
+  "preserved": 101,
+  "sources": 5,
+  "historicalReceipts": 15,
+  "initialStateUnchanged": true
+}

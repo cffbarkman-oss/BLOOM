@@ -1,0 +1,313 @@
+{
+  "status": "FAIL",
+  "startedUtc": "2026-10-26T21:40:46.436Z",
+  "sources": [
+    {
+      "file": "app.js",
+      "sha256": "aa67516f39918c416b0c783db630e51a3b3eda563ec8f572060fe6001c857dec"
+    },
+    {
+      "file": "workspace-v2.js",
+      "sha256": "be3f0daff0265bde7b9b6f73fd8b34ef4aa7b039dba8a0b54981549d933c3415"
+    },
+    {
+      "file": "presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "file": "current-view.mjs",
+      "sha256": "a2e7252ae9bee0c88021f1c5f7cbf76043239323716e0dae8a4156e464fdc3aa"
+    },
+    {
+      "file": "library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    }
+  ],
+  "groups": [
+    {
+      "name": "rich-single-rejection",
+      "priorWindow": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "retainedWindow": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "controlsDrawingsSourceEditorSelectionUndoRedoRetained": true,
+      "rawSavedViewUnchanged": true
+    },
+    {
+      "name": "normal-load-newer-native-wheel",
+      "saved": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "immediate": {
+        "from": 21.614593301435406,
+        "to": 104.91459330143542
+      },
+      "late": [
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        },
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        },
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        },
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        }
+      ],
+      "events": [
+        {
+          "trusted": true,
+          "target": "CANVAS"
+        }
+      ],
+      "newerInputNotRolledBack": true
+    }
+  ],
+  "fixtureSetup": "Fixed synthetic controls/editor inputs are assigned explicitly; natural zoom gestures and load actions use existing UI. No source bars or saved view bodies are forged.",
+  "cleanup": "browser and loopback harness closed",
+  "error": {
+    "message": "Expected values to be strictly equal:\n\ntrue !== false\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at file:///workspace/BARK-ps10-saved-chart-view/phase-a/launchpad/overnight/chart-study/current-view-rejection-check.mjs:13:1692"
+  },
+  "observed": {
+    "url": "http://127.0.0.1:44115/workspace-v2",
+    "text": "Named layout action rejected; current chart retained. This window cannot be represented exactly at this chart size. Current chart retained; review another view or use a wider chart.",
+    "outer": {
+      "device": "desktop",
+      "desired": "desktop",
+      "state": {
+        "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V2",
+        "revision": 1,
+        "desktop": {
+          "count": 2,
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": [
+                {
+                  "type": "horizontal",
+                  "anchors": [
+                    {
+                      "time": 1793017800,
+                      "priceUnits": 1293
+                    }
+                  ],
+                  "text": "",
+                  "tone": "accent",
+                  "id": "drawing-1",
+                  "hidden": false,
+                  "locked": false
+                }
+              ]
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 5,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "c": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "d": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "e": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "f": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "g": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "h": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": [
+                {
+                  "type": "horizontal",
+                  "anchors": [
+                    {
+                      "time": 1793017800,
+                      "priceUnits": 1293
+                    }
+                  ],
+                  "text": "",
+                  "tone": "accent",
+                  "id": "drawing-1",
+                  "hidden": false,
+                  "locked": false
+                }
+              ]
+            }
+          }
+        },
+        "mobile": {
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        }
+      },
+      "busy": false,
+      "dirty": true,
+      "saveUnknown": false,
+      "review": false,
+      "namedReview": false,
+      "tools": null,
+      "mounted": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h"
+      ]
+    }
+  },
+  "finishedUtc": "2026-10-26T21:40:58.948Z"
+}

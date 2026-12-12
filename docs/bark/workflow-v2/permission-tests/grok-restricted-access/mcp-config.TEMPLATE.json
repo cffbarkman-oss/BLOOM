@@ -1,0 +1,22 @@
+{
+  "_status": "BLOCKED HISTORICAL REMOTE TEMPLATE: secure header binding unavailable; do not run or render secrets. Owner replacement approval remains valid; this transport is not qualified.",
+  "mcpServers": {
+    "bark-core-read": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "headers": {
+        "Authorization": "Bearer OWNER_ENTERS_CORE_READ_CREDENTIAL_IN_SECURE_CONNECTOR_UI",
+        "X-MCP-Toolsets": "context,repos,issues,pull_requests"
+      }
+    },
+    "bark-research-write": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer OWNER_ENTERS_RESEARCH_ONLY_CREDENTIAL_IN_SECURE_CONNECTOR_UI",
+        "X-MCP-Tools": "get_me,get_file_contents,get_commit,list_branches,create_branch,create_or_update_file,push_files"
+      }
+    }
+  },
+  "_permission_correction": "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized."
+}

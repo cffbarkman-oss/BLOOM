@@ -1,0 +1,96 @@
+{
+  "status": "PASS",
+  "scope": "N27_CURRENT_PREVIEW_IDENTITY_REVIEW_FIX",
+  "checks": [
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.reference='mock-unrelated-intent'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.kind='TRADER_LOCAL_FIXTURE'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.reference='mock-unrelated-intent'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.source.path='direct'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.configurationDigest='0'.repeat(64)"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.reviewDigest='0'.repeat(64)"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.planDigest='0'.repeat(64)"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.assets.base='mock-wrong-base'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.reference='mock-unrelated-intent'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.source.path='curve'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.configurationDigest='0'.repeat(64)"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.reviewDigest='0'.repeat(64)"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.planDigest='0'.repeat(64)"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.assets.base='mock-wrong-base'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.reference='mock-unrelated-intent'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.quote.digest='0'.repeat(64)"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.reference='mock-unrelated-intent'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.kind='CREATOR_LOCAL_FIXTURE'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.quote.digest='0'.repeat(64)"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.quote.tokenId='mock-lantern'"
+    },
+    {
+      "status": "PASS",
+      "mutation": "data.evidence.intent.quote.side='sell'"
+    },
+    {
+      "status": "PASS",
+      "case": "Valid unprepared/current curve/direct/review-only/unknown inputs and unrelated-preset exact export remain supported"
+    }
+  ],
+  "wrongFinancialActions": 0,
+  "wrongExports": 0
+}

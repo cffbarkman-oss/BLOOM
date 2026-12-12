@@ -1,0 +1,32 @@
+{
+  "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+  "rawUrlLength": 104,
+  "normalizedUrlLength": 744,
+  "normalizedError": "APPEARANCE_TEXT_INVALID",
+  "save": {
+    "status": 200,
+    "acknowledged": {
+      "path": "curve",
+      "revision": 1
+    }
+  },
+  "retry": {
+    "status": 200,
+    "duplicate": true
+  },
+  "afterRestart": {
+    "storageVersion": 2,
+    "savedRevision": 1,
+    "savedUrlLength": 744,
+    "loadStatus": 409,
+    "loadError": "APPEARANCE_TEXT_INVALID"
+  },
+  "ui": {
+    "metadata": null,
+    "saveDisabled": true,
+    "loadDisabled": true,
+    "status": "Local draft storage unavailable. No replacement state or reset was created; editor text remains."
+  },
+  "journalSha256": "2e5127eea7cd91b0b3025969a1243888eee2938ba337e5bacfa7f93c123bafd4",
+  "newWriteRejectedOrLoadable": false
+}

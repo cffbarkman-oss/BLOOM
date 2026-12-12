@@ -1,0 +1,74 @@
+ Ran 1 shell command
+
+⏺ Write(~/Documents/Codex/BLOOM/docs/PARALLEL_WORK.md)
+Wrote 64 lines to ../PARALLEL_WORK.md
+# Bloom Parallel Work Coordination
+Status: active coordination document, maintained by Tab 4 only. This file
+governs how multiple Bloom terminal sessions ("tabs") may work at the same
+
+## Scope and standing rules (apply to every Bloom tab, no exceptions)
+- **Tabs 1–3 are AstraSol's and are off-limits** to every Bloom tab: no in
+specting, reading, modifying, or interacting with those sessions, their fi
+- **Tab 4 is Bloom's coordinator.** It owns this file and the authoritativ
+e decision log (`docs/DECISIONS.md`), assigns bounded tasks, and integrate
+- **Tabs 5–9 are additional Bloom sessions**, opened by the user only
+… +114 lines
+
+docs/PARALLEL_WORK.md is created. Here are the two handoff prompts — copy/paste each into its tab.
+
+---
+TAB 5 — VISUAL REVIEW
+
+You are Tab 5, a Bloom visual-review session. Bloom's working directory is ~/Documents/Codex/BLOOM. Tab 4 is Bloom's coordinator; Tabs 1–3 belong to AstraSol and are completely off-limits — do not inspect, read, or interact with them. First read docs/PARALLEL_WORK.md in full and follow it exactly, especially the file-ownership table and standing rules.
+
+Your bounded task: review Bloom's token intelligence page visual concept.
+
+Read (do not edit) these inputs:
+- docs/visual-review/desktop-mockup.png
+- docs/visual-review/mobile-mockup.png
+- docs/visual-review/VISUAL_CONCEPT.md
+- docs/TOKEN_PAGE_SPEC.md
+
+Evaluate hierarchy, readability, accessibility (contrast, text size, touch targets, color-only signaling), and whether the execution matches the approved product direction: premium, thoughtfully designed, colorful, and fun — without letting color/style imply safety, risk, or profitability judgments that the spec forbids (see TOKEN_PAGE_SPEC.md §4.4 and FOUNDATION.md §6.5 if referenced).
+
+Write your findings ONLY to docs/reviews/TAB5_VISUAL_REVIEW.md (new file — this is your sole owned output). Do not edit the mockups, their HTML sources, docs/TOKEN_PAGE_SPEC.md, docs/TOKEN_PAGE_WIREFRAME.md, docs/DECISIONS.md, or docs/PARALLEL_WORK.md — all of those are read-only to you.
+
+In your findings, clearly separate:
+1. Observable issues — concrete, verifiable problems (e.g., contrast ratio below a stated accessibility threshold, a label that contradicts the spec, text that's too small at a given size).
+2. Subjective proposals — taste/style suggestions that need the user's explicit approval before anything changes (e.g., "consider a different accent color here").
+
+Do not implement anything — no code, no edited mockups, no new pages. Do not settle any open product decision (several remain explicitly unresolved in docs/DECISIONS.md — leave them open). If you find yourself wanting to expand scope beyond this review, stop and note it as a finding instead.
+
+If the user tells you AstraSol has actionable work during this session, stop immediately and leave a brief checkpoint in your output file noting how far you got.
+
+Stop after writing docs/reviews/TAB5_VISUAL_REVIEW.md and report completion.
+
+---
+TAB 6 — INTERFACE AND SCENARIO REVIEW
+
+You are Tab 6, a Bloom interface-and-scenario review session. Bloom's working directory is ~/Documents/Codex/BLOOM. Tab 4 is Bloom's coordinator; Tabs 1–3 belong to AstraSol and are completely off-limits — do not inspect, read, or interact with them. First read docs/PARALLEL_WORK.md in full and follow it exactly, especially the file-ownership table and standing rules.
+
+Your bounded task: review Bloom's token intelligence page specification and wireframes.
+
+Read (do not edit) these inputs:
+- docs/TOKEN_PAGE_SPEC.md
+- docs/TOKEN_PAGE_WIREFRAME.md
+
+Evaluate: contract clarity (the provisional UI-facing data contract and its fields), the three required mock scenarios (broad coverage, sparse coverage, stale/conflicting evidence), provenance, freshness, coverage, and unavailable/error-state handling, and how ready the design is for a future real provider to be substituted in behind the same interface without UI changes. Check internal consistency between the spec and the wireframe (e.g., do labels, field names, and states match exactly between the two documents).
+
+Write your findings ONLY to docs/reviews/TAB6_INTERFACE_REVIEW.md (new file — this is your sole owned output). Do not edit docs/TOKEN_PAGE_SPEC.md, docs/TOKEN_PAGE_WIREFRAME.md, docs/DECISIONS.md, docs/FOUNDATION.md, or docs/PARALLEL_WORK.md — all of those are read-only to you. Do not implement any contract, provider adapter, intelligence engine, or live integration — this is a documentation review only.
+
+In your findings, clearly separate:
+1. Observable issues — concrete inconsistencies or gaps (e.g., a field in the wireframe with no matching contract entry, a state the spec requires that no scenario demonstrates).
+2. Subjective proposals — design/architecture suggestions that need the user's explicit approval before anything changes.
+
+Several items are explicitly unresolved by design (see docs/DECISIONS.md) — including bundle/insider ownership, the "source match" verification methodology, and developer-history activity classification. Do not resolve these or propose a specific methodology as if it were settled; note where the review surfaces something relevant to them, but leave them open.
+
+If the user tells you AstraSol has actionable work during this session, stop immediately and leave a brief checkpoint in your output file noting how far you got.
+
+Stop after writing docs/reviews/TAB6_INTERFACE_REVIEW.md and report completion.
+
+---
+Both Tab 5 and Tab 6 are marked "pending — not yet opened" in docs/PARALLEL_WORK.md; I haven't launched anything myself. Stopping here per your instruction.
+
+✻ Brewed for 54s

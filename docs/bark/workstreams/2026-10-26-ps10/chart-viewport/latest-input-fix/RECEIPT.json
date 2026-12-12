@@ -1,0 +1,139 @@
+{
+  "task": "P06-P2-correction",
+  "status": "FROZEN_FOCUSED_CHECKS_PASS_INDEPENDENT_CLOSURE_PENDING",
+  "previousCandidate": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
+  "previousAppSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "currentAppSha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9",
+  "reviewReadyUtc": "2026-10-26T19:18:31.971613+00:00",
+  "sourceInventorySha256": "26405279b7bfc0b68a77f54ec225ca3b9d0824254b59d6d811ebe80629a991e7",
+  "rawGitHeadDuringUncommittedChecks": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
+  "exactReviewProofSha256": "93dabe7467fd524475f527b8da04e2cb586511a239d49ea70119243c99ef3476",
+  "exactReviewControlsPass": 3,
+  "affectedFourScenariosPass": true,
+  "sharedCountsPass": [
+    2,
+    8
+  ],
+  "resizeBeforeAfterEvidence": true,
+  "newQueuedRangeRestoration": false,
+  "nativeResizePreservesWindow": true,
+  "schemaChanges": false,
+  "runtimeFilesChanged": [
+    "phase-a/launchpad/overnight/chart-study/app.js"
+  ],
+  "independentAccepted": false,
+  "evidence": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/BROWSER.txt",
+      "sha256": "5ea330210dc6f65873a5a77c3c659ba2b92788482ce31250c953b31a4a8273b0"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/EXACT-ORIGINAL.txt",
+      "sha256": "0c2e29beb95005afd66aaec21d2f33c8e8a5490c871d4e132b41504ecf14d836"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/EXACT-REVIEWER.txt",
+      "sha256": "513f645df56072f6d7a5fa3b1bf73347c34e63bac4267f8385efdb83e430a948"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/FINAL-ORIGINAL.txt",
+      "sha256": "d484af9ac468c54191f22df6af024eea369513ba3112855c93ddcfb00fa64d33"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/FINAL-RESOURCE.txt",
+      "sha256": "ec80164a2b109edafd5bb7e14651501b474af609799c2899c6af9778326386ca"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/NATIVE-OPTION-BROWSER.txt",
+      "sha256": "3404a4de50bbf0856ea261dd1b2114e844479f5cc021822d6cdcd71f2447e865"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/NATIVE-OPTION-REVIEWER.txt",
+      "sha256": "513f645df56072f6d7a5fa3b1bf73347c34e63bac4267f8385efdb83e430a948"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/REPORT.md",
+      "sha256": "0773616d6b878614256dddf59319155f47f2cbb3a3ec7e8f5cac717b6716d071"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/RESIZE-AFTER.txt",
+      "sha256": "53fc86d36eb555bdf373f83e7efefea223efe814e9d9e97be81ac3973261a1e9"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/RESIZE-BEFORE.txt",
+      "sha256": "63c773b58330cd4ef6547d8466c9bed188118c0af9affdd7d5097ce0dbb3ee18"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/SOURCE-INTEGRATION.json",
+      "sha256": "26405279b7bfc0b68a77f54ec225ca3b9d0824254b59d6d811ebe80629a991e7"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/browser/RESULTS.json",
+      "sha256": "5ea330210dc6f65873a5a77c3c659ba2b92788482ce31250c953b31a4a8273b0"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/exact-repro/RESULTS.json",
+      "sha256": "0c2e29beb95005afd66aaec21d2f33c8e8a5490c871d4e132b41504ecf14d836"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/exact-repro/viewport.png",
+      "sha256": "39af2d7f200f831fa7f8a2f9cf707d15b0bdf4a33f1479b5199b4c223f8c702a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/final-original/RESULTS.json",
+      "sha256": "d484af9ac468c54191f22df6af024eea369513ba3112855c93ddcfb00fa64d33"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/final-original/viewport.png",
+      "sha256": "39af2d7f200f831fa7f8a2f9cf707d15b0bdf4a33f1479b5199b4c223f8c702a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/final-resource/RESOURCE.json",
+      "sha256": "ee0856d6117fc7d3d679bebbf580dad2ee7cf10e2f4952c9c0f81b9d47eb3ca3"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/native-option-browser/RESULTS.json",
+      "sha256": "3404a4de50bbf0856ea261dd1b2114e844479f5cc021822d6cdcd71f2447e865"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/native-option-browser/moss-1440.png",
+      "sha256": "4f36aa4fcf5bd7c0014ce7d4780c587b791d92cedce82780ab1413e8e70a4eef"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/native-option-browser/moss-390.png",
+      "sha256": "354d82975f1d0bc80e69f665ada49489cbcbc575d1ba15da4e6c65902573989f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/native-option-browser/project-1440.png",
+      "sha256": "d1f3b7b75fc432fa90bfc18291dab296361432e1a82b105bfda5a60d22be219a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/native-option-browser/project-390.png",
+      "sha256": "72210ba4fe19e378ee85ced79935fcf0e6f9c9f9acb412a8abb779f26a8b209d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/resize-after/RESULTS.json",
+      "sha256": "328fb24e4db22dd2a392d8a4f1bec7f28a6a42fdabe70e3c490761e381cb0952"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/resize-after/desktop2-before-resize.png",
+      "sha256": "9695acd522480785541e8a3c1f354fdff14aa4fc995778346bbadfe10a4cec6b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/resize-after/desktop8-after-resize.png",
+      "sha256": "706df1debaf1ef124292e9323bbb748a2b36f3787392b607e6947f8fc9029a6d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/resize-before/RESULTS.json",
+      "sha256": "d2e3e0f88f9af7f52e1076c1f1ce4a56a9e8552f74dd11ef838288a4191e50d4"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/resize-before/desktop2-before-resize.png",
+      "sha256": "dac0031b1cf5ccc2d350d2d6dac964de327ae48426ab5ff799a36613a2ff3163"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/latest-input-fix/resize-before/desktop8-after-resize.png",
+      "sha256": "edaf8f4fe39faf8c104511619e3cfe2203b27ac507e584677bde2ea5a2dc1e70"
+    }
+  ]
+}

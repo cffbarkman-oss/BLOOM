@@ -1,0 +1,173 @@
+{
+  "candidate": "8d458034de394e73b621808bea2dcc31a3b00c5f",
+  "saved_canonical_evidence": "8f5c686d831dc5a23514bc052167a9f7bc4c75e0",
+  "disposition": "ACCEPT_FINITE_I10_OWN_NOTIFICATION_EXPORT_COMPOSITION",
+  "actual_start_utc": "2026-10-27T16:13:05.127263082Z",
+  "actual_stop_utc": "2026-10-27T16:18:43.617645+00:00",
+  "material_findings": [],
+  "independent_checks": {
+    "source_pins": 104,
+    "node_groups": 24,
+    "browser_groups": 7,
+    "browser_source_pins": 20,
+    "exact_own_reader_files": 3,
+    "inspected_pngs": 3,
+    "own_negative_controls": 8
+  },
+  "history": {
+    "accepted_predecessors": 19,
+    "initial_unaccepted_archives": 2,
+    "preparation_failure": "23/24missing declared serverhash FAIL kept; corrected24pass separate.",
+    "isolated_pass": "f9eaa632 run remains separate and not promoted to canonical8d proof."
+  },
+  "invariants": "All launchedjournal heads/states and all notification safe projections remain unchanged after labelled setup; exports/actors GET-only, no profilewrites. Same-document pending action survives actorprivacyroundtrip and unavailable503 read; no exact retry/reload persistence claim added.",
+  "composition": "Accepted P16app/index/newmodules/server bindings strict, chart/order/creator/launcher unchangedI09. C02candidate unaccepted/notmixed; P16componentprivate/race/retry campaigns reused.",
+  "limits": "Selected inventory/source/history/navigation composition, not complete transitive closure, account export/deletion/authentication, real delivery/financial authority, fullWCAG/native/humanAT/security/performance/hostedCI/production qualification.",
+  "settings": "Existing inherited settings/resources unchanged; effective model/effort/speed unknown.",
+  "artifacts": [
+    {
+      "path": "NEGATIVE.txt",
+      "sha256": "c2e38fb898ba65db7c12df644d3ae764fbdc80013624ceecbbe185661c635101"
+    },
+    {
+      "path": "OWN-EVIDENCE-AUDIT.json",
+      "sha256": "6c2f65ade8df48d67e0023c0d2f3db5371b16a681b2a8543f72aa2a468cc4a84"
+    },
+    {
+      "path": "WRAPPER.txt",
+      "sha256": "d930ea0a410b6c2fd7a43ce54d7e9018e2643fa877b917c7829611ee564390be"
+    },
+    {
+      "path": "i10-evidence-audit.py",
+      "sha256": "532db3a956022a2397871af675c6fe876ad3e1d247cce847cff328de2ee45178"
+    },
+    {
+      "path": "i10-negative.mjs",
+      "sha256": "a2543369a7430f1619ec337d8fb9283690f98623865f5d2b09469a46409b7ca5"
+    },
+    {
+      "path": "negative/driver-code-negative/CHECKS.json",
+      "sha256": "6d0e9a12cf86b56933bf49118c3b219a0d4982c6a65f659aef313304a14a33e5"
+    },
+    {
+      "path": "notification-export-02/CHECKS.json",
+      "sha256": "d162ea3cae966485ead88c0c3cb21815d98d14dcfbf0aa37b8c51467df6d2c62"
+    },
+    {
+      "path": "notification-export-02/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "notification-export-02/node-stdout.txt",
+      "sha256": "c265b3c6796f1fcb52f77480bb3ab87ca201074132ef3739ba78ec01a9778e73"
+    },
+    {
+      "path": "notification-export-02/notification-export/BROWSER-RESULTS.json",
+      "sha256": "66b79e5c652bc6525adde737c437ca25370f6874ab25445446b0af03de9686f0"
+    },
+    {
+      "path": "notification-export-02/notification-export/downloads/review-1/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "37db7a4d235d577eefd7f093979fb6fa34c1fecc050b3187280f745fed2aa1b1"
+    },
+    {
+      "path": "notification-export-02/notification-export/downloads/review-2/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "37db7a4d235d577eefd7f093979fb6fa34c1fecc050b3187280f745fed2aa1b1"
+    },
+    {
+      "path": "notification-export-02/notification-export/downloads/review-3/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "37db7a4d235d577eefd7f093979fb6fa34c1fecc050b3187280f745fed2aa1b1"
+    },
+    {
+      "path": "notification-export-02/notification-export/notifications-1440-own-reader-reviewed.png",
+      "sha256": "23122bccae57dcb07025fed3551006dba92a9cbcf99c44b3a9e470bc1ff32783"
+    },
+    {
+      "path": "notification-export-02/notification-export/notifications-320-own-reader-reviewed.png",
+      "sha256": "8e59a22639a0cbf30849fab35166a36781dc50b1eb267710e8f72cda4e4d25de"
+    },
+    {
+      "path": "notification-export-02/notification-export/notifications-390-own-reader-reviewed.png",
+      "sha256": "ba6415bbb95f7c0f74ebbd91f15d180fa1e19c5bc582a600b2f9e806edab9eac"
+    },
+    {
+      "path": "notification-export-02/notification-export-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "notification-export-02/notification-export-stdout.txt",
+      "sha256": "1f8762e8ff80705497ac8c1ccc55d1018c89f28d4bea00a15483d88664eb99b0"
+    },
+    {
+      "path": "notification-export-preparation/CORRECTED-NODE.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "notification-export-preparation/CORRECTED-NODE.stdout.txt",
+      "sha256": "fa46cb5a132848e28b3a3f19fe4703c1a31131641c9c88c8ef87212294a91ddc"
+    },
+    {
+      "path": "notification-export-preparation/INITIAL-NODE.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "notification-export-preparation/INITIAL-NODE.stdout.txt",
+      "sha256": "9d37c0eb5f50970a5a5f28d1c956f1d39272c057d545ab5eeed96a528fd9980d"
+    },
+    {
+      "path": "notification-export-preparation/INITIAL-RESULT.json",
+      "sha256": "d7c2b034e894b6b23a95cc5e17cfb95c9ec134d35479a8b9874068b68aa8ddac"
+    },
+    {
+      "path": "notification-export-preparation/PREPARATION.json",
+      "sha256": "edc189cb2ac9b8f48cc3d7000a4fa855c73068cb48b716f6f76003cc5aa080dc"
+    },
+    {
+      "path": "own-wrapper/CHECKS.json",
+      "sha256": "08905b0c3284830e55ebe23d5afda1ea5d3d920ce24afc07f759b65c86a022b6"
+    },
+    {
+      "path": "own-wrapper/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "own-wrapper/node-stdout.txt",
+      "sha256": "30913bd53247398cb35a2f02ec108714f553741d8d7d9a8565d91ae2b3091c47"
+    },
+    {
+      "path": "own-wrapper/notification-export/BROWSER-RESULTS.json",
+      "sha256": "85a74472d1cb20c43f904b681e2ea371b527ece81284d4ee745f679f72b21a27"
+    },
+    {
+      "path": "own-wrapper/notification-export/downloads/review-1/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "37db7a4d235d577eefd7f093979fb6fa34c1fecc050b3187280f745fed2aa1b1"
+    },
+    {
+      "path": "own-wrapper/notification-export/downloads/review-2/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "37db7a4d235d577eefd7f093979fb6fa34c1fecc050b3187280f745fed2aa1b1"
+    },
+    {
+      "path": "own-wrapper/notification-export/downloads/review-3/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "37db7a4d235d577eefd7f093979fb6fa34c1fecc050b3187280f745fed2aa1b1"
+    },
+    {
+      "path": "own-wrapper/notification-export/notifications-1440-own-reader-reviewed.png",
+      "sha256": "23122bccae57dcb07025fed3551006dba92a9cbcf99c44b3a9e470bc1ff32783"
+    },
+    {
+      "path": "own-wrapper/notification-export/notifications-320-own-reader-reviewed.png",
+      "sha256": "8e59a22639a0cbf30849fab35166a36781dc50b1eb267710e8f72cda4e4d25de"
+    },
+    {
+      "path": "own-wrapper/notification-export/notifications-390-own-reader-reviewed.png",
+      "sha256": "ba6415bbb95f7c0f74ebbd91f15d180fa1e19c5bc582a600b2f9e806edab9eac"
+    },
+    {
+      "path": "own-wrapper/notification-export-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "own-wrapper/notification-export-stdout.txt",
+      "sha256": "1f8762e8ff80705497ac8c1ccc55d1018c89f28d4bea00a15483d88664eb99b0"
+    }
+  ]
+}

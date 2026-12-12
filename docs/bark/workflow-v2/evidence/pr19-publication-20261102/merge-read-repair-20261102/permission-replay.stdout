@@ -1,0 +1,11 @@
+{
+  "verdict": "PASS_SYNTHETIC_PERMISSION_REPRODUCTION_AND_REPAIRED_PREFLIGHT",
+  "original_status_request_reproduced": true,
+  "repaired_required_check_runs": 6,
+  "merge_puts": 0,
+  "network": false,
+  "real_credentials": false,
+  "actual_original_failure_stage": "UNKNOWN_NOT_LOGGED",
+  "limitation": "403 is an offline fixture, not the actual original HTTP response",
+  "V2_active": false
+}

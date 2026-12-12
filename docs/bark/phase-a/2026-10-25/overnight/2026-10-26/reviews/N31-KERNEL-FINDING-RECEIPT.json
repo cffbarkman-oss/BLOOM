@@ -1,0 +1,12 @@
+{
+  "observed_utc": "2026-10-26T07:09:41.100284Z",
+  "provenance": "Verbatim uncommitted reviewer file recovered after second model-capacity failure; not a completed review",
+  "reviewer": "phase_a_routed_review",
+  "review_head": "47a926e923c8ed1482df9ecf84c5b8a3a46f44be",
+  "file": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n31-kernel-binding-repro.mjs",
+  "sha256": "fc2f055136f9d26e3133c12aa50f66e48b2af511f13742c31bb2ca2607cf2fe7",
+  "bytes": 1940,
+  "reported_finding": "Selected-file verifier omits imported phase-a/src/kernel.ts; actual kernel reported unchanged, injected corruption not observed by verifier",
+  "finding_open": true,
+  "acceptance": false
+}

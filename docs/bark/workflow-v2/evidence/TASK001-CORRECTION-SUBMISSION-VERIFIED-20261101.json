@@ -1,0 +1,186 @@
+{
+  "recorded_utc": "2026-11-01T20:13:17.718891+00:00",
+  "verdict": "PASS_SUBMISSION_INTEGRITY_AND_OBSERVED_MANUAL_EXECUTION_NOT_ACCEPTANCE",
+  "task": "001",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+  "operation_id": "task-001-owner-scorecard-correction-20261101",
+  "manual_launch_utc": "2026-11-01T20:09:29.476262+00:00",
+  "native_session": "01a198bb-3cac-7dc2-b75e-d977b58c0a85",
+  "native_metadata": {
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+    "model": "gpt-6.1-sol",
+    "effort": "medium",
+    "approval_policy": "never",
+    "permission_profile": {
+      "type": "managed",
+      "file_system": {
+        "type": "restricted",
+        "entries": [
+          {
+            "path": {
+              "type": "path",
+              "path": "/Library/Developer/CommandLineTools"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research"
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions"
+            },
+            "access": "write"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/tmp"
+            },
+            "access": "write"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001"
+            },
+            "access": "write"
+          },
+          {
+            "path": {
+              "type": "special",
+              "value": {
+                "kind": "minimal"
+              }
+            },
+            "access": "read"
+          },
+          {
+            "path": {
+              "type": "path",
+              "path": "/Users/charlesbarkman/.codex/tmp/arg0-macos/codex-arg0RydCbz"
+            },
+            "access": "read"
+          }
+        ]
+      },
+      "network": "restricted"
+    }
+  },
+  "worker_exit": {
+    "operation_id": "task-001-owner-scorecard-correction-20261101",
+    "pid": 58104,
+    "exit_code": 0,
+    "owned_process_running": false,
+    "rerun_prohibited": true,
+    "preserve_all_files": true,
+    "handoff_exists": true,
+    "implementation_acceptance": false,
+    "V2_active": false
+  },
+  "worker_snapshot": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/snapshot",
+  "manifest_sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+  "archive_sha256": "e2b88e2996e56a9cd5d06e33b2004f6dd40adc5d8f3c0eb0d0a5bcc9929b692b",
+  "archive_bytes": 96523510,
+  "file_count": 5462,
+  "changes": [
+    {
+      "path": "docs/bark/workflow-v2/SCORECARD-REPORT.md",
+      "mode": 420,
+      "bytes": 3881,
+      "sha256": "86d7f8d7ec0d34948fb5b43891ad5817eb0b1726c6f1047fae7411b2f20e356c"
+    },
+    {
+      "path": "scripts/bark_scorecard.py",
+      "mode": 420,
+      "bytes": 10752,
+      "sha256": "7f38faad90eb2bde823484aca4ae143543892a7131874ec2f5a15e1b53422ae2"
+    },
+    {
+      "path": "tests/test_bark_scorecard.py",
+      "mode": 420,
+      "bytes": 11233,
+      "sha256": "d2373056e6a0fafd3dd9f20a9974b54df93228ed153ac5657fc128a87eb240a1"
+    }
+  ],
+  "observed_log_hashes": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_scorecard.py"
+      ],
+      "reported_exit": null,
+      "reported_result": "PASS exit 0",
+      "worker_supplied_log_digest": null,
+      "observed_log_sha256": "6508f7744812167c772e5d6d4af41d6949068435ac7458464912de100b3da58e"
+    },
+    {
+      "command": "bark_handoff.git(workspace, diff, --check) \u2014 qualified /usr/bin/git with fsmonitor/hooks disabled and isolated Git environment",
+      "reported_exit": null,
+      "reported_result": "PASS exit 0",
+      "worker_supplied_log_digest": null,
+      "observed_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "new regression against preserved revision2 source in memory",
+      "reported_exit": null,
+      "reported_result": "Expected single assertion failure reproduced; no errors",
+      "worker_supplied_log_digest": null,
+      "observed_log_sha256": "caaf33725301e612fd642c4c493c595718b28b2cca00b2ae53937da6c94da856"
+    },
+    {
+      "command": "Pre-edit Python: bark_handoff.verify(original snapshot); compare SHA256 and stat.S_IMODE of every manifest file to live worktree; qualified git rev-parse HEAD and status --short; assert contract/base/spec/helper pins",
+      "reported_exit": null,
+      "reported_result": "PASS 5462 source files; epoch1 revision3 bound",
+      "worker_supplied_log_digest": null,
+      "observed_log_sha256": "d59d4e283d29b7369da6900ff2b204845b5fc17e8d117b7e29066f97136ba013"
+    },
+    {
+      "command": "Final Python self-review: assert current script equals revision2 script with only the charge-source presentation expression replaced; compare markdown_report on original CONTROL logs/ordering-forward.json and ordering-reverse.json",
+      "reported_exit": null,
+      "reported_result": "PASS exact implementation delta and original CONTROL reproduction",
+      "worker_supplied_log_digest": null,
+      "observed_log_sha256": "2464bb893a0ec32a66890b6fcd9dcdd176a3b18ff37b6c9fcc0bf6c2f79b371e"
+    }
+  ],
+  "original_index_unchanged": true,
+  "implementation_accepted": false,
+  "merge_or_activation": false,
+  "limits": [
+    "Test PASS claims are worker-reported and log-hash verified; independent CONTROL test/review still required",
+    "Protected launch receipt establishes manual dispatch. Status transition was observed after completion through approved manual fallback; do not invent a prior live board update",
+    "Assignment base0c600fe8 is not GitHub main or final integration head; integration preimages require explicit requalification"
+  ]
+}

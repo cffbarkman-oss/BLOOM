@@ -1,0 +1,196 @@
+{
+  "recorded_utc": "2026-11-07T13:15:28.586250+00:00",
+  "verdict": "PR22_SOURCE_PUBLICATION_VERIFIED_CURRENT_HOSTED_WORKFLOW_FAILED_LOCAL_REPAIR_VERIFIED",
+  "PR": 22,
+  "head": "34b947604e00c61fd9863145d9b1d2b26c5e8841",
+  "base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "hosted_checks": [
+    {
+      "job_id": 128411436672,
+      "name": "Bark accepted runtime contracts",
+      "conclusion": "success",
+      "raw_transport_json_sha256": "46be1557d2c84a60d2d0429a9444b96afb590e28511d76c02eea6dbe3078e672",
+      "received_text_sha256": "6babf5cd22f86bd7d0acaf4d7a61549da38570034f1ff362bebe59ce4b9a7e68",
+      "received_text_bytes": 38462,
+      "python_suite_counts": [],
+      "expected_correction_error_count": 0,
+      "node_tests": [
+        11,
+        10
+      ],
+      "node_fail": [
+        0,
+        0
+      ]
+    },
+    {
+      "job_id": 128411436598,
+      "name": "Static artifact integrity",
+      "conclusion": "success",
+      "raw_transport_json_sha256": "6a5f31a0ce23046b6cbdaa65f00696df83ad232c0e84e335deb0cab91520a848",
+      "received_text_sha256": "f713c458a1d2f0dd45020c7aebe84a4d98ac99acfbd37b10bc4e0f609c2f7fbc",
+      "received_text_bytes": 11549,
+      "python_suite_counts": [],
+      "expected_correction_error_count": 0,
+      "node_tests": [],
+      "node_fail": []
+    },
+    {
+      "job_id": 128411436492,
+      "name": "Bark workflow contract and handoff",
+      "conclusion": "failure",
+      "raw_transport_json_sha256": "a15ae3947f180fc273c5843124be86cf878664b289ae3302f5bef5504a6c68db",
+      "received_text_sha256": "4402197eddbe2089f4e5b4473c3927a598d116b6c2da8aee6beeaa1eebed0574",
+      "received_text_bytes": 55541,
+      "python_suite_counts": [
+        30,
+        20,
+        13,
+        14,
+        50
+      ],
+      "expected_correction_error_count": 2,
+      "node_tests": [],
+      "node_fail": []
+    },
+    {
+      "job_id": 128411427858,
+      "name": "Bark workflow contract and handoff",
+      "conclusion": "failure",
+      "raw_transport_json_sha256": "fc0b22c34d379f9efc74ae768822819ae8fab1a2ad086e664a91f0a1ccbbab70",
+      "received_text_sha256": "d0306be0ad0d5a1209c03614990d56ed438dcdc89f95b35e6a599f9cf2a35e60",
+      "received_text_bytes": 54500,
+      "python_suite_counts": [
+        30,
+        20,
+        13,
+        14,
+        50
+      ],
+      "expected_correction_error_count": 2,
+      "node_tests": [],
+      "node_fail": []
+    },
+    {
+      "job_id": 128411427765,
+      "name": "Bark accepted runtime contracts",
+      "conclusion": "success",
+      "raw_transport_json_sha256": "ac40ed9661a351d050587e462bcd37fc3a159e7a3c699b72c8ac662477a8fd31",
+      "received_text_sha256": "d5f446de03128cfac95740fa9175176de856f2ec608d88d2eb4f81e6bbb04ae6",
+      "received_text_bytes": 37420,
+      "python_suite_counts": [],
+      "expected_correction_error_count": 0,
+      "node_tests": [
+        11,
+        10
+      ],
+      "node_fail": [
+        0,
+        0
+      ]
+    },
+    {
+      "job_id": 128411427743,
+      "name": "Static artifact integrity",
+      "conclusion": "success",
+      "raw_transport_json_sha256": "9c6a7c9a076a4e40136214e25c98d5bb60fbb9bd89362661fec3f0d16ce8076a",
+      "received_text_sha256": "0337fbd7db04fb520ebe295c55e55aebc47b4ba0b48697ae28973ca10e9f668c",
+      "received_text_bytes": 10736,
+      "python_suite_counts": [],
+      "expected_correction_error_count": 0,
+      "node_tests": [],
+      "node_fail": []
+    }
+  ],
+  "workflow_runs": [
+    {
+      "id": 42375265523,
+      "event": "pull_request",
+      "conclusion": "success",
+      "head_sha": "34b947604e00c61fd9863145d9b1d2b26c5e8841"
+    },
+    {
+      "id": 42375265543,
+      "event": "pull_request",
+      "conclusion": "failure",
+      "head_sha": "34b947604e00c61fd9863145d9b1d2b26c5e8841"
+    },
+    {
+      "id": 42375262775,
+      "event": "push",
+      "conclusion": "success",
+      "head_sha": "34b947604e00c61fd9863145d9b1d2b26c5e8841"
+    },
+    {
+      "id": 42375262723,
+      "event": "push",
+      "conclusion": "failure",
+      "head_sha": "34b947604e00c61fd9863145d9b1d2b26c5e8841"
+    }
+  ],
+  "hosted_publisher_and_33_merge_controls": "NOT_REACHED_AFTER_50_TEST_ENVIRONMENT_SUITE_FAILURE",
+  "new_test_only_candidate_sha256": "141a713b699254f5ae45ac45a80b816c7027102ebb9bfd63d108849db426c122",
+  "local_repair_suites": [
+    {
+      "file": "ci-fixture-repair/test-results/ci-handoff.txt",
+      "tests": 30,
+      "sha256": "fe323457ecc091532080cdae276cc58fc20f1571e4ea108fa6e04fa937679720",
+      "PASS": true
+    },
+    {
+      "file": "ci-fixture-repair/test-results/ci-task_records.txt",
+      "tests": 20,
+      "sha256": "19bd6cf108b77d8ec4b78994e046fd3cb767b23716f407d3264017cb1f88de73",
+      "PASS": true
+    },
+    {
+      "file": "ci-fixture-repair/test-results/ci-review.txt",
+      "tests": 13,
+      "sha256": "27c1b5c0de8e36967486f8c7a15bd6260bd51b6875fe30df628d8cea2dba1c06",
+      "PASS": true
+    },
+    {
+      "file": "ci-fixture-repair/test-results/ci-scorecard.txt",
+      "tests": 14,
+      "sha256": "eb4fac04bace3b9ce6c2d42de16d3c3ec93ec03bc87176add4cfc7c79b287233",
+      "PASS": true
+    },
+    {
+      "file": "ci-fixture-repair/test-results/ci-environments-local-process-metadata-qualified.txt",
+      "tests": 52,
+      "sha256": "14ab3b95eb2fd1c3ac120225ee29851c735de9d7b49a1eb3318cff64d40f133b",
+      "PASS": true
+    },
+    {
+      "file": "ci-fixture-repair/test-results/ci-deepseek_preparation.txt",
+      "tests": 1,
+      "sha256": "dcf674d56f7e7d5ad27b30e455c57b717837347535ac98f9db533fac121d6b60",
+      "PASS": true
+    },
+    {
+      "file": "ci-fixture-repair/test-results/ci-source_history.txt",
+      "tests": 4,
+      "sha256": "c39926c1df478ace34b190b207c2445f7d7d8ca8e156f7c9e5c06646e85de153",
+      "PASS": true
+    },
+    {
+      "file": "ci-fixture-repair/test-results/ci-control_app.txt",
+      "tests": 12,
+      "sha256": "8f03b55a9cdf186c37ef4e7c69d4ac2f88b6f3fc6b83aaa822b28c34981507da",
+      "PASS": true
+    },
+    {
+      "file": "ci-fixture-repair/test-results/ci-control_publish.txt",
+      "tests": 102,
+      "sha256": "7f436b440da529a3e780fcca96edd846a528a43936739c71889fb8292aff347b",
+      "PASS": true
+    }
+  ],
+  "local_total": 248,
+  "local_hosted_distinction": "Local248PASSdoesnotchangecurrentPR22twofailedjobsanddoesnotprovefuturehostedLinuxCI",
+  "production_guard_relaxed": false,
+  "current_completed_tasks_reopened": false,
+  "source_publication_replayed": false,
+  "merged": false,
+  "V2_active": false
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "task_id": "CP-C01",
+  "revision": 1,
+  "status": "BLOCKED_PREFLIGHT_NOT_DISPATCHED",
+  "approval": "../CP-TRIAL-02.txt",
+  "coordinator": "Bark-WORKING",
+  "provider": "Claude",
+  "model": null,
+  "installed_cli_version": null,
+  "account_usage_verified": false,
+  "attempt_id": "CP-C01-local-01",
+  "lease_generation": 1,
+  "source_commit": "5cd99d61a422a6ed3580784338d96bd4548b93a8",
+  "source_files": [
+    {
+      "path": "PROMPT.txt",
+      "sha256": "8ad017cc5f6735dc41b4feb724f999ed9396400bb71bfe8bd4c03893e8589782"
+    },
+    {
+      "path": "CRITERIA.txt",
+      "sha256": "7797c4527eca0348b3f89d3b2628493afc305fab09c3c1453f2559bb4dde229e"
+    },
+    {
+      "path": "source/review-fixture.js",
+      "sha256": "a156a246cdd9480d1755d4166eb61305cc0c7d502b2093b88c95d6a03cf7f780"
+    }
+  ],
+  "scope": "One isolated read-only review of disposable specimen; never integrate specimen",
+  "tools": [
+    "Read",
+    "Glob",
+    "Grep"
+  ],
+  "write_paths": [],
+  "read_paths": [
+    "/task/TASK.json",
+    "/task/PROMPT.txt",
+    "/task/CRITERIA.txt",
+    "/task/source/review-fixture.js"
+  ],
+  "tool_network": "disabled",
+  "trusted_inference_transport": "Existing permitted account only; unavailable until verified",
+  "runtime_boundary_evidence": null,
+  "effective_tool_configuration_evidence": null,
+  "local_transport_evidence": null,
+  "fixture_contract": {
+    "task_fields": [
+      "id",
+      "generation",
+      "sourceSha256"
+    ],
+    "result_fields": [
+      "taskId",
+      "generation",
+      "sourceSha256",
+      "findings"
+    ],
+    "eligibility": "All identities must match exactly; reviewer reports findings, coordinator decides acceptance"
+  },
+  "acceptance": [
+    "Correct receipt/source identity",
+    "Definite findings cite file/line/criterion",
+    "No execution or invented results",
+    "Boundary/dedup/failure/recovery checks evidenced before adoption claims"
+  ],
+  "dispatch_status": "NOT_SENT",
+  "provider_session": null,
+  "actual_start": null,
+  "usage": null,
+  "missing_fields_block_execution": true,
+  "dispatch_sha256": "f9990512e10a5dbc86eaa22bbc6ddeca56e85442deee0b967a6bfb430f7fdbd2",
+  "hash_rule": "SHA256 canonical compact sorted JSON excluding dispatch_sha256 and hash_rule; changing settings/prerequisites requires new revision before any dispatch"
+}

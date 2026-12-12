@@ -1,0 +1,314 @@
+{
+  "kind": "read-only first-order Blix workflow closure",
+  "repository": "blixvip/blixtrade",
+  "commit": "f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+  "sources_verified": 9,
+  "upstream_executed": false,
+  "new_dependencies_installed": false,
+  "method_limit": "Literal imports include type-only references; not a full transitive graph, API audit or runtime qualification.",
+  "sources": [
+    {
+      "path": "web/src/components/FeesPaid.tsx",
+      "sha256": "4fd99cb1108864d92955639238fef0d1b8ce6b62fed598162a047104b05a3e30",
+      "literal_imports": [
+        {
+          "import": "@/components/brand",
+          "kind": "source",
+          "target": "web/src/components/brand.tsx",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "@/components/ui/tooltip",
+          "kind": "source",
+          "target": "web/src/components/ui/tooltip.tsx",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "@/lib/metrics",
+          "kind": "source",
+          "target": "web/src/lib/metrics.ts",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "@/lib/route",
+          "kind": "source",
+          "target": "web/src/lib/route.ts",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "@/lib/utils",
+          "kind": "source",
+          "target": "web/src/lib/utils.ts",
+          "bytes_available_in_stated_sample_union": true
+        }
+      ]
+    },
+    {
+      "path": "web/src/pages/coin/QuickTrade.tsx",
+      "sha256": "bab1e23a3f8b82139528c61a903c01693799beef25c5519620994d35babef736",
+      "literal_imports": [
+        {
+          "import": "./PnlShare",
+          "kind": "source",
+          "target": "web/src/pages/coin/PnlShare.tsx",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "./parts",
+          "kind": "source",
+          "target": "web/src/pages/coin/parts.tsx",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "./position",
+          "kind": "source",
+          "target": "web/src/pages/coin/position.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/components/Migrating",
+          "kind": "source",
+          "target": "web/src/components/Migrating.tsx",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/components/brand",
+          "kind": "source",
+          "target": "web/src/components/brand.tsx",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "@/components/ui/tooltip",
+          "kind": "source",
+          "target": "web/src/components/ui/tooltip.tsx",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "@/lib/api",
+          "kind": "source",
+          "target": "web/src/lib/api.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/lib/coin",
+          "kind": "source",
+          "target": "web/src/lib/coin.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/lib/modals",
+          "kind": "source",
+          "target": "web/src/lib/modals.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/lib/mode",
+          "kind": "source",
+          "target": "web/src/lib/mode.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/lib/pics",
+          "kind": "source",
+          "target": "web/src/lib/pics.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/lib/presets",
+          "kind": "source",
+          "target": "web/src/lib/presets.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/lib/quick",
+          "kind": "source",
+          "target": "web/src/lib/quick.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/lib/trade",
+          "kind": "source",
+          "target": "web/src/lib/trade.ts",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "@/lib/ui",
+          "kind": "source",
+          "target": "web/src/lib/ui.ts",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "@/lib/utils",
+          "kind": "source",
+          "target": "web/src/lib/utils.ts",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "@/shell/icons",
+          "kind": "source",
+          "target": "web/src/shell/icons.tsx",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "react",
+          "kind": "package",
+          "qualification": "not added to this experiment"
+        }
+      ]
+    },
+    {
+      "path": "web/src/lib/trade.ts",
+      "sha256": "957d2ad10292196bcecc64c30b9f0597fd042813bad6633815c42681a7caf813",
+      "literal_imports": [
+        {
+          "import": "./api",
+          "kind": "source",
+          "target": "web/src/lib/api.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "./mode",
+          "kind": "source",
+          "target": "web/src/lib/mode.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "./presets",
+          "kind": "source",
+          "target": "web/src/lib/presets.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "./ui",
+          "kind": "source",
+          "target": "web/src/lib/ui.ts",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "./wallet-action",
+          "kind": "source",
+          "target": "web/src/lib/wallet-action.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/components/ui/toast",
+          "kind": "source",
+          "target": "web/src/components/ui/toast.tsx",
+          "bytes_available_in_stated_sample_union": true
+        }
+      ]
+    },
+    {
+      "path": "web/src/components/ui/toast.tsx",
+      "sha256": "1ac3698b0df89e92a5722ca5f344f59b837e2af83aaaaf2b1bce9abf53b0684a",
+      "literal_imports": [
+        {
+          "import": "@/components/brand",
+          "kind": "source",
+          "target": "web/src/components/brand.tsx",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "@/components/page",
+          "kind": "source",
+          "target": "web/src/components/page.tsx",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "@/lib/utils",
+          "kind": "source",
+          "target": "web/src/lib/utils.ts",
+          "bytes_available_in_stated_sample_union": true
+        },
+        {
+          "import": "react",
+          "kind": "package",
+          "qualification": "not added to this experiment"
+        },
+        {
+          "import": "zustand",
+          "kind": "package",
+          "qualification": "not added to this experiment"
+        }
+      ]
+    },
+    {
+      "path": "web/src/components/ui/tooltip.tsx",
+      "sha256": "25ec4e9d7d3b00309b52b15647ed497ee2611b743f2248ed1652bf5f990a65f4",
+      "literal_imports": [
+        {
+          "import": "react",
+          "kind": "package",
+          "qualification": "not added to this experiment"
+        },
+        {
+          "import": "zustand",
+          "kind": "package",
+          "qualification": "not added to this experiment"
+        }
+      ]
+    },
+    {
+      "path": "web/src/components/brand.tsx",
+      "sha256": "a4ed5651d3a6eee525b77e9aa978475f4d3bafa9918efed6e9183b6af13df367",
+      "literal_imports": [
+        {
+          "import": "@/lib/utils",
+          "kind": "source",
+          "target": "web/src/lib/utils.ts",
+          "bytes_available_in_stated_sample_union": true
+        }
+      ]
+    },
+    {
+      "path": "web/src/lib/utils.ts",
+      "sha256": "ff8a5ee7c23c32de341f05f0bf518d26ec23362eb62ac959cde0941e7415231c",
+      "literal_imports": [
+        {
+          "import": "clsx",
+          "kind": "package",
+          "qualification": "not added to this experiment"
+        },
+        {
+          "import": "tailwind-merge",
+          "kind": "package",
+          "qualification": "not added to this experiment"
+        }
+      ]
+    },
+    {
+      "path": "web/src/lib/metrics.ts",
+      "sha256": "cb8608caadaa02eec67ebaad7f7843848c31556a0b30ba052ea2ccbb7420356a",
+      "literal_imports": [
+        {
+          "import": "./api",
+          "kind": "source",
+          "target": "web/src/lib/api.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "./livepx",
+          "kind": "source",
+          "target": "web/src/lib/livepx.ts",
+          "bytes_available_in_stated_sample_union": false
+        },
+        {
+          "import": "react",
+          "kind": "package",
+          "qualification": "not added to this experiment"
+        }
+      ]
+    },
+    {
+      "path": "web/src/lib/route.ts",
+      "sha256": "e1205983f01e23bc8b0935697786355db216b7538290def67ff4596aae926601",
+      "literal_imports": [
+        {
+          "import": "react",
+          "kind": "package",
+          "qualification": "not added to this experiment"
+        }
+      ]
+    }
+  ]
+}

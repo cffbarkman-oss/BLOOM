@@ -1,0 +1,23 @@
+{
+  "root": "/tmp/bark-n47-fixed",
+  "first": {
+    "status": 503,
+    "body": {
+      "error": "JOURNAL_WRITE_UNCERTAIN"
+    }
+  },
+  "retry": {
+    "status": 403,
+    "body": {
+      "error": "KNOWN_FIXTURE_ACTOR_REQUIRED"
+    }
+  },
+  "refresh": {
+    "status": 403,
+    "body": {
+      "error": "KNOWN_FIXTURE_ACTOR_REQUIRED"
+    }
+  },
+  "sameActor": "mock-reader",
+  "sameRequest": true
+}

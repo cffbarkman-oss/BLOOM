@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "Finite Phase-A dependency/lease/checkpoint/recovery guard",
+  "recorded_before_implementation": true,
+  "authority": "Latest explicit coordinator assignment relaying owner authorization; Phase A five-engineering-day/$0 only",
+  "existing_reuse_source": "phase-a/evaluation/coordinator/reuse/ORCHESTRATION.json",
+  "existing_reuse_sha256": "5b451a4a53c7335bfd5ff08a0c1cc2cba19057a33bddd59ee572b665ee634bf4",
+  "routes": [
+    {
+      "classification": "A",
+      "candidate": "External scheduler/orchestration service",
+      "decision": "do not adopt",
+      "rationale": "No required capability beyond native coordinator plus local atomic state guard; new service/install/credentials not justified."
+    },
+    {
+      "classification": "B",
+      "candidate": "Existing task register and check_dag conventions",
+      "decision": "reuse schema and graph/lease semantics",
+      "rationale": "Keep real schema 2, DAG ids/owners/dependencies, complete states and scoped file leases; do not replace product planning."
+    },
+    {
+      "classification": "C",
+      "candidate": "Python standard library JSON/hashlib/os/tempfile/fcntl",
+      "decision": "reuse",
+      "rationale": "Existing runtime supports finite validation, compare-and-swap, exclusive nonblocking locks, fsync and same-directory atomic replace."
+    },
+    {
+      "classification": "D",
+      "candidate": "Actual native routing/dispatch receipts",
+      "decision": "study boundaries",
+      "rationale": "Existing emitter has no Python collaboration binding; preserve explicit coordinator tool invocation and unknown effective settings."
+    },
+    {
+      "classification": "E",
+      "candidate": "Thin local state-transition and recovery guard",
+      "decision": "minimal original adapter",
+      "rationale": "Existing checker reports readiness but cannot atomically enforce claim/result/review/checkpoint transitions or recover an interrupted write. No launcher, daemon, universal tool mediation or authority-policy replacement."
+    }
+  ],
+  "qualified_before_this_work": [
+    "Actual DAG/routing/reuse sources read",
+    "No new dependency needed"
+  ],
+  "new_acceptance_required": [
+    "Dependency and owner/file-lease guards",
+    "Stale source/epoch/candidate/review rejection",
+    "Atomic write checkpoints with explicit interruption/resume and recovery",
+    "Real-format disposable demonstration and negative controls"
+  ],
+  "ownership": "Coordinator workflow only; protected AstraSol/CONTROL and source-authority policy stay opaque/out of scope",
+  "new_spend_usd": 0,
+  "model_effort_effective_speed": "Existing context unchanged; unobservable. ULTRAFAST is intent, not a measured setting."
+}

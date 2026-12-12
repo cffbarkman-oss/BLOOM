@@ -2,7 +2,7 @@
   "name": "@bark/web",
   "version": "0.1.0",
   "private": true,
-  "license": "MIT",
+  "license": "UNLICENSED",
   "description": "Fixture-only Night Orchard read workspace and accessible presentation components.",
   "type": "module",
   "exports": {

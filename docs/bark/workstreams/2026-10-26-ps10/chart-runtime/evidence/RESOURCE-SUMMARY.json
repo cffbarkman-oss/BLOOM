@@ -1,0 +1,218 @@
+{
+  "thresholds": null,
+  "productionSpeedClaim": false,
+  "summary": [
+    {
+      "label": "cold-initial-2",
+      "repetitions": 1,
+      "elapsedMs": [
+        671.6
+      ],
+      "afterJsHeapBytes": [
+        8892924
+      ],
+      "mountedFrames": [
+        2
+      ],
+      "frameElements": [
+        4752
+      ],
+      "frameCanvases": [
+        56
+      ]
+    },
+    {
+      "label": "first-layout-8",
+      "repetitions": 1,
+      "elapsedMs": [
+        898.7
+      ],
+      "afterJsHeapBytes": [
+        14622332
+      ],
+      "mountedFrames": [
+        8
+      ],
+      "frameElements": [
+        19008
+      ],
+      "frameCanvases": [
+        224
+      ]
+    },
+    {
+      "label": "warm-layout-2",
+      "repetitions": 3,
+      "elapsedMs": [
+        101.7,
+        89.6,
+        91.4
+      ],
+      "afterJsHeapBytes": [
+        17081620,
+        20046440,
+        16070484
+      ],
+      "mountedFrames": [
+        8,
+        8,
+        8
+      ],
+      "frameElements": [
+        19008,
+        19008,
+        19008
+      ],
+      "frameCanvases": [
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "label": "warm-layout-8",
+      "repetitions": 3,
+      "elapsedMs": [
+        191.9,
+        207.7,
+        194.1
+      ],
+      "afterJsHeapBytes": [
+        16908580,
+        20047080,
+        22582992
+      ],
+      "mountedFrames": [
+        8,
+        8,
+        8
+      ],
+      "frameElements": [
+        19008,
+        19008,
+        19008
+      ],
+      "frameCanvases": [
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "label": "warm-focus-2",
+      "repetitions": 3,
+      "elapsedMs": [
+        95.4,
+        95,
+        94.3
+      ],
+      "afterJsHeapBytes": [
+        18196172,
+        21127236,
+        17163096
+      ],
+      "mountedFrames": [
+        8,
+        8,
+        8
+      ],
+      "frameElements": [
+        19008,
+        19008,
+        19008
+      ],
+      "frameCanvases": [
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "label": "warm-focus-8",
+      "repetitions": 3,
+      "elapsedMs": [
+        95.7,
+        94.2,
+        112.1
+      ],
+      "afterJsHeapBytes": [
+        19889488,
+        15870908,
+        18655920
+      ],
+      "mountedFrames": [
+        8,
+        8,
+        8
+      ],
+      "frameElements": [
+        19008,
+        19008,
+        19008
+      ],
+      "frameCanvases": [
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "label": "warm-resize-2",
+      "repetitions": 3,
+      "elapsedMs": [
+        45.2,
+        46.5,
+        45.7
+      ],
+      "afterJsHeapBytes": [
+        18706516,
+        21550328,
+        17574272
+      ],
+      "mountedFrames": [
+        8,
+        8,
+        8
+      ],
+      "frameElements": [
+        19008,
+        19008,
+        19008
+      ],
+      "frameCanvases": [
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "label": "warm-resize-8",
+      "repetitions": 3,
+      "elapsedMs": [
+        79.2,
+        76.3,
+        74.1
+      ],
+      "afterJsHeapBytes": [
+        21234144,
+        17114396,
+        20101776
+      ],
+      "mountedFrames": [
+        8,
+        8,
+        8
+      ],
+      "frameElements": [
+        19008,
+        19008,
+        19008
+      ],
+      "frameCanvases": [
+        224,
+        224,
+        224
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "UNLICENSED",
-  "description": "Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement.",
+  "description": "Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress.",
   "type": "module",
   "main": "./dist/src/entry.js",
   "bin": {

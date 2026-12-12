@@ -1,0 +1,80 @@
+{
+  "schema": "PS04_A03_PS06_DOCUMENT_VALIDATION_V1",
+  "as_of": "2026-10-26T12:29:33.150826+00:00",
+  "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+  "frozen_design_base": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+  "overlay_sha256": "ff092f968a6ce9aa3db764314d7aebcf947a3fb80889e80e17b51c945ec074e8",
+  "checks": [
+    {
+      "name": "changed-json-parses",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "Documentation only, not financial model execution"
+    },
+    {
+      "name": "all-eight-policies-mapped",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "Each exact PS06 bullet has baseline/current/unqualified-mechanics disposition"
+    },
+    {
+      "name": "actual-account-mechanics-unchanged",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "Sixteen role definitions and unknown identities unchanged; approved policy overlay separate"
+    },
+    {
+      "name": "target-not-funded-runway",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "Three-month target/six comparator; costs/available cash remain null"
+    },
+    {
+      "name": "exact-authority-packet",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "Local Git source/receipt hash, no remote source or Mac access"
+    },
+    {
+      "name": "frozen-receipts-byte-identical",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "Initial1b evidence/validation/preparation/failure remain history"
+    },
+    {
+      "name": "versioned-old-new-overlay-hashes",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "Current policy bytes have explicit successor binding rather than overwritten old hashes"
+    },
+    {
+      "name": "policy-qualifiers-retained",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "Text consistency: carry/display, quote/failure, finality scope, funded compensation, stronger roles and separate accessibility evidence"
+    },
+    {
+      "name": "focused-current-markdown-links",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "Includes planned focused validation output written by this check; anchors descriptive, no external renderer"
+    },
+    {
+      "name": "reviewer-preference-only",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "No appointment/contact/disclosure/payment/security verdict"
+    },
+    {
+      "name": "two-negative-document-controls",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "False funded runway and fabricated actual identity fail the asserted contracts"
+    },
+    {
+      "name": "exclusive-design-lease",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "No runtime/shared ledger/source candidate edits"
+    },
+    {
+      "name": "same-cap-hard-stop",
+      "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+      "scope": "No new source phase or cap reset; preservation overhead separately charged"
+    }
+  ],
+  "focused_links_checked": 21,
+  "negative_controls": 2,
+  "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+  "qualified_reviewer": null,
+  "security_or_financial_model_tests_run": false,
+  "original_validation_not_relabelled_current": true
+}

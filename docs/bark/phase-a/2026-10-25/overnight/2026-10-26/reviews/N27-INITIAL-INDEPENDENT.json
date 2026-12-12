@@ -1,0 +1,14 @@
+{
+  "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+  "checks": [
+    "120 path/creator-outcome/trader-asset/side/outcome vectors: all current exporter JSON byte-equal to frozenf30; archived exactstudy/lane/operation, read-only, redaction, missing/duplicate/stale selection boundaries pass",
+    "explicit legacy unknown archive vector stays unknown/reserved with no actual payment; actual reducer still denies archiving unresolved current state; changed selected amount invalidates digest",
+    "actual source checker passes pristine private copy then rejects6 individual model/exporter/UI/activity/session/policy source corruptions; no receipt rehash or runtime exemption"
+  ],
+  "modelCases": 120,
+  "currentByteComparisons": 240,
+  "archiveSelections": 144,
+  "sourceNegativeControls": 6,
+  "originalModelSha256": "a9fd5296f13f95a145fe0590035829521667c8c25013e115d7774151f80c2da0",
+  "newFinancialAuthority": false
+}

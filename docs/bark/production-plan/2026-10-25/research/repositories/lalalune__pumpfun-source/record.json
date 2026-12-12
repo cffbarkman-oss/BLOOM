@@ -1,0 +1,32 @@
+{
+  "repo": "lalalune/pumpfun-source",
+  "sha": "b4e344536977d45e982259f1d7690c751c57b423",
+  "truncated": true,
+  "executed": false,
+  "samples": [
+    {
+      "path": "README.md",
+      "bytes": 10883,
+      "sha256": "53f61e91c91a3e16921fb8e5c2f28fa4875f1f25104bd7169bd1b22e0a3d942e",
+      "url": "https://github.com/lalalune/pumpfun-source/blob/b4e344536977d45e982259f1d7690c751c57b423/README.md"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 429,
+      "sha256": "ebf6f90122749cabb16ac820824340ce1aaa7bd88e5f7b9fccb5e5e7ef2cbdf2",
+      "url": "https://github.com/lalalune/pumpfun-source/blob/b4e344536977d45e982259f1d7690c751c57b423/SECURITY.md"
+    },
+    {
+      "path": "programs/mayhem/src/lib.rs",
+      "bytes": 23707,
+      "sha256": "def14c8135f370f8657b327c2bc2da3f8802ef3223778ad29b51958ba89c3649",
+      "url": "https://github.com/lalalune/pumpfun-source/blob/b4e344536977d45e982259f1d7690c751c57b423/programs/mayhem/src/lib.rs"
+    },
+    {
+      "path": "programs/pump/src/lib.rs",
+      "bytes": 29435,
+      "sha256": "0634b73caafc19ce163f9ec464de7338bd7075f538d6198c67e9f68a00598281",
+      "url": "https://github.com/lalalune/pumpfun-source/blob/b4e344536977d45e982259f1d7690c751c57b423/programs/pump/src/lib.rs"
+    }
+  ]
+}

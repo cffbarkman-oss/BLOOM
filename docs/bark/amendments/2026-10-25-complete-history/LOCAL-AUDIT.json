@@ -1,0 +1,17 @@
+{
+  "original_owner_request_sha256": "d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43",
+  "owner_request_lines": 1053,
+  "messages": 1623,
+  "user_messages": 607,
+  "pre149_messages": 1547,
+  "pre149_role_counts": {
+    "user": 591,
+    "assistant": 956
+  },
+  "artifact_groups": 39,
+  "artifact_files": 1039,
+  "governance_pairs": 393,
+  "scaffold_files": 231,
+  "scaffold_unchanged": true,
+  "excluded_empty_ui_events": 19
+}

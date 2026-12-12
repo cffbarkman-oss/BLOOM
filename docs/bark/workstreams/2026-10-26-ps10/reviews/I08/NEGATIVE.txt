@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "controls": 8,
+  "rows": [
+    {
+      "name": "missing P15 dependency",
+      "rejected": true
+    },
+    {
+      "name": "missing redactor source",
+      "rejected": true
+    },
+    {
+      "name": "duplicate support membership",
+      "rejected": true
+    },
+    {
+      "name": "wrong support source task",
+      "rejected": true
+    },
+    {
+      "name": "actual current source corruption",
+      "path": "phase-a/launchpad/overnight/order-study/support-ui.js",
+      "rejected": true
+    },
+    {
+      "name": "actual current source corruption",
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "rejected": true
+    },
+    {
+      "name": "wrong declared integrated code before stages",
+      "error": "CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT phase-a/launchpad/overnight/order-study/app.js\n+ actual - expected\n\n+ '3c95110c8a890945dbcc4f5506b746156955cdcc2010d843d411ad37fa39bfbc'\n- 'd3002013f471d8d16c9ceec303ffaa821bac0ae4593e6a6b83208f131c7bd138'\n",
+      "rejected": true
+    },
+    {
+      "name": "occupied browser evidence rejected before startup",
+      "rejected": true
+    }
+  ],
+  "allSourceBytesRestored": true
+}

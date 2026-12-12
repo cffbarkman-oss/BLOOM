@@ -1,0 +1,27 @@
+{
+  "status": "FAIL",
+  "fixtureIsolation": "One disposable browser. Only presentation keys explicitly saved by a completed scenario are removed after its restore/history assertions before the next case; no real user profile is used.",
+  "caseSelection": "all",
+  "appSha256": "133f47395043c85c1d61b80ee46095338d517fa914c49ac1e95719d551e7d09f",
+  "driverSha256": "59ac8d0aba8ac2aace5ca3a2cde94992c945fce164509847268c13483ac23992",
+  "checks": [],
+  "scenarios": [],
+  "error": {
+    "name": "AssertionError",
+    "message": "{\"expected\":{\"from\":30.34500000000002,\"to\":88.655},\"actual\":{\"from\":31.000876777251207,\"to\":88.655}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"expected\":{\"from\":30.34500000000002,\"to\":88.655},\"actual\":{\"from\":31.000876777251207,\"to\":88.655}}\n    at same (file:///workspace/BARK-ps10-chart-viewport/phase-a/launchpad/overnight/chart-study/chart-viewport-browser-check.mjs:3:43)\n    at file:///workspace/BARK-ps10-chart-viewport/phase-a/launchpad/overnight/chart-study/chart-viewport-browser-check.mjs:8:105"
+  },
+  "last": {
+    "url": "http://127.0.0.1:33405/",
+    "viewport": {
+      "w": 1440,
+      "h": 1000
+    },
+    "root": {
+      "from": 31.000876777251207,
+      "to": 88.655
+    }
+  },
+  "cleanup": "browser and local harness closed",
+  "finishedUtc": "2026-10-26T19:11:02.106Z"
+}

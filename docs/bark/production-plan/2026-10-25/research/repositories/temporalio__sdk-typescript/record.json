@@ -1,0 +1,64 @@
+{
+  "repo": "temporalio/sdk-typescript",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc",
+  "truncated": false,
+  "files": 1102,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1113,
+      "sha256": "434e542427eae40756e435acb1ad7273164953277a090b54ed3336e7339bcde9",
+      "url": "https://github.com/temporalio/sdk-typescript/blob/9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc/LICENSE"
+    },
+    {
+      "path": "contrib/ai-sdk/src/index.ts",
+      "bytes": 105,
+      "sha256": "0283dd6bbd8d7473a48fa3a2f152d30ee698aa76b210c36812d0a9bab8d6536c",
+      "url": "https://github.com/temporalio/sdk-typescript/blob/9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc/contrib/ai-sdk/src/index.ts"
+    },
+    {
+      "path": "contrib/ai-sdk/src/workflow.ts",
+      "bytes": 123,
+      "sha256": "6c21d95a339f23a3506ef9b639b3a51c27ee0c8302a4c8b09f1f65bfbfbab7c3",
+      "url": "https://github.com/temporalio/sdk-typescript/blob/9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc/contrib/ai-sdk/src/workflow.ts"
+    },
+    {
+      "path": "contrib/external-storage-gcs/src/__tests__/test-driver.ts",
+      "bytes": 10025,
+      "sha256": "8218a2a0b98a471ce07938d5a18c68c4f6f771bddbec396e57381fac0d4117a6",
+      "url": "https://github.com/temporalio/sdk-typescript/blob/9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc/contrib/external-storage-gcs/src/__tests__/test-driver.ts"
+    },
+    {
+      "path": "contrib/external-storage-gcs-google-sdk/src/__tests__/test-google-cloud-client.ts",
+      "bytes": 2751,
+      "sha256": "714eec5410e56b15374e2e01fcaf2746fee98abfad05b4ad99fc2a165246c42b",
+      "url": "https://github.com/temporalio/sdk-typescript/blob/9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc/contrib/external-storage-gcs-google-sdk/src/__tests__/test-google-cloud-client.ts"
+    },
+    {
+      "path": "contrib/external-storage-gcs-google-sdk/src/google-cloud-client.ts",
+      "bytes": 1778,
+      "sha256": "d95166cbf454a97efd6fe2b5e2e40310afb8fd96cb334bf8556393649fa6c70c",
+      "url": "https://github.com/temporalio/sdk-typescript/blob/9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc/contrib/external-storage-gcs-google-sdk/src/google-cloud-client.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 3429,
+      "sha256": "5407bbecf108f6cfaf22286288a26b4e2d1ae9b805078d184541a52d47af08e2",
+      "url": "https://github.com/temporalio/sdk-typescript/blob/9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc/package.json"
+    },
+    {
+      "path": "packages/client/src/client.ts",
+      "bytes": 5440,
+      "sha256": "e12183de59c4ac3be9878873cb2ab1b1e6c2bbeec0b1546aebb9762151354124",
+      "url": "https://github.com/temporalio/sdk-typescript/blob/9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc/packages/client/src/client.ts"
+    },
+    {
+      "path": "packages/core-bridge/index.js",
+      "bytes": 2747,
+      "sha256": "b8a58f8433e2b1d4eb567a6008989463b2674633d8b2f8bc89475d78edc4ed96",
+      "url": "https://github.com/temporalio/sdk-typescript/blob/9c0cd81842fa40b9a1be5d6a68500b04bb1e7cbc/packages/core-bridge/index.js"
+    }
+  ]
+}

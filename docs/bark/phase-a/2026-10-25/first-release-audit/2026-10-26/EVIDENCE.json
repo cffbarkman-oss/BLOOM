@@ -1,0 +1,109 @@
+{
+  "date": "2026-10-26 Europe/Stockholm",
+  "author": "PROMPTS audit supplied through owner delegation; WORKING preserved and remapped links",
+  "receipt_origin": "WORKING-generated EVIDENCE/VALIDATION records; original PROMPTS EVIDENCE.json and VALIDATION.json contents were referenced but not supplied",
+  "scope": "Product specification reconciliation, not code coverage or technical acceptance",
+  "source_counts_verified": {
+    "journeys": 20,
+    "screens": 42,
+    "chart_groups": 22,
+    "qualification_categories": 16
+  },
+  "source_revision_for_remote_canonical_records": "9a06fb95908ab16aac5b49a454a0d46ff5219bda",
+  "sources": [
+    {
+      "path": "docs/bark/production-plan/2026-10-25/OWNER-REQUEST.txt",
+      "sha256": "d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/JOURNEYS.json",
+      "sha256": "b217bdb4eba1dcf0ef0ffd7d92a68598e587adb1ecbffe1a14400ed2c28e5c22"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/SCREEN-STATE-DEVICE-MAP.json",
+      "sha256": "82364ee404b26f4a4afb7134b33e6ddb9f04906d396b55d49b03d79088fcfd97"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/QUALIFICATION-REGISTER.json",
+      "sha256": "35762045fe3bd43ae460bf4d805ff2d94da961f9fc9414254a1d20ad1cee8791"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md",
+      "sha256": "040ead734bc5f2f6b399ea6d6d3b7542647d38d513761b91179fd5bc1ba285ad"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/07-ANALYTICS.md",
+      "sha256": "4697d3f35231583af1dda3a333962b5c5a3565e82265862e19bd6e87b8fa78ad"
+    },
+    {
+      "path": "docs/product-decisions/2026-10-21/OWNER-ADDITIONS.md",
+      "sha256": "dfb430046ac7e8598fa057a4777549db0b45d20173cf48d1396fecd6eb6087fd"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-social-specification-2026-10-23/SOCIAL-SPECIFICATION.md",
+      "sha256": "7a4b5f9176b6bb60bbaa5163a6245a9834a3d62d03eaa8fb46ecf7d398669594"
+    }
+  ],
+  "files": [
+    {
+      "path": "01-FINDINGS.md",
+      "bytes": 9811,
+      "sha256": "01782498ad803edec5de1551a45881f5ed2a1353c58439dcd42f840015ac0239"
+    },
+    {
+      "path": "02-TRACEABILITY.md",
+      "bytes": 8231,
+      "sha256": "7b5c27e04cb26f1710f22ab1c6a12a3ca5ae4a2ddebf04fabc80074f15194351"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3383,
+      "sha256": "18d516fa5cf0b1699482d0b8891f65e8e6b9786c67ca8a0b431dc1094b05dbb1"
+    }
+  ],
+  "findings": {
+    "G1": "RESOLVED_BY_EXPLICIT_OWNER_SEQUENCING_PACKAGE",
+    "G2": "RESOLVED_BY_EXPLICIT_OWNER_SEQUENCING_PACKAGE",
+    "G3": "RESOLVED_BY_EXPLICIT_OWNER_SEQUENCING_PACKAGE"
+  },
+  "recommendations_owner_approved": false,
+  "new_engineering_or_qualification_tasks": 0,
+  "source_product_requirements_removed": false,
+  "naming": {
+    "singular": "Ruff",
+    "plural": "Ruffs",
+    "source_lines": [
+      597,
+      607
+    ],
+    "not_new_owner_choice": true,
+    "previous_copy_commit": "9a06fb95908ab16aac5b49a454a0d46ff5219bda"
+  },
+  "production_suites_passed_by_audit": 0,
+  "stage_or_spending_activated": false,
+  "original_reported_findings": {
+    "G1": "OPEN reported release timing of inherited advanced trading/chart/rank/commercial/creator distribution and boost bundles; no silent deferral",
+    "G2": "OPEN release application/paper start; prior founding day-one capture approval preserved, no live collection authorised",
+    "G3": "OPEN cumulative/additional cohort waves; cumulative recommendation not owner selected"
+  },
+  "original_received_snapshot_commit": "ebde5e888edc9ffeb972b5dfdf811d06b862fde5",
+  "original_received_files": [
+    {
+      "path": "01-FINDINGS.md",
+      "bytes": 9811,
+      "sha256": "01782498ad803edec5de1551a45881f5ed2a1353c58439dcd42f840015ac0239"
+    },
+    {
+      "path": "02-TRACEABILITY.md",
+      "bytes": 8231,
+      "sha256": "7b5c27e04cb26f1710f22ab1c6a12a3ca5ae4a2ddebf04fabc80074f15194351"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3383,
+      "sha256": "18d516fa5cf0b1699482d0b8891f65e8e6b9786c67ca8a0b431dc1094b05dbb1"
+    }
+  ],
+  "resolution_source": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+  "status": "RECEIVED_PLANNING_AUDIT_WITH_LATER_OWNER_RESOLUTION_NO_CODE_ACCEPTANCE"
+}

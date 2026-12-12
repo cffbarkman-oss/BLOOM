@@ -1,0 +1,99 @@
+{
+ "recorded_at": "2026-10-29T14:30:01.484497+01:00",
+ "registration": "bark-research-write",
+ "server_id": "user-bark-research-write",
+ "transport": "stdio",
+ "command": "/usr/bin/python3",
+ "args": [
+  "/workspace/bark-migration/grok-github-access/restricted-profile-launcher.py",
+  "research",
+  "/workspace/bark-migration/grok-github-access/github-mcp-server",
+  "/workspace/bark-migration/grok-github-access/home-research"
+ ],
+ "env_field": "omitted",
+ "secret_variable_name": "BARK_GITHUB_RESEARCH_WRITE_TOKEN (value never read or stored; checked distinct from Core)",
+ "launcher_sha256": "ce1c47af4bcf1e0e21d216f8a2358b3ad22a3b403a2021c9f81e3d664ef99cad",
+ "binary_sha256": "13608f06cb754be101a87ea5ebeb9ed15e632d3f709ba3b3e5866f3fc7970c70",
+ "status": "connected",
+ "tools": [
+  "create_branch",
+  "create_or_update_file",
+  "get_commit",
+  "get_file_contents",
+  "get_me",
+  "list_branches",
+  "push_files"
+ ],
+ "get_me": {
+  "login": "cffbarkman-oss",
+  "id": 312189392
+ },
+ "readme_read": {
+  "repo": "cffbarkman-oss/bark-research",
+  "commit": "7f67981c1d038449305b614b1308242e18418998",
+  "path": "README.md",
+  "blob_reported": "88655cf66a7a9777b613141bdf6d8d4cd8501474",
+  "blob_recomputed": "88655cf66a7a9777b613141bdf6d8d4cd8501474"
+ },
+ "child_processes": [
+  {
+   "pid": 1232124,
+   "args": [
+    "stdio",
+    "--read-only",
+    "--toolsets=context,repos,issues,pull_requests"
+   ],
+   "env_keys": [
+    "GITHUB_PERSONAL_ACCESS_TOKEN",
+    "HOME",
+    "LANG",
+    "PATH"
+   ]
+  },
+  {
+   "pid": 1232313,
+   "args": [
+    "stdio",
+    "--read-only",
+    "--toolsets=context,repos,issues,pull_requests"
+   ],
+   "env_keys": [
+    "GITHUB_PERSONAL_ACCESS_TOKEN",
+    "HOME",
+    "LANG",
+    "PATH"
+   ]
+  },
+  {
+   "pid": 1233423,
+   "args": [
+    "stdio",
+    "--tools=get_me,get_file_contents,get_commit,list_branches,create_branch,create_or_update_file,push_files"
+   ],
+   "env_keys": [
+    "GITHUB_PERSONAL_ACCESS_TOKEN",
+    "HOME",
+    "LANG",
+    "PATH"
+   ]
+  },
+  {
+   "pid": 1233459,
+   "args": [
+    "stdio",
+    "--tools=get_me,get_file_contents,get_commit,list_branches,create_branch,create_or_update_file,push_files"
+   ],
+   "env_keys": [
+    "GITHUB_PERSONAL_ACCESS_TOKEN",
+    "HOME",
+    "LANG",
+    "PATH"
+   ]
+  }
+ ],
+ "not_done": [
+  "no Research write",
+  "no Core negative test",
+  "old connection unchanged"
+ ]
+}

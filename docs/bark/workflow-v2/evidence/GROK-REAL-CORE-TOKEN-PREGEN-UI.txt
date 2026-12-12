@@ -1,0 +1,148 @@
+Browser tab: 8, Title: "New Fine-grained Personal Access Token", URL: "https://github.com/settings/personal-access-tokens/new?name=Bark+Grok+Core+Read&description=Core+read-only+for+approved+Grok+shared-account+replacement&target_name=cffbarkman-oss&expires_in=30&contents=read&issues=read&pull_requests=read".
+0 AXWebArea New Fine-grained Personal Access Token, URL: github.com/settings/personal-access-tokens/new?name=Bark+Grok+Core+Read&description=Core+read-only+for+approved+Grok+shared-account+replacement&target_name=cffbarkman-oss&expires_in=30&contents=read&issues=read&pull_requests=read
+	1 container
+		2 link Description: Skip to content, Value: github.com/settings/personal-access-tokens/new?name=Bark+Grok+Core+Read&description=Core+read-only+for+approved+Grok+shared-account+replacement&target_name=cffbarkman-oss&expires_in=30&contents=read&issues=read&pull_requests=read#start-of-content
+		3 container Global navigation menu
+			4 pop up button Open menu
+			5 link Description: Homepage ( g then d ), Value: github.com/
+			6 container Breadcrumbs
+				7 content list
+					8 button (collapsed) Secondary Actions: Expand
+					9 link Description: Developer Settings, Value: github.com/settings/apps
+			10 button Open quick search dialog, type / to search
+			11 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			12 pop up button Open user navigation menu
+				13 image User avatar
+	14 container
+		15 container Developer settings
+			16 content list
+				17 link Description: GitHub Apps, Value: github.com/settings/apps, ID: item-3a83e47d-963a-48ea-891c-d2e5ca79f56a
+				18 link Description: OAuth Apps, Value: github.com/settings/developers, ID: item-eef4e6c1-a612-4324-83e5-7066c52458da
+				19 container
+					20 button (expanded) Personal access tokens, ID: personal-access-tokens-menu-item, Secondary Actions: Collapse
+					21 content list Personal access tokens
+						22 link Description: Fine-grained tokens, Value: github.com/settings/personal-access-tokens, ID: item-4c8ef8c6-2ba3-4c2f-acef-d9edfc4e59d6
+						23 link Description: Tokens (classic), Value: github.com/settings/tokens, ID: item-3298a105-26cf-4403-9260-9ffecf23d0a4
+		24 heading New fine-grained personal access token, Value: 2
+			25 text New fine-grained personal access token
+		26 text Create a fine-grained, repository-scoped token suitable for personal API use and for using Git over HTTPS.
+		27 container Description: personal access token, ID: new_user_programmatic_access
+			28 text Token name 
+			29 text field (settable) Token name, Value: Bark Grok Core Read, ID: user_programmatic_access_name
+			30 text A unique name for this token. May be visible to resource owners or users with possession of the token.
+			31 text Description
+			32 text entry area (settable) Description, Value: Core read-only for approved Grok shared-account replacement, ID: user_programmatic_access_description
+			33 container
+				34 text Resource owner
+				35 pop up button (collapsed) Resource owner, ID: resource-owner-select-panel-button, Secondary Actions: Expand
+					36 image Description: @cffbarkman-oss, ID: resource-owner-select-panel-show-button-icon
+					37 text  cffbarkman-oss
+				38 text The token will only be able to make changes to resources owned by the selected resource owner. Tokens can always read all public repositories.
+			39 container token-expiration
+				40 definition list
+					41 container Expiration
+						42 text Expiration
+					43 pop up button (collapsed) Custom, ID: action-menu-8c45ddce-0289-46fd-840c-48017e3edf83-button, Secondary Actions: Expand
+				44 definition list custom-expires-wrapper
+					45 container Select date *
+						46 text Select date *
+					47 date field (settable) Expiration, Value: 2026-11-28, ID: user_programmatic_access_custom_expires_at
+						48 container
+							49 stepper
+							50 stepper
+							51 stepper
+						52 pop up button Show date picker Show date picker
+			53 text The token will expire on the selected date
+			54 heading Repository access, Value: 3
+				55 text Repository access
+			56 Repository access
+				57 text Repository access
+				58 radio button (settable, integer) Description: Public repositories, Value: 0, ID: install_target_none
+				59 text Read-only access to public repositories.
+				60 radio button (settable, integer) Description: All repositories, Value: 0, ID: install_target_all
+				61 text This applies to all current and future repositories you own. Also includes public repositories (read-only).
+				62 radio button (settable, integer) Description: Only select repositories, Value: 1, ID: install_target_selected
+				63 text Select at least one repository. Max 50 repositories. Also includes public repositories (read-only).
+			64 container
+				65 pop up button (collapsed) Select repositories 1, ID: repository-menu-list-button, Secondary Actions: Expand
+					66 text Select repositories 
+					67 text 1
+				68 text Selected 1 repository.
+				69 button Remove BLOOM
+				70 container Description: cffbarkman-oss/BLOOM, ID: selected-repository-1400582760-link
+					71 text cffbarkman-oss
+					72 text /
+					73 text BLOOM
+			74 container
+				75 heading Permissions, Value: 3
+					76 text Permissions
+				77 text Choose the minimal permissions necessary for your needs.
+				78 link Description: Learn more about permissions., Value: docs.github.com/rest/overview/permissions-required-for-fine-grained-personal-access-tokens
+				79 heading Permissions, Value: 2
+					80 text Permissions
+				81 container
+					82 button Repositories  (4)
+						83 text Repositories
+						84 text  (
+						85 text 4
+						86 text )
+					87 button Account  (0)
+						88 text Account
+						89 text  (
+						90 text 0
+						91 text )
+					92 pop up button (collapsed) Description: Add permissions, Secondary Actions: Expand
+				93 content list Permissions
+					94 container Contents. More information available below.
+						95 heading Contents, Value: 3
+							96 text Contents
+						97 text Repository contents, commits, branches, downloads, releases, and merges.
+						98 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-fine-grained-personal-access-tokens#repository-permissions-for-contents
+						99 pop up button (collapsed) Read-only, Secondary Actions: Expand
+						100 button Remove Contents
+					101 container Issues. More information available below.
+						102 heading Issues, Value: 3
+							103 text Issues
+						104 text Issues and related comments, assignees, labels, and milestones.
+						105 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-fine-grained-personal-access-tokens#repository-permissions-for-issues
+						106 pop up button (collapsed) Read-only, Secondary Actions: Expand
+						107 button Remove Issues
+					108 container Metadata. More information available below.
+						109 container
+							110 heading Metadata, Value: 3
+								111 text Metadata
+							112 text Required
+						113 text Search repositories, list collaborators, and access repository metadata.
+						114 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-fine-grained-personal-access-tokens#repository-permissions-for-metadata
+						115 button Access: Read-only
+						116 button Read access required to use other repository permissions
+					117 container Pull requests. More information available below.
+						118 heading Pull requests, Value: 3
+							119 text Pull requests
+						120 text Pull requests and related comments, assignees, labels, milestones, and merges.
+						121 link Description: Learn more., Value: docs.github.com/rest/overview/permissions-required-for-fine-grained-personal-access-tokens#repository-permissions-for-pull-requests
+						122 pop up button (collapsed) Read-only, Secondary Actions: Expand
+						123 button Remove Pull requests
+			124 button Generate token
+			125 link Description: Cancel, Value: github.com/settings/personal-access-tokens
+			126 text This token will be ready for use immediately.
+	127 container
+		128 heading Footer, Value: 2
+			129 text Footer
+		130 link Description: GitHub Homepage, Value: github.com/
+		131 text © 2026 GitHub, Inc.
+		132 container Footer
+			133 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				134 text Footer navigation
+			135 content list Footer navigation
+				136 link Description: Terms, Value: docs.github.com/site-policy/github-terms/github-terms-of-service
+				137 link Description: Privacy, Value: docs.github.com/site-policy/privacy-policies/github-privacy-statement
+				138 link Description: Security, Value: github.com/security
+				139 link Description: Status, Value: githubstatus.com/
+				140 link Description: Community, Value: github.community/
+				141 link Description: Docs, Value: docs.github.com/
+				142 link Description: Contact, Value: support.github.com/?tags=dotcom-footer
+				143 button Manage cookies
+				144 button Do not share my personal information
+
+The focused UI element is 65 pop up button (collapsed) Select repositories 1, ID: repository-menu-list-button, Secondary Actions: Expand

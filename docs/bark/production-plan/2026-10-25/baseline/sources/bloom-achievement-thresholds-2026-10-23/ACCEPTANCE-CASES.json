@@ -1,0 +1,82 @@
+[
+  {
+    "id": "AT-01",
+    "scenario": "Partial fills, child orders and retries count one parent order",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-02",
+    "scenario": "Live and paper activity do not silently combine",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-03",
+    "scenario": "Daily mark missing intraday drawdown blocks unsupported verification",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-04",
+    "scenario": "Stopped losing run cannot restart inside same block",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-05",
+    "scenario": "Monthly paper reset does not create continuous annual evidence",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-06",
+    "scenario": "Direct Gold awards total 600 not additive tier sum",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-07",
+    "scenario": "Same milestone cannot be re-earned every rolling window",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-08",
+    "scenario": "Ordinary losses reduce unfinished progress not prior valid awards",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-09",
+    "scenario": "Higher tier can qualify without forced profitable shorter windows",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-10",
+    "scenario": "Shared rank retains highest independently qualified route",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-11",
+    "scenario": "No gain from transfers or funded count",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-12",
+    "scenario": "Corrected invalid credit uses existing appeal safeguards",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-13",
+    "scenario": "No rank-point bonus for two million orders",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-14",
+    "scenario": "Practice is freely refillable but assessed capital is not",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-15",
+    "scenario": "Private badge detail cannot disclose private wallets",
+    "status": "not_run"
+  },
+  {
+    "id": "AT-16",
+    "scenario": "Achievement design incentives require behavioral assessment",
+    "status": "not_run"
+  }
+]

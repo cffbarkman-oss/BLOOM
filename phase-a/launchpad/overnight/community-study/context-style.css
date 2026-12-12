@@ -1,0 +1,4 @@
+/* New context gate only; existing public/private room styles remain unchanged. */
+.community-context{max-width:1324px;margin:24px auto;padding:20px;border:1px solid var(--edge);border-radius:10px;background:var(--surface);overflow-wrap:anywhere}.community-context h1,.community-context h2{font:normal 23px/1.25 Georgia,serif;margin:0 0 14px}.community-context button,.community-context a{min-height:44px;display:inline-flex;align-items:center;white-space:normal;overflow-wrap:anywhere}.community-context p{max-width:100%;overflow-wrap:anywhere}#community-workspace[hidden]{display:none!important}@media(max-width:760px){.community-context{margin:16px 14px;padding:18px}.community-context h1,.community-context h2{font-size:21px}}
+
+.community-context-unavailable{overflow-wrap:anywhere}.community-context-unavailable a{overflow-wrap:anywhere;white-space:normal;min-height:44px;display:inline-flex;align-items:center}

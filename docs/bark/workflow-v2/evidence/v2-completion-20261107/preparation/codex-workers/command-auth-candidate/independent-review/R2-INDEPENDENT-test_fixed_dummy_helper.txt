@@ -1,0 +1,14 @@
+test_close_failure_returns_reconciliation_exit_not_success (__main__.FixedHelperTests.test_close_failure_returns_reconciliation_exit_not_success) ... ok
+test_exact_helper_reads_fixed_public_metadata_and_emits_dummy_once (__main__.FixedHelperTests.test_exact_helper_reads_fixed_public_metadata_and_emits_dummy_once) ... ok
+test_existing_marker_after401_refuses_second_callback_before_fifo_read (__main__.FixedHelperTests.test_existing_marker_after401_refuses_second_callback_before_fifo_read) ... ok
+test_expired_or_wrong_channel_metadata_never_read_fifo (__main__.FixedHelperTests.test_expired_or_wrong_channel_metadata_never_read_fifo) ... ok
+test_interrupted_read_fails_without_output_or_marker_removal (__main__.FixedHelperTests.test_interrupted_read_fails_without_output_or_marker_removal) ... ok
+test_malformed_metadata_or_unknown_fields_never_read_fifo (__main__.FixedHelperTests.test_malformed_metadata_or_unknown_fields_never_read_fifo) ... ok
+test_partial_stdout_fails_without_retry_and_marker_stays (__main__.FixedHelperTests.test_partial_stdout_fails_without_retry_and_marker_stays) ... ok
+test_regular_stdout_and_non_dummy_fifo_data_never_emit (__main__.FixedHelperTests.test_regular_stdout_and_non_dummy_fifo_data_never_emit) ... ok
+test_unexpected_args_rejected_before_open (__main__.FixedHelperTests.test_unexpected_args_rejected_before_open) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.016s
+
+OK

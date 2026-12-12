@@ -1,0 +1,14 @@
+{
+  "packet": "PS01-B and integrated PS01-D",
+  "scope": "Read-only synthetic display and contextual help; no participant study or claims implementation",
+  "routes": [
+    {"requirement": "Owed/available/pending/paid states and unknown outcome", "source": "J16/S35; rehearsal C5 and H7", "surface": "Scenario totals, beneficiary details and contextual help", "technical_evidence": "model.test.mjs + browser-check.mjs", "status": "MOCK_IMPLEMENTER_CHECKS_PENDING_INDEPENDENT_REVIEW"},
+    {"requirement": "Prospective beneficiary changes preserve accrued rights", "source": "J16/S35; rehearsal H8", "surface": "Prospective split scenario and version records", "technical_evidence": "Static 100 split60/40 plus future100 split50/50 ->110/90", "status": "SYNTHETIC_CARD_ONLY_REAL_ADAPTER_UNQUALIFIED"},
+    {"requirement": "Corrections, support and independent appeal", "source": "S38; rehearsal T6/H10/H11", "surface": "Original/correction IDs, unsent local case draft and help", "technical_evidence": "Correction linkage and dialog/AX checks", "status": "DRAFT_NO_CASE_SENT_NO_OPERATORS_APPOINTED"},
+    {"requirement": "Rank versus subscription and reward bases", "source": "S35/S36; approved service-fee cashback/contribution referral rules", "surface": "Contextual help plus unchanged supplied model evidence", "technical_evidence": "Exact RESULT hash and displayed recorded amounts", "status": "NO_RANK_ENGINE_OR_FINAL_TARIFF"}
+  ],
+  "pilot": {"unaided_journey_completion": "at least90%", "risk_permission_comprehension": "at least95%", "critical_financial_privacy_defects": "none unresolved", "voluntary_useful_return": "at least70% within14days", "cohorts": "15/30/60 cumulative unique; final30experienced/15beginners/10creators/5organizers", "participant_results": "NOT_RUN", "recruitment_or_sessions": false},
+  "devices": {"desktop_and_mobile_browser": "tested by this owned runner only", "native_devices": "NOT_RUN", "screen_reader_user_study": "NOT_RUN", "AX_tree": "local browser structural check only", "sixteen_locales": "NOT_COMPLETED_ENGLISH_PROTOTYPE_ONLY"},
+  "production_qualification": "NOT_RUN",
+  "protected_allocations_changed": false
+}

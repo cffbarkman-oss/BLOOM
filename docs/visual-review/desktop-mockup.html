@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Bloom — Token Intelligence (Desktop Visual Concept)</title>
+<style>
+  :root{
+    --bg-0:#0b0c12; --surface:#181a24; --surface-2:#20232f;
+    --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.16);
+    --text-0:#f5f6fa; --text-1:#b7bccb; --text-2:#7d8296;
+    --violet:#8b5cf6; --teal:#22d3ee; --pink:#ec4899; --green:#34d399;
+    --amber:#f6a609; --amber-soft:rgba(246,166,9,.14);
+    --teal-soft:rgba(34,211,238,.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg-0);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    color:var(--text-0);
+    position:relative;
+    overflow:hidden;
+  }
+  .glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.28;z-index:0;}
+  .glow-a{width:520px;height:520px;background:var(--violet);top:-180px;left:-120px;}
+  .glow-b{width:480px;height:480px;background:var(--teal);top:120px;right:-160px;}
+  .wrap{position:relative;z-index:1;}
+
+  .mock-banner{position:relative;background:#121318;padding:11px 16px;text-align:center;}
+  .mock-banner::before,.mock-banner::after{content:"";position:absolute;left:0;right:0;height:5px;
+    background:repeating-linear-gradient(135deg,var(--amber) 0 10px,#121318 10px 20px);}
+  .mock-banner::before{top:0;} .mock-banner::after{bottom:0;}
+  .mock-banner span{color:#ffc857;font-weight:800;letter-spacing:.09em;font-size:12.5px;}
+
+  .container{max-width:1180px;margin:0 auto;padding:26px 32px 30px;}
+
+  .app-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+  .brand{display:flex;align-items:center;gap:9px;}
+  .brand svg{width:26px;height:26px;}
+  .brand .wordmark{font-size:17px;font-weight:800;letter-spacing:-.01em;
+    background:linear-gradient(135deg,var(--violet),var(--teal));-webkit-background-clip:text;
+    background-clip:text;color:transparent;}
+  .assistant-entry{display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid rgba(139,92,246,.4);border-radius:999px;padding:9px 16px 9px 14px;cursor:pointer;}
+  .assistant-entry svg{width:15px;height:15px;color:var(--violet);}
+  .assistant-entry .label{font-size:12.5px;font-weight:700;color:var(--text-0);}
+  .assistant-entry .badge{font-size:8.5px;font-weight:800;letter-spacing:.06em;color:#0b0c12;
+    background:linear-gradient(135deg,var(--violet),var(--teal));border-radius:999px;padding:2px 7px;}
+
+  .search-bar{display:flex;gap:10px;margin-bottom:20px;}
+  .search-bar input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    padding:13px 18px;color:var(--text-0);font-size:13.5px;}
+  .search-bar input::placeholder{color:var(--text-2);}
+  .search-bar button{background:linear-gradient(135deg,var(--violet),var(--teal));border:none;color:#0b0c12;
+    font-weight:800;border-radius:14px;padding:0 26px;font-size:13.5px;}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;position:relative;overflow:hidden;}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;}
+
+  .card-identity{padding:20px 24px;margin-bottom:18px;}
+  .identity-top{display:flex;align-items:center;gap:14px;}
+  .token-avatar{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--violet),var(--teal));
+    display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;}
+  .identity-name{font-size:21px;font-weight:800;line-height:1.1;}
+  .identity-name .sym{color:var(--text-1);font-weight:600;font-size:14px;margin-left:7px;}
+  .identity-addr{font-family:"SF Mono",ui-monospace,Menlo,monospace;color:var(--text-2);font-size:11.5px;margin-top:3px;}
+  .fetched-pill{margin-left:auto;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;
+    padding:6px 12px;font-size:11px;color:var(--text-2);font-family:"SF Mono",ui-monospace,Menlo,monospace;white-space:nowrap;}
+  .identity-facts{display:flex;flex-wrap:wrap;gap:24px;padding-top:13px;margin-top:13px;border-top:1px solid var(--border);}
+  .fact{display:flex;flex-direction:column;gap:3px;}
+  .fact .l{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2);}
+  .fact .v{font-size:12.5px;font-weight:600;}
+  .badge-neutral{background:var(--surface-2);border:1px solid var(--border-strong);border-radius:7px;
+    padding:2px 8px;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:11px;}
+
+  .assessment{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:18px;
+    padding:12px 18px;border:1.5px dashed var(--border-strong);border-radius:14px;color:var(--text-1);
+    background:rgba(255,255,255,.015);}
+  .assessment .icon{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--text-2);
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-2);
+    font-style:italic;font-family:Georgia,serif;flex-shrink:0;}
+  .assessment .txt{font-size:12.5px;font-weight:600;}
+
+  .tier{display:grid;gap:16px;margin-bottom:16px;}
+  .tier-1{grid-template-columns:1fr 1fr;}
+  .tier-2{grid-template-columns:1fr 1fr 1fr;}
+
+  .card-body{padding:16px 20px 18px;}
+  .card-market::before{background:linear-gradient(90deg,var(--teal),transparent);}
+  .card-risk::before{background:linear-gradient(90deg,var(--violet),transparent);}
+  .card-wallet::before,.card-dev::before,.card-bundle::before{background:linear-gradient(90deg,var(--pink),transparent);}
+  .card-social::before{background:linear-gradient(90deg,var(--green),transparent);}
+  .card-ai{border:1px solid rgba(139,92,246,.35);
+    background:linear-gradient(160deg,rgba(139,92,246,.09),rgba(34,211,238,.05)) , var(--surface);}
+  .card-ai::before{background:linear-gradient(90deg,var(--violet),var(--teal));}
+
+  .card-head{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+  .card-head .ic{display:flex;color:var(--text-1);}
+  .card-head .ic svg{width:16px;height:16px;display:block;}
+  .card-market .ic{color:var(--teal);} .card-risk .ic{color:var(--violet);}
+  .card-wallet .ic,.card-dev .ic,.card-bundle .ic{color:var(--pink);}
+  .card-social .ic{color:var(--green);} .card-ai .ic{color:var(--violet);}
+  .card-head h2{font-size:13px;font-weight:800;letter-spacing:.02em;margin:0;}
+  .card-head .note{margin-left:auto;font-size:10px;color:var(--text-2);font-style:italic;text-align:right;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;margin-bottom:12px;}
+  .stat .l{font-size:10.5px;text-transform:uppercase;color:var(--text-2);letter-spacing:.04em;}
+  .stat .v{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:14px;font-weight:700;display:block;margin:2px 0;}
+  .stat .m{font-size:10.5px;color:var(--text-2);}
+
+  .flag{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);}
+  .flag:last-child{border-bottom:none;}
+  .flag .l{font-size:11.5px;color:var(--text-1);}
+  .flag .v{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;padding:3px 9px;
+    border-radius:7px;background:var(--surface-2);border:1px solid var(--border-strong);white-space:nowrap;}
+  .flag .v.unknown{color:var(--amber);border-color:rgba(246,166,9,.45);background:var(--amber-soft);}
+  .risk-caveat{font-size:10px;color:var(--text-2);margin-top:8px;}
+
+  .ev-toggle{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--surface-2);
+    border:1px solid var(--border);border-radius:10px;padding:6px 11px;font-size:10.5px;color:var(--text-1);
+    min-height:24px;box-sizing:border-box;}
+
+  .mini-fact{font-size:11.5px;color:var(--text-1);margin-bottom:6px;line-height:1.5;}
+  .mini-fact b{color:var(--text-0);}
+
+  .ai-headline{font-size:14px;line-height:1.5;color:var(--text-0);font-weight:600;font-style:normal;margin:0 0 12px;}
+  .ai-text{font-size:12px;line-height:1.6;color:var(--text-1);font-style:italic;margin:0;}
+  .ai-meta{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--text-2);margin-bottom:8px;}
+  .ai-guardrails{font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--teal);
+    background:var(--teal-soft);border:1px solid rgba(34,211,238,.3);border-radius:10px;padding:7px 11px;margin-bottom:10px;}
+  .ai-expanded-demo{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border-strong);}
+  .ai-expanded-label{font-size:10px;color:var(--text-2);font-weight:700;letter-spacing:.02em;margin-bottom:8px;}
+
+  .footnotes{font-size:10px;color:var(--text-2);line-height:1.6;padding-top:6px;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="wrap">
+    <div class="mock-banner"><span>⚠ MOCK PROTOTYPE — SYNTHETIC DATA — NOT FOR TRADING ⚠</span></div>
+
+    <div class="container">
+      <div class="app-header">
+        <div class="brand">
+          <svg viewBox="0 0 48 48"><defs><linearGradient id="bloomGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><g fill="url(#bloomGrad)"><ellipse cx="24" cy="14" rx="7" ry="11"/><ellipse cx="24" cy="34" rx="7" ry="11"/><ellipse cx="14" cy="24" rx="11" ry="7"/><ellipse cx="34" cy="24" rx="11" ry="7"/></g><circle cx="24" cy="24" r="5" fill="#0b0c12"/></svg>
+          <span class="wordmark">bloom</span>
+        </div>
+        <div class="assistant-entry">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"/></svg>
+          <span class="label">Ask Bloom</span>
+          <span class="badge">PREMIUM</span>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input type="text" placeholder="Paste a Solana token address…" readonly />
+        <button>Go</button>
+      </div>
+
+      <div class="card card-identity">
+        <div class="identity-top">
+          <div class="token-avatar">🐶</div>
+          <div>
+            <div class="identity-name">$WOOFCOIN <span class="sym">WOOF</span></div>
+            <div class="identity-addr">addr: Fk9x…m2Qp</div>
+          </div>
+          <div class="fetched-pill">mock · fetched 0s ago*</div>
+        </div>
+        <div class="identity-facts">
+          <div class="fact"><span class="l">Decimals</span><span class="v">6</span></div>
+          <div class="fact"><span class="l">Supply</span><span class="v">1,000,000,000</span></div>
+          <div class="fact"><span class="l">Mint authority</span><span class="v badge-neutral">REVOKED (obs.)</span></div>
+          <div class="fact"><span class="l">Freeze authority</span><span class="v badge-neutral">PRESENT (obs.)</span></div>
+          <div class="fact"><span class="l">First seen</span><span class="v">2026-09-20</span></div>
+        </div>
+      </div>
+
+      <div class="assessment">
+        <span class="icon">i</span>
+        <span class="txt">Not rated — methodology pending</span>
+      </div>
+
+      <div class="tier tier-1">
+        <div class="card card-market">
+          <div class="card-body">
+            <div class="card-head"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span><h2>Market</h2></div>
+            <div class="stat-grid">
+              <div class="stat"><span class="l">Price</span><span class="v">$0.0042</span><span class="m">mock · 12s*</span></div>
+              <div class="stat"><span class="l">Liquidity</span><span class="v">$184,000</span><span class="m">mock · 12s*</span></div>
+              <div class="stat"><span class="l">24h Volume</span><span class="v">$92,300</span><span class="m">mock · 40s*</span></div>
+              <div class="stat"><span class="l">Pool age</span><span class="v">9 days</span><span class="m">&nbsp;</span></div>
+              <div class="stat"><span class="l">Holders</span><span class="v">2,310</span><span class="m">&nbsp;</span></div>
+            </div>
+            <div class="ev-toggle">▸ Evidence &amp; sources</div>
+          </div>
+        </div>
+        <div class="card card-risk">
+          <div class="card-body">
+            <div class="card-head"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/></svg></span><h2>Risk</h2><span class="note">coverage: 2/5 observed —<br>no combined score</span></div>
+            <div class="flag"><span class="l">Mint authority revoked</span><span class="v">TRUE</span></div>
+            <div class="flag"><span class="l">Freeze authority present</span><span class="v">TRUE</span></div>
+            <div class="flag"><span class="l">LP locked</span><span class="v unknown">UNKNOWN</span></div>
+            <div class="flag"><span class="l">Source match</span><span class="v unknown">Unavailable — definition pending</span></div>
+            <div class="flag"><span class="l">Transfer restrictions</span><span class="v unknown">Unavailable — analysis not integrated</span></div>
+            <div class="ev-toggle">▸ Evidence per flag</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tier tier-2">
+        <div class="card card-wallet">
+          <div class="card-body">
+            <div class="card-head"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg></span><h2>Wallet Intelligence</h2></div>
+            <div class="mini-fact">Top-10 concentration: <b>41%</b></div>
+            <div class="mini-fact">Holder trend: <b>↑</b></div>
+            <div class="mini-fact">Wallet labels: <b>2 matched</b> (evidence-backed)</div>
+            <div class="ev-toggle">▸ Evidence</div>
+          </div>
+        </div>
+        <div class="card card-dev">
+          <div class="card-body">
+            <div class="card-head"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/><line x1="14" y1="5" x2="10" y2="19"/></svg></span><h2>Developer History</h2></div>
+            <div class="mini-fact">Deployer: <b>7qZ…k1Lx</b> (mock) · wallet age: <b>94 days</b> (mock)</div>
+            <div class="mini-fact">Prior tokens: <b>3</b> (mock)</div>
+            <div class="mini-fact">Last observed activity (rollup): <b>trade, 2026-08-11</b><br><span style="color:var(--text-2);font-size:10px;">on-chain trade/LP data only — no status inferred</span></div>
+            <div class="ev-toggle">▸ Evidence</div>
+          </div>
+        </div>
+        <div class="card card-bundle">
+          <div class="card-body">
+            <div class="card-head"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="17" r="2"/><path d="M7.5 8.3L11 15.5M16.5 8.3L13 15.5M8 7H16"/></svg></span><h2>Bundle / Insider</h2></div>
+            <div class="mini-fact">Flag: <b>SUSPECTED</b> (infer)</div>
+            <div class="mini-fact">Supply bundled: <b>~18%</b> (med. conf)</div>
+            <div class="mini-fact">Bundle wallets: <b>11</b> (mock)</div>
+            <div class="ev-toggle">▸ Evidence</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-social" style="margin-bottom:16px;">
+        <div class="card-body" style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
+          <div class="card-head" style="margin:0;"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 8.6 8.6 0 0 1-4-1l-4.5 1 1-4.3A8.4 8.4 0 1 1 21 11.5z"/></svg></span><h2>Social Context</h2></div>
+          <div class="mini-fact" style="margin:0;">Mentions (24h): <b>1,240 ↑</b></div>
+          <div class="mini-fact" style="margin:0;">Sentiment: <b>mixed</b> (infer)</div>
+          <div class="mini-fact" style="margin:0;">Notable: <b>@mock_caller_01</b></div>
+        </div>
+      </div>
+
+      <div class="card card-ai">
+        <div class="card-body">
+          <div class="card-head"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"/></svg></span><h2>AI Research</h2><span class="note">synthesis — shown last</span></div>
+          <p class="ai-headline">Mixed picture: mint authority is revoked, but LP-lock status and source-match verification remain unresolved — worth a closer look, not a quick conclusion.</p>
+          <div class="ai-meta">cites: E1, E2, E4, E7, E9 · confidence: MEDIUM · mock</div>
+          <div class="ai-guardrails">NO buy/sell action · NO aggregate safety score · NO profitability claim</div>
+          <div class="ev-toggle">▸ Read full analysis</div>
+          <div class="ai-expanded-demo">
+            <div class="ai-expanded-label">▾ ILLUSTRATIVE — shown after tapping "Read full analysis":</div>
+            <p class="ai-text">"Mint authority is revoked (E1); source match is unavailable — no verification methodology is established, so this summary draws no conclusion from it either way (E4). Holder concentration is moderately high and a bundling pattern is suspected at medium confidence (E2, E7) — an inference, not a confirmed finding. Developer history: the most recent on-chain activity observed across this deployer's prior tokens was a trade on 2026-08-11 (E9) — a factual observation, not a status judgment. LP-lock status is unknown; this summary does not treat that as safe, and makes no claim about likely profitability."</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footnotes">
+        * Simulated freshness display — static synthetic data, not a live fetch. &nbsp;·&nbsp;
+        "Unavailable — definition pending" (source match) and "Unavailable — analysis not integrated" (transfer restrictions) are shown unconditionally; neither implies a clean result, and neither counts toward any "N observed" total. &nbsp;·&nbsp;
+        All identities on this page are invented for illustration.
+      </div>
+    </div>
+  </div>
+</body>
+</html>

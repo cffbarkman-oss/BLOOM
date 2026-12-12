@@ -1,0 +1,16 @@
+{
+  "checked_date": "2026-10-23",
+  "kind": "public documentation, not signed terms or execution measurements",
+  "sources": {
+    "jupiter": "https://developers.jup.ag/docs/swap/order-and-execute",
+    "0x": "https://0x.org/pricing",
+    "turnkey": "https://www.turnkey.com/pricing",
+    "relay_fees": "https://docs.relay.link/references/api/api_core_concepts/fees",
+    "relay_validation": "https://docs.relay.link/references/api/api_core_concepts/input-validation",
+    "lifi": "https://docs.li.fi/sdk/execute-routes",
+    "uniswap": "https://developers.uniswap.org/docs/trading/swapping-api/faqs",
+    "statistics": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm"
+  },
+  "prior_inventory": "Referenced from earlier dated pack; not refetched for this planning turn. Refresh before run.",
+  "provider_contacts": false
+}

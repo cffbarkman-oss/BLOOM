@@ -1,0 +1,473 @@
+{
+  "reviewed_at": "2026-10-25T19:22:35.141122+00:00",
+  "status": "read-only package bytes inspected; not installed or executed",
+  "packages": [
+    {
+      "name": "lightweight-charts",
+      "version": "5.2.1",
+      "metadata_url": "https://registry.npmjs.org/lightweight-charts/5.2.1",
+      "metadata_sha256": "2b14d88db9cf5817ed9d6c98af3b00d505392b40cf86406102d802fb9b5d8fb7",
+      "tarball_url": "https://registry.npmjs.org/lightweight-charts/-/lightweight-charts-5.2.1.tgz",
+      "tarball_bytes": 616581,
+      "tarball_sha256": "64310292298df4dd527494865e5d91d447f8bb397b68de3912c2a6465025ee5e",
+      "integrity": "sha512-IVwoK1RLFiLPubaKIjNbtjWLnpPMqiABSrTay6whmNa8L1+19292VtHJ+BWyPUuLCwF0tcQlhEWd1CLB2a1nsQ==",
+      "git_head": "b2ce010e4ad59f6556c9ed60e2b2b30feccdd2d1",
+      "dependencies": {
+        "fancy-canvas": "2.1.0"
+      },
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "scripts": {},
+      "license": "Apache-2.0",
+      "members": [
+        {
+          "path": "package/LICENSE",
+          "bytes": 11347,
+          "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+        },
+        {
+          "path": "package/dist/lightweight-charts.standalone.development.js",
+          "bytes": 828924,
+          "sha256": "d7b74180a63bde3d282e78f8b0bee5a648a85777c21dfa8a5090593a6db8d84a"
+        },
+        {
+          "path": "package/dist/lightweight-charts.standalone.production.js",
+          "bytes": 197922,
+          "sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf"
+        },
+        {
+          "path": "package/package.json",
+          "bytes": 1368,
+          "sha256": "c6535c33425f81748d8ccbeed8d98fe71dd4a17157d7c04561cac2a2a180abe1"
+        },
+        {
+          "path": "package/README.md",
+          "bytes": 7412,
+          "sha256": "e32aae65b24825b9368a25c6de05e7a93c0fe9fff45e5c02cd24fa7e1de81db5"
+        },
+        {
+          "path": "package/dist/lightweight-charts.development.mjs",
+          "bytes": 743893,
+          "sha256": "350786b76b81fd99d2fd4f782ad9a35747883cce3c2671d0b35eade8b397a4ae"
+        },
+        {
+          "path": "package/dist/lightweight-charts.production.mjs",
+          "bytes": 189213,
+          "sha256": "faf0924968b1cbb9ea5bb6baa43a27ed6a0802341c07238b72ae869ffebab90c"
+        },
+        {
+          "path": "package/dist/lightweight-charts.standalone.development.mjs",
+          "bytes": 760671,
+          "sha256": "d5f65f2040a917159f3e4c9d5f31d859cb85c6827971d61433b86dc2972ebc65"
+        },
+        {
+          "path": "package/dist/lightweight-charts.standalone.production.mjs",
+          "bytes": 197827,
+          "sha256": "1bb1ee79f9d4dd17261b53d930f7a8995748276f80e7ba0e24412b5068062f5f"
+        },
+        {
+          "path": "package/dist/typings.d.ts",
+          "bytes": 156435,
+          "sha256": "e3d7cd2e718e92c4f61413f1b15aebb39f20c9e987a138b30e575c7843cc8c71"
+        }
+      ]
+    },
+    {
+      "name": "fancy-canvas",
+      "version": "2.1.0",
+      "metadata_url": "https://registry.npmjs.org/fancy-canvas/2.1.0",
+      "metadata_sha256": "94a0f6b4e7ebc71a8a4da65433c6ade4c95b885f1599c98bb50e2183b780a09e",
+      "tarball_url": "https://registry.npmjs.org/fancy-canvas/-/fancy-canvas-2.1.0.tgz",
+      "tarball_bytes": 5970,
+      "tarball_sha256": "cf223308dce249ad87fd9a6114054c1302b3ef9cd2104968a94a27c56b92c7e2",
+      "integrity": "sha512-nifxXJ95JNLFR2NgRV4/MxVP45G9909wJTEKz5fg/TZS20JJZA6hfgRVh/bC9bwl2zBtBNcYPjiBE4njQHVBwQ==",
+      "git_head": null,
+      "dependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {},
+      "scripts": {},
+      "license": "MIT",
+      "members": [
+        {
+          "path": "package/canvas-element-bitmap-size.js",
+          "bytes": 11349,
+          "sha256": "79c912c02c976c9e2fb610f969cfdd4e20f161f990d9db11a2e07b43fa5a00d0"
+        },
+        {
+          "path": "package/canvas-rendering-target.js",
+          "bytes": 3981,
+          "sha256": "c00c1eabf9def4bcd9327d4a51a06e1c68475dc764860ad9fef441aad5877720"
+        },
+        {
+          "path": "package/device-pixel-ratio.js",
+          "bytes": 2759,
+          "sha256": "5a46bdd85e69b50cc21900ffb581beee5671220a6c75820d8bf990dea8050e5a"
+        },
+        {
+          "path": "package/disposable.js",
+          "bytes": 77,
+          "sha256": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230"
+        },
+        {
+          "path": "package/index.js",
+          "bytes": 1378,
+          "sha256": "8964a0e73362eba93b7ebc1d48d40449337eeeb271ef834c4f4ee509d2b99496"
+        },
+        {
+          "path": "package/rx.js",
+          "bytes": 77,
+          "sha256": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230"
+        },
+        {
+          "path": "package/size.js",
+          "bytes": 625,
+          "sha256": "fa37a16c00c75011f3cc1d5045201513b7482ee59022195aeb3eb1aec4749c12"
+        },
+        {
+          "path": "package/package.json",
+          "bytes": 536,
+          "sha256": "9b204f723c7986396eb03d091067f6ce82bcd851e43a3498fd0793d3a6d9b227"
+        },
+        {
+          "path": "package/canvas-element-bitmap-size.mjs",
+          "bytes": 11106,
+          "sha256": "536a105163a935358f09f0ade2e11365a5d4b4db407590a0e0cb6804211b9c7d"
+        },
+        {
+          "path": "package/canvas-rendering-target.mjs",
+          "bytes": 3622,
+          "sha256": "6bb1b8281290f277bf0b48c2fbd0d4aaea785826156229e3bb39dd9a36de8006"
+        },
+        {
+          "path": "package/device-pixel-ratio.mjs",
+          "bytes": 2609,
+          "sha256": "4b86c4d799d6da70013972f40ef0dbe958fb4e2e39a9201984f7eb738cd5a8d1"
+        },
+        {
+          "path": "package/disposable.mjs",
+          "bytes": 11,
+          "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+        },
+        {
+          "path": "package/index.mjs",
+          "bytes": 279,
+          "sha256": "4ab81643835adb6970dddffd5d5d45bd16309dd153b2dbdae9720a5b337f7cd5"
+        },
+        {
+          "path": "package/rx.mjs",
+          "bytes": 11,
+          "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+        },
+        {
+          "path": "package/size.mjs",
+          "bytes": 464,
+          "sha256": "05bc3bc47fe1d57b674f9d9f8cd80f938a8234093e84208fc6cce62808094923"
+        },
+        {
+          "path": "package/canvas-element-bitmap-size.d.mts",
+          "bytes": 1577,
+          "sha256": "469072f77c3aa1e39400d1923a3e6fc43fb888a1f7c7fd632109d909dd1865b4"
+        },
+        {
+          "path": "package/canvas-rendering-target.d.mts",
+          "bytes": 1468,
+          "sha256": "83bed67bdd05171b4c7aadcea1b6458818957e50921a06870fece967759029cb"
+        },
+        {
+          "path": "package/device-pixel-ratio.d.mts",
+          "bytes": 180,
+          "sha256": "75512452ae9f76d911765d5d4bbf86f9a5a50f468d849500babf9860893261cf"
+        },
+        {
+          "path": "package/disposable.d.mts",
+          "bytes": 61,
+          "sha256": "309a1157c6c3bdef9f53e9db268b21f48455ebd0f54dd094d645b14dbd021bf2"
+        },
+        {
+          "path": "package/index.d.mts",
+          "bytes": 533,
+          "sha256": "df4e3d1a16fe03be2eb8a715cd176c18311c1662d4bc43a02c11a89799e344c4"
+        },
+        {
+          "path": "package/rx.d.mts",
+          "bytes": 309,
+          "sha256": "4db2143b3fbd9ccabc751e0bac89892965c3b2bc5394fec7eff85ff8cc009600"
+        },
+        {
+          "path": "package/size.d.mts",
+          "bytes": 355,
+          "sha256": "3b24d2d4a402ff1dd7cb3471bad74eb6442c87d754d1ad1a97250eb2576df82f"
+        },
+        {
+          "path": "package/canvas-element-bitmap-size.d.ts",
+          "bytes": 1575,
+          "sha256": "a0225a9a7afee50595067da99e79204c25685eb9e7340b2d51359a9f4bb36187"
+        },
+        {
+          "path": "package/canvas-rendering-target.d.ts",
+          "bytes": 1466,
+          "sha256": "292d80b398d8f267c929c60bf7489ea38ec0fdea560926b892c1d4a6bdc3909a"
+        },
+        {
+          "path": "package/device-pixel-ratio.d.ts",
+          "bytes": 178,
+          "sha256": "c70eaf8b5a7d7b2b763f099156aa81355a29a82921f61b60531ef29d54b51e4b"
+        },
+        {
+          "path": "package/disposable.d.ts",
+          "bytes": 61,
+          "sha256": "309a1157c6c3bdef9f53e9db268b21f48455ebd0f54dd094d645b14dbd021bf2"
+        },
+        {
+          "path": "package/index.d.ts",
+          "bytes": 529,
+          "sha256": "9b2cf7a3c7f19d06eded35d123b351a79a5de7d3f8a2b2ac297d718e311411c2"
+        },
+        {
+          "path": "package/rx.d.ts",
+          "bytes": 309,
+          "sha256": "4db2143b3fbd9ccabc751e0bac89892965c3b2bc5394fec7eff85ff8cc009600"
+        },
+        {
+          "path": "package/size.d.ts",
+          "bytes": 355,
+          "sha256": "3b24d2d4a402ff1dd7cb3471bad74eb6442c87d754d1ad1a97250eb2576df82f"
+        }
+      ]
+    }
+  ],
+  "supplemental_notice": {
+    "url": "https://raw.githubusercontent.com/tradingview/lightweight-charts/b2ce010e4ad59f6556c9ed60e2b2b30feccdd2d1/NOTICE",
+    "local": "LIGHTWEIGHT-CHARTS-NOTICE.txt",
+    "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+  },
+  "source_screen": [
+    {
+      "package": "lightweight-charts",
+      "runtime_file_inspection": [
+        {
+          "path": "dist/lightweight-charts.development.mjs",
+          "literal_imports": [
+            "fancy-canvas",
+            "lightweight-charts"
+          ],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "dist/lightweight-charts.production.mjs",
+          "literal_imports": [
+            "fancy-canvas"
+          ],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "dist/lightweight-charts.standalone.development.js",
+          "literal_imports": [
+            "lightweight-charts"
+          ],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "dist/lightweight-charts.standalone.development.mjs",
+          "literal_imports": [
+            "lightweight-charts"
+          ],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "dist/lightweight-charts.standalone.production.js",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "dist/lightweight-charts.standalone.production.mjs",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        }
+      ]
+    },
+    {
+      "package": "fancy-canvas",
+      "runtime_file_inspection": [
+        {
+          "path": "canvas-element-bitmap-size.js",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "canvas-element-bitmap-size.mjs",
+          "literal_imports": [
+            "./device-pixel-ratio.mjs",
+            "./size.mjs"
+          ],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "canvas-rendering-target.js",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "canvas-rendering-target.mjs",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "device-pixel-ratio.js",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "device-pixel-ratio.mjs",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "disposable.js",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "disposable.mjs",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "index.js",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "index.mjs",
+          "literal_imports": [
+            "./canvas-element-bitmap-size.mjs",
+            "./canvas-rendering-target.mjs",
+            "./size.mjs"
+          ],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "rx.js",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "rx.mjs",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "size.js",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        },
+        {
+          "path": "size.mjs",
+          "literal_imports": [],
+          "network_or_storage_token_counts": {
+            "fetch(": 0,
+            "XMLHttpRequest": 0,
+            "WebSocket": 0,
+            "localStorage": 0
+          }
+        }
+      ]
+    }
+  ],
+  "source_screen_limit": "Literal import/token scan is a review aid, not an AST/dataflow security audit. Tarball path checks reject traversal/links/special files; no package code executed."
+}

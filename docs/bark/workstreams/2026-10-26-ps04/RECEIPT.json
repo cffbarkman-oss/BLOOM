@@ -1,0 +1,31 @@
+{
+  "packet": "PS04",
+  "first_observed_utc": "2026-10-26T11:44:25Z",
+  "preserved_utc": "2026-10-26T11:48:25.099674+00:00",
+  "source_path": "docs/bark/workstreams/2026-10-26-ps04/received/PS04.txt",
+  "source_sha256": "33854a353af1cf39e7a58af2bfd07c6e67a543c465f8d6ec47b683aae8f4c8db",
+  "hash_scope": "ReceivedUTF8withfinalnewline; transportdelimiters excluded; no senderexpectedhash supplied",
+  "owner_selections": {
+    "A1": "4aggregatehours product includingreview;8aggregatehours architecturepreparation/review;12combined",
+    "B1": "DedicatedliquidBark-ownedcompensationreserve+explicitreplenishment;compare3/6monthoperatingrunway"
+  },
+  "received": true,
+  "durable": "Preserved atcc37357 and laterPS04branchcheckpoints; rawsourceunchanged",
+  "admitted": {
+    "PS04-P": "PS04-P01two-desktop-pane/focused-mobile/deviceprofiles afteractualwalkthrough0bd8f1d",
+    "PS04-A": "designpreparationonly; qualifiedverdict blocked"
+  },
+  "implemented": false,
+  "independently_accepted": false,
+  "qualified_Solana_security_reviewer": null,
+  "entity_legal_adviser": null,
+  "incident_financial_operators": null,
+  "cash_runway": null,
+  "funding_amount": null,
+  "new_external_spend_authorized_usd": 0,
+  "base": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+  "earliest_start_utc": "2026-10-26T11:43:19Z",
+  "outer_stop_utc": "2026-10-26T23:43:19Z",
+  "old_window_extended": false,
+  "Mac_approval_files": "Referencedprovenanceonly; not accessed or independentlyverified"
+}

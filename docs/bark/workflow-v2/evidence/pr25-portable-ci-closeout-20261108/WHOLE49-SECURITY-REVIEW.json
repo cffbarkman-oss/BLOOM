@@ -1,0 +1,147 @@
+{
+  "schema": "BARK_PR25_REPAIR49_SECURITY_AUTHORITY_REVIEW_V1",
+  "reviewed_utc": "2026-11-08T03:50:32.464504+00:00",
+  "verdict": "PASS_EXACT49_FILE_SOURCE_AND_EVIDENCE_DRAFT_ONLY",
+  "request_sha256": "b59ac49b89faafc314314532068ab7fff08b00e4889c27826dac94dd38933279",
+  "manifest_sha256": "8b2f3c75a306b5118d80d2cbdea8feb2ff059d2b92c4e972c32bb7ef1a651c65",
+  "parent": "71fe0a97aec5157c247f8041c8f0eb1ad3448133",
+  "base": "fade54570607e39a082b0918035d632498906709",
+  "files": 49,
+  "payload_bytes": 9279504,
+  "unchanged_parent_leaves": 6984,
+  "modified_parent_paths": [
+    "docs/bark/workflow-v2/CURRENT-STATE.json",
+    "docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json",
+    "docs/bark/workflow-v2/MIGRATION-LEDGER.json",
+    "docs/bark/workflow-v2/WORKER-ROSTER.json",
+    "docs/bark/workflow-v2/permission-tests/portable_source_views.py",
+    "scripts/bark_control_publish.py",
+    "tests/test_bark_control_publish.py",
+    "tests/test_bark_deepseek_preparation.py"
+  ],
+  "new_paths": 41,
+  "workflow_YAML_and_other_parent_paths_exact": true,
+  "archive_copies": [
+    {
+      "path": "docs/bark/workflow-v2/evidence/overnight-preparation-20261108/PUBLISHER-READ-PARENT-ADOPTION-ARCHIVE.json",
+      "sha256": "1c6b71ee2c71d239735dde62f3dac11eb2ebfb802539272dc0a39e7ab3989cbe",
+      "records": 50,
+      "decoded_record_bytes": 404321
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/overnight-preparation-20261108/SYNTHETIC13-HANDOFF-ARCHIVE.json",
+      "sha256": "19d889845383f4dfb0302f95dada4167810f8896fa8924e500482d75a6d1f340",
+      "records": 110,
+      "decoded_record_bytes": 240128
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/CI-AND-UPDATER-PREPARATION.json",
+      "sha256": "8edf8d0aeab7287521924f626b399f96a49ad6617c50448d0e1400cb03e2755a",
+      "records": 138,
+      "decoded_record_bytes": 1055140
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PARALLEL-FIXTURE-PRESERVATION-R1.json",
+      "sha256": "359b040d00c822e41719a5d0d634627714c8aee21f7968d4a3cb484f19d7cc97",
+      "records": 107,
+      "decoded_record_bytes": 208910
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PARALLEL-FIXTURE-PRESERVATION-R2.json",
+      "sha256": "19d889845383f4dfb0302f95dada4167810f8896fa8924e500482d75a6d1f340",
+      "records": 110,
+      "decoded_record_bytes": 240128
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PR25-FAILED-CI-AND-HISTORY.json",
+      "sha256": "97e3756d2d90efac13aabaeb6d837261b3776a486f240b4abf7676bc376f8f2f",
+      "records": 18,
+      "decoded_record_bytes": 711068
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PUBLISHER-LOCAL-ADOPTION-PRESERVATION.json",
+      "sha256": "1c6b71ee2c71d239735dde62f3dac11eb2ebfb802539272dc0a39e7ab3989cbe",
+      "records": 50,
+      "decoded_record_bytes": 404321
+    }
+  ],
+  "unique_archive_bodies": 5,
+  "decoded_archive_record_copies_checked": 583,
+  "archive_source_correspondence_count": 583,
+  "synthetic_handoff_tars_parsed_in_memory": 13,
+  "synthetic_tar_regular_members_scanned": 403,
+  "privacy": {
+    "bounded_patterns": [
+      "PEM",
+      "GitHub_PAT",
+      "provider_secret_prefix",
+      "literal_auth_header"
+    ],
+    "hits": [],
+    "record_paths_safe": true,
+    "binary_exceptions": "Only accepted synthetic seed Git bundle/fixture-only SQLite/handoff tar data, matching scoped originals. No database opened or restored files executed. Prior independent seed parse is retained.",
+    "raw_model_logs_or_credential_files_in_payload": false,
+    "retained_key_delivery_included": false
+  },
+  "source_assessment": [
+    "Publisher only adds exact completedPR25 read-parent literal; no new mutation route, grant, fence change, review or merge authority.",
+    "Portable CI imports exactly four named Bark modules from pinned alias bytes; unknown bark names cannot fall back. Runtime/network/key/FD/store traps remain and temporary module/path state restores.",
+    "Scope updater source/tests unchanged and independently reviewed; future qualifiedhead/CI/human/merge/freshmaintenance admission still mandatory; updater operation absent.",
+    "Synthetic13 fixture is non-model protocol/restore evidence with explicit preserved intake correction, not13 model-worker concurrency."
+  ],
+  "canonical": {
+    "evidence_entries": 116,
+    "all1510_rows_and_stages_exact_vs_previous114": true,
+    "prior114catalog_entries_exact": true,
+    "master_summary": {
+      "Blocked": 57,
+      "Failed": 3,
+      "Not Started": 4,
+      "Partially Verified": 182,
+      "Verified": 311
+    },
+    "complete_worker_environments": 0,
+    "model_parallel_capacity": 0
+  },
+  "combined_local_evidence": {
+    "suites": {
+      "test_bark_handoff.py": 30,
+      "test_bark_task_records.py": 20,
+      "test_bark_review.py": 13,
+      "test_bark_scorecard.py": 14,
+      "test_bark_environments.py": 52,
+      "test_bark_deepseek_preparation.py": 9,
+      "test_bark_source_history.py": 10,
+      "test_bark_control_app.py": 12,
+      "test_bark_control_publish.py": 108
+    },
+    "outer_method_executions": 268,
+    "nested_source_preparation_method_executions_separate": 428,
+    "new_head_hosted_CI": "PENDING"
+  },
+  "authority": {
+    "standing_approval_covers_exact_draft": true,
+    "App_authentication_for_bounded_publication_only": true,
+    "no_worker_key_model_dispatch_merge_release_CONTROLtransfer_or_activation_by_draft": true,
+    "future_human_review_remains_owner_action": true,
+    "new_retained_key_auth_delivery_not_accepted_by_this49review": true,
+    "final_protected_acceptance_binding_required": true
+  },
+  "mandatory_findings": [],
+  "finding_score": {
+    "severity_1_to_10": 0,
+    "frequency": "not measured"
+  },
+  "review_effects": {
+    "network": 0,
+    "private_key_or_credential_read": 0,
+    "publisher_or_native_execution": 0,
+    "source_installation": 0,
+    "archive_extraction_to_filesystem": 0
+  },
+  "limits": [
+    "Assembly/source-bound draft scope only. Component behavior acceptance relies on recorded independent reviews and observed finite tests.",
+    "No actual new-head hostedCI, source-adoption admission, actual task/model qualification, global shutdown or V2 operational acceptance is inferred.",
+    "Current request body-only R1 clarification correctly distinguishes worker-key absence from existing CONTROL App authentication."
+  ]
+}

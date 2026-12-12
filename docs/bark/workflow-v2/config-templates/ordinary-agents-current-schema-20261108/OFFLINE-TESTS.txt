@@ -1,0 +1,9 @@
+test_actual_five_deepseek_renders_preserve_disabled_agents (test_profiles.OrdinaryWorkerToggleTests.test_actual_five_deepseek_renders_preserve_disabled_agents) ... ok
+test_exact_seven_roles_and_byte_append (test_profiles.OrdinaryWorkerToggleTests.test_exact_seven_roles_and_byte_append) ... ok
+test_only_agent_policy_changes (test_profiles.OrdinaryWorkerToggleTests.test_only_agent_policy_changes) ... ok
+test_rendered_toml_retains_authoritative_toggle (test_profiles.OrdinaryWorkerToggleTests.test_rendered_toml_retains_authoritative_toggle) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.028s
+
+OK

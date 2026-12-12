@@ -1,0 +1,34 @@
+{
+  "status": "dry_run_validated_request",
+  "interface": "collaboration.spawn_agent",
+  "profile": "independent_review",
+  "role": "reviewer",
+  "prompt_sha256": "b683675c54e12483bfac78ac88402b938bd013f8a03d64d4d8cc4d8dcd2a8872",
+  "requested": {
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "xhigh",
+    "Fast": "not supported; not requested"
+  },
+  "observed_runtime": {
+    "model": "unobservable",
+    "reasoning_effort": "unobservable",
+    "Fast": "unobservable"
+  },
+  "payload": {
+    "task_name": "phase_a_routed_review",
+    "fork_turns": "none",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "xhigh",
+    "message": "Perform independent read-only Phase-A review of exact coordinator commit 12f7419 in /workspace/BARK-phase-a-2026-10-25. Use disposable copies for commands that write evidence; do not modify that worktree or tracked previews. Read AGENTS/CLAUDE/current-plan and docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md plus OWNER-STYLE-AND-ROUTING.md. Current owner scope is bounded Phase A, five engineering days/$0, up to two evaluators and one read-only reviewer plus coordinator. No child agents, installations, paid API/provider calls, protected AstraSol/CONTROL access, live sources, funds, infrastructure, merge/deploy or Phase B-F.\n\nEarlier baseline review closed at01bb17c; coordinator and A03/A05 additions were independently reviewed. Your new scope is A02 source/portability/chart-library continuation, exact package prep/integrity/runtime assertions and claim limits. Inspect phase-a/evaluation/a02 and A02-EVALUATION.md. Existing pinned chart package bytes are read-only at /workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review; reviewed TypeScript at /workspace/BARK-phase-a-2026-10-25/phase-a/node_modules/typescript. No dependency installs needed. Verify source audit, portability and actual chart runtime with --verify, negative integrity control and original art preservation. Don't execute upstream app/default servers or quarantined research samples. The local fixture may briefly start loopback Chromium/server and must clean up. Differentiate qualified primitive from unrun full framework/native/production acceptance.\n\nReport material findings with exact reproductions and SHA, or no material findings with commands/limits. A second evaluator is currently producing new colour-only previews; those are not in this candidate and will be sent separately for review. Night Orchard is owner-selected; final palette remains open. Current chat/model is not self-switched. This review dispatch requested gpt-6.1-sol/xhigh through supported tool schema; record requested versus unobservable effective settings and do not claim Fast. You are the only active read-only reviewer; prior reviewer is completed.\n"
+  },
+  "scope": "No invocation, spending or model change performed by this program",
+  "dispatch_result": {
+    "tool": "collaboration.spawn_agent",
+    "status": "accepted",
+    "agent": "/root/phase_a_routed_review",
+    "requested_model": "gpt-6.1-sol",
+    "requested_effort": "xhigh",
+    "observed_effective_settings": "unobservable; tool returned agent identity only",
+    "scope": "Independent source/runtime/colour review, no extra provider or CLI inference"
+  }
+}

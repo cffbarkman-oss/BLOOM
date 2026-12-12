@@ -1,0 +1,47 @@
+{
+  "schema": "BARK_ADDITIVE_REF_FENCE_POSTCREATE_INDEPENDENT_REVIEW_V1",
+  "utc": "2026-11-08T00:43:05.987318+00:00",
+  "verdict": "PASS_RECORDED_CONFIGURATION_AND_PRESERVATION_ONLY",
+  "new_rule": 26780130,
+  "expected_payload_sha256": "367a95fda70e1faba1ee14a5d24dd820f7bb9e6d1b642511fc02faa725b69a35",
+  "actual_rule_sha256": "77dcb614af9d310eeb5c87f940b773b1f5596797898dfdc3853210925e8ddfa3",
+  "UI_screenshot_sha256": "1caafb97eb1365485ba9fa12b849f1d16a2c61d1265e8e4ffebe8d726464db30",
+  "verified_UI": [
+    "Active rule name matches",
+    "Bypass list visibly empty",
+    "All branches targeted, sole exact integration exclusion",
+    "Restrict updates and deletions checked",
+    "Restrict creations and other optional rules unchecked"
+  ],
+  "verified_API_readback": [
+    "Branch target in BLOOM",
+    "Active enforcement",
+    "Include~ALL; exclude only refs/heads/workstreams/ps04-integration-2026-10-26",
+    "Exactly update/deletion rule types",
+    "No bypass actors; recorded caller cannot bypass"
+  ],
+  "old_rules": [
+    {
+      "id": 26770475,
+      "full_record_semantically_unchanged": true,
+      "exact_standalone_JSON_bytes_equal_to_before_data_serialization": true,
+      "actual_sha256": "aca1304f27bbe7c9e45050f581c8b18daacc15a1d696eea6a9298e567731e566",
+      "prior_wrapped_snapshot_sha256": "402fe9ac99defba46478719ed530a275058d0542ed18347a63fac30c1447644c"
+    },
+    {
+      "id": 26773250,
+      "full_record_semantically_unchanged": true,
+      "exact_standalone_JSON_bytes_equal_to_before_data_serialization": true,
+      "actual_sha256": "6850c9385cc38d50bcf859e17a3f0944c50d6efc6e6cb1c8a7b6fb08cbd45ab4",
+      "prior_wrapped_snapshot_sha256": "7ee20be0dc34443442018046e14e49b15a2f40c6407d2e9ce694031089f9726c"
+    }
+  ],
+  "source_limits": [
+    "Operator-captured API data and screenshot independently reviewed; no new remote API call from reviewer.",
+    "Configuration readback does not prove an actual denied write or permitted App creation. No probe or merge attempted.",
+    "The rule mitigates retarget-to-other-ref writes while present; does not supply server-side base CAS or resolve PR23 clean state.",
+    "Unrelated admin route still could change rules; no universal old-host shutdown claim."
+  ],
+  "reviewer_changed_access_or_executed_write": false,
+  "V2_active": false
+}

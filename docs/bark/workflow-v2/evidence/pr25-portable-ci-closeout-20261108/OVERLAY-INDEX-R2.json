@@ -1,0 +1,459 @@
+{
+  "CI_R3": {
+    "current_updater_source_in_32_direct_mappings": true,
+    "historical_archive_scope": "Original archive preserves exactpre-peer preparation status; this laterreview is current and doesnotalterpreviousrecords.",
+    "hosted_CI": "NOT_RUN_FOR_NEW_SOURCE",
+    "local_cold_outer_methods": 9,
+    "manifest_sha256": "bbb8091ed75424b77104121ed57c025238e81bfce40a83fde743e9ef043f6f9e",
+    "nested_method_executions": 428,
+    "no_duplicate_updater_source_mapping_added": true,
+    "peer_report_destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/R3-CI-INDEPENDENT-REVIEW.json",
+    "peer_report_sha256": "15d411e921a522f39b0c6c9d5cd848318b5ac2af0bae133d4c65f43ad239acb3",
+    "peer_review": "PASS_SOURCE_AND_OFFLINE_COLD_CI_ONLY",
+    "ready_sha256": "26a9b2b4b175d81f2b6b6423035d8d59277d54cff74801cc4dff69e4c223b28a"
+  },
+  "V2_active": false,
+  "archives": [
+    {
+      "all_records_hash_size_mode_preserved": true,
+      "bytes": 1447998,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/CI-AND-UPDATER-PREPARATION.json",
+      "record_bytes": 1055140,
+      "records": 138,
+      "sha256": "8edf8d0aeab7287521924f626b399f96a49ad6617c50448d0e1400cb03e2755a",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-portable-ci-closeout-20261108/archives/CI-AND-UPDATER-PREPARATION.json"
+    },
+    {
+      "all_records_hash_size_mode_preserved": true,
+      "bytes": 952970,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PR25-FAILED-CI-AND-HISTORY.json",
+      "record_bytes": 711068,
+      "records": 18,
+      "sha256": "97e3756d2d90efac13aabaeb6d837261b3776a486f240b4abf7676bc376f8f2f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-portable-ci-closeout-20261108/archives/PR25-FAILED-CI-AND-HISTORY.json"
+    },
+    {
+      "all_records_hash_size_mode_preserved": true,
+      "bytes": 551996,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PUBLISHER-LOCAL-ADOPTION-PRESERVATION.json",
+      "record_bytes": 404321,
+      "records": 50,
+      "sha256": "1c6b71ee2c71d239735dde62f3dac11eb2ebfb802539272dc0a39e7ab3989cbe",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/publisher-parent-candidate/local-adoption/PRESERVATION-ARCHIVE.json"
+    },
+    {
+      "all_records_hash_size_mode_preserved": true,
+      "bytes": 302091,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PARALLEL-FIXTURE-PRESERVATION-R1.json",
+      "record_bytes": 208910,
+      "records": 107,
+      "sha256": "359b040d00c822e41719a5d0d634627714c8aee21f7968d4a3cb484f19d7cc97",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/parallel-handoff-fixture-20261108/PRESERVATION-ARCHIVE.json"
+    },
+    {
+      "all_records_hash_size_mode_preserved": true,
+      "bytes": 344618,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PARALLEL-FIXTURE-PRESERVATION-R2.json",
+      "record_bytes": 240128,
+      "records": 110,
+      "sha256": "19d889845383f4dfb0302f95dada4167810f8896fa8924e500482d75a6d1f340",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/parallel-handoff-fixture-20261108/PRESERVATION-ARCHIVE-R2.json"
+    }
+  ],
+  "base_branch_SHA": "fade54570607e39a082b0918035d632498906709",
+  "content_bytes": 3990879,
+  "effects": {
+    "App_authentication": false,
+    "protected_request_registration": false,
+    "source_or_checkout_mutation": false,
+    "worker_provider_launch": false
+  },
+  "excluded": [
+    "No actual runtime/key/Appsecret store/raw model session/Library/cache or full Git checkout directories",
+    "No separate110fixture-record blob copies; existing reviewed archive files are reused intact",
+    "No duplicate source-updater packet beyond the32 required direct CI mappings",
+    "No canonical before/projection duplication; root adds reviewed116catalog/current3docs/newEV/archives/roster separately"
+  ],
+  "file_count": 40,
+  "files": [
+    {
+      "bytes": 26978,
+      "destination": "docs/bark/workflow-v2/permission-tests/portable_source_views.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "9e578a688d42ad8e4ad18a023d1c298e398adfefccce7baf56f3afae29422115",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/portable_source_views.py"
+    },
+    {
+      "bytes": 10934,
+      "destination": "tests/test_bark_deepseek_preparation.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "b69336547dc4653d712e8e7535222816c661b8ea2e98cafb40cb7d9234e05e52",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/test_bark_deepseek_preparation.py"
+    },
+    {
+      "bytes": 21335,
+      "destination": "docs/bark/workflow-v2/permission-tests/pr25-ci-import-correction-20261108/before/portable_source_views.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "23c5af0b9a6ac8d0c2dcc0f0ada97e67dc7864f16903b851e6d229e52c800f75",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/pr25-ci-import-correction-20261108/before/portable_source_views.py"
+    },
+    {
+      "bytes": 8049,
+      "destination": "docs/bark/workflow-v2/permission-tests/pr25-ci-import-correction-20261108/before/test_bark_deepseek_preparation.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "76477571b263b70ec1952e6f34cc5a2a712a255ad16195bca17550bd335f15c0",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/pr25-ci-import-correction-20261108/before/test_bark_deepseek_preparation.py"
+    },
+    {
+      "bytes": 4846,
+      "destination": "docs/bark/workflow-v2/permission-tests/pr25-ci-import-correction-20261108/test_ci_import_guard.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "d8d39ee234887d441a91ab19691a009bbe06b06ed9ef3007757a6580498168b0",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/pr25-ci-import-correction-20261108/test_ci_import_guard.py"
+    },
+    {
+      "bytes": 5019,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/MANIFEST.json",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "61749f8d7d24b076ce3859a17e772abff9f7f6705f822a3f1ab4a8c4d1714896",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/MANIFEST.json"
+    },
+    {
+      "bytes": 3268,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/inputs/PLAN.json",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "dbec42d6be632a5d8f4ba0a13cd212d1d6af7dbff120d8b59baa475a792daeb3",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/inputs/PLAN.json"
+    },
+    {
+      "bytes": 18276,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/inputs/before/entry.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/inputs/before/entry.py"
+    },
+    {
+      "bytes": 3284,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/inputs/before/profiles.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/inputs/before/profiles.py"
+    },
+    {
+      "bytes": 18294,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/inputs/candidate/entry.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/inputs/candidate/entry.py"
+    },
+    {
+      "bytes": 3808,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/inputs/candidate/profiles.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/inputs/candidate/profiles.py"
+    },
+    {
+      "bytes": 5117,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/inputs/installation-after.json",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "87dc0e18956f48694d1dd3ae9f486ce77833010ae94da662789f95635e27c9ed",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/inputs/installation-after.json"
+    },
+    {
+      "bytes": 5117,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/inputs/installation-before.json",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "a18918dcc4d06335fca6c4b09f820ee50073fe60fa16de7f232a68bded913cf7",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/inputs/installation-before.json"
+    },
+    {
+      "bytes": 8556,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/inputs/original-installation-plan.json",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "81a180944fa721b6d6571b5fbc55f44cbb7f9cbcea00d8ce9188f9cd67f00967",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/inputs/original-installation-plan.json"
+    },
+    {
+      "bytes": 18561,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/inputs/original-installer.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "ae73cd53fac98f0148debaed0d9017116f53d16978f976a09b58de8af4eadf73",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/inputs/original-installer.py"
+    },
+    {
+      "bytes": 3697,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/metadata/test_metadata_view.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "f53bdc00e910a2e61fc68d9fa08820d0ac1c89e9c897f66a541bb28eeb03f2d0",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/metadata/test_metadata_view.py"
+    },
+    {
+      "bytes": 2699,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/profiles/astra-specialist.config.toml",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "1654d72ee855c220d110f200864e0a5ee014aff4935bc13f25415d4a9ffe03e5",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/profiles/astra-specialist.config.toml"
+    },
+    {
+      "bytes": 2677,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/profiles/working-1.config.toml",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "74a62409bc4f06b9f350933cb5aa46eb4870658fb5759a4e1cea751ac93857b0",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/profiles/working-1.config.toml"
+    },
+    {
+      "bytes": 3008,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/profiles/working-2.config.toml",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/profiles/working-2.config.toml"
+    },
+    {
+      "bytes": 3008,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/profiles/working-3.config.toml",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "df819d21de6886afff7e7532078abdd852294af6e9ea4da5334d1cf619209b51",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/profiles/working-3.config.toml"
+    },
+    {
+      "bytes": 3008,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/profiles/working-4.config.toml",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "4a5c498eeccb517a31366a7bff357fcf72117bbae92a0fffba7774162c950142",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/profiles/working-4.config.toml"
+    },
+    {
+      "bytes": 3008,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/profiles/working-5.config.toml",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "80235a8ce158b4bc6f5d60f19267c5b93c4884ec1902d3990de308d1641575fc",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/profiles/working-5.config.toml"
+    },
+    {
+      "bytes": 3008,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/profiles/working-6.config.toml",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "13cb2cf8df90322ef9e2b13c76583e8675d6b0f90e5ebaff56a6de9373c38ca0",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/profiles/working-6.config.toml"
+    },
+    {
+      "bytes": 8709,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/retained/common.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "36e224a372a627287d2ab917c9e29f657258604bb8703a46174ea6c621c5bb56",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/retained/common.py"
+    },
+    {
+      "bytes": 14452,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/retained/native_factory.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "ca508cf284d42c9ded94400d6e82a453d5c3e16cd2b1d0a7ba2039265787ac75",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/retained/native_factory.py"
+    },
+    {
+      "bytes": 48543,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/retained/owner_driver.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "d5668a19532b889a53ff56b0028ddfa341e72b437e52b792cbd767036fe99a5f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/retained/owner_driver.py"
+    },
+    {
+      "bytes": 1361,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/retained/provider_identity.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "7a95672decc6a41333273ed4cbd90714734c62f3ba3e49dd8a14c63c82b8bd9e",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/retained/provider_identity.py"
+    },
+    {
+      "bytes": 5532,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/retained/resolver.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "6101caeca9d1141c004ffce0c18ec4ada5c4a7f362f6c6f27d294a75a7ec6a9f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/retained/resolver.py"
+    },
+    {
+      "bytes": 2067,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/retained/storage.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "ab76522eeb58eaba490d8efe7d7817e61bddee85c7c30a99e6b5d0645cb74f8a",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/retained/storage.py"
+    },
+    {
+      "bytes": 5567,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/retained/storage_observation.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "a24084ff0cbdca611df15d6d7de94e828e59e4f370ce1b2c8d905f0526b44796",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/retained/storage_observation.py"
+    },
+    {
+      "bytes": 24324,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/source/test_upgrade.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "5b40e72e4c7fe9ca8ca91b22af295db97beb1e9be3823a00749061ae2aa2fd11",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/source/test_upgrade.py"
+    },
+    {
+      "bytes": 20363,
+      "destination": "docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108/source/upgrade_reviewed_source.py",
+      "git_mode": "100644",
+      "group": "R3-reviewed-packet-peer-pending",
+      "mode": 420,
+      "sha256": "b024e62ad61357187dd7846a84425d5bfd251d81e307e04ae5c2623370c9d699",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/candidate/scope-upgrade-source-20261108/source/upgrade_reviewed_source.py"
+    },
+    {
+      "bytes": 26514,
+      "destination": "scripts/bark_control_publish.py",
+      "git_mode": "100644",
+      "group": "exact-one-literal-read-parent",
+      "mode": 420,
+      "sha256": "471bb8288292e32e4415887829455f659092d38ceac9318ecd937dfe3f243499",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish.py"
+    },
+    {
+      "bytes": 44352,
+      "destination": "tests/test_bark_control_publish.py",
+      "git_mode": "100644",
+      "group": "existing-hosted102-plus6",
+      "mode": 420,
+      "sha256": "7691c3eee73264f5ab471fe758f0002626b8209da17d0ee7519fa5ee085ecc52",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/publisher-parent-candidate/hosted-tests/test_bark_control_publish.py"
+    },
+    {
+      "bytes": 1447998,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/CI-AND-UPDATER-PREPARATION.json",
+      "git_mode": "100644",
+      "group": "exact-public-evidence-archive",
+      "mode": 420,
+      "sha256": "8edf8d0aeab7287521924f626b399f96a49ad6617c50448d0e1400cb03e2755a",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-portable-ci-closeout-20261108/archives/CI-AND-UPDATER-PREPARATION.json"
+    },
+    {
+      "bytes": 952970,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PR25-FAILED-CI-AND-HISTORY.json",
+      "git_mode": "100644",
+      "group": "exact-public-evidence-archive",
+      "mode": 420,
+      "sha256": "97e3756d2d90efac13aabaeb6d837261b3776a486f240b4abf7676bc376f8f2f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-portable-ci-closeout-20261108/archives/PR25-FAILED-CI-AND-HISTORY.json"
+    },
+    {
+      "bytes": 551996,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PUBLISHER-LOCAL-ADOPTION-PRESERVATION.json",
+      "git_mode": "100644",
+      "group": "exact-public-evidence-archive",
+      "mode": 420,
+      "sha256": "1c6b71ee2c71d239735dde62f3dac11eb2ebfb802539272dc0a39e7ab3989cbe",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/publisher-parent-candidate/local-adoption/PRESERVATION-ARCHIVE.json"
+    },
+    {
+      "bytes": 302091,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PARALLEL-FIXTURE-PRESERVATION-R1.json",
+      "git_mode": "100644",
+      "group": "exact-public-evidence-archive",
+      "mode": 420,
+      "sha256": "359b040d00c822e41719a5d0d634627714c8aee21f7968d4a3cb484f19d7cc97",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/parallel-handoff-fixture-20261108/PRESERVATION-ARCHIVE.json"
+    },
+    {
+      "bytes": 344618,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PARALLEL-FIXTURE-PRESERVATION-R2.json",
+      "git_mode": "100644",
+      "group": "exact-public-evidence-archive",
+      "mode": 420,
+      "sha256": "19d889845383f4dfb0302f95dada4167810f8896fa8924e500482d75a6d1f340",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/parallel-handoff-fixture-20261108/PRESERVATION-ARCHIVE-R2.json"
+    },
+    {
+      "bytes": 3867,
+      "destination": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/R3-CI-INDEPENDENT-REVIEW.json",
+      "git_mode": "100644",
+      "group": "R3-independent-source-and-cold-CI-review",
+      "mode": 420,
+      "sha256": "15d411e921a522f39b0c6c9d5cd848318b5ac2af0bae133d4c65f43ad239acb3",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-publication-20261108/ci-repair/r3-scope-upgrade-extension/independent-review/REPORT.json"
+    }
+  ],
+  "max_file_bytes": 1447998,
+  "overlap_resolution": [],
+  "prior_overlay_index_sha256": "71bef56e918473a325dd457fc0d19e8402f186edcfcf61b13c8ca5428d515779",
+  "privacy_scan": {
+    "exact_indexed_and_decoded_archive_bytes_only": true,
+    "hits": []
+  },
+  "publisher": {
+    "hosted_tests_source_sha256": "7691c3eee73264f5ab471fe758f0002626b8209da17d0ee7519fa5ee085ecc52",
+    "local_qualification_and_actual_adoption_evidence": "Existing50-record immutable551996B archive copied once; no credential values.",
+    "new6_in_existing108_publisher_discovery": true,
+    "source_sha256": "471bb8288292e32e4415887829455f659092d38ceac9318ecd937dfe3f243499"
+  },
+  "recorded_utc": "2026-11-08T03:23:03.617070+00:00",
+  "revision": 2,
+  "schema": "BARK_PR25_REPAIR_CONSOLIDATED_OVERLAY_INPUT_V1",
+  "source_parent": "71fe0a97aec5157c247f8041c8f0eb1ad3448133",
+  "source_parent_proof": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-portable-ci-closeout-20261108/PARENT-PROOF.json",
+  "source_parent_proof_sha256": "708f27003f0cef37f47298cea2ed70fadca881a1346c2cfc02c7474c00fe1e17"
+}

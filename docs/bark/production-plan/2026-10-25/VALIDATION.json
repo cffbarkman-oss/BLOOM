@@ -1,0 +1,117 @@
+{
+  "status": "passed",
+  "scope": "Planning structure, traceability, preservation and local source integrity only; not software/security/provider qualification",
+  "checks": [
+    {
+      "check": "Previous readiness package preserved byte for byte",
+      "passed": true,
+      "detail": {
+        "files": 175,
+        "changed": []
+      }
+    },
+    {
+      "check": "Complete owner request preserved",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "149 unique decision IDs",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "All historical decision wording retained",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Decision source and contract references resolve",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "Launchpad decisions 095-106 moved to Phase F",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "JOURNEYS.json count",
+      "passed": true,
+      "detail": 20
+    },
+    {
+      "check": "SCREEN-STATE-DEVICE-MAP.json count",
+      "passed": true,
+      "detail": 42
+    },
+    {
+      "check": "CHART-CATALOGUE.json count",
+      "passed": true,
+      "detail": 22
+    },
+    {
+      "check": "ACCEPTANCE-MATRIX.json count",
+      "passed": true,
+      "detail": 100
+    },
+    {
+      "check": "ACCEPTANCE-MATRIX.json remains unrun",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "QUALIFICATION-REGISTER.json count",
+      "passed": true,
+      "detail": 16
+    },
+    {
+      "check": "QUALIFICATION-REGISTER.json remains unrun",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "DATA-COVERAGE-MATRIX.json count",
+      "passed": true,
+      "detail": 280
+    },
+    {
+      "check": "PACKAGE-CLOSURE.json count",
+      "passed": true,
+      "detail": 31
+    },
+    {
+      "check": "All decision acceptance and screen IDs resolve",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "231 paused checkout file fingerprints unchanged",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "Paused checkout HEAD unchanged",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Authored local Markdown links resolve",
+      "passed": true,
+      "detail": {
+        "links": 295,
+        "missing": []
+      }
+    },
+    {
+      "check": "Pinned research source hashes match",
+      "passed": true,
+      "detail": {
+        "repositories": 38,
+        "source_files": 336,
+        "mismatches": []
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,62 @@
+{
+  "task": "N41",
+  "base": "e58f374844226b4235c21435c725ad3a0ea354e4",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "80b3eb307f502027171474e31182a3b274704b16cfddeacf01db535b6df46609"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/model.mjs",
+      "sha256": "7cd2773ab2c318fe8052432ae31c8f1fe3f5008cff19c0f5938c3012ad473e0d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/REUSE-RECORD.json",
+      "sha256": "2ce081db94ee82554312fa6f94b714869e8264093ea8cb348d8ee854277b3fd7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "b66b4023e0f37d27e0b82fa6d25d4f4af10fc9c303888ec93aceb16371af1985"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "a4ae4eb895be463dc46f3326c0486944d472831574e39ddfeda38b70d47b44a4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/import-ui.js",
+      "sha256": "a4458632e62ec1f8978f3425db94a986cd9847bfd000065a42dfcaca3cb0ad96"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-ui.js",
+      "sha256": "539904417389383eb719baeedd73fc577d35449b2c853cef5ddcd7afae33fc8e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-storage.mjs",
+      "sha256": "261e8b6b839b8a950b69623c93541f45220bf5add33d26f1f8ad40621e4e46e5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-admission.mjs",
+      "sha256": "12af2877356f051d8f3b1f512018f1c31a12ca98969e2d5b672e6e9de472aca7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "81015f17a5893a1294e3d210927e72d7dcbb68ae3310023ceb55dddabcf0e61e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/style.css",
+      "sha256": "90aa235c6cd4f24ac6a8006b056306c1669ea5b8ebddf71477fb31454991300d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/appearance-handoff-ui.js",
+      "sha256": "1b445095a551ab666b4b00f2553b292aa398f4e3144dcf9ac419fcb69d3bb18d"
+    }
+  ]
+}

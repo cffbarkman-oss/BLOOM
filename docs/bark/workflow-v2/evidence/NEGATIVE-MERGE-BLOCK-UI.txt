@@ -1,0 +1,257 @@
+Browser tab: 5, Title: "DO NOT MERGE: verify required CI failures block main integration by cffbarkman-oss · Pull Request #15 · cffbarkman-oss/BLOOM", URL: "https://github.com/cffbarkman-oss/BLOOM/pull/15".
+1 AXWebArea URL: github.com/cffbarkman-oss/BLOOM/pull/15, DO NOT MERGE: verify required CI failures block main integration by cffbarkman-oss · Pull Request #15 · cffbarkman-oss/BLOOM
+	2 container
+		3 link Description: Skip to content, Value: github.com/cffbarkman-oss/BLOOM/pull/15#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					9 container
+						10 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					11 container
+						12 link Description: BLOOM, Value: github.com/cffbarkman-oss/BLOOM
+						13 pop up button (collapsed) Switch repository ( option shift r ), Secondary Actions: Expand
+			14 button Open quick search dialog, type / to search
+				15 text Type 
+				16 text /
+				17 text  to search
+			18 link Description: Chat with Copilot, Value: github.com/copilot
+			19 pop up button (collapsed) Description: Open Copilot…, Secondary Actions: Expand
+			20 pop up button (collapsed) Create new..., Secondary Actions: Expand
+			21 link Description: All issues, Value: github.com/issues
+			22 link Description: All pull requests, Value: github.com/pulls
+			23 link Description: All repositories, Value: github.com/repos
+			24 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			25 pop up button Open user navigation menu
+				26 image User avatar
+			27 heading Repository navigation, Value: 2
+				28 text Repository navigation
+			29 container Repository
+				30 content list
+					31 link Description: Code, Value: github.com/cffbarkman-oss/BLOOM
+					32 link Description: Issues  (1), Value: github.com/cffbarkman-oss/BLOOM/issues
+					33 link Description: Pull requests  (10), Value: github.com/cffbarkman-oss/BLOOM/pulls
+					34 link Description: Actions, Value: github.com/cffbarkman-oss/BLOOM/actions
+					35 link Description: Projects, Value: github.com/cffbarkman-oss/BLOOM/projects
+					36 link Description: Security and quality, Value: github.com/cffbarkman-oss/BLOOM/security
+					37 link Description: Insights, Value: github.com/cffbarkman-oss/BLOOM/pulse
+					38 link Description: Settings, Value: github.com/cffbarkman-oss/BLOOM/settings
+	39 container diff-comparison-viewer-container
+		40 container
+			41 heading DO NOT MERGE: verify required CI failures block main integration - #15, Value: 1
+				42 text DO NOT MERGE: verify required CI failures block main integration - # 15
+			43 button Edit title
+			44 button (collapsed) Merge status, Secondary Actions: Expand
+			45 pop up button (collapsed) Code, Secondary Actions: Expand
+			46 image Pull request
+			47 text Open
+			48 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+			49 text wants to merge 1 commit into
+			50 link Description: main, Value: github.com/cffbarkman-oss/BLOOM/tree/main
+			51 text from
+			52 link Description: migration/protection-negative-2026-10-28, Value: github.com/cffbarkman-oss/BLOOM/tree/migration/protection-negative-2026-10-28
+			53 button Copy head branch name to clipboard
+			174 text Lines changed: 20 additions & 0 deletions
+			175 container Pull request navigation
+				176 link Description: Conversation  (0), Value: github.com/cffbarkman-oss/BLOOM/pull/15
+				177 link Description: Commits  (1), Value: github.com/cffbarkman-oss/BLOOM/pull/15/commits, ID: prs-commits-anchor-tab
+				178 link Description: Checks  (4), Value: github.com/cffbarkman-oss/BLOOM/pull/15/checks
+				179 link Description: Files changed  (1), Value: github.com/cffbarkman-oss/BLOOM/pull/15/changes, ID: prs-files-anchor-tab
+		180 container
+			181 heading Conversation, Value: 2
+				182 text Conversation
+			183 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			184 container pullrequest-5057471717
+				185 heading cffbarkman-oss commented 1 minute ago, Value: 3
+					186 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					187 text commented
+					188 link Description: 1 minute ago, Value: github.com/cffbarkman-oss/BLOOM/pull/15#issue-6087215705, ID: issue-6087215705-permalink
+				189 pop up button (collapsed) Show options, Secondary Actions: Expand
+					190 image Show options
+				191 container
+					192 text Temporary Workflow V2 branch-protection negative test. Both newly required checks intentionally fail in a dedicated workflow. No product source, controller, task queue or production state changes. This is a test fixture, not application qualification or V2 activation. Verify GitHub reports the failed checks as required and blocks merging with independent approval still required and administrator bypass disabled. Do not attempt to merge or bypass. Preserve evidence, then close this PR without merging; retain its branch and run history. Migration tracking: 
+					193 link Description: #14, Value: github.com/cffbarkman-oss/BLOOM/issues/14
+					194 text . Main migration implementation remains draft PR 
+					195 link Description: #13, Value: github.com/cffbarkman-oss/BLOOM/pull/13
+					196 text .
+				197 button (collapsed) Description: Add or remove reactions, ID: reaction-add-reaction-button-tooltip-anchor-4cd327d3, Secondary Actions: Expand
+			198 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			199 container
+				200 link Description: Test required-check merge blocking with deliberate failures; do not m…, Help: Test required-check merge blocking with deliberate failures; do not merge, Value: github.com/cffbarkman-oss/BLOOM/pull/15/commits/38f768232a83510d13b4f3a75a428ef39857810e
+				201 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			202 button (collapsed) 2 / 4 checks OK, Secondary Actions: Expand
+				203 image 2 / 4 checks OK
+			204 link Description: 38f7682, Value: github.com/cffbarkman-oss/BLOOM/pull/15/commits/38f768232a83510d13b4f3a75a428ef39857810e
+			205 heading Merge info, Value: 2
+				206 text Merge info
+			207 image Checks failing
+			208 container
+				209 container Reviews
+					210 container
+						211 heading Review required, Value: 3
+							212 text Review required
+						213 text At least 1 approving review is required by reviewers with write access.
+				214 container Checks
+					215 container
+						216 heading Some checks were not successful, Value: 3
+							217 text Some checks were not successful
+						218 text 2 failing, 2 successful checks
+						219 button (expanded) Description: Collapse checks, Secondary Actions: Collapse
+					220 button (expanded) Description: Collapse 2 failing checks group, Secondary Actions: Collapse
+						221 text 2 failing checks
+					222 pop up button (collapsed) Checks settings, Secondary Actions: Expand
+					223 container failing checks
+						224 container
+							225 heading failing checks, Value: 3
+								226 text failing checks
+							227 content list failing checks
+								228 container Bark protected-branch negative probe / Bark accepted runtime contracts (pull_request) failing after 4s
+									229 image Bark protected-branch negative probe / Bark accepted runtime contracts (pull_request)
+									230 container
+										231 heading Bark protected-branch negative probe / Bark accepted runtime contracts (pull_request), Value: 4
+											232 link Description: Bark protected-branch negative probe / Bark accepted runtime contracts (pull_request), Value: github.com/cffbarkman-oss/BLOOM/actions/runs/40766582837/job/123092233315?pr=15
+										233 text Failing after 4s
+									234 text Required
+									235 pop up button (collapsed) More actions, Secondary Actions: Expand
+								236 container Bark protected-branch negative probe / Bark workflow contract and handoff (pull_request) failing after 3s
+									237 image Bark protected-branch negative probe / Bark workflow contract and handoff (pull_request)
+									238 container
+										239 heading Bark protected-branch negative probe / Bark workflow contract and handoff (pull_request), Value: 4
+											240 link Description: Bark protected-branch negative probe / Bark workflow contract and handoff (pull_request), Value: github.com/cffbarkman-oss/BLOOM/actions/runs/40766582837/job/123092232746?pr=15
+										241 text Failing after 3s
+									242 text Required
+									243 pop up button (collapsed) More actions, Secondary Actions: Expand
+					244 button (expanded) Description: Collapse 2 successful checks group, Secondary Actions: Collapse
+						245 text 2 successful checks
+					246 container successful checks
+						247 container
+							248 heading successful checks, Value: 3
+								249 text successful checks
+							250 content list successful checks
+								251 container Bloom static quality / Static artifact integrity (pull_request) successful in 6s
+									252 image Bloom static quality / Static artifact integrity (pull_request)
+									253 container
+										254 heading Bloom static quality / Static artifact integrity (pull_request), Value: 4
+											255 link Description: Bloom static quality / Static artifact integrity (pull_request), Value: github.com/cffbarkman-oss/BLOOM/actions/runs/40766582773/job/123092232507?pr=15
+										256 text Successful in 6s
+									257 text Required
+									258 pop up button (collapsed) More actions, Secondary Actions: Expand
+								259 container Bloom static quality / Static artifact integrity (push) successful in 18s
+									260 image Bloom static quality / Static artifact integrity (push)
+									261 container
+										262 heading Bloom static quality / Static artifact integrity (push), Value: 4
+											263 link Description: Bloom static quality / Static artifact integrity (push), Value: github.com/cffbarkman-oss/BLOOM/actions/runs/40766573650/job/123092198417?pr=15
+										264 text Successful in 18s
+									265 text Required
+									266 pop up button (collapsed) More actions, Secondary Actions: Expand
+				267 container Merging is blocked
+					268 container
+						269 heading Merging is blocked, Value: 3
+							270 text Merging is blocked
+						271 content list
+							272 text New changes require approval from someone other than the last pusher.
+				273 button (disabled) Merge pull request
+				274 pop up button (collapsed) Description: Select merge method, Secondary Actions: Expand
+				275 text You can also merge this with the command line.
+				276 button View command line instructions.
+			277 text Still in progress?
+			278 button Convert to draft
+			279 container issuecomment-new
+				280 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+				281 container Add a comment, ID: new_comment_form
+					282 container
+						283 heading Add a comment, Value: 4, ID: previewable-comment-form-component-72240ffd-8c7d-450a-a9b5-75f08c594b30-title
+							284 text Add a comment
+						285 text Comment
+						286 tab group Add a comment
+							287 tab (selected, settable, boolean) Write, Value: 1, ID: write_tab_previewable-comment-form-component-72240ffd-8c7d-450a-a9b5-75f08c594b30
+							288 tab (selectable, settable, boolean) Preview, Value: 0, ID: preview_tab_previewable-comment-form-component-72240ffd-8c7d-450a-a9b5-75f08c594b30
+						289 toolbar
+							290 container
+								291 button Heading, ID: action-bar-d228f8ef-6c5a-466d-a596-c045fe4e8ac1
+								292 button Bold, ID: action-bar-7dec32a7-5076-4f47-bdfd-ecaa30ea65ba
+								293 button Italic, ID: action-bar-aee8a737-f0a7-44b3-9098-25f2559488b5
+								294 button Quote, ID: action-bar-48f4b6d6-16f4-4590-a6e3-93e0794ce4d7
+								295 button Code, ID: action-bar-283c32b0-bcc3-4d64-9cc0-0ea884a02f37
+								296 button Link, ID: action-bar-b7581ec6-9dc1-417f-9369-a8fac5fe42cc
+								297 button Numbered list, ID: action-bar-3b93681e-6ae5-4c2b-a2e0-11cdb274c72c
+								298 button Unordered list, ID: action-bar-7198bd18-a174-41f2-b231-799a02cc4833
+								299 button Task list, ID: action-bar-68c2d94a-10ac-4755-943b-3d1b5c8ab2ba
+								300 button Attach files, ID: action-bar-a12783b2-85f8-4996-b59a-8d8768e1c741
+								301 button Mention, ID: action-bar-4c42a634-8ca9-472a-94fd-15f1f310d045
+								302 button Reference, ID: action-bar-13a06b44-5b6a-4f3e-b5f8-6825fda7cb15
+								303 button Saved replies, ID: action-bar-9ac153a2-4b82-4f9f-8286-cf6aba531d1e
+								304 button Slash commands, ID: action-bar-36310190-f7a4-4b42-bfaa-59af4ef2f716
+						305 container Write
+							306 container
+								307 text entry area (settable) Comment, ID: new_comment_field
+							308 link Description: Markdown is supported, Value: docs.github.com/github/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax
+							309 button Paste, drop, or click to add files
+					310 container partial-new-comment-form-actions
+						311 button Close pull request
+						312 button (disabled) Comment
+				313 text Remember, contributions to this repository should follow our 
+				314 link Description: GitHub Community Guidelines, Value: docs.github.com/articles/github-community-guidelines
+				315 text .
+				316 container
+					317 text ProTip!  Add 
+					318 link Description: .patch, Value: github.com/cffbarkman-oss/BLOOM/pull/15.patch
+					319 text  or 
+					320 link Description: .diff, Value: github.com/cffbarkman-oss/BLOOM/pull/15.diff
+					321 text  to the end of URLs for Git’s plaintext views.
+			322 container partial-discussion-sidebar
+				323 container Description: Select reviewers, ID: pull-request-reviewers-form-5057471717
+					324 pop up button (collapsed) Reviewers, Secondary Actions: Expand
+					325 text No reviews—at least 1 approving review is required. Still in progress?
+					326 button (collapsed) Convert to draft, Secondary Actions: Expand
+				327 container Select assignees
+					328 pop up button (collapsed) Assignees, Secondary Actions: Expand
+					329 text No one—
+					330 button assign yourself
+				331 pop up button (collapsed) Labels, Secondary Actions: Expand
+				332 text None yet
+				333 container Select projects
+					334 pop up button (collapsed) Projects, Secondary Actions: Expand
+					335 text None yet
+				336 container Select milestones
+					337 pop up button (collapsed) Milestone, Secondary Actions: Expand
+					338 text No milestone
+				339 container Link issues
+					340 pop up button (collapsed) Development, Secondary Actions: Expand
+					341 text Successfully merging this pull request may close these issues.
+					342 text None yet
+				343 container
+					344 button Notifications Customize
+						345 text Notifications
+						346 text Customize
+					347 button Unsubscribe
+					348 text You’re receiving notifications because you authored the thread.
+				349 container partial-users-participants
+					350 heading 1 participant, Value: 3
+						351 text 1 participant
+					352 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+				353 button (collapsed) Lock conversation, Secondary Actions: Expand
+					354 text Lock conversation
+				355 button (collapsed) Archive pull request, Secondary Actions: Expand
+					356 text Archive pull request
+	156 container
+		157 heading Footer, Value: 2
+			158 text Footer
+		159 link Description: GitHub Homepage, Value: github.com/
+		160 text © 2026 GitHub, Inc.
+		161 container Footer
+			162 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				163 text Footer navigation
+			164 content list Footer navigation
+				165 link Description: Terms, Value: docs.github.com/site-policy/github-terms/github-terms-of-service
+				166 link Description: Privacy, Value: docs.github.com/site-policy/privacy-policies/github-privacy-statement
+				167 link Description: Security, Value: github.com/security
+				168 link Description: Status, Value: githubstatus.com/
+				169 link Description: Community, Value: github.community/
+				170 link Description: Docs, Value: docs.github.com/
+				171 link Description: Contact, Value: support.github.com/?tags=dotcom-footer
+				172 button Manage cookies
+				173 button Do not share my personal information
+
+The focused UI element is 1 AXWebArea URL: github.com/cffbarkman-oss/BLOOM/pull/15, DO NOT MERGE: verify required CI failures block main integration by cffbarkman-oss · Pull Request #15 · cffbarkman-oss/BLOOM

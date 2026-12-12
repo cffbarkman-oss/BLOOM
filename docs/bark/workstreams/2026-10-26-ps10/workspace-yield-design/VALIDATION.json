@@ -1,0 +1,20 @@
+{
+  "status": "PASS_DOCUMENTATION_CONSISTENCY_ONLY",
+  "checkedUtc": "2026-10-27T13:15:41.796154+00:00",
+  "base": "29406822b6ee17a0e4c04a87cc77619505e19955",
+  "sourcePinsChecked": 10,
+  "relativeLinksChecked": [
+    "SOURCE-PINS.json",
+    "../saved-view-responsiveness/NATIVE-API-SUCCESSOR.md"
+  ],
+  "ownedDocumentationOnly": true,
+  "runtimeChanges": false,
+  "runtimeTestsRun": false,
+  "newPerformanceObservation": false,
+  "qualifiedSecurityVerdict": "NOT_PERFORMED",
+  "independentAcceptance": "NOT_CLAIMED",
+  "documentHashes": {
+    "README.md": "a4c883e232a9ee03d9f0af4f9225a40e147c01d79eb5f76bec42c1b7d07b312a",
+    "SOURCE-PINS.json": "d1eb8e55d78f3afb0f3a682ec70a2f1afbe7c9ac7c8c31141bf058285c59837b"
+  }
+}

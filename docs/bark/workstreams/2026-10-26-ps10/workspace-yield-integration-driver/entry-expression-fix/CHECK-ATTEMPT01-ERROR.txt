@@ -1,0 +1,29 @@
+fatal: not a git repository (or any of the parent directories): .git
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: git show 4c7fc1bc99a997c6eb925870fe82d2e2a9fa27d7:phase-a/launchpad/overnight/workspace-index/workspace-yield-integration-browser-check.mjs
+fatal: not a git repository (or any of the parent directories): .git
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:942:11)
+    at execFileSync (node:child_process:978:15)
+    at file:///workspace/BARK-ps10-workspace-yield-integration/docs/bark/workstreams/2026-10-26-ps10/workspace-yield-integration-driver/entry-expression-fix/check.mjs:9:240
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 128,
+  signal: null,
+  output: [
+    null,
+    '',
+    'fatal: not a git repository (or any of the parent directories): .git\n'
+  ],
+  pid: 75725,
+  stdout: '',
+  stderr: 'fatal: not a git repository (or any of the parent directories): .git\n'
+}
+
+Node.js v24.19.0

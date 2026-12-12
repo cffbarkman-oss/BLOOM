@@ -74,16 +74,24 @@ indistinguishable from a hidden fee.
 
 Implemented in packages/launch/src/fees.ts.
 
-Every share is floored, and the remainder goes to the protocol:
+Every share is floored. Above a 0% protocol rate, the remainder goes to the protocol:
 
 ~~~ts
 const share = (bps) => (gross * BigInt(bps)) / 10_000n;
 const dust = gross - creator - referral - protocolBase;
 ~~~
 
-This makes the split exact by construction: **the parts always sum to the whole**, and the rounding
-direction is a documented decision rather than an accident. splitFee() returns the dust explicitly
-so a UI can show it, and assertSplitBalances() fails loudly in tests if the invariant ever breaks.
+Above a 0% protocol rate this makes the split exact by construction: **the parts always sum to the
+whole**, and the rounding direction is a documented decision rather than an accident. splitFee()
+returns the dust explicitly so a UI can show it, and assertSplitBalances() fails loudly in tests if
+the invariant ever breaks.
+
+At a 0% protocol rate the protocol receives nothing, not the remainder (owner decision, Charlie,
+10 Dec 2026). The remainder is not charged: the returned `gross` is the sum of the floored creator
+and referral shares, which can be less than the fee passed in, and the dust is 0. The parts still
+sum to the returned `gross`, the fee actually charged. Example: a fee of 1,000 lamports with a
+creator share of 30 bps, no referral share and a 0% protocol rate gives creator 3, protocol 0,
+charged 3. Above 0% nothing changes.
 
 ---
 

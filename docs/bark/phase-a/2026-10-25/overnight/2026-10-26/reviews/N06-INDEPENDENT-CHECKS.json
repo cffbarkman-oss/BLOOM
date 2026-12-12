@@ -1,0 +1,104 @@
+{
+  "sourceAppSha256": "d82e4db46831178d9c330bd53af276026145f943e95fda9b4bd16a9607bca916",
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "privateProbeOnly": true,
+  "checks": [
+    "all152 aggregate bars and every SMA/ROC fraction independently match; fixture unchanged",
+    "all120 actual renderer OHLC values equal canonical source",
+    "all120 candle body/border/wick and volume colors match strict sign; actual positive/negative pixel controls pass",
+    "actual four flat candles use neutral data and have zero green wick pixels",
+    "actual instrumented renderer has only loopback requests and no browser errors"
+  ],
+  "flat": [
+    {
+      "index": 8,
+      "time": 1793016480,
+      "open": 1208,
+      "close": 1208,
+      "candle": {
+        "open": 0.1208,
+        "high": 0.1223,
+        "low": 0.1201,
+        "close": 0.1208,
+        "time": 1793016480,
+        "color": "#b9b2a8",
+        "borderColor": "#b9b2a8",
+        "wickColor": "#b9b2a8"
+      },
+      "volume": {
+        "value": 644,
+        "time": 1793016480,
+        "color": "#77717c"
+      },
+      "greenWickPixels": 0
+    },
+    {
+      "index": 39,
+      "time": 1793018340,
+      "open": 1301,
+      "close": 1301,
+      "candle": {
+        "open": 0.1301,
+        "high": 0.1311,
+        "low": 0.1293,
+        "close": 0.1301,
+        "time": 1793018340,
+        "color": "#b9b2a8",
+        "borderColor": "#b9b2a8",
+        "wickColor": "#b9b2a8"
+      },
+      "volume": {
+        "value": 577,
+        "time": 1793018340,
+        "color": "#77717c"
+      },
+      "greenWickPixels": 0
+    },
+    {
+      "index": 70,
+      "time": 1793020200,
+      "open": 1394,
+      "close": 1394,
+      "candle": {
+        "open": 0.1394,
+        "high": 0.1408,
+        "low": 0.1385,
+        "close": 0.1394,
+        "time": 1793020200,
+        "color": "#b9b2a8",
+        "borderColor": "#b9b2a8",
+        "wickColor": "#b9b2a8"
+      },
+      "volume": {
+        "value": 510,
+        "time": 1793020200,
+        "color": "#77717c"
+      },
+      "greenWickPixels": 0
+    },
+    {
+      "index": 101,
+      "time": 1793022060,
+      "open": 1487,
+      "close": 1487,
+      "candle": {
+        "open": 0.1487,
+        "high": 0.1496,
+        "low": 0.1477,
+        "close": 0.1487,
+        "time": 1793022060,
+        "color": "#b9b2a8",
+        "borderColor": "#b9b2a8",
+        "wickColor": "#b9b2a8"
+      },
+      "volume": {
+        "value": 443,
+        "time": 1793022060,
+        "color": "#77717c"
+      },
+      "greenWickPixels": 0
+    }
+  ],
+  "requests": 6,
+  "production": false
+}

@@ -1,0 +1,64 @@
+{
+  "repo": "solana-foundation/explorer",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "d2fa02c0a88ed0f516b285f2df7ca86ceed041bc",
+  "truncated": false,
+  "files": 3959,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1073,
+      "sha256": "c1ab4eaf7c2c19fe6257dc105fd9d06277f4a9dc2a2de8cfd9e5dbf64c17e6a8",
+      "url": "https://github.com/solana-foundation/explorer/blob/d2fa02c0a88ed0f516b285f2df7ca86ceed041bc/LICENSE"
+    },
+    {
+      "path": "app/@analytics/WebVitalsReporter.tsx",
+      "bytes": 426,
+      "sha256": "6c69b9c68a74b81d8c8a46671bb80d185c4d3b66e7eb54177cc88688c0eaeb28",
+      "url": "https://github.com/solana-foundation/explorer/blob/d2fa02c0a88ed0f516b285f2df7ca86ceed041bc/app/@analytics/WebVitalsReporter.tsx"
+    },
+    {
+      "path": "app/@analytics/__tests__/default.spec.tsx",
+      "bytes": 3542,
+      "sha256": "1db3509a3682c62534bbbf9824e3b0f68e74c74c5024a40174ffd878d950c43b",
+      "url": "https://github.com/solana-foundation/explorer/blob/d2fa02c0a88ed0f516b285f2df7ca86ceed041bc/app/@analytics/__tests__/default.spec.tsx"
+    },
+    {
+      "path": "app/@analytics/default.tsx",
+      "bytes": 3764,
+      "sha256": "845b3299adec94f0040e74b16a53b012b32f063b0a8c89eb5391033344861e82",
+      "url": "https://github.com/solana-foundation/explorer/blob/d2fa02c0a88ed0f516b285f2df7ca86ceed041bc/app/@analytics/default.tsx"
+    },
+    {
+      "path": "app/__tests__/card-harness.tsx",
+      "bytes": 3339,
+      "sha256": "d9eafa3a78e3e3b20233c1b1dc98514b1ea9cad1e523a29f0e524affed67f365",
+      "url": "https://github.com/solana-foundation/explorer/blob/d2fa02c0a88ed0f516b285f2df7ca86ceed041bc/app/__tests__/card-harness.tsx"
+    },
+    {
+      "path": "app/address/[address]/AccountDataTab.tsx",
+      "bytes": 760,
+      "sha256": "b44c120c44a18aae93b607f9bca75486ffd3928dc5ce15d21313eba29b51933c",
+      "url": "https://github.com/solana-foundation/explorer/blob/d2fa02c0a88ed0f516b285f2df7ca86ceed041bc/app/address/[address]/AccountDataTab.tsx"
+    },
+    {
+      "path": "app/shared/lib/sentry/client.ts",
+      "bytes": 168,
+      "sha256": "8d119ad8f3d6edea61c222444a2e6744ed2f70046c6897ee603c77eceefaa162",
+      "url": "https://github.com/solana-foundation/explorer/blob/d2fa02c0a88ed0f516b285f2df7ca86ceed041bc/app/shared/lib/sentry/client.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 12263,
+      "sha256": "9ad5293ccfca69864214cfd6ddec76014178a4f753548ef446c92f6089d3f6bf",
+      "url": "https://github.com/solana-foundation/explorer/blob/d2fa02c0a88ed0f516b285f2df7ca86ceed041bc/package.json"
+    },
+    {
+      "path": "packages/idl-decode/src/client.ts",
+      "bytes": 18081,
+      "sha256": "d0751d6484aa2284a1723794236d51335cb71c7599bfba453bb8aa56fc86220b",
+      "url": "https://github.com/solana-foundation/explorer/blob/d2fa02c0a88ed0f516b285f2df7ca86ceed041bc/packages/idl-decode/src/client.ts"
+    }
+  ]
+}

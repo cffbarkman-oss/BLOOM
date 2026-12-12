@@ -1,0 +1,49 @@
+{
+  "baseline": "6749e186b9ec5176e134a801cd88085f4d3e69cd",
+  "source_hashes": {
+    "fixture.py": "c4f7e2a1b67ab9b99a0c376a394fc3f5dfe62932c1b347e675627c915b1fcbf9",
+    "SPEC.md": "1f916f38ca93ffe2e27096727a45a978081cb3ce110d194902073e8dd5a9dda6",
+    "tests.py": "f68518b1f54ccfa516d39f68586da088ce8e937865937588950d92ab00e3a3ee"
+  },
+  "baseline_tests_exit": 1,
+  "baseline_tests": "FFFFFFF.F\n======================================================================\nFAIL: test_changed_replay_rejected (__main__.Acceptance)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-matched-benchmark/baseline/tests.py\", line 19, in test_changed_replay_rejected\n    with self.assertRaises(ValueError):f.register([{'operation':'op','payload':{'x':1},'number':1}],'op',{'x':2})\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_lossless_delta (__main__.Acceptance)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-matched-benchmark/baseline/tests.py\", line 25, in test_lossless_delta\n    rows=f.describe(before,after);self.assertEqual([r['path'] for r in rows],['binary','empty','new','z'])\nAssertionError: Lists differ: ['binary', 'empty', 'new'] != ['binary', 'empty', 'new', 'z']\n\nSecond list contains 1 additional elements.\nFirst extra element 3:\n'z'\n\n- ['binary', 'empty', 'new']\n+ ['binary', 'empty', 'new', 'z']\n?                          +++++\n\n\n======================================================================\nFAIL: test_mac_aliases (__main__.Acceptance)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-matched-benchmark/baseline/tests.py\", line 7, in test_mac_aliases\n    self.assertTrue(f.within('MOdule/cafe\\u0301/file','module/caf\\u00e9'))\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_payload_copy (__main__.Acceptance)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-matched-benchmark/baseline/tests.py\", line 21, in test_payload_copy\n    payload={'nested':[1]};new,n=f.register([],'op',payload);payload['nested'].append(2);self.assertEqual(new[0]['payload'],{'nested':[1]})\nAssertionError: {'nested': [1, 2]} != {'nested': [1]}\n- {'nested': [1, 2]}\n?              ---\n\n+ {'nested': [1]}\n\n======================================================================\nFAIL: test_replay_and_caller_integrity (__main__.Acceptance)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-matched-benchmark/baseline/tests.py\", line 16, in test_replay_and_caller_integrity\n    new,n=f.register(original,'next',{'x':2});self.assertEqual(n,10);self.assertEqual(original,saved)\nAssertionError: 2 != 10\n\n======================================================================\nFAIL: test_scope_boundary (__main__.Acceptance)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-matched-benchmark/baseline/tests.py\", line 5, in test_scope_boundary\n    self.assertTrue(f.within('module/a','module'));self.assertTrue(f.within('module','module'));self.assertFalse(f.within('module-evil/a','module'))\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_scope_safety (__main__.Acceptance)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-matched-benchmark/baseline/tests.py\", line 13, in test_scope_safety\n    self.assertFalse(f.within('module/a',scope))\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_unsafe_paths (__main__.Acceptance)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/deepseek-matched-benchmark/baseline/tests.py\", line 10, in test_unsafe_paths\n    self.assertFalse(f.within(p,'module'))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 9 tests in 0.001s\n\nFAILED (failures=8)\n",
+  "requested_model": "DeepSeek-V4.1-Flash-1017",
+  "api_alias": "deepseek-flash",
+  "reasoning": "high",
+  "harness_version": "0.2.1-rc.2",
+  "api_resolved_ipv4": [
+    "3.173.21.63"
+  ],
+  "product_feature": false,
+  "authority_transfer": false,
+  "protected_sizes": {
+    "fixture.py": 420,
+    "tests.py": 1913,
+    "SPEC.md": 1142
+  },
+  "configuration_hashes": {
+    "codex-state/config.toml": "651054359ad1f98d503e3716b3733fd2d5bf82259b96ea595d38011ee8cb62e8",
+    "codex-state/models.json": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3",
+    "harness-state/benchmark.patch.yml": "7bf5b36d4103d3a0e5b135285be5acf319a18e4c78f7b4b9d5efa13443b1d9a8",
+    "sandbox-profile/config.toml": "6ee4f3027a3b3b19076cfdf1c7ba9d081912e9883cbbe1aea772b222e9cb77e4",
+    "codex-verifier/config.toml": "a237851027b123f6b0602ff10e49f81fd91d34ddd016b33ebddc7dc485cd2f5f",
+    "harness-verifier/config.toml": "7f675f8f545f00235922e4948cec90bd9db393a654bf9538d8855dbc507924d0"
+  },
+  "executables": {
+    "codex": {
+      "path": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+      "sha256": "a04752e4d46a4d89e53e6f61c59c5349a638c8ce172ffbf391fd482b4d902a4e",
+      "version": "codex-cli 0.164.0-alpha.11.1"
+    },
+    "node": {
+      "path": "/usr/local/bin/node",
+      "sha256": "25dbdcce5c25d45c2d79889e085ece9ba080711a72790b7140960e7d10170fd7",
+      "version": "v24.18.1"
+    },
+    "harness": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/deepseek-harness/node_modules/@deepseek-ai/dsh/lib/bin.js",
+      "sha256": "80112efe368efb1a39720c7ada0af00442e5131fb2744edaaff8a3e8bb499e6f",
+      "version": "0.2.1-rc.2"
+    }
+  }
+}

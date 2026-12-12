@@ -1,0 +1,31 @@
+# P11 unscheduled creator-share proposal
+
+26 October 2026. Base `b20053a2afae46f0253d452ef86b7dc902e4bf45`. This increment adds a nonfinancial, in-memory draft/review step to the **existing beneficiary page**, requiring independent engineering review. It does not qualify a recipient, distribution adapter or production release. J16/S35's actual qualified destination/claim obligations remain open, not removed.
+
+The form starts blank. Users can explicitly copy the existing fictional60/40 or50/50 template, or edit whole study percentages and choose only the already supplied `mock-holder` / `mock-charity` IDs. Validation checks local syntax and that the two percentages sum to100; it computes no token, cash, entitlement, owed amount or distribution. Whole percentages are prototype form syntax, not a decision about production precision or rounding. No address field, qualified-recipient catalogue or invented source funds exist.
+
+Review binds exact draft, selected source-card body and fixture facts using SHA-256 fingerprints. Any native edit, explicit template copy, scenario change or discard invalidates review. A scenario change retains the user's unscheduled draft with an honest re-review message. Async generation and exact-content checks reject a delayed review after a newer edit/source/discard. This is local review consistency, not authentication or independent security acceptance.
+
+Eligibility, creator authorization, adapter and funding remain **UNKNOWN**. Notice is **NOT STARTED**, effective boundary **UNSCHEDULED**, operation **NONE**. The existing seven-day notice requirement, fixed published promises and preserved accrued beneficiaries remain explicit, but no date, notice or future event is chosen. Original owed/backed/pending/paid amounts, versions, source events and accrued rights stay visible and unchanged. The dialog offers only **Back to draft**; there is no apply, payment, claim, authorization checkbox or confirmation operation. The form never persists, exports or downloads anything; actual reload discards the unsent draft. Ordinary support-draft behavior remains unchanged.
+
+## Source/implementation traceability
+
+| Requirement or boundary | Existing pinned source | Implementation/evidence |
+| --- | --- | --- |
+| J16 choose qualified beneficiary→preview distribution; S35 destinations | Current JOURNEYS / SCREEN-STATE-DEVICE-MAP plus approved first-release sequencing | Adds unscheduled draft/review foundation only; real qualification remains blocked |
+| Redirect only creator's own share; preserve accrued beneficiaries; seven-day prospective notice | Baseline05-LAUNCHPAD-AND-COMMERCIAL lines25/31 | UI/help/review disclose future creator share only, no accrued changes or started notice |
+| Existing fictional IDs and60/40→50/50 templates, eligibility unknown | Unchanged beneficiary model/presentCard prospective scenario | `proposalFacts` derives known fictional facts; missing/mismatched/supposedly qualified facts disable review |
+| Original earned/funded/pending/paid records unchanged | Unchanged model, entitlement RESULT hash and TRACEABILITY | Deep equality over all seven cards; read-only API payload unchanged |
+| Exact unscheduled review, no stale acknowledgement | New `proposal-form.mjs`, existing app scenario hook | Strict plain-data checks, draft/source/facts fingerprints, generation fence and held-hash controls |
+| Preserve server boundary | Existing server; only fixed `/proposal-form.mjs` GET static tuple added | Source checker reconstructs exact original server; existing method/header/CSP/API behavior unchanged |
+
+Edited runtime: beneficiary app/index/style, new `proposal-form.mjs`, and one necessary fixed GET static route. Model/TRACEABILITY/accepted entitlement results, old tests/results/previews and all other product files are byte-unchanged. The original CSS is retained as an exact prefix; only scoped form/dialog rules were appended. Root owns launcher/assembly-manifest updates, including the changed beneficiary server hash in `EVIDENCE.json`.
+
+## Focused checks and limitations
+
+- `node --test --test-reporter=tap phase-a/launchpad/overnight/beneficiary-study/proposal-form.test.mjs` passes **8 groups**: blank/facts/templates; percent syntax/sum/unknown IDs; exact review with all unknown/no-effect states; same-ID changed source/draft/facts rejection; hidden/symbol/accessor/sparse/custom-array rejection; unavailable/qualified-fact refusal; unchanged seven source cards; fixed GET route and unchanged API/method/query/claim absence.
+- `node phase-a/launchpad/overnight/beneficiary-study/proposal-browser-check.mjs` creates a new timestamped evidence directory. First actual run passes **7 groups** with **5 PNGs**: native template/review/Edit/Escape; named AX dialog; invalid sum and injected unknown recipient; retained draft with source invalidation; existing pending/unknown and110/90 rights; held hashing across edit/source/discard; actual new JS global on reload, empty storage, original API scenarios, GET-only/no claim/payment transport.
+- Desktop,390/320 CSS-pixel captures were visually inspected. True document clientWidth/scrollWidth is checked; new controls are44px or larger and expanded exact-reference text wraps. No external request, page exception or console error was observed. Browser/server/temp cleanup completes. There was no initial test or runtime failure in this increment.
+- No entitlement or other financial model tests were rerun. Original finite evidence was read only by exact pinned data, not promoted into authentic receipts, funding, payment or enforcement.
+
+Source/result check: `node phase-a/launchpad/overnight/beneficiary-study/proposal-source-check.mjs`. After later authorized files change, use `--runtime-commit <this frozen candidate>`; old receipts are not rewritten or exempted. The successor is scoped source/evidence binding, not whole-repository qualification. No persistence, new state engine, provider/chain/SDK/model call, package, credentials, real wallet/signing/funds, P1/P2/Q1–Q6, new spending, hiring, deployment, merge or protected-project change occurred. Compute cost is unmeasured. Native devices, participants, sixteen locales, fullWCAG/human assistive technology, operational coverage and real qualified destination controls remain unaccepted/not run.

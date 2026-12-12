@@ -1,0 +1,90 @@
+{
+  "candidate": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
+  "appSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "status": "FAIL_OBSERVED_P2",
+  "rows": [
+    {
+      "case": "rapid same-interval toggles+scale before any alignment frame",
+      "heldCallbacks": 9,
+      "baseline": {
+        "from": 30.34500000000002,
+        "to": 88.655
+      },
+      "rangeWhileHeld": {
+        "from": 30.34500000000002,
+        "to": 88.655
+      },
+      "final": {
+        "from": 30.34500000000002,
+        "to": 88.655
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "new native wheel while old retention alignment is held",
+      "heldCallbacks": 6,
+      "event": {
+        "trusted": true,
+        "dx": 70
+      },
+      "baseline": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "rangeWhileHeld": {
+        "from": 21.620607028753994,
+        "to": 104.920607028754
+      },
+      "final": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "status": "FAIL_OBSERVED_P2"
+    },
+    {
+      "case": "newer deliberate fit refuses old pending viewport restore",
+      "heldCallbacks": 6,
+      "before": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "after": {
+        "from": 0,
+        "to": 119
+      },
+      "interval": 1,
+      "status": "PASS"
+    },
+    {
+      "case": "newer deliberate interval refuses old pending viewport restore",
+      "heldCallbacks": 6,
+      "before": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "after": {
+        "from": 0,
+        "to": 7
+      },
+      "interval": 15,
+      "status": "PASS"
+    },
+    {
+      "case": "newer deliberate restore refuses old pending viewport restore",
+      "heldCallbacks": 6,
+      "before": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "after": {
+        "from": 0,
+        "to": 119
+      },
+      "interval": 1,
+      "status": "PASS"
+    }
+  ],
+  "dataUnchanged": true,
+  "persistedViewportAdded": false,
+  "limits": "Native Chromium wheel/held renderer frames only, not physical touch/device or production performance qualification."
+}

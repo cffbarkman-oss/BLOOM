@@ -1,0 +1,9 @@
+test_changed_manifest_fails_before_destination_creation (test_bark_source_history.HistoricalSourceRecoveryTests.test_changed_manifest_fails_before_destination_creation) ... ok
+test_corrupt_pack_fails_before_destination_creation (test_bark_source_history.HistoricalSourceRecoveryTests.test_corrupt_pack_fails_before_destination_creation) ... ok
+test_existing_destination_is_preserved (test_bark_source_history.HistoricalSourceRecoveryTests.test_existing_destination_is_preserved) ... ok
+test_original_pack_restores_without_refs_or_checkout (test_bark_source_history.HistoricalSourceRecoveryTests.test_original_pack_restores_without_refs_or_checkout) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.138s
+
+OK

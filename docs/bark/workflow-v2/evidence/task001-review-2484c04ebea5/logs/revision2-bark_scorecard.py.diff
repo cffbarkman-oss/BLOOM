@@ -1,0 +1,11 @@
+--- revision2/scripts/bark_scorecard.py
++++ reconstructed/scripts/bark_scorecard.py
+@@ -142,7 +142,7 @@
+                       '; usage samples: '+str(worker['usage_samples']),
+                       '  - Actual account cost (USD): '+inert(worker['actual_account_cost_usd'],missing='unavailable')+
+                       '; sourced charge samples: '+str(len(worker['cost_sources'])),
+-                      '  - Charge sources: '+inert(worker['cost_sources'],missing='unavailable')])
++                      '  - Charge sources: '+inert(sorted(worker['cost_sources'],key=lambda source:json.dumps(source,sort_keys=True,ensure_ascii=True)),missing='unavailable')])
+     lines.extend(['','## Limitations','',metrics['qualification'],
+                   'Missing titles, reasons and decision descriptions are not supplied. Missing usage or charges are unavailable.',
+                   'Account charges include only supplied sourced actual charges; list-price estimates are not actual charges.',

@@ -1,0 +1,52 @@
+{
+  "task": "N35",
+  "base": "1f30b0972905b21244f8c5793a047f07843fb190",
+  "status": "implementer pass; independent review pending",
+  "sourceRecord": "SOURCE-RECORD.json",
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "6a00aab478bf52d1fda7a8b547d3758a0945543b76bb60ba6508659ee95d0d9c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "f1ad426b11f8e592e68378f1e68acfa550280cc42024ce1bb17f86a097e417bd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.test.mjs",
+      "sha256": "b4a59cb2a27ded908a37027fa32559881f0f73f081db3ec4897261911afa449e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "42d88959c8098a700afd4eb98da15745b87c03bd1bc7b2744dacdfa1611a2db4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "3b196888d45eccf25f17dfbd8bef96291eda49b5afbeb3235f651797dfe4706e"
+    }
+  ],
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "unchangedRuntime": [
+    "data.mjs",
+    "server.mjs",
+    "notices/LICENSE.txt",
+    "notices/NOTICE.txt"
+  ],
+  "preservedHistoricalEvidence": true,
+  "checks": {
+    "nodeTests": 39,
+    "browserGroups": 7,
+    "geometrySamples": 8,
+    "newScreenshots": 3
+  },
+  "limits": [
+    "synthetic completed bars only",
+    "no signal/order/financial authority",
+    "browser evidence only; no native device acceptance",
+    "prior source-use limitations retained"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "observed_utc": "2026-10-26T07:29:05.115584Z",
+  "review_source_commit": "40dcc90a5feff37fd83f073eb12ff7863449d372",
+  "review_prefix": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/",
+  "checked_review_files": 358,
+  "manifest_sha256": "ef8347a8100667c51650fed18427585919f52691ac5d2de8fe8b2f536478afc2",
+  "missing_or_different": [],
+  "historical_core_reference": "2d1d4d68a0c11794d4ccc2babd932a1d6e4f0231",
+  "historical_core_changed_files": [],
+  "scope": "Read-only exact retained Git-blob identity, not execution/acceptance of any new scope",
+  "original_checkout": {
+    "path": "/workspace/BLOOM",
+    "head": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+    "dirty_paths": []
+  }
+}

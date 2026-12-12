@@ -1,0 +1,16 @@
+{
+  "command": "merge",
+  "execute_now": false,
+  "flags": [
+    "-I",
+    "-B"
+  ],
+  "hidden_passphrase_from_existing_App_store": true,
+  "interpreter": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "new_access_grant": false,
+  "operation_id": null,
+  "owner_phrase": "MERGE PR<exact-number>",
+  "script": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/owner_entry.py",
+  "script_sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f",
+  "status": "NOT_ADMITTED_NO_CONCRETE_OPERATION"
+}

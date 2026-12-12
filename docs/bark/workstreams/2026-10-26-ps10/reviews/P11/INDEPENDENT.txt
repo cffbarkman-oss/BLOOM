@@ -1,0 +1,66 @@
+{
+  "status": "PASS_FINITE_NONFINANCIAL_REVIEW_ONLY",
+  "checks": [
+    "async input capture/detachment and exact later-match rejection",
+    "forged operation/funding review rejected; no qualification inferred",
+    "strict percentage and extra-authority controls:11",
+    "source getter, cycle and aggregate fingerprint byte-limit refusal",
+    "canonical key order and original seven cards unchanged",
+    "ten HTTP negative controls; exact read-only API bytes unchanged"
+  ],
+  "http": [
+    {
+      "path": "/proposal-form.mjs?x=1",
+      "status": 404,
+      "rawHostTransport": false
+    },
+    {
+      "path": "//proposal-form.mjs",
+      "status": 404,
+      "rawHostTransport": false
+    },
+    {
+      "path": "/%70roposal-form.mjs",
+      "status": 404,
+      "rawHostTransport": false
+    },
+    {
+      "path": "/api/claim",
+      "status": 404,
+      "rawHostTransport": false
+    },
+    {
+      "path": "/api/apply",
+      "status": 404,
+      "rawHostTransport": false
+    },
+    {
+      "path": "/proposal-form.mjs",
+      "status": 405,
+      "rawHostTransport": false
+    },
+    {
+      "path": "/api/study",
+      "status": 405,
+      "rawHostTransport": false
+    },
+    {
+      "path": "/api/study",
+      "status": 403,
+      "rawHostTransport": false
+    },
+    {
+      "path": "/api/study",
+      "status": 403,
+      "rawHostTransport": false
+    },
+    {
+      "path": "/api/study",
+      "status": 403,
+      "rawHostTransport": true
+    }
+  ],
+  "originalCardsUnchanged": true,
+  "newOperationsOrFinancialActions": 0,
+  "modelProviderOrExternalCalls": 0
+}

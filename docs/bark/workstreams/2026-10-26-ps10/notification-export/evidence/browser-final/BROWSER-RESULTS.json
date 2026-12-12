@@ -1,0 +1,313 @@
+{
+  "task": "PS10-P16",
+  "status": "PASS_SCOPED_OWN_VIEW_EXPORT_PENDING_INDEPENDENT_REVIEW",
+  "startedUtc": "2026-10-27T15:32:50.555Z",
+  "gitBase": "bc44cf127f109531f1d471f6a462638b1f923f5f",
+  "source": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/app.js",
+      "sha256": "7cc25216165ec9296c5c86a72563bddfa333ff5822aaac1d11e3bfe5f050b94f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/index.html",
+      "sha256": "c57eecd3ae213a4057a593690434412e79b34a4e8cc388b01a3fc10c2791cfbc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "e443674407ef58821deeec5ff25046d4c1fa63834cc30eac9e5e5406cc413c0e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/model.mjs",
+      "sha256": "9aaa68f53c5469e5cca901c4161d383b37f0841840ba701b4f90c9a51725c4ef"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/projection.mjs",
+      "sha256": "9d9ea1ecfd0ab46f943adef856f161307f79c28b1ed461171a8146aba6b0e810"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-action-response.mjs",
+      "sha256": "a960dc7327868450bedcabbd1f58ff3fe5f7175f606d6c18dab608419a7710e5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-export.mjs",
+      "sha256": "f3044bb2bf8ef51c048ddb593bb822a5137f8c028e8d8d94dc7b5d4e94e21903"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-export-ui.mjs",
+      "sha256": "35b55077f8305e2296cb3900efced10d6456104533bdee9cd05586b5069fed6c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/style.css",
+      "sha256": "de9808b88acf2e8997c1d3f2841cd4dd10d41e75d5cb46f53f2e3dae1f2137f2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    }
+  ],
+  "driver": {
+    "path": "phase-a/launchpad/overnight/notification-study/notification-export-browser.mjs",
+    "sha256": "8118bce152f03c2da841777e64d8f8f5715565d80988b941bc0066a67cfa074b"
+  },
+  "checks": [
+    {
+      "name": "reader-reviewed-exact-local-copy",
+      "status": "PASS",
+      "detail": "Native keyboard preview/review/download exports exactly the validated own projection; no catalogue/actors/diagnostics/canaries/tokens; all reads GET-only and journal/current projection unchanged."
+    },
+    {
+      "name": "source-revocation-invalidates-reviewed-body",
+      "status": "PASS",
+      "detail": "Fresh download recheck detects source/version change, clears old content and produces no file; next preview uses actual current redacted rows."
+    },
+    {
+      "name": "correction-reflow-native-review",
+      "status": "PASS",
+      "detail": "390/320 client-width previews retain corrected-not-trade history, own preferences and actual redaction semantics; repeated downloads each use a fresh directory and equal the reviewed body."
+    },
+    {
+      "name": "own-source-visitor-and-scenario-boundaries",
+      "status": "PASS",
+      "detail": "Source can inspect its own private recovery; an actor-switch clears that private preview immediately even while held, visitor never gains private membership/recovery, scenario has no personal export."
+    },
+    {
+      "name": "held-export-new-actor-fence",
+      "status": "PASS",
+      "detail": "Previously reviewed reader body cannot download after an actor switch while its fresh GET is held."
+    },
+    {
+      "name": "held-preview-refresh-fence",
+      "status": "PASS",
+      "detail": "A newer main refresh invalidates an older export preview; no stale private content is restored after it completes."
+    },
+    {
+      "name": "unknown-stale-conflicting-reads-fail-closed",
+      "status": "PASS",
+      "detail": "HTTP/fetch/wrong-actor/older/same-version changed body never produce an export or replace the main safe projection."
+    },
+    {
+      "name": "pending-action-and-exact-retry-preserved",
+      "status": "PASS",
+      "detail": "Current read-only export may show saved preferences while main snapshot remains last verified/unreconciled. It never clears the pending action; existing exact retry uses identical body with no duplicate journal write."
+    },
+    {
+      "name": "runtime-and-transport",
+      "status": "PASS",
+      "detail": "No browser storage/external traffic/uncaught or console errors; only labelled fixture/control actions mutate and export consumers exclusively GET the safe view."
+    }
+  ],
+  "setup": [
+    {
+      "actorId": "mock-source",
+      "action": "preferences",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-reader",
+      "action": "preferences",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-source",
+      "action": "source",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-scenario",
+      "action": "inject",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-scenario",
+      "action": "queue",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-scenario",
+      "action": "inject",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-scenario",
+      "action": "queue",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-scenario",
+      "action": "inject",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-scenario",
+      "action": "queue",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-scenario",
+      "action": "inject",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-scenario",
+      "action": "queue",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-source",
+      "action": "deliver",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-reader",
+      "action": "deliver",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-visitor",
+      "action": "deliver",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-source",
+      "action": "source",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-source",
+      "action": "source",
+      "fixtureOnly": true
+    },
+    {
+      "actorId": "mock-scenario",
+      "action": "inject",
+      "fixtureOnly": true
+    }
+  ],
+  "downloads": [
+    {
+      "file": "download-1/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "1f94a888fda6c40f96dd236472ff87ab62ba0e5267392b11bb3090a47add333e",
+      "actorId": "mock-reader",
+      "projectionVersion": 14
+    },
+    {
+      "file": "download-2/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "f6a1d042d3345da90617db59721b8fbb20861daa4475dc9b49196d9dce5b8a1e",
+      "actorId": "mock-reader",
+      "projectionVersion": 17
+    },
+    {
+      "file": "download-3/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "f6a1d042d3345da90617db59721b8fbb20861daa4475dc9b49196d9dce5b8a1e",
+      "actorId": "mock-reader",
+      "projectionVersion": 17
+    },
+    {
+      "file": "download-4/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "5d382496f57732d9571ac6edf56ef4d362d4b19f13bdab15c49e34f139cdacae",
+      "actorId": "mock-reader",
+      "projectionVersion": 18
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "reader-desktop-reviewed.png",
+      "sha256": "49c821be6da3404d7095053174b88dfe7764f068834c1c8c35060f359d95bbdb"
+    },
+    {
+      "file": "reader-390-corrected.png",
+      "sha256": "c0471cc79895267ecd05bd71fbb0423bf9486d8ed5b35d44e710960bf1b8c62d"
+    },
+    {
+      "file": "reader-320-corrected.png",
+      "sha256": "70be18f510dc5e5bf6e7cdb4166d9e784100ef724179053ae107e68e5ccd70af"
+    }
+  ],
+  "reflow": [
+    {
+      "width": 1440,
+      "client": 1440,
+      "scroll": 1440,
+      "preview": 1278.8125
+    },
+    {
+      "width": 390,
+      "client": 390,
+      "scroll": 390,
+      "preview": 324
+    },
+    {
+      "width": 320,
+      "client": 320,
+      "scroll": 320,
+      "preview": 254
+    }
+  ],
+  "fullN15CampaignRepeated": false,
+  "productionPrivacy": false,
+  "fullAccountExport": false,
+  "humanAssistiveTechnology": "NOT_RUN",
+  "nativeDevices": "NOT_RUN",
+  "cleanup": {
+    "browser": true,
+    "harness": true,
+    "directory": true
+  },
+  "transport": {
+    "requests": [
+      "http://127.0.0.1:46145/",
+      "http://127.0.0.1:46145/style.css",
+      "http://127.0.0.1:46145/app.js",
+      "http://127.0.0.1:46145/notification-export-ui.mjs",
+      "http://127.0.0.1:46145/projection.mjs",
+      "http://127.0.0.1:46145/notification-action-response.mjs",
+      "http://127.0.0.1:46145/notification-export.mjs",
+      "http://127.0.0.1:46145/interface/action-response.mjs",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/favicon.ico",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/favicon.ico",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/favicon.ico",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/favicon.ico",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/favicon.ico",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/favicon.ico",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/favicon.ico",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/action",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/view",
+      "http://127.0.0.1:46145/api/action"
+    ],
+    "blocked": [],
+    "errors": [],
+    "consoleErrors": []
+  },
+  "finishedUtc": "2026-10-27T15:32:53.536Z"
+}

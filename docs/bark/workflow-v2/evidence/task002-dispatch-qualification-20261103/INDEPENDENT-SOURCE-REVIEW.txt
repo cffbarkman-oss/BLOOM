@@ -1,0 +1,80 @@
+TASK002 — INDEPENDENT SOURCE / SECURITY / PROPOSED PACKAGE REVIEW
+Review snapshot: 2026-11-03; reviewer /root/history_verification.
+
+VERDICT: ACCEPT_SOURCE_AND_PROPOSED_PACKAGE_FOR_CLOSING_CONTROL_QUALIFICATION.
+No remaining mandatory source/security defect was found in the exact combined package pinned below. This is source-level acceptance only. It does not install qualification, admit Task002, authorize an owner launch, certify an actual Task002 interruption or recovery, accept a handoff, or activate Workflow V2. The separate closing native CONTROL qualification remains a gate.
+
+Actual canonical Task002 remains Blocked / NOT_ADMITTED / NOT_SENT, epoch 1, assignment revision 1. Its SHA256 is daa6724e1f033f36ad9fc28af61cf0375a60ebff1539386ae041796dc2722d74. The Reserved/revision-2 records in this review are PROPOSED data, not current authority. Issue17, CLAUDE2, LOW fixture task, base 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd, spec b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51, epoch and five-file source scope are preserved. The process-control/evidence-verification support deserves security review independently of the fixture task's LOW classification.
+
+EXACT COMBINED PACKAGE AND PINS (SHA256)
+Original package directory:
+work/v2-local/control-capture/pilot-002/task002-dispatch-final-qualification-20261103
+REVIEW-MANIFEST.json: 1915d830eab71362f0971a0031e4d15e2f66267ba9eb67042314280d61e28d75
+Final correction overlay directory:
+work/v2-local/control-capture/pilot-002/task002-dispatch-ordering-final-20261103
+CORRECTION-REVIEW-MANIFEST.json: 3a9584824d5b3d8f88b0dba8fdec267c82ca51d44df8be37456d41e60585d473
+
+The final overlay replaces exactly these two original code files:
+scripts/bark_native_recovery.py: f126791cc0fd2318fd0f8ca40d90cc64e3ae9ee9b402a2690597545e7fec7686
+tests/test_bark_native_recovery.py: 5fdf4015559378b0af77789737c5ae46bc2cb201fa6d0dcbbf7989dd4307fa4d
+The other six code files are unchanged from the original package:
+scripts/bark_native_recovery_gate.py: 0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac
+tests/test_bark_native_recovery_gate.py: 842e1018098475458f3a91cc037bbb1109840089ad947f02457ffaa5dd181414
+tests/test_bark_environments.py: 9f5fb43817fb6f92dd144034e5354322e28f08d737b0073cc86027adfb0cd3c7
+scripts/bark_manual_pilot.py: 7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0
+scripts/bark_recovery_fixture.py: 73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734
+scripts/bark_handoff.py: cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+All eight combined frozen code files were independently rehashed and compared byte-for-byte with current work/migration source before this report. Original and final manifest linkage and final proposed-metadata hashes also match.
+
+Final proposed metadata:
+PROPOSED-TASK-002-R2.json: bdd8977547dab03b9a376793afdb129b2a82f6f776e9afa54129f02b60e92481
+PROPOSED-FROZEN-ADMISSION.json: c5bffe9d144c8d73a3bf4ddfa5aafcac71279fdec9b0aa41d5d298006c3a8622
+The last metadata-only change removes the stale future-action string from Task002.blockers (and the same task in the frozen register), setting blockers to []. Pending owner dispatch, integration and acceptance remain explicit in manual_owner_dispatch, integration_status and empty acceptance_evidence. This is coherent for a PROPOSED Reserved record, not proof of actual qualification. No production code/test change accompanies that normalization. The preceding 85c469e8... manifest / fe6960bb... task / 5c3e1ca7... register preimages are preserved under final overlay history-before-blocker-normalization. I verified the exact full hashes and that the only task/register semantic delta is the stated blockers field. They are correctly labelled exact HASH-VERIFIED RECONSTRUCTED PREIMAGES, not contemporaneous filesystem originals.
+
+Unchanged original proposal/protocol pins:
+CONTEXT-RECOVERY.txt: 01cf52594d6743e83f956a14d7f0833d7708cb050f678ebeb0fd65baa62b3fff
+PROPOSED-BINDING-SEED.json: 223c4149ca901e98c9457ffc8d005c69eeec7804cf94ac915ab8a0290496ef13
+TASK-002-OPERATOR-PROTOCOL.txt: 5466a8372a3e086b7624b00c097a8a9f56ff83c3cf7b20805b7a1b75478664e9
+TASK-002-PHASE1-ASSIGNMENT.txt: 520392b1c889d9bdc13424c7e0895bcfb25109202f86efff4445bfe13179ae85
+TASK-002-RECOVERY-ASSIGNMENT.txt: 6d463e1a2583fd834fc2f4be429bca963099106746fdaa2c57358ac83bf2ed3d
+PROMPTS original conditional plan: 2d738dc2362f9c2405372e0c94671219f9bc2ac2f37518a4bb84feee915b2c01
+The exact native worker settings remain 3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a. No new provider, permissions, source scope, model, task number, owner or planner is introduced.
+
+FINDINGS AND DISPOSITION
+Frequency scores below distinguish deterministic reproduction from unknown operational incidence; they are not empirical incident-rate estimates. Mandatory safety/evidence invariants override a low numerical product.
+
+TASK002-DISPATCH-F001 — fresh pre-signal child discarded from outcome tracking.
+Frequency 10 under the exact injected sequence; severity 7; product 70; mandatory child-outcome invariant. The old 9b06eefc... source observed child102 immediately before signalling but tracked only earlier readiness children, allowing a reparented survivor to be missed. Independent mock replay produced old PASS/empty survivors and corrected BLOCKED with child102 retained. The repair durably records owned_immediately_before_signal and unions readiness/latest tracked identities. FIX ACCEPTED AND VERIFIED in final source. This proves tracking of observed children, not continuous/global visibility or the absence of never-observed fork/escape races.
+
+TASK002-DISPATCH-F002 — invalid native stream records could certify a live tool.
+Frequency 2 for corrupt/adversarial evidence; severity 4; product 8; mandatory actual-call/evidence invariant. Independent replay against 407f94ba... accepted a user-origin tool_use as pending Bash and skipped a malformed complete interior record. Final source requires assistant tool_use, matching user results, unique/matched IDs, rejects malformed complete records and tolerates only an incomplete trailing streaming record/UTF8 sequence while waiting. Actual Read results must complete. FIX ACCEPTED AND VERIFIED with negative grammar cases and actual saved native metadata replay. Protected stdout reduces the threat surface; it does not make invalid grammar acceptable proof.
+
+TASK002-DISPATCH-F003 — stale, concurrent, replayed or background proof could falsely preserve final verification.
+Frequency 10 under exact injected sequences; severity 3; product 30; mandatory truthful completion invariant. Old54ae... and intermediate e7eb... accepted combinations of final-check-before-late-write, a parallel effect completing after final proof, failed later final check, replayed final result IDs or background-start acknowledgement. Independent reproductions and final regression cases confirm the issue and repair. Final f126... tracks outstanding effect IDs through completion, invalidates prior final proof on later effects/effect completions and every final invocation, rejects duplicate/unmatched/stale results and phase2 background Bash, and permits only exact input/final verifier or bound handoff capture/verify commands. Handoff completion must contain the deterministic actual helper PASS string; an implicit background acknowledgement is insufficient. Required Reads and successful recovery-input verification precede effects; a successful final verifier follows completed handoff capture/verify with no outstanding effect. FIX ACCEPTED AND VERIFIED.
+
+The separate existing fixture TASK002-F001 remains DEFERRED (frequency2/severity1/product2): trusted phase caller bool/float equality is low impact under the bound literal integer caller/checkpoint guard. This review does not reopen or modify it. Fixture helper73d22... is unchanged.
+
+SECURITY / RECOVERY INVARIANTS CHECKED
+The reviewed entry points require exact source/profile/spec/executable/binding/current-task pins, protected qualification and a finite admission window plus owner TTY phrase. Exclusive fsynced STARTED precedes process launch. No blind retry, resume/continue, force kill, automatic phase2 launch, model reasoning deadline, broad process scan kill or credential/API interface is added. Separate phase1/recovery operation state prevents replay. Uncertain process outcomes block progress; graceful native exit0 is not itself interruption proof.
+
+The live foreground gate requires actual native session/model and completed context Reads, exact helper arguments/nonce and known newly owned process identity. Fixture bytes/modes and the external checkpoint digest are verified; protected interruption intent is durable before signalling. The only group signal is to the new owned native group. A gate placed in another group receives an exact PID-targeted signal only after an identity recheck. No escalation or unrelated process signalling is authorized. Source/index drift and surviving observed children fail closed. OS permissions remain checkout/staging scoped, not a five-file ACL: the fixture verifier, membership checks, task binding and handoff scope enforce the narrower source contract.
+
+Fresh recovery requires actual phase1 evidence and unchanged external checkpoint pin/source before launch, uses a new native session rather than resuming the old conversation, verifies recovery inputs before effects, and requires a final fixture check after actual handoff capture/verify. No raw binary payload is requested through a native text Read. The execution-contract observed tag and later canonical/intake checks must bind the actual session; source-level preparation cannot substitute for them. Independent CONTROL intake, full handoff verification and task acceptance remain necessary after any real run.
+
+ACTUAL INDEPENDENT LOCAL VERIFICATION
+I ran bundled Python3.12 with bytecode disabled against the CI-selected test_bark_environments.py discovery module on the final f126.../5fdf... sources. Result: 42 tests PASS in 1.927s, comprising26 focused recovery/gate cases and16 environment/manual-dispatch cases. This includes genuine local non-AI owned subprocess/SIGINT behavior and meaningful mocked/replayed event and identity negatives. These tests did not call a provider, native model CLI or launch a Task001/002 worker. Mocked guard text is not worker execution. No additional test rerun was needed for the subsequent blockers-only proposal normalization.
+
+Separately, I preserved hash-verified reconstructed old/fixed source and replay provenance in outputs/task002-review-evidence. RECONSTRUCTED-PRE-FIX-9b06.py.txt and REVIEWED-FIXED-407f.py.txt reproduce the exact known whole-file hashes; RECONSTRUCTED-COMPAT-GATE-988b.py.txt likewise matches the earlier gate hash. Their provenance explicitly distinguishes reconstruction from original copies. No production source was modified by this review.
+
+ACTUAL NATIVE SUPPORT EVIDENCE AND LIMITS
+The operator's one cleared Read/Bash-only live compatibility attempt is preserved in native-gate-live-compat-20261103. Actual Sonnet5.5 session042247e7-8207-4563-bce2-eff42b542a6c completed Task/spec Reads and had a foreground pending Bash tool. Native group33802 and separate gatePID33832/group33831 were observed. Durable intent preceded owned-group SIGINT and identity-checked gate PID SIGINT. The gate self-reported signal2/code130; native CLI exited0 gracefully; tracked survivors were empty and source unchanged. The grandchild numeric exit is self-reported, not an independent waitpid status. This is a genuine externally interrupted pending tool, not an ordinary completed-turn claim.
+
+The executed dispatcher407f94ba9e449705c5d390e18c1d0faf3b90227d8f6f05ccf606e7e75e939d0c and gate988b95d89fa09e804ea45c8ed00e06b19699ef140ab601a495163d7cfa8c2b13 predate final strict parsing/read-only checker changes. I verified final interruption-function bytes remain identical (function SHA94e9ff4268a517a0e9af08b4969bf2b4236ac29fcf5266f9813ef2454a7f2b24), and reconstructed/hashed the unchanged gate waiter prefix. I replayed only permitted public metadata from the saved10-record trace under final native_identity/context guards: exact actual model/session and both required successful Reads before effects pass. The replay does not reconstruct the physical pre-signal timestamp from a final trace.
+Compatibility receipts: STARTED35142b3ac40aaf327b4302d1689b92e90485439aacd91ed6741bbd9e72df16f9; OBSERVED-LIVE-GATEf759483ed2d684e8c434a5861904a2dd582690ef344b3dd7d175b39087a1acd1; INTENT64b60e0fb15ca9a650aae277d8f52959c863b6024802d83676e3bb534eb9cb19; OUTCOME7539f265b716750a1e66dca2dc6408e329dc41f01d36eca1fe78d263dd13181e; RESULTf716bc9da31017f034d8d402aa60f9f80d6423e063dac43227e7a9a36a510c0e. Saved trace14d75e43a224d8bb0df3fded7771873fb4603fda9508871eac90a82e89b857e7. These qualify runtime support only, not actual Task002 checkpoint/recovery/handoff, admission or capacity.
+
+REMAINING GATES / NO OVERCLAIM
+The initial native CONTROL review remains NEEDS_CORRECTION for its older drifting package/read-only worker-settings omission/process-test environment limits; that historical result must not be rewritten as PASS. It observed relevant source/App canary denials. Its temporary non-AI test-process cleanup is separately reported by the operator with numeric exits unavailable. The closing review must consume this report and the exact final combined package, preserve its own environmental limits, and distinguish operator42 tests from tests it can itself execute. It may use the preserved genuine local process/native compatibility evidence without replaying a paid compatibility attempt. Its final adjudication is still separate and pending here.
+
+Before any real owner dispatch: finish exact combined native CONTROL qualification; reconcile proposed r2 against current canonical Task002 and immutable frozen register/readbacks; install only exact protected qualified intent/admission with current pins/freshness; retain one-shot markers; present the exact owner-manual command. Recovery additionally depends on genuine phase1 checkpoint/interruption/child outcomes, external digest and fresh-session evidence. Do not infer these from the support test or source tests. No task admission/dispatch, production release, merge, new permission grant, whole-workflow readiness,13-worker concurrency, arbitrary mid-write/machine-loss recovery or V2 activation is accepted by this report.
+
+Reviewer actions: read-only source/evidence inspection, allowed local non-AI tests/replays, explicitly requested reconstructed report artifacts, and this new report only. No credentials, hidden reasoning, provider calls, model workers, GitHub mutations, chat dispatch, source/task/index/lease edits or authority transfer.

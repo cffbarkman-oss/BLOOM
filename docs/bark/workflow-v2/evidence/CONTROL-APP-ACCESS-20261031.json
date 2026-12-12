@@ -1,0 +1,24 @@
+{
+  "utc": "2026-10-31T22:36:31.634864+00:00",
+  "verdict": "PASS_APP_IDENTITY_CORE_ONLY_TOKEN_AND_READ",
+  "app_id": 5541072,
+  "app_slug": "bark-control-cffbarkman-oss",
+  "installation_id": 176882537,
+  "repository": "cffbarkman-oss/BLOOM",
+  "repository_id": 1400582760,
+  "permissions": {
+    "actions": "read",
+    "checks": "read",
+    "contents": "write",
+    "issues": "write",
+    "metadata": "read",
+    "pull_requests": "write"
+  },
+  "main_read_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "token_expiry": "2026-10-31T23:36:30Z",
+  "credential_values_recorded": false,
+  "source_write_tested": false,
+  "human_review_eligibility_tested": false,
+  "merge_or_activation": false,
+  "limits": "Authentication/read qualification only; typed integration writes and actual human-review eligibility remain unqualified."
+}

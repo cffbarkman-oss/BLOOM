@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "rows": [
+    "six malformed/stale/permission support reads preserve journal bytes/state",
+    "real concurrent cancel while evidence hash awaits rejects export409 without support writes",
+    "native Escape queued-close barrier clears text and restores focus; hostile text inert; no state/journal mutation"
+  ],
+  "closeObservations": [
+    {
+      "point": "native-closed",
+      "events": [
+        "cancel",
+        "close"
+      ],
+      "length": 0,
+      "focus": ""
+    },
+    {
+      "point": "frame1",
+      "events": [
+        "cancel",
+        "close"
+      ],
+      "length": 0,
+      "focus": ""
+    },
+    {
+      "point": "frame2",
+      "events": [
+        "cancel",
+        "close"
+      ],
+      "length": 0,
+      "focus": ""
+    }
+  ],
+  "limitations": "Selected local synthetic support only; model actions are explicit fixture/concurrency controls, never support actions."
+}

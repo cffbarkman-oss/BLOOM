@@ -1,0 +1,83 @@
+{
+  "scope": "PS10_P08_READONLY_PROJECT_COMMUNITY_HANDOFF",
+  "startedUtc": "2026-10-26T20:07:05.679Z",
+  "checks": [
+    {
+      "name": "native-keyboard-handoff-preserves-financial-review",
+      "status": "PASS",
+      "detail": "Exact canonical target opens in a separate page; source reviewed quote, checked consent and journal bytes are unchanged."
+    },
+    {
+      "name": "visitor-public-only-authoritative-scope",
+      "status": "PASS",
+      "detail": "Public project ID/network match verified before content; warnings/rights unchanged, no private GET or POST, no journal write or URL role grant."
+    },
+    {
+      "name": "responsive-keyboard-and-named-ax",
+      "status": "PASS",
+      "detail": "Desktop/390/320 context wraps and named room/report regions remain keyboard reachable; opening and dismissing a report does not mutate state."
+    },
+    {
+      "name": "unavailable-malformed-duplicate-and-role-selectors",
+      "status": "PASS",
+      "detail": "Lantern/Echo/unknown/network mismatch never fall back to Orchard; malformed/duplicate/actor-query rejected, actor fragment cannot reveal posts or grant role."
+    },
+    {
+      "name": "stale-public-response-and-draft-preservation",
+      "status": "PASS",
+      "detail": "Held prior Orchard response cannot overwrite a later unmatched selector; draft survives explicit return, no journal mutation."
+    },
+    {
+      "name": "actor-private-and-public-response-fences",
+      "status": "PASS",
+      "detail": "HTTP failure, fetch failure and wrong actor/project200 hide old posts/private controls; delayed private response cannot cross actor or context generation."
+    },
+    {
+      "name": "unknown-request-preserved-across-context-change",
+      "status": "PASS",
+      "detail": "Lost reply retains exact pending identity across unmatched and restored contexts; fresh action refused, deliberate same-ID retry is duplicate with no extra journal record."
+    },
+    {
+      "name": "reload-and-original-standalone-role-boundaries",
+      "status": "PASS",
+      "detail": "Actual reload restores public durable state with default visitor; deliberate standalone access keeps existing creator/recovery permissions and unchanged warnings/rights."
+    }
+  ],
+  "shots": [
+    {
+      "file": "desktop-orchard-public-scope.png",
+      "sha256": "9a530e7d01831c0a019977ebce5a464fc768ed58d0bd84a78be01948f72df9f2"
+    },
+    {
+      "file": "mobile390-orchard-context.png",
+      "sha256": "3b10bfdb677a51cc5e7a773ff3ae35f32bc5430b15459798eb741fe2d218f5b3"
+    },
+    {
+      "file": "narrow320-orchard-context.png",
+      "sha256": "64dd9ac3ba5a38dbf5472e74fce09772fb9a3b4c5bfa3be8670ed0266926cbdf"
+    },
+    {
+      "file": "narrow320-max-unknown-unavailable.png",
+      "sha256": "11ed90267b4ebf3796382865dcdb98ba96d7ffa200b0ba17dd5fa9db74a2a0a8"
+    }
+  ],
+  "transport": {
+    "creator": {
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    "community": {
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  },
+  "status": "PASS",
+  "finishedUtc": "2026-10-26T20:07:09.636Z",
+  "cleanup": {
+    "browsersClosed": true,
+    "serversClosed": true,
+    "tempJournalsRemoved": true
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "coverage": "existing-token-contract-only",
+  "cases": [
+    {
+      "case_id": "DISC-IDENTITY",
+      "requirement_id": "MARKETPLACE-DISCOVERY-FIXTURE-SPEC:DISC-IDENTITY",
+      "source_reference": "docs/bark/workflow-v2/pilots/MARKETPLACE-DISCOVERY-FIXTURE-SPEC.txt#DISC-IDENTITY",
+      "input": {
+        "assets": [
+          { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-IDENT-A-0001", "ticker": "SYNTHT", "display_name": "SYNTHETIC Token A (fixture only)", "decimals": 6 },
+          { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-IDENT-B-0002", "ticker": "SYNTHT", "display_name": "SYNTHETIC Token B (fixture only)", "decimals": 6 }
+        ],
+        "requests": [
+          { "request_id": "SYNTH-REQ-IDENT-1", "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-IDENT-A-0001" } },
+          { "request_id": "SYNTH-REQ-IDENT-2", "identity": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-IDENT-B-0002" } }
+        ],
+        "evidence_records": [
+          {
+            "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-IDENT-A-0001" },
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-IDENT-A", "observed_at": "2026-01-01T00:00:00Z", "retrieved_at": "2026-01-01T00:05:00Z", "freshness": "fresh", "availability": "available" }
+          },
+          {
+            "identity": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-IDENT-B-0002" },
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-IDENT-B", "observed_at": "2026-01-01T00:10:00Z", "retrieved_at": "2026-01-01T00:15:00Z", "freshness": "fresh", "availability": "available" }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "request_id": "SYNTH-REQ-IDENT-1",
+            "selected_identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-IDENT-A-0001" },
+            "ticker": "SYNTHT",
+            "evidence_identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-IDENT-A-0001" },
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-IDENT-A", "observed_at": "2026-01-01T00:00:00Z", "retrieved_at": "2026-01-01T00:05:00Z", "freshness": "fresh", "availability": "available" }
+          },
+          {
+            "request_id": "SYNTH-REQ-IDENT-2",
+            "selected_identity": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-IDENT-B-0002" },
+            "ticker": "SYNTHT",
+            "evidence_identity": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-IDENT-B-0002" },
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-IDENT-B", "observed_at": "2026-01-01T00:10:00Z", "retrieved_at": "2026-01-01T00:15:00Z", "freshness": "fresh", "availability": "available" }
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "DISC-MISSING",
+      "requirement_id": "MARKETPLACE-DISCOVERY-FIXTURE-SPEC:DISC-MISSING",
+      "source_reference": "docs/bark/workflow-v2/pilots/MARKETPLACE-DISCOVERY-FIXTURE-SPEC.txt#DISC-MISSING",
+      "input": {
+        "asset": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-MISSING-0001", "ticker": "SYNTHM", "display_name": "SYNTHETIC Missing-Data Token (fixture only)", "decimals": 6 },
+        "discovery_visible": true,
+        "price": null,
+        "history": { "availability": "unavailable", "points": null },
+        "evidence": { "source_reference": "SYNTHETIC-SOURCE-MISSING-1", "observed_at": null, "retrieved_at": "2026-01-01T00:05:00Z", "freshness": "unknown", "availability": "unavailable" }
+      },
+      "expected": {
+        "asset_identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-MISSING-0001" },
+        "price": null,
+        "history": { "availability": "unavailable", "points": null },
+        "capabilities": { "discovery_visibility": true, "quote_available": false, "execution_authority": false },
+        "evidence": { "source_reference": "SYNTHETIC-SOURCE-MISSING-1", "observed_at": null, "retrieved_at": "2026-01-01T00:05:00Z", "freshness": "unknown", "availability": "unavailable" }
+      }
+    },
+    {
+      "case_id": "DISC-COVERAGE",
+      "requirement_id": "MARKETPLACE-DISCOVERY-FIXTURE-SPEC:DISC-COVERAGE",
+      "source_reference": "docs/bark/workflow-v2/pilots/MARKETPLACE-DISCOVERY-FIXTURE-SPEC.txt#DISC-COVERAGE",
+      "input": {
+        "catalogue": {
+          "catalogue_id": "SYNTHETIC-CATALOGUE-0001",
+          "covered_assets": [
+            { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-COV-0001", "ticker": "SYNTHC", "display_name": "SYNTHETIC Covered Token (fixture only)", "decimals": 6 }
+          ]
+        },
+        "requested_asset": { "network": "synth-net-gamma", "asset_id": "SYNTH-ASSET-OUT-0001", "ticker": "SYNTHC", "display_name": "SYNTHETIC Outside-Catalogue Token (fixture only)", "decimals": 6 }
+      },
+      "expected": {
+        "asset_identity": { "network": "synth-net-gamma", "asset_id": "SYNTH-ASSET-OUT-0001" },
+        "coverage_status": "unsupported_current_coverage",
+        "data_label": "synthetic_fixture",
+        "live_support_claimed": false,
+        "indexed_support_claimed": false,
+        "capabilities": { "discovery_visibility": false, "quote_available": false, "execution_authority": false }
+      }
+    },
+    {
+      "case_id": "DISC-STALE",
+      "requirement_id": "MARKETPLACE-DISCOVERY-FIXTURE-SPEC:DISC-STALE",
+      "source_reference": "docs/bark/workflow-v2/pilots/MARKETPLACE-DISCOVERY-FIXTURE-SPEC.txt#DISC-STALE",
+      "input": {
+        "records": [
+          {
+            "record_id": "SYNTH-REC-STALE-1",
+            "asset": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-STALE-0001", "ticker": "SYNTHS", "display_name": "SYNTHETIC Stale-Source Token (fixture only)", "decimals": 6 },
+            "discovery_visible": true,
+            "price": { "amount": { "value": "1500000", "decimals": 6 }, "quote_asset": { "network": "synth-net-alpha", "asset_id": "SYNTH-QUOTE-UNIT-0001" } },
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-STALE-1", "observed_at": "2026-01-01T00:00:00Z", "retrieved_at": "2026-01-01T00:05:00Z", "freshness": "stale", "availability": "available" }
+          },
+          {
+            "record_id": "SYNTH-REC-UNKNOWN-1",
+            "asset": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-UNKNOWN-0002", "ticker": "SYNTHU", "display_name": "SYNTHETIC Unknown-Freshness Token (fixture only)", "decimals": 6 },
+            "discovery_visible": true,
+            "price": null,
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-UNKNOWN-1", "observed_at": null, "retrieved_at": null, "freshness": "unknown", "availability": "unknown" }
+          }
+        ]
+      },
+      "expected": {
+        "records": [
+          {
+            "record_id": "SYNTH-REC-STALE-1",
+            "asset_identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-STALE-0001" },
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-STALE-1", "observed_at": "2026-01-01T00:00:00Z", "retrieved_at": "2026-01-01T00:05:00Z", "freshness": "stale", "availability": "available" },
+            "capabilities": { "discovery_visibility": true, "quote_available": false, "execution_authority": false }
+          },
+          {
+            "record_id": "SYNTH-REC-UNKNOWN-1",
+            "asset_identity": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-UNKNOWN-0002" },
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-UNKNOWN-1", "observed_at": null, "retrieved_at": null, "freshness": "unknown", "availability": "unknown" },
+            "capabilities": { "discovery_visibility": true, "quote_available": false, "execution_authority": false }
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "DISC-FILTER",
+      "requirement_id": "MARKETPLACE-DISCOVERY-FIXTURE-SPEC:DISC-FILTER",
+      "source_reference": "docs/bark/workflow-v2/pilots/MARKETPLACE-DISCOVERY-FIXTURE-SPEC.txt#DISC-FILTER",
+      "input": {
+        "filter_semantics": { "across_active_groups": "ALL", "within_group_values": "ANY" },
+        "fixture_assets": [
+          { "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" }, "attributes": { "theme": ["synth-theme-red"], "category": ["synth-cat-one"] } },
+          { "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F2-0002" }, "attributes": { "theme": ["synth-theme-blue"], "category": ["synth-cat-one"] } },
+          { "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F3-0003" }, "attributes": { "theme": ["synth-theme-red"], "category": ["synth-cat-two"] } },
+          { "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F4-0004" }, "attributes": { "theme": ["synth-theme-red", "synth-theme-blue"], "category": ["synth-cat-two"] } }
+        ],
+        "protected": {
+          "pending_intents": [
+            { "intent_id": "SYNTH-INTENT-0001", "status": "pending", "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" } }
+          ],
+          "balances": [
+            { "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F2-0002" }, "amount": { "value": "2500000", "decimals": 6 } }
+          ],
+          "permissions": { "execution_authority": false, "external_execution": "not_granted" }
+        },
+        "sequence": [
+          { "step_id": "SYNTH-STEP-0-INITIAL", "action": "initial", "filters": {} },
+          { "step_id": "SYNTH-STEP-1", "action": "set_filters", "filters": { "category": ["synth-cat-one"] } },
+          { "step_id": "SYNTH-STEP-2", "action": "set_filters", "filters": { "category": ["synth-cat-one"], "theme": ["synth-theme-red"] } },
+          { "step_id": "SYNTH-STEP-3", "action": "set_filters", "filters": { "category": ["synth-cat-two"], "theme": ["synth-theme-red", "synth-theme-blue"] } },
+          { "step_id": "SYNTH-STEP-4-CLEAR", "action": "clear", "filters": {} }
+        ]
+      },
+      "expected": {
+        "semantics": { "across_active_groups": "ALL", "within_group_values": "ANY" },
+        "snapshots": [
+          {
+            "step_id": "SYNTH-STEP-0-INITIAL",
+            "active_filters": {},
+            "visible_assets": [
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" },
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F2-0002" },
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F3-0003" },
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F4-0004" }
+            ],
+            "protected": {
+              "pending_intents": [
+                { "intent_id": "SYNTH-INTENT-0001", "status": "pending", "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" } }
+              ],
+              "balances": [
+                { "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F2-0002" }, "amount": { "value": "2500000", "decimals": 6 } }
+              ],
+              "permissions": { "execution_authority": false, "external_execution": "not_granted" }
+            }
+          },
+          {
+            "step_id": "SYNTH-STEP-1",
+            "active_filters": { "category": ["synth-cat-one"] },
+            "visible_assets": [
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" },
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F2-0002" }
+            ],
+            "protected": {
+              "pending_intents": [
+                { "intent_id": "SYNTH-INTENT-0001", "status": "pending", "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" } }
+              ],
+              "balances": [
+                { "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F2-0002" }, "amount": { "value": "2500000", "decimals": 6 } }
+              ],
+              "permissions": { "execution_authority": false, "external_execution": "not_granted" }
+            }
+          },
+          {
+            "step_id": "SYNTH-STEP-2",
+            "active_filters": { "category": ["synth-cat-one"], "theme": ["synth-theme-red"] },
+            "visible_assets": [
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" }
+            ],
+            "protected": {
+              "pending_intents": [
+                { "intent_id": "SYNTH-INTENT-0001", "status": "pending", "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" } }
+              ],
+              "balances": [
+                { "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F2-0002" }, "amount": { "value": "2500000", "decimals": 6 } }
+              ],
+              "permissions": { "execution_authority": false, "external_execution": "not_granted" }
+            }
+          },
+          {
+            "step_id": "SYNTH-STEP-3",
+            "active_filters": { "category": ["synth-cat-two"], "theme": ["synth-theme-red", "synth-theme-blue"] },
+            "visible_assets": [
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F3-0003" },
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F4-0004" }
+            ],
+            "protected": {
+              "pending_intents": [
+                { "intent_id": "SYNTH-INTENT-0001", "status": "pending", "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" } }
+              ],
+              "balances": [
+                { "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F2-0002" }, "amount": { "value": "2500000", "decimals": 6 } }
+              ],
+              "permissions": { "execution_authority": false, "external_execution": "not_granted" }
+            }
+          },
+          {
+            "step_id": "SYNTH-STEP-4-CLEAR",
+            "active_filters": {},
+            "visible_assets": [
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" },
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F2-0002" },
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F3-0003" },
+              { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F4-0004" }
+            ],
+            "protected": {
+              "pending_intents": [
+                { "intent_id": "SYNTH-INTENT-0001", "status": "pending", "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F1-0001" } }
+              ],
+              "balances": [
+                { "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-FILTER-F2-0002" }, "amount": { "value": "2500000", "decimals": 6 } }
+              ],
+              "permissions": { "execution_authority": false, "external_execution": "not_granted" }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "DISC-ROUTE",
+      "requirement_id": "MARKETPLACE-DISCOVERY-FIXTURE-SPEC:DISC-ROUTE",
+      "source_reference": "docs/bark/workflow-v2/pilots/MARKETPLACE-DISCOVERY-FIXTURE-SPEC.txt#DISC-ROUTE",
+      "input": {
+        "asset": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-ROUTE-0001", "ticker": "SYNTHR", "display_name": "SYNTHETIC No-Route Token (fixture only)", "decimals": 6 },
+        "discovery_visible": true,
+        "price": { "amount": { "value": "2750000", "decimals": 6 }, "quote_asset": { "network": "synth-net-alpha", "asset_id": "SYNTH-QUOTE-UNIT-0001" } },
+        "price_evidence": { "source_reference": "SYNTHETIC-SOURCE-ROUTE-PRICE-1", "observed_at": "2026-01-01T00:00:00Z", "retrieved_at": "2026-01-01T00:05:00Z", "freshness": "fresh", "availability": "available" },
+        "route_evidence": { "source_reference": "SYNTHETIC-SOURCE-ROUTE-1", "observed_at": null, "retrieved_at": "2026-01-01T00:05:00Z", "freshness": "unknown", "availability": "unavailable" }
+      },
+      "expected": {
+        "asset_identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-ROUTE-0001" },
+        "price": { "amount": { "value": "2750000", "decimals": 6 }, "quote_asset": { "network": "synth-net-alpha", "asset_id": "SYNTH-QUOTE-UNIT-0001" } },
+        "route_evidence": { "source_reference": "SYNTHETIC-SOURCE-ROUTE-1", "observed_at": null, "retrieved_at": "2026-01-01T00:05:00Z", "freshness": "unknown", "availability": "unavailable" },
+        "capabilities": { "discovery_visibility": true, "quote_available": false, "execution_authority": false }
+      }
+    },
+    {
+      "case_id": "DISC-FAILURE",
+      "requirement_id": "MARKETPLACE-DISCOVERY-FIXTURE-SPEC:DISC-FAILURE",
+      "source_reference": "docs/bark/workflow-v2/pilots/MARKETPLACE-DISCOVERY-FIXTURE-SPEC.txt#DISC-FAILURE",
+      "input": {
+        "lookups": [
+          { "lookup_id": "SYNTH-LOOKUP-LOADING", "outcome": { "status": "pending" } },
+          { "lookup_id": "SYNTH-LOOKUP-EMPTY", "outcome": { "status": "success", "results": [] } },
+          {
+            "lookup_id": "SYNTH-LOOKUP-UNAVAILABLE",
+            "outcome": { "status": "source_unavailable" },
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-FAILURE-1", "observed_at": null, "retrieved_at": null, "freshness": "unknown", "availability": "unavailable" }
+          },
+          { "lookup_id": "SYNTH-LOOKUP-FAILURE", "outcome": { "status": "error", "error_code": "SYNTH_LOOKUP_ERROR" } }
+        ],
+        "retry": { "retry_of": "SYNTH-LOOKUP-FAILURE", "operation": "read" }
+      },
+      "expected": {
+        "lookups": [
+          { "lookup_id": "SYNTH-LOOKUP-LOADING", "data_state": "loading", "result_count": null },
+          { "lookup_id": "SYNTH-LOOKUP-EMPTY", "data_state": "empty", "result_count": 0 },
+          { "lookup_id": "SYNTH-LOOKUP-UNAVAILABLE", "data_state": "unavailable", "result_count": null },
+          { "lookup_id": "SYNTH-LOOKUP-FAILURE", "data_state": "failure", "result_count": null }
+        ],
+        "retry": { "retry_of": "SYNTH-LOOKUP-FAILURE", "operation": "read", "effects": [], "submit_effect": false, "trade_effect": false }
+      }
+    },
+    {
+      "case_id": "DISC-REFRESH",
+      "requirement_id": "MARKETPLACE-DISCOVERY-FIXTURE-SPEC:DISC-REFRESH",
+      "source_reference": "docs/bark/workflow-v2/pilots/MARKETPLACE-DISCOVERY-FIXTURE-SPEC.txt#DISC-REFRESH",
+      "input": {
+        "assets": [
+          { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-REFRESH-A-0001", "ticker": "SYNTHF", "display_name": "SYNTHETIC Refresh Token A (fixture only)", "decimals": 6 },
+          { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-REFRESH-B-0002", "ticker": "SYNTHF", "display_name": "SYNTHETIC Refresh Token B (fixture only)", "decimals": 6 }
+        ],
+        "timeline": [
+          { "seq": 1, "event": "identity_requested", "request_id": "SYNTH-REQ-REFRESH-1", "identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-REFRESH-A-0001" } },
+          { "seq": 2, "event": "identity_requested", "request_id": "SYNTH-REQ-REFRESH-2", "identity": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-REFRESH-B-0002" } },
+          {
+            "seq": 3,
+            "event": "result_arrived",
+            "request_id": "SYNTH-REQ-REFRESH-1",
+            "evidence_identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-REFRESH-A-0001" },
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-REFRESH-A", "observed_at": "2026-01-01T00:00:00Z", "retrieved_at": "2026-01-01T00:05:00Z", "freshness": "fresh", "availability": "available" }
+          },
+          {
+            "seq": 4,
+            "event": "result_arrived",
+            "request_id": "SYNTH-REQ-REFRESH-2",
+            "evidence_identity": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-REFRESH-B-0002" },
+            "evidence": { "source_reference": "SYNTHETIC-SOURCE-REFRESH-B", "observed_at": "2026-01-01T00:10:00Z", "retrieved_at": "2026-01-01T00:15:00Z", "freshness": "fresh", "availability": "available" }
+          }
+        ]
+      },
+      "expected": {
+        "current_identity": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-REFRESH-B-0002" },
+        "current_evidence": {
+          "identity": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-REFRESH-B-0002" },
+          "evidence": { "source_reference": "SYNTHETIC-SOURCE-REFRESH-B", "observed_at": "2026-01-01T00:10:00Z", "retrieved_at": "2026-01-01T00:15:00Z", "freshness": "fresh", "availability": "available" }
+        },
+        "accepted_results": [
+          { "request_id": "SYNTH-REQ-REFRESH-2", "evidence_identity": { "network": "synth-net-beta", "asset_id": "SYNTH-ASSET-REFRESH-B-0002" } }
+        ],
+        "discarded_results": [
+          { "request_id": "SYNTH-REQ-REFRESH-1", "evidence_identity": { "network": "synth-net-alpha", "asset_id": "SYNTH-ASSET-REFRESH-A-0001" }, "reason": "superseded_identity" }
+        ]
+      }
+    }
+  ]
+}

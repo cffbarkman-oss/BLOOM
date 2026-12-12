@@ -1,0 +1,13 @@
+{
+  "packet": "PS02-A",
+  "source_thread_id": "01a1559a-f6cf-7830-9e2a-336c9ec4cfb3",
+  "received_utc": "2026-10-26T08:22:56.913250+00:00",
+  "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/TASK-SUPPLY.md",
+  "sha256": "030c5e2e2f22bf3adf5c6375b31e4209e3340eb653570cbb743ffa5c9013e84f",
+  "expected_source_hash": null,
+  "hash_scope": "Received UTF-8 source content with final newline; transport delimiters excluded; no sender hash supplied",
+  "assessment": "Admit asN43: gap still present in current server and preserved exact N24 receipt; current GET metadata allows assessment without new endpoint",
+  "canonical_task": "N43",
+  "deadline_unchanged": "2026-10-26T11:43:19Z",
+  "new_spend_authorized": 0
+}

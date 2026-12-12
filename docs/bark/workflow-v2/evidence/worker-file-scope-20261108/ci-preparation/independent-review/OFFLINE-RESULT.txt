@@ -1,0 +1,11 @@
+test_relocated_pure_and_driver_source_offline (independent_scope_ci_outer.DeepSeekDriverSourcePreparationTests.test_relocated_pure_and_driver_source_offline) ... ok
+test_native_command_binding_source_offline (independent_scope_ci_outer.NativeCommandBindingPreparationTests.test_native_command_binding_source_offline) ... ok
+test_relocated_exact_operational_auth_source_offline (independent_scope_ci_outer.OperationalAuthPreparationTests.test_relocated_exact_operational_auth_source_offline) ... ok
+test_ref_fence_r4_source_offline (independent_scope_ci_outer.RefFenceR4PreparationTests.test_ref_fence_r4_source_offline) ... ok
+test_ref_fence_source_offline (independent_scope_ci_outer.RefFenceSourcePreparationTests.test_ref_fence_source_offline) ... ok
+test_six_file_scope_source_offline (independent_scope_ci_outer.SixFileScopePreparationTests.test_six_file_scope_source_offline) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.899s
+
+OK

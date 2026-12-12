@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-kernel-and-draft-review-20261101/verify_evidence.py", line 154, in <module>
+    elif sys.argv[1]=='after':source('after')
+                              ^^^^^^^^^^^^^^^
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-kernel-and-draft-review-20261101/verify_evidence.py", line 98, in source
+    shared[name]=info(SH/name);assert shared[name]['sha256']==row['shared_sha256']
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

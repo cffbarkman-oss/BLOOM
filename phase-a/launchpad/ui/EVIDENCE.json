@@ -1,0 +1,185 @@
+{
+  "schema": "Bark.LP-A02.evidence.v1",
+  "status": "proposal_only_read_only_sources_verified",
+  "baseCommit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+  "sources": [
+    {
+      "role": "core",
+      "path": "phase-a/launchpad/local/boundary.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "c80040fa7ff716d667a37003012331594f5db00977384959e092faeef7011dd1"
+    },
+    {
+      "role": "core",
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "role": "core",
+      "path": "phase-a/launchpad/local/contract.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5"
+    },
+    {
+      "role": "core",
+      "path": "phase-a/launchpad/local/lifecycle.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "33dff427d75d46ac7b24cde5633b66d87008d25f0ea0347853b710b7d4f8eb9d"
+    },
+    {
+      "role": "core",
+      "path": "phase-a/launchpad/local/fixtures.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "0d5ac441fb623e0df6f2bdc6869bbdfcaa4ce97f1f841073ee740bf3e3cef5fc"
+    },
+    {
+      "role": "core",
+      "path": "phase-a/launchpad/local/demo.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "ac1fa2b0bfa4e3aa052bda343bcc1e22e221c5309a187ba9fbd500a021be1f47"
+    },
+    {
+      "role": "core",
+      "path": "phase-a/launchpad/local/CHECKS.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "a4acaf2927e29ca47bafb6d03998099f0f967223b6a74d135639c328c6e77574"
+    },
+    {
+      "role": "core",
+      "path": "phase-a/launchpad/local/PROVENANCE.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "063e25b160bec97bb0c230fb23a5ab3f614369440280360628842065353213e5"
+    },
+    {
+      "role": "visual",
+      "path": "phase-a/workspace-study/src/workspace.css",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "f8b81a99b47d6180643dc2241e380ef1b306ddc20d00704f3a03152877cd1f8d"
+    },
+    {
+      "role": "visual",
+      "path": "phase-a/workspace-study/src/workspace.jsx",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "01e592268812e14531a938d6ff9adf078fec983ca7dea405c45715062ea66146"
+    },
+    {
+      "role": "visual",
+      "path": "phase-a/workspace-study/src/receipt-display.jsx",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "a0268ddb27bdc68df9d9d5555ed1005c392b87f8cc84aeff15019d21a2e06cac"
+    },
+    {
+      "role": "visual",
+      "path": "phase-a/workspace-study/src/orchard.svg",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "c241d22d70efea029fce540c1398f1914a016364135ca26439042b6eb08803e5"
+    },
+    {
+      "role": "visual",
+      "path": "phase-a/workspace-study/src/index.html",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "6e008f5443e581ddd6bf52b46932a960d05531400c9016a44091c3a5b4dcd1ab"
+    },
+    {
+      "role": "harness",
+      "path": "phase-a/workspace-study/build.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "d979dd4d8e36951e099ed99eaf0d489cbef7f1f540c5cf3c176e0bbea0eba881"
+    },
+    {
+      "role": "harness",
+      "path": "phase-a/workspace-study/check.mjs",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "c9d8a61e08471eaeb9f50bf4f4df1061dc940c8d779e3dd4ebf3c42caf11a285"
+    },
+    {
+      "role": "candidate_review",
+      "path": "phase-a/evaluation/a02/GRID-PACKAGE-REVIEW.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "11d118cdcd2f7eed957e8c5fdcdc66f0a765eda97862e44a738b2ff374d6f40c"
+    },
+    {
+      "role": "candidate_review",
+      "path": "phase-a/evaluation/a02/PRIMITIVE-PACKAGE-REVIEW.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "e424fe1da027ebe877673954cc1103bc51b8c853beb323509dc6befa6ab422d2"
+    },
+    {
+      "role": "candidate_review",
+      "path": "phase-a/evaluation/a02/SOURCE-AUDIT.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "c38fa13e7d2640b6d363f3777a63dc2c62c28480620df0a8b0f634d361345be3"
+    },
+    {
+      "role": "candidate_review",
+      "path": "phase-a/evaluation/a02/BLIX-SOURCE-AUDIT.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "17d227836a20582c40a7a4187bc5e83b102953412513d152586b6b48bca09f34"
+    },
+    {
+      "role": "candidate_review",
+      "path": "phase-a/evaluation/a02/BLIX-WORKFLOW-REVIEW.md",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "6db5b0ead695a776dd0ec79dd0b903977b7569270f08b5497363d2665f597980"
+    },
+    {
+      "role": "candidate_review",
+      "path": "phase-a/evaluation/coordinator/reuse/UI-STUDY.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "ad0a30f4e101c81c65f5ce6b8d552b4d59a3fa382bd066ab4d2756afe46d8be2"
+    },
+    {
+      "role": "authority",
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "9c1a9d15cb8bf6cf4517a7c477b5e6cbaa49ab99154658d61b120767c3a78e51"
+    },
+    {
+      "role": "authority",
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/OWNER-DIRECTIVE.md",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "74a43bf179167972c206472c220923e6daebf30e19d0db0f591f3d1dcca1e486"
+    },
+    {
+      "role": "authority",
+      "path": "phase-a/launchpad/history/CAPSULE.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c"
+    },
+    {
+      "role": "authority",
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/PROTOCOL-QUALIFICATION.md",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "a288e48809317ceff26d5072c647287aeaa55d7ab15ebcd7e9a7aec9167fe2af"
+    },
+    {
+      "role": "candidate_review",
+      "path": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "sha256": "f31fb3c5551541e95f5a28d60eb065deb41381c07776e7aa4f9f7a0f0b0bb6c1"
+    }
+  ],
+  "observedTools": {
+    "node": "v24.19.0",
+    "chromium": "154.0.8037.57 Debian13",
+    "git": "existing repository/worktree tools"
+  },
+  "notRun": [
+    "UI implementation",
+    "loopback harness",
+    "browser session/screenshots",
+    "new acceptance suite",
+    "production/device qualification"
+  ],
+  "coreReviewRelay": "Coordinator direct relay2026-10-25: independent source review at d5d0aa6 closed with no material findings;23tests and added adversarial checks pass; finite synthetic only",
+  "proposalValidation": {
+    "jsonRecords": "parsed",
+    "pinnedSourceHashes": 26,
+    "routes": "A-E",
+    "historyCasesMapped": 13,
+    "acceptanceCasesNotRun": 12,
+    "requiredViewportPNGs": 6,
+    "implementation": "BLOCKED_PENDING_COORDINATOR_APPROVAL"
+  }
+}

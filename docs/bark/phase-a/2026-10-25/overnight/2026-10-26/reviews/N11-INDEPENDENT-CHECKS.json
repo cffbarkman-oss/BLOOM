@@ -1,0 +1,35 @@
+{
+  "sourceAppSha256": "a3427e7838f0b124fbe8abd04f21f5f8c997f424b1a34764a1bc544841b76628",
+  "contextDigests": {
+    "economic": "2366b6dace7d37836aecf96c2bd7da02accd147f48e8c32e970a088bd09952e2",
+    "permission": "51e60aa12d2824b1f9944f4009a3d312e7f3806b5ee531511b4fcb18e4bdd1db"
+  },
+  "checks": [
+    "3072 safe order/visibility/layout/art/path combinations preserve full readonly context and appearance-only export",
+    "reserved demonstration HTTPS normalization accepts no real/local/script/control destination",
+    "all text surfaces escape markup while five material disclosures and complete context remain unchanged",
+    "network,503 and malformed-schema reset failures keep last valid preview, show error and block export until valid update",
+    "actual appearance undo/export preserves exact readonly digests and has no executable launch material",
+    "eleven actual host/token/origin/credentials/path/body/schema negatives preserve fixed server context; no launch endpoint",
+    "fresh server/browser restores only documented stateless defaults; no financial account or appearance persistence claimed",
+    "both saved/regenerated preview viewports contain no decorative green"
+  ],
+  "browserAudits": [
+    {
+      "requests": 14,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "requests": 7,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ],
+  "network": "literal-loopback only",
+  "production": false
+}

@@ -1,0 +1,62 @@
+TASK 002 — KEY-VERIFIED SECOND RECOVERY DESIGN REVIEW
+2026-11-04
+Role: temporary independent read-only preservation/recovery-design reviewer, authorized by migration AGENTS.md / REVIEW-PROTOCOL.md. No operational CONTROL authority transfer.
+
+VERDICT
+ACCEPT_FIXED_SECOND_RECOVERY_DESIGN_CONDITIONALLY.
+A separately qualified, fixed-name second operation is the smallest reasonable continuation after the predecessor stopped locally before authentication/source API calls. Preserve its one-shot fence rather than resetting or replaying it. A fixed-path local encrypted-key custody/unlock check before the NEW execution STARTED marker is appropriate: it avoids consuming an execution admission merely for a rejected local unlock while making no network or source change. The proposed source is not yet inspected or qualified; this report accepts a bounded design, not execution, publication, CI, merge, activation, actual key custody or present authentication.
+
+READ-ONLY SCOPE
+Inspected only the non-secret archived ORIGINAL-STARTED.json, ORIGINAL-STOPPED.json, DIAGNOSTIC.json in work/v2-local/control-capture/pilot-002/local-key-unlock-reconciliation-20261104 and the existing local helper/App/publisher source. No protected store, ACCESS receipt, import receipt, actual encrypted/private key or passphrase was read. No network, credential action, worker/provider execution, tests or source/state mutation. Only this report is written.
+
+VERIFIED LOCAL ARCHIVE PINS
+Predecessor operation: task-002-partial-blob-recovery-20261104
+ORIGINAL-STARTED.json (416 bytes) SHA256:
+eb7d5b356f812e04a25c5b89d32602f612647cc3d68d920bec8dc7c50f5a3b9a
+ORIGINAL-STOPPED.json (288 bytes) SHA256:
+030bbcfb1b1aec4ce687560e519aa3aaa61203c789eb2016703575647d35eab8
+DIAGNOSTIC.json SHA256:
+65f5d6ef0fbb8cd0471e4cae5f2a4fa5c396d7fd697a179922611373d317ef9b
+Request pinned in predecessor marker:
+ad9897e779de31164c4d0fdc668f6b69ce298213c10171650c785f7d12409b5c
+Qualification pinned in predecessor marker:
+35b90d54de01bba68fca9b7b9596a48db1022f94c57b7cdfa84d0bf4d9166d9a
+Existing inspected helper matches predecessor qualification pin:
+ab17c0e7c9c6c9803b38aba1a2d3b926b3fe5c3eeeeb256edbede936eb3b39d7
+Unchanged publisher:
+ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876
+Unchanged App helper:
+1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d
+
+The archived stop signature is exactly ValueError / LOCAL_PREFLIGHT / method null / source_POST_attempts0 / http_status null. The diagnostic records zero continuation numbered effects and validation of all original398 upload journals. Disposable-key diagnostics reproduced the same failure signature with zero fake HTTP calls for a wrong passphrase; a correct disposable passphrase reached five fake auth calls. This supports a local-unlock hypothesis, not an assertion that the owner's actual passphrase was wrong. The actual secret and original precise local cause were not observed.
+
+The inspected unchanged App source unlocks its encrypted RSA key to construct the App JWT before its first client.call. The existing diagnostic wrapper assigns AUTH_API/method before such network calls. Thus this exact diagnostic, pinned code and absence of effect journals support a no-API predecessor stop under the root's captured state. Do not generalize that inference to differently instrumented failures or infer continuous historical non-effects from present branch absence alone.
+
+LATEST AUTHENTICATION EVIDENCE — REPORTED, NOT INDEPENDENTLY OPENED
+Parent reports owner-operated bark_control_app.py verify passed at2026-11-04T17:31:24Z, App5541072, installation176882537, selected private BLOOM-only repository1400582760 with exact existing permissions. Reported protected receipt ACCESS-1793813484248664000.json SHA256:
+1a61ae1e0a5140471f6e8284b1a813c06d759e12cec418b72c32abb825bfbd3e
+This review did not open that protected receipt. The future typed loader must verify its actual private bytes/hash and semantic identity/grants/verdict/time. A successful past verify does not qualify source publication, establish current write/readiness, prove every credential boundary, or authorize reuse of that run's token. The new operation must perform ordinary live authentication and all subsequent source checks again.
+
+MINIMAL FIXED DESIGN AND REQUIRED CONDITIONS
+1. Add only the fixed second operation task-002-key-verified-recovery-20261104 to the existing typed helper. No arbitrary operation IDs, caller-controlled path/receipt/ref/API override, reset flag or generalized retry engine. The first operation remains denied by its preserved marker; the second has its own immutable qualification, request, acceptance, marker and output namespace. Never rename/delete/overwrite the old marker, request, qualifier, stop or effects.
+2. Before editing the shared helper, preserve its exact prior ab17... source bytes alongside the predecessor request/qualification pins. Retain the earlier original398-object intent and all its actual journals unchanged. New source must still validate original417 accepted file rows, source/base, marker and entire398-journal prefix exactly. The prior449-file payload/request remains historical evidence; the new helper/tests/evidence changes require fresh exact payload review, not a claim that all449 bytes are unchanged.
+3. For the second operation only, require protected predecessor STARTED and STOPPED exact SHA256 pins, original request/qualification pins, exact error signature, no numbered effect files and no COMPLETE. Reject additional/new/changed files, incomplete predicates or changed prior code/source records. Require the actual later ACCESS receipt's exact SHA256, PASS verdict, App/installation/repository/grants identity and valid time ordering after the captured predecessor stop. Use fixed names and protected read helpers; a user-supplied receipt path or a stale/different App receipt cannot satisfy admission.
+4. After the owner explicitly enters CONTINUE and the hidden existing passphrase, read only the fixed existing encrypted-key file using the qualified private_read protections. Validate the encrypted-byte SHA256 against the fixed existing IMPORT-RECEIPT, then unlock using existing pinned crypto functions and compare SHA256 of the derived public DER to the import receipt fingerprint. Validate the receipt shape/hash and fixed key identity under new protected qualification. Do not export/log key bytes or passphrase, request a new key, replace the import, adjust permissions or write plaintext key/config. This check is local only: no JWT request, token mint, HTTP, provider or source API before the execution marker.
+5. Reuse the exact encrypted bytes validated in that preflight for current authenticate; do not reread a different key after the custody check. Keep only necessary in-memory values until normal authentication finishes, then discard references promptly. Avoid claims of guaranteed zeroization in Python. If custody/unlock fails, stop locally with safe class/stage diagnostics; no execution STARTED, no source effects, no blind automatic retry. A later owner attempt is a fresh local admission attempt, not permission to reset any started execution.
+6. Revalidate qualification/request/predecessor/original398 invariants after the owner's wait and immediately before execution. Create the new exclusive/fsynced STARTED marker only after local custody/unlock success and before authentication or source API actions. Any subsequent auth/network/source failure consumes that one-shot operation and requires reconciliation; never remove its marker or silently continue. If state changes during the prompt, reject it rather than refreshing stored pins.
+7. Preserve original typed App identity, selected-repository scope and grant checks. All cached historical blob proofs remain explicitly historical, the uncertain boundary must receive live verification, and missing unproven objects can be created once only after observed404. Revalidate both predecessor/original and new operation heads/PRs as appropriate, live parent/base/preimages/result tree, App-authored commit and draft PR. No automatic retry, new source endpoint, TLS relaxation, hosted CI/human review waiver, merge/release/activation or authority transfer.
+8. Newly changed source, tests, helper packaging and exact full payload require native independent CONTROL and security qualification under HIGH-risk rules, plus the existing owner-operated terminal gate. Previous publisher/App qualification can be reused only for exact unchanged components. A successful owner verify and this design review cannot replace those new reviews.
+
+MEANINGFUL NEW VERIFICATION TO REQUIRE — NOT RUN HERE
+- Reject every predecessor hash/signature/time/identity/grant mismatch, missing/extra effect journal or COMPLETE before key/auth/source access.
+- Reject stale or different ACCESS receipt and altered original398 proofs.
+- Wrong passphrase, corrupted key, encrypted digest mismatch, derived public fingerprint mismatch, wrong mode/symlink/path or altered import receipt cause zero network/source calls and no execution STARTED.
+- Correct disposable custody/unlock reuses the same encrypted bytes; no second unsafe key read.
+- Qualification changes during owner entry fail closed; concurrent admission gets one exclusive marker.
+- Authentication/source failures after STARTED preserve that marker and safe STOPPED diagnostics; no retries.
+- Old first operation remains fenced and historical helper/request/qualification remain available.
+- New request preserves original417 rows, exact source/base and reviews only specified additive changes. Ordinary publish still refuses recovery_required intents.
+- Diagnostics and receipts contain no passphrase, private key, JWT, token, raw exception text or request body.
+
+LIMITS AND FINAL CONCLUSION
+No actual key, protected receipt, new source, new tests or new execution was qualified by this report. Actual cause of the predecessor local ValueError remains unknown; the latest owner verification establishes only the separately reported successful authentication/read event. No unjournaled source mutation is inferred from that local signature, and no original398 object should be reuploaded. The proposed narrowly fixed second operation plus local custody/unlock preflight preserves lossless history and one-shot recovery intent without another orchestrator or generic retry framework. Execution remains gated on actual exact implementation, fresh independent HIGH review and owner Terminal authorization.

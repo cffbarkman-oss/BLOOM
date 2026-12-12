@@ -1,0 +1,11 @@
+{
+  "preserved_sources": 277,
+  "source_changes": [],
+  "arithmetic_checks_passed": 8,
+  "future_acceptance_cases": 16,
+  "empirical_calibration": "not_run",
+  "proposed_thresholds": "not owner approved",
+  "implementation": false,
+  "spending": 0,
+  "preservation": "local checksummed pack only; no Git or remote backup"
+}

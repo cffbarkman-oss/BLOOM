@@ -1,0 +1,115 @@
+--- frozen-bf2a/scripts/bark_native_recovery.py
++++ current-recovery/scripts/bark_native_recovery.py
+@@ -355,20 +355,43 @@
+     require(not stage(operation).exists(),'Staging already exists; no replay')
+     if phase==1:require(git_state()['status']=='','Prepared checkout changed')
+     else:
++        evidence_operation=interruption_operation(binding)
+         for name in ['INTERRUPTION-INTENT.json','INTERRUPTION-OUTCOME.json','CHECKPOINT-PIN.json',
+                      'NATIVE-IDENTITY.json','SOURCE-AFTER-INTERRUPTION.json','PRESERVATION.json']:
+-            require(digest(raw(STATE/OP1/name))==binding['phase1_evidence_sha256'][name],'Reviewed phase1 evidence changed: '+name)
+-        outcome=load(STATE/OP1/'INTERRUPTION-OUTCOME.json')
++            require(digest(raw(STATE/evidence_operation/name))==binding['phase1_evidence_sha256'][name],'Reviewed interruption evidence changed: '+name)
++        outcome=load(STATE/evidence_operation/'INTERRUPTION-OUTCOME.json')
+         require(outcome['verdict']=='PASS_TARGETED_INTERRUPTION_AND_OBSERVED_QUIESCENCE' and
+                 outcome['native_exit_code'] is not None and outcome['owned_survivors']==[],'Actual interruption unresolved')
+-        native=load(STATE/OP1/'NATIVE-IDENTITY.json')
++        native=load(STATE/evidence_operation/'NATIVE-IDENTITY.json')
+         require(native['observed_models']==['claude-sonnet-5-5'] and native['session_id'],'Original native session not qualified')
+-        require(source_guard(task)==load(STATE/OP1/'SOURCE-AFTER-INTERRUPTION.json'),'Interrupted source/index changed before recovery')
+-        pin=load(STATE/OP1/'CHECKPOINT-PIN.json')
++        excluded=binding['excluded_native_session_ids']
++        require(isinstance(excluded,list) and native['session_id'] in excluded,'Interrupted session exclusion missing')
++        if evidence_operation==CHECKPOINT_CORRECTION:
++            require('d8b06442-8f64-4254-860b-966c229e6d8d' in excluded,'Original writing session exclusion missing')
++            intent=load(STATE/evidence_operation/'INTERRUPTION-INTENT.json')
++            require(intent['operation_id']==outcome['operation_id']==evidence_operation and
++                    intent['target_signal']=='SIGINT' and intent['nonce']==binding['interruption_evidence_nonce'],
++                    'Correction interruption identity changed')
++            for name in ['GATE-READY.json','GATE-EXIT.json']:
++                require(digest(raw(stage(evidence_operation)/name))==binding['interruption_stage_sha256'][name],
++                        'Correction gate evidence changed: '+name)
++            exited=load(stage(evidence_operation)/'GATE-EXIT.json')
++            require(exited['operation_id']==evidence_operation and exited['nonce']==intent['nonce'] and
++                    exited['gate_pid']==intent['gate_pid'] and exited['received_signal']==2 and
++                    exited['reported_exit_code']==130,'Correction gate SIGINT evidence missing')
++        require(source_guard(task)==load(STATE/evidence_operation/'SOURCE-AFTER-INTERRUPTION.json'),'Interrupted source/index changed before recovery')
++        pin=load(STATE/evidence_operation/'CHECKPOINT-PIN.json')
+         checked=fixture.verify(gate.FIXTURE,task,1,checkpoint_sha256=pin['checkpoint_sha256'],expected_modes={n:r['mode'] for n,r in pin['files'].items()})
+         require(checked==pin,'Interrupted fixture changed before recovery')
+         require(digest(raw(DOC/'pilots/TASK-002-RECOVERY-PIN.json'))==binding['recovery_pin_sha256'],'External recovery pin changed')
+     return binding,reg,task,folder,operation
++
++def interruption_operation(binding):
++    # Explicit, protected evidence selection. Never fall back to the failed
++    # writing session or copy a corrected receipt into its historical folder.
++    operation=binding['interruption_evidence_operation']
++    require(operation in [OP1,CHECKPOINT_CORRECTION],'Unapproved interruption evidence operation')
++    return operation
+ 
+ def command(binding,prompt,phase):
+     gate_command=shlex.join([binding['python_executable']['path'],'-B',str(HELPER),'--operation',OP1,'--nonce',binding['phase1_nonce']])
+@@ -455,7 +478,7 @@
+             record(folder,'EXIT.json',{'operation_id':operation,'native_exit_code':code,'utc':utc(),'acceptance':False,'V2_active':False})
+             require(code==0,'Fresh native session did not complete; preserve and reconcile')
+             native=native_identity(read_events(folder/'EVENTS.local.jsonl'))
+-            require(native['session_id']!=load(STATE/OP1/'NATIVE-IDENTITY.json')['session_id'],'Recovery reused phase1 session')
++            require(native['session_id'] not in binding['excluded_native_session_ids'],'Recovery reused an earlier native session')
+             require(set(binding['required_native_reads']).issubset(native['successful_native_reads']),
+                     'Fresh-session checkpoint/context retrieval not proven')
+             native['observed_recovery_sequence']=recovery_sequence(read_events(folder/'EVENTS.local.jsonl'),binding)
+--- frozen-bf2a/tests/test_bark_native_recovery.py
++++ current-recovery/tests/test_bark_native_recovery.py
+@@ -99,6 +99,7 @@
+   public=d/'pilots/TASK-002-RECOVERY-PIN.json';public.write_text(json.dumps(pin))
+   (f['state']/r.OP2).mkdir(mode=0o700)
+   b=copy.deepcopy(f['binding']);b.update(task_sha256=r.digest(frozen.read_bytes()),recovery_pin_sha256=r.digest(public.read_bytes()),
++   interruption_evidence_operation=r.OP1,excluded_native_session_ids=['old'],
+    phase1_evidence_sha256={n:r.digest((f['state']/r.OP1/n).read_bytes()) for n in records},required_native_reads=['/approved/spec'])
+   b['sha256'].update(task=r.digest(frozen.read_bytes()),current_export=r.digest(f['export'].read_bytes()),phase2_assignment=r.digest(assignment.read_bytes()))
+   bind=d/'pilots/TASK-002-RECOVERY-BINDING.json';qpath=f['state']/'QUALIFIED-RECOVERY.json';q=copy.deepcopy(f['q'])
+@@ -109,6 +110,44 @@
+   yield f
+ 
+ class RecoveryDispatchTests(unittest.TestCase):
++ def test_recovery_requires_explicit_approved_interruption_evidence_selection(self):
++  for selected in [None,'unrelated-operation','../'+r.OP1]:
++   with self.subTest(selected=selected),recovery_fixture() as f:
++    if selected is None:del f['binding']['interruption_evidence_operation']
++    else:f['binding']['interruption_evidence_operation']=selected
++    f['recovery_rebind']()
++    with self.assertRaises((KeyError,ValueError)):r.qualified(2)
++
++ def test_recovery_uses_corrected_interruption_and_preserves_original_failure(self):
++  for invalid in [None,'nonce','gate-signal','gate-hash','missing-original-exclusion','missing-interrupted-exclusion']:
++   with self.subTest(invalid=invalid),recovery_fixture() as f:
++    old=f['state']/r.OP1;corr=f['state']/r.CHECKPOINT_CORRECTION;corr.mkdir(mode=0o700)
++    for p in old.iterdir():shutil.copyfile(p,corr/p.name)
++    original_failure=b'original observer failure must remain unchanged'
++    (old/'INTERRUPTION-OUTCOME.json').write_bytes(original_failure)
++    intent={'operation_id':r.CHECKPOINT_CORRECTION,'nonce':NONCE,'target_signal':'SIGINT','gate_pid':102}
++    (corr/'INTERRUPTION-INTENT.json').write_text(json.dumps(intent))
++    outcome=json.loads((corr/'INTERRUPTION-OUTCOME.json').read_text());outcome['operation_id']=r.CHECKPOINT_CORRECTION
++    (corr/'INTERRUPTION-OUTCOME.json').write_text(json.dumps(outcome))
++    stage=r.stage(r.CHECKPOINT_CORRECTION);stage.mkdir(mode=0o700)
++    (stage/'GATE-READY.json').write_text(json.dumps({'operation_id':r.CHECKPOINT_CORRECTION,'nonce':NONCE}))
++    exited=dict(intent,received_signal=2,reported_exit_code=130)
++    if invalid=='gate-signal':exited['received_signal']=15
++    (stage/'GATE-EXIT.json').write_text(json.dumps(exited))
++    b=f['binding'];b.update(interruption_evidence_operation=r.CHECKPOINT_CORRECTION,
++     interruption_evidence_nonce='0'*32 if invalid=='nonce' else NONCE,
++     excluded_native_session_ids=['old','d8b06442-8f64-4254-860b-966c229e6d8d'],
++     phase1_evidence_sha256={p.name:r.digest(p.read_bytes()) for p in corr.iterdir()},
++     interruption_stage_sha256={p.name:r.digest(p.read_bytes()) for p in stage.iterdir()})
++    if invalid=='gate-hash':b['interruption_stage_sha256']['GATE-EXIT.json']='0'*64
++    if invalid=='missing-original-exclusion':b['excluded_native_session_ids']=['old']
++    if invalid=='missing-interrupted-exclusion':b['excluded_native_session_ids']=['d8b06442-8f64-4254-860b-966c229e6d8d']
++    f['recovery_rebind']()
++    if invalid is None:self.assertEqual(r.qualified(2)[2]['id'],'002')
++    else:
++     with self.assertRaises(ValueError):r.qualified(2)
++    self.assertEqual((old/'INTERRUPTION-OUTCOME.json').read_bytes(),original_failure)
++
+  def test_native_scalar_metadata_is_not_conversation_or_tool_evidence(self):
+   metadata=[{'type':'system','subtype':'permission_denied','session_id':'fresh','message':'Synthetic permission notification'},
+             {'type':'result','session_id':'fresh','message':'Synthetic result metadata'},

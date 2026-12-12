@@ -1,0 +1,124 @@
+{
+  "task": "PS10-I01",
+  "candidateCode": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+  "evidenceOnlyCommit": "f525eee7f5765529a64546ae7e705f625c9ab474",
+  "verdict": "ACCEPTED_BOUNDED_SELECTED_SOURCE_AND_LOCAL_NAVIGATION_INTEGRATION",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-26T17:45:35Z",
+  "acceptanceCheckStopUtc": "2026-10-26T17:50:49.930792+00:00",
+  "actualChecks": {
+    "node": 20,
+    "browserGroups": 4,
+    "selectedFiles": 60,
+    "entrypoints": 12,
+    "chartSources": 19,
+    "responseSources": 10,
+    "contextSources": 13,
+    "predecessorManifests": 10,
+    "independentSourceHistoryNegativeControls": 21,
+    "independentCliFileNegativeControls": 6,
+    "wrongCodeNegativeZeroStages": true,
+    "savedAndOwnEvidenceAudited": true,
+    "unchangedOriginalEvidenceFiles": 12,
+    "imagesInspected": 3
+  },
+  "settings": "Same inherited configuration/resources; effective model/effort/speed/cost unobservable",
+  "limits": "Selected inventory only, no automatic transitive closure or model/financial/security/native/CI/production acceptance. CH22 targets retained and unqualified.",
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-EVIDENCE-AUDIT.json",
+      "sha256": "11e59d8b25f4460bcaa9ca031476360475d267d905cd4b177eae898112baf4f1",
+      "bytes": 872
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-INDEPENDENT.json",
+      "sha256": "b3c886447c6ba88c07cb17ee53f8fbabf004321fdafd0d2980602367a9c9539f",
+      "bytes": 9002
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-REPLAY/CHECKS.json",
+      "sha256": "a4873524e8c95b0ffb8eae287413e8765d8b7d4f62a163dea829411b39a03225",
+      "bytes": 12899
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-REPLAY/browser/BROWSER-RESULTS.json",
+      "sha256": "290c3139a797bb43bc1de4538094d5da0b2e3ae1ba797c07244f39a949299ba7",
+      "bytes": 15034
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-REPLAY/browser/desktop-eight-integrated.png",
+      "sha256": "f934d554ee5b310ffe507cd62c4bd8d56075250e39ca6b08a64da4d8a77b9889",
+      "bytes": 112061
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-REPLAY/browser/mobile-integrated.png",
+      "sha256": "1541aeabd5f486ae5419813ec900b8f1c9220b1b6fddc4cd278b2115fbd5b853",
+      "bytes": 55532
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-REPLAY/browser/readonly-order-context-integrated.png",
+      "sha256": "ea5ee434d326e8f2b076cba0e6441f2839239fb5f7b8d9e0cfd99d931fd3d503",
+      "bytes": 66014
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-REPLAY/browser-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-REPLAY/browser-stdout.txt",
+      "sha256": "b2e639227814be7005ff9a6b66ef6e5feaa0175c87b0fd0be57ede100fe6fc68",
+      "bytes": 1058
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-REPLAY/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-REPLAY/node-stdout.txt",
+      "sha256": "c79b62a5da04027d0d418d11f5d062f8ff38dfc03c3e4a49f3823ff1430d7e94",
+      "bytes": 2134
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-REVIEW.md",
+      "sha256": "f94f0d00c998e4058d86aed9f5a466e9f7e21d191c1711ff9f26dc88736c33fb",
+      "bytes": 5262
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-RUNNER-CONTROLS.json",
+      "sha256": "8096cc4e8c12539126c066efd1da7584e4082f805083d59fc2617c7a9dc15214",
+      "bytes": 1490
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-WRAPPER-STDOUT.txt",
+      "sha256": "a32becc1773df86fb990867e684e7fbf7b5e33594126d2fb37e0a81eec5f6765",
+      "bytes": 321
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-WRONG-CODE/CHECKS.json",
+      "sha256": "efba46e5e3c3d7f767bb32986fdb1dd07d11ec12b7842e58fae3c19f2630643c",
+      "bytes": 4901
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I01-WRONG-CODE-STDOUT.txt",
+      "sha256": "ee81ce4089d6b8502f5e02e60acac2825fe56731729b1fdcc02db6d865bc1e68",
+      "bytes": 447
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/i01-evidence-audit.mjs",
+      "sha256": "5b8bbac3dbb6ff0ce40cca50c8b37c7be02f8d853e39ebe8b1197fc679d39b8e",
+      "bytes": 3701
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/i01-independent.mjs",
+      "sha256": "d09d1b1e7b5ca1185bda732fe169f8556332b39a9c99d8e83f5fcaa5cc0421cd",
+      "bytes": 3130
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/i01-runner-controls.mjs",
+      "sha256": "4610fa51938800e4c75ca8b282526484b7ddd8c1f0ff04066169914c325f5654",
+      "bytes": 2396
+    }
+  ]
+}

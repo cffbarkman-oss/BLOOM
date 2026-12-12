@@ -1,0 +1,121 @@
+{
+  "verdict": "ACCEPT_CONDITIONAL_EXACT_TASK002_NATIVE_DISPATCH_AND_RECOVERY",
+  "scope": "Correction-only source support for exact original package + final ordering overlay + verifier-lifetime overlay. No qualification installation, current admission or execution acceptance.",
+  "utc": "2026-11-03T10:54:59.134332+00:00",
+  "sha256": {
+    "source": "d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789",
+    "tests": "b812200daecb9d298cd5e4f48cab77628b4adf25a266957cdcb1485c22fcb8c4",
+    "gate": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+    "original_manifest": "1915d830eab71362f0971a0031e4d15e2f66267ba9eb67042314280d61e28d75",
+    "ordering_manifest": "3a9584824d5b3d8f88b0dba8fdec267c82ca51d44df8be37456d41e60585d473",
+    "latest_manifest": "d2a618f32e946035d0b023933519ac5ca073a9414d0ea12a6fbf1ff4bee994d5",
+    "combined_materialized_manifest": "b5a753b4be92e0afcd6bf00d5d71dbab8de4f0add6dd40c0b15298b44e904274",
+    "worker_profile": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
+    "CONTROL_profile": "f04de7bf11bb022ce41317abfe1665fd2e560cfb8b1adc4ff7ddff711302cd4e",
+    "independent_original_report": "674191ffc1264e3f6d2613f9ae8d6c1f1af3bcb3fcd3f179b253d025139723f8",
+    "independent_ordering_addendum": "2dfde250cd208f102b8a34a3fe1098cb4ae7b5b845f47435e7201724612751a3",
+    "proposed_task_r2": "af497ab3f2df779e67d190c690abb2739951935cac3295abbe8477343f49ae31",
+    "proposed_frozen_admission": "ef39162b21473ed6f5512f56e9886ca130434ce3346f4e354c131430485ba99d"
+  },
+  "findings": [
+    {
+      "id": "TASK002-DISPATCH-F003",
+      "mandatory_invariant": "Truthful completed verification: no effects/check invocations during an unfinished input/final verifier; no stale final proof revival.",
+      "classification": "MANDATORY_INVARIANT_RESOLVED_FOR_EXACT_D9EA_SOURCE",
+      "frequency": 10,
+      "severity": 3,
+      "product": 30,
+      "frequency_basis": "Deterministic injected public sequence; operational incidence unknown.",
+      "evidence": "Exact preserved completed-capture/verify Write replay c2bebc17ccbdf27297dd2e051601f34316506ac65455ec5458cbdef334d37323 and equivalent Edit now reject at invocation with unfinished verification. Read overlap passes; missing final verifier result fails. One amended focused unit test passes.",
+      "mechanism": "pending_verifiers holds each input/final ID through unique matched completion. All Write/Edit/Bash calls check that set before branch handling. Missing completion cannot satisfy the final empty-set condition. Invalid result aborts; failed result cannot certify final proof.",
+      "guard_preservation": "Reviewed literal delta and function-only AST comparison. Existing required completed Reads/input-before-effects, pending-effect endpoints, unique/matched/stale result IDs, background rejection, command allowlist, deterministic handoff completion and final-proof invalidation guards remain. No other source function changed."
+    },
+    {
+      "id": "TASK002-QUAL-SOURCE-001",
+      "mandatory_invariant": "All exact current sources equal the combined reviewed immutable package.",
+      "classification": "RESOLVED_FOR_THIS_MATCHING_SNAPSHOT_ONLY; FUTURE_PROTECTED_BINDING_AND_FRESHNESS_MANDATORY",
+      "evidence": "Eight selected frozen code files match current migration sources byte-for-byte. Original and overlay preimage/hash links and all proposed metadata verified; latest task/register semantic delta is only dispatcher_sha256. Before and after rechecks required.",
+      "history": "Old closing review correctly failed f126-to-d9ea source drift. That finding is preserved, not retroactively changed."
+    }
+  ],
+  "bindings": {
+    "before_checks": 97,
+    "before_all_pass": true,
+    "all_eight_combined_files": {
+      "scripts/bark_handoff.py": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+      "scripts/bark_manual_pilot.py": "7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0",
+      "scripts/bark_native_recovery.py": "d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789",
+      "scripts/bark_native_recovery_gate.py": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+      "scripts/bark_recovery_fixture.py": "73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734",
+      "tests/test_bark_environments.py": "9f5fb43817fb6f92dd144034e5354322e28f08d737b0073cc86027adfb0cd3c7",
+      "tests/test_bark_native_recovery.py": "b812200daecb9d298cd5e4f48cab77628b4adf25a266957cdcb1485c22fcb8c4",
+      "tests/test_bark_native_recovery_gate.py": "842e1018098475458f3a91cc037bbb1109840089ad947f02457ffaa5dd181414"
+    },
+    "metadata_delta_only_dispatcher_hash": true,
+    "original_owner_base_spec_epoch_scope_model_and_LOW_fixture_preserved": true,
+    "proposed_register_task_exactly_equals_proposed_r2": true,
+    "actual_current_task_equals_original_r1": true,
+    "same_issue": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+    "base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "spec": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+    "owner": "CLAUDE 2",
+    "human_owner": "Charles / owner",
+    "ownership_epoch": 1,
+    "proposed_revision": 2,
+    "CONTROL_profile": "Saved unchanged f04de7 profile rehashed; existing actual source/App canary denials reused from closing review. No repeated canary or new grant.",
+    "after_checks": 97,
+    "after_all_pass": true,
+    "all_sources_metadata_profiles_reports_and_previous_replays_unchanged_since_before": true
+  },
+  "actual_current_verification": {
+    "python": "Bundled Python 3.12.14, -B; bytecode disabled",
+    "focused_method": "test_recovery_sequence_requires_successful_prewrite_checks_and_final_check_after_effects",
+    "unit_tests_run": 1,
+    "unit_tests_passed": 1,
+    "synthetic_public_replays": {
+      "exact_previous_Write": "REJECTED",
+      "equivalent_Edit": "REJECTED",
+      "Read_overlap": "ACCEPTED",
+      "missing_verifier_result": "REJECTED"
+    },
+    "replay_details": "CURRENT-NARROW-CHECKS.json; actual tool execution false for every replay",
+    "no_ps_process_signal_native_provider_or_Task002_run": true,
+    "process_network_audit_guard": "Review script rejects subprocess.Popen, os.system, os.kill/killpg and socket construction."
+  },
+  "separate_prior_evidence": {
+    "closing_reviewer": "25/26 permitted focused cases passed on old f126; not rerun and not current-d9ea test counts.",
+    "current_operator": "Lifetime manifest records separate operator 42-test PASS on d9ea, chunk bf2000, 0.954s. Not reviewer-observed execution.",
+    "independent_addendum": "Exact 2dfde250 report supersedes only original 674191 F003-complete/no-blocker conclusion; confirms old f126 false PASS and corrected d9ea lifetime semantics.",
+    "native_compatibility": "Previously saved Read/Bash-only actual support attempt remains evidence only for unchanged signal/wait behavior. No paid/native/process compatibility rerun; no actual Task002 claim.",
+    "original_and_closing_reviews": "NEEDS_CORRECTION reports and original counterexample/result artifacts unchanged; final preservation hashes recorded in AFTER-BINDINGS.json.",
+    "prior_process_cleanup": "Operator reported targeted cleanup and no known survivors; numeric child exits unavailable. Not re-observed or signalled here."
+  },
+  "mandatory_remaining_conditions": [
+    "Before phase1: current canonical same-Issue17 revision2 readback, matching immutable frozen export and explicit admission; preserve original owner/base/spec/epoch/five-file contract. Proposed records are not current authority.",
+    "Protected qualification/intent must bind exact accepted source/gate/helpers/assignments/profile/task/export/executable bytes and current finite admission freshness; do not reuse f126 qualification to execute d9ea.",
+    "Empty exclusive one-shot operation records and absent staging, then OWNER manual Terminal DISPATCH TASK002. No automatic launch or retry.",
+    "Phase2: actual phase1 checkpoint/interruption intent, observed child outcomes/quiescence, preserved bytes/modes/source equality adjudicated; separate readonly external checkpoint pin and protected recovery binding/qualification, then OWNER manual RECOVER TASK002.",
+    "Fresh-session completed context/input checks precede effects; final check follows completed effects/handoff. Parent prints CONTROL_acceptance:false.",
+    "Actual complete uncommitted handoff/intake, independent byte+mode reconstruction and duplicate rejection remain separate; later integration, exact-head CI, human review and separately authorized merge/release remain separate gates."
+  ],
+  "limitations": [
+    "Source support only; public event parser is not a global filesystem monitor or proof against unobserved external writes.",
+    "No actual Task002 pilot execution, interruption, recovery, handoff acceptance or current admission demonstrated.",
+    "No enforceable per-file OS isolation, general recovery, arbitrary crash/machine-loss recovery or all13worker readiness inferred.",
+    "No new native provider/model attestation; original saved client metadata does not expose provider-response model attestation.",
+    "Existing harmless fixture bool/float equality deferral stays unchanged; not reopened."
+  ],
+  "risk": {
+    "fixture": "LOW",
+    "process_security_support": "HIGH"
+  },
+  "Task001": "Merged & Verified after PR19; prerequisite only",
+  "Task002": "Blocked/NOT_ADMITTED/NOT_SENT/r1",
+  "CONTROL_acceptance": false,
+  "actual_Task002_acceptance": false,
+  "source_or_worker_or_taskDB_or_App_or_credentials_writes": false,
+  "GitHub_mutation_or_commit_push_PR_merge_release_authority_transfer_or_activation": false,
+  "writes": "Own pilot002 capture evidence only; no raw private model traces or hidden reasoning inspected.",
+  "V2_active": false,
+  "final_recheck_utc": "2026-11-03T10:54:59.213000+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "tests": 14,
+  "passed": 12,
+  "errors": 2,
+  "error_class": "KeyError",
+  "cause": "Public fake store omitted dummy encrypted-key bytes for the already-mocked authenticate path. No real credentials/store read occurred.",
+  "source_sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a",
+  "test_sha256": "cd3e0c5b5ecd1f2b807bc9f88ba77262749fb15f492e684f1e266ccdd3e0d781",
+  "actual_effects": false
+}

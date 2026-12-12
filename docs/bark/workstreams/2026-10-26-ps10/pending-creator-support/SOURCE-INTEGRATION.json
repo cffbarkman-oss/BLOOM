@@ -1,0 +1,348 @@
+{
+  "schema": "P17_EXPLICIT_PENDING_CREATOR_SUPPORT_SOURCE_SUCCESSOR_V1",
+  "scope": "READ_ONLY_BOUND_PREPARED_CREATOR_TRANSPORT_UNCERTAINTY_ONLY",
+  "base": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+  "documentedRootCodeEquivalent": "ecc59442b336dbb3e1010148276a62178d54463c",
+  "authorCodeCommit": "3f9f81616fe07da47e8d5d0531649b9b96a965d2",
+  "reviewReadyUtc": "2026-10-27T16:32:04.937526+00:00",
+  "sources": [
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ARCHIVED-SUPPORT-CURRENT-BINDING-REVIEW-FIX.md",
+      "sha256": "8ba07e99e620fd9c0e9b5fd3f24911913b7730fefaf2cfb7e65303b56f49e041",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ARCHIVED-SUPPORT-REPORT.md",
+      "sha256": "84335145be41bc821bc3c582375797c117bc346f8977e0ae2ada779c04e6a9af",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ARCHIVED-SUPPORT-TEMPORAL-VERIFICATION.md",
+      "sha256": "c82978018cf55da24f3008c9f2ddf1740ac46bf9faf914eed55b3fdacc1a0098",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/SUPPORT-DRAFT-REPORT.md",
+      "sha256": "083bd80d6dbdff5b9c1d5918d9d2d5068f10b027689bbc8b9754f94fff81b315",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "docs/bark/production-plan/2026-10-25/baseline/DOMAIN-CONTRACTS.md",
+      "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "sha256": "bc6aa5258ba96e2ea6dad68dfcb401156bbcd0aaaf9b313aca23c052dfb8f453",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/local/contract.mjs",
+      "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/ARCHIVED-SUPPORT-CHECKS.json",
+      "sha256": "0d58475058d6e04e9a75240addc9ab943b002462523c687eebfe3cfc7b513acf",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-CURRENT-BINDING-RESULTS.json",
+      "sha256": "ab1b5a0f3f0fc78e74b2c606af1ab4227f1d35f763c9e0fd7363a46b2b712060",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-TEMPORAL-CURRENT-CONTROL.json",
+      "sha256": "3e68a8101d4351e220406ffd3f613e0790cb94941ccc14e44749a27be1a77198",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/activity-ui.js",
+      "sha256": "bbfba110b003f484c2dc6c5cd76e54bccda7f864233f84362aafe97dd852b015",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/activity.mjs",
+      "sha256": "8e5b4aa787b48cc1f5322eb2656bff24681c97a1ba4c5b9fc1e1d6761bc4d76e",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/appearance-handoff-ui.js",
+      "sha256": "a18fcae1935def5a7a4b2ced951486e89ceafc0400b22763375b2fd5219767a1",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/archived-support-check.mjs",
+      "sha256": "d3852656f7274321c2941cf3a7cf04be4e709122771ac3b15e43a81b3644b9c9",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/archived-support-source-check.mjs",
+      "sha256": "237a8ddb73419665e449a14b5ff115392a548b156985a384e3eb068a9e10b67b",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/archived-support.test.mjs",
+      "sha256": "b4184a91df7a7c4b449f74c06d82e031aa624613904d388789823eba28ffa762",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/creation-entry.mjs",
+      "sha256": "28d7173e281dd88abe61913581111c695f7db72bf8f5f7b84a2de27d09385bfd",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/discovery.mjs",
+      "sha256": "a5480ec7ab4b14e4e30e5610e4a05ef49adcb306903902ce4d443232591aa16c",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/positions.mjs",
+      "sha256": "ca0ad755a15746b8e45b17572948c2e4b1b4cbb095e40b9fbf7e95e2065c2ece",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/presets.mjs",
+      "sha256": "41f7f23e605a6632940f8539b00976b0a906a9a583f8d3ce531ccf60dfa8c199",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/previews/archived-support-desktop-curve.png",
+      "sha256": "607181e964ace29418370d43df6a786852b8be5fc3ce3c26196dc539c7897659",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/previews/archived-support-mobile-direct.png",
+      "sha256": "c3c2d0a2e41d896462b28c4e070ed9281fa9e9b0cd22706b038d4dbd72efc2e8",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/previews/archived-support-mobile-max-description-320.png",
+      "sha256": "587e31da13c093b3b9d1216511d41cf69d0fba006e0721c421a894f40a0e4651",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "e9d0faf6c57ff1a3731ce92a7fa113c49b5d71da5a03ac3e1b6570e5e5555d29",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "0d42d6e9ee47300d2feb99ce46010126ad8bfda6713416cb86037e1d9072ab85",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/support-current-binding-check.mjs",
+      "sha256": "8f9b188312ac66842856298828801c208ea6db105591ef2c326f3c97302a5863",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "sha256": "bc1d932452daf873f22e61fc3cedbe2a9cbcb793e98a761579062cb8054b1e0f",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/support-temporal-source.test.mjs",
+      "sha256": "d347185bf08a36673363d900c2e598c2116d17b9a28659c13450985cce533a31",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/watchlist-ui.js",
+      "sha256": "034a152d570f243c294aaac0d5294e70b2bf9c48f18429ca33ad0c2854625251",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/interface/watchlist.mjs",
+      "sha256": "25f6bd04dc97bb37b1886f56fc23415a050941597e40ae5e9ef99ef2c2601157",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/launchpad/ui/session.mjs",
+      "sha256": "d8703da31c2af90fad6eea70d4b8eb03c1ff339cda747949fa600cca6ae56115",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    },
+    {
+      "revision": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "path": "phase-a/src/kernel.ts",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+      "current_worktree_bytes_required": true,
+      "role": "INHERITED_CURRENT_ROOT_CHECKPOINT_NOT_P17_CHANGE"
+    }
+  ],
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "6889e35086347df66eafdd3c3b80e1d86649221fa250e811b065fedbdfe4f8f3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "sha256": "c4dc6ab62fc4fc7a3f6e59e77cc4f648536c8f8534b4971489ca0b591d84becc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/pending-support.test.mjs",
+      "sha256": "d8cc9ba31df7a5ba8d73e829810eb863dd64c4836c047618394b747884b87332"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/pending-support-browser.mjs",
+      "sha256": "87a3965182d31367f42d0a4d74a18d797bd125301b1016bf8ff3c6b7b7dab4de"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/pending-support-source-check.mjs",
+      "sha256": "93f59a3f6027ce1bc1e2491433744ad8480364ffd79851e0247ecfd5c3391c66"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/NODE-INITIAL-NOTES.md",
+      "sha256": "3deff29f75b1eb2ade75ebb8f34edd999f4deb1921852cb7e32291ecc29a4f0f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/NODE-INITIAL.mjs.txt",
+      "sha256": "6ac285f65301aa26e3f8852d5f5d6b4f5c111df56a362281b75a5c437e06fe54"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/NODE-RESULTS.txt",
+      "sha256": "194e485a1b1e368eb71a0a9681f662b61eddf585e4a6d45ea39395813e6f0477"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/REPORT.md",
+      "sha256": "a49063481e6f16ef5353a22b875a832a123d1a14188fecd4d778baa0ca109f2f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/attempt-01/BROWSER-RESULTS.json",
+      "sha256": "056e89421631d820969707e60a6a0d2150bd0cd58eae065d75c3d7aa7682d4af"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/attempt-01/curve-390-pending-support.png",
+      "sha256": "a3ca5dbdde56b799f055ef71bf5d9e4fa30454ae70f6a00b7caf0f2091353318"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/attempt-01/direct-320-pending-support.png",
+      "sha256": "15879b59df5126ece795d95cf613daf415b57f3328fc85d7a805e50748129b2f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/attempt-01/download-curve/Bark-SYNTHETIC-UNSENT-support-draft.json",
+      "sha256": "ca0b9b54710c41a610a4260d0b12715525a1050d74464fecff91762575159355"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/attempt-01/download-direct/Bark-SYNTHETIC-UNSENT-support-draft.json",
+      "sha256": "1c6ed2dd452daa4e94ae94f878f89be6aaddf86ddf4856ec15d75ea6c8485fd8"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/baseline/BROWSER-RESULTS.json",
+      "sha256": "aba25f8dd18cc9bbe7d76ad67d1e2a7ea04c82805a9db47b20e9b45d8b4b5155"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/ARCHIVED-SUPPORT-EVIDENCE.json",
+      "sha256": "1761e97ff95d5d41cc27c7bec4eb89e265ec1a9ac782b70dc9564e758c6181df"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-CURRENT-BINDING-EVIDENCE.json",
+      "sha256": "0b93da17d8d76515c64e40fb84771e92f1660b57bf6cdfc08592d6ec2572379b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-TEMPORAL-SOURCE-EVIDENCE.json",
+      "sha256": "f852074647d343e082b42787db46fcd7579e2e3a7d7ad03a9486143c6de0cde5"
+    }
+  ],
+  "inheritedDifferentFromHistoricalPins": [
+    "phase-a/launchpad/overnight/interface/model.mjs",
+    "phase-a/launchpad/overnight/interface/activity-ui.js",
+    "phase-a/launchpad/overnight/interface/server.mjs"
+  ],
+  "history": "Original and corrected receipts are immutable; inherited differences are exact prior root checkpoint bytes, not blanket exemptions or new P17 implementation.",
+  "independentReview": "REQUIRED",
+  "financialQualification": false
+}

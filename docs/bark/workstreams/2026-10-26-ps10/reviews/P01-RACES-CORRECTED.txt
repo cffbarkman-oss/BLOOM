@@ -1,0 +1,17 @@
+{
+  "scope": "PS10_V2_HELD_RENDERER_CONTEXT_RACES",
+  "status": "PASS",
+  "fixture": "Only existing bridge availability is held; actual same renderer and native media changes",
+  "checks": [
+    {
+      "name": "stale-initial-device",
+      "status": "PASS",
+      "detail": "Actual desktop→mobile change during held initial renderer mount rejects old review before adopting any workspace or writing bytes."
+    },
+    {
+      "name": "stale-expansion-device",
+      "status": "PASS",
+      "detail": "Actual mobile change during additional-pane mount keeps prior desktop2 and independent mobile profiles; rejected8 proposal does not erase hidden presentations or save."
+    }
+  ]
+}

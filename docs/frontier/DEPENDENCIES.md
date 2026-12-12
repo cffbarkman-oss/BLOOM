@@ -109,9 +109,10 @@ here is cleared for real funds.
 | ld.lld (platform-tools) | v1.57 | `~/.cache/solana/v1.57/platform-tools/llvm/bin/ld.lld` | `e54c88f3021702b13527e4b255e0e299420ebe11d17ece99a338a5d789ef18ed` | 2026-12-08 | netcup |
 
 - `active_release` is a symlink to `releases/4.1.2/solana-release` at the
-  observed date. `scripts/validator.mjs` and the devnet path adapter resolve
-  this install directory; the binaries are not on the check environment's
-  PATH. The localnet lanes probe `BARK_VALIDATOR_BIN` and
+  observed date. `scripts/validator.mjs` resolves this install directory; the
+  devnet signer runs copies in `/opt/bark/solana/bin` instead (see
+  [devnet-signer.md](devnet-signer.md)); the binaries are not on the check
+  environment's PATH. The localnet lanes probe `BARK_VALIDATOR_BIN` and
   `~/.cache/bark-agave/<version>/solana-release/bin` (see
   [LOCALNET.md](LOCALNET.md)) and use the isolated Agave 2.3.13 validator,
   whose version string matches the recorded localnet fixture evidence.
@@ -149,7 +150,7 @@ Workspaces: apps/web, packages/frontier-compliance, packages/frontier-curve, pac
 | apps/web | dependencies | @bark/api-client | 0.1.0 | 0.1.0 | UNLICENSED | packages/api-client |
 | apps/web | dependencies | @bark/community | 0.1.0 | 0.1.0 | UNLICENSED | packages/community |
 | apps/web | dependencies | @bark/evidence | 0.1.0 | 0.1.0 | UNLICENSED | packages/evidence |
-| apps/web | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| apps/web | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | apps/web | dependencies | @bark/market | 0.1.0 | 0.1.0 | UNLICENSED | packages/market |
 | apps/web | dependencies | @bark/paper | 0.1.0 | 0.1.0 | UNLICENSED | packages/paper |
 | apps/web | dependencies | @bark/project | 0.1.0 | 0.1.0 | UNLICENSED | packages/project |
@@ -164,55 +165,55 @@ Workspaces: apps/web, packages/frontier-compliance, packages/frontier-curve, pac
 | apps/web | devDependencies | playwright-core | 1.56.1 | 1.56.1 | Apache-2.0 | node_modules/playwright-core |
 | packages/frontier-compliance | dependencies | @bark/community | 0.1.0 | 0.1.0 | UNLICENSED | packages/community |
 | packages/frontier-compliance | dependencies | @bark/compliance | 0.1.0 | 0.1.0 | UNLICENSED | packages/compliance |
-| packages/frontier-compliance | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| packages/frontier-compliance | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | packages/frontier-compliance | dependencies | @bark/market | 0.1.0 | 0.1.0 | UNLICENSED | packages/market |
-| packages/frontier-curve | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| packages/frontier-curve | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | packages/frontier-curve | devDependencies | @bark/curve | 0.1.0 | 0.1.0 | UNLICENSED | packages/curve |
 | packages/frontier-curve | devDependencies | @bark/harness | 0.1.0 | 0.1.0 | UNLICENSED | packages/harness |
-| packages/frontier-e2e | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
-| packages/frontier-e2e | devDependencies | @bark/frontier-curve | 0.1.0 | 0.1.0 | MIT | packages/frontier-curve |
-| packages/frontier-e2e | devDependencies | @bark/frontier-fees | 0.1.0 | 0.1.0 | MIT | packages/frontier-fees |
-| packages/frontier-e2e | devDependencies | @bark/frontier-ledger | 0.1.0 | 0.1.0 | MIT | packages/frontier-ledger |
-| packages/frontier-e2e | devDependencies | @bark/frontier-migration | 0.1.0 | 0.1.0 | MIT | packages/frontier-migration |
-| packages/frontier-e2e | devDependencies | @bark/frontier-reconcile | 0.1.0 | 0.1.0 | MIT | packages/frontier-reconcile |
-| packages/frontier-fees | dependencies | @bark/frontier-compliance | 0.1.0 | 0.1.0 | MIT | packages/frontier-compliance |
-| packages/frontier-fees | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| packages/frontier-e2e | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
+| packages/frontier-e2e | devDependencies | @bark/frontier-curve | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-curve |
+| packages/frontier-e2e | devDependencies | @bark/frontier-fees | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-fees |
+| packages/frontier-e2e | devDependencies | @bark/frontier-ledger | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-ledger |
+| packages/frontier-e2e | devDependencies | @bark/frontier-migration | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-migration |
+| packages/frontier-e2e | devDependencies | @bark/frontier-reconcile | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-reconcile |
+| packages/frontier-fees | dependencies | @bark/frontier-compliance | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-compliance |
+| packages/frontier-fees | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | packages/frontier-fees | dependencies | @bark/quote | 0.1.0 | 0.1.0 | UNLICENSED | packages/quote |
 | packages/frontier-gates | dependencies | @bark/frontier | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier |
 | packages/frontier-gates | dependencies | @bark/solana | 0.1.0 | 0.1.0 | UNLICENSED | packages/solana |
-| packages/frontier-ledger | dependencies | @bark/frontier-compliance | 0.1.0 | 0.1.0 | MIT | packages/frontier-compliance |
-| packages/frontier-ledger | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| packages/frontier-ledger | dependencies | @bark/frontier-compliance | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-compliance |
+| packages/frontier-ledger | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | packages/frontier-ledger | dependencies | @bark/ledger | 0.1.0 | 0.1.0 | UNLICENSED | packages/ledger |
-| packages/frontier-liquidity | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| packages/frontier-liquidity | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | packages/frontier-liquidity | dependencies | @bark/solana | 0.1.0 | 0.1.0 | UNLICENSED | packages/solana |
-| packages/frontier-liquidity | devDependencies | @bark/frontier-localnet | 0.1.0 | 0.1.0 | MIT | packages/frontier-localnet |
-| packages/frontier-liquidity | devDependencies | @bark/txbuilder | 0.1.0 | 0.1.0 | MIT | packages/txbuilder |
-| packages/frontier-localnet | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| packages/frontier-liquidity | devDependencies | @bark/frontier-localnet | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-localnet |
+| packages/frontier-liquidity | devDependencies | @bark/txbuilder | 0.1.0 | 0.1.0 | UNLICENSED | packages/txbuilder |
+| packages/frontier-localnet | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | packages/frontier-localnet | dependencies | @bark/solana | 0.1.0 | 0.1.0 | UNLICENSED | packages/solana |
-| packages/frontier-migration | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| packages/frontier-migration | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | packages/frontier-migration | dependencies | @bark/projection | 0.1.0 | 0.1.0 | UNLICENSED | packages/projection |
-| packages/frontier-migration | devDependencies | @bark/frontier-curve | 0.1.0 | 0.1.0 | MIT | packages/frontier-curve |
-| packages/frontier-migration | devDependencies | @bark/frontier-liquidity | 0.1.0 | 0.1.0 | MIT | packages/frontier-liquidity |
-| packages/frontier-migration | devDependencies | @bark/frontier-localnet | 0.1.0 | 0.1.0 | MIT | packages/frontier-localnet |
+| packages/frontier-migration | devDependencies | @bark/frontier-curve | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-curve |
+| packages/frontier-migration | devDependencies | @bark/frontier-liquidity | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-liquidity |
+| packages/frontier-migration | devDependencies | @bark/frontier-localnet | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-localnet |
 | packages/frontier-migration | devDependencies | @bark/solana | 0.1.0 | 0.1.0 | UNLICENSED | packages/solana |
-| packages/frontier-migration | devDependencies | @bark/txbuilder | 0.1.0 | 0.1.0 | MIT | packages/txbuilder |
-| packages/frontier-reconcile | dependencies | @bark/frontier-fees | 0.1.0 | 0.1.0 | MIT | packages/frontier-fees |
-| packages/frontier-reconcile | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| packages/frontier-migration | devDependencies | @bark/txbuilder | 0.1.0 | 0.1.0 | UNLICENSED | packages/txbuilder |
+| packages/frontier-reconcile | dependencies | @bark/frontier-fees | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-fees |
+| packages/frontier-reconcile | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | packages/frontier-reconcile | dependencies | @bark/lifecycle | 0.1.0 | 0.1.0 | UNLICENSED | packages/lifecycle |
-| packages/frontier-reconcile | devDependencies | @bark/auth | 0.1.0 | 0.1.0 | MIT | packages/auth |
-| packages/frontier-reconcile | devDependencies | @bark/launch | 0.1.0 | 0.1.0 | MIT | packages/launch |
+| packages/frontier-reconcile | devDependencies | @bark/auth | 0.1.0 | 0.1.0 | UNLICENSED | packages/auth |
+| packages/frontier-reconcile | devDependencies | @bark/launch | 0.1.0 | 0.1.0 | UNLICENSED | packages/launch |
 | packages/frontier-reconcile | devDependencies | @bark/venues | 0.1.0 | 0.1.0 | UNLICENSED | packages/venues |
-| packages/frontier-settlement | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
-| packages/frontier-settlement | dependencies | @bark/frontier-migration | 0.1.0 | 0.1.0 | MIT | packages/frontier-migration |
-| packages/frontier-settlement | devDependencies | @bark/frontier-ledger | 0.1.0 | 0.1.0 | MIT | packages/frontier-ledger |
-| packages/frontier-settlement | devDependencies | @bark/frontier-localnet | 0.1.0 | 0.1.0 | MIT | packages/frontier-localnet |
+| packages/frontier-settlement | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
+| packages/frontier-settlement | dependencies | @bark/frontier-migration | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-migration |
+| packages/frontier-settlement | devDependencies | @bark/frontier-ledger | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-ledger |
+| packages/frontier-settlement | devDependencies | @bark/frontier-localnet | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-localnet |
 | packages/frontier-settlement | devDependencies | @bark/solana | 0.1.0 | 0.1.0 | UNLICENSED | packages/solana |
-| packages/frontier-settlement | devDependencies | @bark/txbuilder | 0.1.0 | 0.1.0 | MIT | packages/txbuilder |
-| packages/frontier-solana | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| packages/frontier-settlement | devDependencies | @bark/txbuilder | 0.1.0 | 0.1.0 | UNLICENSED | packages/txbuilder |
+| packages/frontier-solana | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | packages/frontier-solana | dependencies | @bark/projection | 0.1.0 | 0.1.0 | UNLICENSED | packages/projection |
-| packages/frontier-solana | devDependencies | @bark/txbuilder | 0.1.0 | 0.1.0 | MIT | packages/txbuilder |
-| packages/frontier-wallet | dependencies | @bark/frontier-compliance | 0.1.0 | 0.1.0 | MIT | packages/frontier-compliance |
-| packages/frontier-wallet | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | MIT | packages/frontier-gates |
+| packages/frontier-solana | devDependencies | @bark/txbuilder | 0.1.0 | 0.1.0 | UNLICENSED | packages/txbuilder |
+| packages/frontier-wallet | dependencies | @bark/frontier-compliance | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-compliance |
+| packages/frontier-wallet | dependencies | @bark/frontier-gates | 0.1.0 | 0.1.0 | UNLICENSED | packages/frontier-gates |
 | packages/frontier-wallet | dependencies | @bark/server | 0.1.0 | 0.1.0 | UNLICENSED | packages/server |
 | packages/frontier-wallet | dependencies | @bark/solana | 0.1.0 | 0.1.0 | UNLICENSED | packages/solana |
 

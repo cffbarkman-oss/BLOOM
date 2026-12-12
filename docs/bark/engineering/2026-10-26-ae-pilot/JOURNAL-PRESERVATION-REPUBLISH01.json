@@ -1,0 +1,41 @@
+{
+  "observed_utc": "2026-10-26T20:21:06.613472+00:00",
+  "kind": "PRIVATE_LOCAL_JOURNAL_PRESERVATION_ONLY_NO_MIGRATION",
+  "source": "/workspace/BARK-ae-pilot/engineering/ae-pilot/control/runtime/attempt-state",
+  "source_quiescent_lock_obtained": true,
+  "source_fingerprints_unchanged": true,
+  "source_fingerprints": {
+    "attempts.sqlite": "72198db36320671f3d15b9052cef2f6b83b6b030047ba4201f4bb74ec3e6495e",
+    "attempts.sqlite-wal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "writer.lock": "ade8079c383559776826aed18811f394fa49003ed75df7eea9b29f974fe73396"
+  },
+  "backup_path": "/workspace/BARK-ae-pilot/engineering/ae-pilot/control/continuation/republish-01/attempts-backup.sqlite",
+  "backup_bytes": 53248,
+  "backup_sha256": "77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0",
+  "backup_mode": "0o600",
+  "metadata": {
+    "schema": 1,
+    "generation": 2
+  },
+  "attempt_metadata": [
+    {
+      "id": "AE-T01-native-v1",
+      "task": "AE-T01",
+      "state": "reconciling",
+      "revision": 5,
+      "fence": 2,
+      "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+      "turn": null,
+      "base": "93439b8931981c2907683d1ae8a2c1b9f969a0f2",
+      "candidate": null,
+      "review": null,
+      "integrated": null
+    }
+  ],
+  "auth_config_environment_credentials_copied": false,
+  "backup_published_or_transferred": false,
+  "restored": false,
+  "new_writer_started": false,
+  "model_request": false,
+  "next": "Retain private file for supported pilot-only continuation; digest-validated restore only into explicitly empty owned state directory after ownership handoff. No second active writer/controller."
+}

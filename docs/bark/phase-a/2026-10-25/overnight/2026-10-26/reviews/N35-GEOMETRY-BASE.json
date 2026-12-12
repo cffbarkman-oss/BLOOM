@@ -1,0 +1,94 @@
+{
+  "interval": 15,
+  "rows": 8,
+  "plots": [
+    {
+      "name": "price",
+      "visible": true,
+      "paneWidth": 304,
+      "priceScaleWidth": 56,
+      "range": {
+        "from": 0.05228758169934622,
+        "to": 7
+      },
+      "points": [
+        {
+          "index": 0,
+          "time": 1793016000,
+          "x": 16.125,
+          "pageX": 31.125
+        },
+        {
+          "index": 4,
+          "time": 1793019600,
+          "x": 169.125,
+          "pageX": 184.125
+        },
+        {
+          "index": 7,
+          "time": 1793022300,
+          "x": 283.875,
+          "pageX": 298.875
+        }
+      ]
+    },
+    {
+      "name": "roc",
+      "visible": true,
+      "paneWidth": 304,
+      "priceScaleWidth": 56,
+      "range": {
+        "from": -1,
+        "to": 5.947712418300654
+      },
+      "points": [
+        {
+          "index": 0,
+          "time": 1793016000,
+          "x": 56.375,
+          "pageX": 71.375
+        },
+        {
+          "index": 4,
+          "time": 1793019600,
+          "x": 209.375,
+          "pageX": 224.375
+        },
+        {
+          "index": 7,
+          "time": 1793022300,
+          "x": 324.125,
+          "pageX": 339.125
+        }
+      ]
+    },
+    {
+      "name": "rsi",
+      "visible": true,
+      "paneWidth": 304,
+      "priceScaleWidth": 56,
+      "range": null,
+      "points": [
+        {
+          "index": 0,
+          "time": 1793016000,
+          "x": null,
+          "pageX": 15
+        },
+        {
+          "index": 4,
+          "time": 1793019600,
+          "x": null,
+          "pageX": 15
+        },
+        {
+          "index": 7,
+          "time": 1793022300,
+          "x": null,
+          "pageX": 15
+        }
+      ]
+    }
+  ],
+  "available": {}
+}

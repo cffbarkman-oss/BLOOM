@@ -1,0 +1,66 @@
+{
+  "utc": "2026-11-07T17:37:48.573747+00:00",
+  "scope": "KNOWN_NON_SECRET_SOURCE_RECORDS_ONLY",
+  "sources": [
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+      "bytes": 4509,
+      "sha256": "13d05958655574c0dd5b665fba1d6daae53da592b36e1c21eec34140fcdf87d5"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+      "bytes": 1500,
+      "sha256": "a5372da0ebe04d95d271ad0d9e7451b76d4d1446024ed0a67131a3d156c6b7aa"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+      "bytes": 8307,
+      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/REVIEW-PROTOCOL.md",
+      "bytes": 3005,
+      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-ROSTER.json",
+      "bytes": 26928,
+      "sha256": "75176ee8b98f5562ffae85d50832d2075d3c8d087653f44414c4a8d7cd1b796e"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+      "bytes": 175207,
+      "sha256": "fde65a952caeead041601c66e8501a7b64c7f400bdd949107f3f8096d0f006ce"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+      "bytes": 38325,
+      "sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "bytes": 4849,
+      "sha256": "ce5a2d54cae3161edb9b1e490e3e8dd6f0b75b8ec713775b6b890404174b40f7"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/prompts-next-planning-20261106/DEEPSEEK-EXISTING-SETUP-AUDIT.json",
+      "bytes": 4077,
+      "sha256": "d21dbd0c3a1f477d6496456e010caf7753f2aa8414fa8c3c54b966f80acfe003"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/prompts-next-planning-20261106/post-human-review-security-reconciliation-r2/RECONCILIATION.json",
+      "bytes": 3426,
+      "sha256": "ed33cd375bf1b96d2a125ee93c5f17272e3e70cc45db10e98cbf4588ec4b17b3"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/REPORT.txt",
+      "bytes": 7402,
+      "sha256": "6fac725673710ef1335d6f43503b4f89a05156bb9d19894b06afb5ff0bfb9c1e"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+      "bytes": 19873,
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+    }
+  ]
+}

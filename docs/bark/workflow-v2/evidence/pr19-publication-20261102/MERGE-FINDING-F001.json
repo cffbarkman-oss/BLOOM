@@ -1,0 +1,18 @@
+{
+  "utc": "2026-11-02T15:22:07.590129+00:00",
+  "finding_id": "PR19-MERGE-F001",
+  "frequency": 2,
+  "severity": 7,
+  "product": 14,
+  "mandatory_invariant": true,
+  "status": "MITIGATION_SOURCE_REVIEWED_CONDITIONALLY_OPERATIONAL_HOLD",
+  "evidence": "Synthetic base advance at STARTED yields one PUT then parent mismatch. REST pins head only; no base CAS.",
+  "source_mitigation": "Protected hash-bound trusted-owner writer exclusion, current human provenance, exact op/ref/base/head, known route evidence/no unresolved routes, explicit release after postmerge/reconciliation. Admission expiry never releases writers.",
+  "real_owner_confirmation": "PENDING",
+  "protected_writer_hold_installed": false,
+  "protected_merge_qualification_installed": false,
+  "merge_attempted": false,
+  "specialist_report_sha256": "e76bcecfd7d3fbab8e3213bd8bed8610a88da572dc578ba4e9f4a41c5ccf7594",
+  "native_CONTROL_review": "RUNNING",
+  "V2_active": false
+}

@@ -1,0 +1,133 @@
+{
+  "candidate": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "saved_evidence_head": "784fc4b7f74bd46c3b00a24a5b68d93a40c69588",
+  "disposition": "ACCEPT_FINITE_I07_OHLC_COMPOSITION",
+  "actual_start_utc": "2026-10-27T13:38:30.913570566Z",
+  "actual_stop_utc": "2026-10-27T13:42:42.628114+00:00",
+  "material_findings": [],
+  "independent_wrapper": {
+    "source_pins": 94,
+    "node_groups": 24,
+    "browser_groups": 3,
+    "browser_source_pins": 45,
+    "pngs": 4
+  },
+  "own_negative_controls": 8,
+  "history": {
+    "accepted_predecessor_manifests": 16,
+    "preserved_initial_unaccepted_archived_manifests": 2,
+    "launcher_and_chart_server_byte_unchanged": true
+  },
+  "reused_component_receipts": {
+    "P12": "5ad3aa4d01dd3c306a98b991f2701837a2abbe0d",
+    "I06": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d"
+  },
+  "limits": "Scoped local composition/source-history/oracle/navigation acceptance only. Selected inventory is not full transitive closure; no wholeapp/catalogue/financial/live/native/CH22/performance/security/production qualification. P14/P15 composition not included.",
+  "configuration": "Existing inherited settings/resources unchanged; effective model/effort/speed unknown.",
+  "artifacts": [
+    {
+      "path": "NEGATIVE.txt",
+      "sha256": "e327937069c40d0977624c00cabba20711442bc38d4f03a7fb1714fcca7a0bdf"
+    },
+    {
+      "path": "OWN-EVIDENCE-AUDIT.json",
+      "sha256": "0b66bb910074258cfc96b9dc40fd9403912350f461e5f044ada4ab5e1689835c"
+    },
+    {
+      "path": "WRAPPER.txt",
+      "sha256": "092aa6833c13aa10d89412609e9afaa2af8a32e98574797bf802aa838a0c99ee"
+    },
+    {
+      "path": "i07-evidence-audit.py",
+      "sha256": "004e1803dd333c5206cfd68d4777ae2ffc48a164d93725538166f428639346df"
+    },
+    {
+      "path": "i07-negative.mjs",
+      "sha256": "5c9265ce9dc080189844b0c0c939c6d4f43468f1763191844887d1ab0082d9c9"
+    },
+    {
+      "path": "negative/wrong-code/CHECKS.json",
+      "sha256": "e77064b150b595c6b208951e876045305ac4b3a722206c099d640075da3aa261"
+    },
+    {
+      "path": "own-wrapper/CHECKS.json",
+      "sha256": "0ec3b4d953ad2970cbcc95eddbb1732073dfbb30f9ea76757a40f837fc6bcfa8"
+    },
+    {
+      "path": "own-wrapper/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "own-wrapper/node-stdout.txt",
+      "sha256": "1c2fd22d1045797a0d797465af34531da1d1fca72d3003164693caed3081d706"
+    },
+    {
+      "path": "own-wrapper/price-view/BROWSER-RESULTS.json",
+      "sha256": "8c7c5d7be4d6e9ba4c5128f1278e7db2c6b3249c7ceed6ee1027dd33c7558323"
+    },
+    {
+      "path": "own-wrapper/price-view/echo-320-missing-no-view-fallback.png",
+      "sha256": "14d691f0be21993100ca6532565ea736bb2d1288ac249fa1ca3380be1a3ca740"
+    },
+    {
+      "path": "own-wrapper/price-view/orchard-1440-ohlc-reviewed-saved-window.png",
+      "sha256": "f98f2e6c18df0ba819228ce02760c86ac6adb30ea77fc00f2d80b3df4fd2b7b7"
+    },
+    {
+      "path": "own-wrapper/price-view/orchard-320-ohlc-reviewed-saved-window.png",
+      "sha256": "0899c8a840738405b18c8028b1a7d6f43f099c8291e4d134a6fc30987a390b91"
+    },
+    {
+      "path": "own-wrapper/price-view/orchard-390-ohlc-reviewed-saved-window.png",
+      "sha256": "4782bed0626746eb77bbad54bfef692bf20d10fd415174fed90be00e805cefbe"
+    },
+    {
+      "path": "own-wrapper/price-view-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "own-wrapper/price-view-stdout.txt",
+      "sha256": "1c33cd4e3ab9c99ce1eb84e457cd672306b3c15c7815d01a22c044e2335d26b8"
+    },
+    {
+      "path": "saved-784fc4b/CHECKS.json",
+      "sha256": "df940f6abadc6019aceb011a383cfc603ff8c941f363c0800a02dcdf0089dc00"
+    },
+    {
+      "path": "saved-784fc4b/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "saved-784fc4b/node-stdout.txt",
+      "sha256": "6032fc842f63adad74feafea46285d1bbeaba20815d7e489a640860b037c0233"
+    },
+    {
+      "path": "saved-784fc4b/price-view/BROWSER-RESULTS.json",
+      "sha256": "91663664d7af1a1ff7e9c2abd87922f71c99f560a1b2e3717497944e7d91a309"
+    },
+    {
+      "path": "saved-784fc4b/price-view/echo-320-missing-no-view-fallback.png",
+      "sha256": "14d691f0be21993100ca6532565ea736bb2d1288ac249fa1ca3380be1a3ca740"
+    },
+    {
+      "path": "saved-784fc4b/price-view/orchard-1440-ohlc-reviewed-saved-window.png",
+      "sha256": "f98f2e6c18df0ba819228ce02760c86ac6adb30ea77fc00f2d80b3df4fd2b7b7"
+    },
+    {
+      "path": "saved-784fc4b/price-view/orchard-320-ohlc-reviewed-saved-window.png",
+      "sha256": "0899c8a840738405b18c8028b1a7d6f43f099c8291e4d134a6fc30987a390b91"
+    },
+    {
+      "path": "saved-784fc4b/price-view/orchard-390-ohlc-reviewed-saved-window.png",
+      "sha256": "4782bed0626746eb77bbad54bfef692bf20d10fd415174fed90be00e805cefbe"
+    },
+    {
+      "path": "saved-784fc4b/price-view-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "saved-784fc4b/price-view-stdout.txt",
+      "sha256": "1c33cd4e3ab9c99ce1eb84e457cd672306b3c15c7815d01a22c044e2335d26b8"
+    }
+  ]
+}

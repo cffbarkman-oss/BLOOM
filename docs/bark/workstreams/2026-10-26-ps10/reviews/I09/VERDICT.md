@@ -1,0 +1,15 @@
+# I09 finite established-workspace composition acceptance
+
+Accept exact runtime `64de020f3266417e5ca4fa99e3dd2c271456357d`, with audited evidence head `1bc195c801c90e63e36ccb62cb9ef7a614911475`. No material finding in this changed composition scope.
+
+Independent exact-code wrapper passes101 source pins,24 Node launcher/index groups and3 browser groups with42 additional browser-source pins. Native configured index→standalone chart→workspace entry requires explicit source review and load; no workspace autoload is assumed. The actual target is non-noop and every required desktop frame is already mounted before restore, selecting the accepted P14 yielding branch. All ten presentations/windows, native BarSeries in A, independently configured mobile profiles, exact old/raw keys and the single new current-view key survive reviewed390/320 loads and the actual desktop frontdoor return. Existing-control target preparation is a labelled programmatic fixture; the parent entry/select/review controls use native keys. All launched journals/manifests/states remain unchanged and audits GET-only.
+
+Three saved PNGs are directly inspected; fresh byte comparisons are recorded in OWN-EVIDENCE-AUDIT.json. The desktop screenshot shows a tall first row, not all eight panes fully visible. Source/geometry/view retention is proven through the DOM, actual native series and source-bound snapshots rather than a full-image or native-device qualification. No performance run is added; accepted P14's timing tradeoff and limits remain separate.
+
+Eight meaningful negatives reject missing P14 dependency, omitted/duplicate workspace membership, wrong source task, actual old workspace bytes, a changed prior I08 manifest and actual unpinned integration driver before any stage. A VM compile control extracts the generated selector from the original e139 driver and reproduces its SyntaxError; the corrected generated expression compiles. The original01 browser FAIL/zero groups remains intact and is not relabelled a runtime/product failure or pass. Corrected02 actual source/stage/image hashes match the frozen code.
+
+Eighteen accepted predecessor manifests and two separate initial archives remain byte-identical. The only chart runtime change relative to I08 is accepted P14 workspace-v2.js; launcher, order support and creator-studio runtime are unchanged. No CP-C02 patch is accepted or included. P14 guard/rollback and I08/P15 privacy/financial-state evidence is reused without repeating component campaigns. Source inventory is selected, not full transitive closure or authorization of a different revision.
+
+This accepts bounded local nonfinancial composition. No full CH17/CH22, performance/FPS/p95, wholeapp, financial/live, native/human assistive technology/security-specialist, hostedCI or production award follows. No provider/model/native trial, installation or protected-resource access occurred. Effective inherited configuration remains unobservable.
+
+Actual review start15:19:24.105405964Z; stop 2026-10-27T15:24:59.118219+00:00.

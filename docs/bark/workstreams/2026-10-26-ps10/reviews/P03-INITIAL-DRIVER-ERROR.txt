@@ -1,0 +1,9 @@
+file:///tmp/bark-ps10-p03-review/phase-a/launchpad/ui/browser.mjs:12
+ const wait=async expression=>{for(let n=0;n<240;n++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,25));}throw Error('Condition not met: '+expression);};
+                                                                                                                                         ^
+
+Error: Condition not met: window.studyProbe?.ready
+    at Object.wait (file:///tmp/bark-ps10-p03-review/phase-a/launchpad/ui/browser.mjs:12:138)
+    at async file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p03-independent.mjs:6:158
+
+Node.js v24.19.0

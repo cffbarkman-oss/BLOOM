@@ -1,7 +1,8 @@
 {
   "name": "@bark/launch",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad.",
   "type": "module",
   "main": "./dist/src/index.js",

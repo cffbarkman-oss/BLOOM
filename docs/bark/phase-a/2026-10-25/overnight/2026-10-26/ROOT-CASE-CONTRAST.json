@@ -1,0 +1,25 @@
+{
+  "type": "ROOT_FINITE_RENDERED_TEXT_CONTRAST_PROBE",
+  "results": [
+    {
+      "folder": "case-study",
+      "state": "initial",
+      "checked": 87,
+      "failures": [],
+      "skipped": [
+        {
+          "text": "Canned action",
+          "reason": "opacity or background-image requires separate paint analysis"
+        },
+        {
+          "text": "Supplied clock fixture",
+          "reason": "opacity or background-image requires separate paint analysis"
+        }
+      ],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ]
+}

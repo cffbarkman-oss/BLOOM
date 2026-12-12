@@ -1,0 +1,19 @@
+{
+  "candidate": "acb389cf8542736c3bf76e22c96de6194e8ed9b3",
+  "checks": [
+    "Three cases: late appeal exceptions, same-decision/self-review denial, reopen history/anchors/claims, provider waits never treated as inactive user waits",
+    "Necessary-user wait requires elapsed30+reminder and no open extension; all reachable views preserve exact role projection and fixed financial context",
+    "Eight exact source pins, four corrected runtime hashes and seven original preservation records match Git/source; every exercised successful transition equals the actual original4ec reducer",
+    "Actual owner-to-claimant 503/fetch failure/mismatched200 clear private DOM and disable controls; valid reload restores owner without writing"
+  ],
+  "states": 62,
+  "validProjections": 744,
+  "rejectedTransitions": 29,
+  "failedRoleResponses": [
+    "503",
+    "throw",
+    "wrong-case"
+  ],
+  "journalRecords": 0,
+  "production": false
+}

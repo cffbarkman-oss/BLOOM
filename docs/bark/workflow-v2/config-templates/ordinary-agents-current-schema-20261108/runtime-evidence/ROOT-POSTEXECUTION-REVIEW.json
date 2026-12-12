@@ -1,0 +1,33 @@
+{
+  "utc": "2026-11-08T00:37:59.630340+00:00",
+  "verdict": "PASS_FINITE_CURRENT_NATIVE_AGENTS_DISABLED_AND_EXACT_COMMAND",
+  "source_sha256": "cc187de2406eb6b2d2266eaceb076cb8457bb9a40f94cdaedca8673f25a574c3",
+  "result_sha256": "18fc3f4358faf938c1baf3272cc206853f279c55b199fc7a5f169ed6ef840961",
+  "native_binary_sha256": "58a91f6ea19bea477ae3a2ec48d619f0039afe75d3476260747e11d201fa7cea",
+  "actual_native_clients": 1,
+  "actual_model_or_provider_calls": 0,
+  "actual_shell_commands": 1,
+  "all20_mocked_checks": "PASS beforeexecution",
+  "observed_tool_names": [
+    "apply_patch",
+    "create_goal",
+    "exec_command",
+    "get_goal",
+    "request_user_input",
+    "update_goal",
+    "view_image",
+    "write_stdin"
+  ],
+  "collaboration_advertised": false,
+  "goal_tools_advertised": true,
+  "command_sha256": "d2dd565aef71365f7dd2faba6b555940d333ed4c3000e93f7dfe7efef6ad218d",
+  "same_child_joined": true,
+  "scoped_state": "Onlyisolatedtestconfig changed; liveprofilesremainunchanged",
+  "limits": [
+    "Absencefromthisrequesttoolcatalogverified; not universal maliciousprocessisolation",
+    "Goals remainadvertised; no goalcreated",
+    "No realworker/model/auth/handoff/parallelqualification",
+    "No permissionexpansionorV2activation"
+  ],
+  "V2_active": false
+}

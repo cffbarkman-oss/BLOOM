@@ -1,0 +1,78 @@
+{
+  "candidate": "18dd087ff4ce404a7674a70124fb603134df9191",
+  "results": [
+    {
+      "name": "http503",
+      "result": {
+        "selected": "mock-source",
+        "hash": "#actor=mock-source",
+        "actor": "mock-source",
+        "privateVisible": true,
+        "sourceControlsVisible": true
+      }
+    },
+    {
+      "name": "fetchReject",
+      "result": {
+        "selected": "mock-source",
+        "hash": "#actor=mock-source",
+        "actor": "mock-source",
+        "privateVisible": true,
+        "sourceControlsVisible": true
+      }
+    },
+    {
+      "name": "invalidJson",
+      "result": {
+        "selected": "mock-source",
+        "hash": "#actor=mock-source",
+        "actor": "mock-source",
+        "privateVisible": true,
+        "sourceControlsVisible": true
+      }
+    },
+    {
+      "name": "malformed200",
+      "result": {
+        "selected": "mock-source",
+        "hash": "#actor=mock-source",
+        "actor": "mock-source",
+        "privateVisible": true,
+        "sourceControlsVisible": true
+      }
+    },
+    {
+      "name": "wrongActor",
+      "result": {
+        "selected": "mock-source",
+        "hash": "#actor=mock-source",
+        "actor": "mock-source",
+        "privateVisible": true,
+        "sourceControlsVisible": true
+      }
+    },
+    {
+      "name": "relabeledPrivate",
+      "result": {
+        "selected": "mock-source",
+        "hash": "#actor=mock-source",
+        "actor": "mock-source",
+        "privateVisible": true,
+        "sourceControlsVisible": true
+      }
+    },
+    {
+      "name": "staleVersion",
+      "result": {
+        "selected": "mock-source",
+        "hash": "#actor=mock-source",
+        "actor": "mock-source",
+        "privateVisible": true,
+        "sourceControlsVisible": true
+      }
+    }
+  ],
+  "heldValidCommit": "PASS",
+  "actualVisitorRecords": 0,
+  "productionAuthentication": false
+}

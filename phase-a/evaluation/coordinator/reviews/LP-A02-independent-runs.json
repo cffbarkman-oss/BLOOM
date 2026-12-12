@@ -1,0 +1,35 @@
+[
+  {
+    "run": 1,
+    "exit": 0,
+    "seconds": 7.874,
+    "passes": 12,
+    "sourceHashes": {
+      "app.js": "74ab854ca52be5fbc7a928b8b71ca6c7d10b420c57be582fb8df31b728ab50d3",
+      "check.mjs": "be2c3a490e01a25bc616c66aeb13054e0a35e0d49dfb0bf493ff68d21f2e8cdb",
+      "capture.mjs": "7f2479241e14928e4219aaf1fb6157af3ba4ed06735dc2cad79d5e2ed9497fa2"
+    }
+  },
+  {
+    "run": 2,
+    "exit": 0,
+    "seconds": 7.668,
+    "passes": 12,
+    "sourceHashes": {
+      "app.js": "74ab854ca52be5fbc7a928b8b71ca6c7d10b420c57be582fb8df31b728ab50d3",
+      "check.mjs": "be2c3a490e01a25bc616c66aeb13054e0a35e0d49dfb0bf493ff68d21f2e8cdb",
+      "capture.mjs": "7f2479241e14928e4219aaf1fb6157af3ba4ed06735dc2cad79d5e2ed9497fa2"
+    }
+  },
+  {
+    "run": 3,
+    "exit": 0,
+    "seconds": 7.807,
+    "passes": 12,
+    "sourceHashes": {
+      "app.js": "74ab854ca52be5fbc7a928b8b71ca6c7d10b420c57be582fb8df31b728ab50d3",
+      "check.mjs": "be2c3a490e01a25bc616c66aeb13054e0a35e0d49dfb0bf493ff68d21f2e8cdb",
+      "capture.mjs": "7f2479241e14928e4219aaf1fb6157af3ba4ed06735dc2cad79d5e2ed9497fa2"
+    }
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "scope": "Exact owner approval of dummy-only launcher extension; not real-key or operational access approval",
+  "records": [
+    {
+      "source_file": "rollout-2026-10-28T23-28-29-01a18374-7089-7a82-ac40-d7cb28ad1ce6_01a184a1-0bac-7412-9cf1-7896758ad005.jsonl",
+      "line": 1187,
+      "timestamp": "2026-10-28T23:44:56.184Z",
+      "message_id": "msg_01a184e7-0974-7a72-8374-aaeefab2a1f8",
+      "role": "user",
+      "text": "<send_user_message_question_reply>\n[{\"questionItemId\":\"[\\\"request_user_input_async\\\",\\\"call_7248a74e69d14ed9b7f43680f2d4d5b0\\\",0]\",\"question\":\"Approve the [dummy launcher extension](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/GROK-RESTRICTED-ACCESS/DUMMY-LAUNCHER-EXTENSION.txt)? It adds a small reviewed launcher and two temporary native registrations to test the missing secure-variable inheritance. The launcher rejects real keys; six local checks pass. I need this approval because the previous pilot explicitly excluded a custom intermediary. Existing access and V2 remain unchanged.\",\"answer\":\"Approve dummy launcher test\"}]\n</send_user_message_question_reply>\n",
+      "sha256": "e7f0e144d02a52360f0246d1ff3b5b7ce87eccda9464dfedfdec0637e883a602"
+    }
+  ]
+}

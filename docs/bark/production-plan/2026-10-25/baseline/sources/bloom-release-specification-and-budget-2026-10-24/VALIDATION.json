@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-24",
+  "approved_directions_preserved": 149,
+  "C01_C11_approved": 11,
+  "earlier_planning_files_unchanged": 663,
+  "changed_source_files": [],
+  "local_links_checked": 188,
+  "missing_links": [],
+  "cost_arithmetic": "passed",
+  "scope": "Documentation validation only; no product, supplier, security, legal or performance acceptance tested",
+  "product_implementation_performed": false,
+  "spending_performed": false,
+  "repository_sync_performed": false,
+  "external_contacts_or_messages_sent": false,
+  "detail_status_counts": {
+    "delegated_pilot_detail_specified": 44,
+    "delegated_baseline_plus_qualification_required": 83,
+    "later_direction_preserved": 22
+  },
+  "word_count_markdown": 15846,
+  "preservation": "Original files unchanged; new local pack plus archive, not GitHub sync."
+}

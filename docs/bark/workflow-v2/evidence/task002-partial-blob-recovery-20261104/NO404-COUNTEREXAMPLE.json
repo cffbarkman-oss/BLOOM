@@ -1,0 +1,15 @@
+{
+  "finding": "PBR-002",
+  "scope": "Synthetic fake transport only; zero real network or credentials",
+  "observed_methods": [
+    "GET",
+    "POST"
+  ],
+  "GET_status": 200,
+  "GET_body_type": "JSON null",
+  "result": "POST attempted despite no explicit404",
+  "mandatory_invariant": "Create missing blobs only after an observedHTTP404",
+  "source_sha256": "8926c9ff432f06b5c8082524e17b5b9807f7115c022d06d1c914e2f95f25b4d2",
+  "source_revision": "Current frozen437candidate",
+  "V2_active": false
+}

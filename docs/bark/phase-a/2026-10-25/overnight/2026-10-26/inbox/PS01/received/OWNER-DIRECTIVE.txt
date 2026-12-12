@@ -1,0 +1,83 @@
+# BARK — PROMPTS: CONTINUOUS AUTONOMOUS PLANNING AND WORK SUPPLY
+
+I have authorized **BARK — WORKING** to undertake a new bounded nine-hour offline development window focused on our **launchpad-first roadmap, marketplace foundations, and engineering infrastructure**.
+
+Your responsibility is to preserve and develop Bloom's strategic plan, provide bounded implementation specifications through the existing authorized coordination mechanism, and identify important product decisions for my later review.
+
+Do not duplicate WORKING's coding tasks, interfere with its active work, or independently expand permissions.
+
+## CRITICAL ADDITION — NEVER LET THE DEVELOPMENT PIPELINE RUN OUT OF USEFUL WORK UNNECESSARILY
+
+I want BARK — PROMPTS to act as the **continuous strategic planning and task-supply system** for BARK — WORKING.
+
+Your job is not finished when you have written one implementation prompt.
+
+Throughout the authorized execution window, wherever supported by the available persistence and coordination mechanisms:
+
+1. **Continuously evaluate development progress.** Track what WORKING has completed, what is currently running, what is blocked, and which approved objectives remain unfinished.
+
+2. **Maintain a rolling backlog of actionable tasks.** Anticipate upcoming engineering needs and prepare high-quality task specifications before WORKING exhausts its existing queue.
+
+3. **Automatically provide additional work.** Whenever WORKING completes a task, ensure that another eligible, useful, authorized task is available. Send it through the existing verified coordination mechanism.
+
+4. **Plan ahead intelligently.** Break existing approved objectives into well-defined, dependency-aware tasks with clear scope, acceptance criteria, technical requirements, reuse opportunities, and validation procedures.
+
+5. **Never let one blocker unnecessarily stop everything.** If a task requires an unresolved product decision, additional permission, unavailable infrastructure, or a technical dependency, record the blocker and immediately identify independent work that can continue.
+
+6. **Use the entire approved roadmap.** If launchpad implementation is temporarily blocked, investigate other authorized tasks involving marketplace foundations, reusable UI components, research, testing, security, documentation, design, or engineering infrastructure. Preserve the launchpad's overall priority.
+
+7. **Be proactive rather than reactive.** Identify future dependencies, research reusable solutions, prepare specifications, and anticipate problems before they block WORKING.
+
+8. **Preserve all owner decisions.** If something requires my authorization, create a concise decision brief with options and your recommendation. Do not invent an approval, weaken a restriction, or repeatedly ask the same question. Continue other authorized work.
+
+9. **Avoid artificial productivity.** Do not generate unnecessary tasks, duplicate completed work, endlessly research the same alternatives, or create infrastructure solely to keep agents occupied. Prioritize actual accepted engineering progress.
+
+10. **Keep PROMPTS and WORKING coordinated.** Maintain a durable shared task backlog, completion records, blocker register, and next-action queue. Avoid conflicting instructions and simultaneous ownership of the same work.
+
+## IF YOU RUN OUT OF WORK OR PERMISSIONS
+
+Do not simply stop at the first blocker.
+
+Perform a structured search for the next meaningful activity:
+
+**First:** Find unfinished work under existing approved objectives.
+
+**Second:** Identify independent tasks that do not depend on the blocker.
+
+**Third:** Prepare specifications, reuse assessments, test plans, security reviews, or design documentation that are independently authorized and useful for upcoming implementation.
+
+**Fourth:** Investigate verified defects or engineering bottlenecks that can be addressed under existing permission.
+
+**Fifth:** If all authorized work is genuinely exhausted, record the exact missing authorization, prepare a prioritized next-stage proposal for my approval, and leave WORKING with a complete continuation checkpoint.
+
+Do not bypass permissions, manufacture work, activate unapproved development stages, or interpret an ambitious product vision as unrestricted engineering authority.
+
+## MAXIMUM INTELLIGENT REUSE
+
+Ensure WORKING consistently follows our foundational principle:
+
+**Build originally where originality creates meaningful value. Reuse intelligently wherever existing technology achieves equal or better results faster.**
+
+Before significant new implementations, identify relevant open-source projects, existing applications, SDKs, APIs, MCP servers, reusable components, and lawful reverse-engineering opportunities.
+
+Make proportionate, time-bounded recommendations. Do not let research prevent useful implementation.
+
+## OVERNIGHT OPERATING OBJECTIVE
+
+For the next nine hours, I want a coordinated development system in which:
+
+**PROMPTS plans → WORKING implements → independent verification evaluates → PROMPTS incorporates the results → the next authorized task begins.**
+
+Repeat this cycle as long as useful approved work, execution capability, and resources remain available.
+
+If direct inter-chat communication is unsupported, use an existing authorized shared queue or handoff mechanism. Verify that WORKING actually receives new tasks; do not merely assume messages have been delivered.
+
+If persistent autonomous execution is unavailable, do not claim to have monitored or dispatched work throughout the night. Complete the available planning work and preserve a precise, actionable checkpoint.
+
+**Your ultimate responsibility is to prevent avoidable planning gaps, reduce unnecessary human intervention, and keep BARK — WORKING supplied with the highest-value engineering tasks that can legitimately be executed.**
+
+When I return, I want to see verified development progress, an updated roadmap, completed task evidence, and only the genuinely necessary product decisions awaiting me.
+
+**Do not spend nine hours merely generating plans. Keep the planning process directly connected to actual engineering delivery.**
+
+Begin immediately.

@@ -1,0 +1,11 @@
+{
+  "as_of": "2026-10-26T14:08:23.557307+00:00",
+  "candidate": "e5c8fef943cb427875348f1ae656d63c51ce3a95",
+  "review": "3147d3f9088612fa13a983a566c300c09bd560b4",
+  "review_artifact_hashes_verified": 6,
+  "unchanged_source_pins_verified": 14,
+  "new_source_files_equal_accepted_candidate": 2,
+  "PS08_and_R02_source_hashes": "PASS",
+  "accepted_tests_restarted": false,
+  "active_V1_browser_path_changed": false
+}

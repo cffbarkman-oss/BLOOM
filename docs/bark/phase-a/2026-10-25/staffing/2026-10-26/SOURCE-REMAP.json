@@ -1,0 +1,69 @@
+{
+  "date": "2026-10-26 Europe/Stockholm",
+  "status": "PLANNING_ONLY_NO_APPOINTMENTS_NO_COVERAGE_ESTABLISHED",
+  "source": "Full owner-delegated PROMPTS brief supplied in this WORKING chat; no Mac access",
+  "adaptation": "Local links remapped to verified canonical equivalents; Markdown list spacing only, no substantive policy change",
+  "files": [
+    {
+      "path": "01-ROLES-COVERAGE-AND-AUTHORITY.md",
+      "bytes": 11295,
+      "sha256": "68636e33abbcd9a2256fc2aa25fd6b6421c675cbf7cf201e72f2bfc4ea2f5f66"
+    },
+    {
+      "path": "02-CAPACITY-AND-COSTS.md",
+      "bytes": 7695,
+      "sha256": "c6fd4f28b6b58205158e72a43025a18d0c4682f4f07b800d920568ddb2f6eb9d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3073,
+      "sha256": "095bed3df2fd96dbe5ea2036a2c9504e5694e7077cb7ade528921619cb3c3186"
+    },
+    {
+      "path": "cost-inputs.csv",
+      "bytes": 260,
+      "sha256": "dec3262a3842b4abcbed23c2e2b4ef566e00846b3bbee5c02b5da88dc4c3c297"
+    },
+    {
+      "path": "coverage-register.csv",
+      "bytes": 301,
+      "sha256": "7f41c05461f43fe04377c8172a77baf465a37d6e9649b1c6659b3d0b732ff961"
+    }
+  ],
+  "sources": [
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md",
+      "sha256": "14b3bb4dc47def0f48c46e95cbef04768e277d861725be59f15cb63682b5d0e8"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/06-OPERATIONS-AND-READINESS.md",
+      "sha256": "89a517d176ed5975d20ef55815a66bc458d31a5ed47bb1c5edab5cc9a7b895d9"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/02-WALLETS-AND-EXECUTION.md",
+      "sha256": "253a675b776b76bcb63e490a9b6958b4b5c8ea240652456b9970fabd3785c998"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/04-SOCIAL-AND-COMPETITIONS.md",
+      "sha256": "2629b8681434f3efef2fd938262882a5600d173884bb86af3c166e81e9db8e1a"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/README.md",
+      "sha256": "6b0e1a2b7b7ce9cd36f9183fb9e7e37d11cb7744e22b2bbf74e08d10782f8407"
+    }
+  ],
+  "illustrative_arithmetic": {
+    "queue_capacity_rounded": "1.59",
+    "continuous_seat_capacity": "5.6",
+    "meaning": "Invented sensitivity inputs only; NOT headcount recommendations, approved labor assumptions or cost quotes",
+    "qualified_24_7_response_equals_continuous_desk": false
+  },
+  "csv_rows": {
+    "coverage-register.csv": 0,
+    "cost-inputs.csv": 0
+  },
+  "new_engineering_hiring_tasks": 0,
+  "vendor_people_rates_headcount_budget_or_permissions_selected": false,
+  "governance_numbers": "Retain baseline delegated pilot/proposed status; actual independence, permissions and funding unqualified",
+  "WORKING_is_production_on_call": false
+}

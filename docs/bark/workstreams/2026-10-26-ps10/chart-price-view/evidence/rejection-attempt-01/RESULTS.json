@@ -1,0 +1,96 @@
+{
+  "status": "PASS",
+  "startedUtc": "2026-10-26T22:19:51.978Z",
+  "sources": [
+    {
+      "file": "app.js",
+      "sha256": "b7d147974cd8d052fb78633ab689857d29c34146e539783a4e596cd6af8973fd"
+    },
+    {
+      "file": "workspace-v2.js",
+      "sha256": "e24014ea44ca1c31492becb2182498cca7beaee6a7ce902cea1f3bf6bdd00260"
+    },
+    {
+      "file": "presentation.mjs",
+      "sha256": "680209233a0938a4559cf02b183a7c9443c9cbfac0ed0bfe5f775e949b55e96e"
+    },
+    {
+      "file": "current-view.mjs",
+      "sha256": "48abeb2e8bfc6c4d188f847de3c6e3fd1823070905dbd61a4075e634e1c4dac6"
+    },
+    {
+      "file": "library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    }
+  ],
+  "groups": [
+    {
+      "name": "rich-single-rejection",
+      "priorWindow": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "retainedWindow": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "controlsDrawingsSourceEditorSelectionUndoRedoRetained": true,
+      "priceView": "ohlc",
+      "nativeSeries": "Bar",
+      "rawSavedViewUnchanged": true
+    },
+    {
+      "name": "normal-load-newer-native-wheel",
+      "saved": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "immediate": {
+        "from": 21.614593301435406,
+        "to": 104.91459330143542
+      },
+      "late": [
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        },
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        },
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        },
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        }
+      ],
+      "events": [
+        {
+          "trusted": true,
+          "target": "CANVAS"
+        }
+      ],
+      "newerInputNotRolledBack": true
+    },
+    {
+      "name": "workspace-natural-rejection-atomic-all-slots",
+      "targetRange": {
+        "kind": "logical",
+        "interval": 1,
+        "from": -1077.9408280000002,
+        "to": 1625.0591719999998
+      },
+      "nativeWheelCount": 30,
+      "retainedOuterState": true,
+      "tenProfileSlotsUnchanged": true,
+      "visibleAndHiddenPaneHistoryEditorWindowsRetained": true,
+      "rawCurrentAndLegacyKeysUnchanged": true
+    }
+  ],
+  "fixtureSetup": "Fixed synthetic controls/editor inputs are assigned explicitly; natural zoom gestures and load actions use existing UI. No source bars or saved view bodies are forged.",
+  "cleanup": "browser and loopback harness closed",
+  "finishedUtc": "2026-10-26T22:20:02.301Z"
+}

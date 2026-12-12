@@ -1,0 +1,111 @@
+{
+  "status": "FAIL",
+  "integratedCodeCommit": "ce8dba73c76cd5cbe7c0c30844969011ee920e9b",
+  "observedHead": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+  "startedUtc": "2026-10-26T17:47:12.136Z",
+  "nodeVersion": "v24.19.0",
+  "scope": "Selected runtime/source and changed front-door integration; not full product, hosted CI, native or production qualification",
+  "sourcePins": [
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "5d43bbc72deea23324ea154468b9bc5b6f806f090aa4e68b90aba49fc6b2f6d2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/boost-study/server.mjs",
+      "sha256": "31430078dc0cbbeef618f31441cc853bfcac45812515bdd1fea1bc5bda7eb515"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/cash-statement-study/server.mjs",
+      "sha256": "93b4d795b6c55b2f9bbf26cb9a786787adb74bbe417e0960216eb098b5614e2c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "bd9689664c23b7cbc224aeca216aeaec0447034fce2374c6a95150e5b6a7a466"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+      "sha256": "9c7d08b9df8f287e7e0ea5705c33dd333b1cf596aaedc58d3b48b9bc60476e43"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.css",
+      "sha256": "f519f3d422b8fd6dd899a106420ed0209c14decf57f88d0387c2f7f05a070b28"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.html",
+      "sha256": "93a1407c63ec534f1e264d69e202ca6946b2ab490b88db9659a862fbd3185533"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "sha256": "6bd737e484769e98215322f1373ebf2a30b4d24812fed44793a3adce99de74e3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
+      "sha256": "2db86a58296b90378c7dede489692b35266d531e7b8a9a20a5655bcf13bc06b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "2bd99b76251717ef96ecff4599cf779739c95a93abe99640f0ac2a7aca73f78e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "sha256": "b668b9e33ec8d91ca5ee53884ee6d9896f48ce7a5924753153fa7d0a8c4592da"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "sha256": "92595781bfad8bd548657bc8b20929de7259ea2e5bdc864189ed75799530da54"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/pane.css",
+      "sha256": "73341e7f672cf69cabd8e21aba1ef04f2536158a1ddfb34e9d6a86d9b196fe92"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "3a6d4c64d7fd3b99e398d15b016d77e0cfe0a768751a9bc2b84135724e2e733e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "d215eff8dda8fa0bad91ead155a06ec1f2d18affa0ef29712e06819137210631"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-storage.mjs",
+      "sha256": "12b5f50c5f420f5b697f2798dc6a12c23a3381297e7d2089ac56dc0ab406e316"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.css",
+      "sha256": "0a958c59dde3f93c156c20bc3e2f36b746f8d3e2ac783a1aad6cdd46b2710861"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.html",
+      "sha256": "2c09655f20d3f46d2b169d5a7138b66261b53d796f1afdc1b44b81ca217ba8d6"
+    }
+  ],
+  "stages": [],
+  "hostedCi": {
+    "existingWorkflow": ".github/workflows/quality.yml",
+    "execution": "NOT_VERIFIED_BY_THIS_LOCAL_RUN",
+    "settingsChanged": false
+  },
+  "effectiveModelSpeedCost": null,
+  "externalInputs": {
+    "chartBundle": {
+      "path": "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js",
+      "bytes": 197922,
+      "sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+      "admission": "Existing chart harness enforces its pinned bundle hash; no package download or install"
+    }
+  },
+  "error": "CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT phase-a/launchpad/overnight/chart-study/workspace-v2.js\n+ actual - expected\n\n+ '99b5a240f3f91543372f5018cae3e849a53b9fd275cd499b664d077f4da83c6d'\n- 'f0ca90bb75e47146cde170cc94a08d28e4ce8f30b64611b03ae1cd57c17419f3'\n",
+  "finishedUtc": "2026-10-26T17:47:12.604Z"
+}

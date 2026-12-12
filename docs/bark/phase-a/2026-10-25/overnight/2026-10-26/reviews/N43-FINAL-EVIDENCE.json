@@ -1,0 +1,11 @@
+{
+  "candidate": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
+  "evidenceInventoryCounts": {
+    "original": 26,
+    "normal-evidence-correction/": 21
+  },
+  "explicitCurrentRuntimeOverlays": 4,
+  "serverReceiptCoreModulesUnchanged": 7,
+  "exactReproSha256": "1199cf534393cc13a857d94a6a89f38f3571a62073dcbae4b802644fab9cd08a",
+  "production": false
+}

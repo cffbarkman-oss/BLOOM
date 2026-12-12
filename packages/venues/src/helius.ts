@@ -72,7 +72,10 @@ export class HeliusVenue {
   public readonly id = "helius";
 
   public readonly rpc: SolanaRpc;
-  private readonly endpoint: string;
+  // ECMAScript private, not only TypeScript-private: the endpoint carries the
+  // api-key query, so it must not be enumerable or reachable from outside
+  // (JSON.stringify and util.inspect of the venue never print it).
+  readonly #endpoint: string;
   private readonly fetchImpl: FetchLike;
   private readonly debug: boolean;
 
@@ -84,51 +87,51 @@ export class HeliusVenue {
         "Helius requires an api-key query parameter; unauthenticated requests return 401",
       );
     }
-    this.endpoint = readEndpoint(options.baseUrl ?? DEVNET_READ_ROOT, apiKey);
+    this.#endpoint = readEndpoint(options.baseUrl ?? DEVNET_READ_ROOT, apiKey);
     const transport = options.fetch ?? ((input, init) => fetch(input, init));
     // Refuse redirects rather than forwarding the credential or POST to an
     // unreviewed host/path. Applies to both DAS and the shared RPC transport.
     this.fetchImpl = (input, init) => transport(input, { ...init, redirect: "error" });
     this.debug = options.debug === true;
-    this.rpc = new HeliusReadRpc({ endpoint: this.endpoint, fetch: this.fetchImpl, debug: this.debug });
+    this.rpc = new HeliusReadRpc({ endpoint: this.#endpoint, fetch: this.fetchImpl, debug: this.debug });
   }
 
   private async readDas(method: string, id: string, params: unknown): Promise<{ result: unknown; status: number }> {
     let response: Response;
     try {
-      response = await this.fetchImpl(this.endpoint, {
+      response = await this.fetchImpl(this.#endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
       });
     } catch (detail) {
-      throw new ReadTransportError("transport failure", this.endpoint, { debug: this.debug, detail });
+      throw new ReadTransportError("transport failure", this.#endpoint, { debug: this.debug, detail });
     }
     let text: string;
     try {
       text = await response.text();
     } catch (detail) {
-      throw new ReadTransportError("transport failure", this.endpoint, { status: response.status, debug: this.debug, detail });
+      throw new ReadTransportError("transport failure", this.#endpoint, { status: response.status, debug: this.debug, detail });
     }
     const status = response.status;
     if (!response.ok) {
-      throw new ReadTransportError("HTTP failure", this.endpoint, { code: status, status, debug: this.debug, detail: text });
+      throw new ReadTransportError("HTTP failure", this.#endpoint, { code: status, status, debug: this.debug, detail: text });
     }
     let payload: unknown;
     try {
       payload = JSON.parse(text);
     } catch {
-      throw new ReadTransportError("non-JSON response", this.endpoint, { status, debug: this.debug, detail: text });
+      throw new ReadTransportError("non-JSON response", this.#endpoint, { status, debug: this.debug, detail: text });
     }
     const result = readJsonRpcResult(payload, id, (kind, code) => {
-      throw new ReadTransportError(kind, this.endpoint, { status, code, debug: this.debug, detail: payload });
+      throw new ReadTransportError(kind, this.#endpoint, { status, code, debug: this.debug, detail: payload });
     });
     return { result, status };
   }
 
   private requireAssets(value: unknown, status: number): DasAsset[] {
     if (!Array.isArray(value) || !value.every((asset: unknown) => isReadRecord(asset) && typeof asset.id === "string" && asset.id.length > 0)) {
-      throw new ReadTransportError("invalid response", this.endpoint, { status, debug: this.debug, detail: value });
+      throw new ReadTransportError("invalid response", this.#endpoint, { status, debug: this.debug, detail: value });
     }
     return value as DasAsset[];
   }

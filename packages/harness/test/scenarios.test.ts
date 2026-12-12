@@ -75,7 +75,7 @@ test("scenario report includes every scenario, pass count and explicit not-cover
   assert.equal(report.scenarioCount, 14);
   assert.equal(report.passes, 4);
   assert.equal(report.notCovered.length, 10);
-  assert.equal(report.checkedAssertions, 22);
+  assert.equal(report.checkedAssertions, 30);
   assert.equal(report.passes + report.notCovered.length, report.scenarioCount);
   assert.deepEqual(report.notCovered.map(s => s.id), scenarios.filter(s => s.steps.some(step => step.kind === "frontier")).map(s => s.id));
   t.diagnostic(formatHarnessResult(report));
@@ -141,6 +141,57 @@ test("a frontier declaration never masks a failed implemented assertion", async 
   }, config), /Scenario curve-launch: assertion project-validation failed/);
   await assert.rejects(runHarness(config, []), /No harness scenarios/);
   await assert.rejects(runHarness(config, [original, original]), /Duplicate scenario/);
+
+  // Task 004 (BLOOM #34) buy/sell recovery contract cases, pinning owner decision 6 Dec 2026 #7.
+  const recoveryCases = [
+    ["unknown-outcome", "order-unknown-outcome"], ["unknown-outcome", "order-expiry-without-proof"],
+    ["interruption-recovery", "order-partial-fill"], ["double-submit", "order-double-submit"],
+  ] as const;
+  // Named in the scenario files as having no scenario step. The two closures and the settlement input
+  // check wait for prot-01c-unproven-closures. The retry after both proofs, and a height-only release
+  // refused while complete proof releases, need the reconciler's test profile, which no scenario step
+  // may depend on: they are asserted at the end of this test, in a child process started in that profile.
+  // same-intent-new-request and held-order-after-restart have no queue item yet.
+  const recoveryNotCovered = [
+    ["unknown-outcome", ["sender-refusal-closes-signed-order", "wallet-handoff-closes-at-expiry",
+      "same-intent-new-request", "held-order-after-restart", "height-only-release-refused-complete-proof-releases"]],
+    ["interruption-recovery", ["retry-after-both-proofs-with-fresh-consent", "settlement-input-validation"]],
+  ] as const;
+  for (const [id, names] of recoveryNotCovered) {
+    const listed = (await runScenario(scenario(id), config)).notCovered.map(step => step.expected).join("\n");
+    for (const name of names) assert.ok(listed.includes(name), id + " must list " + name + " as not covered");
+  }
+  for (const [id, action] of recoveryCases) {
+    const recovery = scenario(id);
+    const steps = recovery.steps.flatMap(step => step.kind === "assert" && step.action === action ? [step] : []);
+    // Every case is declared once for a buy and once for a sell.
+    assert.deepEqual(steps.map(step => step.input?.side), ["buy", "sell"], id + "/" + action);
+    // A case fails on a route reported as offered, on a changed state or remaining quantity,
+    // and on a side that is neither buy nor sell. A not-covered entry beside it masks none of these.
+    const failed = new RegExp("Scenario " + id + ": assertion " + action + " failed");
+    const beside = recovery.steps.filter(step => step.kind === "frontier");
+    for (const step of steps) {
+      const refused = step.expected.refused;
+      assert.ok(Array.isArray(refused) && refused.length === 10);
+      for (const changed of [
+        { ...step, expected: { ...step.expected, refused: refused.slice(1), offered: [refused[0]] } },
+        { ...step, expected: { ...step.expected, [action === "order-partial-fill" ? "remaining" : "state"]: "SYNTHETIC mismatch" } },
+        { ...step, input: { side: "hold" } },
+      ]) await assert.rejects(runScenario({ ...recovery, steps: [...beside, changed] }, config), failed);
+    }
+  }
+
+  // Task 004 release half (owner decisions 6 Dec 2026 #7 and 8 Dec 2026 evening B2), buy and sell.
+  // Only the test profile opens the release path. Every other profile stops at the owner-decision fence.
+  for (const order of releaseOrders) {
+    assert.deepEqual(releaseHalfIn("test", order), releaseExpected(order));
+    for (const profile of [undefined, "localnet", "devnet"]) {
+      assert.deepEqual(releaseHalfIn(profile, order), { side: order.side, releasePath: "fenced", entryPoints: {
+        "register-with-recovery-terms": "fence", "reconcile-absence": "fence",
+        "request-fresh-consent": "fence", "confirm-fresh-consent": "fence",
+      } });
+    }
+  }
 });
 
 test("preferred and alternate configuration stay planning-only and all scenarios run against both", async () => {
@@ -152,7 +203,7 @@ test("preferred and alternate configuration stay planning-only and all scenarios
   assert.equal(report.config.planning.maxSupply, alternate.planning.maxSupply);
   assert.equal(report.scenarioCount, 14);
   assert.equal(report.passes, 4);
-  assert.equal(report.checkedAssertions, 22);
+  assert.equal(report.checkedAssertions, 30);
   assert.equal(report.notCovered.length, 10);
   assert.throws(() => parseHarnessConfig({
     ...config,
@@ -160,3 +211,337 @@ test("preferred and alternate configuration stay planning-only and all scenarios
   }), /Undecided policy/);
   assert.throws(() => parseHarnessConfig({ ...config, synthetic: false }), /Invalid synthetic/);
 });
+
+// ---------------------------------------------------------------------------------------------
+// Task 004 release half (BLOOM #34). Owner decision 6 Dec 2026 #7: prove that the transaction can
+// no longer land AND that it did not execute, then show the remaining quantity and the cost and ask
+// for fresh consent. SYNTHETIC ids and amounts only: no price, fee, venue, wallet or network is
+// implied or reached, and nothing here is signed or sent.
+//
+// The reconciler opens this path only in its test profile. This file does not change its own
+// process: scenario steps must keep running the way an ordinary process runs them. The case runs in
+// a child process whose whole environment is the one profile setting (or nothing), the way other
+// suites in this repository start a child in a chosen profile.
+//
+// The import and the helpers stay below the registered tests: docs/frontier-todos.md pins a line
+// number in the upper part of this file.
+import { spawnSync } from "node:child_process";
+
+interface ReleaseOrder {
+  readonly side: "buy" | "sell";
+  // Base units as decimal strings, because a bigint does not survive JSON.
+  /** Units of the order still outstanding when the lost transaction was quoted. */
+  readonly remainingQuantity: string;
+  /** Total cost shown by the first review. */
+  readonly firstCost: string;
+  /** Total cost shown after a price refresh. */
+  readonly currentCost: string;
+}
+
+const releaseOrders: readonly ReleaseOrder[] = [
+  { side: "buy", remainingQuantity: "1000000", firstCost: "1005000", currentCost: "1012000" },
+  { side: "sell", remainingQuantity: "250000", firstCost: "5000", currentCost: "5200" },
+];
+
+/** Every way the evidence can fall short of both proofs. Listed here as well as in the child, so a
+ * case dropped from the child fails the comparison. */
+const INCOMPLETE_EVIDENCE = [
+  "height-passed-only", "no-execution-only", "not-finalized", "status-found", "debit-found", "credit-found",
+  "debit-not-checked", "credit-not-checked", "history-starts-after-order", "history-start-missing",
+  "bank-before-order", "bank-slot-missing", "bank-before-processed-slot",
+  "another-signature", "another-payer", "another-destination", "not-labelled-synthetic", "another-profile",
+  "status-not-looked-up", "signature-missing", "commitment-missing", "profile-missing",
+  "payer-missing", "destination-missing", "height-missing",
+] as const;
+
+/**
+ * Runs in the child process. The parent passes this function to the child as source text, so it
+ * must use nothing but its argument and its own imports.
+ *
+ * It reports facts and judges nothing: each route is "accepted", refused by the owner-decision
+ * "fence", or refused by an "order-rule". Any other error ends the child with a failure.
+ */
+async function releaseHalf(order: ReleaseOrder) {
+  const { OrderReconciler, OrderStateError, isTerminal } = await import("@bark/execution");
+  const { FrontierPendingError } = await import("@bark/frontier");
+  type Reconciler = InstanceType<typeof OrderReconciler>;
+  // The reconciler reads the wall clock for consent expiry. This process exists only for this case,
+  // so it gets a fixed clock that moves only when the case moves it.
+  let clock = 1_800_000_000_000;
+  Date.now = () => clock;
+  const HEIGHT = 1_000n;
+  const START_SLOT = 500;
+  const REVIEW_MS = 60_000;
+  const id = (name: string) => "SYNTHETIC-" + order.side + "-" + name;
+  const terms = {
+    payer: id("payer"), destination: id("destination"), startSlot: START_SLOT,
+    remainingQuantity: BigInt(order.remainingQuantity),
+  };
+  const firstCost = BigInt(order.firstCost);
+  const currentCost = BigInt(order.currentCost);
+
+  const attempt = (call: () => unknown): "accepted" | "fence" | "order-rule" => {
+    try {
+      call();
+    } catch (error) {
+      if (error instanceof FrontierPendingError) return "fence";
+      if (error instanceof OrderStateError) return "order-rule";
+      throw error;
+    }
+    return "accepted";
+  };
+
+  // The four entry points of the release path, tried on an order that has no recovery terms.
+  const plain = new OrderReconciler();
+  plain.register({ requestId: id("plain-order"), lastValidBlockHeight: HEIGHT, now: clock });
+  const entryPoints = {
+    "register-with-recovery-terms": attempt(() => plain.register({
+      requestId: id("probe-order"), lastValidBlockHeight: HEIGHT, now: clock, recoveryTerms: terms,
+    })),
+    "reconcile-absence": attempt(() => plain.reconcileAbsence(id("plain-order"), {}, clock)),
+    "request-fresh-consent": attempt(() => plain.requestFreshConsent(id("plain-order"), firstCost, clock + REVIEW_MS)),
+    "confirm-fresh-consent": attempt(() => plain.confirmFreshConsent(id("plain-order"), id("consent"))),
+  };
+  if (Object.values(entryPoints).includes("fence")) return { side: order.side, releasePath: "fenced", entryPoints };
+
+  /** Quote with recovery terms, sign and submit one order. */
+  const submitted = (book: Reconciler, name: string) => {
+    const requestId = id(name);
+    const signature = id(name + "-signature");
+    book.register({ requestId, lastValidBlockHeight: HEIGHT, now: clock, recoveryTerms: terms });
+    book.markSigned(requestId, signature, clock);
+    book.markSubmitted(requestId, clock);
+    // Both proofs in one finalized observation: the height has passed with no status for the
+    // signature, and account history over the whole validity window shows no debit and no credit.
+    const complete: Readonly<Record<string, unknown>> = {
+      synthetic: true, profile: "test", signature, commitment: "finalized", status: null,
+      blockHeight: HEIGHT + 1n, slot: START_SLOT + 10, historyFromSlot: START_SLOT,
+      payer: terms.payer, destination: terms.destination, matchingDebit: false, matchingCredit: false,
+    };
+    return { book, requestId, signature, complete };
+  };
+  /** The same order after a status lookup past the height found nothing: held. With a processed
+   * slot, the transaction was first seen processed at that slot, and only then lost. */
+  const held = (book: Reconciler, name: string, processedSlot?: number) => {
+    const result = submitted(book, name);
+    if (processedSlot !== undefined) {
+      book.applyChainStatus(result.requestId, { slot: processedSlot, err: null, confirmationStatus: "processed" }, HEIGHT, clock);
+    }
+    book.applyChainStatus(result.requestId, null, HEIGHT + 1n, clock);
+    return result;
+  };
+  const view = (book: Reconciler, requestId: string) => {
+    const record = book.get(requestId);
+    if (!record) throw new Error("SYNTHETIC order missing: " + requestId);
+    return {
+      state: record.state, note: record.history.at(-1)?.note ?? null, terminal: isTerminal(record.state),
+      absence: record.absence ?? null, retryConsent: record.consentReceipt ? "recorded" : "none",
+      inFlight: book.inFlight().length,
+    };
+  };
+  const review = (book: Reconciler, requestId: string, cost: bigint) =>
+    attempt(() => book.requestFreshConsent(requestId, cost, clock + REVIEW_MS));
+  const without = (evidence: Readonly<Record<string, unknown>>, key: string) =>
+    Object.fromEntries(Object.entries(evidence).filter(([name]) => name !== key));
+
+  // 1. Held, before any proof: no review and no consent.
+  const book = new OrderReconciler();
+  const main = held(book, "order");
+  const { requestId } = main;
+  const beforeProof = {
+    ...view(book, requestId), replaceable: book.get(requestId)?.replaceable ?? null,
+    review: review(book, requestId, firstCost),
+    consent: attempt(() => book.confirmFreshConsent(requestId, id("consent"))),
+  };
+
+  // 2. Evidence short of both proofs never releases. Each case gets its own held order.
+  const short: Readonly<Record<string, (complete: Readonly<Record<string, unknown>>) => Readonly<Record<string, unknown>>>> = {
+    // Proof one only: the height has passed, and nothing says whether the order executed.
+    "height-passed-only": complete => ({
+      synthetic: true, profile: "test", signature: complete.signature, commitment: "finalized", status: null,
+      blockHeight: complete.blockHeight,
+    }),
+    // Proof two only: no execution seen, while the transaction can still land.
+    "no-execution-only": complete => ({ ...complete, blockHeight: HEIGHT }),
+    "not-finalized": complete => ({ ...complete, commitment: "confirmed" }),
+    "status-found": complete => ({ ...complete, status: { slot: START_SLOT + 5, err: null, confirmationStatus: "finalized" } }),
+    "debit-found": complete => ({ ...complete, matchingDebit: true }),
+    "credit-found": complete => ({ ...complete, matchingCredit: true }),
+    "debit-not-checked": complete => without(complete, "matchingDebit"),
+    "credit-not-checked": complete => without(complete, "matchingCredit"),
+    "history-starts-after-order": complete => ({ ...complete, historyFromSlot: START_SLOT + 1 }),
+    // Nothing says where the account history starts, or which bank the evidence describes.
+    "history-start-missing": complete => without(complete, "historyFromSlot"),
+    "bank-before-order": complete => ({ ...complete, slot: START_SLOT - 1 }),
+    "bank-slot-missing": complete => without(complete, "slot"),
+    // Complete for an order never seen on chain, but this order was seen processed at a later slot
+    // than the bank the evidence describes (see PROCESSED_AFTER_BANK below).
+    "bank-before-processed-slot": complete => complete,
+    "another-signature": complete => ({ ...complete, signature: id("another-signature") }),
+    "another-payer": complete => ({ ...complete, payer: id("another-payer") }),
+    "another-destination": complete => ({ ...complete, destination: id("another-destination") }),
+    "not-labelled-synthetic": complete => without(complete, "synthetic"),
+    "another-profile": complete => ({ ...complete, profile: "devnet" }),
+    // A field left out is never read as acceptable. With the five cases above that leave out the
+    // label, the bank slot, the history start, the debit check or the credit check, each of the twelve
+    // fields of the complete evidence has a case in which it alone is absent.
+    // The signature was never looked up, so nothing says it has no status.
+    "status-not-looked-up": complete => without(complete, "status"),
+    "signature-missing": complete => without(complete, "signature"),
+    "commitment-missing": complete => without(complete, "commitment"),
+    "profile-missing": complete => without(complete, "profile"),
+    "payer-missing": complete => without(complete, "payer"),
+    "destination-missing": complete => without(complete, "destination"),
+    "height-missing": complete => without(complete, "blockHeight"),
+  };
+  // The complete evidence describes the bank at START_SLOT + 10.
+  const PROCESSED_AFTER_BANK: Readonly<Record<string, number>> = { "bank-before-processed-slot": START_SLOT + 50 };
+  const incomplete = Object.fromEntries(Object.entries(short).map(([name, evidence]) => {
+    const own = new OrderReconciler();
+    const candidate = held(own, name, PROCESSED_AFTER_BANK[name]);
+    const release = attempt(() => own.reconcileAbsence(candidate.requestId, evidence(candidate.complete), clock));
+    return [name, { release, ...view(own, candidate.requestId), review: review(own, candidate.requestId, firstCost) }];
+  }));
+
+  // 3. Both proofs release the order. The release alone is not consent, and the lost transaction
+  //    cannot be signed, submitted or released again.
+  const release = attempt(() => book.reconcileAbsence(requestId, main.complete, clock));
+  const released = {
+    release, ...view(book, requestId),
+    consentWithoutReview: attempt(() => book.confirmFreshConsent(requestId, id("consent"))),
+    signAgain: attempt(() => book.markSigned(requestId, id("second-signature"), clock)),
+    submitAgain: attempt(() => book.markSubmitted(requestId, clock)),
+    releaseAgain: attempt(() => book.reconcileAbsence(requestId, main.complete, clock)),
+    reviewWithNegativeCost: review(book, requestId, -1n),
+    reviewAlreadyExpired: attempt(() => book.requestFreshConsent(requestId, firstCost, clock)),
+    retryConsentAfter: view(book, requestId).retryConsent,
+  };
+
+  // 4. A review shows the remaining quantity and the cost. Only the newest review of this order,
+  //    unexpired, can be confirmed.
+  const shown = (offer: ReturnType<Reconciler["requestFreshConsent"]>, forOrder: string) => ({
+    forThisOrder: offer.requestId === forOrder, remainingQuantity: offer.remainingQuantity.toString(),
+    currentCost: offer.currentCost.toString(), expiresInMs: offer.expiresAt - clock,
+    synthetic: offer.synthetic, profile: offer.profile,
+  });
+  const first = book.requestFreshConsent(requestId, firstCost, clock + REVIEW_MS);
+  const firstReview = shown(first, requestId);
+  // A second released order in the same book, with a review that runs out sooner.
+  const other = held(book, "other-order");
+  book.reconcileAbsence(other.requestId, other.complete, clock);
+  const otherOffer = book.requestFreshConsent(other.requestId, firstCost, clock + 1_000);
+  const refused = {
+    unknownConsentId: attempt(() => book.confirmFreshConsent(requestId, id("consent"))),
+    consentForAnotherOrder: attempt(() => book.confirmFreshConsent(requestId, otherOffer.consentId)),
+    retryConsentAfter: view(book, requestId).retryConsent,
+  };
+  // A price refresh replaces the review: the earlier consent id is dead.
+  const second = book.requestFreshConsent(requestId, currentCost, clock + REVIEW_MS);
+  const refresh = {
+    ...shown(second, requestId), newConsentId: second.consentId !== first.consentId,
+    consentToEarlierReview: attempt(() => book.confirmFreshConsent(requestId, first.consentId)),
+    retryConsentAfter: view(book, requestId).retryConsent,
+  };
+  // The other order's review runs out before it is confirmed.
+  clock += 1_000;
+  const expired = {
+    consentAfterExpiry: attempt(() => book.confirmFreshConsent(other.requestId, otherOffer.consentId)),
+    retryConsentAfter: view(book, other.requestId).retryConsent,
+  };
+
+  // 5. Fresh consent to the newest review is recorded once. It creates no order that could run.
+  const ordersBefore = book.all().length;
+  const consent = attempt(() => book.confirmFreshConsent(requestId, second.consentId));
+  const receipt = book.get(requestId)?.consentReceipt;
+  const consented = {
+    consent, ...view(book, requestId),
+    receipt: receipt === undefined ? null : {
+      forNewestReview: receipt.consentId === second.consentId, currentCost: receipt.currentCost,
+      expiresInMs: receipt.expiresAt - clock,
+    },
+    signatureUnchanged: book.get(requestId)?.signature === main.signature,
+    newOrders: book.all().length - ordersBefore,
+    consentAgain: attempt(() => book.confirmFreshConsent(requestId, second.consentId)),
+    reviewAgain: review(book, requestId, currentCost),
+    signAfterConsent: attempt(() => book.markSigned(requestId, id("retry-signature"), clock)),
+    submitAfterConsent: attempt(() => book.markSubmitted(requestId, clock)),
+  };
+
+  // 6. An order that finalized evidence shows landed, or landed and reverted, is never released as
+  //    absent and gets no review, whatever absence evidence is offered.
+  const withOutcome = (name: string, err: unknown) => {
+    const own = new OrderReconciler();
+    const order = submitted(own, name);
+    own.applyChainStatus(order.requestId, { slot: START_SLOT + 5, err, confirmationStatus: "finalized" }, HEIGHT, clock);
+    const release = attempt(() => own.reconcileAbsence(order.requestId, order.complete, clock));
+    return {
+      release, ...view(own, order.requestId), review: review(own, order.requestId, firstCost),
+      consent: attempt(() => own.confirmFreshConsent(order.requestId, id("consent"))),
+    };
+  };
+  const outcomes = { landed: withOutcome("landed-order", null), failed: withOutcome("failed-order", "SYNTHETIC revert") };
+
+  return {
+    side: order.side, releasePath: "open", entryPoints, beforeProof, incomplete, released, firstReview,
+    refused, refresh, expired, consented, outcomes,
+  };
+}
+
+/** Runs releaseHalf in a child process whose whole environment is the given profile, or nothing. */
+function releaseHalfIn(profile: string | undefined, order: ReleaseOrder): unknown {
+  const child = spawnSync(process.execPath, [
+    "--input-type=module", "-e",
+    "process.stdout.write(JSON.stringify(await (" + releaseHalf.toString() + ")(JSON.parse(process.argv[1]))))",
+    JSON.stringify(order),
+  ], {
+    cwd: new URL("../../", import.meta.url), encoding: "utf8",
+    env: profile === undefined ? {} : { BARK_FRONTIER_PROFILE: profile },
+  });
+  assert.equal(child.status, 0, child.stderr);
+  return JSON.parse(child.stdout);
+}
+
+/** What the test profile must report for one order. */
+function releaseExpected(order: ReleaseOrder) {
+  const held = {
+    state: "unknown-pending-reconciliation", note: "Outcome unknown. Don't retry.", terminal: false,
+    absence: null, retryConsent: "none", inFlight: 1,
+  };
+  const released = {
+    state: "reconciled-absent", note: "Finalized reconciliation found no execution.", terminal: true,
+    absence: { slot: 510, blockHeight: "1001", historyFromSlot: 500 }, retryConsent: "none", inFlight: 0,
+  };
+  const review = { forThisOrder: true, remainingQuantity: order.remainingQuantity, expiresInMs: 60_000, synthetic: true, profile: "test" };
+  return {
+    side: order.side,
+    releasePath: "open",
+    entryPoints: {
+      "register-with-recovery-terms": "accepted", "reconcile-absence": "order-rule",
+      "request-fresh-consent": "order-rule", "confirm-fresh-consent": "order-rule",
+    },
+    beforeProof: { ...held, replaceable: false, review: "order-rule", consent: "order-rule" },
+    incomplete: Object.fromEntries(INCOMPLETE_EVIDENCE.map(name => [name, { release: "order-rule", ...held, review: "order-rule" }])),
+    released: {
+      release: "accepted", ...released,
+      consentWithoutReview: "order-rule", signAgain: "order-rule", submitAgain: "order-rule", releaseAgain: "order-rule",
+      reviewWithNegativeCost: "order-rule", reviewAlreadyExpired: "order-rule", retryConsentAfter: "none",
+    },
+    firstReview: { ...review, currentCost: order.firstCost },
+    refused: { unknownConsentId: "order-rule", consentForAnotherOrder: "order-rule", retryConsentAfter: "none" },
+    refresh: {
+      ...review, currentCost: order.currentCost, newConsentId: true,
+      consentToEarlierReview: "order-rule", retryConsentAfter: "none",
+    },
+    expired: { consentAfterExpiry: "order-rule", retryConsentAfter: "none" },
+    consented: {
+      consent: "accepted", ...released, retryConsent: "recorded",
+      receipt: { forNewestReview: true, currentCost: order.currentCost, expiresInMs: 59_000 },
+      signatureUnchanged: true, newOrders: 0,
+      consentAgain: "order-rule", reviewAgain: "order-rule", signAfterConsent: "order-rule", submitAfterConsent: "order-rule",
+    },
+    outcomes: {
+      landed: { release: "order-rule", ...released, state: "landed", note: "confirmed at slot 505", absence: null, review: "order-rule", consent: "order-rule" },
+      failed: { release: "order-rule", ...released, state: "failed", note: "landed and reverted", absence: null, review: "order-rule", consent: "order-rule" },
+    },
+  };
+}

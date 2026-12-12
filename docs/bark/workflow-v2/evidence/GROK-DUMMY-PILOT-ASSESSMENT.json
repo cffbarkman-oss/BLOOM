@@ -1,0 +1,54 @@
+{
+  "date_local": "2026-10-29",
+  "source": "sources/GROK-DUMMY-PILOT-OWNER-REPORT.txt",
+  "attribution": "Owner-supplied TOKEN report plus original evidence artifacts now retrieved; artifact contents independently checked locally, cloud execution still source-attributed",
+  "reported_results": {
+    "platform": "Linux 6.12.94+ x86_64",
+    "official_binary": "2.0.3",
+    "binary_commit": "b98d115bbb080e9555466a96656ec4df605aea21",
+    "archive_sha256": "f797c20fe02a755865d0e2d46184ab47e31bf1619b0855b8d89c531e45a651c2",
+    "direct_stdio_core_tools": 26,
+    "direct_stdio_research_tools": 7,
+    "ambient_GITHUB_TOOLSETS_all_widened_research_tools": 91,
+    "temporary_processes_stopped": true,
+    "native_MCP_registrations_created": 0,
+    "secret_request_cards_opened": 0,
+    "real_credentials_collected": false
+  },
+  "independent_verification": {
+    "official_release_tag_commit": {
+      "sha": "b98d115bbb080e9555466a96656ec4df605aea21",
+      "type": "commit",
+      "url": "https://api.github.com/repos/github/github-mcp-server/git/commits/b98d115bbb080e9555466a96656ec4df605aea21"
+    },
+    "tag_signature_verified": true,
+    "release_commit_matches_report": true,
+    "cloud_archive_hash": "Reported hash matches previously pinned official release digest; cloud archive bytes not directly inspected",
+    "tool_invocations_and_cleanup": "Source-attributed to TOKEN; raw logs/process state not directly inspected"
+  },
+  "material_limits": [
+    "No native AddMcpServer registration was exercised; direct stdio startup is not native-host acceptance",
+    "Secure-card variables reaching native MCP spawner remain explicitly UNTESTED",
+    "Do not treat inherited GITHUB_TOOLSETS=all as safe merely because an explicit flag might be added; launcher uses an allowlisted child environment",
+    "Original JSON supports direct-stdio tool lists and recorded exits; it does not contain native registration/secure-variable inheritance or 91-tool widening trace."
+  ],
+  "scope_reconciliation": {
+    "owner_contract": "OWNER-MIGRATION-MANDATE.txt lines 549-555 explicitly treat Grok shared computer and credentials as a single boundary",
+    "conclusion": "No per-Bot/backend isolation requirement may be silently added. Shared environment does not alone disprove the approved account-wide restricted-credential architecture.",
+    "still_required": "No real secret values in model-visible inputs/configuration/logs; restricted underlying credentials; old broad-route removal; exact allowed/forbidden operations and agreed merge restriction"
+  },
+  "next": {
+    "dummy_launcher_owner_approved": true,
+    "approval_source": "sources/GROK-DUMMY-LAUNCHER-OWNER-APPROVAL.json",
+    "approval_message_id": "msg_01a184e7-0974-7a72-8374-aaeefab2a1f8",
+    "cloud_executed": false,
+    "launcher_sha256": "23c6b9bac4eea8161ffd2d42b5e94d5c824fb20ddda62c8bcb2f07402ee45944",
+    "local_pure_tests_passed": 6,
+    "real_credentials_allowed": false,
+    "dummy_cards_owner_confirmed_saved": true,
+    "cloud_native_extension_result": "pending"
+  },
+  "v2_active": false,
+  "original_evidence_retrieved": true,
+  "original_evidence_readback": "evidence/GROK-ORIGINAL-PILOT-READBACK.json"
+}

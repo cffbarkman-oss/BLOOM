@@ -1,0 +1,1612 @@
+{
+  "sourceHead": "5087930a61e03121bc1a47bc7664d08d7400670f",
+  "controlRoles": [
+    "button",
+    "link",
+    "textbox",
+    "searchbox",
+    "combobox",
+    "checkbox",
+    "radio",
+    "slider",
+    "spinbutton",
+    "switch"
+  ],
+  "status": "PASS",
+  "scope": "Names for listed button/link/form-control roles, document language and main landmark in thirteen default local surfaces/sixteen states. Not all interactive roles/states or complete accessibility/human assistive-user acceptance.",
+  "rows": [
+    {
+      "folder": "interface",
+      "lane": "studio",
+      "lang": "en",
+      "title": "Bark · Local launchpad workspace",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark home",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Create",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Explore",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Activity",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Positions",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Save and validate",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Review a local appearance export",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Project name",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Ticker",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Creation path",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Description",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "interface",
+      "lane": "explore",
+      "lang": "en",
+      "title": "Bark · Local launchpad workspace",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark home",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Create",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Explore",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Activity",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Positions",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Filters and search",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Project evidence",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Observed-wallet context",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Show saved projects only",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Show all filtered projects",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Refresh acknowledged watchlist",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Save Night Orchard · mock-solana · mock-orchard",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Review synthetic quote",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Apply an available-price rule",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Apply / edit filters",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Clear all optional filters",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Save applied feed rules privately",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Add selected identity",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Night Orchard ORCH Scripted curve mock-solana · mock-orchard Open project →",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Lantern Studio LANT Direct-funded pool mock-solana · mock-lantern Open project →",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Orchard Echo ORCH Direct-funded pool mock-solana · mock-orchard-echo Open project →",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Search all three identities",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Night Orchard ORCH Scripted curve mock-solana · mock-orchard Open project →",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Orchard Echo ORCH Direct-funded pool mock-solana · mock-orchard-echo Open project →",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Action",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Amount",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Curve",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Direct-funded",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Warning signs",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Speculative risk",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Missing evidence",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "If price is unknown",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Private preset name",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Project and network",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Network",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Exact fixture identity, ticker or name",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "interface",
+      "lane": "activity",
+      "lang": "en",
+      "title": "Bark · Local launchpad workspace",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark home",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Create",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Explore",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Activity",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Positions",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Prepare unsent support draft",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Download synthetic journal",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Archive and begin a new study",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Apply view filters only",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Reset all activity filters",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Study scope",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Record lane",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Recorded status",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "interface",
+      "lane": "positions",
+      "lang": "en",
+      "title": "Bark · Local launchpad workspace",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark home",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Create",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Explore",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Activity",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Positions",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Inspect Lantern Studio fixture evidence",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Inspect Night Orchard fixture evidence",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Inspect Night Orchard fixture evidence",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Inspect Orchard Echo fixture evidence",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "interface",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "order-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · Manual order workbench",
+      "main": 1,
+      "controls": [
+        {
+          "role": "button",
+          "name": "Export evidence",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Configure",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Manual observations",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Orders",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Pending intents",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Replay exact last tick",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Revoke mock trigger permission",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Review scenario",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Supply deliberately stale observation (must reject)",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Apply one manual tick",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Scenario",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Base units per leg",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Reference / entry price (MOCK-Q)",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Observation rule",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Linked sibling cancellation",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Observed price (MOCK-Q)",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Supply basis",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "order-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "beneficiary-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · synthetic reward activity",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Study scenario",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Prepare a support / appeal draft",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "beneficiary-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "creator-studio",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · creator visual studio",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Read-only fixture context",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Save validated appearance",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Load saved appearance",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Refresh saved draft info",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "I reviewed these exact appearance changes for the current context.",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Apply inspected appearance to preview",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Cancel import review",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Review exact text changes",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Decline / keep my appearance",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "I reviewed these exact text changes for this appearance and context.",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Apply reviewed text to editor only",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Choose local appearance JSON",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Prewritten fixture",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Undo appearance",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Reset appearance",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Export appearance JSON",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Display title",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Tagline",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Art preset",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Layout",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Narrative",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Roadmap lines",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Draft creator announcement",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Narrative",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Move Narrative up",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Move Narrative down",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Roadmap",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Move Roadmap up",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Move Roadmap down",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Project links",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Move Project links up",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Move Project links down",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Creator announcement",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Move Creator announcement up",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Move Creator announcement down",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Link 1 label",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Link 1 URL",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Link 2 label",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Link 2 URL",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Link 3 label",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Link 3 URL",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Project website https://orchard.example/ · preview link only",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "creator-studio",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "community-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · fictional public project room",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Reload local state",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Local study actor Fixture switch only. This is not sign-in, identity proof or a real role assignment.",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Record synthetic message",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Room",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional message",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Report privately",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "community-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "progression-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · Supplied progression evidence study",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark progression study",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Synthetic scenario selector — local study control",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Download displayed fixture summary",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "progression-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "chart-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · synthetic chart workspace",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark / Market workspace",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "SMA · 10 bars",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "ROC · 10 bars",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "EMA · 10 bars",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Wilder RSI · 14 changes",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Bollinger · 20 / 2σ",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "MACD · 12 / 26 / 9",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Zoom in on chart",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Zoom out on chart",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Fit all",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Show annotations",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Save new named snapshot",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Refresh library list",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Review load",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Rename selected",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Review replace",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Review delete",
+          "disabled": true
+        },
+        {
+          "role": "combobox",
+          "name": "Interval",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Price scale",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Add drawing",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "New / clear selection",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Undo drawing change",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Redo drawing change",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Save in this browser",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Restore browser save",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Export presentation JSON",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Layout name",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "TradingView Lightweight Charts™",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Apache 2.0 license",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Upstream notice",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Type",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Tone",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Pick anchor 1 from chart",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Import presentation JSON",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Price",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Show local date and time picker Show local date and time picker",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Charting by TradingView",
+          "disabled": false
+        },
+        {
+          "role": "link",
+          "name": "Charting by TradingView",
+          "disabled": false
+        },
+        {
+          "role": "spinbutton",
+          "name": "Month Month",
+          "disabled": false
+        },
+        {
+          "role": "spinbutton",
+          "name": "Day Day",
+          "disabled": false
+        },
+        {
+          "role": "spinbutton",
+          "name": "Year Year",
+          "disabled": false
+        },
+        {
+          "role": "spinbutton",
+          "name": "Hours Hours",
+          "disabled": false
+        },
+        {
+          "role": "spinbutton",
+          "name": "Minutes Minutes",
+          "disabled": false
+        },
+        {
+          "role": "spinbutton",
+          "name": "Seconds Seconds",
+          "disabled": false
+        },
+        {
+          "role": "spinbutton",
+          "name": "AM/PM AM/PM",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "chart-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "notification-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · fictional notification privacy study",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark / Attention workspace",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Refresh current projection",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Retry last exact request",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Recheck and deliver my local queue",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Study actor",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Mute optional social items",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Opt in to a simulated limited external preview",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Save my preferences",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Public project updates",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Currently eligible member notices",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Explicitly shared completed buys",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Explicitly shared completed sells",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "Explicit public-address fixture watch",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "notification-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "wallet-boundary-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · fictional wallet boundaries",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark / Account boundaries",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Refresh safe projection",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Retry last exact request",
+          "disabled": true
+        },
+        {
+          "role": "combobox",
+          "name": "Study actor",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "1 · Account & wallets",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "2 · Device & session",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "3 · Recovery & exit",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Sign out profile fixture",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Prepare link-only fixture context",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Link fixture after both proofs",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Unlink / revoke future linked access",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Inspect fictional policy only",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Record profile sign-in fixture",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Record proof fixture",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Authority path",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Fixture wallet",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Action to inspect",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Chain fixture",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Asset fixture",
+          "disabled": false
+        },
+        {
+          "role": "spinbutton",
+          "name": "Cost · fixture units",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Recipient scope",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Profile method fixture",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Supplied proof condition",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "wallet-boundary-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "boost-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · Unfunded boost nomination",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark boost nomination study",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Fictional actor selector — local study, not authentication or appointment",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Use unknown evidence fixture",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Use supplied fictional cards",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Use unresolved critical fixture",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Record local nomination",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Record unfunded review",
+          "disabled": true
+        },
+        {
+          "role": "textbox",
+          "name": "Documented reason for requesting later review",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Review outcome",
+          "disabled": true
+        },
+        {
+          "role": "textbox",
+          "name": "Recorded reason",
+          "disabled": true
+        },
+        {
+          "role": "combobox",
+          "name": "Evidence state for Current market facts",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional source reference for Current market facts",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional detail for Current market facts",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Evidence state for Current contract facts",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional source reference for Current contract facts",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional detail for Current contract facts",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Evidence state for Critical control discrepancy",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional source reference for Critical control discrepancy",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional detail for Critical control discrepancy",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Evidence state for Genuine non-wash activity",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional source reference for Genuine non-wash activity",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional detail for Genuine non-wash activity",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Evidence state for Documented programme need",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional source reference for Documented programme need",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Fictional detail for Documented programme need",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "boost-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "cash-statement-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · Synthetic cash statement",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark synthetic cash statement",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Synthetic statement selector — local study control",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Download this exact synthetic statement",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "cash-statement-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "creation-assistance-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · Fixture creation assistance",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark fixture assistance",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Review exact suggested changes",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Decline / keep my local draft",
+          "disabled": false
+        },
+        {
+          "role": "checkbox",
+          "name": "I reviewed the exact changes and want them applied only to this local appearance draft.",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Apply reviewed appearance changes",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Validate local text edits",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Restore default appearance",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Prewritten response selector",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Read-only economic context",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Display name",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Story",
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Roadmap — one item per line",
+          "disabled": false
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "creation-assistance-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    },
+    {
+      "folder": "case-study",
+      "lane": null,
+      "lang": "en",
+      "title": "Bark · Fictional case rehearsal",
+      "main": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Bark",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Refresh selected context",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Fictional case actor",
+          "disabled": false
+        },
+        {
+          "role": "combobox",
+          "name": "Current fictional case",
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Record fictional transition",
+          "disabled": true
+        },
+        {
+          "role": "button",
+          "name": "Supply synthetic counters",
+          "disabled": true
+        },
+        {
+          "role": "combobox",
+          "name": "Canned action",
+          "disabled": true
+        },
+        {
+          "role": "combobox",
+          "name": "Supplied clock fixture",
+          "disabled": true
+        }
+      ],
+      "unnamed": []
+    },
+    {
+      "folder": "case-study",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0
+    }
+  ]
+}

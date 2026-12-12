@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-29",
+  "status": "SAVED_AND_READ_BACK",
+  "repository": "cffbarkman-oss/BLOOM",
+  "branch": "workstreams/ps04-integration-2026-10-26",
+  "rule_id": 85547333,
+  "rule_url": "https://github.com/cffbarkman-oss/BLOOM/settings/branch_protection_rules/85547333",
+  "save_confirmation": "GitHub displayed Branch protection rule created after owner completed email verification",
+  "requirements": {
+    "pull_request": true,
+    "approvals": 1,
+    "dismiss_stale": true,
+    "independent_latest_push_approval": true,
+    "required_checks": [
+      "Bark workflow contract and handoff",
+      "Bark accepted runtime contracts",
+      "Static artifact integrity"
+    ],
+    "checks_source": "GitHub Actions",
+    "up_to_date": true,
+    "resolved_conversations": true,
+    "administrator_bypass": false,
+    "force_push": false,
+    "deletion": false
+  },
+  "pr_readback": {
+    "number": 13,
+    "head": "04ebed39ec0aec3a8ee0ceaee43ca05f618d29e6",
+    "observed": "Review required; at least1approving review with write access; all6checks successful; draft; merge disabled",
+    "eligible_human_approval_obtained": false
+  },
+  "evidence": [
+    {
+      "path": "INTEGRATION-PROTECTION-SAVED-READBACK.txt",
+      "sha256": "b1bf4f432511f806f804d4eb782d0d06972173baff6fb281dfb942bf734a4bd2"
+    },
+    {
+      "path": "INTEGRATION-PROTECTION-PR13-GATE.txt",
+      "sha256": "ba765eb8e7304f93a130a8375c328f3c39de0b7c333934f8c0244210be9dffc3"
+    }
+  ],
+  "limits": "Saved configuration and live PR UI verify the configured gate, not every possible write path. No denied write/merge probe, merge, authority transfer or activation was attempted."
+}

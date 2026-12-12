@@ -1,0 +1,584 @@
+{
+  "date": "2026-10-25",
+  "base_commit": "416bf57",
+  "scope": "Focused documentation-only existing-history receipt; no new research package, implementation, network/provider/SDK action or policy mutation",
+  "source_review": "Relevant complete pre-149 proposal/approval pairs and later149/C/P/Xcontracts inspected; not a claim every available historical message was reread. Archive byte verification and substantive review distinct.",
+  "sources": [
+    {
+      "id": "raw_messages",
+      "path": "/workspace/BARK/decision-history/conversation/MESSAGES.json",
+      "archive_relative": "conversation/MESSAGES.json",
+      "archive_root": "/workspace/BARK/decision-history",
+      "sha256": "52dcc9dea0c6c02747c69576de72ec871cf49a72ea415f31e86aafc7a398d34d",
+      "manifest_match": true
+    },
+    {
+      "id": "raw_adjacency_index",
+      "path": "/workspace/BARK/decision-history/conversation/USER-MESSAGE-INDEX.json",
+      "archive_relative": "conversation/USER-MESSAGE-INDEX.json",
+      "archive_root": "/workspace/BARK/decision-history",
+      "sha256": "d58e7de9a2e93c7a75c8f8b9af0c009d1937fba8f31926b174164f2f5a46c746",
+      "manifest_match": true
+    },
+    {
+      "id": "owner_request",
+      "path": "/workspace/BARK/decision-history/OWNER-REQUEST.txt",
+      "archive_relative": "OWNER-REQUEST.txt",
+      "archive_root": "/workspace/BARK/decision-history",
+      "sha256": "d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43",
+      "manifest_match": true
+    },
+    {
+      "id": "reconciliation",
+      "path": "/workspace/BARK/production-plan/01-RECONCILIATION.md",
+      "archive_relative": "01-RECONCILIATION.md",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "0ea207d6c7b26faece07f65770bbbcf564d022714aafea8aa2cd3d4027fb6af9",
+      "manifest_match": true
+    },
+    {
+      "id": "149_register",
+      "path": "/workspace/BARK/production-plan/DECISION-REGISTER-149.json",
+      "archive_relative": "DECISION-REGISTER-149.json",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "7b8cf2dcd3c7f5ce41884bbea0827203122d9973a7deabfff9a1498ab14869bb",
+      "manifest_match": true
+    },
+    {
+      "id": "authority_ledger",
+      "path": "/workspace/BARK/production-plan/baseline/DOMAIN-CONTRACTS.md",
+      "archive_relative": "baseline/DOMAIN-CONTRACTS.md",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec",
+      "manifest_match": true
+    },
+    {
+      "id": "wallet_execution",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-release-specification-and-budget-2026-10-24/02-WALLETS-AND-EXECUTION.md",
+      "archive_relative": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/02-WALLETS-AND-EXECUTION.md",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "253a675b776b76bcb63e490a9b6958b4b5c8ea240652456b9970fabd3785c998",
+      "manifest_match": true
+    },
+    {
+      "id": "fees_claims",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "archive_relative": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "e55f34571ea21a13586a63a75a68293aa12e96a32e3230fa221d58d87d100bd6",
+      "manifest_match": true
+    },
+    {
+      "id": "operations_support",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-release-specification-and-budget-2026-10-24/06-OPERATIONS-AND-READINESS.md",
+      "archive_relative": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/06-OPERATIONS-AND-READINESS.md",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "89a517d176ed5975d20ef55815a66bc458d31a5ed47bb1c5edab5cc9a7b895d9",
+      "manifest_match": true
+    },
+    {
+      "id": "C_approvals",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-release-specification-and-budget-2026-10-24/C01-C11-APPROVALS.json",
+      "archive_relative": "baseline/sources/bloom-release-specification-and-budget-2026-10-24/C01-C11-APPROVALS.json",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "a4934e3be6c1759ad255a28d6dab32cb02177ba61908af3ee04716eab594f9dc",
+      "manifest_match": true
+    },
+    {
+      "id": "closure_packages",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-product-plan-closure-2026-10-25/CLOSURE-REGISTER.json",
+      "archive_relative": "baseline/sources/bloom-product-plan-closure-2026-10-25/CLOSURE-REGISTER.json",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "67d9df8b379beafcb8ea07cb1ed2d60ba9954b746507eadcc5c0393311e60c7c",
+      "manifest_match": true
+    },
+    {
+      "id": "cross_checks",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-product-plan-closure-2026-10-25/CROSS-PRODUCT-CLOSURE.md",
+      "archive_relative": "baseline/sources/bloom-product-plan-closure-2026-10-25/CROSS-PRODUCT-CLOSURE.md",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "49c8b6579b6aa5df261e9d63990337f2206a4e7aac932a1e99ab4c99530a1d29",
+      "manifest_match": true
+    },
+    {
+      "id": "final_commitments",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-product-plan-closure-2026-10-25/FINAL-COMMITMENTS.md",
+      "archive_relative": "baseline/sources/bloom-product-plan-closure-2026-10-25/FINAL-COMMITMENTS.md",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "5f07b95cc57b73d0ab3c94f5581ac8c0cb51e97a5a06066298d4b52c57082a63",
+      "manifest_match": true
+    },
+    {
+      "id": "later_store_history",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-product-plan-closure-2026-10-25/LATER-DETAILS.md",
+      "archive_relative": "baseline/sources/bloom-product-plan-closure-2026-10-25/LATER-DETAILS.md",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "286d1cc8aaa032863f04264302f73bf1b913768d79d2088c1f10b56e998ec489",
+      "manifest_match": true
+    },
+    {
+      "id": "funding_recovery_proposal",
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-documentation-sync-2026-10-23/staged/docs/product-decisions/2026-10-21/FUNDING-EXECUTION-AND-RECOVERY-PROPOSAL.md",
+      "archive_relative": "prior-artifacts/bloom-documentation-sync-2026-10-23/staged/docs/product-decisions/2026-10-21/FUNDING-EXECUTION-AND-RECOVERY-PROPOSAL.md",
+      "archive_root": "/workspace/BARK/decision-history",
+      "sha256": "da0dc9c64e6363ec7d084d8f5dfff39104f6c3ec50ffb83881092cff68ff3a63",
+      "manifest_match": true
+    },
+    {
+      "id": "funding_recovery_later_approval",
+      "path": "/workspace/BARK/production-plan/baseline/sources/first-build-package-2026-10-23/README.md",
+      "archive_relative": "baseline/sources/first-build-package-2026-10-23/README.md",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "1bf401773eab312f73e9367e62bb038a844bcd54769ce07376057a8dd82bf663",
+      "manifest_match": true
+    },
+    {
+      "id": "surplus_later_approval",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-execution-qualification-2026-10-23/APPROVAL-RECORD.json",
+      "archive_relative": "baseline/sources/bloom-execution-qualification-2026-10-23/APPROVAL-RECORD.json",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "db88df7b576c856233255fa6928be7e2ef9afa182e17f0585cb13688341dd608",
+      "manifest_match": true
+    },
+    {
+      "id": "advanced_settings",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-execution-advanced-limits-2026-10-23/PROPOSED-LIMITS.json",
+      "archive_relative": "baseline/sources/bloom-execution-advanced-limits-2026-10-23/PROPOSED-LIMITS.json",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "23087c14b0a4478b4bcfa89fdf729aa857c424860c2e68fc87563ae45324298c",
+      "manifest_match": true
+    },
+    {
+      "id": "advanced_later_approval",
+      "path": "/workspace/BARK/production-plan/baseline/sources/bloom-strategy-combinations-2026-10-23/APPROVAL-RECORD.json",
+      "archive_relative": "baseline/sources/bloom-strategy-combinations-2026-10-23/APPROVAL-RECORD.json",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "2dd8040e24c3f63992cc5bedc3fc75caa68392c96c61db6548f6b14a4e50adf7",
+      "manifest_match": true
+    },
+    {
+      "id": "policy_input_map",
+      "path": "/workspace/BARK/production-plan/baseline/INHERITED-POLICY-INPUTS.json",
+      "archive_relative": "baseline/INHERITED-POLICY-INPUTS.json",
+      "archive_root": "/workspace/BARK/production-plan",
+      "sha256": "5f4eae70aad79ebf53d5eeeb9ca6d0749a74f3255b3a6123ece9a2c20e4ed78a",
+      "manifest_match": true
+    }
+  ],
+  "raw_owner_approval_bindings": [
+    {
+      "topic": "trading_scope",
+      "owner_message": "L4982",
+      "source_line": 4982,
+      "timestamp": "2026-10-20T17:02:05.825Z",
+      "role": "user",
+      "full_text_sha256": "b89d2a5b4dd6b6547b4297d09fafdd5fc5ff8b151c53adafeaee1e0334143b3a",
+      "exact_quote": "Option 3, including delegated automation and also including the capabilities in option 1 and 2. Let’s decide how Bloom’s wallets, custody and trading permissions should work next—explain the options and your recommendation before I choose.",
+      "proposal_message": "L4975",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "2a1b2a5877f6cb9811a9573b69bd5954c3581cdfe1201853a2bb47e66396262c",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "hybrid_control",
+      "owner_message": "L5017",
+      "source_line": 5017,
+      "timestamp": "2026-10-21T10:27:02.098Z",
+      "role": "user",
+      "full_text_sha256": "dddeb6a8b6c107e5f6f982384d2dde6fd9a6bb42649a73a6cd32dd4da619b040",
+      "exact_quote": "I choose option 2 with this hybrid user-control and permission model",
+      "proposal_message": "L5003",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "d5ba456b288310e17c7b90d81fdd86cf552ed607e3fae52edb49e9aa87a8b4c7",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "assisted_recovery",
+      "owner_message": "L6985",
+      "source_line": 6985,
+      "timestamp": "2026-10-21T18:42:02.238Z",
+      "role": "user",
+      "full_text_sha256": "9ab017023b60ce6fce09a384029572aaa48490fe34c20c0e3191b2330bbcd083",
+      "exact_quote": "I agree with you completely, choose option 2: user control with assisted recovery\n20:38",
+      "proposal_message": "L6978",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "11a4c5508c370f6dcdcf40e0622c55034b1fd5a1d2a141f5c2fa7ff5dbb16258",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "broad_autonomy",
+      "owner_message": "L7177",
+      "source_line": 7177,
+      "timestamp": "2026-10-22T10:58:18.563Z",
+      "role": "user",
+      "full_text_sha256": "ebdd29331969544960a03314dda50612a3cfe94dfd4b6032e51a0b99a427301a",
+      "exact_quote": "I choose option 2: broad AI autonomy with explicit permissions, and I also completely agree with all the rules and the action coverage you proposed.",
+      "proposal_message": "L7166",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "e6fb0462a746c625e7f2a3d3d8ac75dd7dfd8a7c4602bb19a258c44d1c684d90",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "fee_modeling",
+      "owner_message": "L7909",
+      "source_line": 7909,
+      "timestamp": "2026-10-22T13:43:20.481Z",
+      "role": "user",
+      "full_text_sha256": "3f44bad30563032bb646d1b55b1cd0eec248960e637eccb46f42048bed6816f9",
+      "exact_quote": "I approve the fee structure for further modeling, and also approve us checking back in on this when we have an expanded knowledge of Bloom's economics, and also potentially when we have more users, to then slightly up our fees.&#x20;",
+      "proposal_message": "L7902",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "2d239a6967b51a1c43f0cd391770e8dbc7fe176e204322492b17db888bb992eb",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "external_execution_financing",
+      "owner_message": "L8026",
+      "source_line": 8026,
+      "timestamp": "2026-10-22T14:03:18.506Z",
+      "role": "user",
+      "full_text_sha256": "29fd9de052ddfa954f2a2e59fbd6a6023bc806408aca9a85dd61c51971edb85c",
+      "exact_quote": "I completely agree and I am on your side totally, I choose external execution and financing first",
+      "proposal_message": "L8019",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "cadd2eb5ab0eb400cbd618d2a2e4ac8a6494d6db73921b8da8a1c97e99c5b990",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "adaptive_execution",
+      "owner_message": "L9659",
+      "source_line": 9659,
+      "timestamp": "2026-10-22T23:20:23.460Z",
+      "role": "user",
+      "full_text_sha256": "345485e137b4051e179f7fe2cb4dbb8102625d5e174379eac444647e4947004a",
+      "exact_quote": "Choose Option 2 and discuss AI mandate limits",
+      "proposal_message": "L9652",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "0779bf2f0b86a646745b6ed2842df553024168b41bd893201ecd0e65927f11f3",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "managed_funding_recovery",
+      "owner_message": "L11393",
+      "source_line": 11393,
+      "timestamp": "2026-10-23T10:49:03.980Z",
+      "role": "user",
+      "full_text_sha256": "6ea8458066db9ceace3fddcf1d9e7b7246219c0f8eb1834e4a6d2c10d970463a",
+      "exact_quote": "Choose Option 2 and prepare the first-build package",
+      "proposal_message": "L11386",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "b580fd102fd2a45f0f322911d1e0233dced9fdad5f89ec3921209325753357e7",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "separate_trading_allocations",
+      "owner_message": "L13447",
+      "source_line": 13447,
+      "timestamp": "2026-10-23T13:38:40.199Z",
+      "role": "user",
+      "full_text_sha256": "6d6ea74c4b9d060b451b6dd7f6d2da01a13bad5cbee7ebe29bf1a94f0d975615",
+      "exact_quote": "Choose Option 2 and define recovery",
+      "proposal_message": "L13437",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "eb36fb4772ef9f62e3f45ed84d490ac2d31828da196d08110078a92bf9e1ae90",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "independent_recovery",
+      "owner_message": "L13477",
+      "source_line": 13477,
+      "timestamp": "2026-10-23T13:42:21.007Z",
+      "role": "user",
+      "full_text_sha256": "0e7b326ceb7c4eed72d4dfb7b8ac59f93ab03ff3c7f5385a3f932066446a42f0",
+      "exact_quote": "Choose Option 2 and define wallet permissions",
+      "proposal_message": "L13470",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "3595e1b4e94122bc7331edabd854cc12dd3a52e97a15b7900ced2f394ba3fae2",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "scoped_sessions",
+      "owner_message": "L13504",
+      "source_line": 13504,
+      "timestamp": "2026-10-23T13:48:39.791Z",
+      "role": "user",
+      "full_text_sha256": "6a0f0fd0374baf591998da0be964e9de45bc7efc24e5fdfe5abce6dbba5f80cb",
+      "exact_quote": "Choose Option 2 and review intelligence data",
+      "proposal_message": "L13497",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "a7b4ba6743a97b069811bac0247d554067c20582445121082060ec90e3a263d5",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "preserve_prior_decisions",
+      "owner_message": "L13623",
+      "source_line": 13623,
+      "timestamp": "2026-10-23T14:00:59.394Z",
+      "role": "user",
+      "full_text_sha256": "a735725b85cf685f49eeb47e2e3954cbaef224af044a1967b77e49230b281313",
+      "exact_quote": "Choose Option 2 and review execution architecture. Also, make sure that all decisions that we make from now on haven't been decided on yet, if you are missing exact wording behind a decision but it has already been decided, recover it, preserve ALL approved decisions.",
+      "proposal_message": "L13616",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "8ad6a8f3fb13a4f734a4afaa40573375fba13048c685b05fda92742605027349",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "protected_fallback",
+      "owner_message": "L13724",
+      "source_line": 13724,
+      "timestamp": "2026-10-23T14:10:05.547Z",
+      "role": "user",
+      "full_text_sha256": "cd1a5f2fb0073bfcf3001665652bdcffd392df6282d77e2eac8e6224b04f6795",
+      "exact_quote": "Choose Option 2 and compare execution providers",
+      "proposal_message": "L13717",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "214af0ca82f5ef3c66bf5d0505994949b96b7937381140645b1f75ffca37075a",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "trader_first_surplus",
+      "owner_message": "L13935",
+      "source_line": 13935,
+      "timestamp": "2026-10-23T14:35:48.113Z",
+      "role": "user",
+      "full_text_sha256": "339375737017aade7d1a062c280d91a89f860d862fcce2e0868b4cf2d6f77801",
+      "exact_quote": "I completely agree and approve. Choose Option 2 and prepare qualification testing",
+      "proposal_message": "L13922",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "3e69becbeeff67f500ecbe3dccfca48d3351352adb150193266d1c33778fe65e",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "advanced_pilot_limits",
+      "owner_message": "L14176",
+      "source_line": 14176,
+      "timestamp": "2026-10-23T15:05:04.132Z",
+      "role": "user",
+      "full_text_sha256": "c9a83d30279530d8079c22cf24ae4e1cec8f12c6f62b1931f6048b1cf08fe662",
+      "exact_quote": "Choose Option 2 and compare strategy combinations",
+      "proposal_message": "L14169",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "14296e253e39af34317b25a24f38c51b11d34570ccb203a4f009c32a780c6a0e",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "C_approvals",
+      "owner_message": "L15323",
+      "source_line": 15323,
+      "timestamp": "2026-10-24T13:03:18.371Z",
+      "role": "user",
+      "full_text_sha256": "e5e941d6e51a0f77ef10eb3901c54bc99f9ef828dfcea31327db76d3509bb9b6",
+      "exact_quote": "As for C01, C02, C03, C04, C05, C06, C07, C08, C09, C10 and C11 i completely agree with all your recommendations to the fullest. I approve them all.",
+      "proposal_message": "L15316",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "47adaa41f5bf16c01a1a827a06b2934a297f381e48a6d068a1ee2ee4e8f4173f",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    },
+    {
+      "topic": "P_and_X_approvals",
+      "owner_message": "L15901",
+      "source_line": 15901,
+      "timestamp": "2026-10-25T13:37:54.333Z",
+      "role": "user",
+      "full_text_sha256": "30316723e430c8ddff90661f5ad76b74afdc52a8a49152b90934351859a973a5",
+      "exact_quote": "As for ID P01 to P31 i completely agree with your recommendations on all points, the same goes for the six additional checks and your recommendations there.",
+      "proposal_message": "L15893",
+      "proposal_role": "assistant",
+      "proposal_full_text_sha256": "d00a6c1b2bea0d0ce09e4da53783b907509b7660c93f6d3fde8079b3013418c9",
+      "binding": "Direct raw owner text plus referenced proposal/approval and later supersession; adjacency alone is not approval of every alternative"
+    }
+  ],
+  "selected_149_raw_answer": {
+    "message": "L15204",
+    "role": "user",
+    "source_line": 15204,
+    "full_text_sha256": "347abbc56609bf413bdf6a5d26a83313bc65164c10237424f3194a1a5586e1ca",
+    "exact_selected_lines": [
+      "ID 007 - Option 3 (it's very easy to fix, we also install an automated support system through an external software or e.g. grokbot)",
+      "ID 018 - Option 2",
+      "ID 019 - Option 3",
+      "ID 020 - Option 2",
+      "ID 021 - Option 3",
+      "ID 022 - Option 2",
+      "ID 023 - Option 2",
+      "ID 042 - Option 2",
+      "ID 043 - Option 2",
+      "ID 044 - Option 2",
+      "ID 045 - Option 2",
+      "ID 046 - Option 2",
+      "ID 108 - Option 2",
+      "ID 109 - Option 2",
+      "ID 110 - Option 2",
+      "ID 111 - Option 2",
+      "ID 123 - Option 2",
+      "ID 127 - Option 2",
+      "ID 143 - Option 1"
+    ],
+    "interpretation": "Resolve original option wording through149register/approvalrecord,notoptionnumbersalone"
+  },
+  "assistant_proposal_context_excerpts": [
+    {
+      "topic": "funding_owner_rights",
+      "message": "L11386",
+      "role": "assistant",
+      "source_line": 11386,
+      "exact_quote": "**For refunds**, unused recoverable funds belong to their verified owner. Unearned Bloom charges should be reversed or credited where technically possible. Already-spent gas and completed provider services may remain costs; a return transfer may itself require gas and conversion. A completed trade losing value remains separate from an interrupted funding operation.",
+      "full_text_sha256": "b580fd102fd2a45f0f322911d1e0233dced9fdad5f89ec3921209325753357e7"
+    },
+    {
+      "topic": "uncertain_no_duplicate",
+      "message": "L11386",
+      "role": "assistant",
+      "source_line": 11386,
+      "exact_quote": "**If a transfer takes longer than expected**, Bloom continues tracking it and reports the delay. It must not spend again simply because a status service cannot find the transaction.",
+      "full_text_sha256": "b580fd102fd2a45f0f322911d1e0233dced9fdad5f89ec3921209325753357e7"
+    },
+    {
+      "topic": "fees_not_revenue_routing",
+      "message": "L9652",
+      "role": "assistant",
+      "source_line": 9652,
+      "exact_quote": "Bloom should not prefer a worse route solely because it earns more revenue from it.",
+      "full_text_sha256": "0779bf2f0b86a646745b6ed2842df553024168b41bd893201ecd0e65927f11f3"
+    },
+    {
+      "topic": "permission_not_custody",
+      "message": "L5003",
+      "role": "assistant",
+      "source_line": 5003,
+      "exact_quote": "**The AI must not control its own permissions.** It cannot increase its budget, add withdrawal destinations, change recovery settings or grant itself broader signing access.",
+      "full_text_sha256": "d5ba456b288310e17c7b90d81fdd86cf552ed607e3fae52edb49e9aa87a8b4c7"
+    },
+    {
+      "topic": "surplus_option2",
+      "message": "L13922",
+      "role": "assistant",
+      "source_line": 13922,
+      "exact_quote": "Bloom takes no additional cut and passes through improvements it controls. Allow disclosed provider retention only where evidence supports the better net outcome within the user’s preferences.",
+      "full_text_sha256": "3e69becbeeff67f500ecbe3dccfca48d3351352adb150193266d1c33778fe65e"
+    },
+    {
+      "topic": "no_revoked_emergency",
+      "message": "L13497",
+      "role": "assistant",
+      "source_line": 13497,
+      "exact_quote": "Once a signer’s authority is fully revoked, it cannot continue trading under an “emergency” exception.",
+      "full_text_sha256": "a7b4ba6743a97b069811bac0247d554067c20582445121082060ec90e3a263d5"
+    }
+  ],
+  "preserved_facts": [
+    {
+      "topic": "ownership_permissions",
+      "status": "approved_product_direction",
+      "bindings": [
+        "L5017",
+        "L6985",
+        "L7177",
+        "L13447",
+        "L13477",
+        "L13504"
+      ],
+      "rule": "User root ownership, independently qualified recovery/exit; watch-only, manual, scoped fast sessions, rule/copy and AI mandates distinct. AI/support cannot expand scope or take over keys; pause/cancel/revoke/close distinct. No custodial model inferred."
+    },
+    {
+      "topic": "execution",
+      "status": "approved_product_direction; supplier_and_performance_unqualified",
+      "bindings": [
+        "L8026",
+        "L9659",
+        "L13724",
+        "L13935"
+      ],
+      "rule": "External execution and financing first; trader-net adaptive routing; no compensation-led inferior route, hidden protection downgrade, Bark-funded advances or guarantees."
+    },
+    {
+      "topic": "settlement_recovery",
+      "status": "approved_product_direction_and_current_contract",
+      "bindings": [
+        "L11393",
+        "L15901"
+      ],
+      "sources": [
+        "funding_recovery_proposal",
+        "funding_recovery_later_approval",
+        "authority_ledger",
+        "cross_checks"
+      ],
+      "rule": "Actual receipt/finality, separate partial/uncertain/in-transit states, reservation/idempotency, no duplicate spending, recoverable funds to verified owner; return/convert/resume only within permission."
+    },
+    {
+      "topic": "fees",
+      "status": "approved_provisional_pilot_model_not_production_tariff",
+      "sources": [
+        "fees_claims",
+        "final_commitments"
+      ],
+      "rule": "0.60% eligible spot service; native-curve illustration adds 0.03% creator + 0.05% ecosystem = 0.68%; 0.80% only with actual additional 0.12% pool fee. No universal external fee or double charge. Zero additional Bark bridge surcharge pilot; external gas/provider costs remain. Long-term zero platform-fee objective does not replace the current model."
+    },
+    {
+      "topic": "cashback_referral",
+      "status": "preserved_pilot_planning",
+      "sources": [
+        "fees_claims"
+      ],
+      "rule": "Rookie/Bronze/Silver/Gold/Platinum/Diamond 5/8/12/16/20/25% of eligible SERVICE fee. Direct referral 15% of contribution after cashback and attributable provider cost; qualified partner up to 20%; first accepted attribution 30 days; welcome up to 5 USD over 30 days, campaign-funded. Paid subscription is separate from reputation."
+    },
+    {
+      "topic": "claims",
+      "status": "preserved_pilot_planning",
+      "sources": [
+        "fees_claims"
+      ],
+      "rule": "Immediate user-paid claim where practical or weekly economical batch; 5 USD threshold, 2% charge cap; carry forward uneconomical balances; qualified asset/conversion choice after cost preview. Never confiscate small balances."
+    },
+    {
+      "topic": "mandate_retry_budget",
+      "status": "approved_provisional_editable_pilot_settings",
+      "bindings": [
+        "L14176"
+      ],
+      "sources": [
+        "advanced_settings",
+        "advanced_later_approval"
+      ],
+      "rule": "One fresh retry only after conclusive nonexecution within the original aggregate budget and valid expiry; exit reserve 1% of setup equity INSIDE the existing template reserve; routine rolling-24-hour charges 0.5% of mandate authorization equity, converted to a fixed budget until revised. These are mandate controls, not fees for all manual trades."
+    },
+    {
+      "topic": "support",
+      "status": "approved_planning_baselines; named_staff_evidence_pending",
+      "sources": [
+        "fees_claims",
+        "operations_support"
+      ],
+      "rule": "Funding delay after twice the quoted estimate; human review after one unresolved hour; daily status thereafter, not refund deadlines. Separate P0 acknowledgement at most 15 minutes/status at most 30 minutes/routine one-business-day targets; trained humans for sensitive account/recovery disputes. Financial/security notices, order status and basic recovery are not quota-gated; latest coordinator relay also confirms no paywall."
+    },
+    {
+      "topic": "current_marketplace_correction",
+      "status": "latest_owner_direction_relayed_by_coordinator_in_this_task; no_new_archived_raw_owner_binding",
+      "rule": "Token discovery/buying/selling with integrated Option 2 recovery/support within existing user-control/external-execution permissions. Research/tools store deferred long term; formats/seller choices/provisional 15%/85% retained as planning history; NEVER a trade fee, proceeds haircut or replacement fee policy. No order-book, OTC, custody or rights expansion inferred."
+    }
+  ],
+  "supersession_notes": [
+    "Funding/recovery proposal pending header is superseded by raw L11393 and the first-build README.",
+    "Cost-review positive-improvement pending status is superseded by L13935 and qualification APPROVAL-RECORD.",
+    "Advanced PROPOSED-LIMITS historical pending status is superseded by L14176 and strategy-combinations APPROVAL-RECORD.",
+    "October-19 D18/D26/D27/D31 open states and research-only Assistant snapshot do not replace later explicit permissions/confirmed-action contracts.",
+    "149/C/P/X approvals preserve existing decisions; named providers, production prices/funding and actual test passes still need evidence.",
+    "Latest token-marketplace clarification/deferred tools store supersede 416bf57 AGENTS curated-tools-second wording only; root owns the canonical amendment."
+  ],
+  "remaining_evidence": [
+    "No archived raw owner-message binding for the latest token-marketplace correction or mistaken tools-store 15%/85% in this provided history; current coordinator relay is explicit authority, not misrepresented as an old raw quote.",
+    "Bark operational-error financial-remediation funding/authority and trade-specific dispute evidence/decision/appeal schedule are not supplied as finalized by inspected sources; no new policy or options selected.",
+    "Exact production fees/routes/responders/reserves remain qualification/commitment gates, not repeat votes on the settled product model."
+  ],
+  "validation": {
+    "all_selected_source_hashes_match_original_archive_manifests": true,
+    "rawquotes_and_fulltext_checksums_bound": true,
+    "files_written": [
+      "TRADE-HISTORY-RECEIPT.md",
+      "EVIDENCE.json"
+    ],
+    "new_spend_usd": 0,
+    "effective_model_effort_speed_tokens_cost": "Unobservable; existing context unchanged."
+  }
+}

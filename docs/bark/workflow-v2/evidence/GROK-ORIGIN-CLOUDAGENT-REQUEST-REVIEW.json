@@ -1,0 +1,15 @@
+{
+  "status": "PASS for prepared read-only owner dispatch; no execution",
+  "reviewer": "/root/history_verification",
+  "request_bytes": 3801,
+  "request_sha256": "c317d31f256e04b8dbb8c6d67ed1e1086790a4a5fe6bbbf2f731840811e374bb",
+  "scope": "Existing Origin/CloudAgent capabilities, nonsecret account binding and supported read-only Bark repository metadata only",
+  "boundaries": [
+    "No paid task/launch/build/write, including dry-run variants",
+    "No new login/consent/keys or credential-store expansion",
+    "No global Cursor App or unrelated workflow changes",
+    "Observed broad installation is not proof of caller reachability",
+    "Accepted sharedVM/Researchwrite limits are not reopened"
+  ],
+  "original_audit_review": "7971bytes/SHA9b8cdb1db30a527fc753b26685bd6da0b5d6ad9d72b36705f7babf674930305c and linked request/prior evidence hashes match; PASS for reported observed scope, not universal absence"
+}

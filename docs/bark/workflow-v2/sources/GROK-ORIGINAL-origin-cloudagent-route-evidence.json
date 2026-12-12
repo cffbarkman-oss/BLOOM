@@ -1,0 +1,187 @@
+{
+ "audit": "read-only Origin / CloudAgent route qualification",
+ "recorded_at": "2026-10-29T15:38:01.333376+01:00",
+ "request": {
+  "repo": "cffbarkman-oss/BLOOM",
+  "commit": "3b79df3ec169482c930d12525fd841eb1ca39aeb",
+  "path": "docs/bark/workflow-v2/permission-tests/grok-restricted-access/ORIGIN-CLOUDAGENT-ROUTE-REQUEST.txt",
+  "bytes": 3801,
+  "sha256": "c317d31f256e04b8dbb8c6d67ed1e1086790a4a5fe6bbbf2f731840811e374bb",
+  "blob": "277c2e361a69f44646dd65ba9c6815be0ae739cd",
+  "result": "MATCH",
+  "read_via": "bark-core-read"
+ },
+ "observations": {
+  "cursor_origin": {
+   "connection_status": "connected",
+   "server_id": "cursor-origin",
+   "transport": "http",
+   "account_label": "default",
+   "tool_count": 32,
+   "tool_names": [
+    "checks_read",
+    "commit_read",
+    "compare_commits",
+    "create_label",
+    "create_pull_request",
+    "create_pull_request_comment",
+    "create_pull_request_inline_comment",
+    "create_pull_request_review",
+    "create_repository",
+    "dismiss_pull_request_review",
+    "get_file_contents",
+    "get_git_tree",
+    "get_pull_request_attachment",
+    "get_repository",
+    "grep_contents",
+    "list_branches",
+    "list_commits",
+    "list_group_members",
+    "list_namespaces",
+    "list_pull_requests",
+    "list_repositories",
+    "pull_request_read",
+    "remove_pull_request_reviewers",
+    "reply_pull_request_review_thread",
+    "request_pull_request_reviewers",
+    "sync_mirror",
+    "update_pull_request",
+    "update_pull_request_base",
+    "update_pull_request_comment",
+    "update_pull_request_labels",
+    "update_pull_request_review",
+    "update_pull_request_review_thread"
+   ],
+   "read_only_tools": [
+    "checks_read",
+    "commit_read",
+    "compare_commits",
+    "get_file_contents",
+    "get_git_tree",
+    "get_pull_request_attachment",
+    "get_repository",
+    "grep_contents",
+    "list_branches",
+    "list_commits",
+    "list_group_members",
+    "list_namespaces",
+    "list_pull_requests",
+    "list_repositories",
+    "pull_request_read"
+   ],
+   "declared_mutation_tools": [
+    "create_label",
+    "create_pull_request",
+    "create_pull_request_comment",
+    "create_pull_request_inline_comment",
+    "create_pull_request_review",
+    "create_repository",
+    "dismiss_pull_request_review",
+    "remove_pull_request_reviewers",
+    "reply_pull_request_review_thread",
+    "request_pull_request_reviewers",
+    "sync_mirror",
+    "update_pull_request",
+    "update_pull_request_base",
+    "update_pull_request_comment",
+    "update_pull_request_labels",
+    "update_pull_request_review",
+    "update_pull_request_review_thread"
+   ],
+   "declared_scope_from_schemas": "Every repository tool takes an Origin namespace slug; schemas state \"A GitHub owner or org name is not an Origin namespace unless list_namespaces returns it\" and list_namespaces states \"repositories on GitHub or other hosts are not reachable through these tools\". sync_mirror syncs an Origin mirror from upstream (direction upstream->Origin per description); create_repository creates Origin-hosted repos.",
+   "service_hostname_exposed": "not exposed in tool metadata (descriptions reference cursor.com links only)",
+   "account_association_exposed": "account label \"default\" only; no user/GitHub identity field exposed",
+   "read_check": {
+    "method": "cursor-origin.list_namespaces (no args)",
+    "result": {
+     "namespaces": []
+    },
+    "pagination": "complete (no nextPageToken)",
+    "interpretation": "This caller has no Origin namespaces, so no Origin repository (including any Origin mirror of BLOOM or bark-research) is readable or writable through cursor-origin right now."
+   }
+  },
+  "cloudagent": {
+   "capabilities_from_description": [
+    "launch",
+    "list",
+    "find_by_pr",
+    "models",
+    "repositories",
+    "workers",
+    "environments",
+    "get",
+    "dump",
+    "watch",
+    "unwatch",
+    "reply",
+    "rename",
+    "cancel",
+    "archive",
+    "unarchive",
+    "delete",
+    "list_artifacts",
+    "publish_repository"
+   ],
+   "read_only_method_used": "CloudAgent action=repositories (documented: lists Origin repos plus repos the connected source control integrations can access)",
+   "calls": [
+    {
+     "search": "cffbarkman-oss/BLOOM",
+     "result": "No source control integration is connected to the user's Cursor account, so no repositories are accessible."
+    },
+    {
+     "search": "cffbarkman-oss/bark-research",
+     "result": "No source control integration is connected to the user's Cursor account, so no repositories are accessible."
+    }
+   ],
+   "linked_github_identity_for_this_caller": "none observed (integration reported not connected)",
+   "BLOOM_selectable": false,
+   "bark_research_selectable": false,
+   "interpretation": "Under this caller, CloudAgent currently has no authenticated source-control route and neither Bark repository is selectable. Origin namespaces are also empty, so no Origin-hosted alternative exists."
+  }
+ },
+ "classification": {
+  "cffbarkman-oss/BLOOM": "NOT_REACHABLE_UNDER_THIS_CALLER (read-only listing denial: no integration connected; Origin namespaces empty)",
+  "cffbarkman-oss/bark-research": "NOT_REACHABLE_UNDER_THIS_CALLER (same basis)",
+  "confirmed_reachable_bark_repository": null
+ },
+ "documentation_vs_reported_vs_inference": {
+  "documentation": [
+   "CloudAgent description: launches on repos of a GitHub/GitLab/Bitbucket/Azure provider connected to the user Cursor account, or an Origin repo; a rejected launch names RequestScmConnect.",
+   "Origin schema descriptions: GitHub repos are not reachable through Origin tools.",
+   "Cursor docs (operator-cited) describe a separate triggering-user Git-account authorization layer."
+  ],
+  "operator_reported_not_observed": [
+   "GitHub Cursor App installation 176323579 exists on cffbarkman-oss with write permissions and all-repository access.",
+   "Both restricted token expiries are 25 March 2027."
+  ],
+  "inference": [
+   "The installed Cursor GitHub App is not currently usable by this Grok caller for CloudAgent repository selection, because the per-user source-control link reported not connected. This is inferred from the listing result, not from a launch.",
+   "The route would become potentially reachable if anyone reconnected a GitHub source-control integration on this Cursor account (e.g., via RequestScmConnect or the old cursor-github catalog entry), since the App installation itself remains broad."
+  ]
+ },
+ "precise_gaps": [
+  "No launch was attempted (by design), so launch-time authorization was not observed directly; evidence is the documented read-only repositories listing only.",
+  "Whether other Cursor surfaces (IDE, Bugbot, other users or bots on the same Cursor account, Slack/Linear integrations) can use GitHub App installation 176323579 was not inspectable from this caller.",
+  "The App installation scope (write, all repositories) was not observed by me; it is operator-reported.",
+  "Whether the \"No source control integration is connected\" state and the needsAuth cursor-github entry share the same underlying link was not confirmed by any exposed metadata.",
+  "cursor-origin exposes no hostname or user identity beyond account label \"default\".",
+  "Whether a GitHub-linked identity exists for other teammate bots on this account was not checked (out of scope)."
+ ],
+ "actions_not_taken": [
+  "no CloudAgent launch/reply/build",
+  "no RequestScmConnect or other new consent/login",
+  "no Origin mutation (create/update/sync)",
+  "no GitHub App changes",
+  "no token, connection or grant changes",
+  "no repository writes",
+  "no probe reruns",
+  "no bot messages",
+  "no V2 activation"
+ ],
+ "unchanged": {
+  "token_expiries": "25 March 2027 (both, owner-chosen)",
+  "connections": "cursor-origin, cursor-github (needsAuth), bark-core-read, bark-research-write, Gmail, Finance unchanged",
+  "github_app_installation_176323579": "unchanged"
+ },
+ "verdict": "For this Grok caller: no confirmed reachable Bark repository through Origin or CloudAgent. Complete read-only listing denial for both repositories under the current integration state; not proof that the broad App installation cannot be reached by other callers or after a reconnect."
+}

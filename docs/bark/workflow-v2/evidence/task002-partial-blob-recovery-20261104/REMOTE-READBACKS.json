@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "readbacks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "content": "{\"ref\":\"refs/heads/workstreams/ps04-integration-2026-10-26\",\"node_id\":\"REF_kwDOU3syaNoAMnJlZnMvaGVhZHMvd29ya3N0cmVhbXMvcHMwNC1pbnRlZ3JhdGlvbi0yMDI2LTEwLTI2\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/workstreams/ps04-integration-2026-10-26\",\"object\":{\"sha\":\"e220c1f57da6da568202988886523119d2aa7138\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/e220c1f57da6da568202988886523119d2aa7138\"}}",
+          "title": "ps04-integration-2026-10-26",
+          "modified_date": null,
+          "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/workstreams/ps04-integration-2026-10-26",
+          "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/workstreams/ps04-integration-2026-10-26",
+          "display_title": "ps04-integration-2026-10-26",
+          "structuredContent": {
+            "title": "ps04-integration-2026-10-26",
+            "content": "{\"ref\":\"refs/heads/workstreams/ps04-integration-2026-10-26\",\"node_id\":\"REF_kwDOU3syaNoAMnJlZnMvaGVhZHMvd29ya3N0cmVhbXMvcHMwNC1pbnRlZ3JhdGlvbi0yMDI2LTEwLTI2\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/workstreams/ps04-integration-2026-10-26\",\"object\":{\"sha\":\"e220c1f57da6da568202988886523119d2aa7138\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/e220c1f57da6da568202988886523119d2aa7138\"}}",
+            "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/workstreams/ps04-integration-2026-10-26"
+          }
+        },
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/refs#get-a-reference\",\"status\":\"404\"}"
+          }
+        ],
+        "structuredContent": {
+          "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/refs#get-a-reference\",\"status\":\"404\"}",
+          "error_code": "NOT_FOUND",
+          "error_data": {
+            "message": "Not Found",
+            "documentation_url": "https://docs.github.com/rest/git/refs#get-a-reference",
+            "status": "404"
+          }
+        },
+        "isError": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "content": "[]",
+          "title": "pulls",
+          "modified_date": null,
+          "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/pulls?state=all&head=cffbarkman-oss%3Acontrol%2Ftask-002-network-recovery-20261104&base=workstreams%2Fps04-integration-2026-10-26&per_page=100",
+          "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/pulls?state=all&head=cffbarkman-oss%3Acontrol%2Ftask-002-network-recovery-20261104&base=workstreams%2Fps04-integration-2026-10-26&per_page=100",
+          "display_title": "pulls",
+          "structuredContent": {
+            "title": "pulls",
+            "content": "[]",
+            "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/pulls?state=all&head=cffbarkman-oss%3Acontrol%2Ftask-002-network-recovery-20261104&base=workstreams%2Fps04-integration-2026-10-26&per_page=100"
+          }
+        },
+        "isError": false
+      }
+    }
+  ],
+  "scope": "Present parent/ref/PR observations; not original transport trace",
+  "V2_active": false
+}

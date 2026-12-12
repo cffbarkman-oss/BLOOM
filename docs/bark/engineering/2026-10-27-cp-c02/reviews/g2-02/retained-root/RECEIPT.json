@@ -1,0 +1,20 @@
+{
+  "task": "CP-C02",
+  "revision": 2,
+  "lease": "CP-C02-local-direct-r2-01",
+  "generation": 2,
+  "author_session": "ef803506-a05b-4d02-a5df-5529e0caf31a",
+  "source_base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "patch_sha256_verified": "70f42ff7fd49374bc36118056c969a9baee319dd3576e67bfd5b577f1892f92e",
+  "candidate_file_hashes_verified": true,
+  "state": "EXACT_CORRECTED_CANDIDATE_NOT_ACCEPTED",
+  "reported_author_tests": {
+    "executed_focused_fakeDOM": 4,
+    "portable_model": 8,
+    "syntax_diff": "PASS",
+    "reported_regression_sha256": "91408cb4ef7c949346683955827ba95f6b3e0b607563ae4d1c67bf59adf24b2f",
+    "reported_completion_sha256": "59bf60d38fc59d487225b8e618d2c107f63794260b4c829112540395d33f0ee7",
+    "limitation": "Regression/completion digest supplied; raw original bytes not independently rehashed here. Source extraction fakeDOM and source-shape negative are not browser/behavior/security acceptance."
+  },
+  "verification_plan": "Exact candidate existing real browser bothpaths1440/390/320+unknown/stale/pending plus synchronous schedule baseline/delta measurement and independent finding closure; original01 failure stays frozen"
+}

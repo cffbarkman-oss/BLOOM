@@ -1,0 +1,11 @@
+# N41 optional fixture assistance review
+
+Accepted finite integration candidate `58305bb1b95e96dc27607063de4e3e7568514120`. No material findings. This is an optional prewritten-fixture review/apply pane in the existing visual editor, not a model or inference service.
+
+Actual disposable-copy checks: 35 Node tests and eight focused Chromium groups; all 13 studio, 15 draft and 11 import browser regressions passed with only their output-directory constant relocated. Three new captures inspected at desktop/390/320 pixels. The focused checks cover both creation paths, exact field changes, blocked fixtures, review/apply substitution, held network/hash responses, eight invalidation causes, keyboard focus, explicit saved-slot separation, late save acknowledgment and restart. No assistance action wrote a draft automatically.
+
+Independent checks compare four path/proposal combinations to the unchanged N18 outputs, reject 844 individually modified response leaves, and exercise seven real HTTP refusal cases. An actual apply paused during WebCrypto hashing cannot overwrite a newer manual editor update; an unparseable 503 review preserves the editor. Draft bytes remain unchanged. These tests inspect all before/proposed/context/review bindings, rather than accepting HTTP success alone.
+
+Read server/app/UI/contract/catalogue changes and the reused N18 model. Fourteen pinned sources and 23 evidence files match their exact Git snapshots. Three unchanged dependencies match the admitted base, and actual temporary corruption of each causes startup refusal before a harness is returned. Seven current runtime files and two compatibility test overlays remain explicit; historical sources are not silently refreshed. The new server SHA is `9d911dceea3267d0276cad232d4ef8a4d5d31d122af44781b10e25570e8fdd21`; any assembly admission is a separate scope.
+
+No economic/permission fields, draft schema, financial model, publication, export, creator attachment, provider call or model selection is added by assistance. Blocked fixtures are finite examples, not a general classifier. Production integration, AI quality and physical-device acceptance remain open. Model/effort/speed settings remain inherited and unobservable. Independent scripts, raw results and relocated-regression hashes are recorded in `N41-REVIEW-HASHES.json`.

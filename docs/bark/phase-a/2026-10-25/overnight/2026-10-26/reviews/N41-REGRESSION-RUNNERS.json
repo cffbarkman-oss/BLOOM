@@ -1,0 +1,20 @@
+[
+  {
+    "source": "browser-check.mjs",
+    "source_sha256": "360f5aad4557b1edb341e4fc9e05818b20840ffae6c45e6fb2b2576974f1797c",
+    "executed_sha256": "77e175454a196d2a7f3e27297e51ed06b719c84350ebd03ee5803d617e6c458c",
+    "change": "Only first here output-directory expression relocated to assistance-integration-2026-10-26/review-regression-studio"
+  },
+  {
+    "source": "draft-check.mjs",
+    "source_sha256": "3a653f2047186a58d7533643a348cde96774291af55d27e7b6ca59526554bf24",
+    "executed_sha256": "e04c9d379ae592e16b88f58506a021bfa17e6d4029d83f233e35ecfda82edc4e",
+    "change": "Only first here output-directory expression relocated to assistance-integration-2026-10-26/review-regression-draft"
+  },
+  {
+    "source": "import-check.mjs",
+    "source_sha256": "1452dc7cb8eed18207f80bf80fc3633bc8050ca7fbf7288a5d0e8a1e2686f2c9",
+    "executed_sha256": "5359efbe1dcfa7cd27ba5e80a745adc6fd4857a4d3677635fa667d788c51386c",
+    "change": "Only first here output-directory expression relocated to assistance-integration-2026-10-26/review-regression-import"
+  }
+]

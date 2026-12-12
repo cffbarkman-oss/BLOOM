@@ -8,6 +8,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
+import ts from "typescript";
 
 // Item identities from wave-2 FRONTIER-WORK.md (2026-12-04). Questions are
 // from both BLOCKING-QUESTIONS registers and the merged frontier design index.
@@ -56,6 +57,94 @@ function filesUnder(dir) {
   return files;
 }
 
+// Rows are keyed by file and enclosing symbol, never by line (owner pick G3,
+// design B). JavaScript and TypeScript sources use the names of the enclosing
+// functions, classes, class members, function-valued variables or properties
+// and node:test titles as test(<title>), outermost first; a comment just above
+// a declaration belongs to that declaration and an end-of-line comment to the
+// code it ends. JSON uses the property path to the
+// string that holds the marker. Anything else, and code outside every symbol,
+// falls back to "(module)" or "(document)". Position only orders entries within
+// a symbol.
+const CODE = /\.(?:[cm]?[jt]sx?)$/;
+
+function symbolsAt(file, text, offsets) {
+  if (CODE.test(file)) {
+    const kind = /x$/.test(file) ? (file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.JSX)
+      : /\.[cm]?ts$/.test(file) ? ts.ScriptKind.TS : ts.ScriptKind.JS;
+    const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
+    return offsets.map(offset => chain(sf, offset).map(codeName).filter(Boolean).join(" > ") || "(module)");
+  }
+  if (file.endsWith(".json")) {
+    const sf = ts.parseJsonText(file, text);
+    return offsets.map(offset => jsonPath(chain(sf, offset)) || "(document)");
+  }
+  return offsets.map(() => "(document)");
+}
+
+// Nodes that hold the offset, outermost first. A child's full range includes its
+// leading trivia, but a comment that starts on the line where the previous
+// sibling ends is that sibling's trailing comment (TypeScript's own rule), so
+// `a: f, // marker` belongs to `a`, not to the property after it.
+function chain(sf, offset) {
+  const nodes = [];
+  let node = sf;
+  while (node) {
+    nodes.push(node);
+    let prev;
+    let next;
+    ts.forEachChild(node, child => {
+      if (child.end <= offset) { prev = child; return undefined; }
+      if (child.pos <= offset) next = child;
+      return true;
+    });
+    const trailing = prev && !sf.text.slice(prev.end, offset).includes("\n") &&
+      (!next || offset < next.getStart(sf));
+    node = trailing ? prev : next;
+  }
+  return nodes;
+}
+
+function codeName(node) {
+  if (ts.isConstructorDeclaration(node)) return "constructor";
+  if (ts.isGetAccessorDeclaration(node) || ts.isSetAccessorDeclaration(node)) {
+    return (ts.isGetAccessorDeclaration(node) ? "get " : "set ") + node.name.getText();
+  }
+  if (ts.isFunctionDeclaration(node) || ts.isClassLike(node) || ts.isMethodDeclaration(node) ||
+      ts.isPropertyDeclaration(node)) return node.name?.getText();
+  if ((ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node)) && node.initializer &&
+      (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer) ||
+       ts.isClassExpression(node.initializer))) return node.name.getText();
+  // Titles are not quoted: a quoted run of plain words can match the secret scan's seed-phrase shape.
+  if (ts.isCallExpression(node) && testCall(node.expression)) {
+    const title = node.arguments[0];
+    return "test(" + (title && ts.isStringLiteralLike(title) ? title.text.replace(/\s+/g, " ") : "<computed title>") + ")";
+  }
+  return undefined;
+}
+
+// test(...), t.test(...), describe(...), it.skip(...), test.todo(...), but not /re/.test(...).
+function testCall(callee) {
+  if (ts.isIdentifier(callee)) return ["test", "it", "describe", "suite"].includes(callee.text);
+  if (!ts.isPropertyAccessExpression(callee)) return false;
+  const name = callee.name.text;
+  if (["todo", "skip", "only"].includes(name)) return testCall(callee.expression);
+  return ["test", "it", "describe", "suite"].includes(name) && ts.isIdentifier(callee.expression);
+}
+
+function jsonPath(nodes) {
+  const parts = [];
+  for (const [index, node] of nodes.entries()) {
+    if (ts.isPropertyAssignment(node)) parts.push(ts.isStringLiteralLike(node.name) ? node.name.text : node.name.getText());
+    else if (ts.isArrayLiteralExpression(node) && nodes[index + 1]) {
+      const element = node.elements.indexOf(nodes[index + 1]);
+      if (parts.length === 0) parts.push("");
+      parts[parts.length - 1] += `[${element}]`;
+    }
+  }
+  return parts.join(" > ");
+}
+
 function collect(root) {
   const files = ["packages", "scripts"].flatMap(dir => filesUnder(join(root, dir)))
     .map(file => relative(root, file).split(sep).join("/")).sort();
@@ -63,10 +152,13 @@ function collect(root) {
   const problems = [];
   for (const file of files) {
     const lines = readFileSync(join(root, file), "utf8").split(/\r?\n/);
+    const found = [];
+    let start = 0; // offset of the line in the "\n"-joined text parsed below
     for (const [index, line] of lines.entries()) {
       for (const prefix of line.matchAll(/TODO\(frontier/g)) {
         const rest = line.slice(prefix.index + prefix[0].length);
         const match = /^: (F\d+)\)/.exec(rest);
+        // Diagnostics name the line so the author can find the marker; the registry never does.
         const site = `${file}:${index + 1}`;
         if (!match) {
           problems.push(`${site}: missing or malformed F-item; expected a single canonical frontier item`);
@@ -77,11 +169,37 @@ function collect(root) {
           problems.push(`${site}: unknown F-item ${item}; allowed F1–F17`);
           continue;
         }
-        markers.push({ file, line: index + 1, item, question: questions(item, file) });
+        found.push({ file, offset: start + prefix.index, item, question: questions(item, file) });
       }
+      start += line.length + 1;
     }
+    if (found.length === 0) continue;
+    const symbols = symbolsAt(file, lines.join("\n"), found.map(marker => marker.offset));
+    markers.push(...found.map((marker, index) => ({ ...marker, symbol: symbols[index] })));
   }
-  return { markers, problems };
+  return { markers: keyed(markers), problems };
+}
+
+const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+// Sorted by file, symbol and source position; one symbol holding several
+// markers numbers them in source order (#1, #2, ...).
+function keyed(markers) {
+  const ordered = [...markers].sort((a, b) => order(a.file, b.file) || order(a.symbol, b.symbol) || a.offset - b.offset);
+  const same = (a, b) => a && b && a.file === b.file && a.symbol === b.symbol;
+  let ordinal = 0;
+  return ordered.map((marker, index) => {
+    ordinal = same(ordered[index - 1], marker) ? ordinal + 1 : 1;
+    const shared = ordinal > 1 || same(marker, ordered[index + 1]);
+    const { offset, ...row } = marker;
+    return { ...row, symbol: marker.symbol + (shared ? ` #${ordinal}` : "") };
+  });
+}
+
+// Escape Markdown table punctuation; readers of the registry reverse exactly this.
+function escaped(text) {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    .replaceAll("|", "&#124;").replaceAll("`", "&#96;");
 }
 
 function render(markers) {
@@ -97,13 +215,21 @@ function render(markers) {
     "Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.",
     "This inventory of open limitations is not implementation, review or release approval.",
     "",
-    `**${markers.length} markers** (one row per occurrence, in file and line order).`,
+    "One row per occurrence, keyed by file and enclosing symbol and sorted by them. In code the",
+    "symbol is the enclosing functions, classes, class members, function-valued variables or",
+    "properties and node:test titles as `test(<title>)`, outermost first, joined by `>`; a",
+    "comment just above a declaration belongs to it, an end-of-line comment belongs to the code",
+    "it ends, and code outside all of them is `(module)`.",
+    "In JSON it is the property path to the string holding the marker; other files are",
+    "`(document)`. When one symbol holds several markers, `#1`, `#2` and so on number them in",
+    "source order. There are no line numbers or totals, so unrelated line shifts leave this",
+    "register unchanged; search the file for the symbol.",
     "",
-    "| Site | FRONTIER-WORK item | Question(s) |",
-    "| --- | --- | --- |",
-    ...markers.map(({ file, line, item, question }) => {
+    "| Source | Symbol | FRONTIER-WORK item | Question(s) |",
+    "| --- | --- | --- | --- |",
+    ...markers.map(({ file, symbol, item, question }) => {
       const [title, , design] = ITEMS.get(item);
-      return `| [${file}:${line}](../${file}#L${line}) | [${item}: ${title}](${design}) | ${question} |`;
+      return `| [${file}](../${file}) | ${escaped(symbol)} | [${item}: ${title}](${design}) | ${question} |`;
     }),
     "",
   ].join("\n");

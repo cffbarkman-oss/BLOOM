@@ -1,0 +1,12 @@
+{
+  "observed_at_utc": "2026-10-26T19:00:16.001Z",
+  "environment_id": "ccarenv_b64_Y2NhcmVudl81NjJhZTVkMTI4ODQ4MTkxODFjN2JjNThkYWM4Njk2Mg",
+  "observed_spec_revision": "269",
+  "observations_current": true,
+  "policy_state": "enforced",
+  "network_mode": "restricted",
+  "chatgpt_host_allowed": false,
+  "source_config_id": "55e74bec-a0bb-4057-9c17-1a93062c2062~cecfg_6ad5e3deaab4819688287dd0f0387133",
+  "source_config_version_id": "55e74bec-a0bb-4057-9c17-1a93062c2062~cecfgver_6ad5e844097881968513ee40c7c97b94",
+  "configuration_tools_available": false
+}

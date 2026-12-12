@@ -1,0 +1,32 @@
+{
+  "operation_id": "task-002-checkpoint-gate-correction-20261103",
+  "nonce": "6aa40624e5d147f1aa1ec1f629449125",
+  "gate_pid": 40964,
+  "gate_pgid": 40963,
+  "phase": 1,
+  "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+  "files": {
+    "CHECKPOINT.json": {
+      "sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+      "bytes": 890,
+      "mode": 420
+    },
+    "INPUT.txt": {
+      "sha256": "9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193",
+      "bytes": 74,
+      "mode": 420
+    },
+    "RESULT.txt": {
+      "sha256": "f67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3",
+      "bytes": 69,
+      "mode": 420
+    },
+    "payload.bin": {
+      "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "bytes": 256,
+      "mode": 420
+    }
+  },
+  "authority": "ADVISORY_ONLY; existing files verified, not recreated",
+  "V2_active": false
+}

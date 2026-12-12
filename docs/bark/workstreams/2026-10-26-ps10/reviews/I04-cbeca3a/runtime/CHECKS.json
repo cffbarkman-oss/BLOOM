@@ -1,0 +1,379 @@
+{
+  "status": "PASS_LOCAL_INTEGRATION_NOT_INDEPENDENT_ACCEPTANCE",
+  "integratedCodeCommit": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+  "observedHead": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+  "startedUtc": "2026-10-26T20:13:52.867Z",
+  "nodeVersion": "v24.19.0",
+  "changedBoundary": "community",
+  "scope": "Selected runtime/source and changed front-door integration; not full product, hosted CI, native or production qualification",
+  "sourcePins": [
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "5d43bbc72deea23324ea154468b9bc5b6f806f090aa4e68b90aba49fc6b2f6d2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/boost-study/server.mjs",
+      "sha256": "31430078dc0cbbeef618f31441cc853bfcac45812515bdd1fea1bc5bda7eb515"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/cash-statement-study/server.mjs",
+      "sha256": "93b4d795b6c55b2f9bbf26cb9a786787adb74bbe417e0960216eb098b5614e2c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+      "sha256": "9c7d08b9df8f287e7e0ea5705c33dd333b1cf596aaedc58d3b48b9bc60476e43"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.css",
+      "sha256": "f519f3d422b8fd6dd899a106420ed0209c14decf57f88d0387c2f7f05a070b28"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.html",
+      "sha256": "93a1407c63ec534f1e264d69e202ca6946b2ab490b88db9659a862fbd3185533"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "sha256": "6bd737e484769e98215322f1373ebf2a30b4d24812fed44793a3adce99de74e3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
+      "sha256": "2db86a58296b90378c7dede489692b35266d531e7b8a9a20a5655bcf13bc06b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "2bd99b76251717ef96ecff4599cf779739c95a93abe99640f0ac2a7aca73f78e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "sha256": "b668b9e33ec8d91ca5ee53884ee6d9896f48ce7a5924753153fa7d0a8c4592da"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "sha256": "92595781bfad8bd548657bc8b20929de7259ea2e5bdc864189ed75799530da54"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/pane.css",
+      "sha256": "73341e7f672cf69cabd8e21aba1ef04f2536158a1ddfb34e9d6a86d9b196fe92"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-controls.js",
+      "sha256": "3a009ac1c5a01dfaa2b56b8ee3c20890c90d260d129ee10a0e2b4590c4797a51"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.js",
+      "sha256": "dc7569aef78f0acd6bb8a58e25835ea3cf20347c913f17f562c76ca723f16052"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.mjs",
+      "sha256": "769a1fc93d3ed0ba76b4b41a2011863e4453b88bf777c044ec48a916b2066267"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-pane.css",
+      "sha256": "65f2aa3ff9d5f4ea37f056f4126dbc37fe8ce7f84823e90d6d10b61bc45c5e8e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-pane.js",
+      "sha256": "565af2914a27c4b4be05bdcef79e479ea5dff0a1f1d6deba3e4214f6f77382c9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-reader.mjs",
+      "sha256": "585c701720121c442f0f551c38e21aaf4affeacfebbcf791b99c94d96319c295"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.css",
+      "sha256": "087765baae5d5f189e19e3776d22f1041800c550cd6aa0683f3581ea1713dfb2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.html",
+      "sha256": "6da120f9b04057554a79028c393db0e19170ef74e562233c903da73def613610"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.js",
+      "sha256": "96b9b4543e33b84610c4d188feca06da38c05526b753a862d3374eace2ca7b6e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "45c2b3b90c936b235a7490cd597658783b405c67b690b16a3be3eef3f747ad0c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "d215eff8dda8fa0bad91ead155a06ec1f2d18affa0ef29712e06819137210631"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-storage.mjs",
+      "sha256": "12b5f50c5f420f5b697f2798dc6a12c23a3381297e7d2089ac56dc0ab406e316"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.css",
+      "sha256": "0a958c59dde3f93c156c20bc3e2f36b746f8d3e2ac783a1aad6cdd46b2710861"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.html",
+      "sha256": "2c09655f20d3f46d2b169d5a7138b66261b53d796f1afdc1b44b81ca217ba8d6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.js",
+      "sha256": "99b5a240f3f91543372f5018cae3e849a53b9fd275cd499b664d077f4da83c6d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/app.js",
+      "sha256": "638021f4d8321fe3586a6bd34644f7b92c796d3985a89db7253ca8f843dc9b14"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context-gate.mjs",
+      "sha256": "f845f57ea51dd70fb057a7f53a1a85d963006a710eacce23915ac3ad70633849"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context-style.css",
+      "sha256": "7a766d8b5bc9f41d952f10cb543d9290cad7fa5a627277886e918b54bcc69e45"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context.mjs",
+      "sha256": "467ec203a78fe5e1b2225620e90231173c97559360f56f9550829d1c788f78c1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/index.html",
+      "sha256": "93a20f0e56983250f5a0ae1a1b418c73d79e6e09255b125e24d3fc97fa53048c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/model.mjs",
+      "sha256": "87e982eee77cd57ebb8130d8d174397a11a9734126b9f279ef369cf3ec4db616"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sha256": "8655df8ca5d8c1ae2faf1d05f66a482f0ee50030bc536b370ef64d847e6c9d7b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/style.css",
+      "sha256": "70c8755305b08ae6987367075d72bf0674dbeafe0503b3ddcef35392ed0060c6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/server.mjs",
+      "sha256": "6bcee48dff7c6fbeaaaf2865e3664d660132b598d8bf03abd82b795564cdb828"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "d6ed9d57876c851a1d9600dc551737fc379526b1b52811d64a1e07d3819b9efd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-links.mjs",
+      "sha256": "295c261744accfc4edf9d5bc62805725ce08ac9aa0e4948b61a140bc5a84e930"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-style.css",
+      "sha256": "407e8458a2b29dda86028e0af046ee3061260351c13df71af72729206ad2f323"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "7b6337dea2d0fdf405913d8dc3a7cc599fe96f3adb96e81987f4aeff0cbefb8d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "6a36b98025aa875411b49635333acfe556816741c947e84743ad69374e84a50e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "9eb9a7f314ca8314187c6508fddbe1909647e061baf1981884e184dd29add4c2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/launcher.test.mjs",
+      "sha256": "388cc9ccf142276f640f43d7d7b07addfcc755acd57352cbfc12938e7a5ce64a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/app.js",
+      "sha256": "336e567454e5129a7bcfb402a86c43217515892e00d6b2c460a89c9130eb9822"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/index.html",
+      "sha256": "6102084b10abec133b72290602b475b33d79cdb6ca9fbd0bc058feec243e6bdd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-action-response.mjs",
+      "sha256": "a960dc7327868450bedcabbd1f58ff3fe5f7175f606d6c18dab608419a7710e5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/projection.mjs",
+      "sha256": "9d9ea1ecfd0ab46f943adef856f161307f79c28b1ed461171a8146aba6b0e810"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "e714ac89c6b0e345b11d3d971b0a6c4ecf1a6395f368363b2a7b804246755bfa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/app.js",
+      "sha256": "d3002013f471d8d16c9ceec303ffaa821bac0ae4593e6a6b83208f131c7bd138"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-card.mjs",
+      "sha256": "481c805995a16d902892edaa686c10af5042d491ddea8e8ce9eb9b8dd810698a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-route.mjs",
+      "sha256": "8f360a313b401b30de5c8333faea9463fcd15539552ba60a44e0c857f696442b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-style.css",
+      "sha256": "b8429d44a2e729960f99913d0bc729cf3e79086368b1ccb418a99b1ae09be285"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/index.html",
+      "sha256": "dfe8dbfb35885bd4d73115b3725d771b732a69167a2417a14456f14b553f06ab"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "c950f806c184fec1bb72ae041d1910cd48340e6da14a9eb1089d457986d7f270"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/progression-study/server.mjs",
+      "sha256": "b0b58b81643e3a3d7db0372db361a30b22199e48bfeea68e943b35eaf25ecc2a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+      "sha256": "8aaa58a62171cddbfa4b38f0641f6ddee60c0e4afda886e81d7fdeecc9dfc558"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/index.html",
+      "sha256": "9ba45bb273f90599f90738b44aface37af6cab7b3069a623c64ea75687e2c0ee"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/projection.mjs",
+      "sha256": "c09dd1f9f61fd87d515dee0af799dbcb3b220e49cf58634ee68b4abc9d2477c8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/revoke-recovery.mjs",
+      "sha256": "6c1286bc0909c4de8f2ce01687fd686705c006201813303e54ec05d4b09cf642"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "sha256": "e01a7565dd16d69ede7996daea52d1122e97e8d164a461a8ee93e817753ecf5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/wallet-action-response.mjs",
+      "sha256": "5c07df823902a383496c50ca84326a7ef943b749908e0d967f3e758b43b0a613"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-COMMUNITY.json",
+      "sha256": "73d3c1cd4b45a6cba72231b002d4c272056161dab35a31f97e82e257f7c24e8f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/browser.mjs",
+      "sha256": "6f9e610aa60cd3bafd789c15d2728ae56a5bef1fddb9443af0d209d61884a2e1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/community-integration-browser-check.mjs",
+      "sha256": "fdf895af4ee344186150d43302db9d6d3857d6f23bf2a6fa5c70e189a64cb667"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/index.test.mjs",
+      "sha256": "3b54bc45f331e27fba0acd1ae31be85ea926c5ebdda43a6cfedaaa100bddb924"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/integration-browser-check.mjs",
+      "sha256": "81cf8cce203fd50ee06546d3afc354ebd9054a8ddee9d699ebabf3213a924bfa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs",
+      "sha256": "ea8cfcec381d6e187f8ab9c87a3cefe80d42921bc5545c6d3297036d4ad50049"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/server.mjs",
+      "sha256": "35c2e3de04f952a9dce42588d47501704e2e1e0df9727687e80f89c7390e18fa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/source-check.mjs",
+      "sha256": "023de305abcee8e12f18466396ce80a099cc7262138e6e9f24b430858eaf9cf9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs",
+      "sha256": "942c5711a4d9fb84effdc12ff65f8f5824c563969b4178d7faf2b4ae726b5f9c"
+    }
+  ],
+  "stages": [
+    {
+      "name": "node",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "phase-a/launchpad/overnight/launcher.test.mjs",
+        "phase-a/launchpad/overnight/workspace-index/index.test.mjs"
+      ],
+      "startedUtc": "2026-10-26T20:13:53.407Z",
+      "finishedUtc": "2026-10-26T20:14:13.028Z",
+      "exitCode": 0,
+      "stdoutSha256": "43651c47fe3b3e340ddf386d3f91c65b2be92de4cac2040658470e3f55bd1641",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "browser",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "phase-a/launchpad/overnight/workspace-index/community-integration-browser-check.mjs",
+        "--output",
+        "/tmp/bark-i04-results/runtime/browser",
+        "--chart-bundle",
+        "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js",
+        "--runtime-commit",
+        "cbeca3a94caffc00b6ce920250c2c6c14f00b379"
+      ],
+      "startedUtc": "2026-10-26T20:14:13.028Z",
+      "finishedUtc": "2026-10-26T20:14:19.062Z",
+      "exitCode": 0,
+      "stdoutSha256": "4c485f97c73c5adba5ab9d39d264c02855d79f3b63c2be759a55dbe090d6e161",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "hostedCi": {
+    "existingWorkflow": ".github/workflows/quality.yml",
+    "execution": "NOT_VERIFIED_BY_THIS_LOCAL_RUN",
+    "settingsChanged": false
+  },
+  "effectiveModelSpeedCost": null,
+  "externalInputs": {
+    "chartBundle": {
+      "path": "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js",
+      "bytes": 197922,
+      "sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+      "admission": "Existing chart harness enforces its pinned bundle hash; no package download or install"
+    }
+  },
+  "sourceIntegrity": {
+    "manifest": "RUNTIME-ASSEMBLY-PS10-COMMUNITY.json",
+    "entrypoints": 12,
+    "chartSources": 28,
+    "responseSources": 10,
+    "contextSources": 21
+  },
+  "finishedUtc": "2026-10-26T20:14:19.074Z"
+}

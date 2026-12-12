@@ -1,0 +1,9 @@
+✔ explicit PS04 source overlays verify active runtime, prior accepted sources and immutable reuse; altered active bytes fail (155.803358ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 231.783579

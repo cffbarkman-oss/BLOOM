@@ -1,0 +1,32 @@
+{
+  "utc": "2026-11-07T00:27:54.624155+00:00",
+  "verdict": "INSTALLED_EXACT_REVIEWED_TEST_APPEND_WITH_MERGE_RUNTIME_SOURCE_UNCHANGED",
+  "files": [
+    {
+      "path": "scripts/bark_control_merge.py",
+      "before_sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+      "after_sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+      "source_bytes_changed": false
+    },
+    {
+      "path": "tests/test_bark_control_merge.py",
+      "before_sha256": null,
+      "after_sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87",
+      "source_bytes_changed": true
+    },
+    {
+      "path": "tests/test_bark_control_publish.py",
+      "before_sha256": "64eb157a2633bfb96c5724d76f1d9de6c8b86a7470408ae093b80d612dba40f7",
+      "after_sha256": "580ba0d4e09dcdf420e9112505b4c124ca859a8696cf650354927426eae2a6f6",
+      "source_bytes_changed": true
+    }
+  ],
+  "observed_preinstallation_composed_tests": 102,
+  "post_copy_bytes_identical_to_tested_candidate": true,
+  "GitHub_CI": "PENDING_OWNER_GATED_PUBLICATION",
+  "workflow_modified": false,
+  "App_permissions_changed": false,
+  "real_credentials_or_network_used": false,
+  "task_or_worker_dispatched": false,
+  "V2_active": false
+}

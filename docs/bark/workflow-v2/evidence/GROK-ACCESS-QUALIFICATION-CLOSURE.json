@@ -1,0 +1,45 @@
+{
+  "status": "QUALIFIED FOR CURRENT APPROVED GROK ACCESS SCOPE",
+  "date": "2026-10-29",
+  "scope": "Current shared Grok account/caller and documented routes; not all future callers or reconnections",
+  "independent_review": "PASS /root/history_verification; exact8209byte source hash and reviewedrequest pin match; toolpartition32=15read+17mutation",
+  "source": "sources/GROK-ORIGINAL-origin-cloudagent-route-evidence.json",
+  "source_sha256": "1ddfb59b0b5248c03b136d7acfc9657d214fe9ff17edbc18e1819e9ba84d1350",
+  "origin": {
+    "not_read_only": true,
+    "schema_scope": "Origin namespaces; GitHub repositories not directly reachable via these tools",
+    "reported_current_namespaces": [],
+    "listing_complete": true,
+    "native_operator_corrobation": "evidence/GROK-ORIGIN-ENABLED-TOOLS-NATIVE-UI.txt",
+    "limit": "No mutation or mirror action tested; current caller has no selectable Origin namespace"
+  },
+  "cloudagent": {
+    "read_method": "CloudAgent action=repositories, filtered separately to both Bark repositories",
+    "reported_result": "No source-control integration connected to user Cursor account; neither repository selectable",
+    "inference": "Observed current-caller listing prevents selecting these repositories through CloudAgent now; installation alone does not grant the caller a connected account",
+    "limit": "No launch attempted or needed for this scoped qualification; relation to cursor-github backend link is not exposed"
+  },
+  "combined_access_evidence": [
+    "Saved GitHub token pages independently match Core-read/Research-write per-repository scopes, no account grants",
+    "Research225byte publication independently read back; Coretoken directrefPOST403 denial reported with exact final state read back",
+    "Researchcredential privateCoreGET404 before write; accurately recorded as read visibility denial, notPOSTdenial",
+    "OldauthenticatedGitHub route disconnected in nativeUI and needsAuth/connect-only per supplied cloud audit",
+    "Approved Core Issue/PR reads and Research immutable reads pass; no broad credential found in checked box metadata",
+    "Origin empty namespaces and CloudAgent noSCMlink close identified current service-side alternate route question"
+  ],
+  "approved_limits_retained": [
+    "One shared Grok computer/account credential boundary",
+    "Research-only Contentswrite includes merge/ref capability",
+    "Both token expiries owner-chosen2027-03-25 unchanged"
+  ],
+  "not_required_for_this_closure": [
+    "No paidlaunch/writeprobe",
+    "No globalCursorApp176323579revocation",
+    "No newaccount/plan/broker",
+    "No Researchruleset requirement or perBotsecret isolation",
+    "No credential-store/root/environment expansion"
+  ],
+  "requalification_trigger": "An owner-approved connector, source-control link, account, token scope or Origin namespace/mirror change requires qualification before claiming this access state still holds. No automatic reconnect is authorized.",
+  "implementation_authority": "Research remains proposal evidence. CONTROL integration/review/release gates unchanged.",
+  "v2_active": false
+}

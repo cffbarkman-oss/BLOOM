@@ -1,0 +1,16 @@
+{
+  "verdict": "ACCEPT",
+  "component_only": true,
+  "report": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/CONTROL-REVIEW.json",
+  "sha256": "d2b8ab38d4a5343d4c720d2e41f7152da49f78bb555c8ad029d5541ca993ca3f",
+  "focused_tests": 14,
+  "independent_tests": 8,
+  "task_sample_permutations": 1296,
+  "CLI_cases": 28,
+  "review_valid": true,
+  "findings": {
+    "TASK001-F001": "Fix accepted and verified",
+    "TASK001-F002": "Deferred to backlog"
+  },
+  "global_V2_active": false
+}

@@ -1,0 +1,21 @@
+{
+  "owner_quote": "I completely agree and approve, choose Option 2 and consolidate the social specification",
+  "approved": "Achievement-threshold Option 2 and accompanying rules in previous proposal, as provisional pilot settings",
+  "included": [
+    "30-day blocks and tier thresholds",
+    "retained valid milestones",
+    "independent live and paper mapping",
+    "continuous general assessed-paper default of USD 10000",
+    "profile shelf and up to five pinned achievements",
+    "cosmetic order-count milestones and counting rules"
+  ],
+  "source": "../bloom-achievement-thresholds-2026-10-23/PROPOSAL.md",
+  "consolidation": "Preserve earlier selected decisions; do not approve unrelated alternatives",
+  "not_authorized": [
+    "implementation",
+    "paid experiments",
+    "provider accounts",
+    "live operations",
+    "publishing or messaging other chats"
+  ]
+}

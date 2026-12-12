@@ -1,0 +1,104 @@
+Verifying the branch tip, which I've now done. I'm reporting next.
+
+```json
+{
+  "scope_note": "Read-only check. Not an operational qualification, activation, or task assignment.",
+  "role": {
+    "value": "CLAUDE 3: native Claude Code, claude-sonnet-5-5, configured target, environment_verified=false, active=false",
+    "sources": ["migration/docs/bark/workflow-v2/WORKER-ROSTER.json (id claude-3, line 154)", "AUTHORITY.md (CLAUDE 1–6 row)"],
+    "blockers_listed": "Complete task context/handoff qualification and reproducible current-settings launch",
+    "native_model_boundary_verified": true,
+    "native_evidence": "evidence/NATIVE-CLAUDE-3-BOUNDARY.json (cited by the roster; I did not open it)"
+  },
+  "filesystem_evidence": {
+    "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-3",
+    "gitdir": "bark-core/.git/worktrees/claude-3",
+    "branch": "v2/prepared/claude-3",
+    "branch_tip": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "matches_preparation_baseline": true,
+    "tree_state": "clean per the session-start git status snapshot, which I did not re-run",
+    "caveat": "packed-refs shows d9d282f8 under refs/remotes/origin/workstreams/ps04-integration-2026-10-26. KNOWLEDGE.md says it is accepted carrier history, not current main. The branch tip equals that SHA, so no activation event follows from it.",
+    "sources": ["bark-core/.git/worktrees/claude-3/HEAD", "bark-core/.git/refs/heads/v2/prepared/claude-3", "bark-core/.git/packed-refs"]
+  },
+  "target_implementor_count": {
+    "value": 13,
+    "excludes": "both Opus roles, PROMPTS, CONTROL, reviewers, Grok",
+    "capacity": "Prepared progressively. Only individually qualified capacity is available. Idle workers do not justify invented work.",
+    "sources": ["CURRENT-STATE.json current_facts.target_implementors", "WORKER-ROSTER.json", "AUTHORITY.md"]
+  },
+  "boundaries": {
+    "PROMPTS": "Sole central roadmap, priorities, decomposition, dependencies, specification, allocation, design consistency, progress, recovery and decision hub. It reads current GitHub and prepares concise owner-dispatched assignments. It sends no autonomous interchat messages, launches no workers and does no integration.",
+    "CONTROL": "Native Codex Sol High. Sole final handoff acceptance, verification, integration, commits, PR/CI, gated merge, post-merge evidence and rollback. It is not a competing product planner, has no production release authority and cannot bypass approvals. It is currently dormant and has no transferred authority.",
+    "worker_(CLAUDE_3)": "Scoped uncommitted implementation only. It never commits, pushes, opens PRs, merges, changes credentials, contacts other chats or deploys.",
+    "sources": ["AUTHORITY.md table and paragraph 3", "WORKER-CONTRACT.md", "CUTOVER.md line 32"]
+  },
+  "task_statuses_and_ids": {
+    "statuses": ["Proposed", "Awaiting Owner Decision", "Ready", "Reserved", "Implementing", "Ready for CONTROL", "CONTROL Review", "Needs Correction", "PR / CI", "Merged & Verified", "Blocked", "Cancelled or Superseded"],
+    "id_allocation": "IDs run 001, 002, 003 onward plus a plain-English title. The canonical identity is the Core GitHub Issue URL. CONTROL keeps the protected number-to-Issue index via scripts/bark_task_records.py, and PROMPTS requests numbers through that allocator. Workers never invent numbers. Allocation happens only after the Issue exists, with a stable operation ID. Retries return the same binding and a changed replay input fails. Numbers are never recycled. Legacy CP-C03/PS10 identifiers are kept in legacy_references metadata. Contracts are version 3, and version 2 is readable only for history.",
+    "board": "Existing private Project 1 only, with no second board. All twelve required labels were read back as present.",
+    "status_update_path": "Manual owner/CONTROL update of the Issue and board. The automatic updater is intentionally unconfigured and is not a blocker.",
+    "source": "TASK-PROTOCOL.md; CURRENT-STATE.json current_facts.board_lifecycle and manual_status_update"
+  },
+  "implementation_stop_rule": {
+    "authorization": "Only a current owner-dispatched GitHub task with a verified reservation, owner, base, spec and scope authorizes implementation. Without one, a prepared environment stays idle.",
+    "worker_flow": "Implement only the approved task. Run relevant tests and fix within scope. Do a complete final self-review and check every acceptance criterion, or record exceptions. Preserve all modified, untracked, binary, deleted and renamed files. Submit a durable uncommitted handoff to CONTROL and stop. Own passing tests are not CONTROL acceptance.",
+    "guardrails": "Do not design for rare or future cases nobody asked about. Keep mandatory safety and recovery cases. No historical replay, no model or provider substitution, no protected-project access. A local worktree is not a security boundary.",
+    "sources": ["WORKER-CONTRACT.md", "TASK-PROTOCOL.md paragraph 11", "your dispatch text"]
+  },
+  "design_palette_and_release_order": {
+    "palette": "Obsidian & Champagne. Green is reserved for financial gains. Dense desktop and purpose-designed mobile.",
+    "palette_source": "KNOWLEDGE.md (design row), citing 06-DESIGN-ART-AND-MOTION.md plus the later Obsidian owner amendment. I did not open the cited documents.",
+    "release_order": "1) Complete standalone Solana launchpad. 2) Token discovery/trading marketplace. 3) Broader Home of DeFi expansion. This is sequencing, not cancellation. The research/tools marketplace (initiative 143) is distinct from the token marketplace, and its seller split does not apply to token fees.",
+    "release_order_source": "KNOWLEDGE.md, citing docs/bark/amendments/2026-10-25-launchpad-first/",
+    "design_gate_status": "Figma access is verified and Opus produced a proposal. D1–D5 and design approval, an immutable approved artifact and independent worker retrieval are still pending (CURRENT-STATE.json current_facts.figma and still_pending)."
+  },
+  "CP_C03_and_CP_R01": {
+    "CP_C03": "The original candidate 74536f6d462695dc2ffc1ef15c4dee512bb3ba42 remains unaccepted. Its failing browser evidence is preserved. The Mac correction (SHA-256 d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435) is saved evidence, not accepted code.",
+    "CP_R01": "Saved session 8685ffa2-985b-498b-b3d6-fdb039621942 reviewed the original candidate, not the correction. Its result is pending adjudication. Do not replay its stale not-started reservation.",
+    "general_rule": "Unfinished implementations are reconciled separately and never promoted by delivery alone. No legacy task is automatically scheduled.",
+    "sources": ["CUTOVER.md lines 13–14", "KNOWLEDGE.md row 'Unfinished implementations'", "TASK-PROTOCOL.md"],
+    "date_caveat": "These dispositions come from CUTOVER.md. The newest commit message on the branch mentions an 'unaccepted chart clock candidate' and a 'same-author chart startup and event-clock corrections' assignment. I did not read those commits, so I can't say whether that changes the CP-C03 picture. CUTOVER.md is the only current-contract statement I verified."
+  },
+  "review_scoring": {
+    "exact_instruction": "\"Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.\"",
+    "safety_override": "The rule applies to ordinary noncritical findings. Mandatory security, authorization, accounting, settlement, asset-integrity, financial-loss and data-loss invariants override low scores. A score of 5 or more warrants evaluation, not automatic rewriting. No imagined defect becomes confirmed without evidence, and scores must not be manipulated.",
+    "risk_tiers": "LOW needs self-review, deterministic checks, CONTROL review and CI. MEDIUM adds relevant specialist review. HIGH needs independent security/domain review, stronger tests and human approval.",
+    "independence": "CONTROL alone accepts and integrates. Reviewers are read-only. AI findings never replace required GitHub approval.",
+    "source": "REVIEW-PROTOCOL.md"
+  },
+  "activation_status": {
+    "authority_contract": "V2.1 approved target; inactive",
+    "active": false,
+    "cutover_event": "None has occurred (CUTOVER.md line 3).",
+    "operational_transfer": "None (AUTHORITY.md).",
+    "feature_task": "None assigned. Your dispatch confirms this.",
+    "sources": ["CURRENT-STATE.json", "AUTHORITY.md", "CUTOVER.md", "WORKER-ROSTER.json (active=false)"]
+  },
+  "unresolved_dependencies_from_CURRENT_STATE_still_pending": [
+    "The old WORKING freeze is verified and two idle legacy Mac consoles are retired. Final current remote writer/scheduler evidence and retirement of actual old automatic/live paths before cutover remain.",
+    "Complete task, context, permissions and handoff qualification of each environment, and a correct native launch with current settings.",
+    "A fair official Harness-only comparison and DeepSeek harness selection. Dependency qualification is needed if wider Harness adoption is proposed.",
+    "Full native parallel, recovery, CONTROL, CI, independent-approval, merge and post-merge pilots.",
+    "Owner/PROMPTS design approval and version pin, independent worker retrieval, Creative Architect local-output qualification and a Code Architect repair pilot.",
+    "Colleague setup (owner-deferred) and an effective activation event."
+  ],
+  "other_open_gates": [
+    "No eligible independent reviewer exists. cffbarkman-oss is the PR13 author and must not self-approve.",
+    "Hosted CI passed only for published head 8fe2615710691c59d4a77735b33af4ab5cc3ca66. New source changes need their own exact-head checks.",
+    "Old-authority leases are retained, not transferred.",
+    "The roster still lists WORKING 2–3 as 'harness benchmark pending' and the CLAUDE 3 entry carries its own blocker."
+  ],
+  "research_mirror": {
+    "claimed_pin": "main 7f67981c1d038449305b614b1308242e18418998 (from your dispatch)",
+    "verified_by_me": false,
+    "rule": "Task preparation must refresh and pin any newer adopted source. Do not infer live synchronization."
+  },
+  "not_verified_by_me": [
+    "The linked evidence receipts (including NATIVE-CLAUDE-3-BOUNDARY.json) were not opened. CURRENT-STATE.json statements are reported as policy or recorded claims.",
+    "I did not run git status or git log. Branch and baseline are read from git metadata files.",
+    "The Research mirror pin was not checked.",
+    "GitHub state (Issues, Project 1, PR13, CI) was not queried, so none of it is confirmed live."
+  ],
+  "actions_taken": "Read-only file reads and searches. No edits, commits, dispatches or contact with other chats. Stopping here."
+}
+```

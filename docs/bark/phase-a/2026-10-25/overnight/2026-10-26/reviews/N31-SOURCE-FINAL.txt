@@ -1,0 +1,12 @@
+✔ immutable touch baseline provenance remains at exact recorded Git bytes (55.298107ms)
+✔ explicit assembly verification rejects altered actual files; historical source fixture remains valid (340.981524ms)
+✔ direct shared kernel and local art are explicitly pinned and read in the tested inventory (306.889261ms)
+✔ kernel and served-art corruption reject before a touch harness can be admitted (482.638872ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1248.234708

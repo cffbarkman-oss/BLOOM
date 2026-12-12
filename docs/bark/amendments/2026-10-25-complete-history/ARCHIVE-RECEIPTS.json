@@ -1,0 +1,22 @@
+[
+  {
+    "file": "decision-history-supplement.zip",
+    "bytes": 7369290,
+    "sha256": "4c843fc38423b7e7184315597481753af40aa62ae476285d505032009bbc162a",
+    "git_blob_sha": "7e47192be55cb21230c823ced39e402a979610ba",
+    "manifest_sha256": "2d97b9fae6e625528ffdbf773664bab1b42b3f042f0e5e393d1b081d3e1061a4",
+    "manifest_files": 1094,
+    "archive_files": 1095,
+    "archive_restore_verified": true
+  },
+  {
+    "file": "paused-mac-scaffold.zip",
+    "bytes": 4693226,
+    "sha256": "a1a673e09b18403151520cbcfc297311dc86e08b4fc7a9ed17666a97fc21bfb4",
+    "git_blob_sha": "d4ab2572d99735079ff46a8077954313846e27ed",
+    "manifest_sha256": "07c9f3b28af63a9c61208fe51867e6a1153a736bcbfa1a741130e42ab68a8c11",
+    "manifest_files": 237,
+    "archive_files": 238,
+    "archive_restore_verified": true
+  }
+]

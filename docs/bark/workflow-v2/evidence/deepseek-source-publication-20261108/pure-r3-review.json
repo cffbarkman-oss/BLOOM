@@ -1,0 +1,48 @@
+{
+  "utc": "2026-11-07T23:23:40.403810+00:00",
+  "verdict": "ACCEPT_PURE_SOURCE_R3_SCOPE_ONLY",
+  "independent_reviewer": "codex_worker_setup_audit",
+  "author": "claude_worker_setup_audit",
+  "source_manifest_sha256_before_and_after": "fde38841dc0dda719b9c886d2dcbd2386633b2e98d645da5ab26ecf4bc37a2ee",
+  "author_flat_files_checked_before_and_after": 13,
+  "independent_methods": 8,
+  "independent_exit": 0,
+  "author_reported_methods": 19,
+  "author_19_methods_not_independently_rerun": true,
+  "tested": [
+    "distinct specification and executable assignment hashes",
+    "fresh phase prompt and driver plan require external full binding admission",
+    "immutable task/Issue/lease/base/profile/model/runtime/context/scope restrictions",
+    "malformed prior checkpoint remains rejected despite a recomputed external content hash",
+    "previous session, natural exit, survivor or uncertainty cannot credit fresh recovery",
+    "complete protected-row membership/mode/content and six changed-file binary/mode/deletion/test/review metadata",
+    "numeric native usage retains zero; missing remains unknown; malformed/bool/negative/oversize counters rejected"
+  ],
+  "development_test_fixture_error": {
+    "receipt": "DEVELOPMENT-FIRST-RECEIPT.txt",
+    "explanation": "Independent test assigned755 to an already755 executable row, making no mutation. Corrected target to known644 test_fixture.py; no author source changed."
+  },
+  "limitations": [
+    "Pure functions validate supplied CONTROL-owned observations; they do not collect or attest real processes/provider identity or grant admission.",
+    "Full existing handoff archive/hash verification and restoration remain mandatory.",
+    "No actual task allocation, native/model/provider/credential/access operation was performed.",
+    "Trusted independently captured admission/checkpoint/protected-preimage pins must come from the concrete reviewed driver; worker self-pinning is not evidence."
+  ],
+  "actual_native_model_provider_calls": 0,
+  "live_state_or_author_source_changes": false,
+  "V2_active": false,
+  "review_files": {
+    "DEVELOPMENT-FIRST-RECEIPT.txt": {
+      "sha256": "4a10b6b8aa565065436c6bf7a98d2520760ec0af1e5a64be4c7b1058add84324",
+      "bytes": 2308
+    },
+    "INDEPENDENT-OFFLINE-TESTS.txt": {
+      "sha256": "d717ee81f20a71d10aeb1023e794f4317da07d287b2f92c408c99a32561c6fc1",
+      "bytes": 1487
+    },
+    "test_independent_r3.py": {
+      "sha256": "e5f6771a1151f11f68c61728ed606261468d400098ce3bc03f5128d9a3362172",
+      "bytes": 12809
+    }
+  }
+}

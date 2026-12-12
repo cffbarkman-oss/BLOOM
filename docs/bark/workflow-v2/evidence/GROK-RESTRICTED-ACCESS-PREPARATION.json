@@ -1,0 +1,48 @@
+{
+  "date": "2026-10-28",
+  "status": "NATIVE_PACKAGE_REVIEWED_CLEANUP_COMPLETE_WAITING_OWNER_RETURN",
+  "approval_source": "sources/GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json",
+  "independent_package_review": "PASS; existing history_verification agent found no material issue in dormant package",
+  "github_email_verification": "owner completed; both new-token forms accessible",
+  "core_form": {
+    "name": "Bark Grok Core Read",
+    "resource_owner": "cffbarkman-oss",
+    "selected_repositories": [
+      "BLOOM"
+    ],
+    "selected_repository_id": 1400582760,
+    "repository_permissions": {
+      "contents": "read",
+      "issues": "read",
+      "pull_requests": "read",
+      "metadata": "read"
+    },
+    "account_permissions": 0,
+    "expiration": "2026-11-27",
+    "generated": false
+  },
+  "research_form": {
+    "name": "Bark Grok Research Write",
+    "resource_owner": "cffbarkman-oss",
+    "selected_repositories": [
+      "bark-research"
+    ],
+    "selected_repository_id": 1437394585,
+    "repository_permissions": {
+      "contents": "write",
+      "metadata": "read"
+    },
+    "account_permissions": 0,
+    "expiration": "2026-11-27",
+    "generated": false
+  },
+  "grok_custom_authentication_ui": "TOKEN stopped before credential collection: personal Grok remote custom connectors have no safe secret-header binding; Cursor staff statement corroborates that limitation. Account-wide replacement remains owner-approved but unapplied. No key generated.",
+  "secrets_created_read_or_saved": false,
+  "old_broad_connection_removed": false,
+  "v2_active": false,
+  "research_no_merge_credential_correction": "Owner selected Core read-only; Research writable, explicitly acknowledging Research Contents-write merge/ref-update capability. Neither token may write or merge Core. No administration grant. Research remains proposal material; CONTROL retains exclusive Core implementation integration. Scope decision is approved, not evidence that operational credentials are installed or verified.",
+  "new_local_execution_pilot": "Owner supplied native launcher-extension report and structured evidence: both native registrations reportedly connected/ready over stdio, inherited named dummy variables with env omitted, exposed 26 Core/7 Research tools, and child environments contained only GITHUB_PERSONAL_ACCESS_TOKEN/HOME/LANG/PATH. Local artifact consistency and exact profile/hash checks pass. Cloud execution remains source-attributed. Pilot processes reportedly stopped; two dormant registrations remain until fresh owner-message cleanup. Real credentials and effective permissions untested.",
+  "shared_boundary_correction": "No per-Bot/backend isolation gate added beyond original single-Grok-boundary mandate. Secure secret handling and technical underlying permissions remain required.",
+  "real_operational_route": "Prepared and independently reviewed; no real credentials or registrations; deferred until owner returns",
+  "pilot_cleanup": "Both manually uninstalled, owner confirmation and native app UI readback"
+}

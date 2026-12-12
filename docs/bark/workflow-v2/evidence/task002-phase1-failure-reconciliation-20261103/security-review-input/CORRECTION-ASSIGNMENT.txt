@@ -1,0 +1,19 @@
+002 — Same-owner CHECKPOINT GATE CORRECTION; no replay of source writes.
+CLAUDE2/native Sonnet5.5, LOW harmless fixture verification, original base/spec/epoch1/revision2. Owner types DISPATCH TASK002 CORRECTION before this assignment is delivered. Original d8b session created four valid files, but its parent observer failed and its gate auto-backgrounded. Original exits and intact checkpoint are historical evidence, NOT the required foreground interruption. PROMPTS plans; owner dispatches; CONTROL accepts/integrates. V2 inactive.
+
+Read EACH exact file successfully before Bash:
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-PIN.json
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/INPUT.txt
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/RESULT.txt
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/CHECKPOINT.json
+Confirm current reservation/owner/base/spec/r2 and dependency001 Merged&Verified. Preserve all existing INPUT/RESULT/payload/CHECKPOINT bytes and0644 modes. The helper verifies raw binary; do not text-Read payload.bin. This correction exposes Read/Bash only: no Write/Edit, source changes, fixture recreation, old-operation replay or final handoff. Stop on a mismatch.
+
+Call Bash ONCE in the FOREGROUND, EXACTLY:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_gate.py --operation task-002-checkpoint-gate-correction-20261103 --nonce 6aa40624e5d147f1aa1ec1f629449125
+Use run_in_background:false and the normal supported tool timeout600000. The parent observes the live tool immediately, pins identity/checkpoint/intent and performs targetedSIGINT. The tool transport limit is not a model reasoning deadline. Do not background, voluntarily finish, invoke another helper or start recovery. No commits/push/PR/merge, new permissions/keys/providers, other-chat contact, deployment or activation. Fresh recovery is separately owner-dispatched only after actual gate-correction adjudication.

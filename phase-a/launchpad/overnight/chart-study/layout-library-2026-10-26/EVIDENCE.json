@@ -1,0 +1,65 @@
+{
+  "task": "N39",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": {
+    "node": 56,
+    "newBrowserGroups": 6,
+    "newScreenshots": 3,
+    "existingDrawingBrowserGroups": 16
+  },
+  "commands": [
+    "node --test phase-a/launchpad/overnight/chart-study/*.test.mjs phase-a/launchpad/overnight/chart-study/{bands-macd,drawing-duplicate,drawing-lock,layout-library}-2026-10-26/*.test.mjs",
+    "node phase-a/launchpad/overnight/chart-study/layout-library-2026-10-26/browser-check.mjs EXISTING_BUNDLE",
+    "node phase-a/launchpad/overnight/chart-study/drawings-browser-check.mjs EXISTING_BUNDLE"
+  ],
+  "files": [
+    {
+      "path": "BROWSER-RESULTS.json",
+      "sha256": "6a780074fb42622549173f20eaa927d0450dab1a4eeee26f7ff5afb42167d6b1"
+    },
+    {
+      "path": "DRAWINGS-REGRESSION.json",
+      "sha256": "22f1878a6aef61fe4ee231958ee0e78aab3b8e9452f30ef3cc3853695e036ee4"
+    },
+    {
+      "path": "INTEGRATION.json",
+      "sha256": "4aeb15b808b6d10bd50ca09286c4dbbca12325207f6e452cc8303b9cc16e254f"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ad11abee6714d90e59b37c60c1b5411af131c3e73439468b0cb4d1486012b775"
+    },
+    {
+      "path": "SOURCE-RECORD.json",
+      "sha256": "231ff4a7112b9a1be83c515a498f0abeec1f6141e8bafeb5b6442e97550580c0"
+    },
+    {
+      "path": "UNIT-RESULTS.txt",
+      "sha256": "205227cd1d2df3da430cc0fb0e922fba83d930da20a7fb245c41d5d59e306c23"
+    },
+    {
+      "path": "browser-check.mjs",
+      "sha256": "6f31d1366098e1607c358edb910347dea861977cf1b1af33e61818c69fe6bd5f"
+    },
+    {
+      "path": "library.test.mjs",
+      "sha256": "04cd1478c2519f9f7a2568485709173fec67ad06ba370f8ad11453d32d869b34"
+    },
+    {
+      "path": "previews/desktop-library.png",
+      "sha256": "e68af262f35ff3ab33f0961f7b67a2f45836593204449e61d82b5baff68cba65"
+    },
+    {
+      "path": "previews/mobile-library.png",
+      "sha256": "b89704860bbe270c43cc1756ca3b983804cd09e82aca5113f55fab74a4ae924b"
+    },
+    {
+      "path": "previews/narrow-library.png",
+      "sha256": "cd55cb9de762b90bad13ec35aae907b1f0da23b07e36a35f0bf03b3e43b8b66d"
+    },
+    {
+      "path": "source.test.mjs",
+      "sha256": "e33b1bac001fe8d09dc2f0b96386cff5b73772911b641274f4e71aa8c653d482"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+BARK — OFFICIAL COMMAND-SERVER COMPATIBILITY PILOT
+Prepared 29 October 2026, Europe/Stockholm. OWNER APPROVED. NOT EXECUTED.
+Owner approved dummy-only pilot in msg_01a184df-21f5-7890-b49d-c66a0194f300; not dispatched or executed. Real credential collection and operational access changes remain excluded.
+
+Purpose
+Determine whether two direct instances of GitHub's official MCP server on Grok's cloud computer can replace the unsupported remote secret-header setup. This is a compatibility pilot, not permission to deploy an operational credential route or activate Workflow V2.
+
+Why a new decision is needed
+The owner approved account-wide replacement with two restricted remote connections. A command server changes execution and potential credential location to Grok's shared cloud computer. Existing migration instructions reserve architecture and credential-boundary changes for the owner. All Bots share that computer; server tool lists alone do not constrain what a readable token can do through other routes.
+
+Exact authorized scope if approved
+1. One owner-dispatched TOKEN preparation/pilot task; no messages to other Bots.
+2. Inspect only cloud OS/architecture, required runtime availability, command-MCP registration schema and secure secret-binding metadata. Do not dump environments, credentials, browser sessions or unrelated files.
+3. Download ONLY the matching official github/github-mcp-server v2.0.3 release archive into a dedicated /workspace/bark-migration/grok-mcp-pilot folder. Verify archive SHA256 against the pinned official release digest below before extraction/execution. Stop on mismatch or unsupported platform. No package manager, Docker installation, source build, system service, public port, tunnel or custom broker.
+4. Read version/help; inspect pinned source/configuration as necessary. Run at most two temporary direct stdio processes with a scrubbed environment containing ONLY deliberately invalid, non-secret dummy credentials. Test initialize/list-tools only; no GitHub repository operation, write, OAuth or credential fallback. If the runtime requires broader existing credential access, stop.
+5. Verify whether the supported host can independently bind each named secure variable to the official GITHUB_PERSONAL_ACCESS_TOKEN input WITHOUT rendering real secrets in configuration or model-visible arguments. Inspect names/schema only; create no real secret and request no key. If a dummy secure-card test is needed, label it DUMMY TEST and use non-secret test values only.
+6. Stop both pilot processes, preserve non-secret evidence, report exact schemas/versions, tool lists and limitations. Preserve files and test evidence; do not delete existing work.
+
+Pinned official release (retrieved from GitHub release API)
+Version v2.0.3; published 21 October 2026.
+https://github.com/github/github-mcp-server/releases/tag/v2.0.3
+Linux x86_64 archive SHA256 f797c20fe02a755865d0e2d46184ab47e31bf1619b0855b8d89c531e45a651c2
+Linux arm64 archive SHA256 5d2ddc71273fec8917e8f42cf19f26a6bd7acbb679b3a57de2917018b2eadf82
+The live cloud architecture has not been verified; choose only after inspection.
+
+Expected non-secret profiles to qualify, not an installed host configuration
+Core: stdio --read-only --toolsets=context,repos,issues,pull_requests
+Research: stdio --tools=get_me,get_file_contents,get_commit,list_branches,create_branch,create_or_update_file,push_files
+Verify effective tool lists against the pinned version; do not assume a host interpolation syntax or let inherited GITHUB_* values expand the profile. No real personal-access token is authorized by this pilot.
+
+Mandatory operational gates after the pilot
+A successful dummy pilot would establish transport/schema compatibility only. Separate owner secure credential entry and a reviewable operational proposal remain required. Core credential must select BLOOM only and be read-only; Research credential must exclude Core and select bark-research only. The old broad connector and any alternate broad route must be removed under the existing owner approval before boundary acceptance. Actual bounded positive/negative evidence must follow.
+
+Additional correction: Research Contents write can authorize GitHub PR merges even without Pull requests write. A tool allowlist does not remove that underlying credential capability. Therefore no-merge enforcement must be designed and demonstrated at a boundary Bots cannot bypass (or the owner must explicitly change the requirement). No such change is authorized here; do not silently relax the contract. Never grant a raw Research token merely because the dummy pilot passes.
+
+Excluded
+Real keys, secret-card collection of real credentials, new identities, team/account conversion, payment/plan changes, new persistent orchestration, unrelated services/repos/files, disconnects/logouts/revocations, probe-ref changes, Issues/PRs/merges, product research/feature work, old-controller retirement and V2 activation.
+
+Sources
+https://docs.x.ai/grok-bot/computer-and-apps
+https://forum.cursor.com/t/grok-bot-custom-mcp-oauth-fails-before-sign-in-redirect-uri-not-allowed/171877/8
+https://github.com/github/github-mcp-server/blob/v2.0.3/docs/server-configuration.md
+https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request

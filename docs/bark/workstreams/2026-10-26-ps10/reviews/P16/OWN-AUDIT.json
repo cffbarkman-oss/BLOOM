@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "current_runtime_pins": 5,
+  "unchanged_dependency_pins": 7,
+  "test_pins": 3,
+  "browser_groups_each": 9,
+  "browser_pins_each": 12,
+  "download_count_each": 4,
+  "server_only_two_static_registrations": true,
+  "actual_corruption_controls": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-export-ui.mjs",
+      "exit": 1
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/projection.mjs",
+      "exit": 1
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/RESPONSE-INTEGRATION-PREPROJECTION.json",
+      "exit": 1
+    }
+  ],
+  "bytes_restored": true,
+  "fresh_png_matches": {
+    "reader-desktop-reviewed.png": true,
+    "reader-320-corrected.png": true,
+    "reader-390-corrected.png": true
+  }
+}

@@ -1,0 +1,1053 @@
+BLOOM — DEFINITIVE PRODUCTION IMPLEMENTATION STRATEGY
+Complete product vision, maximum intelligent reuse, exceptional engineering quality, and accelerated development
+1. Your assignment
+I want you to create the definitive implementation strategy for Bloom — the real, commercial cryptocurrency intelligence and trading platform.
+Our ambition is to build one of the best cryptocurrency platforms in the market, with exceptional functionality, design, speed, intelligence, reliability, and user experience.
+We are not building a superficial MVP, a generic trading dashboard, or an imitation of Axiom.
+We are building Bloom according to the complete product vision already established in our planning documents, incorporating every approved capability and the long-term ambitions previously discussed.
+The fundamental objective is to produce the highest-quality finished product possible in the shortest responsible development timeframe.
+We should achieve this through exceptionally efficient engineering, aggressive but intelligent reuse, excellent architecture, advanced AI-assisted development, parallelism, automation, and continuous verification.
+Do not interpret quality and speed as opposing objectives by default. Well-chosen reuse, excellent specifications, and effective engineering infrastructure can improve both.
+Equally, do not interpret ambition as permission to create unnecessary complexity.
+Your assignment is to integrate this strategy into Bloom's existing planning materials and create a comprehensive, executable implementation blueprint for Bloom – WORKING.
+This assignment is planning only. Do not begin coding, install dependencies, provision infrastructure, deploy services, or initiate autonomous implementation.
+
+2. Preserve and consolidate Bloom's complete vision
+Before proposing changes, carefully read and understand all existing Bloom documentation, specifications, decisions, mockups, architectural plans, product research, and implementation requirements.
+Treat the existing approved product vision as the foundation.
+Do not discard approved decisions, silently narrow the scope, or replace existing specifications with a simplified product.
+Identify contradictions, outdated assumptions, unresolved decisions, and requirements that need refinement.
+Maintain explicit traceability between existing requirements and the new implementation roadmap.
+Bloom's ultimate vision is a comprehensive cryptocurrency platform that combines:
+Professional trading functionality.
+Advanced market data and token discovery.
+Blockchain intelligence and research.
+Wallet tracking and relationship analysis.
+Developer reputation and historical analysis.
+Insider, sniper, and bundle intelligence.
+Social signals, news, and narrative research.
+Sophisticated risk and evidence analysis.
+AI-powered research and assistance.
+Portfolio management.
+Future AstraSol-powered trading automation.
+Premium subscription features.
+Marketplace and launchpad functionality.
+A distinctive, artistic, premium user experience.
+Bloom should be accessible to beginners while remaining exceptionally powerful for experienced traders.
+We have previously described the ambition as creating something resembling a Bloomberg Terminal for cryptocurrency, but with a much more distinctive visual identity and a broader, integrated feature set.
+This remains an important reference for the product's ambition, not a requirement to imitate Bloomberg's appearance or limitations.
+Plan the complete product.
+Do not artificially restrict its ultimate feature set simply because some features will require more work than others.
+However, differentiate between the complete destination and the stages needed to reach it.
+Preserve the entire destination. Optimize the route.
+
+3. Fundamental engineering principle: Maximum intelligent reuse
+This principle must become a foundational requirement of Bloom's development strategy:
+Build originally where originality creates meaningful value. Reuse intelligently wherever existing technology achieves equal or better results faster.
+The amount of original code written is not an indicator of quality.
+If an existing implementation offers the functionality, performance, reliability, and flexibility we require, adapting or integrating it should generally be preferred over developing an equivalent system from scratch.
+We should be unusually ambitious and resourceful in finding existing solutions.
+For every significant functionality, subsystem, or engineering challenge, proactively investigate:
+Existing GitHub repositories and open-source applications.
+Complete open-source trading terminals and cryptocurrency platforms.
+Existing commercial-friendly software frameworks.
+High-quality UI components and design systems.
+Charting libraries and financial visualization systems.
+Blockchain SDKs, RPC clients, and indexing solutions.
+Official APIs and permitted third-party data providers.
+Wallet analytics, blockchain intelligence, and transaction-processing libraries.
+MCP servers and compatible AI-agent tools.
+Existing AI research frameworks and integrations.
+Monitoring, testing, observability, and security tooling.
+Reusable software infrastructure.
+Proven architectural patterns.
+Reverse-engineering tools and lawful competitor analysis.
+Any other resource that could materially improve quality or reduce unnecessary engineering effort.
+Do not reject substantial reuse merely because the existing technology was originally developed for another application.
+A large existing application might provide an excellent foundation.
+A small specialized library might provide an even better solution.
+Investigate both.
+But do not confuse using more dependencies with making better engineering decisions.
+The goal is maximum valuable reuse, not maximum imported code.
+
+4. Mandatory reuse-first evaluation
+Introduce a reuse-first process into Bloom – WORKING's future engineering workflow.
+Before developing a significant feature from scratch, WORKING must establish whether an existing suitable implementation is available.
+For important features, the evaluation should consider:
+Functional requirements.
+Candidate existing implementations.
+Quality and completeness.
+Technical architecture.
+Maintenance and community activity.
+Performance and scalability.
+Security and dependency risks.
+Test coverage and reliability.
+Licensing and commercial-use permissions.
+Third-party API terms and redistribution rights.
+Ease of integration and customization.
+Compatibility with Bloom's long-term architecture.
+Compatibility with Bloom's desired visual identity.
+Total engineering effort, including adaptation and maintenance.
+Whether the capability belongs to Bloom or AstraSol.
+Classify the recommended approach into one of five categories:
+A. Fork and build upon an existing application.
+B. Extract and adapt selected open-source components.
+C. Integrate an existing library, SDK, API, or MCP server.
+D. Study existing implementations and independently recreate the required functionality.
+E. Develop an original implementation because it offers a demonstrated advantage.
+Provide a recommendation rather than simply listing alternatives.
+Crucially, this process must be proportionate and time-bounded.
+A small UI component does not need an extensive research project.
+A trading engine, blockchain indexer, intelligence system, or complete application foundation may justify significantly deeper evaluation.
+Do not allow endless tool discovery or repository research to prevent implementation.
+Optimize total verified engineering output, not research volume.
+
+5. GitHub and open-source ecosystem investigation
+Our earlier research identified several potentially valuable repositories.
+These must be included in the technology-selection process, but they are not predetermined choices.
+A. Complete application foundations
+https://github.com/ErTasselli/OpenTerminal
+https://github.com/blixvip/blixtrade
+https://github.com/laanito/OpenTerminalUI
+https://github.com/dexterm-xyz/dexterm
+Investigate whether Bloom should:
+Fork and substantially customize an existing application.
+Reuse significant parts of multiple applications.
+Build its own application shell using mature components.
+Adopt another, superior foundation discovered during further research.
+Evaluate the actual code rather than making decisions based on README descriptions, screenshots, or GitHub stars.
+B. Solana and blockchain infrastructure
+https://github.com/anza-xyz/kit
+https://github.com/anza-xyz/wallet-adapter
+https://github.com/solana-foundation/explorer
+https://github.com/solana-program/token
+https://github.com/helius-labs/helius-sdk
+https://github.com/anza-xyz/agave
+https://github.com/solana-labs/solana
+Prefer actively maintained and officially supported tooling.
+Do not introduce a complete validator or blockchain implementation where a supported client library solves the actual problem.
+C. Trading and protocol integration
+https://github.com/sendaifun/solana-agent-kit
+https://github.com/pump-fun/pump-public-docs
+https://github.com/0xfnzero/pumpfun-sdk
+https://github.com/rckprtr/pumpdotfun-sdk
+https://github.com/raydium-io/raydium-sdk-V2
+https://github.com/MeteoraAg/dlmm-sdk
+https://github.com/wwwwwwworld/solana-trading-bot-v3
+Investigate official SDKs, their supported versions, and their integration requirements.
+Older or experimental repositories must not be assumed current or production-safe.
+D. Reverse-engineering and protocol research
+https://github.com/morluto/rea
+https://github.com/lalalune/pumpfun-source
+https://github.com/lalalune/daosfun-source
+The latter two contain reconstructed blockchain-program research, not automatically reusable production implementations.
+Evaluate their research findings and test approaches where relevant.
+Do not import code that deliberately preserves known vulnerabilities or whose licensing status does not permit the intended use.
+E. Frontend, UX, and visualization
+https://github.com/tradingview/lightweight-charts
+https://github.com/shadcn-ui/ui
+https://github.com/TanStack/table
+https://github.com/TanStack/query
+https://github.com/react-grid-layout/react-grid-layout
+https://github.com/xyflow/xyflow
+https://github.com/cytoscape/cytoscape.js
+https://github.com/recharts/recharts
+Investigate additional mature component systems, animation libraries, data visualization tools, and accessible frontend frameworks.
+F. Engineering and verification
+https://github.com/microsoft/playwright
+Also research suitable unit-testing, integration-testing, load-testing, security, dependency-analysis, and observability systems.
+This list is a starting point.
+Conduct an expanded investigation across GitHub and other legitimate developer ecosystems.
+Do not assume that the best technologies have already been discovered.
+At the same time, do not repeatedly re-evaluate stable decisions without a meaningful reason.
+
+6. Competitor research and REA
+We should study the leading platforms in our market extremely thoroughly.
+Important references include:
+Axiom
+FOMO
+GMGN
+BullX
+Photon
+TradingView
+DEX Screener
+Birdeye
+Pump.fun
+Jupiter
+Other exceptional cryptocurrency trading, analytics, and intelligence products.
+Investigate their most successful and useful functionality.
+Study:
+Navigation and interface structure.
+Trading workflows.
+Information density.
+Market data presentation.
+Token discovery and filtering.
+Wallet intelligence.
+Visual analytics.
+Charting and technical indicators.
+Risk information.
+Portfolio management.
+Keyboard shortcuts and power-user functionality.
+Mobile interactions.
+Loading, error, and disconnected states.
+Performance and perceived responsiveness.
+Product onboarding and user education.
+Use tools such as REA when appropriate to study software behavior within authorized access and applicable legal limits.
+REA and similar tools can help investigate publicly observable application behavior, inspect permitted artifacts, compare interfaces, and understand interaction patterns.
+We may independently implement comparable functionality using our own code and appropriately licensed technology.
+Do not copy proprietary protected source, artwork, or assets without permission, circumvent access controls, or misuse private APIs.
+Maintain a distinction between:
+Features directly verified through observation.
+Architectural hypotheses.
+Behaviors inferred from available evidence.
+Unknown or unverified implementation details.
+The objective is to understand how exceptional products work and then create something better suited to Bloom—not to produce a visually indistinguishable clone.
+
+7. Product design: Exceptional, original, premium, and artistic
+Bloom's visual identity must be a major competitive differentiator.
+My previously stated direction remains unchanged.
+Bloom should combine the efficiency of a professional cryptocurrency trading terminal with an artistic, imaginative, funny, and premium Web3 identity.
+Main visual characteristics
+Dark backgrounds.
+Deep charcoal, Deep blue and near-black surfaces (choose which one is the most appropriate).
+Dark Blue as an important signature color.
+Thoughtful contrast and visual hierarchy.
+Sophisticated typography.
+Carefully designed components.
+Distinctive original illustrations.
+Subtle, high-quality animations.
+A slightly rebellious, humorous, creative personality.
+A cohesive visual language across the entire application.
+The platform should feel expensive, deliberate, and recognizable.
+It must not resemble a generic SaaS dashboard with a dark theme applied.
+Existing references
+Use the previously discussed references, especially:
+DeGods
+y00ts
+Okay Bears
+Their artistic roadmap and world-building approaches
+Doodles and DoodleMAP
+Mangrove
+Berachain
+Axiom's trading usability
+Other exceptional editorial and interactive design projects.
+Study how these projects combine visual storytelling, custom artwork, typography, animations, humor, and usability.
+Do not imitate their protected assets.
+Create an original Bloom identity that could eventually become as recognizable as those brands.
+Different surfaces may have different artistic intensity
+The core trading terminal must prioritize clarity, speed, precision, and efficient operation.
+The homepage, roadmap, onboarding, marketing pages, and selected exploratory interfaces may be far more expressive and artistic.
+Bloom should feel like one coherent world without forcing elaborate animation or decorative elements into critical trading workflows.
+Require visual quality reviews against approved reference standards.
+Every important screen should be evaluated for both appearance and usability.
+
+8. Production-grade architecture from day one
+We are building the real Bloom product.
+Design the architecture accordingly.
+The application must be capable of evolving into a reliable commercial service without requiring a complete rewrite.
+However, do not overengineer infrastructure for hypothetical future scale before it becomes necessary.
+Favor modular, well-tested, replaceable components with clearly defined responsibilities.
+Establish:
+Frontend application architecture.
+Backend services.
+Data ingestion and processing boundaries.
+Provider adapters.
+Authentication and authorization.
+User account management.
+Persistence and database architecture.
+Real-time data delivery.
+Caching and freshness management.
+Financial-data precision.
+Error handling and recovery.
+API contracts.
+Audit and observability mechanisms.
+Security boundaries.
+Deployment and release architecture.
+Performance and scaling strategy.
+Data providers should be replaceable without rewriting major portions of Bloom.
+Every intelligence result should preserve its source, observation time, freshness, confidence, coverage, and meaningful uncertainty.
+Avoid converting missing information into incorrect claims.
+For example:
+Unknown developer history must not become a clean reputation.
+Missing liquidity data must not become low risk.
+Unverified wallet relationships must not become established common ownership.
+Incomplete token history must not become an invented historical comparison.
+These are non-negotiable credibility requirements.
+
+9. Real functionality and phased production readiness
+Unlike Investor Edition, the real Bloom cannot claim that a capability is operational simply because its interface is polished.
+Every production capability must function genuinely and be independently validated.
+This applies particularly to:
+Market data.
+Wallet balances.
+Transaction history.
+Trading execution.
+Financial calculations.
+Token risk analysis.
+Developer reputation.
+Bundle detection.
+Smart-wallet classification.
+AI conclusions.
+Historical analysis.
+Portfolio valuation.
+Payment and subscription systems.
+During development, simulated data and paper trading are appropriate for testing.
+They must remain explicitly identified and must not silently become production claims.
+Plan rigorous acceptance criteria for each capability.
+Complete scope, phased delivery
+Retain Bloom's entire long-term vision.
+But implement it through coordinated, dependency-aware stages.
+A feature should not be released merely because it is partly functional.
+Nor should the public launch necessarily wait for every long-term capability.
+Propose milestones that deliver coherent, independently useful, production-quality functionality.
+Each milestone should have clear release gates.
+Create separate definitions for:
+Engineering implementation complete.
+Automated tests passed.
+Independent review complete.
+Integration accepted.
+Production-readiness verified.
+Public release authorized.
+Do not confuse these states.
+
+10. Trading, custody, financial security, and regulatory obligations
+Bloom may eventually support real trading and financial functionality.
+These are materially different from read-only research interfaces.
+For features involving assets, wallet signing, financial execution, or custody, require additional approval and security controls.
+The implementation plan must consider:
+Secure wallet connections.
+Explicit user transaction authorization.
+Transaction simulation.
+Slippage and fee transparency.
+Quote expiry and stale-data handling.
+Transaction failure recovery.
+Decimal and precision correctness.
+Balance and portfolio reconciliation.
+Appropriate custody boundaries.
+Access and permission controls.
+Independent security assessment.
+Legal and regulatory applicability in relevant markets.
+Do not assume that a commercially launched cryptocurrency platform is exempt from financial, consumer-protection, privacy, or other legal requirements.
+Different features may have different regulatory implications.
+Keep real-money operations disabled until the necessary design, security, operational, and authorization gates are satisfied.
+Do not connect unreviewed third-party trading code to funded wallets.
+
+11. AstraSol and shared intelligence
+Preserve the established separation between the two projects, AstraSol and Bloom.
+Bloom should own its human-facing experience, research presentation, application architecture, portfolio interface, and other approved Bloom-specific functionality.
+AstraSol owns several intelligence domains, including market discovery, smart-wallet intelligence, social intelligence, risk intelligence, and historical analysis.
+Do not build unnecessary competing versions inside Bloom.
+Where appropriate, design versioned provider interfaces that could eventually consume validated Astra Intelligence.
+However:
+Do not prematurely extract shared components.
+Do not access or modify AstraSol without authorization.
+Do not assume unvalidated AstraSol capabilities are production-ready.
+Do not expose trading automation merely because read-only intelligence is shared.
+Do not make Bloom's development depend entirely on speculative future AstraSol integrations.
+Developer reputation and bundle/insider analysis require explicit ownership and architectural decisions before full implementation.
+The long-term objective is for Bloom and AstraSol to complement each other rather than duplicate infrastructure unnecessarily.
+
+12. Autonomous engineering: Bloom – WORKING
+Bloom – WORKING should ultimately be responsible for coordinating Bloom's development.
+I want a highly efficient engineering workflow capable of making sustained progress with minimal unnecessary intervention.
+Design the future WORKING environment around:
+A persistent engineering task queue.
+Dependency-aware task planning.
+Clear file and component ownership.
+Isolated worktrees and development branches.
+Specialized coding agents.
+Independent code review.
+Automated testing.
+Reliable integration.
+Persistent progress records.
+Failure recovery.
+Measurable engineering performance.
+Investigate using both Codex and Claude Code where doing so provides measurable benefits.
+Consider strong reasoning models for architecture and complex engineering, efficient coding models for routine implementation, and independent model families for selected reviews.
+Use Fast or Ultrafast inference selectively if it materially improves end-to-end delivery efficiency.
+Do not assume that more agents or faster generation automatically improve productivity.
+Benchmark actual accepted output.
+Responsibilities
+Bloom – PROMPTS
+Owns product planning, specification quality, major architectural proposals, strategic decisions, and instructions to WORKING.
+Bloom – WORKING
+Owns internal engineering orchestration, task scheduling, implementation management, testing coordination, and integration within approved authority.
+Specialized implementation agents
+Perform bounded engineering tasks in isolated workspaces.
+Independent reviewers
+Review code, architecture, security, behavior, and design quality.
+Automated CI and QA
+Provide deterministic evidence of correctness and prevent regressions.
+Me
+Retain authority over major product decisions, expenditures, significant architectural changes, release decisions, and changes to established project permissions.
+Existing CONTROL-related approval arrangements must be reconciled explicitly before changing their authority.
+CONTROL should not micromanage Bloom's daily implementation tasks, but cross-project priorities and resource restrictions must remain respected.
+Design an implementation process that supports exceptional engineering efficiency.
+Evaluate:
+Multiple specialized coding agents.
+Isolated Git worktrees and branches.
+Codex and Claude Code collaboration.
+Independent code reviews.
+Automated unit, integration, and browser tests.
+Visual regression testing.
+Security testing.
+Performance testing.
+Fast versus standard inference.
+CI pipelines.
+Persistent task tracking and recovery.
+Automated progression between approved development tasks.
+Do not maximize agent count blindly.
+Optimize accepted, verified feature throughput—not merely code output.
+Propose an initial orchestration strategy and define when additional agents, models, or tools should be introduced.
+Where appropriate, test competing engineering approaches against the same acceptance criteria.
+
+13. Engineering quality must be objectively verified
+Establish exceptional standards for the software.
+Do not accept a coding agent's claim that a feature is complete without appropriate verification.
+The quality strategy should include:
+Functional correctness
+Unit, integration, contract, and end-to-end testing.
+Security
+Dependency analysis, permission reviews, input validation, secret handling, and independent assessment of security-sensitive functionality.
+Performance
+Measured interface responsiveness, chart performance, streaming stability, server latency, database efficiency, and realistic load behavior.
+Visual quality
+Responsive screenshot testing, visual regression checks, typography, spacing, animations, accessibility, and comparison against approved design references.
+Data integrity
+Accurate financial calculations, consistent timestamps, provenance, freshness, evidence coverage, and proper handling of uncertain information.
+Operational reliability
+Health checks, monitoring, failure recovery, alerting, logging, and controlled deployment practices.
+User experience
+Complete user journeys, realistic usability testing, discoverability, keyboard interactions, mobile behavior, and clear failure states.
+Every feature should have appropriate acceptance criteria before implementation.
+Every significant pull request should leave the application in a verified and maintainable state.
+A feature is not finished when code exists. It is finished when its requirements have been demonstrated to work.
+
+14. Accelerate development without sacrificing quality
+I want Bloom completed as efficiently as possible.
+Investigate and propose improvements to the full development process, not merely faster code generation.
+Prioritize:
+Clear, testable specifications.
+Intelligent reuse of proven technologies.
+Dependency-aware work decomposition.
+Parallel implementation of genuinely independent tasks.
+Automated test and review pipelines.
+Efficient integration practices.
+Persistent autonomous workflow state.
+Reliable failure recovery.
+Reduced unnecessary approval interruptions.
+Selective use of more powerful models and faster inference.
+Early discovery of architectural and performance problems.
+Continuous measurement of engineering quality and throughput.
+Measure meaningful performance indicators, including:
+Verified features completed per week.
+Time from approved requirement to accepted integration.
+Review and integration waiting times.
+Failed and reverted changes.
+Rework and regression rates.
+Test reliability.
+Agent utilization.
+Usage or compute spent per accepted deliverable.
+Open engineering blockers.
+Time spent on the critical path to release.
+Add agents when there is sufficient independent work and a measured benefit.
+Avoid creating an expensive, complicated autonomous engineering system before its value has been established.
+Optimize the whole development pipeline rather than one individual agent's speed.
+
+15. Business and commercialization architecture
+Since we are developing the real Bloom, incorporate future business requirements into the architecture and roadmap.
+These include:
+User accounts and authentication.
+Free and premium capabilities.
+Subscription and billing infrastructure.
+Appropriate permissions and feature entitlements.
+User support and account management.
+Privacy and data handling.
+Analytics and observability.
+Commercial API agreements.
+Infrastructure costs.
+Growth and onboarding.
+Product retention.
+Future enterprise or professional offerings, where justified.
+Do not invent prices, subscription structures, or business-model decisions that have not been approved.
+Propose options and recommendations.
+Implementation of billing, paid services, financial operations, or production infrastructure must follow the required approvals.
+The architecture should make future commercialization practical without forcing the team to build every business-support system immediately.
+
+16. One production codebase, with a private demonstration mode
+I want to preserve the benefits of the Investor Edition idea without creating a disposable application.
+Therefore, evaluate an architecture in which the real Bloom application also supports a private demonstration mode.
+The demonstration mode should allow us to:
+Present Bloom to investors and associates.
+Show complete interactive workflows.
+Use carefully controlled demonstration accounts.
+Showcase future capabilities through clearly labeled simulations.
+Demonstrate product design and functionality without risking real funds.
+Evaluate the product before public release.
+This should not require a second, unrelated application.
+The demonstration should use the same underlying design system, components, and product architecture wherever appropriate.
+Production and simulated data must remain cleanly separated.
+The goal is that engineering invested in the private demonstration also advances the actual commercial platform.
+
+17. Required planning deliverables
+Produce the following in a structured, decision-ready format.
+Deliverable 1 — Complete product specification
+Consolidate every approved Bloom feature, workflow, requirement, and long-term capability.
+Identify missing specifications, conflicts, and unresolved decisions.
+Do not lose previously approved functionality.
+Deliverable 2 — Capability ownership matrix
+For every major subsystem, specify:
+What Bloom owns.
+What AstraSol owns.
+What should be sourced externally.
+What should remain an independent service.
+What requires an explicit ownership decision.
+Deliverable 3 — Comprehensive reuse strategy
+Provide a feature-by-feature map of potentially reusable repositories, libraries, SDKs, APIs, MCP servers, and infrastructure.
+Include licensing, quality, maintenance, technical compatibility, risk, and adaptation considerations.
+Distinguish verified facts from untested possibilities.
+Deliverable 4 — Foundation architecture comparison
+Compare:
+Forking OpenTerminal.
+Adapting Blix Trade.
+Constructing a modular foundation.
+Other suitable alternatives discovered through research.
+Recommend the strongest foundation.
+Define what should be proven in a bounded technical evaluation before committing to it.
+Deliverable 5 — Full system architecture
+Describe the recommended frontend, backend, provider interfaces, data infrastructure, user accounts, AI functionality, monitoring, and security boundaries.
+Include versioned contracts and dependency diagrams where useful.
+Deliverable 6 — Complete design system and art-direction plan
+Preserve Bloom's dark-green premium trading identity and expressive artistic personality.
+Define the process for creating and approving the design system, illustration direction, motion language, and responsive interfaces.
+Deliverable 7 — Detailed implementation roadmap
+Break the entire product into stages, workstreams, dependencies, and acceptance gates.
+Identify the critical path.
+Separate features that can be implemented in parallel from those that require earlier infrastructure.
+Include the private demonstration mode and eventual production release.
+Deliverable 8 — Autonomous engineering strategy
+Define the proposed Bloom – WORKING architecture, agent roles, orchestration, task ownership, testing, review, and integration process.
+Propose initial staffing of AI agents and evidence-based scaling criteria.
+Deliverable 9 — Production quality and security plan
+Specify how every major category of functionality will be verified.
+Pay particular attention to real-money operations, blockchain intelligence, AI research accuracy, data provenance, and security-sensitive third-party code.
+Deliverable 10 — Infrastructure and cost plan
+Recommend development and production infrastructure.
+Distinguish fixed costs, variable costs, expected scaling costs, and optional paid integrations.
+Provide cost-conscious alternatives without compromising critical quality or security.
+Do not purchase or provision anything.
+Deliverable 11 — Risks and unresolved decisions
+List genuinely material decisions requiring my approval.
+Provide recommendations, tradeoffs, and consequences rather than merely presenting open questions.
+Highlight legal, technical, licensing, financial, architectural, and operational dependencies.
+Deliverable 12 — Engineering execution instructions
+Prepare a clear specification that Bloom – WORKING can use once implementation is authorized.
+It should include:
+What to implement first.
+Which repositories and tools to evaluate first.
+Which engineering tasks are independent.
+Which acceptance criteria apply.
+What must not be changed.
+What needs explicit approval.
+How progress must be reported.
+What constitutes a valid completion claim.
+Do not activate implementation as part of producing these instructions.
+
+18. Planning and decision-making standards
+Be ambitious, but technically rigorous.
+Research deeply when the decision warrants it.
+Do not exaggerate what existing repositories can do.
+Do not assume that an attractive demo proves production readiness.
+Do not confuse GitHub popularity with engineering quality.
+Do not fabricate benchmarks, performance measurements, cost estimates, or test results.
+Do not allow speculative features to displace already approved requirements.
+Do not quietly change Bloom's roadmap or architectural boundaries.
+Recommend clear decisions, and explain the evidence behind them.
+Where uncertainty remains, identify the smallest useful experiment that would resolve it.
+Avoid both extremes:
+Building everything from scratch.
+Assembling an unmaintainable collection of copied projects.
+We need an intelligent balance that produces a superior product.
+The objective is not the most technically elaborate architecture. It is the architecture that best supports Bloom's intended functionality, reliability, visual quality, commercial future, and development speed.
+
+19. Final objective
+When Bloom – WORKING begins development, it should receive a coherent, comprehensive, technically grounded implementation plan.
+It should not need to repeatedly rediscover the product vision, reopen settled decisions, or invent architectural assumptions.
+The plan should allow independent agents to work efficiently, reuse suitable proven technology, validate their output, and continuously integrate accepted improvements.
+Bloom should ultimately become an exceptionally polished, fast, intelligent, reliable, and commercially viable cryptocurrency platform with a distinctive identity.
+It should combine serious professional trading capabilities with the creative, artistic personality that makes the brand memorable.
+I want a product that has the potential to compete at the very highest level of its market—not merely one that copies existing platforms.
+Reuse everything that deserves to be reused. Build independently wherever that creates value. Verify everything that matters.
+Your instructions now
+Review the existing Bloom context and planning documents.
+Identify precisely how this production-development strategy changes or expands the current plan.
+Preserve all approved requirements and decisions.
+Prepare the revised implementation strategy and its deliverables.
+Clearly identify decisions requiring my approval.
+Present your recommended execution plan for Bloom – WORKING.
+Stop before implementation.
+Do not start coding, provision resources, deploy services, authorize payments, access trading credentials, or initiate autonomous engineering.
+Acknowledge existing priority and approval restrictions; propose explicit amendments where necessary rather than silently overriding them.
+This is a comprehensive planning assignment for the real Bloom. Its outcome must be an actionable blueprint for developing the complete platform to the highest achievable standard with maximum engineering efficiency.
+The ultimate principle is:
+Build the best possible Bloom, as quickly and efficiently as we responsibly can, without compromising the product vision, functionality, originality, security, or quality.
+
+ADDENDUM — BARK: DEVELOPMENT PRIORITIES, AUTONOMOUS ENGINEERING, MODEL OPTIMIZATION, TOOLING, ANALYTICS, AND IMPLEMENTATION EXECUTION
+IMPORTANT: This addendum modifies and extends the complete production implementation strategy above. Where the earlier plan conflicts with this addendum, the instructions below take precedence. Preserve all other previously approved requirements and decisions.
+20. Product rename: Bloom is now BARK
+The product formerly known as Bloom is officially renamed Bark.
+This change applies throughout the entire project.
+Additionally, the previously established term "Bloop" is now "Ruff" (plural: "Ruffs").
+Update all relevant product specifications, architecture documents, terminology, UI copy, roadmaps, development instructions, engineering plans, and future deliverables to reflect these names.
+The development workspaces and agents should be called:
+Bark – PROMPTS: Product strategy, specifications, planning, architecture, and engineering direction.
+Bark – WORKING: Autonomous engineering management, implementation, coordination, integration, and verification.
+Preserve historical records and decision provenance where necessary. Do not blindly rewrite immutable history, break repository references, or change technical identifiers without a controlled migration.
+The complete existing product vision carries forward into Bark. This is a name change, not a change or reduction in our product ambitions.
+Check potential brand, domain, and trademark conflicts before making irreversible public-facing commitments.
+
+21. Priority change: Bark is now the number-one development priority
+Bark is now the primary development priority.
+This explicitly supersedes the previous instruction that AstraSol always takes precedence.
+I will personally continue working on AstraSol when I have the time and resources. However, the autonomous development infrastructure and available engineering resources should prioritize Bark unless I explicitly direct otherwise.
+The objective is to get Bark developed, validated, and launched as quickly as possible without sacrificing quality.
+There is one extremely important condition:
+We must not unnecessarily duplicate any development work already completed, currently underway, or planned for AstraSol.
+AstraSol and Bark remain distinct products, but significant intelligence, data infrastructure, and analytical capabilities may have overlapping requirements.
+Before building any significant intelligence subsystem in Bark, determine whether the capability:
+Already exists in AstraSol.
+Is currently being developed in AstraSol.
+Is explicitly planned for AstraSol.
+Could eventually serve both products through a reusable interface.
+Is genuinely Bark-specific and should be implemented independently.
+Establish a durable cross-project capability ownership and reuse registry.
+This registry should identify ownership, planned functionality, maturity, validated interfaces, and potential reuse opportunities.
+Do not assume that a capability is ready merely because development has begun.
+Do not directly inspect or modify AstraSol's protected codebase, processes, secrets, or infrastructure without separate authorization. Use approved architecture records, published interfaces, and explicitly shared capability descriptions to establish ownership.
+If necessary information is unavailable, identify the exact coordination decision required instead of rebuilding the capability silently.
+Do not prematurely refactor AstraSol solely for Bark's benefit.
+The ideal outcome is that the two products can eventually share reliable intelligence infrastructure without creating unnecessary dependencies or interfering with each other's development.
+Bark gets development priority. AstraSol's existing work remains protected from duplication and unauthorized interference.
+Explicitly update the old priority rules and identify any repository or orchestration instructions that need to be amended before implementation begins.
+
+22. Autonomous MCP, skills, plugin, and tool management
+Bark – WORKING must have access to the engineering tools necessary to complete its responsibilities efficiently.
+However, more tools do not automatically produce better performance.
+Excessive MCP servers, plugins, skills, or tool definitions can introduce unnecessary context consumption, latency, security exposure, and complexity.
+Therefore, establish an adaptive, minimal-tool engineering system.
+Tool discovery and selection
+Before each major development stage, WORKING should determine which tools would materially improve its execution.
+Investigate, as relevant:
+MCP servers.
+Agent skills.
+ChatGPT plugins and connected applications.
+GitHub tools.
+Code search and repository-analysis tools.
+REA and other lawful reverse-engineering tools.
+Browser and computer-use tools.
+UI and frontend-design skills.
+Animation and motion-design tools.
+Database tools.
+Testing frameworks.
+Infrastructure and deployment integrations.
+Monitoring and observability tools.
+Security analysis tools.
+Documentation and knowledge-management systems.
+The agent should not be forced to use a fixed toolset for every task.
+Dynamic lifecycle management
+Design WORKING's orchestration system so that it can, where technically supported and authorized:
+Discover tools relevant to the next task.
+Evaluate their expected benefit, cost, compatibility, permissions, and security.
+Enable or install the selected tools in an appropriately isolated environment.
+Verify that they work.
+Use them for the required operation.
+Disable, unload, or remove tools that are no longer needed.
+Introduce additional tools during implementation when new requirements emerge.
+Avoid repeatedly uninstalling and reinstalling tools where lightweight per-task activation is more efficient.
+Prefer narrowly scoped, task-specific tool access.
+Do not modify global settings, broaden permissions, incur new expenses, or install high-risk software without the required authorization.
+The operating principle is:
+Every agent should have the minimum sufficient tools to perform its task exceptionally well—not every available tool.
+Benchmark whether additional tooling actually reduces task completion time, improves quality, or reduces model usage.
+
+23. Model selection and reasoning optimization
+I will use GPT-6.1 Sol, Extra High reasoning, Fast mode as the intended baseline for Bark's engineering work.
+However, this must not become a rigid requirement that forces every task to use the same model and reasoning configuration.
+I want WORKING to determine the best actual model, reasoning effort, and speed configuration for each individual task.
+Research the latest available models and their documented capabilities, reasoning settings, context limits, tool compatibility, usage consumption, and expected performance.
+Do not rely on outdated model comparisons or assume that a newer model is always better for every type of work.
+Evaluate representative tasks across categories including:
+Architecture design.
+Complex backend engineering.
+Frontend development.
+UI and visual refinement.
+Animation engineering.
+Blockchain integration.
+Data infrastructure.
+Security-sensitive engineering.
+Bug investigation.
+Test generation.
+Code review.
+Documentation.
+Small routine changes.
+Research and tool selection.
+Use task-level benchmarking and actual project results to inform model selection.
+Automatic task-based model routing
+Where supported by the available Codex/API/SDK environment, WORKING should automatically select an appropriate model and reasoning configuration when dispatching individual tasks or agents.
+For example, a difficult architectural problem may justify more reasoning, whereas a straightforward code change may be better handled with a faster, more efficient configuration.
+Do not assume a running chat can change its own model automatically if the platform does not support that. Implement routing through supported orchestration interfaces instead.
+If automatic model switching is unsupported in the chosen environment, document the limitation and provide the most effective supported alternative.
+The selection process should consider:
+Quality of output.
+Correctness.
+Likelihood of successful completion.
+Time to a verified result.
+Token and context consumption.
+Model usage allowance.
+Cost.
+Tool compatibility.
+Need for independent verification.
+Optimize total cost and time per accepted, high-quality feature—not model speed in isolation.
+Use the stated GPT-6.1 Sol Extra High Fast baseline wherever available and appropriate, but permit evidence-backed alternatives.
+Do not silently change subscription tiers, enable separately billed API usage, or incur additional costs without authorization.
+
+24. Reverse engineering applies to the entire product
+Do not restrict REA-assisted research and competitor analysis to cryptocurrency trading or blockchain technology.
+Reverse-engineering research should be considered for any part of Bark where understanding an exceptional existing implementation could materially improve the final product.
+Examples include:
+Social and profile interfaces
+Study platforms such as X, Discord, Telegram, FOMO, and other relevant social products.
+Investigate:
+Profile layouts.
+User identity and verification.
+Following systems.
+Activity feeds.
+Information hierarchy.
+Search and discovery.
+Notifications.
+Social interactions.
+Community features.
+AI assistant experience
+Study the publicly observable behavior of strong AI products and agents, including ChatGPT, Grok, and relevant specialized trading assistants.
+Investigate:
+Response streaming.
+Typing and message-reveal animations.
+Tool execution indicators.
+Conversation organization.
+Research citations.
+Loading and thinking-state presentation.
+Interactive results.
+Contextual suggestions.
+Agent workflow visualization.
+The objective is to implement equally polished or better interactions using our own code and product identity.
+General application experience
+Study other high-quality products for:
+Onboarding.
+Settings.
+Dashboards.
+Search.
+Navigation.
+Personalization.
+Workspaces.
+Animations.
+Charts.
+Notifications.
+Mobile interfaces.
+Accessibility.
+Empty states.
+Error handling.
+Product tours.
+Subscription and account experiences.
+Use REA and other appropriate tools for authorized observation, analysis, and independent reconstruction of functionality.
+Do not assume the best inspiration for a feature must come from a cryptocurrency platform.
+Bark should borrow excellent interaction principles from the best software products in the world, not just its direct competitors.
+Maintain intellectual-property, licensing, access-control, and data-privacy boundaries throughout this research.
+
+25. Advanced visual design, animation, and interaction quality
+Bark's artistic identity must remain a primary differentiator.
+Its visual direction is already established: dark professional trading interfaces, green accents, premium custom art, playful personality, and the world-building influences previously discussed.
+Extend the engineering plan to include specialized tooling and skills for:
+Advanced frontend animation.
+Motion design.
+SVG and vector animation.
+Interactive illustrations.
+Scroll-driven storytelling.
+Microinteractions.
+Creative typography.
+High-performance rendering.
+WebGL or WebGPU where justified.
+Visual regression testing.
+Responsive interaction design.
+Research suitable technologies such as Motion, GSAP, Rive, Lottie, Three.js, and other relevant tools, comparing licenses, performance, compatibility, and engineering costs before adoption.
+Do not install all of them merely because they are available.
+Select only the technologies that materially improve Bark's desired experience.
+The objective of animation
+Animations should create delight, curiosity, emotional engagement, personality, and a satisfying sense of responsiveness.
+They should make Bark enjoyable to use without turning financial activity into a manipulative or compulsive experience.
+Animations must feel intentional and connected to the artwork and brand.
+Avoid random visual effects, unnecessary movement, excessive celebration, and distracting gamification.
+Trading-specific requirements
+For advanced traders, the platform must remain exceptionally efficient.
+Charts must remain responsive.
+Data updates must not be delayed by decorative rendering.
+Critical trading controls must never be obstructed.
+Important risk warnings must remain clear.
+Animations must not interfere with rapid workflows.
+Keyboard-first functionality must remain available.
+Reduced-motion preferences must be respected.
+Performance must be measured on realistic hardware.
+Separate the expressive marketing/artistic experience from the performance-critical trading interface where necessary.
+Require independent visual and motion reviews in addition to code reviews.
+The objective is a product that feels unusually premium, distinctive, and enjoyable while remaining one of the most usable trading platforms in its market.
+
+26. User analytics, product intelligence, and business insights
+Bark should be designed from the beginning to support a sophisticated product analytics system.
+I want to understand how people actually use Bark and use this evidence to continuously improve the product.
+Research and select suitable analytics infrastructure.
+Potential candidates include PostHog, Supabase-based analytics infrastructure, privacy-conscious event pipelines, and other established platforms.
+Do not select a provider before comparing capabilities, pricing, data ownership, privacy obligations, and scalability.
+Analytics capabilities
+Where appropriately disclosed and legally permitted, the system should be able to measure:
+User acquisition
+Where users come from.
+Which campaigns generate registrations.
+Which channels produce engaged users.
+Conversion through onboarding.
+Product engagement
+Active users.
+Session frequency and duration.
+Feature adoption.
+Search behavior.
+Navigation and user journeys.
+User retention.
+Repeated workflows.
+Friction and abandonment points.
+Trading-platform behavior
+Which research features are most frequently used.
+Which charts and filters users prefer.
+How users customize their workspaces.
+How frequently users inspect wallet intelligence.
+How users interact with risk disclosures.
+Whether research workflows lead to subsequent actions.
+AI functionality
+Assistant feature usage.
+Response latency.
+Task completion.
+Failure rates.
+User satisfaction signals.
+Relative usefulness of different capabilities.
+Business performance
+Free-to-premium conversion.
+Subscription retention.
+Feature-level costs.
+Revenue and unit economics.
+Product adoption across user segments.
+Advanced product intelligence
+Explore methods for identifying patterns in aggregated usage that may not be obvious from basic dashboards.
+Examples include:
+Features associated with long-term retention.
+User journeys that produce repeated engagement.
+Features users consistently abandon.
+Common sources of confusion.
+Performance problems affecting engagement.
+Differences between experienced and beginner users.
+Which premium capabilities generate meaningful value.
+Design dashboards that make these findings actionable.
+Distinguish correlation from causation.
+Use privacy-by-design principles: collect only necessary data, establish clear purposes and retention policies, protect identifiable information, manage consent where required, and provide appropriate user controls.
+Do not expose wallet identities, sensitive financial activity, personal information, or individual user histories unnecessarily.
+Account for GDPR, ePrivacy rules, and applicable financial-data obligations, including legitimate analytics consent requirements.
+Analytics should improve the product, not become invasive surveillance.
+
+27. Developer infrastructure and connected services
+Proactively research the best tools and services for building, testing, operating, and eventually scaling Bark.
+Do not assume we need to build our entire infrastructure ourselves.
+Evaluate relevant providers and integrations, including where appropriate:
+GitHub: Version control, issues, pull requests, CI/CD.
+Vercel: Frontend hosting, previews, deployment workflows, web performance.
+Supabase: PostgreSQL, authentication, storage, realtime functionality.
+Cloudflare: CDN, edge infrastructure, security, caching.
+PostHog: Product analytics, feature flags, experimentation.
+Sentry: Application error tracking.
+Grafana/OpenTelemetry: Operational observability.
+Helius: Solana RPC and blockchain data infrastructure.
+Jupiter: Approved trading and market integrations.
+Redis or compatible systems: Caching, queues, and transient state.
+Playwright: End-to-end and visual testing.
+Storybook: Component development and visual review.
+Codex CLI/SDK/app-server: Programmatic engineering orchestration.
+Other appropriate services discovered through research.
+This is an investigation list, not a required technology stack.
+Choose tools according to actual architectural needs.
+In particular, determine which workloads belong on serverless platforms and which require continuously running services for streaming, indexing, or low-latency processing.
+Avoid introducing multiple services for the same purpose without a strong justification.
+Make the development system as integrated and efficient as possible.
+Where officially supported, connect appropriate services to the engineering workflow through secure integrations, scoped credentials, and suitable MCP tools.
+Prepare a dependency and infrastructure plan showing:
+Which services are necessary.
+Which are optional.
+Which can be postponed.
+Which are free or have limited free tiers.
+What commercial usage may cost.
+Which credentials and permissions they require.
+What alternatives exist if a provider becomes unsuitable.
+Do not create accounts, provision paid infrastructure, expose secrets, or authorize spending without the relevant approval.
+
+28. AI-first engineering organization
+GPT and Codex will be the primary engineers responsible for implementing Bark.
+There is no planned human software engineering team.
+The development process must therefore be designed around coordinated AI engineering agents capable of:
+Architecture planning.
+Research.
+Implementation.
+Testing.
+Debugging.
+Code review.
+Security analysis.
+Visual evaluation.
+Integration.
+Documentation.
+Maintenance.
+Deployment preparation.
+Specialized AI agents can be introduced where they measurably improve the process.
+Claude Code may be evaluated for independent review or complementary engineering tasks, but Codex remains the primary implementation system unless I approve a change.
+The architecture must not rely on a human developer constantly supervising routine engineering.
+I remain responsible for major product, commercial, funding, and risk decisions.
+Where external professional or legally required review is necessary—for example, independent security assessment or jurisdiction-specific financial compliance—identify it as a production gate rather than pretending AI-only engineering eliminates that obligation.
+Build the autonomous workflow around persistent state, reliable task handoffs, deterministic verification, recoverability, and carefully scoped permissions.
+The aim is to minimize unnecessary human intervention while maintaining extremely high standards.
+
+29. Implementation order: Architecture for everything, staged delivery by value
+I do not want an arbitrary implementation order or a feature list developed in the order it happened to be written.
+Design the architecture so that all approved current and future capabilities can be incorporated without repeated foundational rewrites.
+However, do not prematurely implement every future subsystem.
+Separate architectural extensibility from unnecessary early engineering.
+Prioritize functionality according to:
+Importance to Bark's core value proposition.
+Customer usefulness.
+Competitive differentiation.
+Dependencies on other components.
+Engineering complexity.
+Reusability of existing technology.
+Security and validation requirements.
+Potential commercial impact.
+Time to a verified, useful release.
+Recommended broad development order
+Phase A — Foundations
+Finalize architecture, design system, selected application foundation, testing infrastructure, data contracts, authentication approach, provider interfaces, and engineering orchestration.
+Phase B — Core trading and research experience
+Develop the professional terminal, token discovery, charts, screening, navigation, watchlists, workspace customization, and essential token intelligence.
+Phase C — Advanced intelligence
+Develop or integrate the authorized intelligence capabilities that make Bark meaningfully better than conventional trading terminals, including wallet research, developer history, bundle analysis, risk, social signals, and AI research.
+Respect AstraSol ownership and readiness throughout.
+Phase D — Trading, portfolio, and premium platform
+Complete the authorized real trading and wallet functionality, portfolio management, premium research experiences, account services, and commercial infrastructure.
+Real-money features require their own security and release gates.
+Phase E — Production validation and public launch
+Complete independent verification, operational readiness, legal and security requirements, performance testing, monitoring, and staged deployment.
+Do not release incomplete critical financial functionality.
+Phase F — Post-launch expansion
+Continue with lower-priority ecosystem capabilities, including the launchpad and other approved marketplace or DeFi functionality.
+The launchpad should appear in Bark's long-term roadmap, but it is not a prerequisite for the initial public launch.
+Long-term goal: Zero platform-fee trading
+Retain zero platform-fee trading as a long-term strategic goal to investigate.
+Research potential business models, technical architectures, partnerships, alternative revenue streams, and economic conditions that could support it sustainably.
+Distinguish zero platform trading fees from unavoidable blockchain network fees, spreads, slippage, and other external execution costs.
+Do not advertise trading as entirely cost-free unless that claim is genuinely accurate.
+This is an ambitious product and business objective, not an instruction to subsidize trading immediately or make unsupported financial commitments.
+Critical implementation principle
+Architect for the complete vision. Build in order of product value and dependencies. Validate continuously. Release when the agreed production gates are met. Continue expanding after launch.
+Do not delay a strong initial public release solely because a lower-priority future feature remains unfinished.
+
+30. Planning continuity and transfer to Bark – WORKING
+An important operational question must be resolved before implementation starts:
+How will every approved product decision, architectural requirement, technical constraint, and implementation instruction be transferred from Bark – PROMPTS to Bark – WORKING?
+I do not want to manually recreate the project context in every agent or conversation.
+Investigate what context-sharing, connected repositories, persistent documentation, skills, orchestration mechanisms, and supported agent handoff capabilities are actually available.
+Establish one authoritative, versioned source of project truth.
+The handoff must include:
+Complete product vision.
+Every approved product decision.
+Existing specifications and requirements.
+Design standards.
+Feature priorities.
+Architecture decisions.
+Technology and repository selections.
+Reuse requirements.
+Licensing and dependency constraints.
+AstraSol ownership boundaries.
+Model-routing strategy.
+Tooling and MCP strategy.
+Development and review processes.
+Security and testing requirements.
+Implementation roadmap.
+Open decisions.
+Explicitly prohibited actions.
+Acceptance and launch criteria.
+Separate approved decisions from recommendations, unresolved proposals, and superseded historical guidance.
+Provide traceability so WORKING can determine why important decisions were made.
+Answer these questions explicitly
+Can you automatically transfer the entire approved implementation plan to Bark – WORKING using the available systems?
+If not, what is the smallest reliable prompt or action I must provide to start WORKING with the complete context?
+Do I need to send separate instructions to individual coding agents, or will WORKING automatically initialize and coordinate them?
+How will new product decisions made in PROMPTS reach WORKING without manual copying?
+How will WORKING communicate architecture conflicts or material decisions back to PROMPTS and me?
+How will both environments avoid using outdated or contradictory specifications?
+What needs to happen once before engineering begins, and what should happen automatically afterward?
+Will additional prompts be required at later milestones? If so, which decisions genuinely require my involvement?
+How will persistent work continue safely when sessions end, contexts reset, or individual agents fail?
+Which integrations, permissions, or capabilities must be enabled to make the handoff reliable?
+Do not claim that independent ChatGPT or Codex conversations automatically share every decision unless that behavior is actually supported and verified.
+If direct automatic synchronization is unavailable, use durable repository documentation, a structured decision register, and a concise initialization prompt.
+I want to give instructions once wherever possible, not repeatedly manage individual engineering agents.
+
+31. Required planning output from this addendum
+In addition to all deliverables from the main implementation prompt, produce:
+A. Bark naming and terminology migration plan
+Reflect the rename and Ruff terminology consistently while preserving historical records.
+B. Revised project priority policy
+Make Bark the primary development priority, protect AstraSol's ongoing work, and identify the explicit rules requiring amendment.
+C. Cross-project capability ownership registry
+Identify what Bark should build, consume, share, or avoid duplicating, using only authorized evidence about AstraSol.
+D. Adaptive tooling plan
+Describe how MCP servers, skills, plugins, and integrations will be selected, activated, verified, and retired as engineering progresses.
+E. Model orchestration strategy
+Research currently available models and reasoning configurations, benchmark representative tasks, and propose supported automatic task-level routing.
+F. Comprehensive reverse-engineering research strategy
+Cover all relevant product experiences, not just trading.
+G. Visual and motion engineering strategy
+Identify suitable tools and skills, quality standards, performance budgets, and the approval process for Bark's distinctive artistic identity.
+H. User analytics architecture
+Define event schemas, analytics providers, privacy controls, reporting dashboards, retention analysis, and product experimentation capabilities.
+I. Developer infrastructure strategy
+Evaluate hosting, databases, CI/CD, monitoring, security, AI tooling, and external integrations, with cost and maintainability considerations.
+J. Revised feature-priority roadmap
+Plan the entire long-term product, stage implementation according to product importance, place launchpad functionality after the initial public launch, and retain the zero platform-fee trading objective as a future strategic milestone.
+K. AI-only engineering operating model
+Design the engineering process around Codex-managed agents, independent automated verification, durable task state, and minimal unnecessary user intervention.
+L. Complete WORKING handoff package
+Deliver the authoritative implementation specification, exact handoff process, and any minimal copy-paste prompt required to initialize Bark – WORKING correctly.
+
+32. Final directive
+These instructions should meaningfully improve the existing implementation strategy rather than merely append another disconnected wish list.
+Reconcile them with the original plan.
+Make necessary architectural and roadmap changes.
+Preserve every applicable approved product decision.
+Avoid redundant requirements, duplicate systems, unnecessary MCP servers, redundant skills, and engineering work already owned by AstraSol.
+Use the strongest suitable existing technology whenever it provides a genuine advantage.
+Make model and tooling decisions based on evidence rather than assumptions.
+Aim for an engineering process that is highly autonomous, adaptive, resource-efficient, secure, and exceptionally effective.
+Bark is now our number-one development priority.
+GPT/Codex is our primary engineering workforce.
+Maximum intelligent reuse is a core engineering requirement.
+Exceptional functionality, visual design, reliability, security, and performance are non-negotiable product goals.
+All major product decisions must be reliably preserved and delivered to Bark – WORKING.
+The architecture must accommodate the entire product vision, while implementation and launch follow the actual priorities and dependencies of each feature.
+Do not start coding as part of this planning assignment.
+Finish by presenting:
+The reconciled and revised implementation plan.
+Your strongest recommendations.
+The material decisions requiring my approval.
+The exact next step required to initiate Bark – WORKING.
+Whether I need to provide any additional prompts, configurations, or permissions.
+Our objective is to build Bark into a genuinely exceptional cryptocurrency intelligence and trading platform, leveraging every suitable technological advantage while avoiding unnecessary development work, costs, and delays.

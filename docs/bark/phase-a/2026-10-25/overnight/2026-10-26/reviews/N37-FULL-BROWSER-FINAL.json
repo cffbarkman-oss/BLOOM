@@ -1,0 +1,33 @@
+{
+  "task": "N37",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "Native keyboard locks edits with named pressed-state control, disabled edit/delete UI and explicit nonfinancial help",
+    "Forced DOM edit/delete still refuse in model; hiding works and duplicate remains locked with explicit unlock guidance",
+    "Trusted emulated touch unlocks only the copy; edit/undo/redo and 390/320px controls retain source lock",
+    "Explicit save/reload and actual export/import preserve per-object locks through existing replacement flow",
+    "A later lock invalidates an older held import; no silent unlocking or saved-byte replacement",
+    "Actual maximum-byte v1/v2/v3 files retain all300 rows, default unlocked and round-trip v4 lock changes without shrinking accepted content"
+  ],
+  "shots": [
+    {
+      "name": "mobile-locks.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "narrow-locks.png",
+      "width": 320,
+      "height": 900
+    },
+    {
+      "name": "desktop-locks.png",
+      "width": 1440,
+      "height": 1000
+    }
+  ],
+  "physicalDevices": "NOT_RUN",
+  "touch": "trusted browser emulation only",
+  "financialActions": false,
+  "externalTransport": false
+}

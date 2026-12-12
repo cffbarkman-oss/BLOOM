@@ -1,0 +1,39 @@
+{
+  "task": "N12 synthetic public discussion and creator announcement study",
+  "date": "2026-10-26",
+  "base": "dd4c035339d23fd8b7effa918afe46c196b4657a",
+  "reuse_before_implementation": "C/D: admitted durable local journal, loopback/CDP patterns, strict core record/text patterns and approved palette; original bounded role/projection/moderation fixture adapter only",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "7254d91e405940884dd86fa62d1389d18618c990a5b98143149f87114ae89a25"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+      "sha256": "7a37747260ba8b4deb6857d25b9708f80a8bf9f0287e68cfacf5246da2c81c35"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-social-specification-2026-10-23/SOCIAL-SPECIFICATION.md",
+      "sha256": "7a4b5f9176b6bb60bbaa5163a6245a9834a3d62d03eaa8fb46ecf7d398669594"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    },
+    {
+      "path": "phase-a/launchpad/ui/style.css",
+      "sha256": "2ff03bc53540681bb5db438c09aa38e6ac0eb0781454d11b36d29a41a9a3dad4"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    }
+  ],
+  "role_switching": "Explicit synthetic study control; never authentication or real appointment",
+  "scope": "Only public discussion/announcements and privately projected fictional reports/appeals; no wider feed/groups/DMs/media/live messaging",
+  "new_dependencies_financial_permissions_or_publication": false
+}

@@ -1,0 +1,11 @@
+file:///workspace/BARK-ps10-order-support/phase-a/launchpad/overnight/order-study/support-browser-check.mjs:37
+if(failure)throw Error(failure.message);console.log(JSON.stringify({status:'PASS',checks:checks.length,output}));
+                 ^
+
+Error: Expected values to be strictly equal:
+
+false !== true
+
+    at file:///workspace/BARK-ps10-order-support/phase-a/launchpad/overnight/order-study/support-browser-check.mjs:37:18
+
+Node.js v24.19.0

@@ -1,0 +1,70 @@
+{
+  "repo": "solana-program/token",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "57bd873fdec3f6c7585068b190f6122e998cd4df",
+  "truncated": false,
+  "files": 927,
+  "samples": [
+    {
+      "path": "Cargo.toml",
+      "bytes": 1108,
+      "sha256": "7027bd8c42dd53dcbdfedc56c16b216b1cd5618b4ffc5b900febdc883c8ec2b8",
+      "url": "https://github.com/solana-program/token/blob/57bd873fdec3f6c7585068b190f6122e998cd4df/Cargo.toml"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 10173,
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+      "url": "https://github.com/solana-program/token/blob/57bd873fdec3f6c7585068b190f6122e998cd4df/LICENSE"
+    },
+    {
+      "path": "clients/js/src/batch.ts",
+      "bytes": 3077,
+      "sha256": "91513e810150c3809bf716d78cac3ff10cfee6f1c6513bc822e561f0d637ca4e",
+      "url": "https://github.com/solana-program/token/blob/57bd873fdec3f6c7585068b190f6122e998cd4df/clients/js/src/batch.ts"
+    },
+    {
+      "path": "clients/js/src/createMint.ts",
+      "bytes": 2354,
+      "sha256": "a2bf661ab4b060551844c7396fd0ab4b4d6f4b7375336a38630413d41c04d0d7",
+      "url": "https://github.com/solana-program/token/blob/57bd873fdec3f6c7585068b190f6122e998cd4df/clients/js/src/createMint.ts"
+    },
+    {
+      "path": "clients/js/src/index.ts",
+      "bytes": 392,
+      "sha256": "fad0e5f4982c1aa6addb55a0770613cc08a6db1869cb8ccfeab2a98ed801f2a5",
+      "url": "https://github.com/solana-program/token/blob/57bd873fdec3f6c7585068b190f6122e998cd4df/clients/js/src/index.ts"
+    },
+    {
+      "path": "clients/js/test/_setup.ts",
+      "bytes": 3354,
+      "sha256": "540fe62b359effabcc2944bdf590dd99ccbd1836a2188d6e7b66b507d54859c2",
+      "url": "https://github.com/solana-program/token/blob/57bd873fdec3f6c7585068b190f6122e998cd4df/clients/js/test/_setup.ts"
+    },
+    {
+      "path": "clients/js/test/batch.test.ts",
+      "bytes": 11344,
+      "sha256": "0579b817de781fc90d206c2674af3f0e57e12e299443d178d5c3da276e346464",
+      "url": "https://github.com/solana-program/token/blob/57bd873fdec3f6c7585068b190f6122e998cd4df/clients/js/test/batch.test.ts"
+    },
+    {
+      "path": "interface/src/lib.rs",
+      "bytes": 676,
+      "sha256": "897b5652c8261da299a7b512fd39744916da84a9fc937650ac6c1853aa482ee4",
+      "url": "https://github.com/solana-program/token/blob/57bd873fdec3f6c7585068b190f6122e998cd4df/interface/src/lib.rs"
+    },
+    {
+      "path": "package.json",
+      "bytes": 216,
+      "sha256": "c478eafd7aa63e80757d9e8a280dd488c9f2894716e0992363bbc084e49590f6",
+      "url": "https://github.com/solana-program/token/blob/57bd873fdec3f6c7585068b190f6122e998cd4df/package.json"
+    },
+    {
+      "path": "program/src/lib.rs",
+      "bytes": 3542,
+      "sha256": "cbc9bba07dac675533fd190aa290e76678415621656dd88c7af0e335d842463c",
+      "url": "https://github.com/solana-program/token/blob/57bd873fdec3f6c7585068b190f6122e998cd4df/program/src/lib.rs"
+    }
+  ]
+}

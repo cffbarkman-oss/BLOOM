@@ -1,0 +1,435 @@
+{
+  "meaning": "Portable selected research artifacts only; ignored caches excluded, manifest excludes itself",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "93698966b0d13f71c4d18390d56e57a4315b3dd41d48daa30b8d2a1a1f913678",
+      "bytes": 249
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "2c38cbfabe7ee3609e0ac2f3cf2e6f87fc014f17319b4e5fe648d51414c21b71",
+      "bytes": 23
+    },
+    {
+      "path": "COMPLETION-RECEIPT.json",
+      "sha256": "506a4f333a99136a3381302320765ecb6a4da64e6adc867658460c82f118bda2",
+      "bytes": 934
+    },
+    {
+      "path": "DOC-ROUTE-EXCERPT.json",
+      "sha256": "cf10c8126e95292afebf1f2828f87aefa6aa1eb4dba55d590c0527a2d3dc099d",
+      "bytes": 1404
+    },
+    {
+      "path": "DOCUMENTATION-PINS.json",
+      "sha256": "3d3b543dc42f7e623123bca24f724f82df1ec9682efdc595ff4ff8c27be2ef26",
+      "bytes": 1399
+    },
+    {
+      "path": "INHERITED-SOURCES.json",
+      "sha256": "0e38ebd7e12b14f0a7969e2919969adc156c03b9ccd01eae89aa10cd83366852",
+      "bytes": 6111
+    },
+    {
+      "path": "MeteoraAg__dynamic-bonding-curve-TREE.txt",
+      "sha256": "2076383134b320073d8f24122b1a311a8706e700a9d9eae9eb4abadff20c533b",
+      "bytes": 14424
+    },
+    {
+      "path": "POLICY-REFERENCES.json",
+      "sha256": "b7890091c9f0a0f045335f239910b4e0eb9ae9be7ef0b6a7824ec6ada8a7173d",
+      "bytes": 2051
+    },
+    {
+      "path": "PUBLIC-HTTP-RECEIPTS.json",
+      "sha256": "d71350c74021dc08ca2a7a6f3d7d204e3a5934d903252f1e607304d4b606e1a6",
+      "bytes": 23535
+    },
+    {
+      "path": "REPOSITORY-PINS.json",
+      "sha256": "0775c75c864167b0d8ba6fe36b80d0a616d2629a41d985c3b75ce6d5d059b147",
+      "bytes": 3787
+    },
+    {
+      "path": "REUSE-DECISION.json",
+      "sha256": "1b3ab53e4a0ca0f9c9feed427210fbfab7013e7459464592400421912214d3d2",
+      "bytes": 2219
+    },
+    {
+      "path": "SDK-NPM-METADATA.json",
+      "sha256": "c66f1ad1237d6aeab3a984dad9699a82f20d1951e47f9f6515609063b5262c29",
+      "bytes": 39044
+    },
+    {
+      "path": "SDK-NPM-RECEIPT.json",
+      "sha256": "21404441e7bd9b627e9c521170dbe2e6afba82ee1cbdc70a9969e8e2caa57c9f",
+      "bytes": 371
+    },
+    {
+      "path": "SOURCE-MANIFEST.json",
+      "sha256": "2161118eeb5eb6cd3c7ac72af7e8fd26220e6b6072e2872b97c12836643b5caa",
+      "bytes": 24770
+    },
+    {
+      "path": "collect_sources.py",
+      "sha256": "4d049dd94466a1f10149544c679dd2a9999d07f381997141e3907aca6f3087bc",
+      "bytes": 4006
+    },
+    {
+      "path": "policy-excerpts/01_COMMON_SPECIFICATION.md",
+      "sha256": "e100876b74697d70af621e60b530dbaf1b4df48bc42a186080e2c2586ab4cc3f",
+      "bytes": 13647
+    },
+    {
+      "path": "policy-excerpts/02_PROVIDER_TEMPLATES.md",
+      "sha256": "8cca2b61d28d94ea6286f5b40ca1c31fbf0117d789ac1e786a48f55ae74f0d67",
+      "bytes": 14765
+    },
+    {
+      "path": "policy-excerpts/LAUNCH-FUNDING-ASSET-COMPARISON.md",
+      "sha256": "4769a493fbc3f50129b449e99f3691c8195d7cdc227cb62167e98e7780a06609",
+      "bytes": 11332
+    },
+    {
+      "path": "policy-excerpts/LIQUIDITY-LOCK-CONFIGURATION-COMPARISON.md",
+      "sha256": "4e1f1414a85601e543dc2460d353b36ed43701ed91420f5f7ca1e4cc08ea18db",
+      "bytes": 9857
+    },
+    {
+      "path": "public-docs/meteora-config-source.txt",
+      "sha256": "cc4fa5120351b30d18ef6b29f2a3293abe12effffac89659bfc94d1c1661842f",
+      "bytes": 6492
+    },
+    {
+      "path": "public-docs/raydium-2026-09-09-launchlab-anchor-1-and-excess-lamports.txt",
+      "sha256": "8fe602aa98986d91a5785c1c782b3d40cee5c56acd58ff83bc19dadc45520cf1",
+      "bytes": 13554
+    },
+    {
+      "path": "public-docs/raydium-bonding-curve.txt",
+      "sha256": "a9f39d43fbbf3b9b4f506d20e620190ba1f37ce4f6a6a6bf384a25093c1578dd",
+      "bytes": 9402
+    },
+    {
+      "path": "public-docs/raydium-burn-and-earn.txt",
+      "sha256": "412edcbaf9cd6f5c09d6424633b1f5ee37aaa88b4edbc9fd55fedde994d64efa",
+      "bytes": 5848
+    },
+    {
+      "path": "public-docs/raydium-cpmm-overview-source.txt",
+      "sha256": "d1b49081b839353ee835dba1fb4f1ce083aafe3907da857757283173538585c5",
+      "bytes": 8000
+    },
+    {
+      "path": "public-docs/raydium-cpmm-ui-flow.txt",
+      "sha256": "09d787a1d2e538adb784d268acebe72ad1b906401d40c562597869e63e6ef9bd",
+      "bytes": 3970
+    },
+    {
+      "path": "public-docs/raydium-creator-fees.txt",
+      "sha256": "3e9c7e4eeafb410273c57b26ad1ecd9f0c868bcdf2f9929e5a9f77d6bb32c7eb",
+      "bytes": 4165
+    },
+    {
+      "path": "public-docs/raydium-en-addresses.txt",
+      "sha256": "1e9209a1af047411af25e0d721e868a6130e1e162457c4ab01fd20de58bf304b",
+      "bytes": 21150
+    },
+    {
+      "path": "public-docs/raydium-en-global.txt",
+      "sha256": "87140be11a7e27890d2e958464a85c4d74af26ee297ef75b708f4b683d6bcadf",
+      "bytes": 14135
+    },
+    {
+      "path": "public-docs/raydium-en-platform.txt",
+      "sha256": "6a304914d85552b7e5be5a7a41482074d64045c5f5aca9720e692eaa0ba9b2bf",
+      "bytes": 21828
+    },
+    {
+      "path": "public-docs/raydium-fees.txt",
+      "sha256": "a25c17263c2ea21c4061ebaac869da137aba2415f068189bb07adea47b4e2431",
+      "bytes": 23305
+    },
+    {
+      "path": "public-docs/raydium-instructions.txt",
+      "sha256": "d73ccd21ebff3c80090881ea95d0fd21dbc3b4b3a951a118073c4648c8189340",
+      "bytes": 42248
+    },
+    {
+      "path": "public-docs/raydium-launch-token-launchlab.txt",
+      "sha256": "bf4fca672d3c1e118d8542529053b0e8f6c05e847d889bfb729dd8ddafa8b636",
+      "bytes": 14185
+    },
+    {
+      "path": "public-docs/raydium-launchlab-overview-source.txt",
+      "sha256": "7a1392cdf10c6bcf85086fdb05c08767fd76971ac8dc4cb4782ce6cd79ba4c72",
+      "bytes": 10482
+    },
+    {
+      "path": "public-docs/raydium-lp-fee-distribution.txt",
+      "sha256": "1692f533a156215ce97f5a872d2a8b82b95d14581ceaa4709ba12e7629b316ff",
+      "bytes": 3083
+    },
+    {
+      "path": "public-docs/raydium-upgrade-notice.txt",
+      "sha256": "d3e0fde757ae252056c9a477d8582436b9a2e3f99d2ceeeadfa592c44777804c",
+      "bytes": 8705
+    },
+    {
+      "path": "public-docs/solana-authority-source.txt",
+      "sha256": "4d2f0eaf96919facfa7ddf71d32e3c7c15318515853b98c733a6b946822320d9",
+      "bytes": 23862
+    },
+    {
+      "path": "public-docs/solana-transactions-index-source.txt",
+      "sha256": "cf6bdb35070c77d334492cf82a4d0fbe46083544164c7b13ffc4c1989ffe2ee2",
+      "bytes": 4727
+    },
+    {
+      "path": "pump-fun__pump-public-docs-TREE.txt",
+      "sha256": "661d12efd5cd8c1983e21e985510f0ae9042d2b66dd14c82e804145a966a8afe",
+      "bytes": 958
+    },
+    {
+      "path": "raydium-io__raydium-cp-swap-TREE.txt",
+      "sha256": "4572b6e80b0090fcdc3f09354010ad048d819df79216ba42baf7f76002661d74",
+      "bytes": 2799
+    },
+    {
+      "path": "raydium-io__raydium-idl-TREE.txt",
+      "sha256": "7c930555236eef77296358f252c129af33b8560512230a2058419d703a7f8e01",
+      "bytes": 116
+    },
+    {
+      "path": "raydium-io__raydium-sdk-V2-TREE.txt",
+      "sha256": "7946161685f2a4403a70191b4dbf1cebc58d3a74787a25da706bc17551a8afb2",
+      "bytes": 3988
+    },
+    {
+      "path": "raydium-io__raydium-sdk-V2-demo-TREE.txt",
+      "sha256": "a5cdbe72913885c3f75dff9de13b96d0937ff33ae458992a25c7af1605678235",
+      "bytes": 2826
+    },
+    {
+      "path": "sources/MeteoraAg__dynamic-bonding-curve/README.md.txt",
+      "sha256": "ebe964305d950a1bec7c3b8426d22ba9b01164dcc22e3bd96f49128f8792303a",
+      "bytes": 8406
+    },
+    {
+      "path": "sources/MeteoraAg__dynamic-bonding-curve/license.md.txt",
+      "sha256": "7c18b1ee4004d443bca671bd8ca63c39914add8e0b29a7b6d0d4244ac0701420",
+      "bytes": 4701
+    },
+    {
+      "path": "sources/MeteoraAg__dynamic-bonding-curve/programs/dynamic-bonding-curve/src/instructions/migration/dynamic_amm_v2/migrate_damm_v2_initialize_pool.rs.txt",
+      "sha256": "93fcf24597791a7ab48b7b9aed8d5a8279272ad51ec9f4e02ff0f0e7d91ffb1f",
+      "bytes": 47374
+    },
+    {
+      "path": "sources/MeteoraAg__dynamic-bonding-curve/programs/dynamic-bonding-curve/src/migration_handler/concentrated_liquidity.rs.txt",
+      "sha256": "de02dccfaf6c5d693b473af1686d8a7e9a62839b08553967d12d8d0512d4b566",
+      "bytes": 6791
+    },
+    {
+      "path": "sources/MeteoraAg__dynamic-bonding-curve/programs/dynamic-bonding-curve/src/state/config.rs.txt",
+      "sha256": "925627bcdbee7a12f31c65414a8d112b052f2ac1bbcc795fb7dec35824a063a2",
+      "bytes": 53836
+    },
+    {
+      "path": "sources/pump-fun__pump-public-docs/README.md.txt",
+      "sha256": "04ea2475df06df632ca4c013ae2f6d9063599f669f4c8acf53e2eeae2277427f",
+      "bytes": 12216
+    },
+    {
+      "path": "sources/pump-fun__pump-public-docs/docs/PUMP_PROGRAM_README.md.txt",
+      "sha256": "ce6c84112e9ec870a2341562eaf825fe05059b157ce35cdf9d59a533262edc90",
+      "bytes": 9668
+    },
+    {
+      "path": "sources/pump-fun__pump-public-docs/docs/instructions/COIN_CREATION.md.txt",
+      "sha256": "14b280f4374c9eb15cd850d2c394c5a8abfd45a89113fea82a0c29665e985a1d",
+      "bytes": 13585
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/LICENSE.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/README.md.txt",
+      "sha256": "4268b5075d39066c47f1e8657ebc68cb28f809d5e00ab838e92e9796e817b941",
+      "bytes": 1432
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/programs/cp-swap/Cargo.toml.txt",
+      "sha256": "0781abe35c722bcab6153ee002622c63b6fbdca5d0494cc7d68a78e6459022bf",
+      "bytes": 1317
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/programs/cp-swap/src/instructions/admin/update_config.rs.txt",
+      "sha256": "4733711176053272ce83d22ec1f00cdaca05471abe38b740d32595e65998b8fb",
+      "bytes": 3636
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/programs/cp-swap/src/instructions/collect_creator_fee.rs.txt",
+      "sha256": "c31b0e9b49bf76ae9208dbaa5b9e49b6573e1d68af3ea186ee4433039ce38bbe",
+      "bytes": 4813
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/programs/cp-swap/src/instructions/initialize.rs.txt",
+      "sha256": "d198b84c00331774218b43533979443b256089a160f76a4fa9a5e45a51cace20",
+      "bytes": 12913
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/programs/cp-swap/src/instructions/initialize_with_permission.rs.txt",
+      "sha256": "c70e2df7310661de52fdcd35d09b0d4f6e621fa94e865a5b4627f2e3edc03b04",
+      "bytes": 11922
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/programs/cp-swap/src/instructions/withdraw.rs.txt",
+      "sha256": "1a8e40f32bb6abd979a6a758b36fed035df99c4fa818d5a7a2a1d3b83d3cd59f",
+      "bytes": 7243
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/programs/cp-swap/src/lib.rs.txt",
+      "sha256": "d4151c3959d5b066d459e02f8ffcb45c842944231d68aaff659909c232639f7b",
+      "bytes": 14248
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/programs/cp-swap/src/states/config.rs.txt",
+      "sha256": "02384ef4d41b1dfc985ebf6a581c3227ef60892560300e7233e31dcfc0358890",
+      "bytes": 1668
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/programs/cp-swap/src/states/pool.rs.txt",
+      "sha256": "e2a836869400bf3cbe3aa52e664235620f82a5c701edd4ced75789f6d7d124ad",
+      "bytes": 18660
+    },
+    {
+      "path": "sources/raydium-io__raydium-cp-swap/programs/cp-swap/src/utils/token.rs.txt",
+      "sha256": "c9137c9aa1824fa4c235193475d04d687ba5ba1eaefe4eb4741d542fb29e0a1a",
+      "bytes": 14436
+    },
+    {
+      "path": "sources/raydium-io__raydium-idl/README.md.txt",
+      "sha256": "03db12dbcd536ecc068a18f5754160abcc9094330f58922a8471a2a4f5ac7950",
+      "bytes": 13
+    },
+    {
+      "path": "sources/raydium-io__raydium-idl/raydium_cpmm/raydium_cp_swap.json.txt",
+      "sha256": "1202f6dc8e1c3216598f2ad5c620b9aa8c64ac584563fafed68125c27fb6df81",
+      "bytes": 70908
+    },
+    {
+      "path": "sources/raydium-io__raydium-idl/raydium_launchpad/raydium_launchpad.json.txt",
+      "sha256": "963189409945069409f32e345d4adf2892e0b3ca1be504372577fe34a23c6cdb",
+      "bytes": 147065
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/LICENSE.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/package.json.txt",
+      "sha256": "6ebe4e2058892e595860d761fc6834833d327b04f86c6513da3a563e196b4bd5",
+      "bytes": 2351
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/src/common/programId.ts.txt",
+      "sha256": "ded5ae021aa50ee17cc36441d5fcb4d1a242676fe77fd4308b066f688f9b23b4",
+      "bytes": 5316
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/src/raydium/cpmm/cpmm.ts.txt",
+      "sha256": "1fd90e33727fefdcb46610da134c64d51cb4503c62be63767f52e808d8f16b3e",
+      "bytes": 62452
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/src/raydium/cpmm/instruction.ts.txt",
+      "sha256": "33fd5bb534c000ac710ff630e29c1c95e0c847dc4fc72a6547c181a927d50b38",
+      "bytes": 23759
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/src/raydium/cpmm/layout.ts.txt",
+      "sha256": "d53c4ac220bd3ff6f4e38116210d6e6487d599fd7bb7725a8631fca16c779cb1",
+      "bytes": 1393
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/src/raydium/launchpad/curveRule.ts.txt",
+      "sha256": "3b633a40ff75306da8a9e85032544f6155ac8a52b4ed96f148782520a69474a7",
+      "bytes": 7318
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/src/raydium/launchpad/instrument.ts.txt",
+      "sha256": "177d418defd36a173d43fafb29a06019a8754c7abe599365885d0b46c1fd8274",
+      "bytes": 43024
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/src/raydium/launchpad/launchpad.ts.txt",
+      "sha256": "32a72770a6ee4838b06533c5834d63184b1d394e29b80f6963c11b5c31618f35",
+      "bytes": 75942
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/src/raydium/launchpad/layout.ts.txt",
+      "sha256": "34b18f1cdb827a586d5f350cd44022a2115f60a4fccac059481ad07ad711e146",
+      "bytes": 3282
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2/src/raydium/launchpad/type.ts.txt",
+      "sha256": "2a22f6773c992d978620445bb9cd2c77dfb45c13c9846769e4925ef374155185",
+      "bytes": 12976
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2-demo/README.md.txt",
+      "sha256": "15b8fd894327eac2ac55bbb5ac152565ca212ac8389f10a187fbf06727c5f32b",
+      "bytes": 3548
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2-demo/package.json.txt",
+      "sha256": "23f933cd4eaedf26ba09c8eef14071bbcc5314bd95ffe26a244bc9acd378425e",
+      "bytes": 861
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2-demo/src/cpmm/createCpmmPool.ts.txt",
+      "sha256": "7f1d72e51bb3f028ae2c99557dd40f4a1e4144eb5da34ef9d0bdf33bc078b224",
+      "bytes": 2809
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2-demo/src/cpmm/harvestLockLiquidity.ts.txt",
+      "sha256": "04c74d03763a8e2982676439196d29a9274b6e742fe19fe53029c0b521eaa0dd",
+      "bytes": 1996
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2-demo/src/cpmm/lockLiquidity.ts.txt",
+      "sha256": "27ec30803cfb4cf96176b4bf11c2d555c72fe71a6915d20af902ba7ee531cffa",
+      "bytes": 1845
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2-demo/src/launchpad/createMint.ts.txt",
+      "sha256": "632b9eb44ef002d5aba612a1ba5b456eeef7b1cefbc4d78ae0c61dd23482e452",
+      "bytes": 3395
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2-demo/src/launchpad/createPlatform.ts.txt",
+      "sha256": "16d4214e7025ee2966d164b2e21071cd81c4e375e7444b1c3db57d7361fa1a21",
+      "bytes": 2429
+    },
+    {
+      "path": "sources/raydium-io__raydium-sdk-V2-demo/src/launchpad/updatePlatform.ts.txt",
+      "sha256": "3b25b9fecd02aad55dd89dc34977d4a0be0a9318493d015c03f53c0afa2c6b82",
+      "bytes": 1954
+    },
+    {
+      "path": "test_evidence.py",
+      "sha256": "ee19a43a5c2449eb33dd746f8535746339a427651961b0bc7030a21313369a21",
+      "bytes": 1170
+    },
+    {
+      "path": "verify_evidence.py",
+      "sha256": "d293d8f20c1c2d038842ce9200fb9af6b0683ea68883dcf6bfad9e6b691c948d",
+      "bytes": 5577
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-29",
+  "status": "AUTHENTICATION_AND_BOUNDED_READ_WRITE_VERIFIED",
+  "owner_approval": "V2-25; exact user source indexed",
+  "file_key": "pvZrEe3fI4U3Je20FrV5aO",
+  "url": "https://www.figma.com/design/pvZrEe3fI4U3Je20FrV5aO?node-id=3-2",
+  "whoami": "CharlesBarkman; sole team plan starter, View seat/admin role, specs_enabled true",
+  "actual_operations": [
+    "Official native CLI authentication callback succeeded after owner Safari consent",
+    "whoami exactlyonce",
+    "New Design file created exactlyonce",
+    "get_metadata exactlyonce and read-onlyuse_figma exactlyonce agree onPage1 id0:1",
+    "Oneuse_figma write createdframe3:2; nativeFigmaUI independently shows editablelayer atx200,y0,width320,height120"
+  ],
+  "no_upgrade_or_paid_images_or_Make": true,
+  "limits": [
+    "Observed Starter/View account succeeded in these bounded operations; do not infer allfile/feature privileges or recommend an upgrade based only onseatmetadata.",
+    "Current official docs list20monthlyreadcalls forStarter/View; bundledpluginREADME says6. Actualremainingquota was not supplied; no numericheadroom is claimed.",
+    "Official write-to-canvas docs list paidplans, while thisactualboundedStarter operation succeeded. Preserveboth facts, not a universalentitlement claim.",
+    "FullContext/Grok retrieval, desktop/mobile interactive design proposal, nativeSpec/handoff, artifactapproval/versioning and implementor retrieval remain."
+  ],
+  "official_sources": [
+    "https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/",
+    "https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/"
+  ],
+  "evidence": [
+    "FIGMA-NATIVE-AUTHENTICATION-VERIFIED.json",
+    "FIGMA-VALIDATION-FILE-CREATED.json",
+    "FIGMA-VALIDATION-FILE-READBACK.json",
+    "FIGMA-CANVAS-WRITE-VERIFIED.json",
+    "FIGMA-CANVAS-WRITE-UI-READBACK.txt"
+  ]
+}

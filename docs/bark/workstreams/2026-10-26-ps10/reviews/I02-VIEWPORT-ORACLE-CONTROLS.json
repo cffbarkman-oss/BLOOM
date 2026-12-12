@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "driverPath": "phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs",
+  "driverSha256": "5f9938cb8054817d8d9419104a3dca4995226d7507a29d16d883d298247ca6dd",
+  "actualShotFunctionSha256": "e1a0f73313ef17bccb6e8c7afa137e7c590eb2c6ae5b6143308b878bedf9711d",
+  "results": [
+    {
+      "label": "original",
+      "width": 390,
+      "status": "REJECTED_BAD_LAYOUT_EXPECTED"
+    },
+    {
+      "label": "original",
+      "width": 320,
+      "status": "REJECTED_BAD_LAYOUT_EXPECTED"
+    },
+    {
+      "label": "corrected",
+      "width": 390,
+      "status": "PASS",
+      "geometry": {
+        "screenshot": "corrected-390.png",
+        "configuredViewportWidth": 390,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "visualWidth": 390,
+        "innerWidth": 390,
+        "frames": []
+      }
+    },
+    {
+      "label": "corrected",
+      "width": 320,
+      "status": "PASS",
+      "geometry": {
+        "screenshot": "corrected-320.png",
+        "configuredViewportWidth": 320,
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "visualWidth": 320,
+        "innerWidth": 320,
+        "frames": []
+      }
+    },
+    {
+      "label": "corrected",
+      "width": 390,
+      "status": "REJECTED_CHILD_OVERFLOW_EXPECTED_AND_RECOVERED",
+      "fixture": "One oversized test div inside actual child, then removed; no source/CSS/server mutation."
+    }
+  ],
+  "method": "Runs the exact shot function extracted from frozen new driver against old/current real Echo documents and an explicit child-only DOM negative control. No broad component campaign."
+}

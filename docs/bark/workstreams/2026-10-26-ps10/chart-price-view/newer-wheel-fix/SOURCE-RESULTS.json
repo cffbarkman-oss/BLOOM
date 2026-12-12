@@ -1,0 +1,14 @@
+{
+  "status": "PASS_SOURCE_SUCCESSOR_ONLY",
+  "originalCandidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+  "runtime": "worktree",
+  "originalEvidenceUnchanged": true,
+  "pinnedPaths": 70,
+  "correctionFiles": 16,
+  "corruptionControls": 2,
+  "visibleGroups": 5,
+  "deviceGroups": 3,
+  "wheelControls": 6,
+  "independentReview": "REQUIRED",
+  "production": false
+}

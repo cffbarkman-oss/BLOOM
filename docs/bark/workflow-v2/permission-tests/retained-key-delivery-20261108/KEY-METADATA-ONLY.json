@@ -1,0 +1,14 @@
+{
+  "path": "/Users/charlesbarkman/Downloads/bark-control-cffbarkman-oss.2026-10-31.private-key.pem",
+  "identity": {
+    "device": 16777231,
+    "inode": 78928577,
+    "size": 1675,
+    "mtime_ns": 1793484556501302862,
+    "ctime_ns": 1793484611321978735,
+    "uid": 501,
+    "mode": 384,
+    "nlink": 1
+  },
+  "key_contents_read": false
+}

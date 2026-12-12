@@ -1,0 +1,16 @@
+{
+  "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+  "scope": "CONTROL-addressed companion to r14; staged for authorized R-1 publication.",
+  "messages": [
+    {
+      "utc": "2026-12-02T19:54:22Z",
+      "title": "TASK 004 AND T008 FINAL CORRECTION ADMISSION",
+      "source": "Owner to HP CONTROL, T3 ccc182a4-4cf8-43b8-8bf2-8b8d2359736e turn-item:message:1f52c701-6a32-4a53-a4d9-ec451893cdb8",
+      "file": "messages/2026-12-02T195422Z-TASK-004-AND-T008-FINAL-CORRECTION-ADMISSION.txt",
+      "original_sha256": "8e68519fa9889f83c771153a01a9b0c7fb76d5230868844c8555bde0600835ee",
+      "published_sha256": "8e68519fa9889f83c771153a01a9b0c7fb76d5230868844c8555bde0600835ee",
+      "redactions": [],
+      "status": "current"
+    }
+  ]
+}

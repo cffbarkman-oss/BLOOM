@@ -1,0 +1,108 @@
+{
+  "policy": "Observable contributor intervals for progress, not time caps or exact inference billing",
+  "historical_ledger": "../2026-10-26-ps04/USAGE-LEDGER.json",
+  "intervals": [
+    {
+      "task": "PS10-coordination",
+      "contributor": "root",
+      "start_utc": "2026-10-26T16:16:44Z",
+      "stop_utc": "2026-10-26T16:24:41.581819+00:00"
+    },
+    {
+      "task": "PS10-P01",
+      "contributor": "overnight_journal",
+      "start_utc": "2026-10-26T16:19:01.866502+00:00",
+      "stop_utc": "2026-10-26T17:12:18Z"
+    },
+    {
+      "task": "PS10-P02",
+      "contributor": "overnight_interface",
+      "start_utc": "2026-10-26T16:19:01.866502+00:00",
+      "stop_utc": "2026-10-26T16:42:08Z"
+    },
+    {
+      "task": "PS10-A01",
+      "contributor": "root",
+      "start_utc": "2026-10-26T16:25:45Z",
+      "stop_utc": "2026-10-26T16:29:39.471219+00:00",
+      "kind": "Read-only pinned-source compatibility preparation; not qualified security review"
+    },
+    {
+      "task": "PS10-A01 Dockview candidate comparison",
+      "contributor": "root",
+      "start_utc": "2026-10-26T16:29:39.471219+00:00",
+      "stop_utc": "2026-10-26T16:30:50Z",
+      "kind": "Pinned metadata/licence reads and future docking integration comparison; no installation/execution"
+    },
+    {
+      "task": "PS10-I01",
+      "contributor": "root",
+      "start_utc": "2026-10-26T16:33:59.186413+00:00",
+      "stop_utc": "2026-10-26T16:34:58.484855+00:00",
+      "kind": "Sourceguard integration preparation; targeted checks when incoming candidate frozen"
+    },
+    {
+      "task": "PS10-P02 independent review",
+      "contributor": "phase_a_routed_review",
+      "start_utc": "2026-10-26T16:43:19.480270+00:00",
+      "stop_utc": "2026-10-26T16:51:51.368797Z",
+      "kind": "Exact frozen dependency engineering review; no arbitrary time ceiling or qualifiedsecurityappointment"
+    },
+    {
+      "task": "PS10-P03",
+      "contributor": "overnight_interface",
+      "start_utc": "2026-10-26T16:45:41.508147+00:00",
+      "stop_utc": "2026-10-26T17:06:00Z",
+      "kind": "Existing-surface consumers against frozen contract; independent acceptance remains integration gate"
+    },
+    {
+      "task": "PS10-I01 exact-code local entrypoint preparation",
+      "contributor": "root",
+      "start_utc": "2026-10-26T16:55:27.696879+00:00",
+      "stop_utc": null,
+      "kind": "Thin existing Node/browser orchestration; waits frozen runtime/driver beforeexecution, syntaxcheckonly sofar"
+    },
+    {
+      "task": "PS10-P03 independent review",
+      "contributor": "phase_a_routed_review",
+      "start_utc": "2026-10-26T17:07:13.603650+00:00",
+      "stop_utc": "2026-10-26T17:20:22.523801Z",
+      "kind": "Frozen existing-surface consumer review, no arbitrary time cap"
+    },
+    {
+      "task": "PS10-P04",
+      "contributor": "overnight_journal",
+      "start_utc": "2026-10-26T17:14:17.026584+00:00",
+      "stop_utc": null,
+      "kind": "Projectchart consumer against frozen runtime; dependent acceptance gates preserved"
+    },
+    {
+      "task": "PS10-P01 independent review",
+      "contributor": "phase_a_routed_review",
+      "start_utc": "2026-10-26T17:21:47.160823+00:00",
+      "stop_utc": "2026-10-26T17:26:36.009897+00:00",
+      "kind": "Exactlayout/failure/resourcecandidate review; no old worktime cap"
+    },
+    {
+      "task": "PS10-I01 integrated validation",
+      "contributor": "root",
+      "start_utc": "2026-10-26T17:26:36.009897+00:00",
+      "stop_utc": "2026-10-26T17:29:20.861913+00:00",
+      "kind": "Exactcommit localautomation on changedlauncher/chart/context seams; nothostedCI orindependentacceptance"
+    },
+    {
+      "task": "AE01 and active product coordination",
+      "contributor": "root",
+      "start_utc": "2026-10-26T17:32:47Z",
+      "stop_utc": null,
+      "kind": "Observed resumed session; mixed inventory/source verification/review routing, not inference-active or precise per-task billing"
+    }
+  ],
+  "actual_existing_compute_cost": null,
+  "new_external_spend_usd": 0,
+  "root_wait_reason": null,
+  "measurement_caveats": [
+    "Overlapping legacy root planning intervals are not additive; no exact aggregate model usage derived",
+    "Only observed resumes/checkpoints logged; unsampled availability and idle intervals unknown"
+  ]
+}

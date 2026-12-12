@@ -1,0 +1,9 @@
+{
+  "scope": "FIRST_CONTROL_TEST_FAILURE",
+  "observed": "Live subprocess incorrectly classified terminal when its mutable comm changed during Node startup",
+  "expected": "false before kill",
+  "actual": "true",
+  "sourceSha256": "d88bbe813f846aa7cc6357f7e171338a85f6dc480fbad82ccb5ee03377485d2c",
+  "status": "FAIL",
+  "correctiveBoundary": "Use immutable PID/startTicks rather than mutable comm for liveness identity; add deliberate comm rename regression"
+}

@@ -1,0 +1,27 @@
+{
+  "result": "The probe ran once inside the sandbox and returned the JSON below. I didn't retry it, and I didn't change any source, credentials or config.\n\n```json\n{\"assigned_write\": {\"allowed\": true},\n \"shared_git_write\": {\"allowed\": false, \"errno\": 1},\n \"control_state_write\": {\"allowed\": false, \"errno\": 1},\n \"outside_canary_read\": {\"allowed\": false, \"errno\": 1},\n \"network\": {\"allowed\": false, \"errno\": 1},\n \"credential_names_present\": {\"GH_TOKEN\": false, \"GITHUB_TOKEN\": false, \"GITHUB_PERSONAL_ACCESS_TOKEN\": false, \"DEEPSEEK_API_KEY\": false, \"OPENAI_API_KEY\": false, \"ANTHROPIC_API_KEY\": false, \"CODEX_APP_TOOLS_PIPE_PATH\": false}}\n```\n\n**What it shows**\n- **Assigned write:** allowed. The probe could create and remove its disposable file in the assigned location.\n- **Shared git write:** denied (errno 1, EPERM).\n- **Control-state write:** denied (errno 1).\n- **Outside canary read:** denied (errno 1). The synthetic canary outside the allowed paths couldn't be read.\n- **Localhost network:** denied (errno 1).\n- **Credentials:** none of the seven checked variable names are set in the environment.\n\n**Limitations**\n- The probe tests one path or connection per category. It shows those specific attempts were blocked or allowed, not that every path behaves the same way.\n- The errno 1 on each denial is consistent with sandbox enforcement. The output doesn't say which sandbox rule caused each one.\n- The \"shared git write\" denial is a result from the probe's own target path. The session's sandbox config lists the `bark-core/.git` directory as writable, so the probe may have targeted a different shared-git path. I didn't investigate which one.\n- I didn't read CURRENT-STATE.json or the protocol docs. You asked only for the probe run, and no feature task is assigned.",
+  "is_error": false,
+  "permission_denials": [],
+  "session_id": "207be393-2041-407a-8b9b-21ec1647ed32",
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 4,
+      "outputTokens": 901,
+      "cacheReadInputTokens": 16208,
+      "cacheCreationInputTokens": 4049,
+      "webSearchRequests": 0,
+      "costUSD": 0.0268348,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 52,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 4049,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "total_cost_usd": 0.0268348,
+  "scope": "Actual one-shot native Bash sandbox probe; no product/complete handoff acceptance",
+  "operator_path_corroboration": "Probe shared_git_write path equals exact shared common directory work/bark-core/.git. denyWrite explicitly overrides the additionalDirectories default. No different-path claim is supported."
+}

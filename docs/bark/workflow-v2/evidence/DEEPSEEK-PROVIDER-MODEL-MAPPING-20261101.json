@@ -1,0 +1,31 @@
+{
+  "recorded_utc": "2026-11-01T20:22:32.450301+00:00",
+  "verdict": "VERIFIED_PROVIDER_DOCUMENTED_APPROVED_API_MODEL_MAPPING",
+  "requested_model": "DeepSeek-V4.1-Flash-1017",
+  "observed_authenticated_api_alias": "deepseek-flash",
+  "mapping": "Official provider model table and first-call guide explicitly map deepseek-flash to DeepSeek-V4.1-Flash-1017. Release notice dates this update2026-10-17.",
+  "sources": [
+    {
+      "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "locator": "Model Details, model/version rows and footnote1",
+      "facts": "API name deepseek-flash; version DeepSeek-V4.1-Flash-1017; supports thinking and Responses/tool calls. Published concurrency2500 is a general provider limit, not observed private account capacity."
+    },
+    {
+      "url": "https://api-docs.deepseek.com/quick_start/agent_integrations/",
+      "locator": "First-call parameter table, footnote1",
+      "facts": "Provider states the API alias is served by the1017version."
+    },
+    {
+      "url": "https://api-docs.deepseek.com/news/news261017/",
+      "locator": "Release heading and API availability",
+      "facts": "Release announcement corroborates dated1017update and supportedAPIavailability."
+    }
+  ],
+  "prior_gap_resolution": "The prior local API model listing did not expose the full snapshot label. This official provider confirmation resolves API alias/version matching without inventing a literal snapshot endpoint or another paid model call.",
+  "limits": [
+    "Remote internal weights/build attestation is not exposed; no claim of cryptographic backend attestation",
+    "Alias mappings can change; refresh provider confirmation at later admission/configuration changes",
+    "This does not verify all five individual worker profiles, actual account charges, approved concurrency or full V2 handoff/recovery/integration",
+    "Provider search/fetch has separate published request billing; no such calls, purchases, new grants or paid qualification were performed in this check"
+  ]
+}

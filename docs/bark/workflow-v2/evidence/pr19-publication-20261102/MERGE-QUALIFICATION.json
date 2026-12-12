@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-11-02T15:24:43.155146+00:00",
+  "reviewer": "Native BARK CONTROL, bounded read-only source security/correctness qualification; no model workers or delegated reviewers",
+  "verdict": "ACCEPT_CODE_CONDITIONAL_ON_GENUINE_PROTECTED_WRITER_HOLD",
+  "verdict_scope": "Only the exact three frozen files; not ACCEPT_EXACT_PR19_MERGE_INTERFACE and not a protected operational acceptance record",
+  "risk": {
+    "changed_interface": "HIGH: irreversible authenticated integration and authorization gates",
+    "task001_product_scope": "Existing LOW-risk Task001 remains unchanged",
+    "review_limit": "Native source assessment and independent execution of bundled focused tests; no new human/security specialist approval asserted"
+  },
+  "identity": {
+    "repository": "cffbarkman-oss/BLOOM",
+    "repository_id": 1400582760,
+    "PR": 19,
+    "head": "42401a20069c127773eeee896f30289d9263f1bb",
+    "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+    "branch": "workstreams/ps04-integration-2026-10-26",
+    "head_branch": "control/task-001-publication-recovery-20261102",
+    "review_id": 5738326006,
+    "operation_id": "task-001-pr19-merge-20261102"
+  },
+  "task_binding": {
+    "owner": "WORKING 1",
+    "epoch": 1,
+    "revision": 3,
+    "base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "spec": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+    "status": "PR / CI",
+    "source": "tasks/TASK-001.json and equal current export"
+  },
+  "authoritative_external_handoff_pin": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-2484c04ebea5/snapshot/MANIFEST.json",
+    "sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+    "bytes": 1413493,
+    "mode": "0o644",
+    "authoritative_expected": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+    "match": true
+  },
+  "manifest": {
+    "sha256": "815855b29aec6a41637ea5a439768a11df1075540e04c73c466160c0c5609b50",
+    "bytes": 733,
+    "mode": "0o644"
+  },
+  "frozen_code": {
+    "code/scripts/bark_control_app.py": {
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "bytes": 15866,
+      "mode": "0o644",
+      "expected_sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d"
+    },
+    "code/scripts/bark_control_merge_pr19.py": {
+      "sha256": "10c71c210b5466807246617a637337638047dee20918d5fc27c84e7d01b672a9",
+      "bytes": 13943,
+      "mode": "0o644",
+      "expected_sha256": "10c71c210b5466807246617a637337638047dee20918d5fc27c84e7d01b672a9"
+    },
+    "code/tests/test_bark_control_merge_pr19.py": {
+      "sha256": "7d1c3a08de2880a16bde1e661ac003ede476e901398cca718b1bc432ad37a8a2",
+      "bytes": 13382,
+      "mode": "0o644",
+      "expected_sha256": "7d1c3a08de2880a16bde1e661ac003ede476e901398cca718b1bc432ad37a8a2"
+    }
+  },
+  "existing_sources_unchanged": {
+    "bark_control_app.py": {
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "bytes": 15866,
+      "mode": "0o644"
+    },
+    "bark_control_publish.py": {
+      "sha256": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+      "bytes": 26468,
+      "mode": "0o644"
+    },
+    "bark_control_publish_recovery.py": {
+      "sha256": "d66a364cc5e983a5bcab6915f0e18e576801e36855261c90f3a08482eb607f98",
+      "bytes": 11477,
+      "mode": "0o644"
+    },
+    "bark_control_merge_pr19.py": {
+      "sha256": "10c71c210b5466807246617a637337638047dee20918d5fc27c84e7d01b672a9",
+      "bytes": 13943,
+      "mode": "0o644"
+    }
+  },
+  "tests": {
+    "command_argv": [
+      "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_bark_control_merge_pr19.py",
+      "-v"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/code",
+    "started_utc": "2026-11-02T15:22:14.468749+00:00",
+    "finished_utc": "2026-11-02T15:22:14.582508+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "a1d87607aea779301acc620aa6598f9ad18cf7a3acea26abed92783afe012aad",
+    "stdout_bytes": 0,
+    "stderr_bytes": 3202,
+    "scope": "Only bundled focused frozen unittest file; no main(), merge CLI, network, real credentials, full old suite or workers",
+    "passed": 19,
+    "failed": 0,
+    "test_cases": [
+      "test_no_merge_without_current_owner_writer_exclusion",
+      "test_writer_exclusion_never_claims_server_atomicity_or_auto_release",
+      "test_competing_auto_merge_blocks_before_put",
+      "test_base_race_is_postcondition_detection_not_server_atomicity",
+      "test_exact_owner_approved_merge_has_one_put_and_verified_readback",
+      "test_no_put_without_durable_intent",
+      "test_wrong_head_base_repository_author_state_or_branch_never_mutates",
+      "test_changed_target_ref_or_accepted_tree_is_rejected",
+      "test_stale_wrong_missing_or_dismissed_owner_approval_is_rejected",
+      "test_later_changes_request_blocks_even_if_owner_approved",
+      "test_pending_failed_spoofed_missing_additional_or_stale_check_blocks",
+      "test_failed_or_incomplete_status_inventory_blocks",
+      "test_changed_final_pr_read_blocks_before_put",
+      "test_uncertain_put_is_not_retried_or_accepted",
+      "test_wrong_merge_tree_parent_or_attribution_cannot_be_complete",
+      "test_transport_blocks_all_other_mutations_and_nonexact_put",
+      "test_transport_marks_attempt_before_uncertain_io_and_rejects_second_put",
+      "test_pagination_oversize_and_redirects_fail_closed",
+      "test_qualification_rejects_unreviewed_code_or_wrong_scope"
+    ],
+    "classification": "19 focused tests include negative controls, positive readback, gate-format checks and intentional residual-race demonstration; not 19 independent live security proofs",
+    "independence": "Executed here from frozen code with bundled Python -B; author-supplied fixtures independently inspected, no additional test suite run",
+    "failures_and_corrections": "None in this run; no source correction made"
+  },
+  "verification": [
+    {
+      "invariant": "Fixed scoped-App merge surface only",
+      "status": "PASS_SOURCE_AND_FOCUSED_CONTROLS",
+      "evidence": "merge lines18-38,44-81; app lines122-195; tests190-211",
+      "assessment": "One exact PUT to /repos/cffbarkman-oss/BLOOM/pulls/19/merge with fixed HEAD, method and message. Auth mints one selected-repository token using unchanged helper identity/grant/repository validation. GET allowlist only; redirects/proxies disabled, response limits and pagination stop. No publisher/recovery import or source publication/ref deletion/review approval or dismissal/release/deployment/activation route."
+    },
+    {
+      "invariant": "Exact current PR/ref/tree, human approval and check identity",
+      "status": "PASS_SOURCE_AND_FOCUSED_CONTROLS",
+      "evidence": "merge lines83-123; tests106-161; preserved HUMAN-APPROVAL.json and CHECKS.json",
+      "assessment": "Checks repo ID/name, author, head SHA/ref, base SHA/ref, open/non-draft/clean mergeability, current target ref and accepted tree. Pins owner login312189392/review5738326006/exact HEAD, latest effective review and no unresolved requested changes. Pins six exact check IDs, three names, successful exact HEAD and github-actions slug, complete successful statuses. Re-reads PR identity/readiness. Preserved external evidence agrees; no live request performed here."
+    },
+    {
+      "invariant": "Protected trusted-owner writer-hold gate",
+      "status": "PASS_SOURCE_CONDITIONAL_EXTERNAL_TRUST_ROOT",
+      "evidence": "merge lines125-157,182-218; app lines39-79; tests60-92,213-222",
+      "assessment": "Owner-only no-symlink acceptance and hold reads; acceptance binds exact helper/source hashes, head/base/tree/review, required review flags and raw hold hash. Hold pins repo/ref/base/head/operation, nonempty confirmation source/text, human-confirmed status, timezone-aware admission window, nonempty held writer routes/evidence/qualification, no truthy unresolved routes, explicit release rule and no-server-atomicity trust model. Rechecked before mutation. These are validation of protected operator evidence, not authentication of a human statement or discovery/proof of exhaustive writer quiescence. A dummy statement passes synthetic validation when protected reads are mocked; that is not genuine operational acceptance. Actual owner source, freshness, completeness and route evidence must be separately reviewed before a protected exact-hold acceptance is created by an authorized operator."
+    },
+    {
+      "invariant": "Durable one-shot marker before PUT; uncertain effects never retried",
+      "status": "PASS_SOURCE_AND_FOCUSED_CONTROLS",
+      "evidence": "merge lines64-80,154-164,195-218; app lines66-79; tests101-104,163-170,198-203",
+      "assessment": "Existing operation records block entry. Exclusive0600 STARTED creation, file flush/fsync and directory fsync precede PUT; marker failure aborts. In-memory write_attempted flips before IO. No retry loop on timeout, HTTP error, uncertain response, failed readback or failed receipt write. Partial markers retained and concurrent STARTED creation fails closed."
+    },
+    {
+      "invariant": "Exact postmerge readback and separate later acceptance",
+      "status": "PASS_SOURCE_AND_FOCUSED_CONTROLS",
+      "evidence": "merge lines164-180; tests94-99,172-180",
+      "assessment": "Confirms merged flag, bounded returned SHA, exact commit/tree, ordered parents[BASE,HEAD], closed PR and exact merge SHA/App login attribution, then target ref readback. COMPLETE retains PR / CI and pending actual merged-head CI/task verification, released false and V2 inactive. No automatic rollback or hold release. Actual readbacks were synthetic only."
+    }
+  ],
+  "findings": [
+    {
+      "id": "PR19-MERGE-F001",
+      "file": "code/scripts/bark_control_merge_pr19.py",
+      "code": "PAYLOAD lines36-38; writer_hold lines125-152; merge_once lines154-180",
+      "description": "GitHub REST merge binds HEAD and does not compare-and-swap expected BASE. Postmerge mismatch detection cannot prevent an irreversible base race.",
+      "evidence": "Bundled test_base_race_is_postcondition_detection_not_server_atomicity passed: synthetic base parent changes at STARTED, exactly one PUT occurs, parent verification raises and no COMPLETE record is accepted.",
+      "frequency": 10,
+      "frequency_scope": "Deterministic when the test injects this base advancement; actual operational frequency is unknown and is not estimated by this score.",
+      "severity": 8,
+      "severity_basis": "An irreversible integration can occur against an unqualified base before reconciliation; no financial execution asserted.",
+      "product": 80,
+      "confidence": "HIGH for API contract/source behavior and synthetic reproduction; actual writer exclusion UNQUALIFIED",
+      "mandatory_invariant": true,
+      "invariant": "Only exact owner-authorized integration on the reviewed base, with all known alternate writers genuinely held until explicit postmerge/reconciliation release.",
+      "disposition": "Needs investigation",
+      "decision": "Revised source enforcement is conditionally acceptable as a trusted-owner procedure. Keep the real merge blocked pending genuine current owner confirmation, qualified exhaustive known-writer evidence, no unresolved routes and protected hash-bound exact acceptance. This is no technical CAS fix and no approved waiver of writer exclusion.",
+      "operational_status": "OPEN_PENDING_GENUINE_PROTECTED_WRITER_HOLD; no protected record created"
+    }
+  ],
+  "ordinary_deferred_findings": [],
+  "pending_operational_gates": [
+    "Genuine fresh owner confirmation of exact writer hold is pending.",
+    "Actual protected writer hold and all known alternate-writer evidence remain unqualified; no writer quiescence inferred.",
+    "Protected exact merge acceptance and its required independent/security/CONTROL evidence remain unqualified; this source-only record must not be substituted.",
+    "Separate real owner merge authorization remains unqualified.",
+    "At authorized execution, re-read live PR/ref/tree/reviews/checks/status and all open PR auto-merge routes; saved observations here do not qualify current state.",
+    "Hold expiry is admission-only; hold must remain effective through uncertain effects until explicit postmerge/reconciliation release.",
+    "Actual merge/App attribution/parents/tree/ref readback, merged-head CI and Task001 acceptance remain pending."
+  ],
+  "limitations": [
+    "Protected credential/request/acceptance stores were neither accessed nor probed. No protected hold/acceptance record was created.",
+    "OS profile unchanged; network prohibited and unused. Neither merge CLI nor either main() was invoked.",
+    "No Git/source mutation, commits, pushes, GitHub writes, dispatch, secrets, workers or global authority transfer.",
+    "All19 tests use synthetic responses/holds. They do not establish actual GitHub atomicity, live writer retirement, genuine human confirmation, actual merge or postmerge correctness.",
+    "The helper enforces trusted protected evidence, not the truth or completeness of owner claims. Independent review of that evidence is mandatory before operational qualification.",
+    "Existing publisher/recovery/app source byte and mode equality was verified before/after this run; this is not a fresh requalification or old-suite rerun.",
+    "Saved current-state/task records contain explicitly historical nested pending states; current exact Task001/export and later human-approval record govern this scoped assessment."
+  ],
+  "integrity": {
+    "all_frozen_bytes_and_modes_unchanged": true,
+    "manifest_unchanged": true,
+    "existing_source_bytes_and_modes_unchanged": true,
+    "context_unchanged": true,
+    "records": {
+      "INTEGRITY-BEFORE.json": "528fb641e3ef5e2a3af576cdce15a421d30e987980b0ea4d29c632f23da9c268",
+      "INTEGRITY-AFTER.json": "a1df4c26c395133d5afff78512eb8184324dbef2349372bf402bb1da56aa4431",
+      "TEST-RUN.json": "480d889b0a21741e01bc13f8bfb6df7511bfa57ad037dd3d5fe6ca35887ea1dd",
+      "focused-tests.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "focused-tests.stderr": "a1d87607aea779301acc620aa6598f9ad18cf7a3acea26abed92783afe012aad",
+      "focused-tests.exit-code.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    }
+  },
+  "real_merge_authorization": "UNQUALIFIED",
+  "actual_writer_hold": "UNQUALIFIED",
+  "protected_merge_acceptance_created": false,
+  "merge_performed": false,
+  "global_V2_active": false
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "PS04_P01_HELD_STARTUP_RENDER",
+  "status": "PASS",
+  "fixture": "Only first pane startup settle promise held by test instrumentation; existing apply/read/model reused",
+  "actions": [
+    "Desktop startup in flight",
+    "Actual390px viewport/media change",
+    "Release existing render promise"
+  ],
+  "outcome": "Latest mobile mode shown; desktop profile retained; no automatic save"
+}

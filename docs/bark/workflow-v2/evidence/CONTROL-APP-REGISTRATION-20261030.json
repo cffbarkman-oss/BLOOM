@@ -1,0 +1,29 @@
+{
+  "utc": "2026-10-30T12:07:00.749532+00:00",
+  "app_id": 5541072,
+  "client_id": "Iv23li7NnbGzBr4FqG3s",
+  "slug": "bark-control-cffbarkman-oss",
+  "owner": "cffbarkman-oss",
+  "status": "REGISTERED_NOT_INSTALLED_NO_KEYS",
+  "settings_url": "https://github.com/settings/apps/bark-control-cffbarkman-oss",
+  "permissions": {
+    "actions": "read",
+    "checks": "read",
+    "contents": "write",
+    "issues": "write",
+    "metadata": "read",
+    "pull_requests": "write"
+  },
+  "only_owner_account_installation": true,
+  "webhook_active": false,
+  "oauth_on_install": false,
+  "device_flow": false,
+  "observed_key_pairs": 0,
+  "observed_client_secrets": 0,
+  "repository_installation_scope_verified": false,
+  "actual_authentication": false,
+  "source": "Native GitHub registration success page and saved Permissions&events UI readback",
+  "registration_screenshot_sha256": "dd04e1308462165d1e18201c5dcfc6bde59502fc4172e8b97bf1dbc0ad38ac7a",
+  "saved_permissions_text_sha256": "0b3ce76fd7acb22dbf105dfd31d6d664803a20fb13949bda353e72cdfcb985e5",
+  "new_key_step": "Handed to owner; no agent opened/read/generated a private key"
+}

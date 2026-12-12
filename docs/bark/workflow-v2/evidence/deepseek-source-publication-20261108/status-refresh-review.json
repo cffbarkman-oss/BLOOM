@@ -1,0 +1,44 @@
+{
+  "utc": "2026-11-08T00:26:03.082828+00:00",
+  "verdict": "ACCEPT_DATA_ONLY_OBSERVATION_OVERLAY_PREPARED_NOT_APPLIED",
+  "prepared_sha256_before_and_after": "b0ab5a0d6dadf1f7bd249b1127f6a546d8fb8f18aab8775089b0e843753d6194",
+  "candidate_files": 4,
+  "canonical_before_pins_unchanged": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json": "810ea55e491887e6f9ca59342867d26992e52b7aa963e276781aab9293803f2a",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/MIGRATION-LEDGER.json": "991e2be659e3e562765c6df5b97c3a36f70e6d150bb5d48a73ef46be8637959c",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json": "e1dd0f0a0d36997da42d30d09dd6e4fda8b76bccf77cdd6dbd044c99de334f8a"
+  },
+  "candidate_pins_unchanged": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/status-refresh-20261108/candidates/CURRENT-STATE.json": "ba32d53897025d13e1830c48f61303921c1e8b2a1d8e149f1f17ec1cfade18c0",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/status-refresh-20261108/candidates/MIGRATION-LEDGER.json": "d3ca6f7e7a2d3c3d51ac5445b2a6d5ca4cac0bfae89062873cb3a2cbc6a1079a",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/status-refresh-20261108/candidates/FINAL-ACCEPTANCE-REGISTER.json": "cd20f0078647636192c0709210f0f7ccd47de9a594a01136736032b2e8942d54",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/status-refresh-20261108/candidates/evidence/CURRENT-SOURCE-AND-APP-OBSERVATIONS-20261108.json": "588b24bfbf5c1ce69c4de46789c4dc4f4454852715295eb8c1bc9d7d213ade29"
+  },
+  "complete_requirement_rows_preserved": 1510,
+  "prior_evidence_entries_preserved_exact": 105,
+  "new_evidence_entries": 1,
+  "all_other_canonical_fields_preserved": true,
+  "ten_stage_statuses_worker_state_task_state_history_unchanged": true,
+  "master_summary_unchanged": {
+    "Blocked": 57,
+    "Verified": 309,
+    "Partially Verified": 184,
+    "Not Started": 4,
+    "Failed": 3
+  },
+  "master_checkbox_count_unchanged": 557,
+  "reviewed_embedded_inputs_exact": 6,
+  "source_manifest_pins_exact": 4,
+  "App_observation": "Actual owner-operated scoped authentication and fixed GET readback only; PR23 remains open/unmerged/blocked at the recorded exact head/base. No cause or write bypass inferred.",
+  "source_test_semantics": "71 auth;28 driver; earlier pure independent report8 added methods only. Shared126 contains auth71+pure19+driver28+helper8 and is not additive product acceptance.",
+  "new_native_protocol_attempt": "Not included in this frozen overlay. Parent reports pre-STARTED source-alias admission failure with no listener/native launch; no unreviewed future protocol evidence was folded into the candidate.",
+  "findings": [],
+  "limits": [
+    "This review validates an observation-only candidate, not current continuous App connectivity or new runtime qualification.",
+    "No requirement status promotion, hosted CI, source publication, worker admission, authority transfer, retirement execution, merge, release or activation is established.",
+    "Before applying later, recheck exact canonical before pins; preserve any intervening edits rather than overwrite."
+  ],
+  "canonical_apply": false,
+  "GitHub_or_runtime_actions": false,
+  "V2_active": false
+}

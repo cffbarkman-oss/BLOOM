@@ -1,0 +1,33 @@
+BARK WORKFLOW V2 — MIGRATION PILOT PLANNING ONLY
+
+The owner authorizes this bounded planning request to Bark - PROMPTS. This is not permission to resume historical product tasks, contact another chat, launch an implementor, allocate/reassign a lease, integrate code, commit, merge, deploy, change credentials or activate V2. Reply in this chat only; the migration operator can read your reply without a chat-to-chat return message.
+
+Continue from the actual published migration state. Core checkpoint: e007e07f331ca27e14aee02917aea0f6b0bf1184, draftPR13 into workstreams/ps04-integration-2026-10-26. All92changed files were independently read back byte-for-byte. All3required check names passed on that exact head for push and PR. Confirm the current live GitHub head/checks before relying on this summary; do not infer newer results from a source snapshot's older last-verified CI entry.
+
+First read BOTH complete owner final documents and the thirteen-worker amendment from this immutable Core checkpoint:
+docs/bark/workflow-v2/sources/OWNER-FINAL-CONTROL-AMENDMENT.txt
+docs/bark/workflow-v2/sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt
+docs/bark/workflow-v2/sources/OWNER-FINAL-COMPLETION-MANDATE.txt
+Priority: CONTROL/code-quality amendment, then thirteen-worker architecture, then non-conflicting completion mandate/earlier approvals. Read their actual content; do not use project memory as verbatim source.
+
+Then inspect current GitHub Issue14/PR13 and these versioned records at that checkpoint:
+CURRENT-STATE.json, FINAL-ACCEPTANCE-REGISTER.json, AUTHORITY.md, TASK-PROTOCOL.md, WORKER-CONTRACT.md, WORKER-ROSTER.json, ENVIRONMENTS.json, REVIEW-PROTOCOL.md, KNOWLEDGE.md, CUTOVER.md and relevant linked evidence under docs/bark/workflow-v2/.
+
+Actual progress to preserve:
+- Exact history/owner decisions, Mac/cloud preservation, recovered original source objects, actual SDK generation4 journal and original old-WORKING freeze are verified. Two owner-confirmed idle legacy Claude processes were retired losslessly; all109source entries unchanged. CONTROL remains dormant; final cutover is not certified.
+- Thirteen possible implementors and16dormant role worktrees exist. Individual boundary/context proofs are separate from complete environment qualification and proven parallel implementation capacity.
+- Current native profiles disable unauthorized integrations/fanout and protect sharedGit/CONTROL state. Native Claude scoped Edit rules were repaired; representative Sonnet write/read+denials passed. Creative Architect writes only its controlled artifact directory; native file/OS source/Git/CONTROL denial passed.
+- Both original DeepSeek candidate outputs pass9protected tests and are preserved. Original Harness shell conflict is independently reproduced; corrected fair Harness-only execution/selection still requires the owner's hidden-key Terminal step. Do not rerun completed candidates or claim a selected Harness.
+- Native Opus/Figma full editable desktop/mobile/state/component proposal and portableSpec exist; fresh native Sonnet retrieved the candidate without the Opus chat. Design is NOT approved. D1-D5, font exception and exact approved artifact/version still require owner/PROMPTS classification. Original denied local save remains recorded; future artifact output qualification does not rewrite it.
+- Core-read/Research-write Grok scope is qualified; existing artifact UPDATE proof remains. Both token expiries stay25March2027. No reconnection/credential change.
+- Existing Project1 has12current states; single sequential allocator and deterministic handoff/inbox/review utilities are implemented. No live V2 task number has yet been allocated. Do not invent the next number or create a second queue/board.
+- Required human GitHub approval is unresolved because cffbarkman-oss authored PR13. A dedicated scoped CONTROL App is only a pending owner permission proposal; do not install it, assume its eligibility or weaken review/CI safeguards. Colleague setup alone remains owner-deferred.
+
+Requested output — concrete pilot preparation, no execution:
+1. Identify the smallest genuinely needed unfinished migration implementation capability suitable for Sol-powered WORKING1 and the main end-to-end pilot. It must come from the current requirement register, have approved scope and preserve all source/permission/integration invariants. Verify a real gap rather than inventing a feature. In particular, determine whether a minimal reproducible native launch/preflight wrapper is actually necessary: existing UI preparation chats do not automatically inherit generated CLI profiles. Reuse existing utilities/configuration; do not build another orchestrator or credential platform.
+2. Identify one independent native Sonnet qualification task or safe handoff/recovery fixture for the parallel pilot. Safe fixtures are explicitly allowed. Do not manufacture product features, overlap the first task's files/resources, or replay CP-C02/CP-C03/CP-R01/CP-C04/PS10/SDK work.
+3. For each proposed task, return a plain-English title, requirement/source pins, exact starting SHA, file/resource scope, dependencies, owner/model, risk/review path, acceptance criteria, relevant tests, durable uncommitted handoff and interruption/recovery expectations. Include current effective-profile verification; no worker commits/pushes/PRs/merges.
+4. Keep task numbers pending until the one CONTROL allocator binds an actual canonical Core Issue. Do not create Issues/reservations or mutate authoritative task state in this bounded request. The operator will create reviewable records through the existing system, then you can prepare concise owner-dispatched prompts referencing their exact Issue/spec/version. No autonomous dispatch or worker contact.
+5. Classify the captured design proposal for owner review: distinguish preserved current behavior from D1-D5/optional fade and font stand-ins; identify any decision genuinely needed before an approved-version pin. Do not approve an owner-reserved product decision or ask the owner to reapprove settled palette/release/workflow architecture.
+
+Use current GitHub state and original source content. Record precise inaccessible material rather than guessing. Return concrete, dependency-aware specifications and remaining owner decisions in this chat, then stop. Do not start a monitor, background scheduler or feature development.

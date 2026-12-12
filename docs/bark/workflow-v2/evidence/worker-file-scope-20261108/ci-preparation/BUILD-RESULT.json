@@ -1,0 +1,7 @@
+{
+  "R4_packet_sha256": "4cc931a992ff1602e478943c69900890aba9a024c81753bbd0155165b1443da9",
+  "actual_effects": false,
+  "overlay_files": 94,
+  "scope_packet_sha256": "e5622dc0579ca81df683fa0462a5c189f4a41304a7388b3dd60d95c4a391ead2",
+  "shared_helper_sha256": "23c5af0b9a6ac8d0c2dcc0f0ada97e67dc7864f16903b851e6d229e52c800f75"
+}

@@ -1,0 +1,45 @@
+{
+  "status": "ESTABLISHED_DRIVER_FILENAME_ORACLE_FAILURE_NOT_RUNTIME_DOWNLOAD_FAILURE",
+  "originalRuntime": "cbc63c97a07c05ae76051d6b268f4ac2137791e9",
+  "originalDriverCommit": "f1839c3eeed72b83686e20235a03d0fbb3f214c2",
+  "originalDriverSha256": "4017c7e0b2e9ad4a85e2bd0fcc9a2390bd20d51db862458cf0c95e5f2fddbc7f",
+  "originalResultPath": "docs/bark/workstreams/2026-10-26-ps10/integration/order-support-01/order-support/BROWSER-RESULTS.json",
+  "originalResultSha256": "a6d74ac68eae90d8833c90d80516b84ddc9e83169318959df158a6451fa0a9de",
+  "originalFailure": "ACTUAL_UNSENT_FILE_DOWNLOAD_REQUIRED",
+  "firstRecordedDownload": {
+    "sha256": "26abc7296636428186535f44388f40b7398ed0ca318386185485a5385bca8519",
+    "captured": {
+      "applicationRevision": 5,
+      "bookRevision": 4,
+      "manualLogicalClock": "101",
+      "meaning": "Snapshot clock, not a selected event or chain timestamp"
+    },
+    "selection": {
+      "kind": "intent",
+      "id": "mock-intent-1"
+    },
+    "status": "NOT_SUBMITTED",
+    "assetId": "mock-base",
+    "quoteAssetId": "mock-quote",
+    "priceScale": "100"
+  },
+  "actualSingleFilename": "Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+  "actualFileSha256": "b75389d8b5252aef9889eafd5483c8e09f4161419bb9be40a8cc22258f687d92",
+  "actualFileCaptured": {
+    "applicationRevision": 7,
+    "bookRevision": 6,
+    "manualLogicalClock": "101",
+    "meaning": "Snapshot clock, not a selected event or chain timestamp"
+  },
+  "actualFileSelection": {
+    "kind": "order",
+    "id": "mock-order-1-limit"
+  },
+  "actualFileIntentStatus": "unknown",
+  "exactBytesEqualFailureCurrentReviewedSnapshot": true,
+  "cause": "Chrome Browser.allow writes the fixed requested filename again in the same download directory. The second real downloaded body replaced the first; the driver required a new basename and falsely reported missing download.",
+  "correction": "Use a fresh numbered download directory for each deliberate export, preserve every resulting file, then assert exact previously reviewed JSON bytes and source/state invariants. No basename/count oracle across reused directories.",
+  "correctedDriverSha256": "13aa9b8e6ed0a40c5fb23bf724ca4cb7fead9978c537287dff956ffa2000593c",
+  "runtimeEdits": false,
+  "run": "BROWSER-RESULTS.json in this directory:6 actual integrated groups PASS on exactcbc runtime;3 independently retained reviewed files;1440/390/320; allcleanuptrue."
+}

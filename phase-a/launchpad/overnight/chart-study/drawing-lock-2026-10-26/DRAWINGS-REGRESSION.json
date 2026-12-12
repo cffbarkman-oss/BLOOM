@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "scope": "N13_LOCAL_DRAWINGS_PRESENTATION_ONLY",
+  "checks": [
+    {
+      "name": "exact-bundle-fail-closed",
+      "status": "PASS",
+      "detail": "Missing path and unavailable/wrong renderer bytes reject without install or download"
+    },
+    {
+      "name": "named-form-and-renderer-gate",
+      "status": "PASS",
+      "detail": "Admitted 5.2.1 renderer and required attribution retained; native AX form name present"
+    },
+    {
+      "name": "drawings-and-safe-text",
+      "status": "PASS",
+      "detail": "Horizontal, two-anchor trend and literal text create no HTML/network or data changes"
+    },
+    {
+      "name": "edit-history-visibility",
+      "status": "PASS",
+      "detail": "Edit, drawing-only undo/redo and hide/show preserve anchors and chart data"
+    },
+    {
+      "name": "delete-and-focus",
+      "status": "PASS",
+      "detail": "Delete moves focus to the named object list heading; undo restores the exact annotation"
+    },
+    {
+      "name": "canonical-coordinate-resize",
+      "status": "PASS",
+      "detail": "Canonical time/price anchors roundtrip through renderer after 5-minute/log/mobile resize"
+    },
+    {
+      "name": "invalid-coordinate-refusal",
+      "status": "PASS",
+      "detail": "Invalid price visibly rejects without altering last valid presentation"
+    },
+    {
+      "name": "explicit-chart-pick",
+      "status": "PASS",
+      "detail": "Pointer selection fills editable anchor fields; it does not auto-create drawings or orders"
+    },
+    {
+      "name": "same-origin-browser-restore",
+      "status": "PASS",
+      "detail": "Explicit browser save restores controls/drawings on real same-origin reload"
+    },
+    {
+      "name": "corrupt-save-retained",
+      "status": "PASS",
+      "detail": "Rejected corrupt browser save does not reset current valid presentation or silently replace saved bytes"
+    },
+    {
+      "name": "latest-import-edit-restore-wins",
+      "status": "PASS",
+      "detail": "Actual held older File.text completion cannot replace a newer import, edit or browser restore; saved bytes remain intact"
+    },
+    {
+      "name": "safe-integer-editor-roundtrip",
+      "status": "PASS",
+      "detail": "900719925473.9002 remains canonical9007199254739002 units through editor/list and unchanged Update"
+    },
+    {
+      "name": "startup-restore-respects-newer-user-intent",
+      "status": "PASS",
+      "detail": "Held initial renderer frames plus native Enter drawing creation: startup saved restore cannot overwrite newer user drawing or saved bytes"
+    },
+    {
+      "name": "export-and-invalid-import",
+      "status": "PASS",
+      "detail": "Actual JSON download roundtrips; unsupported import leaves valid view and browser save intact"
+    },
+    {
+      "name": "portable-explicit-restart-restore",
+      "status": "PASS",
+      "detail": "Fresh server/browser starts clean; explicit saved-file import restores presentation across origins"
+    },
+    {
+      "name": "no-external-transport",
+      "status": "PASS",
+      "detail": "Only local chart assets/renderer/notices requested; temporary resources cleaned"
+    }
+  ],
+  "shots": [],
+  "requestEvidence": [
+    {
+      "origin": "http://127.0.0.1:45405",
+      "loopbackRequests": 24,
+      "embeddedNativeImages": 3,
+      "externalTransport": 0
+    },
+    {
+      "origin": "http://127.0.0.1:36697",
+      "loopbackRequests": 8,
+      "embeddedNativeImages": 1,
+      "externalTransport": 0
+    }
+  ],
+  "bundleHash": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "production": false
+}

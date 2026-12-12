@@ -1,0 +1,71 @@
+{
+  "kind": "finite synthetic feed-state and regression qualification",
+  "start_utc": "2026-10-25T20:18:02.256614+00:00",
+  "end_utc": "2026-10-25T20:18:11.408603+00:00",
+  "elapsed_seconds": 9.151992,
+  "checks": [
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/test-build-determinism.mjs",
+        "phase-a/evaluation/a02/.grid-package-review",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/src/kernel.ts",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.151276,
+      "stdout_sha256": "f0996275751f8de2cdfa41e25054c668653479078715887a5bd2df8c5f69bdef"
+    },
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/grid-runtime.mjs",
+        "phase-a/evaluation/a02/.grid-package-review",
+        "phase-a/evaluation/a02/.package-review",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/src/kernel.ts",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.150918,
+      "stdout_sha256": "8a88263df9bfbb180393bbe19b4784727f977d8b6cba2427dc51bb873a5e7de5"
+    },
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/scenario-parity.mjs",
+        "phase-a/evaluation/a02/.grid-package-review",
+        "phase-a/evaluation/a02/.package-review",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/src/kernel.ts",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/public",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 4.524303,
+      "stdout_sha256": "c7823ff154ee74dfd71a0af878017eb3e4352ac6c9a644b16ccdea245b0f127d"
+    },
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/feed-transition.mjs",
+        "phase-a/evaluation/a02/.grid-package-review",
+        "phase-a/evaluation/a02/.package-review",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/src/kernel.ts",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.324509,
+      "stdout_sha256": "c2ef87c274954c0b9f0fde8f12e6430750356f363d87f6120cc9458ac58a5aed"
+    }
+  ],
+  "reuse_decision": "A-E paths and qualified/open evidence recorded before new fixture adapter",
+  "early_failed_runs": 2,
+  "rework": "Published chart update mutates input objects; copy at library boundary while retaining frozen canonical fixtures",
+  "canonical_fixture_unchanged": true,
+  "complete_serialized_journal_unchanged": true,
+  "new_packages": 0,
+  "new_spend_usd": 0,
+  "upstream_app_startup": false,
+  "original_art_changed": false,
+  "speed_intent": "ULTRAFAST as relayed by coordinator; no configuration/model/provider change",
+  "effective_model_effort_speed_tokens_provider_cost": "not observable"
+}

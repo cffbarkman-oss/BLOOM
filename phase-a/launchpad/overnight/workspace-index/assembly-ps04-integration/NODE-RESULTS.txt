@@ -1,0 +1,27 @@
+✔ one launcher starts isolated creator/order studies, closes both and preserves restart state (194.698519ms)
+✔ unadmitted optional renderer fails startup and releases already opened journals (35.667054ms)
+✔ corrupt order journal remains intact and failed startup releases creator writer (29.680692ms)
+✔ directory and CLI inputs are explicit; unknown switches do not start services (1.323721ms)
+✔ opt-in previews retain separate origins, tokens, read-only backing and joint cleanup (46.538236ms)
+✔ preview option is explicit, unique and does not weaken the reviewed chart gate (40.628642ms)
+✔ companion index lists only started isolated handles, never tokens or shared contexts (118.813931ms)
+✔ companion durable histories survive restart separately and optional previews remain absent (116.066727ms)
+✔ late renderer failure closes every companion listener and retains durable files (91.681214ms)
+✔ explicit companion mode retains the exact admitted renderer gate (101.135624ms)
+✔ CLI SIGINT jointly stops companion listeners and keeps restart data (326.802606ms)
+✔ CLI SIGTERM jointly stops companion listeners and keeps restart data (281.22718ms)
+✔ original evidence and explicitly updated active runtime assembly remain verified (315.723511ms)
+✔ active runtime corruption is rejected, including admitted N27 and unchanged servers (812.220346ms)
+✔ current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests (1478.251847ms)
+✔ index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks (1.432391ms)
+✔ navigation server exposes only its read-only local projection with no proxy or credentials (49.809306ms)
+✔ selected response-supporting sources require exact membership, candidate and active bytes (2602.596856ms)
+✔ PS04 chart source additions are explicit while prior manifests stay immutable (4065.063894ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9441.126375

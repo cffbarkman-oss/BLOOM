@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "pins_each": 101,
+  "browser_source_pins_each": 42,
+  "actual_browser_groups_each": 3,
+  "screenshots_each": 3,
+  "manifest_history_preserved": 20,
+  "accepted_predecessors": 18,
+  "initial_unaccepted_archives": 2,
+  "only_changed_chart_runtime": "workspace-v2.js",
+  "chart_check_additions": 2,
+  "launcher_order_and_creator_studio_unchanged": true,
+  "initial_syntax_failure_preserved": true,
+  "new_measurements": 0,
+  "fresh_png_matches": {
+    "desktop-established-eight-restored.png": true,
+    "mobile-390-explicit-reviewed-workspace.png": true,
+    "mobile-320-explicit-reviewed-workspace.png": true
+  }
+}

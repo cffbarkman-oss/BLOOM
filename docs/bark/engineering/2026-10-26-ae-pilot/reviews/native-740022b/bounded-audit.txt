@@ -1,0 +1,33 @@
+{
+  "status": "PASS_BOUNDED_AUDIT_NOT_CANDIDATE_ACCEPTANCE",
+  "candidate": "740022b783d1b7b46470cb98de106ed4de4919ac",
+  "nativeSourceEntries": 9,
+  "reusedSourcesEqualAccepted998": 7,
+  "exactDiffPackageVerified": true,
+  "historicalCheckerNotWeakened": true,
+  "backupBytes": 53248,
+  "backupSha256": "77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0",
+  "chunkHashesAndOriginalBlobMatch": true,
+  "sourceQuiescentRelease": true,
+  "backupSchemaGeneration": [
+    1,
+    2
+  ],
+  "destinationExclusiveFenceRevision": [
+    3,
+    6
+  ],
+  "originalAcknowledgedOutboxRetained": true,
+  "oldSessionPortable": false,
+  "newTrialStillUnreservedAndUndispatched": true,
+  "runtimeCanaries": "RETAINED_NO_MODEL_PASS_NOT_RERUN",
+  "effectiveNewModelToolsAccountAndMcp": "NOT_PROVED_BY_NO_MODEL_CANARIES",
+  "actualFileControls": [
+    "engineering/ae-pilot/native-invocation.mjs",
+    "engineering/ae-pilot/model-control.mjs"
+  ],
+  "transferredWriterOpenedByReviewer": false,
+  "backupRestoreByReviewer": false,
+  "nativeModelTransportProbeByReviewer": false,
+  "rawRowsOrBase64Emitted": false
+}

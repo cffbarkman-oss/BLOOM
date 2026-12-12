@@ -1,0 +1,35 @@
+{
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": [
+    {
+      "name": "held-context-digest-latest-wins",
+      "status": "PASS",
+      "detail": "A genuine older accepted context digest is released after Lantern is ready; title/data/source remain Lantern. Prior frame/facts were cleared while resolving."
+    },
+    {
+      "name": "held-import-invalidated-by-local-edit",
+      "status": "PASS",
+      "detail": "Older File.text result cannot reopen review or replace a newer interval edit."
+    },
+    {
+      "name": "edited-review-invalidated",
+      "status": "PASS",
+      "detail": "Any newer chart/presentation intent cancels a pending reviewed load, not just file reads."
+    },
+    {
+      "name": "changed-storage-source-refused",
+      "status": "PASS",
+      "detail": "Changed/corrupt browser bytes after review cannot be applied or overwritten automatically. Current valid view survives."
+    },
+    {
+      "name": "post-write-uncertainty-reviewed-reread",
+      "status": "PASS",
+      "detail": "Injected successful write then failed read reports may-have-written, blocks replacement, preserves edited view and requires verified reviewed Restore."
+    },
+    {
+      "name": "quota-refusal-retains-view-and-bytes",
+      "status": "PASS",
+      "detail": "Known setItem failure leaves the current view and stored text intact; no rollback or key deletion."
+    }
+  ]
+}

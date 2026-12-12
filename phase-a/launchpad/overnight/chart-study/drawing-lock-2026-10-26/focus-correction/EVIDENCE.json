@@ -1,0 +1,86 @@
+{
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "base": "5957f00c254f8f5d5abb4549edca2437522c9c41",
+  "reviewerReproCommit": "073b27105b814fc2007647346916f25067d830d8",
+  "reviewerRepro": "unchanged source passes",
+  "nodeTests": 50,
+  "focusedBrowserGroups": 3,
+  "fullBrowserGroups": 6,
+  "fullRunnerSha256": "3329e054c1658ce026bac9b9767d2430ede4d1795bd94a9373ec36d67365f39d",
+  "unchangedRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "1ce10e08567145a1080893594f1df9f5dc09217c11128cccd9c628b5c50ea9b8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "3b196888d45eccf25f17dfbd8bef96291eda49b5afbeb3235f651797dfe4706e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "99b6f4d0edc9c18def47453755b43582ed76954d92efd56f1fddcb1e36571907"
+    }
+  ],
+  "files": [
+    {
+      "path": "BROWSER-RESULTS.json",
+      "sha256": "73723e1adffab872fffdfc1d40dd52b70a11dcb0c860fae4470efc40d1a04cf9"
+    },
+    {
+      "path": "INTEGRATION.json",
+      "sha256": "f7c9fcf1e632f2f5d5198efc8f3fbbd926323d739825fe03ef27416f3ab28ef0"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ead052b400c0656b205ee601108a256fe5db215757c78638fbf13b8f08209732"
+    },
+    {
+      "path": "REVIEWER-RESULT.json",
+      "sha256": "431a7114c49a3df50dd3d9117e66e5ff6435f8328c65530b1df65af687e6d647"
+    },
+    {
+      "path": "UNIT-RESULTS.txt",
+      "sha256": "9f33e7c40e44bfd9f22d16bcca19eb38b9f33cf0939d833d8f2ac4cba2877843"
+    },
+    {
+      "path": "browser-check.mjs",
+      "sha256": "d2ba7b925fe87e5b54a874b938691ef5c36e53e4389b04aed728aa08fcb8ffbe"
+    },
+    {
+      "path": "full-regression/BROWSER-RESULTS.json",
+      "sha256": "c55816043f6dcab38118bdb1eb0f6680df86eb6eee0fe65008e70eb0f07f87e9"
+    },
+    {
+      "path": "full-regression/previews/desktop-locks.png",
+      "sha256": "557280074016b3ad435e2696bb8a444ac881b5d2c871ba437fdbb43939dcbc74"
+    },
+    {
+      "path": "full-regression/previews/mobile-locks.png",
+      "sha256": "b60c88409d05bef1cd457319f5b21df7c4e8a1f4ed076831870501c5e4aa448c"
+    },
+    {
+      "path": "full-regression/previews/narrow-locks.png",
+      "sha256": "01b05a346536f94758686e7d430eb356a063cf9978b300869987b204fb34fbd2"
+    },
+    {
+      "path": "previews/locked-row-focus-320.png",
+      "sha256": "4aaa33c1976be03dd214a63cb9678d239199ea3ccd0e937d4b2ea23feb6a4d7d"
+    },
+    {
+      "path": "reviewer-repro.mjs",
+      "sha256": "b8b0638d40fb1f707540c3e875b27bbc92ebb745efcfe838ae49539d127f373f"
+    }
+  ]
+}

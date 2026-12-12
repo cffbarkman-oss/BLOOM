@@ -1,0 +1,17 @@
+CP-PREP-01 — EVENTUAL HANDOFF; DO NOT SEND NOW
+
+No live dispatch authorization is present in this preparation request. No new queue or automatic launch.
+
+When owner authorizes handoff:
+1 Recompute package manifest and preserve approved package verbatim. Make it accessible through a supported attachment or exact message; do not claim WORKING can read this Mac folder.
+2 Use existing send_message_to_thread to WORKING01a15396-0e3e-73da-aa5e-4201a6ed605d hostdurable, without model/effort overrides. Send the complete small bundle or verified accessible immutable repository links. If publication would be needed, WORKING owns admission of documentation into its repo; PROMPTS must not write its active queue or branch.
+3 Include packet ID, approval reference, SHA256 per file, status PREPARATION_REVIEW_ONLY or separately approved pilot scope, exclusions/current reservations, and the requested disposition.
+4 Save exact sent text/hash/result locally before checking destination. Reconcile ambiguous send; never resend merely for missing acknowledgement.
+5 Verify exact ID/hash observed in destination, then WORKING's durable commit/source path/hash and disposition: admitted with canonical task IDs/owner/dependencies, deferred, superseded or rejected.
+6 Track separately: sent -> observed -> durably preserved -> admitted -> started with real execution evidence -> independently accepted -> integrated. Require execution event/session/candidate evidence; delivery is not execution.
+7 Only WORKING dispatches provider tasks and collects results; owner does not manually coordinate individual coding agents. If Grok's external transport remains unsupported, retain it as an inactive optional lane rather than requiring routine owner copy/paste.
+
+Future handoff text:
+"CP-PREP-01, approved preparation package attached with manifest. Review against current launchpad-first requirements and reservations. You remain the sole coordinator. Do not activate providers solely on receipt. Record exact package hashes and disposition in existing source of truth. For any separately authorized trial, choose an unowned task, verify authentication/usage/isolation, admit explicit reservation, and use the contract's receipt, fencing, review and exact-commit gates. Existing product owners and AE-PILOT-01 are excluded. No new spend, models/resources/permissions or private Grok access is inferred."
+
+This handoff text is prepared only. No message to WORKING has been sent.

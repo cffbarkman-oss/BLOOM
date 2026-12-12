@@ -1,0 +1,24 @@
+{
+  "task": "CP-C02",
+  "state": "ADMITTED_RESERVED_NOT_SENT",
+  "capsule_sha256": "2e2b2030ec5c8414163ca2936c01b805d50382cb3b1fff596e02b28def8a4622",
+  "source_export_sha256": "8ad257416959224325ddf450472f1faf1e7ad8969ffe666b4fbaf8bb3a1b143a",
+  "expected_session": "10889e3e-8976-49bc-addc-1e489d7ed554",
+  "source_commit": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "source_paths_verified_against_git": true,
+  "no_overlapping_writer": "Current chart/order/integrator leases excluded; studio app/index reserved solely for Claude text patch and WORKING mechanical application",
+  "baseline": "Actual390px native input, both contexts show internal error code/no aria field association while original validation/preview/export safety remains correct",
+  "provider_calls_so_far": 0,
+  "test_scope": "No repeated setup fixture; per-dispatch version/auth/flags boundary checks retained; product tests occur only after patch returned",
+  "command": [
+    "python3",
+    "RUN-CP-C02.py",
+    "CP-C02.json"
+  ],
+  "manual_transport_authorized": true,
+  "manual_authority": "OWNER-MANUAL-HANDOFF.txt",
+  "implementation_mode": "Text patch from inline export; direct task-local editing authorized conditionally but not activated absent demonstrated Mac tool confinement",
+  "runner_sha256": "484b31b6648babd08c0a127e61d65781cc8a4b00ba8e2cd9e77a039aa8bf2d97",
+  "run_command": "python3 RUN-CP-C02.py CP-C02.json",
+  "complete_prompt": "CP-C02-PROMPT.txt"
+}

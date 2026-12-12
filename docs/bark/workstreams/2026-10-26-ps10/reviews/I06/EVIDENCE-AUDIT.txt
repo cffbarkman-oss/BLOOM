@@ -1,0 +1,82 @@
+{
+  "status": "PASS_EXACT_I06_HISTORY_SOURCE_AND_RAW_EVIDENCE",
+  "code": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "evidence": "ac2d633b167f360c7a4e40f55dd3c24df9b87abd",
+  "sourcePins": 94,
+  "nodeGroupsActual": 24,
+  "actualBrowserGroups": 8,
+  "priorManifestsBytePreserved": 15,
+  "held714ManifestStillAvailable": "1e664a1943ddacf699d96035988b86c26bc47386",
+  "acceptedI05LauncherUnchanged": true,
+  "currentParserIsV4": true,
+  "rootCompositionMatchesComponentSourcePins": true,
+  "pngs": [
+    {
+      "path": "saved-view/orchard-1440-reviewed-saved-window.png",
+      "freshSha256": "1087ef0147ee4ef94578009a8181e9e4b917ee0e85e20a84883deab3508faa56",
+      "savedSha256": "1087ef0147ee4ef94578009a8181e9e4b917ee0e85e20a84883deab3508faa56",
+      "byteIdentical": true
+    },
+    {
+      "path": "saved-view/orchard-390-reviewed-saved-window.png",
+      "freshSha256": "c4bba9021c8e6f9accb9852c2119075849ebe309a281c4121936d6c6e960f5b0",
+      "savedSha256": "c4bba9021c8e6f9accb9852c2119075849ebe309a281c4121936d6c6e960f5b0",
+      "byteIdentical": true
+    },
+    {
+      "path": "saved-view/orchard-320-reviewed-saved-window.png",
+      "freshSha256": "6053a30f804aefb1554689aa4742b58b8e96c3f709fa692cbbc8106ce8f7331b",
+      "savedSha256": "6053a30f804aefb1554689aa4742b58b8e96c3f709fa692cbbc8106ce8f7331b",
+      "byteIdentical": true
+    },
+    {
+      "path": "saved-view/echo-320-missing-no-view-fallback.png",
+      "freshSha256": "14d691f0be21993100ca6532565ea736bb2d1288ac249fa1ca3380be1a3ca740",
+      "savedSha256": "14d691f0be21993100ca6532565ea736bb2d1288ac249fa1ca3380be1a3ca740",
+      "byteIdentical": true
+    },
+    {
+      "path": "beneficiary-proposal/index-390-no-unstarted-beneficiary-link.png",
+      "freshSha256": "f16f3ef29464f9c59969e2cc3055336833357382883495f36dcc283cd6aa0336",
+      "savedSha256": "f16f3ef29464f9c59969e2cc3055336833357382883495f36dcc283cd6aa0336",
+      "byteIdentical": true
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-1440-blank-unscheduled-draft.png",
+      "freshSha256": "40f8b87c4f52c2a196c78273889b97d6b88c235f80ad3d0312084537b8d09d3a",
+      "savedSha256": "40f8b87c4f52c2a196c78273889b97d6b88c235f80ad3d0312084537b8d09d3a",
+      "byteIdentical": true
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-1440-review-unknown-no-operation.png",
+      "freshSha256": "4b4a73a20311d9f558d98f87783ca1d8ff9e4fd7178ce3aee0d78a5deef7bd84",
+      "savedSha256": "4b4a73a20311d9f558d98f87783ca1d8ff9e4fd7178ce3aee0d78a5deef7bd84",
+      "byteIdentical": true
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-390-blank-unscheduled-draft.png",
+      "freshSha256": "ad7d020a6ba3ee6a8ff26e18f27e18d62da056213d20759574d90e933f75df91",
+      "savedSha256": "ad7d020a6ba3ee6a8ff26e18f27e18d62da056213d20759574d90e933f75df91",
+      "byteIdentical": true
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-390-review-unknown-no-operation.png",
+      "freshSha256": "35cf030802eccf7144f30890c5f2fe028c4794ca00f64ab3895657fddbc943f3",
+      "savedSha256": "35cf030802eccf7144f30890c5f2fe028c4794ca00f64ab3895657fddbc943f3",
+      "byteIdentical": true
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-320-blank-unscheduled-draft.png",
+      "freshSha256": "6c044a497d8b16886588cbcf39d2f5af7fe14f899da6e3cfe83dae6d4e85a0ac",
+      "savedSha256": "6c044a497d8b16886588cbcf39d2f5af7fe14f899da6e3cfe83dae6d4e85a0ac",
+      "byteIdentical": true
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-320-review-unknown-no-operation.png",
+      "freshSha256": "3fd3d68e3c9f09c534395abb716f2f7811028a638468fd95732341421fc536f1",
+      "savedSha256": "3fd3d68e3c9f09c534395abb716f2f7811028a638468fd95732341421fc536f1",
+      "byteIdentical": true
+    }
+  ],
+  "transitiveClosureOrPerformanceSecurityQualification": false
+}

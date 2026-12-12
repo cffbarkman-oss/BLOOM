@@ -1,0 +1,38 @@
+  private async buildRemoveAllLiquidityInstruction(
+    params: BuildRemoveAllLiquidityInstructionParams,
+  ): Promise<TransactionInstruction> {
+    const {
+      poolAuthority,
+      owner,
+      pool,
+      position,
+      positionNftAccount,
+      tokenAAccount,
+      tokenBAccount,
+      tokenAAmountThreshold,
+      tokenBAmountThreshold,
+      tokenAMint,
+      tokenBMint,
+      tokenAVault,
+      tokenBVault,
+      tokenAProgram,
+      tokenBProgram,
+    } = params;
+    return await this._program.methods
+      .removeAllLiquidity(tokenAAmountThreshold, tokenBAmountThreshold)
+      .accountsPartial({
+        poolAuthority,
+        pool,
+        position,
+        positionNftAccount,
+        signer: owner,
+        tokenAAccount,
+        tokenBAccount,
+        tokenAMint,
+        tokenBMint,
+        tokenAVault,
+        tokenBVault,
+        tokenAProgram,
+        tokenBProgram,
+      })
+      .instruction();

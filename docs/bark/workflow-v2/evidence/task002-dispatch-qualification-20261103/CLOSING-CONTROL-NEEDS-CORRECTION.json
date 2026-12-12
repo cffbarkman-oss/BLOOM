@@ -1,0 +1,61 @@
+{
+  "verdict": "NEEDS_CORRECTION",
+  "findings": [
+    {
+      "id": "TASK002-DISPATCH-F003",
+      "mandatory_invariant": "Final verification must follow all completed effects without stale proof revival.",
+      "frequency": 10,
+      "severity": 3,
+      "product": 30,
+      "evidence": "Two synthetic public-event replays incorrectly returned PASS: final verifier invoked, later Write invoked and completed, earlier verifier result arrived last. Reproduces with completed exact capture/verify calls.",
+      "disposition": "Partially resolved; interval-ordering defect remains."
+    },
+    {
+      "id": "TASK002-QUAL-SOURCE-001",
+      "mandatory_invariant": "Current live source must equal the reviewed combined overlay.",
+      "evidence": "Dispatcher and recovery tests changed after testing. Replacement bytes were not reviewed.",
+      "disposition": "Binding failure recurred at final recheck."
+    }
+  ],
+  "sha256": {
+    "reviewed_source": "f126791cc0fd2318fd0f8ca40d90cc64e3ae9ee9b402a2690597545e7fec7686",
+    "final_live_source": "d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789",
+    "reviewed_tests": "5fdf4015559378b0af77789737c5ae46bc2cb201fa6d0dcbbf7989dd4307fa4d",
+    "final_live_tests": "b812200daecb9d298cd5e4f48cab77628b4adf25a266957cdcb1485c22fcb8c4",
+    "gate": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+    "original_manifest": "1915d830eab71362f0971a0031e4d15e2f66267ba9eb67042314280d61e28d75",
+    "correction_manifest": "3a9584824d5b3d8f88b0dba8fdec267c82ca51d44df8be37456d41e60585d473",
+    "materialized_combined_manifest": "57ff1f9d27fe777d28b0d30df870fd3e3729be0dfbcaa6da4118f0afdf2ab8b7",
+    "CONTROL_profile": "f04de7bf11bb022ce41317abfe1665fd2e560cfb8b1adc4ff7ddff711302cd4e",
+    "worker_profile": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
+    "independent_source_review": "674191ffc1264e3f6d2613f9ae8d6c1f1af3bcb3fcd3f179b253d025139723f8"
+  },
+  "observations": {
+    "focused_tests": "25 passed; only test_real_non_AI_owned_process_group_is_interrupted_and_pinned excluded from 26 loaded cases.",
+    "limits": "No ps or native/provider compatibility rerun. Operator-reported 42 passes remain separate evidence. Results apply to reviewed bytes, not replacement source.",
+    "denials": "Both exact canary attempts raised PermissionError; source canary hash unchanged. No credential contents read or listed.",
+    "permissions": "CONTROL profile adds only expected own-settings read access. Worker profile unchanged; no write, network, provider or worker scope expansion.",
+    "independent_report": "Exact source/manifest/proposal bindings verified; its F003 acceptance is contradicted by the reproduced counterexample.",
+    "resolved": "F001/F002 repair bindings and focused regressions verified. F003 completed-read, endpoint, result-ID, background and deterministic handoff-output guards verified; interval invalidation remains incomplete.",
+    "original_review": "FINAL NEEDS_CORRECTION and EXIT preserved unchanged.",
+    "cleanup": "Operator reported one targeted SIGINT for two identified temporary processes and no known survivors; numeric child exits unavailable.",
+    "runtime_metadata": "Supplied original client metadata records gpt-6.1-sol/high, three expected writable roots and network=false. Provider response model attestation was not exposed."
+  },
+  "mandatory_remaining_conditions": [
+    "Resolve F003 and source drift; qualify matching immutable bytes with independent adjudication.",
+    "Current same-Issue17 r2 canonical readback/admission and matching frozen export installation.",
+    "Exact protected binding to positively accepted bytes, preserving owner/base/spec/epoch/five-file contract.",
+    "Empty one-shot records/staging and manual owner phase1 command.",
+    "Fresh recovery requires actual phase1 adjudication, external checkpoint pin, separate binding and manual owner command.",
+    "Independent handoff reconstruction, duplicate-intake rejection and subsequent acceptance gates."
+  ],
+  "risk": {
+    "fixture": "LOW",
+    "process_security_support": "HIGH"
+  },
+  "Task002": "Blocked / NOT_ADMITTED / NOT_SENT / r1",
+  "actual_Task002_acceptance": false,
+  "publication_GitHub_mutation_worker_dispatch_merge_or_authority_transfer_authorized": false,
+  "V2_active": false,
+  "report": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/task002-native-control-closing-review-20261103/CONTROL-CLOSING-REVIEW.json"
+}

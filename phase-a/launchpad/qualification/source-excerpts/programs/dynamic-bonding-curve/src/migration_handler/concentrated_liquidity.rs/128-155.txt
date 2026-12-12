@@ -1,0 +1,28 @@
+    fn get_included_protocol_fee_migration_amounts_2(
+        &self,
+        _migration_base_threshold: u64,
+        migration_quote_threshold: u64,
+        migration_fee_percentage: u8,
+        excluded_fee_base_reserve: u64,
+    ) -> Result<(u64, u64)> {
+        let MigrationAmount {
+            quote_amount,
+            fee: _,
+        } = PoolConfig::get_migration_quote_amount(
+            migration_quote_threshold,
+            migration_fee_percentage,
+        )?;
+        // we use base vault balance for backward-compatible
+        Ok((excluded_fee_base_reserve, quote_amount))
+    }
+
+    fn get_migration_deposit_amounts(
+        &self,
+        _base_budget: u64,
+        _quote_budget: u64,
+        base_amount: u64,
+        quote_amount: u64,
+    ) -> Result<(u64, u64)> {
+        require!(base_amount > 0 && quote_amount > 0, PoolError::AmountIsZero);
+        Ok((base_amount, quote_amount))
+    }

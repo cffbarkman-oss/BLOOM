@@ -1,0 +1,250 @@
+{
+  "version": 3,
+  "active": false,
+  "provenance": {
+    "owner_message_id": "msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d",
+    "timestamp": "2026-10-29T15:30:05.359Z",
+    "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
+  },
+  "target_implementors": 13,
+  "workers": [
+    {
+      "id": "working-1",
+      "name": "WORKING 1",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "harness": "native Codex",
+      "target_directory": "codex-working-1",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Current native effective configuration and complete task/handoff/integration qualification"
+      ],
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": true
+    },
+    {
+      "id": "working-2",
+      "name": "WORKING 2",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-2",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark"
+      ],
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json"
+    },
+    {
+      "id": "working-3",
+      "name": "WORKING 3",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-3",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark"
+      ],
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json"
+    },
+    {
+      "id": "working-4",
+      "name": "WORKING 4",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-4",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark"
+      ],
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json"
+    },
+    {
+      "id": "working-5",
+      "name": "WORKING 5",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-5",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark"
+      ],
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json"
+    },
+    {
+      "id": "working-6",
+      "name": "WORKING 6",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-6",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark"
+      ],
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json"
+    },
+    {
+      "id": "claude-1",
+      "name": "CLAUDE 1",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-1",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-1-BOUNDARY.json"
+    },
+    {
+      "id": "claude-2",
+      "name": "CLAUDE 2",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-2",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-2-BOUNDARY.json"
+    },
+    {
+      "id": "claude-3",
+      "name": "CLAUDE 3",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-3",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-3-BOUNDARY.json"
+    },
+    {
+      "id": "claude-4",
+      "name": "CLAUDE 4",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-4",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-4-BOUNDARY.json"
+    },
+    {
+      "id": "claude-5",
+      "name": "CLAUDE 5",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-5",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-5-BOUNDARY.json"
+    },
+    {
+      "id": "claude-6",
+      "name": "CLAUDE 6",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-6",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-6-BOUNDARY.json"
+    },
+    {
+      "id": "astra-specialist",
+      "name": "ASTRA SPECIALIST",
+      "model": "gpt-6-astra",
+      "effort": "medium",
+      "harness": "native Codex",
+      "target_directory": "astra-specialist",
+      "capacity": "on demand target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Current native effective configuration and complete handoff qualification; approved difficult task before implementation"
+      ],
+      "os_boundary_verified": true,
+      "native_model_context_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json"
+    }
+  ],
+  "configured_capacity": 13,
+  "individually_verified": 0,
+  "currently_active": 0,
+  "proven_concurrent_model_capacity": 0,
+  "notes": "Model probes and directories alone are not environment qualification. ASTRA SPECIALIST has no AstraSol project authority.",
+  "qualification_counts": {
+    "configured_implementors": 13,
+    "native_sonnet_boundary_probes": 6,
+    "codex_os_feature_profiles": 8,
+    "native_codex_contexts": 3,
+    "complete_environment_qualifications": 0,
+    "active_implementors": 0,
+    "proven_parallel_implementations": 0
+  }
+}

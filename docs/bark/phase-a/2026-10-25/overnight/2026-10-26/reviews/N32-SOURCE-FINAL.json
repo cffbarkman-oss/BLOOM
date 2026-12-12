@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "scope": "N32_ORIGINAL_AND_CORRECTED_RESPONSE_BINDING",
+  "originalCandidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
+  "sources": 21,
+  "currentFiles": 22,
+  "preservedArtifacts": 59,
+  "initialStateUnchanged": true
+}

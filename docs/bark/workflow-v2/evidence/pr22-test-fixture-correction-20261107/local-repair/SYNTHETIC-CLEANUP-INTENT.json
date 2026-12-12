@@ -1,0 +1,25 @@
+{
+  "utc": "2026-11-07T13:11:31.321180+00:00",
+  "scope": "Exact two owned non-AI test processes only; no original feature/worker process",
+  "before": [
+    {
+      "pid": 85921,
+      "ppid": "1",
+      "pgid": "85921",
+      "start": "Sat Nov 7 14:09:31 2026",
+      "command": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 -B /private/tmp/tmp2z9t_86g/work/synthetic-native.py",
+      "metadata_only_lsof": "p85921\nfcwd\nn/private/tmp/tmp2z9t_86g/work/v2-local/task-worktrees/002\nftxt\nn/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12\nftxt\nn/usr/lib/dyld\n"
+    },
+    {
+      "pid": 85922,
+      "ppid": "85921",
+      "pgid": "85921",
+      "start": "Sat Nov 7 14:09:32 2026",
+      "command": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 -B /private/tmp/tmp2z9t_86g/work/migration/scripts/bark_native_recovery_gate.py --operation task-002-native-recovery-20261103-phase1 --nonce aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "metadata_only_lsof": "p85922\nfcwd\nn/private/tmp/tmp2z9t_86g/work/v2-local/task-worktrees/002\nftxt\nn/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12\nftxt\nn/usr/lib/dyld\n"
+    }
+  ],
+  "planned_signal": "ONE_SIGINT_TO_EXACT_OWNED_PGID85921",
+  "model_or_provider_execution": false,
+  "unrelated_signals": false
+}

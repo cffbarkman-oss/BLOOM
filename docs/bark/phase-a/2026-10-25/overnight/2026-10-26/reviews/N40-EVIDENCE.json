@@ -1,0 +1,9 @@
+{
+  "candidate": "f78ce23df10af2226e8859ea626394262b197561",
+  "receiptInventoryChecks": {
+    "COST-BREAKDOWN-EVIDENCE.json": 149,
+    "COST-RECORD-DETAILS-EVIDENCE.json": 166
+  },
+  "financialAndServerSourcesUnchanged": 5,
+  "production": false
+}

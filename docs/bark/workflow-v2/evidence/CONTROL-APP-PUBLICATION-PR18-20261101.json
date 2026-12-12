@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2026-11-01T12:15:03Z",
+  "operation_id": "control-authentication-recovery-20261031",
+  "verdict": "PASS_APP_AUTHORED_DRAFT_EXACT_TREE_AND_SIX_HOSTED_JOBS",
+  "pr_url": "https://github.com/cffbarkman-oss/BLOOM/pull/18",
+  "pr_number": 18,
+  "head_sha": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+  "tree_sha": "4c361df8b637fe04b6f81df127cdf6e34028fc9b",
+  "source_parent_commit": "711e60d38b371c319addbec45a4a70f56fa0330a",
+  "preserved_migration_parent": "a98783086567c85421fd1e8525b110185836aadb",
+  "base_branch": "workstreams/ps04-integration-2026-10-26",
+  "base_sha": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "author": "bark-control-cffbarkman-oss[bot]",
+  "author_id": 350263885,
+  "committer": "web-flow",
+  "committer_id": 19864447,
+  "github_signature_verified": true,
+  "signature_reason": "valid",
+  "recursive_tree_truncated": false,
+  "expected_tree_matches": true,
+  "draft": true,
+  "merged": false,
+  "V2_active": false,
+  "original_commit_reused": true,
+  "original_blob_writes_replayed": false,
+  "local_tests": {
+    "passed": 113,
+    "publication_recovery_cases": 32,
+    "source_validation": "PASS"
+  },
+  "hosted_jobs": [
+    {
+      "run_id": 41304637051,
+      "event": "pull_request",
+      "id": 124842425436,
+      "name": "Static artifact integrity",
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "cbcd89ae81b7a005be14597c9176480e18cfa838"
+    },
+    {
+      "run_id": 41304636867,
+      "event": "pull_request",
+      "id": 124842424480,
+      "name": "Bark accepted runtime contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "cbcd89ae81b7a005be14597c9176480e18cfa838"
+    },
+    {
+      "run_id": 41304636867,
+      "event": "pull_request",
+      "id": 124842424737,
+      "name": "Bark workflow contract and handoff",
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "cbcd89ae81b7a005be14597c9176480e18cfa838"
+    },
+    {
+      "run_id": 41304633525,
+      "event": "push",
+      "id": 124842415590,
+      "name": "Static artifact integrity",
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "cbcd89ae81b7a005be14597c9176480e18cfa838"
+    },
+    {
+      "run_id": 41304633490,
+      "event": "push",
+      "id": 124842415368,
+      "name": "Bark workflow contract and handoff",
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "cbcd89ae81b7a005be14597c9176480e18cfa838"
+    },
+    {
+      "run_id": 41304633490,
+      "event": "push",
+      "id": 124842415580,
+      "name": "Bark accepted runtime contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "cbcd89ae81b7a005be14597c9176480e18cfa838"
+    }
+  ],
+  "human_review": {
+    "ui_approve_option_enabled": true,
+    "observed_signed_in_user": "cffbarkman-oss",
+    "submitted_reviews": [],
+    "status": "OWNER_REVIEW_PENDING",
+    "ai_submitted_review": false,
+    "screenshot": "outputs/PR18-OWNER-REVIEW-ELIGIBILITY.png",
+    "accessibility_text": "outputs/PR18-OWNER-REVIEW-ELIGIBILITY.txt"
+  },
+  "sources": {
+    "protected_complete": "work/v2-local/control-records/control-app/publications/control-authentication-recovery-20261031.COMPLETE.json",
+    "pr_api": "https://api.github.com/repos/cffbarkman-oss/BLOOM/pulls/18",
+    "commit_api": "https://api.github.com/repos/cffbarkman-oss/BLOOM/commits/cbcd89ae81b7a005be14597c9176480e18cfa838",
+    "tree_api": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/4c361df8b637fe04b6f81df127cdf6e34028fc9b?recursive=1"
+  },
+  "limits": [
+    "UI eligibility does not constitute a submitted approval.",
+    "Hosted CI qualifies the exact published head, not worker execution or operational authority transfer.",
+    "Source metadata frozen in PR18 reflects its dated preparation; this later receipt and canonical Issue14 carry the actual completion.",
+    "No merge, release, authority transfer or activation. Tasks001/002 remain held; current active implementors and proven concurrent implementation capacity remain0."
+  ]
+}

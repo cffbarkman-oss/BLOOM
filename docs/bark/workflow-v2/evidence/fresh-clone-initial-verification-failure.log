@@ -1,0 +1,358 @@
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+✖ original evidence and explicitly updated active runtime assembly remain verified (644.217167ms)
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+✖ active runtime corruption is rejected, including admitted N27 and unchanged servers (564.3185ms)
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+✔ current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests (6493.5745ms)
+✔ index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks (1.377625ms)
+✔ navigation server exposes only its read-only local projection with no proxy or credentials (71.291042ms)
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+✖ selected response-supporting sources require exact membership, candidate and active bytes (756.885125ms)
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+✖ PS04 chart source additions are explicit while prior manifests stay immutable (785.217625ms)
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+✖ PS10 project context sources require exact dependency and consumer bindings (655.744291ms)
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+✖ beneficiary proposal sources are exact while original data and model remain immutable (640.743292ms)
+fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+✖ exact admitted studio runtime and compatibility source reject substitutions (536.738708ms)
+✖ launcher supplies safe discoverable links but never shares tokens, balances or journal state (3.806208ms)
+✖ 100/40/60 cancellation race, late10, exact retry and revoked context survive workspace restart (2.791042ms)
+✖ frozen N05 journal replays without reset under presentation/navigation extension (26.953792ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/public/runtime/kernel.js' imported from /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/test/kernel.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:701:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:721:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:759:56)
+    at #resolve (node:internal/modules/esm/loader:683:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:603:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/public/runtime/kernel.js'
+}
+
+Node.js v24.18.1
+✖ phase-a/test/kernel.test.mjs (62.479708ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/public/runtime/policies.js' imported from /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/test/policies.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:701:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:721:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:759:56)
+    at #resolve (node:internal/modules/esm/loader:683:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:603:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/public/runtime/policies.js'
+}
+
+Node.js v24.18.1
+✖ phase-a/test/policies.test.mjs (60.737542ms)
+✖ interrupted process restores one reservation and one receipt without a second economic debit (43.448625ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 3
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11311.770916
+
+✖ failing tests:
+
+test at phase-a/launchpad/overnight/workspace-index/index.test.mjs:4:1
+✖ original evidence and explicitly updated active runtime assembly remain verified (644.217167ms)
+  Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+  fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:925:11)
+      at execFileSync (node:child_process:961:15)
+      at verifyAssembly (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+      at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:5:15)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    status: 128,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 66 61 74 61 6c 3a 20 70 61 74 68 20 27 70 68 61 73 65 2d 61 2f 6c 61 75 6e 63 68 70 61 64 2f 6f 76 65 72 6e 69 67 68 74 2f 69 6e 74 65 72 66 61 63 65 ... 83 more bytes> ],
+    pid: 20356,
+    stdout: <Buffer >,
+    stderr: <Buffer 66 61 74 61 6c 3a 20 70 61 74 68 20 27 70 68 61 73 65 2d 61 2f 6c 61 75 6e 63 68 70 61 64 2f 6f 76 65 72 6e 69 67 68 74 2f 69 6e 74 65 72 66 61 63 65 ... 83 more bytes>
+  }
+
+test at phase-a/launchpad/overnight/workspace-index/index.test.mjs:7:1
+✖ active runtime corruption is rejected, including admitted N27 and unchanged servers (564.3185ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ACTIVE_RUNTIME_CHANGED/. Input:
+  
+  'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+    "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+  
+      at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:9:3)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+    fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+    
+        at genericNodeError (node:internal/errors:985:15)
+        at wrappedFn (node:internal/errors:539:14)
+        at checkExecSyncError (node:child_process:925:11)
+        at execFileSync (node:child_process:961:15)
+        at verifyAssembly (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:9:3)
+        at async Test.run (node:internal/test_runner/test:1332:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:911:7),
+    expected: /ACTIVE_RUNTIME_CHANGED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at phase-a/launchpad/overnight/workspace-index/index.test.mjs:34:1
+✖ selected response-supporting sources require exact membership, candidate and active bytes (756.885125ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ACTIVE_RESPONSE_SOURCE_CHANGED/. Input:
+  
+  'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+    "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+  
+      at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:36:44)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+    fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+    
+        at genericNodeError (node:internal/errors:985:15)
+        at wrappedFn (node:internal/errors:539:14)
+        at checkExecSyncError (node:child_process:925:11)
+        at execFileSync (node:child_process:961:15)
+        at verifyAssembly (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:36:44)
+        at async Test.run (node:internal/test_runner/test:1332:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:911:7),
+    expected: /ACTIVE_RESPONSE_SOURCE_CHANGED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at phase-a/launchpad/overnight/workspace-index/index.test.mjs:40:1
+✖ PS04 chart source additions are explicit while prior manifests stay immutable (785.217625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ACTIVE_CHART_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/. Input:
+  
+  'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+    "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+  
+      at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:42:34)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+    fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+    
+        at genericNodeError (node:internal/errors:985:15)
+        at wrappedFn (node:internal/errors:539:14)
+        at checkExecSyncError (node:child_process:925:11)
+        at execFileSync (node:child_process:961:15)
+        at verifyAssembly (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:42:34)
+        at async Test.run (node:internal/test_runner/test:1332:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:911:7),
+    expected: /ACTIVE_CHART_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at phase-a/launchpad/overnight/workspace-index/index.test.mjs:46:1
+✖ PS10 project context sources require exact dependency and consumer bindings (655.744291ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ACTIVE_CONTEXT_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/. Input:
+  
+  'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+    "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+  
+      at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:48:43)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+    fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+    
+        at genericNodeError (node:internal/errors:985:15)
+        at wrappedFn (node:internal/errors:539:14)
+        at checkExecSyncError (node:child_process:925:11)
+        at execFileSync (node:child_process:961:15)
+        at verifyAssembly (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:48:43)
+        at async Test.run (node:internal/test_runner/test:1332:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:911:7),
+    expected: /ACTIVE_CONTEXT_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at phase-a/launchpad/overnight/workspace-index/index.test.mjs:53:1
+✖ beneficiary proposal sources are exact while original data and model remain immutable (640.743292ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ACTIVE_COMPANION_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/. Input:
+  
+  'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+    "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+  
+      at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:55:45)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+    fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+    
+        at genericNodeError (node:internal/errors:985:15)
+        at wrappedFn (node:internal/errors:539:14)
+        at checkExecSyncError (node:child_process:925:11)
+        at execFileSync (node:child_process:961:15)
+        at verifyAssembly (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:55:45)
+        at async Test.run (node:internal/test_runner/test:1332:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:911:7),
+    expected: /ACTIVE_COMPANION_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at phase-a/launchpad/overnight/workspace-index/index.test.mjs:60:1
+✖ exact admitted studio runtime and compatibility source reject substitutions (536.738708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ACTIVE_STUDIO_SOURCE_CHANGED/. Input:
+  
+  'Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs\n' +
+    "fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'\n"
+  
+      at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:62:71)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Command failed: git show 092d7130b4d7f85bff19539df7b6d1f0046e173e:phase-a/launchpad/overnight/interface/server.mjs
+    fatal: path 'phase-a/launchpad/overnight/interface/server.mjs' exists on disk, but not in '092d7130b4d7f85bff19539df7b6d1f0046e173e'
+    
+        at genericNodeError (node:internal/errors:985:15)
+        at wrappedFn (node:internal/errors:539:14)
+        at checkExecSyncError (node:child_process:925:11)
+        at execFileSync (node:child_process:961:15)
+        at verifyAssembly (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/source-check.mjs:14:140)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-index/index.test.mjs:62:71)
+        at async Test.run (node:internal/test_runner/test:1332:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:911:7),
+    expected: /ACTIVE_STUDIO_SOURCE_CHANGED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at phase-a/launchpad/overnight/workspace-integration.test.mjs:6:1
+✖ launcher supplies safe discoverable links but never shares tokens, balances or journal state (3.806208ms)
+  Error: JOURNAL_DIRECTORY_UNSAFE
+      at fail (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/journal/index.mjs:8:25)
+      at safeDirectory (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/journal/index.mjs:51:72)
+      at async openJournal (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/journal/index.mjs:113:20)
+      at async startHarness (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/interface/server.mjs:22:26)
+      at async startWorkspace (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/launcher.mjs:35:21)
+      at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-integration.test.mjs:7:84)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at phase-a/launchpad/overnight/workspace-integration.test.mjs:9:1
+✖ 100/40/60 cancellation race, late10, exact retry and revoked context survive workspace restart (2.791042ms)
+  Error: JOURNAL_DIRECTORY_UNSAFE
+      at fail (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/journal/index.mjs:8:25)
+      at safeDirectory (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/journal/index.mjs:51:72)
+      at async openJournal (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/journal/index.mjs:113:20)
+      at async startHarness (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/interface/server.mjs:22:26)
+      at async startWorkspace (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/launcher.mjs:35:21)
+      at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-integration.test.mjs:11:5)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+
+test at phase-a/launchpad/overnight/workspace-integration.test.mjs:22:1
+✖ frozen N05 journal replays without reset under presentation/navigation extension (26.953792ms)
+  Error: JOURNAL_DIRECTORY_UNSAFE
+      at fail (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/journal/index.mjs:8:25)
+      at safeDirectory (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/journal/index.mjs:51:72)
+      at async openJournal (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/journal/index.mjs:113:20)
+      at async TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/launchpad/overnight/workspace-integration.test.mjs:25:14)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+
+test at phase-a/test/kernel.test.mjs:1:1
+✖ phase-a/test/kernel.test.mjs (62.479708ms)
+  'test failed'
+
+test at phase-a/test/policies.test.mjs:1:1
+✖ phase-a/test/policies.test.mjs (60.737542ms)
+  'test failed'
+
+test at phase-a/test/resume.test.mjs:3:1
+✖ interrupted process restores one reservation and one receipt without a second economic debit (43.448625ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/cjs/loader:1520
+    throw err;
+    ^
+  
+  Error: Cannot find module '/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/tools/resume-step.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1517:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1122:12)
+      at Module._load (node:internal/modules/cjs/loader:1294:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v24.18.1
+  
+  
+  1 !== 75
+  
+      at TestContext.<anonymous> (file:///Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/phase-a/test/resume.test.mjs:6:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 75,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

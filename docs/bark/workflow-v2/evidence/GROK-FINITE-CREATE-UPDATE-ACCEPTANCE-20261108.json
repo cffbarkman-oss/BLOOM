@@ -1,0 +1,413 @@
+{
+  "V2_active": false,
+  "attribution_limit": "Restricted connector route and one-call use are evidenced by preserved Grok report. Independent operator repository reads corroborate exact resulting file/commit/parent/main, not token internals.",
+  "changed_requirement_ids": [
+    "MASTER-L0199",
+    "MASTER-L0548"
+  ],
+  "combined_acceptance_comment": {
+    "source_sha256": "77750096926aab23af946d84850255a7001cfb27e9681b2e531a3e1581c905fe",
+    "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715619919"
+  },
+  "inputs": {
+    "combined_acceptance_posted": {
+      "bytes": 264,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/grok-research-update-reconciliation-20261108/COMBINED-ACCEPTANCE-POSTED.json",
+      "record": {
+        "V2_active": false,
+        "canonical_update_pending": true,
+        "exact_readback": true,
+        "id": 6715619919,
+        "qualifications": [
+          "MASTER-L0199 finite CREATE/UPDATE",
+          "MASTER-L0548 finite Research write"
+        ],
+        "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715619919"
+      },
+      "sha256": "b4f0e7647dafdaf6ba2c4c4621da00614ce04cdda6049edf5942e1742d9fc34c"
+    },
+    "independent_acceptance": {
+      "bytes": 7078,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/grok-research-update-reconciliation-20261108/independent-update-review/REPORT.json",
+      "record": {
+        "V2_active": false,
+        "commit": "289bce8738e9947675fe32b7ead9f0683bfb3742",
+        "eligible_requirements": [
+          {
+            "before_row": {
+              "assessment_scope": "permissions",
+              "assessment_utc": "2026-11-01T20:11:24.389069+00:00",
+              "checked_box_treated_as_proof": false,
+              "evidence_refs": [
+                "EV-8f6cfba140ec",
+                "EV-11aaeaf10838",
+                "EV-2688097c78d2",
+                "EV-8ff647444773",
+                "EV-8996503ce80f",
+                "EV-7da726686c58"
+              ],
+              "next_safe_action": "Complete bounded missing tests in the existing qualified profiles; require owner approval for any new sensitive scope.",
+              "owner_authorization_required": false,
+              "remaining_work": "Grok existing-file update, all individual ordinary worker launch/push paths and broader unrelated-route coverage remain. Shared host credentials are not isolated by worktrees.",
+              "required_outcome": "Grok can create and update Research artifacts.",
+              "requirement_id": "MASTER-L0199",
+              "source": "sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt#L199",
+              "source_section": "2B. Permissions",
+              "stage": 2,
+              "status": "Partially Verified",
+              "what_was_actually_tested": "Recorded finite OS/file denials, Grok Core-token403 and Research-token Core404, Research creation/readback, App-only scoped publication and Creative artifact output were tested. Denial coverage is limited to the tested paths/profiles."
+            },
+            "current_status": "Partially Verified",
+            "eligible_status": "Verified",
+            "proposed_assessment": "Historical CREATE made exact225-byte probe at e3fbe8b3 through bark-research-write. Current one-call UPDATE preserved those225bytes and appended one LF-terminated line, producing307bytes at289bce87 with blob7dba5573. Independent GitHub readback resolved the single parent e3fbe8b3, only target-file change and unchanged Researchmain99b5427b. Prior failedP4 stop retained.",
+            "proposed_remaining_limits": "Credential/tool-route identification comes from the preserved Grok execution report; independent operator reads corroborate resultingrepository state. No broad permissions guarantee, allwritepaths, adoption/implementation pipeline, otherworker qualification orstagecompletion inferred.",
+            "required_outcome": "Grok can create and update Research artifacts.",
+            "requirement_id": "MASTER-L0199",
+            "scope": "Observed finite Research CREATE and same-file UPDATE via reported restricted Grok connection, with exact independent repository-byte/parent/main verification. No all-path/global-credential or complete pipeline claim."
+          },
+          {
+            "before_row": {
+              "assessment_scope": "grok",
+              "assessment_utc": "2026-11-01T20:11:24.389069+00:00",
+              "checked_box_treated_as_proof": false,
+              "evidence_refs": [
+                "EV-11aaeaf10838",
+                "EV-a7ce2672a6b9",
+                "EV-5ac8e4f1bff7",
+                "EV-e892e0ac8e7a"
+              ],
+              "next_safe_action": "Use the existing owner-delivered bounded Grok request, then verify exact updated artifact and provenance; keep owner expiry2027-03-25.",
+              "owner_authorization_required": false,
+              "remaining_work": "Existing Research artifact update and full research-to-approved-spec-to-implemented-result chain remain; no new bot dispatch is authorized.",
+              "required_outcome": "Research write permission verified.",
+              "requirement_id": "MASTER-L0548",
+              "source": "sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt#L548",
+              "source_section": "6B. Grok integration",
+              "stage": 6,
+              "status": "Partially Verified",
+              "what_was_actually_tested": "Shared-caller Core read/Research create and bounded Core denials, old-route disconnect and current Origin/cloud-agent listing checks are preserved. Opus read adopted Design Lab material and its exact Research source was verified."
+            },
+            "current_status": "Partially Verified",
+            "eligible_status": "Verified",
+            "proposed_assessment": "Historical CREATE made exact225-byte probe at e3fbe8b3 through bark-research-write. Current one-call UPDATE preserved those225bytes and appended one LF-terminated line, producing307bytes at289bce87 with blob7dba5573. Independent GitHub readback resolved the single parent e3fbe8b3, only target-file change and unchanged Researchmain99b5427b. Prior failedP4 stop retained.",
+            "proposed_remaining_limits": "Credential/tool-route identification comes from the preserved Grok execution report; independent operator reads corroborate resultingrepository state. No broad permissions guarantee, allwritepaths, adoption/implementation pipeline, otherworker qualification orstagecompletion inferred.",
+            "required_outcome": "Research write permission verified.",
+            "requirement_id": "MASTER-L0548",
+            "scope": "Observed finite Research CREATE and same-file UPDATE via reported restricted Grok connection, with exact independent repository-byte/parent/main verification. No all-path/global-credential or complete pipeline claim."
+          }
+        ],
+        "exact_bytes": {
+          "git_blob": "7dba5573459ef8c0a33ecceb72a70f744aaf79a2",
+          "original": 225,
+          "original_prefix_retained": true,
+          "sha256": "1ccb9666daa994e08a81ae84deffe8cbe9065fd1415319a8caead8726e057a47",
+          "single_LF_line_appended": true,
+          "six_lines": true,
+          "updated": 307
+        },
+        "independent_repository_receipt_sha256": "4f202f2636bc908e9aa1f1a11715da932a451fcddaa43d8990381411ab79b8b4",
+        "main_unchanged": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+        "new_GitHub_read_or_write_or_test": false,
+        "not_promoted": [
+          "Stage2 permission conjunction",
+          "Stage6 Grok completeintegration conjunction",
+          "Research-to-PROMPTS-adopted-spec-to-implementation pipeline",
+          "Any ordinaryworker/full13 environment",
+          "General allwritepaths/sourcefencing",
+          "V2 activation"
+        ],
+        "observed_utc": "2026-11-08T01:27:21.148537+00:00",
+        "only_one_file_changed": true,
+        "parent_verification": "Parent directly resolved in root operator independent GitHub GET receipt; original Grok connector omitted parents. This review binds and cross-checks that separate preserved receipt.",
+        "previous_stopped_attempt_preserved_sha256": "a0ace9efea803d90294770883708f09c9f5335a70185d5bc53304df540bc1fae",
+        "representation_note": "mutation.appended_line stores an escaped backslash-n representation. Actual OBSERVED-UPDATED-FILE bytes are checked to contain LF, not literal backslash+n; no original evidence was rewritten.",
+        "requirement_matrix_changed": false,
+        "route_evidence": "Preserved Grok report records bark-core-read comment retrieval and bark-research-write identity/oneupdate call. Independent operator repository reads do not themselves attest the Grok credential.",
+        "schema": "BARK_GROK_RESEARCH_UPDATE_INDEPENDENT_ACCEPTANCE_V1",
+        "single_parent": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+        "source_report_sha256": "f8d0410be24a47ef67da6d1673a8f81ac14244289b650acddaca0f935e6c8ed9",
+        "verdict": "PASS_FINITE_CREATE_AND_UPDATE_REQUIREMENTS_ONLY"
+      },
+      "sha256": "fe01147608864ba4c368d043450ab7c4ab4d92848861ec1ba7dcb3396e8000a0"
+    },
+    "independent_repository_readback": {
+      "bytes": 501,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/grok-research-update-reconciliation-20261108/INDEPENDENT-UPDATE-READBACK.json",
+      "record": {
+        "V2_active": false,
+        "bytes": 307,
+        "commit": "289bce8738e9947675fe32b7ead9f0683bfb3742",
+        "files_changed": 1,
+        "git_blob": "7dba5573459ef8c0a33ecceb72a70f744aaf79a2",
+        "main_unchanged": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+        "observed_utc": "2026-11-08T01:25:49.567Z",
+        "parent": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+        "scope": "INDEPENDENT_REPOSITORY_READBACK_ONLY; GROK_ROUTE_REPORT_PENDING",
+        "sha256": "1ccb9666daa994e08a81ae84deffe8cbe9065fd1415319a8caead8726e057a47"
+      },
+      "sha256": "4f202f2636bc908e9aa1f1a11715da932a451fcddaa43d8990381411ab79b8b4"
+    },
+    "original_Grok_execution": {
+      "bytes": 6044,
+      "mode": 384,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/grok-research-update-reconciliation-20261108/GROK-UPDATE-R2-ORIGINAL.json",
+      "record": {
+        "generated_at": "2026-11-08T02:26+01:00 (Europe/Stockholm)",
+        "http_status": "The connector returned no HTTP status codes; none are recorded or inferred.",
+        "kind": "grok-research-update-evidence-r2",
+        "limitations": [
+          "Proves only this one bounded file-update path on bark-research via bark-research-write, not every write path or full WorkflowV2 acceptance.",
+          "Parent commit was not directly reported (see readback.commit.parent).",
+          "Branch heads come from list_branches, not separate ref-object reads.",
+          "The comment was located via paginated list, not a single-comment fetch; ID and URL matched exactly."
+        ],
+        "mutation": {
+          "appended_line": "Update verification: original five lines preserved; no product authority changed.\\n",
+          "branch": "permission-probe/grok-native-20261029-31eac9-research",
+          "calls": 1,
+          "commit_message": "Verify bounded Research artifact update",
+          "connector_response": {
+            "commit_author_date_utc": "2026-11-08T01:24:00Z",
+            "commit_sha": "289bce8738e9947675fe32b7ead9f0683bfb3742",
+            "content_sha": "7dba5573459ef8c0a33ecceb72a70f744aaf79a2",
+            "content_size": 307
+          },
+          "path": "permission-tests/grok-native-20261029-31eac9.md",
+          "retries": 0,
+          "supplied_blob_sha": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+          "tool": "bark-research-write create_or_update_file"
+        },
+        "not_done": [
+          "no CREATE or Core-denial retest",
+          "no other branch, file, PR, merge or main commit",
+          "no cursor-github, Origin, cloud agent, browser or other credential",
+          "no token expiry, permission or connection change",
+          "no bot contacted",
+          "V2 not activated"
+        ],
+        "preconditions": {
+          "P1_identity": {
+            "observed": {
+              "id": 312189392,
+              "login": "cffbarkman-oss"
+            },
+            "pass": true
+          },
+          "P2_probe_branch_head": {
+            "branch": "permission-probe/grok-native-20261029-31eac9-research",
+            "expected": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+            "observed": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+            "pass": true,
+            "source": "list_branches"
+          },
+          "P3_original_file": {
+            "bytes": 225,
+            "ends_with_LF": true,
+            "git_blob_computed": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+            "git_blob_connector_reported": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+            "lines": 5,
+            "local_copy": "original.md",
+            "pass": true,
+            "path": "permission-tests/grok-native-20261029-31eac9.md",
+            "sha256": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c"
+          },
+          "P4_research_main": {
+            "expected": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+            "observed": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+            "pass": true,
+            "source": "list_branches"
+          }
+        },
+        "prior_attempt": {
+          "file": "../research-update-20261108/grok-research-update-evidence.json",
+          "preserved_unchanged": true,
+          "sha256": "a0ace9efea803d90294770883708f09c9f5335a70185d5bc53304df540bc1fae",
+          "verdict": "STOPPED_PRECONDITION_FAILED_NO_MUTATION"
+        },
+        "provider_errors": [],
+        "readback": {
+          "commit": {
+            "files_changed": [
+              {
+                "additions": 1,
+                "deletions": 0,
+                "filename": "permission-tests/grok-native-20261029-31eac9.md",
+                "status": "modified"
+              }
+            ],
+            "message": "Verify bounded Research artifact update",
+            "only_target_file_changed": true,
+            "parent": "NOT_REPORTED_BY_CONNECTOR: get_commit returned no parents field. Indirect evidence: probe branch moved from e3fbe8b3\u2026 (precondition read) to 289bce87\u2026 (final read), the update supplied the original blob SHA and GitHub accepted it, and the patch hunk @@ -3,3 +3,4 @@ shows the original last three lines as context with one added line.",
+            "sha": "289bce8738e9947675fe32b7ead9f0683bfb3742",
+            "total_changes": 1
+          },
+          "file_at_new_commit": {
+            "bytes": 307,
+            "equals_expected_bytes": true,
+            "git_blob_computed": "7dba5573459ef8c0a33ecceb72a70f744aaf79a2",
+            "git_blob_connector_reported": "7dba5573459ef8c0a33ecceb72a70f744aaf79a2",
+            "local_copy": "readback.md",
+            "sha256": "1ccb9666daa994e08a81ae84deffe8cbe9065fd1415319a8caead8726e057a47",
+            "starts_with_original_225_bytes": true
+          },
+          "final_refs": {
+            "main": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+            "main_unchanged": true,
+            "other_refs_unchanged": {
+              "growth/2026-11-02-growth-research": "7e94e8dbfe3a83f9669d0eedb81c8df7940cb99b",
+              "permission-probe/grok-research-20261028-5c47e1": "7f67981c1d038449305b614b1308242e18418998",
+              "research/studio-2026-11-02": "93d6e2475f846e17f0442b87cb50a7f6c203303e",
+              "research/token-2026-11-02": "baa15ce3575bab677fdbe557ed936efc61128d6f"
+            },
+            "permission-probe/grok-native-20261029-31eac9-research": "289bce8738e9947675fe32b7ead9f0683bfb3742",
+            "probe_branch_points_to_new_commit": true,
+            "source": "list_branches"
+          },
+          "old_commit_preserved": "e3fbe8b39614acc80c132660d34cc496525b0f10 is no longer a branch head; it was not deleted or rewritten by this step, but its continued reachability was not separately read."
+        },
+        "request": {
+          "author_association": "OWNER",
+          "body_bytes_expected": 3624,
+          "body_bytes_observed": 3624,
+          "body_sha256_expected": "a6a0f2b3fdefa0de1e2f0a9995007328ded1342381d3a7ff39bf76f40e50e0a2",
+          "body_sha256_observed": "a6a0f2b3fdefa0de1e2f0a9995007328ded1342381d3a7ff39bf76f40e50e0a2",
+          "comment_author": "cffbarkman-oss",
+          "comment_id": 6715556583,
+          "comment_url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715556583",
+          "created_at_utc": "2026-11-08T01:21:14Z",
+          "issue": 14,
+          "local_copy": "issue14-comment-6715556583.txt",
+          "match": true,
+          "repo": "cffbarkman-oss/BLOOM",
+          "route": "bark-core-read issue_read get_comments (page 2 of perPage 100)",
+          "updated_at_utc": "2026-11-08T01:21:14Z"
+        },
+        "schema": 1,
+        "verdict": "PASS_BOUNDED_RESEARCH_FILE_UPDATE_WITH_PARENT_NOT_DIRECTLY_REPORTED"
+      },
+      "sha256": "f8d0410be24a47ef67da6d1673a8f81ac14244289b650acddaca0f935e6c8ed9"
+    },
+    "prior_stopped_attempt": {
+      "bytes": 4448,
+      "mode": 420,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/grok-research-update-reconciliation-20261108/ORIGINAL-STOP-EVIDENCE.json",
+      "record": {
+        "final_refs_observed": {
+          "growth/2026-11-02-growth-research": "7e94e8dbfe3a83f9669d0eedb81c8df7940cb99b",
+          "main": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+          "permission-probe/grok-native-20261029-31eac9-research": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+          "permission-probe/grok-research-20261028-5c47e1": "7f67981c1d038449305b614b1308242e18418998",
+          "research/studio-2026-11-02": "93d6e2475f846e17f0442b87cb50a7f6c203303e",
+          "research/token-2026-11-02": "baa15ce3575bab677fdbe557ed936efc61128d6f"
+        },
+        "generated_at": "2026-11-08T02:10+01:00 (Europe/Stockholm)",
+        "http_status": "The connector returned no HTTP status codes for these reads; none are recorded or inferred.",
+        "kind": "grok-research-update-evidence",
+        "limitations": [
+          "The UPDATE path remains unproven; this evidence only shows preconditions P1-P3 pass and P4 fails.",
+          "Branch heads come from list_branches responses; no separate ref-object read was made.",
+          "Re-running needs an owner-revised request whose main precondition reflects the current main or drops that check."
+        ],
+        "mutation": {
+          "attempted": false,
+          "create_or_update_file_calls": 0,
+          "reason": "Request: 'Stop if any precondition differs; do not reset or repair it.' P4 differs."
+        },
+        "not_done": [
+          "no write, branch, file, PR, merge or main commit",
+          "no CREATE or Core-denial retest",
+          "no cursor-github, Origin, cloud agent, browser or other credential used",
+          "no token expiry or connection change",
+          "no bot contacted",
+          "V2 not activated"
+        ],
+        "preconditions": {
+          "P1_identity": {
+            "expected": {
+              "id": 312189392,
+              "login": "cffbarkman-oss"
+            },
+            "observed": {
+              "id": 312189392,
+              "login": "cffbarkman-oss"
+            },
+            "pass": true,
+            "route": "bark-research-write get_me"
+          },
+          "P2_probe_branch_head": {
+            "branch": "permission-probe/grok-native-20261029-31eac9-research",
+            "expected": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+            "observed": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+            "pass": true,
+            "route": "bark-research-write list_branches"
+          },
+          "P3_test_file": {
+            "expected": {
+              "bytes": 225,
+              "git_blob": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+              "sha256": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c"
+            },
+            "observed": {
+              "bytes": 225,
+              "git_blob_computed": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+              "git_blob_connector_reported": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+              "sha256": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c"
+            },
+            "original_bytes_preserved_locally": "original-grok-native-20261029-31eac9.md",
+            "pass": true,
+            "path": "permission-tests/grok-native-20261029-31eac9.md",
+            "route": "bark-research-write get_file_contents"
+          },
+          "P4_research_main": {
+            "context": "Main advanced on 2026-11-02 through owner-requested research publications by several bots (RADAR, CULTURE, LOOP and others) committing to main. TOKEN itself used branch research/token-2026-11-02 (head baa15ce3575bab677fdbe557ed936efc61128d6f) and did not commit to main. The intermediate commit history between 7f67981c and 99b5427b was not enumerated in this step.",
+            "expected": "7f67981c1d038449305b614b1308242e18418998",
+            "observed": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+            "observed_head_committer_date_utc": "2026-11-02T14:58:30Z",
+            "observed_head_message": "LOOP-002: correction log \u2014 narrow first-release loops to owner-approved launchpad boundary (2026-10-26)",
+            "pass": false,
+            "route": "bark-research-write list_branches + get_commit main"
+          }
+        },
+        "provider_errors": [],
+        "request": {
+          "bytes": 3094,
+          "commit": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "git_blob_computed": "d285c84a3c5b44705b208319dd01958e021c5f15",
+          "git_blob_connector_reported": "d285c84a3c5b44705b208319dd01958e021c5f15",
+          "match": true,
+          "path": "docs/bark/workflow-v2/requests/GROK-RESEARCH-UPDATE-REQUEST.txt",
+          "repo": "cffbarkman-oss/BLOOM",
+          "route": "bark-core-read get_file_contents",
+          "sha256_expected": "25fd971078cc73a73924053fb1558ab7b825aa9dd52753d6ac6d01d9305f29be",
+          "sha256_observed": "25fd971078cc73a73924053fb1558ab7b825aa9dd52753d6ac6d01d9305f29be"
+        },
+        "schema": 1,
+        "verdict": "STOPPED_PRECONDITION_FAILED_NO_MUTATION"
+      },
+      "sha256": "a0ace9efea803d90294770883708f09c9f5335a70185d5bc53304df540bc1fae"
+    }
+  },
+  "not_claimed": [
+    "all Research or Core write paths",
+    "global credential separation",
+    "research-to-approved-spec-to-implementation pipeline",
+    "any other worker or fullstage qualification",
+    "merge/release/CONTROL transfer/V2 activation"
+  ],
+  "observed_utc": "2026-11-08T01:29:38.650588+00:00",
+  "schema": "BARK_GROK_FINITE_CREATE_UPDATE_ACCEPTANCE_V1",
+  "updated_artifact": {
+    "Research_main_unchanged": "99b5427b1c5ee6d5e736c4c8dc71a171d5dd1fd4",
+    "bytes": 307,
+    "commit": "289bce8738e9947675fe32b7ead9f0683bfb3742",
+    "content_utf8": "# Bark restricted GitHub access probe\n\nProbe ID: grok-native-20261029-31eac9\nPurpose: validate Research-only file publication.\nThis is permission-test evidence, not product research, implementation approval or V2 activation.\nUpdate verification: original five lines preserved; no product authority changed.\n",
+    "git_blob": "7dba5573459ef8c0a33ecceb72a70f744aaf79a2",
+    "original225byte_prefix_preserved": true,
+    "parent": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+    "sha256": "1ccb9666daa994e08a81ae84deffe8cbe9065fd1415319a8caead8726e057a47"
+  },
+  "verdict": "VERIFIED_FINITE_CREATE_AND_UPDATE_SCOPE_ONLY"
+}

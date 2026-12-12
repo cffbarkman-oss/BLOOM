@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "task": "Dense Night Orchard desktop and distinct mobile synthetic studies",
+  "authority": "Owner WORKING instruction2026-10-25; Obsidian & Champagne selected; PhaseA only",
+  "status": "reviewed_for_local_synthetic_implementation",
+  "reviewed_by": "coordinator",
+  "principle": "Build original where meaningful advantage, otherwise reuse the best existing solution for quality, functional fit, performance, reliability, flexibility and total adaptation plus maintenance effort. Original code volume is NOT quality.",
+  "routes": [
+    {
+      "classification": "A",
+      "candidate": "Whole OpenTerminal or Blix application fork",
+      "decision": "reject for this study",
+      "evidence": "Pinned source audit and A02-EVALUATION.md: shared API key/SQLite REAL/no owner tenant; vault/session relay/live startup/market engines; replacement scope disproportionate and protected-intelligence overlap",
+      "pins": [
+        "aed097c680cd8ec1c391ae06966babe7d6d91fc6",
+        "f37ddcc89557a2eeb4de8e30ac916bffc547d015"
+      ]
+    },
+    {
+      "classification": "B",
+      "candidate": "Selective workspace/grid and receipt patterns",
+      "decision": "reuse qualified organisation and existing synthetic harness; no app startup",
+      "evidence": "GRID-EVALUATION.md and BLIX-WORKFLOW-REVIEW.md; exact source/lock/license capsules; independent review ataa10c99"
+    },
+    {
+      "classification": "C",
+      "candidate": "React19.3.0,ReactDOM19.3.0,react-grid-layout1.5.4 and actual LightweightCharts5.2.1",
+      "decision": "reuse already reviewed project-local runtime bytes",
+      "evidence": "267grid/build+39chart package hashes; three-root deterministic build;18runtime assertions independently reviewed",
+      "build": "Pinned esbuild0.28.2 direct private copied binary; no npm/hooks",
+      "license": "Runtime MIT texts, chart Apache2 and NOTICE/link; fancy-canvas MIT metadata/no full text holds production redistribution, not localprivate probe"
+    },
+    {
+      "classification": "C",
+      "candidate": "Native browser buttons/select/details/dialog and CSS grid/mobile navigation",
+      "decision": "use existing platform primitives before adding UI dependency graph",
+      "evidence": "No new packages required; actual accessibility, focus, keyboard and touch checks required; no certification inferred"
+    },
+    {
+      "classification": "D",
+      "candidate": "Trading workflow/terminal organisation source study",
+      "decision": "study lawful pinned sources, independently compose Bark experience",
+      "evidence": "No competitor proprietary artwork/backend, session relay, market inference or copied brand assets. Blix source edges explicitly excluded; no live APIs"
+    },
+    {
+      "classification": "E",
+      "candidate": "Bark shell/composition, mode/account/provenance boundaries, original brand and mobile task flow",
+      "decision": "original only for demonstrated product/trust advantage",
+      "evidence": "Exact-mode synthetic kernel/source-policy capsules, independent storage/calendar/recovery findings, selected NightOrchard palette and distinct mobile workflow. Do not implement custom chart/grid/crypto engine"
+    }
+  ],
+  "ownership": {
+    "Bark": "experience, community product surfaces, integration boundaries and own financial permission controls",
+    "AstraSol": "shared discovery/market/wallet/social/risk/history/reasoning/temporal/regime intelligence including developer/bundle analysis; opaque/protected",
+    "implementation": "Synthetic fixtures only; no duplicate intelligence, real wallets, signing, automation engine or provider adapters",
+    "duplicates_shared_intelligence": false,
+    "protected_access_authorized": false,
+    "live_execution_authorized": false
+  },
+  "checks_before_acceptance": [
+    "Exact dependencies/source pins and license/attribution retained",
+    "Reuse decision classifications and total adaptation tradeoff recorded",
+    "Desktop dense workflow and separate mobile investigate/act states",
+    "Visible synthetic data; unknown/unavailable/stale/conflicting evidence distinct",
+    "No external page requests, provider calls, funds or automation activation",
+    "Keyboard/touch/overflow/focus tests proportional to study",
+    "Independent review of frozen candidate and reproducible preview assets"
+  ],
+  "not_qualified": [
+    "Production stack/framework award",
+    "Native app/device/performance acceptance",
+    "Full app security/scalability or redistribution clearance",
+    "Provider/data licensing or shared-engine readiness"
+  ],
+  "new_spend_usd": 0,
+  "phase": "A only",
+  "recommendation": "B/C qualified selective primitives plus D/E original Bark experience and trust boundaries; reject A whole-app startup for this synthetic study",
+  "rationale": "Existing actual React/grid/chart slice passes bounded mode, money, storage and reproducibility checks; whole application auth/accounting/live startup replacement is disproportionate and crosses protected intelligence boundaries. Original work is justified for Bark-specific workflow, brand, evidence and permission composition, not custom chart/grid engines.",
+  "proportionality": "Existing38-repository inventory, focused full-app source capsules, exact package graph and independent runtime review reused; no new research/install sweep. Audit before meaningful new UI code; new screen/state checks still mandatory.",
+  "qualified": [
+    "Pinned package bytes/attribution for local private synthetic evaluation",
+    "Three-root build reproducibility and18 primitive/runtime assertions ataa10",
+    "Props-only receipt and exact synthetic-kernel boundaries"
+  ],
+  "open_conditions": [
+    "UI composition/interaction/state/accessibility acceptance and independent review pending",
+    "Native/production framework, concurrency, scalability and deployment unqualified",
+    "Fancy-canvas absent full license text and general redistribution/terms/provider rights remain open"
+  ],
+  "implementation_acceptance": {
+    "requires_new_checks": true,
+    "no_prior_pass_transfer": true
+  },
+  "assessment_dimensions": {
+    "completeness": "Whole-app tree inventories plus sampled source are explicit; complete runtime package graph for selected primitives, not full apps.",
+    "architecture": "Retain Bark-owned composition and shared exact contract kernel; no duplicate intelligence or imported app server.",
+    "maintenance_community": "Pinned upstream versions/tree evidence support provenance; activity/stars do not prove maintenance quality or future support.",
+    "performance_scalability": "Local runtime/build facts exist; no equal-work full-framework, native-device or production scalability winner.",
+    "security": "Known app auth/float/ownership/startup mismatches excluded; synthetic mode/storage/CSP checks qualified only locally.",
+    "dependencies_tests": "14 runtime+2build and2chart packages reviewed; deterministic builds/negative controls. Reuse graph, no new install.",
+    "licenses_terms_redistribution": "Runtime MIT/chartApache attribution retained; fancy license text and production rights open. No provider terms inferred.",
+    "integration_customization": "Existing private staged builder and fixtures reusable; original desktop/mobile composition required with own checks.",
+    "long_term_visual_fit": "Approved NightOrchard/Obsidian fonts+palette, financial-only green and native mobile architecture candidate preserved.",
+    "total_adaptation_maintenance": "Whole app replacement exceeds narrow reusable grid/chart/workflow patterns; no unsupported numeric effort estimate.",
+    "ownership": "Bark experience/account controls only; AstraSol shared engines opaque, no source/runtime access or duplication."
+  },
+  "source_evidence": [
+    {
+      "path": "docs/bark/production-plan/2026-10-25/04-FOUNDATIONS.md",
+      "commit": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "sha256": "da4dce3ebf2b7d12b19466294151e49d962b200d750f35cceada1e04c3440275"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/A02-EVALUATION.md",
+      "commit": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "sha256": "54ec2e4a49a65cb8098e0c5cb640364f266ac4d3b9b941a95f39e3a52519d55f"
+    },
+    {
+      "path": "phase-a/evaluation/a02/GRID-PACKAGE-REVIEW.json",
+      "commit": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "sha256": "11d118cdcd2f7eed957e8c5fdcdc66f0a765eda97862e44a738b2ff374d6f40c"
+    },
+    {
+      "path": "phase-a/evaluation/a02/PRIMITIVE-PACKAGE-REVIEW.json",
+      "commit": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "sha256": "e424fe1da027ebe877673954cc1103bc51b8c853beb323509dc6befa6ab422d2"
+    },
+    {
+      "path": "phase-a/evaluation/a02/BUILD-DETERMINISM.json",
+      "commit": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "sha256": "c1619b60c1834c3b8f4b85c3414f003764115e032774199f491caf1877767df2"
+    },
+    {
+      "path": "phase-a/evaluation/a02/BLIX-WORKFLOW-REVIEW.md",
+      "commit": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "sha256": "120ab1658122f649eaf852ce8fb283470a427be5140c88b6e25f4ddb7a844c51"
+    }
+  ]
+}

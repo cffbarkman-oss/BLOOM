@@ -1,0 +1,22 @@
+{
+  "commands": [
+    [
+      "typescript-default-build",
+      0
+    ],
+    [
+      "kernel-policy-tests",
+      0
+    ]
+  ],
+  "counts": {
+    "tests": 11,
+    "suites": 0,
+    "pass": 11,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "source_repair": false
+}

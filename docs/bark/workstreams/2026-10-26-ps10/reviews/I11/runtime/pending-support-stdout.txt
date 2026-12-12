@@ -1,0 +1,41 @@
+{
+  "status": "PASS_ACTUAL_INDEX_PENDING_SUPPORT_COMPOSITION_REVIEW_REQUIRED",
+  "groups": [
+    {
+      "name": "actual-index-started-creator-entry",
+      "viewport": 1440,
+      "literalStartedHandle": true,
+      "noQueryOrSharedAuthority": true
+    },
+    {
+      "name": "known-unreconciled-creator-reviewed-evidence-export",
+      "knownOriginalOperation": true,
+      "lastVerifiedMainRetained": true,
+      "unresolvedRequestRetained": true,
+      "noActionOrJournalWrite": true,
+      "allStartedJournalHashesUnchanged": true,
+      "exactReviewedDownload": true
+    },
+    {
+      "name": "separate-indexed-studio-current-count-and-unknown-preview",
+      "viewport": 390,
+      "nativeIndexEntry": true,
+      "obsoleteFieldMarkingCleared": true,
+      "exportStillBlocked": true,
+      "lastValidatedStudioRetained": true,
+      "noMainPermissionOrJournalTransfer": true
+    },
+    {
+      "name": "desktop-native-keyboard-accessible-dialog-and-isolation",
+      "dialogNameVerified": true,
+      "nativeControls": true,
+      "separateAllStudyStates": true
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

@@ -1,0 +1,15 @@
+# CP-C02 generation2: P2 independently confirmed
+
+**NOT_ACCEPTED**: exact code `11cc430b065f987d0dbf51335260fee4782b6798`, test overlaya041065663c3bbb4f04397da282182b8fc940eb1, retained evidence8bf2b8960cd3503489c29e170a4cab5c28fd3fcb. CP-C02-G2-F01 is a concrete field-feedback freshness defect.
+
+The unchanged owned reproduction uses real native typing on the curve fixture. Five nonblank lines produce the count error. Replacing them with four immediately records `aria-invalid=true`, the associated visible old count message, and blocked export in the same native input event after schedule runs. The same obsolete error remains during the deliberately held four-line preview. A supplied generic503 control eventually clears that field error while keeping export blocked. The last validated preview and its economic/permission context remain byte-equivalent. The desired assertion fails exit1; original script/output are preserved. No backend bypass, bad financial state, false ACK or current validity is inferred.
+
+`app.js:23` schedule advances epoch and queues120ms update but does not clear the old error. Update start at18–19 likewise leaves it until success-render or catch. The required behavior is to remove obsolete count marking as soon as newer input/context starts pending validation, while preserving unknown/export-blocked status and existing current-error/epoch rules. The root's existing checker also records three viewport count basics then `curve-pending-correction STALE_COUNT_INVALID`; this is separately retained, not a replacement for the independent reproduction.
+
+The received seven-digit-index patch exactly reproduces canonical c7→11 source bytes with SHA256c26a0cf33b32fa860d551813fc958d33d957db16464b7053b9e9d7c18c1aad63. App SHA256c262c9777d1d62b06e26648aa34abf2e0c604aa028471f6184ff8f1d97fad43c; index SHA256d9dfdc5fb3fe81455aa9f9e87b8712556dc01f624b7399d07bffe480ae870942. Only those two runtime files change and sixteen retained browser source pins agree. The optional Mac-local6927 object is unavailable here; no ancestry proof is claimed from it. The canonical source/history checks are distinct.
+
+Root's complete53-test record is inspected without rerun:49 pass and4 active-app-hash mismatches. They are not missing-history/journal-safety failures in this cloud record, and not an all-pass acceptance. Old source receipts/tests remain untouched. A corrected frozen implementation and an explicit reviewed successor verification layer are still needed; do not rewrite historical expected hashes or promote the older local15/9/no-op results.
+
+Correction belongs to the existing local Claude two-file author. This reviewer made no implementation, provider/model/native trial, resource/configuration or source-pin change. The initial own helper lexical-scope error is preserved separately as setup failure. This is finite engineering finding disposition, not security-specialist, native/humanAT, fullWCAG, financial, production or model-winner qualification.
+
+Actual review start15:25:33.963266667Z; stop 2026-10-27T15:30:41.734517+00:00.

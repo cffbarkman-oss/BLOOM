@@ -1,0 +1,45 @@
+{
+  "observed_utc": "2026-10-26T07:54:10.165647+00:00",
+  "scope": "Twelve imported server entrypoints and launcher/index source/navigation/cleanup; not whole application or production",
+  "manifest": "RUNTIME-ASSEMBLY-WATCHLIST.json",
+  "manifest_sha256": "d91f4a2e3bb8da5596d221ad972758e51bf82ed78a08b842fd5c8a033635c35c",
+  "node_tests": 17,
+  "browser_groups": 7,
+  "browser_captures": 4,
+  "old_artifacts": [
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/REUSE-RECORD.json",
+      "source_commit": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "sha256": "134844ec2ebef0db6bd72a3730e76ae3864dac0f5a54a662130da211265b9267",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/NODE-RESULTS.txt",
+      "source_commit": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "sha256": "bb0779fb6d47f10f8b82f44bb2cb85a96f282c23be068754e0085870a98448b7",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/BROWSER-RESULTS.json",
+      "source_commit": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "sha256": "5a8981099f164d2e72e7f287946c3a4336a60175564d9c3305c7b8d5cc996b84",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-N27.json",
+      "source_commit": "3098c3cd0f8e5578d88f39ea09b48343253a3463",
+      "sha256": "5a379af3b940fdd49c27503dfd872271245b7af57627fc5bacbe1b0ac94c4b64",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-CURRENT.json",
+      "source_commit": "2dfcda7be5e9f070d8c0edf8888f460944f34662",
+      "sha256": "6aacde2e232cde3545755da88482772c3f2cfa93593e0dce7567e234e825c877",
+      "unchanged": true
+    }
+  ],
+  "independent_acceptance": "PENDING",
+  "production": false,
+  "new_packages": 0,
+  "additional_spend_authorized": 0
+}

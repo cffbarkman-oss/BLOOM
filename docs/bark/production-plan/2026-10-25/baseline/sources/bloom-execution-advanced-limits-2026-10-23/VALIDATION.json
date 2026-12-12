@@ -1,0 +1,12 @@
+{
+  "status": "planning_checks_passed",
+  "preserved_source_count": 248,
+  "changed_sources": [],
+  "local_links_checked": 1,
+  "synthetic_math": "passed",
+  "actual_quotes_or_trade_tests": 0,
+  "new_numbers_approved": false,
+  "implementation": false,
+  "spending": 0,
+  "persistence": "local files and hashes; not committed or remote backup"
+}

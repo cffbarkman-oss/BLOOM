@@ -1,0 +1,178 @@
+[
+  {
+    "id": "CH01",
+    "feature": "Price views",
+    "catalogue": "Candles, hollow candles, OHLC bars, line, step line, area, baseline, volume columns",
+    "acceptance": "Every bar has canonical asset/venue/quote/time interval and data version; missing bars stay missing. Recompute OHLCV from the same trades and compare.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH02",
+    "feature": "Derived price views",
+    "catalogue": "Heikin Ashi, Renko, line break, Kagi, point-and-figure",
+    "acceptance": "Show synthetic-price badge; parameters and reconstruction method visible; real order triggers use executable market data, never synthetic bricks.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH03",
+    "feature": "Time and scales",
+    "catalogue": "Second/minute/hour/day/week/month intervals; UTC/local display; linear/log/percentage/indexed/inverted scales; custom ranges",
+    "acceptance": "No invented subsecond history; negative/zero data cannot enter log scale silently; daylight saving changes display, not event order.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH04",
+    "feature": "Comparison",
+    "catalogue": "Multi-asset overlay, normalized returns, synchronized crosshair/time and independent axes",
+    "acceptance": "Different history start dates and quote currencies explicit; compare net performance separately from raw price.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH05",
+    "feature": "Trend studies",
+    "catalogue": "SMA, EMA, WMA, VWMA, HMA, Bollinger bands, Keltner channels, Donchian channels, Supertrend, Ichimoku",
+    "acceptance": "Pin formula version, period, seed, warm-up, source field and rounding; unknown input yields unavailable span, not zero.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH06",
+    "feature": "Momentum and volatility",
+    "catalogue": "RSI, MACD, stochastic, StochRSI, ROC, CCI, Williams %R, ATR, ADX/DMI, historical volatility",
+    "acceptance": "Independent golden vectors and streaming-vs-batch equivalence; no look-ahead at forming bars.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH07",
+    "feature": "Volume and flow",
+    "catalogue": "Volume, OBV, VWAP, anchored VWAP, MFI, CMF, accumulation/distribution, visible/fixed/session volume profile",
+    "acceptance": "Trade-level inputs or named approximation required; wash-trade labels retained; session definitions 24/7 configurable.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH08",
+    "feature": "Market microstructure",
+    "catalogue": "Order-book depth, time-and-sales, spread, footprint, volume delta, cumulative delta, liquidity heatmap",
+    "acceptance": "Order-book tools only on real books; AMM depth is an explicitly estimated swap curve. Classifier/aggregation method shown.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH09",
+    "feature": "Derivatives overlays",
+    "catalogue": "Funding, open interest, liquidation levels/events, margin and position risk",
+    "acceptance": "Venue/instrument identity mandatory; do not infer hidden liquidations or account-wide margin from a spot chart.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH10",
+    "feature": "Token intelligence overlays",
+    "catalogue": "Supply/mcap/FDV, launch/migration, liquidity change, authority change, developer events, holder flows",
+    "acceptance": "Market-cap basis snapshot and source age visible; changed supply cannot silently move an accepted trigger.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH11",
+    "feature": "Social overlays",
+    "catalogue": "Attributed Ruff/X/thesis markers, public source-wallet events, stream links",
+    "acceptance": "Audience checked on retrieval and render; private trading activity cannot enter public chart annotations.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH12",
+    "feature": "Geometric drawings",
+    "catalogue": "Trend/ray/extended/horizontal/vertical lines; channels; rectangles; circles; polyline; freehand; arrow; text; callout",
+    "acceptance": "Anchors use time/price coordinates; undo/redo local drawings only; drawings do not place orders.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH13",
+    "feature": "Analytical drawings",
+    "catalogue": "Fibonacci retracement/extension/fan/time zones; regression channel; pitchfork; long/short risk-reward; date/price range measurement",
+    "acceptance": "Deterministic math and editable anchors; projected profit is hypothetical and excludes unspecified execution costs.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH14",
+    "feature": "Drawing management",
+    "catalogue": "Magnet snapping, lock/hide/group/layers, styles, duplicate, templates, object tree",
+    "acceptance": "Keyboard and touch editing with accessible equivalents; deleting chart object never cancels a real order without order workflow.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH15",
+    "feature": "Orders on chart",
+    "catalogue": "Market/limit/stop/stop-limit, trailing trigger, ladder, bracket/OCO; drag-to-propose; partial-fill overlays",
+    "acceptance": "Explicit capability flag native vs Bark synthetic; proposal→review→authority→receipt; no silent auto-submit from dragging.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH16",
+    "feature": "Alerts",
+    "catalogue": "Price/percentage/MC/study conditions, crossing direction, once/repeating, cooldown, notification channel",
+    "acceptance": "Versioned predicate server-side; no duplicate alerts from reconnect; alerts are not trading permission. Server sampling limitations disclosed.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH17",
+    "feature": "Layouts",
+    "catalogue": "Desktop 1/2/4/8 panes, saved per-device layouts, indicator/drawing presets, linked-symbol groups",
+    "acceptance": "Mobile single focused chart plus comparison and full-screen tools; no paid-tier assumption introduced by pane count. Large layouts adapt to tested resources.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH18",
+    "feature": "Replay",
+    "catalogue": "Step/play/pause/speed, point-in-time indicators, own trade reconstruction, paper practice replay",
+    "acceptance": "Hide future candles, evidence and corporate/token metadata until known at replay time; distinguish corrected historical vs then-known dataset.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH19",
+    "feature": "Native strategy analysis",
+    "catalogue": "Seven-family rule graph inspection, parameter scenarios, costs/exposure/benchmark comparison, walk-forward and out-of-sample views",
+    "acceptance": "Backtests cannot be labelled live returns; parameter search data excluded from holdout; execution uses approved paper model. No unrestricted strategy-code execution in launch baseline.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH20",
+    "feature": "Exports and flex",
+    "catalogue": "PNG square/portrait/landscape; transparent user-background overlay; 1080p 15/30/60s replay",
+    "acceptance": "Always mode, period, fees, valuation/accounting version; redacted preview; copyright/permission input to legal team for user media.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH21",
+    "feature": "Mobile interaction",
+    "catalogue": "Pinch/drag/crosshair, precise value input, landscape, haptics opt-out, screen reader summaries",
+    "acceptance": "Gesture must not obscure trade confirmation; accessible table equivalent for evidence; background chart updates do not drain unbounded battery.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "CH22",
+    "feature": "Resilience and performance",
+    "catalogue": "Incremental updates, bounded history window, cached gap markers, renderer isolation, layout conflict recovery",
+    "acceptance": "Rendering cannot starve signing/monitoring; measure 60fps target with 30fps degraded floor on agreed devices and p95 input response <=100ms as pilot targets, not current results.",
+    "status": "delegated_specification_not_tested",
+    "phase_override": null
+  }
+]

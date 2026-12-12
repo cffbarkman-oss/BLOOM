@@ -1,0 +1,36 @@
+{
+  "base": "5957f00c254f8f5d5abb4549edca2437522c9c41",
+  "task": "N37 keyboard focus correction",
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "983672f290c4cfb9ff6914d55933352944536bf1176edbe51e5d58f922fbb9f2"
+    }
+  ],
+  "compatibilityTests": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/source.test.mjs",
+      "before": "19a46894378bb2540f909e82463248367af91744c8a5c8ef9f1c9a6b4b615e24",
+      "current": "1337df1a4e51e97236f47efd62342208fd70ec27b37c1fa658d2def7da7c5ff4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/drawing-duplicate-2026-10-26/source.test.mjs",
+      "before": "b26bf65c842fcf03b0354758883c45f5239d442b6ec2e979ea853217a957a772",
+      "current": "3b81b9c2c1fd5cfc5a0ada75551259cc39a4e59828da0971ce240bff0f4a12f6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/drawing-lock-2026-10-26/source.test.mjs",
+      "before": "64fdd909fb01c3c5168327fa25ece663e378cc569e5e7b84d7e508c91e2bb9eb",
+      "current": "ba9e1f9b12a4f94cd5a404d29241bc14fe7cd372efd439dfbb0a8d17c6c71c3e"
+    }
+  ],
+  "unchanged": [
+    "presentation.mjs",
+    "data.mjs",
+    "common-studies.mjs",
+    "index.html",
+    "style.css",
+    "server.mjs"
+  ],
+  "status": "independent review pending"
+}

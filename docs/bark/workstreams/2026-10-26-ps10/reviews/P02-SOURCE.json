@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "scope": "PS10_P02_SOURCE_FACT_MODULE_RESULT_ONLY",
+  "runtime": "current worktree",
+  "sources": 11,
+  "files": 11,
+  "nodeGroups": 15,
+  "browser": "ES_MODULE_COMPATIBILITY_ONLY",
+  "negativeControls": 2,
+  "existingConsumersChanged": false,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED"
+}

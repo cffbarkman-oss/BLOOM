@@ -1,0 +1,14 @@
+{
+  "preserved_files": 202,
+  "changed_sources": [],
+  "local_link_errors": [],
+  "cost_scenarios": 40,
+  "fee_conservation_checks": 60,
+  "permission_cases": 16,
+  "permission_tests": "not run",
+  "live_quotes": "not collected",
+  "production_benchmarks": "not run",
+  "spending": 0,
+  "implementation": "none",
+  "surplus_policy": "unapproved recommendation"
+}

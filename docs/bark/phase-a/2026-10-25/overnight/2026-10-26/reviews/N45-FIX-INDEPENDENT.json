@@ -1,0 +1,16 @@
+{
+  "root": "/tmp/bark-n45-fixed",
+  "uiOldVersion": 3,
+  "durableVersion": 4,
+  "uncertainLabels": true,
+  "noReplacementSent": true,
+  "nativeExactRetrySameRequest": true,
+  "restoredReservedQuote": "100",
+  "oneIntentNoAppend": true,
+  "acknowledgedPendingControlsAvailable": {
+    "revoke": true,
+    "cancel": true,
+    "outcome": true
+  },
+  "production": false
+}

@@ -1,0 +1,20 @@
+{
+  "observed_utc": "2026-10-26T13:11:20.015962+00:00",
+  "reason": "Reviewer model capacity interruption. Preserve uncommitted source before single same-configuration resume.",
+  "original_review_stop": "2026-10-26T13:22:17.963849Z",
+  "model_override": false,
+  "rows": [
+    {
+      "source": "/workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps04/reviews/p03-independent.mjs",
+      "saved": "docs/bark/workstreams/2026-10-26-ps04/integration/review-capacity-interruption/p03-independent.mjs.partial.txt",
+      "sha256": "be6880988022e75c70a4028a7c604e06f6a711bb47d3c17245a88f67a047c337",
+      "execution_or_acceptance": "NOT_ESTABLISHED_BY_THIS_BACKUP"
+    },
+    {
+      "source": "/workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps04/reviews/p03-dispatch-independent.mjs",
+      "saved": "docs/bark/workstreams/2026-10-26-ps04/integration/review-capacity-interruption/p03-dispatch-independent.mjs.partial.txt",
+      "sha256": "d7f163823edcadaa1b7cf8a7979b2021aa59fcafdfd7d919f137a2e96070c33b",
+      "execution_or_acceptance": "NOT_ESTABLISHED_BY_THIS_BACKUP"
+    }
+  ]
+}

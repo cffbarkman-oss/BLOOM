@@ -1,0 +1,112 @@
+{
+  "repo": "ErTasselli/OpenTerminal",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "aed097c680cd8ec1c391ae06966babe7d6d91fc6",
+  "truncated": false,
+  "files": 107,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1082,
+      "sha256": "fc4c6ba276448615c3bc38a151030c130cf775ced3ea599e3b026e1cfe544f50",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/LICENSE"
+    },
+    {
+      "path": "package.json",
+      "bytes": 533,
+      "sha256": "f1ef5a54ea2d8e887c6c0ebad56470329c5aba43e310c1ef3afd99cda40b875d",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/package.json"
+    },
+    {
+      "path": "server/src/auth.ts",
+      "bytes": 1386,
+      "sha256": "9441580399606cf7d7ed2eff9967f597413ecc6fc986c3bfc5ac1a39227e4a89",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/auth.ts"
+    },
+    {
+      "path": "server/src/cache.test.ts",
+      "bytes": 1639,
+      "sha256": "ae92e41d9f82b805bc0576f7d56db02853bccaeafc70c49a33bd82fea74378c9",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/cache.test.ts"
+    },
+    {
+      "path": "server/src/cache.ts",
+      "bytes": 2364,
+      "sha256": "549071165dbd6e8a9e12c85f6871366035fc034462c89775fef7381885177818",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/cache.ts"
+    },
+    {
+      "path": "server/src/concurrency.test.ts",
+      "bytes": 1030,
+      "sha256": "212605db75f742ebdb44be58795dfd5df39aed60aefbd2f59d3a5917b070f32f",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/concurrency.test.ts"
+    },
+    {
+      "path": "server/src/concurrency.ts",
+      "bytes": 691,
+      "sha256": "e9451eb94f4fbb955fb46b06fc4b4e5b09e247c3c2cbd206b795512b25ef9e91",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/concurrency.ts"
+    },
+    {
+      "path": "server/src/db.ts",
+      "bytes": 1409,
+      "sha256": "e64436131cf22734c7bfc4e90f8c8c50fac7f7e0e7d2c9b3d4f3e266c6e15978",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/db.ts"
+    },
+    {
+      "path": "server/src/providers/registry.ts",
+      "bytes": 1561,
+      "sha256": "7992cd145cbb9f0128118483ece922657c8af6901777b198ae4263bc5579dc83",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/providers/registry.ts"
+    },
+    {
+      "path": "server/src/providers/tradingview.ts",
+      "bytes": 12437,
+      "sha256": "8d5d14e61de110ad341fde5959354cbfe409ccc182e8a9410c1a206052cd80f3",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/providers/tradingview.ts"
+    },
+    {
+      "path": "server/src/routes/market.test.ts",
+      "bytes": 1662,
+      "sha256": "d7c5904fdd08be842727bda2b86ef63db685df28c2ba4ba5f21d1ad2d8046535",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/routes/market.test.ts"
+    },
+    {
+      "path": "server/src/routes/portfolio.ts",
+      "bytes": 3439,
+      "sha256": "a032712cfe71324ce9cb9cf5e22bb867f027eb99ad8962ce0f456fca8a18edf6",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/routes/portfolio.ts"
+    },
+    {
+      "path": "web/components/Workspace.tsx",
+      "bytes": 6052,
+      "sha256": "412d07d35ad309e06f4748e571b67da965568c0e738a86c151bc8fb43985613a",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/web/components/Workspace.tsx"
+    },
+    {
+      "path": "web/components/widgets/ChartWidget.tsx",
+      "bytes": 12148,
+      "sha256": "3d90926df1234b3d68a52f9dfde2809130f6b3c41bdb3c65a2f5069419dff04b",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/web/components/widgets/ChartWidget.tsx"
+    },
+    {
+      "path": "web/lib/api.ts",
+      "bytes": 2425,
+      "sha256": "f77ea59cc34df2c5ca27ee44a14e602b0a9bd45521217741e24bf2720feafde9",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/web/lib/api.ts"
+    },
+    {
+      "path": "web/package.json",
+      "bytes": 778,
+      "sha256": "ce0fc9e933195be6f47a0cf8f2635c1fd19b926c2031be87f044b19daec09803",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/web/package.json"
+    },
+    {
+      "path": "web/store/terminal.ts",
+      "bytes": 4475,
+      "sha256": "ebe4270c832e0bf57df2191f30e3e9aa61725ac9fa94727dab7d12164a297636",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/web/store/terminal.ts"
+    }
+  ]
+}

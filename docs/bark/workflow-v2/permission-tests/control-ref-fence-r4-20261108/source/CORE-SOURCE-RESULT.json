@@ -1,0 +1,16 @@
+{
+  "actual_R4_authentication_or_merge": false,
+  "actual_diagnostic_sha256": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6",
+  "adapter_sha256": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698",
+  "entry_sha256": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548",
+  "live_source_changed": false,
+  "original_adapter_sha256": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5",
+  "original_entry_sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f",
+  "source_scope": "two new R4 source candidates; no original edits",
+  "tests": {
+    "all_pass": true,
+    "new_timestamp_and_phase": 8,
+    "original_adapter": 13,
+    "original_normal_entry": 7
+  }
+}

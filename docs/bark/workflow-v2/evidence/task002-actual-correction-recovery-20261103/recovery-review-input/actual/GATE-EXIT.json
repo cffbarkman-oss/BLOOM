@@ -1,0 +1,10 @@
+{
+  "operation_id": "task-002-checkpoint-gate-correction-20261103",
+  "nonce": "6aa40624e5d147f1aa1ec1f629449125",
+  "gate_pid": 40964,
+  "received_signal": 2,
+  "reported_exit_code": 130,
+  "classification": "GATE_SELF_REPORT_REQUIRES_OPERATOR_PROCESS_OUTCOME_READBACK",
+  "fixture_modified_by_gate": false,
+  "V2_active": false
+}

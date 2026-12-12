@@ -1,0 +1,56 @@
+{
+  "kind": "N34_INITIAL_ANCHOR_AND_FIXED_TARGET_CONTRACT_ADDENDUM",
+  "status": "INDEPENDENT_REVIEW_PENDING",
+  "previousCandidate": "4ec859fdd9f99e1c293a9e730303bc86c3a1142d",
+  "sourceRecordSha256": "1fe6e9381052ff5f0cb7f498de8f5a5d3612093424c445bbc980b45f91aafada",
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/case-study/case-contract.mjs",
+      "sha256": "92cefda88d3d7be50e0a054a004f4d548dfcd160b1b3388ca426ec59328fd40b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/model.mjs",
+      "sha256": "2f2a828a21d0f50618363c408045e83788aff089acec44996a5ce6dc2efcb4b5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/view-contract.mjs",
+      "sha256": "fc3159f817a4f5a8006163df5f9fa2121840a20914cf4cc0f82c3ba58ab49f9e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/server.mjs",
+      "sha256": "cae20d2c155c8d598576fb513bd0006b75a0ee90de75c34af49f763df92b26d0"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/case-study/EVIDENCE.json",
+      "sha256": "78666a0dfb422675e77c4f742085e0f12ae67bc5441a0f3a7212abe026f19e1a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/NODE-RESULTS.txt",
+      "sha256": "925285d1cfa4b17a420bf405a5cb49d737a0ce6a2612333a13307bde81682131"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/BROWSER-RESULTS.json",
+      "sha256": "f994fd5d37c4a769dff812ffe54e9f1c6f2fabdd4a3a39d552fdf9f4085a0cc1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/fixtures.mjs",
+      "sha256": "f1ca071f01497dc3142e3235e9c3ee5a0c4825743559ec101d24de26894fd6f2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/app.js",
+      "sha256": "3bb2696b4c0104532a2e96146bea9ee3bf25f402e76d234b48555fd320760a9a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/data.mjs",
+      "sha256": "cafa1efa52c9cb14c4f2a3bf38221a2a0ad544ebd8d04f7fb92235caf15bba73"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/case-study/style.css",
+      "sha256": "b715080bac436fa6a56875f5bff4dd97e4332f9d065cee16c30575168e80408c"
+    }
+  ],
+  "behavior": "Shared fixed data replaces duplicate literals without changing initial state, successful transition results, target wording or saved-journal semantics; response guard now checks fixed original anchors/initial receipt history/target text on first load.",
+  "newFinancialCalendarLogic": false
+}

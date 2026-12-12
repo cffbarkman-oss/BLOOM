@@ -1,0 +1,12 @@
+{
+  "source": "Uploaded Pasted text.txt",
+  "sha256": "a53cab1a5a6d05aeca820137ba793a2a8b7cb05e44f056b127c06e8e78af2085",
+  "bytes": 25750,
+  "first_UTC_clock_observation": "2026-10-26T02:42:50Z",
+  "initial_standing_queue_nodes": 20,
+  "initial_active_or_ready": 0,
+  "initial_interpretation": "Standing queue exhausted; no new implementation window inferred from general directive",
+  "superseded_by": "Explicit ADDITIONAL OWNER AUTHORIZATION \u2014 NEW BOUNDED OVERNIGHT DEVELOPMENT WINDOW; new separate 9-hour offline implementation authorized",
+  "new_window_start_UTC": "2026-10-26T02:43:19Z",
+  "no_nine_hour_execution_claim": true
+}

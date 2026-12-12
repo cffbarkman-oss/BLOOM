@@ -1,0 +1,65 @@
+{
+  "observed_utc": "2026-10-26T04:27:02Z",
+  "state": "ACTIVE_ROLLING_FRONTIER",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "source_head": "27944213e726dbbe47b385426d4609d80b3c5b05",
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N14",
+    "N16",
+    "N17"
+  ],
+  "review_pending": [
+    {
+      "id": "N15",
+      "candidate": "83e8743d08a8311fbe3714677fe89096279da1a5"
+    },
+    {
+      "id": "N18",
+      "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126"
+    },
+    {
+      "id": "N19",
+      "candidate": "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87"
+    },
+    {
+      "id": "N20",
+      "candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2"
+    }
+  ],
+  "active_implementation_tasks": [
+    "N21",
+    "N22"
+  ],
+  "reserved_follow_ons": [
+    "N23",
+    "N24"
+  ],
+  "root_combined_check": {
+    "test_files": 24,
+    "passed": 233,
+    "failed": 0,
+    "log": "ROOT-NODE-ASSEMBLY-0427.txt",
+    "sha256": "532277b4ba1bd594ee78f964de7261160d4f72af47c4a3458881e900e208f788",
+    "boundary": "Local Node tests; independent acceptance still required for queued scopes"
+  },
+  "new_packages_installed": 0,
+  "additional_external_services_purchased": false,
+  "inference_usage_and_cost": null,
+  "effective_model_speed": null,
+  "original_phase_a_unchanged": true,
+  "production_qualification": false,
+  "receipt_does_not_stop_or_extend_window": true
+}

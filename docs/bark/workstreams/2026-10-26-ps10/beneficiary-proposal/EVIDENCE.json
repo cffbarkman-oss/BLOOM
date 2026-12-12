@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "scope": "P11_NONFINANCIAL_IN_MEMORY_UNSCHEDULED_BENEFICIARY_PROPOSAL",
+  "base": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+  "reviewReadyUtc": "2026-10-26T20:56:37.251554+00:00",
+  "browserResults": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/evidence/browser-2026-10-26T20-54-33-773Z/RESULTS.json",
+  "financialQualification": false,
+  "serverSha256": "4ff45ee671711f770c8d88e2990e6e216ce55fd96edde6555c3f3c9998ffdd78",
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/app.js",
+      "sha256": "c34b4c48b088e5fffe0178c83c45dec7db36480bc6bb689c9d7ebb001d2d9a83"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/index.html",
+      "sha256": "5b36d5996182bae5ea4cbb28d149d2bcdc50d4330073e6ad9a1111a61606f053"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/style.css",
+      "sha256": "bba29a978c41c20c55989e093bd054aac90e41742f0a1ade7526cdc76cadab88"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "4ff45ee671711f770c8d88e2990e6e216ce55fd96edde6555c3f3c9998ffdd78"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/proposal-form.mjs",
+      "sha256": "d0a41ea4c90347716130b8a61a1cbdac3060b15ee4f4f799a5c461750ecf59ca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/proposal-form.test.mjs",
+      "sha256": "2b8b67120906dffe45f3133683903f2fa9d2cc71860369e6b3ac91711475d7b6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/proposal-browser-check.mjs",
+      "sha256": "03310f8f6fe01d54aea0f65fa183d9fb5c2b7c97df5f2fb7e5b53b6475586c71"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/proposal-source-check.mjs",
+      "sha256": "5fc64cd09a1d99c6efdd72605e9248e531de7a52e76875a4045081c26287a0cc"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/ADMISSION.md",
+      "sha256": "42920ec5182d39532c09828f42bef11b7754525cb7804d2374037950b836dea1"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/NODE-RESULTS.txt",
+      "sha256": "9e4d7b3082622d68821ed06d09dc800add5ceb339cb0faedb1a1d285e915e53e"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/README.md",
+      "sha256": "1a92a034d5ac71b1cb56e73d2d33a87ba9c352e1ca7b86ceed9384430996a898"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/evidence/browser-2026-10-26T20-54-33-773Z/RESULTS.json",
+      "sha256": "84b8e061ee6b414731a8c01145643de9cf0ffe8a78b1eae41ef126cdf8d7f493"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/evidence/browser-2026-10-26T20-54-33-773Z/desktop-blank-unscheduled-proposal.png",
+      "sha256": "40f8b87c4f52c2a196c78273889b97d6b88c235f80ad3d0312084537b8d09d3a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/evidence/browser-2026-10-26T20-54-33-773Z/desktop-unscheduled-review-unknown-qualification.png",
+      "sha256": "4b4a73a20311d9f558d98f87783ca1d8ff9e4fd7178ce3aee0d78a5deef7bd84"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/evidence/browser-2026-10-26T20-54-33-773Z/mobile390-unknown-pending-source-draft.png",
+      "sha256": "183232d4656776251f27ec44b965a3644cc1e775499ca399b1e7f540a9e74352"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/evidence/browser-2026-10-26T20-54-33-773Z/narrow320-review-exact-references.png",
+      "sha256": "320a9a29d23784590ec1b528d5ae37f22db43c062b170b15ecdb6c0085168517"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/beneficiary-proposal/evidence/browser-2026-10-26T20-54-33-773Z/narrow320-unscheduled-draft.png",
+      "sha256": "08d2442b3a76b2d539dcf9eba9e99b8f31615bed3bcffe41c3fd20cfafca2d66"
+    }
+  ],
+  "inherited": [
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/model.mjs",
+      "revision": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+      "sha256": "7af8180cb36b870e15b5ee547147b53ddf2e38200ae99459ae280f13c108d854"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/TRACEABILITY.json",
+      "revision": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+      "sha256": "0627cd3c59193755744c3e7e378f781ef7420b5400dc70a055dadb335590e74d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/BROWSER-RESULTS.json",
+      "revision": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+      "sha256": "1e0563e862e4b5b7033231dc46f294fbd8dcb5013497b0984817a0d367a14209"
+    },
+    {
+      "path": "phase-a/launchpad/entitlement/RESULTS.json",
+      "revision": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+      "sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "revision": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "revision": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/JOURNEYS.json",
+      "revision": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+      "sha256": "b217bdb4eba1dcf0ef0ffd7d92a68598e587adb1ecbffe1a14400ed2c28e5c22"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/SCREEN-STATE-DEVICE-MAP.json",
+      "revision": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+      "sha256": "82364ee404b26f4a4afb7134b33e6ddb9f04906d396b55d49b03d79088fcfd97"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "revision": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+      "sha256": "e55f34571ea21a13586a63a75a68293aa12e96a32e3230fa221d58d87d100bd6"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+      "revision": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+      "sha256": "546c3abd8ca60671341326d3d755715ac37472098244c5259cc62e4714abdebf"
+    }
+  ]
+}

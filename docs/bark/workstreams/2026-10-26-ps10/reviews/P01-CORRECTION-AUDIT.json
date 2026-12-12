@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "candidate": "d695575cb5d0636063225552d2842f851e642094",
+  "priorCandidate": "96ac348d4415be917931950e287160dc57fb024f",
+  "priorReceiptItems": 52,
+  "unchangedPriorItems": 49,
+  "explicitlySupersededSourceItems": [
+    "phase-a/launchpad/overnight/chart-study/device-source.test.mjs",
+    "phase-a/launchpad/overnight/chart-study/workspace-v2-races-check.mjs",
+    "phase-a/launchpad/overnight/chart-study/workspace-v2.js"
+  ],
+  "unchangedOriginalEvidenceReceipt": true,
+  "newReceiptFiles": 9,
+  "runtime": 14,
+  "testSources": 10,
+  "immutable": 19,
+  "historicalOverlays": 4,
+  "runtimeChangeOnly": "workspace-v2.js",
+  "serverUnchanged": true,
+  "newResourcePins": 29,
+  "newResourceSamples": 18,
+  "limits": "Old resource/visual artifacts remain tied to96ac. New18 samples bindd695; first warm8 includes mounting, not three fully warm8 replicates or a production/native performance award."
+}

@@ -1,0 +1,14 @@
+{
+  "status": "FAIL",
+  "checks": [],
+  "error": {
+    "name": "AssertionError",
+    "message": "EXACT_PATCH_BUILD phase-a/launchpad/overnight/creator-studio/app.js\n+ actual - expected\n\n+ '4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9'\n- 'e69ab1c880f1266dd7ad9c350471b2881fb58d1c64c3f7801bcef81bdf4417c2'\n",
+    "stack": "AssertionError [ERR_ASSERTION]: EXACT_PATCH_BUILD phase-a/launchpad/overnight/creator-studio/app.js\n+ actual - expected\n\n+ '4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9'\n- 'e69ab1c880f1266dd7ad9c350471b2881fb58d1c64c3f7801bcef81bdf4417c2'\n\n    at pins (file:///workspace/BARK-review-c02-03/phase-a/launchpad/overnight/creator-studio/roadmap-feedback-check.mjs:7:410)\n    at async file:///workspace/BARK-review-c02-03/phase-a/launchpad/overnight/creator-studio/roadmap-feedback-check.mjs:21:2"
+  },
+  "cleanup": {
+    "browserClosed": true,
+    "harnessClosed": true,
+    "directoryRemoved": true
+  }
+}

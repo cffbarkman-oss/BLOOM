@@ -1,0 +1,21 @@
+HISTORICAL OWNERSHIP / CONFLICT SNAPSHOT — NOT A CURRENT RESERVATION
+Observed 26 October 2026 approximately 22:29–22:31 UTC; recovered 27 October.
+Source: cffbarkman-oss/BLOOM, mutable branch workstreams/ps04-integration-2026-10-26, docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json and AGENTS.md. No immutable whole-register head was established. Refresh ownership only before future admission; do not disturb WORKING for preparation.
+
+EXCLUDE FROM ANY NEW PROVIDER PILOT
+PS10-P10 saved views: accepted/integrated I06. Code 6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66; candidate e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1; review 6dd0741a9445289cca619254f7d12998170f2bf1. Branch workstreams/ps10-saved-chart-view-2026-10-26; workspace /workspace/BARK-ps10-saved-chart-view. Do not repeat accepted review.
+PS10-P12 OHLC: overnight_interface; runtime consumer in progress, codec independently accepted. Workspace /workspace/BARK-ps10-price-view-codec; branch workstreams/ps10-price-view-codec-2026-10-26. Chart runtime/presentation/library/workspace/current-view consumer and focused checks reserved. Reuses Lightweight Charts 5.2.1 BarSeries. Codec 8b22222dee875870f2ac085494ec0b254ad33152; review a9048bc57d005aef8f276224b113f576e1430dd1. Runtime candidate not yet frozen in this snapshot.
+PS10-P13 responsiveness: overnight_journal; frozen review queued to phase_a_routed_review. Reserved workspace-index/saved-view-responsiveness-check.mjs and docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/. Candidate 58b01e44dc2b1f0291f637f1ae72c4af904b3aa9; evidence 71faafb53c87d728cc564afac6150279e2bc582c. One observed 424 ms delay is not p95 qualification.
+PS10-P14 performance correction: waiting on P12 chart lease, P13 review and transaction design. Unassigned is NOT available when its dependency/component lease is occupied.
+PS10-P15 selected-order support: overnight_journal; admitted local read-only adapter implementation. Base 84a5c7d90cb5529ffd500ac08f156b51d70ddc3e; assessment 4d58624359adca6b37644222ea9f31e4224e6c32. Reserved order-study app.js/index.html/style.css/server.mjs/support-* and docs/bark/workstreams/2026-10-26-ps10/order-support-draft/. Branch/workspace not established in inspected entry; unknown is not free.
+PS10-I07: root/WORKING, preparation pending P12 acceptance. Workspace /workspace/BARK-ps10-ohlc-integration; integration driver 630f30b91e8aebf9660c47da743f531cfd4d8dde. Root retains launcher.mjs, workspace-index integration and canonical registry ownership.
+AE-PILOT-01: separate continuation thread 01a179e8-bf63-742b-8b9f-54a4c2c98075, host durable; branch pilot/republish-native-preparation; workspace /workspace/work/BARK-pilot-continuation. Authentication-blocked real execution; preparation acceptance does not establish model recovery. Do not reuse its sessions, database or writer.
+
+PRIORITY AND REUSE
+Launchpad creator-to-trader release first, supporting infrastructure second, later marketplace/platform thereafter. Owner priority receipt SHA256 f8a2d806e8bfb8588b48c136e69b58ed53eff1948b66054fe6109940f43b3414. SDK pilot does not gate product. Codex remains primary; additional providers require fresh nonoverlapping reservation and usage/resource authority. Removal of time ceilings did not grant spending or arbitrary concurrency.
+
+STALE INSTRUCTION RECONCILIATION — IDENTIFIED, NOT EDITED
+Historical AGENTS sections still contain PS04 four/eight/twelve-hour ceilings, earlier overnight stops, PS05 references to those ceilings, older AstraSol waiting/priority rules, CONTROL daily integration authority, planning-only restrictions and unresolved palette language. Later dated owner amendments govern their superseded scope. Preserve valid security, spending, release and cross-project boundaries. Future WORKING-issued instruction capsules must state applicable precedence explicitly; this preparation does not rewrite AGENTS or decide new authority.
+
+LIMITATIONS
+This is a recovered summary of observed metadata, not a fresh live execution check, complete file listing, security assessment or release acceptance. Unknown branch/runtime details must be resolved before activation. Full source bytes were not copied into this package; original tool evidence remains in the preserved conversation. No activation decision may rely on this historical snapshot alone.

@@ -1,0 +1,10 @@
+{
+  "operation_id": "task-002-partial-blob-recovery-20261104",
+  "request_sha256": "ad9897e779de31164c4d0fdc668f6b69ce298213c10171650c785f7d12409b5c",
+  "qualification_sha256": "35b90d54de01bba68fca9b7b9596a48db1022f94c57b7cdfa84d0bf4d9166d9a",
+  "start_sha256": "eb7d5b356f812e04a25c5b89d32602f612647cc3d68d920bec8dc7c50f5a3b9a",
+  "stop_sha256": "030bbcfb1b1aec4ce687560e519aa3aaa61203c789eb2016703575647d35eab8",
+  "access_receipt_name": "ACCESS-1793813484248664000.json",
+  "access_receipt_sha256": "1a61ae1e0a5140471f6e8284b1a813c06d759e12cec418b72c32abb825bfbd3e",
+  "stopped_observed_utc": "2026-11-04T16:00:00.864749+00:00"
+}

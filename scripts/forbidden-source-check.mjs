@@ -98,6 +98,55 @@ export function retainedSource(path, bytes, findings, owned, retained = retained
     retained.has(retainedKey(path, oid, findings));
 }
 
+// Rule CG-P1, lines of an edited register file. Once a register file's bytes
+// differ from the pin, only its line findings whose text was a marker line of
+// the pinned blob stay out of scope. The pinned blob is read from the object
+// store and must hash to the pinned id and be a register file itself (the same
+// test as above). Lines are counted per marker kind and line digest, so a
+// duplicated old line, an edited old line and any new line fail. Path markers
+// are never set aside here, and a file without a pinned register blob (not
+// BLOOM-owned, a copy at another path, no pinned commit) gets an empty set.
+/** Marker lines of the pinned register blob for this path, counted by kind and line digest. */
+export function pinnedMarkerLines(path, owned, approvals = new Set(), readGit = git, retained = retainedFiles) {
+  const lines = new Map();
+  const oid = owned.get(path);
+  if (oid === undefined) return lines;
+  let bytes;
+  try {
+    bytes = readGit(["--no-replace-objects", "cat-file", "blob", oid]);
+  } catch {
+    return lines;
+  }
+  const findings = scanSource(path, utf8(bytes) ?? bytes.toString("latin1"), approvals);
+  if (!retainedSource(path, bytes, findings.length, owned, retained)) return lines;
+  for (const { kind, line, digest: lineDigest } of findings) {
+    if (line === 0) continue;
+    const id = `${kind}\0${lineDigest}`;
+    lines.set(id, (lines.get(id) ?? 0) + 1);
+  }
+  return lines;
+}
+
+/** The findings of an edited file that its pinned marker lines do not cover, in order. */
+export function unpinnedFindings(findings, pinned) {
+  const left = new Map(pinned);
+  return findings.filter(({ kind, line, digest: lineDigest }) => {
+    if (line === 0) return true;
+    const id = `${kind}\0${lineDigest}`;
+    const count = left.get(id) ?? 0;
+    if (count === 0) return true;
+    left.set(id, count - 1);
+    return false;
+  });
+}
+
+/** Rule CG-P1 for one file: the findings that stay in scope, and whether the whole file was set aside. */
+export function scopeFindings(path, bytes, findings, owned, { approvals = new Set(), readGit = git, retained = retainedFiles } = {}) {
+  if (retainedSource(path, bytes, findings.length, owned, retained)) return { open: [], whole: true };
+  if (!findings.length || !owned.has(path)) return { open: findings, whole: false };
+  return { open: unpinnedFindings(findings, pinnedMarkerLines(path, owned, approvals, readGit, retained)), whole: false };
+}
+
 export function validateSourceApprovals(entries) {
   if (!Array.isArray(entries)) throw new Error("Invalid forbidden-source allowlist");
   const approvals = new Set();
@@ -146,19 +195,24 @@ function main() {
   try {
     const approvals = validateSourceApprovals(JSON.parse(readFileSync(allowlistFile, "utf8")));
     const owned = bloomOwnedTree();
-    let count = 0, retained = 0, files = 0;
+    let count = 0, retained = 0, files = 0, kept = 0, edited = 0;
     for (const path of trackedPaths()) {
       const bytes = readTreePath(path);
       // Secret scan is responsible for fail-closed binary approvals. Still scan
       // any text bytes decodable within binaries, conservatively including path.
       const text = utf8(bytes) ?? bytes.toString("latin1");
       const findings = scanSource(path, text, approvals);
-      if (retainedSource(path, bytes, findings.length, owned)) {
+      const { open, whole } = scopeFindings(path, bytes, findings, owned, { approvals });
+      if (whole) {
         retained += findings.length;
         files++;
         continue;
       }
-      for (const { line, kind } of findings) {
+      if (open.length < findings.length) {
+        kept += findings.length - open.length;
+        edited++;
+      }
+      for (const { line, kind } of open) {
         process.stderr.write(`forbidden-source: ${JSON.stringify(path)}:${line} [${kind}]\n`);
         count++;
       }
@@ -166,6 +220,8 @@ function main() {
     if (count) process.exitCode = 1;
     else process.stdout.write("forbidden-source: tree marker check passed" + (files
       ? ` (rule CG-P1: ${retained} marker finding(s) in ${files} retained BLOOM-owned file(s), unchanged since the pin, are out of scope)`
+      : "") + (edited
+      ? ` (rule CG-P1: ${kept} marker line(s) in ${edited} edited retained BLOOM-owned file(s), already there at the pin, are out of scope)`
       : "") + "\n");
   } catch {
     process.stderr.write("forbidden-source: could not complete repository or allowlist read\n");

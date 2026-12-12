@@ -1,0 +1,70 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /# tests 19\n/. Input:
+
+'✔ accepted envelope binds exact request, accepted result version and entire current view (107.478378ms)\n' +
+  '✔ missing foreign action/payload/body/version/duplicate/accepted response cannot authenticate success (86.508262ms)\n' +
+  '✔ exact duplicate after intervening action/restart retains original accepted version and current higher snapshot (63.239719ms)\n' +
+  '✔ matched409 rejection is conclusive while named uncertain/closed errors are503 and cannot clear unknown (39.650404ms)\n' +
+  '✔ strict plain-JSON action envelope rejects accessors and sparse arrays without evaluation (0.914258ms)\n' +
+  '✔ model journal source and original initial-state digest remain unchanged (17.05969ms)\n' +
+  '✔ pure extraction preserves accepted N44 verifier behavior and compatible creator reexports (78.646758ms)\n' +
+  '✔ context links are exact role/literal-loopback fixed routes and canonical read-only request only (4.244777ms)\n' +
+  '✔ unconfigured chart has no broken active link; missing duplicate identity stays exact and labels book boundary (3.347144ms)\n' +
+  '✔ order document parser allows only canonical root plus one supported context envelope (3.074273ms)\n' +
+  '✔ runtime destinations stay outside journals, query admission stays outside action handling, aliases are fixed (187.152315ms)\n' +
+  '✔ card keeps unavailable/unknown disposition and existing book recovery visible (0.547417ms)\n' +
+  '✔ related-study links are normalized literal-loopback roots of the expected role only (1.416058ms)\n' +
+  '✔ navigation does not invoke accessor fields or permit hidden/symbol data (0.257279ms)\n' +
+  '✔ order acknowledgement binds original tick; wrongbody/version/action never verifies (112.511047ms)\n' +
+  '✔ ACKed pending intent keeps revoke/cancel/partial/late-fill reconciliation and exact currenthigher retry (129.298235ms)\n' +
+  '✔ old acknowledged order journal reopens without reset and original tick duplicate survives restart (38.077896ms)\n' +
+  '✔ order typed uncertain dispatch is503; genuine stale409 verifies as rejection (32.148946ms)\n' +
+  '✔ order model, engine, journal and initial schema bytes stay at frozen proof base (31.832729ms)\n' +
+  'ℹ tests 19\n' +
+  'ℹ suites 0\n' +
+  'ℹ pass 19\n' +
+  'ℹ fail 0\n' +
+  'ℹ cancelled 0\n' +
+  'ℹ skipped 0\n' +
+  'ℹ todo 0\n' +
+  'ℹ duration_ms 632.941696\n'
+
+    at file:///workspace/BARK-ps10-context-consumers/phase-a/launchpad/overnight/interface/context-source-check.mjs:11:443 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '✔ accepted envelope binds exact request, accepted result version and entire current view (107.478378ms)\n' +
+    '✔ missing foreign action/payload/body/version/duplicate/accepted response cannot authenticate success (86.508262ms)\n' +
+    '✔ exact duplicate after intervening action/restart retains original accepted version and current higher snapshot (63.239719ms)\n' +
+    '✔ matched409 rejection is conclusive while named uncertain/closed errors are503 and cannot clear unknown (39.650404ms)\n' +
+    '✔ strict plain-JSON action envelope rejects accessors and sparse arrays without evaluation (0.914258ms)\n' +
+    '✔ model journal source and original initial-state digest remain unchanged (17.05969ms)\n' +
+    '✔ pure extraction preserves accepted N44 verifier behavior and compatible creator reexports (78.646758ms)\n' +
+    '✔ context links are exact role/literal-loopback fixed routes and canonical read-only request only (4.244777ms)\n' +
+    '✔ unconfigured chart has no broken active link; missing duplicate identity stays exact and labels book boundary (3.347144ms)\n' +
+    '✔ order document parser allows only canonical root plus one supported context envelope (3.074273ms)\n' +
+    '✔ runtime destinations stay outside journals, query admission stays outside action handling, aliases are fixed (187.152315ms)\n' +
+    '✔ card keeps unavailable/unknown disposition and existing book recovery visible (0.547417ms)\n' +
+    '✔ related-study links are normalized literal-loopback roots of the expected role only (1.416058ms)\n' +
+    '✔ navigation does not invoke accessor fields or permit hidden/symbol data (0.257279ms)\n' +
+    '✔ order acknowledgement binds original tick; wrongbody/version/action never verifies (112.511047ms)\n' +
+    '✔ ACKed pending intent keeps revoke/cancel/partial/late-fill reconciliation and exact currenthigher retry (129.298235ms)\n' +
+    '✔ old acknowledged order journal reopens without reset and original tick duplicate survives restart (38.077896ms)\n' +
+    '✔ order typed uncertain dispatch is503; genuine stale409 verifies as rejection (32.148946ms)\n' +
+    '✔ order model, engine, journal and initial schema bytes stay at frozen proof base (31.832729ms)\n' +
+    'ℹ tests 19\n' +
+    'ℹ suites 0\n' +
+    'ℹ pass 19\n' +
+    'ℹ fail 0\n' +
+    'ℹ cancelled 0\n' +
+    'ℹ skipped 0\n' +
+    'ℹ todo 0\n' +
+    'ℹ duration_ms 632.941696\n',
+  expected: /# tests 19\n/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

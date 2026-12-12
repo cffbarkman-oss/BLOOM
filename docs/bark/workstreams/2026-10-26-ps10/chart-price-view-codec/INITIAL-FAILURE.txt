@@ -1,0 +1,3 @@
+First local parser test invocation failed during module parsing before any test executed:
+SyntaxError: Identifier 'v3' has already been declared
+presentation.mjs line48 used v3 for the legacy normalized payload while the new control-field list also used v3. Renamed only the new field-list local to v3Fields before rerunning. TAP reported one failed test module, zero passed. No app, renderer, storage, model or financial operation ran.

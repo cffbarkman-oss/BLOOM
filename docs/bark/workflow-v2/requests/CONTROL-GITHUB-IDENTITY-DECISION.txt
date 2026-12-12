@@ -1,0 +1,44 @@
+BARK — REVIEWABLE CONTROL GITHUB IDENTITY CHANGE
+29 October 2026 — PROPOSED; NOT APPROVED OR INSTALLED
+
+Problem
+PR13 was opened and updated through the owner's cffbarkman-oss connection. GitHub prohibits an author approving their own PR, and the existing latest-push rule also requires someone other than the pusher. The owner has no other eligible reviewer. Existing independent technical reviews and green CI do not replace that required human approval.
+
+Proposed route
+Create one dedicated GitHub App acting only as BARK CONTROL's non-human integration identity. Install it only on cffbarkman-oss/BLOOM, repository ID1400582760. This is an authentication identity for the already-approved exclusive CONTROL role, not another agent, planner, queue, controller or autonomous service.
+
+Repository permissions requested
+- Contents: Read and write — required to publish actual accepted integration commits/refs; also carries potential merge capability, constrained by existing protections and CONTROL gates.
+- Pull requests: Read and write — create and maintain CONTROL-authored PRs and perform separately authorized merges only after all required gates.
+- Issues: Read and write — maintain the same authoritative task records and evidence.
+- Actions: Read-only — inspect required CI outcomes.
+- Checks: Read-only — inspect check results.
+- Metadata: Read-only (GitHub automatic).
+
+Everything else remains ungranted, including Administration, Workflows, Secrets, Deployments, account/organization permissions and access to Research or unrelated repositories. No webhook subscription or public endpoint is needed for this manual, bounded API use. No permission to bypass protections or grant other identities access.
+
+Important permission implications
+GitHub's Contents-write grant also carries ref/merge/release capabilities. Pull-requests-write can create, submit or dismiss reviews; omitting a review tool does not remove that token capability. This proposal does not claim that GitHub separates those privileges at token level. Before real credentials, the reviewed deterministic interface must allow only specific CONTROL integration/task/CI operations and reject ALL approval/review-submission/review-dismissal and release/deployment operations. CONTROL's App must never approve or dismiss a review on any PR, including owner-authored PR13. Test those rejections with synthetic credentials; ordinary agents must not obtain the underlying credential or an unrestricted API path. If these boundaries cannot be enforced, leave this route unqualified.
+
+Workflow-file limitation
+The proposed App cannot edit .github/workflows. Existing owner-published CI changes remain in their preserved history. If GitHub requires Workflows permission for a concrete future integration operation, stop and bring the exact additional grant to the owner; do not broaden it silently.
+
+Credential handling and qualification
+Use installation tokens with the narrow repository/permission set and GitHub's short expiry. Private credentials must be entered through an owner-controlled secure interface, never ordinary chat, model context, source, command arguments, logs or worker configuration. Before real credentials are used, independently review the minimal deterministic credential/API helper and verify with synthetic credentials that ordinary implementor/reviewer processes cannot access the credential store or change requests. No continuously running AI or new credential-bearing worker. No agent reads or prints a key.
+
+Review behavior
+The App must genuinely publish the latest reviewed integration update and open its own replacement PR. Do not relabel PR13's existing authorship, fabricate attribution, add a meaningless commit solely to change the pusher, or self-approve through the App. Preserve PR13 and its original evidence; close it as superseded only when a fully linked replacement exists. Required independent technical reviews, all three named CI checks, up-to-date branch, resolved discussions, stale/latest-push approval and no-admin-bypass safeguards remain.
+
+The human owner would then inspect and approve the genuinely CONTROL-App-authored/pushed PR using cffbarkman-oss. This is an inference from GitHub's documented author/latest-pusher conditions, not a claim that eligibility has been tested. Verify actual author, latest pusher and GitHub review eligibility before presenting an approval action. Any failed gate remains blocking.
+
+Boundaries
+Approval would authorize creating/installing this one precisely scoped App and completing its secure qualification. It would not authorize a merge, release, production change, protection relaxation, unrelated repository access or immediate V2 activation. No paid service or new financial commitment is proposed. No App exists yet and no credentials have been collected.
+
+Alternative
+Keep PR13 and the current access unchanged until an eligible independent human reviewer is available.
+
+Official references
+https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews
+https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app
+https://docs.github.com/en/rest/apps/apps#create-an-installation-access-token-for-an-app

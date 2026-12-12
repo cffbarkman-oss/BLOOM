@@ -1,0 +1,94 @@
+{
+  "task": "CP-C01",
+  "revision": 2,
+  "state": "ACCEPTED_FINITE_ZERO_TOOL_SPECIMEN_REVIEW",
+  "session": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
+  "repeat_dispatch_forbidden": true,
+  "identity_fields_verified": [
+    "task_id",
+    "revision",
+    "attempt_id",
+    "lease_generation",
+    "dispatch_sha256",
+    "source_commit",
+    "source_sha256",
+    "session_id"
+  ],
+  "bundle_sha256": "7144eeef3bfdb7c4ce2e98ada29fa1879f0febe28f26205a2f9c2d186efdff90",
+  "source_hash_verified": "a156a246cdd9480d1755d4166eb61305cc0c7d502b2093b88c95d6a03cf7f780",
+  "accepted_findings": [
+    {
+      "provider_index": 0,
+      "criterion": "Exact generation",
+      "adjudication": "Confirmed statically: newer generation passes less-than check"
+    },
+    {
+      "provider_index": 1,
+      "criterion": "Exact source hash",
+      "adjudication": "Confirmed statically: sourceSha256 never compared"
+    }
+  ],
+  "not_counted": [
+    {
+      "provider_index": 2,
+      "reason": "Null/undefined task behavior depends on a precondition absent from this contract; optional robustness observation, not a required defect or new product issue"
+    }
+  ],
+  "actual_main_model": "claude-sonnet-5",
+  "auxiliary_model_usage": {
+    "inputTokens": 1427,
+    "outputTokens": 13,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.001492,
+    "contextWindow": 200000,
+    "maxOutputTokens": 32000,
+    "canonicalModel": "claude-haiku-4-5",
+    "provider": "firstParty"
+  },
+  "estimated_total_cost_usd": 0.060979,
+  "cost_basis": "CLI estimate only, not verified invoice/additional bill; auxiliary usage counted once",
+  "execution_interval": {
+    "started": "2026-10-27T13:52:53.546706+00:00",
+    "finished": "2026-10-27T13:53:29.954385+00:00"
+  },
+  "tools_mcp_calls": 0,
+  "actual_command_retained": [
+    "/usr/local/bin/claude",
+    "--safe-mode",
+    "-p",
+    "--tools",
+    "",
+    "--permission-mode",
+    "dontAsk",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--mcp-config",
+    "{\"mcpServers\":{}}",
+    "--disable-slash-commands",
+    "--no-chrome",
+    "--session-id",
+    "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--system-prompt",
+    "You are a read-only code reviewer. Review only the supplied text. You have no tools. Return only the requested JSON; do not claim execution."
+  ],
+  "command_variation": "Local executor added dontAsk, disable-slash-commands, no-chrome and explicit read-only system prompt. Actual command differs from prepared runner; actual evidence retained without relabelling.",
+  "receipt_limit": "Identity echoes matched coordinator pins; provider could not independently inspect Git outside supplied text.",
+  "provenance_limit": "Authorized local-executor report supplied through PROMPTS; raw local records not fetched or rerun here.",
+  "production_impact": "None; disposable non-integrating specimen, no product source edited",
+  "not_qualified": [
+    "Coding/filesystem confinement",
+    "General OS denial",
+    "Actual useful-work interruption/recovery",
+    "Automatic progression",
+    "Permanent adoption",
+    "Measured throughput improvement",
+    "Production/security acceptance"
+  ],
+  "future_use": "Useful scoped read-only diversity evidence. No coding trial dispatched; later implementation needs exact admission, scoped writes and independent acceptance."
+}

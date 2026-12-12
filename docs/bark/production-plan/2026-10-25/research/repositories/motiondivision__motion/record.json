@@ -1,0 +1,64 @@
+{
+  "repo": "motiondivision/motion",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf",
+  "truncated": false,
+  "files": 3753,
+  "samples": [
+    {
+      "path": "LICENSE.md",
+      "bytes": 1100,
+      "sha256": "1bf0dc3f7727723e5a032ed12164a47cf92c05204cb1a3485f123c24e2833ed1",
+      "url": "https://github.com/motiondivision/motion/blob/fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf/LICENSE.md"
+    },
+    {
+      "path": "dev/next/app/arcs/page.tsx",
+      "bytes": 1089,
+      "sha256": "0275fe90eff670e47cd20b28e643afd25ec965603d4ddb7dd919641c0dc61047",
+      "url": "https://github.com/motiondivision/motion/blob/fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf/dev/next/app/arcs/page.tsx"
+    },
+    {
+      "path": "dev/next/app/client-boundary.tsx",
+      "bytes": 596,
+      "sha256": "c90ef0e17eaa75c7eea29ace9b20dce67767e4cadacbaab0959f70a5bda8f15f",
+      "url": "https://github.com/motiondivision/motion/blob/fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf/dev/next/app/client-boundary.tsx"
+    },
+    {
+      "path": "dev/next/app/layout-id/page.tsx",
+      "bytes": 2884,
+      "sha256": "e45d197865e8d7cad5844ff59388b48b96f35c1409cf63a3e7d3d66e23129bc2",
+      "url": "https://github.com/motiondivision/motion/blob/fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf/dev/next/app/layout-id/page.tsx"
+    },
+    {
+      "path": "dev/react/src/tests/animate-autoplay-false.tsx",
+      "bytes": 1044,
+      "sha256": "a78a1b3e740b2e6821fdaf42da069f57ad67a502ad918b38e81874e1af5ca9d8",
+      "url": "https://github.com/motiondivision/motion/blob/fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf/dev/react/src/tests/animate-autoplay-false.tsx"
+    },
+    {
+      "path": "dev/react/src/tests/animate-cancel.tsx",
+      "bytes": 813,
+      "sha256": "ab5627025c7e05e36cf0bc79b2b73d20389b59c936ce6c966379ac0e06d90f65",
+      "url": "https://github.com/motiondivision/motion/blob/fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf/dev/react/src/tests/animate-cancel.tsx"
+    },
+    {
+      "path": "package.json",
+      "bytes": 3288,
+      "sha256": "c005522bf7492b36f813838a487cdf5898d52a23c9997d734fc1568c71b4cee8",
+      "url": "https://github.com/motiondivision/motion/blob/fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf/package.json"
+    },
+    {
+      "path": "packages/framer-motion/src/client.ts",
+      "bytes": 1975,
+      "sha256": "b9d20eb354ff8e21a702fce3a6fe163dec06a200a6d2f42aad3ffbcf225c772f",
+      "url": "https://github.com/motiondivision/motion/blob/fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf/packages/framer-motion/src/client.ts"
+    },
+    {
+      "path": "packages/motion/src/react-client.ts",
+      "bytes": 37,
+      "sha256": "d8ede7a3d851e6a52598507af6c9bd686ff5e546a89853e18fae243634f1cca3",
+      "url": "https://github.com/motiondivision/motion/blob/fa2079f101353f1fa1c9463f5ba9709a0ca3d3bf/packages/motion/src/react-client.ts"
+    }
+  ]
+}

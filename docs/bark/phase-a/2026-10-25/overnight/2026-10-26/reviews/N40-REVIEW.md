@@ -1,0 +1,11 @@
+# N40 recorded-cost display review
+
+Accepted finite display candidate `f78ce23df10af2226e8859ea626394262b197561`, including initial `efe13a64d4f1afff5ea9b63721f585a18236b969`. No material findings. The current native closed details keep technical references available without printing them above the human amounts. Initial captures and receipts remain historical.
+
+Actual disposable-copy checks: 95 interface Node tests; six cost-browser groups; three record-details browser groups; nine watchlist and eleven appearance-handoff regression groups. Inspected all six initial and four corrected captures. The browser checks retain consent, exact prior quote/receipt identity, unresolved creator/trader state and journal bytes through read-only expansion/reload. No external transport or browser errors were reported.
+
+Independent checks passed 152 exact formatting vectors across 0–18 decimals and 49 negative/status controls, three provider-allocation treatments, literal text escaping, unchanged input objects and prior-receipt identity despite a new quote. These use hand-constructed display fields rather than recalculating or requalifying the financial model. Read the complete added helper functions and the integration changes. Service/creator nested allocations are separated from gross components; unavailable amounts are not zeroed; known final failed zero is distinct from unknown; six/eight-decimal units remain exact; real provider/execution costs remain explicitly unqualified.
+
+The current source checker passed 85 current/81 preserved paths, four pinned sources and thirteen historical receipts with the initial digest unchanged. The N27 layered checker passed 102 current files/81 preserved artifacts. Independently verified all 149 initial and 166 corrected receipt-inventory entries against their exact Git candidates, and unchanged model/server/kernel/local contract/journal sources against the admitted base.
+
+This qualifies the read-only rendering of already stored synthetic costs only. No rates, economics, fee collection, beneficiary payment, custody, settlement, provider execution, production accounting, native-device or whole-app qualification is added. Inherited model/effort/speed remain unobservable and unchanged. Script/output hashes are in `N40-REVIEW-HASHES.json`.

@@ -1,0 +1,194 @@
+{
+  "status": "activated_bounded_phase_a",
+  "recorded_at": "2026-10-25T18:08:45.779851+00:00",
+  "base_commit": "531557554966a3930994a5762107bfeeeb82c83b",
+  "authorization": "docs/bark/amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md",
+  "gate": {
+    "material_phase_a_handoff_gaps": [],
+    "history_manifest_entries_verified": 1094,
+    "history_total_files": 1095,
+    "scaffold_manifest_entries_verified": 237,
+    "scaffold_total_files": 238,
+    "conversation_hashes_verified": 1623,
+    "user_index_entries_verified": 607,
+    "pre_149_user_messages_reported": 591,
+    "governance_pairs_exactly_resolved": 393,
+    "absolute_paths_resolved_across_both_archives": 1270,
+    "artifact_groups": 39,
+    "prior_artifact_files": 1039,
+    "scaffold_source_hashes_independently_restored": 231,
+    "restored_head": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+    "dirty_status_binary_diff_tracked_inventory": "exact_match",
+    "original_owner_attachment_sha256": "d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43",
+    "owner_attachment_lines": 1053,
+    "owner_attachment_sections_read": [
+      {
+        "section": 1,
+        "title": "Your assignment"
+      },
+      {
+        "section": 2,
+        "title": "Preserve and consolidate Bloom's complete vision"
+      },
+      {
+        "section": 3,
+        "title": "Fundamental engineering principle: Maximum intelligent reuse"
+      },
+      {
+        "section": 4,
+        "title": "Mandatory reuse-first evaluation"
+      },
+      {
+        "section": 5,
+        "title": "GitHub and open-source ecosystem investigation"
+      },
+      {
+        "section": 6,
+        "title": "Competitor research and REA"
+      },
+      {
+        "section": 7,
+        "title": "Product design: Exceptional, original, premium, and artistic"
+      },
+      {
+        "section": 8,
+        "title": "Production-grade architecture from day one"
+      },
+      {
+        "section": 9,
+        "title": "Real functionality and phased production readiness"
+      },
+      {
+        "section": 10,
+        "title": "Trading, custody, financial security, and regulatory obligations"
+      },
+      {
+        "section": 11,
+        "title": "AstraSol and shared intelligence"
+      },
+      {
+        "section": 12,
+        "title": "Autonomous engineering: Bloom \u2013 WORKING"
+      },
+      {
+        "section": 13,
+        "title": "Engineering quality must be objectively verified"
+      },
+      {
+        "section": 14,
+        "title": "Accelerate development without sacrificing quality"
+      },
+      {
+        "section": 15,
+        "title": "Business and commercialization architecture"
+      },
+      {
+        "section": 16,
+        "title": "One production codebase, with a private demonstration mode"
+      },
+      {
+        "section": 17,
+        "title": "Required planning deliverables"
+      },
+      {
+        "section": 18,
+        "title": "Planning and decision-making standards"
+      },
+      {
+        "section": 19,
+        "title": "Final objective"
+      },
+      {
+        "section": 20,
+        "title": "Product rename: Bloom is now BARK"
+      },
+      {
+        "section": 21,
+        "title": "Priority change: Bark is now the number-one development priority"
+      },
+      {
+        "section": 22,
+        "title": "Autonomous MCP, skills, plugin, and tool management"
+      },
+      {
+        "section": 23,
+        "title": "Model selection and reasoning optimization"
+      },
+      {
+        "section": 24,
+        "title": "Reverse engineering applies to the entire product"
+      },
+      {
+        "section": 25,
+        "title": "Advanced visual design, animation, and interaction quality"
+      },
+      {
+        "section": 26,
+        "title": "User analytics, product intelligence, and business insights"
+      },
+      {
+        "section": 27,
+        "title": "Developer infrastructure and connected services"
+      },
+      {
+        "section": 28,
+        "title": "AI-first engineering organization"
+      },
+      {
+        "section": 29,
+        "title": "Implementation order: Architecture for everything, staged delivery by value"
+      },
+      {
+        "section": 30,
+        "title": "Planning continuity and transfer to Bark \u2013 WORKING"
+      },
+      {
+        "section": 31,
+        "title": "Required planning output from this addendum"
+      },
+      {
+        "section": 32,
+        "title": "Final directive"
+      }
+    ]
+  },
+  "scope": [
+    "A01 preservation/isolated base",
+    "A02 synthetic foundation comparison",
+    "A03 exact-policy/mode-isolation fixtures",
+    "A04 three original desktop/mobile art directions, owner selection pending",
+    "A05 reproducible checks and sequential independent review/interruption-resume",
+    "A06 documentation-only provider/reuse preparation"
+  ],
+  "limits": {
+    "engineering_days": 5,
+    "new_spend_usd": 0,
+    "dependencies": "reviewed pinned project-local only; none initially required",
+    "parallel_implementation": false,
+    "merge": false,
+    "deploy": false,
+    "phase_b_f": false
+  },
+  "effective_runtime": {
+    "model": "not observable through current execution tools",
+    "effort": "not observable",
+    "speed": "not observable; no Fast claim",
+    "node": "v24.19.0",
+    "python": "Python 3.12.14"
+  },
+  "semantic_review": "Full owner attachment read during preceding audit and verified byte-identical here; all 32 sections acknowledged. Read recovered crosswalk, core historical policies, relevant original proposals/owner approvals and later supersessions. Not a claim that all 1623 messages or every research source line received substantive review. Each implemented rule requires an evidence capsule.",
+  "preserved": [
+    "/workspace/BLOOM unchanged at bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+    "original Mac untouched",
+    "PRs 5\u20138 unmerged",
+    "original immutable archives and historical records"
+  ],
+  "remaining_nonblocking": [
+    "Inaccessible older-chat sources remain limited as recorded in recovery audit",
+    "All production acceptance/qualification remains unrun",
+    "Final original art selection requires owner review",
+    "Ignored Mac runtime/database/caches not transferred; no database backup claim",
+    "Shared intelligence ownership is AstraSol; no runtime access or duplicate engine",
+    "No prior Stage-C authority revived; current Phase-A scope alone applies"
+  ]
+}

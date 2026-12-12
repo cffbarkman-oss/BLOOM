@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SOC-G01",
+    "area": "Content and account lifecycle",
+    "classification": [
+      "owner_decision",
+      "research_qualification"
+    ],
+    "already_approved": "Audience isolation; edits/retractions; deletion possible under applicable policy; accurate performance/evidence; recording off by default",
+    "remaining": "Retention/deletion/export of posts, DMs, thesis versions, recordings, private AI records and limited dispute/accounting evidence; provider propagation and encryption choices",
+    "next": "Compare one coherent lifecycle package with product outcomes, provider constraints and jurisdiction-qualified exceptions; no invented retention periods",
+    "blocks": "Real-user storage and irreversible data architecture choices"
+  },
+  {
+    "id": "SOC-G02",
+    "area": "Project and holder verification",
+    "classification": [
+      "research_qualification",
+      "owner_decision_if_material_tradeoff"
+    ],
+    "already_approved": "Official authority distinct from wallet control; private current holder eligibility; canonical hubs and independent criticism",
+    "remaining": "Evidence and dispute/recovery workflows, admissible custody/locked/bridged forms, minimal holding thresholds and freshness/failure policy",
+    "next": "Prepare costed implementation comparison preserving approved access principles",
+    "blocks": "Verified official labels and private holder admission"
+  },
+  {
+    "id": "SOC-G03",
+    "area": "Social and media service limits",
+    "classification": [
+      "research_qualification",
+      "owner_decision_budget_and_entitlements",
+      "bounded_engineering_contract"
+    ],
+    "already_approved": "Full approved live target, useful free participation, device parity, member-group numerical limits",
+    "remaining": "Providers, official-hub capacities, session/media quotas, upload limits, storage, participant/viewer latency, operational staffing and free/paid economics",
+    "next": "Cost and qualify candidate services before recommending numerical entitlements; do not substitute group-member caps for viewer counts",
+    "blocks": "Costed live media and dependable large-group operation"
+  },
+  {
+    "id": "SOC-G04",
+    "area": "Interaction and enforcement contracts",
+    "classification": [
+      "bounded_engineering_contract",
+      "owner_decision_for_disclosure_changes"
+    ],
+    "already_approved": "Mutual-follow friends, nonfriend requests, block/mute/report, private follow lists, independent roles and appeals",
+    "remaining": "Existing DM behavior on unfollow, read receipts, blocked-user co-presence, follow counts, counters for theses/rich media, anti-spam thresholds and exceptional-policy reconciliation",
+    "next": "Publish a compact state/permission contract; escalate only changes to user disclosure or approved rights",
+    "blocks": "Complete access and anti-abuse acceptance"
+  },
+  {
+    "id": "SOC-G05",
+    "area": "Competition operations and profile disclosure",
+    "classification": [
+      "bounded_engineering_contract",
+      "owner_decision_for_prizes_eligibility_and_format_tradeoffs",
+      "research_qualification"
+    ],
+    "already_approved": "Expanded scope, fixed funded prizes, free core leagues, conditional paid events, cash-PnL leagues, dedicated accounts and founder scheme",
+    "remaining": "Ties/shortfalls/calendar boundary, exact multi-stage/team formats, eligible overlap, public participant disclosures, funded prize/fee/region execution",
+    "next": "Recover exact current event rules first; complete event contracts without changing standings or inventing funding authority",
+    "blocks": "Reliable and eligible funded competitions"
+  },
+  {
+    "id": "SOC-G06",
+    "area": "Qualification and operating readiness",
+    "classification": [
+      "research_qualification"
+    ],
+    "already_approved": "Published accounting, provisionally approved milestones, evidence honesty, source attribution, staged alpha and public-launch scope",
+    "remaining": "Empirical milestone calibration, simulation/valuation adapters, X data rights/latency, media and privacy security tests, independent acceptance, incident/support capacity",
+    "next": "Prepare bounded no-spend checks and separate approvals for any paid/live work",
+    "blocks": "Production claims and real-user release"
+  },
+  {
+    "id": "SOC-F01",
+    "area": "Optional future social business features",
+    "classification": [
+      "deferred_not_a_core_build_blocker"
+    ],
+    "already_approved": "Core publishing, native social, conditional prize path and shared custom-strategy-builder future direction",
+    "remaining": "Advertising/sponsored organic placement, creator monetization, tips/pay-per-view, full production studio, automatic thesis win/skill scoring",
+    "next": "Keep as separate proposals; do not infer them from existing scope",
+    "blocks": "Only their own optional activation"
+  }
+]

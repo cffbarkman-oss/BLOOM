@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: EMPTY_NEW_EVIDENCE_DIRECTORY_REQUIRED
+
+1 !== 0
+
+    at file:///workspace/BARK-review-i06-6c/phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs:15:105 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

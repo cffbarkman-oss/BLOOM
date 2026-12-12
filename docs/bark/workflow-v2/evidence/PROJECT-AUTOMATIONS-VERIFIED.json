@@ -1,0 +1,36 @@
+{
+  "project": "https://github.com/users/cffbarkman-oss/projects/1",
+  "workflows": [
+    {
+      "id": "127145277",
+      "name": "Auto-add sub-issues to project",
+      "enabled": false
+    },
+    {
+      "id": "127145276",
+      "name": "Auto-close issue",
+      "enabled": false
+    },
+    {
+      "id": "127145279",
+      "name": "Item added to project",
+      "enabled": false
+    },
+    {
+      "id": "127145274",
+      "name": "Item closed",
+      "enabled": false
+    },
+    {
+      "id": "127145278",
+      "name": "Pull request linked to issue",
+      "enabled": false
+    },
+    {
+      "id": "127145275",
+      "name": "Pull request merged",
+      "enabled": false
+    }
+  ],
+  "reason": "Explicit CONTROL state updates; no automatic task admission, closure, acceptance or verification."
+}

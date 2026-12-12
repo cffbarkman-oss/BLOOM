@@ -1,0 +1,14 @@
+[
+  {
+    "path": "N47-PROOF-INDEPENDENT.json",
+    "sha256": "7c113d557889ccfa504c2fb216162e09c08242370c362f3e5fa583db95023824"
+  },
+  {
+    "path": "N47-PROOF-REVIEW.md",
+    "sha256": "48413e5f3feec1b63059c44d5f3a27f31122c820c635b1dee2225f421dccab78"
+  },
+  {
+    "path": "n47-proof-independent.py",
+    "sha256": "a738ddffcb6cfd4c77d5b954cc1fef7415a93f467e910f6b28870b4d26a8f4d3"
+  }
+]

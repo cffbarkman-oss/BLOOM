@@ -1,0 +1,92 @@
+{
+  "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+  "saved": {
+    "kind": "logical",
+    "interval": 1,
+    "from": 30.345000000000006,
+    "to": 88.655
+  },
+  "labelBefore": "Current chart matches saved snapshot: Native window",
+  "afterWheel": {
+    "kind": "logical",
+    "interval": 1,
+    "from": 33.34329383886257,
+    "to": 91.65329383886257
+  },
+  "labelAfter": "Current chart has changes since snapshot: Native window",
+  "pendingAfter": {
+    "selected": "layout-1",
+    "active": {
+      "id": "layout-1",
+      "name": "Native window"
+    },
+    "unavailable": false,
+    "uncertain": false,
+    "pending": {
+      "type": "load",
+      "id": "layout-1",
+      "version": 1
+    }
+  },
+  "confirmDisabled": true,
+  "afterConfirm": {
+    "kind": "logical",
+    "interval": 1,
+    "from": 33.34329383886257,
+    "to": 91.65329383886257
+  },
+  "inputs": [
+    {
+      "kind": "click",
+      "trusted": true,
+      "id": "zoom-in"
+    },
+    {
+      "kind": "click",
+      "trusted": true,
+      "id": "zoom-in"
+    },
+    {
+      "kind": "click",
+      "trusted": false,
+      "id": "views-save"
+    },
+    {
+      "kind": "click",
+      "trusted": false,
+      "id": "views-load"
+    },
+    {
+      "kind": "wheel",
+      "trusted": true
+    }
+  ],
+  "wronglyClaimsMatch": false,
+  "staleReviewReplacedNewerWindow": false,
+  "browserErrors": [],
+  "externalBlocked": []
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Native viewport edit must invalidate the open view review
++ actual - expected
+
++ {
++   id: 'layout-1',
++   type: 'load',
++   version: 1
++ }
+- null
+
+    at file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/P10/p10-native-window-repro.mjs:21:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: { type: 'load', id: 'layout-1', version: 1 },
+  expected: null,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

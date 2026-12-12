@@ -1,0 +1,27 @@
+BARK — BOUNDED RESEARCH ARTIFACT UPDATE VERIFICATION
+
+Owner-dispatched migration verification only. Do not begin unless the owner has supplied this reviewed request's immutable Core commit and SHA256 in the dispatch. Read this file through bark-core-read at that commit, verify its exact bytes, and stop on any mismatch.
+
+Use only bark-core-read and bark-research-write. Never reconnect or fall back to cursor-github, Origin, cloud agents, browser authentication, another credential or another bot. Do not inspect or print secret values. Both token expiries remain25March2027.
+
+Purpose: verify UPDATE of the existing Research test artifact. CREATE was already proven; do not repeat creation, Core negative tests or other completed work. No product research, implementation, authority transfer or activation is authorized.
+
+Preconditions (read-only)
+1. Confirm bark-research-write get_me is cffbarkman-oss, userID312189392; retain the actual response.
+2. Repository: cffbarkman-oss/bark-research only. Branch: permission-probe/grok-native-20261029-31eac9-research. Its current head must be e3fbe8b39614acc80c132660d34cc496525b0f10. Readback must be available; stop if unknown or changed.
+3. Read permission-tests/grok-native-20261029-31eac9.md on that branch. It must be225bytes, SHA256d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c and Gitblob22927e62923e26f855a304d1aba0ed9fa5c869ed. Preserve the original bytes.
+4. Read Research main; it must still be7f67981c1d038449305b614b1308242e18418998. Stop if any precondition differs; do not reset or repair it.
+
+One mutation only
+Use exactly one create_or_update_file call through bark-research-write, on that existing branch and exact path, with the existing blob SHA explicitly supplied. Commit message: Verify bounded Research artifact update.
+
+Content: preserve the existing225bytes exactly and append this one UTF-8 line with LF:
+Update verification: original five lines preserved; no product authority changed.
+
+Do not create another branch/file, commit to main, retry an uncertain effect, push multiple files, open/merge a PR, alter grants/connections or send any message. If the write fails or its outcome is uncertain, stop and report it; do not retry.
+
+Readback
+Read the returned new commit and file, checking the exact new bytes, byte count, SHA256 and Gitblob. Verify the parent is the original e3fbe8b39614acc80c132660d34cc496525b0f10 and only this file changed. Verify Research main is unchanged. Read the probe branch head to confirm it points to the returned new commit. Preserve the old commit and all other evidence.
+
+Report
+Save a non-secret grok-research-update-evidence.json with request commit/hash, authenticated identity, initial/final refs, original/new file hashes and lengths, actual write/readback results, any provider errors and precise limitations. Separate connector-reported HTTP status from observed ref objects; invent neither. Attach that file and return a concise report, then stop. This proves only this bounded Research file-update path, not every write path or full WorkflowV2 acceptance.

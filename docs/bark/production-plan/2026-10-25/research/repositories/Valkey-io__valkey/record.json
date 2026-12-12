@@ -1,0 +1,58 @@
+{
+  "repo": "Valkey-io/valkey",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "668d875ca40dce5c6aff52a33112e0ef26a253fd",
+  "truncated": false,
+  "files": 2152,
+  "samples": [
+    {
+      "path": "COPYING",
+      "bytes": 1571,
+      "sha256": "9a67d40ae9076cd60b9d228135a9c0ce5d60f84f0c54c472965d4e03fdeb8f8f",
+      "url": "https://github.com/Valkey-io/valkey/blob/668d875ca40dce5c6aff52a33112e0ef26a253fd/COPYING"
+    },
+    {
+      "path": "deps/gtest-parallel/gtest_parallel.py",
+      "bytes": 33600,
+      "sha256": "7f6398651e783b01b08ed546bc14c85c2e2048cd2e70603bdd9e69e15a6afad3",
+      "url": "https://github.com/Valkey-io/valkey/blob/668d875ca40dce5c6aff52a33112e0ef26a253fd/deps/gtest-parallel/gtest_parallel.py"
+    },
+    {
+      "path": "deps/gtest-parallel/gtest_parallel_mocks.py",
+      "bytes": 6034,
+      "sha256": "f12bce810660b058a9fe31b6bb4b35f188a606a3e29218346405639bb06d7f44",
+      "url": "https://github.com/Valkey-io/valkey/blob/668d875ca40dce5c6aff52a33112e0ef26a253fd/deps/gtest-parallel/gtest_parallel_mocks.py"
+    },
+    {
+      "path": "deps/jemalloc/src/ticker.py",
+      "bytes": 396,
+      "sha256": "7825c1522be8f6dc7436aed0e35d31fa517cf5ba46b7c6186c2b7385c6d1894b",
+      "url": "https://github.com/Valkey-io/valkey/blob/668d875ca40dce5c6aff52a33112e0ef26a253fd/deps/jemalloc/src/ticker.py"
+    },
+    {
+      "path": "src/modules/lua/engine_lua.c",
+      "bytes": 22801,
+      "sha256": "2538cfb5dbbb1d25b7ca8bd9db90f0dcad9b7deefdcc3d44893d1efde7608497",
+      "url": "https://github.com/Valkey-io/valkey/blob/668d875ca40dce5c6aff52a33112e0ef26a253fd/src/modules/lua/engine_lua.c"
+    },
+    {
+      "path": "src/scripting_engine.c",
+      "bytes": 44516,
+      "sha256": "fed964f7f3221835ab88b915f737b74d21b50fb0d9d9c7e6bcf95016db91ee27",
+      "url": "https://github.com/Valkey-io/valkey/blob/668d875ca40dce5c6aff52a33112e0ef26a253fd/src/scripting_engine.c"
+    },
+    {
+      "path": "src/unit/generate-redefine-syms.py",
+      "bytes": 2004,
+      "sha256": "57059aeea5f55b206ffb4bec600ce26a246917fad3c34c30fe934d1ab52a3d41",
+      "url": "https://github.com/Valkey-io/valkey/blob/668d875ca40dce5c6aff52a33112e0ef26a253fd/src/unit/generate-redefine-syms.py"
+    },
+    {
+      "path": "src/unit/generate-wrappers.py",
+      "bytes": 4339,
+      "sha256": "d1b968e27bb689f82e7daab71e0febd6720c484772f95478eebbdacf8c937d4d",
+      "url": "https://github.com/Valkey-io/valkey/blob/668d875ca40dce5c6aff52a33112e0ef26a253fd/src/unit/generate-wrappers.py"
+    }
+  ]
+}

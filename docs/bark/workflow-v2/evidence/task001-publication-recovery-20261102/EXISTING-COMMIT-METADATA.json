@@ -1,0 +1,78 @@
+{
+  "sha": "a59661231190f5da043d5e3364549e6db0fd066b",
+  "author": {
+    "login": "bark-control-cffbarkman-oss[bot]",
+    "id": 350263885,
+    "node_id": "BOT_kgDOFOCaTQ",
+    "avatar_url": "https://avatars.githubusercontent.com/u/312189392?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D",
+    "html_url": "https://github.com/apps/bark-control-cffbarkman-oss",
+    "followers_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/followers",
+    "following_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/following{/other_user}",
+    "gists_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/subscriptions",
+    "organizations_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/orgs",
+    "repos_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/repos",
+    "events_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/received_events",
+    "type": "Bot",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "web-flow",
+    "id": 19864447,
+    "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/web-flow",
+    "html_url": "https://github.com/web-flow",
+    "followers_url": "https://api.github.com/users/web-flow/followers",
+    "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+    "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+    "organizations_url": "https://api.github.com/users/web-flow/orgs",
+    "repos_url": "https://api.github.com/users/web-flow/repos",
+    "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/web-flow/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "commit": {
+    "author": {
+      "name": "bark-control-cffbarkman-oss[bot]",
+      "email": "350263885+bark-control-cffbarkman-oss[bot]@users.noreply.github.com",
+      "date": "2026-11-02T10:36:22Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2026-11-02T10:36:22Z"
+    },
+    "message": "Complete Task 001 correction and reconcile owner master acceptance\n\nPreserve the exact uncommitted revision3 component, complete independent evidence, current authority and all remaining activation gates. Draft CI/review only.",
+    "tree": {
+      "sha": "31b09287f89dabc0b52d45fec2d7c39c628ef09b",
+      "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/31b09287f89dabc0b52d45fec2d7c39c628ef09b"
+    },
+    "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a59661231190f5da043d5e3364549e6db0fd066b",
+    "comment_count": 0,
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq6GemCRC1aQ7uu5UhlAAAMHsQADtb8CN/BG/DgnuHBZfmJNq7\n9AbdwXsocDb5AtwfyrC9qEGc8R6A3E9cU1/aI9D33Ux2CiRKoIwWiSP6jxHKMcNx\nHScLzuYAm4oftZyPrtfIv8A54nugL626muZbbiQhwk+uBtj0vRG+tE4WBtsyaGs2\nyB/ZOcN6+UZnmFY0G7jkqSSIUUHoDeza+aeZjLcFZHBoajjKBJa8AV934ZV+mYyN\ne1ZmHSJ9tAMCV/grwZigkixROQ53XsGY99WpW62LBqVRQ9Iu4omnvzNZELVfmg88\nAmZbv6zyjWcV9C9K0R6u76IpAe8F3kF9CjFdGRSt6dnI2M9das9RGTJqETJ0nKHN\n2grzMGa3QZIQizhWHAF6WmVcNdR9nXP9M/KLYFsT1W2EKSH/R/ZbKte3OUM9iDdF\nDYTgPNpf+woPYyJnesgbxqVBFuNCWTUSJ671zXxmuVsztqXg3nsCYVx1t5Q3BT8Q\nffUrIJJq43UgwwgHO9fFbVNBOgvjTjfIUgWv87ENtzUhluxf8HAsKRU0mBjzRw51\nOPB/Y2PqwxihA2Q3SxQ2zK5DWHuolrtxappz7jCdk79V8efZ5WoVVlPENUsqA8zk\nDOiAuFTF4vG5CIl31qClfiSHjJA/ksgSsoOOANhTSs/QcyXWgYSVhr+InGZFR3fu\niHbhXlOtrCqmiJQREOuU\n=l5HD\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree 31b09287f89dabc0b52d45fec2d7c39c628ef09b\nparent cbcd89ae81b7a005be14597c9176480e18cfa838\nauthor bark-control-cffbarkman-oss[bot] <350263885+bark-control-cffbarkman-oss[bot]@users.noreply.github.com> 1793615782 +0000\ncommitter GitHub <noreply@github.com> 1793615782 +0000\n\nComplete Task 001 correction and reconcile owner master acceptance\n\nPreserve the exact uncommitted revision3 component, complete independent evidence, current authority and all remaining activation gates. Draft CI/review only.",
+      "verified_at": "2026-11-02T10:36:23Z"
+    }
+  },
+  "parents": [
+    {
+      "sha": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+      "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/commits/cbcd89ae81b7a005be14597c9176480e18cfa838",
+      "html_url": "https://github.com/cffbarkman-oss/BLOOM/commit/cbcd89ae81b7a005be14597c9176480e18cfa838"
+    }
+  ]
+}

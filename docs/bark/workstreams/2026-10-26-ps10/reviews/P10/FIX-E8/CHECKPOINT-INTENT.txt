@@ -1,0 +1,56 @@
+{
+  "status": "PASS_STALE_CHECKPOINT_DECLINES_NEWER_REAL_INPUT",
+  "oldIntent": 3,
+  "before": {
+    "intent": 4,
+    "presentation": {
+      "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+      "version": 4,
+      "controls": {
+        "interval": 1,
+        "scale": "normal",
+        "sma": true,
+        "roc": true,
+        "showAnnotations": true,
+        "ema": false,
+        "rsi": false,
+        "bollinger": false,
+        "macd": false
+      },
+      "drawings": []
+    },
+    "range": {
+      "from": 25.296056782334375,
+      "to": 108.59605678233439
+    }
+  },
+  "after": {
+    "intent": 4,
+    "presentation": {
+      "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+      "version": 4,
+      "controls": {
+        "interval": 1,
+        "scale": "normal",
+        "sma": true,
+        "roc": true,
+        "showAnnotations": true,
+        "ema": false,
+        "rsi": false,
+        "bollinger": false,
+        "macd": false
+      },
+      "drawings": []
+    },
+    "range": {
+      "from": 25.296056782334375,
+      "to": 108.59605678233439
+    }
+  },
+  "staleRestoreDeclined": true,
+  "trustedWheels": [
+    true
+  ],
+  "outerDirty": true,
+  "scope": "DIRECT_BRIDGE_CONTROL_NOT_A_FABRICATED_LATE_FAILURE"
+}

@@ -1,0 +1,291 @@
+{
+  "schema": 1,
+  "scope": "P14_ESTABLISHED_MOUNTED_WORKSPACE_YIELD",
+  "predecessor": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+  "candidateCode": "0af42147a155a80e18994e904453fb94c3bd8799",
+  "p13Driver": "58b01e44dc2b1f0291f637f1ae72c4af904b3aa9",
+  "p13Evidence": "71faafb53c87d728cc564afac6150279e2bc582c",
+  "runtime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "62246b9c0a2f1cf1245ae6a069ebae7f27029e6a2bd78603baa9b16777ebcba5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-source.mjs",
+      "sha256": "60e6d8e0bb263f08dd24130a6b107b477804738327c6de4a3de04a5ff2980828"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-ui.js",
+      "sha256": "cacdbaccda38153323971ae11c8e740b31fdcb42194a5b9a1c198150275de4d6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view.css",
+      "sha256": "b3f9a284e6dbb9cb7286bea1d861fd08dc51d9a57fa7df2cbaa6f04a14fcf944"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view.mjs",
+      "sha256": "48abeb2e8bfc6c4d188f847de3c6e3fd1823070905dbd61a4075e634e1c4dac6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+      "sha256": "52d59476c3d54e0b36f953cd329dd60ab5728dc673e69b1665ae37929162cc44"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.css",
+      "sha256": "f519f3d422b8fd6dd899a106420ed0209c14decf57f88d0387c2f7f05a070b28"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.html",
+      "sha256": "93a1407c63ec534f1e264d69e202ca6946b2ab490b88db9659a862fbd3185533"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "sha256": "6bd737e484769e98215322f1373ebf2a30b4d24812fed44793a3adce99de74e3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
+      "sha256": "888077d7744d2c10345644052ed8d559656f876ddf0de4d54a98175b8fb47ad9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "4250f842ce1489f1797c3619fdfdcf63fc937c48d771fcefbd099ffe32022441"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "sha256": "fc9b4d9abde558ad8770c8221a8e77371b307b169c24e4358ad16b388fa86bf1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/pane.css",
+      "sha256": "73341e7f672cf69cabd8e21aba1ef04f2536158a1ddfb34e9d6a86d9b196fe92"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "680209233a0938a4559cf02b183a7c9443c9cbfac0ed0bfe5f775e949b55e96e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-controls.js",
+      "sha256": "3a009ac1c5a01dfaa2b56b8ee3c20890c90d260d129ee10a0e2b4590c4797a51"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.js",
+      "sha256": "dc7569aef78f0acd6bb8a58e25835ea3cf20347c913f17f562c76ca723f16052"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.mjs",
+      "sha256": "769a1fc93d3ed0ba76b4b41a2011863e4453b88bf777c044ec48a916b2066267"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-pane.css",
+      "sha256": "65f2aa3ff9d5f4ea37f056f4126dbc37fe8ce7f84823e90d6d10b61bc45c5e8e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-pane.js",
+      "sha256": "565af2914a27c4b4be05bdcef79e479ea5dff0a1f1d6deba3e4214f6f77382c9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-reader.mjs",
+      "sha256": "d7f47bb57e4740dea2bc44b6012d3ef06293c711f7a086ad8a37cbac17e7f297"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.css",
+      "sha256": "087765baae5d5f189e19e3776d22f1041800c550cd6aa0683f3581ea1713dfb2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.html",
+      "sha256": "6da120f9b04057554a79028c393db0e19170ef74e562233c903da73def613610"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.js",
+      "sha256": "96b9b4543e33b84610c4d188feca06da38c05526b753a862d3374eace2ca7b6e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "065479f959d1586057abaadf40b35c2eb140d9b948f1a8b7ac6074a7be699627"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "d215eff8dda8fa0bad91ead155a06ec1f2d18affa0ef29712e06819137210631"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-metrics.mjs",
+      "sha256": "6e4ca00ebb3302161f7997e5cc828c2991b7def7c3673bb0a2262f78925663c8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-recovery-metrics.mjs",
+      "sha256": "5844c6c557104964e2301a22d9f9f7a024bdff32371418c1d6dfa51b9b660722"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-storage.mjs",
+      "sha256": "12b5f50c5f420f5b697f2798dc6a12c23a3381297e7d2089ac56dc0ab406e316"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.css",
+      "sha256": "0a958c59dde3f93c156c20bc3e2f36b746f8d3e2ac783a1aad6cdd46b2710861"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.html",
+      "sha256": "7519753108a485133d6bf53c79c187826ab960243a0daa2206bf9417c77b1237"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.js",
+      "sha256": "db08e6d37e48d479655f16e7446dd6f66b51a20a380dea76a1caef2de7c806e9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/browser.mjs",
+      "sha256": "6f9e610aa60cd3bafd789c15d2728ae56a5bef1fddb9443af0d209d61884a2e1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "6a36b98025aa875411b49635333acfe556816741c947e84743ad69374e84a50e"
+    }
+  ],
+  "checks": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-yield-check.mjs",
+      "sha256": "e4e098d7bbf2d4029495c3622ebdefb68b37fa35ce1d2e0881b26c3adc5cfd67"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-yield-source-check.mjs",
+      "sha256": "2de996088590984006e052bc670966c90e765735ae891fee6a4fbde69b1f55ca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-rejection-check.mjs",
+      "sha256": "a962f3b515ea945b68e8cad760afa5149d7d1db174bea5711358c20d2e096c68"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/price-view-device-check.mjs",
+      "sha256": "c6187d33ea68cb5e5b228db3a0641994550ff25868d8271ba067f9d385c2f0df"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/saved-view-responsiveness-check.mjs",
+      "sha256": "c698d87a067d0ab3bef7003d677798d4234eca612703fb3c93e35f1f2c30ea11"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/AFTER-RAW.txt",
+      "sha256": "f9073478701df0c4f34aa26fc042bb09c7bbeee247912ef216f4a0a0f103c6cf"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/BASELINE-RAW.txt",
+      "sha256": "0c3f8443ab2bf7be248b900b4cbc65f4c0b557256cb307f60f35ab4b4ebf0c80"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/CASE-MATRIX.json",
+      "sha256": "98b63dd934f4341bb5fd4e72212d2ac11c903ca768a2881b8ce82ecbaec2ac3d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/COMPARISON.json",
+      "sha256": "37144d2c99b08b314a727c6d6cd2b366bb0e5abff6c0905e50d110c8ed51025b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/README.md",
+      "sha256": "02ca5704c94224f9e3aeefe7724f4286421652ce6e5fdcfbd6d7b17502b9160f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/after-0af/RESPONSIVENESS.json",
+      "sha256": "0a35e94ffebf55af06641e536c4c56528aaf2cb9b487ce375c7788ba2b0b3a4e"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/after-0af/eight-pane-after-observed-restore.png",
+      "sha256": "a2cf044a17c4581829a877930cf6902c409b3f1ce3d77b9bf22d836edf237091"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/attempt-01/RESULTS.json",
+      "sha256": "db1c5f6e496dab28c414108c9d2ba60100aca6942500835da85bd30a94b0bb9e"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/attempt-02/RESULTS.json",
+      "sha256": "a5377930bccc9f5027ccdf811a710663e32683efbede1482ce57a7cb7bd74679"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/attempt-03/RESULTS.json",
+      "sha256": "e657c3da78b6b72a0913767bcdfccdb66297ff2242c4a1544918a840b131cc95"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/baseline-31d/RESPONSIVENESS.json",
+      "sha256": "bcda7317148c2a88a7b81cfdc9ddcf9c45fa58ef5663d300e635f780049f4ae3"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/baseline-31d/eight-pane-after-observed-restore.png",
+      "sha256": "a2cf044a17c4581829a877930cf6902c409b3f1ce3d77b9bf22d836edf237091"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/final-controls/RESULTS.json",
+      "sha256": "3e82992bfbee76702df8f25927682d9ad1c32c3b1fd8be05edc69ea9c1ae4d72"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/p10-unchanged/RESULTS.json",
+      "sha256": "c4a13e1506fe764ca65c4e98b15e40b93df81a9223f8944678bf62e2e097a352"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/p12-device-unchanged/RESULTS.json",
+      "sha256": "e402e33ff24655db975a929049644274266610778bcf2abcd3f727695f136abb"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/workspace-yield/p12-device-unchanged/desktop-eight-native-priceviews.png",
+      "sha256": "c71a7864c2a6e347164349a79fb6e1ebdb271c98e4e92b6a2ca305d226e70818"
+    }
+  ],
+  "originalObservation": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/NATIVE-API-SUCCESSOR.md",
+      "sha256": "a6206bf119a408332dc60e543037a7093a85862a786892f30b14b5c92cc22099"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/RAW.txt",
+      "sha256": "b4f6432be3339ec9e389d9b50a9e803d06b0f797d65d769f9deae7c627f59ee9"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/README.md",
+      "sha256": "e058a128b948d3d657eb1047268a69c9a29c35a04a4f1193c1fea97ee380a03c"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/RECEIPT.json",
+      "sha256": "8f800842461dd7ccf97dc7c9512726f330f9b7de993e41dbf2a963e9629025e3"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/observation-01/RESPONSIVENESS.json",
+      "sha256": "ad5abc0fa94d35cab767e0c4b3aab98707737291cbfc5ad23edfb9f0c378eef9"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/observation-01/eight-pane-after-observed-restore.png",
+      "sha256": "a2cf044a17c4581829a877930cf6902c409b3f1ce3d77b9bf22d836edf237091"
+    }
+  ],
+  "reviewReadyUtc": "2026-10-27T13:48:03.610266+00:00",
+  "sourceFreezeUtc": "2026-10-27T13:41:47Z",
+  "independentReview": "REQUIRED",
+  "performanceVerdict": false,
+  "modelProviderFinancialCalls": 0,
+  "additionalSpendAuthorized": 0,
+  "actualUsageCost": "UNKNOWN_UNOBSERVED"
+}

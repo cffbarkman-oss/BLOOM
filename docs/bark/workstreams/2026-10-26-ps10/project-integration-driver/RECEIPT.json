@@ -1,0 +1,49 @@
+{
+  "task": "ROOT-I02-driver",
+  "state": "FROZEN_SYNTAX_CHECKED_BROWSER_NOT_RUN",
+  "baseCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
+  "preparedUtc": "2026-10-26T18:10:32.305912+00:00",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs",
+    "sha256": "a27aad324b10b560d95461e6928aafaccc9710ae0f62db742358a90bd588447e"
+  },
+  "syntaxCheck": {
+    "command": [
+      "node",
+      "--check",
+      "phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs"
+    ],
+    "exitCode": 0
+  },
+  "browserExecuted": false,
+  "combinedLauncherInjectedByAuthor": false,
+  "runtimeFilesEdited": [],
+  "reuse": [
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/browser.mjs",
+      "sha256": "6f9e610aa60cd3bafd789c15d2728ae56a5bef1fddb9443af0d209d61884a2e1",
+      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "c7e18660e63530ccb22729809b96dcc71982f3223df7b71c1dee8e6be463ec35",
+      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365",
+      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-route.mjs",
+      "sha256": "8f360a313b401b30de5c8333faea9463fcd15539552ba60a44e0c857f696442b",
+      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62"
+    }
+  ],
+  "rootOwns": [
+    "launcher injection",
+    "existing verify-integrated --boundary project",
+    "source checker and assembly manifest",
+    "actual integrated browser execution"
+  ]
+}
