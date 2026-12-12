@@ -504,10 +504,12 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/verify-index.mjs](../../scripts/verify-index.mjs)
 - [scripts/verify-meteora-idls.mjs](../../scripts/verify-meteora-idls.mjs)
 - [scripts/watchlist.mjs](../../scripts/watchlist.mjs)
+- [scripts/with-tmpdir.mjs](../../scripts/with-tmpdir.mjs)
+- [scripts/with-tmpdir.synthetic.test.mjs](../../scripts/with-tmpdir.synthetic.test.mjs)
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (71)
+## Environment variable names (74)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -586,6 +588,9 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `NODE_TEST_CONTEXT` | `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43`, `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:27` |
 | `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/gate-mutations.mjs:100`, `scripts/gate-mutations.mjs:42`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72` |
+| `TEMP` | `scripts/with-tmpdir.mjs:51`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
+| `TMP` | `scripts/with-tmpdir.mjs:51`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
+| `TMPDIR` | `scripts/with-tmpdir.mjs:51`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts:45`, `packages/cli/test/page-html-golden.test.ts:38` |
 | `USER` | `packages/cli/src/commands/label.ts:20` |
 
@@ -706,6 +711,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs) | `writeFileSync(join(ROOT, "docs/evidence/write-path-latest.json"))` |
 | [scripts/verify-index.mjs](../../scripts/verify-index.mjs) | `writeFileSync(TARGET)` |
 | [scripts/watchlist.mjs](../../scripts/watchlist.mjs) | `writeFileSync(outPath)` |
+| [scripts/with-tmpdir.mjs](../../scripts/with-tmpdir.mjs) | `mkdtempSync(join(tmpdir(), "bark-run-"))`, `rmSync(folder)` |
 
 Static filenames/path components from source (including read-only inputs and defaults passed to
 wrapper stores, not all written; correlate with sink expressions above):
