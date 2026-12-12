@@ -14,7 +14,7 @@
 | `LD §x` | Report `res-launchlab-devnet-fee`, `/home/bark/code/bark-queue/reports/2026-12-09/res-launchlab-devnet-fee.md` (read-only devnet reads, 9 Dec 2026). |
 | `MR §x` | Report `res-venue-fee-mainnet-read`, `/home/bark/code/bark-queue/reports/2026-12-10/res-venue-fee-mainnet-read.md` (one read-only mainnet session under Money 2 C, D:511, 10 Dec 2026). |
 | `DBC:<file>:<lines>` | Meteora DBC program source: GitHub repository `dynamic-bonding-curve` of the Meteora organisation, commit `4d8f638bca11ddd6e9a84bde3d8077abd4fbc127` (the commit VC and MR cite), path under `programs/dynamic-bonding-curve/src/`. Re-fetched read-only on 12 Dec 2026 for this spec (public raw files, no key). Line numbers are at that commit. This is **reference reading only**: no DBC code is copied here or later (6 Dec #6, D:40; DBC licence is non-commercial). |
-| `LL-IDL` | Raydium LaunchLab **deployed** devnet IDL, `raydium_launchpad` 0.2.0, JSON sha256 `90d07f96b2322317d7810e8f6559812dce1cace2ca31afb8a13fab3cd3bd5830` (LD §1). Re-read for this spec on 12 Dec 2026 from the public devnet RPC (genesis hash checked first, read-only `getAccountInfo` of the legacy `anchor:idl` account, finalized, context slot 532170401). The digest matches LD §1. |
+| `LL-IDL` | Raydium LaunchLab **deployed** devnet IDL, `raydium_launchpad` 0.2.0, JSON sha256 `90d07f96b2322317d7810e8f6559812dce1cace2ca31afb8a13fab3cd3bd5830` (LD §1). Re-read for this spec on 12 Dec 2026 from the public devnet RPC (genesis hash checked first, read-only `getAccountInfo` of the legacy `anchor:idl` account, finalized, context slot 532170401). The digest matches LD §1. **Devnet only:** every LaunchLab field and instruction list taken from LL-IDL is **unverified against the mainnet deployed IDL** `ce2ea0da…` (section 7.2), which has a different digest (section 9). |
 | `CPMM:<file>:<lines>` | Raydium CPMM source `raydium-io/raydium-cp-swap@3d69122790e97cd6aff24e8ba95940793773f58c`, path under `programs/cp-swap/src/` (as cited in LD §4 and MR §5; not re-read here). |
 
 ### 0.2 States used in every table
@@ -129,6 +129,8 @@ Requirement: one config per launch, with `fee_claimer` = the creator's wallet (s
 Program `LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj` on mainnet, `DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6` on devnet (MR §1, LD §1). LaunchLab program source is not public (VC §2, LD §7: **unavailable**). Every program-side statement below is **observed** or **docs only**, never "from source".
 
 The profile is one Bark-owned `PlatformConfig` (created once per cluster), then per-launch pool initialisation, then trades and migration.
+
+**Cluster of the lists below: devnet only.** Every account, field, `PlatformConfigParam` variant and instruction list in this section (and the LaunchLab rows V8-12…V8-20 in section 5 and the `migrate_to_cpswap` payer note in section 6.2) is read from LL-IDL, the **devnet** deployed IDL `90d07f96…`. They are **unverified against the mainnet deployed IDL `ce2ea0da…`** (MR §1): the mainnet program was redeployed about 4–5 days before the 10 Dec read (MR §1, M6), after the 4 Dec devnet deploy (LD §1), and the docs describe instructions the devnet IDL lacks, such as `migrate_fee_vault` and `collect_excess_lamports` (LD L7). No report compares the two IDLs. A mainnet-only fee lever could be missing here; section 9 holds the re-diff that must close before any mainnet profile (6 Dec #4, D:38).
 
 ### 4.1 Accounts of `create_platform_config`
 
@@ -313,6 +315,7 @@ These pins serve the program-change rule (6 Dec #4, D:38). The two LaunchLab dig
 | Size of the DBC V3 leftover position; whether it is ever 0 | **unmeasured** | localnet proof after the B9 invocation answer (section 3.3) |
 | Recipient of DBC `locked_vesting` tokens | **unverified** in this spec | read of the vesting-escrow creation before any non-zero use |
 | LaunchLab program behaviour (0 accepted, burn effect, `creator_scale` must be 0, `platform_cp_creator` recipient rule, `UpdateConfig` semantics) | observed on devnet or docs only; **unverified in source** (source unavailable) | none possible while source is not public; keep live checks |
+| LaunchLab field and instruction lists (sections 4.1–4.6, V8-12…V8-20, 6.2 `migrate_to_cpswap` payer note) on mainnet | taken from the devnet IDL `90d07f96…`; **unverified against the mainnet IDL `ce2ea0da…`** (MR §1; LD L7) | re-diff every field and instruction list, and re-check V8-12…V8-20 for a missing take, against the mainnet deployed IDL before any mainnet profile |
 | Who pays CPMM `create_pool_fee` at a LaunchLab graduation | **unknown** | proposed `res-launchlab-graduation-create-fee-payer` (MR next steps) |
 | AMM v4 post-graduation fees | **unknown** | not needed while AMM v4 is refused |
 | DBC 0.2% protocol migration fee | from source and docs; **not observed** | cannot be read from an account |
