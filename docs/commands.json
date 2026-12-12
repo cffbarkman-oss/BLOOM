@@ -60,6 +60,7 @@
       "name": "prices",
       "summary": "Four on-chain SOL/USDC venue prices and the spread between them",
       "flags": [
+        "--rpc <url>",
         "--alert-bps <n>",
         "--fixture <file>",
         "--watch <s>",
@@ -80,6 +81,7 @@
       "name": "launchlab",
       "summary": "Graduation progress for a LaunchLab pool, in bps and ppm, with the state and signal",
       "flags": [
+        "--rpc <url>",
         "--fixture <file>",
         "--json",
         "--watch <s>",
@@ -100,6 +102,7 @@
       "name": "moonshot",
       "summary": "Moonshot curve supply and sold share, in bps and ppm",
       "flags": [
+        "--rpc <url>",
         "--fixture <file>",
         "--json"
       ],
@@ -118,6 +121,7 @@
       "name": "origin",
       "summary": "Oldest reachable transaction programs for an address, with an explicit not-reached result",
       "flags": [
+        "--rpc <url>",
         "--pages <n>",
         "--json"
       ],
