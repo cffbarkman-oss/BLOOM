@@ -26,7 +26,7 @@ See the S127 [handoff](handoff/wave4-127-gate-mutation-tests.md) for the full-su
 ## When to run the full suite
 
 Nothing runs the full suite automatically. CI and `npm run check` run only the default subset
-(3 of the 80 cases), inside `npm test`. Run the full suite by hand at two points:
+(3 of the 79 cases), inside `npm test`. Run the full suite by hand at two points:
 
 - **Before every gate-changing merge**, on the head of the pull request, and again if that head moves.
   A pull request is gate-changing when it changes the gate list in `scripts/check-all.mjs`, a script that a
@@ -91,10 +91,9 @@ A run with a `MISSED` or `ERROR` line exits nonzero. Do not report it as passing
 | frontier TODO registry | every frontier marker names a known FRONTIER-WORK item and the generated source-location registry is current | Unregistered canonical frontier marker in synthetic source | Nonzero exit; actual gate command |
 | test TODO registry | TODO test declarations have registered blocker references and responsible owners, and their generated inventory is current | Synthetic TODO declaration lacks registered reference | Nonzero exit; actual gate command |
 | test hygiene selftests | synthetic TODO inventory and shuffled-suite outcome detector regressions are exercised offline without repeated workspace runs | Planted failing test assertion in the hygiene selftest group | Nonzero exit; actual gate command |
-| handoff index | the wave and hardening handoff index matches recorded prompt metadata, test counts, known STOP notes and skip attempts | Stale generated handoff index | Nonzero exit; actual gate command |
-| frontier-status | the frontier status register and skip-runs table match available HEAD history, handoffs, skip records, STOP classes, decision blockers and assumption evidence without consulting runner logs | Stale generated frontier status table | Nonzero exit; actual gate command |
+| history pins | the retired runner registers are frozen byte for byte: the file list under docs/handoff/ and the SHA-256 of every handoff note, INDEX.md and docs/frontier/STATUS.md match the pins in scripts/history-pins.mjs (owner G6, 8 Dec 2026). The wave and Astra runners that wrote them are retired and no queue item adds handoffs, so scripts/handoff-index.mjs and scripts/frontier-status.mjs stay in the tree as history but no longer run, and nothing regenerates the registers | Synthetic file added under the frozen handoff tree | Nonzero exit; actual gate command |
+| history pins self test | on a disposable copy of the pinned files, one changed byte in docs/handoff/INDEX.md or docs/frontier/STATUS.md, a new file under docs/handoff/ and a removed frozen file are each rejected | Disable the added-file rejection so the self-test reports a miss | Nonzero exit; actual gate command |
 | skip record selftests | offline synthetic runner evidence is redacted before retention and skip-record shape and provenance reject unsafe or contradictory input | Planted failing test assertion in the skip-record selftest group | Nonzero exit; actual gate command |
-| frontier status selftests | synthetic commit history and handoffs exercise result precedence, blocker and assumption extraction, and failure on invalid or drifting evidence | Planted failing test assertion in frontier-status selftests | Nonzero exit; actual gate command |
 | workspace graph | the generated graph reflects workspace dependency declarations, including dependency scopes | Stale generated workspace graph block | Nonzero exit; actual gate command |
 | protected-regions | every money-moving citation has a uniquely resolved protected source region and individual package/app/crate scopes retain their original baseline digests unless a commit-bound pending-review exception is recorded | Unapproved whitespace edit in protected whole-package path | Nonzero exit; actual gate command |
 | audit-status | the audit catalog and unresolved inventory match the status tables and recorded Git commits | Stale generated open audit register | Nonzero exit; actual gate command |
@@ -152,23 +151,23 @@ check. No gate is without a case. What remains open:
    lane sets the opt-in in a step's `env`. The schema also gives every optional job ten minutes, and a full
    run takes longer. That is a gate change with its own review. Until it lands, both runs in the cadence
    above are local runs.
-2. **`validator` (gate 79) has no rejection case.** The gate exits zero when its toolchain is missing,
+2. **`validator` (gate 78) has no rejection case.** The gate exits zero when its toolchain is missing,
    so its case can only show the `SKIPPED` line. Nothing planted makes this gate fail.
 3. **One case per gate.** The manifest check allows exactly one case for each gate, so a gate with several
    rules has only one of them planted here. Rules with no case:
    - `commit scope` (gate 11): a path outside a queue item's declared areas. The runner passes neither
      the areas file nor the CI flag to the copy, so this rule cannot run under the suite as it is.
-   - `protected-regions` (gate 39): a change row that is deleted, rewritten, moved or inserted out of
+   - `protected-regions` (gate 38): a change row that is deleted, rewritten, moved or inserted out of
      order; a merge that drops a recorded protected change; an edit inside a named region.
-   - `audit-status` (gate 40): a changed frozen status table; a fixed row that cites an unmerged or
+   - `audit-status` (gate 39): a changed frozen status table; a fixed row that cites an unmerged or
      unknown pull request.
    - `secret scan` (gate 16): every shape except the one base58 marker, and a finding that is only in
      the branch history.
-   - `verification index` (gate 78): a changed CI workflow. Only a stale generated index is planted.
+   - `verification index` (gate 77): a changed CI workflow. Only a stale generated index is planted.
 
    These rules are tested elsewhere, not by a case in this suite: in the selftest gates that run those
    scripts' own test files and, for the workflow, in `scripts/selftest.mjs`. On 10 Dec 2026 other queue
-   items were changing gates 11, 39 and 40, so no case was added for them.
+   items were changing gates 11, 38 and 39, so no case was added for them.
 4. **CI commands outside the aggregate.** The case list must equal the aggregate's gate list, so nothing is
    planted against the commands the CI jobs run directly: `npm run typecheck`, the full
    `node scripts/e2e.mjs`, the pre-install `node scripts/lockfile-check.mjs` and the history preflight. The

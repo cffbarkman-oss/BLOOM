@@ -47,10 +47,11 @@ export const GATES = [
   ["frontier TODO registry", ["node", "scripts/frontier-todos.mjs", "--check"]],
   ["test TODO registry", ["node", "scripts/test-todos.mjs", "--check"]],
   ["test hygiene selftests", ["node", "--test", "--test-reporter=tap", "scripts/test-todos.synthetic.test.mjs", "scripts/flaky.synthetic.test.mjs"]],
-  ["handoff index", ["node", "scripts/handoff-index.mjs", "--check"]],
-  ["frontier-status", ["node", "scripts/frontier-status.mjs", "--check"]],
+  // Owner G6 (8 Dec 2026): the retired runner registers are pinned byte for byte instead of regenerated.
+  // scripts/handoff-index.mjs and scripts/frontier-status.mjs stay in the tree as history only.
+  ["history pins", ["node", "scripts/history-pins.mjs", "--check"]],
+  ["history pins self test", ["node", "scripts/history-pins.mjs", "--self-test"]],
   ["skip record selftests", ["node", "--test", "--test-reporter=tap", "scripts/skip-record.synthetic.test.mjs"]],
-  ["frontier status selftests", ["node", "--test", "--test-reporter=tap", "scripts/frontier-status.synthetic.test.mjs"]],
   ["workspace graph", ["node", "scripts/arch-graph.mjs", "--check"]],
   ["protected-regions", ["node", "scripts/check-protected.mjs"]],
   ["audit-status", ["node", "scripts/audit-status.mjs", "--check"]],
@@ -58,7 +59,7 @@ export const GATES = [
   ["audit-regressions", ["node", "scripts/audit-regressions.mjs"]],
   ["audit regression selftests", ["node", "--test", "--test-reporter=tap", "scripts/audit-regressions.synthetic.test.mjs"]],
   ["project docs", ["node", "scripts/project-docs.mjs", "--check"]],
-  ["documentation selftests", ["node", "--test", "--test-reporter=tap", "scripts/handoff-index.test.mjs", "scripts/package-sections.test.mjs", "scripts/arch-graph.test.mjs", "scripts/project-docs.test.mjs", "scripts/audit-status.test.mjs", "scripts/check-protected.synthetic.test.mjs", "scripts/review-surface.synthetic.test.mjs", "scripts/package-readmes.synthetic.test.mjs", "scripts/ci-workflow-schema.synthetic.test.mjs", "scripts/ci-gate-summary.synthetic.test.mjs", "scripts/ci-optional.synthetic.test.mjs"]],
+  ["documentation selftests", ["node", "--test", "--test-reporter=tap", "scripts/package-sections.test.mjs", "scripts/arch-graph.test.mjs", "scripts/project-docs.test.mjs", "scripts/audit-status.test.mjs", "scripts/check-protected.synthetic.test.mjs", "scripts/review-surface.synthetic.test.mjs", "scripts/package-readmes.synthetic.test.mjs", "scripts/ci-workflow-schema.synthetic.test.mjs", "scripts/ci-gate-summary.synthetic.test.mjs", "scripts/ci-optional.synthetic.test.mjs"]],
   ["SQL migrations", ["node", "scripts/migrations-check.mjs"]],
   ["sql-lint selftests", ["node", "--test", "--test-reporter=tap", "scripts/sql-migrations-inventory.synthetic.test.mjs", "scripts/sql-lint.synthetic.test.mjs"]],
   ["privacy data map", ["node", "scripts/privacy-data-map.mjs"]],

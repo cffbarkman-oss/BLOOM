@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Generate a branch-local frontier evidence register, without server state or Git writes. */
+/** Generate a branch-local frontier evidence register, without server state or Git writes. History only (owner G6, 8 Dec 2026): not run by npm run check; scripts/history-pins.mjs freezes docs/frontier/STATUS.md. */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
