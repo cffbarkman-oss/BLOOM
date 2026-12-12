@@ -74,7 +74,7 @@ Struct: DBC:instructions/partner/create_config/process_create_config.rs:51-83. V
 | `pool_fees.dynamic_fee` | `None` | no volatility surcharge on the user | DBC:params/fee_parameters.rs:13-18 | VC §1.4 | F2 D:256 |
 | `collect_fee_mode` | 0 (`QuoteToken`) | fees in SOL | DBC:instructions/partner/create_config/process_create_config.rs:463-467; DBC:migration_handler/mod.rs:31-41 | VC §1.4 | F2 D:256 |
 | `migration_option` | 1 (`DammV2`) | 0 (DAMM v1) is refused as deprecated | DBC:state/config.rs:510-515; DBC:instructions/partner/create_config/process_create_config.rs:493-496 | VC §1.4 | Money 12 A D:728 |
-| `activation_type` | product choice (slot or timestamp) | no fee effect with a flat schedule | DBC:instructions/partner/create_config/process_create_config.rs:448-453 | none (not in VC) | – |
+| `activation_type` | product choice (slot or timestamp) | no fee effect with a flat schedule | DBC:instructions/partner/create_config/process_create_config.rs:448-453 | none (not in VC) | F9 D:263 |
 | `token_type` | 0 (`SplToken`) | no Token-2022 transfer-fee authority | DBC:state/config.rs:528-531; DBC:instructions/partner/create_config/process_create_config.rs:476-484 | VC §1.4 | C3 D:371 |
 | `token_decimal` | product choice, 6 to 9 | curve qualification | DBC:instructions/partner/create_config/process_create_config.rs:531-535 | none | 6 Dec #1 D:35 |
 | `partner_liquidity_percentage` | **0** | no partner LP and no partner LP fees | DBC:instructions/partner/create_config/process_create_config.rs:537-547 | VC §1.4 | C3 D:371 |
@@ -100,7 +100,7 @@ Struct: DBC:instructions/partner/create_config/process_create_config.rs:51-83. V
 | `migrated_pool_market_cap_fee_scheduler_params` (4 fields) | **all 0** | required by the program for time-scheduler modes; no post-graduation fee schedule | DBC:instructions/partner/create_config/process_create_config.rs:197-203, 243-249 | none | Money 12 A D:728; F9 D:263 |
 | `enable_first_swap_with_min_fee` | `false` | with a flat fee at the floor it changes nothing; `false` keeps one fee for every trade | DBC:instructions/partner/create_config/process_create_config.rs:78; DBC:state/config.rs:1406-1408 | VC §1.4 (referral row) | F9 D:263 |
 | `compounding_fee_bps` | **0** | must be 0 unless the migrated collect mode is `Compounding` | DBC:instructions/partner/create_config/process_create_config.rs:177-182 | none | Money 12 A D:728 |
-| `padding` | `[0, 0]` | reserved | DBC:instructions/partner/create_config/process_create_config.rs:80-81 | none | – |
+| `padding` | `[0, 0]` | reserved | DBC:instructions/partner/create_config/process_create_config.rs:80-81 | none | F-all D:266 (no unlisted field changes) |
 | `curve` | product choice | curve qualification (1 to the program's maximum points, strictly rising prices) | DBC:instructions/partner/create_config/process_create_config.rs:571-595 | none | 6 Dec #1 D:35 |
 
 ### 3.3 V3: per-launch config, `fee_claimer` = creator, leftover size unmeasured
@@ -153,7 +153,7 @@ Struct from LL-IDL: `migrate_nft_info`, `fee_rate`, `name`, `web`, `img`, `creat
 | `migrate_nft_info.creator_scale` | **0** | required 0 since the 2026-08-17 upgrade (docs only); any non-burned LP goes to the platform | docs `platform-config.md`, `lp-fee-distribution.md` | VC §2.5, V5 | C3 D:371 |
 | `migrate_nft_info.burn_scale` | **1,000,000** (full burn) | the only zero-Bark LP option on LaunchLab. Burned LP fees are unclaimable by anyone | docs `launchlab-cpmm-fee-reference.md` | VC §2.5–2.6; MR §6 | C3 D:371; F6 D:260 |
 | `fee_rate` (platform) | **0** | platform fee off. **observed** accepted and charged 0 on devnet (L3) and in use on 139 mainnet platforms (M9) | LL-IDL; LD §3–4 | VC §2.6; LD L3; MR §4.2 | C3 D:371; F1 D:255 |
-| `name`, `web`, `img` | Bark's platform name, site and image; no fee effect | display text | LL-IDL | none | – |
+| `name`, `web`, `img` | Bark's platform name, site and image; no fee effect | display text, not a take | LL-IDL | none | C3 D:371 |
 | `creator_fee_rate` | **0** | F2 creator default. **observed** 0 charged on devnet | LL-IDL; LD §3 | VC §2.6 | F2 D:256 |
 | `platform_vesting_scale` | **0** | a platform token allocation would be a Bark take | LL-IDL | VC §2.6, V8 | C3 D:371 |
 
@@ -162,9 +162,9 @@ Struct from LL-IDL: `migrate_nft_info`, `fee_rate`, `name`, `web`, `img`, `creat
 | Field | Value | Reason | Source | Decision |
 | --- | --- | --- | --- | --- |
 | `platform_cp_creator` | **default key** (never set) | if set, that key becomes the CPMM pool creator and receives the CPMM creator fee. Bark setting it would be a Bark fee. Docs only (LaunchLab source unavailable) | LL-IDL field docs; docs `platform-config.md:244`; MR §5.3, §7 | C3 D:371; M2 (MR finding) |
-| `restrict_global_config` | 0 (default) | no fee effect | LL-IDL | – |
-| `restrict_curve_param` | 0 (default) | no fee effect | LL-IDL | – |
-| `curve_rule_manager` | default key | no fee effect; not used | LL-IDL | – |
+| `restrict_global_config` | 0 (default) | no fee effect, not a take | LL-IDL | C3 D:371 |
+| `restrict_curve_param` | 0 (default) | no fee effect, not a take | LL-IDL | C3 D:371 |
+| `curve_rule_manager` | default key | no fee effect, not a take; not used | LL-IDL | C3 D:371 |
 
 The `platform_admin` key must never send `FeeRate`, `MigrateNftInfo`, `PlatformVestingScale`, `PlatformCPCreator`, `CpSwapConfig` or `AllInfo` updates that change a value in sections 4.1–4.3. Any such update is fee code and needs Charlie's sign-off (F-all D:266).
 
@@ -177,14 +177,14 @@ The `platform_admin` key must never send `FeeRate`, `MigrateNftInfo`, `PlatformV
 | `global_config` | the WSOL GlobalConfig (mainnet `6s1xP3hpbAfFoNtUNF8mfHsjr2Bd97JxFJRWLbL6aHuX`) | `trade_fee_rate` read live (section 6) | MR §4.1 | F5 D:259 |
 | `curve_param.*.migrate_type` | **1 (CPMM)** | the only graduation path whose fees were read (MR §5). AMM v4 fees are **unknown** (MR M10), so AMM v4 is refused until read | LL-IDL (`ConstantCurve`, `FixedCurve`, `LinearCurve`); MR §4.3 | F5 D:259 |
 | other `curve_param` fields, `base_mint_param` | product choice | curve qualification | LL-IDL | 6 Dec #1 D:35 |
-| `vesting_param` | `total_locked_amount` 0, unless the curve qualification adds a creator lock | a creator lock is not a Bark take; beneficiaries are set by `create_vesting_account` and are never Bark | LL-IDL | C3 D:371 |
+| `vesting_param` | `total_locked_amount` 0, unless the curve qualification adds a creator lock | beneficiaries are set by `create_vesting_account`; Bark is never a beneficiary (requirement). Who may be named is **unverified** (source unavailable) | LL-IDL | C3 D:371 |
 | `amm_fee_on` | 0 (`QuoteToken`) | the post-graduation CPMM creator fee in SOL | LL-IDL (`AmmCreatorFeeOn`) | F2 D:256 |
-| `creator` | the creator's wallet | | LL-IDL | C3 D:371 |
+| `creator` | the creator's wallet | the launch creator is the curve creator and the default CPMM creator | LL-IDL | C3 D:371 |
 
 ### 4.5 Bark's own PlatformConfig pinned; SDK default refused (L5)
 
 - The builder takes the PlatformConfig address from one reviewed constant per cluster and checks, on every launch and quote, that the account still holds the values in sections 4.1–4.3. A mismatch refuses the launch and shows the venue as "unavailable".
-- **The SDK's `LAUNCHPAD_PLATFORM` is refused.** Mainnet `4Bu96XjU84XjPDSpveTVf6LYGCkfW5FK7SNkREWcEfV4` charges `fee_rate` 7500 + `creator_fee_rate` 500, so 1.05% in total with the protocol fee (MR §4.2, M1). Devnet `2Jx4KTDrVSdWNazuGpcA8n3ZLTRGGBDxAWhuKe2Xcj2a` charges 0.75% in total (LD §4, L5). A builder that falls back to either would charge the user up to four times the zero-Bark cost.
+- **The SDK's `LAUNCHPAD_PLATFORM` is refused.** Mainnet `4Bu96XjU84XjPDSpveTVf6LYGCkfW5FK7SNkREWcEfV4` charges `fee_rate` 7500 + `creator_fee_rate` 500, so 1.05% in total with the protocol fee (MR §4.2, M1). Devnet `2Jx4KTDrVSdWNazuGpcA8n3ZLTRGGBDxAWhuKe2Xcj2a` charges 0.75% in total (LD §4, L5). A builder that falls back to either would charge the user three times (devnet) to about four times (mainnet) the zero-Bark curve cost of 0.25%.
 - Creating Bark's PlatformConfig is a transaction. On devnet it falls under the rehearsal plan (R1–R5 D:267, R6–R11 D:268). On mainnet it needs a Bark key and is out of scope (section 8).
 
 ### 4.6 Per trade
@@ -231,7 +231,7 @@ Claims: with every row above at its required value, nothing accrues to Bark. Cla
 
 ## 6. Disclosed venue costs (mainnet, zero Bark share)
 
-Values from MR §6 and the sections it cites. "observed" carries the read date and slot; the read is one point in time and every venue fee except DBC's per-config fees can change (M5). The product reads each fee live at quote time (section 7) and shows these rows only as the expected shape.
+Values from MR §6 and the sections it cites. Every row is a disclosure under F2 (D:256); an unread value is "unknown" under F5 (D:259). "observed" carries the read date and slot; the read is one point in time and every venue fee except DBC's per-config fees can change (M5). The product reads each fee live at quote time (section 7) and shows these rows only as the expected shape.
 
 ### 6.1 Meteora DBC → DAMM v2
 
@@ -294,14 +294,14 @@ Never store a venue fee as a constant. A fee that cannot be read shows as "unkno
 | CPMM | no on-chain IDL account; decode from `raydium-cp-swap@3d691227` source layout | observed (null account), 2026-12-10, slot 479599765 | MR §1 |
 | all four | program deploy slot and upgrade authority as the change baseline (executable hash **unknown**, not read) | observed 2026-12-10 | MR §1, M6 |
 
-The two LaunchLab digests differ by cluster. A decoder pins one digest per cluster and refuses an IDL whose digest does not match.
+These pins serve the program-change rule (6 Dec #4, D:38). The two LaunchLab digests differ by cluster. A decoder pins one digest per cluster and refuses an IDL whose digest does not match.
 
 ## 8. Gates
 
 | Gate | Rule | Decision |
 | --- | --- | --- |
 | DBC invocation | DBC is the default **only after the legal team confirms that invoking the deployed program is allowed** (no code copied). Until then every DBC step is `blocked (decision)`, the V3 localnet proof waits, and the DEVNET-E2E-REHEARSAL OD3 stays open. If legal says no, LaunchLab becomes the default. | Money 1 A D:495; R1–R5 D:267; B9 D:304; 6 Dec #6 D:40 |
-| Mainnet configs | Creating a DBC config or a LaunchLab PlatformConfig on mainnet needs a Bark key. Out of scope until the outside security audit and Charlie's approval. Mainnet reads only under `BARK_MAINNET_READ=1`. | CLAUDE.md "Money, keys and networks"; 7 Dec 16:44 #2; Q8 7 Dec 23:15 |
+| Mainnet configs | Creating a DBC config or a LaunchLab PlatformConfig on mainnet needs a Bark key. Out of scope until the outside security audit and Charlie's approval. Mainnet reads only under `BARK_MAINNET_READ=1`. | 7 Dec 16:44 #2 D:74; Q8 (a) D:163; CLAUDE.md "Money, keys and networks" |
 | Devnet rehearsal | The devnet profile is configuration only: 0% Bark fees, ≤ 1.5 SOL per run, ≤ 0.5 SOL per transaction, 2.0 SOL floor, plan file approved by digest, devnet-scaled graduation target ≤ 0.5 SOL labelled "devnet-scaled: not Config A", zero-amount claim drill. Charlie signs off before the first `--send`. | R1–R5 D:267; R6–R11 D:268; Q13 (a) D:168 |
 | Fee code | Implementing these profiles in code is fee code: CRITICAL review and Charlie's merge as sign-off. Until then no item changes a fee amount, rate or split. | F-all D:266; M10 D:442 |
 | Venue change | A detected program change, an IDL digest mismatch, or a pinned PlatformConfig mismatch pauses that venue and shows it as "unavailable". | 6 Dec #4 D:38 |
