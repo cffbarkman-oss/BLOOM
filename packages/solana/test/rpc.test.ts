@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { inspect } from "node:util";
 import { RpcError, RpcTransportError, SolanaRpc } from "../src/rpc.js";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -209,7 +210,7 @@ test("surfaces JSON-RPC errors without retrying", async (t) => {
   });
 });
 
-test("RPC surface diagnostics retain typed status and origin only", async () => {
+test("RPC surface diagnostics retain typed status and origin only", async (t) => {
   const endpoint = "https://example.invalid/synthetic-observation?project=sample";
   const rpc = new SolanaRpc({
     endpoint,
@@ -237,6 +238,30 @@ test("RPC surface diagnostics retain typed status and origin only", async () => 
     assert.equal(error.debugDetail(), undefined);
     assert.equal(error.data, undefined);
     return true;
+  });
+
+  await t.test("CLAUDE-decoders-016: a keyed endpoint and headers never leave the client", async () => {
+    const marker = "synthetic-rpc-marker";
+    const keyed = new SolanaRpc({
+      endpoint: "https://synthetic-user:" + marker + "@example.invalid/path?api-key=" + marker,
+      headers: { authorization: "Bearer " + marker },
+      maxRetries: 0,
+      fetch: async () => jsonResponse({ synthetic: true }, 401),
+    });
+    assert.equal(keyed.host, "example.invalid");
+    assert.equal(Object.hasOwn(keyed, "endpoint"), false);
+    assert.equal((keyed as unknown as { endpoint?: unknown }).endpoint, undefined);
+    assert.ok(!Object.keys(keyed).some((key) => key === "endpoint" || key === "headers"));
+    assert.ok(!JSON.stringify(keyed).includes(marker));
+    assert.ok(!inspect(keyed, { depth: Infinity, showHidden: true }).includes(marker));
+    await assert.rejects(() => keyed.getSlot(), (error: unknown) => {
+      assert.ok(error instanceof RpcTransportError);
+      assert.equal(error.message, "HTTP failure (code=401, status=401, host=example.invalid)");
+      assert.ok(!String(error).includes(marker));
+      assert.ok(!JSON.stringify(error).includes(marker));
+      assert.ok(!error.stack?.includes(marker));
+      return true;
+    });
   });
 });
 
