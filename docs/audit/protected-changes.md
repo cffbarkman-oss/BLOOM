@@ -411,4 +411,3 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/execution/ | 1fbf5c13d78d0a59c7e790bace6705ecb60b3cefda2069f5868a77096494dcd0 | self | test-exec-01 F1/F2/F3/F11 test-only regression coverage (order-store.test.ts) | frontier review: pending |
 | packages/auth/src/wallet-proof.ts#verifyBindingProof | 3000f237e3a344ce387aa32bb55d2eb2c8fd2b30a67717882578d9d2132edf25 | self | prot-05c: @bark/auth uses the shared @bark/solana decodeBase58, keeps the 44-char bound | frontier review: pending |
 | whole:packages/auth/ | c17072e145f60d3713fdf8218ae681dc21ebb40ff578b888cc6254a0eb1abf21 | self | prot-05c: @bark/auth uses the shared @bark/solana decodeBase58, keeps the 44-char bound | frontier review: pending |
-| whole:packages/frontier-curve/ | 81a6fd7bac9cd7c8761114733fab269d895e71a8ad6a4bf3e6b29ad580ecf1b1 | self | test-curve-01 executable 1-64 step mixed-history synthetic tests (test-only) | frontier review: pending |
