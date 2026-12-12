@@ -21,7 +21,13 @@ node --test --test-reporter=tap scripts/supply-chain.test.mjs scripts/sbom.test.
 CI also checks the lockfile before installation. These offline commands
 are part of `npm run check`; npm's locked installation may use the registry
 and checks fetched archive bytes. The other commands use only local files,
-built-in Node APIs and the existing test runner. No SBOM upload is performed.
+built-in Node APIs and the existing test runner. CI keeps the generated SBOM
+as a 7-day artifact of the CI run, `sbom-node-<n>`
+(`.github/workflows/ci.yml:186-192` at commit `93ef3b74`). It is kept on the
+Node 22 job of every run and on the Node 24 job of trunk runs. It is not sent
+to any other service. Who can download it follows the repository's
+visibility, which is **unverified** here (12 Dec 2026); see the
+[SBOM page](sbom.md). The operator decides about any other sharing.
 
 - **SBOM:** [CycloneDX inventory](sbom.md), generated to the ignored
   `dist/sbom.cdx.json`. All direct and transitive consumers are explicitly
@@ -70,6 +76,21 @@ refreshing a needs-review report nor agreeing declarations make an
 unapproved licence acceptable. Resolve the finding by removing the
 dependency or providing permitted licence evidence through the reviewed
 dependency/provenance process; never waive the gate as a routine update.
+
+## Node type declarations
+
+`@types/node` deliberately follows the lowest supported Node major, 22
+(`engines` `>=22.12 <25` and `.nvmrc`), so that the type check rejects APIs
+that exist only in Node 24. The root specifier is `^22.10.2`; the locked
+version is in the [dev-tool register](dev-dependencies.md). `undici-types`
+comes in through `@types/node` and follows it. Node 24 runtime behaviour is
+covered by the Node 24 CI jobs (`build`, `unit`, `system` and `gates`). Under
+the current `ci.yml` they do work only on trunk runs (`BARK_CI_TRUNK`,
+`ci.yml:24`): a push to `main`, a manual dispatch, or the pull request whose
+head is `frontier/round3b-2026-12`. On any other pull request they skip every
+step and report success, so Node 24 is not tested before merge. Moving the
+types to a higher major is a reviewed dependency change: regenerate and check
+the inventories with `node scripts/dependency-check.mjs` as described above.
 
 ## S128 inventory snapshot
 
