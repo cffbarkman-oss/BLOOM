@@ -159,25 +159,34 @@ Regenerate the prose counts with `node scripts/counts.mjs --write` and validate 
 
 See [offline read API performance budgets](docs/performance.md) for the explicit synthetic benchmark, calibration and advisory/enforcing gate modes.
 
-Then, against a live endpoint:
+Then, against a live endpoint.
+
+**Devnet or localnet only.** In the current round no mainnet use, real funds or devnet sending is
+authorized ([state of the project](docs/state-of-the-project.md)). These commands only read, but
+the CLI still falls back to the public mainnet RPC when neither `--rpc` nor `SOLANA_RPC_URL` is set
+(the devnet default and the `BARK_MAINNET_READ` opt-in for the CLI are a separate, gated item). So
+always set a devnet or localnet endpoint first. Mainnet reads are for the runner only, behind
+`BARK_MAINNET_READ=1` ([environment variables](docs/env.md)).
 
 ~~~bash
-export SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
-npm run recon -- curve DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB
-npm run recon -- capture <signature> --json
-npm run recon -- holders <mint>
-npm run recon -- pool DKgffUE4JVaGnqxaA44Y6ZHyqaujL7yBUJNV8w84tAqY
+# devnet (or http://127.0.0.1:8899 for a local validator)
+export SOLANA_RPC_URL=https://api.devnet.solana.com
+npm run recon -- curve <devnet-bonding-curve-address>
+npm run recon -- capture <devnet-signature> --json
+npm run recon -- holders <devnet-mint>
+npm run recon -- pool <devnet-pumpswap-pool-address>
 npm run recon -- watch --seconds 45
 ~~~
 
 The capture command prints decoded trades, fees, launches and the balance-delta settlement that
 shows where the money actually went. The watch command is a live discovery feed: it subscribes to
-the pump program over websocket and prints each launch as it lands (eight in a 50-second run).
+the pump program over websocket and prints each launch as it lands (eight in a 50-second run,
+measured on mainnet before the current boundary).
 The pool command reads a PumpSwap pool plus its token accounts and quotes a buy and a sell
 against live reserves — including the virtual offset that makes the pricing correct. The holders command measures top-N concentration from
 getTokenLargestAccounts - capped at 20 accounts by the RPC, and labelled as such in the output.
 
-Public endpoints throttle these calls; point SOLANA_RPC_URL at your own node for real use.
+Public endpoints throttle these calls; point SOLANA_RPC_URL at your own devnet or localnet node.
 
 ---
 
