@@ -8,8 +8,8 @@
  */
 import { pathToFileURL } from "node:url";
 import { resolveBaseRef } from "./base-ref.mjs";
-import { regionHashSource, WHOLE_PATHS, requiredWholePaths, parseApprovals, approvalIntroducesDigest } from "./check-protected.mjs";
-import { readGitFile } from "./register-self-row.mjs";
+import { regionHashSource, WHOLE_PATHS, requiredWholePaths, parseRegister, approvalIntroducesDigest } from "./check-protected.mjs";
+import { readGitFile, registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, relative, sep } from "node:path";
 import { parseSkipRecord, skipFileForPrompt, validateSkipCommit } from "./skip-record.mjs";
@@ -18,7 +18,11 @@ import { git, nulFields } from "./security-scan-io.mjs";
 const OID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const REGISTRY = "docs/audit/protected-regions.json";
 const POLICY = "docs/audit/commit-scope.json";
-const APPROVALS = "docs/audit/protected-changes.md";
+// The approvals location: the shared file plus the fragment directory. A
+// protected change may be approved by a row in either place. Both are docs
+// paths outside every generated register, so changing a fragment falls under
+// exactly the scope rules that changing the shared file does.
+const APPROVALS = PROTECTED_REGISTER;
 const ROUND2 = "d7704ce676d9fd72c921025260ffd8d06cc6ff7c";
 // The runner supplied this already-accepted, pre-S99 history. It is a
 // migration baseline, not permission to reuse a past Prompt trailer.
@@ -521,7 +525,7 @@ function main() {
       if (blob === null) throw new Error("missing commit scope policy");
       return JSON.parse(blob.toString("utf8"));
     };
-    const approvalsAt = revision => parseApprovals(readSource(revision, APPROVALS));
+    const approvalsAt = revision => parseRegister(registerFilesAt(root, revision, APPROVALS));
     // Validate prospective declarations and syntax as well. A candidate's
     // own policy cannot confer authority, even before its introducing commit.
     if (!opts.has("--head")) {
