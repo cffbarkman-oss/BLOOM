@@ -59,7 +59,7 @@ export const GATES = [
   ["audit-regressions", ["node", "scripts/audit-regressions.mjs"]],
   ["audit regression selftests", ["node", "--test", "--test-reporter=tap", "scripts/audit-regressions.synthetic.test.mjs"]],
   ["project docs", ["node", "scripts/project-docs.mjs", "--check"]],
-  ["documentation selftests", ["node", "--test", "--test-reporter=tap", "scripts/package-sections.test.mjs", "scripts/arch-graph.test.mjs", "scripts/project-docs.test.mjs", "scripts/audit-status.test.mjs", "scripts/check-protected.synthetic.test.mjs", "scripts/review-surface.synthetic.test.mjs", "scripts/package-readmes.synthetic.test.mjs", "scripts/ci-workflow-schema.synthetic.test.mjs", "scripts/ci-gate-summary.synthetic.test.mjs", "scripts/ci-optional.synthetic.test.mjs"]],
+  ["documentation selftests", ["node", "--test", "--test-reporter=tap", "scripts/package-sections.test.mjs", "scripts/arch-graph.test.mjs", "scripts/project-docs.test.mjs", "scripts/audit-status.test.mjs", "scripts/check-protected.synthetic.test.mjs", "scripts/review-surface.synthetic.test.mjs", "scripts/package-readmes.synthetic.test.mjs", "scripts/ci-workflow-schema.synthetic.test.mjs", "scripts/ci-gate-summary.synthetic.test.mjs", "scripts/ci-optional.synthetic.test.mjs", "scripts/urls-check.synthetic.test.mjs"]],
   ["SQL migrations", ["node", "scripts/migrations-check.mjs"]],
   ["sql-lint selftests", ["node", "--test", "--test-reporter=tap", "scripts/sql-migrations-inventory.synthetic.test.mjs", "scripts/sql-lint.synthetic.test.mjs"]],
   ["privacy data map", ["node", "scripts/privacy-data-map.mjs"]],
