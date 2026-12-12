@@ -11,7 +11,7 @@ import { secretCorpus } from "../packages/support/dist/test/fixtures/secrets.syn
 import { BaseRefNotFoundError, resolveBaseRef } from "./base-ref.mjs";
 import { HistoryRangeError, digest, historyEntries, historyBlobs, parseRawChanges, resolveHistoryRange } from "./security-scan-io.mjs";
 import { BLOOM_EXACT, HISTORY_EXACT, checkSecretScan, exactKey, historyKey, renderSecretFinding, scanBytes, scanRepository, scanText, validateAllowlist } from "./secret-scan.mjs";
-import { BLOOM_PIN, RETAINED_FILES, bloomOwnedTree, retainedKey, retainedSource, scanSource, validateSourceApprovals } from "./forbidden-source-check.mjs";
+import { BLOOM_PIN, RETAINED_FILES, bloomOwnedTree, pinnedMarkerLines, retainedKey, retainedSource, scanSource, scopeFindings, unpinnedFindings, validateSourceApprovals } from "./forbidden-source-check.mjs";
 
 const fixture = {
   synthetic: true,
@@ -952,7 +952,7 @@ function movedPinRepository(t, generations) {
   return { readGit, pins: [pin(0), pin(1), pin(2)], head: new Map(merged.map(([name, bytes]) => ["docs/" + name, bytes])) };
 }
 
-test("combined tree: a BLOOM file changed or added after the pin fails the marker gate until re-pinned and re-reviewed", (t) => {
+test("combined tree: a BLOOM file added after the pin, or a new marker line, fails the marker gate until re-pinned and re-reviewed", (t) => {
   const marker = "raydium-" + "sdk-V2";
   const brief = "docs/BRIEF.synthetic.md", added = "docs/ADDED.synthetic.md";
   const before = Buffer.from("Licence note: the retained copy of " + marker + " keeps its own licence.\n");
@@ -967,14 +967,14 @@ test("combined tree: a BLOOM file changed or added after the pin fails the marke
   // The marker gate's own loop over the merged tree (main() in forbidden-source-check.mjs).
   const gate = (owned, listed) => [...head].flatMap(([path, bytes]) => {
     const findings = scanSource(path, bytes.toString());
-    return retainedSource(path, bytes, findings.length, owned, listed) ? [] : findings.map(({ line }) => path + ":" + line);
+    return scopeFindings(path, bytes, findings, owned, { readGit, retained: listed }).open.map(({ line }) => path + ":" + line);
   }).sort();
   const reviewedAtOld = new Set([retainedKey(brief, blobOf(before), 1)]);
   const reviewedAtMoved = new Set([retainedKey(brief, blobOf(after), 1)]);
-  // Old pin, old register: the edited file is not the pinned blob, the new file is not BLOOM-owned.
+  // Old pin, old register: the edited file keeps its pinned marker line out of scope; the new file is not BLOOM-owned.
   const atOld = bloomOwnedTree(readGit, old);
   assert.deepEqual([...atOld], [[brief, blobOf(before)]]);
-  assert.deepEqual(gate(atOld, reviewedAtOld), [added + ":1", brief + ":1"]);
+  assert.deepEqual(gate(atOld, reviewedAtOld), [added + ":1"]);
   // A moved commit with the old count and digest is refused: count and digest come from the new listing.
   assert.throws(() => bloomOwnedTree(readGit, { ...old, commit: moved.commit }), /does not match its pin/);
   // Moved pin, old register: the old key names the old blob, so the edited file still fails.
@@ -1151,4 +1151,77 @@ test("history range resolution: base mode, root reads and Git failures", () => {
   }
   assert.throws(() => resolveHistoryRange({ BARK_SECRET_SCAN_EVENT: "push" }, () => ({ status: 1 })),
     { constructor: HistoryRangeError, message: "push range unresolved: HEAD is not a commit" });
+});
+
+// gate-forbidden-pin-lines (import-04b F3): an edited register file keeps only
+// the marker lines it already had at the pin out of scope, counted by kind and
+// line digest. Everything else in it fails as before. Synthetic files only.
+test("combined tree: an edited retained BLOOM file fails only on marker lines it did not have at the pin", (t) => {
+  const marker = "raydium-" + "sdk-V2";
+  const brief = "docs/BRIEF.synthetic.md", copy = "docs/COPY.synthetic.md", marked = "docs/" + marker + ".synthetic.md";
+  const lines = ["# Synthetic brief", "| folder | " + marker + " | licence |", "Plain text.", "See " + marker + " at the pinned commit.", ""];
+  const before = Buffer.from(lines.join("\n"));
+  const named = Buffer.from("Copied from the upstream repository.\n");
+  const { readGit, pins: [pin] } = movedPinRepository(t, [
+    [["BRIEF.synthetic.md", before], [marker + ".synthetic.md", named]],
+    [["BRIEF.synthetic.md", before], [marker + ".synthetic.md", named]],
+    [["BRIEF.synthetic.md", before], [marker + ".synthetic.md", named]],
+  ]);
+  const owned = bloomOwnedTree(readGit, pin);
+  assert.deepEqual([...owned.keys()].sort(), [brief, marked].sort());
+  const listed = new Set([retainedKey(brief, blobOf(before), 2), retainedKey(marked, blobOf(named), 1)]);
+  // The marker gate's per-file step (main() in forbidden-source-check.mjs).
+  const gate = (path, text, scope = owned, git = readGit) => {
+    const bytes = Buffer.from(text);
+    return scopeFindings(path, bytes, scanSource(path, text), scope, { readGit: git, retained: listed }).open
+      .map(({ line, kind }) => path + ":" + line + " [" + kind + "]");
+  };
+  const edit = (change) => { const copyOf = [...lines]; change(copyOf); return copyOf.join("\n"); };
+  // Unchanged: the whole file is out of scope, as before.
+  assert.deepEqual(scopeFindings(brief, before, scanSource(brief, before.toString()), owned, { readGit, retained: listed }), { open: [], whole: true });
+  // The pinned marker lines, read from the object store at the pin.
+  assert.deepEqual([...pinnedMarkerLines(brief, owned, new Set(), readGit, listed).values()], [1, 1]);
+  // (a) An appended clean line passes, and so do old lines on new line numbers.
+  assert.deepEqual(gate(brief, edit((l) => l.splice(4, 0, "A new paragraph with no marker in it."))), []);
+  assert.deepEqual(gate(brief, edit((l) => l.splice(1, 0, "Inserted above.", "And again."))), []);
+  // (b) An appended marker line fails.
+  assert.deepEqual(gate(brief, edit((l) => l.splice(4, 0, "A new note that names " + marker + " again."))), [brief + ":5 [raydium-sdk]"]);
+  // (c) An old marker line duplicated: the copy beyond the pinned count fails.
+  assert.deepEqual(gate(brief, edit((l) => l.splice(4, 0, l[1]))), [brief + ":5 [raydium-sdk]"]);
+  // (d) An old marker line edited fails.
+  assert.deepEqual(gate(brief, edit((l) => { l[3] = "See " + marker + " at another commit."; })), [brief + ":4 [raydium-sdk]"]);
+  // (e) The same text at a new path is not BLOOM-owned: every line fails.
+  const moved = edit((l) => l.splice(4, 0, "Moved."));
+  assert.deepEqual(gate(copy, moved), [copy + ":2 [raydium-sdk]", copy + ":4 [raydium-sdk]"]);
+  assert.equal(pinnedMarkerLines(copy, owned, new Set(), readGit, listed).size, 0);
+  // Path markers stay unsuppressible: an edited register file named after the source fails on its path.
+  assert.deepEqual(gate(marked, named.toString() + "Edited.\n"), [marked + ":0 [raydium-sdk]"]);
+  // (f) No pinned commit: empty set, everything applies (today's behaviour).
+  const none = bloomOwnedTree(() => { throw new Error("Git repository read failed"); }, pin);
+  assert.equal(none.size, 0);
+  assert.equal(pinnedMarkerLines(brief, none, new Set(), readGit, listed).size, 0);
+  assert.deepEqual(gate(brief, edit((l) => l.splice(4, 0, "Clean.")), none), [brief + ":2 [raydium-sdk]", brief + ":4 [raydium-sdk]"]);
+  // The pinned blob must be a register file, must be readable and must hash to the pinned id.
+  const unlisted = scopeFindings(brief, Buffer.from(moved), scanSource(brief, moved), owned, { readGit, retained: new Set() }).open;
+  assert.equal(unlisted.length, 2);
+  const unreadable = () => { throw new Error("Git repository read failed"); };
+  assert.deepEqual(gate(brief, moved, owned, unreadable), [brief + ":2 [raydium-sdk]", brief + ":4 [raydium-sdk]"]);
+  const forged = (args) => args[1] === "cat-file" && args[2] === "blob" ? Buffer.from(moved) : readGit(args);
+  assert.deepEqual(gate(brief, moved, owned, forged), [brief + ":2 [raydium-sdk]", brief + ":4 [raydium-sdk]"]);
+});
+
+test("combined tree: pinned marker lines are counted per kind and line digest", () => {
+  const finding = (kind, line, lineDigest) => ({ kind, line, digest: lineDigest });
+  const pinned = new Map([["raydium-sdk\0" + "a".repeat(64), 1], ["meteora-program\0" + "b".repeat(64), 1]]);
+  const found = [
+    finding("raydium-sdk", 0, "a".repeat(64)),
+    finding("raydium-sdk", 3, "a".repeat(64)),
+    finding("raydium-sdk", 9, "a".repeat(64)),
+    finding("raydium-sdk", 4, "b".repeat(64)),
+    finding("meteora-program", 4, "b".repeat(64)),
+  ];
+  // The path finding, the second copy of an old line and an old digest under another kind stay in scope.
+  assert.deepEqual(unpinnedFindings(found, pinned).map(({ line, kind }) => line + kind), ["0raydium-sdk", "9raydium-sdk", "4raydium-sdk"]);
+  assert.deepEqual(unpinnedFindings(found, new Map()), found);
+  assert.equal(pinned.get("raydium-sdk\0" + "a".repeat(64)), 1, "the pinned counts are not consumed");
 });
