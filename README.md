@@ -45,7 +45,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/authenticity](packages/authenticity) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | @bark/txbuilder |
 | [@bark/bags](packages/bags) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | @bark/solana |
 | [@bark/chart](packages/chart) | Candles and event markers: the data contract behind every chart surface. | @bark/launch |
-| [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues |
+| [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress. | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues |
 | [@bark/community](packages/community) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | @bark/compliance, @bark/project, @bark/api |
 | [@bark/compliance](packages/compliance) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | @bark/frontier |
 | [@bark/costs](packages/costs) | Monthly operating cost from published provider terms, parameterised by usage. | @bark/embedded |
@@ -186,8 +186,8 @@ Public endpoints throttle these calls; point SOLANA_RPC_URL at your own node for
 Reading a curve and quoting a buy:
 
 ~~~ts
-import { SolanaRpc, fromHex } from "@bark/solana";
-import { decodeBondingCurve, quoteBuy, formatAmount } from "@bark/pumpfun";
+import { SolanaRpc, fromHex, formatAmount } from "@bark/solana";
+import { decodeBondingCurve, quoteBuyWithBudget } from "@bark/pumpfun";
 
 const rpc = new SolanaRpc({ endpoint: process.env.SOLANA_RPC_URL! });
 const account = await rpc.getAccountInfo("DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB");
@@ -298,6 +298,9 @@ All rights reserved. See LICENSE. Third-party components keep their own licences
 ---
 
 ## Layout
+
+An excerpt of the first packages and docs, not the full tree. Every workspace package is listed in the
+[Packages](#packages) table above and in [docs/package-index.md](docs/package-index.md).
 
 ~~~
 packages/

@@ -83,7 +83,7 @@ Reserve bigints are exact base-unit decimal strings. Token and quote denominatio
 
     bark-recon prices SOL/USDC
 
-**Flags:** --alert-bps <n> · --fixture <file> · --watch <s> · --iterations <n> · --json
+**Flags:** --rpc <url> · --alert-bps <n> · --fixture <file> · --watch <s> · --iterations <n> · --json
 
 **Exit codes:** 0 measured · 1 read or decode failed · 2 usage error
 **JSON shape:** checked in the CLI harness
@@ -92,7 +92,7 @@ Reserve bigints are exact base-unit decimal strings. Token and quote denominatio
 
     bark-recon launchlab <pool>
 
-**Flags:** --fixture <file> · --json · --watch <s> · --iterations <n>
+**Flags:** --rpc <url> · --fixture <file> · --json · --watch <s> · --iterations <n>
 
 **Exit codes:** 0 decoded · 1 no account · 2 usage error
 **JSON shape:** checked in the CLI harness
@@ -103,7 +103,7 @@ Reserve and target bigints are exact base-unit strings with the decoded base and
 
     bark-recon moonshot <curve>
 
-**Flags:** --fixture <file> · --json
+**Flags:** --rpc <url> · --fixture <file> · --json
 
 **Exit codes:** 0 decoded · 1 no account · 2 usage error
 **JSON shape:** checked in the CLI harness
@@ -114,7 +114,7 @@ Supply and inventory are exact base-unit decimal strings with mint and decimals.
 
     bark-recon origin <address>
 
-**Flags:** --pages <n> · --json
+**Flags:** --rpc <url> · --pages <n> · --json
 
 **Exit codes:** 0 walked · 1 rpc failure · 2 usage error
 **JSON shape:** not checked: needs a live multi-page RPC walk; the market-intel tests pin pagination, the cap and program extraction

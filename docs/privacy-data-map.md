@@ -550,7 +550,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/solana/src/pda.ts` | `d7fe10f64f06ce42-fe2697aad4e841b6-f7493caaa893a970-566bdb37b10c61ae` |
 | `nonstore` | `packages/solana/src/public-key.ts` | `b0c82373dbc746a3-2748118364bdbde2-ba6d3c5d87dff626-e50b1f2395a1fd01` |
 | `nonstore` | `packages/solana/src/read-transport-error.ts` | `4af5c3d9c1bdfda6-63b3e7881add8f33-661232a7149bc2fc-97a33944fdc702a1` |
-| `nonstore` | `packages/solana/src/rpc.ts` | `106b0328a1ddca4a-7c464a77344ab6d2-9d6cf4ae9e8632ba-f69514c1deb47378` |
+| `nonstore` | `packages/solana/src/rpc.ts` | `c652563ade81e7b5-e8c928c2f40b01f5-8ffd0ece08e98c10-c63a5d1a53399db2` |
 | `nonstore` | `packages/solana/src/token-account.ts` | `9f92738e3df421fe-08190c12fc53f58f-47633661243b33e7-1d30406d70648292` |
 | `nonstore` | `packages/solana/src/units.ts` | `36e0e1a33bab445c-a815895d254b588a-15d52752e71e4bfd-951c64731cda707c` |
 | `stream` | `packages/solana/src/ws.ts` | `006137572c892614-ca56377836815396-290ac47b63d837fb-a80dc5fdbd28d02e` |
@@ -589,7 +589,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/venues/src/dexscreener.ts` | `206b8127be61a5f8-7521f70cb1bd1326-b6fe9f6b29cb9967-7cc49fe64eb49be2` |
 | `nonstore` | `packages/venues/src/fomo.ts` | `c175a6f11b60ac1d-926df0fb25abaf5b-530ebea764188e8a-0e3977fe2c1dbd30` |
 | `nonstore` | `packages/venues/src/goplus.ts` | `9aff5ddffac31f7a-b52f34f30169a268-a83eaebdac97805d-f82bece3c00408a0` |
-| `nonstore` | `packages/venues/src/helius.ts` | `830be1caa2e7179e-0c152fc97c1ad1b7-5f4072b30a86b71d-f711f81ef558bb41` |
+| `nonstore` | `packages/venues/src/helius.ts` | `ea619826875e84e1-d5dd7992ebd476cf-e6f63e4fe2dd6d2f-2351bf24fcf2b9f5` |
 | `market-data` | `packages/venues/src/http.ts` | `f018f99b49307ce0-fc613cedd1c00a5c-aa91d7c1df39609f-5e6e884e9218acc3` |
 | `execution` | `packages/venues/src/jupiter-swap-v2.ts` | `e625cfb6993910cf-cc8fb5b8e837ee47-1aadbc777b09fb27-ddfd1947bb1593d2` |
 | `nonstore` | `packages/venues/src/jupiter-swap.ts` | `6522cea8fc30fda0-15fc27d94f7cbf90-9c4ac8c9f48bf906-fc3821620e075dad` |
@@ -741,7 +741,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/frontier-gates/src/flags.ts` | `82596a5729c5709b-40041f692b249bfe-cb2ba0b849bea8e1-3b767403da379ccc` |
 | `nonstore` | `packages/frontier-localnet/src/harness.localnet.ts` | `fb687ddbb4220109-18e250be39c6c687-b85e05696acfb855-e0882bf185b9bed0` |
 | `nonstore` | `packages/frontier-localnet/src/selection.ts` | `58828ede25bd0a73-21071afc54ee08af-9cbbf019906bee83-31d6c73b5486b9da` |
-| `nonstore` | `packages/frontier-gates/src/keys.ts` | `fa2c89a2ff51b420-b369c8f057c1f375-d7ee96f3543668a0-948ba14f91f0528d` |
+| `nonstore` | `packages/frontier-gates/src/keys.ts` | `d416c956d93328a3-d4e6d5ff963bb0ac-e6bc81c258456a98-040ce67465dc236b` |
 | `execution` | `packages/frontier-reconcile/src/alerts.synthetic.ts` | `d23cae02ec530c8b-b8d5a7e3e962c9b9-6964853033378ba0-95ad4f0a0b292874` |
 | `execution` | `packages/frontier-reconcile/src/journal.synthetic.ts` | `59ad71b8167fdd46-e1ed9f3ba0577721-1ab6023ae8d27736-21ac3076087479d9` |
 | `nonstore` | `packages/frontier-reconcile/src/model.synthetic.ts` | `82eda85a442fa730-fe31a11e1d1cd73f-39f0e73a4115bb4c-2e1196bb18e5242e` |
