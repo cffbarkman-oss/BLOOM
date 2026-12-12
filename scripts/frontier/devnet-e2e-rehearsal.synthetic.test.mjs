@@ -1189,12 +1189,20 @@ test("S10: a closed run id refuses further work and leaves its evidence untouche
     assert.equal(result.calls.length, 0);
   }
   assert.deepEqual(files(s.evidence).map(name => [name, readFileSync(join(s.evidence, name), "utf8")]), before);
-  // A record from another plan in the same folder ends the run instead of being trusted.
-  const other = scenario("other-plan");
-  seed(other, throughStep("D4"), { D2: { planSha256: "0".repeat(64) } });
-  const result = await run(other.args("--step", "launch"));
-  assert.notEqual(result.code, 0);
-  assert.ok(!existsSync(join(other.evidence, "D5-launch.devnet.json")) || record(other.evidence, "D5-launch.devnet.json").status !== "passed");
+  // An earlier record from another plan, run id or mode in the same folder ends the run (S10, exit 3)
+  // instead of being trusted. Each binding is broken on its own, so dropping any one of them fails a case.
+  for (const [name, extra] of [
+    ["other-plan", { D2: { planSha256: "0".repeat(64) } }],
+    ["other-run", { D0: { runId: "devnet-e2e-20261212T0931Z" } }],
+    ["other-mode", { D1: { mode: "send" } }],
+  ]) {
+    const other = scenario(name);
+    seed(other, throughStep("D4"), extra);
+    const result = await run(other.args("--step", "launch"));
+    assert.equal(result.code, 3, name + ": " + result.err);
+    assert.match(result.err, /^STOP S10 \[process\]: An earlier record belongs to another run id, plan or mode/m, name);
+    assert.ok(!existsSync(join(other.evidence, "D5-launch.devnet.json")) || record(other.evidence, "D5-launch.devnet.json").status !== "passed", name);
+  }
 });
 
 test("R6-R11 D12: close-out spend, plan and floor arithmetic, and passed only with every step passing", async () => {
