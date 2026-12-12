@@ -45,7 +45,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/authenticity](packages/authenticity) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | @bark/txbuilder |
 | [@bark/bags](packages/bags) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | @bark/solana |
 | [@bark/chart](packages/chart) | Candles and event markers: the data contract behind every chart surface. | @bark/launch |
-| [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues |
+| [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress. | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues |
 | [@bark/community](packages/community) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | @bark/compliance, @bark/project, @bark/api |
 | [@bark/compliance](packages/compliance) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | @bark/frontier |
 | [@bark/costs](packages/costs) | Monthly operating cost from published provider terms, parameterised by usage. | @bark/embedded |
@@ -159,25 +159,37 @@ Regenerate the prose counts with `node scripts/counts.mjs --write` and validate 
 
 See [offline read API performance budgets](docs/performance.md) for the explicit synthetic benchmark, calibration and advisory/enforcing gate modes.
 
-Then, against a live endpoint:
+Then, against a live endpoint.
+
+**Devnet or localnet only.** In the current round no mainnet use, real funds or devnet sending is
+authorized ([state of the project](docs/state-of-the-project.md)). The four commands below only
+read, but they still fall back to the public mainnet RPC when neither `--rpc` nor `SOLANA_RPC_URL`
+is set (the devnet default and the `BARK_MAINNET_READ` opt-in for the CLI are a separate, gated
+item). So always set a devnet or localnet endpoint first. Mainnet reads are for the runner only,
+behind `BARK_MAINNET_READ=1` ([environment variables](docs/env.md)).
 
 ~~~bash
-export SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
-npm run recon -- curve DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB
-npm run recon -- capture <signature> --json
-npm run recon -- holders <mint>
-npm run recon -- pool DKgffUE4JVaGnqxaA44Y6ZHyqaujL7yBUJNV8w84tAqY
-npm run recon -- watch --seconds 45
+# devnet (or http://127.0.0.1:8899 for a local validator)
+export SOLANA_RPC_URL=https://api.devnet.solana.com
+npm run recon -- curve <devnet-bonding-curve-address>
+npm run recon -- capture <devnet-signature> --json
+npm run recon -- holders <devnet-mint>
+npm run recon -- pool <devnet-pumpswap-pool-address>
 ~~~
+
+**Do not run `watch` in the current round.** It ignores both `--rpc` and `SOLANA_RPC_URL` and always
+opens a subscription to the public mainnet websocket, so setting a devnet endpoint does not keep it
+off mainnet. Making it follow the configured endpoint is a CLI change for a separate, gated item.
 
 The capture command prints decoded trades, fees, launches and the balance-delta settlement that
 shows where the money actually went. The watch command is a live discovery feed: it subscribes to
-the pump program over websocket and prints each launch as it lands (eight in a 50-second run).
+the pump program over websocket and prints each launch as it lands (eight in a 50-second run,
+measured on mainnet before the current boundary).
 The pool command reads a PumpSwap pool plus its token accounts and quotes a buy and a sell
 against live reserves — including the virtual offset that makes the pricing correct. The holders command measures top-N concentration from
 getTokenLargestAccounts - capped at 20 accounts by the RPC, and labelled as such in the output.
 
-Public endpoints throttle these calls; point SOLANA_RPC_URL at your own node for real use.
+Public endpoints throttle these calls; point SOLANA_RPC_URL at your own devnet or localnet node.
 
 ---
 
@@ -186,8 +198,8 @@ Public endpoints throttle these calls; point SOLANA_RPC_URL at your own node for
 Reading a curve and quoting a buy:
 
 ~~~ts
-import { SolanaRpc, fromHex } from "@bark/solana";
-import { decodeBondingCurve, quoteBuy, formatAmount } from "@bark/pumpfun";
+import { SolanaRpc, fromHex, formatAmount } from "@bark/solana";
+import { decodeBondingCurve, quoteBuyWithBudget } from "@bark/pumpfun";
 
 const rpc = new SolanaRpc({ endpoint: process.env.SOLANA_RPC_URL! });
 const account = await rpc.getAccountInfo("DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB");
@@ -298,6 +310,9 @@ All rights reserved. See LICENSE. Third-party components keep their own licences
 ---
 
 ## Layout
+
+An excerpt of the first packages and docs, not the full tree. Every workspace package is listed in the
+[Packages](#packages) table above and in [docs/package-index.md](docs/package-index.md).
 
 ~~~
 packages/

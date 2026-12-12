@@ -49,6 +49,7 @@ All web pages and RPC probes were read on **2026-12-09** (UTC). Pages were fetch
 | TS | Queue report `res-evm-testnet-survey` (`/home/bark/code/bark-queue/reports/2026-12-09/`, netcup, not in git), probes 01:16–01:21 UTC |
 | DV | Queue report `res-base-venue-dossiers` (same folder), DV-16 and "Base finality and RPC" |
 | BD-D | Queue report `res-bnb-venue-dossiers` (same folder), §1.4 and D11 |
+| BRP | Queue report `res-bsc-testnet-read-path` (same folder), probes 2026-12-09 12:29–12:45 UTC, R1 and R2 |
 | P | Testnet probes by this item, 2026-12-09 14:54–14:56 UTC (§2.4) |
 | OC, CI | This repo: the order contract and chain identity specs named above |
 | DEC | Owner decisions, `docs/bark/context/DECISIONS.md` and the live copy on netcup |
@@ -143,7 +144,7 @@ What follows from P: a proof read must name one block by hash, not a tag; old st
 | R-3 | **Errors are unavailable.** An HTTP error, rate limit (403, 413, 429), timeout, `missing trie node`, an unknown tag or a malformed answer makes that proof `unavailable`. It is never read as "nothing found". | VISION; CI FN-5, FN-6; TS T2, T3; P4 |
 | R-4 | **`null` proves nothing.** A `null` from `eth_getTransactionReceipt` or `eth_getTransactionByHash` means "this node did not return it". It never means "did not land" or "was dropped". | P3; BO (no public mempool); BS |
 | R-5 | **No fallback.** If `finalized` cannot be read, Bark does not use `latest`, `safe`, a block depth, or BNB's `eth_getFinalizedHeader` (which mixes in probabilistic finality, BA). Using it would need its own owner decision. | CI FN-1, FN-5; B2 ("checked at finality") |
-| R-6 | **Proofs do not depend on `eth_getLogs`.** Free endpoints refuse or cap it (BSC testnet: refused; Base Sepolia: 200-block cap; TS T2, T3). Proofs use block, nonce, code and receipt reads only. | TS |
+| R-6 | **Proofs do not depend on `eth_getLogs`.** Free endpoints refuse or cap it, per endpoint (BSC testnet: `bsc-testnet-dataseed.bnbchain.org` and `bsc-testnet.bnbchain.org` refuse it with `-32005`, `bsc-prebsc-dataseed.bnbchain.org` returns logs, BRP R1, R2 of 2026-12-09; Base Sepolia: 200-block cap; TS T2, T3). Proofs use block, nonce, code and receipt reads only. | TS; BRP |
 | R-7 | **Time compare is strict.** The deadline has passed only when `F.timestamp > deadline`, in whole seconds. Equal is not enough: both routers still execute when `block.timestamp == deadline`, and on Base five blocks share that second. | UR (`block.timestamp > deadline` reverts); PV2 (`deadline >= block.timestamp` passes); BD; P2 |
 | R-8 | **Keep little.** For transactions of the owner that do not match (§6.5), keep only hash, nonce, block, `to`, the 4-byte selector and the reason. No other wallet history is stored. | DEC 6 Dec #4 ("minimise unrelated wallet history") |
 | R-9 | **Evidence is saved** with the attempt: chain key, RPC source name (never a URL that carries a key), block numbers, hashes and timestamps of `S`, `Sf`, `D`, `D+1` (§6.1) and `F`, the nonces read, the approval records (§4.1), each identified transaction and its match reason, and the time of each read. | OC §1.4; DEC 6 Dec #4 |

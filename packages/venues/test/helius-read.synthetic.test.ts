@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { inspect } from "node:util";
 import { ReadTransportError, type FetchLike } from "@bark/solana";
 import { HeliusVenue } from "../src/helius.js";
 import { VenueAuthRequiredError } from "../src/types.js";
@@ -209,6 +210,14 @@ test("S111 rejected endpoint configuration and provider errors redact credential
     return true;
   });
   const venue = new HeliusVenue({ baseUrl: devnet, apiKey: credentialMarker, fetch });
+  // CLAUDE-decoders-016: the keyed endpoint is an ECMAScript private field in both the
+  // venue and its RPC client, so serializing or inspecting either never prints the key.
+  assert.equal(venue.rpc.host, new URL(devnet).host);
+  for (const holder of [venue, venue.rpc]) {
+    assert.equal((holder as unknown as { endpoint?: unknown }).endpoint, undefined);
+    assert.ok(!JSON.stringify(holder).includes(credentialMarker));
+    assert.ok(!inspect(holder, { depth: Infinity, showHidden: true }).includes(credentialMarker));
+  }
   for (const read of [() => venue.getAssets(["synthetic-mint"]), () => venue.getAssetsByOwner("synthetic-owner")]) {
     await assert.rejects(read, (error: unknown) => {
       assert.ok(error instanceof ReadTransportError);

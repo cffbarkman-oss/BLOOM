@@ -184,7 +184,7 @@ Charlie via T3 · 2026-12-06T22:26+01:00
 
 December risk-based policy: critical work needs two independent reviewers, at least one from a different model family (Sol+Astra alone is not enough for GPT-authored critical work); qualified humans review fund-moving, authority and recovery boundaries.
 
-Still required — independent non-GPT reviewer, qualified named human for fund-moving, authority and recovery.
+Still required — two reviewers from different Claude models, qualified named human for fund-moving, authority and recovery.
 
 ### 18. Q04
 
