@@ -6,6 +6,12 @@ on:
   pull_request:
 permissions:
   contents: read
+# T3 t240 (12 Dec 2026): a newer push to the same pull request cancels the older
+# run of this 3-minute check on the superseded head only. Pushes to main are never
+# cancelled (cancel-in-progress is false for them), and each main push gets its own group (run_id), so no pending main run is ever replaced.
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   static:
     name: Static artifact integrity
