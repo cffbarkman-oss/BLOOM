@@ -15,7 +15,7 @@ needs a credential or a running system, partial-human needs a person to label or
 
 | # | Item | Status | Tests | Cited test | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Own the decoder layer | built | 188 | reproduces the captured buy including its output | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
+| 1 | Own the decoder layer | built | 188 | reproduces the captured buy including its output | documented in docs/this-file-was-renamed.md and nowhere else |
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 179 | parses a live V2 order with fees and expiry | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 66 | bounds reject the configurations that make a launch unfair | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 73 | an expired blockhash is refused before submission | order lifecycle with pending reconciliation, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1 |

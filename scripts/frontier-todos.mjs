@@ -60,10 +60,11 @@ function filesUnder(dir) {
 // Rows are keyed by file and enclosing symbol, never by line (owner pick G3,
 // design B). JavaScript and TypeScript sources use the names of the enclosing
 // functions, classes, class members, function-valued variables or properties
-// and node:test titles as test(<title>), outermost first; a comment just above a declaration
-// belongs to that declaration. JSON uses the property path to the string that
-// holds the marker. Anything else, and code outside every symbol, falls back
-// to "(module)" or "(document)". Position only orders entries within a symbol.
+// and node:test titles as test(<title>), outermost first; a comment just above
+// a declaration belongs to that declaration. JSON uses the property path to the
+// string that holds the marker. Anything else, and code outside every symbol,
+// falls back to "(module)" or "(document)". Position only orders entries within
+// a symbol.
 const CODE = /\.(?:[cm]?[jt]sx?)$/;
 
 function symbolsAt(file, text, offsets) {
