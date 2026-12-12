@@ -59,9 +59,12 @@ as permitted above, optionally ending with `/`. The default is the devnet
 root. Other origins, non-root paths, embedded credentials, pre-existing query
 parameters or fragments are invalid. The adapter throws a static configuration
 error that does not interpolate the supplied URL. Credentials remain separate:
-provide the `apiKey` constructor option from the process environment
-(`HELIUS_API_KEY`), never a literal real credential, configuration file or a
-credential-bearing `baseUrl`. A missing or empty key remains
+the caller passes the `apiKey` constructor option, injected from the process
+environment at runtime, never a literal real credential, configuration file or a
+credential-bearing `baseUrl`. No code reads a Helius key variable today (there is
+no production caller), so no variable name is defined in `.env.example` or
+[`docs/env.md`](../env.md); a future caller that reads one documents it there in
+the same change. A missing or empty key remains
 `VenueAuthRequiredError`. `URLSearchParams` encodes the query value rather than
 concatenating an unescaped secret into the URL.
 
