@@ -47,8 +47,9 @@ so the 8 Dec fee picks are written as "fee pick 2" and "fee pick 5", and the
 | P8 | Four.meme is read-only now (its fees are unknown until read, never 0). Trading needs a read-only authority probe and a net-receipt preview that pass CRITICAL review first. |
 
 Inputs: the queue reports `res-base-bnb-survey` (2026-12-08),
-`res-base-venue-dossiers`, `res-bnb-venue-dossiers`, `res-evm-testnet-survey`
-and `res-evm-free-data-qualification` (all 2026-12-09), kept under
+`res-base-venue-dossiers`, `res-bnb-venue-dossiers`, `res-evm-testnet-survey`,
+`res-evm-free-data-qualification` and `res-bsc-testnet-read-path` (all
+2026-12-09; the last is cited as the "BSC testnet read-path report"), kept under
 `~/code/bark-queue/reports/` on netcup. Finding IDs below (D…, DV…, T…) are those
 reports' IDs. The owner picks D1 and D3 of 9 Dec evening are always written
 with their date, so they are not confused with the BNB dossier's findings D1
@@ -324,13 +325,37 @@ interface EventPage<E> {
   is the only way to say "no event happened".
 - Logs with `removed: true` are dropped. A range counts as `complete` only when
   its upper bound is at or below the `finalized` block.
-- Known free-source limits (testnet survey section 3, BNB dossier D5): the
-  official BSC public endpoints refuse `eth_getLogs` (observed on mainnet and
-  testnet); Base public RPC caps a log range at 200 blocks and returns 403 after
-  short bursts. The adapter pages in at most 200-block windows on Base, backs off
-  on 403/429, and on BSC uses view polling (state reads at pinned blocks) when no
-  qualified free log source is configured. Which free third-party endpoints or
-  aggregators fill the BSC gap is decided by the P9 research item, not here.
+- A `-32000 "header not found"` error, returned for a block at or above the
+  node's head, is `unavailable` with reason `rpc-error` (section 10) for the
+  blocks it covers. It is never an empty result and never a gap that reads as
+  "no events" (BSC testnet read-path report R5). The adapter clamps every
+  requested range to the head it read, and the clamped range still counts as
+  `complete` only at or below `finalized` (the rule above).
+- Known free-source limits (testnet survey section 3, BNB dossier D5, BSC
+  testnet read-path report): `eth_getLogs` refusal on BSC is per endpoint, not
+  per chain.
+  - BSC mainnet: the official docs say `eth_getLogs` is disabled on the mainnet
+    endpoints they list (BNB dossier D5). No mainnet host was probed for this
+    spec, and no testnet result below is carried over to mainnet.
+  - BSC testnet (`res-bsc-testnet-read-path`, probes 2026-12-09, R1, R2):
+    `bsc-testnet-dataseed.bnbchain.org` and `bsc-testnet.bnbchain.org` refuse
+    `eth_getLogs` with `-32005 limit exceeded` for every range tested.
+    `bsc-prebsc-dataseed.bnbchain.org`, also in the official docs, returned
+    logs for ranges of 1 to 5,000 blocks, and its logs matched
+    `eth_getBlockReceipts` on a 36-log block.
+  - Base: the public RPC caps a log range at 200 blocks and returns 403 after
+    short bursts.
+
+  The adapter pages in at most 200-block windows on Base and backs off on
+  403/429. On BSC it uses view polling (state reads at pinned blocks) when no
+  qualified free log source is configured. `bsc-prebsc-dataseed.bnbchain.org`
+  is a **candidate** keyless testnet log source for qualification only (M9):
+  paged at 5,000 blocks or less, with backoff, nothing shown to users and no
+  product path depending on it. It is not qualified: the one-hour soak
+  (`res-evm-testnet-read-soak`) is the open check (stability over hours,
+  error shapes, any cap above 5,000 blocks, limiter behaviour above 1
+  request/s). Which free third-party endpoints or aggregators fill the BSC
+  mainnet gap is decided by the P9 research item, not here.
 - Event signatures are pinned from verified ABIs (topic0 recorded with the pin),
   not typed from memory. The dossiers did not verify the exact PoolManager,
   Infinity or Aerodrome event signatures, so each is pinned at implementation.
@@ -947,8 +972,8 @@ set when it is queued, not by this spec.
    pin. On test data each drift is flagged `pinDrift` with its kind, not
    paused. A decode failure on mainnet-read data still pauses every read (A8).
 5. Permit2: a venue paired with the other venue's Permit2 is refused.
-6. Events: an RPC error, 403, 429 or `-32005` produces `coverage: "unavailable"`,
-   never an empty `complete` page.
+6. Events: an RPC error, 403, 429, `-32005` or `-32000 "header not found"`
+   produces `coverage: "unavailable"`, never an empty `complete` page.
 7. Every observation carries a `BlockRef` with a stage-named finality label and
    both the block timestamp and the local `observedAt`.
 8. All recorded fixtures come from public read-only calls on test networks, or
@@ -1026,7 +1051,7 @@ closed by this document.
 | --- | --- | --- |
 | D2 (Four.meme `minFunds` checks gross) | BNB dossier | Section 8 |
 | D3 (Four.meme upgradeable, admin unknown) | BNB dossier | Sections 3.3, 6.4 (record and compare; probe is P8) |
-| D5 (BSC `eth_getLogs` disabled) | BNB dossier | Section 5.2 (unavailable, never empty; source choice is P9) |
+| D5 (BSC `eth_getLogs` disabled on the mainnet endpoints the docs list; on testnet per endpoint, see section 5.2) | BNB dossier; BSC testnet read-path report R1, R2, R9 | Section 5.2 (unavailable, never empty; testnet candidate under M9; mainnet source choice is P9) |
 | D6 (protocol fees change at any time) | BNB dossier | Sections 6.2, 6.6, 7.2 |
 | D8 (event fee fields under-report) | BNB dossier | Section 6.4 |
 | D9 (PancakeSwap v2 pair-sync pattern) | BNB dossier | Section 6.5 |
