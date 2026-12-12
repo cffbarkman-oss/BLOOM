@@ -119,6 +119,91 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
     const graduated = tick([graduation], { ...unsupported, lastEvent: { kind: "graduation", at: 1_080 } }, emptyState());
     assert.deepEqual(graduated.fired.map((f) => f.order.id), ["graduation"]);
   });
+
+  // Every order of everyKind() refused for one reason, with nothing else decided and no state moved.
+  const allRefused = (result: ReturnType<typeof tick>, reason: RegExp, label: string): void => {
+    assert.deepEqual(result.fired, [], label);
+    assert.deepEqual(result.expired, [], label);
+    assert.equal(result.waiting, 0, label);
+    assert.deepEqual(result.state, carried, label + ": the high-water mark must not move");
+    assert.deepEqual(result.refused.map((r) => r.order.id).sort(), everyKind().map((o) => o.id).sort(), label);
+    for (const refusal of result.refused) {
+      assert.equal(refusal.evaluation.decision, "refuse", label);
+      assert.match(refusal.evaluation.reason, reason, label);
+    }
+  };
+
+  await t.test("CLAUDE-execution-011: an input with no valid clock is refused for every order", () => {
+    // with no `now` the lapsed order used to fire, because `undefined > expiresAt` is false
+    for (const now of [undefined, null, NaN, Infinity, -1, 1_100.5, "1100", 2 ** 53]) {
+      const orders = everyKind();
+      const before = structuredClone(orders);
+      const unclocked = tick(orders, { mint: MINT, ...fresh, lastEvent, now } as never, carried);
+      allRefused(unclocked, /^market input has no valid clock$/, "now " + String(now));
+      assert.deepEqual(orders, before, "refused orders stay open and untouched");
+    }
+    // an input that is no object at all is refused as one that names no mint
+    for (const market of [undefined, null]) {
+      allRefused(tick(everyKind(), market as never, carried), /^market input names no mint$/, String(market));
+    }
+  });
+
+  await t.test("CLAUDE-execution-011: a last event with no valid time is refused for every order", () => {
+    // an event with no `at` used to fire the graduation order
+    for (const at of [undefined, null, NaN, Infinity, -1, 1_080.5, "1080"]) {
+      const untimed = tick(everyKind(), { mint: MINT, ...fresh, lastEvent: { kind: "graduation", at } } as never, carried);
+      allRefused(untimed, /^market input's last event has no valid time$/, "at " + String(at));
+    }
+    allRefused(tick(everyKind(), { mint: MINT, ...fresh, lastEvent: null } as never, carried),
+      /^market input's last event has no valid time$/, "null event");
+    // an event dated after the input's own clock has not happened yet
+    allRefused(tick(everyKind(), { mint: MINT, ...fresh, lastEvent: { kind: "graduation", at: 1_101 } }, carried),
+      /^market input's last event is dated after its clock$/, "future event");
+  });
+
+  await t.test("CLAUDE-execution-011: an order that cannot be read is refused and the rest of the tick is decided", () => {
+    // "below 0.5" must wait at the price of 1. Any `op` but the exact string used to be read as "above" and
+    // fired at once; an unknown kind, `trailing: null` or a missing id used to throw and lose the whole tick.
+    const stop = { kind: "price", price: 0.5 };
+    const unreadable: Array<[string, unknown]> = [
+      ["invalid order: a price trigger must say above or below", order("op-case", { side: "sell", settings, trigger: { ...stop, op: "Below" } as never })],
+      ["invalid order: a price trigger must say above or below", order("op-missing", { side: "sell", settings, trigger: stop as never })],
+      ["invalid order: unknown trigger kind", order("kind-unknown", { trigger: { kind: "limit" } as never })],
+      ["invalid order: a trailing stop must be an object when it is set", order("trailing-null", { side: "sell", settings, trailing: null as never })],
+      ["invalid order: invalid order lifetime", order("no-created", { createdAt: undefined as never, trigger: { kind: "event", event: "graduation" } })],
+      ["invalid order: invalid order lifetime", order("no-expiry-value", { expiresAt: NaN })],
+      ["invalid order: an order needs settings", order("no-settings", { settings: undefined as never, trigger: { kind: "price", op: "above", price: 0.5 } })],
+      ["invalid order: an order side must be buy or sell", order("no-side", { side: undefined as never })],
+      ["invalid order: an order needs an id", { ...order("unnamed"), id: undefined }],
+      ["not an order", null],
+      ["not an order", "o-1"],
+    ];
+    const result = tick([...unreadable.map(([, entry]) => entry as Order), ...everyKind()], { mint: MINT, ...fresh, lastEvent }, carried);
+    // the well-formed orders are decided exactly as they are without the unreadable ones
+    assert.deepEqual(result.fired.map((f) => f.order.id).sort(), ["graduation", "limit", "now", "stop-loss", "timed", "trail"]);
+    assert.deepEqual(result.expired.map((e) => e.order.id), ["lapsed"]);
+    assert.equal(result.waiting, 0);
+    assert.deepEqual(Object.keys(result.state.trailing), ["trail"], "no trailing state is started for a refused order");
+    assert.deepEqual(result.refused.map((r) => r.evaluation.reason).sort(), unreadable.map(([reason]) => reason).sort());
+    for (const [reason, entry] of unreadable) {
+      const refusal = result.refused.find((r) => r.order === entry);
+      assert.deepEqual(refusal?.evaluation, { decision: "refuse", reason });
+    }
+
+    // A trailing stop is held to the same checks: with an unreadable base trigger it is refused, and a
+    // new peak does not move its high-water mark.
+    const unreadableTrail = order("trail", { side: "sell", settings, trailing: { distanceBps: 500 }, trigger: { kind: "limit" } as never });
+    const peak = tick([unreadableTrail], { mint: MINT, ...fresh, price: 200 }, carried);
+    assert.deepEqual(peak.refused.map((r) => r.evaluation.reason), ["invalid order: unknown trigger kind"]);
+    assert.deepEqual(peak.fired, []);
+    assert.deepEqual(peak.state, carried);
+    // a trailing value that is an object with no usable distance is still reported by the keeper itself
+    for (const trailing of [{}, []]) {
+      const noDistance = tick([order("trail", { side: "sell", settings, trailing: trailing as never })], { mint: MINT, ...fresh }, carried);
+      assert.deepEqual(noDistance.refused.map((r) => r.evaluation.reason), ["invalid trailing distance undefined bps"]);
+      assert.deepEqual(noDistance.fired, []);
+    }
+  });
 });
 
 test("fired orders are reported in creation order, then by id", () => {

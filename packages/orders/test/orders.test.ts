@@ -97,12 +97,65 @@ test("a time trigger fires at or after its moment", () => {
   assert.equal(evaluate(scheduled, { mint: OTHER_MINT, now: 2_000 }).decision, "refuse");
 });
 
-test("expiry wins over every trigger", () => {
+test("expiry wins over every trigger", async (t) => {
   const expiring = order({ expiresAt: 1_500 });
   const result = evaluate(expiring, { mint: MINT, now: 1_501 });
   assert.equal(result.decision, "expire");
   // ...but not over the mint binding: another mint's input does not even expire this order
   assert.equal(evaluate(expiring, { mint: OTHER_MINT, now: 1_501 }).decision, "refuse");
+
+  await t.test("CLAUDE-execution-011: an input with no valid clock is refused, so an expired order cannot fire", () => {
+    const refused = { decision: "refuse", reason: "market input has no valid clock" };
+    const settings = { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 };
+    // one order of every trigger kind; on a valid clock of 1_501 the first expires and the others fire
+    const everyKind = [
+      expiring,
+      order({ trigger: { kind: "price", op: "below", price: 2 }, settings }),
+      order({ trigger: { kind: "event", event: "graduation" } }),
+      order({ trigger: { kind: "time", at: 1_050 } }),
+    ];
+    const input = { mint: MINT, price: 1, priceSlot: 7, priceObservedAt: 1_490, lastEvent: { kind: "graduation" as const, at: 1_080 } };
+    assert.deepEqual(everyKind.map((candidate) => evaluate(candidate, { ...input, now: 1_501 }).decision), [
+      "expire", "fire", "fire", "fire",
+    ]);
+    // seconds as a non-negative safe integer: a missing, null, non-numeric, fractional, negative or unsafe clock
+    for (const now of [undefined, null, NaN, Infinity, -1, 1_501.5, "1501", 2 ** 53]) {
+      for (const candidate of everyKind) {
+        assert.deepEqual(evaluate(candidate, { ...input, now } as never), refused, "now " + String(now));
+      }
+    }
+    // an input that is no object at all names no mint, and is refused before its clock is read
+    for (const market of [undefined, null, 7]) {
+      assert.deepEqual(evaluate(expiring, market as never), { decision: "refuse", reason: "market input names no mint" });
+    }
+  });
+
+  await t.test("CLAUDE-execution-011: a last event with no valid time is refused for every order", () => {
+    const refused = { decision: "refuse", reason: "market input's last event has no valid time" };
+    const graduation = order({ trigger: { kind: "event", event: "graduation" } });
+    // seconds as a non-negative safe integer: a missing `at` used to fire the order
+    for (const at of [undefined, null, NaN, Infinity, -1, 1_050.5, "1050"]) {
+      const market = { mint: MINT, now: 1_100, lastEvent: { kind: "graduation", at } } as never;
+      assert.deepEqual(evaluate(graduation, market), refused, "at " + String(at));
+      // the input is refused as a whole: an order that never reads the event is not decided on it either
+      assert.deepEqual(evaluate(order(), market), refused, "at " + String(at));
+    }
+    for (const lastEvent of [null, 7, "graduation"]) {
+      assert.deepEqual(evaluate(graduation, { mint: MINT, now: 1_100, lastEvent } as never), refused);
+    }
+    // an event dated after the input's own clock has not happened yet
+    assert.deepEqual(evaluate(graduation, { mint: MINT, now: 1_100, lastEvent: { kind: "graduation", at: 1_101 } }), {
+      decision: "refuse", reason: "market input's last event is dated after its clock",
+    });
+    // at the clock's own second it has happened; and an absent event is not an invalid one
+    assert.equal(evaluate(graduation, { mint: MINT, now: 1_100, lastEvent: { kind: "graduation", at: 1_100 } }).decision, "fire");
+    assert.equal(evaluate(graduation, { mint: MINT, now: 1_100 }).decision, "wait");
+    // the mint binding is still decided first
+    assert.equal(
+      evaluate(graduation, { mint: OTHER_MINT, now: 1_100, lastEvent: { kind: "graduation" } } as never).reason,
+      "market input is for mint " + OTHER_MINT + ", not this order's mint",
+    );
+  });
 });
 
 test("a closed order is not re-evaluated", () => {
@@ -110,7 +163,7 @@ test("a closed order is not re-evaluated", () => {
   assert.equal(evaluate(order({ status: "fired" }), { mint: OTHER_MINT, now: 1_100 }).decision, "cancelled");
 });
 
-test("validation refuses impossible orders", () => {
+test("validation refuses impossible orders", async (t) => {
   assert.throws(() => validateOrder(order({ sizeLamports: 0n })), OrderError);
   assert.throws(() => validateOrder(order({ settings: { slippageBps: 20_000, priorityLamports: 1n } })), /slippage/);
   assert.throws(() => validateOrder(order({ trigger: { kind: "price", op: "below", price: 0 } })), /positive price/);
@@ -119,6 +172,102 @@ test("validation refuses impossible orders", () => {
     /protective orders belong to sells/,
   );
   assert.doesNotThrow(() => validateOrder(order({ positionId: "p-1", side: "sell" })));
+
+  const settings = { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 };
+  // a fresh price of 10, and a graduation after every order below was created
+  const market = {
+    mint: MINT, now: 1_100, price: 10, priceSlot: 7, priceObservedAt: 1_090, lastEvent: { kind: "graduation" as const, at: 1_080 },
+  };
+
+  await t.test("CLAUDE-execution-011: an order that cannot be read is refused, not fired, expired or left waiting", () => {
+    // a stop "below 5" must wait at a price of 10; any `op` but the exact string used to be read as "above"
+    const stop = { kind: "price", price: 5 };
+    const unreadable: Array<[string, unknown]> = [
+      ["a price trigger must say above or below", order({ side: "sell", settings, trigger: { ...stop, op: "Below" } as never })],
+      ["a price trigger must say above or below", order({ side: "sell", settings, trigger: stop as never })],
+      ["unknown trigger kind", order({ trigger: { kind: "limit" } as never })],
+      ["unknown trigger kind", order({ trigger: {} as never })],
+      ["an order needs a trigger", order({ trigger: null as never })],
+      ["an event trigger must name migration or graduation", order({ trigger: { kind: "event", event: "Graduation" } as never })],
+      ["a time trigger needs a finite timestamp", order({ trigger: { kind: "time" } as never })],
+      ["a trailing stop must be an object when it is set", order({ side: "sell", settings, trailing: null as never })],
+      ["an order side must be buy or sell", order({ side: "Sell" as never })],
+      ["an order needs an id", order({ id: undefined as never })],
+      ["an order needs a mint", { ...order(), mint: undefined }],
+      ["an order needs a positive size", order({ sizeLamports: 1_000_000 as never })],
+      ["an order needs settings", order({ settings: undefined as never })],
+      ["slippage must be within 0..10000 bps", order({ settings: { slippageBps: 10_001, priorityLamports: 0n } })],
+      // with no creation time the "event after the order existed" rule compared against nothing, and fired
+      ["invalid order lifetime", order({ createdAt: undefined as never, trigger: { kind: "event", event: "graduation" } })],
+      ["invalid order lifetime", order({ expiresAt: NaN })],
+      ["invalid order lifetime", order({ expiresAt: null as never })],
+    ];
+    for (const [reason, candidate] of unreadable) {
+      assert.throws(() => validateOrder(candidate as Order), { name: "OrderError", message: reason });
+      assert.throws(() => validateOrder(candidate as Order, "keeper"), { name: "OrderError", message: reason });
+      // an order with no mint is refused by the mint binding, which is checked first
+      const expected = reason === "an order needs a mint"
+        ? "market input is for mint " + MINT + ", not this order's mint" : "invalid order: " + reason;
+      assert.deepEqual(evaluate(candidate as Order, market), { decision: "refuse", reason: expected }, reason);
+    }
+    for (const entry of [null, undefined, 7, "o-1"]) {
+      assert.deepEqual(evaluate(entry as never, market), { decision: "refuse", reason: "not an order" });
+      assert.throws(() => validateOrder(entry as never), { name: "OrderError", message: "an order must be an object" });
+    }
+  });
+
+  await t.test("CLAUDE-execution-011: no missing or mistyped field makes an order fire, expire or throw", () => {
+    // each of these fires or expires as written
+    const due = [
+      order(),
+      order({ trigger: { kind: "price", op: "above", price: 2 }, settings }),
+      order({ trigger: { kind: "event", event: "graduation" } }),
+      order({ trigger: { kind: "time", at: 1_050 } }),
+      order({ expiresAt: 1_050 }),
+    ];
+    assert.deepEqual(due.map((candidate) => evaluate(candidate, market).decision), ["fire", "fire", "fire", "fire", "expire"]);
+    const junk = [undefined, null, NaN, "", -1, 1.5, {}, []];
+    for (const candidate of due) {
+      for (const field of ["id", "mint", "side", "sizeLamports", "trigger", "settings", "createdAt", "expiresAt"]) {
+        for (const value of junk) {
+          if (field === "expiresAt" && value === undefined) continue; // no expiry is a valid order
+          const decision = evaluate({ ...candidate, [field]: value } as never, market).decision;
+          assert.equal(decision, "refuse", field + " = " + JSON.stringify(value) + " on " + candidate.trigger.kind);
+        }
+      }
+      for (const field of ["mint", "now"]) {
+        for (const value of junk) {
+          const decision = evaluate(candidate, { ...market, [field]: value } as never).decision;
+          assert.equal(decision, "refuse", "market " + field + " = " + JSON.stringify(value));
+        }
+      }
+    }
+  });
+
+  await t.test("CLAUDE-execution-011: the keeper boundary reads the order; creation rules stay creation rules", () => {
+    // The age-limit rule is not applied at the keeper by this change (queue item exec-03 owns it):
+    // an order with no age limit is still decided, as before.
+    const noAgeLimit = order({ trigger: { kind: "price", op: "below", price: 20 } });
+    assert.throws(() => validateOrder(noAgeLimit), /maximum price age/);
+    assert.doesNotThrow(() => validateOrder(noAgeLimit, "keeper"));
+    assert.equal(evaluate(noAgeLimit, { mint: MINT, now: 1_100, price: 10 }).decision, "fire");
+    // tick() reports an invalid trailing distance itself and keeps a running stop's high-water mark
+    // (keeper.test.ts), so the distance is not part of what evaluate refuses.
+    const badDistance = order({ side: "sell", settings, trailing: { distanceBps: 0 } });
+    assert.throws(() => validateOrder(badDistance), /invalid trailing distance/);
+    assert.doesNotThrow(() => validateOrder(badDistance, "keeper"));
+    const protectiveBuy = order({ positionId: "p-1", side: "buy" });
+    assert.doesNotThrow(() => validateOrder(protectiveBuy, "keeper"));
+    // a well-formed order of every kind passes both
+    for (const candidate of [
+      order(), order({ trigger: { kind: "time", at: 0 } }), order({ trigger: { kind: "event", event: "migration" } }),
+      order({ side: "sell", positionId: "p-1", settings, trigger: { kind: "price", op: "above", price: 2 }, expiresAt: 1_000 }),
+      order({ side: "sell", positionId: "p-1", settings, trailing: { distanceBps: 10_000 } }),
+    ]) {
+      assert.doesNotThrow(() => validateOrder(candidate));
+      assert.doesNotThrow(() => validateOrder(candidate, "keeper"));
+    }
+  });
 });
 
 test("a trailing stop tracks its high water mark and fires on the drawdown", () => {
