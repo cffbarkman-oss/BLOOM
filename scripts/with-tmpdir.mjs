@@ -36,15 +36,20 @@ function cleanup() {
   }
 }
 
-const child = spawn(command, args, {
-  stdio: "inherit",
-  env: { ...process.env, TMPDIR: folder, TMP: folder, TEMP: folder },
-});
-
+// Install the forwarding handlers before the child starts. Signal callbacks run only on the
+// event loop, after this script's synchronous part, so `child` is always set by then; with
+// the handlers installed after spawn() a loaded machine could deliver a signal first and
+// end the wrapper with the child still running and its folder left behind.
+let child;
 const forward = signal => {
   if (child.exitCode === null && child.signalCode === null) child.kill(signal);
 };
 for (const signal of FORWARDED) process.on(signal, forward);
+
+child = spawn(command, args, {
+  stdio: "inherit",
+  env: { ...process.env, TMPDIR: folder, TMP: folder, TEMP: folder },
+});
 
 child.on("error", error => {
   process.stderr.write("with-tmpdir: cannot run " + command + ": " + error.message + "\n");

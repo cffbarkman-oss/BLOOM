@@ -39,12 +39,17 @@ function run(parent, mode, { input = "", signal } = {}) {
         seen = JSON.parse(stdout.split("\n")[0]);
         seen.existsFromOutside = existsSync(seen.os);
         if (signal) child.kill(signal);
+        // The child waits for the end of stdin before it exits, so the folder is still
+        // there when existsFromOutside is read above; only now let it finish.
+        else child.stdin.end(input);
       }
     });
     child.stderr.on("data", chunk => { stderr += chunk; });
     child.on("error", reject);
     child.on("close", (code, endSignal) => resolve({ code, signal: endSignal, seen, stderr }));
-    child.stdin.end(input);
+    // A child that exits before its first line (spawn failure) never needs stdin; ignore
+    // EPIPE from a stdin end that comes after it is gone.
+    child.stdin.on("error", () => {});
   });
 }
 
