@@ -1,0 +1,81 @@
+{
+  "owner_decision": "OD-2026-10-25-LAUNCHPAD-FIRST",
+  "confirmed": true,
+  "changes": [
+    {
+      "id": "095",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "096",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "later_qualified_multichain_extension; no initial Solana delivery promise"
+    },
+    {
+      "id": "097",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "later_qualified_multichain_extension; no initial Solana delivery promise"
+    },
+    {
+      "id": "098",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "099",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "100",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "101",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "102",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "103",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "104",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "105",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "106",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "108",
+      "previous_stage": "Phase D/E trading fees; Phase F launchpad fees; zero platform fee goal later",
+      "current_stage": "launchpad_first_initial_Solana; local_Phase_A_mock_only; production_authority_reserved"
+    },
+    {
+      "id": "143",
+      "previous_stage": "Phase F post-public-launch",
+      "current_stage": "marketplace_second_after_launchpad; owner-gated release"
+    }
+  ],
+  "preserved": "All original IDs/settings/qualification statuses and historical files; no production pass or unlimited PhaseB-F activation",
+  "marketplace_first_release": "Token discovery/buying/selling with Option2 integratedrecovery/support underexisting approvedusercontrol/externalexecutionpermissions; preserve settledrules, clarifyonly genuinegaps",
+  "marketplace_context_supersession": "far-future research/tools store only; priorformats/sellerchoices/provisional15/85 retainedplanning, notcurrenttokenrequirements/economics",
+  "current_history_policy_overlay": "EFFECTIVE-LAUNCHPAD-POLICY.json",
+  "compensation": "Option2 evidence-baseddirect-lossremediation subjectCOSTEDFUNDINGPOLICYbeforecommitments; no payout/spend/insurance"
+}

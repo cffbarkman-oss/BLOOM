@@ -1,0 +1,409 @@
+{
+  "App_identity": {
+    "app_id": 5541072,
+    "app_slug": "bark-control-cffbarkman-oss",
+    "installation_id": 176882537,
+    "main_read_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "repository_id": 1400582760
+  },
+  "V2_active": false,
+  "credential_values_recorded": false,
+  "limits": "Observed current policy projection only; first/final are diagnostic passes without interleaved PR reads. Not historical failed-response recovery or merge qualification.",
+  "merge_attempted": false,
+  "operation": "PR24_POLICY_PROJECTION_DIAGNOSTIC",
+  "phases": {
+    "final": {
+      "comparison": {
+        "R3_policy_comparison": "REJECTED",
+        "error_type": "ValueError",
+        "reason_code": "OWNER_APP_VERSION_OR_CONTENT"
+      },
+      "policy": {
+        "branch_rule": {
+          "bypass_actors_count": null,
+          "bypass_actors_equals_expected": false,
+          "bypass_actors_present": false,
+          "bypass_actors_type": "null",
+          "bypass_field_present": true,
+          "bypass_field_type": "string",
+          "current_user_can_bypass": "always",
+          "expected_updated_at": "2026-11-07T20:47:00.296+01:00",
+          "field_comparisons": {
+            "conditions": {
+              "equals_expected": true,
+              "present": true,
+              "type": "object"
+            },
+            "enforcement": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "id": {
+              "equals_expected": true,
+              "present": true,
+              "type": "integer"
+            },
+            "rules": {
+              "equals_expected": true,
+              "present": true,
+              "type": "array"
+            },
+            "source": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "source_type": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "target": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "updated_at": {
+              "equals_expected": false,
+              "present": true,
+              "type": "string"
+            }
+          },
+          "response_type": "object",
+          "updated_at": "2026-11-07T19:47:00.296Z"
+        },
+        "immutable_rule": {
+          "bypass_actors_count": null,
+          "bypass_actors_equals_expected": false,
+          "bypass_actors_present": false,
+          "bypass_actors_type": "null",
+          "bypass_field_present": true,
+          "bypass_field_type": "string",
+          "current_user_can_bypass": "never",
+          "expected_updated_at": "2026-11-08T01:42:12.455+01:00",
+          "field_comparisons": {
+            "conditions": {
+              "equals_expected": true,
+              "present": true,
+              "type": "object"
+            },
+            "enforcement": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "id": {
+              "equals_expected": true,
+              "present": true,
+              "type": "integer"
+            },
+            "rules": {
+              "equals_expected": true,
+              "present": true,
+              "type": "array"
+            },
+            "source": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "source_type": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "target": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "updated_at": {
+              "equals_expected": false,
+              "present": true,
+              "type": "string"
+            }
+          },
+          "response_type": "object",
+          "updated_at": "2026-11-08T00:42:12.455Z"
+        },
+        "rulesets": {
+          "count": 3,
+          "exact_three_ids": true,
+          "response_type": "array",
+          "source_enforcement_match": true
+        },
+        "tag_rule": {
+          "bypass_actors_count": null,
+          "bypass_actors_equals_expected": false,
+          "bypass_actors_present": false,
+          "bypass_actors_type": "null",
+          "bypass_field_present": true,
+          "bypass_field_type": "string",
+          "current_user_can_bypass": "never",
+          "expected_updated_at": null,
+          "field_comparisons": {
+            "conditions": {
+              "equals_expected": true,
+              "present": true,
+              "type": "object"
+            },
+            "enforcement": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "id": {
+              "equals_expected": true,
+              "present": true,
+              "type": "integer"
+            },
+            "rules": {
+              "equals_expected": true,
+              "present": true,
+              "type": "array"
+            },
+            "source": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "source_type": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "target": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "updated_at": {
+              "equals_expected": false,
+              "present": true,
+              "type": "string"
+            }
+          },
+          "response_type": "object",
+          "updated_at": "2026-11-07T21:04:48.323Z"
+        }
+      },
+      "reads": [
+        {
+          "name": "final_rulesets",
+          "outcome": "READ"
+        },
+        {
+          "name": "final_branch_rule",
+          "outcome": "READ"
+        },
+        {
+          "name": "final_tag_rule",
+          "outcome": "READ"
+        },
+        {
+          "name": "final_immutable_rule",
+          "outcome": "READ"
+        }
+      ]
+    },
+    "first": {
+      "comparison": {
+        "R3_policy_comparison": "REJECTED",
+        "error_type": "ValueError",
+        "reason_code": "OWNER_APP_VERSION_OR_CONTENT"
+      },
+      "policy": {
+        "branch_rule": {
+          "bypass_actors_count": null,
+          "bypass_actors_equals_expected": false,
+          "bypass_actors_present": false,
+          "bypass_actors_type": "null",
+          "bypass_field_present": true,
+          "bypass_field_type": "string",
+          "current_user_can_bypass": "always",
+          "expected_updated_at": "2026-11-07T20:47:00.296+01:00",
+          "field_comparisons": {
+            "conditions": {
+              "equals_expected": true,
+              "present": true,
+              "type": "object"
+            },
+            "enforcement": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "id": {
+              "equals_expected": true,
+              "present": true,
+              "type": "integer"
+            },
+            "rules": {
+              "equals_expected": true,
+              "present": true,
+              "type": "array"
+            },
+            "source": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "source_type": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "target": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "updated_at": {
+              "equals_expected": false,
+              "present": true,
+              "type": "string"
+            }
+          },
+          "response_type": "object",
+          "updated_at": "2026-11-07T19:47:00.296Z"
+        },
+        "immutable_rule": {
+          "bypass_actors_count": null,
+          "bypass_actors_equals_expected": false,
+          "bypass_actors_present": false,
+          "bypass_actors_type": "null",
+          "bypass_field_present": true,
+          "bypass_field_type": "string",
+          "current_user_can_bypass": "never",
+          "expected_updated_at": "2026-11-08T01:42:12.455+01:00",
+          "field_comparisons": {
+            "conditions": {
+              "equals_expected": true,
+              "present": true,
+              "type": "object"
+            },
+            "enforcement": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "id": {
+              "equals_expected": true,
+              "present": true,
+              "type": "integer"
+            },
+            "rules": {
+              "equals_expected": true,
+              "present": true,
+              "type": "array"
+            },
+            "source": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "source_type": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "target": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "updated_at": {
+              "equals_expected": false,
+              "present": true,
+              "type": "string"
+            }
+          },
+          "response_type": "object",
+          "updated_at": "2026-11-08T00:42:12.455Z"
+        },
+        "rulesets": {
+          "count": 3,
+          "exact_three_ids": true,
+          "response_type": "array",
+          "source_enforcement_match": true
+        },
+        "tag_rule": {
+          "bypass_actors_count": null,
+          "bypass_actors_equals_expected": false,
+          "bypass_actors_present": false,
+          "bypass_actors_type": "null",
+          "bypass_field_present": true,
+          "bypass_field_type": "string",
+          "current_user_can_bypass": "never",
+          "expected_updated_at": null,
+          "field_comparisons": {
+            "conditions": {
+              "equals_expected": true,
+              "present": true,
+              "type": "object"
+            },
+            "enforcement": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "id": {
+              "equals_expected": true,
+              "present": true,
+              "type": "integer"
+            },
+            "rules": {
+              "equals_expected": true,
+              "present": true,
+              "type": "array"
+            },
+            "source": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "source_type": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "target": {
+              "equals_expected": true,
+              "present": true,
+              "type": "string"
+            },
+            "updated_at": {
+              "equals_expected": false,
+              "present": true,
+              "type": "string"
+            }
+          },
+          "response_type": "object",
+          "updated_at": "2026-11-07T21:04:48.323Z"
+        }
+      },
+      "reads": [
+        {
+          "name": "first_rulesets",
+          "outcome": "READ"
+        },
+        {
+          "name": "first_branch_rule",
+          "outcome": "READ"
+        },
+        {
+          "name": "first_tag_rule",
+          "outcome": "READ"
+        },
+        {
+          "name": "first_immutable_rule",
+          "outcome": "READ"
+        }
+      ]
+    }
+  },
+  "source_or_permissions_changed": false,
+  "utc": "2026-11-08T02:04:51.572213+00:00",
+  "verdict": "READ_ONLY_POLICY_RESPONSES_CAPTURED"
+}

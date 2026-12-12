@@ -1,0 +1,15 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The standalone projection screenshot must include its not-saved disclosure
+    at file:///workspace/BARK-overnight-review/docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n38-projection-label-repro.mjs:3:1336 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

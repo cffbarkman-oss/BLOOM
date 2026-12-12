@@ -1,7 +1,8 @@
 {
   "name": "@bark/server",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "HTTP server implementing the @bark/api read routes over the file store.",
   "type": "module",
   "main": "./dist/src/index.js",

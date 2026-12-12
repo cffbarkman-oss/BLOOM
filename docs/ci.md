@@ -60,7 +60,11 @@ nightly dispatch, which no other run cancels. The PR event SHA is the
 checked-out revision; the separately fetched main ref is for the history and
 diff-based checks. The event's PR base SHA (or the before SHA on a push, or
 `origin/main`, the fetched main ref, on a manual dispatch, which has neither)
-is used for commit-scope validation. The local aggregate still exercises its
+is used for commit-scope validation. The secret scan keeps the fetched main
+ref as its base on a pull request and a manual dispatch; on a push the step
+passes `BARK_SECRET_SCAN_EVENT` and the before SHA (`BARK_SECRET_SCAN_BEFORE`),
+and it reads the pushed commits instead, failing closed if no range resolves
+([secret-scan runbook](runbooks/secret-scan.md)). The local aggregate still exercises its
 complete gate list, including deliberate additional workspace, system and
 offline E2E checks. Splitting CI does not remove coverage from the local
 aggregate.

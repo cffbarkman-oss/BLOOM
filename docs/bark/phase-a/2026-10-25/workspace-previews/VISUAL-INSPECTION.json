@@ -1,0 +1,133 @@
+{
+  "status": "inspected",
+  "recordedAt": "2026-10-25T20:40:41.529329+00:00",
+  "corrects": "Published490ec86/source6904afb strict-green flat-candle defect",
+  "screens": [
+    {
+      "file": "desktop-viewport.png",
+      "sha256": "e232da6d60e12ada4d8bd3a711ff7a66cfca3cbcd981be1df31607dcfa59db1b",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "viewport",
+      "scrollY": 0,
+      "observations": "Dense six-panel layout with readable secondary labels; chart, ticket/review and both position rows inside the first 900px. Real chart flat bar neutral; inspect arrows are SVG."
+    },
+    {
+      "file": "desktop-workspace.png",
+      "sha256": "921503a65677fb281a528111ea2b78456c88f3ed1aebb336aaa2148686ae7ae6",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "full-page browser render",
+      "scrollY": 0,
+      "observations": "Dense six-panel layout with readable secondary labels; chart, ticket/review and both position rows inside the first 900px. Real chart flat bar neutral; inspect arrows are SVG."
+    },
+    {
+      "file": "mobile-investigate-viewport.png",
+      "sha256": "38d7f33316ff1dec64675503066d9c609db4e61b14a2bc643ac83aa34ff2ac5e",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "viewport",
+      "scrollY": 0,
+      "observations": "Separate Investigate composition with actual chart and inspectable uncertainty. Initial viewport and scrolled-evidence view are explicitly distinguished; context remains pinned in scrolled state."
+    },
+    {
+      "file": "mobile-investigate.png",
+      "sha256": "d918cd832581a2daa70d36769e957222e44c09eb219e9bf0621f1dd778434777",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "full-page browser render",
+      "scrollY": 0,
+      "observations": "Separate Investigate composition with actual chart and inspectable uncertainty. Initial viewport and scrolled-evidence view are explicitly distinguished; context remains pinned in scrolled state."
+    },
+    {
+      "file": "mobile-investigate-scrolled.png",
+      "sha256": "c7eccc8e3c4954782c3db7bedb5383cfa75bfac8e18df1081a550e2be3ca22a1",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "viewport",
+      "scrollY": 498,
+      "observations": "Separate Investigate composition with actual chart and inspectable uncertainty. Initial viewport and scrolled-evidence view are explicitly distinguished; context remains pinned in scrolled state."
+    },
+    {
+      "file": "mobile-act-viewport.png",
+      "sha256": "0479a48be9dc064388c833e9be7537efa54e288ef9aa515b66abe2c265c2520f",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "viewport",
+      "scrollY": 0,
+      "observations": "Separate compact canonical ticket; duplicate heading removed, review control above fixed navigation. Scrolled view exposes outcome/receipt evidence while account/mode/source stay pinned."
+    },
+    {
+      "file": "mobile-act.png",
+      "sha256": "375ca2eb704002ea1c5ae5558e32045f6402731228c47250d731f4aadb5e2129",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "full-page browser render",
+      "scrollY": 0,
+      "observations": "Separate compact canonical ticket; duplicate heading removed, review control above fixed navigation. Scrolled view exposes outcome/receipt evidence while account/mode/source stay pinned."
+    },
+    {
+      "file": "mobile-act-scrolled.png",
+      "sha256": "8f66e727f9af85e974b8751358e41d9ad92d7506d5ec3034c76d848491991a56",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "viewport",
+      "scrollY": 317,
+      "observations": "Separate compact canonical ticket; duplicate heading removed, review control above fixed navigation. Scrolled view exposes outcome/receipt evidence while account/mode/source stay pinned."
+    },
+    {
+      "file": "mobile-portfolio-viewport.png",
+      "sha256": "ffae555324dd1b31f0a4386f28ee9d849f97c96dc3dc92cd37925aa6bfb994ce",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "viewport",
+      "scrollY": 0,
+      "observations": "Separate fixed synthetic position display and local-order tab. Positive PnL green, loss muted red. Full-page and viewport Portfolio files are byte-identical."
+    },
+    {
+      "file": "mobile-portfolio.png",
+      "sha256": "ffae555324dd1b31f0a4386f28ee9d849f97c96dc3dc92cd37925aa6bfb994ce",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "full-page browser render",
+      "scrollY": 0,
+      "observations": "Separate fixed synthetic position display and local-order tab. Positive PnL green, loss muted red. Full-page and viewport Portfolio files are byte-identical."
+    },
+    {
+      "file": "mobile-planning-viewport.png",
+      "sha256": "df1ae0f1db914449e184edf9db9bb49ee0f1b0f1c2f330a1e62be386825b1545",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "viewport",
+      "scrollY": 0,
+      "observations": "Distinct planning-only view; provisional policy facts and never-active/no-scheduler boundaries remain visible. SVG guardrail arrow renders cleanly."
+    },
+    {
+      "file": "mobile-planning.png",
+      "sha256": "ed5555d3d3823e1ecd9095ee02144b76178d645e019acc2622bc5af0b0771835",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "full-page browser render",
+      "scrollY": 0,
+      "observations": "Distinct planning-only view; provisional policy facts and never-active/no-scheduler boundaries remain visible. SVG guardrail arrow renders cleanly."
+    },
+    {
+      "file": "mobile-expired-denial.png",
+      "sha256": "12d7e1255f24dd0d250e8a99f94f2cf08f551b532cf70484b6cb934cf48dbb3b",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "full-page browser render",
+      "scrollY": 0,
+      "observations": "Practice expired quote and unchanged-ledger denial are explicit; scrolled image exposes denial while retaining the pinned synthetic context."
+    },
+    {
+      "file": "mobile-expired-denial-scrolled.png",
+      "sha256": "7d79c4654fc555c506f1fe017c463903d89eea4b757b352d94ffb698fe144f67",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "viewport",
+      "scrollY": 301,
+      "observations": "Practice expired quote and unchanged-ledger denial are explicit; scrolled image exposes denial while retaining the pinned synthetic context."
+    },
+    {
+      "file": "comparison.png",
+      "sha256": "b5421544dd87922faa98f58a773c0806a8d0e80e8ae72f4d036bbdc279a41aa1",
+      "inspection": "Direct view_image of final PNG; byte-identical Portfolio full/viewport share inspection",
+      "kind": "full-page browser render",
+      "scrollY": 0,
+      "observations": "Portable viewer leads with true-size initial/scrolled viewport captures, links all full-page references and clearly distinguishes stitched fixed-navigation artifacts from runtime behaviour."
+    }
+  ],
+  "limits": [
+    "Independent re-review pending.",
+    "Viewport/scrolled captures are separate from full-page fixed-navigation stitching artifacts; no raster editing.",
+    "No native-device, screen-reader, accessibility certification, production qualification or redistribution clearance.",
+    "No launchpad implementation in this UI lease."
+  ]
+}

@@ -1,0 +1,54 @@
+Browser tab: 1, Title: "BARK — Development & Integration", URL: "https://github.com/users/cffbarkman-oss/projects/1/workflows/127145275".
+1 AXWebArea Workflows · BARK — Development & Integration, URL: github.com/users/cffbarkman-oss/projects/1/workflows/127145275
+	2 container
+		3 link Description: Skip to content, Value: github.com/users/cffbarkman-oss/projects/1/workflows/127145275#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					9 button (collapsed) Secondary Actions: Expand
+					10 link github.com/users/cffbarkman-oss/projects/1
+			11 button Open quick search dialog, type / to search
+			12 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			13 pop up button Open user navigation menu
+				14 image User avatar
+	15 container js-repo-pjax-container
+		16 container memex-root
+			17 container Project
+				18 link Description: Return to project view, Value: github.com/users/cffbarkman-oss/projects/1/views/1
+				19 heading Workflows, Value: 1
+					20 text Workflows
+				21 link Description: Insights, Value: github.com/users/cffbarkman-oss/projects/1/insights
+				22 link Description: Workflows, Value: github.com/users/cffbarkman-oss/projects/1/workflows
+				23 button View more options
+			24 container
+				25 content list
+					26 container
+						27 heading Default workflows, Value: 2
+							28 text Default workflows
+						29 content list Default workflows
+							30 link Description: Auto-add sub-issues to project, Value: github.com/users/cffbarkman-oss/projects/1/workflows/127145277
+							31 link Description: Auto-add to project, Value: github.com/users/cffbarkman-oss/projects/1/workflows/a29beef5-fac3-4efc-87d4-f8109c57ce27
+							32 link Description: Auto-archive items, Value: github.com/users/cffbarkman-oss/projects/1/workflows/b3c0fecd-ae31-47c8-af51-0e35f639fac1
+							33 link Description: Auto-close issue, Value: github.com/users/cffbarkman-oss/projects/1/workflows/127145276
+							34 link Description: Code changes requested, Value: github.com/users/cffbarkman-oss/projects/1/workflows/b8357d77-fc43-4142-88d3-d4f452d0f5ef
+							35 link Description: Code review approved, Value: github.com/users/cffbarkman-oss/projects/1/workflows/a7c7285b-05c9-43e5-a85d-60a1027dc0be
+							36 link Description: Item added to project, Value: github.com/users/cffbarkman-oss/projects/1/workflows/127145279
+							37 link Description: Item closed, Value: github.com/users/cffbarkman-oss/projects/1/workflows/127145274
+							38 link Description: Item reopened, Value: github.com/users/cffbarkman-oss/projects/1/workflows/e14746ee-f94e-4dd1-a3f0-f4cc1171a8b3
+							39 link Description: Pull request linked to issue, Value: github.com/users/cffbarkman-oss/projects/1/workflows/127145278
+							40 link Description: Pull request merged, Value: github.com/users/cffbarkman-oss/projects/1/workflows/127145275
+				41 heading Pull request merged, Value: 2, ID: workflow-name
+					42 text Pull request merged
+				43 button Edit workflow name
+				44 checkbox 0
+				45 button Edit
+				46 text Viewing mode. Click edit to make changes to this workflow.
+				47 heading When a pull request is merged, Value: 3
+					48 text When a pull request is merged
+				49 heading Set value, Value: 3
+					50 text Set value
+				51 pop up button (disabled, collapsed) Description: Set value : verified, Secondary Actions: Expand
+
+The focused UI element is 1 AXWebArea Workflows · BARK — Development & Integration, URL: github.com/users/cffbarkman-oss/projects/1/workflows/127145275

@@ -10,20 +10,26 @@ static analysis; keep fences explicit and review indirect calls separately.
 Computed arguments are unknown, not owner answers. Test calls are separately labelled;
 neither a listed call nor a green gate establishes authorization or audit closure.
 
-Runtime call sites: 9. Test call sites: 4.
+Each row is keyed by file and enclosing symbol: the enclosing functions, classes, class
+members, function-valued variables or properties and node:test titles, outermost first,
+joined by `>`. A call outside all of them is keyed `(module)`. When one symbol holds several
+calls, `#1`, `#2` and so on number them in source order. There are no line numbers or totals,
+so unrelated line shifts leave this register unchanged; search the file for the symbol.
 
-| Source | Scope | Question | Site | Expected decision ID |
-| --- | --- | --- | --- | --- |
-| `packages/auth/src/binding-store-file.ts:20:55` | runtime | "Q02" | "auth.fileTelegramBinding" | — |
-| `packages/auth/src/telegram-binding.ts:26:53` | runtime | "Q02" | "auth.telegramBinding" | — |
-| `packages/execution/src/copy-trade.ts:37:3` | runtime | "Q14" | "validateCopyTradeConfig" | — |
-| `packages/execution/src/copy-trade.ts:66:3` | runtime | "Q14" | "planCopyTrade" | — |
-| `packages/execution/src/sniper.ts:33:3` | runtime | "Q14" | "validateSniperConfig" | — |
-| `packages/execution/src/sniper.ts:68:3` | runtime | "Q14" | "planMultiBuy" | — |
-| `packages/execution/src/sniper.ts:131:3` | runtime | "Q14" | "planMigrationSnipe" | — |
-| `packages/frontier/test/decision.synthetic.test.ts:54:25` | test | (computed / unknown) | (computed / unknown) | — |
-| `packages/frontier/test/decision.synthetic.test.ts:55:25` | test | (computed / unknown) | (computed / unknown) | "synthetic-expected-id" |
-| `packages/frontier/test/decision.synthetic.test.ts:61:23` | test | (computed / unknown) | "synthetic-unknown" | — |
-| `packages/frontier/test/decision.synthetic.test.ts:110:27` | test | "Q03" | (computed / unknown) | (computed / unknown) |
-| `packages/launch/src/fees.ts:30:53` | runtime | "Q03" | "launch.splitFee" | — |
-| `packages/venues/src/jupiter-swap-v2.ts:202:7` | runtime | "N1" | "venues.jupiterExecute" | — |
+| Source | Symbol | Scope | Question | Site | Expected decision ID |
+| --- | --- | --- | --- | --- | --- |
+| `packages/auth/src/binding-store-file.ts` | FileTelegramBindingStore &gt; constructor | runtime | "Q02" | "auth.fileTelegramBinding" | — |
+| `packages/auth/src/telegram-binding.ts` | requireBindingProfile | runtime | "Q02" | "auth.telegramBinding" | — |
+| `packages/execution/src/copy-trade.ts` | planCopyTrade | runtime | "Q14" | "planCopyTrade" | — |
+| `packages/execution/src/copy-trade.ts` | validateCopyTradeConfig | runtime | "Q14" | "validateCopyTradeConfig" | — |
+| `packages/execution/src/order-state.ts` | OrderReconciler &gt; requireRecoveryTest | runtime | "N1" | "order reconciliation and fresh consent" | — |
+| `packages/execution/src/sniper.ts` | planMigrationSnipe | runtime | "Q14" | "planMigrationSnipe" | — |
+| `packages/execution/src/sniper.ts` | planMultiBuy | runtime | "Q14" | "planMultiBuy" | — |
+| `packages/execution/src/sniper.ts` | validateSniperConfig | runtime | "Q14" | "validateSniperConfig" | — |
+| `packages/frontier/test/decision.synthetic.test.ts` | test "every Q and N decision throws the shared pending error with question and site" #1 | test | (computed / unknown) | (computed / unknown) | — |
+| `packages/frontier/test/decision.synthetic.test.ts` | test "every Q and N decision throws the shared pending error with question and site" #2 | test | (computed / unknown) | (computed / unknown) | "synthetic-expected-id" |
+| `packages/frontier/test/decision.synthetic.test.ts` | test "isolated packaged copy denies missing, malformed, unanswered and recorded-answer registers" &gt; check | test | "Q03" | (computed / unknown) | (computed / unknown) |
+| `packages/frontier/test/decision.synthetic.test.ts` | test "unregistered question inputs remain pending at runtime" | test | (computed / unknown) | "synthetic-unknown" | — |
+| `packages/launch/src/fees.ts` | candidateNotionalSplit | runtime | "Q03" | "launch.candidateNotionalSplit" | — |
+| `packages/launch/src/fees.ts` | splitFee | runtime | "Q03" | "launch.splitFee" | — |
+| `packages/venues/src/jupiter-swap-v2.ts` | JupiterSwapV2Venue &gt; execute | runtime | "N1" | "venues.jupiterExecute" | — |

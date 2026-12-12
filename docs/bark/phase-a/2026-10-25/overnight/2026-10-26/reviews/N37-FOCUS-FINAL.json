@@ -1,0 +1,15 @@
+{
+  "root": "/tmp/bark-n37-corrected",
+  "focused": {
+    "tag": "BUTTON",
+    "id": "",
+    "objectId": "drawing-1",
+    "disabledEditor": true,
+    "selectedObject": "drawing-1"
+  },
+  "afterTab": {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Duplicate"
+  }
+}

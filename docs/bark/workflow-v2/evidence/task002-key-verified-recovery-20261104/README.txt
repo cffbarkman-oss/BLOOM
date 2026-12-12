@@ -1,0 +1,5 @@
+Task002 fixed key-verified re-admission after actual zero-network local stop.
+Old request/qualification/STARTED/STOPPED remain unchanged and fenced; current verified ACCESS receipt is historical authentication/read evidence, not a reusable token or permission expansion.
+New code adds only one fixed operation and validates its exact predecessor hashes/no effects/exact LOCAL_PREFLIGHT signature/later same-scope ACCESS.
+At actual owner CONTINUE: fixed-path encrypted key custody/import receipt and public fingerprint plus unlock are checked locally before STARTED; only same validated encrypted bytes are used for ordinary App authentication. A local rejection is preserved without creating a start marker or making any network request. No key rotation, import, passphrase normalization or scope change.
+All parent/source/tree/App/live old-and-new delivery checks, one-shot markers, observed404-only missing object creation, source-review/CI/human/merge/activation gates remain. Existing398uploads and original417payload rows stay unchanged.

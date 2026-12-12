@@ -1,0 +1,39 @@
+BARK_PILOT_RESEARCH_DUMMY is set. Checking variable-name inheritance now and registering the two temporary native command-MCP connections (bark-pilot-core-dummy and bark-pilot-research-dummy) to inspect their status and tool lists.
+
+Both native command-MCP connections (bark-pilot-core-dummy and bark-pilot-research-dummy) inherited their dummy variables cleanly and exposed the exact 26 and 7 tools expected; I'm now stopping the two pilot processes and saving the extension evidence file.
+
+
+launcher-extension-evidence
+.json
+
+3.5kB
+
+
+The dummy launcher extension passed all registration, inheritance, environment-scrubbing, and tool-list checks. Both temporary processes are stopped, while unregistering the two dormant connector entries (user-bark-pilot-core-dummy and user-bark-pilot-research-dummy) requires a user-started message turn because UninstallMcpServer refuses to run on a turn resumed from a secret card.
+
+1. Digests and preserved files
+
+Launcher (/workspace/bark-migration/grok-mcp-pilot/dummy-profile-launcher.py): SHA256 23c6b9bac4eea8161ffd2d42b5e94d5c824fb20ddda62c8bcb2f07402ee45944 (exact match).
+Official binary archive (github-mcp-server_Linux_x86_64.tar.gz, v2.0.3): SHA256 f797c20fe02a755865d0e2d46184ab47e31bf1619b0855b8d89c531e45a651c2 (reused without re-download).
+Original pilot-evidence.json: SHA256 9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37 (untouched; attached above along with version-and-digest-evidence.txt and launcher-extension-evidence.json).
+2. Secret-card variable inheritance: PASS
+
+Both BARK_PILOT_CORE_DUMMY and BARK_PILOT_RESEARCH_DUMMY were present in os.environ (present=True) after your secret-card submissions.
+The native AddMcpServer stdio spawner (parent PID 311) inherited both variables and passed them to dummy-profile-launcher.py with no env field, literal token, or placeholder interpolation in AddMcpServer.
+After os.execve, inspecting /proc/<pid>/environ keys on both live github-mcp-server processes (PID 1203075 and PID 1203099) confirmed that each child process held only the four keys ['GITHUB_PERSONAL_ACCESS_TOKEN', 'HOME', 'LANG', 'PATH']. Both separate HOME directories (empty-home-core and empty-home-research) remained completely empty.
+3. Native command-MCP registrations and observed tool lists: PASS
+
+bark-pilot-core-dummy (server id user-bark-pilot-core-dummy):
+Registration: command = "/usr/bin/python3", args = ["/workspace/bark-migration/grok-mcp-pilot/dummy-profile-launcher.py", "core", "/workspace/bark-migration/grok-mcp-pilot/github-mcp-server", "/workspace/bark-migration/grok-mcp-pilot/empty-home-core"], env omitted.
+Status: connected, namespaceStatus = "ready", transport = "stdio", 26 tools: get_commit, get_file_contents, get_label, get_latest_release, get_me, get_release_by_tag, get_tag, get_team_members, get_teams, issue_read, list_branches, list_commits, list_issue_fields, list_issue_types, list_issues, list_pull_requests, list_releases, list_repository_collaborators, list_tags, pull_request_read, search_code, search_commits, search_issues, search_pull_requests, search_repositories, ui_get.
+Note on create_branch schema in v2.0.3 vs cursor-github: In v2.0.3 bark-pilot-research-dummy, create_branch takes owner, repo, branch, and from_branch (no sha parameter).
+bark-pilot-research-dummy (server id user-bark-pilot-research-dummy):
+Registration: command = "/usr/bin/python3", args = ["/workspace/bark-migration/grok-mcp-pilot/dummy-profile-launcher.py", "research", "/workspace/bark-migration/grok-mcp-pilot/github-mcp-server", "/workspace/bark-migration/grok-mcp-pilot/empty-home-research"], env omitted.
+Status: connected, namespaceStatus = "ready", transport = "stdio", 7 tools: create_branch, create_or_update_file, get_commit, get_file_contents, get_me, list_branches, push_files.
+No get_me or repository tool calls were made on either registration or on cursor-github.
+4. Cleanup status and remaining blockers
+
+Pilot processes: Both stdio processes (PID 1203075 and PID 1203099) were terminated via SIGTERM; 0 github-mcp-server or dummy-profile-launcher.py processes remain running.
+Dormant registrations remaining (needs one user-started message to remove): UninstallMcpServer returned Not changed: the user did not start this turn because this turn resumed from the second secret-request card rather than a plain chat message, and UninstallMcpServer requires a user-started message explicitly naming the servers to remove. Send a message saying remove bark-pilot-core-dummy and bark-pilot-research-dummy and I will immediately call UninstallMcpServer on user-bark-pilot-core-dummy and user-bark-pilot-research-dummy.
+Unresolved GitHub permission enforcement requirement: Fine-grained Contents: Read and write on cffbarkman-oss/bark-research can still authorize pull-request merge endpoints and direct branch writes even without Pull requests permission and with merge_pull_request hidden by --tools. Neither tool filtering nor this launcher removes that token capability; server-side GitHub rulesets or branch protection are still required.
+Existing cursor-github access, both permission-probe branches, and all bot histories remain untouched. I've stopped here.

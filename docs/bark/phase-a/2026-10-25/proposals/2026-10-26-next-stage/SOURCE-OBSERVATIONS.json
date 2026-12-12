@@ -1,0 +1,87 @@
+{
+  "status": "READ_ONLY_PLANNING_OBSERVATIONS_NOT_RUNTIME_QUALIFICATION",
+  "repository": "MeteoraAg/cp-amm-sdk",
+  "commit": "7ba4162ed925c609b6737010ecd73835edf7b2cd",
+  "records": [
+    {
+      "source": "package.json",
+      "source_sha256": "c3cfb058a3c00b27900acc631458c9b0215b6479d49889b14e5d1a3d6863d3c8",
+      "git_blob_sha1": "2c29c39120577928df786194cb1a573f7ed418ed",
+      "url": "https://github.com/MeteoraAg/cp-amm-sdk/blob/7ba4162ed925c609b6737010ecd73835edf7b2cd/package.json",
+      "selected_fields": {
+        "name": "@meteora-ag/cp-amm-sdk",
+        "version": "1.5.1",
+        "engines": null,
+        "packageManager": "pnpm@10.15.0",
+        "dependencies": {
+          "@coral-xyz/anchor": "^0.31.0",
+          "@solana/spl-token": "^0.4.8",
+          "@solana/web3.js": "^1.95.3",
+          "@types/bn.js": "^5.1.0",
+          "bn.js": "^5.2.2",
+          "chain": "^0.4.0",
+          "decimal.js": "^10.4.2",
+          "invariant": "^2.2.4"
+        },
+        "peerDependencies": null
+      }
+    },
+    {
+      "source": "src/CpAmm.ts",
+      "source_sha256": "9a8e307fa84e75910864fda9bb36843cb9d31ffc2900b01810e9dfeebe2fb4d4",
+      "git_blob_sha1": "f11aad859e630c87e66e1db87bdf8d2e86940373",
+      "url": "https://github.com/MeteoraAg/cp-amm-sdk/blob/7ba4162ed925c609b6737010ecd73835edf7b2cd/src/CpAmm.ts",
+      "excerpts": [
+        {
+          "lines": [
+            774,
+            779
+          ],
+          "text": "  async fetchConfigState(config: PublicKey): Promise<ConfigState> {\n    const configState =\n      await this._program.account.config.fetchNullable(config);\n    invariant(configState, `Config account: ${config} not found`);\n\n    return configState;\n",
+          "sha256": "87c90fe6acd2204007c5bac2626b737a56d17ecf99020526fe59276df11b70e2"
+        },
+        {
+          "lines": [
+            1882,
+            1911
+          ],
+          "text": "  async createPool(params: CreatePoolParams): TxBuilder {\n    const {\n      payer,\n      creator,\n      config,\n      positionNft,\n      tokenAMint,\n      tokenBMint,\n      initSqrtPrice,\n      liquidityDelta,\n      activationPoint,\n      tokenAAmount,\n      tokenBAmount,\n      tokenAProgram,\n      tokenBProgram,\n      isLockLiquidity,\n    } = params;\n\n    validateCreatePoolParams({\n      tokenAMint,\n      tokenBMint,\n      liquidityDelta,\n      tokenAAmount,\n      tokenBAmount,\n    });\n\n    const configState = await this.fetchConfigState(config);\n    assertBaseFeeModeAllowedForNewPool(\n      getBaseFeeModeFromPodAlignedData(configState.poolFees.baseFee.data),\n    );\n",
+          "sha256": "4f107004e87bfbeaa29e9b538df2fda43876873c3f9d148cd8993557568d280c"
+        }
+      ]
+    }
+  ],
+  "observed_available_runtimes": {
+    "node": "v24.19.0",
+    "python": "3.12.14"
+  },
+  "vendor_executed": false,
+  "new_dependencies_installed": false,
+  "new_spend_usd": 0,
+  "proposal_sha256": "f2962745f5372b277c08a82eaffbb1c29f8b06c5c189224d1bb1a2bc60bda6f5",
+  "separate_compensation_consolidation": {
+    "status": "EXACT_OWNER_APPROVED_TEXT_RECEIVED_HANDOFF_GAP_CLOSED",
+    "source": "docs/bark/amendments/2026-10-25-launchpad-first/CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md",
+    "implementation_or_payment_authority_added": false
+  },
+  "sdk_project_local_install_present": false,
+  "proposal_status": "PROPOSED_ONLY_NOT_ACTIVATED",
+  "owner_confirmed_clarification_principles_only": true,
+  "established_architecture": {
+    "source": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/06-OPERATIONS-AND-READINESS.md",
+    "sha256": "89a517d176ed5975d20ef55815a66bc458d31a5ed47bb1c5edab5cc9a7b895d9",
+    "preserved": "Modular core/shared TypeScript; Next.js web; React Native/Expo native; Postgres authoritative financial/account state; pinned qualification still required",
+    "isolated_Bark_database_runtime_or_service_permission": "NOT_VERIFIED_NOT_INSPECTED",
+    "replacement_stack_selected": false
+  },
+  "previously_unavailable_reference": [
+    "MARKETPLACE-INITIAL-SCOPE-2026-10-25.md (Mac-local consolidated review, not accessible here)"
+  ],
+  "not_transferred_references": [],
+  "resolved_source_context": {
+    "path": "docs/bark/phase-a/2026-10-25/source-context/2026-10-26/MARKETPLACE-INITIAL-SCOPE-2026-10-25.md",
+    "sha256": "ee39e00f105e20b948c753fcf3adacabeae65866e6e4ddd2b5853505f8284954",
+    "proposal_relative_reference_resolved_by": "MARKETPLACE-INITIAL-SCOPE-2026-10-25.md (reference page; original proposal text/hash unchanged)",
+    "historical_sections_not_blanket_approval": true
+  }
+}

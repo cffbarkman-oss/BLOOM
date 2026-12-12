@@ -1,0 +1,47 @@
+✔ derived schema overhead is exactly24 then31 bytes and never shrinks v1/v2 maximum capacity (53.2757ms)
+✔ v2 enabled studies and v3 new settings round-trip; old schemas cannot smuggle new fields (0.87505ms)
+✔ catalogue/reuse provenance and unchanged bundle gate, license, data and browser sources remain exact (73.342201ms)
+✔ population Bollinger golden values use rolling3 mean and population deviation, not sample deviation (3.984393ms)
+✔ hand-derived nonlinear MACD2/3 and signal2 rational golden values (0.721584ms)
+✔ flat and short series produce defined warm-up and true zero MACD without zero-filled missing data (0.464745ms)
+✔ exact integer variance avoids cancellation for nearby safe-integer closes (0.303197ms)
+✔ missing times and unknown input reset every warm-up, segment and MACD signal without bridging (1.530086ms)
+✔ incomplete aggregates and invalid time are not admitted as completed values (3.718952ms)
+✔ completed-bar streaming equals every batch prefix; later data never rewrites a prior result (85.728886ms)
+✔ untrusted arrays/accessors and invalid parameter families reject without callback invocation (0.687524ms)
+✔ hand-calculated EMA3 SMA seed then alpha1/2 golden vector (2.590088ms)
+✔ independent hand-calculated WilderRSI3 gain/loss seed and smoothing (0.615828ms)
+✔ disclosed RSI conventions rising100/falling0/flat50 never NaN (0.395633ms)
+✔ missing timestamp resets full seed and distinct renderer segment; no zero-fill (0.509792ms)
+✔ unknown/invalid close yields unavailable and cannot silently bridge later span (0.628486ms)
+✔ partial aggregate bucket unavailable; interval freshness does not follow array adjacency (3.655228ms)
+✔ completed-bar streaming equals batch for every prefix; future changes do not rewrite history (50.597738ms)
+✔ streaming gap/unknown handling equals batch without previous-segment state (1.045761ms)
+✔ duplicate/reversed time and accessor/sparse input reject before executing accessors (0.661496ms)
+✔ fixture is deterministic, positive and explicitly minute ordered (4.577178ms)
+✔ five-minute aggregation preserves first open, extrema, last close and summed volume (0.280123ms)
+✔ missing minutes stay missing rather than being zero-filled (0.159405ms)
+✔ SMA has period-minus-one whitespace and exact displayed fraction (0.262617ms)
+✔ ROC is percent change from explicit period reference with warm-up whitespace (0.167437ms)
+✔ all intervals conserve total volume and map markers into source buckets (1.769419ms)
+✔ duplicate/reversed timestamps, malformed candles and noninteger values reject (1.787615ms)
+✔ canonical time/price anchors survive safe edit, hide, undo, redo and delete (5.059238ms)
+✔ missing/nonfinite/out-of-history coordinates and same-time trend reject without mutation (0.837875ms)
+✔ presentation keeps supported controls/drawings only and rejects corrupt/unknown layouts (1.55344ms)
+✔ time mapping remains canonical across supported aggregation without rebasing anchors (5.138018ms)
+✔ new annotation after undo clears redo; visibility and selection affect no chart data (0.568358ms)
+✔ strict arrays and text data reject accessor or hidden payloads (0.525064ms)
+✔ coordinate mapping respects a real missing-bar gap instead of rebasing later anchors (0.234466ms)
+✔ fractional annotation positions interpolate the admitted integer-only renderer API (0.294534ms)
+✔ local object bound rejects before creating an unexportable presentation (0.485876ms)
+✔ safe-integer annotation price formatting retains exact quotient and remainder (0.51601ms)
+✔ v1 presentation explicitly upgrades to v3 with new studies off and prior drawing/control bytes retained (0.489021ms)
+✔ near-limit accepted v1 drawings upgrade, save/export/reimport with only fixed schema overhead (24.472515ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 355.30605

@@ -1,0 +1,34 @@
+{
+  "id": "AE04-CANCEL-01",
+  "authority_packets": [
+    "AE-PILOT-01",
+    "AE-PILOT-02",
+    "AE-PILOT-03",
+    "AE-PILOT-04"
+  ],
+  "requested_at": "2026-10-26T18:52:42.304766+00:00",
+  "coordinator": "root",
+  "attempt": "AE-T01-native-v1",
+  "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+  "turn": "01a17975-114f-7072-99da-623de339c943",
+  "state": "cancel_requested_before_signal",
+  "target": {
+    "expected_cli_pid": 414921,
+    "controller_pid": 414888,
+    "verify_pid_comm_and_original_start_ticks_before_signal": true
+  },
+  "reason": "Two sanitized own-session observations show startup/config only since18:24:37; no tool/canary/checkpoint/usage/error, low CPU and no matched own TCP/UDP activity. Operationally unresponsive pilot; provider root cause/auth entitlement not inferred.",
+  "action": "One SIGINT to exact verified own CLI; keep controller alive to record outcome. Preserve all state and require process/descendant/turn reconciliation before any corrected resume.",
+  "same_settings_recovery": "Restore only existing nonsecret runtime identity references omitted from restricted CLI environment; model/effort/account/provider and native tool isolation unchanged. No fresh parallel attempt.",
+  "references_only_to_preserve": [
+    "CODEX_CAAS_SESSION_ID",
+    "CAAS_SESSION_ID",
+    "CODEX_SESSION_ID",
+    "CODEX_THREAD_ID",
+    "CODEX_TOOL_CALL_ID"
+  ],
+  "atomic_cancel_order_qualification": false,
+  "qualification_limit": "This is durable canonical coordinator intent, not a retroactive SQL cancel event. The already-loaded controller defect and first attempt remain unaccepted. Corrected controller must commit cancel_requested before AbortSignal for subsequent qualification.",
+  "new_model_dispatch_authorized_now": false,
+  "no_global_settings_change": true
+}

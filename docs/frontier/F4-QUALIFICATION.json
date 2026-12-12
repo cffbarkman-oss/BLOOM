@@ -1,0 +1,136 @@
+{
+  "gate": "G4",
+  "status": "pending external reviewer",
+  "qualificationCredit": 0,
+  "contractKit": {
+    "version": 1,
+    "passed": 32,
+    "vectorNeeded": [
+      {
+        "id": "scalar-codec-range-and-scope",
+        "syntheticControl": "finite amount vectors",
+        "required": "Qualified scope and canonical wire schema"
+      },
+      {
+        "id": "ratio-and-branch",
+        "syntheticControl": "canonical scalar codec",
+        "required": "Pinned native integer branch and config"
+      },
+      {
+        "id": "complete-obligation-conservation",
+        "syntheticControl": "N02 transit",
+        "required": "Full custody and closure manifest"
+      },
+      {
+        "id": "negative-proof-not-timeout",
+        "syntheticControl": "pre-exposure prevention",
+        "required": "Qualified exhaustive negative history and no remaining exposure"
+      },
+      {
+        "id": "retry-budget-and-residual",
+        "syntheticControl": "consumed final fill",
+        "required": "Original cap, reviewed residual and native closure"
+      },
+      {
+        "id": "three-receipts-independent",
+        "syntheticControl": "publication requires",
+        "required": "Independent source, transit and spendable destination proofs"
+      },
+      {
+        "id": "external-effects-not-assumed-exclusive",
+        "syntheticControl": "unexpected custody",
+        "required": "Independent external attribution and changed-source backing"
+      },
+      {
+        "id": "payer-boundary-and-shared-backing",
+        "syntheticControl": "two project reservations",
+        "required": "Physical backing alias mapping in the selected store"
+      },
+      {
+        "id": "no-second-effect-on-unknown",
+        "syntheticControl": "restart at every effect boundary",
+        "required": "Durable dispatch and cross-worker resource fence"
+      },
+      {
+        "id": "complete-graduation-conjunction",
+        "syntheticControl": "guard decisions by predecessor",
+        "required": "Final fill and lifetime successor protection"
+      },
+      {
+        "id": "complete-direct-pool",
+        "syntheticControl": "guard decisions by predecessor",
+        "required": "Funded direct pool provenance, deposits and protection"
+      },
+      {
+        "id": "no-principal-release",
+        "syntheticControl": "guard decisions by predecessor",
+        "required": "Protected principal across departure, recovery and migration prefixes"
+      },
+      {
+        "id": "graph-and-recovery-strict",
+        "syntheticControl": "restoration requires",
+        "required": "Reviewed V2 restoration event schema and anchored replay"
+      },
+      {
+        "id": "replay-pure-and-idempotent",
+        "syntheticControl": "lost F3 commit",
+        "required": "Persistent journal replay and downstream accounting"
+      },
+      {
+        "id": "atomic-admission-and-posting",
+        "syntheticControl": "lost F3 commit",
+        "required": "Selected-store atomicity and recovery at C01–C10"
+      },
+      {
+        "id": "stable-identity-and-projection-separation",
+        "syntheticControl": "every detached flow boundary",
+        "required": "P13 and projection integration against scoped authoritative cutoffs"
+      },
+      {
+        "id": "policy-and-environment-fence",
+        "syntheticControl": "guard decisions by predecessor",
+        "required": "Independent policy generation and environment binding"
+      },
+      {
+        "id": "completed-milestone-not-reissued",
+        "syntheticControl": "consumed final fill",
+        "required": "Consumed milestone durability across store recovery"
+      },
+      {
+        "id": "handoff-revocation-and-snapshot-continuity",
+        "syntheticControl": "restart at every effect boundary",
+        "required": "Persisted fence and generation after worker loss"
+      },
+      {
+        "id": "corrections-and-downstream-eligibility",
+        "syntheticControl": "contradictory finalized observations",
+        "required": "Reviewed correction journal and downstream generation invalidation"
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "finding": "R3-G4-001",
+      "scope": "V2 and native evidence",
+      "required": "Independently review the typed graph, proof leaves and canonical codec against the case inventory. Supply F6 execution and F7 custody witnesses for migration, graduation and direct pools. Qualify authoritative negative history before introducing proven-non-inclusion."
+    },
+    {
+      "finding": "R3-G4-003",
+      "scope": "P13 read-only recon projection",
+      "configs": [
+        "default",
+        "alternate.synthetic.json"
+      ],
+      "scenarios": {
+        "abandoned-launch/abandonment-transition": "Project the actual anchored stage and retained obligations after verified departure. Never release principal.",
+        "interruption-recovery/recovery": "Bind the journal revision and original anchor, retain unknowns through restart, refuse stale or incomplete recovery.",
+        "unknown-outcome/provider-effect-quarantine": "Keep confirmed or disputed facts separate from finalized reconciliation. Fence the shared resource and discovery eligibility across duplicate or late observations."
+      },
+      "required": "Connect scoped read-only snapshots to the recon projection and API. Bind project, route, provenance and journal cutoff at every read. Count positive and refusal assertions in both configurations and obtain an independent comparison."
+    },
+    {
+      "scope": "independent review",
+      "required": "Sol comparison with the lane A F4 reference model after rebase. Obtain two independent reviewers including a different model family, plus named qualified human reviewers of fund-moving, authority and recovery boundaries. Sol and Astra count as at most one reviewer."
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "recorded": true,
+  "synthetic": false,
+  "cluster": "devnet",
+  "profile": "devnet",
+  "commitment": "finalized",
+  "programId": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+  "observedAt": "2026-12-07T02:12:54.809Z",
+  "sourceHost": "api.devnet.solana.com",
+  "qualification": "unqualified",
+  "transactions": [
+    {
+      "signatureSha256": "sha256:1965ae469a0d067afd68bd5702a0f1ca2633fe497ffcf62603596abebb9ea9dd",
+      "transactionSha256": "sha256:a7947ada6163b6f6fabc21254ef7c541800d722f80364d8a64b6dbb529345ee1",
+      "transactionSlot": "529704124",
+      "transactionIndex": 13,
+      "action": "buy_exact_in",
+      "instruction": {
+        "outerIndex": 4,
+        "dataBase64": "+uoNe9WcE+xAS0wAAAAAAN/i1MUOAAAAAAAAAAAAAAA=",
+        "accountIndices": [
+          0,
+          13,
+          14,
+          15,
+          2,
+          3,
+          1,
+          4,
+          5,
+          16,
+          11,
+          10,
+          10,
+          17,
+          12,
+          9,
+          6,
+          7
+        ]
+      },
+      "accountReadSlot": "530308556",
+      "accounts": [
+        {
+          "kind": "global_config",
+          "size": 371,
+          "dataSha256": "sha256:61fee016c2ad874adc691a4c0ea906f326d6a796aa9b5a24d4ffd56150ea585e"
+        },
+        {
+          "kind": "platform_config",
+          "size": 944,
+          "dataSha256": "sha256:f9b0a451a24d054fb1a72305f3c19bf25720b93c45b9ee0e90670e3587a6d313"
+        },
+        {
+          "kind": "pool_state",
+          "size": 429,
+          "dataSha256": "sha256:9189c3b1ae9bf3d1b6cdd8ad7d94547a40e44475733842e9ed8bed02bea817fe"
+        }
+      ],
+      "matchedFields": {
+        "pool_state": [
+          "global_config",
+          "platform_config",
+          "base_mint",
+          "quote_mint",
+          "base_vault",
+          "quote_vault",
+          "auth_bump",
+          "creator",
+          "base_decimals",
+          "quote_decimals",
+          "token_program_flag",
+          "total_base_sell",
+          "virtual_base",
+          "virtual_quote",
+          "real_base",
+          "real_quote",
+          "status"
+        ],
+        "global_config": [
+          "quote_mint",
+          "curve_type",
+          "index"
+        ],
+        "platform_config": [
+          "platform_fee_wallet"
+        ]
+      },
+      "feeVaultDerivation": [
+        "prefixed",
+        "prefixed"
+      ],
+      "suffix": [
+        "system_program",
+        "platform_fee_vault",
+        "creator_fee_vault"
+      ],
+      "amountIn": "5000000",
+      "minimumAmountOut": "63448605407",
+      "eventAmountOut": "66788005692",
+      "shareFeeRate": "0"
+    },
+    {
+      "signatureSha256": "sha256:93b2fcfbc2b82f699882d8160dd35d869cbf19caa8eb953a5a28e76bb3053efe",
+      "transactionSha256": "sha256:f676208b260944f9a952325d4b9b3e82b4b3e6d41d8bf5a43a1e5edbbfe5f5ce",
+      "transactionSlot": "529703924",
+      "transactionIndex": 6,
+      "action": "sell_exact_in",
+      "instruction": {
+        "outerIndex": 4,
+        "dataBase64": "lSfem9N8mBpRuSMhHwAAAP/piwAAAAAAAAAAAAAAAAA=",
+        "accountIndices": [
+          0,
+          13,
+          14,
+          15,
+          2,
+          3,
+          1,
+          4,
+          5,
+          16,
+          11,
+          10,
+          10,
+          17,
+          12,
+          9,
+          6,
+          7
+        ]
+      },
+      "accountReadSlot": "530308563",
+      "accounts": [
+        {
+          "kind": "global_config",
+          "size": 371,
+          "dataSha256": "sha256:61fee016c2ad874adc691a4c0ea906f326d6a796aa9b5a24d4ffd56150ea585e"
+        },
+        {
+          "kind": "platform_config",
+          "size": 944,
+          "dataSha256": "sha256:f9b0a451a24d054fb1a72305f3c19bf25720b93c45b9ee0e90670e3587a6d313"
+        },
+        {
+          "kind": "pool_state",
+          "size": 429,
+          "dataSha256": "sha256:9189c3b1ae9bf3d1b6cdd8ad7d94547a40e44475733842e9ed8bed02bea817fe"
+        }
+      ],
+      "matchedFields": {
+        "pool_state": [
+          "global_config",
+          "platform_config",
+          "base_mint",
+          "quote_mint",
+          "base_vault",
+          "quote_vault",
+          "auth_bump",
+          "creator",
+          "base_decimals",
+          "quote_decimals",
+          "token_program_flag",
+          "total_base_sell",
+          "virtual_base",
+          "virtual_quote",
+          "status"
+        ],
+        "global_config": [
+          "quote_mint",
+          "curve_type",
+          "index"
+        ],
+        "platform_config": [
+          "platform_fee_wallet"
+        ]
+      },
+      "feeVaultDerivation": [
+        "prefixed",
+        "prefixed"
+      ],
+      "suffix": [
+        "system_program",
+        "platform_fee_vault",
+        "creator_fee_vault"
+      ],
+      "amountIn": "133699975505",
+      "minimumAmountOut": "9169407",
+      "eventAmountOut": "9652008",
+      "shareFeeRate": "0"
+    },
+    {
+      "signatureSha256": "sha256:47abe2e967392ea0ed29fbcc677466b85f2abca3a3b8df9697bb5f1996aa3598",
+      "transactionSha256": "sha256:40cad4d4fe6d3e07b77ed251c127678196526694254c12a5e4c33047dd20af04",
+      "transactionSlot": "530307172",
+      "transactionIndex": 26,
+      "action": "buy_exact_in",
+      "instruction": {
+        "outerIndex": 7,
+        "dataBase64": "+uoNe9WcE+wA4fUFAAAAANMRiIsvAwAAAAAAAAAAAAA=",
+        "accountIndices": [
+          0,
+          18,
+          17,
+          12,
+          2,
+          6,
+          7,
+          3,
+          4,
+          1,
+          19,
+          13,
+          13,
+          15,
+          11,
+          14,
+          8,
+          9
+        ]
+      },
+      "accountReadSlot": "530308568",
+      "accounts": [
+        {
+          "kind": "global_config",
+          "size": 371,
+          "dataSha256": "sha256:61fee016c2ad874adc691a4c0ea906f326d6a796aa9b5a24d4ffd56150ea585e"
+        },
+        {
+          "kind": "platform_config",
+          "size": 944,
+          "dataSha256": "sha256:77aaa1aa47fe44242ddbc5e5e2f202f26b93ea97e7a09fb84091b43b218d2d8b"
+        },
+        {
+          "kind": "pool_state",
+          "size": 429,
+          "dataSha256": "sha256:c20aa3906552a33589891e202666ed40f4357defe1d56128925d9a8668202bee"
+        }
+      ],
+      "matchedFields": {
+        "pool_state": [
+          "global_config",
+          "platform_config",
+          "base_mint",
+          "quote_mint",
+          "base_vault",
+          "quote_vault",
+          "auth_bump",
+          "creator",
+          "base_decimals",
+          "quote_decimals",
+          "token_program_flag",
+          "vesting_schedule.total_locked_amount",
+          "vesting_schedule.cliff_period",
+          "vesting_schedule.unlock_period",
+          "supply",
+          "total_quote_fund_raising",
+          "migrate_type",
+          "amm_creator_fee_on",
+          "total_base_sell",
+          "virtual_base",
+          "virtual_quote",
+          "real_base",
+          "real_quote",
+          "status"
+        ],
+        "global_config": [
+          "quote_mint",
+          "curve_type",
+          "index"
+        ],
+        "platform_config": []
+      },
+      "feeVaultDerivation": [
+        "legacy",
+        "legacy"
+      ],
+      "suffix": [
+        "system_program",
+        "platform_fee_vault",
+        "creator_fee_vault"
+      ],
+      "amountIn": "100000000",
+      "minimumAmountOut": "3502739296723",
+      "eventAmountOut": "3538120501740",
+      "shareFeeRate": "0"
+    }
+  ]
+}

@@ -131,6 +131,7 @@ const onTrunkRunOrNode22 = onTrunkRun + " || matrix.node == 22";
  * would fail the commit-scope gate, so a dispatch compares with main, as a
  * local run does. */
 const commitScopeBase = "${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}";
+const secretScanBefore = "${{ github.event_name == 'push' && github.event.before || '' }}";
 
 /** `when` is the step condition of an automatic job; dispatch lanes have none. */
 const run = (command, env, when) => ({ run: command, ...(when ? { if: when } : {}), ...(env ? { env } : {}) });
@@ -183,7 +184,8 @@ function expectedAutomatic() {
       unit: automaticJob(trunkOnly, [run("npm test", undefined, trunkOnly)]),
       system: automaticJob(trunkOnly, [run("npm run test:system", undefined, trunkOnly), run("node scripts/e2e.mjs", undefined, trunkOnly)]),
       gates: automaticJob(prWork, [
-        run("npm run check", { BARK_PERF_RUN: "${{ env.BARK_CI_TRUNK }}", BARK_COMMIT_SCOPE_BASE: commitScopeBase }, prWork),
+        run("npm run check", { BARK_PERF_RUN: "${{ env.BARK_CI_TRUNK }}", BARK_COMMIT_SCOPE_BASE: commitScopeBase,
+          BARK_SECRET_SCAN_EVENT: "${{ github.event_name }}", BARK_SECRET_SCAN_BEFORE: secretScanBefore }, prWork),
         upload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", prWork),
         upload("sbom-node-${{ matrix.node }}", "dist/sbom.cdx.json", prWork),
         upload("status-node-${{ matrix.node }}", "docs/frontier/STATUS.md", prWork),

@@ -1,0 +1,36 @@
+✔ hand-calculated EMA3 SMA seed then alpha1/2 golden vector (1.805551ms)
+✔ independent hand-calculated WilderRSI3 gain/loss seed and smoothing (1.166719ms)
+✔ disclosed RSI conventions rising100/falling0/flat50 never NaN (0.458936ms)
+✔ missing timestamp resets full seed and distinct renderer segment; no zero-fill (0.374772ms)
+✔ unknown/invalid close yields unavailable and cannot silently bridge later span (0.587966ms)
+✔ partial aggregate bucket unavailable; interval freshness does not follow array adjacency (1.924284ms)
+✔ completed-bar streaming equals batch for every prefix; future changes do not rewrite history (31.443762ms)
+✔ streaming gap/unknown handling equals batch without previous-segment state (3.106036ms)
+✔ duplicate/reversed time and accessor/sparse input reject before executing accessors (0.627365ms)
+✔ fixture is deterministic, positive and explicitly minute ordered (5.391442ms)
+✔ five-minute aggregation preserves first open, extrema, last close and summed volume (0.269117ms)
+✔ missing minutes stay missing rather than being zero-filled (0.235376ms)
+✔ SMA has period-minus-one whitespace and exact displayed fraction (0.296847ms)
+✔ ROC is percent change from explicit period reference with warm-up whitespace (0.173275ms)
+✔ all intervals conserve total volume and map markers into source buckets (2.020066ms)
+✔ duplicate/reversed timestamps, malformed candles and noninteger values reject (1.335798ms)
+✔ canonical time/price anchors survive safe edit, hide, undo, redo and delete (4.915571ms)
+✔ missing/nonfinite/out-of-history coordinates and same-time trend reject without mutation (0.869792ms)
+✔ presentation keeps supported controls/drawings only and rejects corrupt/unknown layouts (1.447843ms)
+✔ time mapping remains canonical across supported aggregation without rebasing anchors (6.485605ms)
+✔ new annotation after undo clears redo; visibility and selection affect no chart data (1.074863ms)
+✔ strict arrays and text data reject accessor or hidden payloads (0.411767ms)
+✔ coordinate mapping respects a real missing-bar gap instead of rebasing later anchors (0.155369ms)
+✔ fractional annotation positions interpolate the admitted integer-only renderer API (0.238021ms)
+✔ local object bound rejects before creating an unexportable presentation (0.479216ms)
+✔ safe-integer annotation price formatting retains exact quotient and remainder (0.250839ms)
+✔ v1 presentation explicitly upgrades to v2 with new studies off and prior drawing/control bytes retained (2.332666ms)
+✔ near-limit accepted v1 drawings upgrade, save/export/reimport with only fixed schema overhead (21.756175ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.252716

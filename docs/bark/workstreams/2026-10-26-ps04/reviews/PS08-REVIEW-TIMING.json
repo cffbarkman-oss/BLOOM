@@ -1,0 +1,11 @@
+{
+  "conservative_start_utc": "2026-10-26T13:52:17.395204+00:00",
+  "actual_first_tool_utc": "2026-10-26T13:53:02.284499+00:00",
+  "final_stop_utc": "2026-10-26T13:57:46.694044+00:00",
+  "conservative_elapsed_seconds": 329.29884,
+  "first_tool_to_stop_seconds": 284.409545,
+  "unchanged_hard_stop_utc": "2026-10-26T14:04:17.395204Z",
+  "stopped_early": true,
+  "new_resource_or_settings": false,
+  "successor_preparation": false
+}

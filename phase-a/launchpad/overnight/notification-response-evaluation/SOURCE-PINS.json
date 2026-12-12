@@ -1,0 +1,36 @@
+{
+  "scope": "N47_PROOF_ONLY",
+  "sourceCommit": "a093da201faffd99d139da00ccabb289fad153bc",
+  "pins": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/app.js",
+      "sha256": "d653f294ea16983d9d1af6b72b189345f2a30ab2c370d22a4917d64a3646c58d",
+      "sourceCommit": "a093da201faffd99d139da00ccabb289fad153bc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "fd7509bca020604c141c2b4d2e65a2c1caadd5b26303afad24f50e94e3158af0",
+      "sourceCommit": "a093da201faffd99d139da00ccabb289fad153bc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/projection.mjs",
+      "sha256": "9d9ea1ecfd0ab46f943adef856f161307f79c28b1ed461171a8146aba6b0e810",
+      "sourceCommit": "a093da201faffd99d139da00ccabb289fad153bc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/model.mjs",
+      "sha256": "9aaa68f53c5469e5cca901c4161d383b37f0841840ba701b4f90c9a51725c4ef",
+      "sourceCommit": "a093da201faffd99d139da00ccabb289fad153bc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/browser-check.mjs",
+      "sha256": "7ac750f1b3136e69dcda1a6902c198c31cc7b67a0d1816284b42afd99ad0073d",
+      "sourceCommit": "a093da201faffd99d139da00ccabb289fad153bc"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+      "sourceCommit": "a093da201faffd99d139da00ccabb289fad153bc"
+    }
+  ]
+}

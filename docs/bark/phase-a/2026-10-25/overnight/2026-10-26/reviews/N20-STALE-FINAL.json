@@ -1,0 +1,14 @@
+{
+  "candidate": "01af7666f5a5cd0925ce769421380184c030baf1",
+  "loaded": false,
+  "before": {
+    "version": 3,
+    "revision": 2,
+    "statement": "CURRENT_NOMINATION",
+    "eligibility": "UNRESOLVED_CRITICAL_CONTROL"
+  },
+  "after": null,
+  "recommendationEnabled": false,
+  "passed": true,
+  "backendStillRejectsStaleReview": true
+}

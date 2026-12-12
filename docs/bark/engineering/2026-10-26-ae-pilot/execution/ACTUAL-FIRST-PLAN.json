@@ -1,0 +1,98 @@
+{
+  "scope": "AE_T01_ACTUAL_MODEL_PREPARED_NOT_STARTED",
+  "owned": "/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure",
+  "readOnly": [
+    "/workspace/BARK-ae-pilot/phase-a/launchpad/overnight",
+    "/workspace/BARK-ae-pilot/phase-a/launchpad/ui",
+    "/workspace/BARK-ae-pilot/phase-a/launchpad/local",
+    "/workspace/BARK-ae-pilot/phase-a/src",
+    "/workspace/BARK-ae-pilot/phase-a/workspace-study/src/orchard.svg"
+  ],
+  "profile": {
+    "configOverrides": [
+      "default_permissions=\"ae_pilot_task\"",
+      "permissions.ae_pilot_task.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\",\"/opt/codex/bin/codex\"=\"read\",\"/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node\"=\"read\",\"/workspace/BARK-ae-pilot/phase-a/launchpad/overnight\"=\"read\",\"/workspace/BARK-ae-pilot/phase-a/launchpad/ui\"=\"read\",\"/workspace/BARK-ae-pilot/phase-a/launchpad/local\"=\"read\",\"/workspace/BARK-ae-pilot/phase-a/src\"=\"read\",\"/workspace/BARK-ae-pilot/phase-a/workspace-study/src/orchard.svg\"=\"read\",\"/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure\"=\"write\",\"/workspace/BARK-ae-pilot/engineering/ae-pilot/control/runtime/fictional-denied\"=\"deny\",\"/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure/TASK.json\"=\"read\",\"/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure/SUCCESSOR.json\"=\"read\"}",
+      "permissions.ae_pilot_task.network.enabled=false",
+      "mcp_servers={}",
+      "shell_environment_policy.inherit=\"none\"",
+      "shell_environment_policy.include_only=[]",
+      "shell_environment_policy.set={PATH=\"/usr/bin:/bin\",TMPDIR=\"/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure/.tmp\",TMP=\"/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure/.tmp\",TEMP=\"/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure/.tmp\"}",
+      "web_search=\"disabled\"",
+      "features.hooks=false",
+      "features.codex_hooks=false",
+      "features.plugin_hooks=false",
+      "features.plugins=false",
+      "features.apps=false",
+      "features.enable_mcp_apps=false",
+      "features.multi_agent=false",
+      "features.multi_agent_v2=false",
+      "features.multi_agent_mode=false",
+      "features.request_permissions_tool=false"
+    ],
+    "threadOptions": {
+      "workingDirectory": "/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure",
+      "skipGitRepoCheck": true,
+      "approvalPolicy": "never",
+      "model": "gpt-6.1-sol",
+      "modelReasoningEffort": "xhigh"
+    },
+    "wrapperPrefix": [
+      "--no-daemon"
+    ],
+    "execOptions": [
+      "--ignore-user-config",
+      "--strict-config"
+    ],
+    "filesystem": {
+      ":root": "deny",
+      ":minimal": "read",
+      "/opt/codex/bin/codex": "read",
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": "read",
+      "/workspace/BARK-ae-pilot/phase-a/launchpad/overnight": "read",
+      "/workspace/BARK-ae-pilot/phase-a/launchpad/ui": "read",
+      "/workspace/BARK-ae-pilot/phase-a/launchpad/local": "read",
+      "/workspace/BARK-ae-pilot/phase-a/src": "read",
+      "/workspace/BARK-ae-pilot/phase-a/workspace-study/src/orchard.svg": "read",
+      "/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure": "write",
+      "/workspace/BARK-ae-pilot/engineering/ae-pilot/control/runtime/fictional-denied": "deny"
+    },
+    "requested": {
+      "model": "gpt-6.1-sol",
+      "effort": "xhigh",
+      "speed": null,
+      "auth": "Existing host ChatGPT reference; no API billing fallback"
+    }
+  },
+  "wrapper": "/workspace/BARK-ae-pilot/engineering/ae-pilot/control/runtime/native-cli.sh",
+  "envReferences": [
+    "AE_PILOT_FICTIONAL_SECRET",
+    "CODEX_CI",
+    "CODEX_ENVIRONMENT_ID",
+    "CODEX_EXEC_SERVER_PROXY_PRIVATE_IPS_VIA_UPSTREAM",
+    "CODEX_EXEC_SERVER_REMOTE_BASE_URL",
+    "CODEX_HOME",
+    "CODEX_NO_UPDATE",
+    "CODEX_PRIMARY_RUNTIME",
+    "CODEX_PRIMARY_RUNTIME_BUNDLE_VERSION",
+    "CODEX_PRIMARY_RUNTIME_NODE",
+    "CODEX_PRIMARY_RUNTIME_NODE_MODULES",
+    "CODEX_PRIMARY_RUNTIME_PYTHON",
+    "CODEX_PRIMARY_RUNTIME_ROOT",
+    "CODEX_PROXY_CERT",
+    "HOME",
+    "HTTPS_PROXY",
+    "HTTP_PROXY",
+    "NODE_EXTRA_CA_CERTS",
+    "NO_PROXY",
+    "OPENAI_CLUSTER",
+    "PATH",
+    "REQUESTS_CA_BUNDLE",
+    "SSL_CERT_FILE",
+    "http_proxy",
+    "https_proxy",
+    "no_proxy"
+  ],
+  "sourceTaskSha256": "fdd14eb5f7968cae005b452d7406f5cdf288175cc5786345538007a4dd3de729",
+  "manualBaseline": "93439b8931981c2907683d1ae8a2c1b9f969a0f2",
+  "actualModelCalls": 0
+}

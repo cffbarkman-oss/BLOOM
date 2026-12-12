@@ -1,0 +1,92 @@
+{
+  "observed_utc": "2026-10-26T06:34:42.938062Z",
+  "state": "ACTIVE_LOCAL_IMPLEMENTATION_AND_INDEPENDENT_REVIEW",
+  "source_head": "05d173de610659907197885deace5948d639c637",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N14",
+    "N15",
+    "N16",
+    "N17",
+    "N18",
+    "N19",
+    "N20",
+    "N21",
+    "N22",
+    "N23",
+    "N24",
+    "N25",
+    "N26",
+    "N28"
+  ],
+  "active_implementation_tasks": [
+    "N32",
+    "N34"
+  ],
+  "review_pending": [
+    {
+      "id": "N27",
+      "candidate": "7d4556245662472a37e1a4d22aabe1c9aa6e2319"
+    },
+    {
+      "id": "N29",
+      "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463"
+    },
+    {
+      "id": "N30",
+      "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc"
+    },
+    {
+      "id": "N31",
+      "candidate": "39f3fd8f7ecb192aa686b94b339411624f8c85d8"
+    },
+    {
+      "id": "N33",
+      "candidate": "9918b294c8c3e4b7b58d9adcadca6a83c4577503"
+    }
+  ],
+  "last_full_passing_assembly": {
+    "receipt": "WINDOW-CHECKPOINT-0530.json",
+    "checks": 310,
+    "files": 34
+  },
+  "current_assembly_status": "Full current run pending explicit N29 runtime binding after N32. Later focused checks and independent acceptances are separate.",
+  "recent_scope": "N24 admission/replay and N28 import independently accepted; N33 three-style contrast correction frozen; N34 canned-case rehearsal admitted.",
+  "resource_observations": [
+    {
+      "observed_utc": "2026-10-26T06:31:17.565882Z",
+      "owner": "overnight_journal",
+      "task": "N33",
+      "event": "Selected model at capacity; agent turn failed with local partial edits retained",
+      "response": "One resume request to same context; no model/speed/global change or clock reset",
+      "interruption_duration_seconds": null
+    },
+    {
+      "observed_utc": "2026-10-26T06:34:02.554315Z",
+      "owner": "overnight_journal",
+      "task": "N33",
+      "event": "Same-context resume succeeded; candidate frozen9918b29",
+      "response": "No model/settings change, one retry only",
+      "interruption_duration_seconds": null
+    }
+  ],
+  "new_packages_installed": 0,
+  "new_external_spend_authorized": 0,
+  "model_usage_cost_and_speed": null,
+  "production_qualification": false,
+  "prior_phase_a_unchanged": true,
+  "receipt_does_not_stop_or_extend_window": true
+}

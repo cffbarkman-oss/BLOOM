@@ -1,0 +1,27 @@
+
+> bark-phase-a-comparison@0.0.1 test
+> npm run build && node --test test/*.test.mjs
+
+
+> bark-phase-a-comparison@0.0.1 build
+> tsc -p tsconfig.json
+
+✔ exact integer amounts reject lossy, signed, fractional and exponent inputs (1.658208ms)
+✔ reservations consume principal plus fee exactly; failed reservations change no state (2.970333ms)
+✔ mode, actor, account, expiry, policy and additional fields are independently enforced (1.029583ms)
+✔ idempotent retry after interruption returns same result even after quote expiry; payload changes reject (0.32725ms)
+✔ corrupt or foreign persisted records are rejected before resume (0.301375ms)
+✔ evidence states remain distinct and missing/stale/conflicting data never becomes a safety verdict (0.193084ms)
+✔ pre-149 community route retains reviewed minima separately from subscription and trading (1.368708ms)
+✔ original source flags stay historical while current capsule records later provisional approval (0.111125ms)
+✔ seven exact strategy defaults remain distinct; budgets are not fee schedules or new authority (0.096875ms)
+✔ privacy is a first-class inherited policy, with unselected financial duration kept open (0.118375ms)
+✔ interrupted process restores one reservation and one receipt without a second economic debit (102.500542ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.854

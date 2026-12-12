@@ -1,0 +1,88 @@
+{
+  "status": "PASS",
+  "kind": "LOCAL_SYNTHETIC_UI_ONLY",
+  "checks": [
+    {
+      "name": "persistent-simulation-boundary",
+      "status": "PASS",
+      "details": "No wallet/provider controls or undisclosed live asset"
+    },
+    {
+      "name": "compound-save-validate-settlement",
+      "status": "PASS",
+      "details": "A held validation response keeps the outer form interaction unsettled"
+    },
+    {
+      "name": "direct-creator-reload",
+      "status": "PASS",
+      "details": "Actual form/review/consent/unknown event survives Page.reload"
+    },
+    {
+      "name": "held-review-disables-stale-consent",
+      "status": "PASS",
+      "details": "Delayed response cannot expose an enabled stale consent or submit control"
+    },
+    {
+      "name": "edit-invalidates-confirmation",
+      "status": "PASS",
+      "details": "Changing reviewed trade form requires a fresh review"
+    },
+    {
+      "name": "trader-unknown-blocks-retry",
+      "status": "PASS",
+      "details": "Review required; explicit consent; no second trade form while unresolved"
+    },
+    {
+      "name": "mobile-reload-reconciliation",
+      "status": "PASS",
+      "details": "390×844 reload and reconciliation preserve one applied debit"
+    },
+    {
+      "name": "dialog-accessible-name",
+      "status": "PASS",
+      "details": "Native accessibility tree exposes the archive dialog title"
+    },
+    {
+      "name": "archive-dialog-keyboard-cancel",
+      "status": "PASS",
+      "details": "Escape cancels without resetting study"
+    },
+    {
+      "name": "archive-requires-reconciliation",
+      "status": "PASS",
+      "details": "Archive blocked for unknown creator outcome, then preserves reconciled history"
+    },
+    {
+      "name": "keyboard-and-layout",
+      "status": "PASS",
+      "details": "Keyboard focus present; no horizontal overflow at desktop/mobile"
+    },
+    {
+      "name": "error-settlement-focus",
+      "status": "PASS",
+      "details": "Rejected input settles and focuses the current error without action"
+    },
+    {
+      "name": "server-restart",
+      "status": "PASS",
+      "details": "New server and browser restore exact version and archive from same directory"
+    },
+    {
+      "name": "network-and-console",
+      "status": "PASS",
+      "details": "Requests restricted to literal loopback; no runtime or console errors"
+    }
+  ],
+  "images": [
+    "desktop-creator-draft.png",
+    "desktop-direct-review.png",
+    "desktop-creator-unknown.png",
+    "desktop-trade-review.png",
+    "mobile-trade-unknown.png",
+    "mobile-activity-receipt.png",
+    "desktop-explore.png"
+  ],
+  "productionQualification": false,
+  "hostedCI": false,
+  "addedPackages": 0
+}

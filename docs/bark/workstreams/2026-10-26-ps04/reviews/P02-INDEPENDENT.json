@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Silently changed selected ID fails confirmation without pane mutation",
+    "Raw-only library byte change invalidates exact reviewed body even with unchanged parsed revision",
+    "Explicit chosen-pane handoff fences older held file import, preserves locked/hidden text drawing, other pane/device, and focuses heading",
+    "Unavailable confirmation read preserves all views and saved bytes; zero storage writes from all handoff paths"
+  ],
+  "handoffStorageWrites": 0,
+  "serverOrSchemaChanges": false,
+  "scope": "Finite named-library to explicit pane boundary only"
+}

@@ -1,0 +1,13 @@
+{
+  "candidate": "10db1432da6283d3206f120bc31fb0952bf86d66",
+  "retainedEvidenceFiles": 8,
+  "sourcePins": 6,
+  "rawControlAndInjectedCaseConsistent": true,
+  "outerUIVersion": 3,
+  "outerJournalVersion": 4,
+  "hiddenReservedQuoteUnits": "100",
+  "oneAcceptedTickOneIntent": true,
+  "noFillOrBalanceDebit": true,
+  "newBrowserRuns": 0,
+  "runtimeCorrectionAccepted": false
+}

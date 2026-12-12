@@ -1,0 +1,22 @@
+{
+  "gate": "G7",
+  "status": "pending external reviewer",
+  "paths": ["dbc-damm", "launchlab-cpmm"],
+  "unit": "distinct coherent execution per selected deployment and configuration family",
+  "reviewedNativeCases": [],
+  "required": {
+    "finalFills": 100,
+    "migrations": 20,
+    "negatives": 30,
+    "finalFillsPerSupportedMode": 10,
+    "independentThresholdAndMigrationResetReplays": 3
+  },
+  "notCovered": [
+    "Permission-reviewed Bark-controlled execution corpus with finalized transaction, genesis, deployment and configuration bindings",
+    "Reviewed source decoder for transaction-bound instruction, historical pre/post state, native integers and attributable per-asset effects",
+    "Independent predictions with exact native equality across both directions and each supported mode",
+    "Both threshold disagreements, exact cap and cap +/- one unit, inventory and quote dust, width limits, permission failures, fee and time boundaries, metadata interruption and migration recovery",
+    "Supported deduction denominations and successor deposit reconciliation",
+    "Independent Sol F2 oracle comparison after rebase and N7 independent review including named qualified human review of authority, funds and recovery"
+  ]
+}

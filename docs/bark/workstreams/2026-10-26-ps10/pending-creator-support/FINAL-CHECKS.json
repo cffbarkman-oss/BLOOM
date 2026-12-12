@@ -1,0 +1,33 @@
+{
+  "status": "READY_FOR_INDEPENDENT_REVIEW_NOT_SELF_ACCEPTED",
+  "checkedUtc": "2026-10-27T16:33:06.621295+00:00",
+  "authorCodeCommit": "3f9f81616fe07da47e8d5d0531649b9b96a965d2",
+  "sourceReceiptCommit": "4130adf62a4768d26d2d124257980fa168ae0300",
+  "sourceReceiptPath": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/SOURCE-INTEGRATION.json",
+  "sourceReceiptSha256": "f90846aeba6bd9a802efacce178416f41282a8bd1c8131a22c2927358d595f52",
+  "sourceCheckCurrent": "PASS",
+  "sourceCheckFrozenCommit": "PASS",
+  "sourceResultSha256": "ad0ea5490a5b773e12d54c1e4edc0d267b0c3fc7233f135e4b28605a77f7b90c",
+  "nodeGroups": 6,
+  "actualBrowserGroups": 6,
+  "downloads": 2,
+  "baselineOriginalDisabledEntry": "REPRODUCED",
+  "visualInspection": {
+    "path": "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/attempt-01/direct-320-pending-support.png",
+    "sha256": "15879b59df5126ece795d95cf613daf415b57f3328fc85d7a805e50748129b2f",
+    "observed": "320px direct current-study operation stays explicit and locked; last-verified/unacknowledged read-only distinction, redacted text and native controls visible with no horizontal overflow."
+  },
+  "oldArchiveInspection": "PRESERVED_SEPARATELY_NOT_NEW_OUTCOME",
+  "repeatBrowserCampaign": false,
+  "runtimeFilesChanged": [
+    "interface/app.js",
+    "interface/support-ui.js"
+  ],
+  "serverModelJournalAckVerifierChanges": false,
+  "actualUsageCashCost": null,
+  "limits": [
+    "Synthetic local fixtures only; not chain/funding/authentication/staffed-support/production qualification.",
+    "Same-document request witness only; no new durable receipt or account mechanism.",
+    "Independent review remains required."
+  ]
+}

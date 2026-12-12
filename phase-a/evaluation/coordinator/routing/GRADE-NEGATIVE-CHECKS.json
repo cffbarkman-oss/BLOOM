@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "valid_receipt": "accepted",
+  "tampered_receipts_rejected": [
+    "wrong_integer",
+    "wrong_line_count",
+    "false_suffix",
+    "unrun_suffix",
+    "wrong_verdict",
+    "wrong_source",
+    "prompt_drift",
+    "case_pin_drift",
+    "source_capsule_drift"
+  ],
+  "source_files_modified": 0,
+  "provider_calls": 0
+}

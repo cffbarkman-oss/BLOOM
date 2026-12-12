@@ -1,0 +1,14 @@
+{
+  "schema": "BARK_PURE_PROFILE_REFINEMENT_CHECK_V1",
+  "tests": 14,
+  "passed": 14,
+  "failures": 0,
+  "errors": 0,
+  "source_only": true,
+  "initial_test_error_preserved": true,
+  "source_changes": 2,
+  "native_invocations": 0,
+  "provider_calls": 0,
+  "live_source_or_profile_changes": 0,
+  "V2_active": false
+}

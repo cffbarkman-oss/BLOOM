@@ -361,14 +361,14 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `evidence` | `packages/evidence/src/modelcard.ts` | `acb1df862ff7192b-4dcbf3d392dec6c7-5ac14bdd3c1ce1f7-3ccd6f159b65c4a4` |
 | `nonstore` | `packages/evidence/test-kit/repository.ts` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `execution` | `packages/execution/src/confirmation.ts` | `8ab94af15a78be8d-2e5a838497166752-7f8dabc990e915f2-3d962284dc2aa19f` |
-| `execution` | `packages/execution/src/copy-trade.ts` | `a714e2497db529f7-03024d3ec8359812-7ac9ad6ce07d0825-2c8c64e874ada85e` |
+| `execution` | `packages/execution/src/copy-trade.ts` | `17cec5a645578e45-312c3e54b0b3353a-6b4898469fb89f0b-f4afbd37fc5f0f8c` |
 | `execution` | `packages/execution/src/gates.ts` | `f31c655fa5aa7507-f76025b971802eb3-40804f2640069de1-612c1781cd05f035` |
 | `execution` | `packages/execution/src/jito.ts` | `749397f6e7f2e23a-465633cc95ddf26c-e4c0d06c3d03679e-f95df5622ee174a3` |
-| `execution` | `packages/execution/src/order-state.ts` | `6c4e23c43dc9ea54-a2b4a195b370eb57-be220585ee757d8e-6217e754d6ad87c0` |
+| `execution` | `packages/execution/src/order-state.ts` | `2a73f38b005a9f52-c5e0ad7b1e2e830e-1063ca987f675476-7f0fd6f1b3819c0d` |
 | `execution` | `packages/execution/src/order-store.ts` | `56b63cece6d4f8da-373ec07444e682e6-6ffd33870c6492f3-4571c707c310dd92` |
 | `execution` | `packages/execution/src/rate-limit.ts` | `8edbe2d183186fda-172541a51e89b871-1634b9473eb43ea9-f5c50cf8ef6ba5f7` |
 | `execution` | `packages/execution/src/settlement.ts` | `9d3ab54d99caadbb-b780b2cb44e6fc65-d42ce057334bbb46-40d02b2d29bad326` |
-| `execution` | `packages/execution/src/sniper.ts` | `f635ffc1f35ed74f-9cd72e4a5f3a057a-5eb8105530bd9322-00e59258df4eb3ea` |
+| `execution` | `packages/execution/src/sniper.ts` | `c1f2fa12c5d9af86-1afcd7473ee86b2a-3cbe4d763c0a2e24-ae0cde9747307905` |
 | `execution` | `packages/execution/src/telegram-flow.ts` | `d40c7b9e3b7c9a1d-906ac6421648aad5-a36972267a2991ef-9d763b6de458af11` |
 | `nonstore` | `packages/frontier/src/index.ts` | `0f8b2e20369e69f8-403c424810fda6b8-f3b282afd1bcdc5a-771b94162d85f979` |
 | `nonstore` | `packages/frontier/src/decision.ts` | `c984877f91a144f7-3c955887d50e09fd-cf0e5121f022f22a-b1c3a94a4842340f` |
@@ -550,7 +550,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/solana/src/pda.ts` | `d7fe10f64f06ce42-fe2697aad4e841b6-f7493caaa893a970-566bdb37b10c61ae` |
 | `nonstore` | `packages/solana/src/public-key.ts` | `b0c82373dbc746a3-2748118364bdbde2-ba6d3c5d87dff626-e50b1f2395a1fd01` |
 | `nonstore` | `packages/solana/src/read-transport-error.ts` | `4af5c3d9c1bdfda6-63b3e7881add8f33-661232a7149bc2fc-97a33944fdc702a1` |
-| `nonstore` | `packages/solana/src/rpc.ts` | `106b0328a1ddca4a-7c464a77344ab6d2-9d6cf4ae9e8632ba-f69514c1deb47378` |
+| `nonstore` | `packages/solana/src/rpc.ts` | `c652563ade81e7b5-e8c928c2f40b01f5-8ffd0ece08e98c10-c63a5d1a53399db2` |
 | `nonstore` | `packages/solana/src/token-account.ts` | `9f92738e3df421fe-08190c12fc53f58f-47633661243b33e7-1d30406d70648292` |
 | `nonstore` | `packages/solana/src/units.ts` | `36e0e1a33bab445c-a815895d254b588a-15d52752e71e4bfd-951c64731cda707c` |
 | `stream` | `packages/solana/src/ws.ts` | `006137572c892614-ca56377836815396-290ac47b63d837fb-a80dc5fdbd28d02e` |
@@ -589,7 +589,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/venues/src/dexscreener.ts` | `206b8127be61a5f8-7521f70cb1bd1326-b6fe9f6b29cb9967-7cc49fe64eb49be2` |
 | `nonstore` | `packages/venues/src/fomo.ts` | `c175a6f11b60ac1d-926df0fb25abaf5b-530ebea764188e8a-0e3977fe2c1dbd30` |
 | `nonstore` | `packages/venues/src/goplus.ts` | `9aff5ddffac31f7a-b52f34f30169a268-a83eaebdac97805d-f82bece3c00408a0` |
-| `nonstore` | `packages/venues/src/helius.ts` | `830be1caa2e7179e-0c152fc97c1ad1b7-5f4072b30a86b71d-f711f81ef558bb41` |
+| `nonstore` | `packages/venues/src/helius.ts` | `ea619826875e84e1-d5dd7992ebd476cf-e6f63e4fe2dd6d2f-2351bf24fcf2b9f5` |
 | `market-data` | `packages/venues/src/http.ts` | `f018f99b49307ce0-fc613cedd1c00a5c-aa91d7c1df39609f-5e6e884e9218acc3` |
 | `execution` | `packages/venues/src/jupiter-swap-v2.ts` | `e625cfb6993910cf-cc8fb5b8e837ee47-1aadbc777b09fb27-ddfd1947bb1593d2` |
 | `nonstore` | `packages/venues/src/jupiter-swap.ts` | `6522cea8fc30fda0-15fc27d94f7cbf90-9c4ac8c9f48bf906-fc3821620e075dad` |
@@ -639,13 +639,13 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `stream, cli-cache` | `scripts/discover-tx.mjs` | `7ee0aca6e66743ec-f20c02ec30a6605d-5b1afc956377d5be-88ca218dc0eaadf5` |
 | `nonstore` | `scripts/e2e.mjs` | `ff3c690a1e30c120-0309856e380c851f-4333bf29aa7b7fb3-1449d16a57472343` |
 | `eval-cache` | `scripts/eval-holdout.mjs` | `30665268e8a0180d-74e9325c0805ed9d-f6e93bf192a6b58c-8b6c0b954e448e81` |
-| `nonstore` | `scripts/findings-refs-check.mjs` | `4bd206de8dd6216c-909c80a6ddf60c5d-823a1e87ee2b4a8d-e68c93e9c9c9f2cb` |
+| `nonstore` | `scripts/findings-refs-check.mjs` | `c980fa09e0a5a49c-b1d5d3bbf820ff71-5cc29fec2caf602a-7ba16e67172cc0fc` |
 | `nonstore` | `scripts/flaky.mjs` | `da1a99a14798a597-d5488c8802217fbf-466dbb7c9123633c-3eab04f1b3935731` |
 | `nonstore` | `scripts/gate-mutations-early.mjs` | `c64a08e448553ae2-5f2c17ea8c4995f7-55c2e103f79968bf-9014d1b168da1b7a` |
 | `nonstore` | `scripts/gate-mutations-late.mjs` | `a453485f95f7296d-c37d2886f8a38abe-a62b4f1b11055a84-6f63b2ab9879fa38` |
 | `nonstore` | `scripts/gate-mutations-middle.mjs` | `350b7918d626e522-7d8652a83b10080e-71bde88a0da21d1a-49d2c977582a79eb` |
 | `nonstore` | `scripts/gate-mutations.mjs` | `299bcdbbe6184688-80f812e3aeb6404c-3210c16b4d96f618-a5c4ffd391c211c8` |
-| `nonstore` | `scripts/forbidden-source-check.mjs` | `fb54c3052d6e3d6e-707f9b7ba8d533c5-bc48f34a639edf1e-1f7d88200f3dec5b` |
+| `nonstore` | `scripts/forbidden-source-check.mjs` | `e5f4f7659aa76303-4d8a22fb7e1ef3e6-15e74c6a2b81800b-709eab92a91b931e` |
 | `nonstore` | `scripts/frontier-status.mjs` | `8daa1d17742bd1c2-04bc42d96d87b6b7-ccaca6683a9f9759-8225d87001f084e6` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
@@ -653,12 +653,13 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/gen-api-client.mjs` | `b3818a338265934b-11c0c90b77fe8077-5ffd34ae5793d9c2-dab242865c274271` |
 | `nonstore` | `scripts/gen-api-docs.mjs` | `ccf69c1d4555de9b-7fc1c3ee2fc79c3b-7a0f56e3b3ed9b06-6b43251977d4703b` |
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
+| `nonstore` | `scripts/history-pins.mjs` | `f81673b70a292aa6-cfbafa17d6962143-aac07067c92fab3b-c4e00a895fae8afc` |
 | `nonstore` | `scripts/i18n-check.mjs` | `67e119e0a62e9b8b-77c584d78455f4b0-b090d04748fe9d61-40cd683d6ef7da31` |
 | `nonstore` | `scripts/index.mjs` | `3260277ccbd09eff-9faeb0c7ff33cac7-97d1bd207468bdd6-005ea8678d021b1f` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |
 | `nonstore` | `scripts/ledger-refs-check.mjs` | `ce3e9ca833a0f544-0e72f2ab1c3c184f-ad8f11bf4fd07316-3944415c3b9aef62` |
-| `nonstore` | `scripts/licence-check.mjs` | `d9dfde99dcd41637-5d82a5f0777bffde-a10bfed9c67a6651-c029459b9f68f39d` |
+| `nonstore` | `scripts/licence-check.mjs` | `8f4f38e9b02fb50b-2a75335e39d9123b-5fde79004a5969cf-9030292b4efd3f6c` |
 | `nonstore` | `scripts/lifecycle-doc.mjs` | `3c0c665b6b408c4c-47abe04d5a19ee89-40fbc7eac72c73e3-5fb1a618a77d7e08` |
 | `alerts` | `scripts/liquidity-watch.mjs` | `d0bbd97d470657e9-9625059966cc4fa1-05348402ed3abdb8-c408c2647e87c188` |
 | `nonstore` | `scripts/map-check.mjs` | `d018794834ac07ff-8cac26763b859bc0-ef8e1124952020ab-2a06279beeca7754` |
@@ -690,7 +691,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `cli-cache` | `scripts/sample-launchpads.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-pools.mjs` | `08bfc6c4ed7d74a0-4aaf67f984625f71-c96672de6b0d9c17-96767a6737be6805` |
 | `cli-cache` | `scripts/sample-pump-launches.mjs` | `3b919bcbd8a8e031-ac6e60c22e6e3a41-0c8e06dfc34786be-bed0fed214b7adbe` |
-| `nonstore` | `scripts/sbom.mjs` | `12e5bf585c817f51-9478246bc0cc0783-7bbc2d67b6bfd316-27403ca73e26fa0e` |
+| `nonstore` | `scripts/sbom.mjs` | `2283dd258cc77318-bf7ed06813d8c8b0-19045b82df0bd88d-1b090065e0690d88` |
 | `eval-cache` | `scripts/score-authorities.mjs` | `a8803d18c08afee8-8e54fd1aa8393f73-32ecb54a38e4ffac-cf73ad2aace1d5dc` |
 | `eval-cache` | `scripts/score-combined.mjs` | `8fd3521d392dff2a-1c2c0cb6d7996415-66e96db0c963b108-f1ae4e23935345d2` |
 | `eval-cache` | `scripts/score-holders.mjs` | `543f8771d7ef723a-7705eaee49d5fefb-93cc3a26327649c5-dacf60e09e209cb6` |
@@ -698,7 +699,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `eval-cache` | `scripts/score-owner-count.mjs` | `bef2465e506ab6e5-82afe72857532bfd-7fbf77d4189c6724-a9893017b221f539` |
 | `eval-cache` | `scripts/score-queue.mjs` | `212f65653d0b9fb6-e074583392994933-7ea18696fbfa4965-49a85b12e116e379` |
 | `eval-cache` | `scripts/score-signals.mjs` | `d652a94ca61b490f-a126f861b7f300af-1efe77943f6feb89-c20569136b4e9e92` |
-| `nonstore` | `scripts/secret-scan.mjs` | `a11e34631fb947e7-b61cb0785ec65b8f-9a1124af6e5893a9-c7adf503d047cd42` |
+| `nonstore` | `scripts/secret-scan.mjs` | `3862c37d162aecd0-d860bada6ae7099d-b8da36dc6b40d905-63d520e1f53fcb94` |
 | `nonstore` | `scripts/security-scan-io.mjs` | `1fa39748ae287b1e-d9f1be38d11fc5f4-01e1e1c7e1b5b187-c05f757c848a5b21` |
 | `project, privacy-requests` | `scripts/seed.mjs` | `0df1f98f0573d7d5-00a569e8dc6493c5-55de5cf808fd2170-fa314c6f2ccf370b` |
 | `nonstore` | `scripts/selftest.mjs` | `09d998125b500091-ff2d940a69809660-1c3998364792731a-9e5f26bda0d09ab7` |
@@ -711,10 +712,10 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/source-rows.mjs` | `b6215c77c268ba32-8fad09f2523e1336-3377474b9c49e63e-2a05eeda0f0b006c` |
 | `nonstore` | `scripts/sources-check.mjs` | `3fd60b5b34f2919f-89657fd5dc803501-464f3bf13f1d05c3-7b8ea027972ebab4` |
 | `nonstore` | `scripts/supply-chain-inventory.mjs` | `99ced562dae26b27-10787933e632b175-0ec3a6367920827e-5c03aa2aa511da84` |
-| `nonstore` | `scripts/test-reporter-pinned.mjs` | `15b496cc88117bcd-11b84a5dcb2a225b-ca5a3a617394325a-8ca0335788d628a2` |
+| `nonstore` | `scripts/test-reporter-pinned.mjs` | `1a7516b5aca9894b-bbbe70b749e41943-f30d472d0e8c5b0a-92dabb90b47635c1` |
 | `nonstore` | `scripts/test-todos.mjs` | `2a502ad877fba2ed-aad78b4914e56e93-15f270749da2cb34-1572ab12f998bff1` |
 | `nonstore` | `scripts/unverified.mjs` | `0bab277110d0fd38-c3d9698664c7ab87-3add835d20274170-ab2c9b5c681a4465` |
-| `nonstore` | `scripts/urls-check.mjs` | `ccb3755f5daa9cf6-d28d9a745832807b-60ee8e949e7e8b71-368e1927ac4cc8a8` |
+| `nonstore` | `scripts/urls-check.mjs` | `0a5d33a9ac263255-2f72000caab10a54-dd1276fd6999cbbb-36180117845155d2` |
 | `cli-cache` | `scripts/validator-send.mjs` | `c0e93bf2ab20c309-e29ade59ef2bc1c5-ad4040c39e020a1b-6b3c833521d25c78` |
 | `cli-cache` | `scripts/validator.mjs` | `dc3e2ad7bd8cd70a-30051092f2072686-fe8909a3444120ff-e19883783cbd9646` |
 | `stream, cli-cache` | `scripts/verify-chain.mjs` | `aeb0c2fd21d3230c-787f050fefbdd157-62a016decc82062b-6cdacc62d514aee4` |
@@ -741,10 +742,11 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/frontier-gates/src/flags.ts` | `82596a5729c5709b-40041f692b249bfe-cb2ba0b849bea8e1-3b767403da379ccc` |
 | `nonstore` | `packages/frontier-localnet/src/harness.localnet.ts` | `fb687ddbb4220109-18e250be39c6c687-b85e05696acfb855-e0882bf185b9bed0` |
 | `nonstore` | `packages/frontier-localnet/src/selection.ts` | `58828ede25bd0a73-21071afc54ee08af-9cbbf019906bee83-31d6c73b5486b9da` |
-| `nonstore` | `packages/frontier-gates/src/keys.ts` | `fa2c89a2ff51b420-b369c8f057c1f375-d7ee96f3543668a0-948ba14f91f0528d` |
+| `nonstore` | `packages/frontier-gates/src/keys.ts` | `d416c956d93328a3-d4e6d5ff963bb0ac-e6bc81c258456a98-040ce67465dc236b` |
+| `execution` | `packages/frontier-reconcile/src/alerts.synthetic.ts` | `d23cae02ec530c8b-b8d5a7e3e962c9b9-6964853033378ba0-95ad4f0a0b292874` |
 | `execution` | `packages/frontier-reconcile/src/journal.synthetic.ts` | `59ad71b8167fdd46-e1ed9f3ba0577721-1ab6023ae8d27736-21ac3076087479d9` |
 | `nonstore` | `packages/frontier-reconcile/src/model.synthetic.ts` | `82eda85a442fa730-fe31a11e1d1cd73f-39f0e73a4115bb4c-2e1196bb18e5242e` |
-| `nonstore` | `scripts/frontier-reconcile-kit.synthetic.mjs` | `66cc424cf5bc8b1d-177747d15bdfcb41-19a6a274686e8d83-a24858d8cfa8c4f5` |
+| `nonstore` | `scripts/frontier-reconcile-kit.synthetic.mjs` | `a07e0800e4c7d31c-d89405a4ea15ac57-f19a86d6f539e7ec-465a913067e3c671` |
 | `nonstore` | `scripts/frontier-reconcile-mutations.synthetic.mjs` | `502599ae7c78287e-c6b7aaa7219a3797-d34b874fd57a9b00-f9f9736798f80eb7` |
 | `execution` | `packages/frontier-fees/sql/0001_f3_consent.sql` | `0ea48bac8e0625bb-26570a801dc6a8c3-8049b5bf2e09fd53-84733ad69d989889` |
 | `nonstore` | `packages/frontier-fees/src/consent.ts` | `3239e863b796b254-8c6e4f3d8d85a0cc-1cc44b11538674b5-f391299bd850326b` |
@@ -755,9 +757,15 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/frontier-fees/src/waterfall.ts` | `26c6f6b09a395877-7acc11210ab35480-69767299ba9bb6f9-869969c67eeba149` |
 | `ledger` | `packages/frontier-ledger/src/clock.ts` | `42bccf29b54d6537-76b7ee77e6ae5e32-94094a8fb102950b-9063ab03779c4283` |
 | `ledger` | `packages/frontier-ledger/src/holders.ts` | `fbea1bb51508e837-b53e180a54a6c260-4180a8375f493e85-c620e7e74182d161` |
-| `ledger` | `packages/frontier-ledger/src/replay.ts` | `3d8e9b1673cdb85a-33a6a19887f37b69-8abc483050293db3-eade61cb33311936` |
-| `ledger` | `packages/frontier-ledger/src/session.ts` | `0dd2334f1abe649c-58f2fc988b64a87c-5380cff66317eefe-6a5bee893999c905` |
-| `nonstore` | `packages/frontier-solana/src/instruction-data.ts` | `9ad5b29549c4f966-63238e90e8e65d34-fe2432d99528d9f8-ff2cd1654d58e51c` |
+| `execution, ledger` | `packages/frontier-e2e/harness/file-journal.synthetic.mjs` | `8983246f81e4436e-55513632b519a71d-87307747a1a6f13e-4d664271d980fb18` |
+| `execution, ledger` | `packages/frontier-e2e/harness/recovery-harness.synthetic.mjs` | `b76d7067b6148071-20cace09c13a839b-0f19f4c4206a6c9c-296cf4b29d93b114` |
+| `ledger` | `packages/frontier-ledger/src/recovery-state.synthetic.ts` | `14b2e28c723dc964-5702b65ef4b8d4a7-39cfa197faa20afe-4bd9dc6125f4ef69` |
+| `ledger` | `packages/frontier-ledger/src/replay.ts` | `b1ad06632e841c24-a4b1e33a90a3888e-83bcfa0701ba3645-30106e994c9b3283` |
+| `ledger` | `packages/frontier-ledger/src/alerts.synthetic.ts` | `95687076faee85fd-ea870085b45996a0-cf1a7bf610dd3f59-4df6b91e61b4e7ad` |
+| `ledger` | `packages/frontier-ledger/src/session.ts` | `8ad5d72b6d066c38-b9c2f4cd33c51b20-56ce97c11c5e821f-255bde953fd0a47a` |
+| `nonstore` | `packages/frontier-solana/src/conduct.ts` | `d5da80da484cb4ba-ebd3757f4a02bb1f-e0bc691c5aa99256-45750d47fe0aa0b2` |
+| `nonstore` | `packages/frontier-solana/src/instruction-data.ts` | `d9a901241c891530-6f39641cdcdc8249-f6a81fa8543a04bb-dbf33e0f428e96f0` |
+| `nonstore` | `packages/frontier-solana/src/launchlab-layout.ts` | `a5d84a4f24362795-8edbde8e50de109c-aa94d17e1bc2d9be-0792dc910efdac30` |
 | `nonstore` | `packages/frontier-solana/src/measurement.ts` | `c8619d766614bf1e-292c001a29199dc8-9a83cccd5f32c30e-63ea309f1d4de807` |
 | `execution` | `packages/frontier-wallet/src/reservation.ts` | `f482ad9b649fa0ec-6cd5867e26d590b3-9ff0e68e84893e46-ba47a2b32914d6f2` |
 | `execution` | `packages/frontier-wallet/src/session.ts` | `2c45e8efe1e8b03c-ef291859c8294f00-4b956a5516d933f3-29b1fe6d47f28b84` |
@@ -765,17 +773,19 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/frontier-curve/src/engine.ts` | `c12963d167bc7a84-dee6cddb296439bc-51d7fc245dccdc1e-b16e9d412d80501b` |
 | `nonstore` | `packages/frontier-curve/src/policy.ts` | `d1efcc5525faf4d7-167295173a993996-66224e028ad1acd9-1a50d86c08989c18` |
 | `nonstore` | `packages/frontier-curve/src/model.synthetic.ts` | `a82bdfd4b3c72b40-9a7c59e484b2b07f-a28701c19799b586-fc019213ebe5cb9f` |
-| `execution, ledger` | `scripts/frontier/store-durability.synthetic.mjs` | `0bc9e8db5c19ad9c-d2521beb575d2498-87bbc280310362b9-499284b4f81d953a` |
+| `execution, ledger` | `scripts/frontier/store-durability.synthetic.mjs` | `45d800ec630d8e01-78fbc3f512cbeb92-32e31d40bf51211b-2414bef4af831058` |
 | `execution, ledger` | `scripts/frontier/store-worker.synthetic.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `nonstore` | `scripts/frontier/sdk-quotes.synthetic.mjs` | `08053814e4492351-dc4d04e14f107e75-ca4b693574977c95-35ed35548657353f` |
-| `nonstore` | `scripts/frontier-gates.mjs` | `ab802f6e233b5995-4546fad4f2a1b13e-7950e16502b36d0a-bfff07b2788a32fe` |
+| `nonstore` | `scripts/frontier/blocking-questions.mjs` | `53b8d09f4a2ea90b-906c019364f7f747-2efce566097ebcb0-28c7b617a189110e` |
+| `nonstore` | `scripts/frontier-gates.mjs` | `52d75df813b7d3d9-e6e51029ea9c17bd-f188ea750542a686-d0f00fd0f216f277` |
 | `nonstore` | `scripts/frontier-ledger-kit.synthetic.mjs` | `1d38c77e237aadb8-a15817b50adc3ede-49e2f8c2d46b3636-81a2fe7e7677b65e` |
 | `nonstore` | `scripts/frontier-ledger-properties.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `nonstore` | `scripts/frontier/corpus-lane.recorded.mjs` | `b223fd4ac873a462-7f44d232d9fba563-73b6f7148a5a42f8-8f28b341ce1d3a58` |
-| `nonstore` | `scripts/frontier/launchlab-observed.mjs` | `cdfe5338abe7a213-808833df959ab3b3-ed305800c5856ccd-b0e2317934ddf178` |
+| `nonstore` | `scripts/frontier/launchlab-observed.mjs` | `205f6a292af760ff-2a62f2d634f60183-f7b62ff1c34e91ff-673fc8e58ef44ed0` |
 | `nonstore` | `scripts/frontier/meteora-diff.mjs` | `aec2361c408fb2f0-6c6042294fa682f4-9a2ceeb9f3a40681-c149f957e82cda95` |
 | `nonstore` | `scripts/frontier/meteora-probe.mjs` | `4d1500257dff7dea-e3499a8c466cd7e5-3cd7519530dfec61-037048cd4fbecf74` |
 | `nonstore` | `scripts/frontier/devnet-meteora.mjs` | `f8c14bb9ce24b24d-fecda5acdad7d7b4-4d5a2bdef2705fe7-858441f099b06366` |
+| `nonstore` | `scripts/frontier/f2-inventory.recorded.mjs` | `e61ce44746375a66-4b8f344ec0b25590-201c124f71180159-ec4df9e3c10ae031` |
 | `nonstore` | `scripts/frontier/localnet-wallet.mjs` | `23135f9d9566dd72-592174d0aa778cf9-d680e5c2ca3309e3-e4fda978cf74dde5` |
 | `nonstore` | `packages/frontier-liquidity/src/controller.synthetic.ts` | `088e770fb4650931-c2684a51e75629d7-7db32b4f4d6bbf32-ff9784b74c82198a` |
 | `nonstore` | `packages/frontier-settlement/src/destination.localnet.ts` | `8d581bbe97599915-6654c9df5ef58a7b-e28e6ef62cb99597-2652dc0a95a955d1` |

@@ -1,0 +1,11 @@
+--- forward
++++ reversed
+@@ -57,7 +57,7 @@
+   - Tasks: 2; accepted: 0
+   - Provider tokens: unavailable; usage samples: 0
+   - Actual account cost (USD): 0.3; sourced charge samples: 2
+-  - Charge sources: ["receipt-A", "receipt-B"]
++  - Charge sources: ["receipt-B", "receipt-A"]
+ 
+ ## Limitations
+ 

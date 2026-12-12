@@ -1,0 +1,262 @@
+{
+  "status": "PROPOSED_NOT_APPLIED",
+  "roles": [
+    {
+      "worker": "working-2",
+      "current_config": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml",
+      "before_sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+      "current_catalog": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/models.json",
+      "catalog_sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3",
+      "candidate_template": "templates/working-2.config.toml",
+      "template_sha256": "a09ac2e0604bf7b843ecedb4b8057ae912aec1be65a01373637cddfd1f08de2b",
+      "semantic_changes": [
+        {
+          "path": "cli_auth_credentials_store",
+          "change": "added",
+          "after": "ephemeral"
+        },
+        {
+          "path": "model_providers.deepseek.auth",
+          "change": "added",
+          "after": {
+            "command": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "args": [
+              "-I",
+              "-B",
+              "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/resolver.py",
+              "working-2"
+            ],
+            "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1",
+            "timeout_ms": 10000,
+            "refresh_interval_ms": 0
+          }
+        },
+        {
+          "path": "model_providers.deepseek.env_key",
+          "change": "removed",
+          "before": "DEEPSEEK_API_KEY"
+        },
+        {
+          "path": "model_providers.deepseek.request_max_retries",
+          "change": "added",
+          "after": 0
+        },
+        {
+          "path": "model_providers.deepseek.stream_max_retries",
+          "change": "added",
+          "after": 0
+        }
+      ],
+      "filesystem_and_network_policy_semantically_identical": true,
+      "model_executed": false,
+      "live_profile_changed": false,
+      "individual_runtime_qualified": false
+    },
+    {
+      "worker": "working-3",
+      "current_config": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/config.toml",
+      "before_sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f",
+      "current_catalog": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/models.json",
+      "catalog_sha256": "b1d3cf384742caaf661f891dfae58d7ee9b8933ab9abc9157a2210125aa35970",
+      "candidate_template": "templates/working-3.config.toml",
+      "template_sha256": "e7c16abaa0cc75326582c57dd392e276765ae9182c77e1ec643bff38821739fc",
+      "semantic_changes": [
+        {
+          "path": "cli_auth_credentials_store",
+          "change": "added",
+          "after": "ephemeral"
+        },
+        {
+          "path": "model_providers.deepseek.auth",
+          "change": "added",
+          "after": {
+            "command": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "args": [
+              "-I",
+              "-B",
+              "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/resolver.py",
+              "working-3"
+            ],
+            "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1",
+            "timeout_ms": 10000,
+            "refresh_interval_ms": 0
+          }
+        },
+        {
+          "path": "model_providers.deepseek.env_key",
+          "change": "removed",
+          "before": "DEEPSEEK_API_KEY"
+        },
+        {
+          "path": "model_providers.deepseek.request_max_retries",
+          "change": "added",
+          "after": 0
+        },
+        {
+          "path": "model_providers.deepseek.stream_max_retries",
+          "change": "added",
+          "after": 0
+        }
+      ],
+      "filesystem_and_network_policy_semantically_identical": true,
+      "model_executed": false,
+      "live_profile_changed": false,
+      "individual_runtime_qualified": false
+    },
+    {
+      "worker": "working-4",
+      "current_config": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/config.toml",
+      "before_sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7",
+      "current_catalog": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/models.json",
+      "catalog_sha256": "ed5a938fbfef739af84214dac27fc46ed40bfcdbed676881196fcb88a436be7c",
+      "candidate_template": "templates/working-4.config.toml",
+      "template_sha256": "44d2fdaa62fdbdb7e48773c61f0ae791660ded7fe5079874db319b40b921e59a",
+      "semantic_changes": [
+        {
+          "path": "cli_auth_credentials_store",
+          "change": "added",
+          "after": "ephemeral"
+        },
+        {
+          "path": "model_providers.deepseek.auth",
+          "change": "added",
+          "after": {
+            "command": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "args": [
+              "-I",
+              "-B",
+              "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/resolver.py",
+              "working-4"
+            ],
+            "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1",
+            "timeout_ms": 10000,
+            "refresh_interval_ms": 0
+          }
+        },
+        {
+          "path": "model_providers.deepseek.env_key",
+          "change": "removed",
+          "before": "DEEPSEEK_API_KEY"
+        },
+        {
+          "path": "model_providers.deepseek.request_max_retries",
+          "change": "added",
+          "after": 0
+        },
+        {
+          "path": "model_providers.deepseek.stream_max_retries",
+          "change": "added",
+          "after": 0
+        }
+      ],
+      "filesystem_and_network_policy_semantically_identical": true,
+      "model_executed": false,
+      "live_profile_changed": false,
+      "individual_runtime_qualified": false
+    },
+    {
+      "worker": "working-5",
+      "current_config": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/config.toml",
+      "before_sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958",
+      "current_catalog": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/models.json",
+      "catalog_sha256": "331f3c897708aff9df5ac822e5f4dd4f20612fb593b471747b046b4261fa9ddd",
+      "candidate_template": "templates/working-5.config.toml",
+      "template_sha256": "d84dd10ae52ef2b8ece9cc06d0c5c7ef4d4bfccb3f59d77d602c56411a97ebd2",
+      "semantic_changes": [
+        {
+          "path": "cli_auth_credentials_store",
+          "change": "added",
+          "after": "ephemeral"
+        },
+        {
+          "path": "model_providers.deepseek.auth",
+          "change": "added",
+          "after": {
+            "command": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "args": [
+              "-I",
+              "-B",
+              "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/resolver.py",
+              "working-5"
+            ],
+            "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1",
+            "timeout_ms": 10000,
+            "refresh_interval_ms": 0
+          }
+        },
+        {
+          "path": "model_providers.deepseek.env_key",
+          "change": "removed",
+          "before": "DEEPSEEK_API_KEY"
+        },
+        {
+          "path": "model_providers.deepseek.request_max_retries",
+          "change": "added",
+          "after": 0
+        },
+        {
+          "path": "model_providers.deepseek.stream_max_retries",
+          "change": "added",
+          "after": 0
+        }
+      ],
+      "filesystem_and_network_policy_semantically_identical": true,
+      "model_executed": false,
+      "live_profile_changed": false,
+      "individual_runtime_qualified": false
+    },
+    {
+      "worker": "working-6",
+      "current_config": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/config.toml",
+      "before_sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8",
+      "current_catalog": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/models.json",
+      "catalog_sha256": "62adb14f407275ec3bd8564f1897d59d3401dd7858de7ce6f45a1c598f304fbb",
+      "candidate_template": "templates/working-6.config.toml",
+      "template_sha256": "b53172cf25bed0f37efdfae0fa36993c048e5e22b2cd92d76ef3a8009a4b3713",
+      "semantic_changes": [
+        {
+          "path": "cli_auth_credentials_store",
+          "change": "added",
+          "after": "ephemeral"
+        },
+        {
+          "path": "model_providers.deepseek.auth",
+          "change": "added",
+          "after": {
+            "command": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "args": [
+              "-I",
+              "-B",
+              "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/resolver.py",
+              "working-6"
+            ],
+            "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1",
+            "timeout_ms": 10000,
+            "refresh_interval_ms": 0
+          }
+        },
+        {
+          "path": "model_providers.deepseek.env_key",
+          "change": "removed",
+          "before": "DEEPSEEK_API_KEY"
+        },
+        {
+          "path": "model_providers.deepseek.request_max_retries",
+          "change": "added",
+          "after": 0
+        },
+        {
+          "path": "model_providers.deepseek.stream_max_retries",
+          "change": "added",
+          "after": 0
+        }
+      ],
+      "filesystem_and_network_policy_semantically_identical": true,
+      "model_executed": false,
+      "live_profile_changed": false,
+      "individual_runtime_qualified": false
+    }
+  ],
+  "WORKING_1_and_CONTROL_changed": false,
+  "private_state_protection": "outside all explicit worker grants; no unsupported deny value introduced"
+}

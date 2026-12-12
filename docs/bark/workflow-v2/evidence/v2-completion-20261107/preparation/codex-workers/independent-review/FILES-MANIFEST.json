@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "file": "INDEPENDENT-CANDIDATE-STATIC-CHECK.json",
+      "bytes": 12367,
+      "sha256": "68a7558db24730e8d4f8e6b164b6b36a94c9b7d3aeac729977f291220d42b9ba"
+    },
+    {
+      "file": "INDEPENDENT-CHECKER-TESTS.txt",
+      "bytes": 1195,
+      "sha256": "3898ad734ac039eba80fcfeca1082672050972618f1ba1e5003728d0511ad0d5"
+    },
+    {
+      "file": "INDEPENDENT-CURRENT-STATIC-CHECK.json",
+      "bytes": 12556,
+      "sha256": "81ccacd2ded80c173f18ea8c6d9e9381c5d4aaf30e7fe88ec5aa2b5f6a17e757"
+    },
+    {
+      "file": "PRESERVATION-FINGERPRINTS.json",
+      "bytes": 14779,
+      "sha256": "a07f79be0f14fa74f3d14871dbe8e39014d68fde6e3c2829773a791cce0e75bd"
+    },
+    {
+      "file": "REPORT.json",
+      "bytes": 2479,
+      "sha256": "d7a8abfc2dd73149fecab0336364ea00629d645ba316b355a33a6bb4adb801d8"
+    },
+    {
+      "file": "REPORT.txt",
+      "bytes": 1665,
+      "sha256": "10e63dae9d3e15de30eef6fc7f419da04aa4910403c4078f2c1bcb70421127a6"
+    }
+  ]
+}

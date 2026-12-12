@@ -2,14 +2,14 @@
  * A file-backed binding store, so a restart does not forget who owns which chat.
  *
  * Composition over inheritance: the in-memory store owns the rules, this class owns the file. Every mutation that
- * changes state stages a snapshot, persists it by rename, then publishes it in memory. A
- * corrupt file is treated as empty and is overwritten on the next write, rather than crashing the bot on boot.
+ * changes state stages a snapshot, writes it to a new randomly named temp file beside it, renames that over the
+ * file, then publishes it in memory. A corrupt file refuses startup and is left untouched for the operator.
  */
 
 import { requireOwnerDecision } from "@bark/frontier";
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
-import { TelegramBindingStore, type IssueResult, type TelegramBindingOptions } from "./telegram-binding.js";
-import type { BindingReason } from "./telegram-binding.js";
+import { TelegramBindingStore, type BindingReason, type IssueResult, type TelegramBindingOptions } from "./telegram-binding.js";
+import { randomBytes } from "node:crypto";
 
 export class FileTelegramBindingStore {
   private store: TelegramBindingStore;
@@ -20,14 +20,30 @@ export class FileTelegramBindingStore {
     if (process.env.BARK_FRONTIER_PROFILE !== "test") requireOwnerDecision("Q02", "auth.fileTelegramBinding");
     this.path = path;
     this.options = { ...options };
-    let loaded: TelegramBindingStore;
+    let text: string | null = null;
     try {
-      loaded = TelegramBindingStore.fromJSON(JSON.parse(readFileSync(path, "utf8")), options);
+      text = readFileSync(path, "utf8");
     } catch (error) {
-      if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      loaded = new TelegramBindingStore(options);
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
-    this.store = loaded;
+    if (text === null) {
+      this.store = new TelegramBindingStore(options);
+      return;
+    }
+    // CLAUDE-wallet-authority-008: a torn or foreign file is never read as "no bindings", because the
+    // next write would replace every binding with nothing. Refuse to start and leave the file for the
+    // operator to restore or move aside.
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = undefined;
+    }
+    const row = parsed as { pending?: unknown; bound?: unknown } | null | undefined;
+    if (typeof row !== "object" || row === null || Array.isArray(row) || !Array.isArray(row.pending) || !Array.isArray(row.bound)) {
+      throw new Error("binding file is corrupt; refusing to start (restore it or move it aside): " + path);
+    }
+    this.store = TelegramBindingStore.fromJSON(row, options);
   }
 
   issue(chatId: string, wallet: string): IssueResult {
@@ -60,11 +76,17 @@ export class FileTelegramBindingStore {
   }
 
   private stage(): TelegramBindingStore {
-    return TelegramBindingStore.fromJSON(this.store.toJSON(), this.options);
+    // A copy of the live store, whose entries were checked on load or issue. A JSON round trip here
+    // re-ran the curve check on every binding and pending challenge on each write, and lost the
+    // lapsed-challenge state, so a late confirm answered "no-challenge" instead of "expired".
+    return TelegramBindingStore.fromJSON(this.store, this.options);
   }
 
   private publish(candidate: TelegramBindingStore): void {
-    const tmp = this.path + ".tmp";
+    // CLAUDE-wallet-authority-008: a fresh random name in the same directory (so the rename stays
+    // atomic) instead of the fixed "<path>.tmp", which another local user could pre-place as a
+    // symlink for this write to follow.
+    const tmp = this.path + "." + randomBytes(12).toString("hex") + ".tmp";
     writeFileSync(tmp, JSON.stringify(candidate.toJSON(), null, 2) + String.fromCharCode(10));
     renameSync(tmp, this.path);
     this.store = candidate;

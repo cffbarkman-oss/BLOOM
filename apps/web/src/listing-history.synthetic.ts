@@ -5,7 +5,7 @@ import { InMemoryRepository } from "@bark/project";
 
 export function listingHistory() {
   const { profile } = requireAssumption("ASSUME-Q07-BARK-LAUNCHED-ONLY");
-  if (profile !== "test" || process.env.NODE_ENV === "production") requireDecision("Q07");
+  if (profile !== "test" || process.env.NODE_ENV === "production") requireDecision(requireAssumption("ASSUME-Q07-BARK-LAUNCHED-ONLY").question);
 
   const projectId = "fixture-oriole";
   const asset = { chain: "solana-localnet", address: "fixture-ORI" };

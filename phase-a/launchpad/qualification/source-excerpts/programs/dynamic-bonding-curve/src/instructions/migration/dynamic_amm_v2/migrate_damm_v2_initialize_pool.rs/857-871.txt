@@ -1,0 +1,15 @@
+        if second_position_liquidity_distribution.get_total_locked_liquidity()? > 0 {
+            ctx.accounts.lock_liquidity_position(
+                &second_position_liquidity_distribution,
+                &second_position,
+                &second_position_nft_account,
+                current_timestamp,
+            )?;
+        }
+
+        msg!("set authority for second position");
+        ctx.accounts.set_authority_for_position(
+            &second_position_nft_account,
+            second_position_owner,
+            const_pda::pool_authority::BUMP,
+        )?;

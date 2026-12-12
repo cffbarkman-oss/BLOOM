@@ -1,0 +1,64 @@
+{
+  "repo": "microsoft/playwright",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "8c1b148f3d73120aa90f10119920358062fda177",
+  "truncated": false,
+  "files": 3466,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 11601,
+      "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+      "url": "https://github.com/microsoft/playwright/blob/8c1b148f3d73120aa90f10119920358062fda177/LICENSE"
+    },
+    {
+      "path": "examples/github-api/tests/test-api.spec.ts",
+      "bytes": 1977,
+      "sha256": "13cba3c77ad65fc4878dd3b34c4da45227505c78dfd975637228a750d56ac29f",
+      "url": "https://github.com/microsoft/playwright/blob/8c1b148f3d73120aa90f10119920358062fda177/examples/github-api/tests/test-api.spec.ts"
+    },
+    {
+      "path": "examples/svgomg/tests/example.spec.ts",
+      "bytes": 3900,
+      "sha256": "ed547f96ef813be93ac790d3d693a46333f3c5b25a63cf9ee4d5509a84e30747",
+      "url": "https://github.com/microsoft/playwright/blob/8c1b148f3d73120aa90f10119920358062fda177/examples/svgomg/tests/example.spec.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 7323,
+      "sha256": "435627dcf0c7d911dfbd678f4699812d0a1c68528317c51c5a2db7c3606732dd",
+      "url": "https://github.com/microsoft/playwright/blob/8c1b148f3d73120aa90f10119920358062fda177/package.json"
+    },
+    {
+      "path": "packages/dashboard/src/annotateView.tsx",
+      "bytes": 8440,
+      "sha256": "2df0f605989656fae2df3cd066ef6136ddc39ee53c12886dde8f7621e891ea36",
+      "url": "https://github.com/microsoft/playwright/blob/8c1b148f3d73120aa90f10119920358062fda177/packages/dashboard/src/annotateView.tsx"
+    },
+    {
+      "path": "packages/dashboard/src/annotationImage.ts",
+      "bytes": 3923,
+      "sha256": "a5bc492c824ed22228c77746e822d9e398345e29c0275381c2490590e79e8dbb",
+      "url": "https://github.com/microsoft/playwright/blob/8c1b148f3d73120aa90f10119920358062fda177/packages/dashboard/src/annotationImage.ts"
+    },
+    {
+      "path": "packages/dashboard/src/annotationZip.ts",
+      "bytes": 2479,
+      "sha256": "90dd87fd82fd549964b2410760eb11f3a6cf24f4225c25bf974600f69d45911f",
+      "url": "https://github.com/microsoft/playwright/blob/8c1b148f3d73120aa90f10119920358062fda177/packages/dashboard/src/annotationZip.ts"
+    },
+    {
+      "path": "packages/playwright-core/cli.js",
+      "bytes": 867,
+      "sha256": "7c46f799363eee3e0bb7a7d7c870a92316a1601bf6fda780b656df4209542aa9",
+      "url": "https://github.com/microsoft/playwright/blob/8c1b148f3d73120aa90f10119920358062fda177/packages/playwright-core/cli.js"
+    },
+    {
+      "path": "packages/playwright-core/index.js",
+      "bytes": 697,
+      "sha256": "a58fb2cec4293e7dcf73c58a179898a4f3986666451a19da4e731fa3af63265b",
+      "url": "https://github.com/microsoft/playwright/blob/8c1b148f3d73120aa90f10119920358062fda177/packages/playwright-core/index.js"
+    }
+  ]
+}

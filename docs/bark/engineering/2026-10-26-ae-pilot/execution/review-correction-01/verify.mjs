@@ -1,0 +1,11 @@
+/** Versioned source overlay; no SDK/model/provider calls and no state writes. */
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';import {resolve,dirname,join} from 'node:path';import {fileURLToPath} from 'node:url';
+const here=dirname(fileURLToPath(import.meta.url)),root=resolve(here,'../../../../../..'),sha=b=>createHash('sha256').update(b).digest('hex'),e=JSON.parse(await readFile(join(here,'EVIDENCE.json'))),load=p=>readFile(join(root,p));
+const original=JSON.parse(execFileSync('git',['show',e.predecessor+':docs/bark/engineering/2026-10-26-ae-pilot/execution/EVIDENCE.json'],{cwd:root,encoding:'utf8'})),overlays=new Map(e.files.map(f=>[f.path,f.sha256]));
+for(const f of original.files)assert.equal(sha(await load(f.path)),overlays.get(f.path)??f.sha256,'predecessor/successor binding: '+f.path);
+for(const f of e.files)assert.equal(sha(await load(f.path)),f.sha256,f.path);
+const base='docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/';assert.match(String(await load(base+'STORE-RESULTS.txt')),/Ran 22 tests/);assert.match(String(await load(base+'NODE-RESULTS.txt')),/tests 21/);assert.match(String(await load(base+'NODE-RESULTS.txt')),/fail 0/);assert.match(String(await load(base+'CLOSURE-RESULTS.txt')),/tests 5/);
+for(const path of ['terminal-AFTER.txt','identity-AFTER.txt','closure-independent-AFTER.txt'])assert.match(String(await load(base+path)),/"failures":\s*\[\]/);
+assert.match(String(await load('engineering/ae-pilot/model-runner.mjs')),/BLOCKED_HOST_TRANSPORT_CONNECT_403_CHATGPT_COM_443_NO_SECOND_REQUEST/);
+assert.throws(()=>assert.equal(sha(Buffer.from('altered source')),overlays.get('engineering/ae-pilot/store.py')));const bad=structuredClone(e);bad.actualModelRequestMade=true;assert.throws(()=>assert.equal(bad.actualModelRequestMade,false));
+console.log(JSON.stringify({status:'PASS',scope:e.scope,predecessor:e.predecessor,changedAndNewFiles:e.files.length,predecessorFiles:original.files.length,sqliteGroups:22,nodeGroups:21,parserGroups:5,negativeControls:2,actualModelRequestMade:false,independentAcceptance:'REQUIRED_NOT_CLAIMED',hostPermission:'PENDING'},null,2));

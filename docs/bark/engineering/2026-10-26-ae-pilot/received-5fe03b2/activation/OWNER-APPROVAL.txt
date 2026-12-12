@@ -1,0 +1,93 @@
+I approve proceeding with the proposed **bounded Codex SDK execution and recovery pilot**, subject to the existing engineering, security, and integration safeguards.
+
+I agree with the overall direction: retain Bark – WORKING as the central engineering orchestrator and improve its existing system rather than unnecessarily replacing it with a more complicated framework.
+
+However, I want to emphasize several requirements:
+
+**1. Maximum autonomy and reliable continuation**
+
+The objective is for WORKING to manage and execute approved development tasks with minimal unnecessary intervention from me.
+
+Prioritize reliable task progression, dependency handling, automatic assignment of eligible work, persistent task state, failure recovery, and preventing duplicate or overlapping execution.
+
+Make sure an interrupted session can be recovered without losing progress or unnecessarily repeating completed work.
+
+**2. Verify improvements before permanent adoption**
+
+Implement the pilot in an isolated, reversible environment using the smallest necessary changes.
+
+Test representative tasks, including successful execution, interruption and recovery, failed execution, repeated dispatch prevention, exact-commit testing, and progression to subsequent approved tasks.
+
+Compare the results against the existing workflow wherever a meaningful baseline is available.
+
+Measure reliability, task completion, model usage, execution overhead, recovery behavior, and actual engineering efficiency.
+
+Do not permanently adopt the changes merely because the pilot runs successfully once.
+
+**3. Avoid unnecessary infrastructure and overhead**
+
+I agree with initially deferring Gas Town, Open SWE, Temporal, advanced memory infrastructure, and other heavyweight systems.
+
+However, these should remain candidates for future integration if they demonstrate meaningful advantages.
+
+Continue evaluating tools as Bark's requirements evolve.
+
+Use the minimum sufficient MCP servers, skills, plugins, and dependencies. Add, activate, disable, or replace tools when justified, while respecting permissions and minimizing model-context overhead.
+
+**4. Preserve the complete Bark product and architecture**
+
+Do not modify, simplify, discard, or reinterpret previously approved product decisions.
+
+Preserve the existing specifications, requirements, architecture, design standards, and implementation priorities.
+
+Bark remains the primary development priority.
+
+Do not duplicate or interfere with any completed, ongoing, or planned AstraSol work. Respect all cross-project access and ownership boundaries.
+
+**5. Do not let orchestration development delay the product**
+
+The autonomous workflow exists to accelerate Bark's development, not become a separate project that consumes unlimited engineering resources.
+
+Keep this pilot narrowly scoped and prioritize demonstrable improvements.
+
+Once it has passed the required acceptance criteria, recommend whether it should be integrated into the normal WORKING workflow.
+
+Do not delay other independently authorized product development unnecessarily.
+
+**6. Authorization and safety**
+
+Do not access production credentials, deploy public services, enable trading, incur expenses, or change global permissions without separate authorization.
+
+Preserve existing branch ownership, review requirements, and merge approval gates.
+
+Any new integration should have a documented rollback procedure.
+
+**7. Handoff to Bark – WORKING**
+
+Now clarify the exact next operational step.
+
+Can you transfer the complete, approved pilot execution package directly to Bark – WORKING using an existing supported mechanism, or do I need to send WORKING a separate prompt?
+
+If automatic transfer is supported and authorized, prepare the handoff and initiate only the approved bounded pilot.
+
+Otherwise, provide one complete copy-paste initialization prompt that references the correct files, current specifications, exact implementation scope, acceptance criteria, permissions, and restrictions.
+
+I do not want to manually repeat instructions to individual coding agents.
+
+Also ensure that future approved product decisions and implementation-plan updates can reliably reach WORKING through a persistent, version-controlled source of truth.
+
+**8. Reporting**
+
+When the pilot is complete, provide a concise evidence-backed report covering:
+
+- Exactly what was implemented.
+- Which tests passed or failed.
+- Whether autonomous continuation and recovery work correctly.
+- Whether performance, reliability, or efficiency improved.
+- Any problems, remaining limitations, or additional costs.
+- Whether you recommend permanent integration.
+- What should be implemented next.
+
+If any material decision or permission is required, present it explicitly.
+
+**Proceed with the bounded pilot under these constraints. Keep the overall objective in mind: build the complete, exceptionally high-quality Bark product as efficiently and autonomously as possible, not simply build a more elaborate agent system.**

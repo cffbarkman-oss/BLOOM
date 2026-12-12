@@ -1,7 +1,8 @@
 {
   "name": "@bark/market-intel",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring.",
   "type": "module",
   "main": "./dist/src/index.js",

@@ -1,0 +1,553 @@
+{
+  "status": "PASS_CHANGED_PROJECT_JOURNEY_NOT_INDEPENDENT_ACCEPTANCE",
+  "boundary": "I02_PROJECT_READER_AND_ORDER_HANDOFF",
+  "startedUtc": "2026-10-26T18:21:41.008Z",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs",
+    "sha256": "5ad01450c0fddbe10e9616ea55c5f887c31759a23f9166285c361517fd5d6cb5"
+  },
+  "checks": [
+    {
+      "name": "mock-orchard-combined-project-chain",
+      "status": "PASS",
+      "detail": "Actual launcher index→creator Explore→exact chart selector→grounded renderer→exact order selector→unmatched existing book; no manual setter or injected destination."
+    },
+    {
+      "name": "mock-lantern-combined-project-chain",
+      "status": "PASS",
+      "detail": "Actual launcher index→creator Explore→exact chart selector→grounded renderer→exact order selector→unmatched existing book; no manual setter or injected destination."
+    },
+    {
+      "name": "echo-no-fallback",
+      "status": "PASS",
+      "detail": "Same ORCH symbol retains exact Echo identity. Missing data yields no plot, zero price, Moss substitution or active order handoff."
+    },
+    {
+      "name": "read-only-combined-invariants",
+      "status": "PASS",
+      "detail": "All launched journal/manifest bytes, creator/manual-book state and observed browser profiles unchanged; GET-only audits and started-loopback-only traffic."
+    }
+  ],
+  "journeys": [
+    {
+      "fixtureIdentity": "mock-orchard",
+      "viewportWidth": 1440,
+      "chartRequest": {
+        "schema": "BARK_SELECTED_PROJECT_REQUEST_V1",
+        "network": "mock-solana",
+        "fixtureIdentity": "mock-orchard",
+        "datasetId": "bark.synthetic.mock-orchard.minute.v1",
+        "datasetRevision": 1
+      },
+      "orderRequest": {
+        "schema": "BARK_SELECTED_PROJECT_REQUEST_V1",
+        "network": "mock-solana",
+        "fixtureIdentity": "mock-orchard",
+        "datasetId": "bark.synthetic.mock-orchard.minute.v1",
+        "datasetRevision": 1
+      },
+      "chart": {
+        "title": "Night Orchard / ORCH",
+        "binding": {
+          "instrumentId": "bark.synthetic.mock-solana.mock-orchard.interface-quote.v1",
+          "datasetId": "bark.synthetic.mock-orchard.minute.v1",
+          "datasetRevision": 1,
+          "selectionKey": "[\"mock-solana\",\"mock-orchard\"]",
+          "contextDigest": "e42de488858af67e00fdda4aab3624747fe30fa0357d7f631a10da572cae894f",
+          "displayPriceScale": 10000
+        },
+        "first": {
+          "time": 1793016000,
+          "open": 2,
+          "high": 2.0007,
+          "low": 1.9983,
+          "close": 1.9988
+        },
+        "last": {
+          "time": 1793023140,
+          "open": 2.0346,
+          "high": 2.0355,
+          "low": 2.0332,
+          "close": 2.0342
+        },
+        "plot": {
+          "width": 1276.8125,
+          "height": 380,
+          "canvases": 7
+        },
+        "sourceOverview": "MOCK-Q per whole ORCH. Untimestamped study anchor 2.000000; last generated close 2.0342 at 2026-10-26T13:59:00.000Z. Explicit synthetic association, not live or observed project history. Events, supply and market cap unavailable."
+      },
+      "destination": {
+        "selection": {
+          "network": "mock-solana",
+          "fixtureIdentity": "mock-orchard"
+        },
+        "datasetId": "bark.synthetic.mock-orchard.minute.v1",
+        "datasetRevision": 1,
+        "bookDisposition": "UNMATCHED",
+        "recoveryVisible": true,
+        "referenceUnchanged": "10.00"
+      }
+    },
+    {
+      "fixtureIdentity": "mock-lantern",
+      "viewportWidth": 390,
+      "chartRequest": {
+        "schema": "BARK_SELECTED_PROJECT_REQUEST_V1",
+        "network": "mock-solana",
+        "fixtureIdentity": "mock-lantern",
+        "datasetId": "bark.synthetic.mock-lantern.minute.v1",
+        "datasetRevision": 1
+      },
+      "orderRequest": {
+        "schema": "BARK_SELECTED_PROJECT_REQUEST_V1",
+        "network": "mock-solana",
+        "fixtureIdentity": "mock-lantern",
+        "datasetId": "bark.synthetic.mock-lantern.minute.v1",
+        "datasetRevision": 1
+      },
+      "chart": {
+        "title": "Lantern Studio / LANT",
+        "binding": {
+          "instrumentId": "bark.synthetic.mock-solana.mock-lantern.interface-quote.v1",
+          "datasetId": "bark.synthetic.mock-lantern.minute.v1",
+          "datasetRevision": 1,
+          "selectionKey": "[\"mock-solana\",\"mock-lantern\"]",
+          "contextDigest": "1ded8dad3d056d5cbdd3595cf94fae541e903a88a77256734498d07db6c5288e",
+          "displayPriceScale": 10000
+        },
+        "first": {
+          "time": 1793016000,
+          "open": 0.5,
+          "high": 0.5007,
+          "low": 0.4983,
+          "close": 0.4988
+        },
+        "last": {
+          "time": 1793023140,
+          "open": 0.5346,
+          "high": 0.5355,
+          "low": 0.5332,
+          "close": 0.5342
+        },
+        "plot": {
+          "width": 330,
+          "height": 310,
+          "canvases": 7
+        },
+        "sourceOverview": "MOCK-Q per whole LANT. Untimestamped study anchor 0.500000; last generated close 0.5342 at 2026-10-26T13:59:00.000Z. Explicit synthetic association, not live or observed project history. Events, supply and market cap unavailable."
+      },
+      "destination": {
+        "selection": {
+          "network": "mock-solana",
+          "fixtureIdentity": "mock-lantern"
+        },
+        "datasetId": "bark.synthetic.mock-lantern.minute.v1",
+        "datasetRevision": 1,
+        "bookDisposition": "UNMATCHED",
+        "recoveryVisible": true,
+        "referenceUnchanged": "10.00"
+      }
+    },
+    {
+      "fixtureIdentity": "mock-orchard-echo",
+      "viewportWidth": 390,
+      "chartRequest": {
+        "schema": "BARK_SELECTED_PROJECT_REQUEST_V1",
+        "network": "mock-solana",
+        "fixtureIdentity": "mock-orchard-echo",
+        "datasetId": null,
+        "datasetRevision": null
+      },
+      "chart": {
+        "reader": {
+          "generation": 1,
+          "status": "Chart unavailable: MISSING_DATA. PRICE_AND_DATASET_UNAVAILABLE_NOT_ZERO. No fallback dataset or zero price is shown.",
+          "context": {
+            "schema": "BARK_SELECTED_PROJECT_CONTEXT_V1",
+            "selection": {
+              "network": "mock-solana",
+              "fixtureIdentity": "mock-orchard-echo"
+            },
+            "selectionKey": "[\"mock-solana\",\"mock-orchard-echo\"]",
+            "status": "MISSING_DATA",
+            "match": "MISSING",
+            "reason": "PRICE_AND_DATASET_UNAVAILABLE_NOT_ZERO",
+            "project": {
+              "name": "Orchard Echo",
+              "symbol": "ORCH",
+              "marketType": "direct",
+              "evidenceTypes": [
+                "missing"
+              ]
+            },
+            "instrument": {
+              "schema": "BARK_READ_ONLY_INSTRUMENT_V1",
+              "id": "bark.synthetic.mock-solana.mock-orchard-echo.interface-quote.v1",
+              "base": {
+                "kind": "SYNTHETIC_IDENTITY_NOT_A_MINT",
+                "mintAddress": null,
+                "network": "mock-solana",
+                "fixtureIdentity": "mock-orchard-echo",
+                "displaySymbol": "ORCH",
+                "quantityDecimals": 6,
+                "quantityAtomicScale": "1000000"
+              },
+              "quote": {
+                "kind": "SYNTHETIC_UNIT_OF_ACCOUNT_NOT_A_MINT",
+                "mintAddress": null,
+                "namespace": "interface-study-fixture",
+                "network": "none",
+                "fixtureIdentity": "quote",
+                "displaySymbol": "MOCK-Q",
+                "quantityDecimals": 6,
+                "quantityAtomicScale": "1000000"
+              },
+              "price": {
+                "integerScale": "1000000",
+                "meaning": "Synthetic quote atomic units per one whole selected-project base token"
+              },
+              "volume": {
+                "integerScale": "1",
+                "meaning": "Invented whole selected-project base tokens per completed minute; not actual traded volume"
+              },
+              "supply": {
+                "circulatingUnits": null,
+                "totalUnits": null,
+                "observedAt": null,
+                "source": "NOT_AUTHORED_NOT_INFERRED_FROM_APPROVED_MAXIMUM"
+              },
+              "accountBinding": null,
+              "bookBinding": null,
+              "permissionBinding": null
+            },
+            "dataset": null,
+            "source": {
+              "kind": "EXPLICIT_NEW_FIXTURE_ASSOCIATION",
+              "factsSchema": "BARK_PROJECT_CONTEXT_FIXTURE_FACTS_V1",
+              "authoredUnder": "PS10-P02",
+              "pins": [
+                {
+                  "path": "phase-a/launchpad/overnight/interface/model.mjs",
+                  "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+                  "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+                },
+                {
+                  "path": "phase-a/launchpad/overnight/interface/discovery.mjs",
+                  "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+                  "sha256": "a5480ec7ab4b14e4e30e5610e4a05ef49adcb306903902ce4d443232591aa16c"
+                },
+                {
+                  "path": "phase-a/launchpad/overnight/interface/positions.mjs",
+                  "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+                  "sha256": "ca0ad755a15746b8e45b17572948c2e4b1b4cbb095e40b9fbf7e95e2065c2ece"
+                },
+                {
+                  "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+                  "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+                  "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+                },
+                {
+                  "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+                  "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+                  "sha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e"
+                }
+              ],
+              "historicalEquivalenceClaimed": false,
+              "liveData": false
+            },
+            "authority": {
+              "kind": "READ_ONLY_INSTRUMENT_AND_DATASET",
+              "accountBinding": null,
+              "journalBinding": null,
+              "bookBinding": null,
+              "permissionBinding": null,
+              "signing": "NONE",
+              "orderPrearm": false,
+              "execution": "UNAVAILABLE",
+              "existingAdvancedBook": "mock-base / mock-quote remains separate and unmatched"
+            }
+          },
+          "digest": "0904377f80dac75978fa0f7310a10d44eb0cdfe52b2a067cee3d5a9fc33bcb37",
+          "visibleChart": false
+        },
+        "handoff": {
+          "generation": 3,
+          "selection": {
+            "network": "mock-solana",
+            "fixtureIdentity": "mock-orchard-echo"
+          },
+          "href": null,
+          "status": "Project-order handoff unavailable: this identity has no grounded chart dataset. No project, price or book was substituted."
+        },
+        "frames": 0,
+        "title": "Orchard Echo / ORCH"
+      },
+      "ordersHandoff": null
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "desktop-mock-orchard-actual-chart.png",
+      "sha256": "e6005c5f0fe7eab943cb99fb4a38320029ea7dd655af7ae431eed75db424f4df"
+    },
+    {
+      "path": "desktop-mock-orchard-unmatched-order-card.png",
+      "sha256": "0561a3046a4e1fcf382c5eb8270157bc4bb772591acc286ec7cfbdc49a44e49b"
+    },
+    {
+      "path": "mobile-mock-lantern-actual-chart.png",
+      "sha256": "a03c70f3a6e9a38d8a3864f788bd6ca3b7412895bccb67429ab55bb708239c81"
+    },
+    {
+      "path": "mobile-mock-lantern-unmatched-order-card.png",
+      "sha256": "9f1e0c07c368a3e077d20ec15b6ee6da1d0ab69abfb697e40f57656299d8d804"
+    },
+    {
+      "path": "mobile-echo-missing-no-fallback.png",
+      "sha256": "74f58a6229a04b1b520aaae129d2fcdbecbd5d9ee6def42c2ed3ccb06ab094c3"
+    }
+  ],
+  "linkActivation": "Native keyboard for index/Explore/project selectors. Exact targetblank hrefs are then followed with Page.navigate in the controlled browser; actual native popup behavior belongs to frozen P03/P05 component evidence.",
+  "fullLayoutCampaignRepeated": false,
+  "financialQualification": false,
+  "participants": 0,
+  "physicalDevice": "NOT_RUN",
+  "humanAssistiveTechnology": "NOT_RUN",
+  "pixelDiffBaseline": "NOT_RUN",
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  },
+  "profileEvidence": [
+    {
+      "originRole": "index",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "keys": []
+    },
+    {
+      "originRole": "creator",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "keys": []
+    },
+    {
+      "originRole": "charts",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "keys": []
+    },
+    {
+      "originRole": "orders",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "keys": []
+    }
+  ],
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "transport": {
+    "errors": [],
+    "consoleErrors": [],
+    "blocked": [],
+    "requests": [
+      "http://127.0.0.1:34147/",
+      "http://127.0.0.1:34147/style.css",
+      "http://127.0.0.1:34147/app.js",
+      "http://127.0.0.1:34147/api/index",
+      "http://127.0.0.1:34147/favicon.ico",
+      "http://127.0.0.1:35165/",
+      "http://127.0.0.1:35165/style.css",
+      "http://127.0.0.1:35165/app.js",
+      "http://127.0.0.1:35165/context-links.mjs",
+      "http://127.0.0.1:35165/watchlist-ui.js",
+      "http://127.0.0.1:35165/appearance-handoff-ui.js",
+      "http://127.0.0.1:35165/positions-ui.js",
+      "http://127.0.0.1:35165/activity-ui.js",
+      "http://127.0.0.1:35165/presets-ui.js",
+      "http://127.0.0.1:35165/support-ui.js",
+      "http://127.0.0.1:35165/discovery-ui.js",
+      "http://127.0.0.1:35165/context-contract/index.mjs",
+      "http://127.0.0.1:35165/study-navigation.mjs",
+      "http://127.0.0.1:35165/watchlist.mjs",
+      "http://127.0.0.1:35165/appearance.mjs",
+      "http://127.0.0.1:35165/import-contract.mjs",
+      "http://127.0.0.1:35165/action-response.mjs",
+      "http://127.0.0.1:35165/chart-study/data.mjs",
+      "http://127.0.0.1:35165/interface/action-response.mjs",
+      "http://127.0.0.1:35165/context-contract/facts.mjs",
+      "http://127.0.0.1:35165/context-style.css",
+      "http://127.0.0.1:35165/api/state",
+      "http://127.0.0.1:35165/favicon.ico",
+      "http://127.0.0.1:35165/orchard.svg",
+      "http://127.0.0.1:38671/project?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-orchard%22%2C%22datasetId%22%3A%22bark.synthetic.mock-orchard.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+      "http://127.0.0.1:38671/project.css",
+      "http://127.0.0.1:38671/project.js",
+      "http://127.0.0.1:38671/project-order-handoff.js",
+      "http://127.0.0.1:38671/project-reader.mjs",
+      "http://127.0.0.1:38671/project-order-handoff.mjs",
+      "http://127.0.0.1:38671/context-contract/index.mjs",
+      "http://127.0.0.1:38671/presentation.mjs",
+      "http://127.0.0.1:38671/interface/context-links.mjs",
+      "http://127.0.0.1:38671/order-study/context-route.mjs",
+      "http://127.0.0.1:38671/chart-study/data.mjs",
+      "http://127.0.0.1:38671/interface/action-response.mjs",
+      "http://127.0.0.1:38671/context-contract/facts.mjs",
+      "http://127.0.0.1:38671/interface/study-navigation.mjs",
+      "http://127.0.0.1:38671/project-pane?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-orchard%22%2C%22datasetId%22%3A%22bark.synthetic.mock-orchard.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+      "http://127.0.0.1:38671/style.css",
+      "http://127.0.0.1:38671/project-pane.css",
+      "http://127.0.0.1:38671/vendor.js",
+      "http://127.0.0.1:38671/project-pane.js",
+      "http://127.0.0.1:38671/project-reader.mjs",
+      "http://127.0.0.1:38671/context-contract/index.mjs",
+      "http://127.0.0.1:38671/presentation.mjs",
+      "http://127.0.0.1:38671/chart-study/data.mjs",
+      "http://127.0.0.1:38671/interface/action-response.mjs",
+      "http://127.0.0.1:38671/context-contract/facts.mjs",
+      "http://127.0.0.1:38671/app.js",
+      "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=",
+      "http://127.0.0.1:38671/project-controls.js",
+      "http://127.0.0.1:38671/library-ui.js",
+      "http://127.0.0.1:38671/common-studies.mjs",
+      "http://127.0.0.1:38671/data.mjs",
+      "http://127.0.0.1:38671/favicon.ico",
+      "http://127.0.0.1:38671/library.mjs",
+      "http://127.0.0.1:38671/project-navigation.json",
+      "http://127.0.0.1:32929/?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-orchard%22%2C%22datasetId%22%3A%22bark.synthetic.mock-orchard.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+      "http://127.0.0.1:32929/style.css",
+      "http://127.0.0.1:32929/context-style.css",
+      "http://127.0.0.1:32929/app.js",
+      "http://127.0.0.1:32929/context-card.mjs",
+      "http://127.0.0.1:32929/action-response.mjs",
+      "http://127.0.0.1:32929/context-contract/index.mjs",
+      "http://127.0.0.1:32929/context-route.mjs",
+      "http://127.0.0.1:32929/chart-study/data.mjs",
+      "http://127.0.0.1:32929/interface/action-response.mjs",
+      "http://127.0.0.1:32929/context-contract/facts.mjs",
+      "http://127.0.0.1:32929/api/state",
+      "http://127.0.0.1:32929/favicon.ico",
+      "http://127.0.0.1:34147/",
+      "http://127.0.0.1:34147/style.css",
+      "http://127.0.0.1:34147/app.js",
+      "http://127.0.0.1:34147/api/index",
+      "http://127.0.0.1:34147/favicon.ico",
+      "http://127.0.0.1:35165/",
+      "http://127.0.0.1:35165/style.css",
+      "http://127.0.0.1:35165/app.js",
+      "http://127.0.0.1:35165/context-links.mjs",
+      "http://127.0.0.1:35165/watchlist-ui.js",
+      "http://127.0.0.1:35165/appearance-handoff-ui.js",
+      "http://127.0.0.1:35165/positions-ui.js",
+      "http://127.0.0.1:35165/activity-ui.js",
+      "http://127.0.0.1:35165/presets-ui.js",
+      "http://127.0.0.1:35165/support-ui.js",
+      "http://127.0.0.1:35165/discovery-ui.js",
+      "http://127.0.0.1:35165/context-contract/index.mjs",
+      "http://127.0.0.1:35165/study-navigation.mjs",
+      "http://127.0.0.1:35165/appearance.mjs",
+      "http://127.0.0.1:35165/import-contract.mjs",
+      "http://127.0.0.1:35165/action-response.mjs",
+      "http://127.0.0.1:35165/watchlist.mjs",
+      "http://127.0.0.1:35165/chart-study/data.mjs",
+      "http://127.0.0.1:35165/interface/action-response.mjs",
+      "http://127.0.0.1:35165/context-contract/facts.mjs",
+      "http://127.0.0.1:35165/context-style.css",
+      "http://127.0.0.1:35165/api/state",
+      "http://127.0.0.1:35165/orchard.svg",
+      "http://127.0.0.1:38671/project?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-lantern%22%2C%22datasetId%22%3A%22bark.synthetic.mock-lantern.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+      "http://127.0.0.1:38671/project.css",
+      "http://127.0.0.1:38671/project.js",
+      "http://127.0.0.1:38671/project-order-handoff.js",
+      "http://127.0.0.1:38671/project-reader.mjs",
+      "http://127.0.0.1:38671/project-order-handoff.mjs",
+      "http://127.0.0.1:38671/context-contract/index.mjs",
+      "http://127.0.0.1:38671/presentation.mjs",
+      "http://127.0.0.1:38671/chart-study/data.mjs",
+      "http://127.0.0.1:38671/interface/action-response.mjs",
+      "http://127.0.0.1:38671/context-contract/facts.mjs",
+      "http://127.0.0.1:38671/interface/context-links.mjs",
+      "http://127.0.0.1:38671/order-study/context-route.mjs",
+      "http://127.0.0.1:38671/interface/study-navigation.mjs",
+      "http://127.0.0.1:38671/project-pane?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-lantern%22%2C%22datasetId%22%3A%22bark.synthetic.mock-lantern.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+      "http://127.0.0.1:38671/style.css",
+      "http://127.0.0.1:38671/project-pane.css",
+      "http://127.0.0.1:38671/vendor.js",
+      "http://127.0.0.1:38671/project-pane.js",
+      "http://127.0.0.1:38671/project-reader.mjs",
+      "http://127.0.0.1:38671/context-contract/index.mjs",
+      "http://127.0.0.1:38671/presentation.mjs",
+      "http://127.0.0.1:38671/chart-study/data.mjs",
+      "http://127.0.0.1:38671/interface/action-response.mjs",
+      "http://127.0.0.1:38671/context-contract/facts.mjs",
+      "http://127.0.0.1:38671/app.js",
+      "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=",
+      "http://127.0.0.1:38671/project-controls.js",
+      "http://127.0.0.1:38671/library-ui.js",
+      "http://127.0.0.1:38671/common-studies.mjs",
+      "http://127.0.0.1:38671/data.mjs",
+      "http://127.0.0.1:38671/favicon.ico",
+      "http://127.0.0.1:38671/library.mjs",
+      "http://127.0.0.1:38671/project-navigation.json",
+      "http://127.0.0.1:32929/?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-lantern%22%2C%22datasetId%22%3A%22bark.synthetic.mock-lantern.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+      "http://127.0.0.1:32929/style.css",
+      "http://127.0.0.1:32929/context-style.css",
+      "http://127.0.0.1:32929/app.js",
+      "http://127.0.0.1:32929/context-card.mjs",
+      "http://127.0.0.1:32929/action-response.mjs",
+      "http://127.0.0.1:32929/context-contract/index.mjs",
+      "http://127.0.0.1:32929/context-route.mjs",
+      "http://127.0.0.1:32929/chart-study/data.mjs",
+      "http://127.0.0.1:32929/interface/action-response.mjs",
+      "http://127.0.0.1:32929/context-contract/facts.mjs",
+      "http://127.0.0.1:32929/api/state",
+      "http://127.0.0.1:34147/",
+      "http://127.0.0.1:34147/style.css",
+      "http://127.0.0.1:34147/app.js",
+      "http://127.0.0.1:34147/api/index",
+      "http://127.0.0.1:34147/favicon.ico",
+      "http://127.0.0.1:35165/",
+      "http://127.0.0.1:35165/style.css",
+      "http://127.0.0.1:35165/app.js",
+      "http://127.0.0.1:35165/context-links.mjs",
+      "http://127.0.0.1:35165/watchlist-ui.js",
+      "http://127.0.0.1:35165/appearance-handoff-ui.js",
+      "http://127.0.0.1:35165/positions-ui.js",
+      "http://127.0.0.1:35165/activity-ui.js",
+      "http://127.0.0.1:35165/presets-ui.js",
+      "http://127.0.0.1:35165/support-ui.js",
+      "http://127.0.0.1:35165/discovery-ui.js",
+      "http://127.0.0.1:35165/context-contract/index.mjs",
+      "http://127.0.0.1:35165/study-navigation.mjs",
+      "http://127.0.0.1:35165/watchlist.mjs",
+      "http://127.0.0.1:35165/appearance.mjs",
+      "http://127.0.0.1:35165/import-contract.mjs",
+      "http://127.0.0.1:35165/action-response.mjs",
+      "http://127.0.0.1:35165/chart-study/data.mjs",
+      "http://127.0.0.1:35165/interface/action-response.mjs",
+      "http://127.0.0.1:35165/context-contract/facts.mjs",
+      "http://127.0.0.1:35165/context-style.css",
+      "http://127.0.0.1:35165/api/state",
+      "http://127.0.0.1:35165/orchard.svg",
+      "http://127.0.0.1:38671/project?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-orchard-echo%22%2C%22datasetId%22%3Anull%2C%22datasetRevision%22%3Anull%7D",
+      "http://127.0.0.1:38671/project.css",
+      "http://127.0.0.1:38671/project.js",
+      "http://127.0.0.1:38671/project-order-handoff.js",
+      "http://127.0.0.1:38671/project-reader.mjs",
+      "http://127.0.0.1:38671/context-contract/index.mjs",
+      "http://127.0.0.1:38671/presentation.mjs",
+      "http://127.0.0.1:38671/project-order-handoff.mjs",
+      "http://127.0.0.1:38671/chart-study/data.mjs",
+      "http://127.0.0.1:38671/interface/action-response.mjs",
+      "http://127.0.0.1:38671/context-contract/facts.mjs",
+      "http://127.0.0.1:38671/interface/context-links.mjs",
+      "http://127.0.0.1:38671/order-study/context-route.mjs",
+      "http://127.0.0.1:38671/interface/study-navigation.mjs",
+      "http://127.0.0.1:38671/favicon.ico"
+    ]
+  },
+  "finishedUtc": "2026-10-26T18:21:44.065Z"
+}

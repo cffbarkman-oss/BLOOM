@@ -1,0 +1,14 @@
+{
+  "root": "/tmp/bark-n39-fixed",
+  "checks": 41,
+  "entryLimit": 12,
+  "monotonicIDs": true,
+  "canonicalDuplicateNamesReject": true,
+  "staleRawTextRefusesWithoutWrite": true,
+  "unconfirmedWriteRequiresRefresh": true,
+  "legacySlotUnchanged": true,
+  "maxSnapshots": 12,
+  "maxSnapshotDrawings": 300,
+  "rawByteBoundary": 1000000,
+  "production": false
+}

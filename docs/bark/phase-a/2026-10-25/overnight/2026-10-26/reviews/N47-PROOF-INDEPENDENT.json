@@ -1,0 +1,13 @@
+{
+  "candidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60",
+  "retainedArtifactHashes": 8,
+  "sourcePins": 6,
+  "fourProofChecksConsistent": true,
+  "genericFeedbackOnly": true,
+  "retryRemainedEnabled": true,
+  "backendPreferenceHonored": true,
+  "externalDeliveryOptedOut": true,
+  "exactRetryRestoresCurrentWithoutDuplicateDelivery": true,
+  "newBrowserRuns": 0,
+  "runtimeCorrectionAccepted": false
+}

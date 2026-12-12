@@ -1,0 +1,107 @@
+{
+  "scope": "Saved prior observations; root must confirm unchanged immediately before create.",
+  "rules": [
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/BRANCH-RULESET-26770475.json",
+      "source_sha256": "402fe9ac99defba46478719ed530a275058d0542ed18347a63fac30c1447644c",
+      "snapshot": {
+        "observed_utc": "2026-11-07T19:47:43.777815+00:00",
+        "source": "GitHub connector GET only",
+        "data": {
+          "id": 26770475,
+          "name": "Bark V2 CONTROL-only branch ref fence",
+          "target": "branch",
+          "source_type": "Repository",
+          "source": "cffbarkman-oss/BLOOM",
+          "enforcement": "active",
+          "conditions": {
+            "ref_name": {
+              "exclude": [],
+              "include": [
+                "~ALL"
+              ]
+            }
+          },
+          "rules": [
+            {
+              "type": "deletion"
+            },
+            {
+              "type": "creation"
+            },
+            {
+              "type": "update"
+            }
+          ],
+          "node_id": "RRS_lACqUmVwb3NpdG9yec5TezJozgGYfCs",
+          "created_at": "2026-11-07T20:47:00.115+01:00",
+          "updated_at": "2026-11-07T20:47:00.296+01:00",
+          "bypass_actors": [
+            {
+              "actor_id": 5541072,
+              "actor_type": "Integration",
+              "bypass_mode": "always"
+            }
+          ],
+          "current_user_can_bypass": "never",
+          "_links": {
+            "self": {
+              "href": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26770475"
+            },
+            "html": {
+              "href": "https://github.com/cffbarkman-oss/BLOOM/rules/26770475"
+            }
+          }
+        }
+      }
+    },
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/TAG-RULESET-26773250.json",
+      "source_sha256": "7ee20be0dc34443442018046e14e49b15a2f40c6407d2e9ce694031089f9726c",
+      "snapshot": {
+        "utc": "2026-11-07T21:05:32.753460+00:00",
+        "source": "Connector GET only",
+        "data": {
+          "id": 26773250,
+          "name": "Bark V2 migration tag ref freeze",
+          "target": "tag",
+          "source_type": "Repository",
+          "source": "cffbarkman-oss/BLOOM",
+          "enforcement": "active",
+          "conditions": {
+            "ref_name": {
+              "exclude": [],
+              "include": [
+                "~ALL"
+              ]
+            }
+          },
+          "rules": [
+            {
+              "type": "deletion"
+            },
+            {
+              "type": "creation"
+            },
+            {
+              "type": "update"
+            }
+          ],
+          "node_id": "RRS_lACqUmVwb3NpdG9yec5TezJozgGYhwI",
+          "created_at": "2026-11-07T22:04:48.289+01:00",
+          "updated_at": "2026-11-07T22:04:48.323+01:00",
+          "bypass_actors": [],
+          "current_user_can_bypass": "never",
+          "_links": {
+            "self": {
+              "href": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26773250"
+            },
+            "html": {
+              "href": "https://github.com/cffbarkman-oss/BLOOM/rules/26773250"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

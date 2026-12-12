@@ -1,0 +1,740 @@
+{
+  "schema": "BARK_CURRENT_SOURCE_REVIEW_AND_APP_OBSERVATION_20261108_V1",
+  "prepared_utc": "2026-11-08T00:24:47.222185+00:00",
+  "purpose": "Dated observation overlay only; no requirement status promotion.",
+  "source_status": "LOCAL_REVIEWED_PREPARATION_NOT_GITHUB_SOURCE_PUBLICATION",
+  "inputs": {
+    "actual_App_context": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/owner-read-receipts/APP-CONTEXT-RESULT.json",
+      "sha256": "6997241e189dff43a5f5635dc0da50fbf217cedec2de12e6bcc8a0ccdc97ca81",
+      "bytes": 8559,
+      "mode": 384,
+      "content": {
+        "operation": "PR23_FIXED_APP_CONTEXT_GET_ONLY",
+        "merge_attempted": false,
+        "source_or_permission_changed": false,
+        "credential_values_recorded": false,
+        "V2_active": false,
+        "App_identity": {
+          "utc": "2026-11-08T00:11:04.340653+00:00",
+          "verdict": "PASS_APP_IDENTITY_CORE_ONLY_TOKEN_AND_READ",
+          "app_id": 5541072,
+          "app_slug": "bark-control-cffbarkman-oss",
+          "installation_id": 176882537,
+          "repository": "cffbarkman-oss/BLOOM",
+          "repository_id": 1400582760,
+          "permissions": {
+            "actions": "read",
+            "checks": "read",
+            "contents": "write",
+            "issues": "write",
+            "metadata": "read",
+            "pull_requests": "write"
+          },
+          "main_read_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+          "token_expiry": "2026-11-08T01:11:03Z",
+          "credential_values_recorded": false,
+          "source_write_tested": false,
+          "human_review_eligibility_tested": false,
+          "merge_or_activation": false,
+          "limits": "Authentication/read qualification only; typed integration writes and actual human-review eligibility remain unqualified."
+        },
+        "reads": {
+          "pr": {
+            "ok": true,
+            "data": {
+              "number": 23,
+              "state": "open",
+              "draft": false,
+              "merged": false,
+              "mergeable": true,
+              "mergeable_state": "blocked",
+              "author": "bark-control-cffbarkman-oss[bot]",
+              "auto_merge_enabled": false,
+              "head": {
+                "sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+                "ref": "control/control-merge-ci-fixture-correction-20261107",
+                "repository_id": 1400582760,
+                "repository": "cffbarkman-oss/BLOOM"
+              },
+              "base": {
+                "sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+                "ref": "workstreams/ps04-integration-2026-10-26",
+                "repository_id": 1400582760,
+                "repository": "cffbarkman-oss/BLOOM"
+              }
+            }
+          },
+          "reviews": {
+            "ok": true,
+            "data": [
+              {
+                "id": 5813257180,
+                "state": "APPROVED",
+                "commit_id": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+                "login": "cffbarkman-oss",
+                "user_id": 312189392
+              }
+            ]
+          },
+          "checks": {
+            "ok": true,
+            "data": {
+              "total_count": 6,
+              "check_runs": [
+                {
+                  "id": 128421978234,
+                  "name": "Static artifact integrity",
+                  "head_sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+                  "status": "completed",
+                  "conclusion": "success",
+                  "app_slug": "github-actions"
+                },
+                {
+                  "id": 128421978118,
+                  "name": "Bark accepted runtime contracts",
+                  "head_sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+                  "status": "completed",
+                  "conclusion": "success",
+                  "app_slug": "github-actions"
+                },
+                {
+                  "id": 128421977989,
+                  "name": "Bark workflow contract and handoff",
+                  "head_sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+                  "status": "completed",
+                  "conclusion": "success",
+                  "app_slug": "github-actions"
+                },
+                {
+                  "id": 128421968404,
+                  "name": "Bark accepted runtime contracts",
+                  "head_sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+                  "status": "completed",
+                  "conclusion": "success",
+                  "app_slug": "github-actions"
+                },
+                {
+                  "id": 128421968290,
+                  "name": "Bark workflow contract and handoff",
+                  "head_sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+                  "status": "completed",
+                  "conclusion": "success",
+                  "app_slug": "github-actions"
+                },
+                {
+                  "id": 128421968250,
+                  "name": "Static artifact integrity",
+                  "head_sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+                  "status": "completed",
+                  "conclusion": "success",
+                  "app_slug": "github-actions"
+                }
+              ]
+            }
+          },
+          "main": {
+            "ok": true,
+            "data": {
+              "ref": "refs/heads/main",
+              "sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f"
+            }
+          },
+          "integration": {
+            "ok": true,
+            "data": {
+              "ref": "refs/heads/workstreams/ps04-integration-2026-10-26",
+              "sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b"
+            }
+          },
+          "head": {
+            "ok": true,
+            "data": {
+              "sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+              "tree": "700a98f3d08f195011ca7e843930eb57f9707114",
+              "parents": [
+                "c244949cb062e4c7956a6a8fa7dca19c0331742b"
+              ],
+              "verified": true
+            }
+          },
+          "branch_rule": {
+            "ok": true,
+            "data": {
+              "id": 26770475,
+              "name": "Bark V2 CONTROL-only branch ref fence",
+              "target": "branch",
+              "source": "cffbarkman-oss/BLOOM",
+              "source_type": "Repository",
+              "enforcement": "active",
+              "conditions": {
+                "ref_name": {
+                  "exclude": [],
+                  "include": [
+                    "~ALL"
+                  ]
+                }
+              },
+              "rules": [
+                {
+                  "type": "deletion"
+                },
+                {
+                  "type": "creation"
+                },
+                {
+                  "type": "update"
+                }
+              ],
+              "bypass_actors": null,
+              "current_user_can_bypass": "always"
+            }
+          },
+          "tag_rule": {
+            "ok": true,
+            "data": {
+              "id": 26773250,
+              "name": "Bark V2 migration tag ref freeze",
+              "target": "tag",
+              "source": "cffbarkman-oss/BLOOM",
+              "source_type": "Repository",
+              "enforcement": "active",
+              "conditions": {
+                "ref_name": {
+                  "exclude": [],
+                  "include": [
+                    "~ALL"
+                  ]
+                }
+              },
+              "rules": [
+                {
+                  "type": "deletion"
+                },
+                {
+                  "type": "creation"
+                },
+                {
+                  "type": "update"
+                }
+              ],
+              "bypass_actors": null,
+              "current_user_can_bypass": "never"
+            }
+          },
+          "open_prs": {
+            "ok": true,
+            "data": [
+              {
+                "number": 23,
+                "base_ref": "workstreams/ps04-integration-2026-10-26",
+                "head_sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+                "auto_merge_enabled": false
+              },
+              {
+                "number": 22,
+                "base_ref": "workstreams/ps04-integration-2026-10-26",
+                "head_sha": "34b947604e00c61fd9863145d9b1d2b26c5e8841",
+                "auto_merge_enabled": false
+              },
+              {
+                "number": 12,
+                "base_ref": "workstreams/ps04-integration-2026-10-26",
+                "head_sha": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+                "auto_merge_enabled": false
+              },
+              {
+                "number": 11,
+                "base_ref": "workstreams/ps04-integration-2026-10-26",
+                "head_sha": "f005eb86a8c79cb21ae935d8f4f785b61cd4dce1",
+                "auto_merge_enabled": false
+              },
+              {
+                "number": 10,
+                "base_ref": "phase-a/bark-foundations-2026-10-25",
+                "head_sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+                "auto_merge_enabled": false
+              },
+              {
+                "number": 9,
+                "base_ref": "docs/bark-production-strategy-2026-10-25",
+                "head_sha": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+                "auto_merge_enabled": false
+              },
+              {
+                "number": 8,
+                "base_ref": "docs/bloom-build-baseline-2026-10-23",
+                "head_sha": "531557554966a3930994a5762107bfeeeb82c83b",
+                "auto_merge_enabled": false
+              },
+              {
+                "number": 7,
+                "base_ref": "docs/bloom-owner-direction-2026-10-19",
+                "head_sha": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+                "auto_merge_enabled": false
+              },
+              {
+                "number": 6,
+                "base_ref": "docs/bloom-project-recovery-2026-10-19",
+                "head_sha": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+                "auto_merge_enabled": false
+              },
+              {
+                "number": 5,
+                "base_ref": "main",
+                "head_sha": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+                "auto_merge_enabled": false
+              }
+            ]
+          }
+        },
+        "verdict": "APP_CONTEXT_PR23_STILL_NOT_CLEAN_NO_MERGE",
+        "utc": "2026-11-08T00:11:09.515413+00:00",
+        "limits": "Fixed App-context projection only; unchanged merge helper still requires clean plus all exact source/review/CI/writer-hold gates. No merge or authority transfer."
+      }
+    },
+    "auth_R4_independent": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/independent-review/R4-SOURCE-AND-OFFLINE-REVIEW.json",
+      "sha256": "7af9c4b120c4c69b53479e1547cbd936a1732f1b15fb48822896bba2de903f13",
+      "bytes": 4685,
+      "mode": 420,
+      "content": {
+        "utc": "2026-11-07T23:44:55.608325+00:00",
+        "verdict": "ACCEPT_R4_SCOPED_SECURITY_SOURCE_AND_71_OFFLINE_TESTS_PREPARATION_ONLY",
+        "reviewer": "/root/old_writer_retirement_plan independent source/offline review",
+        "manifest_sha256": "cb1ea71d084ac031f429236970bcdf2cecf5783c53b31e85e0ab50da7283f9d7",
+        "candidate_files": 40,
+        "external_pins": 14,
+        "prior_R3_exact38_file_snapshot_and_manifest_verified": true,
+        "prior_R3_review_sha256": "8cfb4c56b45169edf3215d968707290c4afd915d23ce917cee6642efde0b431e",
+        "R4_test_receipt_sha256": "505e17686a4d5424da4113aa09b759c6b3b8ebbd226a26f61cf43319dca015d7",
+        "R4_test_log_sha256": "34d3d466b387b596c502f06edb810af765288d6a19477f7a153a6e8f1f2b9f21",
+        "test_harness_sha256": "8ff5c667a60337cdb13c1cefc8130f854ed12da96b82c8a0abe6335719a01b3e",
+        "independent_test_results": {
+          "run": 71,
+          "passed": 71,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "exact_source_modules_loaded_not_pyc": true,
+          "all_source_external_pins_unchanged": true,
+          "live_entry_traps": [
+            "subprocess.Popen",
+            "subprocess.run",
+            "subprocess.call",
+            "subprocess.check_call",
+            "subprocess.check_output",
+            "socket.socket",
+            "socket.create_connection",
+            "os.open",
+            "os.fdopen",
+            "os.close",
+            "os.fstat",
+            "os.fsync",
+            "os.fpathconf",
+            "os.read",
+            "os.write",
+            "os.pipe",
+            "os.mkfifo",
+            "os.unlink",
+            "os.kill",
+            "os.system",
+            "os.fork",
+            "os.posix_spawn",
+            "os.posix_spawnp",
+            "os.execve",
+            "os.execv",
+            "OpenerDirector.open",
+            "ctypes.CDLL",
+            "getpass.getpass",
+            "builtins.input",
+            "signal.signal",
+            "signal.pthread_sigmask"
+          ]
+        },
+        "R4_delta_review": {
+          "production_delta_entry_safe_failure_telemetry_only": true,
+          "factory_and_scanner_byteidentical_R3": true,
+          "fixed_private_FAILURE_or_CLEANUP_FAILURE_paths_only": true,
+          "actual_numeric_HTTP402_403_preserved_opaque_transport_unknown": true,
+          "no_exception_body_headers_message_URL_or_key_output": true,
+          "attempt_count_recorded_before_one_identity_call_no_retry": true,
+          "primary_failure_status_not_erased_by_secondary_cleanup_failure": true,
+          "failed_record_write_unconfirmed_not_falsely_durable": true,
+          "postcheck_or_prekey_error_phase_explicit": true
+        },
+        "prior_security_findings_resolved": [
+          "Independent canonical accepted binding and current protected admission/task/base/lease revalidation",
+          "False/malformed driver readiness rejected before key/billing",
+          "Original role versus effective task profile fields separate and exact native bytes checked",
+          "FIFO/active creation attempts prearmed; unknown creation preserved as incomplete",
+          "Supported cleanup signals deferred and unknown-child fence guaranteed even if close callback fails",
+          "Actual numeric identity-call usage retained; missing usage stays unknown",
+          "Reviewed deterministic owner driver explicitly inside trusted same-process key domain",
+          "Exact-owned nativehome postjoin literal observation before clear; found/unknown fail closure and durable cached receipt required before role unlock"
+        ],
+        "scope_limits": [
+          "Source preparation/offline tests only. No installed source/admission, real key, provider request, native model/worker session or actual storage scan is qualified.",
+          "Strict native PPID callback link and operational current-task permissions/context/handoff/recovery/CONTROL must be observed in the admitted pilot.",
+          "Storage observation covers literal key in held owned-home regular files/names only, not encoded variants, TMPDIR/all system logs/host stores or universal process memory.",
+          "Python/TLS/native client and trusted owner driver share transient key memory; best-effort clearing is not erasure or arbitrary sameUID isolation.",
+          "Current test sources depend on fixedMac path/liveprofile locations; local71pass is not hostedCI portability. Test-only immutable mapping plus actual exact-head CI remains required.",
+          "Concrete owner driver/phase collector source remains separately reviewed; source versioning, CI, human review, protected exact installation, actual allocator/task/manual dispatch and owner hidden key action remain before real use.",
+          "No V2 authority transfer or readiness/status/count promotion follows from this source result."
+        ],
+        "outstanding_source_findings": [],
+        "activity": {
+          "actual_provider_or_model_API_calls": 0,
+          "native_process_or_process_signal": false,
+          "actual_key_password_or_protected_store_read": false,
+          "installation_profile_permission_or_task_change": false,
+          "V2_active": false
+        }
+      }
+    },
+    "pure_R3_independent": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/independent-review-codex-r3/REPORT.json",
+      "sha256": "5b24dd8670b85a11191902bd8be32f657fdc7df3db4933b1d4ba4ed98394d921",
+      "bytes": 2542,
+      "mode": 420,
+      "content": {
+        "utc": "2026-11-07T23:23:40.403810+00:00",
+        "verdict": "ACCEPT_PURE_SOURCE_R3_SCOPE_ONLY",
+        "independent_reviewer": "codex_worker_setup_audit",
+        "author": "claude_worker_setup_audit",
+        "source_manifest_sha256_before_and_after": "fde38841dc0dda719b9c886d2dcbd2386633b2e98d645da5ab26ecf4bc37a2ee",
+        "author_flat_files_checked_before_and_after": 13,
+        "independent_methods": 8,
+        "independent_exit": 0,
+        "author_reported_methods": 19,
+        "author_19_methods_not_independently_rerun": true,
+        "tested": [
+          "distinct specification and executable assignment hashes",
+          "fresh phase prompt and driver plan require external full binding admission",
+          "immutable task/Issue/lease/base/profile/model/runtime/context/scope restrictions",
+          "malformed prior checkpoint remains rejected despite a recomputed external content hash",
+          "previous session, natural exit, survivor or uncertainty cannot credit fresh recovery",
+          "complete protected-row membership/mode/content and six changed-file binary/mode/deletion/test/review metadata",
+          "numeric native usage retains zero; missing remains unknown; malformed/bool/negative/oversize counters rejected"
+        ],
+        "development_test_fixture_error": {
+          "receipt": "DEVELOPMENT-FIRST-RECEIPT.txt",
+          "explanation": "Independent test assigned755 to an already755 executable row, making no mutation. Corrected target to known644 test_fixture.py; no author source changed."
+        },
+        "limitations": [
+          "Pure functions validate supplied CONTROL-owned observations; they do not collect or attest real processes/provider identity or grant admission.",
+          "Full existing handoff archive/hash verification and restoration remain mandatory.",
+          "No actual task allocation, native/model/provider/credential/access operation was performed.",
+          "Trusted independently captured admission/checkpoint/protected-preimage pins must come from the concrete reviewed driver; worker self-pinning is not evidence."
+        ],
+        "actual_native_model_provider_calls": 0,
+        "live_state_or_author_source_changes": false,
+        "V2_active": false,
+        "review_files": {
+          "DEVELOPMENT-FIRST-RECEIPT.txt": {
+            "sha256": "4a10b6b8aa565065436c6bf7a98d2520760ec0af1e5a64be4c7b1058add84324",
+            "bytes": 2308
+          },
+          "INDEPENDENT-OFFLINE-TESTS.txt": {
+            "sha256": "d717ee81f20a71d10aeb1023e794f4317da07d287b2f92c408c99a32561c6fc1",
+            "bytes": 1487
+          },
+          "test_independent_r3.py": {
+            "sha256": "e5f6771a1151f11f68c61728ed606261468d400098ce3bc03f5128d9a3362172",
+            "bytes": 12809
+          }
+        }
+      }
+    },
+    "driver_R2_independent": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/owner-driver-candidate/independent-review/R2-SOURCE-AND-OFFLINE-REVIEW.json",
+      "sha256": "4dffb1a3700618dbe83e62b2256c72739cf6fc95c24fc6e5d6d412ed131d9c7d",
+      "bytes": 4378,
+      "mode": 420,
+      "content": {
+        "schema": "BARK_OWNER_DRIVER_INDEPENDENT_SOURCE_REVIEW_V2",
+        "verdict": "ACCEPT_R2_SOURCE_AND_28_OFFLINE_TESTS_PREPARATION_ONLY",
+        "manifest_sha256": "0624e001c48f7cb4a9be45992f7181d6165de1f66f0709515c4a3fca86f6cb69",
+        "owner_driver_sha256": "5db631ee5a451979bce6e3c8f7348bfca64ada56fc1f178a7bdc594cab8cbff1",
+        "reviewed_candidate_files": 9,
+        "external_public_source_pins": 24,
+        "offline": {
+          "schema": "BARK_OWNER_DRIVER_INDEPENDENT_OFFLINE_REVIEW_V1",
+          "manifest_sha256": "0624e001c48f7cb4a9be45992f7181d6165de1f66f0709515c4a3fca86f6cb69",
+          "tests": 28,
+          "successful": true,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "candidate_files": 9,
+          "external_source_dependencies": 24,
+          "actual_entry_traps": [
+            "subprocess.Popen",
+            "subprocess.run",
+            "subprocess.call",
+            "subprocess.check_call",
+            "subprocess.check_output",
+            "socket.socket",
+            "socket.create_connection",
+            "os.open",
+            "os.fdopen",
+            "os.close",
+            "os.fstat",
+            "os.fsync",
+            "os.fpathconf",
+            "os.read",
+            "os.write",
+            "os.pipe",
+            "os.mkfifo",
+            "os.unlink",
+            "os.mkdir",
+            "os.rmdir",
+            "os.chmod",
+            "os.kill",
+            "os.killpg",
+            "os.system",
+            "os.fork",
+            "os.posix_spawn",
+            "os.posix_spawnp",
+            "os.execve",
+            "os.execv",
+            "OpenerDirector.open",
+            "ctypes.CDLL",
+            "sqlite3.connect",
+            "getpass.getpass",
+            "builtins.input",
+            "signal.signal",
+            "signal.pause",
+            "signal.pthread_sigmask",
+            "selectors.DefaultSelector"
+          ],
+          "exact_hash_verified_source_bytes_not_cached_bytecode": true,
+          "all_source_external_pins_unchanged": true,
+          "native_provider_key_git_index_task_or_access_effects": false,
+          "V2_active": false
+        },
+        "source_review": {
+          "R1_live_path_race": "RESOLVED_FOR_LIVE_FIXTURE_AND_PROTECTED_SOURCE_READS",
+          "descriptor_ancestry": "NOFOLLOW held directory walk; only leaf ENOENT denotes absent; final observed parent identities rechecked",
+          "regular_file_boundary": "O_NONBLOCK|O_NOFOLLOW open, regular/single-link identity/type/size/mtime/ctime match before byte read, finite read, held identity/content metadata and final path recheck afterward",
+          "symlink_boundary": "Relative non-parent-traversing link target captured as link text only, identity checked again; not dereferenced",
+          "schema_and_handoff": "Same handoff credential checks/manifest row format; fixed fixture requires regular files; post-exit handoff source unchanged",
+          "auth_composition": "Exact rendered effective-profile and explicit ready booleans; external admitted binding checked against current factory, provider metadata receipt and current protected task context",
+          "closure_ordering": "Actual durable auth closure, joined native, finite owned-home key absence, then Ready; phase2 requires pinned prior closure+gate cleanup and no reconciliation record",
+          "intake": "Existing protected task-index helper and exact bark_handoff module alias; current Ready export/external handoff hash/base required, no allocation",
+          "unmodified_prior_dependencies": "All 24 named source/runtime/config pins and checkpoint gate remain unchanged"
+        },
+        "previous_evidence_preserved": {
+          "R1_manifest_sha256": "d45fe6b56fc5f01cf935777ae79b4ed4720ec9e0cf430e43d44c7da0b7f83945",
+          "R1_review_sha256": "ddafff979bdcdcae3cf646d8357b0fa86313248663ac8ff1f040dd27fd4681c6",
+          "R1_fake_counterexample_sha256": "8a62208c74f3e0cf8012f1ad43ec40a897e5273b39da07db0c89fa8df175a9ab"
+        },
+        "remaining_actual_qualification": [
+          "No worker/task/Issue/lease allocation or admission has occurred.",
+          "No native process/provider/key/signal/task-index/capture/restore operation ran; all effectful test entries are fakes or traps.",
+          "Current native stream/ancestry/interruption, real provider returned model/usage and actual handoff/recovery/CONTROL integration still require owner-operated evidence.",
+          "Local tests/source freeze do not establish hosted CI, independently accepted implementation or operational activation.",
+          "No universal same-user memory isolation, host shutdown or every GitHub write-path denial is claimed."
+        ],
+        "changes_by_reviewer": [
+          "Added only independent review/test-harness artifacts; no candidate or canonical modification."
+        ],
+        "V2_active": false
+      }
+    },
+    "shared_CI_extension_R2_independent": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/auth-ci-portability-20261108/driver-extension-candidate/independent-review-r2/SOURCE-AND-TEST-REVIEW.json",
+      "sha256": "0e1000a48182942d102755e3b6ad2a539e986dd34ff94e2af3cf43f034675625",
+      "bytes": 2974,
+      "mode": 420,
+      "content": {
+        "schema": "BARK_SHARED_CI_EXTENSION_INDEPENDENT_SOURCE_R2",
+        "verdict": "ACCEPT_SOURCE_AND_126_NESTED_OFFLINE_TESTS_NOT_HOSTED_QUALIFICATION",
+        "manifest_sha256": "272a307f2af6f3a2d5b28217b135231dfc13c3709b700a6d51ef54d5aa64ca1a",
+        "test_result_sha256": "ef7fdce2b0715411bfd5f444b9c9600ac6983adf512caceba77026c3c7b3a204",
+        "source_checks": {
+          "all_70_manifest_members_exact": true,
+          "10_driver_public_dependencies_match_exact_independently_reviewed_originals": [
+            "pure/pilot_adapter.py",
+            "pure/codex_public_events.py",
+            "pure/test_preparation.py",
+            "driver/owner_driver.py",
+            "driver/test_driver.py",
+            "driver/checkpoint_gate.py",
+            "dependencies/bark_handoff.py",
+            "dependencies/fixture_checks.py",
+            "dependencies/proposal.json",
+            "dependencies/owned_process_guard.py"
+          ],
+          "auth_40_files_and_manifest_exact_R4": true,
+          "original_benchmark_class_AST_unchanged": true,
+          "original_preclass_imports_and_dependency_loader_bytes_unchanged": true,
+          "original_benchmark_dependency_bytes_unchanged": true,
+          "no_workflow_yaml_changes_staged": true,
+          "production_path_or_permissions_guards_modified": false,
+          "own_shared_helper_identical_to_staged_copy": true
+        },
+        "reviewed_controls": [
+          "External exact manifest pin checked before source loading; all member hashes/lengths and source/manifest after-readback enforced.",
+          "Relative paths only, no parent/absolute aliases, no symlink ancestors and regular single-link source members.",
+          "Only explicit public auth/pure/driver/config bytes are provided at logical paths; unmapped read/open/descriptor/code paths reject instead of falling back to host state.",
+          "Source modules compile exact loaded bytes; no candidate cached-bytecode import and no production path-guard relaxation.",
+          "Broad runtime/network/key/input/SQLite/write/FD/signal traps remain active; reviewed suite-specific fakes override only their intended controls.",
+          "Fresh nested TestLoaders make all expected suites run despite incompatible outer default filter; observed auth71+pure19+driver28+helper8=126.",
+          "Existing benchmark method and imports preserved; this review intentionally ran only the two newly selected CI tests."
+        ],
+        "findings": [],
+        "severity_and_frequency": "No actionable defect found in the inspected R2 scope. Prior extension R1 and source driver live-read race remain preserved; driver R2 fix is copied exactly. This is a single local mocked run, not a population failure estimate.",
+        "limits": [
+          "Prepared staged CI extension, not publication or hosted CI success.",
+          "No actual native/runtime/model/provider/key/task/index/admission/access operation occurred.",
+          "Trusted standard-library loading is outside this finite test mapping; the helper is not a security boundary against malicious arbitrary Python.",
+          "No migration activation or complete-worker qualification is implied."
+        ],
+        "V2_active": false
+      }
+    },
+    "PR23_read_only_diagnosis": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/blocked-diagnosis-20261108/REPORT.json",
+      "sha256": "ce0955ac18cf5a2a391b2a24db4ee850af190383031f3041dbb33e632a6aeee8",
+      "bytes": 4683,
+      "mode": 420,
+      "content": {
+        "schema": "BARK_PR23_BLOCKED_STATE_READ_ONLY_DIAGNOSIS_V1",
+        "verdict": "CAUSE_NOT_PROVEN_KEEP_CLEAN_PREDICATE_AND_NO_MERGE",
+        "App_result_sha256": "6997241e189dff43a5f5635dc0da50fbf217cedec2de12e6bcc8a0ccdc97ca81",
+        "verified_App_observations": {
+          "branch_rule26770475_current_user_can_bypass": "always",
+          "tag_rule26773250_current_user_can_bypass": "never",
+          "mergeable": true,
+          "mergeable_state": "blocked",
+          "head": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+          "base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "human_review_id": 5813257180,
+          "head_check_runs_success": 6
+        },
+        "fresh_current_connector_observations": "CURRENT-READ-OBSERVATIONS.json",
+        "classic_rule_saved_observation": "Required PR; 1 approval; stale-review dismissal; latest-push approval; three named GitHub Actions checks; up-to-date; conversation resolution; no admin bypass. Signed commits, linear history, deployment, lock disabled. This saved snapshot must not be represented as a new read.",
+        "independent_finding": "No primary-source guarantee found that REST mergeable_state is actor-specific. The actual same-call App payload proves the app is bypass-eligible for the ref fence while the aggregate PR state remains blocked; it does not prove that bypass is honored on a write, or identify the blocking gate.",
+        "inferences": {
+          "likely_ref_fence_effect": "The added restrict-update rule may keep aggregate merge state blocked despite per-actor bypass. This is a plausible interpretation, not a verified cause or permission to ignore it.",
+          "no_new_concrete_failed_gate_found": true
+        },
+        "safest_next_read_only_diagnostic": [
+          "Read PR23 merge-box reason and whether displayed checks apply to head66c74986 or test-merge395f4edd. Capture visible rule/check source labels without pressing merge/update/bypass.",
+          "Re-read the current integration classic-rule selections and applicable branch rules. Check reviewDecision/latest pusher and required check App attribution if the UI identifies one as unsatisfied.",
+          "If the UI only names restrict updates while App bypass remains always, preserve contradiction and seek GitHub primary clarification/Support; do not turn a merge PUT into a test or silently weaken the existing clean predicate."
+        ],
+        "not_recommended": [
+          "No protection change, scope expansion, fresh key mint outside owner utility, forced merge, alternate merge method, synthetic check/approval, or metadata mutation.",
+          "Do not treat informal community reports as authoritative GitHub guarantees.",
+          "Do not rerun successful CI without evidence of missing/current check requirements."
+        ],
+        "primary_sources": [
+          {
+            "url": "https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request",
+            "scope": "Official REST documentation describes test merge computation and nullable mergeable. It does not state an actor-aware guarantee for the separate mergeable_state payload field."
+          },
+          {
+            "url": "https://docs.github.com/en/graphql/reference/pulls#mergestatestatus",
+            "scope": "Official GraphQL describes merge conflict state, detailed merge status, and a separate viewerCanMergeAsAdmin field. BLOCKED alone does not identify a rule or cause."
+          },
+          {
+            "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets#about-rule-layering",
+            "scope": "Applicable rulesets and classic branch protection work together; exemption from one ruleset does not waive other protections."
+          },
+          {
+            "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-updates",
+            "scope": "Restrict updates permits pushes only by actors with bypass for that rule."
+          },
+          {
+            "url": "https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks",
+            "scope": "Use the visible PR checks box to identify head versus test-merge commit evaluation. If test-merge statuses exist, those must satisfy requirements. Head checks alone cannot exclude that separate blocker."
+          },
+          {
+            "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+            "scope": "Required checks may be pinned to a GitHub App; names shared across distinct workflows can be ambiguous. The inspected two workflow sources use different job names, and both request push and PR events."
+          }
+        ],
+        "source_or_permission_changes": false,
+        "merge_attempted": false,
+        "V2_active": false
+      }
+    }
+  },
+  "source_manifests": {
+    "auth_R4": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/MANIFEST.json",
+      "sha256": "cb1ea71d084ac031f429236970bcdf2cecf5783c53b31e85e0ab50da7283f9d7",
+      "bytes": 9241,
+      "mode": 420
+    },
+    "pure_R3": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/MANIFEST.json",
+      "sha256": "fde38841dc0dda719b9c886d2dcbd2386633b2e98d645da5ab26ecf4bc37a2ee",
+      "bytes": 2949,
+      "mode": 420
+    },
+    "driver_R2": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/owner-driver-candidate/MANIFEST.json",
+      "sha256": "0624e001c48f7cb4a9be45992f7181d6165de1f66f0709515c4a3fca86f6cb69",
+      "bytes": 2505,
+      "mode": 420
+    },
+    "shared_CI_extension_R2": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/auth-ci-portability-20261108/driver-extension-candidate/MANIFEST.json",
+      "sha256": "272a307f2af6f3a2d5b28217b135231dfc13c3709b700a6d51ef54d5aa64ca1a",
+      "bytes": 15505,
+      "mode": 420
+    }
+  },
+  "test_count_semantics": {
+    "auth_R4_independent_offline": 71,
+    "pure_R3_original_review": "8 independent added methods; author19 not rerun in this earlier report.",
+    "driver_R2_independent_offline": 28,
+    "shared_CI_extension_independent_named_nested": {
+      "auth": 71,
+      "pure": 19,
+      "driver": 28,
+      "helper": 8,
+      "total": 126
+    },
+    "not_additive": "Repeated suites validate different composition/portability scope; do not add126 to prior71/19/28 as distinct product acceptance tests."
+  },
+  "actual_App_observation": {
+    "authentication_and_BLOOM_read": "PASS_OWNER_EXECUTED",
+    "observed_utc": "2026-11-08T00:11:09.515413+00:00",
+    "PR23": "OPEN_NOT_MERGED",
+    "head": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+    "base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "mergeable": true,
+    "mergeable_state": "blocked",
+    "branch_rule26770475_current_user_can_bypass": "always",
+    "tag_rule26773250_current_user_can_bypass": "never",
+    "head_checks_success": 6,
+    "human_review_id": 5813257180,
+    "merge_attempted": false,
+    "interpretation": "Aggregate blocked cause not proved. Keep the existing clean predicate; no bypass or merge admission."
+  },
+  "remaining_scope": [
+    "Auth/driver/CI source independently reviewed offline, not installed or admitted.",
+    "No real DeepSeek key/provider/model/worker/task/index call is established by these source checks.",
+    "No hosted GitHub CI or publication of these new source/canonical bytes is inferred.",
+    "Actual current task-specific admission, owner manual key/dispatch, model/permissions/handoff/recovery and CONTROL integration remain.",
+    "All13 static profiles, prior finite Task001/002 acceptance and all previous failed evidence remain unchanged.",
+    "PR23 clean merge, prospective writer/PR/admin hold, postmerge verification, final retirement/rollback/metrics/authority-transfer/activation gates remain."
+  ],
+  "canonical_requirements_unchanged": 1510,
+  "existing_evidence_entries_preserved": 105,
+  "master_summary_unchanged": {
+    "Blocked": 57,
+    "Verified": 309,
+    "Partially Verified": 184,
+    "Not Started": 4,
+    "Failed": 3
+  },
+  "credential_values_recorded": false,
+  "live_profile_or_permission_changes": false,
+  "task_lease_or_worker_admission_changes": false,
+  "V2_active": false
+}

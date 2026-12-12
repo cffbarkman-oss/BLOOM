@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "pinned_preservation_commit": "6718032159bb00547d43d1223a2b5a1bc5f9e800",
+  "refs_verified": 199,
+  "required_commits_verified": 1275,
+  "git_objects_verified": 17635,
+  "formerly_missing_commits": [
+    {
+      "sha": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+      "type": "commit",
+      "bytes": 301,
+      "original_hash_verified": true
+    },
+    {
+      "sha": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+      "type": "commit",
+      "bytes": 303,
+      "original_hash_verified": true
+    },
+    {
+      "sha": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+      "type": "commit",
+      "bytes": 287,
+      "original_hash_verified": true
+    },
+    {
+      "sha": "f124407bd1107c58ee6906f845696759caa0aa5b",
+      "type": "commit",
+      "bytes": 313,
+      "original_hash_verified": true
+    },
+    {
+      "sha": "f146e762b055060d67b863a062251b2facd32ad5",
+      "type": "commit",
+      "bytes": 299,
+      "original_hash_verified": true
+    }
+  ],
+  "original_shallow_boundary_preserved": true,
+  "replacement_objects_disabled": true,
+  "backup": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/cloud-preservation-6718032159bb/restored-history.git",
+  "original_worktree_or_refs_changed": false,
+  "tasks_started": false,
+  "authority_transferred": false
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "controlled shared-scenario and full-journal precision correction",
+  "start_utc": "2026-10-25T20:07:22.770774+00:00",
+  "end_utc": "2026-10-25T20:07:31.024352+00:00",
+  "elapsed_seconds": 8.25358,
+  "checks": [
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/test-build-determinism.mjs",
+        "phase-a/evaluation/a02/.grid-package-review",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/src/kernel.ts",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.401819,
+      "stdout_sha256": "754cb15818370b0c30d277f89e57dfe95d6688e57ae9471015d4da9b80ec4dff"
+    },
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/grid-runtime.mjs",
+        "phase-a/evaluation/a02/.grid-package-review",
+        "phase-a/evaluation/a02/.package-review",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/src/kernel.ts",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.129941,
+      "stdout_sha256": "63e05cc0d0f2cfb94c1545f72028ddcac773c62329cee7144c36db23398f5c49"
+    },
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/scenario-parity.mjs",
+        "phase-a/evaluation/a02/.grid-package-review",
+        "phase-a/evaluation/a02/.package-review",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/src/kernel.ts",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/public",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 4.720926,
+      "stdout_sha256": "c7823ff154ee74dfd71a0af878017eb3e4352ac6c9a644b16ccdea245b0f127d"
+    }
+  ],
+  "precision_fix": "Receipt diagnostic snapshot now includes complete serialized synthetic journal, not only selected fields",
+  "rework": "One initial browser-profile cleanup ENOTEMPTY; bounded removal retries added, failed-run profile removed, subsequent write and repeated verify runs pass",
+  "baseline_bytes": "HTML/JS/CSS/art served unchanged and hashed; grid only uses explicit synthetic HTML fixture data",
+  "new_packages": 0,
+  "new_spend_usd": 0,
+  "upstream_app_startup": false,
+  "original_art_changed": false,
+  "tokens_provider_cost_model_effort_fast": "not observable"
+}

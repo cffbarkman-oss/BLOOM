@@ -1,0 +1,102 @@
+{
+  "date": "2026-10-26 Europe/Stockholm",
+  "status": "PLANNING_ONLY_DRAFT_NOT_RUN",
+  "supplied_basis": "cb3853d31ef93be5d9d332addf55dd391f3f7ff3 plus later owner consolidation",
+  "received_in": "This WORKING chat; no Mac access",
+  "purpose": "operational judgment tabletop; no duplicate technical suite",
+  "adaptations": "Only source links remapped to existing canonical equivalents, plus Markdown list spacing; original proposal/copy/scenario substance retained",
+  "sources": [
+    {
+      "name": "first_release",
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/OWNER-RELEASE-BOUNDARIES-2026-10-26.md",
+      "sha256": "53f9310a42e02bde3acca90c5d0ff103ba9ce9f80ac87e2e0efe17394510e2a1"
+    },
+    {
+      "name": "consolidated_policy",
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md",
+      "sha256": "14b3bb4dc47def0f48c46e95cbef04768e277d861725be59f15cb63682b5d0e8"
+    },
+    {
+      "name": "next_stage",
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-next-stage/OWNER-DELIVERY-PROPOSAL.md",
+      "sha256": "f2962745f5372b277c08a82eaffbb1c29f8b06c5c189224d1bb1a2bc60bda6f5"
+    },
+    {
+      "name": "operations",
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/06-OPERATIONS-AND-READINESS.md",
+      "sha256": "89a517d176ed5975d20ef55815a66bc458d31a5ed47bb1c5edab5cc9a7b895d9"
+    },
+    {
+      "name": "wallet",
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/02-WALLETS-AND-EXECUTION.md",
+      "sha256": "253a675b776b76bcb63e490a9b6958b4b5c8ea240652456b9970fabd3785c998"
+    },
+    {
+      "name": "social_privacy",
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/04-SOCIAL-AND-COMPETITIONS.md",
+      "sha256": "2629b8681434f3efef2fd938262882a5600d173884bb86af3c166e81e9db8e1a"
+    },
+    {
+      "name": "user_rehearsal",
+      "path": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/README.md",
+      "sha256": "659df8d8bb26ecb2df281739c8c0e9a11a714bcb39f5053f94018a7b35c8e16e"
+    }
+  ],
+  "files": [
+    {
+      "path": "01-POLICY-AND-AUTHORITY.md",
+      "bytes": 7496,
+      "sha256": "e0d3da6a01b1cd06ed2e10c014bd0b90ea16fea0a8cedb642e6e174c73bdd5af"
+    },
+    {
+      "path": "02-EXERCISES.md",
+      "bytes": 10774,
+      "sha256": "33ef1ddaea6d88e77997b1a600c46d0809a43f72f49e314570f6f6e98394d394"
+    },
+    {
+      "path": "03-COMMUNICATIONS.md",
+      "bytes": 4951,
+      "sha256": "814913aef6f52edfe33d5f5d0f4a7e355f667713bfcabffd090b8b4e8790717c"
+    },
+    {
+      "path": "04-FACILITATION-AND-EVALUATION.md",
+      "bytes": 5431,
+      "sha256": "faf6093975c318d95b0ff861944d592bb0a5a3e5370e5d5662b0ca997d3561c0"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3030,
+      "sha256": "6b0e1a2b7b7ce9cd36f9183fb9e7e37d11cb7744e22b2bbf74e08d10782f8407"
+    },
+    {
+      "path": "action-log.csv",
+      "bytes": 268,
+      "sha256": "a1d11ad5973ebdd0cbbb96caf9bd83412ac6cfdd0b682526e1eda5e247144a7c"
+    },
+    {
+      "path": "findings.csv",
+      "bytes": 197,
+      "sha256": "42f9d09270e7e1a9ac577d69b200947109bf2496fb57868659fb4d49c30fd419"
+    }
+  ],
+  "csv_data_rows": {
+    "action-log.csv": 0,
+    "findings.csv": 0
+  },
+  "sessions_or_exercises_run": 0,
+  "new_engineering_tasks": 0,
+  "technical_acceptance_matrix_modified": false,
+  "recruitment_appointment_publication_spending_or_stage_activation_authorized": false,
+  "draft_methods_copy_are_new_owner_product_rules": false,
+  "scenarios": 8,
+  "data_recovery_target": "Generic <=15min still needs exact data-class/RPO/RTO mapping; no permission to lose acknowledged financial records",
+  "governance_numbers": "Retain source delegated pilot/proposed status; actual independent people/quorum/custody/configuration remain unappointed/unqualified",
+  "S7_green_dashboard": "Fictional inject, not approval of generic green UI; actual product green remains financial gains only",
+  "later_owner_sequencing_source_updates": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/README.md",
+      "prior_sha256": "065947b90ebc4e9975caa794997b4f7a9f9989e8625d0acaaa1f63842b8f9368",
+      "current_sha256": "659df8d8bb26ecb2df281739c8c0e9a11a714bcb39f5053f94018a7b35c8e16e"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "event": "Initial full task equality assertion failed before capture",
+    "evidence": "logs/capture-attempt1.json; logs/initial-task-comparison.json; logs/capture_review-attempt1.py",
+    "resolution": "Status and integration_status are permitted mutable lifecycle fields. Exact immutable Issue/export comparison passed, current validate_submission passed. Independent capture used unchanged canonical Issue assignment at Ready for CONTROL because utility capture does not admit CONTROL Review. No source correction."
+  },
+  {
+    "event": "Restricted profile denied listing v2-local parent",
+    "result": "No broader traversal attempted; only exact assigned paths used."
+  },
+  {
+    "event": "System shasum/Perl failed due denied libperl load",
+    "result": "Hash values independently computed using Python hashlib; exact expected pins verified."
+  },
+  {
+    "event": "Apple Python launcher xcrun cache warnings",
+    "evidence": "logs/capture-attempt2.stderr; logs/check-runner-attempt1.stderr",
+    "result": "Preserved sandbox denials; actual capture/tests completed exit0. No permissions expanded."
+  },
+  {
+    "event": "Capture summary current_state_limit wording too narrow",
+    "result": "The summary says export/Issue agree on Ready for CONTROL. Exact lifecycle_differences in that same summary establish export CONTROL Review versus readback Ready for CONTROL; immutable assignment agrees. This report uses those exact fields, preserving the original record."
+  }
+]

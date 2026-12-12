@@ -1,0 +1,21 @@
+{
+  "utc": "2026-11-03T20:47:13.462982+00:00",
+  "verdict": "PASS_VERIFIED_INBOX_AND_DUPLICATE_SUBMISSION_IDEMPOTENCE_ONLY",
+  "submission": {
+    "task_id": "002",
+    "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+    "manifest_sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018",
+    "snapshot": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/submitted-3c2b886e0bc9/snapshot",
+    "github_status_update": "MANUAL_OWNER_OR_CONTROL_REQUIRED",
+    "intake": "verified integrity; not implementation acceptance"
+  },
+  "before_task002_rows": 0,
+  "after_task002_rows": 1,
+  "matching_manifest_rows": 1,
+  "repeated_submit_same_receipt": true,
+  "current_base_meaning": "Assigned workerHEAD0c600fe8, not GitHubmain or integration-head qualification. Separate integration requalification remains required.",
+  "prior_failed_intake": "Preserved missing location schema refusal before any DB mutation; current corrected metadata and custody verified",
+  "strict_recovery_sequence": "FAILED_NOT_WAIVED",
+  "CONTROL_implementation_acceptance": false,
+  "V2_active": false
+}

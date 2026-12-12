@@ -1,0 +1,16 @@
+✔ exact03/source-applied bytes verify before only the two runtime paths receive c7 predecessor Buffer/UTF8 views (450.176733ms)
+✔ each active app/index corruption rejects before a predecessor view can be returned (5.858756ms)
+✔ each source candidate, applied candidate and predecessor Git object is independently checked (26.566295ms)
+✔ manifest bytes, candidate/base declarations and exact path-set changes cannot self-admit (6.181271ms)
+✔ every unchanged dependency and old receipt corruption fails closed, with no hash exemptions (179.396809ms)
+✔ current adapter source and historical adapter Git bytes are separately bound (416.099063ms)
+✔ a later active runtime or proof-source mutation is detected again at the projected read (64.328242ms)
+✔ new helper source itself is pinned independently and does not enter served runtime imports (1.772894ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1224.818077

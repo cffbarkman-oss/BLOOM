@@ -1,0 +1,49 @@
+{
+  "schema": "Bark.LP-A01.checks.v1",
+  "nodeTests": {
+    "command": "node --test phase-a/launchpad/local/*.test.mjs",
+    "passed": 20,
+    "failed": 0,
+    "feePropertyInputs": 300,
+    "recoveryPropertyInputs": 50
+  },
+  "compiler": {
+    "command": "node /workspace/BARK-phase-a-2026-10-25/phase-a/node_modules/typescript/bin/tsc --noEmit --target es2022 --module nodenext phase-a/src/kernel.ts",
+    "exitCode": 0
+  },
+  "cli": {
+    "command": "node phase-a/launchpad/local/demo.mjs",
+    "completedMockPaths": [
+      "curve6",
+      "direct8"
+    ]
+  },
+  "production": "UNQUALIFIED",
+  "independentReview": "PENDING",
+  "networkCalls": 0,
+  "backgroundProcessesStarted": 0,
+  "spend": "0",
+  "provenanceCorrection": {
+    "command": "node --test phase-a/launchpad/local/*.test.mjs",
+    "passed": 23,
+    "failed": 0,
+    "historicalSourceHashes": 19,
+    "activeSourceHashes": 14,
+    "verifyCommand": "node phase-a/launchpad/local/verify.mjs --current-tools PATH_TO_CURRENT_TOOL_CAPSULE",
+    "currentToolCapsuleSha256Observed": "f31fb3c5551541e95f5a28d60eb065deb41381c07776e7aa4f9f7a0f0b0bb6c1",
+    "lpEntryUnchanged": true,
+    "requiredTaskAndProfileBindings": true,
+    "negativeControls": [
+      "forged historical bytes",
+      "altered original manifest",
+      "nonimmutable revision",
+      "nonrelative source path",
+      "changed LP tools",
+      "missing or widened LP task binding",
+      "missing financial-policy profile membership"
+    ],
+    "defaultAtOldWorktree": "expected fail: coordinator bindings not present before integration",
+    "production": "UNQUALIFIED",
+    "independentReview": "PENDING"
+  }
+}

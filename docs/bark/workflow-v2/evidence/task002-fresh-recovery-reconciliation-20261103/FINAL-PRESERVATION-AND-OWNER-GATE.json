@@ -1,0 +1,15 @@
+{
+  "utc": "2026-11-03T20:56:09.162413+00:00",
+  "verdict": "PASS_FINAL_PRESERVATION_AND_OWNER_GATE_SNAPSHOT",
+  "original_raw_failure_records_bytes_unchanged": true,
+  "strict_guard_source_unchanged": true,
+  "worker_replayed": false,
+  "protected_handoff_digest_unchanged": true,
+  "board_status": "CONTROL Review, saved/readback existing Issue17 project field",
+  "ui_readback_sha256": "9a01ed6900a0535aa4d8827f4baa6c8cb7abe7d71cfb63f3c9713ea5e74f1bfc",
+  "current_task": "CONTROL Review",
+  "core_component_accepted": true,
+  "full_pilot_accepted": false,
+  "owner_exception_approved": false,
+  "V2_active": false
+}

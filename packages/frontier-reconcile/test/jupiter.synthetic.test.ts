@@ -27,7 +27,7 @@ test("AUD-049 ambiguous provider outcome leaves the F4 exposure fenced across re
 
 
 test("AUD-050 and AUD-183 exercise provisional fee and wallet assumptions in the test profile", () => {
-  requireAssumption("ASSUME-Q02-EXTERNAL-WALLET");
+  requireAssumption("DECISION-Q02-WALLET-PILOT");
   requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
   process.env.BARK_FRONTIER_PROFILE = "test";
   const config: LaunchConfig = { totalSupply: 10n, targetLamports: 1n, onCurveBps: 5000,

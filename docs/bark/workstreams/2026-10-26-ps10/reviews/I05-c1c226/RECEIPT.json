@@ -1,0 +1,93 @@
+{
+  "task": "PS10-I05",
+  "exactCode": "c1c226cb6039bab45cba4637b506745a76576826",
+  "savedEvidenceCommit": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+  "verdict": "ACCEPTED_FINITE_LOCAL_INTEGRATION",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-26T20:31:09.797004506Z",
+  "stopUtc": "2026-10-26T20:39:53.262006+00:00",
+  "nodeChecks": 23,
+  "browserGroups": 8,
+  "sourcePins": 81,
+  "ownControls": 12,
+  "actualFileControls": 2,
+  "screenshotsInspected": 6,
+  "savedPngsIdenticalToOwn": 6,
+  "preBaselineFixtureSetupRecorded": true,
+  "initialDriverFailurePreserved": true,
+  "chartAndCommunityInputsPreserved": true,
+  "componentCampaignsRepeated": false,
+  "settingsChanged": false,
+  "effectiveSettings": "UNOBSERVABLE",
+  "productionSecurityFinancialQualification": false,
+  "files": [
+    {
+      "path": "ARTIFACT-AUDIT.json",
+      "sha256": "903382ea2559932ae56bd642a525c988b85ed8b65647374caf3b5b2c8a510a32"
+    },
+    {
+      "path": "INDEPENDENT.txt",
+      "sha256": "011c27ae9ca4b8573294f0e0741107af8179e2b9888dfde7d200eb86f12447e9"
+    },
+    {
+      "path": "REVIEW.md",
+      "sha256": "568f8b7c0a4c985b34b787cddec0c869691aa45dc4c83d3b7caf056b4277592b"
+    },
+    {
+      "path": "i05-independent.mjs",
+      "sha256": "ee8243c3cc8bd0917912b4c095e4f8faf69da126d32106e69cab35ca41954b4b"
+    },
+    {
+      "path": "runtime/CHECKS.json",
+      "sha256": "c85c774bf044a91545c4ea89e34c07de1e7399a4e4f2235d8385687e9093e7cd"
+    },
+    {
+      "path": "runtime/browser/BROWSER-RESULTS.json",
+      "sha256": "955719179b195bfe9ba18ba4e5c6e448219f8caefc011668e2d9a474b8f0c264"
+    },
+    {
+      "path": "runtime/browser/creator-curve-1440-manual-studio-handoff.png",
+      "sha256": "414f927027491964d2181d08cc6802a6ec9703a23fae7e908753655d5f1e60e3"
+    },
+    {
+      "path": "runtime/browser/creator-direct-1440-manual-studio-handoff.png",
+      "sha256": "e181a42a8450ef2d2c81932928dc4b26a1cf71f32b0861b81624f0a78b3f2a55"
+    },
+    {
+      "path": "runtime/browser/creator-direct-320-manual-studio-handoff.png",
+      "sha256": "283dbcee5e15f4ea93b1cf4386094005ca70fe7c4a18712bba11c4cd4f53ee50"
+    },
+    {
+      "path": "runtime/browser/creator-direct-390-manual-studio-handoff.png",
+      "sha256": "81cd1b0c19c1f3899a34ee7f16c0e787e4f1442a1e2a816ee1ceb53d4ebd9e08"
+    },
+    {
+      "path": "runtime/browser/no-studio-320-disconnected-manual-creation.png",
+      "sha256": "008f3ac5faa9868f59d70e8d178c2ddcce5f8f2fd4b5ae6ad75a33452143558b"
+    },
+    {
+      "path": "runtime/browser/studio-390-prewritten-manual-only-no-context-transfer.png",
+      "sha256": "bd0d6859de99f8d6f7e67ce308bb74c0f585d4698dc8f4a9c9b803b0230db21d"
+    },
+    {
+      "path": "runtime/browser-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "runtime/browser-stdout.txt",
+      "sha256": "e94ca12d2fd06a087041b533ebb13cb767bbed34ff6d6d1527401cffdcc4644d"
+    },
+    {
+      "path": "runtime/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "runtime/node-stdout.txt",
+      "sha256": "0b482b0ef6048dad7dcead7501f54a85143a1f4643e83a051c3e220973d0d2c1"
+    },
+    {
+      "path": "wrapper-command.txt",
+      "sha256": "268798bd1595ab514a04ca836109c931a3e2162250799919faa9ae1f7f1c1d2d"
+    }
+  ]
+}

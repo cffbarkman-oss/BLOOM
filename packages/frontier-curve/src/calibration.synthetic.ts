@@ -2,7 +2,7 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import { profile } from "@bark/frontier-gates/profile";
 import type { Path } from "./model.synthetic.js";
 
-if (profile !== "test") requireDecision("Q09");
+if (profile !== "test") requireDecision(requireAssumption("ASSUME-Q09-NO-CALIBRATION-SOURCE").question);
 requireAssumption("ASSUME-Q09-NO-CALIBRATION-SOURCE");
 
 export interface Sample {

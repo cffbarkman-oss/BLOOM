@@ -1,0 +1,320 @@
+{
+  "utc": "2026-11-07T13:08:21.514208+00:00",
+  "verdict": "PASS_EXACT_APP_DRAFT_SOURCE_AND_COMPLETE_TREE",
+  "operation_id": "control-merge-source-ci-20261107",
+  "pr_number": 22,
+  "head": "34b947604e00c61fd9863145d9b1d2b26c5e8841",
+  "parent": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "tree": "4991a687b3ceeee98e3ab0d07fa0b92fcca56d21",
+  "parent_tree": "f51e2e6a1c1d797ef31c396280745d98026b538f",
+  "App_author": "bark-control-cffbarkman-oss[bot]",
+  "service_committer": "web-flow",
+  "github_signature_valid": true,
+  "draft": true,
+  "merged": false,
+  "exact_title_and_description": true,
+  "files": [
+    {
+      "path": "docs/bark/workflow-v2/AUTHORITY.md",
+      "mode": "100644",
+      "bytes": 4509,
+      "sha256": "13d05958655574c0dd5b665fba1d6daae53da592b36e1c21eec34140fcdf87d5",
+      "git_blob_sha1": "83af74b27c1a0788a47e72ab1711598d20728dfa",
+      "preimage_sha1": "99183dd88ab50ca4fe058744ebd686faec82640d"
+    },
+    {
+      "path": "docs/bark/workflow-v2/CURRENT-STATE.json",
+      "mode": "100644",
+      "bytes": 134336,
+      "sha256": "78b9fb9d9ca04647611d56ecf231ae7585a349f3cfc1c2774089bb494616b6c6",
+      "git_blob_sha1": "6f12637151120e2a231f501ccec6ca858148091b",
+      "preimage_sha1": "81c262bfca2319792c74546f3afd77a262730c50"
+    },
+    {
+      "path": "docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json",
+      "mode": "100644",
+      "bytes": 3445713,
+      "sha256": "d650920205a9ec156f15b535ae7b8e1629b85ca7c97dcebe8dd9800752840043",
+      "git_blob_sha1": "10096ba46f27aa17522297d9a3a623472eee1d6f",
+      "preimage_sha1": "2adf13e18b6a1c9273d76eae6eed29999439679d"
+    },
+    {
+      "path": "docs/bark/workflow-v2/MIGRATION-LEDGER.json",
+      "mode": "100644",
+      "bytes": 127824,
+      "sha256": "0a4faeee6d02b0a89f54d376fe03ff282a806e1bcc475d567794415872ae6880",
+      "git_blob_sha1": "e0852ba0775ece4fd1bee62e68a7c581a3a2f6fb",
+      "preimage_sha1": "fc56039a0637fe43c2d4f1ec347f40d271ed2a17"
+    },
+    {
+      "path": "docs/bark/workflow-v2/WORKER-ROSTER.json",
+      "mode": "100644",
+      "bytes": 26928,
+      "sha256": "75176ee8b98f5562ffae85d50832d2075d3c8d087653f44414c4a8d7cd1b796e",
+      "git_blob_sha1": "b7595bf6c99d921a03b73b77fa4b7c3f62f4c64a",
+      "preimage_sha1": "5571b1c10138c68dfc024af3f678f2d58ec033a4"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/ARCHIVE-POINTER.json",
+      "mode": "100644",
+      "bytes": 1829,
+      "sha256": "da5fbc5a585c70174db2c4c56f2edcc79f9c7bd1eb2680ab11e8e6b3eadb92bd",
+      "git_blob_sha1": "178ffea4645340677eaf6dbf189955548843e16e",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/CATALOG-CLOSURE-MANIFEST.json",
+      "mode": "100644",
+      "bytes": 51147,
+      "sha256": "afc100c51680fbae4254624fef39aac3ff8b5f57120fd6d90e4e48d2b91fe1ff",
+      "git_blob_sha1": "5de38b76d2a71d3cd684087b32fa184c660e1e8e",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/CI-COMPOSED-102-RESULT.json",
+      "mode": "100644",
+      "bytes": 13372,
+      "sha256": "2d2c8760f3bbd35753ec56687f9d262079061a3f5dfc949863d8b22b288812af",
+      "git_blob_sha1": "2ab64d8bd8174528236521278729cba0da9758fd",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/CI-INDEPENDENT-REVIEW.json",
+      "mode": "100644",
+      "bytes": 1289,
+      "sha256": "4957da2385ecfa65b74c27f265ea5b447cd1d42fa60d54d7367892ec702566e8",
+      "git_blob_sha1": "2e5b3ab0723a27790c58946cd66c837da486c796",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/CI-INSTALLATION-READBACK.json",
+      "mode": "100644",
+      "bytes": 1257,
+      "sha256": "e1ad43d010def183acf95c1405f0798030a257d02c99d7d0413ff7d3ab43d066",
+      "git_blob_sha1": "669d3ab3f9e87ff1e632cc5979379d21aa0c2ade",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/CI-RELOCATED-102-RESULT.json",
+      "mode": "100644",
+      "bytes": 13404,
+      "sha256": "d3437416d9de7c7d8977ddfbd99ecfbad4b3b4798026ece966b636321e9d8f99",
+      "git_blob_sha1": "42f36e835b6c3f5b5f769ad30e6d1180d6123f50",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/CI-SOURCE-MANIFEST.json",
+      "mode": "100644",
+      "bytes": 6334,
+      "sha256": "18d0e90e3ceb7fdf4184dfd224779205a222f9643c0a16e6ec2c8277f838e982",
+      "git_blob_sha1": "3cf84e5970a0fb27d73778d2a0936335e1bd8998",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/CONTROL-NATIVE-SOURCE-REVIEW.json",
+      "mode": "100644",
+      "bytes": 23114,
+      "sha256": "1eacdec4529db3da0fce0e88662d35bcee5cdaac0bc612814e59d109d94caaaa",
+      "git_blob_sha1": "de2fcd481db55b0d1f327056a1bd2163c061ba77",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/PR21-ADDITIONAL-HOLD-RELEASE.json",
+      "mode": "100644",
+      "bytes": 1240,
+      "sha256": "3f3bcd1cfcc66e5cccf6b9c41a70dffe2c3be59b3d3c4fa02513a02757d59050",
+      "git_blob_sha1": "8ac87134a173a92579096f8558e5066b3369f3b7",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/PR21-INDEPENDENT-POSTMERGE-REVIEW.json",
+      "mode": "100644",
+      "bytes": 3540,
+      "sha256": "f1a097e8496f9a721b1fea633fdcbc24d31acef7b63f65325c4be1716014f3ef",
+      "git_blob_sha1": "388fc88ed3cd9dd3b4f2686c19dc46c99f69b518",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/PR21-POSTMERGE-VERIFIED.json",
+      "mode": "100644",
+      "bytes": 1752,
+      "sha256": "881c8d5d81f89c33e68bd1804ce4572d36f20c79807acb27b4e832059ef7603c",
+      "git_blob_sha1": "714a14d1d75d7592e75a9781c4a1a64ae5b2ebab",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/README.md",
+      "mode": "100644",
+      "bytes": 2867,
+      "sha256": "7efa55fd794c367cb8f10cb5415a5dfd413a2791ef9750a6a9981df8a7c26ad8",
+      "git_blob_sha1": "877487ff340dc192e29b83bca82d27aac4c21033",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/merge-interface-source-20261107/SECURITY-SOURCE-REVIEW-R2.txt",
+      "mode": "100644",
+      "bytes": 15556,
+      "sha256": "eab4aa2ee52e56df75d198b47a9eeef9e4eecb05330cc975a74ea569e07a0378",
+      "git_blob_sha1": "53b6dd064a7fea8af3efbb2b3d23ea9c25534b27",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/pr20-publication-20261105/PUBLICATION-AND-CI-RECEIPT.json",
+      "mode": "100644",
+      "bytes": 5191,
+      "sha256": "4a78f7a9796a1f4e7b5d48bb236d106e1fdfc943326b287dc0eebbc59157c4ff",
+      "git_blob_sha1": "c3ed3283787381da2e26994e435657fe9405ba2f",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/prompts-next-planning-20261106/DEEPSEEK-EXISTING-SETUP-AUDIT.json",
+      "mode": "100644",
+      "bytes": 4077,
+      "sha256": "d21dbd0c3a1f477d6496456e010caf7753f2aa8414fa8c3c54b966f80acfe003",
+      "git_blob_sha1": "7f4dfcb27b766dd2e981f0ca39a696a468af465b",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/prompts-next-planning-20261106/post-human-review-security-reconciliation-r2/RECONCILIATION.json",
+      "mode": "100644",
+      "bytes": 3426,
+      "sha256": "ed33cd375bf1b96d2a125ee93c5f17272e3e70cc45db10e98cbf4588ec4b17b3",
+      "git_blob_sha1": "9a6dadfe231f27270ad4351430f084fde2c59b91",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/source-catalog-repair-20261107/APPLIED.json",
+      "mode": "100644",
+      "bytes": 960,
+      "sha256": "b528681434c949bb880377ba4b01ee741fc714e2ce92ee14877278b538a244f9",
+      "git_blob_sha1": "86ab7859449435c6ca56bfa55b537d1c2bf0271e",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/source-catalog-repair-20261107/INDEPENDENT-REVIEW.json",
+      "mode": "100644",
+      "bytes": 1459,
+      "sha256": "e46f10616ea8dbb45c6c7703281e06f846584b6f2809a94e7e4b8ad1cb715ad4",
+      "git_blob_sha1": "a3829db57f145af3075a80fa4cd99a30db273d77",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/source-catalog-repair-20261107/REPAIR.json",
+      "mode": "100644",
+      "bytes": 3360,
+      "sha256": "f28b60877104b0374322cade92a0cab8552921e0f6704377d4205f3a8e006ebc",
+      "git_blob_sha1": "8bdb75c6936e509f3f15c15e14ff3f8b9550a7f9",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/source-catalog-repair-20261107/VALIDATION.json",
+      "mode": "100644",
+      "bytes": 775,
+      "sha256": "b5d98de8692feda52554635d59d493ae3dad45e4fef5cf23fba88f2b6cb1c5e7",
+      "git_blob_sha1": "fe243266ec619b642d4b563b0e1ae0dfb7c3ab2f",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/source-catalog-repair-20261107/historical-pins/AUTHORITY-15eee1a9.md",
+      "mode": "100644",
+      "bytes": 4472,
+      "sha256": "15eee1a9a37660363c236941448e4fa7250685d2ab5f7e2e678945d8a8f11681",
+      "git_blob_sha1": "99183dd88ab50ca4fe058744ebd686faec82640d",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/source-catalog-repair-20261107/historical-pins/CURRENT-STATE-e6e8ab3f.json",
+      "mode": "100644",
+      "bytes": 50729,
+      "sha256": "e6e8ab3fd05a22f3cd3db64f1501d031469c585745e8b541b5978b30cda5f6f0",
+      "git_blob_sha1": "81c262bfca2319792c74546f3afd77a262730c50",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/source-catalog-repair-20261107/historical-pins/CURRENT-TASK-EXPORT-3ec55cb1.json",
+      "mode": "100644",
+      "bytes": 24170,
+      "sha256": "3ec55cb1dd4d8ef10a5ddf77368bf3b43df5169036b1bd32465ee84cb64ad877",
+      "git_blob_sha1": "00529e3f5ff9299de26e19e27f52c50218290fcc",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/source-catalog-repair-20261107/historical-pins/TASK002-POSTMERGE-d56b2815.json",
+      "mode": "100644",
+      "bytes": 2623,
+      "sha256": "d56b2815839f706e82cacc6e6a6dc62bda034f3cc375acf810f8c7c15f906625",
+      "git_blob_sha1": "5c4454a2ae5087239f709e94c9a6e1ae34059d34",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/source-catalog-repair-20261107/historical-pins/WORKER-ROSTER-6d4a6951.json",
+      "mode": "100644",
+      "bytes": 20798,
+      "sha256": "6d4a695181cac71ddacc4ecdbf41e4e07c0526e1c893355525fdf1b904ba1f2f",
+      "git_blob_sha1": "5571b1c10138c68dfc024af3f678f2d58ec033a4",
+      "preimage_sha1": null
+    },
+    {
+      "path": "docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json",
+      "mode": "100644",
+      "bytes": 45120,
+      "sha256": "3c45f45b9bafde2e5160fffc21e724ae6dd051eb0bdf742a6f71bd906e01d653",
+      "git_blob_sha1": "756dfb42d2612be718ed68880e57e2455f9b81e8",
+      "preimage_sha1": "00529e3f5ff9299de26e19e27f52c50218290fcc"
+    },
+    {
+      "path": "scripts/bark_control_merge.py",
+      "mode": "100644",
+      "bytes": 25670,
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+      "git_blob_sha1": "96c4fc73fa85cf1d767cc9ab18956e2fd8d6e199",
+      "preimage_sha1": null
+    },
+    {
+      "path": "tests/test_bark_control_merge.py",
+      "mode": "100644",
+      "bytes": 32199,
+      "sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87",
+      "git_blob_sha1": "a7c9f01f6ad8c53abfc2813c1a53fe27bd54b9b1",
+      "preimage_sha1": null
+    },
+    {
+      "path": "tests/test_bark_control_publish.py",
+      "mode": "100644",
+      "bytes": 39646,
+      "sha256": "580ba0d4e09dcdf420e9112505b4c124ca859a8696cf650354927426eae2a6f6",
+      "git_blob_sha1": "860ed08250858bad6a3ed542b08aa56ee73901d6",
+      "preimage_sha1": "22fa857263d777cc7c654c73900ddbcfc406e1bc"
+    }
+  ],
+  "file_count": 34,
+  "raw_payload_bytes": 4140686,
+  "parent_leaves": 6410,
+  "result_leaves": 6437,
+  "replaced": 7,
+  "added": 27,
+  "unchanged_parent_leaves": 6403,
+  "all_modes_exact": true,
+  "complete_projection_equal": true,
+  "merkle_reconstructed_parent_and_result": true,
+  "workflows_unchanged": true,
+  "workflow_files": 2,
+  "file_byte_proof": "Each approved raw payload SHA256/length and Git blob object hash matches the returned complete Git tree and PR file-list object hash. Full projected tree is reconstructed independently; no archived verifier or publisher module imported.",
+  "CI": "NOT_IN_THIS_SOURCE_REVIEW",
+  "human_review": "NOT_TESTED",
+  "merge_authorized": false,
+  "V2_active": false,
+  "limits": [
+    "GitHub SHA1 object identity is the remote-byte proof; this review does not claim separate content-endpoint download for each34 blobs.",
+    "Finite draft source verification is not hosted CI, human approval, merge permission, credential-isolation remediation or workflow activation."
+  ],
+  "raw_evidence": {
+    "base-ref.json": "81c519344a4de9a534ea6f767fbac69c4aef430bb3c016c9274e24e0e31b7912",
+    "commit.json": "afb1a2ae8b98491354f25787deaa94e59f84859d8b90f71852d6ab63be9a6557",
+    "parent-tree.json": "66dccd9a0a6fb09c9823ae2fdd3c4d9313ebeb36e33f4552626ae67b0372d672",
+    "pr-files.json": "ea7ae60de432614137c8a52c3aa26348bb4f099ac904103f01d70c73777cdd65",
+    "pr.json": "2d8b1d1ccfb50d324a506c7d5a65b22cfc58e7f538e5df3457fa5a08dc5776d2",
+    "tree.json": "b0259e2a7664b9bde36a458d2570002f8f69ce3696d7a160a3f96d3e5c118857"
+  },
+  "verifier_sha256": "f793e0a79dcb910329ed813d17a12baed148bfd2738850e1ebfe9a86733e209c"
+}

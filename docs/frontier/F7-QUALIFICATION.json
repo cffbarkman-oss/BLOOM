@@ -1,0 +1,22 @@
+{
+  "gate": "G7",
+  "status": "pending external reviewer",
+  "productionAdmission": false,
+  "fixture": {
+    "synthetic": true,
+    "cluster": "localnet",
+    "profile": "test",
+    "lots": ["synthetic-principal", "synthetic-fee-lot"],
+    "coverage": "partial",
+    "controllerPin": "programs/bark-liquidity-controller/elf.localnet.sha256"
+  },
+  "finalizedLocalnetDeployment": "docs/frontier/F7-A64-DEPLOYMENT.localnet.json",
+  "requiredEvidence": [
+    {"id":"authority", "required":"Independently verify deployed executable hashes, immutable loader state, both mints, all vaults and the full recursive authority graph for each selected venue before admission."},
+    {"id":"principal", "required":"Bind both assets, starting quantities and rights before deposit to independently obtained finalized history across every value-bearing prefix, interrupted migration, recovery and restricted successor."},
+    {"id":"timer", "required":"Prove the native 11/89 partition, rounding, migration clock origin, 25-hour cliff, refresh and restricted post-expiry custody against the pinned venue program."},
+    {"id":"fees", "required":"Attribute earned fees by asset and interval to a segregated fee right and its backing, reconcile claims and unsolicited credits independently of fixture endowments."},
+    {"id":"coverage", "required":"Complete applicable F7 L01–L18 against the selected native integration. Review committed refusals, integer boundaries, account privileges, retries and rollback at the exact binary."},
+    {"id":"review", "required":"External F7 audit and two independent reviewers under N7 including a different model family and named qualified human coverage of authority, fund movement and recovery."}
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-26",
+  "receipt_origin": "WORKING generated; not supplied Mac evidence receipt",
+  "reviewed_base": "6bc8dffd9a1e067b353b2774513a8c5877c2a5e7",
+  "sources": [
+    {
+      "id": "E1",
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/HOLDER-AND-SETTLEMENT-OPTIONS.md",
+      "sha256": "5e104fa7deeb74659bc02224cdddb577e7ebcbb9e652b38ae7faa25d15e3e3ab",
+      "git_blob_at_reviewed_base": "bd6f6fe1a1d7968e199c15f682f8bf14dff96672",
+      "unchanged_from_reviewed_base": true
+    },
+    {
+      "id": "E2",
+      "path": "phase-a/launchpad/holder-comparison/SOURCE-EVIDENCE.json",
+      "sha256": "110d704e21f4be6cf88bd53522bdafaf8e98f376d433ad4f7a32fa36ebf560e5",
+      "git_blob_at_reviewed_base": "0ba5218f395f2fe2eab4ffcd3767e55b9dcadb84",
+      "unchanged_from_reviewed_base": true
+    },
+    {
+      "id": "E3",
+      "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-next-stage/SOURCE-OBSERVATIONS.json",
+      "sha256": "b667d8dcb54b8704de7adebf46c5cc98be382ee6846cbd36e66ee2c9d07f70eb",
+      "git_blob_at_reviewed_base": "1b0ac3d464c41931a59888cf9bc3573727fe61b3",
+      "unchanged_from_reviewed_base": true
+    },
+    {
+      "id": "E4",
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/MIGRATION-ACCOUNTING-QUALIFICATION.md",
+      "sha256": "026b4191766a12409ec24208c009ecee987efd9bbd65aa7086f44fdf14cc5b7e",
+      "git_blob_at_reviewed_base": "e67d3b62f5d74439d68b7e10816b91891b5ab26c",
+      "unchanged_from_reviewed_base": true
+    },
+    {
+      "id": "E5",
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md",
+      "sha256": "7b9bed943d03e2f4bf6ddef36a96c2c1db95152e70fee2922909d7e0e156f525",
+      "git_blob_at_reviewed_base": "4b68dc7b3cb4ddc2eeb9a3a7c39943462751d0fc",
+      "unchanged_from_reviewed_base": true
+    },
+    {
+      "id": "E6",
+      "path": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+      "sha256": "e17d78e910fef119b116c7aa669a65e31281aca4135d4c604b3a1decf06de003",
+      "git_blob_at_reviewed_base": "3843d9ef8796cfa288d0700ecb6ec377729c338e",
+      "unchanged_from_reviewed_base": true
+    },
+    {
+      "id": "E7",
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/CONFIGURATION-A-READINESS.json",
+      "sha256": "b6b307cde48b9ca9051a2baf63f07e11cc9713d2c5851848480fafada0dd481f",
+      "git_blob_at_reviewed_base": "a118eba0cf207ddaaea05bff0c09b18d4cbfe9e9",
+      "unchanged_from_reviewed_base": true
+    },
+    {
+      "id": "E8",
+      "path": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md",
+      "sha256": "f77872f0fb303790c7adcc75007f9a2e1ded83e48a62156fdc754eb6ad0b514e",
+      "git_blob_at_reviewed_base": "b0232252998167e195fbe8da64fffeab77f84074",
+      "unchanged_from_reviewed_base": true
+    },
+    {
+      "id": "E9",
+      "path": "phase-a/launchpad/qualification/MODEL-RESULTS.json",
+      "sha256": "3b45cf0176a8cc7e5eec46a3ce284df1fc99d3c09d1950dfb529e05b05afea65",
+      "git_blob_at_reviewed_base": "f3ab9c9f4aa86a09ae5013f95c235a18e2947bcf",
+      "unchanged_from_reviewed_base": true
+    },
+    {
+      "id": "E10",
+      "path": "phase-a/launchpad/entitlement/RESULTS.json",
+      "sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882",
+      "git_blob_at_reviewed_base": "63e4ede8b39ac1d93aa4bad696cf57d6c9e17e38",
+      "unchanged_from_reviewed_base": true
+    }
+  ],
+  "accepted_scope": "Existing finite source/model reviews only; no new tests or production proof",
+  "new_qualification_results": [],
+  "source_files_adopted_or_SDKs_executed": false,
+  "missing_source_companions": "Received raw texts reference unsupplied comparisons, receipts and 13 review artifacts; no reconstruction or verification claimed"
+}

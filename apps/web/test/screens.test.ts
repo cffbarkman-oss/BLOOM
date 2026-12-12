@@ -1,3 +1,5 @@
+import { classifySimulation, honeypotFactor } from "@bark/simulate";
+import { SellRisk, sellExample } from "../src/sell-risk.synthetic.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
@@ -46,7 +48,19 @@ test("claim, recovery and case inspection never expose payout or credential inpu
   assert.match(offline,/<button disabled="">Inspect claim disclosures/);
 });
 
-test("creation, curve and claims disclose loss and liquidity risk before inspection", () => {
+test("creation, curve and claims disclose loss and liquidity risk before inspection", async t => {
+  await t.test("synthetic sell risk retains the scanner verdict and severity", () => {
+    const result = classifySimulation({value: {err: {InstructionError: [0, {Custom: 42}]}}});
+    assert.deepEqual([result.verdict, result.sellable, result.honeypot],
+      [sellExample.verdict, sellExample.sellable, sellExample.honeypot]);
+    const factor = honeypotFactor(result);
+    const html = renderToStaticMarkup(createElement(SellRisk, {result}));
+    assert.equal(factor.severity, "high");
+    assert.match(html, /High severity/);
+    assert.ok(html.includes(factor.sentence));
+    assert.doesNotMatch(html, /successfully|safe/i);
+    assert.match(renderToStaticMarkup(createElement(SellRisk, {})), /Sellability unknown/);
+  });
   for (const [page, control] of [["studio","Template"],["project","Requested base units"],["claims","Inspect claim disclosures"]] as const) {
     const html = render(page, "Copper Finch");
     assert.ok(html.includes(control));

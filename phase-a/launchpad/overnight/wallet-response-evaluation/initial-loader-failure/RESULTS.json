@@ -1,0 +1,57 @@
+{
+  "base": "ac494adcc1943e5d48a7e575a3bc3df6b1632d0a",
+  "startedUtc": "2026-10-26T09:59:18.593Z",
+  "scope": "SAME_ACTOR_ACTION_RESPONSE_PROOF_ONLY",
+  "sourcePins": [
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+      "revision": "ac494adcc1943e5d48a7e575a3bc3df6b1632d0a",
+      "sha256": "040794d0a6b36fef8b1bac8fe1f13fbf329c92c84bf00fe4eec44bc369502696",
+      "gitBlob": "a05e98acfea3335265b43f8f0217f72bbd659ef5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "revision": "ac494adcc1943e5d48a7e575a3bc3df6b1632d0a",
+      "sha256": "a0a341a0e4be634d8613574eea1e394602de8edfb5b7249ffe808c4af7df0dbd",
+      "gitBlob": "ea6d78c358d3f8c3fe6f04c892f123a0d3a3482b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/model.mjs",
+      "revision": "ac494adcc1943e5d48a7e575a3bc3df6b1632d0a",
+      "sha256": "2ad9d9e6d425f3e60c758e30b5f3649017216ec5ff1dff3d4b96b81902ad2f4b",
+      "gitBlob": "c38c178395f0f0a6f4d32bd8c4cbe6dc40003db2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/projection.mjs",
+      "revision": "ac494adcc1943e5d48a7e575a3bc3df6b1632d0a",
+      "sha256": "c09dd1f9f61fd87d515dee0af799dbcb3b220e49cf58634ee68b4abc9d2477c8",
+      "gitBlob": "db7546d751af89bfa08b3defe36eb4268073b2fc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "revision": "ac494adcc1943e5d48a7e575a3bc3df6b1632d0a",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "gitBlob": "59209e7210a3b967c3840311c6ae15aca82a55f5"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "revision": "ac494adcc1943e5d48a7e575a3bc3df6b1632d0a",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+      "gitBlob": "7253e1eeaae01e97edfce78e4d1475e18d6595b7"
+    }
+  ],
+  "positive": null,
+  "repro": null,
+  "transport": [],
+  "status": "INVESTIGATION_FAILED",
+  "error": {
+    "message": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":0,\"scriptId\":\"3\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"3\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":0}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"ReferenceError\",\"description\":\"ReferenceError: walletBoundaryStudy is not defined\\n    at <anonymous>:1:1\",\"objectId\":\"4845560047902799885.2.2\"}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":0,\"scriptId\":\"3\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"3\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":0}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"ReferenceError\",\"description\":\"ReferenceError: walletBoundaryStudy is not defined\\n    at <anonymous>:1:1\",\"objectId\":\"4845560047902799885.2.2\"}}\n    at evaluate (file:///workspace/BARK-overnight-wallet-response/phase-a/launchpad/ui/browser.mjs:11:132)\n    at async Object.wait (file:///workspace/BARK-overnight-wallet-response/phase-a/launchpad/ui/browser.mjs:12:58)\n    at async setup (file:///workspace/BARK-overnight-wallet-response/phase-a/launchpad/overnight/wallet-response-evaluation/repro.mjs:4:1753)\n    at async file:///workspace/BARK-overnight-wallet-response/phase-a/launchpad/overnight/wallet-response-evaluation/repro.mjs:6:5"
+  },
+  "finishedUtc": "2026-10-26T09:59:19.096Z",
+  "cleanup": {
+    "browserClosed": true,
+    "serverClosed": true,
+    "tempJournalsRemoved": true
+  }
+}

@@ -1,4 +1,5 @@
 // Test-only composition of the public recon development kits with the sealed F4 model.
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { GUARDS } from "@bark/lifecycle";
 import { runContractKit } from "@bark/lifecycle/test-kit";
@@ -13,6 +14,11 @@ const guards = Object.fromEntries(Object.keys(GUARDS).map(guard => [guard, ctx =
 const results = runContractKit({ guards,reconcile:scalar });
 assert.deepEqual(results.filter(r => ["fail","frontier-pending"].includes(r.status)),[]);
 assert.deepEqual([results.length,results.filter(r => r.status === "pass").length],[52,32]);
+
+// Keep every deferred V1 case individually accountable when the recon kit changes.
+const { contractKit } = JSON.parse(readFileSync(new URL("../docs/frontier/F4-QUALIFICATION.json", import.meta.url), "utf8"));
+assert.deepEqual(results.filter(row => row.status === "vector-needed").map(row => row.id).sort(),
+  contractKit.vectorNeeded.map(row => row.id).sort());
 
 // The wave-2 port is synchronous, F3 admission is async. Capture its deterministic
 // command stream, execute each trace on fresh real sessions, then feed the measured

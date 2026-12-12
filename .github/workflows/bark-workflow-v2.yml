@@ -1,0 +1,73 @@
+name: Bark workflow verification
+# push runs only on main: PR branches are checked by their pull_request run (halves CI load on the one BLOOM runner)
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  workflow-contract:
+    name: Bark workflow contract and handoff
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Historical source and approval integrity
+        run: python3 scripts/check_bark_workflow.py
+      - name: Complete handoff and negative controls
+        run: python3 -m unittest discover -s tests -p 'test_bark_handoff.py' -v
+      - name: Collision-safe task records and review adjudication
+        run: |
+          python3 -m unittest discover -s tests -p 'test_bark_task_records.py' -v
+          python3 -m unittest discover -s tests -p 'test_bark_review.py' -v
+          python3 -m unittest discover -s tests -p 'test_bark_scorecard.py' -v
+          python3 -m unittest discover -s tests -p 'test_bark_environments.py' -v
+          python3 -m unittest discover -s tests -p 'test_bark_rules_contract.py' -v
+      - name: Pinned historical object recovery and rejection controls
+        run: python3 -m unittest discover -s tests -p 'test_bark_source_history.py' -v
+  accepted-runtime-contracts:
+    name: Bark accepted runtime contracts
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Runtime versions
+        run: |
+          node --version
+          python3 --version
+      - name: Existing kernel and policy tests
+        run: |
+          npm ci --prefix phase-a --ignore-scripts --no-audit --no-fund
+          npm test --prefix phase-a
+      - name: Restore pinned original historical objects offline
+        run: python3 scripts/restore_bark_source_objects.py --destination "$RUNNER_TEMP/bark-source-history.git"
+      - name: Existing workspace integration contracts
+        env:
+          GIT_ALTERNATE_OBJECT_DIRECTORIES: ${{ runner.temp }}/bark-source-history.git/objects
+          GIT_NO_REPLACE_OBJECTS: "1"
+        run: node --test phase-a/launchpad/overnight/workspace-index/index.test.mjs
+  legacy-v2-archive:
+    name: Legacy V2 archive tests (not required)
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Retired DeepSeek preparation tests
+        run: python3 -m unittest discover -s tests -p 'test_bark_deepseek_preparation.py' -v
+      - name: CONTROL App credential boundary (synthetic keys, no network calls)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/bark-control-app-venv"
+          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements-bark-control-app.txt
+          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m unittest discover -s tests -p 'test_bark_control_app.py' -v
+          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m unittest discover -s tests -p 'test_bark_control_publish.py' -v

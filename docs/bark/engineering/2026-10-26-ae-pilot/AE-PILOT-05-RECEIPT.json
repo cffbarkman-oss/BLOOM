@@ -1,0 +1,11 @@
+{
+  "packet_id": "AE-PILOT-05",
+  "source_commit": "0ae43d4296f784163a6f3d0be1b739a73c509f42",
+  "sha256": "9d3f516caf91cf899743e971b8e88b83272f45fab0ffd8db49c9d370aac3cd1c",
+  "git_blob": "bdd61d06995b3453d89b2386e11851bddde0652d",
+  "verified_at": "2026-10-26T19:01:55.388159+00:00",
+  "status": "verified_incorporated_existing_AE02_AE03_controller_fixes",
+  "network_permission": "PENDING, not granted; owner question already handled by PROMPTS",
+  "new_model_dispatch": false,
+  "duplicate_queue_or_owner_question": false
+}

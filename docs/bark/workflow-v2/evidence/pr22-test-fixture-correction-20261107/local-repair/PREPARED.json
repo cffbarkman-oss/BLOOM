@@ -1,0 +1,8 @@
+{
+  "created_utc": "2026-11-07T13:08:21.951574+00:00",
+  "source_before_sha256": "eacd8ca1785453b86eacb664c81c1fe94f0cd852600fc72f314825d5ae10c9ae",
+  "before_file_sha256": "eacd8ca1785453b86eacb664c81c1fe94f0cd852600fc72f314825d5ae10c9ae",
+  "candidate_sha256": "141a713b699254f5ae45ac45a80b816c7027102ebb9bfd63d108849db426c122",
+  "scope": "one test file only; no production helper, current task or workflow changes",
+  "V2_active": false
+}

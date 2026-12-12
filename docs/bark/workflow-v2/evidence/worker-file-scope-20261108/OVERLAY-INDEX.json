@@ -1,0 +1,1016 @@
+{
+  "V2_active": false,
+  "base_commit": "fade54570607e39a082b0918035d632498906709",
+  "canary_actual_result_sha256": "8bf78f9c1e0a1ab5460094d0952003b7d763f646b53080ead803b08754cd34f4",
+  "canary_actual_review_sha256": "9d37501269ddb06304204b372cc1d28593c162bd00c264b56ebb3f5e019174e0",
+  "canary_source_manifest_sha256": "f01b68768290c1dc94e378686fff20f6179447145e2e184859c553495f3bca5f",
+  "ci_source_manifest_sha256": "12503bc89e29f88ba21c41134f1d56515dc6269d66d75fd864bc0406fb1d02eb",
+  "credential_pattern_scan": {
+    "hits": [],
+    "scope": "Exactly indexed candidate bytes only; not arbitrary stores or runtime files."
+  },
+  "dispatch_closed_observation": {
+    "admission_filenames": [],
+    "allocated_tasks": [
+      [
+        1,
+        "bark-v2-owner-scorecard-pilot",
+        "https://github.com/cffbarkman-oss/BLOOM/issues/16"
+      ],
+      [
+        2,
+        "bark-v2-native-sonnet-recovery-pilot",
+        "https://github.com/cffbarkman-oss/BLOOM/issues/17"
+      ]
+    ],
+    "no_dispatch_authorized_by_index": true,
+    "working2_admission_exists": false
+  },
+  "exclusions": [
+    "No runtime directories, native databases, raw model/session logs or key stores",
+    "No full before/projection snapshots or priorR4source copies already in CI66",
+    "Root will add canonical113 and compact postmerge/installer metadata separately",
+    "Current task drafts are not promoted to admissions or executable assignments"
+  ],
+  "file_count": 97,
+  "files": [
+    {
+      "bytes": 7399,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/MANIFEST.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "4cc931a992ff1602e478943c69900890aba9a024c81753bbd0155165b1443da9",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/MANIFEST.json"
+    },
+    {
+      "bytes": 15866,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_control_app.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_control_app.py"
+    },
+    {
+      "bytes": 25670,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_control_merge.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_control_merge.py"
+    },
+    {
+      "bytes": 26468,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_control_publish.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_control_publish.py"
+    },
+    {
+      "bytes": 19873,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_handoff.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_handoff.py"
+    },
+    {
+      "bytes": 32199,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/tests/test_bark_control_merge.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/tests/test_bark_control_merge.py"
+    },
+    {
+      "bytes": 12171,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/ACTUAL-POLICY-DIAGNOSTIC.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/ACTUAL-POLICY-DIAGNOSTIC.json"
+    },
+    {
+      "bytes": 6460,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/ALL-OFFLINE-TESTS.txt",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "6ce3e8b6a41b1865b274f78696ac175e3da158bb7d2c1bf65bd1e3939133a771",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/ALL-OFFLINE-TESTS.txt"
+    },
+    {
+      "bytes": 747,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/CORE-SOURCE-RESULT.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "e1438ff31700d8df7b0d0da1522e266dd436015af8e7b19439088a7b7f52af3f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/CORE-SOURCE-RESULT.json"
+    },
+    {
+      "bytes": 6273,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/MANIFEST.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/MANIFEST.json"
+    },
+    {
+      "bytes": 2067,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/README.md",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "28c53265fa3137fcd027e89a85c2b51b0a5d549794c8c7922dba518c68c29d4c",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/README.md"
+    },
+    {
+      "bytes": 515,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-DEVELOPMENT-RESULT.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "e63515ca4e4de30155ccae8f76bfbd88ffe18cca81da5be0571672e4d311410f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-DEVELOPMENT-RESULT.json"
+    },
+    {
+      "bytes": 2389,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-EXTRA-TEMPLATE.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "0ef55786e8a76d8316f4b2159dd6c61d9283f87f39b6296a31112207a8506bc1",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-EXTRA-TEMPLATE.json"
+    },
+    {
+      "bytes": 226,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-LAUNCHER-CHECK.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "cf59ce737db0f15c923facc4ae9809479eb879d4a9263b70df8b60b399ac5c04",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-LAUNCHER-CHECK.json"
+    },
+    {
+      "bytes": 1855,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-OFFLINE-14.txt",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "32d2b1c8355b5c087eec814c055830e9fe4f8daa2da2061aef47868cf78df160",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-OFFLINE-14.txt"
+    },
+    {
+      "bytes": 1983,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-OFFLINE-TESTS.txt",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "ce76ef297d682a8be83a76393ae8dffc59e6c8097d8e306347df3c678bb3571f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-OFFLINE-TESTS.txt"
+    },
+    {
+      "bytes": 1710,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-README.md",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "677fdc398613021700d0b85e0c007356513960d0f26214c3b323f75224a3887b",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-README.md"
+    },
+    {
+      "bytes": 10012,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/TIMESTAMP-CHANGE.patch",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "bc1a1c8b168e9c6f4df7fc4491bd267cf1b6afd981ad1d43b19262a99e408e39",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/TIMESTAMP-CHANGE.patch"
+    },
+    {
+      "bytes": 4001,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/MANIFEST-R3.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/MANIFEST-R3.json"
+    },
+    {
+      "bytes": 8718,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/owner_entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/owner_entry.py"
+    },
+    {
+      "bytes": 14210,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/ref_fence_adapter.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/ref_fence_adapter.py"
+    },
+    {
+      "bytes": 8210,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/test_owner_entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/test_owner_entry.py"
+    },
+    {
+      "bytes": 11697,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/test_ref_fence_adapter.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/test_ref_fence_adapter.py"
+    },
+    {
+      "bytes": 3098,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/independent-core-review/OFFLINE-RESULT.txt",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "ecacad57e6028ed7a9e3357d0db01db71c2c6b77edfab21e9d57077755191e9a",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/independent-core-review/OFFLINE-RESULT.txt"
+    },
+    {
+      "bytes": 1960,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/independent-core-review/REPORT.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "cc0e1ebd5966662f6af8446e18097bf4ec3b3906419657a29f9d6a64768e7c8f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/independent-core-review/REPORT.json"
+    },
+    {
+      "bytes": 315,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/merge-pr24-recovery.command",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "5b4f8800df8025f58c0540201634a6ab99de843984ced4589172c4dca49efad6",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/merge-pr24-recovery.command"
+    },
+    {
+      "bytes": 8823,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/owner_entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/owner_entry.py"
+    },
+    {
+      "bytes": 1090,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "344cbfb937995645d469d0682c7d4c7edd95bec74b5edc9202033a3971b341fe",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json"
+    },
+    {
+      "bytes": 243,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json"
+    },
+    {
+      "bytes": 6406,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-holds/pr24-reviewed-source-merge-20261108.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "301a58e83c52883b43ad78958c1745aba4ef3553407e143cc7333e176c732f61",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-holds/pr24-reviewed-source-merge-20261108.json"
+    },
+    {
+      "bytes": 3237,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-qualifications/pr24-reviewed-source-merge-20261108.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "1bd1058445c6f9ed7c968e27c4c0431bfdb8bf0dba16f484ecf35400b50fad26",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-qualifications/pr24-reviewed-source-merge-20261108.json"
+    },
+    {
+      "bytes": 3434,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-qualifications/pr24-reviewed-source-merge-20261108.ref-fence.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "248817fb04c1306d200494fa9bb776f7f1caa882c37a739c83f7d82a3f0b24f1",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-qualifications/pr24-reviewed-source-merge-20261108.ref-fence.json"
+    },
+    {
+      "bytes": 1085,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-requests/pr24-reviewed-source-merge-20261108.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "ac6575e1807e995bd821f63692b0b7220cf1caa154c14ef931e6007c093d8476",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-requests/pr24-reviewed-source-merge-20261108.json"
+    },
+    {
+      "bytes": 3568,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-requests/pr24-reviewed-source-merge-20261108.ref-fence-proof.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "d9aaa3fb0949f5e4e2a6168bbf3f23631057f4a8183635d3d3d031e7aaa4e7b3",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-requests/pr24-reviewed-source-merge-20261108.ref-fence-proof.json"
+    },
+    {
+      "bytes": 8718,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/owner_entry_R3.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/owner_entry_R3.py"
+    },
+    {
+      "bytes": 426,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-development-initial/FIRST-TEST-RESULT.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "58847f791ab74bf4045491f098d11024539a0aa7549ff16c2cbc3131da1a3c0a",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-development-initial/FIRST-TEST-RESULT.json"
+    },
+    {
+      "bytes": 13248,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-development-initial/recovery_entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-development-initial/recovery_entry.py"
+    },
+    {
+      "bytes": 11727,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-development-initial/test_recovery_entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "cd3e0c5b5ecd1f2b807bc9f88ba77262749fb15f492e684f1e266ccdd3e0d781",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-development-initial/test_recovery_entry.py"
+    },
+    {
+      "bytes": 13248,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery_entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery_entry.py"
+    },
+    {
+      "bytes": 16326,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/ref_fence_adapter.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/ref_fence_adapter.py"
+    },
+    {
+      "bytes": 8210,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_owner_entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_owner_entry.py"
+    },
+    {
+      "bytes": 14036,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_recovery_entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "56ac2ee5856cc06f46887471a487170c952491de5b79a41a906fbfad0c98bae3",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_recovery_entry.py"
+    },
+    {
+      "bytes": 11697,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_ref_fence_adapter.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_ref_fence_adapter.py"
+    },
+    {
+      "bytes": 5437,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_timestamp_repair.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "b4f5a208dcd78b7a5ca1b6e20c98cef603e002e09c0dc7f1cac37cc316758542",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_timestamp_repair.py"
+    },
+    {
+      "bytes": 4415,
+      "destination": "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/test_r4_combined.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "b61577e5e982707086280db14398da0afac09183baa5e5b42f38a8bc5895557d",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/test_r4_combined.py"
+    },
+    {
+      "bytes": 2588,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/MANIFEST.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "e5622dc0579ca81df683fa0462a5c189f4a41304a7388b3dd60d95c4a391ead2",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/MANIFEST.json"
+    },
+    {
+      "bytes": 42452,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/adapted/test_driver.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "a8eaf84b529c75679f1dd434196cfe1f8aaa5c6b4e9cc86dc6d8cae4348ad545",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/adapted/test_driver.py"
+    },
+    {
+      "bytes": 51472,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/adapted/test_operational_auth.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "3ad8d2d54a201d5c8a75376b6bd0a96e5c8bab99ec7dd78b13e0395700191310",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/adapted/test_operational_auth.py"
+    },
+    {
+      "bytes": 577,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/DOCS-PROVENANCE.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "3837c4c9eb28261fe0096054ccb954312d4beb87c6021bc753be71144595fa3b",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/DOCS-PROVENANCE.json"
+    },
+    {
+      "bytes": 2091,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/MANIFEST.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/MANIFEST.json"
+    },
+    {
+      "bytes": 316,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/OFFLINE-RESULT.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "dc4469dc4082e0a26b7b18a9315e8c4d4dec40d7aa05b23fafa55d322541c54d",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/OFFLINE-RESULT.json"
+    },
+    {
+      "bytes": 3578,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/README.md",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "5cb0e0a8b14923700522cad27ce9d2b1209cbab962d985b33f4ffb36703ebc05",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/README.md"
+    },
+    {
+      "bytes": 488,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/SOURCE-PINS.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "378a14fca3b46c88b7408e444d00078491d0ab4ba2cc1c44a415e01146e27c0f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/SOURCE-PINS.json"
+    },
+    {
+      "bytes": 2268,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/SOURCE.patch",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "de12fe2eb5279c711b65ba3800b6e6bf0d9e40fbfcd3881ff71c1c813084f64f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/SOURCE.patch"
+    },
+    {
+      "bytes": 18276,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/before/entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/before/entry.py"
+    },
+    {
+      "bytes": 3284,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/before/profiles.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/before/profiles.py"
+    },
+    {
+      "bytes": 18294,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/candidate/entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/candidate/entry.py"
+    },
+    {
+      "bytes": 3808,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/candidate/profiles.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/candidate/profiles.py"
+    },
+    {
+      "bytes": 3008,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/fixtures/working-2.config.toml",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/fixtures/working-2.config.toml"
+    },
+    {
+      "bytes": 290,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/initial-test/OBSERVED-RESULT.json",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "9e15a9e72cac2211686239ada7df8ab337cb11b4cfc08e65d67260acef5e30b2",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/initial-test/OBSERVED-RESULT.json"
+    },
+    {
+      "bytes": 5460,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/initial-test/test_refinement.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "f497d3f0fef22abbfeab9f0742a345135f6df8475c9da6b8c834c7215f4538ca",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/initial-test/test_refinement.py"
+    },
+    {
+      "bytes": 5469,
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/test_refinement.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "a16a703fa315b4ad3e8b6beec493b604779f20a6b30319b99c190f9f536387b9",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/test_refinement.py"
+    },
+    {
+      "bytes": 21335,
+      "destination": "docs/bark/workflow-v2/permission-tests/portable_source_views.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "23c5af0b9a6ac8d0c2dcc0f0ada97e67dc7864f16903b851e6d229e52c800f75",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/portable_source_views.py"
+    },
+    {
+      "bytes": 18294,
+      "destination": "scripts/bark_deepseek_auth_v1/entry.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/scripts/bark_deepseek_auth_v1/entry.py"
+    },
+    {
+      "bytes": 3808,
+      "destination": "scripts/bark_deepseek_auth_v1/profiles.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/scripts/bark_deepseek_auth_v1/profiles.py"
+    },
+    {
+      "bytes": 8049,
+      "destination": "tests/test_bark_deepseek_preparation.py",
+      "git_mode": "100644",
+      "group": "reviewed-ci-overlay",
+      "mode": 420,
+      "sha256": "76477571b263b70ec1952e6f34cc5a2a712a255ad16195bca17550bd335f15c0",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/tests/test_bark_deepseek_preparation.py"
+    },
+    {
+      "bytes": 1752,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/scope-independent-review/REPORT.json",
+      "git_mode": "100644",
+      "group": "scope-review",
+      "mode": 420,
+      "sha256": "7b993a00ead1d732f723c32f4543bb27604106b0706a1ac1272495f4c8a69ce3",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/independent-review/REPORT.json"
+    },
+    {
+      "bytes": 1805,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/scope-independent-review/OFFLINE-RESULT.txt",
+      "git_mode": "100644",
+      "group": "scope-review",
+      "mode": 420,
+      "sha256": "8cabe8d634cb38b25edb02a729ebd45ea745c0e6da71491f988d705c8b595914",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/independent-review/OFFLINE-RESULT.txt"
+    },
+    {
+      "bytes": 2823,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/compatibility/REPORT.json",
+      "git_mode": "100644",
+      "group": "compatibility-proof",
+      "mode": 420,
+      "sha256": "5a12b52127ce73f1c9e3adfeb07739fb1849d707512e7172b6e37aa9cb0af0f3",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/compatibility-checks/REPORT.json"
+    },
+    {
+      "bytes": 11212,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/compatibility/1-auth_scope_overlay.txt",
+      "git_mode": "100644",
+      "group": "compatibility-proof",
+      "mode": 420,
+      "sha256": "cbf91238f0438c0da6bd955ff843ec2e49730bb41a579d7907a4ce26c12818da",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/compatibility-checks/1-auth_scope_overlay.txt"
+    },
+    {
+      "bytes": 3797,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/compatibility/2-unchanged_current_pure.txt",
+      "git_mode": "100644",
+      "group": "compatibility-proof",
+      "mode": 420,
+      "sha256": "e533ffc2726360b898d4c007744098a8d4bfab254d439d22c9905bb567d67aa4",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/compatibility-checks/2-unchanged_current_pure.txt"
+    },
+    {
+      "bytes": 5845,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/compatibility/4-driver_scope_overlay.txt",
+      "git_mode": "100644",
+      "group": "compatibility-proof",
+      "mode": 420,
+      "sha256": "65c27302c27b97bb38a432e2f595469e9cc05351d7f659614f3a5c67a65295fc",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/compatibility-checks/4-driver_scope_overlay.txt"
+    },
+    {
+      "bytes": 1268,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/compatibility/TEST-ADAPTATION.patch",
+      "git_mode": "100644",
+      "group": "compatibility-proof",
+      "mode": 420,
+      "sha256": "feb642ac2a162c57d725ee39022c82523f456ca616d54d4cd3ce01a54e9ea3ae",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/compatibility-checks/TEST-ADAPTATION.patch"
+    },
+    {
+      "bytes": 1058,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/compatibility/DRIVER-TEST-ADAPTATION.patch",
+      "git_mode": "100644",
+      "group": "compatibility-proof",
+      "mode": 420,
+      "sha256": "fd034dc2ddbcbc7f967b371156d3247e17be2a6850b520ccaec8140c8a8ffd4f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/compatibility-checks/DRIVER-TEST-ADAPTATION.patch"
+    },
+    {
+      "bytes": 1794,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/compatibility/before-fixture-adaptation/REPORT.json",
+      "git_mode": "100644",
+      "group": "compatibility-proof",
+      "mode": 420,
+      "sha256": "c46cdd2978c93032e20ef23f6bf920570a51ff7bb1ac191b3423165f0a167c36",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/compatibility-checks/before-fixture-adaptation/REPORT.json"
+    },
+    {
+      "bytes": 15798,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/ci-preparation/MANIFEST.json",
+      "git_mode": "100644",
+      "group": "ci-proof",
+      "mode": 420,
+      "sha256": "12503bc89e29f88ba21c41134f1d56515dc6269d66d75fd864bc0406fb1d02eb",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/MANIFEST.json"
+    },
+    {
+      "bytes": 330,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/ci-preparation/BUILD-RESULT.json",
+      "git_mode": "100644",
+      "group": "ci-proof",
+      "mode": 420,
+      "sha256": "7bf035977ca4e4fde281338286fe469c8af16c567a223f13815b443e3ef85c5f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/BUILD-RESULT.json"
+    },
+    {
+      "bytes": 1181,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/ci-preparation/CI-DISCOVERY-RESULT.txt",
+      "git_mode": "100644",
+      "group": "ci-proof",
+      "mode": 420,
+      "sha256": "3812c5412b1db07353029d5f49fd28572caa95053131bf1f405d7902cfef6fcc",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/CI-DISCOVERY-RESULT.txt"
+    },
+    {
+      "bytes": 4592,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/ci-preparation/independent-review/REPORT.json",
+      "git_mode": "100644",
+      "group": "ci-proof",
+      "mode": 420,
+      "sha256": "07b65d8391117c8243d1896d501ea5ac4c1085ce4513594af7cc65b724a3756f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/independent-review/REPORT.json"
+    },
+    {
+      "bytes": 987,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/ci-preparation/independent-review/OFFLINE-RESULT.txt",
+      "git_mode": "100644",
+      "group": "ci-proof",
+      "mode": 420,
+      "sha256": "0f5be5da1e7a1603c997eb56d36dd7ec3169ab8e6b89bba49c8b86c30a5d439d",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/independent-review/OFFLINE-RESULT.txt"
+    },
+    {
+      "bytes": 168,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/OFFLINE-RESULT.json",
+      "git_mode": "100644",
+      "group": "reviewed-canary-source",
+      "mode": 420,
+      "sha256": "71ca8b0cb485775e67c21db03a24ca6a6177e2da88f1ae37c8f143ceddf24380",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/OFFLINE-RESULT.json"
+    },
+    {
+      "bytes": 2300,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/PUBLIC-MODELS.json",
+      "git_mode": "100644",
+      "group": "reviewed-canary-source",
+      "mode": 420,
+      "sha256": "6c5308b49613317f8caeccd9d527612901b7a4c2e817e0b6d47151bbdcfa6a6d",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/PUBLIC-MODELS.json"
+    },
+    {
+      "bytes": 3086,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/README.md",
+      "git_mode": "100644",
+      "group": "reviewed-canary-source",
+      "mode": 420,
+      "sha256": "d3b2e269eec764f3a134068d1a72587c33713ad6367b34696c2585f87cf93e86",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/README.md"
+    },
+    {
+      "bytes": 323,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/REVISION-R2.json",
+      "git_mode": "100644",
+      "group": "reviewed-canary-source",
+      "mode": 420,
+      "sha256": "bc35b4d52dcffdc10e44ad33b6a88c10c64ed4c329e7bcfa11ea2f05a3367373",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/REVISION-R2.json"
+    },
+    {
+      "bytes": 531,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/SOURCE-PINS.json",
+      "git_mode": "100644",
+      "group": "reviewed-canary-source",
+      "mode": 420,
+      "sha256": "bd87f1c502104a164332771d091bd17edbcac5eefa4707236b94218a8c2e2a75",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/SOURCE-PINS.json"
+    },
+    {
+      "bytes": 3868,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/canary_worker.py",
+      "git_mode": "100644",
+      "group": "reviewed-canary-source",
+      "mode": 420,
+      "sha256": "01f33056bdd4e22c8189a287f39a404471f814d33169d9f718329d33e384eb62",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/canary_worker.py"
+    },
+    {
+      "bytes": 3808,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/profiles_candidate.py",
+      "git_mode": "100644",
+      "group": "reviewed-canary-source",
+      "mode": 420,
+      "sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/profiles_candidate.py"
+    },
+    {
+      "bytes": 258,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/run-public-canary.command",
+      "git_mode": "100755",
+      "group": "reviewed-canary-source",
+      "mode": 448,
+      "sha256": "f484a2812f12135721ce783bde822db954484f1f3c8aa0bb00431820e9c8d286",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/run-public-canary.command"
+    },
+    {
+      "bytes": 8228,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/run_canary.py",
+      "git_mode": "100644",
+      "group": "reviewed-canary-source",
+      "mode": 420,
+      "sha256": "db323bd5e6bc2464eff506d39285788c9bc51ef3efdd592cf603c7cf0960bf5f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/run_canary.py"
+    },
+    {
+      "bytes": 7858,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/test_canary.py",
+      "git_mode": "100644",
+      "group": "reviewed-canary-source",
+      "mode": 420,
+      "sha256": "f5d7d7b9b0d2b5d04db37365d5049e8667c8f7304893ba9815e9d2d8421e4b7b",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/test_canary.py"
+    },
+    {
+      "bytes": 2688,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/MANIFEST.json",
+      "git_mode": "100644",
+      "group": "sanitized-canary-evidence",
+      "mode": 420,
+      "sha256": "f01b68768290c1dc94e378686fff20f6179447145e2e184859c553495f3bca5f",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/MANIFEST.json"
+    },
+    {
+      "bytes": 5402,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/RESULT.json",
+      "git_mode": "100644",
+      "group": "sanitized-canary-evidence",
+      "mode": 384,
+      "sha256": "8bf78f9c1e0a1ab5460094d0952003b7d763f646b53080ead803b08754cd34f4",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/RESULT.json"
+    },
+    {
+      "bytes": 225,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/ADMISSION.json",
+      "git_mode": "100644",
+      "group": "sanitized-canary-evidence",
+      "mode": 384,
+      "sha256": "ec43b77905e3e4ee909bec84f4b7982f5c2fc3c54aceff9a8b36786dd56872f2",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/ADMISSION.json"
+    },
+    {
+      "bytes": 403,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/STARTED.json",
+      "git_mode": "100644",
+      "group": "sanitized-canary-evidence",
+      "mode": 384,
+      "sha256": "6bd9086ba2b53ce5d1889b2ad6a2a2cbb9d8b18cac39688d3a5b359f0cec125e",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/STARTED.json"
+    },
+    {
+      "bytes": 132,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/NATIVE-STARTED.json",
+      "git_mode": "100644",
+      "group": "sanitized-canary-evidence",
+      "mode": 384,
+      "sha256": "8419f55cec3063f930582e8458e99cff5e45aba775e069978a5238223e181114",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/NATIVE-STARTED.json"
+    },
+    {
+      "bytes": 5316,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/independent-review-r2/REPORT.json",
+      "git_mode": "100644",
+      "group": "sanitized-canary-evidence",
+      "mode": 420,
+      "sha256": "667924fad8ef55c285e7e543679f0726419c9ed753eae0541f315a53f7e785ba",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/independent-review-r2/REPORT.json"
+    },
+    {
+      "bytes": 3114,
+      "destination": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/independent-actual-review/REPORT.json",
+      "git_mode": "100644",
+      "group": "sanitized-canary-evidence",
+      "mode": 420,
+      "sha256": "9d37501269ddb06304204b372cc1d28593c162bd00c264b56ebb3f5e019174e0",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/independent-actual-review/REPORT.json"
+    }
+  ],
+  "observed_utc": "2026-11-08T02:35:52.255829+00:00",
+  "overlap_resolution": [
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/DOCS-PROVENANCE.json",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/DOCS-PROVENANCE.json",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/DOCS-PROVENANCE.json",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "3837c4c9eb28261fe0096054ccb954312d4beb87c6021bc753be71144595fa3b"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/OFFLINE-RESULT.json",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/OFFLINE-RESULT.json",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/OFFLINE-RESULT.json",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "dc4469dc4082e0a26b7b18a9315e8c4d4dec40d7aa05b23fafa55d322541c54d"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/README.md",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/README.md",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/README.md",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "5cb0e0a8b14923700522cad27ce9d2b1209cbab962d985b33f4ffb36703ebc05"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/SOURCE-PINS.json",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/SOURCE-PINS.json",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/SOURCE-PINS.json",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "378a14fca3b46c88b7408e444d00078491d0ab4ba2cc1c44a415e01146e27c0f"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/SOURCE.patch",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/SOURCE.patch",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/SOURCE.patch",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "de12fe2eb5279c711b65ba3800b6e6bf0d9e40fbfcd3881ff71c1c813084f64f"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/before/entry.py",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/before/entry.py",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/before/entry.py",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/before/profiles.py",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/before/profiles.py",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/before/profiles.py",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/candidate/entry.py",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/candidate/entry.py",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/candidate/entry.py",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/candidate/profiles.py",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/candidate/profiles.py",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/candidate/profiles.py",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/fixtures/working-2.config.toml",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/fixtures/working-2.config.toml",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/fixtures/working-2.config.toml",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/initial-test/OBSERVED-RESULT.json",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/initial-test/OBSERVED-RESULT.json",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/initial-test/OBSERVED-RESULT.json",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "9e15a9e72cac2211686239ada7df8ab337cb11b4cfc08e65d67260acef5e30b2"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/initial-test/test_refinement.py",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/initial-test/test_refinement.py",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/initial-test/test_refinement.py",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "f497d3f0fef22abbfeab9f0742a345135f6df8475c9da6b8c834c7215f4538ca"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/test_refinement.py",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/test_refinement.py",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/test_refinement.py",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "a16a703fa315b4ad3e8b6beec493b604779f20a6b30319b99c190f9f536387b9"
+    },
+    {
+      "also_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/MANIFEST.json",
+      "canonical_source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/files/docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/MANIFEST.json",
+      "destination": "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/MANIFEST.json",
+      "resolution": "IDENTICAL_DEDUPLICATED",
+      "sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f"
+    }
+  ],
+  "schema": "BARK_REVIEWED_PUBLICATION_OVERLAY_INDEX_V1",
+  "scope": "Path mappings only; source files unchanged; no checkout writes or publication",
+  "scope_manifest_sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f",
+  "total_bytes": 678621
+}

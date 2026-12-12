@@ -1,0 +1,51 @@
+{
+  "task": "PS10-P13",
+  "status": "ONE_SOURCE_PINNED_OBSERVATION_RECORDED_INDEPENDENT_REVIEW_PENDING",
+  "runtimeCommit": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/saved-view-responsiveness-check.mjs",
+    "sha256": "c698d87a067d0ab3bef7003d677798d4234eca612703fb3c93e35f1f2c30ea11"
+  },
+  "sourceCount": 39,
+  "startedUtc": "2026-10-26T22:12:19.514Z",
+  "finishedUtc": "2026-10-26T22:12:23.820Z",
+  "receiptUtc": "2026-10-26T22:16:41.089216+00:00",
+  "ordinaryClockControl": "PASS_VALIDATED_RELATIVE_DOM_TIMESTAMP",
+  "actualTrustedProbe": "424.0ms timestamp-to-listener;423.9ms matchingEventTimingprocessingDelay; one sample",
+  "runtimeEdits": false,
+  "newPackages": false,
+  "newSpending": 0,
+  "productionPerformanceVerdict": false,
+  "successor": "SOURCE_ONLY_NO_SAFE_SAME_SIZE_RESIZE_REPLACEMENT_SELECTED",
+  "cleanup": {
+    "browserClosed": true,
+    "harnessClosed": true
+  },
+  "evidence": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/NATIVE-API-SUCCESSOR.md",
+      "sha256": "a6206bf119a408332dc60e543037a7093a85862a786892f30b14b5c92cc22099",
+      "bytes": 3173
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/RAW.txt",
+      "sha256": "b4f6432be3339ec9e389d9b50a9e803d06b0f797d65d769f9deae7c627f59ee9",
+      "bytes": 2325
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/README.md",
+      "sha256": "e058a128b948d3d657eb1047268a69c9a29c35a04a4f1193c1fea97ee380a03c",
+      "bytes": 4687
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/observation-01/RESPONSIVENESS.json",
+      "sha256": "ad5abc0fa94d35cab767e0c4b3aab98707737291cbfc5ad23edfb9f0c378eef9",
+      "bytes": 37468
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/observation-01/eight-pane-after-observed-restore.png",
+      "sha256": "a2cf044a17c4581829a877930cf6902c409b3f1ce3d77b9bf22d836edf237091",
+      "bytes": 83703
+    }
+  ]
+}

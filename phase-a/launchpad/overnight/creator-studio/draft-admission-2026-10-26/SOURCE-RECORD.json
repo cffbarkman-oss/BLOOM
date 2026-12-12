@@ -1,0 +1,36 @@
+{
+  "base": "40f81d2645880475d0df5d4aa58f1ae4a7face62",
+  "purpose": "N24 P2 new-write admission and P3 same-revision slot binding; original reducer/validator stay unchanged",
+  "sources": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-storage.mjs",
+      "sha256": "261e8b6b839b8a950b69623c93541f45220bf5add33d26f1f8ad40621e4e46e5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-ui.js",
+      "sha256": "c9b4a8773c8638893f069f356d82068e54fc33c910aa88766e8329a3ca61246c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "91bcc71fa773201f2a61222e3b282ce9c76461101e649426dee1515900e5ede7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    }
+  ],
+  "independentLegacyFixture": {
+    "commit": "ac2866a8bc606143d0dfcdb6291d99bd641347fc",
+    "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-LEGACY-UNICODE-JOURNAL.json",
+    "sha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98"
+  },
+  "authority": "Parent bounded corrective assignment; no legacy migration, truncation, model/policy change"
+}

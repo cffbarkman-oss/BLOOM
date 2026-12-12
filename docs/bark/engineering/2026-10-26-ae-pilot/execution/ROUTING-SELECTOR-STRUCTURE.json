@@ -1,0 +1,21 @@
+{
+  "scope": "AE_PILOT_04_SUPPORTED_ROUTING_SELECTOR_PRESENCE_ONLY",
+  "observedUtc": "2026-10-26T18:46:40.937162+00:00",
+  "configurationStructure": [
+    {
+      "source": "system",
+      "present": true,
+      "openai_base_url_present": false,
+      "chatgpt_base_url_present": false,
+      "selected_provider_base_url_present": false
+    },
+    {
+      "source": "user-reference",
+      "present": true,
+      "openai_base_url_present": false,
+      "chatgpt_base_url_present": false,
+      "selected_provider_base_url_present": false
+    }
+  ],
+  "valuesURLsHeadersRecorded": false
+}

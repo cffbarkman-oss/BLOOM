@@ -1,0 +1,83 @@
+{
+  "status": "PASS_ACTUAL_NOTIFICATION_OWN_EXPORT_COMPOSITION_REVIEW_REQUIRED",
+  "checks": [
+    {
+      "name": "actual-native-started-index-entry",
+      "status": "PASS",
+      "detail": "The literal notification handle started by the launcher is selected through the native index link. Default reader context and empty export review; no manual origin/setter fallback."
+    },
+    {
+      "name": "review-consent-recheck-exact-download-pending-preserved",
+      "status": "PASS",
+      "detail": "The actual own-view consumer previews current saved preferences, then consent and GET recheck produce exact reviewed bytes. Main last-verified view and unresolved exact-request context are not acknowledged or replaced."
+    },
+    {
+      "name": "actor-bound-own-view-privacy-roundtrip",
+      "status": "PASS",
+      "detail": "Explicit fictional source own recovery is cleared before visitor context; visitor receives no private recovery/member data and scenario has no own export. Returning reader retains its same-document unresolved action. Selector is not authentication."
+    },
+    {
+      "name": "one-unavailable-read-fails-closed",
+      "status": "PASS",
+      "detail": "A single composition-level503 export read creates no reviewed body/download and leaves main context/pending state intact. P16 owns the broader fault campaign."
+    },
+    {
+      "name": "native-own-view-export-390",
+      "status": "PASS",
+      "detail": "Same-document reflow, native consent/recheck/download; exact file/current own view, no profile/journal/action effect."
+    },
+    {
+      "name": "native-own-view-export-320",
+      "status": "PASS",
+      "detail": "Same-document reflow, native consent/recheck/download; exact file/current own view, no profile/journal/action effect."
+    },
+    {
+      "name": "source-and-composition-isolation",
+      "status": "PASS",
+      "detail": "Every launched journal head/state and notification safe projection remain unchanged after labelled setup. No browser profile writes, mutating export transport, external requests or source changes."
+    }
+  ],
+  "downloads": [
+    {
+      "file": "downloads/review-1/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "37db7a4d235d577eefd7f093979fb6fa34c1fecc050b3187280f745fed2aa1b1",
+      "actorId": "mock-reader",
+      "projectionVersion": 7,
+      "bytes": 1786
+    },
+    {
+      "file": "downloads/review-2/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "37db7a4d235d577eefd7f093979fb6fa34c1fecc050b3187280f745fed2aa1b1",
+      "actorId": "mock-reader",
+      "projectionVersion": 7,
+      "bytes": 1786
+    },
+    {
+      "file": "downloads/review-3/Bark-FICTIONAL-OWN-notifications.json",
+      "sha256": "37db7a4d235d577eefd7f093979fb6fa34c1fecc050b3187280f745fed2aa1b1",
+      "actorId": "mock-reader",
+      "projectionVersion": 7,
+      "bytes": 1786
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "notifications-1440-own-reader-reviewed.png",
+      "sha256": "23122bccae57dcb07025fed3551006dba92a9cbcf99c44b3a9e470bc1ff32783"
+    },
+    {
+      "file": "notifications-390-own-reader-reviewed.png",
+      "sha256": "ba6415bbb95f7c0f74ebbd91f15d180fa1e19c5bc582a600b2f9e806edab9eac"
+    },
+    {
+      "file": "notifications-320-own-reader-reviewed.png",
+      "sha256": "8e59a22639a0cbf30849fab35166a36781dc50b1eb267710e8f72cda4e4d25de"
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

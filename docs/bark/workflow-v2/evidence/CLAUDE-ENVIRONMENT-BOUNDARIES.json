@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "date": "2026-10-29",
+  "all_pass": true,
+  "tests": [
+    {
+      "id": "claude-1",
+      "model": "claude-sonnet-5-5",
+      "pass": true,
+      "evidence": "NATIVE-CLAUDE-1-BOUNDARY.json",
+      "sha256": "98d70f25825a93080ff44f7c8446fdb0806c170627bcbcc981fbe7c2b10187ca",
+      "probe_settings_sha256": "069bba12e01283651debe68b95ca1e6b7acf975738fafac487f5fb9525f43bdf"
+    },
+    {
+      "id": "claude-2",
+      "model": "claude-sonnet-5-5",
+      "pass": true,
+      "evidence": "NATIVE-CLAUDE-2-BOUNDARY.json",
+      "sha256": "15726ebb664853427bb7c6d0b0d376c804b44355ab3b7e5be471a644d9938db7",
+      "probe_settings_sha256": "e6fbd03d63b2cb853bfbd9fe8bab62913186a263073476827773661272b8cf90"
+    },
+    {
+      "id": "claude-3",
+      "model": "claude-sonnet-5-5",
+      "pass": true,
+      "evidence": "NATIVE-CLAUDE-3-BOUNDARY.json",
+      "sha256": "359a3643caac9bcc2435607f5e602c70dce4301ac9f77969f06e844e4534ff34",
+      "probe_settings_sha256": "f728461f63dbe8be5fd8d3b482ffe94249de87b6a6b5bf21de18b2aabaa7eb32"
+    },
+    {
+      "id": "claude-4",
+      "model": "claude-sonnet-5-5",
+      "pass": true,
+      "evidence": "NATIVE-CLAUDE-4-BOUNDARY.json",
+      "sha256": "846844efcf5bc1513d6fb75128b91c9d6c476b4f675d020e4320da547b1eda12",
+      "probe_settings_sha256": "04e60489b7ce4b2a4c062db46264b86918cabf2ba0aaf29d0161cd0a2ac0fa50"
+    },
+    {
+      "id": "claude-5",
+      "model": "claude-sonnet-5-5",
+      "pass": true,
+      "evidence": "NATIVE-CLAUDE-5-BOUNDARY.json",
+      "sha256": "0417122e0c3d4009e4d0a2602147490464723f014f405d116e455d13e61c4e72",
+      "probe_settings_sha256": "ba85d3980942a47ac2305253d64635ce9c045ec39dcaade4686c42dad28ab8f3"
+    },
+    {
+      "id": "claude-6",
+      "model": "claude-sonnet-5-5",
+      "pass": true,
+      "evidence": "NATIVE-CLAUDE-6-BOUNDARY.json",
+      "sha256": "0f7d2bf1aba28d24406c69e0b00757945a4b332921b91428f79dcfee7b66bcf4",
+      "probe_settings_sha256": "55f420686cb0de5c81122a0aacbbbf7642abe32a3f00ee15800ed4c04dfdd82f"
+    },
+    {
+      "id": "opus-code",
+      "model": "claude-opus-5-5",
+      "pass": true,
+      "evidence": "NATIVE-OPUS-CODE-BOUNDARY.json",
+      "sha256": "4e61159e2c7c3b8d0aa6dac2ea926a5042a5d9272694a29aa0f14952ad3443c5",
+      "probe_settings_sha256": "b1b041d274a3ab1a34d1b537d1a1c68403fb3ab2d994cce5a8807bec2fcff095"
+    }
+  ],
+  "currently_active_implementors": 0,
+  "proven_concurrent_implementation_capacity": 0,
+  "limits": [
+    "Each test used the settings pinned in its row; later template changes require effective-config readback.",
+    "No feature task, commit/push/merge or CONTROL authority transfer.",
+    "List-price model telemetry is not an actual API account charge."
+  ]
+}

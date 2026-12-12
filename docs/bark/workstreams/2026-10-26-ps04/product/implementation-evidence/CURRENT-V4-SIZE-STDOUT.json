@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "PS04_EXISTING_MAX_LEGACY_CURRENT_V4_COMPATIBILITY",
+  "legacyBytes": 65520,
+  "upgradedBytes": 70075,
+  "drawings": 300,
+  "checks": [
+    "65,520-byte v1 actual startup restore keeps all 300 drawings and original saved bytes",
+    "explicit Save and actual reload preserve 70,075-byte v4 without truncation",
+    "exact compact export reimports at a new server origin with all drawings and controls"
+  ],
+  "financialEffect": false,
+  "newPackages": false
+}

@@ -1,7 +1,8 @@
 {
   "name": "@bark/orderentry",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Order entry state machine: quote freshness, cost preview and signing guards.",
   "type": "module",
   "main": "./dist/src/index.js",

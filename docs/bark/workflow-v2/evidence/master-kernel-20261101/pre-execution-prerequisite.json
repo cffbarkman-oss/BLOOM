@@ -1,0 +1,23 @@
+{
+  "recorded_utc": "2026-11-01T20:50:47.784498+00:00",
+  "status": "PENDING_REQUIRED_READABLE_EVIDENCE",
+  "user_assertion": "Previous owned integration run completed and stopped with BLOCKED report preserved",
+  "direct_read_attempts": [
+    {
+      "command": "ls -la /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/pilot-dispatch/001",
+      "result": "Operation not permitted"
+    },
+    {
+      "command": "cat /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/pilot-dispatch/001/control-integration-master-20261101/EXIT.json",
+      "result": "Operation not permitted"
+    }
+  ],
+  "closure_exit_bytes_verified": false,
+  "no_competing_writer_independently_verified": false,
+  "followup_requested": "Readable externally pinned EXIT/exit0 and writer-quiescence evidence within existing pilot capture/intake roots; no permission expansion requested",
+  "dependent_execution_allowed": false,
+  "candidate_build_attempts_this_run": 0,
+  "network_enabled": false,
+  "App_store_access_attempted": false,
+  "permissions_changed": false
+}

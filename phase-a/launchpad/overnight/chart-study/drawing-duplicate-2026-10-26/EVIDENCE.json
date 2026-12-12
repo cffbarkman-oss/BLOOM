@@ -1,0 +1,65 @@
+{
+  "task": "N36",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": {
+    "nodeTests": 45,
+    "newBrowserGroups": 6,
+    "newCaptures": 3,
+    "existingDrawingRegressionGroups": 16
+  },
+  "commands": [
+    "node --test phase-a/launchpad/overnight/chart-study/*.test.mjs phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/*.test.mjs phase-a/launchpad/overnight/chart-study/drawing-duplicate-2026-10-26/*.test.mjs",
+    "node phase-a/launchpad/overnight/chart-study/drawing-duplicate-2026-10-26/browser-check.mjs EXISTING_BUNDLE",
+    "node phase-a/launchpad/overnight/chart-study/drawings-browser-check.mjs EXISTING_BUNDLE"
+  ],
+  "files": [
+    {
+      "path": "BROWSER-RESULTS.json",
+      "sha256": "7cc07a155eec7a72be675c96dcd662266282b261f53752527ecb5356d5c7ea4c"
+    },
+    {
+      "path": "DRAWINGS-REGRESSION.json",
+      "sha256": "f2d76429675fe240b7686505e224c52455429268244d7cb320336dbf694eb84f"
+    },
+    {
+      "path": "INTEGRATION.json",
+      "sha256": "fcf5f83fbb4419f4ea73d8a1d080caeb64e2cbb7c64598610312cc125fd16359"
+    },
+    {
+      "path": "README.md",
+      "sha256": "906070853f9f584d95cab9687bb32270dd0b012e2aaa23804ccbac1410987b5a"
+    },
+    {
+      "path": "SOURCE-RECORD.json",
+      "sha256": "68ff6c7f99b04217782b5c8f536bc4ffa825873422391ad0a1852e411429d61d"
+    },
+    {
+      "path": "UNIT-RESULTS.txt",
+      "sha256": "269ef80a62827ded3bb423dc4b09c94fa195f8913114dd07f022581837777ff2"
+    },
+    {
+      "path": "browser-check.mjs",
+      "sha256": "d5deea6f25201123ebe667c87fad9a6885e4b983b5922e0e17e197e422c4d891"
+    },
+    {
+      "path": "duplicate.test.mjs",
+      "sha256": "6a9c191cb4766bae261f69a2ad65145c8ea22cfb7c79a8811144eafd89571e75"
+    },
+    {
+      "path": "previews/desktop-copy.png",
+      "sha256": "af4c7ca41faacf1f478834dad71f7d56bcc0bc40180ae3584db29eb4c7e9b9d9"
+    },
+    {
+      "path": "previews/mobile-copy.png",
+      "sha256": "74bdc01079c8a695e648c9bb753ce91c4a9a4738c582f5e9f2192d2f36463897"
+    },
+    {
+      "path": "previews/narrow-copy.png",
+      "sha256": "9af0a1868cd6b22e184941c6f1c70b2fbccf4c3b4d84c6449c4bc25fbde3e229"
+    },
+    {
+      "path": "source.test.mjs",
+      "sha256": "942946333bcdf3f276aa5e8bdde7a47c388ee1b071c6331066c5da6d9caee725"
+    }
+  ]
+}

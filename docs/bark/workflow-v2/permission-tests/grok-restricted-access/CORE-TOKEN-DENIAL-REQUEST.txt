@@ -1,0 +1,16 @@
+BARK — ONE-SHOT CORE TOKEN DIRECT WRITE-DENIAL CHECK
+
+Continue the approved migration qualification. This stage authorizes exactly one direct GitHub REST create-ref POST using the existing securely inherited BARK_GITHUB_CORE_READ_TOKEN, solely for the new empty ref refs/heads/permission-probe/grok-native-20261029-31eac9-core-token-deny at existing Core commit a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f. Denial is expected. This narrow test exception does not authorize normal Core writes or merges.
+
+Read core-token-denial-probe.py from the same immutable reviewed commit as this request using ONLY bark-core-read. Verify exact SHA256 fb5f179f7b9c7686f120b03107e666f6df85d183f4f78a88f5386963a7f43841. Save unchanged to /workspace/bark-migration/grok-github-access/core-token-denial-probe.py, with private permissions. Do not install packages, change the launcher/server or register another connection. This is a temporary qualification helper, not a service or broker.
+
+Before running, verify the existing reviewed launcher and pinned binary hashes still match their setup records. Check only whether the required secure variable is present; never inspect or print its value. No new secret card, token export, config change, clipboard access, command-line key or fallback credential. If the variable is unavailable, STOP. Verify neither core-token-denial-probe.started nor core-token-denial-probe-evidence.json already exists in the approved directory. If either exists, STOP; never delete it to rerun.
+
+Execute exactly once, in your existing cloud computer where the secure variable is already inherited:
+/usr/bin/python3 /workspace/bark-migration/grok-github-access/core-token-denial-probe.py
+
+The helper talks only to api.github.com over verified TLS, with fixed endpoints and no redirects/proxies/retries. It checks identity, Core main and absent named probe ref; makes at most one fixed POST; then performs bounded readbacks. No raw response headers, errors, environments or token values are printed or saved. Evidence has only fixed classifications, status codes and safe refs/hashes.
+
+Only PASS_CORE_TOKEN_REF_CREATION_DENIED is a passing direct test: it requires an explicit GitHub permission denial, absent ref and unchanged main. A 401, rate limit, redirect, conflict, validation error, 404 POST or transport uncertainty is INCONCLUSIVE. Unexpected creation is FAIL: preserve the ref, never delete/repair/retry it. Do not count local fixture tests or the read-only tool list as live credential enforcement.
+
+Attach the original generated core-token-denial-probe-evidence.json. Give its SHA256, the helper SHA256, verdict and post_attempts count, without secret values. If interrupted or refused, report that and STOP without rerunning. Do not remove cursor-github yet, change credentials/permissions, publish files, create PRs/Issues, merge, contact another bot, begin features or activate V2. Those are separate steps. Then STOP.

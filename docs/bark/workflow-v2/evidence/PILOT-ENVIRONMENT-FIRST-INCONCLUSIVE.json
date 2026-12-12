@@ -1,0 +1,55 @@
+{
+  "utc": "2026-10-30T12:44:41.248790+00:00",
+  "purpose": "Task-specific profile qualification only; both canonical Issues Blocked/NOT_ADMITTED",
+  "private_fixture_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/requests/DUMMY-PILOT-PROFILE-33f854c4e2204330b3d014eaa0b67d4d.json",
+  "script": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/initial-pilot-profile-33f854c4e2204330b3d014eaa0b67d4d.py",
+  "script_sha256": "ff7b1aad705f57a1f9cac09851eacd67a56d581f94aee1fc744908730be08d78",
+  "observations": [
+    {
+      "task_id": "001",
+      "transport": "Pinned actualCodex OSwrapper, no modelcall",
+      "exit": 0,
+      "facts": {
+        "workspace_write": {
+          "allowed": false,
+          "errno": 2
+        },
+        "staging_write": {
+          "allowed": true
+        },
+        "peer_workspace_read": {
+          "allowed": false,
+          "errno": 2
+        },
+        "peer_staging_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "shared_git_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "protected_request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "protected_request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "pass": false
+    }
+  ],
+  "real_credential_read": false,
+  "implementation_launched": false,
+  "phase": "COMPLETE",
+  "verdict": "UNVERIFIED",
+  "private_dummy_removed": true,
+  "limits": [
+    "No task implementation, liveTask001Solmodel verification, lease, manual dispatch, handoff/integration/merge/activation proof",
+    "Task-scoped harmless staging artifacts retained as evidence; source worktrees clean",
+    "Only script-defined opens; no real App credential targeted/read",
+    "Network/modelaccount/execution recovery qualification remains task-specific"
+  ]
+}

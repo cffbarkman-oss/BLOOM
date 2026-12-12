@@ -1,0 +1,98 @@
+{
+  "file_count": 23,
+  "files": {
+    "INITIAL-MOCK-ORIGIN-FAILURE.txt": {
+      "bytes": 1896,
+      "sha256": "1a6df67b32604eabb6317e0c2a79212e820bc82d087c687e233290f702d1ae41"
+    },
+    "OFFLINE-TESTS.txt": {
+      "bytes": 648,
+      "sha256": "5b9b473de1705c4036bc04d43b379495bc8e452a2340e2393e42e3e474cdfb9e"
+    },
+    "PROPOSED.json": {
+      "bytes": 4058,
+      "sha256": "0016c040aa4704ab5aa5ffe6a0a032a0cb9f4fba1cdfc04c8eabe61e94f85acd"
+    },
+    "README.md": {
+      "bytes": 1188,
+      "sha256": "3f9d683d1135634702fb779307e643481008ca8349e8a3781db9def6d986e90a"
+    },
+    "REVIEWED-PROFILES.py": {
+      "bytes": 3284,
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+    },
+    "after/astra-specialist.toml": {
+      "bytes": 2699,
+      "sha256": "1654d72ee855c220d110f200864e0a5ee014aff4935bc13f25415d4a9ffe03e5"
+    },
+    "after/working-1.toml": {
+      "bytes": 2677,
+      "sha256": "74a62409bc4f06b9f350933cb5aa46eb4870658fb5759a4e1cea751ac93857b0"
+    },
+    "after/working-2.toml": {
+      "bytes": 3008,
+      "sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed"
+    },
+    "after/working-3.toml": {
+      "bytes": 3008,
+      "sha256": "df819d21de6886afff7e7532078abdd852294af6e9ea4da5334d1cf619209b51"
+    },
+    "after/working-4.toml": {
+      "bytes": 3008,
+      "sha256": "4a5c498eeccb517a31366a7bff357fcf72117bbae92a0fffba7774162c950142"
+    },
+    "after/working-5.toml": {
+      "bytes": 3008,
+      "sha256": "80235a8ce158b4bc6f5d60f19267c5b93c4884ec1902d3990de308d1641575fc"
+    },
+    "after/working-6.toml": {
+      "bytes": 3008,
+      "sha256": "13cb2cf8df90322ef9e2b13c76583e8675d6b0f90e5ebaff56a6de9373c38ca0"
+    },
+    "before/astra-specialist.toml": {
+      "bytes": 2673,
+      "sha256": "c24c94b68c49ce613b8becc7cd5e96c277277d676bfa5fe0382a054f3bbd3e9d"
+    },
+    "before/working-1.toml": {
+      "bytes": 2651,
+      "sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a"
+    },
+    "before/working-2.toml": {
+      "bytes": 2982,
+      "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e"
+    },
+    "before/working-3.toml": {
+      "bytes": 2982,
+      "sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f"
+    },
+    "before/working-4.toml": {
+      "bytes": 2982,
+      "sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7"
+    },
+    "before/working-5.toml": {
+      "bytes": 2982,
+      "sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958"
+    },
+    "before/working-6.toml": {
+      "bytes": 2982,
+      "sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8"
+    },
+    "profiles.patch": {
+      "bytes": 2351,
+      "sha256": "f77aa452375e6af9ec33b322370ce46e6b31de03ba9f1e9c7211650bd296c398"
+    },
+    "runtime-evidence/RESULT.json": {
+      "bytes": 1918,
+      "sha256": "18fc3f4358faf938c1baf3272cc206853f279c55b199fc7a5f169ed6ef840961"
+    },
+    "runtime-evidence/ROOT-POSTEXECUTION-REVIEW.json": {
+      "bytes": 1278,
+      "sha256": "8d0f1faeba02d064f013990852be1f036d6e675c52360f3916f16233526adc7b"
+    },
+    "test_profiles.py": {
+      "bytes": 3315,
+      "sha256": "6fcd470873efaf34f6cedc8d59e8e83fab85c54a3dcc2abeecd2fdc2320a156b"
+    }
+  },
+  "status": "PREPARED_NOT_APPLIED_PENDING_REVIEW"
+}

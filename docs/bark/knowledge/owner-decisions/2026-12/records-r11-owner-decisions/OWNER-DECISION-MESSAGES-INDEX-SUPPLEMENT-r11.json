@@ -1,0 +1,18 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r11: owner decision message to HP PROMPTS, 2026-12-02T1445Z. Append after supplement r10 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T14:45Z",
+   "title": "T008 R5 AND TASK 004 INVARIANT CORRECTION APPROVAL",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T1445Z-T008-R5-AND-TASK-004-INVARIANT-CORRECTION-APPROVAL.txt",
+   "original_sha256": "c597d42682640ccf318add0fecfa505e1ba1f1a44c731bec21cc16bdf1b63943",
+   "published_sha256": "c597d42682640ccf318add0fecfa505e1ba1f1a44c731bec21cc16bdf1b63943",
+   "redactions": [],
+   "status": "current",
+   "supersession_note": "Approves the T008 r5 direction, sealed by PROMPTS as r5 21942246…4e43 for focused review. Approves the Task 004 six-invariant correction strategy, which proceeds independently of r5. Accepts the operational roadmap, with AUT-1 as a high-priority subsequent implementation."
+  }
+ ]
+}

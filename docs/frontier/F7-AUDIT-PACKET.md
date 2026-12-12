@@ -93,3 +93,7 @@ BARK_FRONTIER_PROFILE=test BARK_LOCALNET=1 npm run test:localnet
 ```
 
 On digest, linkage, authority, cluster or finality failure, discard the ledger and withhold admission. A sealed binary has no in-place rollback. For this rehearsal a fresh genesis is the recovery procedure. A successor in a value-bearing system would require a separately audited path preserving all existing claims. Any change to source, binary, tool pins, deployment or authority graph reopens review.
+
+## A64 · Per-launch seal and deposit: open limits
+
+The [A64](../handoff/astra-A64-controller-immutable-per-launch.md) controller seals each launch and admits its deposit in two instructions. Until the creator-signed cancel lands (queue item `prog-01-seal-deposit-cancel`), a client must send seal and deposit in one transaction (owner pick O3, 9 Dec 2026). A separate seal leaves an open griefing window (rev12d-w-003): one unsolicited unit in the sealed fee reserve or position vault makes the deposit refuse for good, and the sealed state has no cancel or close path. The 25-hour delay and floor rounding are fixture values (O4), and the lifetime fee cap is fixture-only, with no earned fee stranded in any real use (O5). Details: [open limits of the localnet controller fixture](liquidity-controller-and-lp-locks.md#46-localnet-controller-fixture-open-limits-owner-picks-o3o5-9-dec-2026).

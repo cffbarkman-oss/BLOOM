@@ -1,0 +1,70 @@
+{
+  "context": {
+    "bytes": 1360,
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/CONTEXT.txt",
+    "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/CONTEXT.txt",
+    "sha256": "8e8bbfee4c3b6a5505f7fbe10d5a8ec911a47c3e90f1cfbf54b2d3a0b1e3af0c"
+  },
+  "existing_known_flags": [
+    "--print",
+    "--model claude-sonnet-5-5",
+    "--output-format json",
+    "--tools <approved tool list>",
+    "--allowedTools <exact approved command/file rules>",
+    "--strict-mcp-config",
+    "--mcp-config {\"mcpServers\":{}}",
+    "--setting-sources <empty string>",
+    "--settings <reviewed exact task-specific profile>",
+    "--append-system-prompt <verified context text>",
+    "-- <owner-dispatched assignment>"
+  ],
+  "format": "BARK_CLAUDE_LAUNCH_SPEC_CANDIDATE_V1",
+  "launcher": {
+    "bytes": 275988512,
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/claude-2.1.312/node_modules/.bin/claude",
+    "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/claude-2.1.312/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "sha256": "6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620"
+  },
+  "model": "claude-sonnet-5-5",
+  "must_bind_before_launch": [
+    "canonical task number and GitHub Issue URL",
+    "approved immutable spec/dependencies/exact base SHA/sole reservation generation",
+    "assigned worker/worktree/file scope",
+    "current settings diff and owner approval before ANY access change",
+    "source/runtime/context/settings/handoff hashes",
+    "fresh one-shot operation with no earlier STARTED",
+    "current source freshness; no model execution-time ceiling",
+    "approved secure auth without value logging",
+    "reduced parent/child environment and approved name-only evidence",
+    "manual owner dispatch confirmation",
+    "durable test/handoff receipts and no automatic rerun/recovery"
+  ],
+  "no_commit_push_PR_merge_release_activation": true,
+  "not_a_shell_command": "Syntax inventory only. No raw CLI bypass of guarded admission/one-shot dispatch. No unsupported append-system-prompt-file flag.",
+  "plan": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/QUALIFICATION-PLAN.txt",
+  "prepared_git": {
+    "branch": "v2/prepared/claude-5",
+    "clean_including_untracked": true,
+    "commands_read_only": true,
+    "common_git_dir": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+    "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "status_entry_count": 0
+  },
+  "prepared_worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-5",
+  "prohibited_reuse": [
+    "generic PATH claude",
+    "Task002 launch/recover/correction",
+    "old boundary probe directories/STARTED markers",
+    "bark_environments.py prepare refresh"
+  ],
+  "provider_call_authorized": false,
+  "role": "CLAUDE 5",
+  "settings": {
+    "bytes": 4384,
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/claude.settings.json",
+    "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/claude.settings.json",
+    "sha256": "2b272f37eae640ed60c618d08347e63bfc0a11b12a4b2ba5abaf02e5ce33124c"
+  },
+  "status": "NOT_EXECUTABLE_PENDING_CURRENT_TASK_AND_MANUAL_DISPATCH",
+  "task_specific_worktree_and_base_must_be_admitted": true
+}

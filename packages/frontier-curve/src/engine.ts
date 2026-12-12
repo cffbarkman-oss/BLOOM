@@ -2,9 +2,9 @@ import type { CurveParams, ExactRational as Q, FeeComponents } from "@bark/curve
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 import { idealOpening, type RationalCurveState, type ReservePolicy } from "./policy.js";
-import { ceil, compare, divide, floor, multiply, rational, shift } from "./rational.js";
+import { ceil, compare, difference, divide, floor, multiply, rational, shift } from "./rational.js";
 
-if (profile !== "test") requireDecision("Q01");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
 requireAssumption("ASSUME-Q01-GRAD-CROSSING");
 requireAssumption("ASSUME-Q01-QUOTE-ASSET");
 const D = 10_000n;
@@ -40,10 +40,6 @@ export interface EngineAdapter {
   progress(state: RationalCurveState): Q;
   budget(state: RationalCurveState): bigint;
   quote(state: RationalCurveState, side: "buy" | "sell", mode: "exact-in" | "exact-out", amount: bigint): EngineQuote;
-}
-
-function difference(a: Q, b: Q): Q {
-  return rational(a.numerator*b.denominator - b.numerator*a.denominator, a.denominator*b.denominator);
 }
 
 // Constant-product output for an exact (possibly fractional) input.

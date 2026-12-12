@@ -1,0 +1,41 @@
+{
+  "task": "N34",
+  "base": "05d173de610659907197885deace5948d639c637",
+  "scope": "Three canned fictional cases; supplied clocks, evidence, reasons and roles only; no real intake, generic helpdesk, payment or financial calculation",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "94e2b4805531392d04a604dc6a35604127086ac0265d85a0e78c31c777b6c883"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md",
+      "sha256": "14b3bb4dc47def0f48c46e95cbef04768e277d861725be59f15cb63682b5d0e8"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/01-POLICY-AND-AUTHORITY.md",
+      "sha256": "e0d3da6a01b1cd06ed2e10c014bd0b90ea16fea0a8cedb642e6e174c73bdd5af"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/boost-study/server.mjs",
+      "sha256": "31430078dc0cbbeef618f31441cc853bfcac45812515bdd1fea1bc5bda7eb515"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/boost-study/app.js",
+      "sha256": "240d6250d4947826e1aa29a72f8d2cf57bc379a6827637b791729f82f3aa1a0d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/style.css",
+      "sha256": "70c8755305b08ae6987367075d72bf0674dbeafe0503b3ddcef35392ed0060c6"
+    }
+  ],
+  "reuse": "Existing journal/CDP/loopback and actor-response isolation patterns; neutral corrected Obsidian/Champagne palette. Model selectors are not authentication.",
+  "policy": "Provisional pilot targets retained; no real calendar or staffing promise. Private operator evidence stays server-side."
+}

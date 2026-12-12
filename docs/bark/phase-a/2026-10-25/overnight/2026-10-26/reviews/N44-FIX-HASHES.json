@@ -1,0 +1,46 @@
+[
+  {
+    "path": "N44-FIX-APPEARANCE.json",
+    "sha256": "7548042a32ed57b41dad40a280dea3ac104f57973fa0386f758c303c177f20d2"
+  },
+  {
+    "path": "N44-FIX-AUDIT.json",
+    "sha256": "56f3eaf48199dd60fb53a62a22739a848a743f83618a8afd6804c5febbe77bd4"
+  },
+  {
+    "path": "N44-FIX-BROWSER-RAW.json",
+    "sha256": "9a30dce4e7bcfc74b97ff3df2b3ee7dafd3b3fdd18979d0f1a5bea62316166ce"
+  },
+  {
+    "path": "N44-FIX-BROWSER.json",
+    "sha256": "9a30dce4e7bcfc74b97ff3df2b3ee7dafd3b3fdd18979d0f1a5bea62316166ce"
+  },
+  {
+    "path": "N44-FIX-INDEPENDENT.json",
+    "sha256": "397d9acba43747d8e3ae47bda18cc60368690af710a61416e5c520d864322c71"
+  },
+  {
+    "path": "N44-FIX-N27.json",
+    "sha256": "d3c7105b6d58bce0190348a9e7509787aac240bbb939d38327952a5cedf21d7b"
+  },
+  {
+    "path": "N44-FIX-NODE.txt",
+    "sha256": "14addfc91c9d87d934d712104182e7be811d76ad90ac39fcf313f3c5f7e69178"
+  },
+  {
+    "path": "N44-FIX-REVIEW.md",
+    "sha256": "16d386738ae26ef238dcac31371d1ea1994879f42f60879d499e8adea85fd938"
+  },
+  {
+    "path": "N44-FIX-SOURCE.json",
+    "sha256": "41ccd260195b85adcebcef53b56f4312c4edb69a83d3c76d70243f0e87ee80f7"
+  },
+  {
+    "path": "N44-FIX-WATCHLIST.json",
+    "sha256": "750a54db8a9d29990c16f73809067f94b643348591954088a2e4c568cbdb4f87"
+  },
+  {
+    "path": "n44-fixed-independent.mjs",
+    "sha256": "f2d85c80376c1eeb0eafba04122096d43cba1a1f8c8b304752d76fa9ec76d5ca"
+  }
+]

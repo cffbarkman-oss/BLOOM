@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "scope": "P12_NEWER_NATIVE_WHEEL_CORRECTION",
+  "originalCandidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+  "reviewReadyUtc": "2026-10-27T13:11:51.104481+00:00",
+  "runtimeChanged": [
+    "phase-a/launchpad/overnight/chart-study/app.js"
+  ],
+  "serverChanged": false,
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "62246b9c0a2f1cf1245ae6a069ebae7f27029e6a2bd78603baa9b16777ebcba5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/price-view-newer-wheel-source-check.mjs",
+      "sha256": "b6b64191f19db3c84cf315fd5a48f3672729c489a83485e14b145a406812ba97"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/FROZEN-5E-FAILURE.txt",
+      "sha256": "895d3fb6be3f113feaaa13ea1ebb55eeff3539a42494b02235266c1f1d75cb97"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/PRICE-VIEW-WHEEL.txt",
+      "sha256": "389f553cd6326bfc279f512882f54076f33bae4ea9e25039bbe71a7561c85b76"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/README.md",
+      "sha256": "e39fc78bf494bb6de33f26789f334dd34d38394ad80f02de41fd2c665675b74f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/SOURCE-ATTEMPT01.md",
+      "sha256": "83979a27a1a50f39ea40f4db5075e6ca62d3a7492dd52ec5c6c1427c175d88ff"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/WHEEL-AFTER.txt",
+      "sha256": "89536ff559def358a28aa65b42ed2d4c48a65fbeb6f473d8480e502ef33b4a6d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/browser/RESULTS.json",
+      "sha256": "1ab09a79937ead4703ef7221710c221306f128fdd39210ef81516fec769e71b7"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/browser/desktop-native-ohlc-bars.png",
+      "sha256": "6eb3d252b77e1145b1336c8064c6173f93c8743c836d08e39bbf9c6302dce62e"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/browser/native-ohlc-bars-320.png",
+      "sha256": "c41952dec3c86e621725819177ed44231aaeb10f00a0fc7f67cf8e2a30502de5"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/browser/native-ohlc-bars-390.png",
+      "sha256": "b5fe596e8ed8732e53d49cbcd50f0fd9f966bdaddc3d74e4c22c86d53cb6515d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/browser/project-390-source-bound-ohlc.png",
+      "sha256": "e3414840e878d7d6417e758813c0c4f4fe2d801c2e03196ef677f21ee23ac70b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/device/RESULTS.json",
+      "sha256": "aaf49e63d450e2b92fc9595e8fe2a511470c933a862dba1891767726f0690bdc"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/device/desktop-eight-native-priceviews.png",
+      "sha256": "c71a7864c2a6e347164349a79fb6e1ebdb271c98e4e92b6a2ca305d226e70818"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/p06-wheel-order-controls.mjs",
+      "sha256": "93dabe7467fd524475f527b8da04e2cb586511a239d49ea70119243c99ef3476"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/price-view-wheel-controls.mjs",
+      "sha256": "50ec66f392eca36b771615f68bf6b51824e09d717a1e5ea49ea72cf18e323d39"
+    }
+  ]
+}

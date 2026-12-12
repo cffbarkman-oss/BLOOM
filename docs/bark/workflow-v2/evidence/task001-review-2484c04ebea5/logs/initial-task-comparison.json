@@ -1,0 +1,10 @@
+{
+  "status": {
+    "export": "CONTROL Review",
+    "issue": "Ready for CONTROL"
+  },
+  "integration_status": {
+    "export": "independent-corrected-control-review",
+    "issue": "corrected-submission-not-accepted"
+  }
+}

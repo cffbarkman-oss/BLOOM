@@ -1,0 +1,15 @@
+{
+  "candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef",
+  "operatorTopLevelClock": null,
+  "operatorLastCheck": {
+    "action": "buy",
+    "authorityGranted": false,
+    "clockMinutes": 987,
+    "execution": "UNAVAILABLE — dry-run policy inspection is not signing or execution",
+    "path": "manual-session",
+    "policy": "BLOCKED",
+    "reason": "Operator assistance never grants root, factor, wallet or transaction authority."
+  },
+  "userClock": 987,
+  "passed": false
+}

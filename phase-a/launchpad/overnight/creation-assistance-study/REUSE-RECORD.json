@@ -1,0 +1,45 @@
+{
+  "task": "N18",
+  "base": "d8f09e6dff99aaed34247d9a79a56b64d52d62b4",
+  "scope": "Prewritten fixture suggestions with safe appearance-only review/confirm/decline; no AI/provider call or quality claim",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "8647243fe9e1bf3dd588803fe7240e2534a5f32f557472b1cb0412b350ecb9a9"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+      "sha256": "546c3abd8ca60671341326d3d755715ac37472098244c5259cc62e4714abdebf"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/SCREEN-STATE-DEVICE-MAP.json",
+      "sha256": "82364ee404b26f4a4afb7134b33e6ddb9f04906d396b55d49b03d79088fcfd97"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "f59dfed795c12ddc6ebc805f6434da0a8e567c2cdc721d41f1c5b17962a22a13"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "ca78cb117cd2f2150fa18c044c5e67d836c2d07b97e1fafc4fc5b43447d60d2a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "a3427e7838f0b124fbe8abd04f21f5f8c997f424b1a34764a1bc544841b76628"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/style.css",
+      "sha256": "c021b18749d018b84d28f5443f8ec3dc520e3b38b08b2f8d233579ed90af31bf"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    }
+  ],
+  "reuse": "Unchanged accepted N11 appearance validator and immutable historical context; existing Node/CDP patterns and neutral palette",
+  "sourceUse": "Original local wrapper and existing repository source only, no package, generated art, provider or model adoption"
+}

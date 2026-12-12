@@ -1,0 +1,6 @@
+test_changed_worker_template_cannot_widen_benchmark (test_bark_deepseek_preparation.BenchmarkPreparationTests.test_changed_worker_template_cannot_widen_benchmark) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.508s
+
+OK

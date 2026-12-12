@@ -63,8 +63,8 @@ export const CASES = [
     }, /packages\/solana: external runtime dependency in dependencies: typescript/),
   caseFor("licences and notices", "rejects a disallowed root licence even when manifest agrees with lockfile",
     root => {
-      editJson(root, "package.json", value => { value.license = "UNLICENSED"; });
-      editJson(root, "package-lock.json", value => { value.packages[""].license = "UNLICENSED"; });
+      editJson(root, "package.json", value => { value.license = "GPL-3.0-only"; });
+      editJson(root, "package-lock.json", value => { value.packages[""].license = "GPL-3.0-only"; });
     }, /root: missing or disallowed licence/),
   caseFor("SBOM", "rejects a dangling dependency edge after lock shape checks",
     root => {

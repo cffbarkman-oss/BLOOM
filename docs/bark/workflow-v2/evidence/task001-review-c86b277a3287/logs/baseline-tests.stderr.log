@@ -1,0 +1,12 @@
+test_list_cost_is_not_account_cost (test_bark_scorecard.ScorecardTests) ... ok
+test_missing_post_merge_proof_rejected (test_bark_scorecard.ScorecardTests) ... ok
+test_missing_samples_remain_null (test_bark_scorecard.ScorecardTests) ... ok
+test_negative_duration_rejected (test_bark_scorecard.ScorecardTests) ... ok
+test_real_event_arithmetic_and_decimal_cost (test_bark_scorecard.ScorecardTests) ... ok
+test_unfinished_review_is_not_rejection (test_bark_scorecard.ScorecardTests) ... ok
+test_unknown_review_verdict_is_rejected (test_bark_scorecard.ScorecardTests) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+OK

@@ -1,0 +1,23 @@
+{
+  "root": "/workspace/BARK-overnight-notification-response",
+  "first": {
+    "status": 503,
+    "body": {
+      "error": "JOURNAL_WRITE_UNCERTAIN"
+    }
+  },
+  "retry": {
+    "status": 503,
+    "body": {
+      "error": "JOURNAL_WRITE_UNCERTAIN"
+    }
+  },
+  "refresh": {
+    "status": 503,
+    "body": {
+      "error": "JOURNAL_WRITE_UNCERTAIN"
+    }
+  },
+  "sameActor": "mock-reader",
+  "sameRequest": true
+}

@@ -1,0 +1,17 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":182,"scriptId":"25","stackTrace":{"callFrames":[{"functionName":"","scriptId":"25","url":"","lineNumber":0,"columnNumber":182},{"functionName":"","scriptId":"25","url":"","lineNumber":0,"columnNumber":214}]},"exception":{"type":"object","subtype":"error","className":"TypeError","description":"TypeError: Illegal invocation\n    at <anonymous>:1:183\n    at <anonymous>:1:215","objectId":"1263260109812959226.2.2"}}
+    at Object.evaluate (file:///tmp/bark-ps10-p06-review/phase-a/launchpad/ui/browser.mjs:11:132)
+    at async release (file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p06-independent-intent.mjs:2:1241)
+    at async file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p06-independent-intent.mjs:3:280 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

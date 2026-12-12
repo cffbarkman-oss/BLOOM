@@ -1,7 +1,8 @@
 {
   "name": "@bark/project",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Launchpad project domain, structural validation and append-only repositories.",
   "type": "module",
   "main": "./dist/src/index.js",

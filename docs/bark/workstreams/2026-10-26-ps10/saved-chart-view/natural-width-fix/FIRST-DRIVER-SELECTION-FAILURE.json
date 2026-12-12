@@ -1,0 +1,38 @@
+{
+  "status": "FAIL",
+  "startedUtc": "2026-10-26T21:40:11.625Z",
+  "sources": [
+    {
+      "file": "app.js",
+      "sha256": "aa67516f39918c416b0c783db630e51a3b3eda563ec8f572060fe6001c857dec"
+    },
+    {
+      "file": "workspace-v2.js",
+      "sha256": "be3f0daff0265bde7b9b6f73fd8b34ef4aa7b039dba8a0b54981549d933c3415"
+    },
+    {
+      "file": "presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "file": "current-view.mjs",
+      "sha256": "a2e7252ae9bee0c88021f1c5f7cbf76043239323716e0dae8a4156e464fdc3aa"
+    },
+    {
+      "file": "library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    }
+  ],
+  "groups": [],
+  "fixtureSetup": "Fixed synthetic controls/editor inputs are assigned explicitly; natural zoom gestures and load actions use existing UI. No source bars or saved view bodies are forged.",
+  "cleanup": "browser and loopback harness closed",
+  "error": {
+    "message": "Condition not met: document.getElementById(\"views-status\").textContent.includes(\"rejected\")",
+    "stack": "Error: Condition not met: document.getElementById(\"views-status\").textContent.includes(\"rejected\")\n    at Object.wait (file:///workspace/BARK-ps10-saved-chart-view/phase-a/launchpad/ui/browser.mjs:12:138)\n    at async file:///workspace/BARK-ps10-saved-chart-view/phase-a/launchpad/overnight/chart-study/current-view-rejection-check.mjs:8:171"
+  },
+  "observed": {
+    "url": "http://127.0.0.1:43311/",
+    "text": "Named layouts read from this browser origin. Nothing loaded automatically."
+  },
+  "finishedUtc": "2026-10-26T21:40:21.220Z"
+}

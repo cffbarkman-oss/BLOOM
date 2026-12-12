@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "canonical_pins_each": 104,
+  "browser_source_pins_each": 20,
+  "actual_browser_groups_each": 7,
+  "exact_reader_files_each": 3,
+  "predecessor_history_preserved": 21,
+  "accepted_predecessors": 19,
+  "initial_archives": 2,
+  "chart_order_creator_launcher_unchanged": true,
+  "C02_not_mixed": true,
+  "initial_preparation_failure_kept": true,
+  "isolated_run_not_promoted": "f9 source run is separate, not this canonical proof",
+  "fresh_png_matches": {
+    "notifications-390-own-reader-reviewed.png": true,
+    "notifications-1440-own-reader-reviewed.png": true,
+    "notifications-320-own-reader-reviewed.png": true
+  },
+  "fresh_download_matches": {
+    "downloads/review-1/Bark-FICTIONAL-OWN-notifications.json": true,
+    "downloads/review-2/Bark-FICTIONAL-OWN-notifications.json": true,
+    "downloads/review-3/Bark-FICTIONAL-OWN-notifications.json": true
+  }
+}

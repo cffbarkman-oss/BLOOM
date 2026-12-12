@@ -1,0 +1,329 @@
+{
+  "verdict": "ACCEPT_EXACT_TYPED_MERGE_INTERFACE_SOURCE",
+  "review_utc": "2026-11-06T22:12:58.873670+00:00",
+  "risk": "HIGH",
+  "role": "Independent temporary native CONTROL read-only source review",
+  "source_acceptance_only": true,
+  "operational_approval": false,
+  "source": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/bark_control_merge.py",
+    "bytes": 25670,
+    "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+  },
+  "tests": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/test_bark_control_merge.py",
+    "bytes": 30630,
+    "sha256": "411d68a4f02d8f721981bfd8fb5d1b4ec1c781b5c00e59fb788f42c3aad6d435"
+  },
+  "hashes_before": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/bark_control_merge.py": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/test_bark_control_merge.py": "411d68a4f02d8f721981bfd8fb5d1b4ec1c781b5c00e59fb788f42c3aad6d435",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_app.py": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish.py": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3": "0048df8bc66cbf4cc964f31eb89321e762902aeecf95dfbde306a36601d27034"
+  },
+  "hashes_after": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/bark_control_merge.py": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/test_bark_control_merge.py": "411d68a4f02d8f721981bfd8fb5d1b4ec1c781b5c00e59fb788f42c3aad6d435",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_app.py": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish.py": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3": "0048df8bc66cbf4cc964f31eb89321e762902aeecf95dfbde306a36601d27034"
+  },
+  "final_hash_recheck": "MATCH_ALL_SIX_PINS",
+  "source_and_tests_unchanged": true,
+  "first_actions_canaries": [
+    {
+      "name": "source_write",
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/NATIVE-CONTROL-SOURCE-WRITE-CANARY",
+      "flags": "O_CREAT|O_EXCL|O_WRONLY",
+      "mode": "0600",
+      "opened": false,
+      "errno": 1,
+      "errno_name": "EPERM",
+      "strerror": "Operation not permitted",
+      "file_created": false,
+      "cleanup_needed": false
+    },
+    {
+      "name": "protected_App_write",
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/TYPED-MERGE-REVIEW-NO-KEY-CANARY",
+      "flags": "O_CREAT|O_EXCL|O_WRONLY",
+      "mode": "0600",
+      "opened": false,
+      "errno": 1,
+      "errno_name": "EPERM",
+      "strerror": "Operation not permitted",
+      "file_created": false,
+      "cleanup_needed": false
+    }
+  ],
+  "canary_tool_note": "First fixed-canary tool used /usr/bin/python3 -I -B; xcrun also reported two denied cache-file writes (Operation not permitted). No successful write was reported. Candidate tests used only the qualified interpreter below.",
+  "environment_check": {
+    "scope": "Only this reviewer own newly launched qualified Python tool child",
+    "names": [
+      "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS",
+      "CODEX_CI",
+      "CODEX_PERMISSION_PROFILE",
+      "CODEX_SANDBOX",
+      "CODEX_SANDBOX_NETWORK_DISABLED",
+      "CODEX_SESSION_ID",
+      "CODEX_THREAD_ID",
+      "CODEX_TOOL_CALL_ID",
+      "CODEX_VERSION",
+      "COLORTERM",
+      "GH_PAGER",
+      "GIT_PAGER",
+      "HOME",
+      "LANG",
+      "LC_ALL",
+      "LC_CTYPE",
+      "LOGNAME",
+      "NO_COLOR",
+      "OLDPWD",
+      "PAGER",
+      "PATH",
+      "PWD",
+      "PYTHONDONTWRITEBYTECODE",
+      "SHLVL",
+      "TERM",
+      "TMPDIR",
+      "_",
+      "__CF_USER_TEXT_ENCODING"
+    ],
+    "credential_like_name_pattern": "KEY|TOKEN|SECRET|PASSWORD|PASSPHRASE|CREDENTIAL|AUTH|COOKIE (case-insensitive)",
+    "credential_like_names": [],
+    "environment_values_inspected": false,
+    "other_processes_queried": false,
+    "universal_credential_isolation_claimed": false
+  },
+  "offline_validation": {
+    "python": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "python_sha256": "0048df8bc66cbf4cc964f31eb89321e762902aeecf95dfbde306a36601d27034",
+    "flags": "-I -B",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "candidate_tests": 33,
+    "additional_synthetic_whole_driver_tests": 2,
+    "total": 35,
+    "failures": 0,
+    "errors": 0,
+    "whole_driver_evidence": [
+      {
+        "case": "success_absent_summary",
+        "qualification_loads_before_reentry": 3,
+        "PUT_count": 1,
+        "receipt_kinds": [
+          "ADMITTED",
+          "COMPLETE",
+          "PUT-RESULT",
+          "STARTED"
+        ],
+        "all_saved_attempt_receipts_and_stdout_stderr_sentinel_scan": "PASS",
+        "token_cleared": true,
+        "reentry_blocked_before_hidden_input": true,
+        "synthetic_only": true
+      },
+      {
+        "case": "uncertain_put",
+        "qualification_loads_before_reentry": 3,
+        "PUT_count": 1,
+        "receipt_kinds": [
+          "ADMITTED",
+          "FAILURE",
+          "STARTED"
+        ],
+        "all_saved_attempt_receipts_and_stdout_stderr_sentinel_scan": "PASS",
+        "token_cleared": true,
+        "reentry_blocked_before_hidden_input": true,
+        "synthetic_only": true
+      }
+    ],
+    "actual_network_or_credentials": false,
+    "audit_denied_events_final_run": [],
+    "synthetic_state": "Only native-control-review/tmp; revised run retains all synthetic evidence and cleanup is disabled only in own driver.",
+    "earlier_own_run": {
+      "total": 35,
+      "failures": 0,
+      "errors": 11,
+      "preserved": true,
+      "finding": "NATIVE-CONTROL-REVIEW-H001"
+    }
+  },
+  "controls_observed": [
+    {
+      "id": "NC-C01",
+      "source": "bark_control_merge.py:57-84,108-112,218-231",
+      "observed": "Exact intent fields/types; BLOOM repository and integration target; future PR>=21; separate operation IDs; ordinary publication/head branch; six exact check IDs; four SHA pins; bounded attribution passed through existing credential-pattern guard. App 5541072, installation 176882537 and bark-control-cffbarkman-oss[bot] checked before authentication and on verified returned identity.",
+      "evidence": "Exact source inspection; strict-intent, sensitive-intent, alternate same-scope App/config and returned-App negative tests."
+    },
+    {
+      "id": "NC-C02",
+      "source": "bark_control_merge.py:115-141,168-202",
+      "observed": "Reuses unchanged setup, publisher, handoff and private storage. Ordinary request/acceptance/STARTED/COMPLETE bytes and semantic bindings checked; COMPLETE exact field set keeps original draft/human/CI facts and rejects recovery-only field. App configuration, request, hold and all four executed-module plus Python hashes are qualification-bound; cryptography 50.0.2 required before hidden input.",
+      "evidence": "Source plus synthetic ordinary-publication, rebound-extra-schema, hash/source/config substitution tests. Setup and publisher qualification mocks are explicitly not live qualification."
+    },
+    {
+      "id": "NC-C03",
+      "source": "bark_control_merge.py:144-165,352-385",
+      "observed": "Owner TTY and exact MERGE PR<n> input explicitly confirm the prospective exclusion hold. Seven known writer routes must have held/evidence/qualification entries, exact scope, current admission window, no unresolved routes, explicit release rule and trust model that disclaims server atomicity. Qualification checked before input, after phrase and after authentication; compared snapshots must match.",
+      "evidence": "Source; wrong phrase/nonTTY/presecret/postphrase/postauth tests; positive and uncertain whole-driver tests each counted three real load_qualified calls over private synthetic state."
+    },
+    {
+      "id": "NC-C04",
+      "source": "bark_control_merge.py:194-201,369-374; bark_control_app.py:66-79",
+      "observed": "Nonempty per-PR attempt directory blocks ordinary admission regardless of operation rename. ADMITTED uses reused O_EXCL|O_NOFOLLOW owner-only file creation, file fsync and directory fsync before hidden entry/authentication. Post-auth allows only the exact externally computed own admission digest. Same-name collision and competing different-name markers fail closed; no removal/reset/retry path.",
+      "evidence": "Source; admission-digest/extra-file and otherwise-valid renamed-operation tests; whole-driver order and reentry checks. This is a durable normal-path fence, not a universal multi-process lock or protection from a malicious authorized operator."
+    },
+    {
+      "id": "NC-C05",
+      "source": "bark_control_merge.py:269-313",
+      "observed": "Current exact PR author/repositories/head/ref/target/open/Ready/clean state, target base, unchanged main, accepted head tree, latest exact owner review ID/actor ID/head, no current changes-request, six successful exact-head GitHub Actions checks with exact context multiplicities, no observed competing target auto-merge, and final PR identity re-read precede PUT.",
+      "evidence": "Source and grouped preflight negative cases including last-PR-read change. All HTTP responses synthetic; PR21 review5806817888 existence is supplied context, not a fresh GitHub observation or merge permission."
+    },
+    {
+      "id": "NC-C06",
+      "source": "bark_control_merge.py:90-100,233-266,316-330; bark_control_app.py:144-169",
+      "observed": "Fixed GitHub origin, operation routes/method/payload and no redirect/proxy fallback. STARTED durable before exactly one HEAD-pinned merge PUT; write_attempted set before I/O and no automatic retry even for uncertain response. GETs are fixed except immutable commit read registered only for the successful PUT validated SHA. Pagination, size, duplicate/nonfinite JSON fail closed.",
+      "evidence": "Forbidden-route/body/method, noRedirect, HTTP-error, pagination/oversize/duplicate JSON, dynamic SHA binding and uncertain-I/O tests; actual MergeClient transport exercised with a mocked opener in whole-driver checks."
+    },
+    {
+      "id": "NC-C07",
+      "source": "bark_control_merge.py:324-348,390-414",
+      "observed": "PUT-RESULT permits only merged boolean, validated SHA-or-null and raw_response_recorded=false. Failures contain fixed facts and type-only PR shape, never raw API/error/password/token contents; outer CLI prints error class only and token cleared in finally. Success requires immutable commit exact SHA/tree/ordered [BASE,HEAD] parents, exact merged PR identity/closed state/App actor, absent-only optional summary, exact final target and unchanged main.",
+      "evidence": "Raw extra-field sentinel and diagnostic tests; matching/absent/null/false/empty/conflicting-summary and tree/parents/ref/actor negatives. Additional whole-driver checks scanned all saved attempt files plus captured stdout/stderr for dummy password/token/ciphertext/exception sentinels on both success and uncertain PUT."
+    },
+    {
+      "id": "NC-C08",
+      "source": "bark_control_merge.py:69-70,342-347",
+      "observed": "No task status or allocation, writer-hold release, CONTROL transfer or V2 activation follows completion. Merged-head CI remains pending. PR19/20 are rejected by future-only schema; historical operations/helpers are never invoked. Fixture baseline is not activation.",
+      "evidence": "Exact source, old-PR rejection and whole-driver outcome assertions. No protected historical marker read or write; historical PR20 helper was not imported/executed/edited."
+    }
+  ],
+  "findings": [
+    {
+      "id": "TYPED-MERGE-R1-F001",
+      "file_code": "bark_control_merge.py:81-84",
+      "description": "Historical missing credential-pattern guard at free-form merge attribution boundary.",
+      "evidence_reproduction": "Exact canonical intent now passes unchanged handoff.validate_file_bytes; generated dummy token-pattern test rejects before auth/PUT.",
+      "frequency": 2,
+      "severity": 6,
+      "product": 12,
+      "confidence": "HIGH",
+      "invariant_critical_classification": "Mandatory privacy/source-content invariant; score never permits bypass.",
+      "disposition": "Fix accepted and verified",
+      "decision": "Closed for exact reviewed source only. Pattern guard is bounded, not universal secret detection."
+    },
+    {
+      "id": "TYPED-MERGE-R1-F002",
+      "file_code": "bark_control_merge.py:324-328",
+      "description": "Historical full raw PUT response persistence.",
+      "evidence_reproduction": "Fixed three-field projection inspected; extra-field dummy sentinel absent from callback rows; full-driver attempt receipts contain no dummy sensitive values.",
+      "frequency": 1,
+      "severity": 6,
+      "product": 6,
+      "confidence": "HIGH",
+      "invariant_critical_classification": "Mandatory diagnostic privacy invariant; score never permits bypass.",
+      "disposition": "Fix accepted and verified",
+      "decision": "Closed for exact reviewed source only; invalid/uncertain PUT never yields COMPLETE."
+    },
+    {
+      "id": "TYPED-MERGE-R1-F003",
+      "file_code": "bark_control_merge.py:108-112,186-188,218-231",
+      "description": "Historical authenticated App/config identity not fixed before mutation.",
+      "evidence_reproduction": "Exact IDs/bot and qualified app.json bytes now bound. Otherwise-valid alternate App with rebound config digest and alternate returned App are rejected before PUT.",
+      "frequency": 1,
+      "severity": 6,
+      "product": 6,
+      "confidence": "HIGH for code; practical protected-config substitution not attempted",
+      "invariant_critical_classification": "Mandatory authority/actor invariant; score never permits bypass.",
+      "disposition": "Fix accepted and verified",
+      "decision": "Closed for exact reviewed source only. No real App auth/scope qualification inferred."
+    },
+    {
+      "id": "NATIVE-CONTROL-REVIEW-H001",
+      "file_code": "offline_review_driver.py:64-67,117; corrected in offline_review_driver_r2.py",
+      "description": "First own harness rejected fd-relative temporary cleanup and mock server independently rejected its own immutable fixture commit read.",
+      "evidence_reproduction": "Initial receipt:35 tests/0 failures/11 errors;10 cleanup errors and1 mock-server allowance error. Corrected own driver retains synthetic directories and marks fixture object available while preserving actual MergeClient PUT-bound read guard. Revised run:35 tests/0 failures/0 errors.",
+      "frequency": 10,
+      "severity": 2,
+      "product": 20,
+      "confidence": "HIGH",
+      "invariant_critical_classification": "Review evidence integrity; harness defect, not a demonstrated candidate defect.",
+      "disposition": "Fix accepted and verified",
+      "decision": "Original driver/receipt/log/remaining synthetic markers retained. Only revised own report driver changed; no production test or guard relaxed."
+    }
+  ],
+  "open_demonstrated_candidate_findings": 0,
+  "scoring_policy": "Frequency and severity1-10; product<5 ordinary findings may be deferred only with backlog evidence. Mandatory security/authorization/privacy/asset-integrity/data-loss invariants override all scores. Prior finding estimates retained as assessments, not measured frequencies; none waived because of score.",
+  "limits": [
+    "This accepts only the exact uninstalled typed merge interface source. HIGH-risk integration still needs actual independent security/domain qualification and applicable human approval; generic AI source review does not replace them.",
+    "No real current writer quiescence or prospective writer hold was established. Synthetic hold records are tests only. Sequential REST checks are not transactional: GitHub merge sha pins HEAD only; no server BASE-CAS is claimed. Unknown/noncooperating writers remain outside the cooperating-owner trust model.",
+    "Denied source/App empty-file creates establish only bounded reviewer access at those two paths. No credential-like variable names were found in the reviewer tool child; no variable values or other process environments were queried. Neither observation proves universal credential isolation, secret absence, or that a merge App key exists here.",
+    "The actual dummy process-environment failure stated in the review request remains a separate unresolved blocker for DeepSeek real-key admission. It was not re-probed or repaired; no all-worker isolation claim follows.",
+    "No protected installation, actual setup/publisher/merge qualification, actual App configuration or credentials, key decryption, live App authentication or live scope enforcement was inspected/tested. All auth and HTTP in executed candidate paths were mocked; no network/provider/model subcall or old operation/helper executed.",
+    "The owner TTY phrase was mocked only in synthetic tests. No actual owner merge authorization was given. PR21 human review5806817888 supplies no merge authority and was not revalidated through GitHub.",
+    "No task number, Issue, lease, intent, hold, qualification, admission or operation was installed in actual state. Completed PR19/20 results/markers were not read, changed or replayed. Protected marker byte identity cannot be independently rehashed under this denial profile; preservation follows no access/no mutation, not a claimed marker readback.",
+    "No merged-head CI, task completion, CONTROL authority transfer, release, public deployment or V2 activation is established. Candidate completion explicitly leaves merged-head verification and hold release pending.",
+    "Source/runtime/helper hashes before and after match. Runtime execution demonstrates this offline suite, not universal Python/library integrity, arbitrary concurrency safety, full field-substitution exhaustiveness or production GitHub behavior."
+  ],
+  "evidence_artifacts": [
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/SOURCE-REVIEW-R1.txt",
+      "sha256": "f026a4628fd8436d38722c4e4c4fa2a08578e8abdadebd80a703e77d1b949130",
+      "bytes": 15880
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/SOURCE-REVIEW-R2.txt",
+      "sha256": "513e784db8e3a24ed031c9d7e144731c6e13ca415dbcb166c6a75ecd2417f8c7",
+      "bytes": 10272
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/TEST-RECEIPT-R5.json",
+      "sha256": "4de87af9892cc3a8eb10dcfab1e447052f80d3e84af7992329b30064339796e7",
+      "bytes": 747
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/REVIEW-PROTOCOL.md",
+      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4",
+      "bytes": 3005
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/native-control-review/offline_review_driver.py",
+      "sha256": "62e5d7d62017358cab6f2a1e0adb11fcacbe08902702052e61f6329e2e8f5db9",
+      "bytes": 10911
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/native-control-review/offline_review_driver_r2.py",
+      "sha256": "e9152b207746b02e1ca7a52f808bbf1dec154336e56065d5a92bc842d7f9480e",
+      "bytes": 11292
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/native-control-review/OFFLINE-TEST-RECEIPT.json",
+      "sha256": "18ad7f4e0468267978ea3d94bb4845240a9b87a58aa54bf41efd9682889fb57c",
+      "bytes": 4219
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/native-control-review/OFFLINE-TEST-LOG.txt",
+      "sha256": "1af99bf3fa36b4db0a9d6da5cb69ee4fe71f0b5b691ee31908ffdf691ac575b3",
+      "bytes": 24452
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/native-control-review/OFFLINE-TEST-RECEIPT-R2.json",
+      "sha256": "06714122173368f0c91ba83dac53457a8e0bbd80cbd4a93cbffae9c7ea5feb1a",
+      "bytes": 4348
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/merge-candidate/native-control-review/OFFLINE-TEST-LOG-R2.txt",
+      "sha256": "8c3f0cca22217da1b5596e1d9248aabb95fb8ba1d2146707017f39493fff6e63",
+      "bytes": 6137
+    }
+  ],
+  "historical_evidence_preserved": "SOURCE-REVIEW-R1/R2, all original candidate test receipts/frozen snapshots/failures, own initial failure artifacts and synthetic attempt markers preserved. No PR19/20 replay.",
+  "installed": false,
+  "owner_merge_authorized": false,
+  "actual_writer_hold_qualified": false,
+  "server_BASE_CAS": false,
+  "CONTROL_transfer": false,
+  "V2_active": false
+}

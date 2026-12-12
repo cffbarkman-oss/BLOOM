@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { resolveBaseRef } from "./base-ref.mjs";
+import { BaseRefNotFoundError, resolveBaseRef } from "./base-ref.mjs";
 
 export const digest = (value) => createHash("sha256").update(value).digest("hex");
 
@@ -59,12 +59,66 @@ export function parseRawChanges(buffer) {
 
 // Scan the changed HEAD blobs named by the triple-dot diff, plus changed blobs
 // from intermediate commits (including credentials later deleted). Dedup by path
-// and object ID; no Git writes and no dependency on index staging.
-export function historyEntries(readGit = git, base = resolveBaseRef()) {
+// and object ID; no Git writes and no dependency on index staging. A base with
+// no commit (a push range from the root) reads every commit's changes instead;
+// the tree scan covers HEAD itself.
+export function historyEntries(readGit = git, base = resolveHistoryRange()) {
   const range = base.commit + "...HEAD";
-  const diff = parseRawChanges(readGit(["diff", "--raw", "-z", "--no-abbrev", "--no-renames", range, "--"]));
-  const history = parseRawChanges(readGit(["log", "--format=", "--raw", "-z", "--no-abbrev", "--no-renames", "-m", base.commit + "..HEAD", "--"]));
+  const diff = base.commit === null ? [] : parseRawChanges(readGit(["diff", "--raw", "-z", "--no-abbrev", "--no-renames", range, "--"]));
+  const history = parseRawChanges(readGit(["log", "--format=", "--raw", "-z", "--no-abbrev", "--no-renames", "-m",
+    ...(base.commit === null ? ["--root", "HEAD"] : [base.commit + "..HEAD"]), "--"]));
   return [...new Map([...diff, ...history].map((entry) => [`${entry.path}\0${entry.oid}`, entry])).values()];
+}
+
+export class HistoryRangeError extends Error {}
+
+// The history the secret scan reads (CLAUDE-gates-docs-007). Unless
+// BARK_SECRET_SCAN_EVENT is "push", the configured base ref, as before
+// (BARK_BASE_REF, default origin/main; pull requests and local runs). On a push
+// run, the pushed commits: BARK_SECRET_SCAN_BEFORE..HEAD. If that revision is
+// missing, all zeros (a new branch), not a commit in this clone or not an
+// ancestor of HEAD, the whole branch from its merge base with the base ref, or
+// every commit from the root if there is no merge base. If neither range can be
+// resolved, or the branch range would be empty, fail closed: never scan an empty
+// range. An unusable before value is never echoed.
+export function resolveHistoryRange(env = process.env, run = spawnSync) {
+  if (env.BARK_SECRET_SCAN_EVENT !== "push") return { mode: "base", ...resolveBaseRef(env, run) };
+  const commitOf = (name) => {
+    try {
+      return resolveBaseRef({ BARK_BASE_REF: name }, run).commit;
+    } catch (error) {
+      if (error instanceof BaseRefNotFoundError) return null;
+      throw error;
+    }
+  };
+  const gitStatus = (args) => {
+    const result = run("git", args, { encoding: "utf8" });
+    if (result.error || (result.status !== 0 && result.status !== 1)) throw new Error("Git repository read failed");
+    return result;
+  };
+  const head = commitOf("HEAD");
+  if (head === null) throw new HistoryRangeError("push range unresolved: HEAD is not a commit");
+  const before = env.BARK_SECRET_SCAN_BEFORE ?? "";
+  if (/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(before) && /[1-9a-f]/.test(before) && commitOf(before) === before &&
+      before !== head && gitStatus(["merge-base", "--is-ancestor", before, head]).status === 0) {
+    return { mode: "push", name: "before", commit: before };
+  }
+  let base;
+  try {
+    base = resolveBaseRef(env, run);
+  } catch (error) {
+    if (!(error instanceof BaseRefNotFoundError)) throw error;
+    throw new HistoryRangeError("push range unresolved: the before revision is not usable and " + error.message);
+  }
+  const merged = gitStatus(["merge-base", "--end-of-options", base.commit, head]);
+  if (merged.status === 1) return { mode: "root", name: base.name, commit: null };
+  const commit = merged.stdout.trim();
+  if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(commit)) throw new Error("Invalid Git commit ID");
+  if (commit === head) {
+    throw new HistoryRangeError("push range unresolved: the before revision is not usable and HEAD has no commits " +
+      "beyond its merge base with " + base.name + "; set BARK_SECRET_SCAN_BEFORE to a pushed-from ancestor of HEAD");
+  }
+  return { mode: "branch", name: base.name, commit };
 }
 
 export function historyBlobs(entries, readGit = git) {

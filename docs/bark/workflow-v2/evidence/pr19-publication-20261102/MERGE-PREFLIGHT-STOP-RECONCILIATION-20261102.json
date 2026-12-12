@@ -1,0 +1,13 @@
+{
+  "utc": "2026-11-02T17:54:43.986671+00:00",
+  "original_operation": "task-001-pr19-merge-20261102",
+  "owner_report": "Owner typed MERGE PR19 and entered hidden local passphrase; program stopped BoundaryError. No credential contents supplied.",
+  "verdict": "VERIFIED_NO_REPOSITORY_MERGE_ATTEMPT_BEFORE_START_MARKER",
+  "evidence": "No original operation marker/result/complete files; exact reviewed code only calls PUT after durable exclusive STARTED; current GitHub PR unmerged at424/head andD9/base, approved5738326006.",
+  "exact_original_failure_stage": "UNKNOWN_NOT_LOGGED",
+  "confirmed_source_defect": "Preflight calls combined commit-status endpoint requiring Commit statuses read, absent from approved App grants. This necessarily fails if that stage is reached; original first failing stage is not established.",
+  "new_permissions": false,
+  "merge_or_activation": false,
+  "preserve_original_operation": true,
+  "automatic_retry_allowed": false
+}

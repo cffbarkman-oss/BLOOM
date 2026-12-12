@@ -1,0 +1,100 @@
+{
+  "all_three_scoped_text_files_no_trailing_whitespace": true,
+  "bytes_types_modes_deletions_verified": true,
+  "files": 5462,
+  "git_runs": [
+    {
+      "command": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+        "rev-parse",
+        "HEAD"
+      ],
+      "environment": {
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin"
+      },
+      "exit_code": 0,
+      "stderr": "logs/final-git-head.stderr",
+      "stdout": "logs/final-git-head.stdout"
+    },
+    {
+      "command": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+        "diff",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--check"
+      ],
+      "environment": {
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin"
+      },
+      "exit_code": 0,
+      "stderr": "logs/final-git-diff-check.stderr",
+      "stdout": "logs/final-git-diff-check.stdout"
+    },
+    {
+      "command": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+        "status",
+        "--short",
+        "--untracked-files=all"
+      ],
+      "environment": {
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin"
+      },
+      "exit_code": 0,
+      "stderr": "logs/final-git-status.stderr",
+      "stdout": "logs/final-git-status.stdout"
+    }
+  ],
+  "independent_capture_verified": true,
+  "platform": "macOS-26.3.1-arm64-arm-64bit",
+  "python_executable": "/Library/Developer/CommandLineTools/usr/bin/python3",
+  "python_version": "3.9.6 (default, Mar  6 2026, 16:22:43) \n[Clang 21.0.0 (clang-2100.0.123.102)]",
+  "reconstructed_entire_records_and_inventory_unchanged": true,
+  "submitted_external_pin_reverified": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+  "task002_status": "Blocked; held, no work performed",
+  "task_export_end_exactly_matches_start": true,
+  "worker_entire_records_and_inventory_unchanged": true
+}

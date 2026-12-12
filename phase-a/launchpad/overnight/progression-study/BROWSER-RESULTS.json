@@ -1,0 +1,49 @@
+{
+  "status": "IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "task": "N17",
+  "results": [
+    "independent supplied live Gold displayed separately from failing shorter Silver and lower community route",
+    "named selector works through actual keyboard navigation; partial routes retain Silver rather than pooled Gold",
+    "unknown reviewed minima, missing accounting and valuation remain explicit rather than earned status or elapsed-time progress",
+    "current losing evidence and fictional dated retained Gold appear together without loss/inactivity demotion",
+    "pending review leaves supplied earned status; separate supplied final correction preserves unrelated live Gold",
+    "paid-plan label changes no rank or role; paper remains later/unavailable with no enrollment clock or fabricated history",
+    "both exact provisional threshold tables exposed with semantic captions/headers and complete rows",
+    "safe export matches the displayed aggregate fixture; no private paths, credentials, mutation, enrollment or financial request",
+    "desktop/mobile snapshots inspected; threshold tables scroll within their region and no decorative green or horizontal page overflow",
+    "literal loopback only; no external request, runtime exception, console or CSP error"
+  ],
+  "shots": [
+    {
+      "file": "previews/desktop-independent.png",
+      "width": 1440,
+      "height": 1050,
+      "greenPixels": 0,
+      "sha256": "ed69685b7a29c6b48e242d3003f22dfb64a1ba97b3cd3ff09e0293471181fa16"
+    },
+    {
+      "file": "previews/mobile-reviewed-unknown.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "6edd57f6879475df7f1e631bc4248b9ca4071030850bfca3d1ef3b78dfc1e139"
+    },
+    {
+      "file": "previews/mobile-retained-earned.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "5bfe878835b8e8abc13d36d5fe286dc1eb5e670cc7eb31529d80db58979b9c0a"
+    }
+  ],
+  "modelTests": 11,
+  "realParticipants": 0,
+  "pilot": "NOT_RUN",
+  "nativeDevices": "NOT_RUN",
+  "rankAward": false,
+  "realDataIngestion": false,
+  "paperClockStarted": false,
+  "rolesAppointed": false,
+  "additionalSpendAuthorized": 0,
+  "cleanup": "Browser/profile and harness closed in finally; no persistent application data created"
+}

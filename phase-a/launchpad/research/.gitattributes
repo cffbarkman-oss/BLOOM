@@ -1,0 +1,4 @@
+# Exact third-party evidence retains upstream whitespace; authored files do not.
+sources/** whitespace=-trailing-space,-blank-at-eof
+public-docs/** whitespace=-trailing-space,-blank-at-eof
+policy-excerpts/** whitespace=-trailing-space,-blank-at-eof

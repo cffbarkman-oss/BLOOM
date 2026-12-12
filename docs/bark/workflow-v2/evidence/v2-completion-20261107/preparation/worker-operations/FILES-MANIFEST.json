@@ -1,0 +1,66 @@
+{
+  "created_utc": "2026-11-07T17:47:38.284003+00:00",
+  "self_excluded": true,
+  "files": [
+    {
+      "relative_path": "CHECKER-BINDINGS.json",
+      "bytes": 1041,
+      "sha256": "f1dcc64ada66b03d2a53b207378a7019ea2f558a6f6bc1a93cba153ee78bb119"
+    },
+    {
+      "relative_path": "CHECKER-TESTS.txt",
+      "bytes": 1669,
+      "sha256": "a059b5fa0d65dc12a76851362b5395d7a1c82a17054d6d204fe7deee3ec695aa"
+    },
+    {
+      "relative_path": "CURRENT-ALL13-STATIC-CHECK.json",
+      "bytes": 30020,
+      "sha256": "52ee469b81515ec7fa955255a7409cf794f6d04787c8be78edffffccd8662c64"
+    },
+    {
+      "relative_path": "CURRENT-ALL13-STATIC-CHECK.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative_path": "FINAL-ALL13-STATIC-CHECK.json",
+      "bytes": 30020,
+      "sha256": "4d218d264e281433b9cfc1f8714a704cf78f8607b10cbb429574ead5404b2ddb"
+    },
+    {
+      "relative_path": "FINAL-ALL13-STATIC-CHECK.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative_path": "INITIAL-TEST-FAILURE.json",
+      "bytes": 557,
+      "sha256": "1ac4e1b5e2095669df8156e2f5d5292a4c769dc9caf57e232d8a2af0c949441c"
+    },
+    {
+      "relative_path": "OWNER-RUNBOOK.md",
+      "bytes": 10275,
+      "sha256": "4e8820fe3d32cfb453cf028f8b0c4918397c259015082ac767feae3e2dab3bb2"
+    },
+    {
+      "relative_path": "REPORT.json",
+      "bytes": 1465,
+      "sha256": "ec70b75a0d12775d551b13993eecbb952fc255270702017c7d720904fa4d63d1"
+    },
+    {
+      "relative_path": "admissions/ADMISSION-TEMPLATE.json",
+      "bytes": 930,
+      "sha256": "0777d7a71e9a42464887b6d85b8c341186daac2614bf7154227b970b62c581a4"
+    },
+    {
+      "relative_path": "check_worker_setup.py",
+      "bytes": 9389,
+      "sha256": "dabd319c4d1ff0244696d1a3f92938ca21ce3bae4c37067ff114cea6e83cbeb0"
+    },
+    {
+      "relative_path": "test_worker_setup.py",
+      "bytes": 5799,
+      "sha256": "8262280350dc8077642bc06213842c8c545b2cf25a6e78b0ce60a4c100ef9ea8"
+    }
+  ]
+}

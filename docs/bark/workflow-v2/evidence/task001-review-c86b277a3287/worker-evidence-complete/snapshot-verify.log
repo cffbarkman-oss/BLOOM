@@ -1,0 +1,6 @@
+COMMAND: ['/Library/Developer/CommandLineTools/usr/bin/python3', '/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py', 'verify', '/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-20261101/snapshot']
+EXIT: 0
+STDOUT:
+PASS: verify; no integration or production action
+
+STDERR:

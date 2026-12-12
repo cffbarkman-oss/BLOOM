@@ -1,0 +1,44 @@
+{
+  "status": "IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "task": "N14",
+  "results": [
+    "keyboard opens named modal, focuses evidence selector and exposes discrepancy/preview accessibility semantics",
+    "unknown outcome, reservation and missing receipt shown honestly; malicious text remains literal and token/path redacted without journal/state changes",
+    "download uses exact reviewed redacted snapshot and preserves journal bytes, version, funds and reservation",
+    "changed selected outcome blocks old export, refresh explicitly supersedes draft and shows confirmed amounts only after actual recorded reconciliation",
+    "description/selection edits invalidate old preview; missing creator plan/costs stay null with historical source limitation",
+    "delayed preview response cannot overwrite a newer selection or re-enable superseded export",
+    "late refresh cannot replace newer reopened dialog or description",
+    "390px dialog and evidence preview remain inside viewport; Escape clears ephemeral text and returns focus",
+    "loopback-only requests, expected stale-export409 only, no exceptions or support submission route"
+  ],
+  "shots": [
+    {
+      "file": "previews/support-desktop-unknown.png",
+      "width": 1440,
+      "height": 1050,
+      "sha256": "74cb4b749a784188d74b9414f09e49375a33dede27c08a9886c70f5d57bdddb4"
+    },
+    {
+      "file": "previews/support-mobile-confirmed.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a0d119ed499cc16554d079d64e57fb6cd4461340b97f58597c41af3149cb7b7d"
+    },
+    {
+      "file": "previews/support-mobile-evidence.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a0bbbcd76664e19a7036c0dd02cb4970c450e677aa17031e498fd3f3f0b105c8"
+    }
+  ],
+  "modelHttpTests": 9,
+  "newPackages": 0,
+  "additionalSpendAuthorized": 0,
+  "realParticipants": 0,
+  "pilot": "NOT_RUN",
+  "nativeDevices": "NOT_RUN",
+  "caseSubmission": "NOT_IMPLEMENTED",
+  "financialStateMutationFromDraft": false,
+  "cleanup": "Browser/profile, harness and temporary journal directory closed/removed in finally"
+}

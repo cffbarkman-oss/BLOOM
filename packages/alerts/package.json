@@ -1,7 +1,8 @@
 {
   "name": "@bark/alerts",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Alert rules over the event stream: first-touch, value thresholds and throttling.",
   "type": "module",
   "main": "./dist/src/index.js",

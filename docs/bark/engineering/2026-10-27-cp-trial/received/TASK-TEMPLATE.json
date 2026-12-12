@@ -1,0 +1,93 @@
+{
+  "status": "INACTIVE_TEMPLATE_NOT_ADMITTED",
+  "schema_version": 1,
+  "task_id": null,
+  "revision": null,
+  "approved_requirement_refs": [],
+  "approval_ref": null,
+  "instruction_capsule": {
+    "path": null,
+    "sha256": null,
+    "precedence_refs": []
+  },
+  "scope": {
+    "objective": null,
+    "included": [],
+    "excluded": []
+  },
+  "assignment": {
+    "coordinator": "Bark - WORKING",
+    "worker": null,
+    "provider": null,
+    "model": null,
+    "version": null,
+    "settings": {},
+    "reviewer": null
+  },
+  "source": {
+    "repository": null,
+    "base_commit": null,
+    "branch": null,
+    "workspace": null
+  },
+  "reservation": {
+    "lease_id": null,
+    "generation": null,
+    "read_paths": [],
+    "write_paths": [],
+    "components": [],
+    "shared_resources": [],
+    "dependencies": [],
+    "conflicts": [],
+    "previous_writer_fenced_evidence": null
+  },
+  "permissions": {
+    "runtime_isolation_evidence": null,
+    "worker_network": "disabled",
+    "inference_transport_approval": null,
+    "auth_route": null,
+    "usage_authorization": null,
+    "allowed_tools": [],
+    "data_classification": null,
+    "forbidden": [
+      "production credentials",
+      "financial execution",
+      "merge or deploy",
+      "AstraSol or CONTROL access",
+      "unapproved spending",
+      "delegation"
+    ]
+  },
+  "acceptance_criteria": [],
+  "required_tests": [],
+  "dispatch": {
+    "attempt_id": null,
+    "predecessor_attempt": null,
+    "envelope_sha256": null,
+    "outbox_record": null,
+    "provider_session": null,
+    "receipt": null,
+    "first_execution_event": null
+  },
+  "completion": {
+    "candidate_commit_or_tree": null,
+    "patch_sha256": null,
+    "allowed_path_diff": null,
+    "exact_candidate_test_evidence": [],
+    "preview_evidence": [],
+    "reuse_and_rights_evidence": [],
+    "unresolved_findings": [],
+    "timing_and_usage": null,
+    "independent_review": null,
+    "integration_and_composition_checks": null
+  },
+  "recovery": {
+    "checkpoint": null,
+    "preserved_workspace_hash": null,
+    "duplicate_dispatch_reconciliation": null,
+    "stale_generation_quarantine": true,
+    "reassignment_requires_fenced_writer": true,
+    "rollback": null
+  },
+  "admission_rule": "WORKING must populate and verify all applicable fields before execution. Nulls and empty acceptance criteria are not authorization. No live queue is created by this template."
+}

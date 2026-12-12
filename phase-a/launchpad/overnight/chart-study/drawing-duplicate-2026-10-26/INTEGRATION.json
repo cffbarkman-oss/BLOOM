@@ -1,0 +1,26 @@
+{
+  "task": "N36",
+  "base": "acd734899c6a55a9db44544e804a5adce0eed988",
+  "status": "independent review pending",
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "f6b134412743ddb53afd7614bbc320beebc813e77a606a5a0bf111a932900965"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "df19b46ef8189fd576a7621f75a9b47f61c73d584f6268ec102b0ef7873a75c8"
+    }
+  ],
+  "priorRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "f1ad426b11f8e592e68378f1e68acfa550280cc42024ce1bb17f86a097e417bd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "7e208a261579cfca062cb2272e66dd93fc3236579bb29ac8883b255eeb7ee9fa"
+    }
+  ],
+  "historicalReceiptsPreserved": true
+}

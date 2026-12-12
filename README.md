@@ -45,7 +45,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/authenticity](packages/authenticity) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | @bark/txbuilder |
 | [@bark/bags](packages/bags) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | @bark/solana |
 | [@bark/chart](packages/chart) | Candles and event markers: the data contract behind every chart surface. | @bark/launch |
-| [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues |
+| [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress. | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues |
 | [@bark/community](packages/community) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | @bark/compliance, @bark/project, @bark/api |
 | [@bark/compliance](packages/compliance) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | @bark/frontier |
 | [@bark/costs](packages/costs) | Monthly operating cost from published provider terms, parameterised by usage. | @bark/embedded |
@@ -59,9 +59,9 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/frontier-compliance](docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market |
 | [@bark/frontier-curve](docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | @bark/frontier-gates |
 | [@bark/frontier-e2e](docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | @bark/frontier-gates |
-| [@bark/frontier-fees](docs/packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance |
+| [@bark/frontier-fees](packages/frontier-fees) | Synthetic fee waterfalls and atomic one-use consent reservations. | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance |
 | [@bark/frontier-gates](docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | @bark/frontier, @bark/solana |
-| [@bark/frontier-ledger](docs/packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | @bark/frontier-gates, @bark/ledger, @bark/frontier-compliance |
+| [@bark/frontier-ledger](packages/frontier-ledger) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | @bark/frontier-gates, @bark/ledger, @bark/frontier-compliance |
 | [@bark/frontier-liquidity](docs/packages/frontier-liquidity/README.md) | Synthetic fee-only controller custody and prefix verification. | @bark/frontier-gates, @bark/solana |
 | [@bark/frontier-localnet](packages/frontier-localnet) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | @bark/frontier-gates, @bark/solana |
 | [@bark/frontier-migration](docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | @bark/frontier-gates, @bark/projection |
@@ -153,7 +153,7 @@ npm run build
 npm test
 ~~~
 
-All 4312 tests run offline. No API keys, no RPC endpoint, no network.
+All 4325 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 
@@ -186,8 +186,8 @@ Public endpoints throttle these calls; point SOLANA_RPC_URL at your own node for
 Reading a curve and quoting a buy:
 
 ~~~ts
-import { SolanaRpc, fromHex } from "@bark/solana";
-import { decodeBondingCurve, quoteBuy, formatAmount } from "@bark/pumpfun";
+import { SolanaRpc, fromHex, formatAmount } from "@bark/solana";
+import { decodeBondingCurve, quoteBuyWithBudget } from "@bark/pumpfun";
 
 const rpc = new SolanaRpc({ endpoint: process.env.SOLANA_RPC_URL! });
 const account = await rpc.getAccountInfo("DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB");
@@ -292,11 +292,15 @@ If you deploy any of this:
 - Public RPC endpoints are not infrastructure. Run your own or pay for one.
 - Nothing here is financial advice, and no output is a recommendation.
 
-MIT licensed. Built to be absorbed into Bark and then abandoned.
+All rights reserved. See LICENSE. Third-party components keep their own licences
+([licence inventory](docs/licences.md)). Built to be absorbed into Bark and then abandoned.
 
 ---
 
 ## Layout
+
+An excerpt of the first packages and docs, not the full tree. Every workspace package is listed in the
+[Packages](#packages) table above and in [docs/package-index.md](docs/package-index.md).
 
 ~~~
 packages/

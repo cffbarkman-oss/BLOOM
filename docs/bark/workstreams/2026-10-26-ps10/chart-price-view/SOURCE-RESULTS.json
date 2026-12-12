@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "P12_OPTIONAL_NATIVE_OHLC_BAR_CONSUMER",
+  "runtime": "current worktree",
+  "files": 40,
+  "immutable": 15,
+  "predecessorRuntimePins": 33,
+  "newNodeGroups": 10,
+  "reusedCodecGroups": 19,
+  "newBrowserGroups": 11,
+  "negativeControls": 2,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED",
+  "fullCatalogueOrProduction": false
+}

@@ -1,0 +1,2488 @@
+{
+  "stage": "before",
+  "status": "PASS",
+  "manifest_sha256": "ab6bc2070ef21351be60e771661669c61a7f50c2c8276823006b5d5856ec920d",
+  "base_manifest_sha256": "070bb1a732ea2393dddf404b8634bf0f8a6d7665ec56ee89bac31d64929d4a2e",
+  "base_commit": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+  "base_tree": "4c361df8b637fe04b6f81df127cdf6e34028fc9b",
+  "base_files": 5495,
+  "candidate_files": 5781,
+  "candidate_tree": "03fecfb2fe9e8abed18dbfcfcc2ec1077c39a574",
+  "changes": 308,
+  "inherited_unchanged": 5473,
+  "worker_files": [
+    "scripts/bark_scorecard.py",
+    "tests/test_bark_scorecard.py",
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+  ],
+  "supplemental_files": 305,
+  "workflows_inherited_exactly": true,
+  "root_doc_historical_suffixes_exact": true,
+  "generated_exclusion": null,
+  "pins": {
+    "AGENTS.md": {
+      "mode": "100644",
+      "before_sha": "1c0b5ae16bd4b4e6c1886951af4959106a836021",
+      "sha": "d5928262aed8f21d471aedd173fb83d7bb4d85ba",
+      "sha256": "e5fd9347518de0ae07816108ad6c128713f0703433729239d9dc7c897efe1dc6",
+      "bytes": 19032,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "CLAUDE.md": {
+      "mode": "100644",
+      "before_sha": "589350dc49972e4ab5790575577d0707dabec961",
+      "sha": "0a7649b52c68ad24c85d90d53c14528b46ee71d2",
+      "sha256": "9ddb349eaf6d66feec9b197fa4025542ea2528d10358ec511d41d945e413f5fd",
+      "bytes": 13131,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/CONTROL-APP.md": {
+      "mode": "100644",
+      "before_sha": "e323c8cb5c4b8fb78c4bdc150c2c2112159eaa0f",
+      "sha": "edebfeb39fe287e7026ca80c7ac1a68a3756a22f",
+      "sha256": "7ec9a10b3b580bda4a11eb9606e972c9e2138b076a3b23fa8bd8b123e32fd8cd",
+      "bytes": 11084,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/CURRENT-READINESS-2026-10-29.txt": {
+      "mode": "100644",
+      "before_sha": "6d8582e347fd3115ff430368e7570466959af83f",
+      "sha": "d13bf11a1a9d60deafd9d494296309c5904a8eed",
+      "sha256": "7995251aadbfb891a26325384c73d9a251b7cb8c6af3dacd9d51ba68dfc683c9",
+      "bytes": 6102,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/CURRENT-STATE.json": {
+      "mode": "100644",
+      "before_sha": "20b7befe9e2ea0dcaceb6b615f4c661ad8e59998",
+      "sha": "5049cd322cf9c4643bea74e021e30cfd0e2e8d99",
+      "sha256": "e5346baf4cfb02f25045814145e04a3866df7b23967f44e80fe7a43e586ff5ae",
+      "bytes": 17990,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/DECISION-REGISTER.json": {
+      "mode": "100644",
+      "before_sha": "95de8cb69894cc7dd2409a12078f85ecd1b6a1e3",
+      "sha": "3c14ee1c441cc356b72afa38af1c01c4a9fc102d",
+      "sha256": "8db639665f785c34f90a11767acd11773bf716bfaf1d55af59f3d5db636ad00d",
+      "bytes": 19359,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/ENVIRONMENTS.json": {
+      "mode": "100644",
+      "before_sha": "1dfceed856ecf072ff4cbc8d19df46f3b9110d67",
+      "sha": "2e292d9691ce493ca070bab85fd84da49862fc55",
+      "sha256": "8a9eea13a0ffa7b20f80c3632869d865988700c9390e1b246ab62fdd1bc2ac1a",
+      "bytes": 26065,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json": {
+      "mode": "100644",
+      "before_sha": "e372b545a6c97f7dcb3a00614cb8e1246b3975ff",
+      "sha": "8e0ce66a21081deb5e6df7ba5bc37301a3683075",
+      "sha256": "32ddc3bf38aab5a03618fac04b783a3e5ca81fdb785b7ef03ecb173ea2e787f9",
+      "bytes": 2475051,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/MIGRATION-LEDGER.json": {
+      "mode": "100644",
+      "before_sha": "bc384889607343a906c64d43fdcb71e0281e7c70",
+      "sha": "a0b65445382cf30dcbf0fee1a363b40360c06760",
+      "sha256": "acaf4af95c1911f2bed4e845eff77433d21785c23d9e014b615118af77e8ce87",
+      "bytes": 27972,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/SCORECARD.json": {
+      "mode": "100644",
+      "before_sha": "a4497a1ad18ab21434985dbdbf16c9bada887487",
+      "sha": "54857e47bbfe10abc66ee1c5fb58272057c9be95",
+      "sha256": "d9b7f32d2e74691c74fcf9e3a37069a61e575d5c37a838ff53963cce5bb2988e",
+      "bytes": 9759,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/SOURCE-MANIFEST.json": {
+      "mode": "100644",
+      "before_sha": "7702e352cafeef9ad058897dfbc92e4e883cf1c4",
+      "sha": "6fbfcd918a2657d7d38f3e3c9e465147a356b11f",
+      "sha256": "c52d287adcf46a4596972882b668cc30e466624d3241112b6d67009caeeccff7",
+      "bytes": 12380,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/TASK-PROTOCOL.md": {
+      "mode": "100644",
+      "before_sha": "1ad9e0ea823835d206e54814345a62f8aec5bdec",
+      "sha": "1113ddf8f73e297bc8bf1f13bf18503a1e5ca2af",
+      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07",
+      "bytes": 8307,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/WORKER-ROSTER.json": {
+      "mode": "100644",
+      "before_sha": "d4ec08a8c95658721bb4f9b68e2cfb90b47d545a",
+      "sha": "5571b1c10138c68dfc024af3f678f2d58ec033a4",
+      "sha256": "6d4a695181cac71ddacc4ecdbf41e4e07c0526e1c893355525fdf1b904ba1f2f",
+      "bytes": 20798,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/benchmarks/FAIR-HARNESS-COMPLETION-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "ac7ac46f2b8a2726b3ee123881f4061b9459f95c",
+      "sha256": "ce5a2d54cae3161edb9b1e490e3e8dd6f0b75b8ec713775b6b890404174b40f7",
+      "bytes": 4849,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/benchmarks/FAIR-RUN-20261101/MANIFEST.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "c9f80dcde11060a2ed6672b6d23b96ae550e9498",
+      "sha256": "641d8021cc68f1731607a7a76a95f3fe23971685af37e1815d9b9ec7d398ece6",
+      "bytes": 2714,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/benchmarks/FAIR-RUN-20261101/complete-fixture.tar.gz": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "38c13419f218e739127dfea220ba5be4448d1ee3",
+      "sha256": "c02e5154ede6578768a1cd906c82ea9b93f2ce3743fb64a18ba86455628a45a4",
+      "bytes": 2101,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/benchmarks/FAIR-RUN-20261101/harness-RESULT.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f651822512da9e92dc1f4f478fc94a84995c8757",
+      "sha256": "a9aecafce90155afe124c16d67ac881ff5908f194da4a8d03aacd751d8160c34",
+      "bytes": 893,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/benchmarks/FAIR-RUN-20261101/harness-events.jsonl": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "5a38712af7e149826fd23cfd40a2a964ff5ed4d0",
+      "sha256": "37b6bd2a649668922df0b17414ed1622d52fe63d54f34972ff90f20d258e5994",
+      "bytes": 27412,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/CONTROL-APP-PUBLICATION-PR18-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "7ce48d40c915734bee5dd8bf08a566fd298cb9c7",
+      "sha256": "5821548fbde611de179c552b8841ef7a83bb8e813e7633edfb337714af7732bd",
+      "bytes": 4087,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f9411b75fde625291aa67ceabe4ae0b2712f0099",
+      "sha256": "eae9cc59dce1c99e7ed32749a257618d32a29986307462f32a255cd159e37161",
+      "bytes": 2030,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/MASTER-CHECKLIST-SOURCE-RECEIPT-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "03e75e1efb1fdcc2d58ab2cd4c06eacfadd51ccd",
+      "sha256": "66425448329b2514ae2d3d1888e634c39490acc83b1537fad98e3b24a76fde50",
+      "bytes": 509,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/MASTER-NEGATIVE-CONTROLS-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "85bdeceb03e13a46563a75d4295e8bcacf66e13a",
+      "sha256": "806eb8c31e7728fdba5341d0cb3782f9f5671a7035557836549058bbd01853f8",
+      "bytes": 1708,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/MASTER-PUBLISHER-ENTRYPOINT-EXTENSION-REVIEW-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "532ddb84767c6fb0fa3716827a5943e5ba262dc1",
+      "sha256": "3d671e241fb5fa257f658cad1911850289efb63ac97297b3a536bd583b44d8d7",
+      "bytes": 1277,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/PR18-AND-TASK001-CLOSURE-INDEPENDENT-REVIEW.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "a3e0be7c9f161e45ed5de042c09073c22c40bf89",
+      "sha256": "667e39d409e6c82f27e6d5619379ebb35b41631aafdee6a4c822018a5942516a",
+      "bytes": 1998,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/PR18-HUMAN-APPROVAL-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "837af310dbc0c032d9d8ece09c2745b4dd42cb1a",
+      "sha256": "cb14c4125546d569bb5fcd757b0ef0e17c4f0429c048acbabbf4bb0af864245e",
+      "bytes": 1131,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK-001-CONTEXT-QUALIFICATION-20261101-REPORT.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "249123e273b98d2232bc1cceeb1048de4420b9d5",
+      "sha256": "fe9f253c55cf375d02ca94af3d2d3f72350df5e92954322fb8366e62ce65fda9",
+      "bytes": 5546,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK-001-ISSUE-READBACK-QUALIFICATION-20261101-REPORT.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f49a2e195701cada5b40234cec3a22d744289f7a",
+      "sha256": "f862d872440c5060fbfc0278809777b52eae3bbfdebe1b5ecafffc687d48b766",
+      "bytes": 2472,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK-001-NATIVE-CONTEXT-QUALIFICATION-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "ad15301394f717ab6fba621a2bdc6e4ee81842cf",
+      "sha256": "f0bd156bb892f0b9c810255cfcc05ecdaabb66f28fa8a5e979863447bbdaf16c",
+      "bytes": 18595,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-AND-CONTROL-FINITE-PREFLIGHT-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "df7ca33f63cc7c3b89921b5e63959f83667881f1",
+      "sha256": "353ec96a558ae2891d527c8dd07c383880e572404d25f029d3ef2e7f978c949f",
+      "bytes": 25401,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-CONTROL-CUSTODY-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "32161eae15cff490680679802864f3d75c685bdb",
+      "sha256": "5601d486badf5eec4e85050428f9375d482dffad853ff9a2413e1d90727a047c",
+      "bytes": 1045,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-CONTROL-REVIEW-VERIFIED-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "6bc78e0bbc418c9d543975fb4a493d4c54df2961",
+      "sha256": "fa391c67a31e5d377fd2a671d04af7386122a043e520db41785b72bc7fe0e782",
+      "bytes": 4601,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-CORRECTED-COMPONENT-ACCEPTANCE-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e85ed95ef2489ba49407b7e45a4fa178a5a603d6",
+      "sha256": "822a51f55f310fedc316d0abb88ed63078e0265499d6d8e3f8c4e190cb75d95b",
+      "bytes": 1065,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-CORRECTION-CONTROL-CUSTODY-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "b9d6b7bdd8da48ee3aaa83b76942ca090bfc6c2c",
+      "sha256": "10814e1d8327982b7facaadcb3d70cdf2589fbb6617d2b470b43e3e5fbc3f352",
+      "bytes": 1056,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-CORRECTION-DISPATCH-REVIEW-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "b721cf61b73042d4eff8a89142483d4078262478",
+      "sha256": "7099169f900ff0ee05b75e0a756c8c0e6afc801f6d863636ea8b65b6e72713ac",
+      "bytes": 1329,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-CORRECTION-INBOX-SUBMISSION-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "7e4fa715f8f6298558ad703b4898a11ca322b0c5",
+      "sha256": "c6756da7875cfea8c7cb447a716060efb6dc085ea9c939a2ca79c4db4c1ee9b0",
+      "bytes": 755,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-CORRECTION-READY-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "6bf48ff607164a5cb6633c311a00aa7eb8e30f07",
+      "sha256": "7ba9096465479ca705ef3182da5eb1acf12a169b2ff462dfdcb6f2b095d71c39",
+      "bytes": 1240,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-CORRECTION-SUBMISSION-VERIFIED-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f3aa73f3870cac0a51e19f9f36483a4c427e7814",
+      "sha256": "83ca3f19bfe32a6dc21a97fe6c76e0e1b600d3ecd8062c5bd852295492253fd1",
+      "bytes": 6964,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-INBOX-SUBMISSION-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "72d4cc191453700ba1094b59098c1841526a06a4",
+      "sha256": "4e299f8c45a4be67034615f824fb2ef09be9d6fcb742a94f3ce5c6528dffa6c5",
+      "bytes": 846,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-MANUAL-DISPATCH-PREFLIGHT-REVIEW.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e56550e137a27c206c93448cba1eb4f293d2d256",
+      "sha256": "d0333b3e9ba953f0c5db05ae691b48385c541c695404c725f8b9bfa3da68b301",
+      "bytes": 1952,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-OBSERVED-MEASUREMENTS-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "977e0efd1399cdc3e239624ef4303ada535cb132",
+      "sha256": "a2d1f2ac51dbb6a39a867e949a335d524cc99d89c07b1780678b0fd423cd3f5c",
+      "bytes": 1976,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-OWNER-DISPATCH-READY.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "36ae35b822ebc9436cb97c36e7ef9a2960516bb6",
+      "sha256": "3542cecc3db27a08d24d7760ee179dd125d8dbfaa834ce73ed5d67fc9815ba2d",
+      "bytes": 696,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-SOURCE-FRESHNESS-REFRESH-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "9054e5077fb5894b466db44bd7491ede2c0ef19c",
+      "sha256": "a53135c44166219a516332a0f1d94d8d2e69310eac77fdcbc5802f438962f80b",
+      "bytes": 1051,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/TASK001-SUBMISSION-VERIFIED-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "06aba821613f69cbdd89491c524ef8b9f3aa56b2",
+      "sha256": "cfad5cf8305573b91043bd686b9023db1b88ec069e6e36363fc8ee6b39bd0562",
+      "bytes": 7223,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/BEFORE-ENVIRONMENTS.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1dfceed856ecf072ff4cbc8d19df46f3b9110d67",
+      "sha256": "848361f91626f5afe54af9c625c79e97b4756d50ac45d3722c093536895b6be8",
+      "bytes": 13751,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/BEFORE-FINAL-ACCEPTANCE-REGISTER.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "9dce759732091f7b784f0c2c7a4f7f3dbcf7de00",
+      "sha256": "a1843f6a5e319998198818a7bd75f7c9399452e2e2bb78871dd0a3316f66dfb0",
+      "bytes": 360273,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/BEFORE-SCORECARD.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "a4497a1ad18ab21434985dbdbf16c9bada887487",
+      "sha256": "42b825c340766a8406325a325cb47e93e42eba6f995b0e8a86eae2c48b34dca4",
+      "bytes": 6663,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/BEFORE-WORKER-ROSTER.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "9026afd60a04c312ca4dd7a36d9d8c9361c47188",
+      "sha256": "70786f8a3e4a830da6d8301d2e72bd4a54c7714bfefc17a83462f52d17269e65",
+      "bytes": 9861,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/ENTRYPOINT-PREPARATION.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "45747b68780645a918ca19584cb94d7b958a2393",
+      "sha256": "68e5363b768e7422de648d00a4c5b41aaac351897468b832f3e930632cc8ab79",
+      "bytes": 969,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/INDEPENDENT-STAGE0-STAGE1-AUDIT.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "38829279d5d324cefa0b372c40db09d115a22990",
+      "sha256": "d1222877bd9ce8222e403759147111c1c74e40fb3e580d7deb123119b4d613a4",
+      "bytes": 24819,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/LEGACY-AGENTS.md.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1c0b5ae16bd4b4e6c1886951af4959106a836021",
+      "sha256": "ac60b72e10821fb3b61ebcec2f23ff45f3c1cc95235a6b688432132bc4037902",
+      "bytes": 16432,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/LEGACY-CLAUDE.md.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "589350dc49972e4ab5790575577d0707dabec961",
+      "sha256": "85c62f0e4d7ea62046448f1de556001dec9dca47548dca797f95876615789142",
+      "bytes": 10531,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/PUBLISHER-BEFORE-ENTRYPOINT-SUPPORT.py.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "c038cf280789992e1e364f4685bf0e6ebc0be339",
+      "sha256": "a584cc38d393f8f7064f45181f4d9980e791f2be42d4461bde75175bd7d2bd6d",
+      "bytes": 24946,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/master-handoff-negative-controls.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "6174cca3f70ac791091f0645b43ec67c5291d661",
+      "sha256": "5064a6d24342c114fbe3bc93a3b625b339a8b5d8e6865e818ca484f88f0cac31",
+      "bytes": 3655,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/master-review-negative-controls.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "2cac9e7e035a849a016f6e12c9c3ecc2ec007390",
+      "sha256": "8a4b034b1605625de14d423ec1d90c1f182720a4b2b5934101ced19960eb627a",
+      "bytes": 1697,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/master-checklist-reconciliation/master-task_records-negative-controls.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "251b356ee8eee98eab7ec61c1425e5f6d60438c1",
+      "sha256": "c87c3f6efa61b23ad1a2593fd3cce8d509809c98b769af7b94a889fd50e61712",
+      "bytes": 1783,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/ACTUAL-TEST-RUNS.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "42c0b0843345d4f6d8405474f2f4dd265e968a62",
+      "sha256": "eaec6b1a54c37e5b286f787bcfe8ade9c452d357a1b947a0c45b6d04678efa9f",
+      "bytes": 48129,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/CAPTURE-RECONSTRUCTION.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "30d05fd0d407f18b5b29d8309e21ddb484eef103",
+      "sha256": "0adb58bd00b13e8733aa3cf1cc9ab371ecd6ae6fa864149cdc4417639ef98454",
+      "bytes": 3764,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/CONTROL-REVIEW.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "6fb6b2c1d5f081060691fc784124827a6b3891a0",
+      "sha256": "8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577",
+      "bytes": 107056,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/CONTROL-REVIEW.pre-catalog-correction.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "51947d2149f7b1fbf5cd971194554bc95df3345f",
+      "sha256": "d2b8ab38d4a5343d4c720d2e41f7152da49f78bb555c8ad029d5541ca993ca3f",
+      "bytes": 106484,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/FINAL-INTEGRITY.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "07db6aaec27239985f044ddfe7ca210ee77cc826",
+      "sha256": "eb99d2f904498b7b0c05d41f328aa08f7a4b51d25faf838f1284b380c5b097b2",
+      "bytes": 3093,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/OPERATOR-OBSERVATIONS.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "cef9a130caf30c740afe670e8fd1a521a395b0e2",
+      "sha256": "eac942fd1b22e00f50467c727541e9b8aaca4e437394cfc64fe87fe9ad560a1f",
+      "bytes": 1493,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/REVIEW-VALIDATION.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f0b40fd9e261e2f886a4aadde67a8c5a09024dea",
+      "sha256": "846ef997114ea8dee7f38d296396ea8ce12005200804dd7e86d80d89dc17f946",
+      "bytes": 377,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/REVIEW-VALIDATION.pre-catalog-correction.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "6bac9412d136db2f3cafab4516cc5f9a6edfa74d",
+      "sha256": "a5255d919bd30564652bcfcc8afc20cbbb40820345dcd26012725f39e0b9de58",
+      "bytes": 340,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/capture_review.py": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d34efcc44819316d05aced4fda649999bf1456b3",
+      "sha256": "d4d28543dba2569b61959320b84c99b1817a721f3f898228a682713210572495",
+      "bytes": 8358,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/AUTHORITY.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "99183dd88ab50ca4fe058744ebd686faec82640d",
+      "sha256": "15eee1a9a37660363c236941448e4fa7250685d2ab5f7e2e678945d8a8f11681",
+      "bytes": 4472,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/CURRENT-STATE.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "98ea14383549281765dd132c6454ff24f8402346",
+      "sha256": "45d83b2d04e397e971870322f06ed000359e0b1f3e883401bf24c56c7e76a23f",
+      "bytes": 17713,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/CURRENT-TASK-EXPORT-END.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "a8aad0e971dc8179260f4d29812ef0a09f33aca8",
+      "sha256": "51763c899d318d38b6210863e66df96d94c9260b2df27dd535edebd2f8a6061b",
+      "bytes": 15419,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/PRIOR-CONTROL-REVIEW.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "6d3419b772b2049434707dfef99649a88d4ec9d8",
+      "sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+      "bytes": 69309,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/REVIEW-PROTOCOL.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "50ecbbda3be35ed1ea9f379ae71a7a9ec2526d35",
+      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4",
+      "bytes": 3005,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/TASK-PROTOCOL.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1113ddf8f73e297bc8bf1f13bf18503a1e5ca2af",
+      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07",
+      "bytes": 8307,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/WORKER-EVIDENCE.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "b83d0fc241a761f761df20b3e84a5f7a3f0e0e0b",
+      "sha256": "b450f90bbf4e78d21649f2ec0484cc37ad3761efb8a9d969f35f70d76535e5c6",
+      "bytes": 7570,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/pilots/SCORECARD-OWNER-REPORT-SPEC.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "dc4804f7cb8953c6a927f965a5c200b816802a8a",
+      "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+      "bytes": 5373,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "3122560255e05f79b655409165c979bd12da9454",
+      "sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2",
+      "bytes": 38325,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/task.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "3a0148dc8576128ba5d8cc0b7a88a8b570a52021",
+      "sha256": "ffb6d03cae1cd0761c6f873e17ca17842fbb04d6e2d66f0b9d7f57c5fd80efa2",
+      "bytes": 9369,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/tasks/CURRENT-TASK-EXPORT.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "a8aad0e971dc8179260f4d29812ef0a09f33aca8",
+      "sha256": "51763c899d318d38b6210863e66df96d94c9260b2df27dd535edebd2f8a6061b",
+      "bytes": 15419,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/tasks/issue-readbacks/ISSUE16-CORRECTED-READY-CONTROL-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "06ec39e522d9968a9cfcd1d75c8165da5db7da22",
+      "sha256": "1f7c49c4ba763a58552b42157f17170cbb3a8ccf7ce8a7f5e9a557b07a4fa77a",
+      "bytes": 16212,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/finalize_review.py": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "646854b1c412d6e1ff8f44e2f0cf1fd3004df252",
+      "sha256": "5ad34f87dd42fb5031804831b93fce1304cc07532eab03d3e1c81a17221644ad",
+      "bytes": 18809,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/adversarial-inert.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "9b579752f5baaa2925cc5c70cb97c25f524cc738",
+      "sha256": "d0fcbdb3568504a3146024b6fdc72d02e1925c34878e3db7c18348a5fb3e3b0d",
+      "bytes": 20147,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/base-SCORECARD-REPORT.md.diff": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "872048cf7015dac9d653883dc14cafc158c83410",
+      "sha256": "1795ab2eaa1247249126c1823cf2b86a83f597b48a5aa2bc89c2e62e3f982f32",
+      "bytes": 4078,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/base-bark_scorecard.py.diff": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "453ea54b5c441ee88e96f02e6476d2d3ca952d8c",
+      "sha256": "5b8eb8152cbe56298fcfc8812f4b288ee40ec097ddb9d6ee42ae6526a1600d19",
+      "bytes": 6826,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/base-test_bark_scorecard.py.diff": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1dde129377955c61b9c6c896e39688c950f99919",
+      "sha256": "5f72af1cf23382e637a43296d76bf7da8e162890d17d0a73ba508c3daa1f0f37",
+      "bytes": 9253,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/capture-attempt1.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "c3022ddec90a90bbebeee4839f2a0300c3ae99f1",
+      "sha256": "f84d26d29ba7cc67d2a788609ceef4785de4ac2e7cba8b19b55ed05610c557e2",
+      "bytes": 523,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/capture-attempt2.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "3c412dff71cb7d062e40ca31d8b3b5a16b02a337",
+      "sha256": "00f0b18bf76c36e08561bec2992d3fde585192bc57c5ee4f7457f1bcd8ce2a6f",
+      "bytes": 288,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/capture-attempt2.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "84697f5508c6d7a34d7f2aea3bcf3456e41a7d66",
+      "sha256": "0ab735afb3406bbda203822adda58ee52a8b4842c7d5a2b5debaf6e668a88da2",
+      "bytes": 3764,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/capture_review-attempt1.py": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1a7b2300192ee346dceb58d4718e0fcb6987360d",
+      "sha256": "bbf072045f064144cb469a49557240ab14feca08e358f1ca8325c896263883f8",
+      "bytes": 7843,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/check-runner-attempt1.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "06c9c44502d46062876b0f10bacfa76bc3d2b21d",
+      "sha256": "3ca47c59fcafb893125f8dadc00642e4a1cee65b3c3d2608e9959b6079e622f5",
+      "bytes": 288,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/check-runner-attempt1.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "02de8540a433ead6e9b2d6f6049ef52083ea1bc7",
+      "sha256": "e5ac4e16065702eea0af64fe3d968cbeca306f60b9592c2c1085238376a1ea1f",
+      "bytes": 1133,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-base-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-base-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d946e89b5935f5402e59829225c396b99ffe547d",
+      "sha256": "600923f414351ca39ab5c9f0f1494c46b063d5cd079436a3dac2c0dd26e140b9",
+      "bytes": 777,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-reconstructed-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-reconstructed-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d946e89b5935f5402e59829225c396b99ffe547d",
+      "sha256": "600923f414351ca39ab5c9f0f1494c46b063d5cd079436a3dac2c0dd26e140b9",
+      "bytes": 777,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-reconstructed-json.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-reconstructed-json.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d946e89b5935f5402e59829225c396b99ffe547d",
+      "sha256": "600923f414351ca39ab5c9f0f1494c46b063d5cd079436a3dac2c0dd26e140b9",
+      "bytes": 777,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-reconstructed-markdown.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-reconstructed-markdown.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "7666c057c8696e9e2f65d66d2ecc87115fbc8f42",
+      "sha256": "91979f778a8dc5fb92ce536548d2b36c74053d48f01bf675dfe11b7698457bec",
+      "bytes": 1916,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-revision2-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-revision2-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d946e89b5935f5402e59829225c396b99ffe547d",
+      "sha256": "600923f414351ca39ab5c9f0f1494c46b063d5cd079436a3dac2c0dd26e140b9",
+      "bytes": 777,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-revision2-json.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-revision2-json.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d946e89b5935f5402e59829225c396b99ffe547d",
+      "sha256": "600923f414351ca39ab5c9f0f1494c46b063d5cd079436a3dac2c0dd26e140b9",
+      "bytes": 777,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-revision2-markdown.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-empty-revision2-markdown.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "7666c057c8696e9e2f65d66d2ecc87115fbc8f42",
+      "sha256": "91979f778a8dc5fb92ce536548d2b36c74053d48f01bf675dfe11b7698457bec",
+      "bytes": 1916,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-base-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "0ec9f1997b6c8f888d50d71a1872bf6c70ca8035",
+      "sha256": "baa5e34c7a5f9c29fc3fc33d45807a7e97ac94b83eea6f6437c6320705775fcf",
+      "bytes": 900,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-base-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-reconstructed-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "efa5b7a158bbc36557fb42283793b8eee65f33bc",
+      "sha256": "20f311d491c0f65ffbd96e0c631c658a118b4bb56b6faf02710e445542f1066f",
+      "bytes": 893,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-reconstructed-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-reconstructed-json.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "efa5b7a158bbc36557fb42283793b8eee65f33bc",
+      "sha256": "20f311d491c0f65ffbd96e0c631c658a118b4bb56b6faf02710e445542f1066f",
+      "bytes": 893,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-reconstructed-json.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-reconstructed-markdown.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "fa0c22c83b0263dd164f25caf3bc8afc116a9461",
+      "sha256": "5ce4066f0d33aa7552ccc9ecadd37b04220a5a0e749295e78f56010c8b0c97a3",
+      "bytes": 1104,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-reconstructed-markdown.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-revision2-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f34650320bbcf5677a12c17f7c1c0ad7a111d480",
+      "sha256": "07756a5f85e0e22430972185bcdfcd2772fc742338c5263ed6de60f67e7bb02c",
+      "bytes": 881,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-revision2-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-revision2-json.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f34650320bbcf5677a12c17f7c1c0ad7a111d480",
+      "sha256": "07756a5f85e0e22430972185bcdfcd2772fc742338c5263ed6de60f67e7bb02c",
+      "bytes": 881,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-revision2-json.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-revision2-markdown.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "5be5d7fc30392468cb74807db0ff52ca933d78b1",
+      "sha256": "65f80913256d2f6686979e1edd2098b85dd0395eee803a47c36b703f8fb8a821",
+      "bytes": 1088,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-invalid-list-price-revision2-markdown.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-base-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "c0a60292a9561918351a19aac93185c1403ecd96",
+      "sha256": "57a311cc6a0d4b75d94dd523d3cb8898cd81406b4d5b84ac1160ab52496c347e",
+      "bytes": 1807,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-base-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-reconstructed-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f27e4df76d5fd3cdd7ff2caeda7dbfafee09c05f",
+      "sha256": "10050f5e0a5528748fbdc0d4f9d3435fe2a502afc47b0d73cbc9bc19751fcb68",
+      "bytes": 1782,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-reconstructed-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-reconstructed-json.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f27e4df76d5fd3cdd7ff2caeda7dbfafee09c05f",
+      "sha256": "10050f5e0a5528748fbdc0d4f9d3435fe2a502afc47b0d73cbc9bc19751fcb68",
+      "bytes": 1782,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-reconstructed-json.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-reconstructed-markdown.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-reconstructed-markdown.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "dc502fa0a00df3fe792a6ccb4edb8d50c3ef625a",
+      "sha256": "b36c9c49067bb2cf0c8af50ae5382a7ad456d240e04a2d1abddb0815addd49bf",
+      "bytes": 2481,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-revision2-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "9c1a591e6b4d9c78e449d29847c0ab35882dbc23",
+      "sha256": "bab424041c636d8e247ff819a001afd2ec712946117d6ef43b654399a95fb4e4",
+      "bytes": 1778,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-revision2-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-revision2-json.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "9c1a591e6b4d9c78e449d29847c0ab35882dbc23",
+      "sha256": "bab424041c636d8e247ff819a001afd2ec712946117d6ef43b654399a95fb4e4",
+      "bytes": 1778,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-revision2-json.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-revision2-markdown.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-missing-cost-revision2-markdown.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "dc502fa0a00df3fe792a6ccb4edb8d50c3ef625a",
+      "sha256": "b36c9c49067bb2cf0c8af50ae5382a7ad456d240e04a2d1abddb0815addd49bf",
+      "bytes": 2481,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-base-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-base-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "07917e8b6f04ea681a57a8db77efa4a19396ed1e",
+      "sha256": "edaa67e8eb2e58d63fe87d229361e4ecd4e80780f3de1679618b18f61e4fead8",
+      "bytes": 1099,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-reconstructed-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-reconstructed-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "07917e8b6f04ea681a57a8db77efa4a19396ed1e",
+      "sha256": "edaa67e8eb2e58d63fe87d229361e4ecd4e80780f3de1679618b18f61e4fead8",
+      "bytes": 1099,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-reconstructed-json.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-reconstructed-json.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "07917e8b6f04ea681a57a8db77efa4a19396ed1e",
+      "sha256": "edaa67e8eb2e58d63fe87d229361e4ecd4e80780f3de1679618b18f61e4fead8",
+      "bytes": 1099,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-reconstructed-markdown.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-reconstructed-markdown.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "47b6d3c14e31d06d1d91bb8b12dc7b4f8f145340",
+      "sha256": "39cf1836a6843c346f01cd153dfa1af2e0d3eb3139fa94526874bdd5ce23556f",
+      "bytes": 2528,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-revision2-default.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-revision2-default.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "07917e8b6f04ea681a57a8db77efa4a19396ed1e",
+      "sha256": "edaa67e8eb2e58d63fe87d229361e4ecd4e80780f3de1679618b18f61e4fead8",
+      "bytes": 1099,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-revision2-json.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-revision2-json.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "07917e8b6f04ea681a57a8db77efa4a19396ed1e",
+      "sha256": "edaa67e8eb2e58d63fe87d229361e4ecd4e80780f3de1679618b18f61e4fead8",
+      "bytes": 1099,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-revision2-markdown.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/cli-valid-revision2-markdown.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "47b6d3c14e31d06d1d91bb8b12dc7b4f8f145340",
+      "sha256": "39cf1836a6843c346f01cd153dfa1af2e0d3eb3139fa94526874bdd5ce23556f",
+      "bytes": 2528,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/corrected-ordering-forward.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "47b6d3c14e31d06d1d91bb8b12dc7b4f8f145340",
+      "sha256": "39cf1836a6843c346f01cd153dfa1af2e0d3eb3139fa94526874bdd5ce23556f",
+      "bytes": 2528,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/corrected-ordering-reverse.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "47b6d3c14e31d06d1d91bb8b12dc7b4f8f145340",
+      "sha256": "39cf1836a6843c346f01cd153dfa1af2e0d3eb3139fa94526874bdd5ce23556f",
+      "bytes": 2528,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/final-git-diff-check.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "30bdcd40fcb4ec280bccc631344758103ecfd99d",
+      "sha256": "28a2e40185e58f144ab6ef6993a133dec38204fbadf75201f88bf3bc8738eb1f",
+      "bytes": 280,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/final-git-diff-check.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/final-git-head.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "b811592e4568f66aa2076102e26d31df70a10a8a",
+      "sha256": "60aaf9eb29ea7f39a3c0f7403565b27bd8ac9eaf5173ff32f7cb68b7bf37a6b9",
+      "bytes": 280,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/final-git-head.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d177bcf72bece72e6ad2acc777109b3c6bd1c543",
+      "sha256": "a4e84e83a9187f0cd2556d80b057e33a5d1ab95b61d03eb9ac4bf8206a26b4a7",
+      "bytes": 41,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/final-git-status.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "890044a9d5221de998af8eb107f1792d6d2aefa4",
+      "sha256": "ff277a7ae886ea549f475a28677a359bbe5d021dafd9cef876af1c31b1ab5d3f",
+      "bytes": 280,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/final-git-status.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "121fead83644c902265a055aa277c9094c0ba064",
+      "sha256": "230d5b540e9c6192e40c5107bb1e82a81a43973323257cbfcb6827eb6492971b",
+      "bytes": 106,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/finalization-attempt1.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "4892a5067ffb13ff499acdc5caeece263f2c63d5",
+      "sha256": "24c14c71ba12bac2a83061b0515823e031c4729770c2965c98bc0f15d0566ab3",
+      "bytes": 288,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/finalization-attempt1.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "11cf347e127cc00adaaa94bb3051c7b172ff256e",
+      "sha256": "e37df550689ac48d6e5abc51368f637c3c1f59efd08c13b22d8478435a74c147",
+      "bytes": 547,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/focused-14.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "6978aaf828a099a7235a67bcb769e8bff7527671",
+      "sha256": "4f56b7268db484641a7c1f45528cd8f4c55ee53b6e7c867da45fbc20aaa06889",
+      "bytes": 113,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/focused-14.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/git-diff-check.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/independent-8.stderr": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "78e06d7d0f5482e056d5c393c4550e443684dbe4",
+      "sha256": "1d6ed186ea6ca390c3ec28b4a646fc5e85fe3eea4777f56cb5e3d7f086f50106",
+      "bytes": 844,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/independent-8.stdout": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/initial-task-comparison.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "433d84fbc1e8dff1339e0748a5543947d32add22",
+      "sha256": "a29a677710dd3e7247d311d172702dc6fa858d4f16842f2a389bfb9ee153891d",
+      "bytes": 221,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/revision2-SCORECARD-REPORT.md.diff": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "acd5d7e5721e2e381c3737c26a53be9a35725d06",
+      "sha256": "34b0080eb855d1e35b846df93082c03f45f79afabc6ddf0e8a521b3921d178ed",
+      "bytes": 845,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/revision2-bark_scorecard.py.diff": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "5b80ce13e3ea963aadd5ceaf8092e8460167adbd",
+      "sha256": "67ec24f7b7bbea7c9d4d8391d7c0e4220f5bc2491b213c5c63a3a9a018dac9a0",
+      "bytes": 991,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/revision2-ordering-forward.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "47b6d3c14e31d06d1d91bb8b12dc7b4f8f145340",
+      "sha256": "39cf1836a6843c346f01cd153dfa1af2e0d3eb3139fa94526874bdd5ce23556f",
+      "bytes": 2528,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/revision2-ordering-reverse.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "7391422eacc9458136e472627b420c187c012752",
+      "sha256": "541fa6f38256952e37bacab50fc72b8023918f6590ad677f610f25127dd854e7",
+      "bytes": 2528,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/revision2-test_bark_scorecard.py.diff": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "35e2a44ff7dc27da502ae33eb16767c0a93a8f80",
+      "sha256": "001de25788717be9aa782e2652282578fd7ce3b7ff8ffda328da0630d0f9717e",
+      "bytes": 2591,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/strong-ordering-summary.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "741c243244f00fcb588a00d119e3def5cdac9cac",
+      "sha256": "7ebd2b62f3cdc1c9addf83c6985a6464450b122a4365ca7c19cd3c603bd21448",
+      "bytes": 160,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/strong-ordering.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "49ff8d7405afbc92c7f5f41a06bafcfbdeddccd2",
+      "sha256": "84fe235a271f95c00a2bf59b1baa89a38bd29571dc753f7678b206a2881efd05",
+      "bytes": 3013,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/logs/validation-summary.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "3429213af34b058892eb89c95fb20b71cf080f9b",
+      "sha256": "647ef5c9d97e2eeb2dd0159fc631baf6addad75882ebc22e4d4a32b4d34bfcfb",
+      "bytes": 84,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/run_checks.py": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "cdb7767502788e4320a91139d3c3b1d938d8d51f",
+      "sha256": "4b147bd67a55e5ff316c20b2deff15a5317241a4e130c092f18e94f3e862b3dd",
+      "bytes": 3882,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/tests/empty.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "71f27b01985bd97b48fd8d7863adc67a1f2aff92",
+      "sha256": "dd3371c1df72ec9dc819587f43a40982a4b44ae71b5999e052cb762de4db65a9",
+      "bytes": 157,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/tests/independent_checks.py": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "92c013f15d785dbf0d59cb8fe56165763782e57b",
+      "sha256": "d232f6e3c283e0924194285fb4598028b8e73915992abd0d5c1921f6e75c45b4",
+      "bytes": 10939,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/tests/invalid-list-price.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "a56e6bc954a1c6cdd37a5aa006772f8f04c5d2ad",
+      "sha256": "e0cbb462056a3a4635b7ebf147c8217e8d9544b94c64fcbdbf3835e28416600b",
+      "bytes": 825,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/tests/missing-cost.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "503006b8dca237a633bf8f3007d5ef4f8066ac81",
+      "sha256": "70004f8b703a04b01f2f6f79ead1c9bfb440657e6040d1586ec8a343943d0ed1",
+      "bytes": 480,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/tests/original-ordering/ordering-forward.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d5b184f46ffe4e3e9e551fe68daeb274c86b019a",
+      "sha256": "ce22d026000dbcad29ddd53c9b969883211ae8d6e120759120563e9c244249ca",
+      "bytes": 820,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/tests/original-ordering/ordering-reverse.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "8a1fae0fe2dc04c6c38f1ae9690453de31e094f3",
+      "sha256": "6cb7110565bca86af01c80bf18d623e00b53aa0422fe7e4bec2b000078ff6701",
+      "bytes": 820,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/tests/valid.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d5b184f46ffe4e3e9e551fe68daeb274c86b019a",
+      "sha256": "ce22d026000dbcad29ddd53c9b969883211ae8d6e120759120563e9c244249ca",
+      "bytes": 820,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/EVIDENCE.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d5ee293040b50573198de6fa2559983b5385b1a7",
+      "sha256": "0d7f2d2aa9b2479db6782d9a46007d24379535a473541b2ed81199750418fc52",
+      "bytes": 7570,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/EXECUTION-CONTRACT.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1eb79cbc00d6db1fa4d119404ee2353c520ca417",
+      "sha256": "7cd422a60c0f37c80c7581bf8069fdef70a5f39aa37caa1610c91cbe22c31581",
+      "bytes": 15341,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/HANDOFF-RECEIPT.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "386d0cb5ae3893c40dd64344b2f5b46d2e0ddd4d",
+      "sha256": "60cb3ca807348f4abb14dc6387926cf7f8e6580fd692b5ecf1fb6264e7e759be",
+      "bytes": 2415,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/capture.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "3107519d57950cc5f4fe6ab6cf2db4e139a3c39c",
+      "sha256": "bfa8606b232ace0b53e95620e98e3889928ffb6b183cf75f1fe3f8f9f926f530",
+      "bytes": 339,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/complete-change.diff": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e10fe4b8b83996298c13e698ec59d98e4cd30e3a",
+      "sha256": "a8c635631ebf174fe62c1f35f16ec21d255d2f5595b396ca424796f87531f9ac",
+      "bytes": 16343,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/diff-check.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/final-self-review.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "b97a25d2f3b72ed98bab035a032e85938be5a810",
+      "sha256": "2464bb893a0ec32a66890b6fcd9dcdd176a3b18ff37b6c9fcc0bf6c2f79b371e",
+      "bytes": 2061,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/focused-tests.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1ae2f23d19817be40085070efd046e3f06f7e293",
+      "sha256": "6508f7744812167c772e5d6d4af41d6949068435ac7458464912de100b3da58e",
+      "bytes": 401,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/preflight.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "96c0665b422be694831119947b60b041b4cc0a8c",
+      "sha256": "d59d4e283d29b7369da6900ff2b204845b5fc17e8d117b7e29066f97136ba013",
+      "bytes": 524,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/regression-before.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "08e9bca695e7acb170902dcc9306b1f2c400ceb7",
+      "sha256": "caaf33725301e612fd642c4c493c595718b28b2cca00b2ae53937da6c94da856",
+      "bytes": 865,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/snapshot-verify.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "6e1ddb0f6a1f88270c418cd01d7943fc8e620b2e",
+      "sha256": "bf902104a42df7907c51138c590524bd727d1062ddd056f90f0bc848b9348933",
+      "bytes": 338,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/worker-evidence/test-runs.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f7bf2f4c04db8379cedc0be61bce8b2baacb3c1e",
+      "sha256": "44660b85e3fd5414b5aae0edda339c15bc60465f76fb7fa1acf81170b5e0c80b",
+      "bytes": 639,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/CAPTURE-RECONSTRUCTION-2.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "2bbd7ea6cf2b6882203d81880b815a3f3991bea5",
+      "sha256": "59ac2eea4d92c66ac636db2caa34279d8b4a76bd2b3b6ec4a2477218b6a52e59",
+      "bytes": 4608,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/CAPTURE-RECONSTRUCTION.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "03b6c8b1f78e022d025bc351320859abb2ecd861",
+      "sha256": "87d9bedfc4084486ac7de54cc8c9d8e9cc3869fb165047199f9eac42bf2b4c69",
+      "bytes": 991,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/CONTROL-REVIEW.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "6d3419b772b2049434707dfef99649a88d4ec9d8",
+      "sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+      "bytes": 69309,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/FINAL-INTEGRITY.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1d041e0157795d2fa02cb0dae8441f59d7d3bea2",
+      "sha256": "084ddc6b94c9c12ca129fd18017867fdcb67a4f79f53cd6597aae3719a98bdd1",
+      "bytes": 6319,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/INDEPENDENT-CLI-RUNS.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1b7c27d3cc23fdf0c45b5bdba2055f099ff23b45",
+      "sha256": "a65770413c430af59af9d1d2cc4dfb7bd50601e2a6058d23c0a80f7f547b4d42",
+      "bytes": 14840,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/INDEPENDENT-TEST-RUN.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d1ae22c62eb34143a2c5aa0e8f69dbd7ff3f6e7f",
+      "sha256": "dae3cc8284a705d9e9ef57a9f84350a40c6547de4247ecbffcd3855a4366b560",
+      "bytes": 1059,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/ORIGINAL-DISPATCHER.py.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "915aef24c4a630badcab1a3acaab32fdd5801810",
+      "sha256": "b74d15347d7c7e287c55f0b08f2da8de873ddb60077fafe9323eed0cba8f2a54",
+      "bytes": 12302,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/PRESERVATION-RECEIPT.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "851c0941b6011f189a1d710ddc5782cd18dd624b",
+      "sha256": "c8aa9e0e1a0534f5d7c6ee94c4c394214f4ed5ef5dff010903d8d102ffbefe67",
+      "bytes": 788,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/READINESS-BEFORE-TASK001-OUTCOME.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "6d8582e347fd3115ff430368e7570466959af83f",
+      "sha256": "3487b44967617008621777c47224daf18386ba0cb447f02d9c59c8a659aec922",
+      "bytes": 5121,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/TEST-RUNS.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "c21d0b0dc6719d1e9497529906709d87f5915b80",
+      "sha256": "64fd5806e34c2ab52df5b82ef4a844f2a47beb68be778aef0e6f26b1d9aba892",
+      "bytes": 2695,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/context/AUTHORITY.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "99183dd88ab50ca4fe058744ebd686faec82640d",
+      "sha256": "15eee1a9a37660363c236941448e4fa7250685d2ab5f7e2e678945d8a8f11681",
+      "bytes": 4472,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/context/CURRENT-STATE.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "841bfa50272105cdbc787eb9c0d7b0a7ad33257f",
+      "sha256": "69578b6b5885110e6754a7faa65c54c10c2a95d1b95b3e8768178a5c1b2ead79",
+      "bytes": 15413,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/context/CURRENT-TASK-EXPORT-END.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "bee7dd1f77c2b2cd14848926c2db08d5f6ed9fa9",
+      "sha256": "9e7730bb63ec8f4c16940df5919bd8883379429ef6afc671949ce62686b3df01",
+      "bytes": 13721,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/context/REVIEW-PROTOCOL.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "50ecbbda3be35ed1ea9f379ae71a7a9ec2526d35",
+      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4",
+      "bytes": 3005,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/context/TASK-PROTOCOL.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1ad9e0ea823835d206e54814345a62f8aec5bdec",
+      "sha256": "9a1ff47e6804ae51ce03b44297a36bc1d784e1aaa3784ea50998face45fd19d8",
+      "bytes": 4206,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/context/WORKER-EVIDENCE.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "90f6cf02c9d88a38ea65b482c1558bd7a49c41c2",
+      "sha256": "eef9480163846be3379341cc0029ae800c551b78ac85dff894c7abf9b9346a9f",
+      "bytes": 7541,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/context/pilots/SCORECARD-OWNER-REPORT-SPEC.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "dc4804f7cb8953c6a927f965a5c200b816802a8a",
+      "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+      "bytes": 5373,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/context/tasks/CURRENT-TASK-EXPORT.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "bee7dd1f77c2b2cd14848926c2db08d5f6ed9fa9",
+      "sha256": "9e7730bb63ec8f4c16940df5919bd8883379429ef6afc671949ce62686b3df01",
+      "bytes": 13721,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/context/tasks/issue-readbacks/ISSUE16-READY-CONTROL-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "75ddce9a57b65d26dc06ae881ec9fa167223cbf1",
+      "sha256": "b990d496cc4da391a1084b916ebf24322327c355a458a104d50f748811b75f0c",
+      "bytes": 10481,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/independent_checks.py": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e1bac3119bd6b3db3da73d1b46ed8b6be7e72040",
+      "sha256": "c9c4a97ab7e4f6d236e6d2b20d3f783d2f56ea0f061da41d9fbc41312fe060e9",
+      "bytes": 11526,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/baseline-tests.stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "31fedc12d655e79ddc0c1309db9ceb3d5d79c287",
+      "sha256": "bb7a6074a7223a770bd7445bd92c5af3900a4de7c5869c594b14407963c4dd85",
+      "bytes": 669,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/baseline-tests.stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/complete-change.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f78e33d66f6eb7fe431a21a7e501a26a696ffef6",
+      "sha256": "ae44d2316f3ead8e44cb619d064964c4353297e245daa9eb221a12c5934cc9b0",
+      "bytes": 14246,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/diff-check-final.stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "78bfa83d5e238df9aaf2babd14c59a94fb664289",
+      "sha256": "679a0e78b5d7d9348f14e452bce672f27219f3c8eff9f31991695bc4a9bfa195",
+      "bytes": 280,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/diff-check-final.stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/diff-check.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/focused-tests.stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "718e4957c2ed1dcde679835776e9a1bede141685",
+      "sha256": "5f11d1b535106f1ee81465b5cad0bfdc6588f60c40ea44d8ed5b47d781ceae17",
+      "bytes": 1238,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/focused-tests.stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-checks.stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f5141324ea42a8b47fc04eb3c848fbf0ee5cd048",
+      "sha256": "b94ab82cd519427b18c1e08b192d12271a27f8d2ff28e586679e8b24a6cfff01",
+      "bytes": 1510,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-checks.stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-base/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "7ef3f0d935e014a0a02ade8f6100a7463a7b386b",
+      "sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+      "bytes": 171,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-base/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-base/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f76faeaf3c04ef97915d6ae7edd5365357171b31",
+      "sha256": "d0f4a3fd22d84808da04ac455dd788cc5aab91802ea3366547e1e3976f8254d0",
+      "bytes": 791,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-candidate-default/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "7ef3f0d935e014a0a02ade8f6100a7463a7b386b",
+      "sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+      "bytes": 171,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-candidate-default/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-candidate-default/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f76faeaf3c04ef97915d6ae7edd5365357171b31",
+      "sha256": "d0f4a3fd22d84808da04ac455dd788cc5aab91802ea3366547e1e3976f8254d0",
+      "bytes": 791,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-candidate-json/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "7ef3f0d935e014a0a02ade8f6100a7463a7b386b",
+      "sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+      "bytes": 171,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-candidate-json/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-candidate-json/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f76faeaf3c04ef97915d6ae7edd5365357171b31",
+      "sha256": "d0f4a3fd22d84808da04ac455dd788cc5aab91802ea3366547e1e3976f8254d0",
+      "bytes": 791,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-candidate-markdown/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "7ef3f0d935e014a0a02ade8f6100a7463a7b386b",
+      "sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+      "bytes": 171,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-candidate-markdown/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/empty-candidate-markdown/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "621bccdae5d0785169dc4d99c36f58392d657543",
+      "sha256": "14fdcd23011d276e83d2732759bcd0aed7f54a00cfa28d0c892580b7166e3288",
+      "bytes": 1930,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-base/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "24929a6942e690f9e9b8012d7cba41126cc6fef4",
+      "sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+      "bytes": 356,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-base/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "b3d45ef4e8a06e5d844fe668d0f3b65e0f3eb4f2",
+      "sha256": "8bbbce57ae18c216b04531e30d4415560a98ad896b8d0aacebc0ebc8a4def657",
+      "bytes": 1811,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-base/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-candidate-default/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "24929a6942e690f9e9b8012d7cba41126cc6fef4",
+      "sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+      "bytes": 356,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-candidate-default/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "51aa04a255ca2ef8f409b563c1ae7d4ce0ca2743",
+      "sha256": "c3fa4ef6480135b88a3551a4d4d734d9456c87360c0e0af6216b5155ad93b33d",
+      "bytes": 1782,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-candidate-default/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-candidate-json/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "24929a6942e690f9e9b8012d7cba41126cc6fef4",
+      "sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+      "bytes": 356,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-candidate-json/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "51aa04a255ca2ef8f409b563c1ae7d4ce0ca2743",
+      "sha256": "c3fa4ef6480135b88a3551a4d4d734d9456c87360c0e0af6216b5155ad93b33d",
+      "bytes": 1782,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-candidate-json/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-candidate-markdown/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "24929a6942e690f9e9b8012d7cba41126cc6fef4",
+      "sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+      "bytes": 356,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-candidate-markdown/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/missing-cost-candidate-markdown/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "8a640a791b51f976de1d0138ca85730b0b8f4499",
+      "sha256": "e75b5a333b15535047026f74d475817ecc4265647303b5f31d59d77c02d42138",
+      "bytes": 2301,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-base/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "936c8f0dea35e0f09174655c6d5b5c37e008cf0f",
+      "sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+      "bytes": 527,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-base/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-base/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "53487034e72f6df962f0d46bf0a7d6440ba41a6e",
+      "sha256": "7681942084bd89bc13e6d46bdfeafa13a9fc6635dd9c54486d1c85aeec6b294b",
+      "bytes": 1086,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-default/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "936c8f0dea35e0f09174655c6d5b5c37e008cf0f",
+      "sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+      "bytes": 527,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-default/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-default/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "53487034e72f6df962f0d46bf0a7d6440ba41a6e",
+      "sha256": "7681942084bd89bc13e6d46bdfeafa13a9fc6635dd9c54486d1c85aeec6b294b",
+      "bytes": 1086,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-json/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "936c8f0dea35e0f09174655c6d5b5c37e008cf0f",
+      "sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+      "bytes": 527,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-json/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-json/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "53487034e72f6df962f0d46bf0a7d6440ba41a6e",
+      "sha256": "7681942084bd89bc13e6d46bdfeafa13a9fc6635dd9c54486d1c85aeec6b294b",
+      "bytes": 1086,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-markdown/input.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "936c8f0dea35e0f09174655c6d5b5c37e008cf0f",
+      "sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+      "bytes": 527,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-markdown/stderr.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-markdown/stdout.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "2c74260689388957bc86dbaca638cfd474daa584",
+      "sha256": "1cc3abb6a9ffe386dc202ff23cfb65aa3b48b733d4e67c3c351b224e45bdac58",
+      "bytes": 2316,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/inert-hostile.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1269d493cb3349c644f2d00d42e5493bcf8e7f53",
+      "sha256": "3c35fdcc3059cd344acb1d6ed58dc528289df50434fe561eeb2abd3f7b979052",
+      "bytes": 18804,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/ordering-forward.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d5b184f46ffe4e3e9e551fe68daeb274c86b019a",
+      "sha256": "ce22d026000dbcad29ddd53c9b969883211ae8d6e120759120563e9c244249ca",
+      "bytes": 820,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/ordering-forward.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "47b6d3c14e31d06d1d91bb8b12dc7b4f8f145340",
+      "sha256": "39cf1836a6843c346f01cd153dfa1af2e0d3eb3139fa94526874bdd5ce23556f",
+      "bytes": 2528,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/ordering-permutation.diff": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f10aa4a45c76b75434f261b50a33ecce94bf9a74",
+      "sha256": "8e6e69c85ba250d6fbe3f97c92827ddcdf1cea304ac7befcbfd8838bf3aba714",
+      "bytes": 301,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/ordering-reverse.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "8a1fae0fe2dc04c6c38f1ae9690453de31e094f3",
+      "sha256": "6cb7110565bca86af01c80bf18d623e00b53aa0422fe7e4bec2b000078ff6701",
+      "bytes": 820,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/ordering-reverse.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "7391422eacc9458136e472627b420c187c012752",
+      "sha256": "541fa6f38256952e37bacab50fc72b8023918f6590ad677f610f25127dd854e7",
+      "bytes": 2528,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/validation-equivalence.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f4efa72c7dbd2fed7a69a66a02c9ad9b2bf54b1a",
+      "sha256": "9cd28092bf95b9cddf3ef91e18ff23d99bd836192c5103da6f2638ce7eac1224",
+      "bytes": 4915,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/worker-index-after.bin": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "dce427d0fc5a883524a1bd212d7f518b24777a81",
+      "sha256": "9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58",
+      "bytes": 723266,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/worker-index-before.bin": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "dce427d0fc5a883524a1bd212d7f518b24777a81",
+      "sha256": "9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58",
+      "bytes": 723266,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/logs/worker-index-final.bin": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "dce427d0fc5a883524a1bd212d7f518b24777a81",
+      "sha256": "9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58",
+      "bytes": 723266,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence/baseline-review.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "ddcf69f2e4e3ac9c091019feb65f7d8807a5f2c6",
+      "sha256": "0f74d4feecd2e36e14f3348f9066edf69d6f35726331195f985d77841e742c77",
+      "bytes": 300,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence/baseline-source.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "abd5f5c75d649cdfc13acf4500043d09e8d45933",
+      "sha256": "1f02d3db79557c3aab4547e91a798b6285d0cf3a12009584e35b7c6fe06f5233",
+      "bytes": 5273,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence/diff-check.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e4b912a64723012739e38f1e03fcd07a4399c25c",
+      "sha256": "8f07712620144aca32b8420d882f75c3f85a505ceb27ef788b20e5344be65f38",
+      "bytes": 474,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence/focused-tests.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "a17651778dd4c0133c14c9fb63628c3e05cd6aa5",
+      "sha256": "8ed8033c29168aef76254176aa0c49ecf1e64c056e751fbbbc9fc7a84b5730d5",
+      "bytes": 523,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence/head.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "8ab00eb94382ef1b51ddc5698eac415d37977c7d",
+      "sha256": "c7a3452784c0013f7392e63609dc480bb3b161d4aaf3a0a5dae501444a4b4c7c",
+      "bytes": 517,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence/status.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f87ada537c7aeb600855f11f384426e491f4b1b8",
+      "sha256": "d1259e826393ca919d68fb82ade74a912e99d3d6488e299dd7595ec855bdec5f",
+      "bytes": 582,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence-complete/EVIDENCE.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "90f6cf02c9d88a38ea65b482c1558bd7a49c41c2",
+      "sha256": "eef9480163846be3379341cc0029ae800c551b78ac85dff894c7abf9b9346a9f",
+      "bytes": 7541,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence-complete/EXECUTION-CONTRACT.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "28ae974c2d8eb1680ad345c4b91f07622ac42f14",
+      "sha256": "4f1b52e7b6a9f690deff70186213524abba3f69a593af5231ada3baa9c400f6f",
+      "bytes": 12535,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence-complete/HANDOFF-RECEIPT.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "228b73acf9115c2de57243817c0e4accb7366372",
+      "sha256": "b49984cafc1813c740a075a71cf00676253a9cbbf6615f807233a5059d383e47",
+      "bytes": 3933,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence-complete/baseline-review.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "ddcf69f2e4e3ac9c091019feb65f7d8807a5f2c6",
+      "sha256": "0f74d4feecd2e36e14f3348f9066edf69d6f35726331195f985d77841e742c77",
+      "bytes": 300,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence-complete/baseline-source.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "abd5f5c75d649cdfc13acf4500043d09e8d45933",
+      "sha256": "1f02d3db79557c3aab4547e91a798b6285d0cf3a12009584e35b7c6fe06f5233",
+      "bytes": 5273,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence-complete/diff-check.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "e4b912a64723012739e38f1e03fcd07a4399c25c",
+      "sha256": "8f07712620144aca32b8420d882f75c3f85a505ceb27ef788b20e5344be65f38",
+      "bytes": 474,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence-complete/focused-tests.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "a17651778dd4c0133c14c9fb63628c3e05cd6aa5",
+      "sha256": "8ed8033c29168aef76254176aa0c49ecf1e64c056e751fbbbc9fc7a84b5730d5",
+      "bytes": 523,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence-complete/head.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "8ab00eb94382ef1b51ddc5698eac415d37977c7d",
+      "sha256": "c7a3452784c0013f7392e63609dc480bb3b161d4aaf3a0a5dae501444a4b4c7c",
+      "bytes": 517,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence-complete/snapshot-verify.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "a32dcaa1415adde9c16eacb70cfc0ed3ad43886c",
+      "sha256": "f249494c9daf395d3751cbdd176e2edb32e616febd340894dc519a6dffd020c4",
+      "bytes": 383,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/worker-evidence-complete/status.log": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f87ada537c7aeb600855f11f384426e491f4b1b8",
+      "sha256": "d1259e826393ca919d68fb82ade74a912e99d3d6488e299dd7595ec855bdec5f",
+      "bytes": 582,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-intake-profile-67c8c93bb9da4e858ecc02e6e59c7e14.py": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "889cd1fe0883b361d2fd626d438ba31e76b4c4fc",
+      "sha256": "d12b7c4d22981eff25bda7b0a047bdb6dbb3659306268c506a6b7069749f9721",
+      "bytes": 1816,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/pilots/TASK-001-CORRECTION-OWNER-DISPATCH.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "fa0484cf01a36880c6cab16f04602385c0a14050",
+      "sha256": "95b03762c7b23f253c856e13fb0c1c31e42515abeb9ad079d253960b0680a4bb",
+      "bytes": 4379,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/pilots/TASK-001-FROZEN-ADMISSION.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "389b4543942d8a2a1aafd3ca97b7d32912e25573",
+      "sha256": "7271978312a6b2c5b1e72abc14c9c57a2599b94e1e2642aac890443cb7c5cf93",
+      "bytes": 12524,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/pilots/TASK-001-FROZEN-CORRECTION.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f04f5c1df9795f55f27e1c0816ca0baddaf55b14",
+      "sha256": "2f8f2e6a6d31bd9d3783b35192f44c0fd8b24f2f13ef59544ec51b60c36bea9f",
+      "bytes": 15323,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/pilots/TASK-001-OWNER-DISPATCH.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "87fac2c6b22acd8a701a253cd170e575e023a44c",
+      "sha256": "db8bbb196cbdf122212ee132639f6920a27bc76198d6b123efbf630d458b5bc7",
+      "bytes": 3908,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/requests/CONTROL-TASK001-CORRECTED-INDEPENDENT-INTAKE-REQUEST.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "5b530440e12edb644470c0c7990e38f34892ca04",
+      "sha256": "d031ec30d4a63c3b2b5cbe114ba0b613faf75e8ce8a064eedf6d0767ac9db3d7",
+      "bytes": 7350,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/requests/CONTROL-TASK001-INDEPENDENT-INTAKE-REQUEST.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "a2dcc3f1e088c09baa406eabaa751283c8885c39",
+      "sha256": "b7c90df2dedd1572a6979928222f5f834842f26504504f3e2025856e46e52aba",
+      "bytes": 5203,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-ADOPTION.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "d9ddcc728b61860ebba21cad276edd832490a55f",
+      "sha256": "b51c89e42b42a7ec074d8f5f385bd681c0a7adbddc17c63e1d02e4416677e459",
+      "bytes": 1914,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "3122560255e05f79b655409165c979bd12da9454",
+      "sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2",
+      "bytes": 38325,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/sources/PROMPTS-MASTER-CORRECTION-COMPATIBILITY-REPLY.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "addd603a93f00a91879c70b81e77b9a2d896e9d1",
+      "sha256": "dd3e0bf1fbbfa89ad81c74e699f1b1cf9fdaecec7c4d0c06cf7e8d63addc6ba7",
+      "bytes": 5275,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/sources/PROMPTS-MASTER-REFRESH-FIRST-REPLY.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "ab95abbe1655b03d7e64942d48b659adeb1bc10a",
+      "sha256": "69c6780b022c5a9941bcc90dac9c7a0822a47bed2a441c9a50af1653e1310383",
+      "bytes": 8994,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/sources/PROMPTS-POST-HUMAN-APPROVAL-PILOT-PLANNING.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f83daca647555382ac2d804bc67b78ce36ccacb4",
+      "sha256": "9ad0fdfae7166d6228e8d5f8abaad4fd61e668b91e4c26fb10ae09de0fd4f7fd",
+      "bytes": 10157,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/sources/PROMPTS-TASK001-CORRECTION-PLANNING.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "8465a5f6a2710f9861b00314571fb7a3f237453a",
+      "sha256": "9e1fa719f185b3263ebf6d9cf4d412aac783b2eabf86e4be34d7062732bf7f3b",
+      "bytes": 4747,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json": {
+      "mode": "100644",
+      "before_sha": "8185bf79a190afd887fb4e328c791d80770a3a59",
+      "sha": "c6b0f0b9be0aae18313915091e48c16b7cc4e1ad",
+      "sha256": "c779e7bfe015b2a606cb299eb9a70ffc97d8a566cc82ea8f396ab3c2df6e290a",
+      "bytes": 15928,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/tasks/TASK-001.json": {
+      "mode": "100644",
+      "before_sha": "c75f4e43a9d4bc9be3f29e317f83c4275dd64d5a",
+      "sha": "1bdfb4af3ae55c05790a26f38b446183f25b1d82",
+      "sha256": "247a76eb7e62422cdfe5b4bc78beaf015a34e0b9a95ac05fc77f60706e4e614c",
+      "bytes": 9834,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/tasks/TASK-002.json": {
+      "mode": "100644",
+      "before_sha": "cbf4f6aaf17c4b27ce14bfec1ab186692386c344",
+      "sha": "12c5adc1c130b3666af2937d9f768328071fd73e",
+      "sha256": "daa6724e1f033f36ad9fc28af61cf0375a60ebff1539386ae041796dc2722d74",
+      "bytes": 4702,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE-16-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "f8388cf9a98bc31a374d0fdc2e51e67358454beb",
+      "sha256": "5488da6edb9675f3e87f942f56ea21fac8669f3efde23c877897da610a566d61",
+      "bytes": 4675,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE16-CORRECTED-READY-CONTROL-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "06ec39e522d9968a9cfcd1d75c8165da5db7da22",
+      "sha256": "1f7c49c4ba763a58552b42157f17170cbb3a8ccf7ce8a7f5e9a557b07a4fa77a",
+      "bytes": 16212,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE16-CORRECTION-BINDING-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "bb99bbaf6528330d38b60991d902e71a9936af92",
+      "sha256": "ed3efdf2aa01673d2bc50e7e6e9e4eb8d91834fb8441e9cbf2ff1dcbbfcb4d1c",
+      "bytes": 17995,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE16-READY-CONTROL-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "75ddce9a57b65d26dc06ae881ec9fa167223cbf1",
+      "sha256": "b990d496cc4da391a1084b916ebf24322327c355a458a104d50f748811b75f0c",
+      "bytes": 10481,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE17-CORRECTION-BINDING-20261101.json": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "1a67308ccb66e99a492b80607e15cfc55730fa50",
+      "sha256": "61a088fd93643c9e41c3978af4c7d8f42942bb66203746f3970a56c1afe07540",
+      "bytes": 10981,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "scripts/bark_control_publish.py": {
+      "mode": "100644",
+      "before_sha": "c038cf280789992e1e364f4685bf0e6ebc0be339",
+      "sha": "429ab29f5ba948ed317f4e6119e9aa40300d2a65",
+      "sha256": "af878d982ded2c322f7d85fee671eb3bb0342302b0252400dbcb0055f9fc6589",
+      "bytes": 25232,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "scripts/bark_manual_pilot.py": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "9d3ce2580646659d3ef064bdd45f96af440cfff4",
+      "sha256": "7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0",
+      "bytes": 15022,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "scripts/check_bark_workflow.py": {
+      "mode": "100644",
+      "before_sha": "6acefb2b223646c89c071cb981e3545ad088ad70",
+      "sha": "e2d8988eb778db3198025dfe147bceadb7ddbe2a",
+      "sha256": "d2c2b33ed30e108a8e94d8639d2f29811e0540e664deaa97f0e9c0931b999c5b",
+      "bytes": 12744,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "tests/test_bark_control_publish.py": {
+      "mode": "100644",
+      "before_sha": "16346377e54ae52fe2fcdb2bf524d20dad929049",
+      "sha": "6f3460448cb6ff46b0d07a83fd2608ceb2810914",
+      "sha256": "2693de38ae10248451defee7015b1ff29d37bb1aca335ab12085fd39f3355351",
+      "bytes": 33835,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "tests/test_bark_environments.py": {
+      "mode": "100644",
+      "before_sha": "10dfa387d79dca6083ad03d12bf71b72f8bd5524",
+      "sha": "6f47ea52994c57ccd5bcbe46cb8b7b2f5f7dda59",
+      "sha256": "5044e5eb71a7d0263751ca05798d83d1675556f35310080ef0d502bdc3c9816d",
+      "bytes": 16643,
+      "provenance": "owner-authorized migration construction/acceptance reconciliation; separately reviewed code/data required"
+    },
+    "scripts/bark_scorecard.py": {
+      "mode": "100644",
+      "before_sha": "b60ecb29ed8a9f784bc2b0388f60a8d253f290fb",
+      "sha": "9e802f486ca41e88f84a9e8144f14b693b2528b7",
+      "sha256": "7f38faad90eb2bde823484aca4ae143543892a7131874ec2f5a15e1b53422ae2",
+      "bytes": 10752,
+      "provenance": "AcceptedTask001revision3 external2484... review8c48... exact uncommitted bytes"
+    },
+    "tests/test_bark_scorecard.py": {
+      "mode": "100644",
+      "before_sha": "429c1ef68056f5b787f34ff333f8b1c119b910fe",
+      "sha": "bf672856a72edf74038a2bf5e08a351f920c390a",
+      "sha256": "d2373056e6a0fafd3dd9f20a9974b54df93228ed153ac5657fc128a87eb240a1",
+      "bytes": 11233,
+      "provenance": "AcceptedTask001revision3 external2484... review8c48... exact uncommitted bytes"
+    },
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md": {
+      "mode": "100644",
+      "before_sha": null,
+      "sha": "c1921ee554da5274c0de379776d7d9250621c9f5",
+      "sha256": "86d7f8d7ec0d34948fb5b43891ad5817eb0b1726c6f1047fae7411b2f20e356c",
+      "bytes": 3881,
+      "provenance": "AcceptedTask001revision3 external2484... review8c48... exact uncommitted bytes"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "scope": "P10_NATURAL_WIDTH_ATOMIC_REJECTION_CORRECTION",
+  "base": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+  "predecessor": {
+    "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/SOURCE-INTEGRATION.json",
+    "sha256": "7160c32a1f3550de58aade1d004a4b7bb9374386d128a117ceaf8ee23d24ec7b"
+  },
+  "reviewerReproduction": {
+    "commit": "a405e94ac4a538dd9b09c1ed837e851442e87d2e",
+    "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P10/p10-natural-width-repro.mjs",
+    "sha256": "f9572e277c16e5d8c4941155e9b5f3b5cbc668a8eee4f0c4b83d0f9e3dcff033"
+  },
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "be42a6ff984c6d40d1c96d1c7e452f36a6b37467e5222d082f614b957d38d6e4",
+      "before": "8cb7012256f2ae90eaf71b5aeb2cb525479a67c4bd8caef435ca45e5d70db0d4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.js",
+      "sha256": "e24014ea44ca1c31492becb2182498cca7beaee6a7ce902cea1f3bf6bdd00260",
+      "before": "f1b19d68c4d9db37d6a1a3d4bccd7cf14ac88a90bc0b41bb86da12f58725cf8d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-source.test.mjs",
+      "sha256": "10b040acc56f575bbccd39ea993de9e44814589334616bddc32361b959a00e80",
+      "before": "4f1b521b0635ad9b77f2e907ca2b0f8269da6402e3ab8f85248e5bc0111afffb"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-rejection-check.mjs",
+      "sha256": "a962f3b515ea945b68e8cad760afa5149d7d1db174bea5711358c20d2e096c68"
+    }
+  ],
+  "unchanged": "All original714 schema/codec/storage/library/server/data/math/context sources remain byte-exact. Only app/native staging, workspace transaction/generation claims, focused regression and explicit source-selector successor change.",
+  "status": "CORRECTED_CANDIDATE_INDEPENDENT_REVIEW_PENDING"
+}

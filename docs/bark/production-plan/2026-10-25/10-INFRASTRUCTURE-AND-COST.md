@@ -1,0 +1,54 @@
+# Infrastructure, cost and commercial feasibility
+
+Planning recommendation: managed frontend and database, persistent execution/realtime workers, object storage, an isolated signer provider, qualified data adapters, independent observability and reproducible CI. No purchase or binding supplier selection is made. Prices below are public USD list observations on 2026-10-25 before taxes, discounts and contract negotiations. They are **units and scenario inputs, not a total quote for Bark**.
+
+## Options and tradeoffs
+
+| Layer | Preferred qualification / alternatives | Why / tradeoff | Cost evidence |
+|---|---|---|---|
+| Web delivery | Vercel Pro; Cloudflare Workers alternative | Vercel fits Next deployment/preview; usage control and exit matter. Workers has low entry price but runtime compatibility and CPU limits must be measured | [Vercel](https://vercel.com/pricing): $20/month starting with credit; [Workers](https://developers.cloudflare.com/workers/platform/pricing/): $5 minimum, 10M requests/30M CPU-ms included, further request and CPU charges |
+| Persistent workers | Managed containers/VMs, compare DigitalOcean/Railway and regional alternatives | Needed for continuous streams, execution and reconciliation; serverless frontend is not the entire backend. Own VMs may lower unit cost but add patching/oncall | [DigitalOcean](https://www.digitalocean.com/pricing/droplets), [Railway plans](https://docs.railway.com/pricing/plans): size/region/HA workload quote pending |
+| Database | Supabase managed PostgreSQL; managed plain PostgreSQL alternative | Fast auth/storage/DB integration; avoid coupling financial authority to client-accessible tables. Separate environments and capacity | [Supabase](https://supabase.com/pricing): Pro starts $25/month, Team $599; compute, projects, storage/egress and support add cost |
+| Object/media storage | Cloudflare R2; provider-native storage alternative | R2 egress economics attractive; region/retention/availability and operations costs still qualify | [R2](https://developers.cloudflare.com/r2/pricing/): standard storage $0.015/GB-month; operation charges additional |
+| Solana RPC/data | Helius with independently qualified fallback | Broad developer tooling; dual providers may share upstreams, so independence must be established | [Helius](https://www.helius.dev/pricing): listed tiers $49/$499/$999 per month; dedicated services from $2,900; exact required mix unquoted |
+| Embedded wallet | Privy versus Turnkey, same recovery/policy/latency tests | Privy product onboarding versus Turnkey policy/signing flexibility; neither name establishes approved user control | [Privy](https://www.privy.io/pricing): Core $299, Scale $499, thresholds and usage pricing; enterprise signature rate advertised as low as $0.001. [Turnkey](https://www.turnkey.com/pricing): Pro $99 minimum and $0.05/signature; enterprise advertised as low as $0.0015; transaction services additional |
+| Product analytics | PostHog Cloud, minimal first-party contract | Mature funnels/cohorts with privacy/usage controls; avoid duplicating an analytics product | [PostHog](https://posthog.com/pricing): 1M analytics events and 5K replay recordings free; separate product/profile charges; replay disabled by default in sensitive flows |
+| Operational telemetry | Grafana managed metrics/logs plus qualified error tracking | Independent execution alerts and retained financial audit; restrict personal data and avoid duplicate ingestion | [Grafana](https://grafana.com/pricing): Pro starts $19/month plus usage. Sentry pricing page could not be reliably parsed; obtain exact plan rather than invent a price |
+| CI and builds | Private GitHub Actions + dedicated native-device acceptance | Reproducible Linux checks and required macOS builds; hosted quotas are plan-dependent | [GitHub runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing): Linux 2-core $0.006/minute, macOS $0.062/minute before included allowance/discounts |
+| Voice/video/live | LiveKit Cloud versus Daily | Managed media preserves product scope with less infrastructure work; participants, recordings and egress dominate | [LiveKit](https://livekit.com/pricing): Ship $50, Scale $500 starting plans; [Daily](https://www.daily.co/pricing/): SDK allowance and usage tariff require selected product calculation |
+| Charts | Lightweight Charts plus Bark-native tools; licensed Advanced Charts comparison | Open renderer avoids buying an entire terminal, but indicators/drawing/replay UX still require engineering. Data is separate | [TradingView documentation](https://www.tradingview.com/charting-library-docs/): enterprise access/use terms and data agreements must qualify; no quoted license price assumed |
+| Social/X | Authorized API or licensed feed with permitted AI processing | Shared deduplication/cache reduces cost; neither a Grok subscription nor scraping supplies distribution rights automatically | Exact volume/history/redistribution quote remains an external gate; inherited scenarios below are hypotheses |
+| AI | Free/paid eligible pools, quality-first routing | Pay for stronger models when demonstrated task benefit warrants it; cache safe common facts, never cross-tenant private answers | Current engineering API rates in [model plan](09-MODELS-AND-EVALUATION.md); product routing requires its separate approved benchmark |
+
+Public signing prices illustrate why negotiated unit economics matter: 200,000 signatures at Turnkey's listed $0.05 are $10,000 of signature usage; at advertised enterprise lower bound $0.0015, $300. Neither figure is a binding total contract price or proof Bark qualifies for that rate. Include wallet count, minimum, transaction management, policy and support charges. Quote Privy at the same load and permissions rather than comparing a base subscription to all-in usage. Payment-store fees, gas, bridges, solver/venue fees and slippage are separate.
+
+## Explicit partial baskets
+
+These are arithmetic examples only, not a recommended production capacity or whole-product budget:
+
+- Small qualification basket: Vercel $20 + Supabase $25 + Helius $49 + Grafana $19 + 100 GB R2 $1.50 + 3,000 Linux minutes $18 + 500 macOS minutes $31 = **$163.50/month** before allowances and all excluded services.
+- Larger validation basket: Vercel $20 + Supabase Team $599 + Helius $499 + Grafana $19 + 1 TB R2 $15 + 30,000 Linux minutes $180 + 5,000 macOS minutes $310 = **$1,642/month**, with the same exclusions. Team is an example support/governance tier, not a throughput guarantee.
+
+Neither basket includes workers, standby capacity, signing, data history/indexers/X, product AI, media, backups beyond included amounts, security review, moderation/support/oncall, art tooling, mobile distribution, payments, prizes or reserves. Actual production cost can be orders of magnitude above the visible starting prices. Do not present either total to investors as Bark's operating budget.
+
+The inherited [cost scenarios](baseline/COST-SCENARIOS.json) retain 100 / 5,000 / 50,000 MAU workloads with concurrency, signatures, X reads, AI tasks and media inputs. They are sensitivity models, not approved user ceilings or refreshed vendor quotes. Recompute with signed terms and load-test results; do not multiply a typical user's average by MAU and ignore peak work.
+
+## Full cost model and first-user milestones
+
+First invited external tester: authorized isolated environment, secure accounts/recovery, real qualified read data where permitted, realistic paper/AI/social journey, privacy/support, device testing, monitoring and restore tests. Funded trading is admitted only through a distinct financial gate. A tester milestone does not require launchpad completion or imply public-release readiness.
+
+First public customer: all approved launch scope and country/service eligibility, qualified providers, security/operational acceptance, support coverage, paid/free entitlements, accounting, realistic competitions and money movement. One worldwide product with regional variations remains the target; an unavailable critical market or provider is an explicit owner decision, never silent removal.
+
+Full pre-public cost = engineering model/runner usage + development/staging infrastructure over elapsed months + data acquisition/backfill/retention + qualification/test funds actually spent + design/asset/localization/tooling + app distribution/account fees + independent security/required specialist work + launch operations preparation + funded prizes/reserves/collateral where applicable + tax/FX + justified uncertainty allowance. Add ongoing production monthly cost and Phase F development separately. Recoverable test capital/collateral/reserves are not the same as consumed expenses.
+
+No credible fixed total exists yet: accepted engineering throughput, exact enterprise data/signing terms, load shape, outside reviews and operator coverage are unmeasured. Raising an unsupported lump-sum estimate would not protect quality. Establish the full scope baseline, run the bounded engineering/provider qualification, obtain matched quotes, then publish low/base/stress costs with explicit assumptions and exclusions. Keep owner-controlled expenses pending; no spending was authorized by this planning pack.
+
+## Economics and zero platform fees
+
+Track net contribution per plan and activity: realized subscription/trading revenue minus paid-provider, AI, signing, data/media allocation, cashback/referral/creator liabilities, payment/chargeback, support and applicable taxes. Reconcile accrued obligations; do not count pending token appreciation or user funds as revenue. Preserve approved fee candidates until the owner accepts a financially tested revision. Device-aware experience does not justify an undisclosed price difference.
+
+Investigate zero platform fees through subscription margin, genuinely optional paid research/automation, transparent partner economics and lower execution costs. Require sustainable positive contribution under realistic cohorts, churn, adverse market activity and free-user abuse. Do not sell misleading order flow, weaken warnings or require excessive trading to finance free access. External gas, spreads, slippage and financing remain visible. A new fee schedule is prospective with notice and protected accrued rights.
+
+## Procurement packet
+
+For each vendor request identical chain/asset/action coverage, geography, rights/AI processing, historical depth, p95/p99 rates, recovery/export, delegated-policy semantics, peak load, test sandbox, credits/limits, overage caps, support/SLA, incident notifications, termination/portability, subcontractors and itemized price. Publicly documented support → controlled test pass → signed terms → operational rehearsal → production admission. These are different states. External outreach and binding commitments remain owner-authorized steps; no supplier was contacted here.

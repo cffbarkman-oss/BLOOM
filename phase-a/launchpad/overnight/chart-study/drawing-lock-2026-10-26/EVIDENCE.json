@@ -1,0 +1,65 @@
+{
+  "task": "N37",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": {
+    "nodeTests": 50,
+    "browserGroups": 6,
+    "newCaptures": 3,
+    "existingDrawingBrowserRegressions": 16
+  },
+  "commands": [
+    "node --test phase-a/launchpad/overnight/chart-study/*.test.mjs phase-a/launchpad/overnight/chart-study/{bands-macd,drawing-duplicate,drawing-lock}-2026-10-26/*.test.mjs",
+    "node phase-a/launchpad/overnight/chart-study/drawing-lock-2026-10-26/browser-check.mjs EXISTING_BUNDLE",
+    "node phase-a/launchpad/overnight/chart-study/drawings-browser-check.mjs EXISTING_BUNDLE"
+  ],
+  "files": [
+    {
+      "path": "BROWSER-RESULTS.json",
+      "sha256": "c55816043f6dcab38118bdb1eb0f6680df86eb6eee0fe65008e70eb0f07f87e9"
+    },
+    {
+      "path": "DRAWINGS-REGRESSION.json",
+      "sha256": "e27b759149e710d084fea832bd10f212eb95c9132017ce075bbd860ab521b09a"
+    },
+    {
+      "path": "INTEGRATION.json",
+      "sha256": "f949a710c0ab8ac19b2e1898f75a87b180c4ef5c3a748803a01df8f618fc4204"
+    },
+    {
+      "path": "README.md",
+      "sha256": "53b1d9f49f356d6b7741b6d84ec70fa4dc742d40421fbcd7b2b5379511e0d356"
+    },
+    {
+      "path": "SOURCE-RECORD.json",
+      "sha256": "4842520326e6f444c6191b67ea94647b27dc7290a03fe4eae2d1f3d320f8725d"
+    },
+    {
+      "path": "UNIT-RESULTS.txt",
+      "sha256": "70955c79b2aade5f06a5cac5bdcde3aae565309b0af768df00501ea40c49a8b4"
+    },
+    {
+      "path": "browser-check.mjs",
+      "sha256": "3329e054c1658ce026bac9b9767d2430ede4d1795bd94a9373ec36d67365f39d"
+    },
+    {
+      "path": "lock.test.mjs",
+      "sha256": "0507cc181a12295c8a357ad952085dd88b19c1bef03f227737f61bc35b0be634"
+    },
+    {
+      "path": "previews/desktop-locks.png",
+      "sha256": "557280074016b3ad435e2696bb8a444ac881b5d2c871ba437fdbb43939dcbc74"
+    },
+    {
+      "path": "previews/mobile-locks.png",
+      "sha256": "b60c88409d05bef1cd457319f5b21df7c4e8a1f4ed076831870501c5e4aa448c"
+    },
+    {
+      "path": "previews/narrow-locks.png",
+      "sha256": "01b05a346536f94758686e7d430eb356a063cf9978b300869987b204fb34fbd2"
+    },
+    {
+      "path": "source.test.mjs",
+      "sha256": "64fdd909fb01c3c5168327fa25ece663e378cc569e5e7b84d7e508c91e2bb9eb"
+    }
+  ]
+}

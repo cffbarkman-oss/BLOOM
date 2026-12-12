@@ -1,0 +1,27 @@
+{
+  "source_samples": 42,
+  "retained_documentation_files": 18,
+  "policy_sources": 4,
+  "git_tree_inventories": 6,
+  "matched_initializer_discriminators": [
+    "initialize",
+    "initialize_v2",
+    "initialize_with_token_2022"
+  ],
+  "old_idl_migrate_to_amm_args": [
+    "base_lot_size",
+    "quote_lot_size",
+    "market_vault_signer_nonce"
+  ],
+  "cpmm_creator_fee_schema_divergence": true,
+  "npm_git_head": null,
+  "deployment_and_runtime": "UNVERIFIED / NOT RUN",
+  "sdk_program_or_sample_execution": false,
+  "observed_start": "2026-10-25T20:48:33.612907+00:00",
+  "observed_end": "2026-10-25T21:07:18.604506+00:00",
+  "elapsed_wall_seconds": 1124.992,
+  "checks": "collect_sources.py verification; verify_evidence.py; unittest3pass; allreportlinksresolve; no vendor execution",
+  "new_spend_usd": 0,
+  "effective_model_effort_speed_tokens_cost": "unobservable",
+  "base_commit": "abf0883b8189975d4be8c05cd4744b9a700b989d"
+}

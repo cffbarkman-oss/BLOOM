@@ -92,3 +92,23 @@ test("AUD-099 counts pool inventory and receiver inventory independently", () =>
   assert.equal(plan.leftover.amount, 2n);
   assert.equal(planBalances({ ...plan, leftover: { ...plan.leftover, amount: 3n } }, input), false);
 });
+
+// Owner decision (Charlie, 10 Dec 2026): at a 0% protocol rate the protocol receives nothing, the
+// rounding remainder included. A valid configuration with a 0% protocol share of the surplus gives the
+// creator the other 100%, so the surplus leaves no remainder and splitSurplus needed no change.
+test("a 0% protocol share of the surplus pays the protocol nothing, with or without a carried fraction", () => {
+  const cfg = config({ surplusCreatorBps: 10_000, surplusProtocolBps: 0 });
+  assert.deepEqual(validateMigrationConfig(cfg), []);
+  const threshold = 85_000_000_000n;
+  for (const surplus of [0n, 1n, 7n, 9_999n, 10_000n, 1_000_000_007n, (1n << 64n) - 1n]) {
+    for (const carry of [0n, 1n, 9_999n, 10_000n, 123_456n]) {
+      const split = splitSurplus({ quoteReserveLamports: threshold + surplus, thresholdLamports: threshold, leftoverBase: 0n }, cfg, carry);
+      // The creator is paid the whole surplus. The carried fraction is not paid out of it and is still owed.
+      assert.deepEqual(split, { surplus, creator: surplus, protocol: 0n, dust: 0n, creatorCarry: carry });
+    }
+  }
+  const input = { quoteReserveLamports: threshold + 500_000_007n, thresholdLamports: threshold, leftoverBase: 123_456n };
+  const migration = planMigration(input, cfg);
+  assert.deepEqual(migration.surplus, { surplus: 500_000_007n, creator: 500_000_007n, protocol: 0n, dust: 0n, creatorCarry: 0n });
+  assert.equal(planBalances(migration, input), true);
+});

@@ -1,0 +1,12 @@
+✔ active runtime corruption is rejected, including admitted N27 and unchanged servers (665.285206ms)
+✔ current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests (1401.86131ms)
+✔ selected response-supporting sources require exact membership, candidate and active bytes (2786.827492ms)
+✔ PS04 chart source additions are explicit while prior manifests stay immutable (3562.776375ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8513.881742

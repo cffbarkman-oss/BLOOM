@@ -1,0 +1,79 @@
+BARK V2 — INDEPENDENT TEMPORARY SECURITY REVIEW R2
+Date: 6 November 2026
+Role: temporary SECURITY reviewer capability; no integration or operational authority.
+Risk: HIGH — credential use and an irreversible repository-write endpoint, notwithstanding the small source bundle.
+Verdict: ACCEPT_EXACT_SOURCE_SECURITY_REVIEW_WITH_OPERATIONAL_AND_ACCESS_QUALIFICATION_GATES_RETAINED.
+
+This is an explicit security/domain adjudication of the exact future-only typed merge source, separate from the earlier code review and the separately running native CONTROL review. No new blocking source defect was demonstrated after the three R1 corrections. This accepts the reviewed security behavior and its bounded offline evidence; it does not establish actual protected-store installation, real App authentication, fresh GitHub conditions, a writer hold, an authorized merge or V2 activation. HIGH risk still requires CONTROL adjudication, relevant actual access qualification and genuine human approval.
+
+Exact source and evidence
+- bark_control_merge.py: SHA256 38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af; 25,670 bytes.
+- test_bark_control_merge.py: SHA256 411d68a4f02d8f721981bfd8fb5d1b4ec1c781b5c00e59fb788f42c3aad6d435; 30,630 bytes.
+- TEST-RECEIPT-R5.json: SHA256 4de87af9892cc3a8eb10dcfab1e447052f80d3e84af7992329b30064339796e7; 33 tests, no failures/errors.
+- SOURCE-REVIEW-R2.txt: SHA256 513e784db8e3a24ed031c9d7e144731c6e13ca415dbcb166c6a75ecd2417f8c7.
+- Independently executed security-review-r2/verify_security.py: SHA256 dc215132c12ff004c8d235619d8844bdbb218603761e8823a4cdab80913a3668; 16,942 bytes.
+- security-review-r2/TEST-LOG.txt: SHA256 286a34052fe69e3ec8b7ca707d9e607f2e815b194a9b67470232134c31ea4784.
+- security-review-r2/CHECKS.json: SHA256 da18750baba55adc04381541b1541817c38b5c95e3ab4831926f124139202196.
+
+The unchanged reused dependencies were independently hash-pinned before and after execution:
+  bark_control_app.py 1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d
+  bark_control_publish.py ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876
+  bark_handoff.py cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+  qualified Python executable 0048df8bc66cbf4cc964f31eb89321e762902aeecf95dfbde306a36601d27034
+  cryptography 50.0.2
+
+Actual independent execution
+36 tests passed, zero failures and zero errors: the exact existing 33 controls plus three narrow whole-driver compositions. These executed the pinned candidate's actual main(), MergeClient, protected-file helpers, preflight, one-PUT path and readback code against an owner-only disposable synthetic state. Setup/publisher qualification and App authentication were deliberately mocked; no real key was decrypted and no real token was minted. HTTP was replaced at OpenerDirector.open. Source modules were compiled from exact hash-pinned bytes, avoiding existing bytecode caches.
+
+The run used an empty inherited environment with only PATH, LANG/LC_ALL and HOME/TMPDIR directed into this review's output. A Python audit guard rejected network/process/link operations, access through the known real App-store path, and writes outside this review's output; no such forbidden operation was observed. All candidate/test/dependency hashes were unchanged afterwards. The audit guard is a defensive execution guard, not OS sandbox qualification or a universal proof about arbitrary malicious Python/native code. It is not a claim that this reviewer has an independently enforced OS privilege boundary. Actual source/App denial canaries for the separately qualified reviewer profile remain separate evidence.
+
+The first 35-test run and its runner/receipts are preserved as .first35 files. The subsequent added test addressed the specifically requested successful-PUT-then-readback-failure composition; it did not change candidate source or relax a guard. Earlier R1/R2 snapshots, R4 wrong-interpreter errors and original publication/merge failures remain untouched.
+
+Three complete-driver security compositions
+1. Positive mocked main. The actual driver passed all three protected metadata checks, exact manual phrase and hidden-entry gates, then authenticated only through the dummy-scoped App wrapper, made one PUT, dynamically admitted only that successful PUT's valid SHA, checked immutable commit/tree/ordered parents, merged App PR identity, target and main, and wrote COMPLETE. The PR summary deliberately lacked merge_commit_sha; all other F002 proofs still had to pass. Durable files were exactly ADMITTED, STARTED, sanitized PUT-RESULT and COMPLETE. COMPLETE retained pending post-merge CI, writer_hold_released=false, task_allocation_performed=false and V2_active=false. A second simulated invocation was fenced before another owner phrase, hidden prompt, authentication or HTTP call. The client token was cleared.
+
+2. Uncertain PUT. The actual client set write_attempted before the mocked transport raised TimeoutError. The driver preserved exactly ADMITTED, STARTED and FAILURE, with last_phase=MERGE_PUT, merge_put_attempted=true and automatic_retry_allowed=false. It wrote neither PUT-RESULT nor COMPLETE. There was exactly one PUT attempt, token clearing and no automatic retry. A simulated subsequent invocation was fenced without another prompt/auth/network call. This proves local one-attempt handling; it does not infer whether an actual remote effect occurred after a real timeout.
+
+3. Successful PUT followed by an actual failed post-PUT guard. Mocked HTTP returned merged=true with a valid SHA; the actual client admitted and read that immutable commit with correct tree and ordered parents. The subsequent merged PR response explicitly contained merge_commit_sha=null. The actual F002 guard rejected it; durable files were exactly ADMITTED, STARTED, sanitized PUT-RESULT and FAILURE, with no COMPLETE. FAILURE reported last_phase=PR, merge_put_attempted=true, automatic_retry_allowed=false and only NoneType for the summary field. The run stopped before final-ref/main reads. There was one PUT, retained evidence, token clearing and fenced re-entry. This is detection of an unaccepted postcondition after a possible completed effect, never rollback or permission to replay.
+
+Sanitized durable record verification
+All three compositions scanned every durable attempt record together with stdout/stderr for four distinct dummy sentinels representing a token, passphrase, untrusted API message and exception text. None appeared. Success wrote PUT-RESULT with exactly merged:boolean, sha:validated40hex and raw_response_recorded:false; the deliberately supplied unexpected/message values were excluded. Failure recorded only the fixed operation identifier, exception class, phase, HTTP code or null, PR field type names, attempted-write boolean and fixed safety flags. No raw response, response body, exception message, JWT, key, passphrase or token was persisted by these flows. These are finite dummy-sentinel and schema checks, not a claim that known-pattern detection can identify every possible secret.
+
+Scored R1 findings — security adjudication
+TYPED-MERGE-R1-F001: frequency2 x severity6 = 12, credential/privacy invariant, high confidence from source and deterministic injected known-token pattern. Disposition: FIX ACCEPTED AND VERIFIED for exact 38b source. The typed intent is passed through the existing handoff.validate_file_bytes boundary before authentication. Known credential/private-key patterns are rejected with a generic error; all text submitted to the merge payload originates in that validated intent. This retains the approved finite pattern scope rather than inventing universal DLP. The prior finding remains on record.
+
+TYPED-MERGE-R1-F002: frequency1 x severity6 = 6, credential/privacy invariant, high confidence. Disposition: FIX ACCEPTED AND VERIFIED. The prior raw PUT-result persistence is replaced by the strict three-field safe projection. Existing negative controls and the new whole-driver record scans verify the correction, including extra API fields and post-PUT failure. Response identity is still validated separately; filtering never manufactures a successful merge.
+
+TYPED-MERGE-R1-F003: frequency1 x severity6 = 6, authorization/App identity invariant, high confidence. Disposition: FIX ACCEPTED AND VERIFIED. Protected app.json bytes are hash-bound in qualification, exact configured App/installation/bot values are checked before auth, and returned AppID/installation/slug/main are checked before any PUT. Otherwise-valid alternate-App and wrong authenticated identity controls pass. The whole-driver case uses only dummy auth, so this verifies the call composition and constraints, not an actual App/token grant.
+
+Those frequency scores retain the original conditional code-review scoring; they are not empirical operating rates. Security/authorization invariants were mandatory regardless of low product. No new demonstrated source finding is being deferred by this acceptance.
+
+Protected-store boundary and qualification requirements
+The candidate correctly reuses the existing protected store instead of embedding credentials in intents or adding a new credential system. Source inspection confirms owner-only directory/regular-file checks, symlink rejection/O_NOFOLLOW, bounded consistent reads, O_EXCL/no-overwrite writes, file/directory fsync and retained interrupted outputs. The synthetic run exercised those helpers on its own owner-only temporary records; it never inspected the actual App store or its key.
+
+load_qualified requires the actual existing setup probe/qualification and publisher extension, exact pinned runtime/helpers/source, strict operation-bound intent, strict independent-qualification schema, actual ordinary publication request/acceptance/STARTED/COMPLETE byte hashes, exact App config and exact writer-hold bytes. The normal driver rechecks after the owner's phrase and after authentication, permitting only its exact existing ADMITTED digest at the latter check. The final 411 test explicitly proves the post-auth mutation path never reaches preflight; the earlier false-positive test snapshot is preserved.
+
+The security/CONTROL PASS fields and evidence strings are assertions in trusted operator-installed metadata, not signed attestations or independent permission grants. A public source copy or this report cannot itself satisfy the protected qualification. The operator must install only truthful exact-source evidence under the separately verified control-store boundary. Owner-only Unix modes alone do not isolate different agents running as the same UID; the existing sandbox profiles and denied credential/source access probes are necessary before claiming enforced worker/reviewer isolation. This review neither inspected nor relaxed those profiles. App key ciphertext still requires the owner's hidden local passphrase; arbitrary raw API credentials are not made available to this engine.
+
+Per-PR one-shot storage is keyed by PR number rather than operation name. Existing ADMITTED/STARTED/COMPLETE/FAILURE or foreign files fence normal re-entry; a differently named request for the same PR cannot erase that fence. Historical PR19/20 are excluded by the future-only PR>=21 guard. No Task002 recovery-only receipt field is fabricated, and no old receipt, source, marker, failed check or one-time owner exception is rewritten. The ordinary publication's original draft/review/CI flags remain historical facts; current readiness is verified live separately.
+
+Authorization and endpoint scope
+The actual merge client accepts only the operation's fixed read routes, the one exact PUT path/payload and one dynamically bound immutable commit GET from a successful PUT. It retains no generic API, source/file/ref writes, review/dismissal, release, deletion, broad-route fallback, task/status mutation or activation entrypoint. The reused App helper mints only the existing exact BLOOM installation/repository/permission set. Its unchanged setup grants are not newly approved here. No credential expiry or Grok connection was modified.
+
+The actual offline controls reject forbidden method/path/payload, unbound commit reads, pagination/oversize/duplicate JSON, substituted source/ref/main/repository identity, stale/missing/spoofed/extra checks, wrong/latest/revoked review, foreign approval, final pre-PUT mutation and invalid readback identity/tree/ordered parents. The merge attempt is marked before I/O, and STARTED must durably succeed before PUT. No driver auto-retry, cleanup/reset command, independent worker launch or replacement orchestrator was added.
+
+Residual BASE-CAS limitation — mandatory operational gate, not a new fixed bug
+The prior exact-base race assessment remains frequency2 x severity7 = 14, conditional/unknown actual operational frequency, mandatory source/asset-integrity override. The REST expected-sha payload pins PR head, not target base. Sequential reads and final postconditions do not create server-side BASE CAS. The existing injected race continues to demonstrate that a completed write can be followed by failed acceptance if external exclusion is violated.
+
+Disposition remains REVIEWED TRUSTED-OWNER MITIGATION, NOT SERVER-ATOMIC FIX. The source-bound hold must contain fresh truthful evidence for all seven known writer routes, no unresolved route, and an explicit prospective owner phrase. Admission expiry never releases an admitted hold. The actual current writer observations, protection/credential routes and owner hold/merge decision were not inspected or created here. A hold is a cooperating authority protocol, not universal prevention of unknown writers. A stale or uncertain route must block execution and be reconciled; a test fixture with held=true is not current writer evidence.
+
+Limits and remaining gates
+- Separate native CONTROL acceptance and its actual denied source/App access evidence remain required; this temporary security review does not replace CONTROL or claim OS-enforced reviewer isolation.
+- The real store's modes/identities/setup/publisher records, installed source/runtime pins, encrypted credential custody and exact protected operation must pass unmocked metadata qualification. No protected intent, hold, acceptance or qualification was installed by this reviewer.
+- Any candidate source/dependency change invalidates this exact-hash acceptance until reviewed and requalified.
+- The real PR head/base/tree, human review, exact required check IDs/conclusions, branch protection and no competing route require fresh actual evidence and live preflight. Offline fixture acceptance supplies none of those current facts.
+- A genuine separate owner decision is required for a merge, including the exact prospective writer hold. No merge is authorized by publication, readiness, approval or this report alone.
+- Uncertain write or failed postcondition requires preserved evidence and separately reviewed reconciliation. No retry/reset/replay is authorized here.
+- Post-merge exact commit/ref verification, CI on the actual merged head, canonical migration/task reconciliation and explicit hold release remain separate later steps. A merge does not transfer CONTROL, release product code or activate V2.
+
+Only this review and its own synthetic security test output were written. No actual App-store/key/authentication/token/provider/model/network/GitHub/chat/task/lease/source/ref/permission operation was performed. Source and tests, original failures, earlier markers and accepted historical effects remain unchanged. V2 remains inactive.

@@ -1,0 +1,579 @@
+{
+  "scope": "N47_PROOF_ONLY",
+  "sourceCommit": "a093da201faffd99d139da00ccabb289fad153bc",
+  "started": "2026-10-26T10:22:26.670Z",
+  "checks": [
+    {
+      "name": "normal-control",
+      "status": "PASS",
+      "detail": "Actual preference POST acknowledges buy=false; displayed and actual reader-safe projection agree."
+    },
+    {
+      "name": "genuine-prior-response-accepted",
+      "status": "PASS",
+      "detail": "Held genuine updated buy=true ACK replaced with prior same-reader buy=false ACK. UI accepts old equal-minimum version and shows false while actual preference is true; feedback remains generic, not a false action-specific saved claim."
+    },
+    {
+      "name": "subsequent-synthetic-eligibility",
+      "status": "PASS",
+      "detail": "Backend correctly honors accepted true preference and delivers one synthetic buy inbox item while UI still shows false. External output remains opted out; this is a display/response-fidelity issue, not backend authorization bypass."
+    },
+    {
+      "name": "exact-ui-retry-recovers",
+      "status": "PASS",
+      "detail": "Existing enabled UI retry sends the exact prior preference request identity and payload, returns duplicate=true/current safe projection, restores true checkbox and delivered notice without repeating preference or delivery."
+    }
+  ],
+  "raw": {
+    "setup": {
+      "actions": [
+        "source:true/followers",
+        "inject:trade-1/revision2"
+      ],
+      "readerVersion": 2,
+      "externalOptIn": false
+    },
+    "normalControl": {
+      "ack": {
+        "body": {
+          "view": {
+            "mode": "LOCAL_FICTIONAL_NOTIFICATIONS_V1",
+            "version": 3,
+            "actorId": "mock-reader",
+            "actors": [
+              {
+                "id": "mock-source",
+                "name": "Rowan · source / own recovery"
+              },
+              {
+                "id": "mock-reader",
+                "name": "Mira · opted-in recipient"
+              },
+              {
+                "id": "mock-visitor",
+                "name": "Visitor · no membership"
+              },
+              {
+                "id": "mock-scenario",
+                "name": "Scenario controls · fixture ingress only"
+              }
+            ],
+            "actorSelectionWarning": "Local actor/scenario selector is not authentication. All identities/events are fictional.",
+            "preferences": {
+              "address": false,
+              "buy": false,
+              "externalOptIn": false,
+              "members": true,
+              "project": true,
+              "sell": false,
+              "socialMuted": false
+            },
+            "source": null,
+            "membership": null,
+            "catalog": [],
+            "events": [],
+            "records": [],
+            "unread": 0,
+            "privacyExplanation": "Optional content needs source permission, current audience and per-category preference. Unavailable private sources are not listed.",
+            "operation": "Own queue and preferences are shown. No private source diagnostics are exposed."
+          },
+          "duplicate": false
+        },
+        "status": 200
+      },
+      "ui": {
+        "mode": "LOCAL_FICTIONAL_NOTIFICATIONS_V1",
+        "version": 3,
+        "actorId": "mock-reader",
+        "actors": [
+          {
+            "id": "mock-source",
+            "name": "Rowan · source / own recovery"
+          },
+          {
+            "id": "mock-reader",
+            "name": "Mira · opted-in recipient"
+          },
+          {
+            "id": "mock-visitor",
+            "name": "Visitor · no membership"
+          },
+          {
+            "id": "mock-scenario",
+            "name": "Scenario controls · fixture ingress only"
+          }
+        ],
+        "actorSelectionWarning": "Local actor/scenario selector is not authentication. All identities/events are fictional.",
+        "preferences": {
+          "address": false,
+          "buy": false,
+          "externalOptIn": false,
+          "members": true,
+          "project": true,
+          "sell": false,
+          "socialMuted": false
+        },
+        "source": null,
+        "membership": null,
+        "catalog": [],
+        "events": [],
+        "records": [],
+        "unread": 0,
+        "privacyExplanation": "Optional content needs source permission, current audience and per-category preference. Unavailable private sources are not listed.",
+        "operation": "Own queue and preferences are shown. No private source diagnostics are exposed."
+      },
+      "actual": {
+        "mode": "LOCAL_FICTIONAL_NOTIFICATIONS_V1",
+        "version": 3,
+        "actorId": "mock-reader",
+        "actors": [
+          {
+            "id": "mock-source",
+            "name": "Rowan · source / own recovery"
+          },
+          {
+            "id": "mock-reader",
+            "name": "Mira · opted-in recipient"
+          },
+          {
+            "id": "mock-visitor",
+            "name": "Visitor · no membership"
+          },
+          {
+            "id": "mock-scenario",
+            "name": "Scenario controls · fixture ingress only"
+          }
+        ],
+        "actorSelectionWarning": "Local actor/scenario selector is not authentication. All identities/events are fictional.",
+        "preferences": {
+          "address": false,
+          "buy": false,
+          "externalOptIn": false,
+          "members": true,
+          "project": true,
+          "sell": false,
+          "socialMuted": false
+        },
+        "source": null,
+        "membership": null,
+        "catalog": [],
+        "events": [],
+        "records": [],
+        "unread": 0,
+        "privacyExplanation": "Optional content needs source permission, current audience and per-category preference. Unavailable private sources are not listed.",
+        "operation": "Own queue and preferences are shown. No private source diagnostics are exposed."
+      },
+      "status": "Own queue and preferences are shown. No private source diagnostics are exposed."
+    },
+    "priorResponse": {
+      "heldActualAck": {
+        "body": {
+          "view": {
+            "mode": "LOCAL_FICTIONAL_NOTIFICATIONS_V1",
+            "version": 4,
+            "actorId": "mock-reader",
+            "actors": [
+              {
+                "id": "mock-source",
+                "name": "Rowan · source / own recovery"
+              },
+              {
+                "id": "mock-reader",
+                "name": "Mira · opted-in recipient"
+              },
+              {
+                "id": "mock-visitor",
+                "name": "Visitor · no membership"
+              },
+              {
+                "id": "mock-scenario",
+                "name": "Scenario controls · fixture ingress only"
+              }
+            ],
+            "actorSelectionWarning": "Local actor/scenario selector is not authentication. All identities/events are fictional.",
+            "preferences": {
+              "address": false,
+              "buy": true,
+              "externalOptIn": false,
+              "members": true,
+              "project": true,
+              "sell": false,
+              "socialMuted": false
+            },
+            "source": null,
+            "membership": null,
+            "catalog": [],
+            "events": [],
+            "records": [],
+            "unread": 0,
+            "privacyExplanation": "Optional content needs source permission, current audience and per-category preference. Unavailable private sources are not listed.",
+            "operation": "Own queue and preferences are shown. No private source diagnostics are exposed."
+          },
+          "duplicate": false
+        },
+        "status": 200
+      },
+      "substitutedGenuinePrior": {
+        "body": {
+          "view": {
+            "mode": "LOCAL_FICTIONAL_NOTIFICATIONS_V1",
+            "version": 3,
+            "actorId": "mock-reader",
+            "actors": [
+              {
+                "id": "mock-source",
+                "name": "Rowan · source / own recovery"
+              },
+              {
+                "id": "mock-reader",
+                "name": "Mira · opted-in recipient"
+              },
+              {
+                "id": "mock-visitor",
+                "name": "Visitor · no membership"
+              },
+              {
+                "id": "mock-scenario",
+                "name": "Scenario controls · fixture ingress only"
+              }
+            ],
+            "actorSelectionWarning": "Local actor/scenario selector is not authentication. All identities/events are fictional.",
+            "preferences": {
+              "address": false,
+              "buy": false,
+              "externalOptIn": false,
+              "members": true,
+              "project": true,
+              "sell": false,
+              "socialMuted": false
+            },
+            "source": null,
+            "membership": null,
+            "catalog": [],
+            "events": [],
+            "records": [],
+            "unread": 0,
+            "privacyExplanation": "Optional content needs source permission, current audience and per-category preference. Unavailable private sources are not listed.",
+            "operation": "Own queue and preferences are shown. No private source diagnostics are exposed."
+          },
+          "duplicate": false
+        },
+        "status": 200
+      },
+      "ui": {
+        "mode": "LOCAL_FICTIONAL_NOTIFICATIONS_V1",
+        "version": 3,
+        "actorId": "mock-reader",
+        "actors": [
+          {
+            "id": "mock-source",
+            "name": "Rowan · source / own recovery"
+          },
+          {
+            "id": "mock-reader",
+            "name": "Mira · opted-in recipient"
+          },
+          {
+            "id": "mock-visitor",
+            "name": "Visitor · no membership"
+          },
+          {
+            "id": "mock-scenario",
+            "name": "Scenario controls · fixture ingress only"
+          }
+        ],
+        "actorSelectionWarning": "Local actor/scenario selector is not authentication. All identities/events are fictional.",
+        "preferences": {
+          "address": false,
+          "buy": false,
+          "externalOptIn": false,
+          "members": true,
+          "project": true,
+          "sell": false,
+          "socialMuted": false
+        },
+        "source": null,
+        "membership": null,
+        "catalog": [],
+        "events": [],
+        "records": [],
+        "unread": 0,
+        "privacyExplanation": "Optional content needs source permission, current audience and per-category preference. Unavailable private sources are not listed.",
+        "operation": "Own queue and preferences are shown. No private source diagnostics are exposed."
+      },
+      "actual": {
+        "mode": "LOCAL_FICTIONAL_NOTIFICATIONS_V1",
+        "version": 4,
+        "actorId": "mock-reader",
+        "actors": [
+          {
+            "id": "mock-source",
+            "name": "Rowan · source / own recovery"
+          },
+          {
+            "id": "mock-reader",
+            "name": "Mira · opted-in recipient"
+          },
+          {
+            "id": "mock-visitor",
+            "name": "Visitor · no membership"
+          },
+          {
+            "id": "mock-scenario",
+            "name": "Scenario controls · fixture ingress only"
+          }
+        ],
+        "actorSelectionWarning": "Local actor/scenario selector is not authentication. All identities/events are fictional.",
+        "preferences": {
+          "address": false,
+          "buy": true,
+          "externalOptIn": false,
+          "members": true,
+          "project": true,
+          "sell": false,
+          "socialMuted": false
+        },
+        "source": null,
+        "membership": null,
+        "catalog": [],
+        "events": [],
+        "records": [],
+        "unread": 0,
+        "privacyExplanation": "Optional content needs source permission, current audience and per-category preference. Unavailable private sources are not listed.",
+        "operation": "Own queue and preferences are shown. No private source diagnostics are exposed."
+      },
+      "feedback": "Own queue and preferences are shown. No private source diagnostics are exposed.",
+      "retryEnabled": true
+    },
+    "eligibility": {
+      "readerSafeProjection": {
+        "mode": "LOCAL_FICTIONAL_NOTIFICATIONS_V1",
+        "version": 6,
+        "actorId": "mock-reader",
+        "actors": [
+          {
+            "id": "mock-source",
+            "name": "Rowan · source / own recovery"
+          },
+          {
+            "id": "mock-reader",
+            "name": "Mira · opted-in recipient"
+          },
+          {
+            "id": "mock-visitor",
+            "name": "Visitor · no membership"
+          },
+          {
+            "id": "mock-scenario",
+            "name": "Scenario controls · fixture ingress only"
+          }
+        ],
+        "actorSelectionWarning": "Local actor/scenario selector is not authentication. All identities/events are fictional.",
+        "preferences": {
+          "address": false,
+          "buy": true,
+          "externalOptIn": false,
+          "members": true,
+          "project": true,
+          "sell": false,
+          "socialMuted": false
+        },
+        "source": null,
+        "membership": null,
+        "catalog": [],
+        "events": [],
+        "records": [
+          {
+            "id": "notice-1",
+            "status": "delivered",
+            "read": false,
+            "external": "opted-out",
+            "limitedPreview": "Shared activity update · details in app",
+            "redacted": false,
+            "corrected": false,
+            "title": "Rowan shared a fictional buy",
+            "body": "Completed live-mode fixture only; no amounts or balances in preview.",
+            "source": "Explicitly shared profile fixture",
+            "classification": "completed-buy"
+          }
+        ],
+        "unread": 1,
+        "privacyExplanation": "Optional content needs source permission, current audience and per-category preference. Unavailable private sources are not listed.",
+        "operation": "Own queue and preferences are shown. No private source diagnostics are exposed."
+      },
+      "uiBuyWhileDelivered": false,
+      "setup": "Ordinary scenario queue then reader deliver APIs; no browser actor switch; no external opt-in."
+    },
+    "exactRetry": {
+      "sameRequestBody": true,
+      "requests": [
+        {
+          "requestId": "c557a651-a213-458e-9567-4cd138024590",
+          "expectedVersion": 2,
+          "actorId": "mock-reader",
+          "action": "preferences",
+          "payload": {
+            "project": true,
+            "members": true,
+            "buy": false,
+            "sell": false,
+            "address": false,
+            "socialMuted": false,
+            "externalOptIn": false
+          }
+        },
+        {
+          "requestId": "72d9c0b5-d174-4d27-bff0-60bf72f9fcd2",
+          "expectedVersion": 3,
+          "actorId": "mock-reader",
+          "action": "preferences",
+          "payload": {
+            "project": true,
+            "members": true,
+            "buy": true,
+            "sell": false,
+            "address": false,
+            "socialMuted": false,
+            "externalOptIn": false
+          }
+        },
+        {
+          "requestId": "72d9c0b5-d174-4d27-bff0-60bf72f9fcd2",
+          "expectedVersion": 3,
+          "actorId": "mock-reader",
+          "action": "preferences",
+          "payload": {
+            "project": true,
+            "members": true,
+            "buy": true,
+            "sell": false,
+            "address": false,
+            "socialMuted": false,
+            "externalOptIn": false
+          }
+        }
+      ],
+      "retryAck": {
+        "body": {
+          "view": {
+            "mode": "LOCAL_FICTIONAL_NOTIFICATIONS_V1",
+            "version": 6,
+            "actorId": "mock-reader",
+            "actors": [
+              {
+                "id": "mock-source",
+                "name": "Rowan · source / own recovery"
+              },
+              {
+                "id": "mock-reader",
+                "name": "Mira · opted-in recipient"
+              },
+              {
+                "id": "mock-visitor",
+                "name": "Visitor · no membership"
+              },
+              {
+                "id": "mock-scenario",
+                "name": "Scenario controls · fixture ingress only"
+              }
+            ],
+            "actorSelectionWarning": "Local actor/scenario selector is not authentication. All identities/events are fictional.",
+            "preferences": {
+              "address": false,
+              "buy": true,
+              "externalOptIn": false,
+              "members": true,
+              "project": true,
+              "sell": false,
+              "socialMuted": false
+            },
+            "source": null,
+            "membership": null,
+            "catalog": [],
+            "events": [],
+            "records": [
+              {
+                "id": "notice-1",
+                "status": "delivered",
+                "read": false,
+                "external": "opted-out",
+                "limitedPreview": "Shared activity update · details in app",
+                "redacted": false,
+                "corrected": false,
+                "title": "Rowan shared a fictional buy",
+                "body": "Completed live-mode fixture only; no amounts or balances in preview.",
+                "source": "Explicitly shared profile fixture",
+                "classification": "completed-buy"
+              }
+            ],
+            "unread": 1,
+            "privacyExplanation": "Optional content needs source permission, current audience and per-category preference. Unavailable private sources are not listed.",
+            "operation": "Own queue and preferences are shown. No private source diagnostics are exposed."
+          },
+          "duplicate": true
+        },
+        "status": 200
+      },
+      "ui": {
+        "mode": "LOCAL_FICTIONAL_NOTIFICATIONS_V1",
+        "version": 6,
+        "actorId": "mock-reader",
+        "actors": [
+          {
+            "id": "mock-source",
+            "name": "Rowan · source / own recovery"
+          },
+          {
+            "id": "mock-reader",
+            "name": "Mira · opted-in recipient"
+          },
+          {
+            "id": "mock-visitor",
+            "name": "Visitor · no membership"
+          },
+          {
+            "id": "mock-scenario",
+            "name": "Scenario controls · fixture ingress only"
+          }
+        ],
+        "actorSelectionWarning": "Local actor/scenario selector is not authentication. All identities/events are fictional.",
+        "preferences": {
+          "address": false,
+          "buy": true,
+          "externalOptIn": false,
+          "members": true,
+          "project": true,
+          "sell": false,
+          "socialMuted": false
+        },
+        "source": null,
+        "membership": null,
+        "catalog": [],
+        "events": [],
+        "records": [
+          {
+            "id": "notice-1",
+            "status": "delivered",
+            "read": false,
+            "external": "opted-out",
+            "limitedPreview": "Shared activity update · details in app",
+            "redacted": false,
+            "corrected": false,
+            "title": "Rowan shared a fictional buy",
+            "body": "Completed live-mode fixture only; no amounts or balances in preview.",
+            "source": "Explicitly shared profile fixture",
+            "classification": "completed-buy"
+          }
+        ],
+        "unread": 1,
+        "privacyExplanation": "Optional content needs source permission, current audience and per-category preference. Unavailable private sources are not listed.",
+        "operation": "Own queue and preferences are shown. No private source diagnostics are exposed."
+      },
+      "feedback": "Exact retry: no duplicate delivery. Own queue and preferences are shown. No private source diagnostics are exposed."
+    }
+  },
+  "runtimeEdits": false,
+  "externalDelivery": false,
+  "status": "CONCRETE_DISPLAY_FIDELITY_MISMATCH_WITH_EXACT_RETRY_RECOVERY",
+  "finished": "2026-10-26T10:22:27.501Z"
+}

@@ -10,7 +10,17 @@
  * nothing and promises no speed.
  */
 
-import { requireOwnerDecision } from "@bark/frontier";
+import { FrontierPendingError, requireOwnerDecision } from "@bark/frontier";
+
+function deferExecution(site: string, checkDecision: () => void): never {
+  try {
+    checkDecision();
+  } catch (error) {
+    if (!(error instanceof FrontierPendingError)) throw error;
+  }
+  throw new FrontierPendingError(undefined, site, "Q14", "deferred (Q14)");
+}
+
 
 export type Chain = "solana" | "evm";
 
@@ -34,7 +44,11 @@ export const FREE_WALLET_LIMIT = 5;
 export const PREMIUM_WALLET_LIMIT = 12;
 
 export function validateCopyTradeConfig(config: CopyTradeConfig): string[] {
-  requireOwnerDecision("Q14", "validateCopyTradeConfig");
+  return deferExecution(validateCopyTradeConfig.name, () => requireOwnerDecision("Q14", "validateCopyTradeConfig"));
+}
+
+/** Offline configuration diagnostics for research. */
+export function analyzeCopyTradeConfig(config: CopyTradeConfig): string[] {
   const problems: string[] = [];
   const limit = config.premium ? PREMIUM_WALLET_LIMIT : FREE_WALLET_LIMIT;
   if (config.wallets.length === 0) problems.push("no wallets to follow");
@@ -63,7 +77,15 @@ export function planCopyTrade(
   config: CopyTradeConfig,
   observedPriorityFeeSol: number,
 ): CopyDecision {
-  requireOwnerDecision("Q14", "planCopyTrade");
+  return deferExecution(planCopyTrade.name, () => requireOwnerDecision("Q14", "planCopyTrade"));
+}
+
+function modelCopyTrade(
+  leaderAmountSol: number,
+  balanceSol: number,
+  config: CopyTradeConfig,
+  observedPriorityFeeSol: number,
+): CopyDecision {
   if (!(leaderAmountSol > 0)) return { follow: false, amountSol: 0, reason: "leader amount is not positive" };
   if (observedPriorityFeeSol > config.maxPriorityFeeSol) {
     return { follow: false, amountSol: 0, reason: "priority fee " + observedPriorityFeeSol + " SOL exceeds the ceiling " + config.maxPriorityFeeSol };
@@ -72,4 +94,11 @@ export function planCopyTrade(
   if (!(wanted > 0)) return { follow: false, amountSol: 0, reason: "sized amount rounds to zero" };
   if (wanted > balanceSol) return { follow: false, amountSol: 0, reason: "balance " + balanceSol + " SOL cannot fund " + wanted + " SOL" };
   return { follow: true, amountSol: wanted, reason: "copy " + wanted + " SOL" };
+}
+
+/** Count hypothetical matches in historical observations without returning an order. */
+export function backtestCopyTrade(config: CopyTradeConfig, observations: readonly {
+  leaderAmountSol: number; balanceSol: number; observedPriorityFeeSol: number;
+}[]): number {
+  return observations.filter(row => modelCopyTrade(row.leaderAmountSol, row.balanceSol, config, row.observedPriorityFeeSol).follow).length;
 }

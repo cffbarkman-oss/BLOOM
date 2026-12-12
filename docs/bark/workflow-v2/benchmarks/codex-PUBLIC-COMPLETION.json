@@ -1,0 +1,15 @@
+{
+  "usage_events": [
+    {
+      "input_tokens": 108021,
+      "cached_input_tokens": 96640,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 9662,
+      "reasoning_output_tokens": 6472
+    }
+  ],
+  "tool_names": [],
+  "public_final": [
+    "## Final status\n\nModified only `fixture.py`. `tests.py` and `SPEC.md` are unchanged; `git status` shows only `M fixture.py`. Changes are uncommitted.\n\n### Acceptance criteria\n\n1. **`within(path, scope)`**\n   - Requires normalized safe POSIX relative paths with no leading `/`, no backslashes, no empty/dot/traversal components, and no `.git` component (case-insensitive).\n   - Rejects invalid scopes as well as invalid paths.\n   - Compares NFC-normalized, casefolded components for macOS aliases.\n   - Accepts only the exact scope or descendants by whole components, so prefix siblings are rejected.\n\n2. **`register(existing, operation, payload)`**\n   - Deep-copies caller state and returns an independent updated list.\n   - Replaying the same operation with identical payload returns the existing stable number without appending.\n   - Replaying the same operation with a changed payload raises `ValueError`.\n   - New operations receive `max(existing number) + 1`, preserving gaps rather than recycling numbers.\n   - Payload and operation are deep-copied into the updated result.\n\n3. **`describe(before, after)`**\n   - Processes the sorted union of all paths deterministically.\n   - Omits byte-equal files, including equal empty files.\n   - Emits SHA-256 hashes for additions/changes, including empty binary files, and `null` for deletions.\n   - Does not decode bytes, hash deleted content, or infer renames.\n\n### Verification\n\n- `python3 tests.py`: **9 tests passed**.\n- Additional inline edge checks passed for exact scope, descendants, siblings, trailing slashes, dot/traversal/`.git` aliases, NFC/casefold aliases, malformed scopes, caller isolation, stable replay, number allocation across gaps, empty binary additions, changes, and deletions.\n\n### Limitations\n\n- `register` assumes entries are dicts with integer `number` fields; malformed or inconsistent existing entries raise `ValueError`.\n- Duplicate operations with conflicting payloads or numbers are rejected rather than heuristically resolved.\n- `describe` expects byte-like values and performs ordinal lexicographic path ordering.\n- No rename inference is attempted, by design."
+  ]
+}

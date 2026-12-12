@@ -1,0 +1,175 @@
+{
+  "reviewer": "Claude worker setup audit agent, independent of retirement proposal author",
+  "observed_utc": "2026-11-07T17:50:19.013744+00:00",
+  "review_scope": "R2 packet preparation acceptance only; no execution authorization or private-account live verification",
+  "verdict": "ACCEPT_PREPARATION_ONLY_EXECUTION_AND_RETIREMENT_REMAIN_BLOCKED",
+  "material_findings": [],
+  "input_manifest_checks": [
+    {
+      "file": "AUTHOR-SELF-CHECK.json",
+      "matches": true,
+      "sha256": "dfa6f496f5e8dc656874b9f01c48d9b50bcb591d08dcb9b525b56a89f0bdd431"
+    },
+    {
+      "file": "FILES-MANIFEST.json",
+      "matches": true,
+      "sha256": "2709cbc48e84a889ee9a2bfa41c2d535dd5ce8ec3ef145cba088286e7838c49f"
+    },
+    {
+      "file": "INDEPENDENT-PREPARATION-REVIEW.json",
+      "matches": true,
+      "sha256": "857b1d292389decc80507cd47ab1fef0afe7fcf1342e51cfe9a1de644c40d4d3"
+    },
+    {
+      "file": "REF-FENCE-CANDIDATES.json",
+      "matches": true,
+      "sha256": "7057533d682e935b894ec6a3cc03e1e6d5cb6ceb46265088afd0ac45f07b8e9c"
+    },
+    {
+      "file": "RETIREMENT-DECISION.json",
+      "matches": true,
+      "sha256": "52d5314e7166bd057d078a9b9f4806e57259016d9a9d745922e567d89668e4ca"
+    },
+    {
+      "file": "RETIREMENT-PROPOSAL.md",
+      "matches": true,
+      "sha256": "92cde567d7d27b7cef70ab225549eb47a8a29a3a3b40ee0547c8e9249b8a4fe3"
+    },
+    {
+      "file": "REVISION-R2.json",
+      "matches": true,
+      "sha256": "cacabeacbb13d948e92dc52192083be16544a04422e0f3eedfa42a1d31c0ed45"
+    },
+    {
+      "file": "SOURCE-MANIFEST.json",
+      "matches": true,
+      "sha256": "80059c628d73bebe77c635dda262bd4e2ecc970182a5c59dc6b64f383fe8a80d"
+    }
+  ],
+  "source_manifest_checks": [
+    {
+      "path": "work/migration/AGENTS.md",
+      "matches": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/CUTOVER.md",
+      "matches": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+      "matches": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+      "matches": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/CLOUD-PRESERVATION-RESTORATION-ASSESSMENT.json",
+      "matches": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/SDK-DESTINATION-PRESERVATION-VERIFIED.json",
+      "matches": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/OLD-WORKING-FREEZE-ASSESSMENT.json",
+      "matches": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/CURSOR-GITHUB-APP-INSTALLATION-READBACK.txt",
+      "matches": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/CONTROL-APP-INSTALLED-SCOPE-20261030.txt",
+      "matches": true
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-publication-20261107/cloud-access-investigation-20261107/PRESERVED-EXPORT-CONTINUATION-AUDIT.json",
+      "matches": true
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-publication-20261107/cloud-access-investigation-20261107/INVESTIGATION-CONCLUSIONS.json",
+      "matches": true
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-publication-20261107/review-20261107/INTEGRATION-PROTECTION-AFTER-UPDATE.txt",
+      "matches": true
+    },
+    {
+      "path": "work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/PR21-WRITER-EXCLUSION-ADJUDICATION.txt",
+      "matches": true
+    }
+  ],
+  "revision_preservation_checks": [
+    {
+      "file": "RETIREMENT-PROPOSAL.md",
+      "before_preserved": true,
+      "after_matches": true
+    },
+    {
+      "file": "RETIREMENT-DECISION.json",
+      "before_preserved": true,
+      "after_matches": true
+    }
+  ],
+  "checks": {
+    "all_eight_R2_manifest_entries_match": true,
+    "all_thirteen_recorded_source_hashes_match": true,
+    "both_R1_before_and_R2_after_bytes_preserved": true,
+    "host_quiescence_blocked_not_inferred_from_chat_or_credential_exclusion": true,
+    "unknown166980896_identity_grants_and_consumers_not_guessed_or_revoked": true,
+    "known_Cursor176323579_not_assumed_old_Codex_WORKING_or_SDK_credential": true,
+    "surviving_knowledge_CONTROL_and_restricted_Grok_reads_preserved": true,
+    "unrelated_projects_and_permissions_not_implicitly_changed": true,
+    "all_repo_to_selected_future_grant_change_and_app_created_repo_exception_disclosed": true,
+    "BLOOM_only_two_additive_ref_candidates": true,
+    "branch_bypass_App5541072_not_installation176882537": true,
+    "tag_fence_has_no_bypass": true,
+    "review_CI_rules_not_included_in_CONTROL_bypassed_ref_fence": true,
+    "legacy_admin_rule_removal_routes_remain_explicit_gap": true,
+    "private_plan_API_acceptance_all_tags_matching_and_positive_negative_caller_qualification_gated": true,
+    "no_object_Issue_PR_Actions_host_shutdown_or_atomic_base_CAS_claim": true,
+    "uncertain_messages_ACKs_old_leases_journal_generations_and_late_result_quarantine_preserved": true,
+    "no_access_execution_merge_transfer_or_activation_inferred": true
+  },
+  "independent_primary_documentation_review": [
+    {
+      "url": "https://docs.github.com/en/rest/repos/rules",
+      "supports": "Documented branch/tag targets, creation/update/deletion, Integration bypass actors, update parameters and Administration-write requirement. Readback can omit bypass actors without adequate rule-write access.",
+      "qualification_limit": "Schema inspection is not server acceptance; exact all-tags matching and effective bypass require approved live readback/qualification."
+    },
+    {
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+      "supports": "Private repository plan availability; independent rule layering with existing protections; narrowly scoped bypass controls.",
+      "qualification_limit": "The actual account plan/current effective rules were not queried here."
+    },
+    {
+      "url": "https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps",
+      "supports": "Installation scope changes can affect shared repositories; selection differs from all-repository access; app-created repositories can be automatically granted. Installation and user authorization differ.",
+      "qualification_limit": "Does not identify installation166980896 or prove old caller uses any named installation."
+    }
+  ],
+  "mandatory_pre_execution_gates": [
+    "Read-only bind exact legacy route/app/installation/permissions/account/consumers;166980896 remains unknown.",
+    "Preserve and independently qualify current authoritative Core reads and CONTROL capability before any shared grant change.",
+    "Capture complete current before/after repository sets and future access impact; obtain exact owner access approval.",
+    "For ref candidates, confirm private plan and exact branch/tag API/UI acceptance, active/effective target matches, bypass visibility and unchanged review/CI protections.",
+    "Assess every administration/edit-rules/reconnect/Actions/auto-merge and other credential route; this is not universal credential revocation.",
+    "Separate approved one-attempt harmless negative/positive qualification with current refs, caller identity and evidence. Unreachable old caller remains unobserved.",
+    "Current host process state/post-snapshot work stay unknown until actual provider/host evidence; credential exclusion cannot close that condition.",
+    "Reconcile effects/leases and late quarantined results before independently approved effective CONTROL transfer and V2 activation."
+  ],
+  "sources_read_as_receipts_not_rerun": [
+    "WORKING preservation restoration receipt671803...",
+    "SDK actual destination generation4 receipt629959...",
+    "Old owner-authority freeze receipt e6aa8577..."
+  ],
+  "private_GitHub_mutations": 0,
+  "old_hosts_or_processes_probed": false,
+  "provider_native_model_calls": 0,
+  "credentials_accessed": false,
+  "user_chats_contacted": false,
+  "original_packet_files_changed": false,
+  "access_changed": false,
+  "operational_retirement_or_V2_activation": false
+}

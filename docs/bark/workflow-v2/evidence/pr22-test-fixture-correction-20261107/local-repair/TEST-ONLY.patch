@@ -1,0 +1,74 @@
+--- a/tests/test_bark_checkpoint_continuation.py
++++ b/tests/test_bark_checkpoint_continuation.py
+@@ -3,9 +3,31 @@
+ from unittest.mock import patch,Mock
+ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+ import bark_checkpoint_continuation as c
+-from test_bark_native_recovery_gate import prepare
++from test_bark_native_recovery_gate import prepare,task as gate_task
+ REPOSITORY=Path(__file__).resolve().parents[1]
+ PUBLIC_DOC=REPOSITORY/'docs/bark/workflow-v2'
++
++def correction_register():
++ # Complete synthetic contracts: admission tests must not reopen or inherit
++ # reservation state from the authoritative, already completed pilot records.
++ common={'objective':'Synthetic checkpoint admission test only','priority':'test',
++  'human_owner':'Synthetic owner','approval_source':'Synthetic unit-test fixture',
++  'dependencies':[],'verification':['Synthetic preflight only'],
++  'integration_status':'synthetic','acceptance_evidence':[],
++  'title':'Synthetic checkpoint fixture','acceptance_criteria':['Preserve fixture'],
++  'review_path':'Synthetic test only','production_release':'not-authorized',
++  'handoff_reference':{'location':'synthetic-only','manifest_sha256':'0'*64}}
++ correction={**common,**gate_task(),'status':'Reserved',
++  'specification':{'path':'synthetic-spec.md','sha256':c.r.gate.SPEC},
++  'reservation_status':'ADMITTED_FINITE_MIGRATION_PILOT',
++  'manual_owner_dispatch':'OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING',
++  'dependencies':['001'],'blockers':[]}
++ dependency={**common,'id':'001','issue_url':'https://github.com/cffbarkman-oss/BLOOM/issues/16',
++  'implementor':'WORKING 1','status':'Merged & Verified','base_commit':c.r.gate.BASE,
++  'specification':{'path':'synthetic-dependency.md','sha256':'1'*64},
++  'scope':['synthetic/completed-dependency/'],'risk':'LOW','ownership_epoch':1,
++  'assignment_revision':1}
++ return {'version':3,'tasks':[dependency,correction]}
+ 
+ @contextlib.contextmanager
+ def correction_fixture():
+@@ -13,8 +35,7 @@
+   root=Path(temp).resolve();doc=root/'docs';(doc/'pilots').mkdir(parents=True);(doc/'tasks').mkdir()
+   state=root/'private';state.mkdir(mode=0o700);folder=state/c.OP;folder.mkdir(mode=0o700)
+   source=root/'source';fixture=source/'qualification/native-sonnet-recovery';fixture.parent.mkdir(parents=True)
+-  reg=c.r.load(PUBLIC_DOC/'tasks/CURRENT-TASK-EXPORT.json');t=next(t for t in reg['tasks'] if t['id']=='002')
+-  t.update(status='Reserved',manual_owner_dispatch='OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING',blockers=[])
++  reg=correction_register();t=next(t for t in reg['tasks'] if t['id']=='002')
+   before=prepare(fixture,t)
+   frozen=doc/'pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json';frozen.write_text(json.dumps(reg))
+   export=doc/'tasks/CURRENT-TASK-EXPORT.json';export.write_text(json.dumps(reg))
+@@ -49,10 +70,27 @@
+   stack.enter_context(patch.object(c.r,'stage',side_effect=lambda op:root/'submissions'/op))
+   stack.enter_context(patch.object(c.r,'source_guard',return_value=source_state));table=stack.enter_context(patch.object(c.r,'process_table',return_value={}))
+   spawn=stack.enter_context(patch.object(c.subprocess,'Popen'))
+-  yield {'fixture':fixture,'before':before,'folder':folder,'binding':b,'q':q,'rebind':rebind,'table':table,'profile':profile,'export':export,'source_state':source_state}
++  yield {'fixture':fixture,'before':before,'folder':folder,'binding':b,'q':q,'rebind':rebind,'table':table,'profile':profile,'export':export,'source_state':source_state,'reg':reg,'frozen':frozen}
+   spawn.assert_not_called()
+ 
+ class CheckpointCorrectionTests(unittest.TestCase):
++ def test_synthetic_fixture_does_not_read_authoritative_task_export(self):
++  original=c.r.load;live=PUBLIC_DOC/'tasks/CURRENT-TASK-EXPORT.json'
++  def no_live_export(path):
++   if Path(path)==live:raise AssertionError('Unit fixture read authoritative task export')
++   return original(path)
++  with patch.object(c.r,'load',side_effect=no_live_export),correction_fixture() as f:
++   self.assertEqual(c.preflight()[2]['reservation_status'],'ADMITTED_FINITE_MIGRATION_PILOT')
++   self.assertEqual(f['reg']['tasks'][0]['status'],'Merged & Verified')
++ def test_rebound_completed_or_unadmitted_reservation_still_rejected(self):
++  for reservation in ['COMPLETED_FINITE_MIGRATION_PILOT_PRESERVED','NOT_ADMITTED']:
++   with self.subTest(reservation=reservation),correction_fixture() as f:
++    next(t for t in f['reg']['tasks'] if t['id']=='002')['reservation_status']=reservation
++    raw=json.dumps(f['reg']).encode();f['frozen'].write_bytes(raw);f['export'].write_bytes(raw)
++    b=f['binding'];b['task_sha256']=c.r.digest(raw)
++    b['sha256']['task']=b['sha256']['export']=c.r.digest(raw);f['rebind']()
++    with self.assertRaisesRegex(ValueError,'No current correction reservation'):c.preflight()
++
+  def test_executed_common_and_handoff_dependency_byte_drift_is_rejected(self):
+   for name in ['common','handoff']:
+    with self.subTest(target=name),correction_fixture():

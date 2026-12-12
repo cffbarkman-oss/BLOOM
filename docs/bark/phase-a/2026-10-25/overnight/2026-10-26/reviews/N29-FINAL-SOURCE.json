@@ -1,0 +1,22 @@
+{
+  "status": "SOURCE_INTEGRITY_VERIFIED_NOT_ACCEPTANCE",
+  "manifest": "RUNTIME-ASSEMBLY-CURRENT.json",
+  "originalSources": 18,
+  "runtimeFiles": 12,
+  "changedCandidates": [
+    {
+      "task": "N32",
+      "commit": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "a96b54fcf3e3af8bafd897799e78eb49f9df774fac1f323def91e304af32f86d"
+    },
+    {
+      "task": "N24",
+      "commit": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "a4ae4eb895be463dc46f3326c0486944d472831574e39ddfeda38b70d47b44a4"
+    }
+  ],
+  "changedCandidate": null,
+  "independentAcceptance": "Current assembly and N32 pending independent review; N24/N27/N28 component acceptance remains scoped to exact separate receipts"
+}

@@ -1,0 +1,42 @@
+{
+  "task": "N37",
+  "base": "c4c7122c678b85b861693e02fffa2c886f15ef8c",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "b418706ce4655a2aa89c2cc11e5f7516e154ae74cdb0c990a569099f39394f58"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md",
+      "sha256": "040ead734bc5f2f6b399ea6d6d3b7542647d38d513761b91179fd5bc1ba285ad"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "f6b134412743ddb53afd7614bbc320beebc813e77a606a5a0bf111a932900965"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "df19b46ef8189fd576a7621f75a9b47f61c73d584f6268ec102b0ef7873a75c8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "42d88959c8098a700afd4eb98da15745b87c03bd1bc7b2744dacdfa1611a2db4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "3b196888d45eccf25f17dfbd8bef96291eda49b5afbeb3235f651797dfe4706e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "99b6f4d0edc9c18def47453755b43582ed76954d92efd56f1fddcb1e36571907"
+    }
+  ]
+}

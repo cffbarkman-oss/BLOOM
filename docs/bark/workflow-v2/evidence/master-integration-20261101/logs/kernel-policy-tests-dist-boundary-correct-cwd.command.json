@@ -1,0 +1,38 @@
+{
+  "name": "kernel-policy-tests-dist-boundary-correct-cwd",
+  "command": [
+    "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "test/kernel.test.mjs",
+    "test/policies.test.mjs",
+    "test/resume.test.mjs"
+  ],
+  "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101/phase-a",
+  "environment": {
+    "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_CONFIG_SYSTEM": "/dev/null",
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_NO_REPLACE_OBJECTS": "1",
+    "GIT_OPTIONAL_LOCKS": "0",
+    "GIT_CONFIG_COUNT": "2",
+    "GIT_CONFIG_KEY_0": "core.hooksPath",
+    "GIT_CONFIG_VALUE_0": "/dev/null",
+    "GIT_CONFIG_KEY_1": "core.fsmonitor",
+    "GIT_CONFIG_VALUE_1": "false",
+    "OPENSSL_CONF": "/dev/null"
+  },
+  "started_utc": "2026-11-01T20:39:07.527792+00:00",
+  "ended_utc": "2026-11-01T20:39:07.892863+00:00",
+  "exit_code": 1,
+  "stdout": "logs/kernel-policy-tests-dist-boundary-correct-cwd.stdout",
+  "stderr": "logs/kernel-policy-tests-dist-boundary-correct-cwd.stderr",
+  "stdout_sha256": "11f1ba66857ec8de0da939002458d40944d2c2db6040a405a42ced404f673cb9",
+  "stdout_bytes": 5655,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 0
+}

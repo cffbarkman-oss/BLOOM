@@ -1,0 +1,83 @@
+{
+  "status": "PASS_VISIBLE_OHLC_CONSUMERS_INDEPENDENT_REVIEW_REQUIRED",
+  "startedUtc": "2026-10-26T22:16:09.554Z",
+  "groups": [
+    {
+      "name": "native-bar-series-same-data-markers-drawings-window",
+      "type": "Bar",
+      "oldWindow": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "newWindow": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "priceCanvasChanged": true,
+      "neutralFlatColors": true
+    },
+    {
+      "name": "responsive-native-keyboard-types",
+      "widths": [
+        390,
+        320
+      ],
+      "dataAndRangePreserved": true
+    },
+    {
+      "name": "same-origin-v4-default-no-autowrite-and-explicit-v5-reload",
+      "oldRawUnchangedUntilExplicitSave": true
+    },
+    {
+      "name": "actual-file-named-and-current-view-v5",
+      "badFilePreservedCurrentAndSaved": true,
+      "namedRestoredBar": true,
+      "currentWindowRestored": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "oldKeysUnchanged": true
+    },
+    {
+      "name": "actual-project-save-reviewed-restore",
+      "noAutomaticContextOrLoad": true,
+      "bindingUnchanged": true,
+      "noMossMarkers": true
+    }
+  ],
+  "shots": [
+    {
+      "file": "desktop-native-ohlc-bars.png",
+      "sha256": "512a9bde49157bf7bf12280041e9d281bd28de9a510bdfb078c9918bfc527c20",
+      "clientWidth": 1440,
+      "scrollWidth": 1440
+    },
+    {
+      "file": "native-ohlc-bars-390.png",
+      "sha256": "5f8eed56579c82169b11a31362dd2fd4e1b485b5630da75a8e0d37b4b203c6f6",
+      "clientWidth": 390,
+      "scrollWidth": 390
+    },
+    {
+      "file": "native-ohlc-bars-320.png",
+      "sha256": "1a7330dcb23004788580ccc5f86277142619045c6101820a5167548803b0573d",
+      "clientWidth": 320,
+      "scrollWidth": 320
+    },
+    {
+      "file": "project-390-source-bound-ohlc.png",
+      "sha256": "0bef53c303c7725347bcbdb919efa2c6979017d2de5fd5eae12553550a12099d",
+      "clientWidth": 390,
+      "scrollWidth": 390
+    }
+  ],
+  "scope": "OPTIONAL_NATIVE_OHLC_PRESENTATION_ONLY",
+  "physicalDevices": "NOT_RUN",
+  "financialQualification": false,
+  "finishedUtc": "2026-10-26T22:16:15.827Z",
+  "cleanup": {
+    "browserClosed": true,
+    "serverClosed": true,
+    "tempFilesRemoved": true
+  }
+}

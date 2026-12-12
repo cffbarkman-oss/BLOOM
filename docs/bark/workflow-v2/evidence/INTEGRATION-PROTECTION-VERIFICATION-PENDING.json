@@ -1,0 +1,19 @@
+{
+  "branch": "workstreams/ps04-integration-2026-10-26",
+  "prepared": true,
+  "saved_confirmed": false,
+  "required_checks": [
+    "Static artifact integrity",
+    "Bark workflow contract and handoff",
+    "Bark accepted runtime contracts"
+  ],
+  "independent_approval": 1,
+  "latest_push_approval": true,
+  "stale_approval_dismissal": true,
+  "strict_status_checks": true,
+  "conversation_resolution": true,
+  "admin_bypass": false,
+  "force_push": false,
+  "deletion": false,
+  "owner_identity_verification_required": true
+}

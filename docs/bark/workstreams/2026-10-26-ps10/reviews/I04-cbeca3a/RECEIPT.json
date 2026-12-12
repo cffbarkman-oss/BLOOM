@@ -1,0 +1,103 @@
+{
+  "task": "PS10-I04",
+  "exactCode": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+  "savedEvidenceCommit": "04114dbf5434296e520830b0575b8d1fa84bbecb",
+  "verdict": "ACCEPTED_FINITE_LOCAL_INTEGRATION",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-26T20:12:57.834324860Z",
+  "stopUtc": "2026-10-26T20:18:22.662651+00:00",
+  "nodeChecks": 22,
+  "browserGroups": 6,
+  "sourcePins": 78,
+  "ownControls": 14,
+  "actualFileControls": 2,
+  "screenshotsInspected": 9,
+  "savedPngsIdenticalToOwn": 9,
+  "chartCompositionPreserved": true,
+  "settingsChanged": false,
+  "effectiveSettings": "UNOBSERVABLE",
+  "componentCampaignsRepeated": false,
+  "productionSecurityFinancialQualification": false,
+  "files": [
+    {
+      "path": "ARTIFACT-AUDIT.json",
+      "sha256": "8cefa08990442706001c8bda8c01a9d258cf2e30553582f63f94529ddb1ebf4f"
+    },
+    {
+      "path": "INDEPENDENT.txt",
+      "sha256": "771ee30ab8e2d0aba4041b9a57144b2943d0230fa3b1ded7f0138badd0e4e082"
+    },
+    {
+      "path": "REVIEW.md",
+      "sha256": "9beb8e9a805d4e8a33a1f8f773f4433a73f811200015f820c0324d285568dd40"
+    },
+    {
+      "path": "i04-independent.mjs",
+      "sha256": "3fe1b8c910a37e6d194b6881f99b479910a8cb41b2f4326e907aa941ac92837d"
+    },
+    {
+      "path": "runtime/CHECKS.json",
+      "sha256": "194c6365d92ac7ad1d466f3a90205f78d554493266045aace4522306b30fe183"
+    },
+    {
+      "path": "runtime/browser/BROWSER-RESULTS.json",
+      "sha256": "7ef363915ea32c195d8494ce39235c27de81aa23a6286b6f6ad7a3c98e555970"
+    },
+    {
+      "path": "runtime/browser/community-1440-actual-orchard-context.png",
+      "sha256": "9a530e7d01831c0a019977ebce5a464fc768ed58d0bd84a78be01948f72df9f2"
+    },
+    {
+      "path": "runtime/browser/community-320-actual-orchard-context.png",
+      "sha256": "ad7febf2041949d03f29500ec08d569fb1d5247da254194d01d45a97475badb6"
+    },
+    {
+      "path": "runtime/browser/community-320-max-unknown-unavailable.png",
+      "sha256": "f1a26aec9cced394211a98e69a24aab320e57188fc1341ae57d6145f05d46523"
+    },
+    {
+      "path": "runtime/browser/community-390-actual-orchard-context.png",
+      "sha256": "ab0445618b3a459f4d8c54081a37bcea7442160a1c1f99386019e5c6796fabb8"
+    },
+    {
+      "path": "runtime/browser/community-390-echo-unavailable.png",
+      "sha256": "eb4075dc89c3d236277c4624faa21463ced694e439c41a836dc9dc4e4c712c75"
+    },
+    {
+      "path": "runtime/browser/creator-1440-actual-community-link.png",
+      "sha256": "db379b13ff7ed719835f142e0abb2dc9f0a26f5c10597bdaeb24da5ec232db92"
+    },
+    {
+      "path": "runtime/browser/creator-320-actual-community-link.png",
+      "sha256": "4d956533fcc624741aeacc5b969633e2c9a6cce8a92ae8354e4917fcbe804838"
+    },
+    {
+      "path": "runtime/browser/creator-390-actual-community-link.png",
+      "sha256": "55290ac9fc675fa15ce13a5be5b7229e2dcf0873cbe6fbfc3e9d3feac9ce7f9a"
+    },
+    {
+      "path": "runtime/browser/disconnected-320-no-community-link.png",
+      "sha256": "320e799fceff2dbbf35d9ce88e29ccb6a4c1c8c6ea389fc79f90bbf490b1fc74"
+    },
+    {
+      "path": "runtime/browser-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "runtime/browser-stdout.txt",
+      "sha256": "4c485f97c73c5adba5ab9d39d264c02855d79f3b63c2be759a55dbe090d6e161"
+    },
+    {
+      "path": "runtime/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "runtime/node-stdout.txt",
+      "sha256": "43651c47fe3b3e340ddf386d3f91c65b2be92de4cac2040658470e3f55bd1641"
+    },
+    {
+      "path": "wrapper-command.txt",
+      "sha256": "b4e0286d016f4ac7bde54c75d6ab96f545e33b86bac4475cb5701c6b025a3ea4"
+    }
+  ]
+}

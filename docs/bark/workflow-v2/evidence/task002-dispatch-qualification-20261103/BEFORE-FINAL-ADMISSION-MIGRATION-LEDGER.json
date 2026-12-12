@@ -1,0 +1,538 @@
+{
+  "migration": "Bark Workflow V2",
+  "date": "2026-10-28",
+  "authority": "Owner current migration mandate; original approval bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce in Bark - QUESTIONS; later WORKING 2 instruction 509bcd92-06c5-49d3-80d5-94c2885dee0f",
+  "state": "NOT READY; Task001 Merged & Verified at e220; original readback stop additively reconciled with no replay; broader V2 inactive.",
+  "completed": [
+    "Read all three supplied files",
+    "Retrieved all four available Bark - QUESTIONS reader pages",
+    "Recovered complete owner approval and 47743-character selected architecture and Opus proposals via browser",
+    "Read available Bloom - Questions turns",
+    "Verified private Core repository, main and eight draft PR heads via connector",
+    "Inventoried three Mac Git checkouts and uncommitted work",
+    "Mac preservation archive readback: 6956 files, no concurrent changes; 3 verified Git bundles",
+    "Independent 149/C/P/X history verification passed with explicit remaining gaps",
+    "Owner authorized sending exact cloud preservation request; sent to WORKING on durable host",
+    "Owner signed into in-app GitHub as cffbarkman-oss",
+    "Private Research repository verified by UI and connector",
+    "Workflow contracts, exact historical sources, knowledge index, decision/supersession registers and CI constructed",
+    "Native Sonnet 5.5 and updated project-local Opus 5.5 authenticated responses verified",
+    "Native GitHub Desktop cloned full Core history into separate work/bark-core; old dirty checkouts untouched",
+    "All 27 I11 artifact hashes verified; phase-a runtime has zero differences from accepted a0bb766c",
+    "Existing phase-a npm build/test passed: 11 tests",
+    "Final independent migration helper review passed: 28 tests; source/approval validation passed",
+    "Published all 54 migration files through connector; remote tree exactly matches staged local tree. Created and attached draft PR13.",
+    "Published and Git-tree-readback verified 39 Research files, including all eight specialist scopes, original overlapping five-report corpus, 18 supplied images plus intake records.",
+    "Hosted static integrity and workflow contract/handoff jobs pass; existing kernel build/tests pass",
+    "Hosted existing workspace source verification fails on same missing original commits; failure preserved without bypass",
+    "Created authoritative migration tracking issue #14",
+    "Recovered 45 original local Bloom visible message records and both referenced original attachments; independent original-source continuity review completed",
+    "Native isolated DeepSeek CLI configuration parses successfully and stops at absent DEEPSEEK_API_KEY; no authenticated call or paid pilot",
+    "Imported preserved early Git bundle into new audit store; five missing original source commits absent there too",
+    "Main rule saved and read back: one independent approval, independent latest-push approval, all three CI checks required; existing safeguards preserved",
+    "Created private BARK Development and Integration native GitHub Project1, 14 protocol status options, Core default repository; linked migration Issue14 in blocked state",
+    "Negative ready PR15 showed intentional failures as Required and merge disabled; closed unmerged, branch/evidence retained",
+    "Installed official native Claude Figma plugin 2.2.157 locally in isolated setup folder; authentication deferred by owner",
+    "Owner performed secure local direct DeepSeek Responses check; actual result HTTP402 preserved; key not retained",
+    "Owner dispatched bounded read-only check to TOKEN; original report preserved with message provenance. Four reported Core/Research blob hashes independently match.",
+    "The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested.",
+    "Owner explicitly approved account-wide Grok GitHub replacement in message msg_01a184b4-c66a-74b2-bdda-39bda3a9269e. Two restricted connections independently reviewed; secure credential binding, removal of broad routes and live retests remain pending. No token generated or connection replaced.",
+    "Prepared Core and Research token forms with exact selected repositories and approved minimal permissions; owner completed GitHub email verification; no credential generated.",
+    "Preserved owner-relayed TOKEN remote-auth blocker; independently reviewed Cursor support and GitHub official configuration/merge permission documentation.",
+    "Owner approved dummy-only pilot in msg_01a184df-21f5-7890-b49d-c66a0194f300; not dispatched or executed. Real credential collection and operational access changes remain excluded.",
+    "Preserved original 7109-byte owner-supplied TOKEN dummy-pilot report; SHA256 8a6b3ed1426530576dec8e3cd8a65e1d3d6ecb49338cc5f346c052fa3e7950ad. Independently verified official v2.0.3 tag points to reported binary commit.",
+    "Owner approved the dummy-only launcher extension in msg_01a184e7-0974-7a72-8374-aaeefab2a1f8. Not yet dispatched/executed on Grok; no real credentials or existing access change authorized.",
+    "Prepared dummy-only profile launcher; six local environment/profile/failure tests pass. No real key accepted by launcher.",
+    "Original pilot-evidence.json (10853 bytes) and version-and-digest-evidence.txt (4080 bytes) retrieved from owner-supplied Downloads files and preserved exactly. JSON SHA256 9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37 matches the supplied digest record. Internal version, 26 Core/7 Research tools, read-only Core arguments/stderr and recorded zero exits validate. Owner confirms both dummy cards saved. Native registration/inheritance and current cloud cleanup remain unverified; no real-token test or V2 activation.",
+    "Owner supplied native launcher-extension report and structured evidence: both native registrations reportedly connected/ready over stdio, inherited named dummy variables with env omitted, exposed 26 Core/7 Research tools, and child environments contained only GITHUB_PERSONAL_ACCESS_TOKEN/HOME/LANG/PATH. Local artifact consistency and exact profile/hash checks pass. Cloud execution remains source-attributed. Pilot processes reportedly stopped; two dormant registrations remain until fresh owner-message cleanup. Real credentials and effective permissions untested.",
+    "Owner selected Core read-only; Research writable, explicitly acknowledging Research Contents-write merge/ref-update capability. Neither token may write or merge Core. No administration grant. Research remains proposal material; CONTROL retains exclusive Core implementation integration. Scope decision is approved, not evidence that operational credentials are installed or verified.",
+    "Prepared separate operational launcher with independently verified pinned Linux binary SHA256; independent review PASS, 10 local tests pass. No real keys, native operational installation or GitHub permission probes performed.",
+    "Preserved subsequent Grok UninstallMcpServer approval-review refusal; no wording/two-turn bypass attempted. Manual native app cleanup requested.",
+    "Both dummy pilot entries manually uninstalled per owner; native Installed UI independently shows only Gmail, GitHub and Origin. Latest cloud process check remains TOKEN-reported zero. Real native Core-read/Research-write setup is reviewed/prepared but uninstalled; owner defers it until returning in a couple of hours. Original broad GitHub route remains unchanged. V2 remains inactive; real Grok setup alone will not complete ten-stage migration.",
+    "Preserved newly supplied 51882-byte historical WORKING 2/Stage 0/migration planning selection, with mixed user/assistant attribution and unresolved original-message continuity explicitly retained. Produced current full ten-stage readiness comparison.",
+    "Qualified current approved Grok access using exact original evidence, provider scopes, permission tests, old-route disconnect and complete current-caller Origin/CloudAgent listing checks; no global App changes",
+    "Retrieved all 177 pinned private cloud preservation files and independently verified original archives, 112 snapshots, 199 refs, 1275 commits, 17635 objects, 5151 Git blobs, 685 CAS objects and two source-journal logical backups",
+    "Recovered and independently verified the five exact original missing commits; existing source checker and all 10 unchanged workspace contracts pass using only the 94-object offline lookup pack",
+    "Corroborated all nine remote-only tips and 205 text-file modes against existing full Mac clone and previously verified repository-3.bundle",
+    "Four new offline recovery/rejection tests and independent code/object review PASS; cold hosted CI recovery code prepared without weakening original checks",
+    "Preserved and reconciled owner-supplied latest PROMPTS source; current owner approvals remain authoritative",
+    "Owner explicitly authorized SDK destination preservation-only message; sent to exact continuation chat; no model/auth repair or authority transfer",
+    "Actual SDK generation4 destination backup recovered at629959bf7710d2f08ca64f46596b4ff872a6120d;69files/fiveartifacts/SQLite7tables independently verified",
+    "Hosted all three required checks passed on f7015456d01a715a477d646d7587789f8abab11a",
+    "Final owner amendments completely read; precedence, thirteen-worker roster, review policies and deterministic task/review extensions implemented; individual qualification pending",
+    "Original18-file old WORKING freeze export independently verified at e6aa8577; authority remains frozen, CONTROL dormant",
+    "Exact PR13integration-base protection saved/read back; all3required check names green on8fe26157",
+    "69local deterministic tests/source validation pass; CONTROL capture fsmonitor execution repaired with positive/negative security regression",
+    "Both original DeepSeek candidate implementations preserved and restore exactly;9/9 protected tests each. Nested-sandbox confound independently reproduced; supported fair Harness-only variant prepared, no paid reexecution during preparation",
+    "Official native Figma OAuth/read/write verified after owner Safari consent. Full editable desktop/mobile/state/component proposal and remoteSpec captured with honest pending design approval",
+    "Owner approved closure of two idle old Claude consoles; exact targets gracefully exited,109source entries unchanged; fresh1315-known-source-directory cwd query empty",
+    "Scoped Claude file-permission defect repaired; nativeSonnet2file Write/readback and protected denials passed. Generic Creative Architect source-write grant narrowed to artifacts; nativeOpus file+OS artifact/source/Git/CONTROL test passed. Original denied design save not rerun.",
+    "Owner explicitly approved Core-only CONTROL App setup and one planning-only PROMPTS request; exact original source/message and both reviewed request hashes preserved inV2-26. No App registered, credential collected, merge or activation.",
+    "PROMPTS returned two dependency-aware pilot proposals after one same-purpose clarification; mainSolMEDIUM exception and exact proposed design scope remain owner-pending. No task numbers/Issues/reservations/execution.",
+    "CONTROL App auth/read helper passes12key-free cryptographic/interface tests. Actual synthetic encrypted-store test passes7Codex implementor+3reviewer profiles and1nativeSonnet;44permission-denied opens, parent controls before/after, all dummy files removed. Independent review and protected current helper/probe qualification receipts installed.",
+    "Typed owner-operated CONTROL accepted-bundle draft publisher independently qualified with18key-free/fake-server regressions;99total local tests/source validation pass. Credential exclusions, case/path graph and original-intent reconciliation findings fixed and verified. Protected qualification pins all3security code dependencies. No real App credentials/publication/merge/activation.",
+    "30October original owner decisions preserved: mainpilot staysLOW (V2-27), exactboundedD1-D5design approved (V2-28); previous26rows unchanged. Approveddesign spec+7artifact manifest and independent scope/provenance review prepared; no implementation.",
+    "CONTROL App registered5541072/bark-control-cffbarkman-oss; saved6repo grants verified, webhook/OAuth/deviceflow disabled. No keypairs/clientsecrets/install yet; owner key-generation handoff pending.",
+    "Same authorized PROMPTS planning purpose returned LOW ownerreport formatter onexisting scorecard and retained disjointSonnetrecoveryfixture; MEDIUMpreflight deferred/unassigned. Specifications prepared; no Issues/numbers/reservations/workerlaunch.",
+    "30 October: owner-approved CONTROL App5541072 installation176882537 read back as Only selected repositories / one BLOOM repository, exact six approved grants. Existing owner-created keypair preserved; no agent opened a key or generated a duplicate.",
+    "30 October: approved design baseline v1 published at0c600fe8 with exact22file readback and six required hosted jobs green; a fresh native Sonnet1 session successfully retrieved six approved source files without Opus chat.",
+    "30 October: real Core Issues16/17 allocated once through the single protected number index as001/002, tracked specs bound to0c600fe8, both displayed Blocked on existing Project1; no admitted reservation or dispatch.",
+    "30 October: two task-specific worktrees/state/staging prepared; existing55-file source index unchanged. Finite actual filesystem/native-tool boundaries passed with explicit retained initial inconclusive absent-target evidence. No implementation or parallel capacity claimed.",
+    "30 October: read-only SQLite backup of the initial number bindings preserved with restoration fence; no second live allocator created.",
+    "31October: owner encrypted/imported the replacement App key and fixed helper verified real App5541072/installation176882537/exact six permissions, selected-repository installation, minted token restricted to one private BLOOM repository and main read a1eb2d0d. No source write, human-review eligibility or activation established.",
+    "31October: firstactualApp publication created8accepted blobs/tree and App-authored711e60d3; overstrict committer validation rejected valid GitHub web-flow signing beforeanybranch/PR. Originalcode/request/acceptance/10effects preserved; read-only reconciliation confirms originalsource/base unchanged.",
+    "Task001 owner manual SolMedium execution and verified5462file handoff; nativeCONTROL independent capture/reconstruction and13focusedtests pass, extraordering checkfails. Same-task originalworker correction prepared/independently reviewed,128helpertests andactualpreflight pass. Originaloperations preserved; no correction launched, component acceptance/merge/V2 inactive."
+  ],
+  "blockers": [
+    "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
+    "Actual App authentication and immutable-object writes are verified. Firstoperation stopped at overstrict attribution check with no branch/PR. Separately qualified owner-operated recovery, actual draft/ref writes, new-head CI and eligible human approval remain; original attempt is fenced.",
+    "Current task/model/context/ordinary launch qualification, explicit finite admission and manual owner dispatch for Tasks001/002. Final PROMPTS HOLD drafts exist; they do not authorize execution. No historical feature replay.",
+    "Reviewed actual Task002 interruption protocol, complete uncommitted handoff, independent CONTROL intake/review/reconstruction, required CI, human approval and separately authorized merge/post-merge pilots.",
+    "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification for any wider adoption; actual account charges remain unknown.",
+    "Real parallel capacity, Opus Code Architect repair and remaining individual worker qualifications; Grok existing-artifact update test.",
+    "Colleague setup alone is owner-deferred; explicit effective activation event remains gated on all required acceptance."
+  ],
+  "modified_existing_files": [],
+  "github_mutations": [
+    {
+      "operation": "Created private cffbarkman-oss/bark-research",
+      "verified": "UI and connector private/admin readback",
+      "reversible": "Preserve repository; no deletion needed"
+    },
+    {
+      "repository": "cffbarkman-oss/BLOOM",
+      "branch": "migration/workflow-v2-2026-10-28",
+      "commit": "8460a0305d59b80081ebe1f816874bce44433c14",
+      "tree": "fe9ca49aee6354d34a6df13d6be79128646e1f65",
+      "files": 54,
+      "pr": "https://github.com/cffbarkman-oss/BLOOM/pull/13",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "repository": "cffbarkman-oss/bark-research",
+      "branch": "main",
+      "commit": "7f67981c1d038449305b614b1308242e18418998",
+      "tree": "2d3246754aee3a08fdd0adcad8c2ebb32e6e8765",
+      "files_verified": 39,
+      "new_grants": false
+    },
+    {
+      "operation": "Created private native Project1 with 14 statuses and migration Issue14 blocked",
+      "url": "https://github.com/users/cffbarkman-oss/projects/1"
+    },
+    {
+      "operation": "Ready negative PR15, deliberately failing required checks; verified UI merge blocking, closed unmerged, branch retained",
+      "url": "https://github.com/cffbarkman-oss/BLOOM/pull/15"
+    },
+    {
+      "operation": "Owner-dispatched TOKEN bounded permission test created two empty branches; migration operator only read back both refs",
+      "evidence": "evidence/GROK-PERMISSION-PROBE-RESULT.json",
+      "core_prohibition": "FAIL",
+      "branches_preserved": true
+    }
+  ],
+  "permission_changes": [
+    {
+      "repository": "cffbarkman-oss/BLOOM",
+      "target": "main",
+      "type": "Strengthened protection, no broader access granted",
+      "verified": "UI save and readback, ready negative PR15 required failures and disabled merge"
+    },
+    {
+      "target": "Grok GitHub account-wide",
+      "owner_approved": true,
+      "approval_message_id": "msg_01a184b4-c66a-74b2-bdda-39bda3a9269e",
+      "applied": true,
+      "status": "Restricted connections installed; old authenticated route disconnected; current approved Grok access scope qualified, with exact limits in evidence/GROK-ACCESS-QUALIFICATION-CLOSURE.json"
+    }
+  ],
+  "workers_launched": [],
+  "production_actions": [],
+  "next_safe_actions": [
+    "Publish/read back current coherent checkpoint and verify exact-head hosted checks",
+    "Complete remaining native context/handoff/recovery and phased capacity pilots within approved scope",
+    "Preserve original candidate outputs and independently adjudicate fair Harness comparison",
+    "Obtain actual required review/approval and record exclusive authority-transfer event only after all required gates"
+  ],
+  "rollback": "Retain all original workspaces, leases, snapshots and new migration receipts. Old WORKING owner-authority frozen; exactly two owner-confirmed idle Mac Claude processes exited gracefully with109source entries unchanged. Do not restart old processes/features or transfer authority during rollback. V2 remains inactive.",
+  "owner_pending": [],
+  "github_state": {
+    "core_pr": 19,
+    "core_head": "e220c1f57da6da568202988886523119d2aa7138",
+    "core_tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+    "research_head": "7f67981c1d038449305b614b1308242e18418998",
+    "issue": 14,
+    "ci_run": 41061683448,
+    "ci_workflow_handoff": "success",
+    "ci_accepted_runtime_source": "success at a9878308 for push and PR; new App-authored source must pass its own checks",
+    "merges": [
+      {
+        "PR": 19,
+        "commit": "e220c1f57da6da568202988886523119d2aa7138",
+        "authorized_by_owner": true
+      }
+    ],
+    "note": "Exact PR19 owner-authorized integration, direct merged-head CI and Task001 closure verified. Related13/18 metadata closed on already-contained heads. Main unchanged; no release/activation.",
+    "project": "https://github.com/users/cffbarkman-oss/projects/1",
+    "negative_pr": 15,
+    "task_issues": {
+      "001": 16,
+      "002": 17
+    }
+  },
+  "pending_owner_actions": [
+    "Run a newly qualified exact draft-publication command with hidden local App passphrase only after independent acceptance; never rerun completed original operations.",
+    "Manual owner dispatch of remaining genuinely approved pilots after their exact admission gates.",
+    "Actual independent human approval of each new source head and separately authorized merge/cutover when ready."
+  ],
+  "owner_deferred": [
+    "Colleague setup"
+  ],
+  "latest_update_local": "2026-11-02T13:29:00.706689+00:00",
+  "historical_blockers_retained": [
+    "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
+    "Git CLI remote access denied 403",
+    "GitHub connector administration endpoint denied 403",
+    "Full earlier Bloom - Questions history not returned by reader; assistant responses referenced rather than supplied",
+    "Cloud host status currently unavailable after authorized preservation dispatch",
+    "Fresh full-history clone lacks 5 original assembly-source commit objects; existing source verification fails. Missing exact IDs recorded; no bypass.",
+    "DeepSeek API connection attempt returned HTTP402; available account credit needed before reattempt",
+    "The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested. Restricted replacement approved but not applied.",
+    "Figma OAuth and read/write validation deferred by owner after official plugin installation",
+    "TOKEN stopped before credential collection: personal Grok remote custom connectors have no safe secret-header binding; Cursor staff statement corroborates that limitation. Account-wide replacement remains owner-approved but unapplied. No key generated.",
+    "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized."
+  ],
+  "completed_entries_are_historical_chronology": true,
+  "current_owner_amendments": {
+    "owner_message_id": "msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d",
+    "timestamp": "2026-10-29T15:30:05.359Z",
+    "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
+  },
+  "new_gates": [
+    "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
+    "PR18 App-authored publication/exact tree/CI and actual human owner approval passed at exact cbcd89ae head. Controlled integration/merge/post-merge and full worker/CONTROL pilots remain; no merge or activation. Original failed operation and completed recovery must not be rerun.",
+    "Task001 corrected component accepted; new final candidate review/draft publication, exact-head CI, human review, separately authorized merge/postmerge remain. Task002 and expanded parallel/recovery pilots held.",
+    "Reviewed actual Task002 interruption protocol, complete uncommitted handoff, independent CONTROL intake/review/reconstruction, required CI, human approval and separately authorized merge/post-merge pilots.",
+    "Codex preferred for subsequent DeepSeek worker qualification based on completed comparison and independent review. Actual isolated worker/context/handoff/recovery/integration qualification and provider account charges remain; current Harness Bash/dependency/replay gaps preclude standardization. Do not repeat completed paid runs.",
+    "Real parallel capacity, Opus Code Architect repair and remaining individual worker qualifications; Grok existing-artifact update test.",
+    "Colleague setup alone is owner-deferred; explicit effective activation event remains gated on all required acceptance."
+  ],
+  "latest_verified_publication": {
+    "recorded_utc": "2026-11-02T14:40:18.378486+00:00",
+    "verdict": "VERIFIED_EXACT_APP_PR19_TREE_ANCESTRY_AND_HOSTED_CI",
+    "PR": "https://github.com/cffbarkman-oss/BLOOM/pull/19",
+    "head": "42401a20069c127773eeee896f30289d9263f1bb",
+    "source_parent_reused": "a59661231190f5da043d5e3364549e6db0fd066b",
+    "original_blob_writes_replayed": false,
+    "six_CI_checks": "PASS",
+    "human_review": "APPROVED_EXACT_HEAD_5738326006",
+    "merged": false,
+    "V2_active": false,
+    "evidence_ref": "EV-PR19-EXACT-PUBLICATION-CI"
+  },
+  "latest_finite_task_context": {
+    "task": "001",
+    "source": "evidence/TASK-001-NATIVE-CONTEXT-QUALIFICATION-20261101.json",
+    "admitted": true,
+    "dispatched": true,
+    "active_implementors": 0,
+    "concurrent_implementation_capacity": 0,
+    "qualification": "Actual Task001 revision3 completed, handoff and component accepted; no global authority transfer"
+  },
+  "current_status_precedence": "Latest PR19 exact publication/CI receipt and current Issue16 govern lifecycle. Earlier failed/pending publication and correction fields remain dated history; never replay.",
+  "latest_DeepSeek_comparison": {
+    "source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+    "owner_run_complete": true,
+    "route_preference": "Codex",
+    "Harness_standardized": false,
+    "actual_account_cost": null,
+    "V2_active": false
+  },
+  "latest_PR18_review_state": {
+    "observed_utc": "2026-11-01T14:29:51Z",
+    "state": "open",
+    "draft": false,
+    "merged": false,
+    "head": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+    "submitted_reviews": [
+      {
+        "id": 5728726425,
+        "state": "APPROVED",
+        "user": "cffbarkman-oss",
+        "commit": "cbcd89ae81b7a005be14597c9176480e18cfa838"
+      }
+    ],
+    "main_unchanged": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "scope": "Actual owner approval now recorded at exact reviewed head; open/ready/unmerged. No operational transfer."
+  },
+  "latest_Task001_finite_admission": {
+    "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+    "status": "CONTROL Review",
+    "reservation_status": "ADMITTED_FINITE_MIGRATION_PILOT",
+    "manual_owner_dispatch": "ORIGINAL_AND_CORRECTION_COMPLETED",
+    "operation_id": "task-001-owner-scorecard-20261101",
+    "ownership_epoch": 1,
+    "assignment_revision": 3,
+    "base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "specification_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+    "worker_profile_sha256": "9ed20744087f031d7331292ee5a3d7056ca9348c5ee7fda19df45961e5b17123",
+    "receiver": "Native CONTROL SolHigh restricted finite intake, profile84b28d36...; no operational transfer",
+    "ready_receipt": "evidence/TASK001-OWNER-DISPATCH-READY.json",
+    "no_implementation_yet": false,
+    "global_V2_active": false
+  },
+  "latest_human_review": {
+    "source": "evidence/PR18-HUMAN-APPROVAL-20261101.json",
+    "review_id": 5728726425,
+    "state": "APPROVED",
+    "reviewer": "cffbarkman-oss",
+    "commit": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+    "submitted_at": "2026-11-01T15:00:48Z",
+    "merged": false
+  },
+  "latest_Task001_source_refresh": {
+    "source": "evidence/TASK001-SOURCE-FRESHNESS-REFRESH-20261101.json",
+    "refreshed_at": "2026-11-01T19:00:14.245452+00:00",
+    "valid_until": "2026-11-01T21:00:14.245452+00:00",
+    "intent_sha256": "afd86a530ccde306bd66587e8eafe5652477521d7966c0d3762b9134515cc771",
+    "reason": "Initial command stopped before STARTED/native process because source freshness expired; exact unchanged canonical reservation refreshed",
+    "implementation_started": false
+  },
+  "latest_task001_outcome": {
+    "observed_utc": "2026-11-03T09:08:47.578742+00:00",
+    "status": "Merged & Verified",
+    "component_accepted": true,
+    "source": "evidence/TASK001-CORRECTED-COMPONENT-ACCEPTANCE-20261101.json",
+    "correction_revision": 3,
+    "manual_correction_pending": false,
+    "worker_active": false,
+    "full_integration_accepted": true,
+    "PR_CI_human_merge_postmerge_accepted": true,
+    "V2_active": false,
+    "exact_PR_CI_verified": true,
+    "human_review": "APPROVED_EXACT_HEAD_5738326006",
+    "merge_commit": "e220c1f57da6da568202988886523119d2aa7138"
+  },
+  "latest_master_acceptance": {
+    "source": "sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+    "source_sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2",
+    "matrix": "FINAL-ACCEPTANCE-REGISTER.json",
+    "checkboxes": 557,
+    "stage_acceptances": 10,
+    "prior_clauses": 943,
+    "V2_active": false
+  },
+  "historical_earlier_fields_retained": "Completed entries, old source-freshness/first-review reports and GitHub-state sections retain original observation time; latest current fields above govern. Exact pre-update checkpoint is archived.",
+  "latest_publication_attempt": {
+    "recorded_utc": "2026-11-02T14:40:18.378486+00:00",
+    "verdict": "VERIFIED_EXACT_APP_PR19_TREE_ANCESTRY_AND_HOSTED_CI",
+    "PR": "https://github.com/cffbarkman-oss/BLOOM/pull/19",
+    "head": "42401a20069c127773eeee896f30289d9263f1bb",
+    "source_parent_reused": "a59661231190f5da043d5e3364549e6db0fd066b",
+    "original_blob_writes_replayed": false,
+    "six_CI_checks": "PASS",
+    "human_review": "PENDING",
+    "merged": false,
+    "V2_active": false,
+    "evidence_ref": "EV-PR19-EXACT-PUBLICATION-CI"
+  },
+  "previous_verified_publications": [
+    {
+      "source": "evidence/CONTROL-APP-PUBLICATION-PR18-20261101.json",
+      "head": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+      "status": "APP_EXACT_TREE_SIX_CI_PASS_HUMAN_APPROVED_UNMERGED",
+      "draft": false,
+      "merged": false,
+      "V2_active": false
+    }
+  ],
+  "latest_PR19_human_review": {
+    "observed_utc": "2026-11-02T15:12:42.088Z",
+    "verdict": "PASS_HUMAN_APPROVAL_EXACT_PR19_HEAD",
+    "PR": "https://github.com/cffbarkman-oss/BLOOM/pull/19",
+    "head": "42401a20069c127773eeee896f30289d9263f1bb",
+    "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "review_id": 5738326006,
+    "review_url": "https://github.com/cffbarkman-oss/BLOOM/pull/19#pullrequestreview-5738326006",
+    "reviewer": "cffbarkman-oss",
+    "reviewer_id": 312189392,
+    "submitted_at": "2026-11-02T14:46:38Z",
+    "app_author": "bark-control-cffbarkman-oss[bot]",
+    "author_and_reviewer_distinct": true,
+    "mergeable_state": "clean",
+    "draft": false,
+    "merged": false,
+    "checks_passed": 6,
+    "merge_authorization": "PENDING_SEPARATE_OWNER_GATE",
+    "V2_active": false,
+    "AI_submitted_review": false
+  },
+  "latest_PR19_merge_readiness": {
+    "utc": "2026-11-03T09:08:47.578742+00:00",
+    "verdict": "PASS_TASK001_MERGED_AND_VERIFIED_WITH_CANONICAL_READBACK",
+    "operation_id": "task-001-pr19-merge-reconciled-20261102",
+    "head": "42401a20069c127773eeee896f30289d9263f1bb",
+    "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "merge_commit": "e220c1f57da6da568202988886523119d2aa7138",
+    "tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+    "human_review": 5738326006,
+    "merged": true,
+    "task_status": "Merged & Verified",
+    "postmerge_checks": "PASS_DIRECT_PUSH_MERGED_HEAD_AND_ADDITIONAL_PR_CONTEXT",
+    "source": "evidence/pr19-postmerge-20261103/TASK001-MERGED-VERIFIED-RECONCILIATION.json",
+    "original_failure_preserved": true,
+    "no_rerun": true,
+    "V2_active": false
+  },
+  "historical_state_snapshots": [
+    {
+      "utc": "2026-11-02T15:54:26.935486+00:00",
+      "previous_state": "Task001componentaccepted; draftpublicationstoppedafterimmutableobjects; existing-commitrecoverypending; V2inactive"
+    }
+  ],
+  "latest_writer_refresh": {
+    "owner_authorization": "Authorize both read-only checks",
+    "source": "evidence/pr19-publication-20261102/OWNER-READONLY-WRITER-REFRESH-AUTHORIZATION-20261102.json",
+    "working": "CURRENT_BOUNDED_RECEIPT_VERIFIED_UNCHANGED_WITH_DISCLOSED_LIMITS",
+    "sdk": "CURRENT_BOUNDED_RECEIPT_VERIFIED_UNCHANGED_WITH_DISCLOSED_LIMITS",
+    "merge_authorization": false,
+    "V2_active": false,
+    "hold": "ONE_OPERATION_CLOSED_AFTER_RECONCILIATION; oldauthority/SDK/historicalfeaturepauses unchanged"
+  },
+  "updated_utc": "2026-11-03T10:45:41.997252+00:00",
+  "PR19_merge_checkpoint_history": [
+    {
+      "utc": "2026-11-02T18:03:43.292504+00:00",
+      "verdict": "ORIGINAL_PREFLIGHT_STOPPED_NO_MERGE_RECONCILED_REPAIR_UNDER_REVIEW",
+      "operation_id": "task-001-pr19-merge-20261102",
+      "new_operation_id": "task-001-pr19-merge-reconciled-20261102",
+      "head": "42401a20069c127773eeee896f30289d9263f1bb",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "human_review": 5738326006,
+      "owner_original_merge_phrase": "REPORTED_ENTERED_BY_OWNER",
+      "exact_original_failure_stage": "UNKNOWN_NOT_LOGGED",
+      "original_repository_merge_attempted": false,
+      "original_App_authentication_stage": "UNKNOWN_NOT_LOGGED_NO_CREDENTIAL_VALUES_RECORDED",
+      "confirmed_source_defect": "Redundant combined commit-status API requires ungranted Commit statuses Read; all required actual contexts are GitHubActions Check Runs.",
+      "repair": "Remove redundant unauthorized API; retain six exact checks/all approvals/source gates; safe durable diagnostics and one-shot reconciled operation.",
+      "focused_tests": 21,
+      "independent_security_and_CONTROL_repair_reviews": "RUNNING_NO_PROTECTED_REPAIR_QUALIFICATION",
+      "new_permissions": false,
+      "new_merge_authorization": "PENDING_OWNER_NEW_COMMAND_AFTER_QUALIFICATION",
+      "continuing_writer_hold": "Original prospective holds remain through explicit postmerge/uncertain-effect reconciliation; unchanged admission expiry, no automatic release.",
+      "merge_attempted": false,
+      "merged": false,
+      "postmerge_CI": "PENDING_ACTUAL_MERGED_HEAD",
+      "V2_active": false
+    },
+    {
+      "utc": "2026-11-02T18:09:14.208243+00:00",
+      "verdict": "READY_FOR_OWNER_AUTHORIZED_RECONCILED_EXACT_PR19_MERGE",
+      "operation_id": "task-001-pr19-merge-reconciled-20261102",
+      "original_operation_id": "task-001-pr19-merge-20261102",
+      "original_stop": "NO_ORIGINAL_REPOSITORY_PUT_VERIFIED; exact original first failing stage UNKNOWN_NOT_LOGGED",
+      "head": "42401a20069c127773eeee896f30289d9263f1bb",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+      "review_id": 5738326006,
+      "protected_qualification_sha256": "c28d212193fa3467792ee9f6d47b418d99cdf0119212fef1292fab8f21a000b9",
+      "writer_hold_sha256": "535594c865cb0dd04a1ac8abfebd902ae32e7bfe34ccab018bb07f3d86eb4873",
+      "admission_expires": "2026-11-02T21:59:49.661109+00:00",
+      "specialist_repair_review_sha256": "21bfd15220b9330ebb47fa049e63dcc73c587e47ec6af877d93d457865f4d2e0",
+      "native_repair_qualification_sha256": "f3fda99efbbfd4824c750e37126b9653101074a61d6d74c5de0e8e9137dc64da",
+      "native_session": "01a19d6d-7f5d-7360-a460-73a6813da0b8",
+      "focused_tests": 21,
+      "offline_permission_replay": "PASS_SYNTHETIC_ONLY_ZERO_NETWORK_OR_REAL_CREDENTIALS",
+      "repair": "Removed only redundant ungranted combinedstatus API; retained all6exact required Check Runs/review/source gates; durable one-shot safe diagnostics.",
+      "owner_merge_authorization": "PENDING_OWNER_NEW_RECONCILED_COMMAND_AND_MERGE_PR19_PHRASE",
+      "new_permissions": false,
+      "credentials_loaded_during_repair": false,
+      "merge_attempted": false,
+      "merged": false,
+      "postmerge_CI": "PENDING_ACTUAL_MERGED_HEAD",
+      "V2_active": false,
+      "limits": [
+        "Original actual first failing stage unknown; synthetic403 is not recovered live evidence.",
+        "Trusted-owner known-route exclusion, no expectedBASECAS/globalcontinuousfence; SDK8unknownprocessmetadata retained.",
+        "Same admission expiry; no automatic hold release; live preflight/actualmerge/postmergeCI/taskverification remain."
+      ],
+      "source_archive_comment": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6584580583"
+    }
+  ],
+  "latest_PR19_postmerge": {
+    "utc": "2026-11-03T09:08:47.578742+00:00",
+    "verdict": "PASS_TASK001_MERGED_AND_VERIFIED_WITH_CANONICAL_READBACK",
+    "operation_id": "task-001-pr19-merge-reconciled-20261102",
+    "head": "42401a20069c127773eeee896f30289d9263f1bb",
+    "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "merge_commit": "e220c1f57da6da568202988886523119d2aa7138",
+    "tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+    "human_review": 5738326006,
+    "merged": true,
+    "task_status": "Merged & Verified",
+    "postmerge_checks": "PASS_DIRECT_PUSH_MERGED_HEAD_AND_ADDITIONAL_PR_CONTEXT",
+    "source": "evidence/pr19-postmerge-20261103/TASK001-MERGED-VERIFIED-RECONCILIATION.json",
+    "original_failure_preserved": true,
+    "no_rerun": true,
+    "V2_active": false
+  },
+  "historical_github_state_snapshots": [
+    {
+      "core_pr": 13,
+      "core_head": "a98783086567c85421fd1e8525b110185836aadb",
+      "core_tree": "046563198f446f12c9dfc838db737773a010df12",
+      "research_head": "7f67981c1d038449305b614b1308242e18418998",
+      "issue": 14,
+      "ci_run": 41061683448,
+      "ci_workflow_handoff": "success",
+      "ci_accepted_runtime_source": "success at a9878308 for push and PR; new App-authored source must pass its own checks",
+      "merges": [],
+      "note": "Existing PR13 and full source history retained. Planned App-authored draft inherits this exact parent plus meaningful reviewed authentication evidence; no existing ref update.",
+      "project": "https://github.com/users/cffbarkman-oss/projects/1",
+      "negative_pr": 15,
+      "task_issues": {
+        "001": 16,
+        "002": 17
+      }
+    }
+  ],
+  "latest_PROMPTS_postmerge_planning": {
+    "utc": "2026-11-03T09:17:03.463817+00:00",
+    "owner_source": "Direct owner reply in this chat to call_1775adac1bac45feb21637da4e6fad68",
+    "owner_answer": "Authorize the planning-only follow-up",
+    "thread_id": "01a1559a-f6cf-7830-9e2a-336c9ec4cfb3",
+    "host_id": "local",
+    "title": "Bark - PROMPTS",
+    "request_sha256": "9618beeec120d5723ca1520617d476ad612990fcf8bf0a94d9cd72b86bd14a04",
+    "planned_sends": 1,
+    "scope": "Planning only; no worker launch, task/lease change, merge, permissions, spending or activation",
+    "dispatch_result": "SEND_SUCCEEDED",
+    "V2_active": false,
+    "sent_once": true,
+    "recorded_after_send_utc": "2026-11-03T09:17:20.695284+00:00",
+    "turn_id": "01a1a0b2-ac6e-7dd2-b018-760390db85ec",
+    "reply_status": "IN_PROGRESS",
+    "worker_launches": 0,
+    "task_or_lease_changes": false
+  },
+  "latest_PROMPTS_followup": {
+    "sent_once": true,
+    "turn": "01a1a0b2-ac6e-7dd2-b018-760390db85ec",
+    "reply_sha256": "2d738dc2362f9c2405372e0c94671219f9bc2ac2f37518a4bb84feee915b2c01",
+    "original_reply_comment": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6601132634",
+    "authority": "Planner proposal; no owner product approval/admission/dispatch granted",
+    "V2_active": false
+  },
+  "current_task002_support_preparation": {
+    "status": "CONSTRUCTION_REVIEW_PENDING_CLOSING_NATIVE_CONTROL",
+    "independent_source_review": "ACCEPT_SOURCE_AND_PROPOSED_PACKAGE_FOR_CLOSING_CONTROL_QUALIFICATION",
+    "independent_report_sha256": "674191ffc1264e3f6d2613f9ae8d6c1f1af3bcb3fcd3f179b253d025139723f8",
+    "dispatcher_sha256": "f126791cc0fd2318fd0f8ca40d90cc64e3ae9ee9b402a2690597545e7fec7686",
+    "operator_local_tests": 42,
+    "actual_task002": "Blocked/NOT_ADMITTED/NOT_SENT/r1",
+    "actual_fixture_exists": false,
+    "native_support": "One actual pending-tool interruption compatibility; not Task002 implementation/recovery",
+    "V2_active": false
+  }
+}

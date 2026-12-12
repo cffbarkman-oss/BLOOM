@@ -1,0 +1,50 @@
+{
+  "scope": "P17_EXISTING_CREATOR_SUPPORT_TRANSPORT_UNCERTAINTY",
+  "mode": "baseline",
+  "status": "ORIGINAL_DISABLED_ENTRY_REPRODUCED",
+  "startedUtc": "2026-10-27T16:25:52.457Z",
+  "sourceRoot": "/workspace/BARK-ps10-pending-support-baseline",
+  "source": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "24a9e83764638e36a90e71666f22c4f931b757d999abf04513cb6e35b7457aba"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "sha256": "1e1e082762934a82254153289091a015b14e2610490534f8da324cc1a50aa249"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "sha256": "bc1d932452daf873f22e61fc3cedbe2a9cbcb793e98a761579062cb8054b1e0f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "e9d0faf6c57ff1a3731ce92a7fa113c49b5d71da5a03ac3e1b6570e5e5555d29"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    }
+  ],
+  "groups": [
+    {
+      "name": "frozen-original-disabled-entry",
+      "path": "curve",
+      "width": 390,
+      "preparedOperation": "mock-operation-curve-6",
+      "mainUnreconciled": true,
+      "serverUnknown": true,
+      "supportDisabled": true
+    }
+  ],
+  "downloads": [],
+  "screenshots": [],
+  "fixtureSetup": "Only existing supplied creator mock plan/commands are executed to prepare known operation and one unknown outcome. No new accounting, provider or permission model.",
+  "cleanup": [],
+  "finalCleanup": "remaining browser/harness closed; temporary study tree removed",
+  "finishedUtc": "2026-10-27T16:25:53.561Z"
+}

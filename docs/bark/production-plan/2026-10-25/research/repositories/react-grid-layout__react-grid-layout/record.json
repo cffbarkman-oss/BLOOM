@@ -1,0 +1,64 @@
+{
+  "repo": "react-grid-layout/react-grid-layout",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "866f646fe9989f604a0d26dba756fab630f07d23",
+  "truncated": false,
+  "files": 183,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1078,
+      "sha256": "3883d1bc08d302413bf1b7a65e4f699f8aa68f96a5b71df3f9a0262a76a65c17",
+      "url": "https://github.com/react-grid-layout/react-grid-layout/blob/866f646fe9989f604a0d26dba756fab630f07d23/LICENSE"
+    },
+    {
+      "path": "package.json",
+      "bytes": 5822,
+      "sha256": "ca803689102c97f4a73c684d70e8c7d15863ca8dc84cae88fccbb6c022db33ac",
+      "url": "https://github.com/react-grid-layout/react-grid-layout/blob/866f646fe9989f604a0d26dba756fab630f07d23/package.json"
+    },
+    {
+      "path": "src/core/calculate.ts",
+      "bytes": 12873,
+      "sha256": "b7976532bccfe07264af308e0878e52a5840e8835753d113a3aabf7e7f38d911",
+      "url": "https://github.com/react-grid-layout/react-grid-layout/blob/866f646fe9989f604a0d26dba756fab630f07d23/src/core/calculate.ts"
+    },
+    {
+      "path": "src/core/collision.ts",
+      "bytes": 1902,
+      "sha256": "b4ba30e5e41a1624dafef8ca4483ce159273653532f6d17c95ca2e59921ba92c",
+      "url": "https://github.com/react-grid-layout/react-grid-layout/blob/866f646fe9989f604a0d26dba756fab630f07d23/src/core/collision.ts"
+    },
+    {
+      "path": "src/core/compact-compat.ts",
+      "bytes": 6951,
+      "sha256": "d9391ced9d411c7a43332a114edee92f7af0109dec6fa7d7dca4de38b68063c0",
+      "url": "https://github.com/react-grid-layout/react-grid-layout/blob/866f646fe9989f604a0d26dba756fab630f07d23/src/core/compact-compat.ts"
+    },
+    {
+      "path": "src/core/index.ts",
+      "bytes": 4597,
+      "sha256": "f772be222b060d9768f45c6b1125deb2e32517a437fc0b01f04ab6feb566f941",
+      "url": "https://github.com/react-grid-layout/react-grid-layout/blob/866f646fe9989f604a0d26dba756fab630f07d23/src/core/index.ts"
+    },
+    {
+      "path": "src/core/sort.ts",
+      "bytes": 2238,
+      "sha256": "5983aa17721c45b785d239cee33b9355977adc9a320df9d1862dd665212ebc3d",
+      "url": "https://github.com/react-grid-layout/react-grid-layout/blob/866f646fe9989f604a0d26dba756fab630f07d23/src/core/sort.ts"
+    },
+    {
+      "path": "test/e2e/grid-smoke.spec.ts",
+      "bytes": 4287,
+      "sha256": "a5404441084649647afc332896b69dbcb09cae88720737754948b2e919f427fb",
+      "url": "https://github.com/react-grid-layout/react-grid-layout/blob/866f646fe9989f604a0d26dba756fab630f07d23/test/e2e/grid-smoke.spec.ts"
+    },
+    {
+      "path": "test/e2e/touch-drop.spec.ts",
+      "bytes": 5060,
+      "sha256": "549e4d0fc55c95e480ef63410ca46028c8b7b44dae0780d0ae2d3fd52d1d5035",
+      "url": "https://github.com/react-grid-layout/react-grid-layout/blob/866f646fe9989f604a0d26dba756fab630f07d23/test/e2e/touch-drop.spec.ts"
+    }
+  ]
+}

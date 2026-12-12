@@ -1,0 +1,67 @@
+TASK002 — INDEPENDENT FINAL PHASE1 ADMISSION VERIFICATION
+Observed UTC: 2026-11-03T11:25:40.380402+00:00.
+Reviewer: /root/history_verification. Read-only check; separate report only.
+
+VERDICT: PASS_INSTALLED_PHASE1_ADMISSION_SNAPSHOT.
+The installed finite phase1 admission matches the reviewed d9ea source package and canonical Issue17 task JSON. No material admission contradiction or source/binding mismatch was found. Actual state is Reserved/r2, epoch1, ADMITTED_FINITE_MIGRATION_PILOT, OWNER_LAUNCH_PENDING. This is eligibility for the existing owner-manual phase1 command only, not proof of worker execution or authorization of recovery. No launch was performed.
+
+WHAT I INDEPENDENTLY CHECKED
+- Called only bark_native_recovery.qualified(1) under bundled Python3.12 with bytecode disabled. It returned PASS; run/main/launch/recover were not called. Its exact source/gate/qualification/binding/helper/config/executable/current-task checks and finite admission time check passed. Read-only Git inspection returned HEAD0c600fe8275746ec8fa4a39e33b9b3e128e74bcd and empty status.
+- Parsed the JSON task block from the saved actual Issue17 admission readback, compared it structurally with TASK-002.json and the Task002 rows in CURRENT-TASK-EXPORT and TASK-002-FROZEN-ADMISSION. All are equal. Both registers' entire tasks arrays match, including the Task001 Merged & Verified prerequisite. The registers have intentionally different descriptive authority strings; they are separately hash-bound, not claimed byte-identical.
+- Compared original r1 with current r2: taskID/Issue17, implementor CLAUDE2, model claude-sonnet-5-5/native-default, base0c600fe8..., specification b8ee02f5..., epoch1 and scope qualification/native-sonnet-recovery/ are unchanged. Current canonical task equals the final reviewed proposed r2 (af497...). This is the same allocator row, not a new task/owner/epoch. The original r1 local manifest source remains daa6724e1f033f36ad9fc28af61cf0375a60ebff1539386ae041796dc2722d74. Issue17's saved body links historical comment6601358865; I did not independently fetch that remote comment.
+- Bound source/gate/profile/context/assignment/common fixture/handoff and both exact native executables match their reviewed SHA256s. Original protocol and recovery assignment are unchanged. The protected record includes both original independent report and superseding F003 addendum, and exact final native CONTROL source qualification.
+- Actual state directory and empty phase1 operation directory are owner0700; QUALIFIED-PHASE1 is owner0600. Operation folder contains no STARTED or other record. Own phase1 staging path and Task002 source fixture are absent, including no symlink at either path. No recovery qualification, recovery binding, frozen-recovery register or recovery stage exists. Source is clean. These are snapshot facts, not continuous monitoring.
+- Admission expiry2026-11-03T16:58:58.214001+00:00 is later than the actual independent check. This expiry is an admission freshness gate, not a model execution deadline. Owner TTY DISPATCH TASK002 and the launch helper's second complete preflight remain required; no automatic execution is admitted by this report.
+
+EXACT PINS (SHA256)
+Installed source scripts/bark_native_recovery.py:
+d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789
+Gate scripts/bark_native_recovery_gate.py:
+0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac
+Worker native settings:
+3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a
+CONTEXT-RECOVERY.txt:
+01cf52594d6743e83f956a14d7f0833d7708cb050f678ebeb0fd65baa62b3fff
+scripts/bark_manual_pilot.py:
+7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0
+scripts/bark_recovery_fixture.py:
+73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734
+scripts/bark_handoff.py:
+cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+pilots/TASK-002-PHASE1-ASSIGNMENT.txt:
+520392b1c889d9bdc13424c7e0895bcfb25109202f86efff4445bfe13179ae85
+pilots/TASK-002-OPERATOR-PROTOCOL.txt:
+5466a8372a3e086b7624b00c097a8a9f56ff83c3cf7b20805b7a1b75478664e9
+pilots/TASK-002-RECOVERY-ASSIGNMENT.txt:
+6d463e1a2583fd834fc2f4be429bca963099106746fdaa2c57358ac83bf2ed3d
+pilots/TASK-002-DISPATCH-BINDING.json:
+92d1d1750ea027acfc058ff543ff997ca4c2b7bb75424644e1c5cd275169771f
+pilots/TASK-002-FROZEN-ADMISSION.json (whole frozen register):
+bba8b5678dacf4dccb450ea5ac4bc37cb87443efea48de91c69d7ca182862215
+tasks/CURRENT-TASK-EXPORT.json:
+fd07782efc3a6f21db9567caa91771a384f796d892ff237808c9b1b290938e4e
+tasks/TASK-002.json:
+af497ab3f2df779e67d190c690abb2739951935cac3295abbe8477343f49ae31
+tasks/issue-readbacks/ISSUE17-TASK002-ADMISSION-20261103.json:
+cadf42770f6826d9c9a77cb18a35a1979c15e3a97d0c6a5857d53fe7315c2005
+Protected STATE002/QUALIFIED-PHASE1.json:
+00b454b1418d3010ec5b03825624209c2b5d76382a0df684bd95325bab3b0786
+Official native Claude executable:
+6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620
+Real Apple Framework helper Python executable:
+0e0ee9e1b325a948d9d19344cffea41f5a59b42d63f1abcfc44d710ff827b21a
+
+QUALIFICATION / EVIDENCE COHERENCE
+Source evidence under work/migration/docs/bark/workflow-v2/evidence/task002-dispatch-qualification-20261103:
+PHASE1-ADMISSION-KEYFREE-PREFLIGHT.json:
+7af10a8c3b389ac1b0e756387224ca57aedd2ead67818d337756f62f8a05d045
+CONTROL-FINAL-SOURCE-QUALIFICATION.json:
+601e5ee7678131b6520af11267953c5c71a113ff10cc7e5fda71e07d7121ca23
+The earlier10:58:59 operator preflight pins agree with my later check. The native report is a dated source-support qualification: its r1/current-admission-pending language describes its10:54 snapshot, not an assertion that canonical r2 is still blocked now. It preserves earlier failures, the97 before/after hash checks, actual one focused parser test and synthetic replay, and separately identified prior/operator tests. It does not claim native execution of the full42 suite or an actual Task002 fixture.
+The protected qualification verdict uses the existing general dispatch-and-recovery schema, but phase_scope explicitly restricts it to PHASE1 ONLY; phase2 selects a distinct absent QUALIFIED-RECOVERY record and binding. Thus it cannot currently qualify recovery. Its independent original report674191... is paired with superseding addendum2dfde250..., not used to revive f126 F003 acceptance.
+
+OPTIONAL WORDING NOTE — TASK002-ADMISSION-W001 (NONBLOCKING)
+CURRENT-TASK-EXPORT's descriptive top-level authority retains 'Derived verified canonical Issue16 revision3 correction plus unchanged held Issue17; no new queue or allocation'. 'Held Issue17' is stale wording now that its exact task row is Reserved/r2. The actual task row, readback, frozen register, source pins and machine-enforced admission are correct. This wording does not override those records and is not a launch-safety blocker. If corrected later, preserve the current bytes and deliberately refresh current-export/binding/protected qualification hashes; do not silently alter an accepted input. No change was made by this reviewer.
+
+LIMITS / REMAINING OWNER GATES
+Issue comparison used the saved operator GitHub readback; no fresh network/GitHub call was made by me. Project board Reserved update is outside this check. No receipt/qualification/source/key/App-store or permissions were changed or accessed except the specifically listed nonsecret qualification and source metadata. No tests, provider/native calls, process interruption, worker admission mutation or task implementation occurred in this review. Installed admission is real and finite; actual owner launch is still pending. Phase2 still requires actual phase1 checkpoint/external pin/intent/child outcome adjudication, exact source preservation, fresh recovery binding and protected qualification, and a separate manual owner command. Complete uncommitted handoff, CONTROL reconstruction/intake/review, integration/CI/human/merge and activation remain separate gates. V2 remains inactive.

@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-23",
+  "pack_version": 1,
+  "scope": "documentation and public-source research only",
+  "pack_markdown_files": 8,
+  "word_count": 8997,
+  "relative_links_checked": 139,
+  "broken_links": [],
+  "changed_document_mirror_pairs_equal": 11,
+  "pre_edit_sha256": {
+    "BUILD-READINESS-DECISION-MAP.md": "bdad161237106f3dae8d5a01bb6f2934ac8bce1191404ff2632a3e89a3ab685d",
+    "OWNER-ADDITIONS.md": "025a30d46804074637f1a387f09aa85df69bdf69e11b5bba8910c673895a8c44",
+    "LAUNCHPAD-READINESS-REVIEW-2026-10-23.md": "925014ffa839962e1219ef3594ca5d679a585db233758330989b41ebb284eca4"
+  },
+  "arithmetic_checks": {
+    "provider_curve_fee_split": "pass",
+    "monthly_subtotals": [
+      "451.5",
+      "6524",
+      "34499"
+    ],
+    "person_weeks": [
+      54,
+      98
+    ],
+    "quote_gross_if_0_2_percent_deducted": "25050.10020040080160320641283",
+    "base_gross_if_0_2_percent_deducted": "200400801.6032064128256513026",
+    "operating_subtotal_only_volume_sensitivities": [
+      "2444361.183964031472461596103",
+      "12925814.91195204196328212814"
+    ]
+  },
+  "not_performed": [
+    "implementation",
+    "accounts",
+    "paid API usage",
+    "live quote or chain-state requests",
+    "signing or funds movement",
+    "deployment",
+    "independent security audit",
+    "remote Git verification",
+    "AstraSol or CONTROL access"
+  ],
+  "limits": "Document checks and illustrative arithmetic are not integration, simulation, security or release acceptance."
+}

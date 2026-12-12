@@ -1,0 +1,14 @@
+{
+  "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed",
+  "checks": [
+    "7 exact source Git pins,5 adapted pairs,10 new and59 old files verified; reducer body and initial digest unchanged",
+    "96 creator-path/outcome × trader-asset/side/outcome vectors;54 view filters each preserve inputs, retain source clocks/zero/unknown/reservations and asset units; no extra state projection or HTML activation",
+    "missing matching receipts cannot prove success/amounts; identical source positions collapse and conflicting command identity becomes unknown with no actual amount",
+    "five real studies reuse local intent IDs but have distinct full keys; archive entries remain non-resumable with their own outcomes",
+    "ten actual protected HTTP reads/markup projections preserve every current journal file and application-state byte"
+  ],
+  "modelCases": 96,
+  "filterViews": 5184,
+  "newFinancialTransitions": false,
+  "inspectionWrites": false
+}

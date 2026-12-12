@@ -1,0 +1,27 @@
+# BARK — T008 R5 AND TASK 004 INVARIANT CORRECTION APPROVAL
+
+I approve the proposed T008 r5 specification direction.
+
+Include:
+
+- Prevention and detection of premature successful test-process termination, including imported helpers.
+- Verification that the intended guard loads in every relevant test process.
+- Preservation of legitimate Node test-runner behavior.
+- Independent download-integrity verification for any hosted R01b variant; otherwise classify it as local-only.
+- Local-only classification for the identified non-reproducible hosted controls unless separately reviewed deterministic setup is authorized.
+- Exact file modes and fingerprints for the four R13 records.
+- No hosted credit for local-only evidence.
+
+Seal the exact r5 amendment and coordinate focused independent review with CONTROL.
+
+Do not reopen previously accepted specification layers.
+
+I also approve Task 004's six-invariant correction strategy, including scenario applicability, positive and negative controls and verification that disabling an applicable rule causes the suite to fail.
+
+Task 004 proceeds independently of T008 r5.
+
+I accept the operational roadmap, including AUT-1 as a high-priority subsequent implementation.
+
+Preserve all existing qualifications, approved scopes and the original Bark vision.
+
+No premature reservation, dispatch or publication.

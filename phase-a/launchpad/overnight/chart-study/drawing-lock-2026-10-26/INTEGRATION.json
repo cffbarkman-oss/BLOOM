@@ -1,0 +1,61 @@
+{
+  "task": "N37",
+  "base": "c4c7122c678b85b861693e02fffa2c886f15ef8c",
+  "status": "independent review pending",
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "1f4887c525bde03b830017a42df4073d3532df750b5dd331d8cc4924937eaa7d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "1ce10e08567145a1080893594f1df9f5dc09217c11128cccd9c628b5c50ea9b8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.test.mjs",
+      "role": "updated compatibility assertions; not runtime",
+      "sha256": "5468e97ceeb8e851ef9ee9c61277187a3aa9105d27b7dda6c0792bc34d00e6f6"
+    }
+  ],
+  "legacySchemas": [
+    1,
+    2,
+    3
+  ],
+  "currentSchema": 4,
+  "falseLockFieldBytesPerDrawing": 15,
+  "rawMaximumBytes": 80591,
+  "legacyContentGuardsUnchanged": true,
+  "compatibilityTests": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.test.mjs",
+      "before": "b4a59cb2a27ded908a37027fa32559881f0f73f081db3ec4897261911afa449e",
+      "current": "5468e97ceeb8e851ef9ee9c61277187a3aa9105d27b7dda6c0792bc34d00e6f6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/presentation.test.mjs",
+      "before": "c092d8657b2d0418dacd3a44bb7340f4dbcb2b47aee5c8efb297f4d72b57be81",
+      "current": "8badb8e8e7537e5d95303be41c2268b7207a604f424817c19477c154ac9de8d9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/source.test.mjs",
+      "before": "1035fd037219d41180eea6e49518f1dda916dc2b5e985e67414636094c7bde60",
+      "current": "19a46894378bb2540f909e82463248367af91744c8a5c8ef9f1c9a6b4b615e24"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/drawing-duplicate-2026-10-26/duplicate.test.mjs",
+      "before": "6a9c191cb4766bae261f69a2ad65145c8ea22cfb7c79a8811144eafd89571e75",
+      "current": "db57eb94b89cd3b2e4360494f67a73c05dd99aea0e8030414359a08fcb3095f4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/drawing-duplicate-2026-10-26/source.test.mjs",
+      "before": "942946333bcdf3f276aa5e8bdde7a47c388ee1b071c6331066c5da6d9caee725",
+      "current": "b26bf65c842fcf03b0354758883c45f5239d442b6ec2e979ea853217a957a772"
+    }
+  ],
+  "rawPerFileMaximum": "65591 + 15 * actual drawing count; legacy per-version raw and stripped-content guards retained"
+}

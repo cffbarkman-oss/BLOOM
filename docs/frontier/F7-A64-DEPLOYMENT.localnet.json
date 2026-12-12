@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "cluster": "localnet",
+  "profile": "test",
+  "genesis": "7yEugvgytw8yhrCeiPmi2AiVedthTUz1F4Eh7Je2Xv2L",
+  "validatorVersion": "solana-test-validator 2.3.13 (src:5466f459; feat:2142755730, client:Agave)",
+  "validatorSha256": "d1825e82b9bb65752f6adfe03881077686eaf7b9e153a4530a1496eece744df4",
+  "program": "653zkhZRzJg88suCeUnkKdLrtRDr2vyvRZcdLRRMKHEc",
+  "programData": "9K2Ski9MaseKHRhAaZGvhvNP4r1oMZhqMej1yDfb5Nrk",
+  "slot": 1,
+  "authority": null,
+  "builtSha256": "705959942a283981e50048506ccf279e41b47b4dad1fc796d2e6e8b79ad0f683",
+  "deployedSha256": "705959942a283981e50048506ccf279e41b47b4dad1fc796d2e6e8b79ad0f683"
+}

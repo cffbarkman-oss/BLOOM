@@ -281,7 +281,9 @@ test("Helius requires a key and exposes an RPC client when given one", () => {
   assert.throws(() => new HeliusVenue(), VenueAuthRequiredError);
   const venue = new HeliusVenue({ apiKey: "test-key", fetch: async () => jsonResponse({ result: [] }) });
   assert.equal(venue.id, "helius");
-  assert.equal(venue.rpc.endpoint.includes("api-key=test-key"), true);
+  // CLAUDE-decoders-016: only the host is visible; the keyed endpoint stays private.
+  assert.equal(venue.rpc.host, "devnet.helius-rpc.com");
+  assert.equal(JSON.stringify(venue).includes("test-key"), false);
 });
 
 test("AUD-048 separates fees from the native-funded balance including the input limit", () => {

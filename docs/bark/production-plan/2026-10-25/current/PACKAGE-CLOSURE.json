@@ -1,0 +1,807 @@
+[
+  {
+    "id": "P01",
+    "title": "Acceptance and device evidence",
+    "source_ids": [
+      "004",
+      "005"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "../baseline/TECHNICAL-QUALIFICATION.md"
+    ],
+    "screen_ids": [],
+    "qualification_ids": [
+      "Q15"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Contracts now; measured acceptance before release claims.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P02",
+    "title": "Visual identity and names",
+    "source_ids": [
+      "008",
+      "009",
+      "010"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/CROSS-PRODUCT-EDGE-CASES.md",
+      "../baseline/SCREEN-STATE-DEVICE-MAP.md"
+    ],
+    "screen_ids": [
+      "S41"
+    ],
+    "qualification_ids": [
+      "Q15"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Owner visual review before design freeze; legal team owns clearance.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P03",
+    "title": "Advanced charting",
+    "source_ids": [
+      "013",
+      "014"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/CHART-CATALOGUE.md",
+      "../baseline/SUPPLIER-COMPARISON.md"
+    ],
+    "screen_ids": [
+      "S07",
+      "S41"
+    ],
+    "qualification_ids": [
+      "Q15"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Feature contract now; engine/vendor selection after measured comparison.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P04",
+    "title": "Localization and support",
+    "source_ids": [
+      "007"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "../baseline/TECHNICAL-QUALIFICATION.md"
+    ],
+    "screen_ids": [
+      "S01",
+      "S38"
+    ],
+    "qualification_ids": [
+      "Q15"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Specification now; per-locale acceptance before release.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P05",
+    "title": "Wallet recovery and devices",
+    "source_ids": [
+      "019",
+      "020",
+      "021",
+      "023",
+      "025"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DOMAIN-CONTRACTS.md",
+      "../baseline/JOURNEYS.md",
+      "../baseline/SUPPLIER-COMPARISON.md"
+    ],
+    "screen_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S42"
+    ],
+    "qualification_ids": [
+      "Q01"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Contract before integration; supplier and recovery claims after evidence.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P06",
+    "title": "Funding and cash-out",
+    "source_ids": [
+      "026"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DOMAIN-CONTRACTS.md",
+      "../baseline/SUPPLIER-COMPARISON.md"
+    ],
+    "screen_ids": [
+      "S04",
+      "S10"
+    ],
+    "qualification_ids": [
+      "Q03"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Specification now; named rails after terms/tests.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P07",
+    "title": "Data and history",
+    "source_ids": [
+      "027",
+      "028",
+      "039"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DATA-AI-AND-PAPER.md",
+      "../baseline/DATA-COVERAGE-MATRIX.json"
+    ],
+    "screen_ids": [
+      "S05",
+      "S06"
+    ],
+    "qualification_ids": [
+      "Q02"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Data contracts now; source awards after samples and external permission input.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P08",
+    "title": "Evidence and valuations",
+    "source_ids": [
+      "029",
+      "030",
+      "031"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DOMAIN-CONTRACTS.md",
+      "../baseline/DATA-AI-AND-PAPER.md"
+    ],
+    "screen_ids": [
+      "S05",
+      "S06",
+      "S11"
+    ],
+    "qualification_ids": [
+      "Q02"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Specification now; calibration after data tests.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P09",
+    "title": "Developer and manipulation intelligence",
+    "source_ids": [
+      "032",
+      "033",
+      "034",
+      "036",
+      "037"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DATA-AI-AND-PAPER.md",
+      "../baseline/TECHNICAL-QUALIFICATION.md"
+    ],
+    "screen_ids": [
+      "S06"
+    ],
+    "qualification_ids": [
+      "Q02"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Methodology now; inference/public claims after held-out evaluation.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P10",
+    "title": "Execution speed routes and order capacity",
+    "source_ids": [
+      "040",
+      "041",
+      "042",
+      "046",
+      "047"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DOMAIN-CONTRACTS.md",
+      "../baseline/COST-AND-CAPACITY.md",
+      "../baseline/SUPPLIER-COMPARISON.md"
+    ],
+    "screen_ids": [
+      "S08",
+      "S09",
+      "S10",
+      "S16"
+    ],
+    "qualification_ids": [
+      "Q03"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Contract now; provider awards and numerical claims after representative tests.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P11",
+    "title": "Copy-source qualification",
+    "source_ids": [
+      "049"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/JOURNEYS.md",
+      "../baseline/DATA-AI-AND-PAPER.md"
+    ],
+    "screen_ids": [
+      "S17"
+    ],
+    "qualification_ids": [],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "State/label contract now; source admission after evidence.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P12",
+    "title": "Leverage markets and collateral",
+    "source_ids": [
+      "050",
+      "051",
+      "052",
+      "053",
+      "054"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "../baseline/TECHNICAL-QUALIFICATION.md"
+    ],
+    "screen_ids": [
+      "S12"
+    ],
+    "qualification_ids": [
+      "Q04"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Policy now; named lists and risk values after technical/provider evidence and eligibility input.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P13",
+    "title": "Lending staking and LP actions",
+    "source_ids": [
+      "055"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DATA-AI-AND-PAPER.md",
+      "../baseline/TECHNICAL-QUALIFICATION.md"
+    ],
+    "screen_ids": [
+      "S13"
+    ],
+    "qualification_ids": [
+      "Q05"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Action graph now; protocol admission after security/execution tests.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P14",
+    "title": "Executable AI strategies",
+    "source_ids": [
+      "056"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DATA-AI-AND-PAPER.md",
+      "../baseline/DOMAIN-CONTRACTS.md"
+    ],
+    "screen_ids": [
+      "S15",
+      "S16"
+    ],
+    "qualification_ids": [
+      "Q05",
+      "Q06"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Behavior contract now; concrete live implementation after evaluation.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P15",
+    "title": "Model routing allowances and expiry",
+    "source_ids": [
+      "057",
+      "060",
+      "061"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DATA-AI-AND-PAPER.md",
+      "../baseline/COST-AND-CAPACITY.md"
+    ],
+    "screen_ids": [
+      "S14",
+      "S15",
+      "S16"
+    ],
+    "qualification_ids": [
+      "Q06"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Study/service contract now; model choice and production allowances after measurement.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P16",
+    "title": "Paper realism accounting and benchmarks",
+    "source_ids": [
+      "062",
+      "063"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DATA-AI-AND-PAPER.md",
+      "../baseline/DOMAIN-CONTRACTS.md"
+    ],
+    "screen_ids": [
+      "S11",
+      "S18",
+      "S19",
+      "S29"
+    ],
+    "qualification_ids": [
+      "Q07",
+      "Q11"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Accounting and fill contract now; realism claims after calibration.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P17",
+    "title": "X acquisition and B freshness",
+    "source_ids": [
+      "064",
+      "065"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DATA-AI-AND-PAPER.md",
+      "../baseline/SUPPLIER-COMPARISON.md"
+    ],
+    "screen_ids": [
+      "S20"
+    ],
+    "qualification_ids": [
+      "Q08"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Pipeline contract now; feed awards/thresholds after samples and terms.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P18",
+    "title": "Communities proofs and moderation",
+    "source_ids": [
+      "073",
+      "074",
+      "077",
+      "078",
+      "079"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+      "../baseline/CROSS-PRODUCT-EDGE-CASES.md"
+    ],
+    "screen_ids": [
+      "S21",
+      "S22",
+      "S23",
+      "S24",
+      "S26",
+      "S37"
+    ],
+    "qualification_ids": [
+      "Q09"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Contracts now; proof/capacity after tests; external input for applicable restrictions.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P19",
+    "title": "Calls livestreams and media AI",
+    "source_ids": [
+      "080",
+      "081",
+      "082"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "../baseline/SUPPLIER-COMPARISON.md"
+    ],
+    "screen_ids": [
+      "S25"
+    ],
+    "qualification_ids": [
+      "Q10"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Experience now; provider/capacity/production cost after tests.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P20",
+    "title": "Prizes and paid events",
+    "source_ids": [
+      "090",
+      "091"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+      "../baseline/JOURNEYS.md"
+    ],
+    "screen_ids": [
+      "S27",
+      "S28",
+      "S29",
+      "S30"
+    ],
+    "qualification_ids": [
+      "Q11"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Event specification now; funds and terms before entry opens.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P21",
+    "title": "Production progression calibration",
+    "source_ids": [
+      "093"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+      "../baseline/TECHNICAL-QUALIFICATION.md"
+    ],
+    "screen_ids": [
+      "S18",
+      "S22",
+      "S26",
+      "S29"
+    ],
+    "qualification_ids": [
+      "Q09",
+      "Q11"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Test protocol now; production calibration after pilot.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P22",
+    "title": "Launchpad supply templates and migration",
+    "source_ids": [
+      "095",
+      "096",
+      "097",
+      "098",
+      "100",
+      "102"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+      "../baseline/TECHNICAL-QUALIFICATION.md"
+    ],
+    "screen_ids": [
+      "S31",
+      "S32",
+      "S33",
+      "S34"
+    ],
+    "qualification_ids": [
+      "Q12"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Equations/action graphs now; exact final values after arithmetic/security/provider tests.",
+    "governing_overlay": "../01-RECONCILIATION.md",
+    "phase_override": "F"
+  },
+  {
+    "id": "P23",
+    "title": "Boosts and reward destinations",
+    "source_ids": [
+      "103",
+      "106"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+      "../baseline/DOMAIN-CONTRACTS.md"
+    ],
+    "screen_ids": [
+      "S35"
+    ],
+    "qualification_ids": [
+      "Q12"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Mechanics now; funding and production destinations after qualification.",
+    "governing_overlay": "../01-RECONCILIATION.md",
+    "phase_override": "F"
+  },
+  {
+    "id": "P24",
+    "title": "Prices fees rewards and billing",
+    "source_ids": [
+      "107",
+      "108",
+      "109",
+      "110",
+      "111",
+      "114",
+      "115"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/COST-AND-CAPACITY.md",
+      "../baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md"
+    ],
+    "screen_ids": [
+      "S35",
+      "S36"
+    ],
+    "qualification_ids": [
+      "Q13"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Billing/economics now; production price sheet after cost evidence and owner commitment.",
+    "governing_overlay": "../01-RECONCILIATION.md",
+    "phase_note": "Launch trading/billing preserved; launchpad rewards Phase F"
+  },
+  {
+    "id": "P25",
+    "title": "Legal-team inputs and product eligibility",
+    "source_ids": [
+      "116",
+      "117",
+      "119"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/CROSS-PRODUCT-EDGE-CASES.md",
+      "../baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md"
+    ],
+    "screen_ids": [
+      "S01",
+      "S37",
+      "S39",
+      "S42"
+    ],
+    "qualification_ids": [
+      "Q16"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Product interface now; supplied determinations before affected live/public behavior.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P26",
+    "title": "User records and exports",
+    "source_ids": [
+      "118"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/DOMAIN-CONTRACTS.md"
+    ],
+    "screen_ids": [
+      "S03",
+      "S11",
+      "S30",
+      "S37"
+    ],
+    "qualification_ids": [
+      "Q16"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Schema now; reconciliation/export compatibility before release.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P27",
+    "title": "Infrastructure and reliability",
+    "source_ids": [
+      "120",
+      "127"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/WORKING-HANDOFF.md",
+      "../baseline/TECHNICAL-QUALIFICATION.md"
+    ],
+    "screen_ids": [
+      "S40"
+    ],
+    "qualification_ids": [
+      "Q14"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Architecture now; vendor/region and claimed reliability after evidence.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P28",
+    "title": "Product budget and capacity",
+    "source_ids": [
+      "121"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/COST-AND-CAPACITY.md",
+      "../baseline/WORKING-HANDOFF.md"
+    ],
+    "screen_ids": [],
+    "qualification_ids": [
+      "Q16"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Workload model now; actual funding envelope after quotes and measured delivery.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P29",
+    "title": "Responsible operators and review",
+    "source_ids": [
+      "122",
+      "123",
+      "124"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/WORKING-HANDOFF.md",
+      "../baseline/TECHNICAL-QUALIFICATION.md"
+    ],
+    "screen_ids": [
+      "S26",
+      "S38",
+      "S39",
+      "S40"
+    ],
+    "qualification_ids": [
+      "Q14",
+      "Q16"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Responsibility contract now; named appointments/drills before unattended live operation.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P30",
+    "title": "AstraSol interface boundaries",
+    "source_ids": [
+      "125"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/CROSS-PRODUCT-EDGE-CASES.md",
+      "../baseline/WORKING-HANDOFF.md"
+    ],
+    "screen_ids": [],
+    "qualification_ids": [
+      "Q16"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Ownership contract before integration; separate access authorization.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  },
+  {
+    "id": "P31",
+    "title": "WORKING delivery authorization",
+    "source_ids": [
+      "126"
+    ],
+    "owner_direction": "approved_2026-10-25",
+    "specification": [
+      "../baseline/WORKING-HANDOFF.md",
+      "../baseline/CHECKOUT-OBSERVATION.json"
+    ],
+    "screen_ids": [],
+    "qualification_ids": [
+      "Q16"
+    ],
+    "implementation": "not_performed",
+    "qualification": "not_run",
+    "final_commitment": "pending_evidence_and_applicable_owner_commitment",
+    "residual": "Plan now; no implementation starts from this review.",
+    "governing_overlay": "../01-RECONCILIATION.md"
+  }
+]

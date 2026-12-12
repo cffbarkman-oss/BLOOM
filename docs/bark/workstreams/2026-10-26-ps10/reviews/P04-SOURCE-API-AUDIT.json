@@ -1,0 +1,58 @@
+{
+  "candidate": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+  "status": "PASS",
+  "sourceReceiptSha256": "7a248c186235624ed81c2bfcba8c64c3ed1e5125d618038785401d2b65eb81f3",
+  "sourceSets": {
+    "runtime": 21,
+    "test": 15,
+    "immutable": 21,
+    "historicalOverlays": 5
+  },
+  "finalArtifacts": 13,
+  "acceptedContractExactBytes": true,
+  "apiNegativeControls": 29,
+  "negatives": [
+    "other-project",
+    "extra financial authority",
+    "prototype shape",
+    "outer accessor rejected without execution: schema",
+    "outer accessor rejected without execution: binding",
+    "outer accessor rejected without execution: presentation",
+    "binding accessor rejected without execution: instrumentId",
+    "type/value bound: instrumentId=null",
+    "type/value bound: instrumentId=false",
+    "type/value bound: instrumentId=1",
+    "binding accessor rejected without execution: datasetId",
+    "type/value bound: datasetId=null",
+    "type/value bound: datasetId=false",
+    "type/value bound: datasetId=1",
+    "binding accessor rejected without execution: datasetRevision",
+    "type/value bound: datasetRevision=null",
+    "type/value bound: datasetRevision=false",
+    "binding accessor rejected without execution: selectionKey",
+    "type/value bound: selectionKey=null",
+    "type/value bound: selectionKey=false",
+    "type/value bound: selectionKey=1",
+    "binding accessor rejected without execution: contextDigest",
+    "type/value bound: contextDigest=null",
+    "type/value bound: contextDigest=false",
+    "type/value bound: contextDigest=1",
+    "binding accessor rejected without execution: displayPriceScale",
+    "type/value bound: displayPriceScale=null",
+    "type/value bound: displayPriceScale=false",
+    "type/value bound: displayPriceScale=1"
+  ],
+  "fileControls": [
+    {
+      "target": "phase-a/launchpad/overnight/chart-study/project-controls.js",
+      "status": "REJECTED_EXPECTED",
+      "exitCode": 1
+    },
+    {
+      "target": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "status": "REJECTED_EXPECTED",
+      "exitCode": 1
+    }
+  ],
+  "scope": "Local binding/parser and exact source/artifact integrity only; not authentication of fully forged source, production or financial authority"
+}

@@ -1,0 +1,273 @@
+{
+  "CONTROL": {
+    "activated": false,
+    "approved_target": true,
+    "new_task_ids_assigned": false,
+    "operational_authority_transferred": false
+  },
+  "Store_or_controller_initialized": false,
+  "accepted_baseline": {
+    "delta_patch_sha256": "5556125b4937e31e557c29676bf4446b7de8c667e128c7bc517a73630a44d6a5",
+    "delta_review": "D01-METADATA-DELTA-REVIEW.json; 11 docs paths structurally reviewed by coordinator, not new independent product acceptance",
+    "published_carrier": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "review": "378c466e494803d60897de25424f91599cde51e6",
+    "runtime": "a0bb766c805b749a0009de01af3f5c4343710616",
+    "source_runtime_difference": [],
+    "unpublished_metadata": "d01a4aa30b9b86c81792f63dd0a27c76b241597c"
+  },
+  "authority_identity": {
+    "agent": "/root",
+    "host": "durable",
+    "source_HEAD": "d01a4aa30b9b86c81792f63dd0a27c76b241597c",
+    "source_branch": "workstreams/ps04-integration-2026-10-26",
+    "thread_id": "01a15396-0e3e-73da-aa5e-4201a6ed605d",
+    "title": "Bark - WORKING",
+    "workspace": "/workspace/BARK-phase-a-2026-10-25"
+  },
+  "effective_Stockholm": "2026-10-29T17:09:20.494295+01:00",
+  "effective_utc": "2026-10-29T16:09:20.494295+00:00",
+  "enforcement": {
+    "daemon_pause_or_ACL_applied": false,
+    "global_technical_pause_available": false,
+    "legacy_entrypoints_consume_this_notice": false,
+    "new_controller_created": false,
+    "not_enforced": [
+      "external Mac terminals or schedulers",
+      "future human/platform restarts of old sessions",
+      "manual queue_guard apply/recover, SDK Store opening, native Git/GitHub calls outside cooperating authority",
+      "stale contexts that do not receive the owner freeze instruction"
+    ],
+    "notice_is_not_daemon_fence": true,
+    "owner_authority_freeze_recorded": true,
+    "why_no_guard_mutation": "Legacy queue_guard supports per-task transitions, not a global coordinator fence; PS10 register has no attached global pause mechanism. Applying block/interrupt would change original task/lease state and would not prevent manual tools. Original records preserved."
+  },
+  "features_resumed": false,
+  "last_preserved_state": {
+    "PS10_register_revision_or_epoch": "No global technical revision/epoch in PS10; exact SHA256 retained, do not invent one",
+    "PS10_register_sha256": "9cf1ee89fdfb0439eb7d5f0cd7f4863b46d2a8070f6a6a2d91e72c8ef08d92c1",
+    "all_guard_operation_ids_and_receipts": "REGISTER-EPOCHS.json",
+    "guard_run_epochs": {
+      "LP-A02": {
+        "candidate": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
+        "epoch": 1,
+        "run_id": "LP-A02-initial-claim-2026-10-25"
+      },
+      "LP-ENTITLEMENT-MODEL": {
+        "candidate": "cc052727516c853d2fd7beacb7e7062bae679930",
+        "epoch": 1,
+        "run_id": "entitlement-model-initial-claim-2026-10-26"
+      },
+      "LP-MIGRATION-MODEL": {
+        "candidate": "79589e5615b69a8d6089972228ad6bef039628e2",
+        "epoch": 1,
+        "run_id": "LP-MIGRATION-MODEL-initial-claim-2026-10-26"
+      }
+    },
+    "last_guard_operation_id": "phase-a-sequencing-doc-final-unobserved-usage-2026-10-26",
+    "last_guard_operation_type": "usage metadata only",
+    "legacy_ACTIVE_label_is_not_execution_authority": true,
+    "new_epoch_allocated": false,
+    "phase_a_guard_revision": 17
+  },
+  "lease_transferred": false,
+  "leases_and_dispositions": [
+    {
+      "disposition": "Old integration authority disabled; original reservation identity retained; no transfer to CONTROL",
+      "id": "root integration",
+      "original_owner": "WORKING",
+      "paths": [
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/workspace-index/",
+        "docs/bark/workstreams/2026-10-26-ps10/"
+      ]
+    },
+    {
+      "disposition": "Accepted into I11, author lease closed; never replay",
+      "generation": 2,
+      "id": "CP-C02",
+      "lease": "CP-C02-local-direct-r2-01"
+    },
+    {
+      "disposition": "Accepted source-history compatibility in I11; no repeated campaign",
+      "id": "CP-C02-H01"
+    },
+    {
+      "disposition": "Accepted into I11, runtime lease released; never replay",
+      "id": "PS10-P17"
+    },
+    {
+      "disposition": "Same original author reservation and correction retained, unaccepted. No author restart/reassignment or cloud code adoption",
+      "generation": 1,
+      "id": "CP-C03",
+      "lease": "CP-C03-local-chart-clock-r1-01",
+      "original_candidate": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42"
+    },
+    {
+      "disposition": "Completed review of original candidate; preserve result; do not replay reserved session; no acceptance of correction inferred",
+      "generation": 1,
+      "id": "CP-R01",
+      "lease": "CP-R01-clock-readonly-r1-01",
+      "review_target": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42"
+    },
+    {
+      "disposition": "Packet publication verified; execution unverified; reservation retained, no dispatch",
+      "generation": 1,
+      "id": "CP-C04",
+      "lease": "CP-C04-local-navigation-r1-01",
+      "packet": "7113229c1d792257b7894305f360d55604aaec3f"
+    },
+    {
+      "destination_attempts": [
+        {
+          "fence": 3,
+          "id": "AE-T01-native-v1",
+          "last_seq": 1,
+          "revision": 7,
+          "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+          "state": "cancelled",
+          "turn": null
+        },
+        {
+          "fence": 4,
+          "id": "AE-T01-native-v2",
+          "last_seq": 2,
+          "revision": 5,
+          "session": "01a17a13-a92a-7093-b64b-199145c0767e",
+          "state": "failed",
+          "turn": null
+        }
+      ],
+      "destination_generation": [
+        4
+      ],
+      "destination_reservations": [
+        {
+          "attempt": "AE-T01-native-v2",
+          "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/closure.mjs"
+        },
+        {
+          "attempt": "AE-T01-native-v2",
+          "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/closure.test.mjs"
+        },
+        {
+          "attempt": "AE-T01-native-v2",
+          "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/check.mjs"
+        },
+        {
+          "attempt": "AE-T01-native-v2",
+          "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/evidence"
+        }
+      ],
+      "disposition": "Source relinquished. No SDK trial/retry or successor progression. Four destination reservations retained exactly as published evidence, not reassigned",
+      "id": "AE01-AE05/AE-T01/AE-T02",
+      "source_generation": 2,
+      "source_row": "Historical reconciling rev5/fence2 is not current execution authority"
+    }
+  ],
+  "merge_or_release": false,
+  "observations": {
+    "Bark_product_writer_observed_on_host": false,
+    "active_collaboration_workers_excluding_current_migration_coordinator": 0,
+    "external_session_quiescence_not_certified": true,
+    "host": "HOST-OBSERVATIONS.json",
+    "live_writer_intent_changed": false,
+    "local_refs": 199,
+    "pending_git_operations": 0,
+    "registered_worktrees": 112,
+    "sessions": "SESSION-OBSERVATIONS.json",
+    "stashes": [],
+    "worker_message_or_signal_sent": false
+  },
+  "outbox": {
+    "destination": [
+      {
+        "effect": "AE-T01-native-v1:dispatch",
+        "identity": "01a17975-04f8-7da0-a885-797fd44c57cc",
+        "kind": "dispatch",
+        "status": "acknowledged"
+      },
+      {
+        "effect": "AE-T01-native-v2:dispatch",
+        "identity": "01a17a13-a92a-7093-b64b-199145c0767e",
+        "kind": "dispatch",
+        "status": "acknowledged"
+      }
+    ],
+    "destination_live_database_opened": false,
+    "other_unresolved_handoffs": [
+      "CP-C03 correction/result disposition still unaccepted",
+      "CP-R01 original-candidate review result must be retained, not rerun",
+      "CP-C04 execution not established by packet publication"
+    ],
+    "replayed": false,
+    "source_dispatch_acknowledged": true,
+    "source_observation": "SOURCE-JOURNAL-OBSERVATION.json",
+    "unacknowledged_SQL_delivery_in_inspected_evidence": false
+  },
+  "owner_only_action_if_hard_fence_required": "Owner/admin must supply supported per-session/host execution or scoped write-denial control for old WORKING and verify any external author/scheduler quiescence. No such hard-fence control is exposed here. Archiving an idle chat or this notice alone must not be accepted as technical enforcement. Do not activate CONTROL until the required gate is satisfied.",
+  "permitted_scope": "This bounded freeze/reconciliation evidence publication only. Later read-only recovery/preservation requires its own explicit owner instruction; this receipt grants no standing execution.",
+  "preservation": {
+    "actual_destination_backup_bytes": 53248,
+    "actual_destination_backup_sha256": "8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9",
+    "destination_export_commit": "b341d5012f7f8cb0d8e7655996a6bc7bd4f4159d",
+    "destination_verification_commit": "629959bf7710d2f08ca64f46596b4ff872a6120d",
+    "history_bundle_sha256": "2ab4414ddd7c225099c4ed148bed8d6f66492e3e342ec7c196914f202b4b9755",
+    "independent_restore_and_missing_commit_recovery": "Reported by migration operator in this request; do not re-initialize/deepen old source repository",
+    "old_transfer_backup_sha256": "77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0",
+    "source_and_destination_backups_not_substituted": true,
+    "state_archive_sha256": "4b00d0b3aab265cfd2df365ec3dfbb75132a4022c355f11ab2e2300bcf7849ac",
+    "working_export": "6718032159bb00547d43d1223a2b5a1bc5f9e800"
+  },
+  "product_code_committed": false,
+  "product_tests_run": false,
+  "receipt_id": "BARK-OLD-WORKING-AUTHORITY-FREEZE-2026-10-29",
+  "recovery_procedure": [
+    "Keep old task registers, checkpoints, IDs, epochs and acknowledged outboxes byte-identical; stale successor strings remain historical, never assignments",
+    "Read this freeze receipt before any old entrypoint. No automatic resume on queue readiness, capacity restoration, chat reopening or restore",
+    "Owner must explicitly authorize any limited recovery action and nominate a single authority; this freeze does not activate a replacement",
+    "Verify original/external writer quiescence before any lease transfer; preserve CP-C03 author and CP-R01 result identities",
+    "If genuine guard pending transaction is later found, preserve register/checkpoint/pending together and reconcile exact hashes before selecting documented recovery; do not invoke recover speculatively",
+    "Never initialize either SDK Store just to inspect it; retain destination generation4 as distinct from old source generation2",
+    "Rollback preserves pause: quiesce/fence any new writer first, retain new work/operations and restore into new backup paths; do not reset old worktrees, make ACKs resendable or replay queues"
+  ],
+  "request": {
+    "approved_amendments_reported": [
+      "final completion mandate",
+      "thirteen-implementor amendment",
+      "latest CONTROL/code-quality amendment"
+    ],
+    "implementation_of_those_amendments": false,
+    "path": "REQUEST.txt",
+    "sha256": "7e523385183d074970199a264e4e689709931c1a5151cf9ef758635c608a8cfe",
+    "source_convention": "Received text with final LF; no upstream expected digest supplied",
+    "source_thread_id": "01a18374-7089-7a82-ac40-d7cb28ad1ce6"
+  },
+  "responsibilities_disabled": [
+    "new feature admission",
+    "successor task generation from old queues",
+    "product task scheduling or dispatch",
+    "worker reactivation or SDK experiments",
+    "candidate adoption/integration",
+    "product-code commits or product-branch publication",
+    "merge, release or deployment"
+  ],
+  "scheduler": {
+    "external_scheduler_registry_accessible": false,
+    "legacy_guard_and_journal_are_not_background_schedulers": true,
+    "local_product_scheduler_observed": false,
+    "previous_monitor_evidence": "Prior read-only PROMPTS report recorded deletion of bark-quiet-exception-monitor; not fresh direct scheduler inventory here",
+    "scheduler_or_other_chat_changed": false
+  },
+  "schema": "BARK_OLD_WORKING_FREEZE_V1",
+  "status": "OLD_AUTHORITY_FROZEN_BY_OWNER_DIRECTIVE_NO_GLOBAL_TECHNICAL_FENCE",
+  "unchanged": {
+    "credentials_and_global_settings": true,
+    "historical_PRs": true,
+    "old_branch_heads_and_main": true,
+    "original_author_leases": true,
+    "original_instructions": true,
+    "original_registers_and_sidecars": true,
+    "other_chats": true,
+    "source_runtime": true
+  }
+}

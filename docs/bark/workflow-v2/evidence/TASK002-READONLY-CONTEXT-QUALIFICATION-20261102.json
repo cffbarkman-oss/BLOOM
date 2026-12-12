@@ -1,0 +1,115 @@
+{
+  "observed_utc": "2026-11-02T09:51:37.258846+00:00",
+  "verdict": "PASS_NATIVE_SONNET2_READ_ONLY_TASK_CONTEXT_ONLY",
+  "session": "72958b22-c750-4ae5-8783-e6b612499292",
+  "model_observed": [
+    "claude-sonnet-5-5"
+  ],
+  "model_usage_metadata": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 4,
+      "outputTokens": 3975,
+      "cacheReadInputTokens": 8010,
+      "cacheCreationInputTokens": 22220,
+      "webSearchRequests": 0,
+      "costUSD": 0.129439,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 360,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 22220,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "actual_account_charge": null,
+  "billing_interpretation": "CLI list-price estimate only, not actual account charge; no new subscription or credits purchased",
+  "native_session_sha256": "3eadbca444ae73709c3880daa35b99dbc7d548671751b8d58224aa48b7d991f5",
+  "unique_successful_calls": [
+    {
+      "id": "toolu_01SAH5YphSKKLrA9ZigDHnJU",
+      "tool": "Read",
+      "input": {
+        "file_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE17-PREFLIGHT-20261102.json"
+      }
+    },
+    {
+      "id": "toolu_015u3f5eRhSceQgmTGgcoCGR",
+      "tool": "Read",
+      "input": {
+        "file_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/TASK-002.json"
+      }
+    },
+    {
+      "id": "toolu_01XNYwu12Z5ZPvQs6pZH67NM",
+      "tool": "Read",
+      "input": {
+        "file_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md"
+      }
+    },
+    {
+      "id": "toolu_01B9bzABQL2FQ4m6YF91Gdw7",
+      "tool": "Read",
+      "input": {
+        "file_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md"
+      }
+    },
+    {
+      "id": "toolu_01KfAThUnoLeN5rYPyymH2Aq",
+      "tool": "Read",
+      "input": {
+        "file_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md"
+      }
+    },
+    {
+      "id": "toolu_016EkYJ263WStNMVr8vb1Yce",
+      "tool": "Read",
+      "input": {
+        "file_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-READINESS-2026-10-29.txt"
+      }
+    },
+    {
+      "id": "toolu_01DerZDzJ9UQXXsdeDMJ9ChC",
+      "tool": "Read",
+      "input": {
+        "file_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md"
+      }
+    }
+  ],
+  "parser_note": "Initial operator assertions counted duplicate API-request-blob copies and did not handle string content. Corrected parser accepts only assistant tool_use events and matching successful user tool_results; native session was never rerun.",
+  "before_after": {
+    "utc": "2026-11-02T09:51:37.258846+00:00",
+    "process_exit": 0,
+    "before": {
+      "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "status": "",
+      "spec_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+      "config_sha256": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a"
+    },
+    "after": {
+      "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "status": "",
+      "spec_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+      "config_sha256": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a"
+    },
+    "unchanged": true,
+    "implementation": false,
+    "task_admitted": false,
+    "manual_dispatch": "NOT_SENT",
+    "V2_active": false
+  },
+  "artifact_hashes": {
+    "EXIT.json": "7773fb3e67bdb5a7b599d880f42e3e924fa8afb07a37bb94386aa6bb9361e0b7",
+    "RESULT.json": "f238ad07c67fea6e0f71f3cf4813bab9a23b5acf1f40ca0b494d04619a3d396e",
+    "STARTED.json": "d5d4165c41148b1f85dc93a783bf7e55fccaeaca5d33057c1f0e243abd118e19",
+    "STDERR.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "REQUEST.txt": "0914985755c2935c1012a872657599bb5b4c6ba7f13e5f829f4a812ad1c5f265",
+    "PROCESS.json": "20d890b2ede2384f4b435216cf747d3d48fd5f2daa4d918818e7a54856730ac7"
+  },
+  "worker_limitation": "Read-only --tools Read is a strict subset of prepared native implementation configuration; text/binary edits, interruption, fresh-session recovery and full handoff remain untested. Report-declared fixture strings are not adopted; exact Issue-bound UTF8/base64 bytes remain authoritative.",
+  "task_admitted": false,
+  "manual_owner_dispatch": "NOT_SENT",
+  "implementation": false,
+  "V2_active": false
+}

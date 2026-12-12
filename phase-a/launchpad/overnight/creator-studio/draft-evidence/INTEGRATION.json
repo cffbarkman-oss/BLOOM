@@ -1,0 +1,63 @@
+{
+  "task": "N24",
+  "base": "6e519ec2f95236e3fac30f1b4752212e4908b319",
+  "runtime_held": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "expected_sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c",
+      "actual_sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c",
+      "status": "BYTE_IDENTICAL"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "expected_sha256": "f59dfed795c12ddc6ebc805f6434da0a8e567c2cdc721d41f1c5b17962a22a13",
+      "actual_sha256": "f59dfed795c12ddc6ebc805f6434da0a8e567c2cdc721d41f1c5b17962a22a13",
+      "status": "BYTE_IDENTICAL"
+    }
+  ],
+  "n18_original_receipt": {
+    "path": "phase-a/launchpad/overnight/creation-assistance-study/REUSE-RECORD.json",
+    "sha256": "2ce081db94ee82554312fa6f94b714869e8264093ea8cb348d8ee854277b3fd7",
+    "unchanged": true
+  },
+  "current_integration_files": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-storage.mjs",
+      "sha256": "261e8b6b839b8a950b69623c93541f45220bf5add33d26f1f8ad40621e4e46e5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-ui.js",
+      "sha256": "c9b4a8773c8638893f069f356d82068e54fc33c910aa88766e8329a3ca61246c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "82a690fb67fabea6a3e5254da0458ebfab6924b65e0f6eae5c77a997193e17be"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "6bc45c346c24a07e2d0805806090a63b4491bf0e9af15a21303b0c22d891e75e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "37a40a3f1e5c11c57f8bf27ffa28942b7f88d286b88f1fd510fbcdfa2b45be0e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/style.css",
+      "sha256": "1fd4935396cf6e9dfde7e3c97ba15b697a95247c5a3488c5d71cea00cfa2701b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+      "sha256": "bc04ec74a282b7fb3a727e54c665540e78df74076c904cb700442f77d6301ec8"
+    }
+  ],
+  "compatibility": {
+    "n11_model_schema_tests": 8,
+    "new_storage_tests": 8,
+    "n18_model_http_tests": 9,
+    "actual_browser_groups": 15,
+    "source_pattern_note": "N18 studio server/app/style source references resolve originalbase Git blobs; source hashes unchanged; same compatibility hunk already integrated with accepted N18 reflow correction."
+  },
+  "storage": "Appearance schema/revisions only, separate curve/direct; explicit absolute directory",
+  "default": "No directory remains stateless. Launcher not changed.",
+  "no_qualification": "No economic/permission input, launch plan, financial stage, actual account or publication mutation."
+}

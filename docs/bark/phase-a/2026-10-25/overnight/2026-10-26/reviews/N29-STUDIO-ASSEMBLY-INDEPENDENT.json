@@ -1,0 +1,10 @@
+{
+  "root": "/tmp/bark-studio-assembly-review",
+  "manifest": "RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json",
+  "runtimePins": 12,
+  "independentNegativeControls": 10,
+  "cliOrigins": 13,
+  "allClosedAfterSIGTERM": true,
+  "primedWatchlistAndOrdersPreserved": true,
+  "production": false
+}

@@ -1,0 +1,12 @@
+{
+  "candidate": "a67415982578ea9d7212962748472a937a371939",
+  "runtimeCommit": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+  "runtimeFiles": 55,
+  "kernelListed": true,
+  "appRejected": true,
+  "kernelRead": true,
+  "kernelRejected": true,
+  "kernelActualSha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+  "kernelPinnedSha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+  "productBytesChanged": false
+}

@@ -1,0 +1,13 @@
+{
+  "name": "bark-phase-a-comparison",
+  "private": true,
+  "version": "0.0.1",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "verify:sources": "python3 tools/verify_sources.py"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}

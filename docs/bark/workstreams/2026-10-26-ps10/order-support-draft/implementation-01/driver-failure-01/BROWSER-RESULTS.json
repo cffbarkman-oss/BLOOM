@@ -1,0 +1,28 @@
+{
+  "status": "FAIL",
+  "start": "2026-10-27T13:11:44.951Z",
+  "stop": "2026-10-27T13:11:45.992Z",
+  "scope": "Selected synthetic order evidence; browser/AX emulation only, not participant/native-device/WCAG acceptance",
+  "fixtureSetup": "Direct accepted journal actions before navigation and explicitly labelled later fixture/control actions",
+  "checks": [
+    {
+      "name": "native-open-preview-readonly",
+      "status": "PASS",
+      "detail": "Native Enter opens selected intent; supplied partial 3/10 remains partial, no payment inferred; journal/state identical."
+    },
+    {
+      "name": "accessible-modal",
+      "status": "PASS",
+      "detail": "Native named dialog/buttons exposed in Chromium AX tree; not a screen-reader user test."
+    }
+  ],
+  "failure": {
+    "message": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":59,\"scriptId\":\"23\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: Invalid or unexpected token\",\"objectId\":\"7894494520111561264.2.2\"}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":59,\"scriptId\":\"23\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: Invalid or unexpected token\",\"objectId\":\"7894494520111561264.2.2\"}}\n    at Object.evaluate (file:///workspace/BARK-ps10-order-support/phase-a/launchpad/ui/browser.mjs:11:132)\n    at async file:///workspace/BARK-ps10-order-support/phase-a/launchpad/overnight/order-study/support-browser-check.mjs:26:2"
+  },
+  "cleanup": {
+    "browser": true,
+    "harness": true,
+    "directory": true
+  }
+}

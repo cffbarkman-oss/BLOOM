@@ -1,0 +1,10 @@
+{
+  "root": "/tmp/bark-n29-watchlist-review",
+  "manifest": "RUNTIME-ASSEMBLY-WATCHLIST.json",
+  "runtimePins": 12,
+  "independentNegativeControls": 8,
+  "cliOrigins": 13,
+  "allClosedAfterSIGTERM": true,
+  "primedWatchlistAndOrdersPreserved": true,
+  "production": false
+}

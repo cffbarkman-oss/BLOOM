@@ -1,0 +1,13 @@
+{
+  "capture": "Tool response record; exact four targeted cases executed once, stdout not originally redirected. This record is not labelled a new rerun/raw transcript.",
+  "command": "node --test --test-name-pattern=legacy v1|old workspace containing|bound presentation roundtrip|entry resource bound (four functional files; extra absent current-view-library.test.mjs supplied, not counted as a test)",
+  "tests": [
+    "legacy v1\u2013v4 nested content normalizes only in explicit new envelope; source raw remains exact",
+    "old workspace containing each supported legacy presentation version converts explicitly without changing source bytes",
+    "legacy v1/v2/v3 presentations normalize through existing parser without changing old versions",
+    "bound presentation roundtrip uses original validator and detached exact matching instrument/revision"
+  ],
+  "pass": 4,
+  "fail": 0,
+  "exit_code": 0
+}

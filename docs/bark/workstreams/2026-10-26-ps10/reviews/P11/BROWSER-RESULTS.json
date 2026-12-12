@@ -1,0 +1,176 @@
+{
+  "scope": "P11_UNSCHEDULED_NONFINANCIAL_FORM_ONLY",
+  "startedUtc": "2026-10-26T21:27:25.462Z",
+  "status": "PASS_NONFINANCIAL_FORM_INDEPENDENT_REVIEW_REQUIRED",
+  "checks": [
+    {
+      "name": "blank-no-destination-default-or-effect",
+      "status": "PASS",
+      "detail": "No destination, split, review, address or effect selected. Original card remains exact; browser storage is empty."
+    },
+    {
+      "name": "explicit-template-native-review-and-ax",
+      "status": "PASS",
+      "detail": "Native Enter copies existing60/40 and opens named review. All qualification remains UNKNOWN, no operation/notice/effective boundary; Escape returns to the unchanged card."
+    },
+    {
+      "name": "invalid-weights-unknown-recipient-and-edit-invalidation",
+      "status": "PASS",
+      "detail": "Native edit invalidates earlier review; invalid sum and injected unknown ID cannot review. Explicit50/50 template produces only an unscheduled draft."
+    },
+    {
+      "name": "scenario-change-retains-draft-and-preserves-pending-accrued-rights",
+      "status": "PASS",
+      "detail": "Scenario change invalidates exact-source review while retaining typed draft; unknown reservation/unpaid state and existing110/90 accrued rights remain unchanged."
+    },
+    {
+      "name": "held-hash-edit-scenario-and-discard-fences",
+      "status": "PASS",
+      "detail": "Delayed earlier review cannot reopen after native edit, source change or discard. No stale acknowledgement or hidden operation is created."
+    },
+    {
+      "name": "responsive-native-controls-and-exact-reference-wrapping",
+      "status": "PASS",
+      "detail": "390/320 true client widths have no overflow; all new controls are44px+, named modal and expanded SHA references wrap without changing records."
+    },
+    {
+      "name": "actual-reload-get-only-empty-storage-and-original-evidence",
+      "status": "PASS",
+      "detail": "Actual new JS global discards the in-memory draft. Original seven scenario bodies are byte-equivalent JSON; GET-only traffic, no claim/payment request or browser storage."
+    }
+  ],
+  "shots": [
+    {
+      "file": "desktop-blank-unscheduled-proposal.png",
+      "sha256": "40f8b87c4f52c2a196c78273889b97d6b88c235f80ad3d0312084537b8d09d3a",
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "file": "desktop-unscheduled-review-unknown-qualification.png",
+      "sha256": "4b4a73a20311d9f558d98f87783ca1d8ff9e4fd7178ce3aee0d78a5deef7bd84",
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "file": "mobile390-unknown-pending-source-draft.png",
+      "sha256": "183232d4656776251f27ec44b965a3644cc1e775499ca399b1e7f540a9e74352",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "file": "narrow320-unscheduled-draft.png",
+      "sha256": "08d2442b3a76b2d539dcf9eba9e99b8f31615bed3bcffe41c3fd20cfafca2d66",
+      "clientWidth": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320
+    },
+    {
+      "file": "narrow320-review-exact-references.png",
+      "sha256": "320a9a29d23784590ec1b528d5ae37f22db43c062b170b15ecdb6c0085168517",
+      "clientWidth": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320
+    }
+  ],
+  "transport": {
+    "requests": [
+      "http://127.0.0.1:35083/",
+      "http://127.0.0.1:35083/style.css",
+      "http://127.0.0.1:35083/app.js",
+      "http://127.0.0.1:35083/proposal-form.mjs",
+      "http://127.0.0.1:35083/api/study",
+      "http://127.0.0.1:35083/favicon.ico",
+      "http://127.0.0.1:35083/",
+      "http://127.0.0.1:35083/style.css",
+      "http://127.0.0.1:35083/app.js",
+      "http://127.0.0.1:35083/proposal-form.mjs",
+      "http://127.0.0.1:35083/api/study",
+      "http://127.0.0.1:35083/favicon.ico"
+    ],
+    "blocked": [],
+    "errors": [],
+    "consoleErrors": [],
+    "audit": [
+      {
+        "method": "GET",
+        "path": "/api/study",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/style.css",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/app.js",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/proposal-form.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/study",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/favicon.ico",
+        "status": 204
+      },
+      {
+        "method": "GET",
+        "path": "/",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/style.css",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/app.js",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/proposal-form.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/study",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/favicon.ico",
+        "status": 204
+      },
+      {
+        "method": "GET",
+        "path": "/api/study",
+        "status": 200
+      }
+    ]
+  },
+  "finishedUtc": "2026-10-26T21:27:27.251Z",
+  "cleanup": {
+    "browserClosed": true,
+    "serverClosed": true,
+    "tempRemoved": true
+  }
+}

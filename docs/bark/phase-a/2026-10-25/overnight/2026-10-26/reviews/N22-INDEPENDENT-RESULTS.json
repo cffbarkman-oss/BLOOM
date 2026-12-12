@@ -1,0 +1,228 @@
+{
+  "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca",
+  "checks": [
+    "8 original source pins, all15 before/after statement projections and9 original runtime/receipt/captures match; A01/A02/domain source clauses inspected",
+    "241 signed exact vectors beyond safe JS numbers satisfy independent equation, signs/zero, fee-context exclusion and1205 rational-format comparisons without float conversion",
+    "31 missing/basis/scope/sign/time cases return unknown result, never zero/profit or fabricated conversion/debt",
+    "3-version correction chain counts one active mark and retains originals; reordered-key identical ID deduplicates; amount/source duplicate conflicts,5 lineage faults and strict monetary input bounds reject",
+    "four actual domain/policy/current-runtime corruptions prevent startup; original bytes restored",
+    "held initial read disables controls; all15 actual DOM projections match exact model at320/390px,30 live screenshots show green only inside strictly positive PnL and no page overflow",
+    "real native download exactly matches displayed corrected statement/source pins; 12 transport/no-posting/no-award controls; no external browser requests or exceptions"
+  ],
+  "audits": [
+    {
+      "width": 320,
+      "id": "mock-a01",
+      "direction": "positive",
+      "greenPixels": 1483,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-a02",
+      "direction": "positive",
+      "greenPixels": 1430,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-loss",
+      "direction": "negative",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-flat",
+      "direction": "flat",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-internal",
+      "direction": "positive",
+      "greenPixels": 1483,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-unknown-mark",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-unknown-debt",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-unknown-conversion",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-unknown-scope",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-unknown-flows",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-wrong-basis",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-wrong-asset",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-corrected",
+      "direction": "positive",
+      "greenPixels": 1483,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-duplicate",
+      "direction": "positive",
+      "greenPixels": 1483,
+      "outside": 0
+    },
+    {
+      "width": 320,
+      "id": "mock-conflicting",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-a01",
+      "direction": "positive",
+      "greenPixels": 1483,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-a02",
+      "direction": "positive",
+      "greenPixels": 1430,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-loss",
+      "direction": "negative",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-flat",
+      "direction": "flat",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-internal",
+      "direction": "positive",
+      "greenPixels": 1483,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-unknown-mark",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-unknown-debt",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-unknown-conversion",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-unknown-scope",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-unknown-flows",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-wrong-basis",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-wrong-asset",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-corrected",
+      "direction": "positive",
+      "greenPixels": 1483,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-duplicate",
+      "direction": "positive",
+      "greenPixels": 1483,
+      "outside": 0
+    },
+    {
+      "width": 390,
+      "id": "mock-conflicting",
+      "direction": "unknown",
+      "greenPixels": 0,
+      "outside": 0
+    }
+  ],
+  "modelSha256": "bc3d6e60886b9a9a363d5cf059f052f16f0cccd18433969c9d1c0a25a76e1ba8",
+  "realData": false,
+  "financialPosting": false,
+  "scope": "fixed supplied-data arithmetic/presentation only"
+}

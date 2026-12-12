@@ -1,0 +1,281 @@
+{
+  "meaning": "Explicit accepted-helper provider amounts for pinned Bark feePreview; no new rounding policy",
+  "inputs": [
+    {
+      "id": "mock-preview-1",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-2",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "2",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-147",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "147",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-148",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "148",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-499",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "499",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-500",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "500",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-999",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "999",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "1"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-1000",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1000",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "1"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-1001",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1001",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "1"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-10000",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "10000",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "13"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-1000000000",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1000000000",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "1360000"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    },
+    {
+      "id": "mock-preview-1000000000000",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1000000000000",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "1360000000"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      }
+    }
+  ]
+}

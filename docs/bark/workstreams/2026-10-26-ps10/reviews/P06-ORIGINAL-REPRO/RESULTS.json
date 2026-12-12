@@ -1,0 +1,44 @@
+{
+  "status": "FAIL",
+  "startedUtc": "2026-10-26T18:55:57.302Z",
+  "appSha256": "471b63568cef8bfbf13c871c31a8c8d2c6610408a5a8b1b69a096b1b17fcaf9e",
+  "driverSha256": "5179842e889889980f3ac931a1aa162aa13bad9e6863b5225736fae10c6180ad",
+  "observations": {
+    "initial": {
+      "from": 1.4210854715202004e-14,
+      "to": 119
+    },
+    "zoomed": {
+      "from": 30.34500000000002,
+      "to": 88.655
+    },
+    "afterManualEmaToggle": {
+      "from": 1.4210854715202004e-14,
+      "to": 119
+    },
+    "zoomBeforeExplicitFit": {
+      "from": 17.850000000000023,
+      "to": 101.15
+    },
+    "afterExplicitFit": {
+      "from": 1.4210854715202004e-14,
+      "to": 119
+    },
+    "intervals": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "datasetCandlesUnchanged": true,
+    "sameIntervalWindowPreserved": false,
+    "explicitFitStillExpands": true
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "SAME_INTERVAL_MANUAL_STUDY_TOGGLE_RESET_USER_WINDOW",
+    "stack": "AssertionError [ERR_ASSERTION]: SAME_INTERVAL_MANUAL_STUDY_TOGGLE_RESET_USER_WINDOW\n    at file:///tmp/bark-ps10-p06-original/phase-a/launchpad/overnight/chart-study/chart-viewport-repro.mjs:3:2400"
+  },
+  "finishedUtc": "2026-10-26T18:55:59.113Z",
+  "cleanup": "browser and loopback harness closed"
+}

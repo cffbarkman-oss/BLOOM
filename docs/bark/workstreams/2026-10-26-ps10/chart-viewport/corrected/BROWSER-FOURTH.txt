@@ -1,0 +1,268 @@
+{
+  "status": "FAIL",
+  "appSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "driverSha256": "8bd3f639c95f7598c1f9b24c33ac0d215950537b4b0a1f9b5569df356f36ff68",
+  "checks": [],
+  "scenarios": [
+    {
+      "kind": "MOSS",
+      "width": 1440,
+      "toggles": [
+        "sma",
+        "roc",
+        "ema",
+        "rsi",
+        "bollinger",
+        "macd"
+      ],
+      "zoomedRange": {
+        "from": 30.34500000000002,
+        "to": 88.655
+      },
+      "pannedRange": {
+        "from": 29.018578274760408,
+        "to": 87.32857827476039
+      },
+      "latestRange": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "status": "PASS"
+    },
+    {
+      "kind": "MOSS",
+      "width": 390,
+      "toggles": [
+        "sma",
+        "roc",
+        "ema",
+        "rsi",
+        "bollinger",
+        "macd"
+      ],
+      "zoomedRange": {
+        "from": 30.345000000000006,
+        "to": 88.655
+      },
+      "pannedRange": {
+        "from": 24.823034482758636,
+        "to": 83.13303448275863
+      },
+      "latestRange": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "status": "PASS"
+    },
+    {
+      "kind": "P04_PROJECT",
+      "width": 1440,
+      "toggles": [
+        "sma",
+        "roc",
+        "ema",
+        "rsi",
+        "bollinger",
+        "macd"
+      ],
+      "zoomedRange": {
+        "from": 30.34499999999999,
+        "to": 88.655
+      },
+      "pannedRange": {
+        "from": 29.017164179104462,
+        "to": 87.32716417910447
+      },
+      "latestRange": {
+        "from": 17.850000000000023,
+        "to": 101.15
+      },
+      "status": "PASS"
+    }
+  ],
+  "lastDrag": {
+    "x": 227,
+    "y": 437.421875,
+    "dx": 49.5,
+    "project": true,
+    "width": 390,
+    "hit": {
+      "outer": "IFRAME",
+      "inner": "CANVAS"
+    }
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(panned.from-expected.from)>.1)\n",
+    "stack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(panned.from-expected.from)>.1)\n\n    at file:///workspace/BARK-ps10-chart-viewport/phase-a/launchpad/overnight/chart-study/chart-viewport-browser-check.mjs:11:1867"
+  },
+  "last": {
+    "url": "http://127.0.0.1:44721/project?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-orchard%22%2C%22datasetId%22%3A%22bark.synthetic.mock-orchard.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+    "viewport": {
+      "w": 390,
+      "h": 1000
+    },
+    "project": {
+      "generation": 1,
+      "status": "Bound synthetic chart ready. Fixed study anchor and generated closing price are shown separately; this is not market data.",
+      "context": {
+        "schema": "BARK_SELECTED_PROJECT_CONTEXT_V1",
+        "selection": {
+          "network": "mock-solana",
+          "fixtureIdentity": "mock-orchard"
+        },
+        "selectionKey": "[\"mock-solana\",\"mock-orchard\"]",
+        "status": "AVAILABLE_SYNTHETIC",
+        "match": "MATCHED",
+        "reason": "EXPLICIT_NEW_SYNTHETIC_DATASET",
+        "project": {
+          "name": "Night Orchard",
+          "symbol": "ORCH",
+          "marketType": "curve",
+          "evidenceTypes": [
+            "missing",
+            "speculative"
+          ]
+        },
+        "instrument": {
+          "schema": "BARK_READ_ONLY_INSTRUMENT_V1",
+          "id": "bark.synthetic.mock-solana.mock-orchard.interface-quote.v1",
+          "base": {
+            "kind": "SYNTHETIC_IDENTITY_NOT_A_MINT",
+            "mintAddress": null,
+            "network": "mock-solana",
+            "fixtureIdentity": "mock-orchard",
+            "displaySymbol": "ORCH",
+            "quantityDecimals": 6,
+            "quantityAtomicScale": "1000000"
+          },
+          "quote": {
+            "kind": "SYNTHETIC_UNIT_OF_ACCOUNT_NOT_A_MINT",
+            "mintAddress": null,
+            "namespace": "interface-study-fixture",
+            "network": "none",
+            "fixtureIdentity": "quote",
+            "displaySymbol": "MOCK-Q",
+            "quantityDecimals": 6,
+            "quantityAtomicScale": "1000000"
+          },
+          "price": {
+            "integerScale": "1000000",
+            "meaning": "Synthetic quote atomic units per one whole selected-project base token"
+          },
+          "volume": {
+            "integerScale": "1",
+            "meaning": "Invented whole selected-project base tokens per completed minute; not actual traded volume"
+          },
+          "supply": {
+            "circulatingUnits": null,
+            "totalUnits": null,
+            "observedAt": null,
+            "source": "NOT_AUTHORED_NOT_INFERRED_FROM_APPROVED_MAXIMUM"
+          },
+          "accountBinding": null,
+          "bookBinding": null,
+          "permissionBinding": null
+        },
+        "dataset": {
+          "schema": "BARK_PROJECT_DATASET_DESCRIPTOR_V1",
+          "id": "bark.synthetic.mock-orchard.minute.v1",
+          "revision": 1,
+          "instrumentId": "bark.synthetic.mock-solana.mock-orchard.interface-quote.v1",
+          "projectSelection": {
+            "network": "mock-solana",
+            "fixtureIdentity": "mock-orchard"
+          },
+          "kind": "AUTHORED_SYNTHETIC_COMPLETED_OHLCV",
+          "time": {
+            "kind": "FIXED_SYNTHETIC_TIMELINE",
+            "unit": "UNIX_SECONDS_UTC",
+            "intervalSeconds": 60,
+            "start": 1793016000,
+            "count": 120,
+            "formingBars": false,
+            "observationTime": null,
+            "freshness": "NOT_LIVE_NOT_A_HISTORICAL_MARKET_OBSERVATION",
+            "endInclusive": 1793023140
+          },
+          "priceIntegerScale": "1000000",
+          "volumeIntegerScale": "1",
+          "events": {
+            "status": "MISSING",
+            "items": null,
+            "reason": "No selected-project event fixture authored. Existing standalone Moss events are not associated."
+          },
+          "generation": {
+            "schema": "EXPLICIT_TEMPLATE_SHAPE_REBASE_V1",
+            "templateSource": "phase-a/launchpad/overnight/chart-study/data.mjs#fixture",
+            "templateRole": "UNBOUND_NUMERIC_SHAPE_ONLY_NO_MOSS_ASSET_EQUIVALENCE",
+            "priceRule": "quotePriceUnits = explicitProjectAnchor + (templatePrice - templateFirstOpen) *100",
+            "templateFirstOpen": 1200,
+            "stepQuoteAtomicUnitsPerTemplateUnit": 100,
+            "volumeRule": "templateVolume * explicitProjectVolumeMultiplier",
+            "sourcePriceSemantics": "Fixed interface study price at untimestamped study snapshot; first generated open is an authored anchor, not evidence of project performance at that time",
+            "templateCanonicalSha256": "010a47e6206fc94f148347102d09ee04bf5b420a0107b2b6d4e76207eedade8b",
+            "explicitProjectAnchor": "2000000",
+            "volumeMultiplier": 1
+          },
+          "sourcePriceObservation": {
+            "value": "2000000",
+            "scale": "1000000",
+            "kind": "SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA",
+            "observedAt": null,
+            "timeMeaning": "UNTIMESTAMPED_STUDY_PRICE_ONLY_NOT_AN_OBSERVATION_AT_THE_GENERATED_TIMELINE"
+          }
+        },
+        "source": {
+          "kind": "EXPLICIT_NEW_FIXTURE_ASSOCIATION",
+          "factsSchema": "BARK_PROJECT_CONTEXT_FIXTURE_FACTS_V1",
+          "authoredUnder": "PS10-P02",
+          "pins": [
+            {
+              "path": "phase-a/launchpad/overnight/interface/model.mjs",
+              "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+              "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+            },
+            {
+              "path": "phase-a/launchpad/overnight/interface/discovery.mjs",
+              "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+              "sha256": "a5480ec7ab4b14e4e30e5610e4a05ef49adcb306903902ce4d443232591aa16c"
+            },
+            {
+              "path": "phase-a/launchpad/overnight/interface/positions.mjs",
+              "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+              "sha256": "ca0ad755a15746b8e45b17572948c2e4b1b4cbb095e40b9fbf7e95e2065c2ece"
+            },
+            {
+              "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+              "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+              "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+            },
+            {
+              "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+              "revision": "a6ad8d830ba6952f00afb32538a4c3a0e3f5a273",
+              "sha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e"
+            }
+          ],
+          "historicalEquivalenceClaimed": false,
+          "liveData": false
+        },
+        "authority": {
+          "kind": "READ_ONLY_INSTRUMENT_AND_DATASET",
+          "accountBinding": null,
+          "journalBinding": null,
+          "bookBinding": null,
+          "permissionBinding": null,
+          "signing": "NONE",
+          "orderPrearm": false,
+          "execution": "UNAVAILABLE",
+          "existingAdvancedBook": "mock-base / mock-quote remains separate and unmatched"
+        }
+      },
+      "digest": "e42de488858af67e00fdda4aab3624747fe30fa0357d7f631a10da572cae894f",
+      "visibleChart": true
+    }
+  },
+  "cleanup": "browser and local harness closed",
+  "finishedUtc": "2026-10-26T18:35:17.826Z"
+}

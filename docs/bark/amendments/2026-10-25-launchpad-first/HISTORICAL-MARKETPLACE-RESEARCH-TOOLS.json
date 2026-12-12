@@ -1,0 +1,33 @@
+{
+  "decision_id": "143",
+  "purpose": "Curated research + tools",
+  "experience_choice": "Option2 integrated research and analytical tools (separate from historical149purposeoption1)",
+  "research_formats": [
+    "Reports/theses",
+    "Dated living research with distinguishable past versions",
+    "Recurring briefings",
+    "Annotated charts/collections"
+  ],
+  "tool_categories": [
+    "Discovery screeners/filter presets/comparisons/watchlists",
+    "Monitoring alerts",
+    "Portfolio exposure/concentration/fee/journal analysis",
+    "Paper/replay/strategy evaluation with disclosed assumptions",
+    "Creator configuration checks/allocation-fee calculators/project templates/analytics"
+  ],
+  "seller_admission_choice": "Option3: admission, then routine listings after automatedchecks with sampling and complaint-driven review",
+  "not_approved": "Every detailed sellerOption2 recommendation; exactcriteria/routine-vs-material boundary/sampling/remediation stilltospecify",
+  "permissions": [
+    "Purchasing/listing doesnotgrant signing/trading/transfers/private-data ormandates",
+    "Publicdata separatefromexplicit scopedprivate-data consent",
+    "Saving/alerts/report scheduling separate permissions",
+    "Maydraftactions, applying usesexistingreview/permissions",
+    "Bark-controlled reviewedinteractiveintegrations, no arbitraryuploaded executablecode",
+    "Increasedpermissions inupdates requirefreshconsent",
+    "Externalconnections disclosedestination/data/additionalcost",
+    "Author/date/sources/conflicts/materialAIassistance identified"
+  ],
+  "native_bark_autonomy": "Unchanged; marketplacecannotinherit it",
+  "pricing_seller_terms_revenue_rates": null,
+  "launchpad_dependency": false
+}

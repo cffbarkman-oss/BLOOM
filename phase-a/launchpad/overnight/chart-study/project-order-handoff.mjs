@@ -1,0 +1,6 @@
+/** Exact readonly handoff; existing accepted validators own origins, selector and reader route. */
+import {decodeContextRequest} from '../context-contract/index.mjs';
+import {contextStudyLink} from '../interface/context-links.mjs';
+import {orderContextRoute} from '../order-study/context-route.mjs';
+export function projectOrderHref(target,canonicalRequest){const context=decodeContextRequest(canonicalRequest);if(context.status!=='AVAILABLE_SYNTHETIC'||!context.dataset)throw Error('GROUNDED_PROJECT_DATASET_REQUIRED');const href=contextStudyLink(target,'orders',context.selection),url=new URL(href),route=orderContextRoute(url.pathname+url.search);if(route.raw!==canonicalRequest)throw Error('EXACT_PROJECT_ORDER_SELECTOR_REQUIRED');return href;}
+export function projectOrderNavigation(value,canonicalRequest){if(!value||Object.getPrototypeOf(value)!==Object.prototype||Reflect.ownKeys(value).length!==1||!Object.hasOwn(value,'relatedOrdersStudy')||Object.values(Object.getOwnPropertyDescriptors(value)).some(d=>!d.enumerable||!Object.hasOwn(d,'value')))throw Error('EXACT_ORDER_NAVIGATION_RESPONSE_REQUIRED');if(value.relatedOrdersStudy===null)return null;return projectOrderHref(value.relatedOrdersStudy,canonicalRequest);}

@@ -1,0 +1,28 @@
+{
+  "orderPresentationSha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e",
+  "ordersEngineSha256": "6b29441e2b266747868853c842f063d15119ffb2d385d4375f132060f060c34d",
+  "checks": [
+    "same-parent groups counted once through partial/cancel; unused parent capacity is not outstanding exposure",
+    "distinct parents keep separate exposure and JSON-restored derived context/permission/order data are detached",
+    "separate tokens and eight invalid runtime navigation origins fail without altering valid link or creator journal",
+    "native keyboard cross-study navigation and lost late10 response recover one50filled/50remaining transition, creator unchanged",
+    "restart preserves same intent/revocation/pending exposure without stored ports; final cancellation releases reservation only and retains fills",
+    "actual third temporary-loopback origin is blocked by browser helper before any server request",
+    "both new integration PNGs preserve neutral/financial-only color meaning"
+  ],
+  "browserAudits": [
+    {
+      "requests": 20,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ],
+  "negativeOriginProbe": {
+    "requestReachedServer": false,
+    "expectedBlocked": true
+  },
+  "production": false,
+  "network": "temporary literal-loopback only"
+}

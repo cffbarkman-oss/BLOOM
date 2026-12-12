@@ -1,0 +1,46 @@
+CONDITIONAL CORRECTION ASSIGNMENT — TASK 001
+Not authorized for execution until the operator binds the correction reservation, reviewed launch details and distinct operation/staging destination, followed by manual owner dispatch.
+
+Canonical task: https://github.com/cffbarkman-oss/BLOOM/issues/16
+Implementor: original WORKING 1, native gpt-6.1-sol, Medium.
+Risk: LOW.
+Ownership epoch: retain 1.
+Assignment revision: propose 3; operator must bind it before execution.
+Workspace: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001
+Base: 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd
+Specification: docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md
+Specification SHA-256: 267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59
+
+Correct TASK001-F001 only. Reversing otherwise identical tasks currently changes the Markdown charge-source list because it consumes measure().cost_sources in input order. Criterion 5 requires deterministic ordering.
+
+Before editing:
+- Read the current canonical assignment and operator-bound correction contract.
+- Verify model/profile, workspace, base, specification, epoch and correction revision.
+- Verify the existing uncommitted source bytes and modes against original revision-2 handoff:
+  c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181
+- Continue that source; do not reset to HEAD, regenerate the implementation or discard changes. Stop on unexplained differences.
+- Preserve the original revision-2 snapshot, execution evidence, review and STARTED marker. Never clear or retry the original operation.
+
+Permitted files remain:
+- scripts/bark_scorecard.py
+- tests/test_bark_scorecard.py
+- docs/bark/workflow-v2/SCORECARD-REPORT.md
+
+Make the smallest Markdown presentation correction that canonicalizes displayed charge-source ordering without mutating measure() output or changing validation, default JSON behavior, arithmetic, source content or sample multiplicity. Do not deduplicate records as a side effect.
+
+Add a focused regression using multiple sourced cost samples across at least two tasks for the same worker/model. Compare complete Markdown output under task-order and cost-sample-order permutations. Assert identical presentation and unchanged total 0.3 for sourced charges 0.1 and 0.2. Verify input and measurement data are not mutated.
+
+Run the existing focused suite, including the original 13 tests and the new regression:
+python3 -m unittest discover -s tests -p 'test_bark_scorecard.py'
+
+Run git diff --check through the operator-qualified Git invocation. Perform one final self-review against the original specification and TASK001-F001. Preserve test results and any limitations.
+
+Do not fix TASK001-F002. The original and candidate default JSON both fail on the documented missing-cost Decimal case. Preserve that behavior under the current specification and retain the separate backlog finding.
+
+Return a fresh COMPLETE uncommitted handoff—not merely a correction diff—through the existing qualified handoff procedure. Use the operator-bound distinct correction operation and a new external staging location outside the worktree. Include task/base/specification identity, epoch 1, bound revision 3, full files/modes/hashes, test evidence, self-review and the original handoff/finding references.
+
+Obtain a new external manifest digest. Do not overwrite the original snapshot or submit through its old operation identity. CONTROL must independently reconstruct and review the corrected submission before acceptance.
+
+Stop after handoff. No commit, push, PR, merge, task/index/lease changes, worker contact, credential operations, Task002 execution or V2 activation.
+
+Operator binding: correction operation task-001-owner-scorecard-correction-20261101, same epoch1/revision3. Profile SHA2569ed20744087f031d7331292ee5a3d7056ca9348c5ee7fda19df45961e5b17123 unchanged. Correct only after the owner manually runs the separately reviewed 'correct' launcher. The reviewed evidence is read-only at /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/task001-review-c86b277a3287/CONTROL-REVIEW.json; regression inputs/results are in sibling logs/ordering-*. The launch envelope supplies the frozen revision3 contract, evidence destination and fresh staging. Do not write the old operation, snapshot or its evidence.

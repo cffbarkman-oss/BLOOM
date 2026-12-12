@@ -1,0 +1,69 @@
+{
+  "task": "N39",
+  "base": "cd2c8425486de3689acaf8d5c052424448d291a2",
+  "status": "independent review pending",
+  "currentFiles": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "dce3fe4ea268ef7d1c7172effaafb4ed4f1cfdee32636df9b05156b4d8e4f874",
+      "role": "runtime",
+      "before": "983672f290c4cfb9ff6914d55933352944536bf1176edbe51e5d58f922fbb9f2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "50c7df3ea1e3042edcd9cf1d96c833996d3af0da9cdf7370633bcbf9dced6d59",
+      "role": "runtime",
+      "before": "99b6f4d0edc9c18def47453755b43582ed76954d92efd56f1fddcb1e36571907"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "5bff779a7867378d2a461cf23ef63222fd9f9d1a657fa8a21a1d2aa8980bcce4",
+      "role": "runtime",
+      "before": "1ce10e08567145a1080893594f1df9f5dc09217c11128cccd9c628b5c50ea9b8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "77c56b03583693581aa7b90f4f0741190cbbfe5279a957a7465bb791c06f4e4c",
+      "role": "runtime",
+      "before": "3b196888d45eccf25f17dfbd8bef96291eda49b5afbeb3235f651797dfe4706e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "sha256": "92595781bfad8bd548657bc8b20929de7259ea2e5bdc864189ed75799530da54",
+      "role": "runtime",
+      "before": null
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "sha256": "5150ce58161be5ef37a77fc9b843484e2db7177f4f30369cbe06d4430643920e",
+      "role": "runtime",
+      "before": null
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/source.test.mjs",
+      "sha256": "471929808160925cb7ac9ab50ebba7c796533df18f989dafcd628a935ec3d843",
+      "role": "compatibility test",
+      "before": "1337df1a4e51e97236f47efd62342208fd70ec27b37c1fa658d2def7da7c5ff4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/drawing-duplicate-2026-10-26/source.test.mjs",
+      "sha256": "9b393e07a9318b4547be50900a034834b8f6e86c7d6c784b261a010385f736e6",
+      "role": "compatibility test",
+      "before": "3b81b9c2c1fd5cfc5a0ada75551259cc39a4e59828da0971ce240bff0f4a12f6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/drawing-lock-2026-10-26/source.test.mjs",
+      "sha256": "41a5d4e827b2e333a230076e536c46b44c04a07951fa30827862f51b88526dff",
+      "role": "compatibility test",
+      "before": "ba9e1f9b12a4f94cd5a404d29241bc14fe7cd372efd439dfbb0a8d17c6c71c3e"
+    }
+  ],
+  "sourceChecks": "Historical layer checks verify admitted base bytes; this manifest verifies actual current bytes separately with corruption controls.",
+  "unchanged": [
+    "presentation.mjs",
+    "data.mjs",
+    "common-studies.mjs",
+    "notices",
+    "renderer bundle"
+  ]
+}

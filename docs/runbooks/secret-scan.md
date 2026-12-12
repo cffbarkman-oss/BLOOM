@@ -32,6 +32,21 @@ prospective files, changed HEAD blobs and intermediate changed history
 against the configured base. It is offline, and does not check external
 stores, all refs, ignored untracked files or unreachable history.
 
+On a push run (`BARK_SECRET_SCAN_EVENT=push`) the history range is the
+pushed commits, from `BARK_SECRET_SCAN_BEFORE` (the event's before SHA) to
+`HEAD`, because `origin/main..HEAD` is empty on a push to `main`. If that
+revision is missing, all zeros (a new branch), not in the clone or not an
+ancestor of `HEAD`, the scan reads the whole branch from its merge base
+with the base ref, or every commit from the root when there is none. If
+neither range resolves, or that branch range is empty, the scan fails with
+`push range unresolved` instead of scanning nothing. A push run prints the
+range it read. Pull requests, manual dispatches and local runs keep the
+base-ref range. To repeat a push run, set both variables:
+
+```sh
+BARK_SECRET_SCAN_EVENT=push BARK_SECRET_SCAN_BEFORE=<before SHA> node scripts/secret-scan.mjs --check
+```
+
 ## Covered shapes and residual limits
 
 The scanner recognizes the repository's `bk_` API-key shape (32 base64url

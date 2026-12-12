@@ -1,0 +1,13 @@
+{
+  "utc": "2026-11-02T16:22:49.948033+00:00",
+  "verdict": "PASS_PROTECTED_EXACT_PR19_INTERFACE_AND_HOLD_INSTALLATION",
+  "qualification_sha256": "00da5e3c53c197116c906fd618b2cdc5827c1f8b323b83f2797360f5e58c9913",
+  "writer_hold_sha256": "bcdf1e2d879a7db8c94b55239c79c66a842c53a46bcbfde5650af12bc1b7cf6d",
+  "original_publisher_qualification_unchanged": true,
+  "source_code_unchanged": true,
+  "App_credentials_loaded": false,
+  "network_calls": false,
+  "merge_attempted": false,
+  "owner_merge_authorization": "PENDING",
+  "V2_active": false
+}

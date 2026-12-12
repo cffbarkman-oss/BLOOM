@@ -1,0 +1,29 @@
+    position.assert_authority_with_owner_destinations(
+        &ctx.accounts.position_nft_account,
+        &ctx.accounts.signer.key(),
+        PositionDelegatePermission::RemoveLiquidity,
+        PositionDelegatePermission::RemoveLiquidityToOwner,
+        &[
+            (
+                &ctx.accounts.token_a_account.to_account_info(),
+                ctx.accounts.token_a_mint.key(),
+                ctx.accounts.token_a_program.key(),
+            ),
+            (
+                &ctx.accounts.token_b_account.to_account_info(),
+                ctx.accounts.token_b_mint.key(),
+                ctx.accounts.token_b_program.key(),
+            ),
+        ],
+    )?;
+
+    pool.update_layout_version_if_needed()?;
+
+    let current_point = ActivationHandler::get_current_point(pool.activation_type)?;
+    position.refresh_inner_vesting(current_point)?;
+
+    let liquidity_delta = liquidity_delta.unwrap_or(position.unlocked_liquidity);
+    require!(
+        liquidity_delta <= position.unlocked_liquidity && liquidity_delta > 0,
+        PoolError::InsufficientLiquidity
+    );

@@ -1,0 +1,5 @@
+# Current launchpad UI applicability
+
+25October2026. Source/capture/reuse/acceptance capsules and UI-STUDY.md preserve exact review inputs and dated snapshots; older marketplace/catalogue wording there is historical. `docs/bark/CURRENT-PLAN.json` and its effective launchpad/marketplace overlays govern future work. Marketplace second means **token discovery, buying and selling**. The **far-future research/tools store** retains formats/seller choices/provisional15%/85% only as planning, never token fees or proceeds haircuts. No marketplace or seller-commerce capability exists in this UI.
+
+CompensationOption2 evidence-based direct-loss remediation is confirmed subject to COSTED FUNDING POLICY before public commitments; no payout/spend/insurance authority. Local launchpad source/capture checks do not qualify providers, financial operations or release. The unchanged historical input hashes identify evidence, not current permission grants. Read the current readiness and independent exact-candidate review receipts for status; captured `PENDING` values remain their original pre-review record.

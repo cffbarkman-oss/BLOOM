@@ -1,0 +1,127 @@
+{
+  "candidate": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
+  "status": "PASS",
+  "sourceInventorySha256": "826f5b6116052f7495ca4e60caa28ede4fc5229545106acb43e053f50588434c",
+  "sourceSets": {
+    "runtime": 23,
+    "test": 17,
+    "immutable": 27,
+    "historicalOverlays": 6
+  },
+  "artifacts": 7,
+  "acceptedP03BytesExact": true,
+  "apiNegativeControls": 20,
+  "apiNegatives": [
+    "origin:http://localhost:12345",
+    "origin:http://127.0.0.1:0",
+    "origin:http://127.0.0.1:0123",
+    "origin:http://127.0.0.1:80",
+    "origin:http://127.0.0.1:65536",
+    "origin:https://127.0.0.1:12345",
+    "origin:http://127.1:12345",
+    "origin:http://2130706433:12345",
+    "origin:http://[::1]:12345",
+    "origin:http://127.0.0.1:12345/",
+    "origin:http://127.0.0.1:12345?x=1",
+    "origin:http://127.0.0.1:12345#x",
+    "origin:http://user@127.0.0.1:12345",
+    "origin:http://127.0.0.1:12345@outside.invalid",
+    "origin:http://127.0.0.1:12345\n",
+    "target accessor:href",
+    "target accessor:label",
+    "target accessor:boundary",
+    "target accessor:kind",
+    "response accessor"
+  ],
+  "httpControls": [
+    {
+      "name": "default GET",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 405
+    },
+    {
+      "method": "PUT",
+      "status": 405
+    },
+    {
+      "method": "PATCH",
+      "status": 405
+    },
+    {
+      "method": "DELETE",
+      "status": 405
+    },
+    {
+      "method": "OPTIONS",
+      "status": 405
+    },
+    {
+      "method": "HEAD",
+      "status": 405
+    },
+    {
+      "path": "/project-navigation.json?origin=http://outside.invalid",
+      "status": 404
+    },
+    {
+      "path": "/project-navigation.json/",
+      "status": 404
+    },
+    {
+      "path": "/api/project-navigation.json",
+      "status": 404
+    },
+    {
+      "path": "/%70roject-navigation.json",
+      "status": 404
+    },
+    {
+      "path": "/project-navigation.json?context=x",
+      "status": 404
+    },
+    {
+      "headers": {
+        "Host": "localhost:46207"
+      },
+      "status": 403
+    },
+    {
+      "headers": {
+        "Origin": "https://outside.invalid"
+      },
+      "status": 403
+    },
+    {
+      "headers": {
+        "Cookie": "x=1"
+      },
+      "status": 403
+    },
+    {
+      "headers": {
+        "Authorization": "Bearer fictional"
+      },
+      "status": 403
+    },
+    {
+      "headers": {
+        "Sec-Fetch-Site": "cross-site"
+      },
+      "status": 403
+    }
+  ],
+  "fileControls": [
+    {
+      "target": "phase-a/launchpad/overnight/chart-study/project-order-handoff.js",
+      "exitCode": 1
+    },
+    {
+      "target": "phase-a/launchpad/overnight/interface/context-links.mjs",
+      "exitCode": 1
+    }
+  ],
+  "limits": "Configured loopback target validation is not target health or authority. Selected source/binding only, not automatic transitive closure, financial or production qualification."
+}

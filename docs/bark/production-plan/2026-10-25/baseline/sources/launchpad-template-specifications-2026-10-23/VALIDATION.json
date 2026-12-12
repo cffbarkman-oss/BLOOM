@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-23",
+  "scope": "Documentation and registry checks only",
+  "networks": 8,
+  "candidate_families": 9,
+  "required_lead_instances": 16,
+  "required_allocation_cells": 32,
+  "alternative_instances": 3,
+  "planned_acceptance_scenarios": 21,
+  "all_live_flags_false": true,
+  "unverified_configuration_fields_remain_null": true,
+  "reference_fee_sum": "PASS",
+  "prior_files_unchanged_except_register_and_current_pointer": true,
+  "original_feasibility_pack_manifest": "PASS",
+  "provider_integration_tests": "NOT RUN",
+  "product_implementation": "NONE",
+  "spending": "NONE",
+  "remote_preservation": "NOT VERIFIED",
+  "local_mirror": "Verified byte-identical after copying; same computer",
+  "relative_links_checked": 119
+}

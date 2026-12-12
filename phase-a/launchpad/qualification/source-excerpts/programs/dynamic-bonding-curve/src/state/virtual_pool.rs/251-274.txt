@@ -1,0 +1,24 @@
+        base_mint: Pubkey,
+        base_vault: Pubkey,
+        quote_vault: Pubkey,
+        sqrt_price: u128,
+        pool_type: u8,
+        activation_point: u64,
+        base_reserve: u64,
+        protocol_liquidity_migration_fee_bps: u16,
+    ) {
+        self.volatility_tracker = volatility_tracker;
+        self.config = config;
+        self.creator = creator;
+        self.base_mint = base_mint;
+        self.base_vault = base_vault;
+        self.quote_vault = quote_vault;
+        self.sqrt_price = sqrt_price;
+        self.pool_type = pool_type;
+        self.activation_point = activation_point;
+        self.base_reserve = base_reserve;
+        self.protocol_liquidity_migration_fee_bps = protocol_liquidity_migration_fee_bps;
+    }
+
+    pub fn get_swap_result_from_exact_output(
+        &self,

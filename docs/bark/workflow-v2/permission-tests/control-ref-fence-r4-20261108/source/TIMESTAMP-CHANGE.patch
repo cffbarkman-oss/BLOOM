@@ -1,0 +1,143 @@
+--- a/ref_fence_adapter.py
++++ b/ref_fence_adapter.py
+@@ -31,6 +31,35 @@
+ def sha(value): return hashlib.sha256(value).hexdigest()
+ def require(value,message):
+     if not value: raise ValueError(message)
++
++def rule_instant(value):
++    # RFC3339 seconds with explicit offset, at most Python's exact microsecond
++    # precision. Never truncate extra precision or interpret a naive/local date.
++    require(type(value) is str and re.fullmatch(
++        r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])',value)
++        and not value.endswith('-00:00'),
++        'Invalid rule timestamp')
++    try:
++        stamp=datetime.datetime.fromisoformat(value[:-1]+'+00:00' if value.endswith('Z') else value)
++        require(stamp.tzinfo is not None and stamp.utcoffset() is not None,'Invalid rule timestamp')
++        return stamp.astimezone(datetime.timezone.utc)
++    except (ValueError,OverflowError):
++        raise ValueError('Invalid rule timestamp') from None
++
++def same_rule_instant(left,right):
++    return rule_instant(left)==rule_instant(right)
++
++def failure_details(error):
++    # Only fixed source messages become metadata; never return raw exceptions.
++    reasons={'Invalid rule timestamp':'INVALID_RULE_TIMESTAMP',
++        'Additional or missing repository rules':'RULESET_INVENTORY',
++        'Inherited, inactive or unrelated rules require separate reconciliation':'RULESET_SOURCE_ENFORCEMENT',
++        'Rule scope/content changed; no general blocked-state exemption':'RULE_SCOPE_CONTENT',
++        'Owner/App rule-version or content differs':'OWNER_APP_VERSION_OR_CONTENT',
++        'Actual App bypass scope differs':'APP_BYPASS_SCOPE',
++        'Actual bypass actors widened/changed':'BRANCH_BYPASS_ACTORS',
++        'Immutable non-integration refs policy changed or bypassable':'IMMUTABLE_POLICY_OR_BYPASS'}
++    return {'reason_class':reasons.get(str(error),'UNCLASSIFIED_GUARD_OR_TRANSPORT')}
+ 
+ def policy_paths(base):
+     return {'rulesets':base.PREFIX+'/rulesets?includes_parents=true',
+@@ -63,11 +92,12 @@
+     require(type(owner) is dict and owner.get('bypass_actors')==[{'actor_id':APP,'actor_type':'Integration','bypass_mode':'always'}],
+             'Only the existing exact App ref-rule exemption is permitted')
+     require(type(owner.get('updated_at')) is str and owner['updated_at'],'Exact owner-observed rule version missing')
++    rule_instant(owner['updated_at'])
+     immutable=value['owner_immutable_rule']
+     require(type(immutable) is dict and immutable.get('id')==IMMUTABLE_RULE and immutable.get('target')=='branch'
+         and immutable.get('source')=='cffbarkman-oss/BLOOM' and immutable.get('source_type')=='Repository'
+         and immutable.get('enforcement')=='active' and immutable.get('conditions')==IMMUTABLE_CONDITIONS
+-        and immutable.get('rules')==IMMUTABLE_RULES and immutable.get('updated_at')==IMMUTABLE_VERSION
++        and immutable.get('rules')==IMMUTABLE_RULES and same_rule_instant(immutable.get('updated_at'),IMMUTABLE_VERSION)
+         and immutable.get('bypass_actors')==[],'Owner proof does not preserve the exact immutable-other-refs rule')
+     classic=value['classic'];require(type(classic) is dict,'Missing independent classic-rule observation')
+     require(all(classic.get(key)==expected and type(classic.get(key)) is type(expected) for key,expected in CLASSIC.items()),
+@@ -76,32 +106,38 @@
+     require(type(names) is list and len(names)==3 and set(names)==NAMES,'Different classic CI bindings')
+     return value
+ 
+-def fresh_ref_fence(base, client, value):
++def fresh_ref_fence(base, client, value, *, stage='FIRST'):
+     paths=policy_paths(base)
++    require(stage in {'FIRST','FINAL'},'Invalid fixed policy-read stage')
++    def read(name):
++        try:return client.call('GET',paths[name])
++        finally:client.last_phase='POLICY_'+stage+'_'+name.upper()
+     # The existing typed client remains the only transport. Add fixed reads,
+     # never a new mutation, token, host, endpoint parameter or PUT body.
+     client.reads.update(paths.values())
+-    rows=client.call('GET',paths['rulesets'])
++    rows=read('rulesets')
+     require(type(rows) is list and len(rows)==3 and {x.get('id') for x in rows}=={BRANCH_RULE,TAG_RULE,IMMUTABLE_RULE},'Additional or missing repository rules')
+     require(all(x.get('source')==base.app.REPO and x.get('source_type')=='Repository' and x.get('enforcement')=='active' for x in rows),
+         'Inherited, inactive or unrelated rules require separate reconciliation')
+-    branch=client.call('GET',paths['branch_rule']);tag=client.call('GET',paths['tag_rule'])
+-    immutable=client.call('GET',paths['immutable_rule'])
++    branch=read('branch_rule');tag=read('tag_rule')
++    immutable=read('immutable_rule')
+     for item,rid,target in ((branch,BRANCH_RULE,'branch'),(tag,TAG_RULE,'tag')):
+         require(type(item) is dict and item.get('id')==rid and item.get('target')==target and item.get('source')==base.app.REPO
+             and item.get('source_type')=='Repository' and item.get('enforcement')=='active'
+             and item.get('conditions')=={'ref_name':{'exclude':[],'include':['~ALL']}} and item.get('rules')==RULES,
+             'Rule scope/content changed; no general blocked-state exemption')
+     owner=value['owner_branch_rule']
+-    keys=('id','target','source','source_type','enforcement','conditions','rules','updated_at')
+-    require(all(branch.get(key)==owner.get(key) for key in keys),'Owner/App rule-version or content differs')
++    keys=('id','target','source','source_type','enforcement','conditions','rules')
++    require(all(branch.get(key)==owner.get(key) for key in keys)
++        and same_rule_instant(branch.get('updated_at'),owner.get('updated_at')),'Owner/App rule-version or content differs')
+     require(branch.get('current_user_can_bypass')=='always' and tag.get('current_user_can_bypass')=='never','Actual App bypass scope differs')
+     # App projections may omit bypass_actors. If supplied, they must match the
+     # independently pinned owner list; omission alone never creates a grant.
+     require(branch.get('bypass_actors') in (None,owner['bypass_actors']),'Actual bypass actors widened/changed')
+     frozen=value['owner_immutable_rule']
+-    immutable_keys=('id','target','source','source_type','enforcement','conditions','rules','updated_at')
++    immutable_keys=('id','target','source','source_type','enforcement','conditions','rules')
+     require(all(immutable.get(key)==frozen.get(key) for key in immutable_keys)
++        and same_rule_instant(immutable.get('updated_at'),frozen.get('updated_at'))
+         and immutable.get('bypass_actors') in (None,[])
+         and immutable.get('current_user_can_bypass')=='never','Immutable non-integration refs policy changed or bypassable')
+     return {'rule_id':BRANCH_RULE,'app_id':APP,'updated_at':branch['updated_at'],
+@@ -129,7 +165,7 @@
+ 
+ def preflight(base,client,proof_raw,proof_sha256):
+     s,p=client.spec,client.path;value=proof(proof_raw,proof_sha256,s)
+-    exemption=fresh_ref_fence(base,client,value)
++    exemption=fresh_ref_fence(base,client,value,stage='FIRST')
+     observed=client.call('GET',p['pr']);pr_identity(base,s,observed,ref_fence=exemption)
+     require(client.call('GET',p['ref']).get('object',{}).get('sha')==s['base_sha'],'Target changed')
+     require(client.call('GET',p['main']).get('object',{}).get('sha')==s['main_sha'],'Main changed')
+@@ -148,7 +184,7 @@
+         and r.get('app',{}).get('slug')=='github-actions' for r in rows),'Exact-head Actions checks not successful')
+     opened=client.call('GET',p['open_prs']);require(type(opened) is list and all(x.get('auto_merge') is None
+         for x in opened if x.get('base',{}).get('ref')==BRANCH),'Competing auto-merge route')
+-    exemption=fresh_ref_fence(base,client,value)
++    exemption=fresh_ref_fence(base,client,value,stage='FINAL')
+     pr_identity(base,s,client.call('GET',p['pr']),ref_fence=exemption)
+     return {'pr_number':s['pr_number'],'head':s['head_sha'],'base':s['base_sha'],'tree':s['tree_sha'],
+         'human_review_id':s['human_review_id'],'checks':6,'observed_mergeable_state':observed['mergeable_state'],
+--- a/owner_entry.py
++++ b/owner_entry.py
+@@ -11,14 +11,14 @@
+ import types
+ 
+ HERE=Path(__file__).resolve().parent
+-EXPECTED=Path('/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108')
++EXPECTED=Path('/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-r4-20261108')
+ SCRIPTS=Path('/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts')
+ MODULES=(
+     ('bark_handoff','cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c'),
+     ('bark_control_app','1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d'),
+     ('bark_control_publish','ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876'),
+     ('bark_control_merge','38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af'))
+-ADAPTER_SHA='6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5'
++ADAPTER_SHA='aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698'
+ 
+ def digest(raw):return hashlib.sha256(raw).hexdigest()
+ def require(ok,message):
+@@ -113,6 +113,7 @@
+                 'http_status':client.last_http_status if client else None,
+                 'merge_put_attempted':client.write_attempted if client else False,
+                 'automatic_retry_allowed':False,'credential_values_recorded':False,'V2_active':False}
++            if callable(getattr(adapter,'failure_details',None)):facts.update(adapter.failure_details(error))
+             try:base.app.private_create(bundle['folder']/(operation+'.FAILURE.json'),base.canonical(facts)+b'\n')
+             except Exception:print('Failure receipt unavailable; preserve all existing records.',file=sys.stderr)
+             print(json.dumps(facts),file=sys.stderr)

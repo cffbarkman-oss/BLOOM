@@ -1,0 +1,12 @@
+{
+  "id": "AE-NET-CONFIG-01",
+  "observed_utc": "2026-10-26T20:04:34.839241+00:00",
+  "source_path": "docs/bark/engineering/2026-10-26-ae-pilot/AE-NET-CONFIG-01.txt",
+  "sha256": "330aa13d1169f5bbd6d3fbeae8d84af20a89c4124e040f76d002b8e1ee4b7400",
+  "source_kind": "Supplied PROMPTS documented-lifecycle evidence; linked official guide not independently reread in this checkpoint",
+  "byte_convention": "Received text preserved with final LF; no upstream expected hash supplied",
+  "disposition": "Incorporated into current approved network change admission. Save/Republish confirmation cannot prove active VM policy update. No migration or new task dispatched.",
+  "live_policy_last_verified": "NETWORK-READINESS-AE06.json revision269, host absent",
+  "next_trigger": "Fresh enforced-policy observation after actual change/owner save notice, not polling or known-denied retry",
+  "if_current_vm_unchanged": "Owner-supported pilot-only continuation into republished configuration may be required. Preserve this WORKING product environment and ownership, all worktree/commit/source receipts and stopped pilot journal/session references. Preflight existing auth by host reference only, never copy credentials. Request exact supported environment/task lifecycle continuation rather than silently creating a duplicate controller or task."
+}

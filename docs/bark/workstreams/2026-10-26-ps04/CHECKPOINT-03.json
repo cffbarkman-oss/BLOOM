@@ -1,0 +1,16 @@
+{
+  "observed_utc": "2026-10-26T12:44:53.224955+00:00",
+  "used_seconds": {
+    "product": 6517.345439,
+    "architecture": 4094.062722
+  },
+  "remaining_seconds": {
+    "product": 7882.654561,
+    "architecture": 24705.937278
+  },
+  "product": "Corrected P01 and explicit source assembly frozen; review pending",
+  "architecture": "Preparation complete; qualified reviewer not appointed",
+  "combined_frontdoor": "19 focused Node tests plus one desktop/390px browser scenario passed; root evidence only",
+  "financial_implementation": false,
+  "new_external_spend": 0
+}

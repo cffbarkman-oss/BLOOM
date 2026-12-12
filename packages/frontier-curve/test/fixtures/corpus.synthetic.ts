@@ -17,11 +17,12 @@ function effect(pre: State, status: Effect["status"], cap = 0n): Effect {
 
 export async function generate(path: Path) {
   const rows: SyntheticEntry[] = [];
+  // `basis` carries the calibration of a state whose migration base has already been spent.
   function add(pre: State, instruction: Instruction, observed: Effect,
-      sale = 2n * pre.migrationBase, source: SyntheticEntry["source"] = "scripted-mock") {
+      sale = 2n * pre.migrationBase, source: SyntheticEntry["source"] = "scripted-mock", basis: State = pre) {
     rows.push({ synthetic: true, profile: "test", lane: "synthetic", path, id: path + "-" + rows.length,
       ideal: { sale,
-        netBase: pre.migrationBase, netQuote: pre.threshold }, pre, instruction, observed, source });
+        netBase: basis.migrationBase, netQuote: basis.threshold }, pre, instruction, observed, source });
   }
   // Choose integral endpoints. Buying 2n base from (6n,6n) costs exactly 3n quote.
   // The reverse exchange restores both reserves. Observations never call either predictor.
@@ -55,6 +56,16 @@ export async function generate(path: Path) {
       }
     }
   }
+  // At reserves 2/2 a two-unit input buys one base unit on either venue.
+  // Exercise an intermediate dust balance and a separately backed terminal state.
+  for (const inventory of [2n, 1n]) {
+    const pre = { ...opening(1n), base: 2n, quote: 2n, liquidity: 2n * Q, inventory, raised: 2n - inventory };
+    add(pre, { kind: "trade", side: "buy", mode: "bounded-exact-in", cap: 2n, target: 1n }, {
+      ...effect(pre, "fill"), debit: 2n, receipt: 1n,
+      post: { ...pre, base: 1n, quote: 4n, sqrt: path === "dbc-damm" ? 2n * Q : Q,
+        raised: pre.raised + 2n, inventory: inventory - 1n },
+    });
+  }
   // Scale 42, venue reserves 252/252. Ten base costs ceil(2520/242)
   // quote. The DBC segment ends at ceil(252 * Q / 242).
   const pre = { ...opening(42n), threshold: 252n, inventory: 210n };
@@ -75,6 +86,15 @@ export async function generate(path: Path) {
           raised: debit, inventory: pre.inventory-receipt, sqrt: BigInt(row.sqrt) } }, pre.inventory, sdk.source);
       // Independent successor compounding quote for the same two reserves.
       if (pre.base * debit / (pre.quote + debit) !== BigInt(row.successorReceipt)) throw Error("DAMM SDK model discrepancy");
+    }
+  }
+  // Conflicting migration replays: a second migrate, permitted or not, against each finished
+  // migration's post. The latch closes both with no fee, successor credit or state change.
+  // Appended last so earlier row ids and positions stay stable for the F2/F15 scripts.
+  for (const done of rows.filter(row => row.observed.status === "migration")) {
+    for (const permission of [true, false]) {
+      const post = { ...done.observed.post };
+      add(post, { kind: "migrate", permission }, effect(post, "closed"), done.ideal.sale, done.source, done.pre);
     }
   }
   const provider = new ScriptedMockProvider({ providerId: "synthetic-f2", policy: { synthetic: true, providerPolicies: unknown },

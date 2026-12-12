@@ -1,0 +1,64 @@
+{
+  "repo": "solana-labs/solana",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "7700cb3128c1f19820de67b81aa45d18f73d2ac0",
+  "truncated": false,
+  "files": 2775,
+  "samples": [
+    {
+      "path": "Cargo.toml",
+      "bytes": 19071,
+      "sha256": "8c4c8376ebed19b2cde08a736d46d07a14f87d5d941a05d4542547b242512349",
+      "url": "https://github.com/solana-labs/solana/blob/7700cb3128c1f19820de67b81aa45d18f73d2ac0/Cargo.toml"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 9136,
+      "sha256": "048838ecab23173fe6db9b3a4f5d9e2f5480b8692dfca556fed4aa039ca06bc8",
+      "url": "https://github.com/solana-labs/solana/blob/7700cb3128c1f19820de67b81aa45d18f73d2ac0/LICENSE"
+    },
+    {
+      "path": "account-decoder/src/lib.rs",
+      "bytes": 8883,
+      "sha256": "f07c463960b0e675f01bb3506f198dc09729a87da043909523894cf45ba356d9",
+      "url": "https://github.com/solana-labs/solana/blob/7700cb3128c1f19820de67b81aa45d18f73d2ac0/account-decoder/src/lib.rs"
+    },
+    {
+      "path": "account-decoder/src/parse_account_data.rs",
+      "bytes": 6000,
+      "sha256": "4e187623a5015d06160074fcb10328601f919cd7f89bc70adbf82cf75ed28e91",
+      "url": "https://github.com/solana-labs/solana/blob/7700cb3128c1f19820de67b81aa45d18f73d2ac0/account-decoder/src/parse_account_data.rs"
+    },
+    {
+      "path": "account-decoder/src/parse_address_lookup_table.rs",
+      "bytes": 4181,
+      "sha256": "1b1abd021a3fa76a6e2e303c33e9bec173417180fc0190ef2b90559c23144349",
+      "url": "https://github.com/solana-labs/solana/blob/7700cb3128c1f19820de67b81aa45d18f73d2ac0/account-decoder/src/parse_address_lookup_table.rs"
+    },
+    {
+      "path": "accounts-db/src/append_vec/test_utils.rs",
+      "bytes": 1466,
+      "sha256": "3a22b21af9d54aff07fbedf137c75ebf7b12cc5d0df906ce98b1a4cd37661250",
+      "url": "https://github.com/solana-labs/solana/blob/7700cb3128c1f19820de67b81aa45d18f73d2ac0/accounts-db/src/append_vec/test_utils.rs"
+    },
+    {
+      "path": "accounts-db/src/tiered_storage/test_utils.rs",
+      "bytes": 2484,
+      "sha256": "26dff8d6ce49e7a39d9624833e137a22ead03de1d1d35f0a0f7a29a1dcff6874",
+      "url": "https://github.com/solana-labs/solana/blob/7700cb3128c1f19820de67b81aa45d18f73d2ac0/accounts-db/src/tiered_storage/test_utils.rs"
+    },
+    {
+      "path": "cli/src/lib.rs",
+      "bytes": 959,
+      "sha256": "d216f53e3f4bd82eb51657859faf7fe0373876ab62f19dba1c6c0f1f72efcd4c",
+      "url": "https://github.com/solana-labs/solana/blob/7700cb3128c1f19820de67b81aa45d18f73d2ac0/cli/src/lib.rs"
+    },
+    {
+      "path": "dos/src/lib.rs",
+      "bytes": 56,
+      "sha256": "99bc0ff96dd06065fe4d5191f7b45eca235c2b02ba7a8f177c26111a30f2e58b",
+      "url": "https://github.com/solana-labs/solana/blob/7700cb3128c1f19820de67b81aa45d18f73d2ac0/dos/src/lib.rs"
+    }
+  ]
+}

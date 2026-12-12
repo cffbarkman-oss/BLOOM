@@ -1,0 +1,23 @@
+tree 4c361df8b637fe04b6f81df127cdf6e34028fc9b
+parent 711e60d38b371c319addbec45a4a70f56fa0330a
+author bark-control-cffbarkman-oss[bot] <350263885+bark-control-cffbarkman-oss[bot]@users.noreply.github.com> 1793534598 +0000
+committer GitHub <noreply@github.com> 1793534598 +0000
+gpgsig -----BEGIN PGP SIGNATURE-----
+ 
+ wsFcBAABCAAQBQJq5yqGCRC1aQ7uu5UhlAAA/LQQADmwY/5mQh9sKD0zHEvUoCdP
+ +F4tj4mwwUJa1QW8ttpfy2e8BpIBDdMTrwolRurhjxxqeVLd6hYAxzx9ocjSkaD1
+ lunxLRAomScljGHOTHPH+xxEuQjou1hHRkVnr0A2tRXwGb5lu7ar/qWwL7JHFnAg
+ bcXOIZbbvrm6cePgJMjtk+1vGob6ACntlFfi/kVF8hSnGUstz25TwXfJvIH0HPS3
+ i8SKujT+RZG8xUVOhUEtKLSIE3f8LFWtVz1zt438xCZ3WLrVeJ13F8iGLkWQREQV
+ f7x1eOO9AAsO7ENkdVQuyoa77pOB4JBksyLQy1I+/T3hIRc4eCBoNtw/bQ+lo7qd
+ ZBn1jYkHpSboW/SfQz8xxAPResBooIsG10+lt62695omStfR5XeSR7qyd5R6ICRg
+ YDKPD1ObXQg1J/uKaqCw0GDypSkQZwZtCxUUgBrayJ4EENM2/K6rsHv/9f++hlZL
+ AKLzi6vepDlv6t9vs2XDLfdKJYsT899BbaelSM7iR4OrPVRdGEMPb2eKeEGgO7gc
+ 7Hw4Wvtj0+QlirD8Zj0UFLuljaV1tdMmazCvYuQcuj2ESeGgU/LuqKXTxh0Rb/e7
+ ON+3HGJBizX3tQtuNZvUyGDvuDfWmJJJiqasaWhKbq0zijR5POnkS0p0ZSzfTyw2
+ KjrcZ1zoy2upWdB5MXZu
+ =OZY1
+ -----END PGP SIGNATURE-----
+ 
+
+Fix verified GitHub service signing and recover the preserved CONTROL publication

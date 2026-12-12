@@ -1,0 +1,20 @@
+test_all_critical_source_identity_axes_rejected (__main__.Tests.test_all_critical_source_identity_axes_rejected) ... ok
+test_composed_recovery_entry_runs_real_adapter_once (__main__.Tests.test_composed_recovery_entry_runs_real_adapter_once) ... ok
+test_each_changed_original_record_rejected (__main__.Tests.test_each_changed_original_record_rejected) ... ok
+test_exact_originals_and_original_validation_calls_retained (__main__.Tests.test_exact_originals_and_original_validation_calls_retained) ... ok
+test_exact_own_admission_permitted_only_post_auth (__main__.Tests.test_exact_own_admission_permitted_only_post_auth) ... ok
+test_existing_qualification_guards_not_weakened (__main__.Tests.test_existing_qualification_guards_not_weakened) ... ok
+test_extra_markers_and_other_recoveries_rejected (__main__.Tests.test_extra_markers_and_other_recoveries_rejected) ... ok
+test_extra_recovery_scope_and_original_hash_binding_required (__main__.Tests.test_extra_recovery_scope_and_original_hash_binding_required) ... ok
+test_failure_projection_never_includes_raw_error (__main__.Tests.test_failure_projection_never_includes_raw_error) ... ok
+test_original_operation_cannot_be_replayed (__main__.Tests.test_original_operation_cannot_be_replayed) ... ok
+test_other_recovery_attempt_record_blocks_post_auth (__main__.Tests.test_other_recovery_attempt_record_blocks_post_auth) ... ok
+test_postkey_drift_preserves_admission_failure_without_merge (__main__.Tests.test_postkey_drift_preserves_admission_failure_without_merge) ... ok
+test_prekey_drift_has_zero_effects (__main__.Tests.test_prekey_drift_has_zero_effects) ... ok
+test_success_calls_adapter_once_preserves_originals (__main__.Tests.test_success_calls_adapter_once_preserves_originals) ... ok
+test_true_put_flag_rejected_even_if_new_hash_were_supplied (__main__.Tests.test_true_put_flag_rejected_even_if_new_hash_were_supplied) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.041s
+
+OK

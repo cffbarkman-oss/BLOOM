@@ -1,0 +1,18 @@
+test_access_change_blocks (test_worker_setup.AdmissionTests.test_access_change_blocks) ... ok
+test_changed_base (test_worker_setup.AdmissionTests.test_changed_base) ... ok
+test_changed_upstream_helper_refused_before_execution (test_worker_setup.AdmissionTests.test_changed_upstream_helper_refused_before_execution) ... ok
+test_claude_current_settings_drift_is_not_hidden (test_worker_setup.AdmissionTests.test_claude_current_settings_drift_is_not_hidden) ... ok
+test_completed_task_cannot_replay (test_worker_setup.AdmissionTests.test_completed_task_cannot_replay) ... ok
+test_consistent_local_snapshot_never_authorizes (test_worker_setup.AdmissionTests.test_consistent_local_snapshot_never_authorizes) ... ok
+test_duplicate_worker_or_overlapping_scope_rejected_by_existing_validator (test_worker_setup.AdmissionTests.test_duplicate_worker_or_overlapping_scope_rejected_by_existing_validator) ... ok
+test_epoch_and_revision_drift (test_worker_setup.AdmissionTests.test_epoch_and_revision_drift) ... ok
+test_stale_or_unzoned_source (test_worker_setup.AdmissionTests.test_stale_or_unzoned_source) ... ok
+test_started_or_uncertain_attempt (test_worker_setup.AdmissionTests.test_started_or_uncertain_attempt) ... ok
+test_symlink_source_refused (test_worker_setup.AdmissionTests.test_symlink_source_refused) ... ok
+test_unverified_dependency_rejected_by_existing_validator (test_worker_setup.AdmissionTests.test_unverified_dependency_rejected_by_existing_validator) ... ok
+test_wrong_slot_or_task_owner (test_worker_setup.AdmissionTests.test_wrong_slot_or_task_owner) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.006s
+
+OK

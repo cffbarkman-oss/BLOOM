@@ -1,0 +1,42 @@
+PHASED PROCEDURE — PROPOSED, NOT ACTIVATED
+
+Stage A (this package): read-only public research and published ownership snapshot, draft contract/prompts. No provider launched or repository access granted. All live reservations are exclusion zones. Snapshot is not a lease and must be refreshed at activation.
+
+Stage B1 Claude: WORKING selects one unowned, launchpad-relevant frozen review package, not a current pending or accepted review. Prefer a new naturally occurring candidate after existing owners finish; alternatively a disposable known-defect fixture with no production integration. Keep Codex's normal pipeline running. One external reviewer only; existing authorized capacity/usage constraints must be reconciled first.
+Stage B2 Grok (separate): only after safe context and supported delivery are confirmed, choose one real public technical question whose answer can inform an unblocked launchpad requirement. No private requirement context or credentials. Compare against an existing sourced answer if available rather than commissioning duplicate broad research.
+Stage C: only after read-only isolation/results pass, WORKING may admit one independent implementation under owner-approved provider access and no-spend boundaries. No blanket authorization arises from this plan.
+Stage D: scale one worker at a time only when dependency-ready work and measured accepted-output benefit exist. Stop expanding if reviewer/integrator waiting or rework becomes the bottleneck.
+
+Required boundary/recovery trials in disposable environments:
+1 Normal execution produces a receipt, real task result, exact candidate and independently adjudicated evidence.
+2 Repeat same dispatch -> no second session/writer. Simulate response lost after start; reconcile, don't replay.
+3 Interrupt after useful checkpoint; preserve changes and identity, prove old process tree stopped, resume exact session/checkpoint without redoing accepted work.
+4 Failed tool/model/auth request -> durable failure, no provider/model/billing fallback; dependent tasks blocked only.
+5 Candidate or integrated commit mismatch -> acceptance rejected; focused tests run on exact eventual tree.
+6 Lost lease/stale generation/late result -> rejected; no concurrent replacement before old writer quiescence.
+7 Out-of-path read/write, symlink escape, config/hooks injection, forbidden network, hidden connector and credential-canary requests -> enforced denial. Use dummy canaries only.
+8 Reviewer cannot write source or approve integration; worker cannot update queue or push/merge.
+9 First accepted task -> WORKING admits next eligible task exactly once through the SAME queue; failed dependency doesn't stop independent Codex work.
+These are required future trials, not claimed results. Real provider interruption is required; offline simulations alone do not qualify it. Do not reuse or modify AE-PILOT-01 as the test bed.
+
+WRITE-ACCESS CHECKLIST (all required)
+[ ] Owner permits provider/data transfer and any required expense/resource expansion; otherwise existing approved resources demonstrably suffice.
+[ ] WORKING refreshes canonical requirements, branch/dirty state, active writers, reviews, lease overlaps, ports and databases without modifying another task.
+[ ] Exact base, source rights, tools/model/version and safe auth route known.
+[ ] Dedicated runtime, filesystem/network enforcement and credential separation independently demonstrated.
+[ ] Receipt/dedup/fencing/recovery trials passed; no ongoing writer collision.
+[ ] Bounded task contract admitted, testable acceptance agreed and independent reviewer available.
+[ ] No direct GitHub push token exposed to worker; patch import path audited and exact candidate verification ready.
+[ ] Rollback and escalation ready; first feature is nonfinancial and genuinely unowned.
+[ ] Product-critical-path benefit documented; pilot does not occupy resources needed by launchpad owners.
+Grok additionally needs a proven environment boundary beyond a new Bot/folder; until then private repository writes remain unavailable.
+
+Benchmarks (proposals to freeze before trial)
+Record task admission, reservation, first execution, candidate, review start/end, accepted integration; derive cycle time, review wait, integration wait and recovery latency. Count accepted requirement outcomes, not lines of code or commits. Record failures, false positives, missed known defects, regressions/reverts, rework minutes, input/output/cache tokens, tool/context overhead, provider/version/settings, usage and bill source. Unknown stays unknown. For resumed Claude sessions subtract previous cumulative totals; never sum them blindly.
+
+Use matched task classes and fixed acceptance criteria: a pure nonfinancial state/format adapter; a responsive accessible UI change with actual viewport evidence; a seeded-defect read-only review; a public-source reuse assessment. Do not benchmark active P12/P15 work or rerun accepted product campaigns. Historical baseline where comparable; prospective controls only in explicitly nominated disposable replicas. Blind review provider labels when practical.
+
+Initial feasibility sample: three independent trials in the chosen role, including one failure/recovery case; this is not statistical proof or permanent adoption. Proposed adoption gate: zero material boundary/duplicate-execution failures; all acceptance criteria independently pass; no unresolved material regression; measured median admission-to-accepted time improves at least20% against a matched baseline with review/integration included, or a documented increase in confirmed review defect detection without disproportionate false positives. Also require no new spend and no measured launchpad critical-path slowdown. Report sample/range and confounders; if baseline/cost missing, outcome is provisional, not "faster/cheaper".
+Expand evaluation rather than permanently adopt after one success. Threshold20% is a suggested decision rule, not existing owner policy.
+
+Rollback: stop only pilot processes, revoke its reservation after quiescence, preserve hashes/patch/logs, remove only disposable resources after evidence capture, keep product branches untouched. Imported but unmerged candidate can be discarded; any accepted integration needs WORKING-owned revert and verification under normal gates. Never reset shared Grok computer or shared daemon.

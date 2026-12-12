@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "candidate": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+  "correction_files": 16,
+  "original_artifacts_unchanged": 23,
+  "runtime_delta": [
+    "phase-a/launchpad/overnight/chart-study/app.js",
+    "phase-a/launchpad/overnight/chart-study/price-view-newer-wheel-source-check.mjs"
+  ],
+  "actual_corruption_controls": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "exit": 1
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/newer-wheel-fix/device/RESULTS.json",
+      "exit": 1
+    }
+  ],
+  "bytes_restored": true
+}

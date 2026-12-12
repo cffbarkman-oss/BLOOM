@@ -1,0 +1,11 @@
+{
+  "utc": "2026-11-08T00:42:08.653213+00:00",
+  "operation": "one UI create; exact reviewed payload367a95fd; creation not yet confirmed",
+  "repository": "cffbarkman-oss/BLOOM",
+  "expectedname": "Bark V2 migration immutable non-integration refs",
+  "existing_rules_preserved": [
+    26770475,
+    26773250
+  ],
+  "V2_active": false
+}

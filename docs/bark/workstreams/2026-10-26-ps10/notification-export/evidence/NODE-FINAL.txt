@@ -1,0 +1,31 @@
+✔ nested adapter accepts safe request-bound response and returns detached projection (8.87146ms)
+✔ different request identity, action, actor and payload are rejected even with genuine prior ACK (3.598375ms)
+✔ view/status/accepted/current/duplicate integrity is verified before adoption (9.034059ms)
+✔ verified deterministic rejection is distinct from uncertain HTTP outcomes (8.201232ms)
+✔ missing envelope/accessor and symbol surprises reject without executing them (1.171286ms)
+✔ allowlist preserves own preference/source and redacted/corrected history without otheractors/catalogue/diagnostics (9.36686ms)
+✔ scenario, wrong actor, stale version, nonJSON/accessor/symbol/array surprises reject before any getter runs (2.988787ms)
+✔ revision, preference/source and body changes cannot remain the same reviewed export (1.433093ms)
+✔ new static consumers and repeated fresh GET exports add no action or journal changes (66.241102ms)
+✔ HTTP ACK binds safe current and accepted projection versions; exact retry survives intervening action and real restart (119.352256ms)
+✔ prior same-reader genuine ACK cannot bind a later preference action (33.046912ms)
+✔ actual storage uncertainty is HTTP503 unknown, never verified rejection/safe ACK (20.80282ms)
+✔ matching safe projections validate for all fixed contexts and detach (4.573282ms)
+✔ wrong actor, stale version, malformed successful projection and hidden accessors reject (0.534498ms)
+✔ nested private-row accessors and relabeled source controls reject without evaluation (0.472116ms)
+✔ P16 explicit current runtime overlay preserves exact N47 receipts and historical sources (156.646209ms)
+✔ P16 active app/index/server/new consumers and preserved predecessor receipt reject corruption (9.553065ms)
+✔ only safe actor projections are exposed; raw journal export does not exist (90.764592ms)
+✔ actor binding, origin, credentials and body boundaries are retained (26.998185ms)
+✔ durable restart preserves source prefs, pending queue, membership and read state (80.258984ms)
+✔ exact retry after later action does not repeat delivery or regress current view (38.38778ms)
+✔ stale request refuses with current safe projection rather than replaying permissions (16.435542ms)
+✔ broken acknowledged journal blocks reopening and preserves directory bytes (16.445536ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 684.0846

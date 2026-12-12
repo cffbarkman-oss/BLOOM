@@ -1,0 +1,60 @@
+{
+  "code": "c54ab4d66fcc5f412469b8d9c4701e1d7cdc22b0",
+  "tested_tree": "29ad28c425d1193e5d55a5b21be241b95bd7c96b",
+  "evidence": "55dc7981bb36c999f980576fc97785fa71b2c890",
+  "disposition": "NOT_ACCEPTED_REMAINING_RESET_PENDING_F02",
+  "actual_start_utc": "2026-10-27T16:06:27.891037344Z",
+  "actual_stop_utc": "2026-10-27T16:10:15.194339+00:00",
+  "original_finding_F01": "Original050b4625...unchanged native5\u21924 curve script nowexit0; derived direct path exit0. Original originalG201failed evidence remains intact.",
+  "remaining_finding": {
+    "id": "CP-C02-G2-F02",
+    "severity": "P2",
+    "source": "app.js update():18-21 and native reset handler fillForm\u2192update; schedule-only classification omitted this entry path",
+    "criterion": "After current form fields are replaced, obsolete count error must not remain during preview validation; pending validity stays unknown/exportblocked.",
+    "actual": "Native Reset replaces five lines with real initial endpoint three-line roadmap. During held preview aria-invalid=true and visible old too-many-lines note remain. Desired assertion exit1.",
+    "not_claimed": "No backend/financial change, falseACK or validity bypass; last validated context retained and exportblocked."
+  },
+  "repro_sha256": "48cdd1d218c864205ff9bf494fc45e91023ef48f4825031fd37b0ed7979c74c9",
+  "failure_sha256": "45b8f4bbf3fa3aee06e1480cad919405d4e43ee37e52a1c0396c2934ebf2e4a4",
+  "patch_sha256": "70f42ff7fd49374bc36118056c969a9baee319dd3576e67bfd5b577f1892f92e",
+  "app_sha256": "e69ab1c880f1266dd7ad9c350471b2881fb58d1c64c3f7801bcef81bdf4417c2",
+  "html_sha256": "d9dfdc5fb3fe81455aa9f9e87b8712556dc01f624b7399d07bffe480ae870942",
+  "retained_browser": "13groups PASS after driver-only wait correction; first timingFAIL remains. Those accepted-transition checks do not refute new held Reset pending case. Not independently rerun wholesale after finding.",
+  "work_cost": "schedule now performs full existing readForm validation synchronously on every input plus later debounced validation. Not zero-work; no new performancecampaign or p95/production inference. Root paired timing supplement not independently audited in this finding checkpoint.",
+  "source_gate": "No sourcecompatibility layer changed. Old candidate01 cloud53/49/4 record stays historical, not current all-pass. Future correctedcode needs explicit reviewed successor overlay; never rewrite oldpins.",
+  "ownership": "Same localClaude sole author/session/leaseG2; reviewer changed only own tests/docs. Effective settings unchanged/unobservable.",
+  "artifacts": [
+    {
+      "path": "DIRECT.txt",
+      "sha256": "3e3c7ae5068c31d01a74eb2de927675ea26d8445543a645e876b2b8b72639e4f"
+    },
+    {
+      "path": "ORIGINAL-CURVE.txt",
+      "sha256": "2d10dae495236a1d0f03a96ffc2880434dafc1bfe171965b0b65119b5f30832a"
+    },
+    {
+      "path": "RESET-PENDING.txt",
+      "sha256": "45b8f4bbf3fa3aee06e1480cad919405d4e43ee37e52a1c0396c2934ebf2e4a4"
+    },
+    {
+      "path": "c02-direct-pending.mjs",
+      "sha256": "338804f6c562f7fa427c2b6dbc3917441d1089bd1bf274e650bd30b0b1fdb841"
+    },
+    {
+      "path": "c02-reset-pending.mjs",
+      "sha256": "48cdd1d218c864205ff9bf494fc45e91023ef48f4825031fd37b0ed7979c74c9"
+    },
+    {
+      "path": "retained-root/browser-01/BROWSER-RESULTS.json",
+      "sha256": "b06368e08ac72fe26aa92712b790d5fd28bd2a97a67cfbba4e6886330f8a0771"
+    },
+    {
+      "path": "retained-root/browser-02/BROWSER-RESULTS.json",
+      "sha256": "e7f7e739e927af80441ef1fe801f4e0a3d44488478374d8ae984e9d78546a347"
+    },
+    {
+      "path": "retained-root/candidate.patch",
+      "sha256": "70f42ff7fd49374bc36118056c969a9baee319dd3576e67bfd5b577f1892f92e"
+    }
+  ]
+}

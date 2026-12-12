@@ -1,0 +1,26 @@
+{
+  "CURRENT-STATE.json": {
+    "shared_sha256": "e5346baf4cfb02f25045814145e04a3866df7b23967f44e80fe7a43e586ff5ae",
+    "candidate_equals_shared": true
+  },
+  "AUTHORITY.md": {
+    "shared_sha256": "15eee1a9a37660363c236941448e4fa7250685d2ab5f7e2e678945d8a8f11681",
+    "candidate_equals_shared": true
+  },
+  "TASK-PROTOCOL.md": {
+    "shared_sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07",
+    "candidate_equals_shared": true
+  },
+  "REVIEW-PROTOCOL.md": {
+    "shared_sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4",
+    "candidate_equals_shared": true
+  },
+  "tasks/CURRENT-TASK-EXPORT.json": {
+    "shared_sha256": "c779e7bfe015b2a606cb299eb9a70ffc97d8a566cc82ea8f396ab3c2df6e290a",
+    "candidate_equals_shared": true
+  },
+  "tasks/TASK-001.json": {
+    "shared_sha256": "247a76eb7e62422cdfe5b4bc78beaf015a34e0b9a95ac05fc77f60706e4e614c",
+    "candidate_equals_shared": true
+  }
+}

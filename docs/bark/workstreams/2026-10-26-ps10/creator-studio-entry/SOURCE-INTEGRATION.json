@@ -1,0 +1,142 @@
+{
+  "task": "PS10-P09",
+  "baseCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85",
+  "acceptedP08ImplementerFreeze": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+  "runtime": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "24a9e83764638e36a90e71666f22c4f931b757d999abf04513cb6e35b7457aba"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "e9d0faf6c57ff1a3731ce92a7fa113c49b5d71da5a03ac3e1b6570e5e5555d29"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "0d42d6e9ee47300d2feb99ce46010126ad8bfda6713416cb86037e1d9072ab85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/creation-entry.mjs",
+      "sha256": "28d7173e281dd88abe61913581111c695f7db72bf8f5f7b84a2de27d09385bfd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/creation-entry.css",
+      "sha256": "7f5b555ccc89fe45c8a8f8db34584817dd64aeedaf8917134669b5eb34182984"
+    }
+  ],
+  "tests": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/creation-entry.test.mjs",
+      "sha256": "b3d0cf46d819414db7c70daa8e8561f4f560b9fb8af1e447d367e5a2e4b34012"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/creation-entry-browser-check.mjs",
+      "sha256": "6453c180482f566a3e9262d1a44513e9544e9267899cb7767efa6d1b57f9cf69"
+    }
+  ],
+  "unchangedN32N41P08ModelsContractsAndStyles": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/appearance-handoff.mjs",
+      "sha256": "09dad32c31db88f902e8fa5758a0be641fe2db16d8d8bcc0c8fc2714f8606f6b",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/appearance-handoff-ui.js",
+      "sha256": "a18fcae1935def5a7a4b2ced951486e89ceafc0400b22763375b2fd5219767a1",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-links.mjs",
+      "sha256": "295c261744accfc4edf9d5bc62805725ce08ac9aa0e4948b61a140bc5a84e930",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/style.css",
+      "sha256": "151fe3d5c4a5c5f001303645d61f39d75ae9079114c8c80192505849b9eefe19",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "0eb3c71ee171aa52109feba0b47d23c561c42083fdda3c02429d01c7c12ef785",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/import-contract.mjs",
+      "sha256": "868d3b54d778cba9d91136cc21d825af7670e3c61f3c669dcacf97b19bbbf02f",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-ui.js",
+      "sha256": "cf57e4205e2cea6b798c219dfaacc5dd619d0073dcc0f9c2ccbeed34e29f63b9",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-contract.mjs",
+      "sha256": "4b005859a555bf0878f731cb3887492500b63efcbdd617affaf3d4240f940586",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/model.mjs",
+      "sha256": "7cd2773ab2c318fe8052432ae31c8f1fe3f5008cff19c0f5938c3012ad473e0d",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    }
+  ],
+  "historicalModifiedSources": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "d6ed9d57876c851a1d9600dc551737fc379526b1b52811d64a1e07d3819b9efd",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "7b6337dea2d0fdf405913d8dc3a7cc599fe96f3adb96e81987f4aeff0cbefb8d",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "6a36b98025aa875411b49635333acfe556816741c947e84743ad69374e84a50e",
+      "sourceCommit": "07203493c9b8bd4a736742d1b1e9e6c60e976a85"
+    }
+  ],
+  "newViewMetadata": "relatedStudioStudy runtime-only; not journal/model state",
+  "api": {
+    "initial": "startHarness({directory,relatedStudioStudy:null|{kind:studio,origin:literalLoopback}})",
+    "update": "setRelatedStudioStudy(same|null)",
+    "destination": "Fixed started studio root in new noopener tab; no query/hash/context/payload",
+    "rootInjection": "Root-owned; not implemented here"
+  },
+  "financialOrJournalSchemaChanges": false,
+  "newOriginValidator": false,
+  "newAiEngine": false,
+  "independentAcceptance": "PENDING"
+}

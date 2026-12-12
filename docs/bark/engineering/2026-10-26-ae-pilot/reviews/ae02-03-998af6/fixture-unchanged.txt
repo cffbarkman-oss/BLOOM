@@ -1,0 +1,3 @@
+{"case":"ordinary-fixture-control","seen":["thread.started","turn.completed"],"state":"checks","requiresReconciliation":false,"freezeAllowed":true,"scope":"SYNTHETIC_TRANSPORT_ONLY"}
+{"case":"late-fatal-synthetic-event","seen":["thread.started","turn.completed","error"],"state":"cancel_requested","requiresReconciliation":true,"freezeAllowed":false,"scope":"SYNTHETIC_TRANSPORT_ONLY"}
+{"failures":[],"modelRequests":0,"actualContactToNamedHost":false}

@@ -1,0 +1,465 @@
+{
+  "task": "N32_OPTIONAL_REVIEWED_CREATOR_APPEARANCE_HANDOFF",
+  "as_of": "2026-10-26T06:43:49.008009+00:00",
+  "base_commit": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+  "integration_base_commit": "4180be9ac5e05e79617c9c36c9b4f560fa394d8a",
+  "dependencies": [
+    {
+      "canonical_commit": "afb32c21cc240175ac761cc2f609b89394809e6d",
+      "integrated_commit": "865143f",
+      "purpose": "N27 current support identity correction"
+    },
+    {
+      "canonical_commit": "7d4556245662472a37e1a4d22aabe1c9aa6e2319",
+      "integrated_commit": "4180be9ac5e05e79617c9c36c9b4f560fa394d8a",
+      "purpose": "N27 temporal source verification"
+    }
+  ],
+  "initial_state_digest": "1a822dcff5efde41936a3b846a8375bb5bc4717c7aac6860d2d90ed32f955312",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "e8d66e06ef4261e0cd5a717cb276b7ca9dfa43a5",
+      "sha256": "acd1a39358fbd24791737c971b9800abec7c9a17f1799d8ba244f3b80f472ebc",
+      "current_worktree_bytes_required": false
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "eddf9a60fe56dae96c86010c082bc00540b2b346",
+      "sha256": "bc6aa5258ba96e2ea6dad68dfcb401156bbcd0aaaf9b313aca23c052dfb8f453",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/DOMAIN-CONTRACTS.md",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "3867870e942f67dbed6e0bd1c76e3d5e012b067e",
+      "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "2b21040f1222fae6316111d7129d5b3426e6b892",
+      "sha256": "7c46ed06393df971c1242b08b7b4f250a5cbd99ea0437c44f6ed76b36d48c99f",
+      "current_worktree_bytes_required": false
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/positions.test.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "b0a58d74b8ea78df1a5d4c86fba67183d2cea057",
+      "sha256": "52f33a6ead7ead2c05d026fdc82adced02d81e723f94cb4e6654e7ed75d63fd7",
+      "current_worktree_bytes_required": false
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/positions.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "28df808134011f8a2e75e6a4e5576ff438bc4b67",
+      "sha256": "ca0ad755a15746b8e45b17572948c2e4b1b4cbb095e40b9fbf7e95e2065c2ece",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/positions-ui.js",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "3f0e10acf897b248fedb594d132727bf5bbe7d8d",
+      "sha256": "5d510f1951f7f7793e3ca36f19eea4617b8aebea44a197841500f53e42f049e5",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "c485a8f357678ee872da6b1d37dd06730b4b57f5",
+      "sha256": "bc1d932452daf873f22e61fc3cedbe2a9cbcb793e98a761579062cb8054b1e0f",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "revision": "afb32c21cc240175ac761cc2f609b89394809e6d",
+      "git_blob": "e4ac801cb5f982b960694e6a52c8fe41a90f1350",
+      "sha256": "1e1e082762934a82254153289091a015b14e2610490534f8da324cc1a50aa249",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/archived-support-source-check.mjs",
+      "revision": "7d4556245662472a37e1a4d22aabe1c9aa6e2319",
+      "git_blob": "7906af2331f5411a65e77e4cc1f6ad8cd59cc89f",
+      "sha256": "237a8ddb73419665e449a14b5ff115392a548b156985a384e3eb068a9e10b67b",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "bbdb0c1956659f4c25e567d6c5e032f541f2f71c",
+      "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "1eb7d51436fccdf4e83211f494de19adcd2fccb3",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/import-contract.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "ac0e765df99da76f44a92953a7b5ddc02f48520d",
+      "sha256": "868d3b54d778cba9d91136cc21d825af7670e3c61f3c669dcacf97b19bbbf02f",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/ui/session.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "86b75813f3bed51c75e210866c627f068b63fb9e",
+      "sha256": "d8703da31c2af90fad6eea70d4b8eb03c1ff339cda747949fa600cca6ae56115",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/local/contract.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "ad82b3ebdcd1d5296086acaf6ab62fa6100b880d",
+      "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/local/fixtures.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "30882324574f4855beb601c32a2260c46d5a8270",
+      "sha256": "0d5ac441fb623e0df6f2bdc6869bbdfcaa4ce97f1f841073ee740bf3e3cef5fc",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "334822bd7bac3ea3e3f17329ad25a5a12989a37e",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "revision": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "git_blob": "59209e7210a3b967c3840311c6ae15aca82a55f5",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ROOT-CONTRAST-CHECK.mjs",
+      "revision": "70fb26dcd32be2b614904426afb936fbb2892001",
+      "git_blob": "333862f7f56af2cea84f2a6c741fa6fa524204dd",
+      "sha256": "ed9422994e9140bce914af9156fef4be289828e082b62709360fecc9d8fc0cf4",
+      "current_worktree_bytes_required": false
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATOR-APPEARANCE-HANDOFF-REPORT.md",
+      "sha256": "f25c540a71cea038e1121cacfbd2d90298df8dc0bdcaad8b7b30f84188952554"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/CREATOR-APPEARANCE-CONTRAST-CHECKS.json",
+      "sha256": "d2346bf081256b7cd774e86e91377efa33ce7417e58d436d5bf13a67b3c7fde1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/CREATOR-APPEARANCE-HANDOFF-CHECKS.json",
+      "sha256": "9fc0c1c5afdfc5efaf525aed0e1ed18cf43df4ad8b084d382bbcc4a8cece3b74"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "3024ef46dfec67336974407b8a7983583f21c8da98d9e01f1cc85ee79bc215f2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/appearance-contrast-check.mjs",
+      "sha256": "c8493a1dc370fdbc1607c14b7eaa3053836edbac48c5344a7a29a061746762fd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/appearance-handoff-check.mjs",
+      "sha256": "ee2f1f2a0534d5435e4742da3aafdf94109fc5942c7432b386ae7238508fda61"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/appearance-handoff-source-check.mjs",
+      "sha256": "d06501aed769c711df43a723eb816bba7d019de135c109ddef524f7e1d6c4359"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/appearance-handoff-ui.js",
+      "sha256": "e4373f3b2e8bc7a1fd2b35f8a3c13905ee25abdc0cef9c0eae6e5d1de758a0a1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/appearance-handoff.mjs",
+      "sha256": "09dad32c31db88f902e8fa5758a0be641fe2db16d8d8bcc0c8fc2714f8606f6b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/appearance-handoff.test.mjs",
+      "sha256": "c7e6e934742d9fb11aa65fe09972006a0dd55b468a86e2c7346d72ad50d823d2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "8edb75969a612c86881509f676155a8c18c7b87e1a12284f59b345a13ce3b82d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/positions.test.mjs",
+      "sha256": "b8c0e5ecb44c91718bd0c135b80f8b792bb82bb9d068ea5d73d0469ce8db74af"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/creator-handoff-desktop-review.png",
+      "sha256": "2f3847989ab1d6e4105f8788e220677b10cfbffe4cf4c489bd50942cb9615ee3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/creator-handoff-mobile-direct.png",
+      "sha256": "145b684d69c7ffee7bfa93877f87117e34bf490dde3c23ff6561d65f0d299c90"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/creator-handoff-mobile-max-320.png",
+      "sha256": "10ebd35188294507717bd2215ebcd73d18909d5254e3e59a1fea25da8c5b60e9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "a96b54fcf3e3af8bafd897799e78eb49f9df774fac1f323def91e304af32f86d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/style.css",
+      "sha256": "0ef0d43dab7e3fc1541eac40df760df10abfa752b498d1c195c7d9c07167396d"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/WORKSPACE-CHECKS.json",
+      "sha256": "ae5f711eace5f420affb9bbab9a30c1c9ef7e4762e748bdafd825d1ac6245ac8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-EVIDENCE.json",
+      "sha256": "d18c203f4caecb2cb8d6dae2da00341e5efa6166b67e9b5d4c7748a24f88dc6b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-CHECKS.json",
+      "sha256": "fec9135d7fe87b3f5dbb880e0afd21ac87b4b98c482529982790e9bb396a9f5f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/POSITIONS-EVIDENCE.json",
+      "sha256": "621c1d831ba4fbb81eb50a53c48cdb601ed11c563043538ab8e6b9b211cc83f0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-ROUTE-CHECKS.json",
+      "sha256": "ef480d45e37d1f9cedf52172021b55ee53aa5327226b3bf51526cfdcadd12a09"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-CURRENT-BINDING-EVIDENCE.json",
+      "sha256": "0b93da17d8d76515c64e40fb84771e92f1660b57bf6cdfc08592d6ec2572379b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/ARCHIVED-SUPPORT-EVIDENCE.json",
+      "sha256": "1761e97ff95d5d41cc27c7bec4eb89e265ec1a9ac782b70dc9564e758c6181df"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-TEMPORAL-SOURCE-EVIDENCE.json",
+      "sha256": "f852074647d343e082b42787db46fcd7579e2e3a7d7ad03a9486143c6de0cde5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-LONG-TEXT-CHECKS.json",
+      "sha256": "9c6d00fdda50c0b0b803e320ec718c47ad3dca95b45d64431c8d0ffd83c4b09a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-EVIDENCE.json",
+      "sha256": "8f10afad4ad4a8475b3c1d9e059f7dfa96174a8ce93b9bcedd3d9d1a44a028f2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-LONG-TEXT-EVIDENCE.json",
+      "sha256": "4b051ebebc6547fe44ed6142fb2ef28cceec6e7508594a2df764c80281962383"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-ROUTE-FIX.json",
+      "sha256": "77333293c2dc40353864b6ed9184f031c3633ed6bd19abeb7b0406c3ed15acbd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-REUSE.json",
+      "sha256": "61daab1a0f4df20c8f922baa029cbb03622472a7e1ec2fe043d9504a31bbd783"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/ARCHIVED-SUPPORT-CHECKS.json",
+      "sha256": "0d58475058d6e04e9a75240addc9ab943b002462523c687eebfe3cfc7b513acf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/EVIDENCE.json",
+      "sha256": "f2121f7802eef3ec5d458a58ced48b0ee52967eb983fc96fd54f7a591a54cb28"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/POSITIONS-CHECKS.json",
+      "sha256": "bb6ce9ab387ea6e2aa5e8620f25bd51a3b5159cd2996aef3b4221be8209ed19d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/ACTIVITY-EVIDENCE.json",
+      "sha256": "cc6f8ac1b3df2e15d892d6302cf2df8b2ed8f293622bac22b3201f88466e40bf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/CHECKS.json",
+      "sha256": "896b6b77c42ba3dee245c0bda9c11416f6e2c915addff450f9f8e250fe243aa3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/WORKSPACE-EVIDENCE.json",
+      "sha256": "57953da71b1fe31626c52887ad12c6c66b64b29688ea0b4e02b78bf9a54accd7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/ACTIVITY-CHECKS.json",
+      "sha256": "9525e4f5290e00ce428c335c31774070747644213fb5bdac9356232b8d82afd0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-CURRENT-BINDING-RESULTS.json",
+      "sha256": "ab1b5a0f3f0fc78e74b2c606af1ab4227f1d35f763c9e0fd7363a46b2b712060"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-TEMPORAL-CURRENT-CONTROL.json",
+      "sha256": "3e68a8101d4351e220406ffd3f613e0790cb94941ccc14e44749a27be1a77198"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-CHECKS.json",
+      "sha256": "022b6639b2f4e1990880e00ee9d12e03922a90f99b205c0d755ba8ad2032789f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-CHECKS.json",
+      "sha256": "0ec1b8f2bb48bd27e099c7c6040de15c61e3aad44677b4d4828cc48c388b0c9b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/support-mobile-evidence.png",
+      "sha256": "a0bbbcd76664e19a7036c0dd02cb4970c450e677aa17031e498fd3f3f0b105c8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/workspace-desktop-remaining-exposure.png",
+      "sha256": "12329f98c063f42737ad3a93eb2b1eef94871bb6671a3b0f415d4d290818bd75"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/workspace-mobile-cancel-pending.png",
+      "sha256": "80e4e7946f8118c291c6bd9d894c1220bb6729bad7f3a21b472b76a5c68ae960"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/positions-desktop-initial.png",
+      "sha256": "172fe0e4bf8b6e8637a7d3c7f49d0901f81ebd02207d4fda8f16e14038baf073"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-creator-draft.png",
+      "sha256": "1f6fed460667ed18efbccc5c1014d1d7757efb77eb19c026d5ed3bc937553301"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/activity-mobile-max-text-320.png",
+      "sha256": "092c7c0ed6062d5047e71a85c45800ab8b582cd9048c02b13f5c77081e6131cc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-desktop-rules.png",
+      "sha256": "139e1d3a43cf0afc8414c2763408e5587d7d5b3e57fdf4b2379429d4aa44e670"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/activity-desktop-current-unknown.png",
+      "sha256": "6e9effa2d1b2b1f87a505f65b938cf092d2c3104eda57b6cb704f2fdd5747c0a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/support-desktop-unknown.png",
+      "sha256": "74cb4b749a784188d74b9414f09e49375a33dede27c08a9886c70f5d57bdddb4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/activity-mobile-archive-details.png",
+      "sha256": "9ee2e6593e73efe5058cccd144a5557dafc3b1603ebde3a6ab03e3319ff7f66f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/positions-mobile-unknown-observation-320.png",
+      "sha256": "be085d432ceaa84ee3b8d5c27ef70831359f339eba4b58b8edadb4015cbf7899"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-trade-review.png",
+      "sha256": "a208cd1ddc168ef3be39526f92a86ebf0fdeaabd2f854624790bb74037872888"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/archived-support-mobile-max-description-320.png",
+      "sha256": "587e31da13c093b3b9d1216511d41cf69d0fba006e0721c421a894f40a0e4651"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/archived-support-mobile-direct.png",
+      "sha256": "c3c2d0a2e41d896462b28c4e070ed9281fa9e9b0cd22706b038d4dbd72efc2e8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/positions-mobile-max-units-320.png",
+      "sha256": "14ec303c8b0d3ff3f88ea867f2a3044e43b1b882e4677da1891079c1e696a1c0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-direct-review.png",
+      "sha256": "25afd5dec8b81629daf1650f679500b146570bd94f07624b31c8c56624bf6a9b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-customized.png",
+      "sha256": "b4b9be4c8ab5c76ef884e7681c0b9b039588f8dc48f9b9e3ede5a5e91c9d6d6d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/mobile-trade-unknown.png",
+      "sha256": "490cde3d23efc34a41e711040ef2cec259337551de049f6643bba653feb71fd9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-mobile-filter-controls.png",
+      "sha256": "9469702b7691e2fb8166084e428bb2ef02a922bcc29f9cf9d522a691f6aa13f7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-creator-unknown.png",
+      "sha256": "33bf06ddf3034dca937f4ad31220976ae6c414691830f4bace526f4def8b1267"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-max-text-320.png",
+      "sha256": "a7ecf9ed96ae043dcd20619457dc87b42ec56b66da384f0112a3fc08f0aa6581"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-mobile-evidence-context.png",
+      "sha256": "03e2da92145d6bc1d25e773399e46742da06c83288dc3e1be888e998488862db"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/positions-mobile-unknown-390.png",
+      "sha256": "f0905907151a83bbf0a8cf9c2838869849ac1dbcdd796fe02bd9830e79154501"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-explore.png",
+      "sha256": "4382900a502c86e8ad7a8734987297ba78129da1aab136eb72521ff7fdc9f0d0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/support-mobile-confirmed.png",
+      "sha256": "a0d119ed499cc16554d079d64e57fb6cd4461340b97f58597c41af3149cb7b7d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/archived-support-desktop-curve.png",
+      "sha256": "607181e964ace29418370d43df6a786852b8be5fc3ce3c26196dc539c7897659"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-restart-delete.png",
+      "sha256": "281e9e49ddd82da3f1794b0c412afbab2b584985cd7890bbc3fb82c959531117"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-desktop-exact-search.png",
+      "sha256": "77e70154deacd2bf35bc94b9605701b941cdc32dc40e4e59459257d7a574d9df"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/mobile-activity-receipt.png",
+      "sha256": "e5f1a2fd4e65a67f2041b669d7bc8ef486fcf17c4bc31f2cdef858acdccd608d"
+    }
+  ],
+  "checks": {
+    "interfaceNode": 76,
+    "newHandoffNode": 7,
+    "temporalNode": 3,
+    "handoffBrowser": 11,
+    "positionsBrowser": 8,
+    "archiveSupportBrowser": 11,
+    "presetBrowser": 10,
+    "activityBrowser": 8,
+    "renderedContrastStates": 8,
+    "solidTextNodeObservations": 662,
+    "renderedContrastFailures": 0,
+    "faintToken": "#96919b",
+    "legacyActionOutputs": "EXACT_FROZEN_BASE_EQUALITY",
+    "legacyJournalReplay": "PASS",
+    "financialStateChangedByMetadata": false,
+    "checkedConsentPreserved": true,
+    "newCreationBarrier": false,
+    "externalTransport": 0,
+    "independentReview": "PENDING"
+  },
+  "contrast_reuse": {
+    "root_probe_function_sha256": "210ce973d4231056ab5d2d421984f9257b4fc1560f19506574745be4652d14bc",
+    "owned_probe_function_sha256": "210ce973d4231056ab5d2d421984f9257b4fc1560f19506574745be4652d14bc",
+    "changes": "Local root binding, interface-only cases and two appearance states; original contrast probe function unchanged",
+    "limitations": "Solid ancestor-background text only; no placeholders/canvas/images/opacity/background-image certification"
+  }
+}

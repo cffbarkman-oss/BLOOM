@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "scope": "PS10_ACTUAL_CHART_WORKSPACE_V2",
+  "runStartedUtc": "2026-10-26T16:58:59.328Z",
+  "runCompletedUtc": "2026-10-26T16:59:09.739Z",
+  "sourceStableDuringRun": true,
+  "checks": [
+    {
+      "name": "explicit-fresh-review",
+      "status": "PASS",
+      "detail": "Fresh seed is deliberately selected and reviewed; apply changes views only and writes no key."
+    },
+    {
+      "name": "actual-1-2-4-8-price-plots",
+      "status": "PASS",
+      "detail": "All requested desktop counts create actual pinned-renderer price canvases with compact price-first sizing and explicit active identity."
+    },
+    {
+      "name": "focused-tools-and-hidden-retention",
+      "status": "PASS",
+      "detail": "The original editor changes only H; keyboard Escape closes modal tools and restores focus. H survives8→1→8 without affecting A."
+    },
+    {
+      "name": "mobile-and-reviewed-reload",
+      "status": "PASS",
+      "detail": "Independent mobile changes and all desktop extras persist only after Save. Reload requires explicit saved-V2 review/apply; resize never writes."
+    }
+  ],
+  "physicalDevice": false,
+  "productionFeed": false
+}

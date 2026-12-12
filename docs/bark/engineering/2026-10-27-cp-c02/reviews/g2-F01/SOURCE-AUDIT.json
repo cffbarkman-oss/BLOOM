@@ -1,0 +1,15 @@
+{
+  "status": "PASS_EXACT_SOURCE_AND_RETAINED_EVIDENCE_AUDIT_NOT_PRODUCT_ACCEPTANCE",
+  "code": "11cc430b065f987d0dbf51335260fee4782b6798",
+  "evidence": "8bf2b8960cd3503489c29e170a4cab5c28fd3fcb",
+  "patch_sha256": "c26a0cf33b32fa860d551813fc958d33d957db16464b7053b9e9d7c18c1aad63",
+  "runtime": {
+    "phase-a/launchpad/overnight/creator-studio/app.js": "c262c9777d1d62b06e26648aa34abf2e0c604aa028471f6184ff8f1d97fad43c",
+    "phase-a/launchpad/overnight/creator-studio/index.html": "d9dfdc5fb3fe81455aa9f9e87b8712556dc01f624b7399d07bffe480ae870942"
+  },
+  "browser_pins": 16,
+  "retained_browser": "3count viewport groups pass then pending correction assertion fails",
+  "retained_full_suite": "49/53pass;4active app hash mismatches only; not rerun or rewritten",
+  "local_baseline_note": "6927Mac commit object unavailable in cloud; exact base-relative twofile patch reproduces from canonical c7 content. No ancestry claim for6927.",
+  "new_model_provider_calls": 0
+}

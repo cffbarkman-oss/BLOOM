@@ -1,0 +1,33 @@
+{
+  "candidate": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+  "status": "PASS",
+  "appSha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9",
+  "artifactHashes": 28,
+  "unchangedInputs": 23,
+  "oldArtifactsPreserved": 51,
+  "originalScheduleRestored": true,
+  "nativeOptionTypeHash": "e3d7cd2e718e92c4f61413f1b15aebb39f20c9e987a138b30e575c7843cc8c71",
+  "strictCurrentResize": "30.345..88.655 unchanged2→8;8plotsfit;profile/mobileunchanged",
+  "newResourceElapsedMs": [
+    135.5,
+    102.09999999403954,
+    101.79999999701977
+  ],
+  "oldResourceElapsedMs": [
+    121.19999998807907,
+    89.40000000596046,
+    90.5
+  ],
+  "resourceLimit": "All3currentobservationshigher; smallshared-host on/off/on set with different windows, not a stable regression bound/FPS/p95/CH22 award",
+  "fileControls": [
+    {
+      "name": "prior regression app substituted",
+      "status": "REJECTED_EXPECTED"
+    },
+    {
+      "name": "immutable data altered",
+      "status": "REJECTED_EXPECTED"
+    }
+  ],
+  "scope": "app-only manual/native viewport behavior. SnapshotCSSold; acceptedI02CSScomposition andP07 remain outside."
+}

@@ -1,0 +1,58 @@
+{
+  "repo": "anza-xyz/wallet-adapter",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "3663416165b9a1af734c451e588b40cacd7091c1",
+  "truncated": false,
+  "files": 600,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "url": "https://github.com/anza-xyz/wallet-adapter/blob/3663416165b9a1af734c451e588b40cacd7091c1/LICENSE"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2967,
+      "sha256": "d9bdb8081d480ceb67e568c10bd67276315aa3c43d28d7fe1870caf006e7e63a",
+      "url": "https://github.com/anza-xyz/wallet-adapter/blob/3663416165b9a1af734c451e588b40cacd7091c1/package.json"
+    },
+    {
+      "path": "packages/core/base/src/adapter.ts",
+      "bytes": 7037,
+      "sha256": "0833279c4166936145773e6b20773f3e26d17b56d9f26dc81549486ddf173b90",
+      "url": "https://github.com/anza-xyz/wallet-adapter/blob/3663416165b9a1af734c451e588b40cacd7091c1/packages/core/base/src/adapter.ts"
+    },
+    {
+      "path": "packages/core/base/src/errors.ts",
+      "bytes": 1875,
+      "sha256": "93fd7e88142c893905c197297cceb78888af616bf50bf5ae7aa13c03fc5febe0",
+      "url": "https://github.com/anza-xyz/wallet-adapter/blob/3663416165b9a1af734c451e588b40cacd7091c1/packages/core/base/src/errors.ts"
+    },
+    {
+      "path": "packages/core/base/src/index.ts",
+      "bytes": 181,
+      "sha256": "08021f31ae6e5023b470085cac3a5d9c6320da61d11d8c82916c0630967aa346",
+      "url": "https://github.com/anza-xyz/wallet-adapter/blob/3663416165b9a1af734c451e588b40cacd7091c1/packages/core/base/src/index.ts"
+    },
+    {
+      "path": "packages/core/base/src/types.ts",
+      "bytes": 515,
+      "sha256": "a79b77f5576786960cb3be3a550ab73f646069489b20a7c75b02e52af0dbaf89",
+      "url": "https://github.com/anza-xyz/wallet-adapter/blob/3663416165b9a1af734c451e588b40cacd7091c1/packages/core/base/src/types.ts"
+    },
+    {
+      "path": "packages/core/react/src/__tests__/WalletProviderBase-test.tsx",
+      "bytes": 18801,
+      "sha256": "f09957754a5b9a8080bf744d2cbd59f03bcc533df4a9337bfbca2849c2565934",
+      "url": "https://github.com/anza-xyz/wallet-adapter/blob/3663416165b9a1af734c451e588b40cacd7091c1/packages/core/react/src/__tests__/WalletProviderBase-test.tsx"
+    },
+    {
+      "path": "packages/core/react/src/__tests__/WalletProviderDesktop-test.tsx",
+      "bytes": 13352,
+      "sha256": "6195c99dbafbc16b7f007becde73e5b580dbe475c4a53e6774fc90d8d41a1e8c",
+      "url": "https://github.com/anza-xyz/wallet-adapter/blob/3663416165b9a1af734c451e588b40cacd7091c1/packages/core/react/src/__tests__/WalletProviderDesktop-test.tsx"
+    }
+  ]
+}

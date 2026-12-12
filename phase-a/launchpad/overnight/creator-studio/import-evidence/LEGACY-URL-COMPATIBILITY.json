@@ -1,0 +1,21 @@
+{
+  "sourceCheckpoint": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+  "source": "Current unchanged appearance.mjs/draft-storage.mjs bytes compared separately in source receipt",
+  "requestUrlCharacters": 104,
+  "acknowledgedRevision": 1,
+  "persistedUrlCharacters": 744,
+  "reopenOldReducer": "PASS_SAME_ACKNOWLEDGED_STATE",
+  "validatePersistedAppearance": "APPEARANCE_TEXT_INVALID",
+  "noSourceChanged": true,
+  "noJournalReset": true,
+  "files": [
+    {
+      "file": "legacy-url-events.ndjson",
+      "sha256": "830e1e4e262cb98cf6f76aebaa81e6830a5cd14ae1e04657e879a8fa2c98298f"
+    },
+    {
+      "file": "legacy-url-manifest.json",
+      "sha256": "ed9b579b8868564e9f5cbb07139f1c8b44ca73458d039570366c04e13423d8a3"
+    }
+  ]
+}

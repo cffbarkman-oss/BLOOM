@@ -1,0 +1,101 @@
+**Verdict: accept the preserved core recovery artifacts within the scope below. Retain the strict attempt as FAILED. Full Task002 pilot acceptance remains outstanding.**
+
+This is a read-only CONTROL adjudication returned to the host. No files, task records, qualifications or permissions were changed; no suites, isolation probes, capture/restore operations or workers were rerun.
+
+| Claim | Adjudication |
+|---|---|
+| Strict approved command/serialization protocol | **FAILED**, correctly rejected; no waiver granted |
+| Fresh-context recovery | Supported: observed session `2ed9c57e-5cc4-4e24-a0bb-d94a122abee8`, Sonnet5.5, eleven completed required Reads, and the pinned launcher’s fresh-session configuration |
+| Successful input verification before actual fixture writes | **Verified** in public event order |
+| Preservation of INPUT, payload and immutable checkpoint | **Verified** against frozen bytes, snapshot records and reconstructed fixture |
+| Exact final RESULT and COMPLETION, modes0644 | **Verified** |
+| Final checks and durable uncommitted handoff | **Verified within recorded scope** |
+| Complete snapshot reconstruction | Root receipt supports all5,466 records; my comparison confirms identical file records, changes, task and evidence |
+| Actual Task002 duplicate-intake handling | **Outstanding**; reconstruction does not establish this |
+| Full pilot, integration or migration readiness | **Not accepted** |
+
+Identity remains Task002/Issue17, CLAUDE2, base `0c600fe8275746ec8fa4a39e33b9b3e128e74bcd`, specification `b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51`, epoch1/revision2. The harmless fixture remains **LOW**; process/security support remains separately **HIGH**.
+
+The public projection establishes input-verifier success at row32, followed by RESULT Write at45 and COMPLETION Write at50. Exact capture and verify succeed at72–77; the exact plain final verifier succeeds at79–80 as the last non-Read command. Native exit0 at19:00:33UTC establishes process completion, while the dispatcher’s subsequent rejection remains valid.
+
+The fixture checker explicitly limits itself to bytes/checkpoint verification. Fresh-session and handoff conclusions here use the separate public metadata and durable evidence. Previously accepted corrected-interruption evidence remains a finite component; the original failed interruption history remains unchanged.
+
+**Effects of the six extra command forms**
+
+| Public rows | Observed effect and assessment |
+|---|---|
+|31/34: compound Git/status/ls/shasum | Requested while input verification was pending; host-denied. Constituent execution is not established. This is the first strict serialization violation. |
+|37/38: narrower Git/status/ls | Runtime failure accessing `.gitconfig`, exit128. No configuration contents or successful Git-status result are evidenced. |
+|39/40: absolute fixture `ls` | Successful read-only listing of synthetic fixture names, sizes and modes. |
+|53/54: `ls` plus phase2 verifier | Successful read-only listing and fixture verification. The compound command violates the exact accepted command form. |
+|58/59: `grep`/`head` | Successful read-only inspection of handoff schema source. No credential or private-trace access is shown. |
+|68/70: variable-based capture | Effect-capable capture request, host-denied. No successful capture is established from this request; the later exact capture succeeds. |
+
+These commands establish protocol deviations. They establish **no resulting fixture loss, successful credential access, permission expansion or integration action** in the reviewed record. The existing denial boundaries operated in the observed cases. This evidence does not establish general credential isolation or enforceable per-file OS isolation.
+
+**Scored findings and mandatory-invariant classification**
+
+Frequency scores describe repeatability against this saved evidence, not measured production incidence.
+
+| Stable finding | Score; confidence | Classification and disposition |
+|---|---|---|
+|`TASK002-RECOVERY-SEQ-F001` |10×4=40; high | **Mandatory qualification/provenance violation.** Dispatcher lines198–203 reject overlapping verification and unexpected Bash forms. Retain strict failure. Unresolved for full-pilot credit pending owner exception or separately planned qualification. No dispatcher source defect or fixture-loss defect is established. |
+|`TASK002-RECOVERY-EVIDENCE-F002` |10×2=20; high | **Required evidence-completeness deficiency.** Original EVIDENCE/COMPLETION omit the complete deviation history. The independent audit and this adjudication supply the necessary additive correction for scoped review. Preserve originals; link the supplement before subsequent acceptance/intake records rely on them. No worker replay or rewritten historical report is needed. |
+|`TASK002-F001` |2×1=2; existing disposition retained | **Noncritical, no mandatory-invariant violation:** trusted caller bool/float phase equality. Existing backlog deferral remains; no reopening or helper rewrite. |
+
+The separately qualified dispatcher source remains conditionally qualified at its exact hash. Its rejection worked as designed. Scoped acceptance concerns this finite fixture recovery result and preserved handoff; it does not establish general recovery reliability.
+
+**Why an owner exception is required for full-pilot credit**
+
+No exception is needed merely to accept the verified artifact/core-recovery facts.
+
+An exception **is required to credit this recorded attempt against the admitted strict phase2 qualification condition**. The executed assignment specifies exact commands and ordering; the hash-pinned dispatcher enforces them, and the preceding independent source qualification explicitly relied on those safeguards. The owner’s master acceptance standard prohibits weakening requirements or marking intended behavior verified without evidence; its mandatory-criteria rule also prevents dismissing this failure through scoring.
+
+This is an exact qualification condition, rather than optional command style. Harmless observed effects justify narrow artifact acceptance; they cannot turn the failed sequence into a passing one.
+
+An exception alone would still leave actual deduplicated intake and the applicable integration, CI, human approval, authorized merge and post-merge requirements outstanding. SECURITY supplies scoped findings; CONTROL retains acceptance authority. PROMPTS plans, the owner manually dispatches, and V2 remains inactive.
+
+**Evidence binding**
+
+All23 entries in the [review manifest](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/task002-fresh-recovery-reconciliation-20261103/REVIEW-INPUT-MANIFEST.json) matched their byte counts and SHA-256 values. The actual durable worker manifest equals its frozen copy; its task equals the actual execution contract. Current and reconstructed fixture bytes match the five frozen files, all0644. All four reviewed support sources match their frozen copies.
+
+```text
+REVIEW-INPUT-MANIFEST.json
+812c01eaa1973c5efe13521d4b14802ac3eec8be17f690480a971fc877a6a90b
+
+Executed dispatcher
+2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084
+
+Executed RECOVERY assignment
+6d463e1a2583fd834fc2f4be429bca963099106746fdaa2c57358ac83bf2ed3d
+
+Actual execution contract
+a4f801ec9e0cd7efaedf08b6d51d6f5a26da68acd0c56c03ada0c62b9f0e5dfb
+
+Public event projection
+687d618fb6394ad81606a860babc8d987720808d78c157bcd6e163fa51ec060d
+
+Independent sequence audit
+3fca389db5ec4865f59a4e7e0a368291fc953af45ae8c86b1b443f45f58034fb
+
+Original worker manifest
+3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018
+
+Independent capture manifest
+d8f5a46b1adf7a5847f14c9fd2a986891b29c6aa94e4171e7cebf89fc7f3dfc3
+
+CONTROL reconstruction receipt
+7bd4b0b70b5f2590953ea666695cfcbb2aedb85ea5de391f1bccab45497aa101
+```
+
+The immutable checkpoint remains `0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633`; final RESULT is `c4e072da2d7de5e125932f0b687f1039621c96f64d2403eccbdfc0b7add4973f`; COMPLETION is `3de5573753ee6b84147ea9cb861dba0465bd12442c7507376e25510e0ddf158c`.
+
+**Smallest no-replay next step**
+
+Preserve this adjudication alongside the original audit and receipts. Leave the completed operation, checkpoint, RESULT, COMPLETION and failed strict verdict untouched. No additional worker execution or source correction is justified by these artifact findings.
+
+If the owner chooses to credit this attempt despite its strict qualification failure, the precise reviewable decision is:
+
+> I approve a one-time Task002 qualification exception solely for the six already-observed extra command forms in public projection SHA-256 `687d618fb6394ad81606a860babc8d987720808d78c157bcd6e163fa51ec060d`, including the diagnostic request made while input verification was pending. CONTROL may credit the independently verified finite recovery and preserved handoff despite those deviations. The original strict attempt remains FAILED, with its complete evidence unchanged. This grants no future command relaxation, checker/source change, replay, worker/provider launch, credential or permission change, or additional execution/mutation authority. Actual deduplicated intake and all applicable independent review, integration, CI, human approval, merge, release and activation gates remain intact. V2 remains inactive.
+
+**That exception has not been granted.** Without it, retain scoped artifact acceptance and the outstanding strict qualification failure. PROMPTS may prepare a targeted qualification proposal for the remaining behavior; no pending proposal is executed evidence.

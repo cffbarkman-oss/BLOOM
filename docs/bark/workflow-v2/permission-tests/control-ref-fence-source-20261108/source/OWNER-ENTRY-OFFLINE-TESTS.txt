@@ -1,0 +1,12 @@
+test_bundle_uses_original_qualification_and_protected_extra_proof (__main__.Tests.test_bundle_uses_original_qualification_and_protected_extra_proof) ... ok
+test_missing_proof_extra_source_hash_or_past_attempt_refuses (__main__.Tests.test_missing_proof_extra_source_hash_or_past_attempt_refuses) ... ok
+test_postkey_drift_preserves_admission_failure_and_never_merges (__main__.Tests.test_postkey_drift_preserves_admission_failure_and_never_merges) ... ok
+test_prekey_drift_stops_without_admission_secret_or_authentication (__main__.Tests.test_prekey_drift_stops_without_admission_secret_or_authentication) ... ok
+test_real_fixed_source_loader_binds_only_pinned_bytes_without_cache (__main__.Tests.test_real_fixed_source_loader_binds_only_pinned_bytes_without_cache) ... ok
+test_source_manifest_and_each_required_source_hash_are_checked (__main__.Tests.test_source_manifest_and_each_required_source_hash_are_checked) ... ok
+test_success_calls_one_adapter_after_three_source_checks (__main__.Tests.test_success_calls_one_adapter_after_three_source_checks) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.021s
+
+OK

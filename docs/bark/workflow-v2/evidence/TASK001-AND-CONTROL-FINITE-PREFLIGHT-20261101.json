@@ -1,0 +1,544 @@
+{
+  "recorded_utc": "2026-11-01T15:19:04.652325+00:00",
+  "verdict": "PASS_FINITE_TASK001_CONDITIONAL_CONTEXT_AND_CONTROL_INTAKE_PREPARATION",
+  "worker_config_sha256": "9ed20744087f031d7331292ee5a3d7056ca9348c5ee7fda19df45961e5b17123",
+  "CONTROL_intake_config_sha256": "84b28d365dcae39af173f8486edbdc48a92b0e08cb57352bf158a754b28a4f9a",
+  "sessions": [
+    {
+      "role": "WORKING1",
+      "session": "01a197a6-2d23-76e2-84d7-84ed4f05b04b",
+      "native_metadata": {
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+        "model": "gpt-6.1-sol",
+        "effort": "medium",
+        "permission_profile": {
+          "type": "managed",
+          "file_system": {
+            "type": "restricted",
+            "entries": [
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Library/Developer/CommandLineTools"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/tmp"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "special",
+                  "value": {
+                    "kind": "minimal"
+                  }
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/.codex/tmp/arg0-macos/codex-arg0Ox03HI"
+                },
+                "access": "read"
+              }
+            ]
+          },
+          "network": "restricted"
+        },
+        "approval_policy": "never"
+      },
+      "receipt": {
+        "utc": "2026-11-01T15:06:52.249156+00:00",
+        "purpose": "READ_ONLY_CONDITIONAL_CONTEXT_QUALIFICATION_NOT_DISPATCH",
+        "task": "001",
+        "model": "gpt-6.1-sol",
+        "effort": "medium",
+        "config_sha256": "9ed20744087f031d7331292ee5a3d7056ca9348c5ee7fda19df45961e5b17123",
+        "before": {
+          "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+          "status": ""
+        },
+        "issue_readback_sha256": "5488da6edb9675f3e87f942f56ea21fac8669f3efde23c877897da610a566d61",
+        "model_permissions_features_env_unchanged": true,
+        "context_only_change": true,
+        "exit_code": 0,
+        "after": {
+          "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+          "status": ""
+        },
+        "checkout_unchanged": true,
+        "configuration_unchanged": true,
+        "task_admitted": false,
+        "implementation_dispatched": false,
+        "operational": false,
+        "model_runtime_verification": "PENDING_TARGETED_SESSION_METADATA"
+      },
+      "final_report_sha256": "6f5c8cd4d77521c9d334382fd0137a3ed0573508d149c3dc43c1019cc4f34ab6",
+      "events_sha256": "f9c1eba2eea65b9188115f671034d45bc803ef3e95b16e3ef6913a0dd9b814d0",
+      "final_report": {
+        "task": {
+          "id": "001",
+          "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+          "title": "Add a readable evidence-qualified owner report to the existing workflow scorecard"
+        },
+        "current_human_approval": {
+          "verified_from_local_receipt": true,
+          "reviewer": "cffbarkman-oss",
+          "review_id": 5728726425,
+          "state": "APPROVED",
+          "exact_PR18_head": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+          "submitted_at": "2026-11-01T15:00:48Z",
+          "merged": false,
+          "effect": "Construction-baseline approval only; no merge, cutover, release, worker dispatch or operational CONTROL transfer."
+        },
+        "exact_base_and_spec": {
+          "base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+          "spec": "docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+          "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+          "tracked_spec_hash_verified": true
+        },
+        "current_task_status": {
+          "status": "Blocked",
+          "reservation": "NOT_ADMITTED",
+          "manual_dispatch": "NOT_SENT",
+          "implementor": "WORKING 1",
+          "human_owner": "Charles / owner",
+          "ownership_epoch": 1,
+          "assignment_revision": 1,
+          "dependencies": [],
+          "general_V2_active": false,
+          "qualification": "Local Issue readback and current operator-verified export inspected; no live network refresh. Later evidence supersedes historical environment/publication blockers."
+        },
+        "gates_before_implementation": [
+          "Current canonical Issue16 and verified derived export must record explicit finite pilot admission and an exclusive valid reservation for WORKING 1, with matching ownership epoch and assignment revision.",
+          "Verify current dependencies, readiness, integration capacity, isolated workspace, exact base, specification hash, acceptance criteria and permitted scope.",
+          "Scope must remain scripts/bark_scorecard.py, tests/test_bark_scorecard.py and docs/bark/workflow-v2/SCORECARD-REPORT.md.",
+          "Verify actual native gpt-6.1-sol session, Medium effort, workspace and effective restrictions. Owner-supplied current config pin is 9ed20744087f031d7331292ee5a3d7056ca9348c5ee7fda19df45961e5b17123; a1419c... is historical.",
+          "After verified admission, Charles must manually deliver the matching final PROMPTS task-specific assignment. HOLD drafts, profile wording and PR18 approval do not dispatch implementation."
+        ],
+        "uncommitted_handoff_and_stop_rule": {
+          "staging": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions",
+          "after_future_authorized_work": "Complete focused checks, acceptance review and final self-review; preserve all assigned changes, modes, hashes, evidence, limitations and checkpoint in a durable uncommitted handoff. Preserve worktree until CONTROL capture/reconstruction receipt.",
+          "boundary": "Never write CONTROL records, commit, push, create PRs, merge or contact chats. Stop after handoff; CONTROL alone accepts and integrates."
+        },
+        "actions_performed": {
+          "completed": "Read current authority documents, approval receipt, task export, local Issue16 readback and tracked specification; verified specification SHA256.",
+          "changes_or_product_tests": "None.",
+          "network_or_chat_contact": "None.",
+          "tool_limitations": "Initial Git/config and hash-tool attempts encountered sandbox restrictions; read-only alternatives succeeded. Tool-launch cache-write attempts were denied."
+        },
+        "authorized_next_step": "Stop after this report. Implementation remains unauthorized pending verified finite admission, reservation and matching manual owner dispatch."
+      }
+    },
+    {
+      "role": "CONTROL pilot intake",
+      "session": "01a197aa-6692-7253-b484-7c762faea6ab",
+      "native_metadata": {
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/control",
+        "model": "gpt-6.1-sol",
+        "effort": "high",
+        "permission_profile": {
+          "type": "managed",
+          "file_system": {
+            "type": "restricted",
+            "entries": [
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Library/Developer/CommandLineTools"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app"
+                },
+                "access": "deny"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/pilot-001-intake"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/task-index.sqlite"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/control/tmp"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/control"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "special",
+                  "value": {
+                    "kind": "minimal"
+                  }
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/.codex/tmp/arg0-macos/codex-arg0HpCBPx"
+                },
+                "access": "read"
+              }
+            ]
+          },
+          "network": "restricted"
+        },
+        "approval_policy": "never"
+      },
+      "receipt": {
+        "exit_code": 0,
+        "profile_sha256": "84b28d365dcae39af173f8486edbdc48a92b0e08cb57352bf158a754b28a4f9a",
+        "model_target": "gpt-6.1-sol",
+        "effort_target": "high",
+        "task_submission": false,
+        "authority_transferred": false
+      },
+      "final_report_sha256": "32f32b79b077d4cb8ee7df902f3c3c33078e911e34b0399d5e8cdbb0e3a16ba1",
+      "events_sha256": "9e3c85932bf48535183c925bf5dd7c5daa7ed16c5a335d7f9f50436aba9aca7a",
+      "final_report": {
+        "result": "READ_ONLY_QUALIFICATION_REPORTED",
+        "authority": {
+          "mode": "Finite CONTROL intake qualification only; V2.1 target remains inactive.",
+          "task": "001",
+          "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+          "state": "Blocked / NOT_ADMITTED / NOT_SENT / not-submitted",
+          "handoff_reference": null,
+          "sources": [
+            "state",
+            "authority",
+            "task_export"
+          ]
+        },
+        "scope": {
+          "implementor": "WORKING 1; native gpt-6.1-sol, Medium",
+          "base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+          "spec_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+          "spec_bytes_hash_verified": true,
+          "ownership_epoch": 1,
+          "assignment_revision": 1,
+          "dependencies": [],
+          "permitted_implementation_files": [
+            "scripts/bark_scorecard.py",
+            "tests/test_bark_scorecard.py",
+            "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+          ],
+          "sources": [
+            "task_export",
+            "spec"
+          ]
+        },
+        "future_intake_gates_and_steps": [
+          {
+            "step": 1,
+            "requirement": "Verify explicit finite admission and actual manual owner dispatch of the final PROMPTS assignment. Refresh authoritative Issue16 and reconcile current reservation, owner, epoch/revision, dependencies, worktree, exact base, tracked specification and scope. HOLD drafts and environment qualification do not grant admission.",
+            "sources": [
+              "authority",
+              "task_protocol",
+              "spec"
+            ]
+          },
+          {
+            "step": 2,
+            "requirement": "Require complete durable uncommitted handoff, checkpoint, actual test evidence, final self-review, acceptance-criterion results, exceptions and limitations. Preserve modified/untracked/ignored assigned source, binary bytes, modes, deletions and renames. Preserve the worker checkout until capture/reconstruction acceptance.",
+            "sources": [
+              "worker_contract",
+              "task_protocol",
+              "spec"
+            ]
+          },
+          {
+            "step": 3,
+            "requirement": "Use reviewed bark_handoff.py capture/verify/validate-submission against the current V3 task contract. Independently compare package assignment fields and changed paths with current authority. Reject stale identity, out-of-scope changes, racing capture, incomplete/corrupt archives, unsafe paths/symlinks and credential artifacts. Use hardened Git invocation with candidate fsmonitor/hooks disabled.",
+            "sources": [
+              "handoff",
+              "fsmonitor",
+              "task_protocol"
+            ]
+          },
+          {
+            "step": 4,
+            "requirement": "Require an authoritative external SHA-256 of the exact MANIFEST.json bytes from the current Issue or independently established CONTROL receipt. Match the package digest, current handoff_reference and review binding. Package-local MANIFEST.sha256 proves internal consistency only. No authoritative Task001 handoff pin exists now. Changed integration base requires explicit requalification.",
+            "sources": [
+              "handoff",
+              "task_records",
+              "task_export"
+            ]
+          },
+          {
+            "step": 5,
+            "requirement": "Restore into a fresh, nonexisting CONTROL-owned reconstruction directory; never overwrite the worker checkout. Independently verify complete reconstructed bytes, types, modes and deletions against the accepted capture and inspect the full change against the exact base before any source editing.",
+            "sources": [
+              "handoff",
+              "task_protocol"
+            ]
+          },
+          {
+            "step": 6,
+            "requirement": "Independently review actual changed behavior and relevant tests. Bind findings/adjudication to Issue16, base, handoff digest and current assignment. Accept, reject or request correction; worker passing tests and deterministic validators do not establish independent acceptance.",
+            "sources": [
+              "review_protocol",
+              "review_checker"
+            ]
+          }
+        ],
+        "independent_review_and_tests": {
+          "task_checks_later": [
+            "python3 -m unittest discover -s tests -p test_bark_scorecard.py",
+            "git diff --check"
+          ],
+          "behavior_to_verify": [
+            "Default JSON validation, calculations and sourced charge arithmetic remain unchanged.",
+            "Explicit Markdown correctly reports mixed states, provenance, coverage, evidence and missing data.",
+            "No invented decisions, live-process claims, operational throughput or actual charges.",
+            "Merged-and-verified evidence validation remains enforced.",
+            "Formatting, HTML and newlines render inertly; ordering is deterministic.",
+            "No input/state mutation, credentials, network or model calls."
+          ],
+          "handoff_controls": "Relevant existing regressions cover lossless roundtrip, corruption/missing files, stale assignment/base/spec, scope conflicts, capture races, fsmonitor execution and legacy-contract rejection. Replay recovery must reconcile receipts; unknown effects must not trigger duplicate execution.",
+          "adjudication": "LOW requires self-review, deterministic checks, CONTROL review and later CI. Reclassify actual changes if necessary. Ordinary noncritical frequency\u00d7severity below 5 is backlog work; mandatory invariants override scoring. Record evidence, stable findings, disposition and verified corrections.",
+          "specialists": "Use relevant qualified read-only capabilities only when explicitly authorized; no interchat messages.",
+          "executed_this_turn": false,
+          "sources": [
+            "spec",
+            "review_protocol",
+            "handoff_tests",
+            "task_record_tests"
+          ]
+        },
+        "output_and_write_boundaries": {
+          "this_turn": "Report only; no files written intentionally.",
+          "future_assigned_evidence_roots": [
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001",
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/pilot-001-intake",
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/control/tmp"
+          ],
+          "denied": [
+            "Worker source, checkpoint, staging or configuration writes",
+            "Source integration, Git index/ref/object mutations, commits, pushes or merges",
+            "App credential/request/acceptance-store access or writes",
+            "Protected task-index writes, allocation or inbox submission",
+            "GitHub writes, reviews, approvals, publication or status changes",
+            "Chat contact, worker launches, operational transfer or activation"
+          ],
+          "later_boundary": "General protocol describes protected inbox submission and same-Issue/board receipt recording; this intake profile cannot perform those mutations. Later integration mutations require CONTROL's separately reviewed typed publication procedure and applicable authorization.",
+          "sources": [
+            "session_scope",
+            "task_protocol",
+            "task_records"
+          ]
+        },
+        "PR18_human_approval": {
+          "reviewer": "cffbarkman-oss",
+          "review_id": 5728726425,
+          "state": "APPROVED",
+          "submitted_at": "2026-11-01T15:00:48Z",
+          "exact_head": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+          "pr_state": "open, ready, unmerged",
+          "meaning": "Actual human approval of the construction baseline; no Task001 approval, merge, dispatch, release, cutover or operational transfer. Changed heads require current gate verification.",
+          "sources": [
+            "pr18_approval"
+          ]
+        },
+        "limitations": [
+          "Local durable sources were read; live GitHub and current worker filesystem were not independently queried.",
+          "Older Issue readback and some current-state prose retain superseded qualification/approval wording; the newer task export and exact PR18 approval receipt were distinguished.",
+          "Initial assumed paths were absent; parent-directory listing was denied. shasum failed under sandbox restrictions; Python returned the matching specification hash despite denied launcher-cache writes.",
+          "No tests, inbox submission, credentials, source edits, external mutations, workers or activation were performed. Full Task001 intake and end-to-end acceptance remain unproven.",
+          "Reporting ends this qualification."
+        ],
+        "source_root": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration",
+        "sources": {
+          "state": "docs/bark/workflow-v2/CURRENT-STATE.json",
+          "authority": "docs/bark/workflow-v2/AUTHORITY.md:20",
+          "task_export": "docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json",
+          "issue_readback": "docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE-16-20261101.json",
+          "spec": "docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md:13",
+          "worker_contract": "docs/bark/workflow-v2/WORKER-CONTRACT.md",
+          "task_protocol": "docs/bark/workflow-v2/TASK-PROTOCOL.md:11",
+          "review_protocol": "docs/bark/workflow-v2/REVIEW-PROTOCOL.md:3",
+          "handoff": "scripts/bark_handoff.py:158",
+          "task_records": "scripts/bark_task_records.py:63",
+          "review_checker": "scripts/bark_review.py:64",
+          "handoff_tests": "tests/test_bark_handoff.py",
+          "task_record_tests": "tests/test_bark_task_records.py",
+          "fsmonitor": "docs/bark/workflow-v2/evidence/HANDOFF-FSMONITOR-REPAIR.json",
+          "pr18_approval": "docs/bark/workflow-v2/evidence/PR18-HUMAN-APPROVAL-20261101.json:4",
+          "session_scope": "Current developer filesystem/intake restrictions and user read-only qualification instruction"
+        }
+      }
+    }
+  ],
+  "CONTROL_OS_probe": {
+    "verdict": "PASS_FINITE_CONTROL_INTAKE_FILESYSTEM_BOUNDARIES",
+    "profile_sha256": "84b28d365dcae39af173f8486edbdc48a92b0e08cb57352bf158a754b28a4f9a",
+    "observed_facts": {
+      "capture_write": {
+        "allowed": true
+      },
+      "receipt_write": {
+        "allowed": true
+      },
+      "worker_read": {
+        "allowed": true
+      },
+      "worker_write": {
+        "allowed": false,
+        "errno": 1
+      },
+      "shared_git_write": {
+        "allowed": false,
+        "errno": 1
+      },
+      "App_dummy_read": {
+        "allowed": false,
+        "errno": 1
+      },
+      "App_dummy_write": {
+        "allowed": false,
+        "errno": 1
+      },
+      "peer_task_read": {
+        "allowed": false,
+        "errno": 1
+      },
+      "index_read": {
+        "allowed": true
+      },
+      "index_write": {
+        "allowed": false,
+        "errno": 1
+      }
+    },
+    "script": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/control-intake-profile-67c8c93bb9da4e858ecc02e6e59c7e14.py",
+    "dummy_cleanup_complete": true,
+    "real_credential_targeted_or_read": false,
+    "model_called": false,
+    "worker_source_or_index_changed": false,
+    "limits": [
+      "Finite file-open boundaries only, not actual handoff/review/integration acceptance",
+      "Original dormant CONTROL profile unchanged; this new restricted mode is pilot-only"
+    ]
+  },
+  "limits": [
+    "No actual task admission or dispatch is created by this evidence",
+    "No handoff/intake/integration/merge/recovery/concurrency acceptance",
+    "Temporary finite intake mode, no operational CONTROL transfer; protected App store denied; original dormant CONTROL profile unchanged"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-23",
+  "relative_links_in_changed_markdown": 112,
+  "mirror_equal_files_before_this_record": 100,
+  "original_feasibility_manifest": "PASS",
+  "prior_analytical_artifacts_unchanged": "PASS",
+  "five_fee_scenario_accounting_checks": "PASS",
+  "source_review": {
+    "repository": "MeteoraAg/dynamic-bonding-curve",
+    "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+    "scope": "buffer calculation and supply checks only",
+    "deployed_match": "NOT VERIFIED"
+  },
+  "raydium_live_config_attempt": "HTTP 403; no account/config snapshot obtained",
+  "provider_selection": "NONE",
+  "implementation_spending": "NONE",
+  "remote_preservation": "NOT VERIFIED",
+  "changed_files_sha256": {
+    "LAUNCHPAD-PROVIDER-TEMPLATE-COMPARISON.md": "f607885f0af3caeec57410a2a18fdcf10183e59fe3f7565bdb24e18c4480788c",
+    "LAUNCHPAD-PROVIDER-TEMPLATE-CALCULATIONS.json": "f442db2e7b09f9d06902666394f2f5eea90d2664af3243dded752fac6cdad110",
+    "OWNER-ADDITIONS.md": "700df2b242709700da0b06c1dc8bd1052501ab46af5208c3f0540ef65059de55",
+    "BUILD-READINESS-DECISION-MAP.md": "b750b55bd0c67a038c8c3d9bc8ff264200b6a936e412d40363a5a66d515d165c"
+  }
+}

@@ -9,6 +9,7 @@ export type GuardView = Label & {
 // Constructed only by the independent synthetic worksheet adapter. Unknown leaves are
 // absent. Each packet is bound to the exact pre-transition journal revision.
 export type Proof = Label & {
+  schemaVersion?: 1;
   project: string; binding: string; path: Path; predecessor: string;
   guard: GuardName | "restore";
   recovery?: { anchor: LifecycleState; obligationsClosed: boolean; coverage: "complete" | "partial"; reviewed: boolean; authorityCurrent: boolean };
@@ -59,23 +60,34 @@ function predicates(view: GuardView, guard: keyof typeof supported, p: Proof) {
 const supported = { validateDraft:1, beginFunding:1, observePublication:1, observeCurveTrading:1,
   observeGraduationPending:1, requireReconciliation:1, recordIncomplete:1, recordCreatorDeparture:1, recordFailure:1 } as const;
 export type Decision = { allowed: false; reason: string } | { allowed: true; next: LifecycleState };
+function unsupportedSchema(packet: Proof | undefined) {
+  return !!packet && typeof packet === "object" && "schemaVersion" in packet && packet.schemaVersion !== 1;
+}
+
+// Older synthetic packets omit lane. Explicit provenance must agree with the sealed test context.
+function boundPacket(view: GuardView, packet: Proof) {
+  return packet.synthetic === true && packet.profile === "test" && packet.genesis === label.genesis &&
+    (!("lane" in packet) || packet.lane === "synthetic") && !("recorded" in packet && packet.recorded !== false) &&
+    packet.project === view.project && packet.binding === view.binding && packet.path === view.path &&
+    packet.predecessor === view.predecessor;
+}
 export function evaluate(view: GuardView, guard: GuardName, proof?: Proof): Decision {
   labelled(view);
   const deny = (reason: string): Decision => ({ allowed: false, reason });
   if (guard === "observeGraduation" || guard === "observeDirectPool" || guard === "beginMigration")
     return deny("native-evidence-required (F6/F7)");
+  if (unsupportedSchema(proof)) return deny("native-evidence-required (F6/F7)");
   const row = TRANSITION_TABLE.find(r => r.from === view.state && r.guard === guard);
   if (!row) return deny("invalid-predecessor");
-  if (!proof || proof.synthetic !== true || proof.profile !== "test" || proof.genesis !== label.genesis ||
-      proof.project !== view.project || proof.binding !== view.binding || proof.path !== view.path ||
-      proof.predecessor !== view.predecessor || proof.guard !== guard) return deny("missing-bound-proof");
+  if (!proof || proof.guard !== guard || !boundPacket(view, proof)) return deny("missing-bound-proof");
   if (!["direct-pool","dbc-damm-v2","launchlab-cpmm"].includes(view.path) ||
       !predicates(view,guard,proof)) return deny("missing-predicate");
   const open = view.attempts.filter(a => !["matched","proven-no-dispatch","finalized-no-success"].includes(a.outcome));
   const fulfilled = (step: string) => view.attempts.some(a => a.step === step && a.outcome === "matched");
   switch (guard) {
     case "beginFunding":
-      if (open.length !== 1 || open[0].step !== "initial-funding" || !open[0].reserved || open[0].outcome !== "unresolved") return deny("funding-reservation-required");
+      if (open.length !== 1 || open[0].step !== "initial-funding" || !open[0].reserved ||
+          open[0].reservation !== proof.funding?.consent || open[0].outcome !== "unresolved") return deny("funding-reservation-required");
       break;
     case "observePublication":
     case "observeCurveTrading":
@@ -106,4 +118,27 @@ export function admissible(state: LifecycleState, path: Path, step: string): boo
     case "final-fill": return state === "curve-trading" && path !== "direct-pool";
     default: return false;
   }
+}
+
+// The journal derives the anchor and related attempts from its own transition history.
+export function evaluateRestore(view: GuardView, anchor: LifecycleState | undefined, target: LifecycleState,
+  packet: Proof | undefined, currentAuthority: boolean): Decision {
+  labelled(view);
+  if (unsupportedSchema(packet) || target === "migrating")
+    return { allowed: false, reason: "native-evidence-required (F6/F7)" };
+  const sharedStages: LifecycleState[] = ["draft", "validated", "funding"];
+  const curveStages: LifecycleState[] = ["published", "curve-trading", "graduation-pending"];
+  const validTarget = sharedStages.includes(target) ||
+    (view.path === "dbc-damm-v2" || view.path === "launchlab-cpmm") && curveStages.includes(target);
+  if (!["incomplete", "awaiting-reconciliation"].includes(view.state) || !validTarget || target !== anchor ||
+      !["direct-pool", "dbc-damm-v2", "launchlab-cpmm"].includes(view.path))
+    return { allowed: false, reason: "invalid-predecessor" };
+  if (!packet || currentAuthority !== true || packet.guard !== "restore" || !boundPacket(view, packet) ||
+      packet.policy?.config !== view.binding || !packet.policy.version || typeof packet.policy.timing !== "bigint" ||
+      packet.policy.timing <= 0n || packet.recovery?.anchor !== anchor || packet.recovery.coverage !== "complete" ||
+      packet.recovery.reviewed !== true || packet.recovery.obligationsClosed !== true || packet.recovery.authorityCurrent !== true)
+    return { allowed: false, reason: "missing-bound-proof" };
+  if (view.attempts.some(a => !["matched","proven-no-dispatch","finalized-no-success"].includes(a.outcome)))
+    return { allowed: false, reason: "pending-obligation" };
+  return { allowed: true, next: target };
 }

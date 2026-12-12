@@ -1,0 +1,1 @@
+{"status":"PASS","destinationRejections":9,"inputDetached":true,"popup":{"openerNull":true,"referrer":"","href":"http://127.0.0.1:40445/"},"sourceEditPreserved":true,"creatorJournalUnchanged":true,"creatorRequests":"GET_ONLY","scope":"P09_COMPONENT_NO_FINANCIAL_ACTION"}

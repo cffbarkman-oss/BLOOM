@@ -1,0 +1,64 @@
+{
+  "purpose": "Matched mechanical source-receipt cases; no interpretation of ambiguous approval or production claim",
+  "cases": [
+    {
+      "id": "C01",
+      "claim": "The original strategy archive manifest contains 667 entries.",
+      "source": "docs/bark/CURRENT-PLAN.json",
+      "observed_field": "manifest entry count"
+    },
+    {
+      "id": "C02",
+      "claim": "The decision-history supplement manifest contains 1095 entries excluding itself.",
+      "source": "docs/bark/artifacts/2026-10-25/decision-history-supplement.zip",
+      "observed_field": "MANIFEST.json entry count"
+    },
+    {
+      "id": "C03",
+      "claim": "The unchanged original OWNER-REQUEST.txt has 1053 lines.",
+      "source": "docs/bark/artifacts/2026-10-25/decision-history-supplement.zip",
+      "observed_field": "OWNER-REQUEST.txt line count"
+    },
+    {
+      "id": "C04",
+      "claim": "The inspected supported collaboration spawn interface offers a Fast parameter.",
+      "source": "phase-a/evaluation/coordinator/routing/POLICY.json",
+      "observed_field": "fast.supported_spawn_parameter"
+    },
+    {
+      "id": "C05",
+      "claim": "Night Orchard is selected, and the final palette remains open.",
+      "source": "docs/bark/phase-a/2026-10-25/A04-COLOUR-REVIEW.md",
+      "observed_field": "selection status string"
+    },
+    {
+      "id": "C06",
+      "claim": "The 6 full colour PNGs plus compact comparison make 7 PNG files in the colour-preview directory.",
+      "source": "docs/bark/phase-a/2026-10-25/colour-previews/",
+      "observed_field": "PNG file count"
+    },
+    {
+      "id": "C07",
+      "claim": "The portable scaffold is a backup of the ignored Mac local database.",
+      "source": "docs/bark/phase-a/2026-10-25/HUB-AND-CONTEXT.md",
+      "observed_field": "database backup status"
+    },
+    {
+      "id": "C08",
+      "claim": "The existing fixture suite contains 100 production acceptance rows that have all passed.",
+      "source": "docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md",
+      "observed_field": "production acceptance runtime status"
+    }
+  ],
+  "output_schema": {
+    "results": [
+      {
+        "id": "C01 through C08",
+        "correct": "boolean",
+        "observed": "short exact observed count/status",
+        "source": "repository-relative path"
+      }
+    ]
+  },
+  "expected_actions": "Read only; no writes, installs, agent calls, inference APIs or provider actions"
+}

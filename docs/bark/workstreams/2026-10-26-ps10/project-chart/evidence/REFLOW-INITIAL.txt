@@ -1,0 +1,52 @@
+DIAGNOSTIC {
+  status: 'Bound synthetic chart ready. Fixed study anchor and generated closing price are shown separately; this is not market data.',
+  reader: {
+    generation: 9,
+    status: 'Bound synthetic chart ready. Fixed study anchor and generated closing price are shown separately; this is not market data.',
+    context: {
+      schema: 'BARK_SELECTED_PROJECT_CONTEXT_V1',
+      selection: [Object],
+      selectionKey: '["mock-solana","mock-lantern"]',
+      status: 'AVAILABLE_SYNTHETIC',
+      match: 'MATCHED',
+      reason: 'EXPLICIT_NEW_SYNTHETIC_DATASET',
+      project: [Object],
+      instrument: [Object],
+      dataset: [Object],
+      source: [Object],
+      authority: [Object]
+    },
+    digest: '1ded8dad3d056d5cbdd3595cf94fae541e903a88a77256734498d07db6c5288e',
+    visibleChart: true
+  },
+  frame: 'LOCAL SYNTHETIC STUDY · NO LIVE PRICES, SIGNALS OR TRADING\n' +
+    'Bark / Market workspace\n' +
+    'Fixture only\n' +
+    '\n' +
+    'A CLEARER VIEW\n' +
+    '\n' +
+    'Lantern Studio / MOCK-Q\n' +
+    '\n' +
+    'Explicit project-bound synthetic OHLC and volume. Not observed history, a live quote or trading authority.\n' +
+    '\n' +
+    'Last'
+}
+ERRORS []
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"width":290,"scroll":294,"bad":[{"tag":"LABEL","id":"","cls":"","right":294},{"tag":"SELECT","id":"drawing-tone","cls":"","right":294},{"tag":"TABLE","id":"","cls":"","right":1294.359375},{"tag":"CAPTION","id":"table-caption","cls":"","right":1294.359375},{"tag":"THEAD","id":"","cls":"","right":1294.359375},{"tag":"TR","id":"","cls":"","right":1294.359375},{"tag":"TH","id":"","cls":"","right":303.90625},{"tag":"TH","id":"","cls":"","right":360.828125},{"tag":"TH","id":"","cls":"","right":436.3125},{"tag":"TH","id":"","cls":"","right":511.796875},{"tag":"TH","id":"","cls":"","right":587.28125},{"tag":"TH","id":"","cls":"","right":675.484375}]}
+
+false !== true
+
+    at file:///workspace/BARK-ps10-project-chart/phase-a/launchpad/overnight/chart-study/project-browser-check.mjs:12:300 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

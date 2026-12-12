@@ -1,0 +1,861 @@
+{
+  "scope": "PS04_P03_FIXED_REVOKE_POSITIVE_READONLY_RECOVERY",
+  "startedUtc": "2026-10-26T12:57:45.015Z",
+  "checks": [
+    {
+      "name": "normal-revoke-and-real-reload",
+      "status": "PASS",
+      "detail": "Verified ACK removes only own descriptor; actual new JS document restores correct revoked safe state."
+    },
+    {
+      "name": "lost-ack-reload-descriptor",
+      "status": "PASS",
+      "detail": "Fixed digest-only descriptor restores prior-command uncertainty, not a false ACK; current GET remains correctly revoked and replacement mutation is blocked."
+    },
+    {
+      "name": "actor-isolation",
+      "status": "PASS",
+      "detail": "Operator sees no user receipt/note/control/session/history/private clock; own guidance action remains N46 behavior. User descriptor returns only in user context."
+    },
+    {
+      "name": "lookup-unavailable-retains-unknown",
+      "status": "PASS",
+      "detail": "503 and fetch rejection retain exact descriptor and safe view; no success or action is inferred."
+    },
+    {
+      "name": "exact-positive-readonly-and-misbound-ack",
+      "status": "PASS",
+      "detail": "Misbound200 retains descriptor/view; keyboard positive current-higher ACK clears descriptor without /api/action or any state/history change."
+    },
+    {
+      "name": "not-found-remains-unknown",
+      "status": "PASS",
+      "detail": "Never-sent/current-context miss preserves unknown descriptor, blocks replacement and never calls action dispatch."
+    },
+    {
+      "name": "corrupt-storage-quarantined",
+      "status": "PASS",
+      "detail": "Malformed descriptor remains intact and unacknowledged; current safe state/history unchanged, no automatic reset or retry."
+    },
+    {
+      "name": "storage-failure-preserves-protective-revoke",
+      "status": "PASS",
+      "detail": "Quota failure sends one ordinary N46 protective revoke, verifies ACK and warns that reload provenance is not durable; no new storage prerequisite or second send."
+    },
+    {
+      "name": "acknowledged-cleanup-failure",
+      "status": "PASS",
+      "detail": "Failed receipt deletion cannot undo verified ACK; reload safely rechecks the already accepted record and clears it without action."
+    },
+    {
+      "name": "async-actor-fence",
+      "status": "PASS",
+      "detail": "Held receipt hashing cannot commit under another actor; exact original accepted record rechecks current state without a new effect."
+    },
+    {
+      "name": "same-document-N46-retry-compatibility",
+      "status": "PASS",
+      "detail": "Lost revoke and ordinary clock responses still retry the identical original body explicitly; ordinary actions persist no revoke descriptor."
+    }
+  ],
+  "shots": [
+    "reload-correct-revoked-state-prior-receipt-unresolved.png",
+    "operator-has-no-user-recovery-projection.png",
+    "positive-receipt-reconciled-without-resubmit.png"
+  ],
+  "lostAck": {
+    "originalRequest": {
+      "requestId": "cc6250c9-6404-4c94-8f9e-b530ef419331",
+      "expectedVersion": 5,
+      "actorId": "mock-user",
+      "action": "revoke-session",
+      "payload": {}
+    },
+    "descriptor": {
+      "schema": "WALLET_REVOKE_RECEIPT_V1",
+      "origin": "http://127.0.0.1:40483",
+      "mode": "FICTIONAL_WALLET_BOUNDARIES_V1",
+      "actorId": "mock-user",
+      "requestId": "cc6250c9-6404-4c94-8f9e-b530ef419331",
+      "expectedVersion": 5,
+      "action": "revoke-session",
+      "requestDigest": "1a33c380050a23e234214b84b060b9d3b5f6ff50db7d19f3976d5003bb4dcc8b",
+      "payloadDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "beforeReload": {
+      "view": {
+        "mode": "FICTIONAL_WALLET_BOUNDARIES_V1",
+        "version": 5,
+        "actorId": "mock-user",
+        "actors": [
+          {
+            "id": "mock-user",
+            "name": "Fictional user · root-control requirement"
+          },
+          {
+            "id": "mock-operator",
+            "name": "Fictional support · guidance only"
+          }
+        ],
+        "actorWarning": "Local fictional actor selector is not authentication. No keys, addresses, credentials, signing or execution.",
+        "clockMinutes": 0,
+        "account": {
+          "epoch": 1,
+          "method": "email-fixture",
+          "signedIn": true
+        },
+        "wallets": [
+          {
+            "id": "embedded-fixture",
+            "available": true,
+            "kind": "embedded",
+            "root": "user requirement; implementation unqualified",
+            "productionQualified": false
+          },
+          {
+            "id": "linked-fixture",
+            "available": false,
+            "kind": "linked",
+            "root": "external user control; fixture only",
+            "productionQualified": false
+          }
+        ],
+        "proof": null,
+        "device": {
+          "accountEpoch": 1,
+          "id": "device-mobile-1",
+          "kind": "mobile"
+        },
+        "session": {
+          "accountEpoch": 1,
+          "device": {
+            "accountEpoch": 1,
+            "id": "device-mobile-1",
+            "kind": "mobile"
+          },
+          "envelope": {
+            "actions": [
+              "buy",
+              "sell"
+            ],
+            "aggregateCostUnits": 500,
+            "assets": [
+              "fixture-base",
+              "fixture-quote"
+            ],
+            "chain": "mock-solana",
+            "expiresAt": 480,
+            "perOrderCostUnits": 100,
+            "startsAt": 0
+          },
+          "id": "session-2",
+          "lastActivity": 0,
+          "revoked": false,
+          "walletId": "embedded-fixture",
+          "status": {
+            "state": "unlocked",
+            "reason": "Within the supplied manual envelope only; no execution capability."
+          }
+        },
+        "standing": {
+          "label": "Separately supplied standing-mandate fixture; no activation endpoint",
+          "newRiskPaused": false,
+          "suppliedValid": true,
+          "walletId": "embedded-fixture"
+        },
+        "recovery": null,
+        "exitEvidence": "unknown",
+        "exitQualification": "Unknown/missing independent exit evidence; not qualified",
+        "history": [
+          {
+            "clockMinutes": 0,
+            "label": "Profile sign-in fixture only; no wallet ownership or transaction permission.",
+            "number": 1
+          },
+          {
+            "clockMinutes": 0,
+            "label": "One fictional mobile device enrolled. Existing trusted channels require notice; no notice sent by this study.",
+            "number": 2
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Trade-only manual envelope reviewed. No wallet/signature/execution or budget use occurred.",
+            "number": 3
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Manual session revoked; unresolved history and separate standing mandate remain.",
+            "number": 4
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Trade-only manual envelope reviewed. No wallet/signature/execution or budget use occurred.",
+            "number": 5
+          }
+        ],
+        "unresolvedHistory": [
+          {
+            "id": "unresolved-fixture",
+            "status": "unknown",
+            "meaning": "Supplied unresolved outcome remains; revoke, expiry and unlink never mark it failed, paid or recovered."
+          }
+        ],
+        "lastCheck": null,
+        "operatorGuidance": "Support may guide. It cannot prove wallet ownership, waive factors, expand a grant, reconstruct a key or sign. Independent existing user exit remains separate."
+      },
+      "note": "Prior revoke receipt unresolved. The safe state may already be correct; inspect its exact read-only receipt before another action.",
+      "noteHidden": false,
+      "reconcileDisabled": false,
+      "reconcileHidden": false,
+      "status": "Action response unverified. Displayed information is last verified; reconcile with the same exact request. FIXTURE_LOST_REVOKE_ACK",
+      "uncertainty": true,
+      "retryDisabled": false,
+      "revokeDisabled": true,
+      "stored": "{\"schema\":\"WALLET_REVOKE_RECEIPT_V1\",\"origin\":\"http://127.0.0.1:40483\",\"mode\":\"FICTIONAL_WALLET_BOUNDARIES_V1\",\"actorId\":\"mock-user\",\"requestId\":\"cc6250c9-6404-4c94-8f9e-b530ef419331\",\"expectedVersion\":5,\"action\":\"revoke-session\",\"requestDigest\":\"1a33c380050a23e234214b84b060b9d3b5f6ff50db7d19f3976d5003bb4dcc8b\",\"payloadDigest\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}"
+    },
+    "actualAfterLostAck": {
+      "mode": "FICTIONAL_WALLET_BOUNDARIES_V1",
+      "version": 6,
+      "actorId": "mock-user",
+      "actors": [
+        {
+          "id": "mock-user",
+          "name": "Fictional user · root-control requirement"
+        },
+        {
+          "id": "mock-operator",
+          "name": "Fictional support · guidance only"
+        }
+      ],
+      "actorWarning": "Local fictional actor selector is not authentication. No keys, addresses, credentials, signing or execution.",
+      "clockMinutes": 0,
+      "account": {
+        "epoch": 1,
+        "method": "email-fixture",
+        "signedIn": true
+      },
+      "wallets": [
+        {
+          "id": "embedded-fixture",
+          "available": true,
+          "kind": "embedded",
+          "root": "user requirement; implementation unqualified",
+          "productionQualified": false
+        },
+        {
+          "id": "linked-fixture",
+          "available": false,
+          "kind": "linked",
+          "root": "external user control; fixture only",
+          "productionQualified": false
+        }
+      ],
+      "proof": null,
+      "device": {
+        "accountEpoch": 1,
+        "id": "device-mobile-1",
+        "kind": "mobile"
+      },
+      "session": {
+        "accountEpoch": 1,
+        "device": {
+          "accountEpoch": 1,
+          "id": "device-mobile-1",
+          "kind": "mobile"
+        },
+        "envelope": {
+          "actions": [
+            "buy",
+            "sell"
+          ],
+          "aggregateCostUnits": 500,
+          "assets": [
+            "fixture-base",
+            "fixture-quote"
+          ],
+          "chain": "mock-solana",
+          "expiresAt": 480,
+          "perOrderCostUnits": 100,
+          "startsAt": 0
+        },
+        "id": "session-2",
+        "lastActivity": 0,
+        "revoked": true,
+        "walletId": "embedded-fixture",
+        "status": {
+          "state": "revoked",
+          "reason": "New manual authority stops; unresolved history remains."
+        }
+      },
+      "standing": {
+        "label": "Separately supplied standing-mandate fixture; no activation endpoint",
+        "newRiskPaused": false,
+        "suppliedValid": true,
+        "walletId": "embedded-fixture"
+      },
+      "recovery": null,
+      "exitEvidence": "unknown",
+      "exitQualification": "Unknown/missing independent exit evidence; not qualified",
+      "history": [
+        {
+          "clockMinutes": 0,
+          "label": "Profile sign-in fixture only; no wallet ownership or transaction permission.",
+          "number": 1
+        },
+        {
+          "clockMinutes": 0,
+          "label": "One fictional mobile device enrolled. Existing trusted channels require notice; no notice sent by this study.",
+          "number": 2
+        },
+        {
+          "clockMinutes": 0,
+          "label": "Trade-only manual envelope reviewed. No wallet/signature/execution or budget use occurred.",
+          "number": 3
+        },
+        {
+          "clockMinutes": 0,
+          "label": "Manual session revoked; unresolved history and separate standing mandate remain.",
+          "number": 4
+        },
+        {
+          "clockMinutes": 0,
+          "label": "Trade-only manual envelope reviewed. No wallet/signature/execution or budget use occurred.",
+          "number": 5
+        },
+        {
+          "clockMinutes": 0,
+          "label": "Manual session revoked; unresolved history and separate standing mandate remain.",
+          "number": 6
+        }
+      ],
+      "unresolvedHistory": [
+        {
+          "id": "unresolved-fixture",
+          "status": "unknown",
+          "meaning": "Supplied unresolved outcome remains; revoke, expiry and unlink never mark it failed, paid or recovered."
+        }
+      ],
+      "lastCheck": null,
+      "operatorGuidance": "Support may guide. It cannot prove wallet ownership, waive factors, expand a grant, reconstruct a key or sign. Independent existing user exit remains separate."
+    },
+    "afterActualReload": {
+      "view": {
+        "mode": "FICTIONAL_WALLET_BOUNDARIES_V1",
+        "version": 6,
+        "actorId": "mock-user",
+        "actors": [
+          {
+            "id": "mock-user",
+            "name": "Fictional user · root-control requirement"
+          },
+          {
+            "id": "mock-operator",
+            "name": "Fictional support · guidance only"
+          }
+        ],
+        "actorWarning": "Local fictional actor selector is not authentication. No keys, addresses, credentials, signing or execution.",
+        "clockMinutes": 0,
+        "account": {
+          "epoch": 1,
+          "method": "email-fixture",
+          "signedIn": true
+        },
+        "wallets": [
+          {
+            "id": "embedded-fixture",
+            "available": true,
+            "kind": "embedded",
+            "root": "user requirement; implementation unqualified",
+            "productionQualified": false
+          },
+          {
+            "id": "linked-fixture",
+            "available": false,
+            "kind": "linked",
+            "root": "external user control; fixture only",
+            "productionQualified": false
+          }
+        ],
+        "proof": null,
+        "device": {
+          "accountEpoch": 1,
+          "id": "device-mobile-1",
+          "kind": "mobile"
+        },
+        "session": {
+          "accountEpoch": 1,
+          "device": {
+            "accountEpoch": 1,
+            "id": "device-mobile-1",
+            "kind": "mobile"
+          },
+          "envelope": {
+            "actions": [
+              "buy",
+              "sell"
+            ],
+            "aggregateCostUnits": 500,
+            "assets": [
+              "fixture-base",
+              "fixture-quote"
+            ],
+            "chain": "mock-solana",
+            "expiresAt": 480,
+            "perOrderCostUnits": 100,
+            "startsAt": 0
+          },
+          "id": "session-2",
+          "lastActivity": 0,
+          "revoked": true,
+          "walletId": "embedded-fixture",
+          "status": {
+            "state": "revoked",
+            "reason": "New manual authority stops; unresolved history remains."
+          }
+        },
+        "standing": {
+          "label": "Separately supplied standing-mandate fixture; no activation endpoint",
+          "newRiskPaused": false,
+          "suppliedValid": true,
+          "walletId": "embedded-fixture"
+        },
+        "recovery": null,
+        "exitEvidence": "unknown",
+        "exitQualification": "Unknown/missing independent exit evidence; not qualified",
+        "history": [
+          {
+            "clockMinutes": 0,
+            "label": "Profile sign-in fixture only; no wallet ownership or transaction permission.",
+            "number": 1
+          },
+          {
+            "clockMinutes": 0,
+            "label": "One fictional mobile device enrolled. Existing trusted channels require notice; no notice sent by this study.",
+            "number": 2
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Trade-only manual envelope reviewed. No wallet/signature/execution or budget use occurred.",
+            "number": 3
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Manual session revoked; unresolved history and separate standing mandate remain.",
+            "number": 4
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Trade-only manual envelope reviewed. No wallet/signature/execution or budget use occurred.",
+            "number": 5
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Manual session revoked; unresolved history and separate standing mandate remain.",
+            "number": 6
+          }
+        ],
+        "unresolvedHistory": [
+          {
+            "id": "unresolved-fixture",
+            "status": "unknown",
+            "meaning": "Supplied unresolved outcome remains; revoke, expiry and unlink never mark it failed, paid or recovered."
+          }
+        ],
+        "lastCheck": null,
+        "operatorGuidance": "Support may guide. It cannot prove wallet ownership, waive factors, expand a grant, reconstruct a key or sign. Independent existing user exit remains separate."
+      },
+      "note": "Prior revoke receipt unresolved. The safe state may already be correct; inspect its exact read-only receipt before another action.",
+      "noteHidden": false,
+      "reconcileDisabled": false,
+      "reconcileHidden": false,
+      "status": "Fictional boundary study loaded. No real account, key, address or transaction.",
+      "uncertainty": true,
+      "retryDisabled": true,
+      "revokeDisabled": true,
+      "stored": "{\"schema\":\"WALLET_REVOKE_RECEIPT_V1\",\"origin\":\"http://127.0.0.1:40483\",\"mode\":\"FICTIONAL_WALLET_BOUNDARIES_V1\",\"actorId\":\"mock-user\",\"requestId\":\"cc6250c9-6404-4c94-8f9e-b530ef419331\",\"expectedVersion\":5,\"action\":\"revoke-session\",\"requestDigest\":\"1a33c380050a23e234214b84b060b9d3b5f6ff50db7d19f3976d5003bb4dcc8b\",\"payloadDigest\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}"
+    }
+  },
+  "positive": {
+    "before": {
+      "mode": "FICTIONAL_WALLET_BOUNDARIES_V1",
+      "version": 7,
+      "actorId": "mock-user",
+      "actors": [
+        {
+          "id": "mock-user",
+          "name": "Fictional user · root-control requirement"
+        },
+        {
+          "id": "mock-operator",
+          "name": "Fictional support · guidance only"
+        }
+      ],
+      "actorWarning": "Local fictional actor selector is not authentication. No keys, addresses, credentials, signing or execution.",
+      "clockMinutes": 0,
+      "account": {
+        "epoch": 1,
+        "method": "email-fixture",
+        "signedIn": true
+      },
+      "wallets": [
+        {
+          "id": "embedded-fixture",
+          "available": true,
+          "kind": "embedded",
+          "root": "user requirement; implementation unqualified",
+          "productionQualified": false
+        },
+        {
+          "id": "linked-fixture",
+          "available": false,
+          "kind": "linked",
+          "root": "external user control; fixture only",
+          "productionQualified": false
+        }
+      ],
+      "proof": null,
+      "device": {
+        "accountEpoch": 1,
+        "id": "device-mobile-1",
+        "kind": "mobile"
+      },
+      "session": {
+        "accountEpoch": 1,
+        "device": {
+          "accountEpoch": 1,
+          "id": "device-mobile-1",
+          "kind": "mobile"
+        },
+        "envelope": {
+          "actions": [
+            "buy",
+            "sell"
+          ],
+          "aggregateCostUnits": 500,
+          "assets": [
+            "fixture-base",
+            "fixture-quote"
+          ],
+          "chain": "mock-solana",
+          "expiresAt": 480,
+          "perOrderCostUnits": 100,
+          "startsAt": 0
+        },
+        "id": "session-2",
+        "lastActivity": 0,
+        "revoked": true,
+        "walletId": "embedded-fixture",
+        "status": {
+          "state": "revoked",
+          "reason": "New manual authority stops; unresolved history remains."
+        }
+      },
+      "standing": {
+        "label": "Separately supplied standing-mandate fixture; no activation endpoint",
+        "newRiskPaused": false,
+        "suppliedValid": true,
+        "walletId": "embedded-fixture"
+      },
+      "recovery": null,
+      "exitEvidence": "unknown",
+      "exitQualification": "Unknown/missing independent exit evidence; not qualified",
+      "history": [
+        {
+          "clockMinutes": 0,
+          "label": "Profile sign-in fixture only; no wallet ownership or transaction permission.",
+          "number": 1
+        },
+        {
+          "clockMinutes": 0,
+          "label": "One fictional mobile device enrolled. Existing trusted channels require notice; no notice sent by this study.",
+          "number": 2
+        },
+        {
+          "clockMinutes": 0,
+          "label": "Trade-only manual envelope reviewed. No wallet/signature/execution or budget use occurred.",
+          "number": 3
+        },
+        {
+          "clockMinutes": 0,
+          "label": "Manual session revoked; unresolved history and separate standing mandate remain.",
+          "number": 4
+        },
+        {
+          "clockMinutes": 0,
+          "label": "Trade-only manual envelope reviewed. No wallet/signature/execution or budget use occurred.",
+          "number": 5
+        },
+        {
+          "clockMinutes": 0,
+          "label": "Manual session revoked; unresolved history and separate standing mandate remain.",
+          "number": 6
+        },
+        {
+          "clockMinutes": 0,
+          "label": "Support may explain recovery and escalation; no secret, signing, override or factor substitution.",
+          "number": 7
+        }
+      ],
+      "unresolvedHistory": [
+        {
+          "id": "unresolved-fixture",
+          "status": "unknown",
+          "meaning": "Supplied unresolved outcome remains; revoke, expiry and unlink never mark it failed, paid or recovered."
+        }
+      ],
+      "lastCheck": null,
+      "operatorGuidance": "Support may guide. It cannot prove wallet ownership, waive factors, expand a grant, reconstruct a key or sign. Independent existing user exit remains separate."
+    },
+    "after": {
+      "view": {
+        "mode": "FICTIONAL_WALLET_BOUNDARIES_V1",
+        "version": 7,
+        "actorId": "mock-user",
+        "actors": [
+          {
+            "id": "mock-user",
+            "name": "Fictional user · root-control requirement"
+          },
+          {
+            "id": "mock-operator",
+            "name": "Fictional support · guidance only"
+          }
+        ],
+        "actorWarning": "Local fictional actor selector is not authentication. No keys, addresses, credentials, signing or execution.",
+        "clockMinutes": 0,
+        "account": {
+          "epoch": 1,
+          "method": "email-fixture",
+          "signedIn": true
+        },
+        "wallets": [
+          {
+            "id": "embedded-fixture",
+            "available": true,
+            "kind": "embedded",
+            "root": "user requirement; implementation unqualified",
+            "productionQualified": false
+          },
+          {
+            "id": "linked-fixture",
+            "available": false,
+            "kind": "linked",
+            "root": "external user control; fixture only",
+            "productionQualified": false
+          }
+        ],
+        "proof": null,
+        "device": {
+          "accountEpoch": 1,
+          "id": "device-mobile-1",
+          "kind": "mobile"
+        },
+        "session": {
+          "accountEpoch": 1,
+          "device": {
+            "accountEpoch": 1,
+            "id": "device-mobile-1",
+            "kind": "mobile"
+          },
+          "envelope": {
+            "actions": [
+              "buy",
+              "sell"
+            ],
+            "aggregateCostUnits": 500,
+            "assets": [
+              "fixture-base",
+              "fixture-quote"
+            ],
+            "chain": "mock-solana",
+            "expiresAt": 480,
+            "perOrderCostUnits": 100,
+            "startsAt": 0
+          },
+          "id": "session-2",
+          "lastActivity": 0,
+          "revoked": true,
+          "walletId": "embedded-fixture",
+          "status": {
+            "state": "revoked",
+            "reason": "New manual authority stops; unresolved history remains."
+          }
+        },
+        "standing": {
+          "label": "Separately supplied standing-mandate fixture; no activation endpoint",
+          "newRiskPaused": false,
+          "suppliedValid": true,
+          "walletId": "embedded-fixture"
+        },
+        "recovery": null,
+        "exitEvidence": "unknown",
+        "exitQualification": "Unknown/missing independent exit evidence; not qualified",
+        "history": [
+          {
+            "clockMinutes": 0,
+            "label": "Profile sign-in fixture only; no wallet ownership or transaction permission.",
+            "number": 1
+          },
+          {
+            "clockMinutes": 0,
+            "label": "One fictional mobile device enrolled. Existing trusted channels require notice; no notice sent by this study.",
+            "number": 2
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Trade-only manual envelope reviewed. No wallet/signature/execution or budget use occurred.",
+            "number": 3
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Manual session revoked; unresolved history and separate standing mandate remain.",
+            "number": 4
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Trade-only manual envelope reviewed. No wallet/signature/execution or budget use occurred.",
+            "number": 5
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Manual session revoked; unresolved history and separate standing mandate remain.",
+            "number": 6
+          },
+          {
+            "clockMinutes": 0,
+            "label": "Support may explain recovery and escalation; no secret, signing, override or factor substitution.",
+            "number": 7
+          }
+        ],
+        "unresolvedHistory": [
+          {
+            "id": "unresolved-fixture",
+            "status": "unknown",
+            "meaning": "Supplied unresolved outcome remains; revoke, expiry and unlink never mark it failed, paid or recovered."
+          }
+        ],
+        "lastCheck": null,
+        "operatorGuidance": "Support may guide. It cannot prove wallet ownership, waive factors, expand a grant, reconstruct a key or sign. Independent existing user exit remains separate."
+      },
+      "note": "Reload-recovery storage unavailable. Existing protective revoke remains available with same-document recovery only; durable provenance is not promised.",
+      "noteHidden": true,
+      "reconcileDisabled": true,
+      "reconcileHidden": false,
+      "status": "Prior revoke receipt matched an already recorded action. Current safe state refreshed; no action was resubmitted.",
+      "uncertainty": false,
+      "retryDisabled": true,
+      "revokeDisabled": false,
+      "stored": null
+    },
+    "actionCountBefore": 7,
+    "actionCountAfter": 7
+  },
+  "transport": {
+    "requests": [
+      "http://127.0.0.1:40483/",
+      "http://127.0.0.1:40483/style.css",
+      "http://127.0.0.1:40483/app.js",
+      "http://127.0.0.1:40483/projection.mjs",
+      "http://127.0.0.1:40483/wallet-action-response.mjs",
+      "http://127.0.0.1:40483/revoke-recovery.mjs",
+      "http://127.0.0.1:40483/interface/action-response.mjs",
+      "http://127.0.0.1:40483/api/view",
+      "http://127.0.0.1:40483/favicon.ico",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/",
+      "http://127.0.0.1:40483/style.css",
+      "http://127.0.0.1:40483/app.js",
+      "http://127.0.0.1:40483/projection.mjs",
+      "http://127.0.0.1:40483/wallet-action-response.mjs",
+      "http://127.0.0.1:40483/revoke-recovery.mjs",
+      "http://127.0.0.1:40483/interface/action-response.mjs",
+      "http://127.0.0.1:40483/api/view",
+      "http://127.0.0.1:40483/favicon.ico",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/",
+      "http://127.0.0.1:40483/style.css",
+      "http://127.0.0.1:40483/app.js",
+      "http://127.0.0.1:40483/projection.mjs",
+      "http://127.0.0.1:40483/wallet-action-response.mjs",
+      "http://127.0.0.1:40483/revoke-recovery.mjs",
+      "http://127.0.0.1:40483/interface/action-response.mjs",
+      "http://127.0.0.1:40483/api/view",
+      "http://127.0.0.1:40483/favicon.ico",
+      "http://127.0.0.1:40483/api/view",
+      "http://127.0.0.1:40483/favicon.ico",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/api/view",
+      "http://127.0.0.1:40483/favicon.ico",
+      "http://127.0.0.1:40483/api/revoke-receipt",
+      "http://127.0.0.1:40483/api/revoke-receipt",
+      "http://127.0.0.1:40483/",
+      "http://127.0.0.1:40483/style.css",
+      "http://127.0.0.1:40483/app.js",
+      "http://127.0.0.1:40483/projection.mjs",
+      "http://127.0.0.1:40483/wallet-action-response.mjs",
+      "http://127.0.0.1:40483/revoke-recovery.mjs",
+      "http://127.0.0.1:40483/interface/action-response.mjs",
+      "http://127.0.0.1:40483/api/view",
+      "http://127.0.0.1:40483/favicon.ico",
+      "http://127.0.0.1:40483/api/revoke-receipt",
+      "http://127.0.0.1:40483/",
+      "http://127.0.0.1:40483/style.css",
+      "http://127.0.0.1:40483/app.js",
+      "http://127.0.0.1:40483/projection.mjs",
+      "http://127.0.0.1:40483/wallet-action-response.mjs",
+      "http://127.0.0.1:40483/revoke-recovery.mjs",
+      "http://127.0.0.1:40483/interface/action-response.mjs",
+      "http://127.0.0.1:40483/api/view",
+      "http://127.0.0.1:40483/favicon.ico",
+      "http://127.0.0.1:40483/",
+      "http://127.0.0.1:40483/style.css",
+      "http://127.0.0.1:40483/app.js",
+      "http://127.0.0.1:40483/projection.mjs",
+      "http://127.0.0.1:40483/wallet-action-response.mjs",
+      "http://127.0.0.1:40483/revoke-recovery.mjs",
+      "http://127.0.0.1:40483/interface/action-response.mjs",
+      "http://127.0.0.1:40483/api/view",
+      "http://127.0.0.1:40483/favicon.ico",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/",
+      "http://127.0.0.1:40483/style.css",
+      "http://127.0.0.1:40483/app.js",
+      "http://127.0.0.1:40483/projection.mjs",
+      "http://127.0.0.1:40483/wallet-action-response.mjs",
+      "http://127.0.0.1:40483/revoke-recovery.mjs",
+      "http://127.0.0.1:40483/interface/action-response.mjs",
+      "http://127.0.0.1:40483/api/view",
+      "http://127.0.0.1:40483/favicon.ico",
+      "http://127.0.0.1:40483/api/revoke-receipt",
+      "http://127.0.0.1:40483/",
+      "http://127.0.0.1:40483/style.css",
+      "http://127.0.0.1:40483/app.js",
+      "http://127.0.0.1:40483/projection.mjs",
+      "http://127.0.0.1:40483/wallet-action-response.mjs",
+      "http://127.0.0.1:40483/revoke-recovery.mjs",
+      "http://127.0.0.1:40483/interface/action-response.mjs",
+      "http://127.0.0.1:40483/api/view",
+      "http://127.0.0.1:40483/favicon.ico",
+      "http://127.0.0.1:40483/api/revoke-receipt",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/api/action",
+      "http://127.0.0.1:40483/api/action"
+    ],
+    "blocked": [],
+    "errors": [],
+    "consoleErrors": []
+  },
+  "status": "PASS",
+  "finishedUtc": "2026-10-26T12:57:47.726Z",
+  "cleanup": {
+    "browserClosed": true,
+    "serverClosed": true,
+    "tempJournalRemoved": true
+  }
+}

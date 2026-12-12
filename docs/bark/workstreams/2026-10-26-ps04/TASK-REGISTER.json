@@ -1,0 +1,293 @@
+{
+  "schema": "PS04_WORKSTREAMS_V1",
+  "base": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+  "receipt": "docs/bark/workstreams/2026-10-26-ps04/RECEIPT.json",
+  "usage_ledger": "docs/bark/workstreams/2026-10-26-ps04/USAGE-LEDGER.json",
+  "outer_stop_utc": "2026-10-26T23:43:19Z",
+  "caps_seconds": {
+    "product": 14400,
+    "architecture": 28800,
+    "combined": 43200,
+    "architecture_cached_candidate_subset": 7200
+  },
+  "old_window_status": "Closed11:43:19UTC;46acceptedruntimeitems;N48proofonly;oldcheckpointsunchanged",
+  "tasks": [
+    {
+      "id": "PS04-P01",
+      "lane": "product",
+      "title": "Existing product walkthrough and first chart/device integration",
+      "owner": "overnight_journal",
+      "state": "independently_accepted",
+      "base": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
+      "worktree": "/workspace/BARK-ps04-product",
+      "branch": "workstreams/ps04-product-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/workstreams/2026-10-26-ps04/product/"
+      ],
+      "acceptance": [
+        "Inspectactualcombinedexistingproductpathandmapmissingtransitionsbeforeedits",
+        "PreferCH17/S07/S41two-desktop-pane/focused-mobile slice afterwalkthrough; preserve1/2/4/8fullscope",
+        "ReuseN32/N41/N39/N08; no independentjournal/account merger",
+        "Frozen desktop/mobile scenario, focused changed-boundaryregression, exact requirementmap, existingindependentproductreview"
+      ],
+      "candidate": "aaf1ce1b1b7afa4303c3e3777a9e4eb84d13bf15",
+      "review": "e987f11640de8ef39680c791833c2dd8b3e5c8b1",
+      "next_ready": "Inspect unfinishedapproved pane/device/integration requirements after P01acceptance, withinremainingproductcap; no autoactivationofspeculativefeatures",
+      "walkthrough_candidate": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
+      "selected_boundary": "CH17/S07/S41 two independent desktoppricepanes, focusedmobilemode, separate saveddevice settings; existingstudies/drawings/v1-v4/import/legacykeys preserved",
+      "implementation_lease_stop_utc": "2026-10-26T12:55:25Z",
+      "focused_review_reserved_max_seconds": 1800,
+      "assembly_followup": {
+        "owner": "root",
+        "state": "independently_accepted",
+        "files": [
+          "phase-a/launchpad/overnight/workspace-index/",
+          "docs/bark/workstreams/2026-10-26-ps04/integration/CHART-ASSEMBLY.md"
+        ],
+        "scope": "Versionedsourceguard successor for changedchartstaticroutes; preserveallprioracceptedmanifests, no broad480rerun or unrelated13-studycampaign",
+        "candidate": "f3d36d7",
+        "review": "ee8e0f2c5fc347cecd772e7d3c42c9ce7df254e6"
+      },
+      "author_stop_utc": "2026-10-26T12:28:08Z",
+      "reviewer": "phase_a_routed_review",
+      "review_scope": "Focusednonfinancialchangedboundaryonly; no externalSolanareviewerappointment",
+      "finding": {
+        "severity": "P3",
+        "review_commit": "ee298589a420ee22d672198cdcf39477496b65da",
+        "summary": "Postwrite-readfailure falselyreportsstoredbytesretained; requirehonestuncertaintyandverifiedrereadbeforeoverwrite",
+        "original_candidate": "aaf1ce1b1b7afa4303c3e3777a9e4eb84d13bf15"
+      },
+      "additional_finding": {
+        "review_commit": "9380fcbdb6914f8c8e39ac26caab2a674c7bea58",
+        "summary": "Earlier heldpaneimport crosses laterouterSave; fenceoldintent withoutautosaving",
+        "scope": "Notcorruptstoredbytes/financialeffect; ordinarynewerdirecteditwithhistoricalnoticeisnotitselfdefect"
+      },
+      "corrected_candidate": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "accepted_candidate": "a7656796ce704c4919551dc43a4d02eebfdecd20"
+    },
+    {
+      "id": "PS04-A01",
+      "lane": "architecture",
+      "title": "P1/P2 authority, failure/recovery, reuse/source-rights and cost-input design preparation",
+      "owner": "overnight_interface",
+      "state": "preparation_complete_qualified_verdict_blocked",
+      "base": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+      "worktree": "/workspace/BARK-ps04-architecture",
+      "branch": "workstreams/ps04-architecture-2026-10-26",
+      "files": [
+        "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/"
+      ],
+      "source_candidates": [
+        "DAMMv2program5398b5c7c534de014091132da37c6478cce671a8 with pinnedclient7ba4162ed925c609b6737010ecd73835edf7b2cd as interface evidence",
+        "Squads4 af94153ff77a28b6effe46b9c94baaa93742b48c comparator"
+      ],
+      "source_subset_cap_seconds": 7200,
+      "qualified_reviewer": null,
+      "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+      "candidate": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+      "review": null,
+      "next_ready": "Independentqualifiedverdictonlyafteractualappointment; preparationmayfinishwithoutverdict",
+      "author_stop_utc": "2026-10-26T12:12:56Z",
+      "cached_source_phase_seconds": 89,
+      "documentation_checks": 15,
+      "independent_qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+      "root_consistency_check": "ARCHITECTURE-PREPARATION-CHECKPOINT.json",
+      "remaining_permission": "Actual qualifiedreviewer appointment and concreteadmittedsource/config/evidenceinputs; no P1/P2build"
+    },
+    {
+      "id": "PS04-A02",
+      "lane": "architecture",
+      "title": "B1 reserve direction, three/six-month funding comparison and exact remaining inputs",
+      "owner": "root",
+      "state": "preparation_complete_unfunded",
+      "files": [
+        "docs/bark/workstreams/2026-10-26-ps04/FUNDING-AND-RUNWAY.md",
+        "docs/bark/workstreams/2026-10-26-ps04/FUNDING-INPUTS.json"
+      ],
+      "qualified_verdict": false,
+      "candidate": null
+    },
+    {
+      "id": "PS04-P02",
+      "lane": "product",
+      "title": "Existing named layout to explicitly chosen workspace pane",
+      "owner": "overnight_journal",
+      "state": "independently_accepted",
+      "depends_on": [
+        "PS04-P01"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/"
+      ],
+      "scope": "Read existing named library; review selected identity/version and destination/device; confirm through unchanged parser/bridge, preserve old saves and other panes/device, no new library engine.",
+      "candidate": "3249d061837e36d65213eb363f7d1a42a46e0705",
+      "review": "b09ec3cf8971ea2cd4acb4fb54f607fb7a8b849a",
+      "base": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "hard_stop_utc": "2026-10-26T13:08:01.017363+00:00",
+      "review_reserve_seconds": 1200,
+      "author_stop_utc": "2026-10-26T13:01:48Z",
+      "review_component_stop_utc": "2026-10-26T13:20:59.179675Z"
+    },
+    {
+      "id": "PS04-A03",
+      "lane": "architecture",
+      "title": "PS06 focused crosswalk/amendment of frozen architecture policies",
+      "owner": "overnight_interface",
+      "state": "focused_policy_preparation_complete",
+      "base": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+      "files": [
+        "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/"
+      ],
+      "acceptance": [
+        "Map all8approvedpoliciesagainstfrozenpackage; focusedamendmentswithoriginalsnapshots/hashes",
+        "Carryrights/payassetowed/optionalconversionoff/settlementfinalizedauthentic vsRPCconstruction distinction",
+        "Uncertaintyreconcile/beneficiaryaccruedrights/no newdeductible/uncontestedfundedportions/prepapproval separation/WCAGtarget",
+        "NeodymepreferredSec3alternativeONLY; no appointment, source disclosure orsecurityverdict",
+        "3monthtarget6comparisonB1selected; cash/inputsunresolved; allcaps unchanged"
+      ],
+      "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+      "candidate": "af9326b59d77b5149107cf01d110e9363eca2928",
+      "review": null,
+      "author_stop_utc": "2026-10-26T12:30:25Z",
+      "root_check": "PS06-CONSISTENCY-CHECK.json"
+    },
+    {
+      "id": "PS04-P03",
+      "lane": "product",
+      "title": "N48minimalactor/study-boundreceipt versus existingcompatiblelookup comparison",
+      "owner": "overnight_interface",
+      "state": "independently_accepted",
+      "base": "abfd3d26287fc61dc2f674f79e34de9453b0bffc",
+      "files": [
+        "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+        "phase-a/launchpad/overnight/wallet-boundary-study/index.html",
+        "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+        "phase-a/launchpad/overnight/wallet-boundary-study/revoke-recovery*",
+        "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/",
+        "docs/bark/workstreams/2026-10-26-ps04/product/recovery/"
+      ],
+      "hard_stop_utc": "2026-10-26T13:10:18.371918+00:00",
+      "acceptance": [
+        "ReuseacceptedN48proof; do notreruncontrol/fault",
+        "Inspectexistingwallet/journal/read-safeinterfaces; compareminimumlocalreceipt and existinglookup",
+        "Identifyexactprivacy/stale/corrupt/unavailable/reload/retryboundary andsmallestsafeimplementation, orpreciseblockeddependency",
+        "No runtime/server/model/journal/sharedverifier changes admitted at this phase",
+        "No legal/sourcecandidate/financialmechanismwork; productallowanceonly"
+      ],
+      "candidate": "b3d34162eb90699aba0c8d751cb19329db288b9f",
+      "review": "6a8c7b07b957dec9b03fc91c717b01fc542f1259",
+      "comparison_candidate": "abfd3d26287fc61dc2f674f79e34de9453b0bffc",
+      "review_reserve_seconds": 1200,
+      "scope": "Fixed revoke-session empty-payload descriptor and positive exact readonly lookup; no dispatch from lookup, negative remains unknown, no automatic retry.",
+      "author_stop_utc": "2026-10-26T13:01:57Z",
+      "review_stop_utc": "2026-10-26T13:14:02.120101Z"
+    },
+    {
+      "id": "PS04-P04",
+      "lane": "product",
+      "title": "Remaining approved 1/2/4/8 desktop workspace feasibility",
+      "owner": "overnight_journal",
+      "state": "assessment_complete_full_implementation_not_admitted",
+      "base": "3249d061837e36d65213eb363f7d1a42a46e0705",
+      "depends_on": [
+        "PS04-P02"
+      ],
+      "files": [
+        "docs/bark/workstreams/2026-10-26-ps04/product/p04/"
+      ],
+      "scope": "Identify smallest compatible existing workspace expansion, v1 saved-state compatibility and required tests. No code before P02 acceptance and sufficient implementation+review allowance.",
+      "hard_stop_utc": "2026-10-26T13:16:14.583494+00:00",
+      "candidate": "2baedf319952e853934e5bfda8e44c322bbc82a0",
+      "implementation_estimate_aggregate_minutes": [
+        66,
+        94
+      ],
+      "decision": "Reserve P02/assembly review and closure; full4/8 cannot safely fit remaining allowance. Smaller duplicate single-view toggle not selected. Full approved requirement retained."
+    },
+    {
+      "id": "PS04-P05",
+      "packet": "PS08",
+      "lane": "product",
+      "owner": "overnight_journal",
+      "title": "Pure versioned chart workspace codec and explicit V1 compatibility",
+      "state": "independently_accepted",
+      "base": "a3e7174d60cd0f8d7ccbe08f3df6867df4b286df",
+      "worktree": "/workspace/BARK-ps08-codec",
+      "branch": "workstreams/ps08-codec-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+        "phase-a/launchpad/overnight/chart-study/device-workspace-v2.test.mjs",
+        "docs/bark/workstreams/2026-10-26-ps04/product/p04/ps08/"
+      ],
+      "exclusions": [
+        "Current V1 module/key/parser and browser/server/rendering/library unchanged",
+        "No journal/model/financial/shared-verifier changes or side effects"
+      ],
+      "candidate": "e5c8fef943cb427875348f1ae656d63c51ce3a95",
+      "review": "3147d3f9088612fa13a983a566c300c09bd560b4",
+      "batch_max_aggregate_seconds": 3000,
+      "author_initial_hard_stop_utc": "2026-10-26T14:01:34.186541+00:00",
+      "depends_on": [
+        "PS04-P04 source assessment"
+      ],
+      "reviewer": "phase_a_routed_review",
+      "author_stop_utc": "2026-10-26T13:51:03Z",
+      "review_hard_stop_utc": "2026-10-26T14:04:17.395204+00:00",
+      "review_stop_utc": "2026-10-26T13:57:46.694044Z",
+      "completion": "PS08-COMPLETION.md"
+    },
+    {
+      "id": "PS04-P06",
+      "packet": "PS09",
+      "lane": "product",
+      "owner": "root",
+      "state": "source_reconciliation_complete_no_implementation_admitted",
+      "assessment": "PS09-ASSESSMENT.md",
+      "title": "Two specific remaining admission gaps after accepted codec"
+    }
+  ],
+  "reserve_B1": {
+    "selected_planning_direction": true,
+    "amount": null,
+    "assets": null,
+    "funded": false,
+    "replenishment_controls": null,
+    "runway_month_scenarios": [
+      3,
+      6
+    ],
+    "cash_A": null,
+    "compensation_cap": null,
+    "payout_promise": false,
+    "runway_target_months": 3,
+    "runway_comparison_months": 6
+  },
+  "resource_policy": "Reuseexisting2implementers+coordinator+productreviewer maximum; no newcontexts/paidcapacity/settings",
+  "financial_implementation_activated": false,
+  "new_external_spend_authorized_usd": 0,
+  "PS05_clarification": "Legalteamhired/owner-owned; no legalresearch/tasks;caps/ownershipunchanged; fullfirst-releasefrontiersearch ateverycompletion/blockage",
+  "legal_work_owner": "owner/legalteam",
+  "successor_selection_policy": "Fullapprovedfirst-release requirementmap+acceptedreuse/ownershipregistry; oneortwoeligibleconcretesuccessors, notonly currentchartqueue",
+  "reviewer_preference_only": [
+    "Neodyme",
+    "Sec3alternative"
+  ],
+  "qualified_reviewer": null,
+  "PS07": "Approvedqualificationdirectionsrecorded; no evidencefact/appointment/valueinferred; fullmapsearchandproductcontinuity preserved",
+  "R01_reconciliation": "R01-RECEIPT.json",
+  "last_ownership_check_utc": "2026-10-26T12:36:49.354297+00:00",
+  "combined_assembly": {
+    "candidate": "8b84bfda441ae870296fab0c1234e1b6ce1eb140",
+    "review": "86771690dbb3558b47e55da4eb1d7069b1a0b65c",
+    "state": "independently_accepted",
+    "scope": "Pinned local chart/wallet source bindings and navigation only"
+  },
+  "current_ready_runtime_tasks": [],
+  "stop_reason": "V2 coherent consumer estimate32\u201347min exceedsPS09 cap30; external context association absent; unused original allowance retained",
+  "status": "STOPPED_AFTER_PS09_SOURCE_RECONCILIATION",
+  "stop_receipt": "STOP-RECEIPT.json",
+  "active_tasks": [],
+  "ready_dependency_tasks": [],
+  "current_stop_receipt": "PS09-RECEIPT.json"
+}

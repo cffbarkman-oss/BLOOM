@@ -1,0 +1,64 @@
+{
+  "repo": "vitest-dev/vitest",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "d7c7ffca1452b6d910b02a38a80e824f4fba1293",
+  "truncated": false,
+  "files": 3987,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1102,
+      "sha256": "04575fc5bfae19a9b63100f8691f901a2e15a399011ac02db435a9ef27295551",
+      "url": "https://github.com/vitest-dev/vitest/blob/d7c7ffca1452b6d910b02a38a80e824f4fba1293/LICENSE"
+    },
+    {
+      "path": "examples/basic/src/basic.ts",
+      "bytes": 44,
+      "sha256": "9b82ff27b305fb8fa6080dbf4564b87b5be59ece6e0bd7fdeb5569c32dba4a8e",
+      "url": "https://github.com/vitest-dev/vitest/blob/d7c7ffca1452b6d910b02a38a80e824f4fba1293/examples/basic/src/basic.ts"
+    },
+    {
+      "path": "examples/basic/test/basic.test.ts",
+      "bytes": 609,
+      "sha256": "0bb0f9caa9eea24513e5695bc20b79a76bae3b5994c339bbcb687c6f52f4f015",
+      "url": "https://github.com/vitest-dev/vitest/blob/d7c7ffca1452b6d910b02a38a80e824f4fba1293/examples/basic/test/basic.test.ts"
+    },
+    {
+      "path": "examples/basic/test/suite.test.ts",
+      "bytes": 274,
+      "sha256": "16103cb3d7579b3a47024e6a5f08377c923c1e4753d3bfef50f3cebc7041023f",
+      "url": "https://github.com/vitest-dev/vitest/blob/d7c7ffca1452b6d910b02a38a80e824f4fba1293/examples/basic/test/suite.test.ts"
+    },
+    {
+      "path": "examples/fastify/src/app.ts",
+      "bytes": 285,
+      "sha256": "e8407b9c3ce1d74593e6282c566166c24c0a551e796f75de80facb9694b8d4ed",
+      "url": "https://github.com/vitest-dev/vitest/blob/d7c7ffca1452b6d910b02a38a80e824f4fba1293/examples/fastify/src/app.ts"
+    },
+    {
+      "path": "examples/fastify/src/index.ts",
+      "bytes": 171,
+      "sha256": "2e11c5f012768a80dfc8279fb6baa897710f0a9b291863280c1ae74b57266ea7",
+      "url": "https://github.com/vitest-dev/vitest/blob/d7c7ffca1452b6d910b02a38a80e824f4fba1293/examples/fastify/src/index.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 3432,
+      "sha256": "db316dbb980e97049c1005311d3188955c226a5b762583da5c350c49c1c6fe41",
+      "url": "https://github.com/vitest-dev/vitest/blob/d7c7ffca1452b6d910b02a38a80e824f4fba1293/package.json"
+    },
+    {
+      "path": "packages/snapshot/src/client.ts",
+      "bytes": 12659,
+      "sha256": "da17d33d81c6ae2e399d7d28b336ea5bf6e4b7c17880e36ca059553f50634722",
+      "url": "https://github.com/vitest-dev/vitest/blob/d7c7ffca1452b6d910b02a38a80e824f4fba1293/packages/snapshot/src/client.ts"
+    },
+    {
+      "path": "packages/web-worker/src/worker.ts",
+      "bytes": 5793,
+      "sha256": "7240d7394f68edbf5c73a1f2fc8aa2269c6c7943f8f46577b5f4c3a1bbfcb800",
+      "url": "https://github.com/vitest-dev/vitest/blob/d7c7ffca1452b6d910b02a38a80e824f4fba1293/packages/web-worker/src/worker.ts"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { requireHook, type MatrixSource } from "@bark/frontier-compliance/hooks";
 import type { SyntheticTermsReview, Terms } from "@bark/frontier-compliance/hooks";
-import { createHash } from "node:crypto";
+import { journalDigest } from "./binding.js";
 import { canonicalJson } from "@bark/quote";
 import { requireAssumption } from "@bark/frontier-gates/decisions";
 import { amount, check, evidence } from "./guard.js";
@@ -47,18 +47,6 @@ function touched(event: Event, attempts: readonly Reservation[]) {
   const reservation = attempts.find(a => a.idempotencyKey === event.key);
   check(reservation, "orphan terminal");
   return event.type === "quarantine" ? [...reservation.gross,...event.resources.map(resource => ({ resource,units:0n }))] : [...reservation.gross, ...event.actual];
-}
-// The review wire codec deliberately encodes bigints as decimal strings. The
-// in-memory journal also needs to distinguish those native types on recovery.
-function journalDigest(value: unknown): string {
-  function typed(v: unknown): unknown {
-    if (Array.isArray(v)) return ["array", v.map(typed)];
-    if (v !== null && typeof v === "object") {
-      return ["record", Object.entries(v).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,x]) => [k, typed(x)])];
-    }
-    return [typeof v, v];
-  }
-  return createHash("sha256").update(canonicalJson(typed(value))).digest("hex");
 }
 function total(rows: readonly Debit[], resource: string) {
   return rows.reduce((sum, row) => sum + (row.resource === resource ? row.units : 0n), 0n);
@@ -136,6 +124,7 @@ export class InMemorySerializableStore implements ConsentReservationStore {
   projection(operation: string) { return structuredClone(state(this.#events.filter(e => e.operation === operation))); }
 
   #requireConsent(g: Grant) {
+    check(g.review.sheetHash !== undefined, "historical review requires fresh consent");
     requireHook("consent", g.review, this.policy?.matrix);
     if (!this.policy) throw Error("terms-acceptance-required");
     this.policy.acceptances.requireBeforeConsent(g.review.scope.account, this.policy.currentTerms(g.review), BigInt(g.grantedAt));
@@ -204,7 +193,7 @@ export class InMemorySerializableStore implements ConsentReservationStore {
   // actual gross is known. A quarantine never removes a hold or fabricates a debit.
   verifyEffect(request: Request, effectDigest: string) {
     const grant = this.#grants.find(g => g.id === request.grant);
-    check(grant && grant.review.digest === request.digest && /^[0-9a-f]{64}$/.test(effectDigest) &&
+    check(grant && grant.review.sheetHash !== undefined && grant.review.digest === request.digest && /^[0-9a-f]{64}$/.test(effectDigest) &&
       grant.effectDigest === effectDigest, "unbound reviewed effect");
   }
   verifyExposure(request: Request, effectDigest: string) {

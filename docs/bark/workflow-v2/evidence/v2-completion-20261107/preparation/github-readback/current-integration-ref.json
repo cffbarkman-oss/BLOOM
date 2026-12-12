@@ -1,0 +1,5 @@
+{
+  "observed_utc": "2026-11-07T17:43:16.612Z",
+  "kind": "CURRENT_READ_ONLY_CONNECTOR_GET",
+  "raw_content": "{\"ref\":\"refs/heads/workstreams/ps04-integration-2026-10-26\",\"node_id\":\"REF_kwDOU3syaNoAMnJlZnMvaGVhZHMvd29ya3N0cmVhbXMvcHMwNC1pbnRlZ3JhdGlvbi0yMDI2LTEwLTI2\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/workstreams/ps04-integration-2026-10-26\",\"object\":{\"sha\":\"c244949cb062e4c7956a6a8fa7dca19c0331742b\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/c244949cb062e4c7956a6a8fa7dca19c0331742b\"}}"
+}

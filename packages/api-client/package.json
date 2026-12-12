@@ -1,7 +1,8 @@
 {
   "name": "@bark/api-client",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally.",
   "type": "module",
   "main": "./dist/src/index.js",

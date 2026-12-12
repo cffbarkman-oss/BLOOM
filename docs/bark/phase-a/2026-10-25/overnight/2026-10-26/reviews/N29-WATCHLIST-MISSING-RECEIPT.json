@@ -1,0 +1,6 @@
+{
+  "candidate": "9e14216fb8ba53b08398dfd6ec6bd2c73dbf520f",
+  "referencedPath": "phase-a/launchpad/overnight/workspace-index/assembly-watchlist/NODE-RESULTS.txt",
+  "gitCatFileExit": 128,
+  "stderr": "fatal: path 'phase-a/launchpad/overnight/workspace-index/assembly-watchlist/NODE-RESULTS.txt' does not exist in '9e14216fb8ba53b08398dfd6ec6bd2c73dbf520f'\n"
+}

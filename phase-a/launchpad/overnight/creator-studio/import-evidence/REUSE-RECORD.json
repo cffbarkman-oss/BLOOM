@@ -1,0 +1,58 @@
+{
+  "task": "N28",
+  "base": "e33cd96c19825c044003588fed5e4f09807766c9",
+  "scope": "Existing appearance-only v1 file inspection/diff/explicit preview application; N24 save remains separate",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "dee9935289a321f46093fb55ab2f1abaceaf5a3c175d4de5d09fa2b7ab8180c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "f59dfed795c12ddc6ebc805f6434da0a8e567c2cdc721d41f1c5b17962a22a13"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "82a690fb67fabea6a3e5254da0458ebfab6924b65e0f6eae5c77a997193e17be"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "6bc45c346c24a07e2d0805806090a63b4491bf0e9af15a21303b0c22d891e75e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "37a40a3f1e5c11c57f8bf27ffa28942b7f88d286b88f1fd510fbcdfa2b45be0e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/style.css",
+      "sha256": "1fd4935396cf6e9dfde7e3c97ba15b697a95247c5a3488c5d71cea00cfa2701b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-storage.mjs",
+      "sha256": "261e8b6b839b8a950b69623c93541f45220bf5add33d26f1f8ad40621e4e46e5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-ui.js",
+      "sha256": "c9b4a8773c8638893f069f356d82068e54fc33c910aa88766e8329a3ca61246c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-evidence/INTEGRATION.json",
+      "sha256": "19c49acc4be8f1933123b6176168533cb075421e233a90794be676b03accc89d"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    }
+  ],
+  "runtimeHeldUnchanged": [
+    "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+    "phase-a/launchpad/overnight/creator-studio/model.mjs",
+    "phase-a/launchpad/overnight/creator-studio/draft-storage.mjs",
+    "phase-a/launchpad/overnight/creator-studio/draft-ui.js"
+  ],
+  "permissions": "No new dependency, authority, launchplan, storage engine or financial action. Untrusted text only, no file upload endpoint."
+}

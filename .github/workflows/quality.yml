@@ -1,0 +1,19 @@
+name: Bloom static quality
+# push runs only on main: PR branches are checked by their pull_request run (halves CI load on the one BLOOM runner)
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  static:
+    name: Static artifact integrity
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check preserved documentation and mock artifacts
+        run: python3 scripts/check-static.py

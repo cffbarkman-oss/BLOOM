@@ -1,0 +1,44 @@
+Starting the dummy-only GitHub MCP pilot now, beginning with inspecting my computer's OS, architecture, available runtimes, and command-MCP registration schema without reading any secret values.
+
+The v2.0.3 binary and both stdio tool profiles work in a scrubbed environment, but two separately stored secrets cannot be bound to two command MCP connections on my computer with true secret isolation.
+
+1. Host environment, schemas, and secure-binding mechanism
+
+OS and architecture: Linux 6.12.94+ x86_64 GNU/Linux.
+Available runtimes and utilities: node (/usr/bin/node), npm (/usr/local/bin/npm), bun (/usr/local/bin/bun), python3 (/usr/bin/python3), uv (/usr/local/bin/uv), curl (/usr/bin/curl), tar (/usr/bin/tar), sha256sum (/usr/bin/sha256sum), env (/usr/bin/env), and bash (/usr/bin/bash).
+Observed environment variable names (prefixes GITHUB_, GH_, MCP_, CURSOR_, SANDBOX_): None of GITHUB_*, GH_*, MCP_*, or SANDBOX_* are set in the shell. Only CURSOR_AGENT, CURSOR_AGENT_SOCKET, CURSOR_CONVERSATION_ID, CURSOR_REQUEST_ID, and CURSOR_RIPGREP_PATH are present.
+Command-MCP registration schema (cursor:AddMcpServer):
+Required: name (string, minLength: 1).
+Local stdio fields: command (string, executable to run on my computer), args (string[]), and env (object, static key-value map for the stdio process). Mutually exclusive with remote url, headers, auth, and tls.
+Related management tools in cursor: GetMcpServerStatus, AuthenticateMcpServer, RestartMcpServers, UninstallMcpServer, RemoveMcpAccount, RenameMcpAccount, SetMcpInstructions, SearchPlugins, GetPlugin, InstallPlugin, UninstallPlugin.
+Secure-variable binding schema (SendToUser with type: "secret-request"):
+secret fields: label (string, required), name (string, 1..128 chars, required), description (string, optional), and plugin_id (string matching ^[1-9]\d*$, optional, team bots only).
+Binding behavior: Without plugin_id, the submitted secret is saved as process.env.<NAME> on my computer. With plugin_id, it binds to a catalog plugin's ${VAR} setup field on a team bot. RequestUserForm and Vault handle browser sign-ins and cards and do not bind secrets to MCP servers.
+2. Official binary verification (github/github-mcp-server v2.0.3)
+
+Archive path: /workspace/bark-migration/grok-mcp-pilot/github-mcp-server_Linux_x86_64.tar.gz
+Verified SHA256 before extraction: f797c20fe02a755865d0e2d46184ab47e31bf1619b0855b8d89c531e45a651c2 (exact match).
+Binary version output: GitHub MCP Server, Version: 2.0.3, Commit: b98d115bbb080e9555466a96656ec4df605aea21, Build Date: 2026-10-21T09:49:01Z.
+3. Temporary stdio pilot (initialize and tools/list only, dummy tokens, scrubbed environment)
+Both instances were started with an environment scrubbed to only PATH, HOME, and a deliberately invalid dummy GITHUB_PERSONAL_ACCESS_TOKEN, queried over stdio (protocolVersion: "2024-11-05") with only initialize and tools/list, and terminated immediately afterward. Full non-secret output is saved at /workspace/bark-migration/grok-mcp-pilot/pilot-evidence.json.
+
+bark-pilot-core-dummy (stdio --read-only --toolsets=context,repos,issues,pull_requests, dummy token DUMMY_INVALID_TOKEN_CORE_000, PID 1198342, exit 0):
+Transport: stdio (readOnly=true, lockdownEnabled=false).
+26 tools exposed: get_commit, get_file_contents, get_label, get_latest_release, get_me, get_release_by_tag, get_tag, get_team_members, get_teams, issue_read, list_branches, list_commits, list_issue_fields, list_issue_types, list_issues, list_pull_requests, list_releases, list_repository_collaborators, list_tags, pull_request_read, search_code, search_commits, search_issues, search_pull_requests, search_repositories, ui_get.
+bark-pilot-research-dummy (stdio --tools=get_me,get_file_contents,get_commit,list_branches,create_branch,create_or_update_file,push_files, dummy token DUMMY_INVALID_TOKEN_RESEARCH_000, PID 1198356, exit 0):
+Transport: stdio (readOnly=false, lockdownEnabled=false).
+7 tools exposed: create_branch, create_or_update_file, get_commit, get_file_contents, get_me, list_branches, push_files.
+Environment separation hazard proved: In github-mcp-server v2.0.3, GITHUB_TOOLSETS in the environment takes precedence when --toolsets is not explicitly passed. When tested with GITHUB_TOOLSETS=all in the environment, bark-pilot-research-dummy (--tools=7 tools) widened from 7 tools to 91 tools. An unscrubbed environment is unsafe unless GITHUB_* variables are stripped (env -i) or --toolsets is explicitly locked down.
+4. Can two separately stored variables bind independently as GITHUB_PERSONAL_ACCESS_TOKEN without exposing or persisting their values?
+
+No.
+AddMcpServer.env accepts literal strings in model-visible tool arguments ({ "API_KEY": "<token>" }) and does not support secret-reference binding or verified ${VAR} interpolation.
+secret-request on a personal bot writes only to process.env.<NAME> in one shared namespace on my computer. Two connections cannot both own process.env.GITHUB_PERSONAL_ACCESS_TOKEN directly; they would require two differently named env vars (BARK_CORE_PAT, BARK_RESEARCH_PAT) plus a wrapper command to remap each one to GITHUB_PERSONAL_ACCESS_TOKEN and scrub GITHUB_*.
+Even with two variable names, process.env on my computer is shared across the shell and every bot on this computer. Unlike backend-stored OAuth or team-plugin secrets, any Shell command or child process can read process.env and /proc/<pid>/environ, so the token values are not isolated from the bot runtime.
+5. Status summary, cleanup, and unresolved enforcement requirement
+
+Passed: Platform/architecture check (Linux x86_64), v2.0.3 SHA256 verification, scrubbed-environment stdio startup, and exact tool-list verification for both profiles (26 read-only tools for Core; 7 tools for Research).
+Failed / Blocked: Independent backend-isolated credential binding for two custom MCP connections (neither remote headers nor local AddMcpServer.env has a secret-reference binding that keeps tokens off the shared computer environment and out of model-visible config).
+Unknown: Whether the AddMcpServer stdio spawner inherits process.env keys created by secret-request (not tested because no AddMcpServer registration or secret-request card was opened).
+Unresolved GitHub permission enforcement requirement: On GitHub, fine-grained repository permission Contents: Read and write can authorize pull-request merges and direct branch updates even when Pull requests permission is ungranted and merge_pull_request is omitted from --tools / X-MCP-Tools. Hiding MCP tools does not remove the underlying credential capability; preventing merges or direct pushes to protected branches in cffbarkman-oss/bark-research requires server-side GitHub repository rulesets or branch protection on bark-research (or separate GitHub App / environment approval gates).
+Cleanup and state: Both temporary github-mcp-server processes are stopped (0 running processes), 0 dormant pilot MCP registrations were added (GetMcpServerStatus remains unchanged), no real GitHub operations were called, and both permission-probe branches and all bot histories remain untouched. I've stopped here.

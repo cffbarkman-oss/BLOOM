@@ -2,7 +2,7 @@
   "name": "bark-recon",
   "version": "0.1.0",
   "private": true,
-  "license": "MIT",
+  "license": "UNLICENSED",
   "description": "Reverse-engineered building blocks for Bark: Solana on-chain decoders, launchpad curve math, venue adapters and market-intelligence primitives.",
   "type": "module",
   "engines": {

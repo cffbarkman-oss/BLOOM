@@ -1,0 +1,16 @@
+{
+  "candidate": "a8f46171d9595e49cacaab63846ff2db05ba24c8",
+  "checks": [
+    "all8 source/reuse pins match recorded base Git objects; approved tables and retained-status source clauses inspected independently",
+    "254 independent threshold/consistency/precision/unknown comparisons pass, including fractional just-below return and no truthy-string evidence",
+    "all8 fixed scenarios remain detached, no award/clock/payment; missing reviewed minimum differs from absent requirement; retained/pending/final/paid-plan semantics checked",
+    "three actual immutable-policy corruptions prevent startup; later current frontier text is safely ignored in favor of pinned base, while corrupt original frontier digest fails test",
+    "held initial load keeps controls disabled and no invented status; all8 actual DOM scenario transitions match exact model; real filesystem download matches displayed fixture/tables",
+    "12 literal-host/origin/credential/path/method/no-action controls leave fixed API unchanged; browser has no external requests or exceptions",
+    "all3 inspected saved views contain zero green pixels"
+  ],
+  "modelSha256": "1b1517e785d0b1b262da3f1e511de13404c15649327842dbba79a05435f2d6aa",
+  "appSha256": "7c1b25eca353b13f9dd98c6c8dd592161c8767c17bc00d95fe8a83c9a87c3672",
+  "awards": false,
+  "scope": "supplied synthetic comparison only"
+}

@@ -1,0 +1,31 @@
+{
+  "appSha256": "f0c4a1a63d382ba395e80c7ba1a5073677eea7a146a19d12dbda30291e7787a4",
+  "modelSha256": "6fe87164074cc9bf935e185a848f5c97de1e1ca3b2311bcfdcc8c7d2f46ea16e",
+  "checks": [
+    "128 approved AND/OR/unknown-price combinations match independent fixture truth; original initial digest unchanged",
+    "incomplete duplicate-ticker fixture rejects with exact unknown-project error before any pending trade exists",
+    "lost saved preference response retries once; explicit empty feed changes no unknown-trade financial state",
+    "actual server/browser restart preserves exact financial state, preferences and all journal records",
+    "ORCH identities disambiguate; filtered Echo has exact same evidence through search/wallet/direct and keeps unknown price plus5 observed units",
+    "six actual section/reload paths preserve exact supported/unsupported identity and focus without financial mutation",
+    "all3 new recorded viewports contain zero green; financial-only scope unchanged"
+  ],
+  "browserAudits": [
+    {
+      "requests": 11,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "requests": 42,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ],
+  "network": "literal-loopback only",
+  "production": false
+}

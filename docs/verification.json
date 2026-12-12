@@ -42,8 +42,8 @@
     },
     {
       "command": "node scripts/licence-check.mjs --check",
-      "proves": "installed and workspace package licences are allowlisted and vendored interfaces have provenance notices",
-      "fails": "an absent or unapproved licence, package drift or a missing or incomplete NOTICE"
+      "proves": "the whole tree (Git-tracked files and untracked files Git does not ignore) passes a fail-closed licence gate: root, workspace, lockfile and installed package licences are allowlisted and agree (only a private own manifest may say UNLICENSED); every retained file in a workspace vendor/IDL directory has a JSON NOTICE row with an https source, pinned version and allowlisted licence; each nested npm root has an allowlisted licence (a listed private own root may say UNLICENSED) and a matching v3 lockfile of allowlisted packages, unless it has no lock and no dependency field; each Python requirement pin has licence data; each file recognised as a licence text, licence header or copied-manifest licence declaration is the root licence, sits in a vendored NOTICE directory or is listed in the retained-excerpt register; every archive found by extension or magic bytes is listed in that register; and docs/licences.md is current. An excerpt without licence text, header or declaration is not detected, and archive contents are never read",
+      "fails": "an absent, unapproved or mismatched licence, lockfile or installed package drift, a missing or incomplete NOTICE row, an unsupported package manifest or lock file, a nested npm root without a matching lockfile, a Python pin without licence data, an unregistered licence text, header or copied-manifest licence declaration, an unregistered archive (vendored directories included), an invalid, stale or overlapping register entry or one covering a file the gate must inspect, or a stale licence inventory"
     },
     {
       "command": "node scripts/sbom.mjs",
@@ -131,24 +131,19 @@
       "fails": "inventory validation, shuffled ordering, identity or outcome comparison regressions"
     },
     {
-      "command": "node scripts/handoff-index.mjs --check",
-      "proves": "the wave and hardening handoff index matches recorded prompt metadata, test counts, known STOP notes and skip attempts",
-      "fails": "a stale or missing handoff index entry"
+      "command": "node scripts/history-pins.mjs --check",
+      "proves": "the retired runner registers are frozen byte for byte: the file list under docs/handoff/ and the SHA-256 of every handoff note, INDEX.md and docs/frontier/STATUS.md match the pins in scripts/history-pins.mjs (owner G6, 8 Dec 2026). The wave and Astra runners that wrote them are retired and no queue item adds handoffs, so scripts/handoff-index.mjs and scripts/frontier-status.mjs stay in the tree as history but no longer run, and nothing regenerates the registers",
+      "fails": "any changed byte, added, removed or non-regular file in a frozen tree"
     },
     {
-      "command": "node scripts/frontier-status.mjs --check",
-      "proves": "the frontier status register and skip-runs table match available HEAD history, handoffs, skip records, STOP classes, decision blockers and assumption evidence without consulting runner logs",
-      "fails": "a stale or missing register, ambiguous or unreadable frontier commit metadata, missing handoff disposition, or unknown question ID"
+      "command": "node scripts/history-pins.mjs --self-test",
+      "proves": "on a disposable copy of the pinned files, one changed byte in docs/handoff/INDEX.md or docs/frontier/STATUS.md, a new file under docs/handoff/ and a removed frozen file are each rejected",
+      "fails": "a history pin comparison that misses an edit, addition or removal"
     },
     {
       "command": "node --test --test-reporter=tap scripts/skip-record.synthetic.test.mjs",
       "proves": "offline synthetic runner evidence is redacted before retention and skip-record shape and provenance reject unsafe or contradictory input",
       "fails": "a redaction, truncation, skip schema or skip provenance regression"
-    },
-    {
-      "command": "node --test --test-reporter=tap scripts/frontier-status.synthetic.test.mjs",
-      "proves": "synthetic commit history and handoffs exercise result precedence, blocker and assumption extraction, and failure on invalid or drifting evidence",
-      "fails": "a frontier status parsing, generation or check-mode regression"
     },
     {
       "command": "node scripts/arch-graph.mjs --check",
@@ -186,7 +181,7 @@
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
     },
     {
-      "command": "node --test --test-reporter=tap scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs scripts/ci-workflow-schema.synthetic.test.mjs scripts/ci-gate-summary.synthetic.test.mjs scripts/ci-optional.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs scripts/ci-workflow-schema.synthetic.test.mjs scripts/ci-gate-summary.synthetic.test.mjs scripts/ci-optional.synthetic.test.mjs",
       "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate; CI schema mutations, gate summary coverage and keyless manual lane controls pin the offline CI contract",
       "fails": "a regression in a documentation generator, protected-region gate, workflow schema, gate summary or optional lane control"
     },

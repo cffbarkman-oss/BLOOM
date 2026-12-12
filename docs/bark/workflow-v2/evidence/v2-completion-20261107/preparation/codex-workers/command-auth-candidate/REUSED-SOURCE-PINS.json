@@ -1,0 +1,39 @@
+{
+  "sources": [
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/command-auth-native-dummy-continuation-r4/helper.py",
+      "bytes": 1960,
+      "sha256": "41474a5f2b609b7b7c7cbc886e71cc2a718e3a49254aa608f0fee179c7a21149",
+      "reused_as_reference_only": true,
+      "executed_or_changed": false
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/command-auth-native-dummy-continuation-r4/holder.py",
+      "bytes": 1233,
+      "sha256": "9a0bdeaaf3a576d9ad3374c810e94c0298925cf712e7010f2f89185b4f2133a0",
+      "reused_as_reference_only": true,
+      "executed_or_changed": false
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/command-auth-native-dummy-continuation-r4/config.template.toml",
+      "bytes": 2753,
+      "sha256": "2d8fa440e3da8dbea0a42d68c1a8ab3198db9827936e4853d5d1f9432aa5557d",
+      "reused_as_reference_only": true,
+      "executed_or_changed": false
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/command-auth-native-dummy-continuation-r4/MANIFEST.json",
+      "bytes": 7325,
+      "sha256": "65094a25605147debdf4bbc1f67f9d1462cb35fa9d236d45ebc7b129cd982198",
+      "reused_as_reference_only": true,
+      "executed_or_changed": false
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/REPORT.txt",
+      "bytes": 7402,
+      "sha256": "6fac725673710ef1335d6f43503b4f89a05156bb9d19894b06afb5ff0bfb9c1e",
+      "reused_as_reference_only": true
+    }
+  ],
+  "prior_finite_transport_reuse": "Do not replay original consumed native/Stage1/Mach probes."
+}

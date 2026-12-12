@@ -1,0 +1,36 @@
+{
+  "finding_id": "TASK002-INTEGRATION-F004",
+  "description": "Unaccepted overlay initially copied stale Task001 staging source instead of accepted merged revision3",
+  "frequency": 10,
+  "severity": 5,
+  "score": 50,
+  "mandatory_invariant": "Preserve accepted engineering",
+  "disposition": "Fix accepted and verified",
+  "repair": "Verified each e220 base file against accepted Task001 snapshot2484; preserved stale staging preimages, refreshed only staging/candidate mirrors to accepted bytes. No worker/index/ref/runtime change, zero source diff from parent. Third staging document was absent and now mirrors its accepted base.",
+  "records": [
+    {
+      "path": "scripts/bark_scorecard.py",
+      "stale_staging_sha256": "a40c8985b4773b1cc5ddea58e73958916abf8dbf8ffcc1a2e1e9ad098c2ce506",
+      "previous_staging_present": true,
+      "accepted_base_sha256": "7f38faad90eb2bde823484aca4ae143543892a7131874ec2f5a15e1b53422ae2",
+      "base_equals_task001_accepted_handoff": true
+    },
+    {
+      "path": "tests/test_bark_scorecard.py",
+      "stale_staging_sha256": "59bcafe25bcffb44a71c7fe505e636b0e3141c0c7092976879f555644138c3b3",
+      "previous_staging_present": true,
+      "accepted_base_sha256": "d2373056e6a0fafd3dd9f20a9974b54df93228ed153ac5657fc128a87eb240a1",
+      "base_equals_task001_accepted_handoff": true
+    },
+    {
+      "path": "docs/bark/workflow-v2/SCORECARD-REPORT.md",
+      "stale_staging_sha256": null,
+      "previous_staging_present": false,
+      "accepted_base_sha256": "86d7f8d7ec0d34948fb5b43891ad5817eb0b1726c6f1047fae7411b2f20e356c",
+      "base_equals_task001_accepted_handoff": true
+    }
+  ],
+  "partial_operator_step_reconciled": "First two mirror refreshes completed before absent optional third preimage was observed; retained both historical preimages and verified their initial candidate hashes before continuing, no history overwrite.",
+  "published_effects": false,
+  "V2_active": false
+}

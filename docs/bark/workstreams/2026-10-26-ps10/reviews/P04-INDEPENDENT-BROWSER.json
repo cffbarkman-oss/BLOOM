@@ -1,0 +1,26 @@
+{
+  "candidate": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+  "checks": [
+    {
+      "name": "all120actualOHLCVpoints-match-accepted-contract",
+      "status": "PASS",
+      "points": 120
+    },
+    {
+      "name": "real-child-completion-digest-mismatch-removes-chart-facts",
+      "status": "PASS"
+    },
+    {
+      "name": "explicit-newer-save-fences-held-old-file-review",
+      "status": "PASS"
+    }
+  ],
+  "navigationReturn": {
+    "witness": null,
+    "events": [],
+    "visible": true,
+    "canvases": 28,
+    "disposed": null
+  },
+  "limits": "Native Chromium emulation, direct HTTP dataset and actual parent/child mismatch/control probes; BFCache is claimed only if witness survives."
+}

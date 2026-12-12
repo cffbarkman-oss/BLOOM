@@ -1,7 +1,8 @@
 {
   "name": "@bark/solana",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client.",
   "type": "module",
   "main": "./dist/src/index.js",

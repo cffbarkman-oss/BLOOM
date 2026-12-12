@@ -1,4 +1,4 @@
-import { requireDecision } from "@bark/frontier-gates/decisions";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 import { check } from "./exact.js";
 import type { Delivery } from "./session.js";
@@ -12,7 +12,7 @@ export interface F10DeliveryEvidence {
 export const fixtureDeliveryEvidence: F10DeliveryEvidence = Object.freeze({
   source: "synthetic-fixture",
   read(observation: Delivery) {
-    if (profile !== "test") requireDecision("Q03");
+    if (profile !== "test") requireDecision(requireAssumption("DECISION-Q03-EARNED-CLAIMS").question);
     check(observation.synthetic === true && observation.manifest?.verifier === "synthetic-fixture",
       "missing synthetic delivery provenance");
     return structuredClone(observation);

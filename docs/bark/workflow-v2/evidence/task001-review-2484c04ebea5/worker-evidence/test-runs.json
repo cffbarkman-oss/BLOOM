@@ -1,0 +1,26 @@
+[
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_bark_scorecard.py"
+    ],
+    "exit_code": 0,
+    "evidence": "focused-tests.log"
+  },
+  {
+    "command": "bark_handoff.git(workspace, diff, --check) \u2014 qualified /usr/bin/git with fsmonitor/hooks disabled and isolated Git environment",
+    "exit_code": 0,
+    "evidence": "diff-check.log"
+  },
+  {
+    "command": "new regression against preserved revision2 source in memory",
+    "result": "Expected single assertion failure reproduced; no errors",
+    "evidence": "regression-before.log"
+  }
+]

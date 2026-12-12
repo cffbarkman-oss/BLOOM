@@ -1,0 +1,23 @@
+{
+  "command_argv": [
+    "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_bark_control_merge_pr19.py",
+    "-v"
+  ],
+  "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/code",
+  "started_utc": "2026-11-02T15:22:14.468749+00:00",
+  "finished_utc": "2026-11-02T15:22:14.582508+00:00",
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "a1d87607aea779301acc620aa6598f9ad18cf7a3acea26abed92783afe012aad",
+  "stdout_bytes": 0,
+  "stderr_bytes": 3202,
+  "scope": "Only bundled focused frozen unittest file; no main(), merge CLI, network, real credentials, full old suite or workers"
+}

@@ -1,0 +1,228 @@
+{
+  "schema": "PS04_P03_FIXED_REVOKE_RECOVERY_EVIDENCE_V1",
+  "base": "abfd3d26287fc61dc2f674f79e34de9453b0bffc",
+  "as_of": "2026-10-26T13:00:09.448904+00:00",
+  "charged_start_utc": "2026-10-26T12:45:18.371918+00:00",
+  "first_tool_observed_utc": "2026-10-26T12:47:21Z",
+  "hard_stop_utc": "2026-10-26T13:10:18.371918+00:00",
+  "stop_scope": "Final freeze/handoff time reported to root for conservative elapsed charge",
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+      "sha256": "8aaa58a62171cddbfa4b38f0641f6ddee60c0e4afda886e81d7fdeecc9dfc558",
+      "bytes": 16065
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/index.html",
+      "sha256": "9ba45bb273f90599f90738b44aface37af6cab7b3069a623c64ea75687e2c0ee",
+      "bytes": 12521
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "sha256": "e01a7565dd16d69ede7996daea52d1122e97e8d164a461a8ee93e817753ecf5c",
+      "bytes": 8835
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/revoke-recovery.mjs",
+      "sha256": "6c1286bc0909c4de8f2ce01687fd686705c006201813303e54ec05d4b09cf642",
+      "bytes": 4391
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/revoke-recovery.test.mjs",
+      "sha256": "1c04b8280cc8871496ced5a84959f7a0e7503d1316915eb5ead9f11aea18c93d",
+      "bytes": 8899
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/model.mjs",
+      "sha256": "2ad9d9e6d425f3e60c758e30b5f3649017216ec5ff1dff3d4b96b81902ad2f4b",
+      "bytes": 15372
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/projection.mjs",
+      "sha256": "c09dd1f9f61fd87d515dee0af799dbcb3b220e49cf58634ee68b4abc9d2477c8",
+      "bytes": 4849
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/wallet-action-response.mjs",
+      "sha256": "5c07df823902a383496c50ca84326a7ef943b749908e0d967f3e758b43b0a613",
+      "bytes": 1014
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "bytes": 13891
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+      "bytes": 3962
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d",
+      "bytes": 3018
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+      "bytes": 6961
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+      "bytes": 4003
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/recovery/IMPLEMENTATION.md",
+      "sha256": "7e15a4a9e4657025a50f8a71fb2eaf043977b4249ab8bc39cba64e09e3ebabf9",
+      "bytes": 7010
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/INITIAL-SOURCE-CHECK-FAILURE.json",
+      "sha256": "14e66cab82cdd8449cbf29eba956e46cd0a6614dfc17488691860731e60c87a9",
+      "bytes": 436
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/N19-BROWSER-RESULTS.json",
+      "sha256": "887fa37fe7b2c68e17dc0a7244d45dd745b10a98e5d43c0bd0618bcb1281fe47",
+      "bytes": 3050
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/NODE-RESULTS.txt",
+      "sha256": "08076445870721c583c31a5df8c567499d9d35359e4eab91325057641b13d1d9",
+      "bytes": 4848
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/RESULTS.json",
+      "sha256": "be2ef2f6a8e3bc90dcc0cbf3a249b1bec06d0e36ddb3db1957cd53a417c86b24",
+      "bytes": 31521
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/audit.mjs",
+      "sha256": "9f26696f87797602c5c4103b33247dacddc2a82934ec5d15b84ca5fd84dc38c1",
+      "bytes": 2351
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/check.mjs",
+      "sha256": "76fd89f62ce8328267833ee6cedc7c9d3c0956eed7ef6caffa19ac8c944a85d1",
+      "bytes": 15232
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/initial-browser-driver-failure/RESULTS.json",
+      "sha256": "19523c60958070da69ec4b353460602eb991699107c7639658bd5d1885787175",
+      "bytes": 26451
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/initial-browser-driver-failure/check.mjs",
+      "sha256": "60d8438c27b403bf83b9f69d258ac5044cb6bd5b2afc018d30f6fcd3cd0ee920",
+      "bytes": 13222
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/initial-browser-driver-failure/operator-has-no-user-recovery-projection.png",
+      "sha256": "503dd5bb0c96bebdaa7cfc906ea77c826cd8702f69529febe43dc5e7340556fa",
+      "bytes": 54763
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/initial-browser-driver-failure/positive-receipt-reconciled-without-resubmit.png",
+      "sha256": "74e18a6eff39df6d86cec5217fbe3e0a30f26728df8b57d06264f66a467b5bbd",
+      "bytes": 46990
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/initial-browser-driver-failure/reload-correct-revoked-state-prior-receipt-unresolved.png",
+      "sha256": "9b58ce22719c90effb0b67a777435f19f06772c008be92ce5b9fcc7bea8c9972",
+      "bytes": 169934
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/operator-has-no-user-recovery-projection.png",
+      "sha256": "503dd5bb0c96bebdaa7cfc906ea77c826cd8702f69529febe43dc5e7340556fa",
+      "bytes": 54763
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/positive-receipt-reconciled-without-resubmit.png",
+      "sha256": "74e18a6eff39df6d86cec5217fbe3e0a30f26728df8b57d06264f66a467b5bbd",
+      "bytes": 46990
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/reload-correct-revoked-state-prior-receipt-unresolved.png",
+      "sha256": "9b58ce22719c90effb0b67a777435f19f06772c008be92ce5b9fcc7bea8c9972",
+      "bytes": 169934
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/style.css",
+      "sha256": "8c9cf4261cb35929063bc3edbb77c13be82e2ce94c9c269151f423ef021ca5c5",
+      "bytes": 10835
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/browser-check.mjs",
+      "sha256": "63e02ee0be8622660f60b99246b59c1f9b2b8cfcc5e0e30ca3f6db6f2e724be8",
+      "bytes": 15305
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/action-response.test.mjs",
+      "sha256": "ad04ff8fe3ad8a306dbf59886163dccd3ef07b6f2af424f902d4cba4573866bd",
+      "bytes": 6492
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/model.test.mjs",
+      "sha256": "be05d9da4ff9eefbf131ae05bb51c1e5635ebd07011ce2fb8c00994b5c14bf38",
+      "bytes": 11481
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/projection.test.mjs",
+      "sha256": "87e0e0b7191c4b0ffeeb937a184fbc0d9186a09753723dc0509601868356ba53",
+      "bytes": 1868
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.test.mjs",
+      "sha256": "5c2e9bdb7410f325ff31bda65671861732cdb13611e8a05025e9ea7aca42619a",
+      "bytes": 9113
+    }
+  ],
+  "immutableContracts": [
+    "phase-a/launchpad/overnight/wallet-boundary-study/model.mjs",
+    "phase-a/launchpad/overnight/wallet-boundary-study/projection.mjs",
+    "phase-a/launchpad/overnight/journal/index.mjs",
+    "phase-a/launchpad/overnight/interface/action-response.mjs"
+  ],
+  "originalEvidence": [
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/repro.mjs",
+      "sha256": "cb373e9c9332b44977b6bd2b7d1df318ce29980da507524ca67467962d1bf355"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/RESULTS.json",
+      "sha256": "cc060e532cd2d80762f47aa503c62fe1b7059e2e8292f27f91aea32b81b6c852"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/EVIDENCE.json",
+      "sha256": "386623b358aa8161648da46fb25c6f56c6d0a2bcddc7c0ff540619794986ddf7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/AUDIT.json",
+      "sha256": "a1c92b70ae97abf5a2a78f880edd76588e8ca73ba5ce269130e194c7242ebedd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/lost-revoke-ack-before-reload.png",
+      "sha256": "5d7c96a388a9929cfc977f0bb7d15e2ffb3829dd3dde4ce2e18fefe9d1f93578"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/lost-revoke-ack-after-real-reload.png",
+      "sha256": "d08fdaba1ac494e533e036c35d9cf2617206b14ff3dac6b57adc38a5da5ef4e5"
+    }
+  ],
+  "final_node_checks": 45,
+  "final_focused_browser_checks": 11,
+  "N19_intermediate_browser_compatibility": {
+    "checks": 13,
+    "status": "PASS",
+    "not_claimed_exact_final_helper_source": true
+  },
+  "lookup_dispatch_calls": "Zero in instrumented positive/miss/foreign/malformed branches; no dispatch entry in lookup implementation",
+  "storage_scope": "Fictional revoke-only tab/origin sessionStorage, no token/secret/arbitrary payload",
+  "negative_context_nonexecution_resolved": false,
+  "automatic_resubmit": false,
+  "new_spend_authorized_usd": 0,
+  "actual_model_tool_cost": null,
+  "independent_product_acceptance": "REQUIRED_NOT_CLAIMED",
+  "qualified_financial_security_verdict": "BLOCKED_NO_APPOINTED_REVIEWER"
+}

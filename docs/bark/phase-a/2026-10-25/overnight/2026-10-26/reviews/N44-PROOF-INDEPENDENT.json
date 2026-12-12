@@ -1,0 +1,15 @@
+{
+  "candidate": "698c2f9830a67691630171213814b35f196da25b",
+  "originalEvidenceFiles": 8,
+  "unchangedRuntimePins": 6,
+  "independentRerunPositiveAndFaultCases": 2,
+  "uiVersion": 2,
+  "durableVersion": 3,
+  "uiAvailableQuoteUnits": "500000000",
+  "realAvailableQuoteUnits": "490000000",
+  "acceptedTraderSubmissions": 1,
+  "exactRetryDuplicate": true,
+  "noSecondJournalAppend": true,
+  "actualTransaction": false,
+  "runtimeCorrectionAccepted": false
+}

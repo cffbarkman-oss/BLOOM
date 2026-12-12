@@ -1,0 +1,20 @@
+test_baseline_and_candidate_cli_modes (__main__.IndependentReview) ... ok
+test_deterministic_charge_source_order_across_task_permutation (__main__.IndependentReview) ... FAIL
+test_metrics_and_missing_data (__main__.IndependentReview) ... ok
+test_supplied_text_is_inert_and_single_line (__main__.IndependentReview) ... ok
+test_unchanged_measurement_functions (__main__.IndependentReview) ... ok
+test_validation_equivalence (__main__.IndependentReview) ... ok
+
+======================================================================
+FAIL: test_deterministic_charge_source_order_across_task_permutation (__main__.IndependentReview)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/independent_checks.py", line 211, in test_deterministic_charge_source_order_across_task_permutation
+    self.assertEqual(candidate.markdown_report(forward), candidate.markdown_report(reverse),
+AssertionError: '# Wo[1870 chars]&#45;A&#34;&#44; &#34;receipt&#45;B&#34;&#93;\[675 chars]ts\n' != '# Wo[1870 chars]&#45;B&#34;&#44; &#34;receipt&#45;A&#34;&#93;\[675 chars]ts\n'
+Diff is 2756 characters long. Set self.maxDiff to None to see it. : Same two tasks/charges render their charge sources in different orders; see ordering-permutation.diff
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.779s
+
+FAILED (failures=1)

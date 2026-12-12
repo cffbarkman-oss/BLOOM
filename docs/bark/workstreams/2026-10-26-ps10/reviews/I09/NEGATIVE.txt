@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "controls": 8,
+  "rows": [
+    {
+      "name": "missing P14 dependency",
+      "rejected": true
+    },
+    {
+      "name": "missing workspace binding",
+      "rejected": true
+    },
+    {
+      "name": "duplicate workspace source",
+      "rejected": true
+    },
+    {
+      "name": "wrong workspace source task",
+      "rejected": true
+    },
+    {
+      "name": "actual workspace reverted to before P14",
+      "rejected": true
+    },
+    {
+      "name": "prior accepted I08 manifest changed",
+      "rejected": true
+    },
+    {
+      "name": "actual integration driver corruption rejected before stages",
+      "rejected": true
+    },
+    {
+      "name": "original generated-selector SyntaxError reproduced; corrected expression compiles",
+      "original": "document.querySelector(\".workspace-entry a[href=\"/workspace-v2\"]\")?.href??null",
+      "corrected": "document.querySelector(\".workspace-entry a[href=\\\"/workspace-v2\\\"]\")?.href??null",
+      "rejected": true
+    }
+  ],
+  "bytesRestored": true,
+  "noBrowserBenchmarkOrProviderCalls": true
+}

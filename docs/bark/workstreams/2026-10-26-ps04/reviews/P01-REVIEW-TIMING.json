@@ -1,0 +1,7 @@
+{
+  "coordinator_conservative_start_utc": "2026-10-26T12:29:51.739512Z",
+  "actual_first_tool_utc": "2026-10-26T12:30:26.277155Z",
+  "component_phase_stop_utc": "2026-10-26T12:47:41.765955+00:00",
+  "assigned_hard_stop_utc": "2026-10-26T12:59:51.739512Z",
+  "scope": "Component adjudication complete; separately scoped assembly may follow within unchanged lease."
+}

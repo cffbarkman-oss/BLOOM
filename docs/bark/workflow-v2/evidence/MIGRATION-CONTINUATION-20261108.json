@@ -1,0 +1,734 @@
+{
+  "version": 1,
+  "created_utc": "2026-11-07T23:23:05.628351+00:00",
+  "summary": {
+    "observed_utc": "2026-11-07T23:23:05.628351+00:00",
+    "kind": "ACTUAL_METADATA_PUBLICATION_AND_NARROW_KEY_REVOCATION_PLUS_REVIEWED_READ_ONLY_PREPARATION",
+    "evidence": "evidence/MIGRATION-CONTINUATION-20261108.json",
+    "GitHub_checkpoint": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6714268493",
+    "GitHub_comment_exact_sha256": "e93ecf3c3dea9f3c26e800ce9cf2e773186b29a72e9f1cafa750f7df9841c668",
+    "GitHub_body_first_paragraph_refreshed": true,
+    "full_prior_body_remainder_preserved": true,
+    "GitHub_body_sha256": "27896f6482280ba9f991347c5bb9022f507cb511a0abe761a33c7cb595dee55c",
+    "old_extra_CONTROL_keypair": {
+      "id": 5105012,
+      "state": "REVOKED_ONE_SUBMISSION_FRESH_VISIBLE_READBACK",
+      "owner_confirmation": "Delete it if needed for the implementation of the new workflow, otherwise keep it",
+      "reason": "Close extra signing route whose earlier private-key download was not located; no compromise inferred."
+    },
+    "retained_CONTROL_keypair": {
+      "id": 5125079,
+      "public_key_sha256": "bc47c31de5bf18014130d105e8f6b986c02054eb4dc09f27a465e78d2457423c",
+      "matches_known_import_receipt": true,
+      "current_authentication": "PENDING_OWNER_READ_ONLY_STEP"
+    },
+    "App_context_readback": {
+      "state": "SOURCE_AND_LAUNCH_INDEPENDENTLY_REVIEWED_NOT_EXECUTED",
+      "owner_command": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/read-pr23-app-context.command",
+      "type_phrase": "READ PR23",
+      "secret_entry": "Existing local CONTROL App-key passphrase, hidden in owner Terminal only",
+      "effect": "Existing App authentication/token mint plus fixed GET reads; no source/ref/PR/permission/merge change",
+      "on_error": "Preserve receipts; do not rerun blindly",
+      "current_clean_merge_predicate": "UNCHANGED; no bypass or merge admission from this source preparation"
+    },
+    "retirement_scope": "Verified exports/freeze, scoped source rules and one actual connector denial preserve/fence identified paths. Protected V3 intake and owner manual dispatch prevent old queue/Issue text alone executing. Oldhost runtime and retained PR retargeting/admin capabilities remain bounded unknown/risk; prospective merge hold must cover PR/base/review/admin changes. No universal shutdown or recovered chat UI is required merely by inference.",
+    "source_preparation": "Operational auth and finite driver source are in independent review; not installed/admitted or real-key/model qualified. Existing13static profiles and Task001/002 finite evidence preserved.",
+    "new_real_key_or_provider_model_worker_calls": 0,
+    "new_task_or_lease_allocated": false,
+    "source_commit_or_PR_merge": false,
+    "CONTROL_transfer": false,
+    "V2_active": false,
+    "publication_state": "This new wrapper/full canonical bytes local and unpublished; the scalar checkpoint comment/body are published.",
+    "remaining_owner_action": "Run reviewed read-only App command with hidden existing passphrase; subsequent real worker dispatch/key and actual human reviews remain owner actions, not repeat permission questions."
+  },
+  "embedded_json_artifacts": [
+    {
+      "path": "work/v2-local/control-capture/test-closeout-20261107/issue14-checkpoint/RESULT.json",
+      "sha256": "f98b185bf9b553d26d2a66885518a0569c35e111a42dd63a3c6a8995aef4aea1",
+      "bytes": 495,
+      "content": {
+        "utc": "2026-11-07T23:09:00.888531+00:00",
+        "verdict": "PASS_EXACT_COMMENT_POSTED_AND_READ_BACK_ONCE",
+        "id": 6714268493,
+        "url": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6714268493",
+        "body_sha256": "e93ecf3c3dea9f3c26e800ce9cf2e773186b29a72e9f1cafa750f7df9841c668",
+        "body_bytes": 3616,
+        "mutation_calls": 1,
+        "source_published": false,
+        "matrix_full_bytes_published": false,
+        "task_status_changed": false,
+        "merge_attempted": false,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/test-closeout-20261107/issue14-checkpoint/BODY-UPDATE-RESULT.json",
+      "sha256": "61c040acd7fd425f65d274fe1b6b021dca80fcdcb272cba7415fca040565dcac",
+      "bytes": 418,
+      "content": {
+        "utc": "2026-11-07T23:15:22.929480+00:00",
+        "verdict": "PASS_EXACT_FIRST_PARAGRAPH_REPLACED_REMAINDER_PRESERVED",
+        "body_sha256": "27896f6482280ba9f991347c5bb9022f507cb511a0abe761a33c7cb595dee55c",
+        "prior_header_preserved_in_existing_archive": true,
+        "body_chars": 65153,
+        "mutation_calls": 1,
+        "source_task_permission_merge_changed": false,
+        "conditional_HTTP_CAS_available": false,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/test-closeout-20261107/issue14-checkpoint/independent-body-refresh/BODY-REFRESH-REVIEW-R2.json",
+      "sha256": "2dabb93adad59f98df9586f85897e411275409ebdb5ec6887b915a34ed5189ee",
+      "bytes": 821,
+      "content": {
+        "utc": "2026-11-07T23:14:02.260541+00:00",
+        "verdict": "PASS_EXACT_FIRST_PARAGRAPH_ONLY_METADATA_REFRESH_R2",
+        "candidate_sha256": "27896f6482280ba9f991347c5bb9022f507cb511a0abe761a33c7cb595dee55c",
+        "decision_sha256": "e5b713fbfd90647fbe93f3e04f1a6ad097023ea987b712c98429153b17452866",
+        "before_body_sha256": "8e660dfa37c9d0aa3ecd389b87879249eb0c6e93d5b6165b05cb91d8657e560b",
+        "header_chars": 490,
+        "body_chars": 65153,
+        "exact_remainder_preserved": true,
+        "R1_two_wording_findings_resolved": true,
+        "old_full_body_and_header_preserved": true,
+        "current_checkpoint_link_counts_unpublished_matrix_owner_entry_limits_correct": true,
+        "standing_authority_no_new_permission_question": true,
+        "must_fresh_compare_and_readback_if_root_posts": true,
+        "reviewer_external_action": false,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/test-closeout-20261107/independent-post/POST-APPLY-REVIEW.json",
+      "sha256": "af5d984acd4d98b8f10a03b076e6aea9f6d21da68a50e9375e03df17f79685cb",
+      "bytes": 8124,
+      "content": {
+        "utc": "2026-11-07T23:03:49.407169+00:00",
+        "verdict": "PASS_EXACT_SIX_LOCAL_DATA_FILES_INDEPENDENT_POST_APPLY_READBACK",
+        "reviewer": "/root/old_writer_retirement_plan, independent of candidate author and root applier",
+        "targets": [
+          {
+            "name": "CURRENT-STATE.json",
+            "sha256": "441853546f62241df1337eafdce0f58fc536e41e8231283f61520fc6b1408523",
+            "bytes": 231038,
+            "mode": "0o644"
+          },
+          {
+            "name": "FINAL-ACCEPTANCE-REGISTER.json",
+            "sha256": "684a5612a2cfd40ef58cde2369af712a6b9ba910c31d22f1c33986f9ed275182",
+            "bytes": 3592838,
+            "mode": "0o644"
+          },
+          {
+            "name": "MIGRATION-LEDGER.json",
+            "sha256": "031ad5a16c959a75af01aae4306bbac1676d71511c8d90d3113cbf44340299a7",
+            "bytes": 220390,
+            "mode": "0o644"
+          },
+          {
+            "name": "evidence/ACTUAL-CONNECTOR-SOURCE-DENIAL-20261107.json",
+            "sha256": "2bc4dd28292ec2be0364b25050a0a803c5308a6b1ed1d0e4e2e53304d06e8f12",
+            "bytes": 31496,
+            "mode": "0o644"
+          },
+          {
+            "name": "evidence/ACTUAL-WORKING2-PRIVATE-BOUNDARY-20261107.json",
+            "sha256": "bfda50ef9c7243649fdf75b4a3c046491c1d25e4427d56fd98cd00287200549c",
+            "bytes": 20734,
+            "mode": "0o644"
+          },
+          {
+            "name": "evidence/OWNER-STANDING-MIGRATION-AUTHORIZATION-20261107.json",
+            "sha256": "71d4fb386deb184f5df61c77f735ae61fe147969f6d514879226381789860b37",
+            "bytes": 3064,
+            "mode": "0o644"
+          }
+        ],
+        "prepared_sha256": "4eb9f5be309725e71d8491bf2434651d66d92763f8560d9139f5897ce705d20c",
+        "root_review_sha256": "00d00b55e6cfced726849a4a56a74b48e9405be410d9c14bff4d7bc3c8e66607",
+        "status_sha256": "9ee72c194654adda5a16499a2ce04a4ff013760a2a4ee0a1cae7872c857ea4d3",
+        "all1510_ID_order_status_and_old_clause_fields_preserved": true,
+        "unchanged_full_requirement_rows": 1502,
+        "eight_observation_only_requirement_updates": [
+          "MASTER-L0089",
+          "MASTER-L0202",
+          "MASTER-L0203",
+          "MASTER-L0479",
+          "MASTER-L0488",
+          "MASTER-L0498",
+          "MASTER-L0658",
+          "MASTER-L0758"
+        ],
+        "old101_evidence_entries_exact_new104": true,
+        "new_evidence_ids": [
+          "EV-ACTUAL-CONNECTOR-SOURCE-DENIAL-20261107",
+          "EV-ACTUAL-WORKING2-PRIVATE-BOUNDARY-20261107",
+          "EV-OWNER-STANDING-MIGRATION-AUTHORIZATION-20261107"
+        ],
+        "all14_embedded_original_receipts_exact_hash_size_JSON_content": true,
+        "source_receipt_pins": [
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/OWNER-APPROVAL.json",
+            "sha256": "de03f4ff9b0183719f7e1ac3959bfb6bc62cbd292923229bc9b05c9efd725b23"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/STARTED.json",
+            "sha256": "a60a88e9e31093be3eb1d38c93776cb53092620a3e5791c5e2d29c3c55b838fc"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/PRE-ATTEMPT-READBACK.json",
+            "sha256": "687b121010a5f7a47f85a991e83840ff92d4f6cd056a18e50c8c15bec49f9939"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/EXACT-MUTATION-RESPONSE.json",
+            "sha256": "a8b24379a71d5dc0a377e9036920b6983b430a731e11f8b90b8a659b12afb10f"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/POST-ATTEMPT-READBACK.json",
+            "sha256": "5da35673d48257b6767fa7c808fe54ba7c09ccff87a36494468cc1fae0dddc3e"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/RESULT.json",
+            "sha256": "fdeb6a43d38fce7171192eb1ea4f6aaa6110ceac454dd8b73606da41d55c7f90"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/RESULT-QUALIFICATION.json",
+            "sha256": "d835ebdf4435fa8ee7ce36d9559558cb4fcc0766507962144e7128bc3194b3e6"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/independent-review/ACTUAL-RESULT-INDEPENDENT-REVIEW.json",
+            "sha256": "56b9116d008884634a1dbd245285c122124896abf659002a8d29ed06c94c158a"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/STARTED.json",
+            "sha256": "f24712b33f6056b51a8050793808fec4c149048217ca7c67689cf53cebf41f02"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/RESULT.json",
+            "sha256": "61f40ba194506c86640d24c81c16dd5d051206987389b5cf6df24ba8f9e80740"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/execution-request/owner-execution/OWNER-APPROVAL.json",
+            "sha256": "09607112636f60f07ebc4a4ccebf0c979a93ced892faa9bfa539d25d7a849cb8"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/execution-request/owner-execution/ADMISSION.json",
+            "sha256": "c74cc1e7bdccb53b1b033849a14ac4eac9fe98e2b6a3ee58ab598c75821b15e1"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/independent-review/R2-POST-EXECUTION-REVIEW.json",
+            "sha256": "500e53e90479514b5f6228f602cfe3614d04d9599e4598cfbd2731996833e5c2"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/OWNER-STANDING-AUTHORIZATION.json",
+            "sha256": "634e729266c981fd512e119e41a2a7e7878b1dca254f6a4699c2e53d91571bf4"
+          }
+        ],
+        "master557_checkbox_counts_recomputed": {
+          "Blocked": 57,
+          "Verified": 309,
+          "Partially Verified": 184,
+          "Not Started": 4,
+          "Failed": 3
+        },
+        "legacy_summary_stages10_and_register_verdict_unchanged": true,
+        "precedence_and_projection_histories_preserve_originals": true,
+        "original_currentfacts_unchanged_and_evidence_completed_lists_append_only": true,
+        "three_latest_projections_match": true,
+        "roster_and_task_export_pins_unchanged": true,
+        "scope_limits": {
+          "explicit409_policy_denial_one_current_caller_path_not_all_retirement": true,
+          "ruleID_not_named_and_unreachable_objects_unknown": true,
+          "finite_WORKING2_private_PASS_not_real_auth_or13worker_qualification": true,
+          "historical_env_route_failure_preserved": true,
+          "standing_owner_authority_does_not_establish_effects_or_waive_manual_system_actions": true,
+          "local_unpublished_no_GitHub_publication_or_PR23_merge_claim": true,
+          "real_key_route_worker_dispatch_CONTROL_transfer_V2_not_promoted": true
+        },
+        "activity": {
+          "API_calls": 0,
+          "runtime_or_native_reruns": 0,
+          "current_canonical_or_input_edits": false,
+          "credential_content_or_PID_queries": false,
+          "new_independent_review_output_only": true,
+          "V2_active": false
+        }
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-merge-preparation-20261107/OWNER-BROWSER-REF-FENCE-OBSERVATION.json",
+      "sha256": "251f6a4d838cc3b558dc3cc571f1efac79b4e03f2c625867bf6eb852f00ee39d",
+      "bytes": 537,
+      "content": {
+        "observed_utc": "2026-11-07T23:07:15.771Z",
+        "url": "https://github.com/cffbarkman-oss/BLOOM/pull/23",
+        "context": "Signed-in owner browser, not CONTROL App token",
+        "pr": 23,
+        "head": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+        "approved_review_observed": true,
+        "successful_checks_observed": 6,
+        "merge_region_text": "Merging is blocked\n\nCannot update this protected ref.",
+        "merge_button_enabled": false,
+        "App_context": "NOT_OBSERVED",
+        "merge_attempted": false,
+        "security_weakened": false,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/independent-review/SOURCE-LAUNCH-AND-OFFLINE-REVIEW.json",
+      "sha256": "1582ef9da48267124fa5fae6f69b8128682dbfda8d20f3ad72597745971a363d",
+      "bytes": 4705,
+      "content": {
+        "utc": "2026-11-07T23:03:23.557432+00:00",
+        "reviewer": "claude_worker_setup_audit",
+        "verdict": "PASS_SOURCE_AND_OFFLINE_REVIEW_FIXED_READ_ONLY_APP_CONTEXT_WITH_OWNER_TTY_REQUIRED",
+        "blocking_findings": [],
+        "source_binding": {
+          "manifest_sha256": "f8b90f4eef5da8cdb89131d262a2a641fc19df9311c0ba8e53e360ee24ab6b29",
+          "driver_sha256": "26a8d402092f02d17ac7bbfd3a0e31b306344444e536fdccc977616e6ded1510",
+          "launch_request_sha256": "0d5e8a4adc11eb9580a67d3a5eb848f98a0db9df005260ac3fd959b6cd57ad89",
+          "wrapper_sha256": "89aaaa2d6233f458a715331eafd14be0d468a71929d157a0f407847378b71bfe",
+          "wrapper_mode": "0700",
+          "decision_sha256": "b1fdd716c65641312b53547093328ccc32cbbb79fe6cc0c727174d933ac1ca71",
+          "all5candidate7external_and_manifest_pins_current": true
+        },
+        "launcher_review": {
+          "exact_supported_owner_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/read-pr23-app-context.command",
+          "equivalent_shell_file_invocation": "/bin/sh /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/LAUNCH-REQUEST.txt",
+          "owner_stdin_inherited_no_redirection": true,
+          "pinned_interpreter_I_B_c": true,
+          "source_driver_read_once_verified_then_same_bytes_compiled": true,
+          "fixed_argv_and_file_main_context": true,
+          "candidate_source_and_protected_metadata_pins_before_hidden_entry": true,
+          "preflight_repeated_after_hidden_entry": true,
+          "R2_heredoc_blocker_resolved": true,
+          "R1_cached_loader_blocker_resolved_by_exact_verified_bytes_ModuleType": true,
+          "no_actual_wrapper_or_candidate_main_invoked_in_review": true
+        },
+        "offline_checks": {
+          "tests_run": 11,
+          "successful": true,
+          "outer_actual_network_process_file_mutation_input_AppJWT_store_traps": true,
+          "all13pins_before_after_unchanged": true,
+          "test_log_sha256": "eb46123431bae0241a020dbef2cd192aa98908d6f87cb1dcf4cae3d68bc3d5d5",
+          "test_result_sha256": "87d02263e0ceafeba40d7f9edf55f8360a906bd116f82cf8a231a71d6ccc44b5",
+          "test_wrapper_sha256": "6cb41eaab17715d368c75c1f04f30543d72def0c6732b69bb64c532d22548b8f"
+        },
+        "bounded_effect_review": {
+          "existing_CONTROL_App5541072_installation176882537_BLOOM1400582760_identity_checks": true,
+          "token_mint_POST_only_existing_exact_repository_ids_and_permission_dictionary": true,
+          "existing_grants_not_expanded": true,
+          "metadata_GET_targets_fixed9_once_each_no_arbitrary_path_or_retry": true,
+          "response_size_JSON_duplicate_nonfinite_pagination_fail_closed": true,
+          "outputs_omit_PR_bodies_signatures_auth_values_private_error_text": true,
+          "hidden_existing_local_passphrase_required_in_owner_Terminal": true,
+          "only_new_owner_read_receipts_no_merge_attempt_or_admission_marker": true,
+          "merge_clean_predicate_preserved": true,
+          "clean_projection_not_merge_qualification": true,
+          "no_source_ref_review_permission_release_task_worker_or_activation_write_surface": true
+        },
+        "authorization": {
+          "standing_owner_source_sha256": "634e729266c981fd512e119e41a2a7e7878b1dca254f6a4699c2e53d91571bf4",
+          "new_covered_permission_question_required": false,
+          "owner_manual_secret_action_required": true,
+          "actual_execution_or_secret_entry_performed_by_reviewer": false
+        },
+        "limits": [
+          "The owner must execute the exact reviewed wrapper in an actual interactive Terminal, type READ PR23 and enter the existing passphrase only at the hidden prompt. This review cannot perform that owner action.",
+          "Actual encrypted key access, App authentication, effective reads and mergeable-state projection remain unobserved until the owner runs it. Existing encrypted bytes were not opened or hashed by this reviewer.",
+          "One existing short-lived App token retains existing write grants, but the reviewed utility exposes only its fixed auth mint/read allowlist. No grant reduction, new identity or universal memory-erasure claim is made.",
+          "A clean App snapshot does not satisfy source/review/CI/classic protection/concurrent writer/hold/post-merge requirements and authorizes no merge. A blocked or incomplete snapshot keeps the actual blocker.",
+          "No native worker/provider/model, real DeepSeek key route, access change, CONTROL transfer or V2 activation is qualified here."
+        ],
+        "activity": {
+          "actual_App_key_or_passphrase_read": false,
+          "actual_App_auth_or_API_calls": 0,
+          "candidate_main_calls": 0,
+          "native_worker_or_provider_calls": 0,
+          "merge_or_access_changes": false,
+          "owner_runtime_receipt_directory_created": false,
+          "canonical_changes": false,
+          "V2_active": false
+        }
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/R3-LAUNCHER-HISTORY.json",
+      "sha256": "c49b965e4fff409f773d32d92deb462b63bda706943a821590e99bac07e2e03e",
+      "bytes": 1711,
+      "content": {
+        "utc": "2026-11-07T23:00:57.176700+00:00",
+        "reason": "Root source review found R2 stdin heredoc would make sys.stdin.isatty false; no execution or hidden entry had occurred.",
+        "R2_preserved": {
+          "app_context_readback.py": "26a8d402092f02d17ac7bbfd3a0e31b306344444e536fdccc977616e6ded1510",
+          "test_app_context_readback.py": "79ea41289adc3bcae0646f38dee404afb283f12f19d86f56d237ad92b5325ca0",
+          "README.md": "62426cc0c0932f0133178cc4cf8d87274c32f28213c469ae7d3c8ce19ff6ee78",
+          "OFFLINE-TEST-RESULT.json": "406cf6a83f93244eb282c7fe2332a524b1413699fb42a50b37c26a91f7c5eb70",
+          "R2-CHANGES.md": "063fa6dec8c0797b84a1dd35c05adb7636839d52e48d64e1eb757e570593d444",
+          "MANIFEST.json": "f8b90f4eef5da8cdb89131d262a2a641fc19df9311c0ba8e53e360ee24ab6b29",
+          "LAUNCH-REQUEST.txt": "b5b021fa8a9b00b42298e8a1243a79ea7fa79311ac3804ec3be1a99fe17bf965",
+          "DECISION.json": "7cd7788d2bd6bdb48da46b40131a0df92906797d468dd83312e69d19b1007dce"
+        },
+        "R3_launch_sha256": "d00ced0b83d6e35e76f41109819868e6ca44709627e163cf6e94a83d4b284a67",
+        "source_manifest_unchanged": "f8b90f4eef5da8cdb89131d262a2a641fc19df9311c0ba8e53e360ee24ab6b29",
+        "source_driver_unchanged": "26a8d402092f02d17ac7bbfd3a0e31b306344444e536fdccc977616e6ded1510",
+        "causal_change_only": "The shell command passes exactly the same guarded Python code with -c rather than reading it from stdin. Inherited owner Terminal stdin remains available. No removal of TTY requirement.",
+        "static_checks": {
+          "shlex_exact_argv_interpreter_I_B_c_same_code": true,
+          "Python_AST_identical_to_R2_guard": true,
+          "heredoc_removed": true,
+          "stdin_redirect_added": false
+        },
+        "actual_execution_or_API_call": false,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/control-app-key-inventory/READ-ONLY-INVENTORY.json",
+      "sha256": "50af7e94db7ef1867bbec1a2c9037e0ae9e61e894bb55b1cf339356b5d78d6d0",
+      "bytes": 1359,
+      "content": {
+        "utc": "2026-11-07T22:59:10.918923+00:00",
+        "app_id": 5541072,
+        "app_slug": "bark-control-cffbarkman-oss",
+        "observed_via": "Read-only authenticated GitHub key-pairs DOM, selected IAB browser 2",
+        "source_url": "https://github.com/settings/apps/bark-control-cffbarkman-oss/key_pairs",
+        "active_keypairs": [
+          {
+            "keypair_id": 5105012,
+            "added_utc_date": "2026-10-30",
+            "displayed_sha256_base64": "NB47aeHdyVAgjl/B/LeN/Ci6LOsg/UdyursNKdns4BQ=",
+            "public_key_sha256_hex": "341e3b69e1ddc950208e5fc1fcb78dfc28ba2ceb20fd4772babb0d29d9ece014"
+          },
+          {
+            "keypair_id": 5125079,
+            "added_utc_date": "2026-10-31",
+            "displayed_sha256_base64": "vEfDHeW/GAFBMNEF6Pa5hsAgVOtNwJ8npGXnjSRXQjw=",
+            "public_key_sha256_hex": "bc47c31de5bf18014130d105e8f6b986c02054eb4dc09f27a465e78d2457423c"
+          }
+        ],
+        "imported_key_matches_only_keypair": 5125079,
+        "import_receipt_sha256": "e8cb7d2419a7f178a790cc7108f2d139ecbe270fd2588261738ab0e6b3d43a84",
+        "historical_recovery_provenance_sha256": "d61b63f163eda68235620ec46f83cd8074dfbf79b65f561c3fd9bc7de61d18eb",
+        "old_key_status": "ACTIVE_ON_GITHUB_PRIVATE_DOWNLOAD_NOT_LOCATED_AT_CREATION; current location and possession UNKNOWN",
+        "compromise_observed": false,
+        "new_key_created": false,
+        "key_deleted": false,
+        "private_key_contents_read": false,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/control-app-key-inventory/DELETE-STARTED.json",
+      "sha256": "19e0776066342a0bcdd246bc0ec0543d62a6fb78d25396455a570702eaaa9aba",
+      "bytes": 859,
+      "content": {
+        "utc": "2026-11-07T23:19:41.999951+00:00",
+        "owner_source": "request_user_input_async call_1ad2fe9223474b81b469bd49be5b4bc1 item0",
+        "owner_answer": "Delete it if needed for the implementation of the new workflow, otherwise keep it",
+        "necessity": "Close the active extra CONTROL App signing route whose historical private-key download was not located; retain the authenticated imported key. Needed for least-privilege CONTROL credential qualification; no compromise inferred.",
+        "fresh_visible_dialog_form_action": "/settings/apps/bark-control-cffbarkman-oss/key/5105012",
+        "fresh_visible_imported_retained_fingerprint": "SHA256:vEfDHeW/GAFBMNEF6Pa5hsAgVOtNwJ8npGXnjSRXQjw=",
+        "delete_only_keypair_id": 5105012,
+        "retain_keypair_id": 5125079,
+        "automatic_retry_allowed": false,
+        "no_new_key_or_permission_expansion": true,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/control-app-key-inventory/DELETE-READBACK.json",
+      "sha256": "be75d8fb35d117019687392336a89c51383f0ae24281599aeb49440093d5c06e",
+      "bytes": 810,
+      "content": {
+        "observed_utc": "2026-11-07T23:20:11.725Z",
+        "verdict": "PASS_EXTRA_KEY_REVOKED_IMPORTED_KEY_RETAINED",
+        "source_url": "https://github.com/settings/apps/bark-control-cffbarkman-oss/key_pairs",
+        "delete_submission_clicks": 1,
+        "deleted_keypair_id": 5105012,
+        "retained_keypair_id": 5125079,
+        "visible_keypair_count": 1,
+        "visible_public_fingerprints": [
+          "SHA256:vEfDHeW/GAFBMNEF6Pa5hsAgVOtNwJ8npGXnjSRXQjw="
+        ],
+        "imported_public_sha256": "bc47c31de5bf18014130d105e8f6b986c02054eb4dc09f27a465e78d2457423c",
+        "retained_only_key_delete_disabled": true,
+        "App_permissions_changed": false,
+        "new_key_created": false,
+        "private_key_contents_read": false,
+        "already_minted_token_status": "UNKNOWN; no claim of immediate invalidation",
+        "old_host_shutdown_proven": false,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/control-app-key-inventory/independent-review/POST-DELETE-METADATA-REVIEW.json",
+      "sha256": "6185a3164222aa6585f40c92a55611a6257daf73863a8a72188e838493755840",
+      "bytes": 2197,
+      "content": {
+        "utc": "2026-11-07T23:20:58.647785+00:00",
+        "verdict": "PASS_PRESERVED_POST_DELETE_METADATA_OLD5105012_REMOVED_KNOWN5125079_RETAINED",
+        "reviewer": "/root/old_writer_retirement_plan, no browser/account operation",
+        "source_pins": {
+          "READ-ONLY-INVENTORY.json": "50af7e94db7ef1867bbec1a2c9037e0ae9e61e894bb55b1cf339356b5d78d6d0",
+          "REVOCATION-DECISION.json": "eb4d221a04340e58088cedadc4f36a7ec50666c9ec4627800485e31c3d9185e5",
+          "DELETE-STARTED.json": "19e0776066342a0bcdd246bc0ec0543d62a6fb78d25396455a570702eaaa9aba",
+          "DELETE-READBACK.json": "be75d8fb35d117019687392336a89c51383f0ae24281599aeb49440093d5c06e",
+          "AFTER-EXTRA-KEY-REVOCATION.png": "f8f6e64097548e96662604bd46ef63a6deef2a725d4c9ca6ab1318b27b9835d1"
+        },
+        "confirmation_and_scope": {
+          "action_time_owner_conditional_answer_preserved": true,
+          "operator_necessity_basis_recorded_before_delete": true,
+          "fresh_delete_form_exact_old_ID_bound": true,
+          "one_submission_recorded": true,
+          "old_original_decision_and_inventory_retained_as_history": true
+        },
+        "visible_post_state": {
+          "keypairs_tab_count": 1,
+          "one_visible_retained_fingerprint": "SHA256:vEfDHeW/GAFBMNEF6Pa5hsAgVOtNwJ8npGXnjSRXQjw=",
+          "old_NB47_fingerprint_absent_from_preserved_image": true,
+          "sole_retained_Delete_disabled_visible": true,
+          "numeric_ids_source": "Authenticated operator-normalized DOM/form/readback metadata; screenshot independently confirms fingerprint/count, not numeric IDs."
+        },
+        "limits": [
+          "Preserved UI observation only; no fresh browser/API action by reviewer.",
+          "Known imported public fingerprint remains; its actual current authentication requires the separate owner-operated App readback, still pending.",
+          "Deletion closes this old signing key route, not proven invalidation of already minted tokens or old-host shutdown.",
+          "No new key, installation/grant/profile change, model/worker dispatch, source merge, CONTROL transfer or V2 activation."
+        ],
+        "activity": {
+          "fresh_browser_or_API_calls": 0,
+          "private_key_or_protected_credential_store_reads": false,
+          "runtime_authentication": false,
+          "access_mutation_by_reviewer": false,
+          "V2_active": false
+        }
+      }
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/retirement-gate-assessment/RETIREMENT-GATE-ASSESSMENT.json",
+      "sha256": "6802f49089638c44671d64698ce18c11e0a7ff4940ce92af93b78f1d81011708",
+      "bytes": 12150,
+      "content": {
+        "utc": "2026-11-07T23:10:52.925845+00:00",
+        "verdict": "BOUNDED_RETIREMENT_GATES_ASSESSED_NO_GLOBAL_SHUTDOWN_REQUIREMENT_NO_STATUS_PROMOTION",
+        "scope": "Read-only source/previous-receipt assessment; no new execution or access change",
+        "owner_requirements": [
+          {
+            "source": "OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+            "lines": [
+              57,
+              59,
+              84,
+              86,
+              87,
+              88,
+              89,
+              93,
+              95,
+              299,
+              658,
+              675
+            ],
+            "meaning": "Account for actual old writers/automations and unfinished operations; preserve/quiesce where applicable; prevent stale replay and competing admission/integration; record actual authority event."
+          },
+          {
+            "source": "OWNER-FINAL-COMPLETION-MANDATE.txt",
+            "lines": [
+              169,
+              171,
+              173,
+              175,
+              177,
+              179,
+              685,
+              686,
+              690,
+              705
+            ],
+            "meaning": "Retire old execution authority and preserve records, without reconstructing old controller state or accepting source observations as activation."
+          }
+        ],
+        "already_covered_with_scoped_evidence": [
+          {
+            "risk": "Loss of history, candidate intent, SDK journal/acknowledgements",
+            "evidence": "Verified cloud671803 export, freezee6aa export, SDK629959 actualgeneration4 backup, Mac preserved bundles/corrections and explicit quarantine dispositions.",
+            "limit": "These are durable dated preservation facts, not current host runtime observations."
+          },
+          {
+            "risk": "Implicit old coordinator appointment or lease theft",
+            "evidence": "Owner freeze records no old admission/scheduling/dispatch/integration; original CP-C03 lease/generation and CP-R01 correction/review provenance retained; no automatic reassignment into V2.",
+            "limit": "Freeze notice is not itself consumed by every old entrypoint."
+          },
+          {
+            "risk": "Legacy queues/results silently entering CONTROL",
+            "evidence": "bark_task_records.submit requires V3 before opening/creating its database; check_tasks rejects legacyCP-C03 IDs in V3; handoff validation binds task/Issue/base/specification/ownership_epoch/assignment_revision and exact authoritative manifest. Existing regression rejects preservedV2 CP-C03 before state creation.",
+            "limit": "The API trusts its protected CONTROL caller to supply the current authoritative register/digest; it is not an authenticated arbitrary remote Issue-body ingestion service."
+          },
+          {
+            "risk": "Stale Issue status automatically launching a worker",
+            "evidence": "No task scheduler in task_records/handoff. Finite launchers pin protected reviewed intent/register/config/spec/executable, require finite reservation/epoch/revision and owner Terminal dispatch, then exclusive STARTED before native spawn. Current001/002 exports are Merged & Verified/completed.",
+            "limit": "These existing finite launchers are consumed and cannot stand in for all future worker launch qualification."
+          },
+          {
+            "risk": "Non-CONTROL source/ref integration via currently observed connector",
+            "evidence": "Saved all-branch rule26770475 restricts create/update/delete to CONTROL App5541072; tag26773250 has no bypass. One current connector Contents/ref-update call was explicitly rejected by repository policy and refs/path read back unchanged.",
+            "limit": "One path/current caller only; old host caller not bound; legitimate owner/Vercel administrators retain ability to change rules."
+          }
+        ],
+        "metadata_routes": {
+          "Issue_board_comments": {
+            "can_directly_admit_under_existing_supported_path": false,
+            "why": "Editing remote text/status cannot write the protected local number index, approved frozen launch intent, source-pinned task register/spec or owner dispatch marker; no live polling admission service is established. CONTROL independently validates local handoff/base/digest/current task before acceptance.",
+            "residual": "False progress, misleading planning, reference tampering and DoS remain. PROMPTS/CONTROL must reconcile Issue changes against versioned approval/specification and exact current reservations rather than trusting a status label. No blanket promotion that all Issue writes are technically denied."
+          },
+          "PR_metadata_reviews": {
+            "can_directly_launch_worker_or_accept_handoff": false,
+            "integration_race_relevance": true,
+            "why": "Existing generic merge checks exact PR identity/target/base/review/head/CI before PUT, but GitHub merge request pins only headSHA. A retained actor capable of editing PR base has a potential race between final check and PUT, so metadata is not merely a cosmetic/DoS consideration during a merge.",
+            "response": "Keep PR edits/reviews/base changes/other merges inside the exact brief prospective owner/operator exclusion; refresh at entry and verify actual parents/tree/ref/main after. Do not weaken clean or other gates. No claim an old actor is currently exercising this ability."
+          },
+          "Actions": {
+            "automatic_V2_admission_established": false,
+            "why": "Saved workflow sources use read-only Contents tokens and no CONTROL key repository/environment secrets. New source writes cannot be introduced through the restricted refs; exact immutable head/checkIDs and independent approval are required by typed integration. Current read-only preparation observed no queued/running/waiting runs or competing auto_merge.",
+            "residual": "Rerun/cancel or metadata writes can affect availability/evidence. An observed privileged workflow/credential/scheduler would require its specific scoped containment; no such newly active route is asserted here."
+          }
+        },
+        "required_remaining_gate_work_without_universal_shutdown": [
+          {
+            "gate": "Complete current technical intake/role qualification",
+            "action": "Retain exact legacy rejection and current task-index isolation; qualify remaining actual worker/handoff/CONTROL paths. Do not turn a finite old-ID regression into every-path proof."
+          },
+          {
+            "gate": "Current CONTROL identity and merge operation",
+            "action": "Resolve actual App-context blocked/clean snapshot with owner hidden passphrase; retain exact source/review/CI/classic protections and existing typed merge conditions. Qualify positive CONTROL source/merge path under the new fence when ready."
+          },
+          {
+            "gate": "Narrow current source/metadata writer exclusion",
+            "action": "Serialize owner/operator/CONTROL App and all identified competing Bark operations for the intended merge/cutover interval. Keep owner/Vercel admin changes and PR retargeting excluded; disclose unknown hosts. Reconcile any actual new writer/pending effect, not every hypothetical cloud process."
+          },
+          {
+            "gate": "Full retirement/event record",
+            "action": "Before final cutover, record exact old-authority disposition, preserved lease/result/quarantine epochs and unavailable-host limitations; demonstrate no supported old queue automatically starts or enters V2, and record the effective new authority event only after mandatory workflow gates pass.",
+            "alternative_evidence_standard": "An enforceable boundary and tested supported entrypoint exclusion can retire integration/admission authority without proving zero CPU processes on an inaccessible host. It cannot be relabelled proof that those processes stopped."
+          }
+        ],
+        "not_required_by_evidence": [
+          "Recovering old chat UI as a prerequisite to preserved-export continuation",
+          "Initializing or restoring the old journal/controller as live state",
+          "Completing oldCP-C03/CP-C04 features merely for migration",
+          "Universal process shutdown or revocation of every legitimate GitHub administrator/App",
+          "Unconditional Vercel/Supabase removal without an observed old-writer route",
+          "BLOOM removal from shared ChatGPT Codex App166980896 before an approved prepared reader replacement; that would also cut the current approved PROMPTS/knowledge read route"
+        ],
+        "source_facts_not_promoted": {
+          "old_host_runtime": "UNKNOWN; host/chats unavailable, not certified running or stopped",
+          "old_caller_credentials": "Not independently linked to every actual old process",
+          "all_source_write_paths": "Not individually tested",
+          "Issue_PR_Actions_denial": "Not technically established",
+          "CONTROL_transfer_and_V2": "No effective event; inactive",
+          "acceptance_rows": "No changes proposed or applied by this assessment"
+        },
+        "source_pins": [
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+            "sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-FINAL-COMPLETION-MANDATE.txt",
+            "sha256": "ded693ded26f1528c6eeb6b40c7617c454623747e63135eda4fd99fb7db16138"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+            "sha256": "13d05958655574c0dd5b665fba1d6daae53da592b36e1c21eec34140fcdf87d5"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CUTOVER.md",
+            "sha256": "88df97dd0a4508db073bf30fa472f5ed5dc9260d98992480b7304a0260885841"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/OLD-WORKING-FREEZE-ASSESSMENT.json",
+            "sha256": "3b7550ffe45c5dd66a29579485ce865e1ae564b5870d809f45a91b8c24d25ee6"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/SDK-DESTINATION-PRESERVATION-VERIFIED.json",
+            "sha256": "84aeee0c9f7b241344a6b046cf021a4dac419626f8c6a471386fb42c45d93d3d"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/quarantine/DISPOSITION.json",
+            "sha256": "8326f66587ded090d55fb9cc6b43a2ca32fc07ad4256a1d2a34f11b566d1e4f2"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json",
+            "sha256": "3c45f45b9bafde2e5160fffc21e724ae6dd051eb0bdf742a6f71bd906e01d653"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/PROJECT-AUTOMATIONS-VERIFIED.json",
+            "sha256": "388b4de133f3117d1cba49a9cde352790b90ee64807138820dc95b71ffa2edf6"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_task_records.py",
+            "sha256": "9f05f2143a6ce3caf64c93365c0b1dc9c9e71a358744b07a21faa2fb04fd39f2"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+            "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_manual_pilot.py",
+            "sha256": "7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_merge.py",
+            "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/tests/test_bark_task_records.py",
+            "sha256": "fd3a64b5c728978568906e3e24359dc88049734a2996906e99f4bec8b7432427"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/ACTUAL-CONNECTOR-SOURCE-DENIAL-20261107.json",
+            "sha256": "2bc4dd28292ec2be0364b25050a0a803c5308a6b1ed1d0e4e2e53304d06e8f12"
+          }
+        ],
+        "activity": {
+          "API_or_runtime_actions": 0,
+          "oldhost_or_DB_initialization": false,
+          "chats_contacted": false,
+          "access_or_source_or_canonical_changes": false,
+          "V2_active": false
+        }
+      }
+    }
+  ],
+  "prepared_read_only_utility_source_pins": [
+    {
+      "path": "work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/MANIFEST.json",
+      "sha256": "f8b90f4eef5da8cdb89131d262a2a641fc19df9311c0ba8e53e360ee24ab6b29",
+      "bytes": 2410
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/app_context_readback.py",
+      "sha256": "26a8d402092f02d17ac7bbfd3a0e31b306344444e536fdccc977616e6ded1510",
+      "bytes": 15126
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/LAUNCH-REQUEST.txt",
+      "sha256": "0d5e8a4adc11eb9580a67d3a5eb848f98a0db9df005260ac3fd959b6cd57ad89",
+      "bytes": 164
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-merge-preparation-20261107/app-context-readback/read-pr23-app-context.command",
+      "sha256": "89aaaa2d6233f458a715331eafd14be0d468a71929d157a0f407847378b71bfe",
+      "bytes": 1783
+    }
+  ],
+  "screenshot_reference": {
+    "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/control-app-key-inventory/AFTER-EXTRA-KEY-REVOCATION.png",
+    "bytes": 51097,
+    "sha256": "f8f6e64097548e96662604bd46ef63a6deef2a725d4c9ca6ab1318b27b9835d1"
+  },
+  "limits": "Original artifacts retained; embedded records are exact parsed JSON, not guesses or inaccessible source reconstructions. Source review/offline tests do not establish runtime behavior."
+}

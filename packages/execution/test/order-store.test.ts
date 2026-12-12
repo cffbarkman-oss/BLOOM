@@ -202,3 +202,35 @@ test("AUD-009: legacy expiry of a submitted signature resumes reconciliation", a
     assert.equal(new FileOrderStore(crashed).get("r")?.state, "landed");
   });
 });
+
+// N2 (fold-12b): the trunk's name for a held order stays the only one. The owner's text for an
+// unknown outcome (6 Dec #7) is the note of a missing chain status, never a second state name.
+test("N2: every held order keeps one state name, whatever its note", () => {
+  const file = path();
+  const source = new OrderReconciler();
+  source.register({ requestId: "stored", lastValidBlockHeight: 20n, now: 1 });
+  source.markSigned("stored", "sig-stored", 2);
+  const submitted = source.markSubmitted("stored", 3);
+  // What applyChainStatus wrote for a missing chain status before the fold.
+  writeFileSync(file, JSON.stringify([{ ...submitted, synthetic: true, profile: "test", lastValidBlockHeight: "20",
+    state: "unknown-pending-reconciliation", replaceable: false, updatedAt: 4,
+    history: [...submitted.history, { state: "unknown-pending-reconciliation", at: 4, note: "awaiting reconciliation" }] }]));
+  const r = new OrderReconciler({ persister: new FileOrderStore(file) });
+  r.register({ requestId: "lookup", lastValidBlockHeight: 20n, now: 5 });
+  r.markSigned("lookup", "sig-lookup", 6);
+  r.markSubmitted("lookup", 7);
+  r.applyChainStatus("lookup", null, 19n, 8);
+  r.register({ requestId: "expiry", lastValidBlockHeight: 20n, now: 9 });
+  r.markSigned("expiry", "sig-expiry", 10);
+  r.expireStale(21n, 11);
+  assert.deepEqual(Object.fromEntries(r.inFlight().map(order => [order.requestId, order.history.at(-1)?.note])), {
+    stored: "awaiting reconciliation",
+    lookup: "Outcome unknown. Don't retry.",
+    expiry: "signed before block 20 passed; awaiting reconciliation",
+  });
+  for (const order of [...r.inFlight(), ...r.all(), ...new FileOrderStore(file).all()]) {
+    assert.equal(order.state, "unknown-pending-reconciliation");
+    assert.equal(order.replaceable, false);
+    assert.ok(order.history.every(step => (step.state as string) !== "outcome-unknown"));
+  }
+});

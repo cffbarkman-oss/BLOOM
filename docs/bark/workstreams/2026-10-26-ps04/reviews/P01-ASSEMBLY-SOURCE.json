@@ -1,0 +1,188 @@
+{
+  "status": "SOURCE_INTEGRITY_VERIFIED_NOT_ACCEPTANCE",
+  "manifest": "RUNTIME-ASSEMBLY-PS04-CHART.json",
+  "originalSources": 18,
+  "runtimeFiles": 12,
+  "chartSources": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "a7bda3b58d6b7fa3d9d0ae732eee8f25685ff515d5b30b51f59f7a0b0f0cf150"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.css",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "b1f2df2c2551e8ed33de6b23fa5476bdeaf38798b0ae28d843254abdcb22fa61"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.html",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "1fee5751aca44a230c3feeabc8a75f42d7a5f40c23772ee43405dcc4332fd5a6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "267bc0ce3879bb418a904407f4178199d9065f0506f8ed58d5a3e1412968491e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "2db86a58296b90378c7dede489692b35266d531e7b8a9a20a5655bcf13bc06b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "e0cfc303d4e82fa9826270af1aa94abd2e32eca63f2a707ec4faf9f52e75ebf6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "b668b9e33ec8d91ca5ee53884ee6d9896f48ce7a5924753153fa7d0a8c4592da"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "92595781bfad8bd548657bc8b20929de7259ea2e5bdc864189ed75799530da54"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/pane.css",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "bf46fcbde8945674a6922bddd918e414e59db6b813d60a89efa507316fd79666"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "0240b6707ab74db32ba2c2ab39a4a54c3288a8f5e1efe8e37ee018782472d7f2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sourceTask": "PS04-P01",
+      "sourceCommit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "sha256": "d215eff8dda8fa0bad91ead155a06ec1f2d18affa0ef29712e06819137210631"
+    }
+  ],
+  "responseSources": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sourceTask": "N45",
+      "sourceCommit": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+      "sourceTask": "N46",
+      "sourceCommit": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "sha256": "a8bdac6f8fa910a4b1787645b4c349b3f6e97355663686cad45d9f00b4855ae4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/index.html",
+      "sourceTask": "N46",
+      "sourceCommit": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "sha256": "088aa6150b983d21c7fe569d62667fe3b8dc2f3eeb6b2e4a382be47e62602fab"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/projection.mjs",
+      "sourceTask": "N46",
+      "sourceCommit": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "sha256": "c09dd1f9f61fd87d515dee0af799dbcb3b220e49cf58634ee68b4abc9d2477c8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/wallet-action-response.mjs",
+      "sourceTask": "N46",
+      "sourceCommit": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "sha256": "5c07df823902a383496c50ca84326a7ef943b749908e0d967f3e758b43b0a613"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/app.js",
+      "sourceTask": "N47",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "sha256": "336e567454e5129a7bcfb402a86c43217515892e00d6b2c460a89c9130eb9822"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/index.html",
+      "sourceTask": "N47",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "sha256": "6102084b10abec133b72290602b475b33d79cdb6ca9fbd0bc058feec243e6bdd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/projection.mjs",
+      "sourceTask": "N47",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "sha256": "9d9ea1ecfd0ab46f943adef856f161307f79c28b1ed461171a8146aba6b0e810"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-action-response.mjs",
+      "sourceTask": "N47",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "sha256": "a960dc7327868450bedcabbd1f58ff3fe5f7175f606d6c18dab608419a7710e5"
+    }
+  ],
+  "changedCandidates": [
+    {
+      "task": "N45",
+      "commit": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "2596c1b7cf86d2af06545e98fa0da78e0e1e395e44fa0500301a96e3b4c040a3"
+    },
+    {
+      "task": "N45",
+      "commit": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "c95e731583da151d5b28db7940f4109bc999014c6d4ad125bbce553b6e6d282a"
+    },
+    {
+      "task": "PS04-P01",
+      "commit": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "0240b6707ab74db32ba2c2ab39a4a54c3288a8f5e1efe8e37ee018782472d7f2"
+    },
+    {
+      "task": "N43",
+      "commit": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d"
+    },
+    {
+      "task": "N46",
+      "commit": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "sha256": "e379d2955b6c476ec5eedae74f31c72b8182a09954e507ef25aa2ad317e9d7fe"
+    },
+    {
+      "task": "N47",
+      "commit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "e714ac89c6b0e345b11d3d971b0a6c4ecf1a6395f368363b2a7b804246755bfa"
+    }
+  ],
+  "changedCandidate": null,
+  "independentAcceptance": "Frozen candidate; product and source/navigation verdicts are separate, current register controls"
+}

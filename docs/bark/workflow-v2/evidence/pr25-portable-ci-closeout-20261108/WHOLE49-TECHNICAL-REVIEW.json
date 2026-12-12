@@ -1,0 +1,126 @@
+{
+  "V2_active": false,
+  "YAML_changes": false,
+  "actual_effects": {
+    "Git_writes": 0,
+    "credential_access": 0,
+    "native_provider": 0,
+    "network": 0,
+    "source_edits": 0
+  },
+  "all32_R3_source_mappings_exact": true,
+  "all40_overlay_inputs_exact": true,
+  "archives": [
+    {
+      "bytes": 551996,
+      "hash_mode_size_valid": true,
+      "path": "docs/bark/workflow-v2/evidence/overnight-preparation-20261108/PUBLISHER-READ-PARENT-ADOPTION-ARCHIVE.json",
+      "record_bytes": 404321,
+      "records": 50
+    },
+    {
+      "bytes": 344618,
+      "hash_mode_size_valid": true,
+      "path": "docs/bark/workflow-v2/evidence/overnight-preparation-20261108/SYNTHETIC13-HANDOFF-ARCHIVE.json",
+      "record_bytes": 240128,
+      "records": 110
+    },
+    {
+      "bytes": 1447998,
+      "hash_mode_size_valid": true,
+      "path": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/CI-AND-UPDATER-PREPARATION.json",
+      "record_bytes": 1055140,
+      "records": 138
+    },
+    {
+      "bytes": 302091,
+      "hash_mode_size_valid": true,
+      "path": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PARALLEL-FIXTURE-PRESERVATION-R1.json",
+      "record_bytes": 208910,
+      "records": 107
+    },
+    {
+      "bytes": 344618,
+      "hash_mode_size_valid": true,
+      "path": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PARALLEL-FIXTURE-PRESERVATION-R2.json",
+      "record_bytes": 240128,
+      "records": 110
+    },
+    {
+      "bytes": 952970,
+      "hash_mode_size_valid": true,
+      "path": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PR25-FAILED-CI-AND-HISTORY.json",
+      "record_bytes": 711068,
+      "records": 18
+    },
+    {
+      "bytes": 551996,
+      "hash_mode_size_valid": true,
+      "path": "docs/bark/workflow-v2/evidence/pr25-portable-ci-closeout-20261108/PUBLISHER-LOCAL-ADOPTION-PRESERVATION.json",
+      "record_bytes": 404321,
+      "records": 50
+    }
+  ],
+  "base": "fade54570607e39a082b0918035d632498906709",
+  "canonical": {
+    "all116_source_paths_hash_sizes_exact": true,
+    "all13_active_false": true,
+    "all13_roster_ids_model_effort_harness_active_target_capacity_task_fields_preserved": true,
+    "all1510_requirement_records_entirely_equal_parent": true,
+    "catalog_entries": 116,
+    "exact_current_live_reviewed": true,
+    "historical_fields_checked": 76,
+    "master_and_stage_rows_states_equal_parent": true,
+    "old114_catalog_objects_exact": true,
+    "status_counts": {
+      "Blocked": 80,
+      "Failed": 3,
+      "Not Started": 4,
+      "Partially Verified": 1103,
+      "Verified": 320
+    }
+  },
+  "content_bytes": 9279504,
+  "decoded_credential_pattern_hits": [],
+  "file_count": 49,
+  "final_leaf_count": 7033,
+  "findings": [],
+  "findings_score": {
+    "blocking": 0,
+    "frequency": "unmeasured",
+    "severity": 0
+  },
+  "independence_scope": "Independent of root-authored final assembly; I authored R3/index portions, so source semantics rely on separate recorded reviewers.",
+  "limits": [
+    "Hosted new-head CI, human approval, merge and source adoption remain separate.",
+    "No actualTask003/P02/model qualification or V2 activation follows from this bundle."
+  ],
+  "local_tests": "Root runs projected source/CI checks separately; this assembly review does not rerun them.",
+  "manifest_sha256": "8b2f3c75a306b5118d80d2cbdea8feb2ff059d2b92c4e972c32bb7ef1a651c65",
+  "modified_paths": 8,
+  "new_paths": 41,
+  "nonblocking_clarity_notes": [
+    "Two identical preserved archive contents exist at both their canonical EV source target and the consolidated preservation target; both references resolve and stay within limits.",
+    "Request no-key-use language means no DeepSeek/worker credential operation; App publication itself still requires the existing authorized private passphrase."
+  ],
+  "parent_leaf_count": 6992,
+  "request_base64_source_preimages_modes_exact": true,
+  "request_sha256": "b59ac49b89faafc314314532068ab7fff08b00e4889c27826dac94dd38933279",
+  "reviewed_utc": "2026-11-08T03:28:52.125055+00:00",
+  "schema": "BARK_PR25_REPAIR_WHOLE_BUNDLE_ASSEMBLY_TECHNICAL_REVIEW_V1",
+  "separate_semantic_acceptance": {
+    "CI_R3": "15d411e921a522f39b0c6c9d5cd848318b5ac2af0bae133d4c65f43ad239acb3",
+    "publisher_security": "ac7fec1fa994e54a2c3abc4e119e53e4b1edaefa279dab246ce81b4f2895d0f5",
+    "updater": "038a60552f1808a6ebe48bf287006edddf5fca62a75a837e713ccebe7f3a954b"
+  },
+  "source_parent": "71fe0a97aec5157c247f8041c8f0eb1ad3448133",
+  "unlisted_parent_leaves_exact": 6984,
+  "verdict": "PASS_EXACT_ASSEMBLY_DRAFT_ONLY",
+  "versioned_targets": {
+    "R3_helper": "9e578a688d42ad8e4ad18a023d1c298e398adfefccce7baf56f3afae29422115",
+    "R3_hook": "b69336547dc4653d712e8e7535222816c661b8ea2e98cafb40cb7d9234e05e52",
+    "publisher": "471bb8288292e32e4415887829455f659092d38ceac9318ecd937dfe3f243499",
+    "publisher_108_discovery": "7691c3eee73264f5ab471fe758f0002626b8209da17d0ee7519fa5ee085ecc52",
+    "updater": "b024e62ad61357187dd7846a84425d5bfd251d81e307e04ae5c2623370c9d699"
+  }
+}

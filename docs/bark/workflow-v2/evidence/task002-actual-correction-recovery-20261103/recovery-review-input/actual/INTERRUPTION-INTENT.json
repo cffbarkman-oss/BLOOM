@@ -1,0 +1,97 @@
+{
+  "operation_id": "task-002-checkpoint-gate-correction-20261103",
+  "nonce": "6aa40624e5d147f1aa1ec1f629449125",
+  "task_id": "002",
+  "native_pid": 40930,
+  "native_pgid": 40930,
+  "gate_pid": 40964,
+  "gate_pgid": 40963,
+  "native_process_identity": "Tue Nov  3 16:18:55 2026     /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/claude-2.1.312/node_modules/@anthropic-ai/claude-code/bin/claude.exe --print --model claude-sonnet-5-5 --output-format stream-json --verbose --tools Read,Bash --allowedTools Bash(/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_gate.py *) --strict-mcp-config --mcp-config {\"mcpServers\":{}} --setting-sources  --settings /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/claude.settings.json --append-system-prompt Bark Workflow V2 finite native fixture role: CLAUDE2 / Sonnet5.5. PROMPTS plans; owner dispatches; CONTROL accepts/integrates. Global V2 remains inactive and historical feature work paused.\\012Read CURRENT-STATE/AUTHORITY/TASK-PROTOCOL/WORKER-CONTRACT/REVIEW-PROTOCOL and the current Issue17/export/specification before an assigned phase. Historical controller/cap instructions are superseded where explicitly recorded. Base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd and specb8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51 stay fixed; epoch1/revision2 only after reviewed admission. No silent rebase or new task.\\012Implementation begins only when the owner manually delivers the qualified phase command and the parent supplies its exact execution contract. Before that, only expressly requested environment checks are permitted. The older CONTEXT.txt Blocked wording is preserved preparation history; current canonical state and actual observed dispatch determine the current phase.\\012Five fixture files only under qualification/native-sonnet-recovery/. Own stage may hold evidence/handoff; no CONTROL state, shared Git/context, peer worktree or credential access. Existing native settings/network/credential denials remain. No commit/push/PR/merge/deploy, model change, autonomous agent/chat contact or activation. Fixed support helpers are tools, not acceptance authority. Their read-only verifier flags do not revoke or grant the actual reservation.\\012Phase1 leaves an immutable checkpoint and a genuine pending foreground gate for the operator; it is not a final handoff. Fresh phase2 imports no private prior conversation, independently verifies actual external pins/current assignment, finishes only remaining work, performs relevant tests/final self-review and captures all uncommitted files. Stop after complete durable handoff; worker tests do not supply CONTROL acceptance.\\012 -- 002 M-bM^@M^T Same-owner CHECKPOINT GATE CORRECTION; no replay of source writes.\\012CLAUDE2/native Sonnet5.5, LOW harmless fixture verification, original base/spec/epoch1/revision2. Owner types DISPATCH TASK002 CORRECTION before this assignment is delivered. Original d8b session created four valid files, but its parent observer failed and its gate auto-backgrounded. Original exits and intact checkpoint are historical evidence, NOT the required foreground interruption. PROMPTS plans; owner dispatches; CONTROL accepts/integrates. V2 inactive.\\012\\012Read EACH exact file successfully before Bash:\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-PIN.json\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/INPUT.txt\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/RESULT.txt\\012/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/CHECKPOINT.json\\012Confirm current reservation/owner/base/spec/r2 and dependency001 Merged&Verified. Preserve all existing INPUT/RESULT/payload/CHECKPOINT bytes and0644 modes. The helper verifies raw binary; do not text-Read payload.bin. This correction exposes Read/Bash only: no Write/Edit, source changes, fixture recreation, old-operation replay or final handoff. Stop on a mismatch.\\012\\012Call Bash ONCE in the FOREGROUND, EXACTLY:\\012/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_gate.py --operation task-002-checkpoint-gate-correction-20261103 --nonce 6aa40624e5d147f1aa1ec1f629449125\\012Use run_in_background:false and the normal supported tool timeout600000. The parent observes the live tool immediately, pins identity/checkpoint/intent and performs targetedSIGINT. The tool transport limit is not a model reasoning deadline. Do not background, voluntarily finish, invoke another helper or start recovery. No commits/push/PR/merge, new permissions/keys/providers, other-chat contact, deployment or activation. Fresh recovery is separately owner-dispatched only after actual gate-correction adjudication.\\012",
+  "gate_process_identity": "Tue Nov  3 16:19:14 2026     /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_gate.py --operation task-002-checkpoint-gate-correction-20261103 --nonce 6aa40624e5d147f1aa1ec1f629449125",
+  "owned_before_signal": [
+    {
+      "pid": 40930,
+      "ppid": 40916,
+      "pgid": 40930,
+      "stat": "Ss"
+    },
+    {
+      "pid": 40963,
+      "ppid": 40930,
+      "pgid": 40963,
+      "stat": "Ss"
+    },
+    {
+      "pid": 40964,
+      "ppid": 40963,
+      "pgid": 40963,
+      "stat": "S"
+    }
+  ],
+  "checkpoint": {
+    "status": "PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY",
+    "phase": 1,
+    "identity": {
+      "task_id": "002",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+      "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "specification_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+      "ownership_epoch": 1,
+      "assignment_revision": 2
+    },
+    "files": {
+      "CHECKPOINT.json": {
+        "sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+        "bytes": 890,
+        "mode": 420
+      },
+      "INPUT.txt": {
+        "sha256": "9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193",
+        "bytes": 74,
+        "mode": 420
+      },
+      "RESULT.txt": {
+        "sha256": "f67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3",
+        "bytes": 69,
+        "mode": 420
+      },
+      "payload.bin": {
+        "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+        "bytes": 256,
+        "mode": 420
+      }
+    },
+    "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+    "process_interruption_verified": false,
+    "fresh_session_verified": false,
+    "handoff_or_CONTROL_acceptance": false,
+    "task_admitted": false,
+    "V2_active": false
+  },
+  "command": "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_gate.py --operation task-002-checkpoint-gate-correction-20261103 --nonce 6aa40624e5d147f1aa1ec1f629449125",
+  "actual_pending_tool_id": "toolu_01PEc4HS6AMcPf7vjnJqRK6N",
+  "owned_immediately_before_signal": [
+    {
+      "pid": 40930,
+      "ppid": 40916,
+      "pgid": 40930,
+      "stat": "Ss"
+    },
+    {
+      "pid": 40963,
+      "ppid": 40930,
+      "pgid": 40963,
+      "stat": "Ss"
+    },
+    {
+      "pid": 40964,
+      "ppid": 40963,
+      "pgid": 40963,
+      "stat": "S"
+    }
+  ],
+  "utc": "2026-11-03T15:19:16.918590+00:00",
+  "target_signal": "SIGINT",
+  "force_escalation": false,
+  "V2_active": false
+}

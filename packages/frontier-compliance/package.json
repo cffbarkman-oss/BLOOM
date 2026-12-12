@@ -1,7 +1,8 @@
 {
   "name": "@bark/frontier-compliance",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Scoped terms acceptance and retention review for synthetic F14 qualification.",
   "type": "module",
   "main": "./dist/src/index.js",

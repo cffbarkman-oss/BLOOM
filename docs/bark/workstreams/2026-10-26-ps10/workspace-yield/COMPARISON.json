@@ -1,0 +1,50 @@
+{
+  "scope": "ONE_SAME_FIXTURE_RUN_PER_VERSION_LOCAL_OBSERVATION_ONLY",
+  "runs": {
+    "baseline-31d": {
+      "runtimeCommit": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+      "startedUtc": "2026-10-27T13:42:33.725Z",
+      "finishedUtc": "2026-10-27T13:42:38.162Z",
+      "ordinaryTrustedTypingControlMs": 1.699951171875,
+      "actualProbeScheduleMs": 25,
+      "probeTimestampToListenerMs": 321.099853515625,
+      "matchingEventTimingProcessingDelayMs": 320.90000000037253,
+      "restoreAckMs": 657.900146484375,
+      "longTaskUnionMs": 337.900146484375,
+      "clockMappingValidated": true,
+      "eventTimingStatus": "OBSERVED_THRESHOLD_ELIGIBLE_ENTRY",
+      "longTaskObserverStatus": "OBSERVED_ABOVE_API_LONGTASK_THRESHOLD",
+      "cleanup": {
+        "browserClosed": true,
+        "harnessClosed": true
+      }
+    },
+    "after-0af": {
+      "runtimeCommit": "0af42147a155a80e18994e904453fb94c3bd8799",
+      "startedUtc": "2026-10-27T13:43:09.320Z",
+      "finishedUtc": "2026-10-27T13:43:14.042Z",
+      "ordinaryTrustedTypingControlMs": 1.7001953125,
+      "actualProbeScheduleMs": 25,
+      "probeTimestampToListenerMs": 8,
+      "matchingEventTimingProcessingDelayMs": 7.900000000372529,
+      "restoreAckMs": 1141.2001953125,
+      "longTaskUnionMs": 0,
+      "clockMappingValidated": true,
+      "eventTimingStatus": "OBSERVED_THRESHOLD_ELIGIBLE_ENTRY",
+      "longTaskObserverStatus": "OBSERVED_ABOVE_API_LONGTASK_THRESHOLD",
+      "cleanup": {
+        "browserClosed": true,
+        "harnessClosed": true
+      }
+    }
+  },
+  "limits": [
+    "Not randomized/repeated or isolated hardware; other source work/shared-host activity possible. Root held overlapping browser workloads during this pair.",
+    "P13 unchanged driver and stimulus; per-version source hashes retained.",
+    "No p95, target award, FPS, CPU utilization or causal share.",
+    "No recorded threshold-eligible longtask is not zero work/CPU or proof of idle.",
+    "Shorter probe delay and longer restore acknowledgement are both reported.",
+    "Trusted key delivery is not another successful product action.",
+    "Original6c5 observation remains preserved; this matched31d/0af pair is not a rerun of6c5."
+  ]
+}
