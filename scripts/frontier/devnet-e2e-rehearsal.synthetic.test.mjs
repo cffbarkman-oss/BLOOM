@@ -359,16 +359,29 @@ test("S6: the run total must be above 0 and at most 1.5 SOL", () => {
 });
 
 test("S6: the per-transaction limit of 0.5 SOL counts amount, network fee, priority fee and rent", () => {
-  const at = (row, budget = 500_000_000) => json => { json.steps.sell = { budgetLamports: budget, transactions: [row] }; };
-  assert.equal(validatePlan((p => (at(tx(499_985_000))(p), p))(planJson())).steps.sell.worstCase, 500_000_000n);
-  refusesPlan(at(tx(499_985_001)), "S6", "process");
+  // The sell step gets a 0.6 SOL budget (0.4 + 0.3 + 0.6 + 0.2 = 1.5 SOL, exactly the run total), so a
+  // transaction just over 0.5 SOL still fits its step budget and only the per-transaction limit can refuse it.
+  const budget = 600_000_000;
+  const at = (...rows) => json => { json.steps.sell = { budgetLamports: budget, transactions: rows }; };
+  const overOne = row => assert.match(refusesPlan(at(row), "S6", "process").message, /for one transaction/);
+  const accepted = validatePlan((p => (at(tx(499_985_000))(p), p))(planJson()));
+  assert.equal(accepted.steps.sell.worstCase, 500_000_000n);
+  assert.equal(accepted.steps.sell.budget, 600_000_000n);
+  overOne(tx(499_985_001));
   // Each debit term on its own pushes the same transaction one lamport over the limit.
-  refusesPlan(at(tx(500_000_000, 1, 0, 0)), "S6", "process");
-  refusesPlan(at(tx(500_000_000, 0, 1, 0)), "S6", "process");
-  refusesPlan(at(tx(500_000_000, 0, 0, 1)), "S6", "process");
-  refusesPlan(at(tx(500_000_001, 0, 0, 0)), "S6", "process");
+  overOne(tx(500_000_000, 1, 0, 0));
+  overOne(tx(500_000_000, 0, 1, 0));
+  overOne(tx(500_000_000, 0, 0, 1));
+  overOne(tx(500_000_001, 0, 0, 0));
+  // The limit is per transaction: a later transaction over it is refused even when an earlier one is not.
+  assert.match(refusesPlan(at(tx(0, 0, 0, 0), tx(500_000_001, 0, 0, 0)), "S6", "process").message, /transactions\[1\].*for one transaction/);
+  // One transaction, a 1-lamport step budget: the budget refuses, not the per-transaction limit.
+  assert.match(refusesPlan(json => { json.steps.sell = { budgetLamports: 1, transactions: [tx(250_000_000, 0, 0, 0)] }; }, "S6", "process").message,
+    /more than its budget/);
   // Two transactions that are each inside the limit may not add up past the step budget.
-  refusesPlan(at({ ...tx(250_000_000, 0, 0, 0) }, 1), "S6", "process");
+  assert.match(refusesPlan(at(tx(300_000_000, 0, 0, 0), tx(300_000_001, 0, 0, 0)), "S6", "process").message, /more than its budget/);
+  assert.equal(validatePlan((p => (at(tx(300_000_000, 0, 0, 0), tx(300_000_000, 0, 0, 0))(p), p))(planJson())).steps.sell.worstCase,
+    600_000_000n);
 });
 
 test("S6: a step's worst case must fit its budget, and the budgets must fit the run total", () => {
@@ -497,9 +510,10 @@ test("R6-R11 S6 S7: the pre-send spend check at each boundary", () => {
   // Balance cap 10 SOL (W3, S7).
   at({ balance: 10n * SOL });
   at({ balance: 10n * SOL + 1n }, "S7");
-  // One transaction at most 0.5 SOL (S6).
-  at({ worstCase: SOL / 2n });
-  at({ worstCase: SOL / 2n + 1n }, "S6");
+  // One transaction at most 0.5 SOL (S6). The step budget is raised to 1 SOL here, so the step budget
+  // cannot refuse and only the per-transaction limit can.
+  at({ worstCase: SOL / 2n, stepBudget: SOL });
+  assert.match(at({ worstCase: SOL / 2n + 1n, stepBudget: SOL }, "S6").message, /One transaction would exceed/);
   // Step budget (S6): spent so far plus this transaction.
   at({ stepSpent: SOL / 2n - SOL / 10n });
   at({ stepSpent: SOL / 2n - SOL / 10n + 1n }, "S6");
@@ -1196,10 +1210,17 @@ test("R6-R11 D12: close-out spend, plan and floor arithmetic, and passed only wi
     const s = scenario("closeout-" + closing);
     seed(s, everyStep);
     const result = await run(s.args("--step", "closeout"), { devnet: fakeDevnet({ balance: closing }) });
-    assert.equal(result.code, 0, result.err);
     const summary = summaryOf(s);
-    assert.equal(summary.status, "passed");
-    assert.equal(summary.exitCode, 0);
+    assert.equal(summary.exitCode, result.code, "the summary records the process exit code");
+    if (withinPlan && floorHeld) {
+      assert.equal(result.code, 0, result.err);
+      assert.equal(summary.status, "passed");
+    }
+    // Rows with withinPlan or floorHeld false: no status is asserted, on purpose. Owner rule: a pass needs
+    // the floor held and the spend within the plan. Today the script still reports `passed`, exit 0, for
+    // these rows (known gap: devnet-02-fix1 round-1 medium, both reviewers). It cannot be reached yet,
+    // because D5-D7 and D9-D11 never record a pass. The send-path item must close it before any of those
+    // steps can pass; it then asserts here that these rows stop (S7 for the floor, S6 for the plan, exit 3).
     assert.equal(summary.openingBalanceLamports, "5000000000");
     assert.equal(summary.closingBalanceLamports, closing.toString());
     assert.equal(summary.cumulativeSpendLamports, spend.toString());
