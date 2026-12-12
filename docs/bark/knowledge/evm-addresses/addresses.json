@@ -4476,6 +4476,928 @@
       "notes": [
         "Safe proxy (singleton 0xfb1bffc9...), threshold 3 of 6. Owner identities unverified."
       ]
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Halt registry used by TokenManager2 (isHalted / halt by selector hash match) (proxy)",
+      "address": "0xbf7b46ebc99ab01d08dfc77a8d64e6398abd37ef",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1: TM2 implementation constant returned by selector 0x7cc6b9f9 (unnamed); halt finding R1 (also rev-fable-fourmeme-impl-bytecode (2026-12-09) N1)",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "sourcify matchId 48126297 (match, 2026-09-09T16:09:22Z)",
+      "deployer": "0xe096774FEF711A0b28Cb7bC9839b892BD5E2f603",
+      "deploymentTx": "0xc83ea077e5ff38bb898899ba771cd35dc647dd1e62bf4c1ff7c1f81fdfb164ca",
+      "deploymentBlock": 92281630,
+      "codeHash": "0x3699eede0afdf6f3bd06fc73cf7ad43b3fcac4847cd6ab2571cbd3cfbb9badb4",
+      "codeSize": 1101,
+      "checkedAtBlock": 138856054,
+      "proxy": {
+        "kind": "EIP-1967",
+        "implementationSlot": "0x000000000000000000000000c83bfc24fe879d68b1b727b0605c23c502a9e148",
+        "implementation": "0xc83bfc24fe879d68b1b727b0605c23c502a9e148",
+        "implementationVerified": "unverified (not in Sourcify; not re-checked on Etherscan v2 in this item)",
+        "adminSlot": null
+      },
+      "sourcify": {
+        "match": "match",
+        "matchId": "48126297",
+        "verifiedAt": "2026-09-09T16:09:22Z",
+        "contractName": "ERC1967Proxy",
+        "url": "https://sourcify.dev/server/v2/contract/56/0xbf7b46ebc99ab01d08dfc77a8d64e6398abd37ef",
+        "readAt": "2026-12-12T05:12:24Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; implementation source unverified",
+      "notes": [
+        "Proxy shell is source-verified on Sourcify (ERC1967Proxy, match); the implementation is not.",
+        "owner() at block 138,856,054 = the 3-of-7 owner Safe 0x161dd0cf…5b71.",
+        "Every TM2 buy and sell reads isHalted(creatorId) here and reverts \"Halted\" when true (bytecode reading plus simulation in the reports). halt(uint256,bool) passes for OPERATOR or owner and emits no event, so it must be read as state at quote time (Money 3 (A)).",
+        "hasRole(keccak256('ROLE_OPERATOR'), deployer EOA 0xe096774fef711a0b28cb7bc9839b892bd5e2f603) = true at block 138,856,054 (single key; Money 3 (A)).",
+        "hasRole(keccak256('ROLE_OPERATOR'), operator EOA 0x5c2356f07a88580827a23e88433f857bdfaf5e2a) = true at block 138,856,389. New in this item: the reports did not test this holder on the halt registry, so two single keys are now known to hold OPERATOR here. Other holders: unknown (roles are not enumerable without logs).",
+        "Function names are openchain selector hash matches, not verified source.",
+        "Implementation change, owner change or code-hash change must pause the venue (A8 / 6 Dec #4 / D1)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Halt registry used by TokenManager2 (isHalted / halt by selector hash match) (implementation)",
+      "address": "0xc83bfc24fe879d68b1b727b0605c23c502a9e148",
+      "source": "on chain: EIP-1967 implementation slot of 0xbf7b46ebc99ab01d08dfc77a8d64e6398abd37ef at block 138,856,054; also BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xcdb9ca7560fb4fdc36a87511d02fe3d1e631e01449065a16c5be05d5a027b7b2",
+      "codeSize": 6292,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0xc83bfc24fe879d68b1b727b0605c23c502a9e148",
+        "readAt": "2026-12-12T05:12:25Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Implementation has no verified source on Sourcify (404). Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "Any behaviour named for it comes from bytecode reading in the cited reports, not from source (P7: nothing copied)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Trade-gate contract in TokenManager2 storage slot 0x170 (proxy)",
+      "address": "0x0e562459b063c244c67f58ef526fb2583bec018f",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1; TM2 storage slot 0x170 re-read = this address at block 138,856,054",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0x124781bc5ba986358f7155287ed3f102fefa10955f1665d795d6c5b5f3cb53f8",
+      "codeSize": 209,
+      "checkedAtBlock": 138856054,
+      "proxy": {
+        "kind": "EIP-1967",
+        "implementationSlot": "0x000000000000000000000000abb79298f1567ebc0dcc209774db07e19b6738d3",
+        "implementation": "0xabb79298f1567ebc0dcc209774db07e19b6738d3",
+        "implementationVerified": "unverified (not in Sourcify; not re-checked on Etherscan v2 in this item)",
+        "adminSlot": null
+      },
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0x0e562459b063c244c67f58ef526fb2583bec018f",
+        "readAt": "2026-12-12T05:12:22Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; implementation source unverified",
+      "notes": [
+        "Proxy shell: Sourcify 404. Its runtime code hash equals that of the zapRouter proxy 0x5d38bc07…c697, which Sourcify verifies (ERC1967Proxy, exact_match), so the shell is very likely the same verified source (inference). The review reports it as an Etherscan-verified ERC1967Proxy shell (not re-checked).",
+        "owner() at block 138,856,054 = the 3-of-7 owner Safe 0x161dd0cf…5b71.",
+        "TM2 calls it (selector 0x9c7de05e) only for ERC20-quoted tokens; a revert blocks their trades; its boolean selects an address, it is not an allow/deny (reports R2 / N2). The reports read it as a fee vault with a quote whitelist (N3); that role is unverified.",
+        "Its storage slot 0x191 = 0x5d38bc071eb460e0c8513d481a4c57c00efec697 and slot 0x192 = 0x7cf6b1c47b4a199a4af6da22726c2c8bfa64a3f1 at block 138,856,054 (labelled zapRouter and treasury in rev-fable-fourmeme-impl-bytecode (2026-12-09) N3; see their records).",
+        "hasRole(keccak256('ROLE_OPERATOR'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a) = true at block 138,856,389; the deployer EOA holds neither role here.",
+        "Function names are openchain selector hash matches, not verified source.",
+        "Implementation change, owner change or code-hash change must pause the venue (A8 / 6 Dec #4 / D1)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Trade-gate contract in TokenManager2 storage slot 0x170 (implementation)",
+      "address": "0xabb79298f1567ebc0dcc209774db07e19b6738d3",
+      "source": "on chain: EIP-1967 implementation slot of 0x0e562459b063c244c67f58ef526fb2583bec018f at block 138,856,054; also BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xd418c78791c47817ad78e278cee6aa12c6c8204b4a434574ed5706eac866efa5",
+      "codeSize": 9349,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0xabb79298f1567ebc0dcc209774db07e19b6738d3",
+        "readAt": "2026-12-12T05:12:23Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Implementation has no verified source on Sourcify (404). Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "Any behaviour named for it comes from bytecode reading in the cited reports, not from source (P7: nothing copied)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "isAgent registry used by TokenManager2 (isAgent by selector hash match) (proxy)",
+      "address": "0x09b44a633de9f9ebf6fb9bdd5b5629d3dd2cef13",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1: TM2 implementation constant returned by selector 0xd67bdf1b (unnamed)",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "sourcify matchId 48127763 (match, 2026-09-09T16:13:20Z)",
+      "deployer": "0xe096774FEF711A0b28Cb7bC9839b892BD5E2f603",
+      "deploymentTx": "0xfc4f31b3c38e8d072dc58aa85d408bf69a3b7c123e72d696247f1d2ad1a2a6b0",
+      "deploymentBlock": 84385709,
+      "codeHash": "0x3699eede0afdf6f3bd06fc73cf7ad43b3fcac4847cd6ab2571cbd3cfbb9badb4",
+      "codeSize": 1101,
+      "checkedAtBlock": 138856054,
+      "proxy": {
+        "kind": "EIP-1967",
+        "implementationSlot": "0x0000000000000000000000008366e7f3b9077c9b209fe918cea80accac58cc89",
+        "implementation": "0x8366e7f3b9077c9b209fe918cea80accac58cc89",
+        "implementationVerified": "unverified (not in Sourcify; not re-checked on Etherscan v2 in this item)",
+        "adminSlot": null
+      },
+      "sourcify": {
+        "match": "match",
+        "matchId": "48127763",
+        "verifiedAt": "2026-09-09T16:13:20Z",
+        "contractName": "ERC1967Proxy",
+        "url": "https://sourcify.dev/server/v2/contract/56/0x09b44a633de9f9ebf6fb9bdd5b5629d3dd2cef13",
+        "readAt": "2026-12-12T05:12:26Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; implementation source unverified",
+      "notes": [
+        "Proxy shell is source-verified on Sourcify (ERC1967Proxy, match); the implementation is not.",
+        "owner() at block 138,856,054 = the 3-of-7 owner Safe 0x161dd0cf…5b71.",
+        "hasRole(keccak256('ROLE_OPERATOR'), deployer EOA) = true and hasRole(keccak256('ROLE_DEPLOYER'), deployer EOA) = true at block 138,856,054 (report R5). Its role in createToken is not decoded.",
+        "Function names are openchain selector hash matches, not verified source.",
+        "Implementation change, owner change or code-hash change must pause the venue (A8 / 6 Dec #4 / D1)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "isAgent registry used by TokenManager2 (isAgent by selector hash match) (implementation)",
+      "address": "0x8366e7f3b9077c9b209fe918cea80accac58cc89",
+      "source": "on chain: EIP-1967 implementation slot of 0x09b44a633de9f9ebf6fb9bdd5b5629d3dd2cef13 at block 138,856,054; also BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0x773270e8ed6a9f5641c79f4cf670584e123836ac91b49aa3127d4d911c6df78c",
+      "codeSize": 7370,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0x8366e7f3b9077c9b209fe918cea80accac58cc89",
+        "readAt": "2026-12-12T05:12:28Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Implementation has no verified source on Sourcify (404). Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "Any behaviour named for it comes from bytecode reading in the cited reports, not from source (P7: nothing copied)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Unreported trade-path proxy hard-coded in TokenManager2 (passed into library A on sells) (proxy)",
+      "address": "0xee5617402708bc9560772f753213ddae852c38ed",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1: TM2 PUSH20 constant, put in the trade struct (report R4)",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0x864cc9ad53b338b82da1f7cab85ab0b3d5c8861acb422b6fec63cf36234f36a6",
+      "codeSize": 170,
+      "checkedAtBlock": 138856054,
+      "proxy": {
+        "kind": "EIP-1967",
+        "implementationSlot": "0x000000000000000000000000ee49f18998a86401a7aba27d970378853054ae5f",
+        "implementation": "0xee49f18998a86401a7aba27d970378853054ae5f",
+        "implementationVerified": "unverified (not in Sourcify; not re-checked on Etherscan v2 in this item)",
+        "adminSlot": null
+      },
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0xee5617402708bc9560772f753213ddae852c38ed",
+        "readAt": "2026-12-12T05:12:29Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; implementation source unverified",
+      "notes": [
+        "Proxy shell: Sourcify 404. The review reports a 170-byte Etherscan-verified ERC1967Proxy shell (solc 0.8.29), not re-checked.",
+        "owner() at block 138,856,054 = the 3-of-7 owner Safe 0x161dd0cf…5b71.",
+        "Its role is unverified; not in res-fourmeme-impl-bytecode's dependency list (BC3).",
+        "Implementation change, owner change or code-hash change must pause the venue (A8 / 6 Dec #4 / D1)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Unreported trade-path proxy hard-coded in TokenManager2 (passed into library A on sells) (implementation)",
+      "address": "0xee49f18998a86401a7aba27d970378853054ae5f",
+      "source": "on chain: EIP-1967 implementation slot of 0xee5617402708bc9560772f753213ddae852c38ed at block 138,856,054; also BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xfbf278d87d8310adafe8ad7fa47e5ec19500a3cad19c11590a009ea59a808971",
+      "codeSize": 9871,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0xee49f18998a86401a7aba27d970378853054ae5f",
+        "readAt": "2026-12-12T05:12:30Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Implementation has no verified source on Sourcify (404). Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "Any behaviour named for it comes from bytecode reading in the cited reports, not from source (P7: nothing copied)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Launch-fee receiver hard-coded in TokenManager2 (createToken sends the launch fee here)",
+      "address": "0xd876272002ecec9b11045eef4481c91a4e5bb130",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1: TM2 PUSH20 constant (report R4)",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xc20e7bc91c88caf1ca04cb03d7d73ce18e6f0338116c4bc1a3524feb859b8bb9",
+      "codeSize": 5679,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0xd876272002ecec9b11045eef4481c91a4e5bb130",
+        "readAt": "2026-12-12T05:12:31Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Plain contract, no EIP-1967 slot set. Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "owner() at block 138,856,054 = the 3-of-7 owner Safe 0x161dd0cf…5b71.",
+        "No fee amount is recorded here; fees are read live (F5: unknown, never 0)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Library A linked into TokenManager2 (trade and fee path)",
+      "address": "0x28c4de81216334822a5f6a9c7fef9c84709c8c96",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1: TM2 DELEGATECALL target",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xaf88222f12c16857e4f3ce89817eb1185b12e8f64c6b7cf532816b014d6bef78",
+      "codeSize": 16216,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0x28c4de81216334822a5f6a9c7fef9c84709c8c96",
+        "readAt": "2026-12-12T05:12:32Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Library (no owner(), no EIP-1967 slot). Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "The reports found no SSTORE opcode in it (bytecode reading). A code-hash change must pause the venue."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Library B linked into TokenManager2 (called by library A (fee settings, creatorId))",
+      "address": "0x427ed4ea975a3c7d637039a2d15b96019321cc4f",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1: TM2 DELEGATECALL target",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0x094edd302c8d06ca2d6ef0ec0d997007ce13aef313daab25a10567ff0713e0dd",
+      "codeSize": 5396,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0x427ed4ea975a3c7d637039a2d15b96019321cc4f",
+        "readAt": "2026-12-12T05:12:34Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Library (no owner(), no EIP-1967 slot). Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "The reports found no SSTORE opcode in it (bytecode reading). A code-hash change must pause the venue."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Library C linked into TokenManager2 (collectFees path)",
+      "address": "0x477ce8f627b91ae49576c624c8a35cad7832729d",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1: TM2 DELEGATECALL target",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xb146a3637530b8299eadbea0d8fdef7c7c51567256faee4142f07ac29eb6bb47",
+      "codeSize": 1943,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0x477ce8f627b91ae49576c624c8a35cad7832729d",
+        "readAt": "2026-12-12T05:12:35Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Library (no owner(), no EIP-1967 slot). Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "The reports found no SSTORE opcode in it (bytecode reading). A code-hash change must pause the venue."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Library D linked into TokenManager2 (createToken; not in res-fourmeme-impl-bytecode's list)",
+      "address": "0xf1e382321017d665c57458b26ca0e07a3eaa196f",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1: TM2 DELEGATECALL target",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0x60f43ccafa9d1f71b1c3dabb96433715d90c56d40ab6c46fb44a583e8f1643c6",
+      "codeSize": 2198,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0xf1e382321017d665c57458b26ca0e07a3eaa196f",
+        "readAt": "2026-12-12T05:12:36Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Library (no owner(), no EIP-1967 slot). Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "The reports found no SSTORE opcode in it (bytecode reading). A code-hash change must pause the venue."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "AddressSet read by every TokenManager2 trade (get(timestamp % size()))",
+      "address": "0x5042c0fd01adb0e068687297caa9a160f453cdd2",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1: TM2 PUSH20 constant (report R3 / rev-fable-fourmeme-impl-bytecode (2026-12-09) N5)",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "sourcify matchId 30932945 (match, 2026-06-04T18:00:06Z)",
+      "deployer": "0xe096774FEF711A0b28Cb7bC9839b892BD5E2f603",
+      "deploymentTx": "0xe7e4bbb02798272401070a23bd4f952a4f0ad679de9497b1c3b95ff2319fdb6c",
+      "deploymentBlock": 49238923,
+      "codeHash": "0xfa7c95a33c593ddebc6bc83c030bd7993bf39cabbc2770e1352dc875cc165b9a",
+      "codeSize": 1347,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": "match",
+        "matchId": "30932945",
+        "verifiedAt": "2026-06-04T18:00:06Z",
+        "contractName": "AddressSet",
+        "url": "https://sourcify.dev/server/v2/contract/56/0x5042c0fd01adb0e068687297caa9a160f453cdd2",
+        "readAt": "2026-12-12T05:12:37Z"
+      },
+      "explorer": null,
+      "pinStatus": "pinned (source-verified: Sourcify match, MIT SPDX headers; BscScan not re-checked)",
+      "notes": [
+        "Sourcify matchId 30932945 (match), contract AddressSet, solc 0.8.20+commit.a1b79de6; every source file carries SPDX MIT (read 2026-12-12). The review reports it as BscScan-verified MIT; that was not re-checked here.",
+        "owner() = 2-of-4 Safe 0x48735904455eda3aa9a0c9e43ee9999c795e30b9; size() = 14 at block 138,856,054. In the verified source add and remove are onlyOwner (re-read 2026-12-12). size() == 0 stops every buy and sell (reports R3/N5, simulated).",
+        "This pins the address and code only; it does not make the venue safe or usable."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "WHITE_LIST (Helper3 wiring; checked by TokenManager2's on-behalf sellToken)",
+      "address": "0xa285353bfd31fc949d37305d5610d0ef7f378cf9",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1; Helper3 WHITE_LIST() per rev-fourmeme-authority-probe (2026-12-09)",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0x295e958055e279d55f9b4b91d3cf0f913eb6210a8f30473e2cee0eecf6030e3d",
+      "codeSize": 1347,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0xa285353bfd31fc949d37305d5610d0ef7f378cf9",
+        "readAt": "2026-12-12T05:12:38Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked. Same code size as AddressSet (1,347 B) but a different code hash, so it is not known to be the same source.",
+        "owner() = deployer EOA 0xe096774fef711a0b28cb7bc9839b892bd5e2f603; size() = 9 at block 138,856,054. What the list authorises is not decoded (N6)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Four.meme factory holding TokenManager2 DEPLOYER and OPERATOR roles",
+      "address": "0x8d369b8c1750700f257939983cb76531b4cb2953",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1; roles per rev-fourmeme-authority-probe (2026-12-09)",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xe27bfa39b14d330ffa02c7e77a8187393e0163313e2b646abef083d8afeec415",
+      "codeSize": 3238,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0x8d369b8c1750700f257939983cb76531b4cb2953",
+        "readAt": "2026-12-12T05:12:39Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Plain contract, Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "owner() at block 138,856,054 = the deployer EOA 0xe096774f…f603.",
+        "The reports found no CALL/CREATE/DELEGATECALL/SELFDESTRUCT opcode in its runtime (bytecode reading)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Referral reward keeper of TokenManager2 (_referralRewardKeeper(), selector hash match)",
+      "address": "0x2b6e6e4def77583229299cf386438a227e683b28",
+      "source": "on chain: TM2 0x5c952063c7fc8610ffdb798152d69f0b9550762b _referralRewardKeeper() at block 138,856,054; named in res-fourmeme-authority-probe (2026-12-09) and res-fourmeme-safe-nonce-history (2026-12-09) (RefKeeper)",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0x74c35d91759c3077a9330697e6f87d3da5430a13ea342868742aae0c4d78cf3f",
+      "codeSize": 7280,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0x2b6e6e4def77583229299cf386438a227e683b28",
+        "readAt": "2026-12-12T05:12:48Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Plain contract, no EIP-1967 slot set. Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "owner() at block 138,856,054 = the 3-of-7 owner Safe 0x161dd0cf…5b71.",
+        "The owner Safe made 110 transferERC20/transferEth calls on it between 2026-04-15 and 2026-11-15 (nonce-history report). No amounts are recorded here."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "TOKEN_SWAP of TokenManagerHelper3 (proxy)",
+      "address": "0x53fc1f9299d81d5c6b1ee860b4254d114b916bb1",
+      "source": "on chain: Helper3 0xF251F83e…6034 TOKEN_SWAP() at block 138,856,054; named in res-fourmeme-authority-probe (2026-12-09) and res-fourmeme-safe-nonce-history (2026-12-09)",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "sourcify matchId 48126544 (match, 2026-09-09T16:10:13Z)",
+      "deployer": "0xe096774FEF711A0b28Cb7bC9839b892BD5E2f603",
+      "deploymentTx": "0x362c25c6fe1d288eed353c48a600c6828a0915602659f458ad0e341760405b44",
+      "deploymentBlock": 72056126,
+      "codeHash": "0x3699eede0afdf6f3bd06fc73cf7ad43b3fcac4847cd6ab2571cbd3cfbb9badb4",
+      "codeSize": 1101,
+      "checkedAtBlock": 138856054,
+      "proxy": {
+        "kind": "EIP-1967",
+        "implementationSlot": "0x000000000000000000000000e1ec1906889f80666451b11a59ffc0c02828e218",
+        "implementation": "0xe1ec1906889f80666451b11a59ffc0c02828e218",
+        "implementationVerified": "unverified (not in Sourcify; not re-checked on Etherscan v2 in this item)",
+        "adminSlot": null
+      },
+      "sourcify": {
+        "match": "match",
+        "matchId": "48126544",
+        "verifiedAt": "2026-09-09T16:10:13Z",
+        "contractName": "ERC1967Proxy",
+        "url": "https://sourcify.dev/server/v2/contract/56/0x53fc1f9299d81d5c6b1ee860b4254d114b916bb1",
+        "readAt": "2026-12-12T05:12:49Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; implementation source unverified",
+      "notes": [
+        "Proxy shell is source-verified on Sourcify (ERC1967Proxy, match); the implementation is not.",
+        "owner() at block 138,856,054 = the 3-of-7 owner Safe 0x161dd0cf…5b71.",
+        "A Helper3 dependency (Helper3 sell and swap routes), not called by TokenManager2 directly. The implementation matches the last Safe upgradeTo in the nonce-history report (nonce 142, 2026-11-13).",
+        "Implementation change, owner change or code-hash change must pause the venue (A8 / 6 Dec #4 / D1)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "TOKEN_SWAP of TokenManagerHelper3 (implementation)",
+      "address": "0xe1ec1906889f80666451b11a59ffc0c02828e218",
+      "source": "on chain: EIP-1967 implementation slot of 0x53fc1f9299d81d5c6b1ee860b4254d114b916bb1 at block 138,856,054",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xda74aec43cb519e40e58c79c5bb89fb3b8cec411b46db8453ac67ed3f8c4f188",
+      "codeSize": 18098,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0xe1ec1906889f80666451b11a59ffc0c02828e218",
+        "readAt": "2026-12-12T05:12:54Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "zapRouter of the trade-gate contract (storage slot 0x191; label from report N3) (proxy)",
+      "address": "0x5d38bc071eb460e0c8513d481a4c57c00efec697",
+      "source": "on chain: storage slot 0x191 of 0x0e562459b063c244c67f58ef526fb2583bec018f at block 138,856,054; named in rev-fable-fourmeme-impl-bytecode (2026-12-09) N3",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "sourcify matchId 54585389 (exact_match, 2026-10-04T01:12:57Z)",
+      "deployer": "0x8558fE0C40cCad66f7e6c2900BF4D8b5c96CbD19",
+      "deploymentTx": "0x76e3e75f13702df318f19ee3f2e8ed218417f7e4d1f5e422c64e3ffbc3bb79a8",
+      "deploymentBlock": 119348718,
+      "codeHash": "0x124781bc5ba986358f7155287ed3f102fefa10955f1665d795d6c5b5f3cb53f8",
+      "codeSize": 209,
+      "checkedAtBlock": 138856054,
+      "proxy": {
+        "kind": "EIP-1967",
+        "implementationSlot": "0x00000000000000000000000031b4d1c650fc1d25d49ab2c2387853ecbc9c4eb2",
+        "implementation": "0x31b4d1c650fc1d25d49ab2c2387853ecbc9c4eb2",
+        "implementationVerified": "unverified (not in Sourcify; not re-checked on Etherscan v2 in this item)",
+        "adminSlot": null
+      },
+      "sourcify": {
+        "match": "exact_match",
+        "matchId": "54585389",
+        "verifiedAt": "2026-10-04T01:12:57Z",
+        "contractName": "ERC1967Proxy",
+        "url": "https://sourcify.dev/server/v2/contract/56/0x5d38bc071eb460e0c8513d481a4c57c00efec697",
+        "readAt": "2026-12-12T05:12:50Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; implementation source unverified",
+      "notes": [
+        "Proxy shell is source-verified on Sourcify (ERC1967Proxy, exact_match); the implementation is not.",
+        "owner() at block 138,856,054 = the 3-of-7 owner Safe 0x161dd0cf…5b71.",
+        "The gate swaps through it (self-call only, report N3). Not on the BNB-quoted trade path.",
+        "Implementation change, owner change or code-hash change must pause the venue (A8 / 6 Dec #4 / D1)."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "zapRouter of the trade-gate contract (implementation)",
+      "address": "0x31b4d1c650fc1d25d49ab2c2387853ecbc9c4eb2",
+      "source": "on chain: EIP-1967 implementation slot of 0x5d38bc071eb460e0c8513d481a4c57c00efec697 at block 138,856,054",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0x2c955598c2bfcc36426f6bf07ab121a2a86c55dbb321c0f04fec37fbe0066055",
+      "codeSize": 24383,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0x31b4d1c650fc1d25d49ab2c2387853ecbc9c4eb2",
+        "readAt": "2026-12-12T05:12:55Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Owner Safe of TokenManager2, TM1, Helper3, TRADING_FEES and every Safe-owned dependency above",
+      "address": "0x161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1 owner() column; re-read as owner() of each proxy above at block 138,856,054",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "sourcify matchId 52772148 (match, 2026-09-26T09:54:59Z)",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xb89c1b3bdf2cf8827818646bce9a8f6e372885f8c55e5c07acbd307cb133b000",
+      "codeSize": 171,
+      "checkedAtBlock": 138856054,
+      "proxy": {
+        "kind": "Safe proxy (singleton address in slot 0)",
+        "implementationSlot": null,
+        "singleton": "0x3e5c63644e683549055b9be8653de26e0b4cd36e"
+      },
+      "sourcify": {
+        "match": "match",
+        "matchId": "52772148",
+        "verifiedAt": "2026-09-26T09:54:59Z",
+        "contractName": "GnosisSafeProxy",
+        "url": "https://sourcify.dev/server/v2/contract/56/0x161dd0cfdb0aa25e2504f725655ef9b799375b71",
+        "readAt": "2026-12-12T05:12:41Z"
+      },
+      "explorer": null,
+      "pinStatus": "authority",
+      "notes": [
+        "Safe proxy (singleton 0x3e5c63644e683549055b9be8653de26e0b4cd36e), threshold 3 of 7 at block 138,856,054.",
+        "Owns every dependency proxy above. The reports confirm owner-only upgrades with no delay on TM2, TM1, Helper3, TRADING_FEES, the halt registry and the trade gate (Q1); the isAgent, 0xee561740…38ed, TOKEN_SWAP and zapRouter upgrade guards were not decoded. One of its owners is an EIP-7702-delegated account (rev-fourmeme-authority-probe); owner identities unverified."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "2-of-4 Safe: AddressSet owner and TokenManager2 _feeRecipient",
+      "address": "0x48735904455eda3aa9a0c9e43ee9999c795e30b9",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1 owner() column; AddressSet owner() at block 138,856,054; TM2 _feeRecipient() per res-fourmeme-authority-probe (2026-12-09)",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "sourcify matchId 52997239 (match, 2026-09-26T16:09:36Z)",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xb89c1b3bdf2cf8827818646bce9a8f6e372885f8c55e5c07acbd307cb133b000",
+      "codeSize": 171,
+      "checkedAtBlock": 138856054,
+      "proxy": {
+        "kind": "Safe proxy (singleton address in slot 0)",
+        "implementationSlot": null,
+        "singleton": "0x3e5c63644e683549055b9be8653de26e0b4cd36e"
+      },
+      "sourcify": {
+        "match": "match",
+        "matchId": "52997239",
+        "verifiedAt": "2026-09-26T16:09:36Z",
+        "contractName": "GnosisSafeProxy",
+        "url": "https://sourcify.dev/server/v2/contract/56/0x48735904455eda3aa9a0c9e43ee9999c795e30b9",
+        "readAt": "2026-12-12T05:12:42Z"
+      },
+      "explorer": null,
+      "pinStatus": "authority",
+      "notes": [
+        "Safe proxy (singleton 0x3e5c63644e683549055b9be8653de26e0b4cd36e), threshold 2 of 4 at block 138,856,054.",
+        "Can empty AddressSet, which stops every buy and sell (R3/N5). Owner identities unverified."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Deployer EOA: single key with OPERATOR on the halt registry (Money 3 (A))",
+      "address": "0xe096774fef711a0b28cb7bc9839b892bd5e2f603",
+      "source": "BLOOM queue report rev-fourmeme-impl-bytecode (2026-12-09) section 1 (R1); Sourcify deployer of the TM2, Helper3, TRADING_FEES, TOKEN_SWAP, halt-registry and isAgent proxies",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "n/a (EOA)",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xb09ef517c48d2bf6eed05457ff56871b2596e3fc904fc6e9795882a870c2e993",
+      "codeSize": 23,
+      "checkedAtBlock": 138856054,
+      "proxy": {
+        "kind": "EIP-7702 delegation designator",
+        "implementationSlot": null,
+        "delegate": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+      },
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0xe096774fef711a0b28cb7bc9839b892bd5e2f603",
+        "readAt": "2026-12-12T05:12:43Z"
+      },
+      "explorer": null,
+      "pinStatus": "authority (EOA, deployer; EIP-7702-delegated)",
+      "notes": [
+        "Code is the 23-byte EIP-7702 delegation designator to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b at block 138,856,054 (see that record).",
+        "hasRole(keccak256('ROLE_OPERATOR')) = true on the halt registry, isAgent registry and TRADING_FEES; hasRole(keccak256('ROLE_DEPLOYER')) = true on the isAgent registry; at block 138,856,054. Owns the factory and WHITE_LIST.",
+        "It can halt every token of a creator id with no delay and no event (R1/N1, simulated in the reports). Identity unverified."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Code the deployer EOA delegates to under EIP-7702 (EIP7702StatelessDeleGator per Sourcify)",
+      "address": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+      "source": "on chain: eth_getCode of 0xe096774fef711a0b28cb7bc9839b892bd5e2f603 at block 138,856,054 (0xef0100 designator)",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "sourcify matchId 29189184 (exact_match, 2026-05-17T08:35:18Z)",
+      "deployer": "0xB0403B32f54d0Bd752113f4009e8B534C6669f44",
+      "deploymentTx": "0x922e869304dcca692e6f6497579c7843c44428b0081ca9e990334470e81dbabd",
+      "deploymentBlock": 47875916,
+      "codeHash": "0x2f40923fc79da9330c663341d8a52823ea02372b7da66175a0a9bfc76270d55f",
+      "codeSize": 11185,
+      "checkedAtBlock": 138856054,
+      "proxy": null,
+      "sourcify": {
+        "match": "exact_match",
+        "matchId": "29189184",
+        "verifiedAt": "2026-05-17T08:35:18Z",
+        "contractName": "EIP7702StatelessDeleGator",
+        "url": "https://sourcify.dev/server/v2/contract/56/0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+        "readAt": "2026-12-12T05:12:52Z"
+      },
+      "explorer": null,
+      "pinStatus": "context only (source-verified on Sourcify, exact_match)",
+      "notes": [
+        "Not a Four.meme contract. Recorded so a change of the deployer EOA's delegation can be detected. Who controls the EOA is unverified."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "Operator EOA: single key with OPERATOR on TM1, TM2, the trade gate, the halt registry and TRADING_FEES (Money 3 (A))",
+      "address": "0x5c2356f07a88580827a23e88433f857bdfaf5e2a",
+      "source": "docs/venues/evm-authority-watch.md (full address, Money 3 (A)); truncated as op-5c23 in res-fourmeme-safe-nonce-history (2026-12-09)",
+      "sourceKind": "document",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "n/a (no code at the checked block)",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": null,
+      "codeSize": 0,
+      "checkedAtBlock": 138856389,
+      "proxy": null,
+      "sourcify": null,
+      "explorer": null,
+      "pinStatus": "authority (EOA)",
+      "notes": [
+        "No code (an EOA), nonce 751 at block 138,856,389.",
+        "hasRole(keccak256('ROLE_OPERATOR')) = true on TM2, TM1, the trade gate 0x0e562459…018f, the halt registry 0xbf7b46eb…37ef and TRADING_FEES; false on the isAgent registry; ROLE_DEPLOYER false on all six; at block 138,856,389.",
+        "The halt-registry OPERATOR role is new in this item (not tested in the reports): this key can call halt(uint256,bool) as well as suspendTrading. Identity unverified."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "treasury of the trade-gate contract (storage slot 0x192; label from report N3)",
+      "address": "0x7cf6b1c47b4a199a4af6da22726c2c8bfa64a3f1",
+      "source": "on chain: storage slot 0x192 of 0x0e562459b063c244c67f58ef526fb2583bec018f at block 138,856,054; named in rev-fable-fourmeme-impl-bytecode (2026-12-09) N3",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-12",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0xd7d408ebcd99b2b70be43e20253d6d92a8ea8fab29bd3be7f55b10032331fb4c",
+      "codeSize": 171,
+      "checkedAtBlock": 138856263,
+      "proxy": {
+        "kind": "Safe proxy (singleton address in slot 0)",
+        "implementationSlot": null,
+        "singleton": "0x29fcb43b46531bca003ddc8fcb67ffe91900c762"
+      },
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0x7cf6b1c47b4a199a4af6da22726c2c8bfa64a3f1",
+        "readAt": "2026-12-12T05:12:51Z"
+      },
+      "explorer": null,
+      "pinStatus": "authority (Safe; recipient of the trade gate's OPERATOR sweep)",
+      "notes": [
+        "Safe proxy, VERSION() \"1.4.1\", threshold 2 of 4 at block 138,856,263 (slot 0 read at block 138,856,054). Its owner set differs from the 2-of-4 Safe 0x48735904…30b9.",
+        "The trade gate's OPERATOR function sends its balance here (report N3). Owner identities unverified."
+      ],
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
     }
   ],
   "absenceChecks": [
@@ -5114,6 +6036,408 @@
       "call": "getThreshold() / getOwners() length",
       "block": 68178245,
       "result": "3 of 7"
+    },
+    {
+      "chainId": 56,
+      "to": "0x0e562459b063c244c67f58ef526fb2583bec018f",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xbf7b46ebc99ab01d08dfc77a8d64e6398abd37ef",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x09b44a633de9f9ebf6fb9bdd5b5629d3dd2cef13",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xee5617402708bc9560772f753213ddae852c38ed",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xd876272002ecec9b11045eef4481c91a4e5bb130",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5042c0fd01adb0e068687297caa9a160f453cdd2",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x00000000000000000000000048735904455eda3aa9a0c9e43ee9999c795e30b9",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xa285353bfd31fc949d37305d5610d0ef7f378cf9",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000e096774fef711a0b28cb7bc9839b892bd5e2f603",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x8d369b8c1750700f257939983cb76531b4cb2953",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000e096774fef711a0b28cb7bc9839b892bd5e2f603",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x2b6e6e4def77583229299cf386438a227e683b28",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x53fc1f9299d81d5c6b1ee860b4254d114b916bb1",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5d38bc071eb460e0c8513d481a4c57c00efec697",
+      "call": "owner()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "call": "getThreshold()",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000003",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "call": "getOwners()",
+      "block": 138856054,
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000007000000000000000000000000bcc640be713e73d9960c6a5d8d5958e77bf2ef85000000000000000000000000a9b9e257ddae54e587b8271d98f7d305cc5c23460000000000000000000000004682a6915f3c9723251cc514768baf6947a670cd000000000000000000000000d4a89d4941abccb4f866f91a45dac92322e8ebb500000000000000000000000099950366c89d529ca212081b73cfeefa56e9c89a0000000000000000000000007d122b71b3ca97af60ee69d28a430378b5056003000000000000000000000000e01cd3c97e0a1ef6b45c8beb568f3e0fe7168972",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x48735904455eda3aa9a0c9e43ee9999c795e30b9",
+      "call": "getThreshold()",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000002",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x48735904455eda3aa9a0c9e43ee9999c795e30b9",
+      "call": "getOwners()",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000400000000000000000000000008030cf844718aedbabe9d773bcecdec910e1d420000000000000000000000008df462e778823905222508746d222f4a040a36dc000000000000000000000000862b4849ec9885bb33948e31a220a35ab2b156a6000000000000000000000000c09cce5d07e34f72a64c83dceb34eae8c16d1108",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x7cf6b1c47b4a199a4af6da22726c2c8bfa64a3f1",
+      "call": "getThreshold()",
+      "block": 138856263,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000002",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x7cf6b1c47b4a199a4af6da22726c2c8bfa64a3f1",
+      "call": "getOwners()",
+      "block": 138856263,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000400000000000000000000000015b416144f35a9f4f47f92abeb689f8fe9b296e70000000000000000000000002252657fe42d8b5be3b04f1ee778bc7d3e8048fe00000000000000000000000014a693172430a77dc1b8d25a1809421b9d44b3b400000000000000000000000007154c976b111c71b0f325031af6594d4a5fee64",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x7cf6b1c47b4a199a4af6da22726c2c8bfa64a3f1",
+      "call": "VERSION()",
+      "block": 138856263,
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005312e342e31000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5042c0fd01adb0e068687297caa9a160f453cdd2",
+      "call": "size()",
+      "block": 138856054,
+      "result": "0x000000000000000000000000000000000000000000000000000000000000000e",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xa285353bfd31fc949d37305d5610d0ef7f378cf9",
+      "call": "size()",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000009",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5c952063c7fc8610ffdb798152d69f0b9550762b",
+      "call": "_referralRewardKeeper()",
+      "block": 138856054,
+      "result": "0x0000000000000000000000002b6e6e4def77583229299cf386438a227e683b28",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xf251f83e40a78868fcfa3fa4599dad6494e46034",
+      "call": "TOKEN_SWAP()",
+      "block": 138856054,
+      "result": "0x00000000000000000000000053fc1f9299d81d5c6b1ee860b4254d114b916bb1",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5c952063c7fc8610ffdb798152d69f0b9550762b",
+      "call": "eth_getStorageAt(slot 0x170)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000e562459b063c244c67f58ef526fb2583bec018f",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x0e562459b063c244c67f58ef526fb2583bec018f",
+      "call": "eth_getStorageAt(slot 0x191)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000005d38bc071eb460e0c8513d481a4c57c00efec697",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x0e562459b063c244c67f58ef526fb2583bec018f",
+      "call": "eth_getStorageAt(slot 0x192)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000007cf6b1c47b4a199a4af6da22726c2c8bfa64a3f1",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xbf7b46ebc99ab01d08dfc77a8d64e6398abd37ef",
+      "call": "hasRole(keccak256('ROLE_OPERATOR'), 0xe096774fef711a0b28cb7bc9839b892bd5e2f603)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xbf7b46ebc99ab01d08dfc77a8d64e6398abd37ef",
+      "call": "hasRole(keccak256('ROLE_DEPLOYER'), 0xe096774fef711a0b28cb7bc9839b892bd5e2f603)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x09b44a633de9f9ebf6fb9bdd5b5629d3dd2cef13",
+      "call": "hasRole(keccak256('ROLE_OPERATOR'), 0xe096774fef711a0b28cb7bc9839b892bd5e2f603)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x09b44a633de9f9ebf6fb9bdd5b5629d3dd2cef13",
+      "call": "hasRole(keccak256('ROLE_DEPLOYER'), 0xe096774fef711a0b28cb7bc9839b892bd5e2f603)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x293ef5443aa687d5294aa40b9236aa192e94a310",
+      "call": "hasRole(keccak256('ROLE_OPERATOR'), 0xe096774fef711a0b28cb7bc9839b892bd5e2f603)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x293ef5443aa687d5294aa40b9236aa192e94a310",
+      "call": "hasRole(keccak256('ROLE_DEPLOYER'), 0xe096774fef711a0b28cb7bc9839b892bd5e2f603)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x0e562459b063c244c67f58ef526fb2583bec018f",
+      "call": "hasRole(keccak256('ROLE_OPERATOR'), 0xe096774fef711a0b28cb7bc9839b892bd5e2f603)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x0e562459b063c244c67f58ef526fb2583bec018f",
+      "call": "hasRole(keccak256('ROLE_DEPLOYER'), 0xe096774fef711a0b28cb7bc9839b892bd5e2f603)",
+      "block": 138856054,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5c952063c7fc8610ffdb798152d69f0b9550762b",
+      "call": "hasRole(keccak256('ROLE_OPERATOR'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5c952063c7fc8610ffdb798152d69f0b9550762b",
+      "call": "hasRole(keccak256('ROLE_DEPLOYER'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xec4549cadce5da21df6e6422d448034b5233bfbc",
+      "call": "hasRole(keccak256('ROLE_OPERATOR'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xec4549cadce5da21df6e6422d448034b5233bfbc",
+      "call": "hasRole(keccak256('ROLE_DEPLOYER'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x0e562459b063c244c67f58ef526fb2583bec018f",
+      "call": "hasRole(keccak256('ROLE_OPERATOR'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x0e562459b063c244c67f58ef526fb2583bec018f",
+      "call": "hasRole(keccak256('ROLE_DEPLOYER'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xbf7b46ebc99ab01d08dfc77a8d64e6398abd37ef",
+      "call": "hasRole(keccak256('ROLE_OPERATOR'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0xbf7b46ebc99ab01d08dfc77a8d64e6398abd37ef",
+      "call": "hasRole(keccak256('ROLE_DEPLOYER'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x09b44a633de9f9ebf6fb9bdd5b5629d3dd2cef13",
+      "call": "hasRole(keccak256('ROLE_OPERATOR'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x09b44a633de9f9ebf6fb9bdd5b5629d3dd2cef13",
+      "call": "hasRole(keccak256('ROLE_DEPLOYER'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x293ef5443aa687d5294aa40b9236aa192e94a310",
+      "call": "hasRole(keccak256('ROLE_OPERATOR'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    },
+    {
+      "chainId": 56,
+      "to": "0x293ef5443aa687d5294aa40b9236aa192e94a310",
+      "call": "hasRole(keccak256('ROLE_DEPLOYER'), 0x5c2356f07a88580827a23e88433f857bdfaf5e2a)",
+      "block": 138856389,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-fourmeme-deps"
+    }
+  ],
+  "additions": [
+    {
+      "item": "docs-evm-addresses-fourmeme-deps",
+      "builtOn": "2026-12-12",
+      "status": "Docs only. Same-model AI work, not an audit. Not cleared for real funds or any send. No fee values recorded.",
+      "inputs": [
+        "/home/bark/code/bark-queue/reports/2026-12-09/rev-fourmeme-impl-bytecode.md (section 1, R1-R5)",
+        "/home/bark/code/bark-queue/reports/2026-12-09/rev-fable-fourmeme-impl-bytecode.md (N1-N7)",
+        "/home/bark/code/bark-queue/reports/2026-12-09/res-fourmeme-safe-nonce-history.md (sections 3-4)",
+        "/home/bark/code/bark-queue/reports/2026-12-09/res-fourmeme-authority-probe.md (getter values)",
+        "docs/venues/evm-authority-watch.md (full operator EOA address)"
+      ],
+      "rpc": "https://bsc-dataseed.bnbchain.org",
+      "blocks": [
+        {
+          "chainId": 56,
+          "number": 138856054,
+          "hash": "0xd53cc6581a51ae94b9f676fd5289928bf56963e0ecca65bdec76f4cb5b108353",
+          "timestamp": 1797052310,
+          "readAtUtc": "2026-12-12T05:11:52Z",
+          "what": "code, EIP-1967 slots, slot 0, owner(), Safe views, size(), deployer-EOA roles, TM2 slot 0x170 and getters, gate slots 0x191/0x192; six batched JSON-RPC requests (at most 40 calls each, 1.1 s apart) within 7.5 s of the finalized-head read"
+        },
+        {
+          "chainId": 56,
+          "number": 138856263,
+          "hash": "0x5cb7dd5697dfac8c8b53ebf0a5d1a055718f0fe9ff26196082973dc5bba54424",
+          "readAtUtc": "2026-12-12T05:13:26Z",
+          "what": "gate treasury Safe views and code"
+        },
+        {
+          "chainId": 56,
+          "number": 138856389,
+          "hash": "0x63c709a76afb7fb133f40bb54893805b84cec57f16991b22fd6380b53e820847",
+          "readAtUtc": "2026-12-12T05:14:22Z",
+          "what": "operator EOA code, nonce and role reads"
+        }
+      ],
+      "method": "Keyless public JSON-RPC, read-only, BARK_MAINNET_READ=1, batched requests pinned to the then-finalized block, at most one request per second per host. Sourcify v2 lookups keyless at about 1 per second. Code hashes are keccak256 computed locally with a self-tested pure-Python Keccak. Etherscan v2 was not used. Nothing signed or sent; no bytecode or decompiled logic copied (P7).",
+      "recordsAdded": 27,
+      "viewCallsAdded": 45
     }
   ]
 }

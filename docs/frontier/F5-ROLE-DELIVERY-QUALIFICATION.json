@@ -7,6 +7,6 @@
     {"finding": "R3-G5-003", "required": "Qualify authenticated project, role, principal, policy version, revocation and historical evidence sources. Obtain independent role and recovery review, counsel-approved eligibility and approved payment segregation with a named payments owner and independent approver."},
     {"finding": "R3-G5-005", "required": "Exercise scoped identity and status projections through F5/API/F12 and both P13 configurations, with independently verified fund-class and claim-settlement evidence."},
     {"finding": "R3-G5-005", "required": "Provide funded and authorized devnet F10 evidence, approved fee sheet, independent fee-lot attribution, finalized instruction and authority bindings, all source, destination, residual and expense deltas and exact liability reconciliation. The provisional gross rate lacks approval."},
-    {"gate": "G5", "required": "Sol review and two independent reviewers under N7 including a different model family and named qualified human review of fund movement, authority and recovery. Sol and Astra together count as at most one reviewer."}
+    {"gate": "G5", "required": "Sol review, two reviewers from different Claude models under N7, each independent of the author, and named qualified human review of fund movement, authority and recovery. Sol and Astra together count as at most one reviewer."}
   ]
 }

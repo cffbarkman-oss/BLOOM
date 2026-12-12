@@ -653,6 +653,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/gen-api-client.mjs` | `b3818a338265934b-11c0c90b77fe8077-5ffd34ae5793d9c2-dab242865c274271` |
 | `nonstore` | `scripts/gen-api-docs.mjs` | `ccf69c1d4555de9b-7fc1c3ee2fc79c3b-7a0f56e3b3ed9b06-6b43251977d4703b` |
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
+| `nonstore` | `scripts/history-pins.mjs` | `f81673b70a292aa6-cfbafa17d6962143-aac07067c92fab3b-c4e00a895fae8afc` |
 | `nonstore` | `scripts/i18n-check.mjs` | `67e119e0a62e9b8b-77c584d78455f4b0-b090d04748fe9d61-40cd683d6ef7da31` |
 | `nonstore` | `scripts/index.mjs` | `3260277ccbd09eff-9faeb0c7ff33cac7-97d1bd207468bdd6-005ea8678d021b1f` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
@@ -721,6 +722,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/verify-index.mjs` | `7771f86bd2c4603d-9f4ac17a8c9fa5c4-c5e400484fd94234-1f4001e4ccb4edd9` |
 | `nonstore` | `scripts/verify-meteora-idls.mjs` | `fb12fdcdc0ecf300-9f712d2aca9f336d-d384639c4fdd03a5-e19bfd6c7a4fe06e` |
 | `cli-cache` | `scripts/watchlist.mjs` | `6e2eaa087fdf4cf6-78913b028de49907-5e1c8f31dca3b039-e31c97a1395849f2` |
+| `nonstore` | `scripts/with-tmpdir.mjs` | `33a276367c6cfe70-8e92e8c0b0f6da24-eed88e2efcf8d466-e599cc0bbfbdb02a` |
 | `nonstore` | `apps/web/src/app.tsx` | `6d89e5c5797957c7-50143e5d60f73bd9-2e56010c0bde5912-07b9c914f5eb6212` |
 | `nonstore` | `apps/web/src/case-trail.tsx` | `cb9b4bb89f624849-69d4b60ac8bf9100-587170fd44b68d69-9410832634d41215` |
 | `nonstore` | `apps/web/src/components.tsx` | `4eb0abf3bc8a4e2f-000c35d2e6d111df-6eff3dbe549c7201-8f49013337f12264` |

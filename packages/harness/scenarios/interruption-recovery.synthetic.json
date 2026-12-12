@@ -18,8 +18,52 @@
     {
       "kind": "frontier",
       "action": "recovery",
-      "expected": "Recover from the interruption without repeating the effect",
+      "expected": "Recover from the interruption without repeating the effect. Task 004 trade-order cases with no assertion here: retry-after-both-proofs-with-fresh-consent (buy and sell: proof that the transaction can no longer land plus proof that it did not execute, then a retry only with fresh consent that shows the remaining quantity and the current cost; the reconciler opens this path only in the test profile, which the harness does not set); settlement-input-validation (a settlement check with a missing spend amount or a missing balance observation; waits for prot-01c-unproven-closures)",
       "reason": "TODO(frontier: F4): reconciliation and recovery guards are not implemented"
+    },
+    {
+      "kind": "assert",
+      "action": "order-partial-fill",
+      "input": { "side": "buy" },
+      "expected": {
+        "orderState": "landed",
+        "stateAfterLaterLookup": "landed",
+        "status": "partial",
+        "spent": "990000",
+        "remaining": "10000",
+        "received": "245000",
+        "underSpent": true,
+        "excessInput": "0",
+        "explanation": "consumed 990000 of 1000000 requested",
+        "replayMatches": true,
+        "inputsUnchanged": true,
+        "doubledDebit": { "status": "excess-input", "excessInput": "980000" },
+        "inFlight": 0,
+        "refused": ["entry-cancel", "entry-requote", "entry-sign", "entry-submit", "register-again", "sign-again", "submit-again", "close-as-rejected", "same-signature", "fresh-consent"],
+        "offered": []
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "order-partial-fill",
+      "input": { "side": "sell" },
+      "expected": {
+        "orderState": "landed",
+        "stateAfterLaterLookup": "landed",
+        "status": "partial",
+        "spent": "247500",
+        "remaining": "2500",
+        "received": "970000",
+        "underSpent": true,
+        "excessInput": "0",
+        "explanation": "consumed 247500 of 250000 requested",
+        "replayMatches": true,
+        "inputsUnchanged": true,
+        "doubledDebit": { "status": "excess-input", "excessInput": "245000" },
+        "inFlight": 0,
+        "refused": ["entry-cancel", "entry-requote", "entry-sign", "entry-submit", "register-again", "sign-again", "submit-again", "close-as-rejected", "same-signature", "fresh-consent"],
+        "offered": []
+      }
     }
   ]
 }
