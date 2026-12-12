@@ -18,7 +18,7 @@
     {
       "kind": "frontier",
       "action": "recovery",
-      "expected": "Recover from the interruption without repeating the effect. Task 004 trade-order cases with no assertion here: retry-after-both-proofs-with-fresh-consent (buy and sell: proof that the transaction can no longer land plus proof that it did not execute, then a retry only with fresh consent that shows the remaining quantity and the current cost; the reconciler opens this path only in the test profile, which the harness does not set); settlement-input-validation (a settlement check with a missing spend amount or a missing balance observation; waits for prot-01c-unproven-closures)",
+      "expected": "Recover from the interruption without repeating the effect. Task 004 trade-order cases with no assertion here: retry-after-both-proofs-with-fresh-consent (buy and sell: proof that the transaction can no longer land plus proof that it did not execute, then a retry only with fresh consent that shows the remaining quantity and the current cost; the reconciler opens this path only in the test profile, which no scenario step may depend on, so no step here asserts it; packages/harness/test/scenarios.test.ts asserts it for buy and sell in a child process started in the test profile); settlement-input-validation (a settlement check with a missing spend amount or a missing balance observation; waits for prot-01c-unproven-closures)",
       "reason": "TODO(frontier: F4): reconciliation and recovery guards are not implemented"
     },
     {
