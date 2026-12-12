@@ -17,7 +17,6 @@
     "dist"
   ],
   "dependencies": {
-    "@bark/frontier": "0.1.0",
-    "@bark/solana": "0.1.0"
+    "@bark/frontier": "0.1.0"
   }
 }
