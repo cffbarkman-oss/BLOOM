@@ -422,11 +422,11 @@ test("every registered GET succeeds on seed data via the standalone client and v
   for (const value of serviceCases) examples.push(await readCase(serviceServer, value));
   for (const value of listingCases) examples.push(await readCase(listingServer, value));
   verifyDocExamples("reads", examples);
+  await checkOrderStates(legacyServer, legacy);
 });
 
-test("every state and error code the order route returns passes the standalone client and the OpenAPI order schema", async t => {
-  const legacy = legacyFixture(storeFor(t), fixture.clock);
-  const server = serverFor({ store: storeFor(t), now: fixture.clock, ...legacy.options });
+/** Every state and error code the order route returns passes the standalone client and the OpenAPI order schema. */
+async function checkOrderStates(server: Server, legacy: ReturnType<typeof legacyFixture>) {
   const schema = document.components.schemas.LegacyOrder as { properties: Record<string, Schema> };
   const documentedStates = (schema.properties.state as { enum: string[] }).enum;
   const documentedErrors = ((schema.properties.error as { anyOf: Schema[] }).anyOf[0] as { enum: string[] }).enum;
@@ -459,7 +459,7 @@ test("every state and error code the order route returns passes the standalone c
   // An undocumented state or a raw stored error object is still refused by the schema check.
   assert.notDeepEqual(schemaProblems(document.components.schemas.LegacyOrder!, { ...parked, state: "undocumented" }, document.components.schemas), []);
   assert.notDeepEqual(schemaProblems(document.components.schemas.LegacyOrder!, { ...parked, error: { raw: "upstream" } }, document.components.schemas), []);
-});
+}
 
 test("actual projection candles page through the standalone client and respect current listing visibility", async t => {
   const market = marketFixture(fixture.clock);
