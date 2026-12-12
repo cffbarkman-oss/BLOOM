@@ -7,8 +7,7 @@ authorized for merge, including after all CI jobs pass.
 ## Automatic workflow
 
 [.github/workflows/ci.yml](../.github/workflows/ci.yml) runs on pull requests
-(activity types `opened`, `synchronize`, `reopened`, `ready_for_review` and
-`labeled`), pushes to main and manual dispatches (`workflow_dispatch`, without
+(activity types `opened`, `synchronize`, `reopened` and `labeled`), pushes to main and manual dispatches (`workflow_dispatch`, without
 inputs). Four jobs each have a Node 22 and a Node 24 leg, so every run reports
 the same eight check names. Which legs do work depends on the run (owner pick
 Q3 of 9 Dec 2026 late, CPU plan B of 10 Dec 2026, ci-05; T3 decisions t226 and
@@ -22,38 +21,38 @@ is no longer special.
 
 | Run | Legs that do work | Legs that only report success | Synthetic performance measurement |
 | --- | --- | --- | --- |
-| Draft pull request without the `ready-to-merge` label (light run) | `build (22)`, `gates (22)` | `build (24)`, `unit (22)`, `unit (24)`, `system (22)`, `system (24)`, `gates (24)` | no (`BARK_PERF_RUN=0`) |
-| Pull request out of draft (full run) | all eight | none | yes (`BARK_PERF_RUN=1`) |
-| Pull request labelled `ready-to-merge`, draft or not (full run) | all eight | none | yes (`BARK_PERF_RUN=1`) |
+| Pull request without the `full-ci` label, draft or not (light run) | `build (22)`, `gates (22)` | `build (24)`, `unit (22)`, `unit (24)`, `system (22)`, `system (24)`, `gates (24)` | no (`BARK_PERF_RUN=0`) |
+| Pull request labelled `full-ci`, draft or not (full run) | all eight | none | yes (`BARK_PERF_RUN=1`) |
 | Push to `main` (full run) | all eight | none | yes (`BARK_PERF_RUN=1`) |
 | Manual dispatch (full run) | all eight | none | yes (`BARK_PERF_RUN=1`) |
-| Label-only run: a `labeled` event that adds any other label, or adds `ready-to-merge` to a pull request already out of draft | none: all four jobs skip at the job level | none of the eight names (see below) | no |
+| Label-only run: a `labeled` event that adds any label other than `full-ci` | none: all four jobs skip at the job level | none of the eight names (see below) | no |
 
-**A merge needs 8/8 green on the reviewed head from a full run** (T3 merge rule,
-t229). A light run never qualifies a pull request for merge: six of its eight
-successes only say that the leg was not needed.
+**A pull request labelled `full-ci` needs 8/8 green on the reviewed head from a
+full run before merge; any other pull request needs `build (22)` and `gates (22)`
+green on the reviewed head** (T3 t247, replacing the t229 rule that every merge
+needs a full run; `gates (22)` runs every gate and suite). The push to `main`
+after the merge is the full run on Node 22 and 24 with the performance
+measurement. Six of a light run's eight successes only say that the leg was not
+needed, so a light run never shows Node 24 or perf results.
 
 The workflow-level variable `BARK_CI_TRUNK` (`ci.yml:31-32`) is `1` on a full
 run and `0` on a light run; every step's `if:` and the `gates` legs'
 `BARK_PERF_RUN` read it. It is `1` when the event is not `pull_request`, when
-`github.event.pull_request.draft == false`, or when
-`contains(github.event.pull_request.labels.*.name, 'ready-to-merge')`. Any
+`contains(github.event.pull_request.labels.*.name, 'full-ci')`. Any
 event other than `pull_request` counts as a full run, so a new trigger means
 more work, not less. A leg that does no work skips each of its steps, and
 GitHub reports a job whose steps were all skipped as a success (expected GitHub
 behaviour; not yet observed on this repository). Node 24 is tested on full runs
 only.
 
-The run mode changes when a draft leaves draft (`ready_for_review`, a full run
-starts) or when `ready-to-merge` is added to a draft (`labeled`, a full run
-starts). A `labeled` event for any other label, or for `ready-to-merge` on a
-pull request already out of draft (whose head already had a full run), changes
+The run mode changes only when `full-ci` is added to a pull request (`labeled`,
+a full run starts). A `labeled` event for any other label changes
 nothing, so it must not start a run that does work. GitHub cannot filter
 `labeled` by label name in the trigger, so the workflow handles it in two
 places:
 
 - Each of the four jobs has one job-level condition (`ci.yml:36,73,110,149`):
-  `github.event.action != 'labeled' || (github.event.label.name == 'ready-to-merge' && github.event.pull_request.draft == true)`.
+  `github.event.action != 'labeled' || github.event.label.name == 'full-ci'`.
   On a label-only run every job skips before it takes a runner. A matrix job
   skipped at the job level is not expanded, so its skipped check is reported
   under the bare job name (`build`, `unit`, `system`, `gates`; expected GitHub
@@ -68,8 +67,8 @@ places:
   `in-progress` would cancel the run in progress and leave the head with no
   result.
 
-`unlabeled` is not a trigger: removing `ready-to-merge` from a draft only
-means a later push gets a light run.
+`unlabeled` is not a trigger: removing `full-ci` only means a later push gets a
+light run.
 
 Each leg that does work checks out main and then the event SHA with full Git
 history and no persisted checkout credentials, verifies the base ref, sets up
@@ -97,8 +96,8 @@ PR's current (reviewed) revision. Do not treat a missing, skipped, incomplete,
 stale, or cancelled job as success. On a light run six of the eight succeed
 without doing anything: that success says only that the leg was not needed,
 not that Node 24 or a direct suite passed. A failure that only Node 24 or only
-a direct suite would show first appears on the next full run: when the draft
-leaves draft or gets `ready-to-merge`, on the push to `main` after a merge, or
+a direct suite would show first appears on the next full run: when
+the PR gets `full-ci`, on the push to `main` after a merge, or
 on the nightly dispatch. The PR event SHA is the
 checked-out revision; the separately fetched main ref is for the history and
 diff-based checks. The event's PR base SHA (or the before SHA on a push, or
@@ -119,10 +118,10 @@ runner-minutes over eight working legs (queue research report research-15,
 the performance measurement (whose median was about 5 minutes), plus a few
 seconds for each of the six other legs. This is an estimate, not a
 measurement. Each of those six legs still needs a free runner for its few
-seconds, so it can wait in the runner queue. Full runs keep the full cost,
-now also for every pull request out of draft or labelled `ready-to-merge`
-(t229: quality at merge time comes first; BLOOM has two runners, so drafts stay
-light). A label-only run takes no runner.
+seconds, so it can wait in the runner queue. Full runs keep the full cost:
+pushes to main, dispatches and pull requests labelled `full-ci` (t247: the push to
+main after a merge is the full run for ordinary pull requests; money, protected
+and gate changes get `full-ci` before merge). A label-only run takes no runner.
 
 Every automatic and manual job runs on the owner-approved self-hosted runner,
 `runs-on: [self-hosted, linux, x64, netcup]`, because GitHub-hosted Actions
@@ -145,7 +144,7 @@ sets `concurrency` with group `ci-<pull request number>` on a pull request and
 `ci-<ref>` otherwise, and
 `cancel-in-progress: ${{ github.event_name == 'pull_request' }}`: a newer
 commit on a PR (or a newer event that changes its mode, such as
-`ready_for_review` or adding `ready-to-merge` to a draft) cancels that PR's
+adding `full-ci`) cancels that PR's
 older run, while a running push-to-`main` or manual-dispatch run is never
 cancelled (GitHub's documented concurrency behaviour, not tested here: `main`
 pushes, and dispatches of one branch, then run one at a time, and a newer
@@ -289,7 +288,7 @@ No repository change can close this; it is a host setting.
 
 **Fork pull requests.** The automatic workflow triggers on `push` to `main`,
 on `pull_request` (types `opened`, `synchronize`, `reopened`,
-`ready_for_review`, `labeled`) and on `workflow_dispatch` (`ci.yml:3-8`); it
+`labeled`) and on `workflow_dispatch` (`ci.yml:3-8`); it
 does not use `pull_request_target`. The schema pins the trigger set and the
 activity types exactly
 (`scripts/ci-workflow-schema.mjs:193-197, 263-268`), so adding
@@ -298,7 +297,7 @@ not also change the gate (the gate runs the PR's own scripts, so the guard
 against a deliberate change is review and the owner's merge). The dispatch
 trigger has no inputs; who may dispatch is a GitHub repository permission
 (write access, GitHub's documented behaviour; not tested here). A pull request
-that is out of draft or labelled `ready-to-merge`, a fork's included, is a
+labelled `full-ci`, a fork's included, is a
 full run (`ci.yml:32`): it runs all eight legs with the performance
 measurement. The head branch name no longer matters. That costs runner time
 and grants nothing else; the token, permissions and steps are the same.

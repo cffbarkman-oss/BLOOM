@@ -104,9 +104,9 @@ const runnerLabels = Object.freeze(["self-hosted", "linux", "x64", "netcup"]);
  * other `labeled` run is a label-only run: it gets a group of its own and every
  * job skips at the job level. */
 const trunkBranch = "main";
-const readyLabel = "ready-to-merge";
-const labelOnlyRun = "github.event.action == 'labeled' && (github.event.label.name != '" + readyLabel + "' || github.event.pull_request.draft == false)";
-const jobRuns = "${{ github.event.action != 'labeled' || (github.event.label.name == '" + readyLabel + "' && github.event.pull_request.draft == true) }}";
+const readyLabel = "full-ci";
+const labelOnlyRun = "github.event.action == 'labeled' && github.event.label.name != '" + readyLabel + "'";
+const jobRuns = "${{ github.event.action != 'labeled' || github.event.label.name == '" + readyLabel + "' }}";
 
 /** ci-03 (9 Dec 2026): a newer commit on a PR cancels that PR's older automatic
  * run; a push to main (or, since ci-05, a manual dispatch) is never cancelled
@@ -138,7 +138,7 @@ export const historyPreflight = `test "$(git rev-parse --is-shallow-repository)"
  * Node 22 dropped from PRs, a direct suite or Node 24 dropped from full runs,
  * or perf measured on the wrong runs fails the gate.
  */
-const trunkRunFlag = "${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, '" + readyLabel + "')) && '1' || '0' }}";
+const trunkRunFlag = "${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, '" + readyLabel + "')) && '1' || '0' }}";
 const onTrunkRun = "env.BARK_CI_TRUNK == '1'";
 const onTrunkRunOrNode22 = onTrunkRun + " || matrix.node == 22";
 /** A manual dispatch has neither a PR base nor a push `before`. An empty value
@@ -192,7 +192,7 @@ function expectedAutomatic() {
     name: "CI",
     on: {
       push: { branches: [trunkBranch] },
-      pull_request: { types: ["opened", "synchronize", "reopened", "ready_for_review", "labeled"] },
+      pull_request: { types: ["opened", "synchronize", "reopened", "labeled"] },
       workflow_dispatch: null,
     },
     permissions: { contents: "read" },

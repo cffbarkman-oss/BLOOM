@@ -32,8 +32,8 @@ function inJob(source, job, from, to) {
 // Since the bark-recon import (#102) main is the single trunk; the old trunk
 // branch name is no longer special (T3 t226/t229, 11 Dec 2026).
 const OLD_TRUNK = "frontier/round3b-2026-12";
-const READY = "ready-to-merge";
-const JOB_RUNS = "${{ github.event.action != 'labeled' || (github.event.label.name == '" + READY + "' && github.event.pull_request.draft == true) }}";
+const READY = "full-ci";
+const JOB_RUNS = "${{ github.event.action != 'labeled' || github.event.label.name == '" + READY + "' }}";
 const PR_WORK = "env.BARK_CI_TRUNK == '1' || matrix.node == 22";
 const TRUNK_ONLY = "env.BARK_CI_TRUNK == '1'";
 const UPLOAD = "always() && (" + PR_WORK + ")";
@@ -156,23 +156,24 @@ function pullRequest(action, number, { draft, labels = [], label, head = QUEUE_H
 const RUNS = [
   { kind: "full", label: "push to main", github: { event_name: "push", head_ref: "", ref: "refs/heads/main", run_id: RUN_ID, event: { before: BEFORE_SHA } }, base: BEFORE_SHA, group: "ci-refs/heads/main" },
   { kind: "full", label: "manual dispatch", github: { event_name: "workflow_dispatch", head_ref: "", ref: "refs/heads/main", run_id: RUN_ID, event: { inputs: null } }, base: "origin/main", group: "ci-refs/heads/main" },
-  { kind: "full", label: "pull request opened out of draft", github: pullRequest("opened", 101, { draft: false }), base: BASE_SHA, group: "ci-101" },
-  { kind: "full", label: "push to a pull request out of draft", github: pullRequest("synchronize", 102, { draft: false, labels: ["in-progress"] }), base: BASE_SHA, group: "ci-102" },
-  { kind: "full", label: "pull request reopened out of draft", github: pullRequest("reopened", 103, { draft: false }), base: BASE_SHA, group: "ci-103" },
-  { kind: "full", label: "draft marked ready for review", github: pullRequest("ready_for_review", 104, { draft: false, labels: ["in-progress"] }), base: BASE_SHA, group: "ci-104" },
-  { kind: "full", label: "ready-to-merge added to a draft", github: pullRequest("labeled", 105, { draft: true, labels: ["in-progress", READY], label: READY }), base: BASE_SHA, group: "ci-105" },
-  { kind: "full", label: "push to a draft labelled ready-to-merge", github: pullRequest("synchronize", 106, { draft: true, labels: [READY] }), base: BASE_SHA, group: "ci-106" },
-  { kind: "full", label: "draft opened with ready-to-merge", github: pullRequest("opened", 107, { draft: true, labels: [READY] }), base: BASE_SHA, group: "ci-107" },
-  { kind: "full", label: "pull request out of draft from the old trunk branch", github: pullRequest("synchronize", 108, { draft: false, head: OLD_TRUNK }), base: BASE_SHA, group: "ci-108" },
+  { kind: "full", label: "full-ci added to a draft", github: pullRequest("labeled", 105, { draft: true, labels: ["in-progress", READY], label: READY }), base: BASE_SHA, group: "ci-105" },
+  { kind: "full", label: "full-ci added out of draft", github: pullRequest("labeled", 109, { draft: false, labels: [READY], label: READY }), base: BASE_SHA, group: "ci-109" },
+  { kind: "full", label: "push to a draft labelled full-ci", github: pullRequest("synchronize", 106, { draft: true, labels: [READY] }), base: BASE_SHA, group: "ci-106" },
+  { kind: "full", label: "push to a pull request out of draft labelled full-ci", github: pullRequest("synchronize", 102, { draft: false, labels: ["in-progress", READY] }), base: BASE_SHA, group: "ci-102" },
+  { kind: "full", label: "draft opened with full-ci", github: pullRequest("opened", 107, { draft: true, labels: [READY] }), base: BASE_SHA, group: "ci-107" },
   { kind: "light", label: "draft opened", github: pullRequest("opened", 111, { draft: true }), base: BASE_SHA, group: "ci-111" },
+  { kind: "light", label: "pull request opened out of draft", github: pullRequest("opened", 101, { draft: false }), base: BASE_SHA, group: "ci-101" },
+  { kind: "light", label: "push to a pull request out of draft", github: pullRequest("synchronize", 103, { draft: false, labels: ["in-progress"] }), base: BASE_SHA, group: "ci-103" },
+  { kind: "light", label: "push to a draft labelled ready-to-merge", github: pullRequest("synchronize", 104, { draft: true, labels: ["ready-to-merge"] }), base: BASE_SHA, group: "ci-104" },
   { kind: "light", label: "push to a draft with other labels", github: pullRequest("synchronize", 112, { draft: true, labels: ["in-progress", "needs-attention"] }), base: BASE_SHA, group: "ci-112" },
   { kind: "light", label: "draft reopened", github: pullRequest("reopened", 113, { draft: true }), base: BASE_SHA, group: "ci-113" },
   { kind: "light", label: "draft from the old trunk branch", github: pullRequest("synchronize", 114, { draft: true, head: OLD_TRUNK }), base: BASE_SHA, group: "ci-114" },
-  { kind: "light", label: "draft with a label that only starts like ready-to-merge", github: pullRequest("synchronize", 115, { draft: true, labels: [READY + "-later"] }), base: BASE_SHA, group: "ci-115" },
+  { kind: "light", label: "pull request out of draft from the old trunk branch", github: pullRequest("synchronize", 108, { draft: false, head: OLD_TRUNK }), base: BASE_SHA, group: "ci-108" },
+  { kind: "light", label: "draft with a label that only starts like full-ci", github: pullRequest("synchronize", 115, { draft: true, labels: [READY + "-later"] }), base: BASE_SHA, group: "ci-115" },
   { kind: "label-only", label: "in-progress added to a draft", github: pullRequest("labeled", 121, { draft: true, labels: ["in-progress"], label: "in-progress" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
   { kind: "label-only", label: "needs-attention added out of draft", github: pullRequest("labeled", 122, { draft: false, labels: ["needs-attention"], label: "needs-attention" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
-  { kind: "label-only", label: "ready-to-merge added out of draft (already a full run)", github: pullRequest("labeled", 123, { draft: false, labels: [READY], label: READY }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
-  { kind: "label-only", label: "on-hold added to a draft that has ready-to-merge", github: pullRequest("labeled", 124, { draft: true, labels: [READY, "on-hold"], label: "on-hold" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
+  { kind: "label-only", label: "ready-to-merge added to a draft", github: pullRequest("labeled", 123, { draft: true, labels: ["ready-to-merge"], label: "ready-to-merge" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
+  { kind: "label-only", label: "on-hold added to a draft that has full-ci", github: pullRequest("labeled", 124, { draft: true, labels: [READY, "on-hold"], label: "on-hold" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
 ];
 
 /** Which jobs start and which of the eight checks do work for one event, and what the work legs see. */
@@ -302,7 +303,7 @@ test("every job is pinned to the exact netcup self-hosted runner labels", async 
 });
 
 test("automatic CI cancels only an older run of the same PR", async t => {
-  const groupValue = "${{ (github.event.action == 'labeled' && (github.event.label.name != '" + READY + "' || github.event.pull_request.draft == false)) && format('ci-label-{0}', github.run_id) || format('ci-{0}', github.event.pull_request.number || github.ref) }}";
+  const groupValue = "${{ (github.event.action == 'labeled' && github.event.label.name != '" + READY + "') && format('ci-label-{0}', github.run_id) || format('ci-{0}', github.event.pull_request.number || github.ref) }}";
   const group = "  group: " + groupValue + "\n";
   const cancel = "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n";
   const block = "concurrency:\n" + group + cancel;
@@ -434,7 +435,7 @@ test("ci-05 expression model: operand-returning && and ||, case-insensitive stri
   }
 });
 
-test("ci-05 with t229: full runs work in all eight checks, drafts without ready-to-merge only in build (22) and gates (22), label-only runs skip every job (owner Q3, 9 Dec 2026; CPU plan B, 10 Dec 2026; T3 t226/t229, 11 Dec 2026)", () => {
+test("ci-05 with t229: full runs work in all eight checks, pull requests without full-ci only in build (22) and gates (22), label-only runs skip every job (owner Q3, 9 Dec 2026; CPU plan B, 10 Dec 2026; T3 t226/t229, 11 Dec 2026)", () => {
   const workflow = validateWorkflowSchema("automatic", automatic());
   const names = ["build (22)", "build (24)", "unit (22)", "unit (24)", "system (22)", "system (24)", "gates (22)", "gates (24)"];
   for (const run of RUNS) {
@@ -478,7 +479,7 @@ test("ci-05: a workflow that drops a gate, drops Node 22 from pull requests or m
     rejectChanged("automatic", source, source.replace(check, check.replace("        if: ", "        continue-on-error: true\n        if: ")), "aggregate may fail");
     rejectChanged("automatic", source, inJob(source, "gates", "    if: " + JOB_RUNS + "\n", "    if: github.event_name != 'pull_request'\n"), "job-level skip");
     rejectChanged("automatic", source, inJob(source, "gates", "    if: " + JOB_RUNS + "\n", ""), "job-level condition removed");
-    rejectChanged("automatic", source, inJob(source, "unit", "draft == true) }}", "draft == false) }}"), "ready-to-merge on a draft skipped");
+    rejectChanged("automatic", source, inJob(source, "unit", "== '" + READY + "' }}", "!= '" + READY + "' }}"), "full-ci label skipped");
     rejectChanged("automatic", source, inJob(source, "system", "github.event.action != 'labeled' || ", ""), "only ready-to-merge runs");
     rejectChanged("automatic", source, source.slice(0, source.indexOf("\n  gates:\n") + 1), "gates job removed");
   });
@@ -488,7 +489,7 @@ test("ci-05: a workflow that drops a gate, drops Node 22 from pull requests or m
       rejectChanged("automatic", source, inJob(source, job, "if: " + PR_WORK, "if: " + TRUNK_ONLY), job + " on trunk runs only");
     }
     rejectChanged("automatic", source, source.replace("github.event_name != 'pull_request'", "github.event_name == 'pull_request'"), "run kind inverted");
-    rejectChanged("automatic", source, source.replace("draft == false || contains", "draft == true || contains"), "drafts get full runs, ready ones light");
+    rejectChanged("automatic", source, source.replace("github.event_name != 'pull_request' || contains", "github.event_name != 'pull_request' && contains"), "label required on push and dispatch too");
     rejectChanged("automatic", source, source.replace("node: [22, 24]", "node: [24]"), "matrix without 22");
   });
   await t.test("Node 24 or a direct suite dropped from full runs", () => {
@@ -507,8 +508,8 @@ test("ci-05: a workflow that drops a gate, drops Node 22 from pull requests or m
     rejectChanged("automatic", source, source.replace("BARK_PERF_RUN:", "BARK_PERF_ENFORCE:"), "perf enforced");
     rejectChanged("automatic", source, source.replace("&& '1' || '0' }}", "&& '0' || '1' }}"), "flag values swapped");
     rejectChanged("automatic", source, source.replace("contains(github.event.pull_request.labels.*.name, '" + READY + "')", "contains(github.event.pull_request.labels.*.name, 'ready')"), "ready-to-merge label ignored");
-    rejectChanged("automatic", source, source.replace(" || github.event.pull_request.draft == false || ", " || "), "out of draft not a full run");
-    rejectChanged("automatic", source, source.replace("github.event_name != 'pull_request' || github.event.pull_request.draft", "github.head_ref == '" + OLD_TRUNK + "' || github.event.pull_request.draft"), "old trunk head instead of push and dispatch");
+    rejectChanged("automatic", source, source.replace("types: [opened, synchronize, reopened, labeled]", "types: [opened, synchronize, reopened, ready_for_review, labeled]"), "ready_for_review would add runs that change nothing");
+    rejectChanged("automatic", source, source.replace("github.event_name != 'pull_request' || contains", "github.head_ref == '" + OLD_TRUNK + "' || contains"), "old trunk head instead of push and dispatch");
     rejectChanged("automatic", source, source.replace(/^ {2}BARK_CI_TRUNK: .*$/m, '  BARK_CI_TRUNK: "1"'), "every run a trunk run");
     rejectChanged("automatic", source, source.replace(/^ {2}BARK_CI_TRUNK: .*$/m, '  BARK_CI_TRUNK: "0"'), "no run a trunk run");
   });
@@ -519,14 +520,14 @@ test("ci-05: manual dispatch without inputs, no schedule, and a dispatch base fo
   const { on } = validateWorkflowSchema("automatic", source);
   assert.deepEqual(Object.keys(on).sort(), ["pull_request", "push", "workflow_dispatch"]);
   assert.deepEqual(on.push, { branches: ["main"] });
-  assert.deepEqual(on.pull_request, { types: ["opened", "synchronize", "reopened", "ready_for_review", "labeled"] });
-  // Without ready_for_review or labeled, leaving draft or adding ready-to-merge would start no full run.
-  for (const type of ["ready_for_review", "labeled", "synchronize"]) {
-    reject("automatic", source, "types: [opened, synchronize, reopened, ready_for_review, labeled]", "types: [" + ["opened", "synchronize", "reopened", "ready_for_review", "labeled"].filter(entry => entry !== type).join(", ") + "]");
+  assert.deepEqual(on.pull_request, { types: ["opened", "synchronize", "reopened", "labeled"] });
+  // Without labeled, adding full-ci would start no full run.
+  for (const type of ["labeled", "synchronize"]) {
+    reject("automatic", source, "types: [opened, synchronize, reopened, labeled]", "types: [" + ["opened", "synchronize", "reopened", "labeled"].filter(entry => entry !== type).join(", ") + "]");
   }
   // unlabeled would start runs that change nothing; edited would rerun on every title change.
-  reject("automatic", source, "ready_for_review, labeled]", "ready_for_review, labeled, unlabeled]");
-  reject("automatic", source, "    types: [opened, synchronize, reopened, ready_for_review, labeled]\n", "");
+  reject("automatic", source, "reopened, labeled]", "reopened, labeled, unlabeled]");
+  reject("automatic", source, "    types: [opened, synchronize, reopened, labeled]\n", "");
   // Scheduled runs are not needed: a nightly full run is a manual dispatch of main.
   reject("automatic", source, "  workflow_dispatch:\n", "  workflow_dispatch:\n  schedule:\n    - cron: 30 2 * * *\n");
   reject("automatic", source, "  workflow_dispatch:\n", "");
