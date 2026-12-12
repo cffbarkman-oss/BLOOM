@@ -34,6 +34,8 @@
     "@bark/market": "0.1.0",
     "@bark/paper": "0.1.0",
     "@bark/runner": "0.1.0",
-    "@bark/frontier": "0.1.0"
+    "@bark/frontier": "0.1.0",
+    "@bark/execution": "0.1.0",
+    "@bark/orderentry": "0.1.0"
   }
 }
