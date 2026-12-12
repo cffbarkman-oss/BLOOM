@@ -20,3 +20,7 @@ keypair*.json
 *.pem
 .next/
 *.log
+# Python bytecode: interpreter caches (__pycache__/) and compiled .pyc/.pyo/.pyd
+# files are regenerated on every run and are never committed.
+__pycache__/
+*.py[cod]
