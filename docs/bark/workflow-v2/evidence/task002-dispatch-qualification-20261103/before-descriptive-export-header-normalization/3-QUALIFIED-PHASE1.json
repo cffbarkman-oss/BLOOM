@@ -1,0 +1,17 @@
+{
+  "verdict": "ACCEPT_EXACT_TASK002_NATIVE_DISPATCH_AND_RECOVERY",
+  "phase_scope": "PHASE1 ONLY; no QUALIFIED-RECOVERY record installed",
+  "independent_security_review": "PASS",
+  "native_CONTROL_review": "PASS",
+  "binding_sha256": "92d1d1750ea027acfc058ff543ff997ca4c2b7bb75424644e1c5cd275169771f",
+  "source_sha256": "d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789",
+  "gate_sha256": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+  "independent_report_sha256": "674191ffc1264e3f6d2613f9ae8d6c1f1af3bcb3fcd3f179b253d025139723f8",
+  "independent_superseding_addendum_sha256": "2dfde250cd208f102b8a34a3fe1098cb4ae7b5b845f47435e7201724612751a3",
+  "native_CONTROL_report_sha256": "601e5ee7678131b6520af11267953c5c71a113ff10cc7e5fda71e07d7121ca23",
+  "canonical_admission": "Exact Issue17r2 task JSON readback; same existing allocator row/owner/base/spec/epoch",
+  "review_isolation_scope": "Restricted native CONTROL f04 source/App denials; temporary instructed read-only specialist source capability. No separate OS per-agent isolation claim.",
+  "human_manual_dispatch_required": true,
+  "actual_Task002_started": false,
+  "V2_active": false
+}

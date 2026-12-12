@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "observed_utc": "2026-11-04T16:00:00.864749+00:00",
+  "operation_id": "task-002-partial-blob-recovery-20261104",
+  "actual_stop": {
+    "V2_active": false,
+    "automatic_retry_allowed": false,
+    "credential_values_recorded": false,
+    "error_class": "ValueError",
+    "http_status": null,
+    "last_network_phase": "LOCAL_PREFLIGHT",
+    "method": null,
+    "operation_id": "task-002-partial-blob-recovery-20261104",
+    "reason_class": null,
+    "source_POST_attempts": 0
+  },
+  "actual_continuation_effect_journals": 0,
+  "original398journals_validated": true,
+  "qualified_helper_sha256": "ab17c0e7c9c6c9803b38aba1a2d3b926b3fe5c3eeeeb256edbede936eb3b39d7",
+  "request_sha256": "ad9897e779de31164c4d0fdc668f6b69ce298213c10171650c785f7d12409b5c",
+  "qualification_sha256": "35b90d54de01bba68fca9b7b9596a48db1022f94c57b7cdfa84d0bf4d9166d9a",
+  "constructor_and_public_App_config_checks": "PASS_WITHOUT_REAL_KEY",
+  "dummy_crypto_diagnostic": [
+    {
+      "scenario": "wrong_disposable_passphrase",
+      "outcome": "ValueError",
+      "fake_HTTP_calls": 0,
+      "last_network_phase": "LOCAL_PREFLIGHT",
+      "source_POST_attempts": 0
+    },
+    {
+      "scenario": "correct_disposable_passphrase",
+      "outcome": "PASS_DUMMY_AUTH_WRAPPER",
+      "fake_HTTP_calls": 5,
+      "last_network_phase": "AUTH_API",
+      "source_POST_attempts": 0
+    }
+  ],
+  "inference": "Observed signature is consistent with encrypted private-key unlock failure before first authenticated request. Incorrect supplied local passphrase or key readability/integrity remain owner-only questions; actual secret/cause not observed.",
+  "real_key_stat_only": {
+    "bytes": 1886,
+    "mode": "0o600",
+    "mtime_ns": 1793484790811811282
+  },
+  "real_key_contents_opened": false,
+  "real_passphrase_requested_or_read": false,
+  "real_network_calls": 0,
+  "source_changes": false,
+  "V2_active": false
+}

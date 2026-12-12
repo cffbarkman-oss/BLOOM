@@ -1,0 +1,94 @@
+{
+  "scope": "POST_STOP_JOURNAL_FENCE_RECONCILIATION_ONLY",
+  "observedUtc": "2026-10-26T19:12:00.244123+00:00",
+  "originalRootCancelIntent": "df7d500f819815e52ac8a8188c42a177c15e370c",
+  "reconciliationReceiptSha256": "d89e3cf83784df27d9c05e81d9eec6c0389f9fc1c99d79c81412a27409a56ca3",
+  "beforeSnapshotSha256": "d517c26ba80855033568ce40a4ef27f0e11a0b6c0bb23c1e8dce4b3866311d10",
+  "oldFence": 1,
+  "newFence": 2,
+  "state": {
+    "meta": [
+      {
+        "id": 1,
+        "schema": 1,
+        "generation": 2,
+        "journal_id": "3fe9c985e1f04644aba039e5f670d11d"
+      }
+    ],
+    "attempts": [
+      {
+        "id": "AE-T01-native-v1",
+        "task": "AE-T01",
+        "authority": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+        "capsule": "fdd14eb5f7968cae005b452d7406f5cdf288175cc5786345538007a4dd3de729",
+        "base": "93439b8931981c2907683d1ae8a2c1b9f969a0f2",
+        "state": "reconciling",
+        "revision": 5,
+        "fence": 2,
+        "worker_pid": null,
+        "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+        "turn": null,
+        "last_seq": 0,
+        "candidate": null,
+        "review": null,
+        "integrated": null,
+        "observed": "{\"usage\":null}"
+      }
+    ],
+    "outbox": [
+      {
+        "effect": "AE-T01-native-v1:dispatch",
+        "attempt": "AE-T01-native-v1",
+        "kind": "dispatch",
+        "payload_hash": "24da7b64a91ed5e10407acc8e2013b1507dc658529ef41b6812ab0da1fbada62",
+        "status": "acknowledged",
+        "identity": "01a17975-04f8-7da0-a885-797fd44c57cc"
+      }
+    ],
+    "events": [
+      {
+        "event": "AE-T01-native-v1:stream:0",
+        "attempt": "AE-T01-native-v1",
+        "sequence": 0,
+        "payload_hash": "ccdc84045e969c0e6dfa459ab182f3b254229716899ae30496a3a43b8a48d832",
+        "disposition": "applied"
+      }
+    ],
+    "audit": [
+      {
+        "id": 1,
+        "event": "owner_acquired",
+        "data": "{\"generation\":1,\"owner\":\"ae-controller\"}"
+      },
+      {
+        "id": 2,
+        "event": "reserved",
+        "data": "{\"attempt\":\"AE-T01-native-v1\",\"paths\":[\"/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/closure.mjs\",\"/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/closure.test.mjs\",\"/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/check.mjs\",\"/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/evidence\"],\"task\":\"AE-T01\"}"
+      },
+      {
+        "id": 3,
+        "event": "dispatch_intent",
+        "data": "{\"attempt\":\"AE-T01-native-v1\",\"effect\":\"AE-T01-native-v1:dispatch\"}"
+      },
+      {
+        "id": 4,
+        "event": "execution_event",
+        "data": "{\"attempt\":\"AE-T01-native-v1\",\"event\":\"AE-T01-native-v1:stream:0\",\"sequence\":0,\"state\":\"running\"}"
+      },
+      {
+        "id": 5,
+        "event": "owner_acquired",
+        "data": "{\"generation\":2,\"owner\":\"ae-controller-poststop\"}"
+      },
+      {
+        "id": 6,
+        "event": "unverified_stream",
+        "data": "{\"attempt\":\"AE-T01-native-v1\",\"reason\":\"TERMINAL_EVIDENCE_REQUIRED\"}"
+      }
+    ]
+  },
+  "sameSessionPreserved": true,
+  "newSDKRequest": false,
+  "networkPermission": "PENDING",
+  "retroactiveSqlCancelClaimed": false
+}

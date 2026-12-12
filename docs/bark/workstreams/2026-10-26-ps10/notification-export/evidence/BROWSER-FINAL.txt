@@ -1,0 +1,56 @@
+{
+  "status": "PASS_SCOPED_OWN_VIEW_EXPORT_PENDING_INDEPENDENT_REVIEW",
+  "checks": [
+    {
+      "name": "reader-reviewed-exact-local-copy",
+      "status": "PASS",
+      "detail": "Native keyboard preview/review/download exports exactly the validated own projection; no catalogue/actors/diagnostics/canaries/tokens; all reads GET-only and journal/current projection unchanged."
+    },
+    {
+      "name": "source-revocation-invalidates-reviewed-body",
+      "status": "PASS",
+      "detail": "Fresh download recheck detects source/version change, clears old content and produces no file; next preview uses actual current redacted rows."
+    },
+    {
+      "name": "correction-reflow-native-review",
+      "status": "PASS",
+      "detail": "390/320 client-width previews retain corrected-not-trade history, own preferences and actual redaction semantics; repeated downloads each use a fresh directory and equal the reviewed body."
+    },
+    {
+      "name": "own-source-visitor-and-scenario-boundaries",
+      "status": "PASS",
+      "detail": "Source can inspect its own private recovery; an actor-switch clears that private preview immediately even while held, visitor never gains private membership/recovery, scenario has no personal export."
+    },
+    {
+      "name": "held-export-new-actor-fence",
+      "status": "PASS",
+      "detail": "Previously reviewed reader body cannot download after an actor switch while its fresh GET is held."
+    },
+    {
+      "name": "held-preview-refresh-fence",
+      "status": "PASS",
+      "detail": "A newer main refresh invalidates an older export preview; no stale private content is restored after it completes."
+    },
+    {
+      "name": "unknown-stale-conflicting-reads-fail-closed",
+      "status": "PASS",
+      "detail": "HTTP/fetch/wrong-actor/older/same-version changed body never produce an export or replace the main safe projection."
+    },
+    {
+      "name": "pending-action-and-exact-retry-preserved",
+      "status": "PASS",
+      "detail": "Current read-only export may show saved preferences while main snapshot remains last verified/unreconciled. It never clears the pending action; existing exact retry uses identical body with no duplicate journal write."
+    },
+    {
+      "name": "runtime-and-transport",
+      "status": "PASS",
+      "detail": "No browser storage/external traffic/uncaught or console errors; only labelled fixture/control actions mutate and export consumers exclusively GET the safe view."
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "browser": true,
+    "harness": true,
+    "directory": true
+  }
+}

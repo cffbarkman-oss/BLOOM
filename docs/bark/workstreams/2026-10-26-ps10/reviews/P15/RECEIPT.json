@@ -1,0 +1,118 @@
+{
+  "candidate": "55a1eaad105c8efaced669cc5f5f87256843d7e5",
+  "disposition": "ACCEPT_FINITE_SELECTED_ORDER_SUPPORT_DRAFT",
+  "actual_start_utc": "2026-10-27T13:25:10.514350432Z",
+  "actual_stop_utc": "2026-10-27T13:32:32.317113+00:00",
+  "material_implementation_findings": [],
+  "validation_observation": {
+    "severity": "nonblocking test oracle timing",
+    "original_exact_driver": "FAIL after10 groups; native Escape open=false observed before queued close callback clears old DOM. Raw output retained.",
+    "owned_derivative": "PASS13 groups; only3 relocated imports and one b.settle after native Escape before DOM/focus assertions; candidate implementation unchanged.",
+    "fresh_pngs": "All3 byte-identical to directly inspected frozen final images."
+  },
+  "checks": {
+    "targeted_node": 15,
+    "browser_with_explicit_close_barrier": 13,
+    "own_malformed_stale_permission_http": 6,
+    "own_real_concurrent_hash_selected_change": 1,
+    "own_native_close_inert_text_journal_fidelity": 1,
+    "actual_file_corruptions_rejected": 3,
+    "runtime_pins": 5,
+    "readonly_base_git_pins": 10,
+    "test_source_pins": 3
+  },
+  "own_setup_failure": "Initial independent helper omitted explicit Page.navigate and timed out at about:blank. Source/output retained; fixed harness setup only, not a product defect.",
+  "authority_scope": "Nonfinancial readonly selected synthetic order evidence and deliberately downloaded unsent JSON. No staffed case, support/payment/compensation, live execution, chain finality, financial-model, wholeapp, full WCAG/native-device, security-specialist or production qualification.",
+  "source_invariants": "Model/engine/journal/redactor/shared response helper and current financial/consent contexts unchanged at recordedbase. New routes never dispatch. Explicit fixture/control actions are separate from support reads.",
+  "privacy_limits": "Allowlisted selected evidence excludes unrelated accounts/orders/full journals/tokens/paths/project prices. Pattern redaction cannot guarantee recognition of every secret; local context/hash binding is not server authentication against full first-message forgery.",
+  "configuration": "Existing inherited settings unchanged; effective model/effort/speed unknown.",
+  "source_sha256": {
+    "app.js": "3c95110c8a890945dbcc4f5506b746156955cdcc2010d843d411ad37fa39bfbc",
+    "server.mjs": "77dc8a9f7e57122416b4b5c358730722674e8718eb059576702a0e093b8a02fb",
+    "support-ui.js": "590ef43524719003f5861de3d12e73733bc0c7b2b496865c7cc3445eb9d12037",
+    "support-evidence.mjs": "dc2ceefd820d8d060407c7097995163db28973b0d3fdcea12dbf3fa62a584bd7",
+    "style.css": "eb46d6a27ea84706c4e24d57ebd1e6afd209f5f737b9b42aa09bfc5108b834e0"
+  },
+  "artifacts": [
+    {
+      "path": "BROWSER-SETTLED.txt",
+      "sha256": "d35072d6bc43c0e90dd010f3aa9874d9f1c16015dad52e030b0bb4205803be70"
+    },
+    {
+      "path": "BROWSER.txt",
+      "sha256": "78d125f7af9ac2a1b422ff6a9d53f02612b2b70ce818991dde84ee7afc0f8c79"
+    },
+    {
+      "path": "NODE-FOCUSED.txt",
+      "sha256": "52296a6074f20bf164a6f9b736e6536ee2786bc694a82afd0edf22ce2310df05"
+    },
+    {
+      "path": "OWN-CONTROLS.txt",
+      "sha256": "295f5093d608779b18228b8c129b1ada88695124cd8058ecc8526fb1fc54eed4"
+    },
+    {
+      "path": "OWN-INITIAL-SETUP-FAILURE.txt",
+      "sha256": "42e965dcfa16a42c560f5a89b3ae303c513638319e1a5122957808a39b45139d"
+    },
+    {
+      "path": "OWN-SOURCE-AUDIT.json",
+      "sha256": "b98573eb1de4082245123ad6cdc17dbeafbf0e4a3ea55b1049b85ce20c299415"
+    },
+    {
+      "path": "REVIEWED-INTEGRATION.json",
+      "sha256": "4ea2cb08ca711a3074c4b751fb67f0e083de33826bb3196d914004189cf248ce"
+    },
+    {
+      "path": "browser/BROWSER-RESULTS.json",
+      "sha256": "e97f552c12b0fa373a01015163667ac2fce7a4523a73090093a3c2862e8657b1"
+    },
+    {
+      "path": "browser/desktop-partial-preview.png",
+      "sha256": "5e08606cad65675cc4ada1cb386fbfc3c29a00e348bbe0b535e72f634314e28f"
+    },
+    {
+      "path": "browser/failure.png",
+      "sha256": "9065f8a21e8cb94103ae91c028769702c3ab17a33dc5e64bb3d14573a1361361"
+    },
+    {
+      "path": "browser/mobile-320-unknown-preview.png",
+      "sha256": "eba66c8c68cc03b029c88f49f745758ac5d6cca70e0fd2cd184fec4b7d33ba64"
+    },
+    {
+      "path": "browser/mobile-390-unknown-preview.png",
+      "sha256": "b2cdb6e91492780e40a3f9d3b09118f9ea05b9cf4e877148467a174493d79d9b"
+    },
+    {
+      "path": "browser-settled/BROWSER-RESULTS.json",
+      "sha256": "0a67c41fcd231cb6e604d1bb25a685f0d466740d30c710136eecb59b18ed64ac"
+    },
+    {
+      "path": "browser-settled/desktop-partial-preview.png",
+      "sha256": "5e08606cad65675cc4ada1cb386fbfc3c29a00e348bbe0b535e72f634314e28f"
+    },
+    {
+      "path": "browser-settled/mobile-320-unknown-preview.png",
+      "sha256": "eba66c8c68cc03b029c88f49f745758ac5d6cca70e0fd2cd184fec4b7d33ba64"
+    },
+    {
+      "path": "browser-settled/mobile-390-unknown-preview.png",
+      "sha256": "b2cdb6e91492780e40a3f9d3b09118f9ea05b9cf4e877148467a174493d79d9b"
+    },
+    {
+      "path": "p15-browser-settled-control.mjs",
+      "sha256": "749c43bbbe827c77f127bc119cd063a8a6ad8af2b39b5ede5111f45882ff8627"
+    },
+    {
+      "path": "p15-independent-initial-setup.mjs",
+      "sha256": "f625ff1f75e1dd0d6caf8467dd286a053bbe00e6fd477f8782a65e44963847b7"
+    },
+    {
+      "path": "p15-independent.mjs",
+      "sha256": "2ac87df4612a029c4b61d1038e3be944ab69264ed7542e4dbc7990ff4d9e1bf5"
+    },
+    {
+      "path": "p15-source-audit.py",
+      "sha256": "287c43fe3cb1d2dabd758e431790d48efa6e60c07a40c9227fb361ca3f3da9e9"
+    }
+  ]
+}

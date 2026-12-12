@@ -1,0 +1,18 @@
+{
+  "state": "PRESERVED_UNACCEPTED_NOT_APPLIED",
+  "cp_c03": {
+    "original_candidate": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+    "local_base": "03121a5f68dfbe755da7cac8acceb11ca67618f3",
+    "lease": "CP-C03-local-chart-clock-r1-01",
+    "generation": 1,
+    "patch_sha256": "d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435",
+    "author_report": "14 tests and static/server checks; browser and independent acceptance absent"
+  },
+  "cp_r01": {
+    "session": "8685ffa2-985b-498b-b3d6-fdb039621942",
+    "source_candidate": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+    "state": "RESULT_PENDING_COORDINATOR_ADJUDICATION",
+    "not_review_of_correction": true
+  },
+  "authority": "No lease revoked, result accepted, successor launched or runtime file changed"
+}

@@ -1,0 +1,75 @@
+{
+  "operation_id": "task-002-checkpoint-gate-correction-20261103",
+  "nonce": "6aa40624e5d147f1aa1ec1f629449125",
+  "required_native_reads": [
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-PIN.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/INPUT.txt",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/RESULT.txt",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/CHECKPOINT.json"
+  ],
+  "preserved_fixture": {
+    "status": "PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY",
+    "phase": 1,
+    "identity": {
+      "task_id": "002",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+      "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "specification_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+      "ownership_epoch": 1,
+      "assignment_revision": 2
+    },
+    "files": {
+      "CHECKPOINT.json": {
+        "sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+        "bytes": 890,
+        "mode": 420
+      },
+      "INPUT.txt": {
+        "sha256": "9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193",
+        "bytes": 74,
+        "mode": 420
+      },
+      "RESULT.txt": {
+        "sha256": "f67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3",
+        "bytes": 69,
+        "mode": 420
+      },
+      "payload.bin": {
+        "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+        "bytes": 256,
+        "mode": 420
+      }
+    },
+    "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+    "process_interruption_verified": false,
+    "fresh_session_verified": false,
+    "handoff_or_CONTROL_acceptance": false,
+    "task_admitted": false,
+    "V2_active": false
+  },
+  "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+  "source_before": {
+    "head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "worker_index_sha256": "9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58",
+    "shared_index_sha256": "13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68",
+    "changed_paths": [
+      "qualification/native-sonnet-recovery/CHECKPOINT.json",
+      "qualification/native-sonnet-recovery/INPUT.txt",
+      "qualification/native-sonnet-recovery/RESULT.txt",
+      "qualification/native-sonnet-recovery/payload.bin"
+    ],
+    "coverage": "Git diff/index/source membership observation; full bytes/modes are separately captured for CONTROL acceptance"
+  },
+  "original_tracked_pids": [
+    37742,
+    37864,
+    37865
+  ],
+  "V2_active": false
+}

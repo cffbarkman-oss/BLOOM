@@ -1,0 +1,32 @@
+{
+  "recorded_utc": "2026-11-01T20:23:55.244408+00:00",
+  "verdict": "VERIFIED_CONTROL_COMPONENT_ACCEPTANCE_NOT_INTEGRATION_OR_MERGE",
+  "task": "001",
+  "ownership_epoch": 1,
+  "assignment_revision": 3,
+  "native_CONTROL_session": "01a198c0-0ecb-7be3-8ebd-094ee28ccc76",
+  "native_model": "gpt-6.1-sol",
+  "native_effort": "high",
+  "handoff_sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+  "review_source": "evidence/task001-review-2484c04ebea5/CONTROL-REVIEW.json",
+  "review_sha256": "8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577",
+  "bark_review_integration_ready_exact_task_prior_history": true,
+  "focused_tests": 14,
+  "independent_checks": 8,
+  "permutations_tested": 1296,
+  "stable_findings": [
+    [
+      "TASK001-F001",
+      "Fix accepted and verified"
+    ],
+    [
+      "TASK001-F002",
+      "Deferred to backlog"
+    ]
+  ],
+  "captured_reconstructed_files": 5462,
+  "component_accepted": true,
+  "integration_tested": false,
+  "PR_CI_human_merge_postmerge_accepted": false,
+  "V2_active": false
+}

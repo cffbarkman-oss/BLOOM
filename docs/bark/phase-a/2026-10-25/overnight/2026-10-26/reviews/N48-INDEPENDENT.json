@@ -1,0 +1,17 @@
+{
+  "candidate": "2ab260664395718599920249ba24351b988001e2",
+  "status": "PASS",
+  "evidenceArtifacts": 6,
+  "sourcePinsEqualAcceptedN46": 7,
+  "changedProofOnlyFiles": 8,
+  "readOnlyRawChecks": true,
+  "ordinaryControl": 1,
+  "lostAckActualReload": 1,
+  "rawAcceptedAndDuplicateResponsesVerify": true,
+  "wrongRequestRejected": true,
+  "fullSafeProjectionAndHistoryUnchangedByExternalRetry": true,
+  "loopbackRequests": 30,
+  "elapsedFromSourceInspectionSeconds": 42.385,
+  "newBrowserCampaign": false,
+  "scope": "Observed safe-state reconciliation succeeds; browser exact-request provenance/retry continuity remains deferred."
+}

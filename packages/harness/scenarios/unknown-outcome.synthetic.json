@@ -24,8 +24,74 @@
     {
       "kind": "frontier",
       "action": "provider-effect-quarantine",
-      "expected": "Unknown provider effect blocks any second financial effect, including after restart",
+      "expected": "Unknown provider effect blocks any second financial effect, including after restart. Task 004 trade-order cases with no assertion here: sender-refusal-closes-signed-order (a sender's refusal closes a signed order without the two proofs; waits for prot-01c-unproven-closures); wallet-handoff-closes-at-expiry (an order handed to a wallet can close at expiry and a later landing is lost; waits for prot-01c-unproven-closures); same-intent-new-request (a second order for the same intent under a new request id and a new signature is not recognised as a double submit); held-order-after-restart (a held order stays held after a restart); height-only-release-refused-complete-proof-releases (buy and sell: a release offered with only the passed height is refused while a release with both proofs is accepted; an ordinary process refuses every release at the owner-decision fence before any evidence is read, and the reconciler reads the evidence only in the test profile, which no scenario step may depend on, so no step here asserts it; packages/harness/test/scenarios.test.ts asserts it for buy and sell in a child process started in the test profile; releasePathClosed in order-expiry-without-proof shows only that no release is available for the held order, whatever evidence is offered)",
       "reason": "TODO(frontier: F4): only process-local API quarantine and the declarative lifecycle graph exist"
+    },
+    {
+      "kind": "assert",
+      "action": "order-unknown-outcome",
+      "input": { "side": "buy" },
+      "expected": {
+        "entryStatus": "submitted",
+        "state": "unknown-pending-reconciliation",
+        "message": "Outcome unknown. Don't retry.",
+        "terminal": false,
+        "replaceable": false,
+        "inFlight": 1,
+        "refused": ["entry-cancel", "entry-requote", "entry-sign", "entry-submit", "register-again", "sign-again", "submit-again", "close-as-rejected", "same-signature", "fresh-consent"],
+        "offered": []
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "order-unknown-outcome",
+      "input": { "side": "sell" },
+      "expected": {
+        "entryStatus": "submitted",
+        "state": "unknown-pending-reconciliation",
+        "message": "Outcome unknown. Don't retry.",
+        "terminal": false,
+        "replaceable": false,
+        "inFlight": 1,
+        "refused": ["entry-cancel", "entry-requote", "entry-sign", "entry-submit", "register-again", "sign-again", "submit-again", "close-as-rejected", "same-signature", "fresh-consent"],
+        "offered": []
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "order-expiry-without-proof",
+      "input": { "side": "buy" },
+      "expected": {
+        "closedAtExpiry": 0,
+        "stateAfterExpiry": "submitted",
+        "signedOnlyState": "unknown-pending-reconciliation",
+        "releasePathClosed": true,
+        "state": "unknown-pending-reconciliation",
+        "message": "Outcome unknown. Don't retry.",
+        "terminal": false,
+        "replaceable": false,
+        "inFlight": 2,
+        "refused": ["entry-cancel", "entry-requote", "entry-sign", "entry-submit", "register-again", "sign-again", "submit-again", "close-as-rejected", "same-signature", "fresh-consent"],
+        "offered": []
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "order-expiry-without-proof",
+      "input": { "side": "sell" },
+      "expected": {
+        "closedAtExpiry": 0,
+        "stateAfterExpiry": "submitted",
+        "signedOnlyState": "unknown-pending-reconciliation",
+        "releasePathClosed": true,
+        "state": "unknown-pending-reconciliation",
+        "message": "Outcome unknown. Don't retry.",
+        "terminal": false,
+        "replaceable": false,
+        "inFlight": 2,
+        "refused": ["entry-cancel", "entry-requote", "entry-sign", "entry-submit", "register-again", "sign-again", "submit-again", "close-as-rejected", "same-signature", "fresh-consent"],
+        "offered": []
+      }
     }
   ]
 }

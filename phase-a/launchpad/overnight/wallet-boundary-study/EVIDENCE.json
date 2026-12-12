@@ -1,0 +1,279 @@
+{
+  "task": "N19_FICTIONAL_ACCOUNT_WALLET_RECOVERY_BOUNDARY",
+  "as_of": "2026-10-26T04:21:29.946938+00:00",
+  "base_commit": "95ff760ac66e5d6e209246a7769cd69cd728dedb",
+  "sources": [
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "revision": "95ff760ac66e5d6e209246a7769cd69cd728dedb",
+      "git_blob": "eddf9a60fe56dae96c86010c082bc00540b2b346",
+      "sha256": "bc6aa5258ba96e2ea6dad68dfcb401156bbcd0aaaf9b313aca23c052dfb8f453",
+      "bytes": 26226,
+      "verification": "git show 95ff760ac66e5d6e209246a7769cd69cd728dedb:docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "current_worktree_bytes_required": true,
+      "scope": "Unchanged policy/runtime source"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/02-WALLETS-AND-EXECUTION.md",
+      "revision": "95ff760ac66e5d6e209246a7769cd69cd728dedb",
+      "git_blob": "d2a4fc592af3c654b9b7e5402eba6605604d9d4d",
+      "sha256": "253a675b776b76bcb63e490a9b6958b4b5c8ea240652456b9970fabd3785c998",
+      "bytes": 11770,
+      "verification": "git show 95ff760ac66e5d6e209246a7769cd69cd728dedb:docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/02-WALLETS-AND-EXECUTION.md",
+      "current_worktree_bytes_required": true,
+      "scope": "Unchanged policy/runtime source"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "revision": "95ff760ac66e5d6e209246a7769cd69cd728dedb",
+      "git_blob": "d2df1f53c28f26cdd966d5d32df38d5bb3c67c4a",
+      "sha256": "77f795f9e3133a044b672182d88354f6f7c9e291a3859deff476e2da62c6ae92",
+      "bytes": 17005,
+      "verification": "git show 95ff760ac66e5d6e209246a7769cd69cd728dedb:docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "current_worktree_bytes_required": false,
+      "scope": "Exact recorded task boundary; later queue edits do not invalidate source receipt"
+    }
+  ],
+  "source_mapping": {
+    "S01": "Profile identity separate from wallet proof; no same-email merge",
+    "S02": "User root/factor proof, support guidance only; recovered restriction vs independent exit",
+    "S03": "Embedded/linked wallet distinction; fresh proof for link; revoke future linked access and preserve history",
+    "session_baseline": {
+      "default_minutes": 480,
+      "editable_range_minutes": [
+        15,
+        1440
+      ],
+      "mobile_inactivity_minutes": 5,
+      "desktop_inactivity_minutes": 15,
+      "recovered_new_authority_restriction_minutes": 1440,
+      "note": "Exact provisional source settings, not new production/provider qualification"
+    }
+  },
+  "reuse_unchanged": [
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "revision": "95ff760ac66e5d6e209246a7769cd69cd728dedb",
+      "git_blob": "59209e7210a3b967c3840311c6ae15aca82a55f5",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "bytes": 13891,
+      "verification": "git show 95ff760ac66e5d6e209246a7769cd69cd728dedb:phase-a/launchpad/overnight/journal/index.mjs",
+      "current_worktree_bytes_required": true,
+      "scope": "Unchanged policy/runtime source"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "revision": "95ff760ac66e5d6e209246a7769cd69cd728dedb",
+      "git_blob": "33e7012947940450972e8059d00f15a6ce5870de",
+      "sha256": "669242ad426c9b75c077d3852ae6c064b044cb372b09863c55a23f7d5acdf77c",
+      "bytes": 5699,
+      "verification": "git show 95ff760ac66e5d6e209246a7769cd69cd728dedb:phase-a/launchpad/overnight/notification-study/server.mjs",
+      "current_worktree_bytes_required": true,
+      "scope": "Unchanged policy/runtime source"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/style.css",
+      "revision": "95ff760ac66e5d6e209246a7769cd69cd728dedb",
+      "git_blob": "5beed0a944a16a537382004c118ab9010de43944",
+      "sha256": "de9808b88acf2e8997c1d3f2841cd4dd10d41e75d5cb46f53f2e3dae1f2137f2",
+      "bytes": 7857,
+      "verification": "git show 95ff760ac66e5d6e209246a7769cd69cd728dedb:phase-a/launchpad/overnight/notification-study/style.css",
+      "current_worktree_bytes_required": true,
+      "scope": "Unchanged policy/runtime source"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "revision": "95ff760ac66e5d6e209246a7769cd69cd728dedb",
+      "git_blob": "7253e1eeaae01e97edfce78e4d1475e18d6595b7",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+      "bytes": 4003,
+      "verification": "git show 95ff760ac66e5d6e209246a7769cd69cd728dedb:phase-a/launchpad/ui/browser.mjs",
+      "current_worktree_bytes_required": true,
+      "scope": "Unchanged policy/runtime source"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "revision": "95ff760ac66e5d6e209246a7769cd69cd728dedb",
+      "git_blob": "334822bd7bac3ea3e3f17329ad25a5a12989a37e",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d",
+      "bytes": 3018,
+      "verification": "git show 95ff760ac66e5d6e209246a7769cd69cd728dedb:phase-a/launchpad/local/primitives.mjs",
+      "current_worktree_bytes_required": true,
+      "scope": "Unchanged policy/runtime source"
+    }
+  ],
+  "owned_files": [
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/BROWSER-RESULTS.json",
+      "sha256": "6b400f221f60404387b18614c4d80268170abaaea2280cb546f1461c579073ee",
+      "bytes": 2697
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/README.md",
+      "sha256": "068d55babfe2b276cbbc53746a245b354e92ce8f14a21c037a536c15dcc9d393",
+      "bytes": 5888
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+      "sha256": "3560dcfeb70bba8fe0375d6b99c11d7436b0d6eb0d3edbc63bc50a5b2e4ef12c",
+      "bytes": 9162
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/browser-check.mjs",
+      "sha256": "8338bdc93252da6a64401e93cf4f8951452af4677ccf02794f0bb0560c4a1c87",
+      "bytes": 12021
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/index.html",
+      "sha256": "e937c6f670a727e60b92cc72ae2b8267a224f0f800f9b692d077fa823a1f6c4e",
+      "bytes": 12029
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/model.mjs",
+      "sha256": "7d0ba3382ce88d210118d516294132c5e18941bcf439ef4a8e1dec2b893f09dd",
+      "bytes": 15086
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/model.test.mjs",
+      "sha256": "e60cff4f2acfbe8b4b93e64ebb918fc6c409671ac68d6c7809e4388c69e3d344",
+      "bytes": 10802
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/previews/desktop-session-boundary.png",
+      "sha256": "f3f8a5e584914e09020c2d01876e91cf486d9c9fcb8da3ba0f231042abbfb558",
+      "bytes": 164836
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/previews/index.html",
+      "sha256": "b6d8ecb354b7be77d5f8673e56cfcfffb4c51aa368fa82a40d7bcabbe06233db",
+      "bytes": 1761
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/previews/mobile-recovery-evidence.png",
+      "sha256": "9ae8f0dcffe900a8f4161e79d5e545b213b92434d9a3593b2861f914d6d08c69",
+      "bytes": 59780
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/previews/mobile-recovery-independent-exit.png",
+      "sha256": "bed14e042d817a9d1d5fc0c2bd44a19b4172719bc2df4f4b4a391542adcaebc0",
+      "bytes": 71186
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "sha256": "59f8ac347f7113d9fbb1e1c7ad2fda4c6424c2d8394ae603619afcc598e91bf4",
+      "bytes": 5647
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.test.mjs",
+      "sha256": "c08849c83267f728d8a065232feb362a988afde2acb2765b3f47d351e2832680",
+      "bytes": 6093
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/style.css",
+      "sha256": "8c9cf4261cb35929063bc3edbb77c13be82e2ce94c9c269151f423ef021ca5c5",
+      "bytes": 10835
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-BOUNDARY-REPORT.md",
+      "sha256": "1124c76a8d26009121e44e33ac7b8f5a21be01d1cf18c4267ce6475c8a46d14b",
+      "bytes": 4658
+    }
+  ],
+  "checks": {
+    "node": {
+      "passed": 26,
+      "failed": 0,
+      "command": "node --test phase-a/launchpad/overnight/wallet-boundary-study/model.test.mjs phase-a/launchpad/overnight/wallet-boundary-study/server.test.mjs"
+    },
+    "browser": {
+      "status": "PASS",
+      "scope": "N19_FICTIONAL_ACCOUNT_WALLET_POLICY_ONLY",
+      "checks": [
+        {
+          "name": "named-fixture-no-credentials",
+          "status": "PASS",
+          "detail": "Native AX form/review names; only numeric/checkbox inputs, no key/address/credential input"
+        },
+        {
+          "name": "keyboard-signin-not-wallet-proof",
+          "status": "PASS",
+          "detail": "Native Enter signs in only a fictional profile; link/session cannot follow from email sign-in"
+        },
+        {
+          "name": "link-proof-and-exact-retry",
+          "status": "PASS",
+          "detail": "Stale link proof rejects; supplied fresh matched context links once, exact retry adds no history"
+        },
+        {
+          "name": "device-and-review-envelope",
+          "status": "PASS",
+          "detail": "Explicit trusted-factor device, source 480-minute default and changed-review consent invalidation; linked fixture keeps trade-only scope"
+        },
+        {
+          "name": "inspection-not-execution",
+          "status": "PASS",
+          "detail": "Buy inspection does not spend; withdrawal/new recipient/over-cost refuse, unchanged scope and no execution"
+        },
+        {
+          "name": "manual-clock-inactivity-unlock",
+          "status": "PASS",
+          "detail": "Exact mobile 5-minute inactivity lock, explicit factor unlock and unchanged original expiry/cost envelope"
+        },
+        {
+          "name": "expiry-unlink-preserved-history",
+          "status": "PASS",
+          "detail": "Expiry cannot unlock; unlink revokes a later linked session but preserves history, unknown outcome and unrelated valid standing fixture"
+        },
+        {
+          "name": "recovery-restriction-and-existing-exit",
+          "status": "PASS",
+          "detail": "Same compromised channel fails 24h exception; unknown/shared paths unqualified; supplied existing independent exit remains distinct"
+        },
+        {
+          "name": "independent-factor-exception-only",
+          "status": "PASS",
+          "detail": "Verified independent-factor fixture satisfies restriction only, never grants signing or resumes delegated risk"
+        },
+        {
+          "name": "operator-guidance-no-root",
+          "status": "PASS",
+          "detail": "Support can request guidance only, sees no private state and cannot obtain manual/root capability"
+        },
+        {
+          "name": "held-request-and-real-restart",
+          "status": "PASS",
+          "detail": "Held response disables actor/review; exact retry and real browser/server restart preserve history, restriction, clock and revoked envelope"
+        }
+      ],
+      "shots": [
+        "desktop-session-boundary.png",
+        "mobile-recovery-independent-exit.png",
+        "mobile-recovery-evidence.png"
+      ],
+      "externalTransport": 0,
+      "realCredentialsOrWalletCalls": 0,
+      "productionQualified": false
+    },
+    "syntax_and_diff": "node --check model.mjs/app.js/server.mjs/browser-check.mjs and git diff --check pass",
+    "visual_inspection": "3 final screenshots inspected at1440x1050/390x844; explicit fixture/envelope/recovery boundaries, focused mobile controls, no document overflow"
+  },
+  "clock": "Manual nonnegative integer advances only; no rewind/reset. Exact earlier retry returns current state, never earlier clock.",
+  "inspection": "Every result authorityGranted:false and execution unavailable. Restriction/exit property checks do not authorize selected actions;24h rule not broadened to blanket freeze.",
+  "wallets": "Non-address embedded and linked fixture IDs; user-root requirement only, actual control paths unqualified",
+  "persistence": "Distinct initial state and explicit synthetic directory; unchanged accepted journal. Damaged state preserves bytes and blocks reopen.",
+  "not_implemented": [
+    "production authentication",
+    "cryptographic wallet proof",
+    "credential or key handling",
+    "wallet SDK/provider connection",
+    "signing/execution",
+    "real independent exit/recovery",
+    "message decryption",
+    "grant resumption/standing activation",
+    "financial balances or settlement"
+  ],
+  "actor_security": "Local actor selector is not authentication; safe projections are fixture evidence only",
+  "new_dependencies_or_spending": false,
+  "protected_or_financial_state_changed": false,
+  "independent_review": "PENDING"
+}

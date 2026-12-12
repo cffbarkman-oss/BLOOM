@@ -1,0 +1,9 @@
+Retained excerpt from initial walkthrough terminal output, not a complete stdout capture. Initial file was overwritten by successful run before preservation.
+
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/phase-a/launchpad/overnight/launcher.mjs' imported from /workspace/BARK-ps04-product/docs/bark/workstreams/2026-10-26-ps04/product/walkthrough.mjs
+
+Cause: new evidence script used six parent directories rather than five. Corrected only that script before successful walkthrough; no product failure inferred.

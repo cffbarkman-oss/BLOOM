@@ -1,0 +1,1240 @@
+{
+  "status": "plan_not_executed",
+  "networks": [
+    {
+      "network": "Solana",
+      "depth_target": "highest",
+      "spot_candidates": [
+        "Jupiter",
+        "0x Solana"
+      ],
+      "historical_inventory_reference": "../bloom-execution-provider-comparison-2026-10-23/QUALIFICATION-MATRIX.json",
+      "exact_asset_registry": "required_before_run",
+      "live_pilot_action_target": 40,
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "Robinhood",
+      "depth_target": "highest",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "historical_inventory_reference": "../bloom-execution-provider-comparison-2026-10-23/QUALIFICATION-MATRIX.json",
+      "exact_asset_registry": "required_before_run",
+      "live_pilot_action_target": 40,
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "Ethereum",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "historical_inventory_reference": "../bloom-execution-provider-comparison-2026-10-23/QUALIFICATION-MATRIX.json",
+      "exact_asset_registry": "required_before_run",
+      "live_pilot_action_target": 8,
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "Base",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "historical_inventory_reference": "../bloom-execution-provider-comparison-2026-10-23/QUALIFICATION-MATRIX.json",
+      "exact_asset_registry": "required_before_run",
+      "live_pilot_action_target": 8,
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "BNB Smart Chain",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "historical_inventory_reference": "../bloom-execution-provider-comparison-2026-10-23/QUALIFICATION-MATRIX.json",
+      "exact_asset_registry": "required_before_run",
+      "live_pilot_action_target": 8,
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "HyperEVM",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "direct venue qualification"
+      ],
+      "historical_inventory_reference": "../bloom-execution-provider-comparison-2026-10-23/QUALIFICATION-MATRIX.json",
+      "exact_asset_registry": "required_before_run",
+      "live_pilot_action_target": 8,
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "Arc",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "historical_inventory_reference": "../bloom-execution-provider-comparison-2026-10-23/QUALIFICATION-MATRIX.json",
+      "exact_asset_registry": "required_before_run",
+      "live_pilot_action_target": 8,
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    },
+    {
+      "network": "Ink",
+      "depth_target": "developing",
+      "spot_candidates": [
+        "0x",
+        "Uniswap"
+      ],
+      "historical_inventory_reference": "../bloom-execution-provider-comparison-2026-10-23/QUALIFICATION-MATRIX.json",
+      "exact_asset_registry": "required_before_run",
+      "live_pilot_action_target": 8,
+      "qualifications": {
+        "asset_pair_quotes": "not_run",
+        "wallet_permission": "not_run",
+        "protected_submission": "not_run",
+        "fallback_consent": "not_run",
+        "order_limits": "not_run",
+        "actual_fills": "not_run",
+        "recovery": "not_run",
+        "latency": "not_run",
+        "failure_rate": "not_run",
+        "total_cost": "not_run",
+        "regional_commercial_eligibility": "not_run"
+      }
+    }
+  ],
+  "directed_cross_chain_pairs": [
+    {
+      "origin": "Solana",
+      "destination": "Robinhood",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Solana",
+      "destination": "Ethereum",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Solana",
+      "destination": "Base",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Solana",
+      "destination": "BNB Smart Chain",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Solana",
+      "destination": "HyperEVM",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Solana",
+      "destination": "Arc",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Solana",
+      "destination": "Ink",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "Solana",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "Ethereum",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "Base",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "BNB Smart Chain",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "HyperEVM",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "Arc",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Robinhood",
+      "destination": "Ink",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "Solana",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "Robinhood",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "Base",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "BNB Smart Chain",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "HyperEVM",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "Arc",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ethereum",
+      "destination": "Ink",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Base",
+      "destination": "Solana",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Base",
+      "destination": "Robinhood",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Base",
+      "destination": "Ethereum",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Base",
+      "destination": "BNB Smart Chain",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Base",
+      "destination": "HyperEVM",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Base",
+      "destination": "Arc",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Base",
+      "destination": "Ink",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Solana",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Robinhood",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Ethereum",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Base",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "HyperEVM",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Arc",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "BNB Smart Chain",
+      "destination": "Ink",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Solana",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Robinhood",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Ethereum",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Base",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "BNB Smart Chain",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Arc",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "HyperEVM",
+      "destination": "Ink",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Arc",
+      "destination": "Solana",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Arc",
+      "destination": "Robinhood",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Arc",
+      "destination": "Ethereum",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Arc",
+      "destination": "Base",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Arc",
+      "destination": "BNB Smart Chain",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Arc",
+      "destination": "HyperEVM",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Arc",
+      "destination": "Ink",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ink",
+      "destination": "Solana",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ink",
+      "destination": "Robinhood",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ink",
+      "destination": "Ethereum",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ink",
+      "destination": "Base",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ink",
+      "destination": "BNB Smart Chain",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ink",
+      "destination": "HyperEVM",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    },
+    {
+      "origin": "Ink",
+      "destination": "Arc",
+      "candidates": [
+        "Relay",
+        "LI.FI",
+        "Across direct if eligible"
+      ],
+      "quote_patterns": [
+        "funding transfer",
+        "funding plus purchase",
+        "sell transfer rebuy under grant"
+      ],
+      "live_pilot_action_target": 2,
+      "asset_contracts": null,
+      "supported_route": null,
+      "status": "not_run"
+    }
+  ],
+  "quote_sampling": {
+    "same_chain": {
+      "networks": 8,
+      "asset_classes": 4,
+      "directions": 2,
+      "notionals": 4,
+      "observation_windows": 3,
+      "situations": 768
+    },
+    "cross_chain": {
+      "directed_pairs": 56,
+      "action_patterns": 3,
+      "notionals": 4,
+      "observation_windows": 3,
+      "situations": 2016
+    },
+    "total_comparison_situations": 2784,
+    "notionals_usd_equivalent": [
+      10,
+      100,
+      1000,
+      10000
+    ],
+    "provider_call_count": "variable; includes each eligible provider, retries and status requests",
+    "not_a_funded_trade_commitment": true
+  },
+  "pilot": {
+    "same_chain": 128,
+    "cross_chain": 112,
+    "total_max_actions": 240,
+    "canary_subset": 24,
+    "blocked_slots": "remain unrun; never replaced with easy routes and claimed complete"
+  }
+}

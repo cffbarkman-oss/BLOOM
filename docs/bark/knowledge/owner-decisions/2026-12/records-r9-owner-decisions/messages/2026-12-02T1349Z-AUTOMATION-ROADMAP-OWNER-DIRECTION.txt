@@ -1,0 +1,17 @@
+# BARK — AUTOMATION ROADMAP OWNER DIRECTION
+
+I accept the AUT-1 through AUT-8 automation roadmap.
+
+Prioritize reducing owner actions per accepted implementation while maintaining engineering quality, independent review and protected authority.
+
+I approve preparation of the necessary bounded automatic-dispatch policy amendment. CONTROL must present the exact wording before adoption.
+
+An isolated virtual machine on existing infrastructure is acceptable in principle, subject to verified administrative separation, resource feasibility and no additional server purchase.
+
+Evaluate both the HP Windows-native boundary and the existing-infrastructure VM option before selecting the permanent architecture.
+
+Coordinate with CONTROL on AUT-1 first, followed by the remaining automation improvements according to their practical impact.
+
+Do not make these improvements prerequisites for Task 004 or T008.
+
+Preserve the original Bark vision and maximize implementation capacity across HP and netcup.

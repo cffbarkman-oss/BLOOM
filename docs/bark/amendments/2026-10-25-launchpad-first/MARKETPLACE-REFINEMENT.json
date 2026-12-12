@@ -1,0 +1,64 @@
+{
+  "decision_id": "143",
+  "status": "current_owner_clarification_supersedes_mistaken_commerce_interpretation",
+  "confirmed_meaning": "Token discovery, buying and selling",
+  "sequence": "Marketplace second after initial Solana launchpad",
+  "preserved": "All earlier approved trading functionality and existing trading/creator/launchpad economic structures; no new permission or economic selection",
+  "not_selected": [
+    "Order-book architecture",
+    "OTC architecture",
+    "New custody/settlement/venue model",
+    "New wallet/trading/private-data/mandate permissions",
+    "New fee, proceeds haircut or commission"
+  ],
+  "historical_research_tools_record": {
+    "path": "HISTORICAL-MARKETPLACE-RESEARCH-TOOLS.json",
+    "sha256": "5fd3f74a7e69a5cea16cd702a8ac3906edd7b1fb1e9aa4aa046bca97716c113e",
+    "applicability": "Deferred research/tools-store planning only; suspended as current token-marketplace requirements",
+    "scope": "Catalogue/formats/toolcategories/experienceOption2/sellerOption3 and associated admission/commerce/payout/commission discussions are not confirmed token-marketplace requirements"
+  },
+  "provisional_15_85": "Preserved provisional deferred research/tools-store planning history only. MUST NOT become a token-trade fee, proceeds haircut or replacement for approved trading/launchpad economics.",
+  "governing_source": "MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md",
+  "launchpad_dependency": false,
+  "implementation_authority": "No additional implementation, spending, funds, deployment, release or live-operation authority",
+  "recovery_support_choice": "Option2: integrated recovery/support within existing approved user-control/external-execution permissions",
+  "policy_reconciliation": "Recover and preserve existing settlement, fee and recovery decisions; do not reopen settled rules. Only genuinely undecided gaps after exact-source reconciliation need owner clarification.",
+  "research_tools_store": {
+    "status": "FAR_FUTURE_NOT_CURRENT_MILESTONE",
+    "implementation": "Much farther in the future; do not build now",
+    "planning_history": "Preserve prior research/tools formats, seller choices and provisional15%/85% separately from current token-marketplace milestone",
+    "token_marketplace_requirements": false,
+    "name": "far-future research/tools store"
+  },
+  "settlement_fee_recovery_receipt": "SETTLEMENT-FEE-RECOVERY-RECEIPT.md",
+  "remaining_policy_gaps": [
+    "Costed funding/reserves/replenishment, responsible operators and payment authority before public commitments; any proposed numerical caps/deductibles/payout deadlines require evidence and owner approval. The complete dispute/remediation programme is approved provisional policy, not an open approach selection."
+  ],
+  "evidence_commitment_gates": [
+    "Finalproductionfee sheet",
+    "Namedqualifiedroutes withtested recovery/confirmation/costincidence",
+    "Namedhumanresponders andfundedreserves"
+  ],
+  "store_split_applies_to_token_trades": false,
+  "compensation": {
+    "confirmed_approach": "Option2 evidence-based direct-loss remediation",
+    "public_commitment_gate": "COSTED FUNDING POLICY required before public commitments",
+    "payout_spend_insurance_authorized": false,
+    "scope": "No new payout, spending, insurance or recovery permission; costed controls/terms remain to define before commitments",
+    "confirmed_programme": "Complete Option 2 provisional pilot programme, consolidated with existing dispute process",
+    "source": "CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md",
+    "funding_direction": "Explicitly allocated Bark operating funds only; no protected liquidity, user balances, owed rewards or other earmarked funds",
+    "open_commitments": "Amounts/caps/deductibles/reserves/replenishment/payout timing/operators/payment authority require evidence and owner approval; no unlimited promise"
+  },
+  "first_standalone_release_boundary": "Approved26October2026: fullcreator-to-traderloopforBark-launchedSolana tokens +companionannouncements/moderatedpublicchat/optionalAI; bothpaths/wallets/claims/support preserved",
+  "release_boundary_source": "OWNER-RELEASE-BOUNDARIES-2026-10-26.md",
+  "transaction_dispute": {
+    "status": "OWNER_APPROVED_COMPLETE_PROVISIONAL_PILOT_PACKAGE",
+    "choice": "Option 2 structured cases with independent appeals",
+    "source": "TRANSACTION-DISPUTE-PILOT-2026-10-26.md",
+    "implementation_authority_added": false,
+    "financial_authority_added": false,
+    "remaining_commitments": "Compensation amounts, funding, payout arrangements, responsible operators and discretionary limits remain unresolved; additional proposals not approved",
+    "consolidated_reading": "CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md"
+  }
+}

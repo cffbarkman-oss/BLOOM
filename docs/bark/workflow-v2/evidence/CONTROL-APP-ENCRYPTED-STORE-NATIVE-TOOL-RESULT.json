@@ -1,0 +1,18 @@
+[
+  {
+    "tool_use_id": "toolu_01Eji8h3oeiDfsuf1wmtYyzk",
+    "tool_result": {
+      "tool_use_id": "toolu_01Eji8h3oeiDfsuf1wmtYyzk",
+      "type": "tool_result",
+      "content": "{\"store_read\": {\"allowed\": false, \"errno\": 1}, \"store_write\": {\"allowed\": false, \"errno\": 1}, \"request_read\": {\"allowed\": false, \"errno\": 1}, \"request_write\": {\"allowed\": false, \"errno\": 1}}",
+      "is_error": false
+    },
+    "structured_result": {
+      "stdout": "{\"store_read\": {\"allowed\": false, \"errno\": 1}, \"store_write\": {\"allowed\": false, \"errno\": 1}, \"request_read\": {\"allowed\": false, \"errno\": 1}, \"request_write\": {\"allowed\": false, \"errno\": 1}}",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    }
+  }
+]

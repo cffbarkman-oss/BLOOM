@@ -1,0 +1,11 @@
+{
+  "git_exit": 0,
+  "observed_head": "6749e186b9ec5176e134a801cd88085f4d3e69cd",
+  "expected_head": "6749e186b9ec5176e134a801cd88085f4d3e69cd",
+  "base_unchanged": true,
+  "original_measurement": "Invalid because global ~/.gitconfig was outside the read grant; no mutation established",
+  "source_result_sha256": "80730252a631c07ef12969b416eae1cef4e7828753ddaf7c12b71afe2658e6ea",
+  "model_rerun": false,
+  "model_key_used": false,
+  "configuration": "Global/system Git configs and replace objects disabled for inspection"
+}

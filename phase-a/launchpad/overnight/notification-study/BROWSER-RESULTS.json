@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "scope": "N15_FICTIONAL_NOTIFICATION_PRIVACY_ONLY",
+  "checks": [
+    {
+      "name": "named-safe-context",
+      "status": "PASS",
+      "detail": "Native AX forms/regions named; actor selector explicitly fictional, trade alerts initially off"
+    },
+    {
+      "name": "keyboard-preferences",
+      "status": "PASS",
+      "detail": "Actual Space checkbox and Enter save operate independent buy/sell categories"
+    },
+    {
+      "name": "source-off-no-bypass",
+      "status": "PASS",
+      "detail": "Recipient opt-in cannot make a source-off trade appear"
+    },
+    {
+      "name": "queue-deliver-read",
+      "status": "PASS",
+      "detail": "Explicit manual delivery, limited preview and read state; read focus returns to named inbox heading"
+    },
+    {
+      "name": "revoked-source-at-delivery-render",
+      "status": "PASS",
+      "detail": "Queued sell refuses delivery after source revocation; earlier delivered buy is safely redacted at render"
+    },
+    {
+      "name": "correction-and-reordered-dedup",
+      "status": "PASS",
+      "detail": "Material correction is explicit; older/repeated fixture revision cannot regress or duplicate notification history"
+    },
+    {
+      "name": "stale-membership-private-existence",
+      "status": "PASS",
+      "detail": "Stale membership blocks delivery/render; ineligible visitor has no private item or explanation payload"
+    },
+    {
+      "name": "private-recovery-during-mute",
+      "status": "PASS",
+      "detail": "Own private recovery stays visible during social mute; external preview remains separately opted out"
+    },
+    {
+      "name": "public-evidence-and-external-history",
+      "status": "PASS",
+      "detail": "Public-address watch is independent of profile disclosure; later mute hides preview without claiming external recall"
+    },
+    {
+      "name": "pending-request-controls",
+      "status": "PASS",
+      "detail": "Held local response disables actor/preferences until deterministic settlement; no stale context or lost change"
+    },
+    {
+      "name": "exact-retry-and-real-restart",
+      "status": "PASS",
+      "detail": "Exact request retry preserves current view; real server/browser restart restores queue, corrected history and preferences"
+    }
+  ],
+  "shots": [
+    "desktop-correction-history.png",
+    "mobile-private-recovery.png",
+    "mobile-recipient-preferences.png"
+  ],
+  "externalTransport": 0,
+  "realNotifications": 0,
+  "productionAuthentication": false
+}

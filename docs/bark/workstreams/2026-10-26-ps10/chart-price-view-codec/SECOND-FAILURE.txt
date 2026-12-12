@@ -1,0 +1,153 @@
+TAP version 13
+# Subtest: canonical time/price anchors survive safe edit, hide, undo, redo and delete
+ok 1 - canonical time/price anchors survive safe edit, hide, undo, redo and delete
+  ---
+  duration_ms: 3.79201
+  type: 'test'
+  ...
+# Subtest: missing/nonfinite/out-of-history coordinates and same-time trend reject without mutation
+ok 2 - missing/nonfinite/out-of-history coordinates and same-time trend reject without mutation
+  ---
+  duration_ms: 0.807461
+  type: 'test'
+  ...
+# Subtest: presentation keeps supported controls/drawings only and rejects corrupt/unknown layouts
+ok 3 - presentation keeps supported controls/drawings only and rejects corrupt/unknown layouts
+  ---
+  duration_ms: 1.358412
+  type: 'test'
+  ...
+# Subtest: time mapping remains canonical across supported aggregation without rebasing anchors
+ok 4 - time mapping remains canonical across supported aggregation without rebasing anchors
+  ---
+  duration_ms: 2.909369
+  type: 'test'
+  ...
+# Subtest: new annotation after undo clears redo; visibility and selection affect no chart data
+ok 5 - new annotation after undo clears redo; visibility and selection affect no chart data
+  ---
+  duration_ms: 0.473087
+  type: 'test'
+  ...
+# Subtest: strict arrays and text data reject accessor or hidden payloads
+ok 6 - strict arrays and text data reject accessor or hidden payloads
+  ---
+  duration_ms: 0.373691
+  type: 'test'
+  ...
+# Subtest: coordinate mapping respects a real missing-bar gap instead of rebasing later anchors
+ok 7 - coordinate mapping respects a real missing-bar gap instead of rebasing later anchors
+  ---
+  duration_ms: 0.185954
+  type: 'test'
+  ...
+# Subtest: fractional annotation positions interpolate the admitted integer-only renderer API
+ok 8 - fractional annotation positions interpolate the admitted integer-only renderer API
+  ---
+  duration_ms: 0.304389
+  type: 'test'
+  ...
+# Subtest: local object bound rejects before creating an unexportable presentation
+ok 9 - local object bound rejects before creating an unexportable presentation
+  ---
+  duration_ms: 0.469883
+  type: 'test'
+  ...
+# Subtest: safe-integer annotation price formatting retains exact quotient and remainder
+ok 10 - safe-integer annotation price formatting retains exact quotient and remainder
+  ---
+  duration_ms: 0.347752
+  type: 'test'
+  ...
+# Subtest: v1 presentation explicitly upgrades to v5 with new studies off and prior drawing/control bytes retained
+ok 11 - v1 presentation explicitly upgrades to v5 with new studies off and prior drawing/control bytes retained
+  ---
+  duration_ms: 0.580426
+  type: 'test'
+  ...
+# Subtest: near-limit accepted v1 drawings upgrade, save/export/reimport with only fixed schema overhead
+ok 12 - near-limit accepted v1 drawings upgrade, save/export/reimport with only fixed schema overhead
+  ---
+  duration_ms: 19.686472
+  type: 'test'
+  ...
+# Subtest: v5 admits only explicit candles or ohlc presentation choice without changing source drawings
+not ok 13 - v5 admits only explicit candles or ohlc presentation choice without changing source drawings
+  ---
+  duration_ms: 1.83211
+  type: 'test'
+  location: '/workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.test.mjs:35:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /UNSUPPORTED_PRESENTATION_CONTROL/. Input:
+    
+    'Error: EXACT_PRESENTATION_FIELDS_REQUIRED'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'EXACT_PRESENTATION_FIELDS_REQUIRED'
+  stack: |-
+    fail (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.mjs:2:25)
+    record (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.mjs:14:284)
+    validatePresentation (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.mjs:44:125)
+    presentation (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.mjs:54:10)
+    file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.test.mjs:35:690
+    getActual (node:assert:611:5)
+    strict.throws (node:assert:759:24)
+    TestContext.<anonymous> (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.test.mjs:35:679)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.test.mjs:35:679)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: raw v1 through v4 retain exact controls and normalize only in memory to default candles
+ok 14 - raw v1 through v4 retain exact controls and normalize only in memory to default candles
+  ---
+  duration_ms: 1.020734
+  type: 'test'
+  ...
+# Subtest: v5 fixed overhead preserves every old raw bound and near-limit payload without truncation
+ok 15 - v5 fixed overhead preserves every old raw bound and near-limit payload without truncation
+  ---
+  duration_ms: 59.271249
+  type: 'test'
+  ...
+# Subtest: v5 retains strict arrays, corruption and the existing 1000-row rejection boundary
+not ok 16 - v5 retains strict arrays, corruption and the existing 1000-row rejection boundary
+  ---
+  duration_ms: 0.324979
+  type: 'test'
+  location: '/workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.test.mjs:38:1'
+  failureType: 'testCodeFailure'
+  error: 'EXACT_PRESENTATION_FIELDS_REQUIRED'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    fail (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.mjs:2:25)
+    record (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.mjs:14:284)
+    validatePresentation (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.mjs:44:125)
+    presentation (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.mjs:54:10)
+    TestContext.<anonymous> (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/presentation.test.mjs:38:107)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 14
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 173.93015

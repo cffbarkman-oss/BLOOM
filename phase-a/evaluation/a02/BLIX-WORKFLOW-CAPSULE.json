@@ -1,0 +1,80 @@
+{
+  "retrieved_at": "2026-10-25T19:41:59.126300+00:00",
+  "repository": "blixvip/blixtrade",
+  "commit": "f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+  "purpose": "Read-only display/workflow closure analysis; not executed or adopted",
+  "sources": [
+    {
+      "path": "web/src/components/FeesPaid.tsx",
+      "local": "quarantine/blixvip__blixtrade/web/src/components/FeesPaid.tsx.txt",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/components/FeesPaid.tsx",
+      "bytes": 2243,
+      "git_blob_sha1": "1ce80a69b94385113d5f313ad8879c0c19ae253f",
+      "sha256": "4fd99cb1108864d92955639238fef0d1b8ce6b62fed598162a047104b05a3e30"
+    },
+    {
+      "path": "web/src/pages/coin/QuickTrade.tsx",
+      "local": "quarantine/blixvip__blixtrade/web/src/pages/coin/QuickTrade.tsx.txt",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/pages/coin/QuickTrade.tsx",
+      "bytes": 26697,
+      "git_blob_sha1": "45cbfdd19d1eb5b8f8d9cd8ab7347dd4979950e6",
+      "sha256": "bab1e23a3f8b82139528c61a903c01693799beef25c5519620994d35babef736"
+    },
+    {
+      "path": "web/src/lib/trade.ts",
+      "local": "quarantine/blixvip__blixtrade/web/src/lib/trade.ts.txt",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/lib/trade.ts",
+      "bytes": 6077,
+      "git_blob_sha1": "f244e46745cab5ac0b622bac466860942b4dbd99",
+      "sha256": "957d2ad10292196bcecc64c30b9f0597fd042813bad6633815c42681a7caf813"
+    },
+    {
+      "path": "web/src/components/ui/toast.tsx",
+      "local": "quarantine/blixvip__blixtrade/web/src/components/ui/toast.tsx.txt",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/components/ui/toast.tsx",
+      "bytes": 10860,
+      "git_blob_sha1": "7e56ca1727884a652e5e4371a642906b518b66b9",
+      "sha256": "1ac3698b0df89e92a5722ca5f344f59b837e2af83aaaaf2b1bce9abf53b0684a"
+    },
+    {
+      "path": "web/src/components/ui/tooltip.tsx",
+      "local": "quarantine/blixvip__blixtrade/web/src/components/ui/tooltip.tsx.txt",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/components/ui/tooltip.tsx",
+      "bytes": 8270,
+      "git_blob_sha1": "29f98fb3df67994467c7a90270d0d8e67a770cfa",
+      "sha256": "25ec4e9d7d3b00309b52b15647ed497ee2611b743f2248ed1652bf5f990a65f4"
+    },
+    {
+      "path": "web/src/components/brand.tsx",
+      "local": "quarantine/blixvip__blixtrade/web/src/components/brand.tsx.txt",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/components/brand.tsx",
+      "bytes": 2932,
+      "git_blob_sha1": "11210eb66837103eb7ff535ca38fc2e9c4a2f1c9",
+      "sha256": "a4ed5651d3a6eee525b77e9aa978475f4d3bafa9918efed6e9183b6af13df367"
+    },
+    {
+      "path": "web/src/lib/utils.ts",
+      "local": "quarantine/blixvip__blixtrade/web/src/lib/utils.ts.txt",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/lib/utils.ts",
+      "bytes": 622,
+      "git_blob_sha1": "59f449e08c8e2cffff2c0ac6f6e7adca9f242aad",
+      "sha256": "ff8a5ee7c23c32de341f05f0bf518d26ec23362eb62ac959cde0941e7415231c"
+    },
+    {
+      "path": "web/src/lib/metrics.ts",
+      "local": "quarantine/blixvip__blixtrade/web/src/lib/metrics.ts.txt",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/lib/metrics.ts",
+      "bytes": 5529,
+      "git_blob_sha1": "dc5e77a82bbc4fec94e5d3515382045b95defb81",
+      "sha256": "cb8608caadaa02eec67ebaad7f7843848c31556a0b30ba052ea2ccbb7420356a"
+    },
+    {
+      "path": "web/src/lib/route.ts",
+      "local": "quarantine/blixvip__blixtrade/web/src/lib/route.ts.txt",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/src/lib/route.ts",
+      "bytes": 3067,
+      "git_blob_sha1": "d1c7a8fc1151468fbea050bcf8d81bfc6eebd27c",
+      "sha256": "e1205983f01e23bc8b0935697786355db216b7538290def67ff4596aae926601"
+    }
+  ]
+}

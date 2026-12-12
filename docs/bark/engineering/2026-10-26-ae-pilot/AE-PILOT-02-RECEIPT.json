@@ -1,0 +1,12 @@
+{
+  "packet_id": "AE-PILOT-02",
+  "source_commit": "27021670221780344c1cbfa8f4cfaa7ebde40b35",
+  "sha256": "730d408c0cc8b87f8209036c87bae321f2b13465284537e78661a2232a45a450",
+  "verified_at": "2026-10-26T17:57:39.471702+00:00",
+  "status": "received_verified_incorporated_existing_AE02_AE03",
+  "supersedes": "Incomplete hand-maintained OS allowlist diagnosis; qualify supported minimal profile and SDK precedence under same existing authority",
+  "new_queue": false,
+  "new_resources": false,
+  "real_model_status": "NOT RUN pending actual enforced preflight",
+  "AE_T01": "Manual unaccepted candidate exists; real SDK completion/verification must be labelled separately, not repeated accepted campaign"
+}

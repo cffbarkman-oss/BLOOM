@@ -1,0 +1,70 @@
+{
+  "repo": "MeteoraAg/dlmm-sdk",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "af36dd53ab180783ccecda306926189a4700953c",
+  "truncated": false,
+  "files": 310,
+  "samples": [
+    {
+      "path": "Cargo.toml",
+      "bytes": 992,
+      "sha256": "30497fd8433c3ef6e52e55652c7a339bab01a662701f86afcb556a40a51942f8",
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/blob/af36dd53ab180783ccecda306926189a4700953c/Cargo.toml"
+    },
+    {
+      "path": "cli/src/args.rs",
+      "bytes": 7358,
+      "sha256": "25fd23b895a2bc5a5555234c1cfe2ff7b52bbb2c40b820975953e9ac3325b34f",
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/blob/af36dd53ab180783ccecda306926189a4700953c/cli/src/args.rs"
+    },
+    {
+      "path": "cli/src/instructions/add_liquidity.rs",
+      "bytes": 5694,
+      "sha256": "2ddc6a0abe81d8c8cbdce6e975a95347f6a0b58c410510b7df7040b6a2a5314e",
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/blob/af36dd53ab180783ccecda306926189a4700953c/cli/src/instructions/add_liquidity.rs"
+    },
+    {
+      "path": "cli/src/instructions/admin/close_claim_protocol_fee_operator.rs",
+      "bytes": 1200,
+      "sha256": "a96d300d078c17c0dceb385196caa79c9b2710ca90e7d0363040c95dd9b6c1fd",
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/blob/af36dd53ab180783ccecda306926189a4700953c/cli/src/instructions/admin/close_claim_protocol_fee_operator.rs"
+    },
+    {
+      "path": "commons/src/lib.rs",
+      "bytes": 1097,
+      "sha256": "c187a2333970287db30e3d31d3925cd83eb80f44a7ae1d0f99ff00d071a49abf",
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/blob/af36dd53ab180783ccecda306926189a4700953c/commons/src/lib.rs"
+    },
+    {
+      "path": "commons/tests/integration/helpers/mod.rs",
+      "bytes": 15,
+      "sha256": "3da9e41e54128210d823f125f1da814f694f96a0e8f982a53fd5500ae70bc06c",
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/blob/af36dd53ab180783ccecda306926189a4700953c/commons/tests/integration/helpers/mod.rs"
+    },
+    {
+      "path": "commons/tests/integration/helpers/utils.rs",
+      "bytes": 5655,
+      "sha256": "5f26144e31e85241832f18bc7b438accdafd7b123059abc626df540c3f34d363",
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/blob/af36dd53ab180783ccecda306926189a4700953c/commons/tests/integration/helpers/utils.rs"
+    },
+    {
+      "path": "market_making/src/core.rs",
+      "bytes": 34590,
+      "sha256": "19628dc718a282d3a25de54abdc2dd196b973ffcad9df34750a610921107fc98",
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/blob/af36dd53ab180783ccecda306926189a4700953c/market_making/src/core.rs"
+    },
+    {
+      "path": "package.json",
+      "bytes": 49,
+      "sha256": "08db6e6af583d0a65ba8516730053b01b612841481ea45293dc4bb0e2f896ad7",
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/blob/af36dd53ab180783ccecda306926189a4700953c/package.json"
+    },
+    {
+      "path": "ts-client/package.json",
+      "bytes": 1723,
+      "sha256": "d9898713b842b6a278bd742b1e7287b723727209beb26c9b0b3c207ebddf1dbb",
+      "url": "https://github.com/MeteoraAg/dlmm-sdk/blob/af36dd53ab180783ccecda306926189a4700953c/ts-client/package.json"
+    }
+  ]
+}

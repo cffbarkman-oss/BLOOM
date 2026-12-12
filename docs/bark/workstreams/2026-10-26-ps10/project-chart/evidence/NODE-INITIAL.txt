@@ -1,0 +1,14 @@
+✔ only admitted fixed V1/V2 workspace and A-H pane routes allow same-origin frames; original stays unframeable/read-only (87.986558ms)
+✔ canonical selectors bind distinct project datasets with exact source/display units, not Moss events (5.379476ms)
+✔ missing/duplicate/unknown fields and stale schema/revision fail before any fallback (1.008588ms)
+✔ bound presentation roundtrip uses original validator and detached exact matching instrument/revision (0.997581ms)
+✔ strict wrapper rejects accessors, symbols, extra authority and invalid nested presentation (0.422704ms)
+✔ maximum valid legacy presentation capacity remains supported inside exact project envelope (11.795821ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 174.136798

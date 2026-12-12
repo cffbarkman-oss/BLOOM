@@ -1,0 +1,35 @@
+{
+  "name": "workflow-check",
+  "command": [
+    "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "scripts/check_bark_workflow.py"
+  ],
+  "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+  "environment": {
+    "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_CONFIG_SYSTEM": "/dev/null",
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_NO_REPLACE_OBJECTS": "1",
+    "GIT_OPTIONAL_LOCKS": "0",
+    "GIT_CONFIG_COUNT": "2",
+    "GIT_CONFIG_KEY_0": "core.hooksPath",
+    "GIT_CONFIG_VALUE_0": "/dev/null",
+    "GIT_CONFIG_KEY_1": "core.fsmonitor",
+    "GIT_CONFIG_VALUE_1": "false"
+  },
+  "started_utc": "2026-11-01T20:34:30.795996+00:00",
+  "ended_utc": "2026-11-01T20:34:31.034582+00:00",
+  "exit_code": 0,
+  "stdout": "logs/workflow-check.stdout",
+  "stderr": "logs/workflow-check.stderr",
+  "stdout_sha256": "d62de9757a6508c911c3c025804de75c8d65fa9de48f5c13edf05f610db15757",
+  "stdout_bytes": 268,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 0
+}

@@ -1,0 +1,176 @@
+Browser tab: 20, Title: "View 1 · BARK — Development & Integration", URL: "https://github.com/users/cffbarkman-oss/projects/1/views/1".
+1 AXWebArea View 1 · BARK — Development & Integration, URL: github.com/users/cffbarkman-oss/projects/1/views/1
+	2 container
+		3 link Description: Skip to content, Value: github.com/users/cffbarkman-oss/projects/1/views/1#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					9 container
+						10 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					11 container
+						12 link Description: Projects, Value: github.com/users/cffbarkman-oss/projects
+					13 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+			14 button Open quick search dialog, type / to search
+				15 text Type 
+				16 text /
+				17 text  to search
+			18 link Description: Chat with Copilot, Value: github.com/copilot
+			19 pop up button (collapsed) Description: Open Copilot…, Secondary Actions: Expand
+			20 pop up button (collapsed) Create new..., Secondary Actions: Expand
+			21 link Description: All issues ( g then i ), Value: github.com/issues
+			22 link Description: All pull requests ( g then p ), Value: github.com/pulls
+			23 link Description: All repositories, Value: github.com/repos
+			24 link Description: You have unread notifications ( g then n ), Value: github.com/notifications
+			25 pop up button Open user navigation menu
+				26 image User avatar
+	27 container js-repo-pjax-container
+		28 container memex-root
+			29 container
+				30 container Project
+					31 heading BARK — Development & Integration, Value: 1
+						32 text BARK — Development & Integration
+					33 button Add status update
+					34 link Description: Insights, Value: github.com/users/cffbarkman-oss/projects/1/insights
+					35 link Description: Workflows, Value: github.com/users/cffbarkman-oss/projects/1/workflows
+					36 button Project details
+					37 button View more options
+				38 container memex-project-view-root
+					39 container
+						40 container Select view
+							41 tab group
+								42 tab (selected, settable, boolean) View 1, Value: 1
+View 1
+								43 tab (collapsed, settable) New view, Secondary Actions: Expand
+						44 button View options for View 1
+					45 container project-view:_r_g_
+						46 container View filters
+							47 container Description: Filter, ID: filter-bar-component
+								48 text Filter
+								49 container
+									50 image Search
+									51 combo box (collapsed, settable) Filter, ID: filter-bar-component-input, Secondary Actions: Expand
+							52 pop up button (collapsed) View, Secondary Actions: Expand
+								53 text View
+						54 container
+							55 container project-items-region
+								56 container Y3Vyc29yOnYyOpLOGejlH6hQcm9wb3NlZA==
+									57 container
+										58 heading Proposed, Value: 2
+											59 text Proposed
+										60 text  (
+										61 text 0
+										62 text )
+									63 pop up button (collapsed) Actions for column: Proposed, Secondary Actions: Expand
+									64 button Add item to Proposed
+									65 text Candidate task; owner approval and readiness gates apply. No automatic dispatch.
+									66 button Add item
+								67 container Y3Vyc29yOnYyOpLOGejlH6xJbXBsZW1lbnRpbmc=
+									68 container
+										69 heading Implementing, Value: 2
+											70 text Implementing
+										71 text  (
+										72 text 0
+										73 text )
+									74 pop up button (collapsed) Actions for column: Implementing, Secondary Actions: Expand
+									75 button Add item to Implementing
+									76 text Assigned implementor is working within the reserved scope.
+									77 button Add item
+								78 container Y3Vyc29yOnYyOpLOGejlH7FNZXJnZWQgJiBWZXJpZmllZA==
+									79 container
+										80 heading Merged & Verified, Value: 2
+											81 text Merged & Verified
+										82 text  (
+										83 text 1
+										84 text )
+									85 pop up button (collapsed) Actions for column: Merged & Verified, Secondary Actions: Expand
+									86 button Add item to Merged & Verified
+									87 text Merged work passed post-merge acceptance; this is not a release.
+									88 container
+										89 draggable (disabled) 001 — Add a readable evidence-qualified owner report to the existing workflow scorecard cffbarkman-oss/BLOOM#16
+										99 button Add item
+								100 container Y3Vyc29yOnYyOpLOGejlH6VSZWFkeQ==
+									101 container
+										102 heading Ready, Value: 2
+											103 text Ready
+										104 text  (
+										105 text 0
+										106 text )
+									107 pop up button (collapsed) Actions for column: Ready, Secondary Actions: Expand
+									108 button Add item to Ready
+									109 button Add item
+								110 container Y3Vyc29yOnYyOpLOGejlH6hSZXNlcnZlZA==
+									111 container
+										112 heading Reserved, Value: 2
+											113 text Reserved
+										114 text  (
+										115 text 1
+										116 text )
+									117 pop up button (collapsed) Actions for column: Reserved, Secondary Actions: Expand
+									118 button Add item to Reserved
+									119 container
+										120 draggable 002 — Verify native Sonnet interruption and lossless uncommitted recovery Open issue BLOOM #17
+											173 image Open issue
+											174 container board-card-header-title-288415569
+												175 text BLOOM  # 17
+											176 pop up button (collapsed) More actions, Secondary Actions: Expand
+											177 button 002 — Verify native Sonnet interruption and lossless uncommitted recovery
+												178 heading 002 — Verify native Sonnet interruption and lossless uncommitted recovery, Value: 3, ID: board-card-title-288415569
+													179 text 002 — Verify native Sonnet interruption and lossless uncommitted recovery
+											180 content list Fields
+											181 text Click a value to filter the view
+										121 button Add item
+								122 container Y3Vyc29yOnYyOpLOGejlH7FSZWFkeSBmb3IgQ09OVFJPTA==
+									123 container
+										124 heading Ready for CONTROL, Value: 2
+											125 text Ready for CONTROL
+										126 text  (
+										127 text 0
+										128 text )
+									129 pop up button (collapsed) Actions for column: Ready for CONTROL, Secondary Actions: Expand
+									130 button Add item to Ready for CONTROL
+									131 button Add item
+								132 container Y3Vyc29yOnYyOpLOGejlH65DT05UUk9MIFJldmlldw==
+									133 container
+										134 heading CONTROL Review, Value: 2
+											135 text CONTROL Review
+										136 text  (
+										137 text 0
+										138 text )
+									139 pop up button (collapsed) Actions for column: CONTROL Review, Secondary Actions: Expand
+									140 button Add item to CONTROL Review
+									141 button Add item
+								142 container Y3Vyc29yOnYyOpLOGejlH6hhY2NlcHRlZA==
+									143 container
+										144 heading accepted, Value: 2
+											145 text accepted
+										146 text  (
+										147 text 0
+										148 text )
+									149 pop up button (collapsed) Actions for column: accepted, Secondary Actions: Expand
+									150 button Add item to accepted
+									151 button Add item
+								152 container Y3Vyc29yOnYyOpLOGejlH6dQUiAvIENJ
+									153 container
+										154 heading PR / CI, Value: 2
+											155 text PR / CI
+										156 text  (
+										157 text 0
+										158 text )
+									159 pop up button (collapsed) Actions for column: PR / CI, Secondary Actions: Expand
+									160 button Add item to PR / CI
+									161 button Add item
+								162 container Y3Vyc29yOnYyOpLOGejlH6ZtZXJnZWQ=
+									163 container
+										164 heading merged, Value: 2
+											165 text merged
+										166 text  (
+										167 text 0
+										168 text )
+									169 pop up button (collapsed) Actions for column: merged, Secondary Actions: Expand
+									170 button Add item to merged
+									171 button Add item
+								172 pop up button (collapsed) Add a new column to the board, Secondary Actions: Expand
+
+The focused UI element is 1 AXWebArea View 1 · BARK — Development & Integration, URL: github.com/users/cffbarkman-oss/projects/1/views/1

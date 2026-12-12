@@ -1,0 +1,1055 @@
+{
+  "task": "N35",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "new studies default off; table preserves unavailable20/26/34-close warm-up and existing OHLC/EMA/RSI data",
+    "native Space enables Bollinger; MACD/signal/histogram align first observed index0 and first valid25/33, with named controls and accessible table",
+    "native wheel zoom, horizontal drag and price-axis gutter growth retain equal timestamp pixels across all four visible plots without fit/outer resize",
+    "390/320px and5-minute plots retain alignment;8-bar15-minute view shows unavailable bands/MACD, never fabricated zero values",
+    "actual exact65,536-bytev1 and65,560-bytev2 files import, preserve all300 drawings/controls and save/reload65,591-bytev3 without shrinking accepted capacity",
+    "new flags round-trip through real export/import at new origin; invalid flag leaves active view and saved bytes intact",
+    "late v3 file text cannot reverse a newer Bollinger toggle; import generation guard includes new study controls"
+  ],
+  "geometry": [
+    {
+      "label": "desktop initial",
+      "plots": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 4.216666666666697,
+              "pageX": 62.8104166666667
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 630.2166666666667,
+              "pageX": 688.8104166666667
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1245.7833333333333,
+              "pageX": 1304.3770833333333
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 4.216666666666697,
+              "pageX": 62.8104166666667
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 630.2166666666667,
+              "pageX": 688.8104166666667
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1245.7833333333333,
+              "pageX": 1304.3770833333333
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 4.216666666666697,
+              "pageX": 62.8104166666667
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 630.2166666666667,
+              "pageX": 688.8104166666667
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1245.7833333333333,
+              "pageX": 1304.3770833333333
+            }
+          ]
+        },
+        {
+          "name": "macd",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 4.216666666666697,
+              "pageX": 62.8104166666667
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 630.2166666666667,
+              "pageX": 688.8104166666667
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1245.7833333333333,
+              "pageX": 1304.3770833333333
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "native wheel zoom",
+      "plots": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": 1.0491399090909113,
+            "to": 109.140049
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -7.302295689999937,
+              "pageX": 51.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 681.29770431,
+              "pageX": 739.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1358.4210376433332,
+              "pageX": 1417.0147876433332
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": 1.0491399090909113,
+            "to": 109.140049
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -7.302295689999937,
+              "pageX": 51.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 681.29770431,
+              "pageX": 739.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1358.4210376433332,
+              "pageX": 1417.0147876433332
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": 1.0491399090909113,
+            "to": 109.140049
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -7.302295689999937,
+              "pageX": 51.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 681.29770431,
+              "pageX": 739.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1358.4210376433332,
+              "pageX": 1417.0147876433332
+            }
+          ]
+        },
+        {
+          "name": "macd",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": 1.0491399090909113,
+            "to": 109.140049
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -7.302295689999937,
+              "pageX": 51.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 681.29770431,
+              "pageX": 739.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1358.4210376433332,
+              "pageX": 1417.0147876433332
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "native horizontal pan",
+      "plots": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": -2.4361926497240773,
+            "to": 105.65471644118502
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 32.69770431000006,
+              "pageX": 91.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 721.29770431,
+              "pageX": 779.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1398.4210376433334,
+              "pageX": 1457.0147876433334
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": -2.4361926497240773,
+            "to": 105.65471644118502
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 32.69770431000006,
+              "pageX": 91.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 721.29770431,
+              "pageX": 779.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1398.4210376433334,
+              "pageX": 1457.0147876433334
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": -2.4361926497240773,
+            "to": 105.65471644118502
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 32.69770431000006,
+              "pageX": 91.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 721.29770431,
+              "pageX": 779.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1398.4210376433334,
+              "pageX": 1457.0147876433334
+            }
+          ]
+        },
+        {
+          "name": "macd",
+          "visible": true,
+          "paneWidth": 1252,
+          "priceScaleWidth": 70,
+          "range": {
+            "from": -2.4361926497240773,
+            "to": 105.65471644118502
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 32.69770431000006,
+              "pageX": 91.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 721.29770431,
+              "pageX": 779.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1398.4210376433334,
+              "pageX": 1457.0147876433334
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "native main price-axis twenty drags",
+      "plots": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 1248,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": -2.0876593938425714,
+            "to": 105.65471644118502
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 28.697704310000063,
+              "pageX": 87.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 717.29770431,
+              "pageX": 775.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1394.4210376433334,
+              "pageX": 1453.0147876433334
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 1248,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": -2.0876593938425714,
+            "to": 105.65471644118502
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 28.697704310000063,
+              "pageX": 87.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 717.29770431,
+              "pageX": 775.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1394.4210376433334,
+              "pageX": 1453.0147876433334
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 1248,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": -2.0876593938425714,
+            "to": 105.65471644118502
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 28.697704310000063,
+              "pageX": 87.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 717.29770431,
+              "pageX": 775.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1394.4210376433334,
+              "pageX": 1453.0147876433334
+            }
+          ]
+        },
+        {
+          "name": "macd",
+          "visible": true,
+          "paneWidth": 1248,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": -2.0876593938425714,
+            "to": 105.65471644118502
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 28.697704310000063,
+              "pageX": 87.29145431000006
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 717.29770431,
+              "pageX": 775.89145431
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1394.4210376433334,
+              "pageX": 1453.0147876433334
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "desktop logarithmic",
+      "plots": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 1248,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 4.2000000000000455,
+              "pageX": 62.793750000000045
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 628.1999999999999,
+              "pageX": 686.7937499999999
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1241.8,
+              "pageX": 1300.39375
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 1248,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 4.2000000000000455,
+              "pageX": 62.793750000000045
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 628.1999999999999,
+              "pageX": 686.7937499999999
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1241.8,
+              "pageX": 1300.39375
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 1248,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 4.2000000000000455,
+              "pageX": 62.793750000000045
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 628.1999999999999,
+              "pageX": 686.7937499999999
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1241.8,
+              "pageX": 1300.39375
+            }
+          ]
+        },
+        {
+          "name": "macd",
+          "visible": true,
+          "paneWidth": 1248,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 0,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 4.2000000000000455,
+              "pageX": 62.793750000000045
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": 628.1999999999999,
+              "pageX": 686.7937499999999
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 1241.8,
+              "pageX": 1300.39375
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "390px logarithmic",
+      "plots": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 286,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 92.5,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -957.8,
+              "pageX": -942.8
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": -333.80000000000007,
+              "pageX": -318.80000000000007
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 279.8,
+              "pageX": 294.8
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 286,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 92.5,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -957.8,
+              "pageX": -942.8
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": -333.80000000000007,
+              "pageX": -318.80000000000007
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 279.8,
+              "pageX": 294.8
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 286,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 92.5,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -957.8,
+              "pageX": -942.8
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": -333.80000000000007,
+              "pageX": -318.80000000000007
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 279.8,
+              "pageX": 294.8
+            }
+          ]
+        },
+        {
+          "name": "macd",
+          "visible": true,
+          "paneWidth": 286,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 92.5,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -957.8,
+              "pageX": -942.8
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": -333.80000000000007,
+              "pageX": -318.80000000000007
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 279.8,
+              "pageX": 294.8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "320px logarithmic",
+      "plots": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 216,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 99.23076923076923,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -1027.8,
+              "pageX": -1012.8
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": -403.80000000000007,
+              "pageX": -388.80000000000007
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 209.8,
+              "pageX": 224.8
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 216,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 99.23076923076923,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -1027.7999999999997,
+              "pageX": -1012.7999999999997
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": -403.79999999999995,
+              "pageX": -388.79999999999995
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 209.8,
+              "pageX": 224.8
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 216,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 99.23076923076923,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -1027.7999999999997,
+              "pageX": -1012.7999999999997
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": -403.79999999999995,
+              "pageX": -388.79999999999995
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 209.8,
+              "pageX": 224.8
+            }
+          ]
+        },
+        {
+          "name": "macd",
+          "visible": true,
+          "paneWidth": 216,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 99.23076923076923,
+            "to": 119
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": -1027.7999999999997,
+              "pageX": -1012.7999999999997
+            },
+            {
+              "index": 60,
+              "time": 1793019600,
+              "x": -403.79999999999995,
+              "pageX": -388.79999999999995
+            },
+            {
+              "index": 119,
+              "time": 1793023140,
+              "x": 209.8,
+              "pageX": 224.8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "320px five-minute",
+      "plots": [
+        {
+          "name": "price",
+          "visible": true,
+          "paneWidth": 216,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 3.5,
+              "pageX": 18.5
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "x": 111.5,
+              "pageX": 126.5
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "x": 210.5,
+              "pageX": 225.5
+            }
+          ]
+        },
+        {
+          "name": "roc",
+          "visible": true,
+          "paneWidth": 216,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 3.5,
+              "pageX": 18.5
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "x": 111.5,
+              "pageX": 126.5
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "x": 210.5,
+              "pageX": 225.5
+            }
+          ]
+        },
+        {
+          "name": "rsi",
+          "visible": true,
+          "paneWidth": 216,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 3.5,
+              "pageX": 18.5
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "x": 111.5,
+              "pageX": 126.5
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "x": 210.5,
+              "pageX": 225.5
+            }
+          ]
+        },
+        {
+          "name": "macd",
+          "visible": true,
+          "paneWidth": 216,
+          "priceScaleWidth": 74,
+          "range": {
+            "from": 0,
+            "to": 23
+          },
+          "points": [
+            {
+              "index": 0,
+              "time": 1793016000,
+              "x": 3.5,
+              "pageX": 18.5
+            },
+            {
+              "index": 12,
+              "time": 1793019600,
+              "x": 111.5,
+              "pageX": 126.5
+            },
+            {
+              "index": 23,
+              "time": 1793022900,
+              "x": 210.5,
+              "pageX": 225.5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "file": "previews/desktop-bands-and-macd.png",
+      "width": 1440,
+      "height": 1050,
+      "sha256": "fbdea85a9c5abaf802f494f89f4f6c7bd31c8c8535749fad184163ffb0863f5b"
+    },
+    {
+      "file": "previews/mobile-macd.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a905094a07949d0c9c8b4621a4b19ddab4fcd419c30d2e9972d6e01ae93e10a9"
+    },
+    {
+      "file": "previews/narrow-warmup-status.png",
+      "width": 320,
+      "height": 900,
+      "sha256": "d64a245922145626de51a63bca5f3432929245a3cc36b288921f890ce47adf0f"
+    }
+  ],
+  "controls": "OPTIONAL_OFF_IN_LEGACY_LAYOUTS",
+  "parameters": {
+    "bollinger": [
+      20,
+      2
+    ],
+    "macd": [
+      12,
+      26,
+      9
+    ],
+    "variance": "population"
+  },
+  "precision": "Binary64; golden comparison1e-10 on supplied ordinary-scale vectors",
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "externalCalls": false,
+  "financialOrOrderActions": false,
+  "physicalDevices": "NOT_RUN",
+  "participants": 0,
+  "cleanup": "Browser/profile, static harnesses and disposable import/download files removed in finally"
+}

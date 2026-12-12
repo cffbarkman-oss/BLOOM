@@ -1,0 +1,21 @@
+{
+  "observed_utc": "2026-11-02T15:12:42.088Z",
+  "verdict": "PASS_HUMAN_APPROVAL_EXACT_PR19_HEAD",
+  "PR": "https://github.com/cffbarkman-oss/BLOOM/pull/19",
+  "head": "42401a20069c127773eeee896f30289d9263f1bb",
+  "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "review_id": 5738326006,
+  "review_url": "https://github.com/cffbarkman-oss/BLOOM/pull/19#pullrequestreview-5738326006",
+  "reviewer": "cffbarkman-oss",
+  "reviewer_id": 312189392,
+  "submitted_at": "2026-11-02T14:46:38Z",
+  "app_author": "bark-control-cffbarkman-oss[bot]",
+  "author_and_reviewer_distinct": true,
+  "mergeable_state": "clean",
+  "draft": false,
+  "merged": false,
+  "checks_passed": 6,
+  "merge_authorization": "PENDING_SEPARATE_OWNER_GATE",
+  "V2_active": false,
+  "AI_submitted_review": false
+}

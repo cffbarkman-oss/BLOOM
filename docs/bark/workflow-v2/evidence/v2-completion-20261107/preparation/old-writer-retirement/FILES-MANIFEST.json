@@ -1,0 +1,25 @@
+{
+  "scope": "local proposal only; no access changes",
+  "files": [
+    {
+      "file": "REF-FENCE-CANDIDATES.json",
+      "bytes": 1945,
+      "sha256": "7057533d682e935b894ec6a3cc03e1e6d5cb6ceb46265088afd0ac45f07b8e9c"
+    },
+    {
+      "file": "RETIREMENT-DECISION.json",
+      "bytes": 4589,
+      "sha256": "f18ff2be3a9f179ea4b1fa6085f3411c28d35e869ff36ae790156eba4cf4a9c1"
+    },
+    {
+      "file": "RETIREMENT-PROPOSAL.md",
+      "bytes": 18068,
+      "sha256": "06e5c8091f3ecb1ebcdaded88cf8f805dbcc0c000a155bad027d41fabd39c115"
+    },
+    {
+      "file": "SOURCE-MANIFEST.json",
+      "bytes": 3621,
+      "sha256": "80059c628d73bebe77c635dda262bd4e2ecc970182a5c59dc6b64f383fe8a80d"
+    }
+  ]
+}

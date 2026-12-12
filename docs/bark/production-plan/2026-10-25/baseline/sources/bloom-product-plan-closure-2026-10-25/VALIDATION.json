@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-25",
+  "source_files_preserved": 27,
+  "prior_149_ids_preserved": 149,
+  "specified_pilot_rows_not_reopened": 44,
+  "qualification_rows_mapped_exactly_once": 83,
+  "closure_packages": 31,
+  "cross_product_checks": 6,
+  "later_initiatives_preserved": 22,
+  "local_links_verified": 5,
+  "new_recommendations_not_marked_approved": true,
+  "R1_R2_R4_R5_approval_recorded": true,
+  "R3_independent_reimplementation_and_external_clearance_recorded": true,
+  "product_implementation": false,
+  "spend": false,
+  "remote_persistence": "not performed"
+}

@@ -1,0 +1,18 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r12: owner decision message to HP PROMPTS, 2026-12-02T1521Z. Append after supplement r11 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T15:21Z",
+   "title": "T008 R5A TARGETED SPECIFICATION CORRECTION",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T1521Z-T008-R5A-TARGETED-SPECIFICATION-CORRECTION.txt",
+   "original_sha256": "02c36fc3749207b0e2e607368e32e08b0380d7e5693e96c1ffac76fffc16b147",
+   "published_sha256": "02c36fc3749207b0e2e607368e32e08b0380d7e5693e96c1ffac76fffc16b147",
+   "redactions": [],
+   "status": "current",
+   "supersession_note": "Accepts both independent OBJECT verdicts on r5 and CONTROL's dispositions. Authorizes the narrow r5a amendment of items 1 and 2 only, which PROMPTS sealed as r5a 2b4a3086…6e7579. That text replaces r5 21942246…4e43, with items 3-5 byte-identical. Requires a demonstrated pristine run with both JUnit attribution and per-suite attestation. Task 004 revision 4 proceeds independently."
+  }
+ ]
+}

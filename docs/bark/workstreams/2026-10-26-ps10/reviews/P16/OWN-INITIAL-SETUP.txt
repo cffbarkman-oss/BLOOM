@@ -1,0 +1,17 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":0,"scriptId":"3","stackTrace":{"callFrames":[{"functionName":"","scriptId":"3","url":"","lineNumber":0,"columnNumber":0}]},"exception":{"type":"object","subtype":"error","className":"ReferenceError","description":"ReferenceError: notificationStudy is not defined\n    at <anonymous>:1:1","objectId":"-9188680963000147209.2.2"}}
+    at evaluate (file:///workspace/BARK-review-p16-f241/phase-a/launchpad/ui/browser.mjs:11:132)
+    at async Object.wait (file:///workspace/BARK-review-p16-f241/phase-a/launchpad/ui/browser.mjs:12:58)
+    at async file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/P16/p16-private-race.mjs:5:201 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

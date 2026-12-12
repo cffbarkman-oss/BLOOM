@@ -1,0 +1,65 @@
+{
+  "task": "N43/PS02-A",
+  "base": "de29bb6667560e02b765db64beaeca1739e90329",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/TASK-SUPPLY.md",
+      "sha256": "030c5e2e2f22bf3adf5c6375b31e4209e3340eb653570cbb743ffa5c9013e84f"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-LEGACY-UNICODE-JOURNAL.json",
+      "sha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-storage.mjs",
+      "sha256": "261e8b6b839b8a950b69623c93541f45220bf5add33d26f1f8ad40621e4e46e5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-admission.mjs",
+      "sha256": "12af2877356f051d8f3b1f512018f1c31a12ca98969e2d5b672e6e9de472aca7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-ui.js",
+      "sha256": "539904417389383eb719baeedd73fc577d35449b2c853cef5ddcd7afae33fc8e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "9d911dceea3267d0276cad232d4ef8a4d5d31d122af44781b10e25570e8fdd21"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "3e48d49cbd5ed1ff5dec6043f2db5091e022befc554f3ebc89b8640f4eb719c1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-contract.mjs",
+      "sha256": "4b005859a555bf0878f731cb3887492500b63efcbdd617affaf3d4240f940586"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "90c43e4639ff3d5f9fc0417f126fe87bd7391d161fa5adc3e98bbb95bb185718"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/style.css",
+      "sha256": "c128a6741feadd485fc79c51c84a6a5254bd7995ab08945e8be776294465bd06"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    }
+  ],
+  "independentFixture": {
+    "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-LEGACY-UNICODE-JOURNAL.json",
+    "sha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98",
+    "commit": "ac2866a8bc606143d0dfcdb6291d99bd641347fc",
+    "pathIdentity": "curve only"
+  },
+  "legacyCanonicalUrlSha256": "85afaa75eb1fd23aeb2dbfd38797d37a4a7c911878ee8b0312a5ab2a1e876c90"
+}

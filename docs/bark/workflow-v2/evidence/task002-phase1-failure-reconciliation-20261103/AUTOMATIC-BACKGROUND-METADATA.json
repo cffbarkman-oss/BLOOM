@@ -1,0 +1,13 @@
+[
+  {
+    "type": "user",
+    "session_id": "d8b06442-8f64-4254-860b-966c229e6d8d",
+    "tool_use_id": "toolu_013BXQSjpfRFMs5L53PRVgUL",
+    "is_error": false,
+    "metadata": {
+      "backgroundTaskId": "b983vp5x5",
+      "timedOutAfterMs": 600000,
+      "interrupted": false
+    }
+  }
+]

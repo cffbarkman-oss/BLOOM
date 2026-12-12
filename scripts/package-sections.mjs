@@ -5,17 +5,36 @@ import ts from "typescript";
 
 // The registry is itself generated and checked against the source tree by frontier-todos.mjs.
 // Preserve its grouping, titles and design links rather than maintaining a second list of F-items.
+// Rows are keyed by file and symbol: `| [file](../file) | symbol | [Fn: title](design) | questions |`.
+const ROW = /^\| \[([^\]]+)\]\(\.\.\/([^)]+)\) \| [^|]+ \| \[(F\d+): ([^\]]+)\]\(([^)]+)\) \| [^|]+ \|$/;
+// The older line-keyed form, `| [file:N](../file#LN) | [Fn: title](design) | questions |` under a
+// `**N markers**` total, is still read so older fixtures parse; frontier-todos.mjs no longer writes it.
+const LEGACY_ROW = /^\| \[(.+):(\d+)\]\(\.\.\/(.+)#L(\d+)\) \| \[(F\d+): ([^\]]+)\]\(([^)]+)\) \| [^|]+ \|$/;
+
+function registryRow(line) {
+  const current = ROW.exec(line);
+  if (current && current[1] === current[2]) {
+    const [, file, , item, title, design] = current;
+    return { file, item, title, design, legacy: false };
+  }
+  const legacy = LEGACY_ROW.exec(line);
+  if (legacy && legacy[1] === legacy[3] && legacy[2] === legacy[4]) {
+    const [, file, , , , item, title, design] = legacy;
+    return { file, item, title, design, legacy: true };
+  }
+  throw new Error("malformed frontier registry row");
+}
+
 export function packageFrontiers(registry) {
   const declared = registry.match(/^\*\*(\d+) markers\*\*/m);
-  if (!declared) throw new Error("frontier registry marker count missing");
-  const rowPattern = /^\| \[(.+):(\d+)\]\(\.\.\/(.+)#L(\d+)\) \| \[(F\d+): ([^\]]+)\]\(([^)]+)\) \| [^|]+ \|$/;
   const packages = new Map();
   let count = 0;
+  let legacy = false;
   for (const line of registry.split(/\r?\n/).filter(line => line.startsWith("| ["))) {
-    const match = rowPattern.exec(line);
-    if (!match || match[1] !== match[3] || match[2] !== match[4]) throw new Error("malformed frontier registry row");
+    const row = registryRow(line);
+    legacy ||= row.legacy;
     count += 1;
-    const [, file, , , , item, title, design] = match;
+    const { file, item, title, design } = row;
     const dir = /^packages\/([^/]+)\//.exec(file)?.[1];
     if (!dir) continue; // script markers have no owning workspace
     const items = packages.get(dir) ?? new Map();
@@ -26,7 +45,8 @@ export function packageFrontiers(registry) {
     items.set(item, { title, design, count: (existing?.count ?? 0) + 1 });
     packages.set(dir, items);
   }
-  if (count !== Number(declared[1])) throw new Error("frontier registry marker count does not match rows");
+  if (legacy && !declared) throw new Error("frontier registry marker count missing");
+  if (declared && count !== Number(declared[1])) throw new Error("frontier registry marker count does not match rows");
   return packages;
 }
 

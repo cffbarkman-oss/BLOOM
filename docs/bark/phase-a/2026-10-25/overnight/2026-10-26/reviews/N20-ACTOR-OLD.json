@@ -1,0 +1,14 @@
+{
+  "candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2",
+  "loadResult": true,
+  "result": {
+    "selected": "mock-observer",
+    "projectedActor": "mock-reviewer",
+    "reviewControlsEnabled": true,
+    "contextLabel": "Fictional uninvolved reviewer · Fixture conflict marker: no conflict supplied. This is not a real role appointment.",
+    "ready": true
+  },
+  "actualObserverCanReview": false,
+  "passed": false,
+  "backendAuthorityBypass": false
+}

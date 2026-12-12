@@ -1,0 +1,138 @@
+TAP version 13
+# Subtest: safe event/transport projection retains status/host/port only and never reasoning/URL/path/token content
+ok 1 - safe event/transport projection retains status/host/port only and never reasoning/URL/path/token content
+  ---
+  duration_ms: 5.451398
+  type: 'test'
+  ...
+# Subtest: first CONNECT403 is durably visible and commits cancellation intent/outbox BEFORE AbortSignal
+ok 2 - first CONNECT403 is durably visible and commits cancellation intent/outbox BEFORE AbortSignal
+  ---
+  duration_ms: 88.799526
+  type: 'test'
+  ...
+# Subtest: two equivalent unclassified transport errors stop repeat loop without accepting the task
+ok 3 - two equivalent unclassified transport errors stop repeat loop without accepting the task
+  ---
+  duration_ms: 48.936547
+  type: 'test'
+  ...
+# Subtest: turn.failed persists failed state and nonzero terminal result; duplicate failure cannot reapply
+ok 4 - turn.failed persists failed state and nonzero terminal result; duplicate failure cannot reapply
+  ---
+  duration_ms: 50.543036
+  type: 'test'
+  ...
+# Subtest: stream end without terminal event persists reconciliation and never returns completion
+ok 5 - stream end without terminal event persists reconciliation and never returns completion
+  ---
+  duration_ms: 47.553498
+  type: 'test'
+  ...
+# Subtest: duplicate completion is inert; conflicting same-turn result invalidates completion and cannot be accepted
+ok 6 - duplicate completion is inert; conflicting same-turn result invalidates completion and cannot be accepted
+  ---
+  duration_ms: 60.75224
+  type: 'test'
+  ...
+# Subtest: a restarted controller cannot repeat a previously pending cancel signal blindly
+ok 7 - a restarted controller cannot repeat a previously pending cancel signal blindly
+  ---
+  duration_ms: 45.757604
+  type: 'test'
+  ...
+# Subtest: operational connection/idle deadlines use observable activity and do not impose a work duration cap
+ok 8 - operational connection/idle deadlines use observable activity and do not impose a work duration cap
+  ---
+  duration_ms: 1.254439
+  type: 'test'
+  ...
+# Subtest: known actual local subprocess tree is terminal before verification passes; no unknown process is killed
+ok 9 - known actual local subprocess tree is terminal before verification passes; no unknown process is killed
+  ---
+  duration_ms: 179.133354
+  type: 'test'
+  ...
+# Subtest: the real runner refuses a second model request while host transport permission is pending
+ok 10 - the real runner refuses a second model request while host transport permission is pending
+  ---
+  duration_ms: 44.998216
+  type: 'test'
+  ...
+# Subtest: same-session recovery refuses absent/mismatched/nonterminal evidence before any new call
+ok 11 - same-session recovery refuses absent/mismatched/nonterminal evidence before any new call
+  ---
+  duration_ms: 0.563681
+  type: 'test'
+  ...
+# Subtest: corrected event-loop binding handles streamed failure without inventing task success
+ok 12 - corrected event-loop binding handles streamed failure without inventing task success
+  ---
+  duration_ms: 41.711624
+  type: 'test'
+  ...
+# Subtest: completion is provisional until actual stream closure and then permits exact freeze
+ok 13 - completion is provisional until actual stream closure and then permits exact freeze
+  ---
+  duration_ms: 54.713196
+  type: 'test'
+  ...
+# Subtest: late failure, fatal error, foreign session/turn and thrown stream cannot preserve completion
+ok 14 - late failure, fatal error, foreign session/turn and thrown stream cannot preserve completion
+  ---
+  duration_ms: 168.837813
+  type: 'test'
+  ...
+# Subtest: post-closure event misuse invalidates checks rather than retaining cached success
+ok 15 - post-closure event misuse invalidates checks rather than retaining cached success
+  ---
+  duration_ms: 45.825671
+  type: 'test'
+  ...
+# {"scope":"FIXTURE_ONLY_OS_BOUNDARY","denied":true,"network":"ECONNREFUSED","hostHomeVisible":false,"hostWorkspaceVisible":false,"networkNamespaces":"net:[4026532348]","realOutsideCanaryPresent":true,"modelExecuted":false}
+# Subtest: official matched SDK parses isolated synthetic events; no model/auth/host tree exposed
+ok 16 - official matched SDK parses isolated synthetic events; no model/auth/host tree exposed
+  ---
+  duration_ms: 125.415281
+  type: 'test'
+  ...
+# Subtest: synthetic failed stream remains failed rather than completed/retried
+ok 17 - synthetic failed stream remains failed rather than completed/retried
+  ---
+  duration_ms: 97.553975
+  type: 'test'
+  ...
+# Subtest: SDK resume parameter uses same explicit fixture session with no inference continuity claim
+ok 18 - SDK resume parameter uses same explicit fixture session with no inference continuity claim
+  ---
+  duration_ms: 97.91116
+  type: 'test'
+  ...
+# Subtest: model execution is blocked even if caller asserts an unqualified safe flag
+ok 19 - model execution is blocked even if caller asserts an unqualified safe flag
+  ---
+  duration_ms: 0.493974
+  type: 'test'
+  ...
+# {"scope":"FIXTURE_ONLY_CANCEL","parentPid":455948,"descendantPids":[455949,455950,455957],"allObservedNonExecuting":true,"modelExecuted":false}
+# Subtest: AbortSignal plus isolated PID namespace terminates fixture descendants before cancellation release
+ok 20 - AbortSignal plus isolated PID namespace terminates fixture descendants before cancellation release
+  ---
+  duration_ms: 759.792646
+  type: 'test'
+  ...
+# Subtest: a forged fixture descriptor cannot route the SDK into the real host CLI
+ok 21 - a forged fixture descriptor cannot route the SDK into the real host CLI
+  ---
+  duration_ms: 0.449824
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2142.111771

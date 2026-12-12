@@ -1,0 +1,19 @@
+{
+  "format": "BARK_LOCAL_ADMISSION_CANDIDATE_V1",
+  "template_only": true,
+  "worker_slot": "REPLACE_WITH_EXISTING_APPROVED_SLOT",
+  "task_id": "REPLACE_FROM_CANONICAL_ALLOCATOR",
+  "task_register": {
+    "version": 3,
+    "tasks": []
+  },
+  "observed_worktree_head": "REPLACE_WITH_ACTUAL_CURRENT_TASK_WORKTREE_HEAD",
+  "observed_ownership_epoch": null,
+  "observed_assignment_revision": null,
+  "issue_readback_sha256": "REPLACE_WITH_FRESH_REVIEWED_CANONICAL_ISSUE_READBACK_HASH",
+  "source_freshness_valid_until": "REPLACE_WITH_AUTHORITY_DEFINED_SOURCE_FRESHNESS_INCLUDING_TIMEZONE",
+  "prior_attempt_started": null,
+  "access_change_pending": null,
+  "manual_dispatch_state": "OWNER_MANUAL_DISPATCH_PENDING",
+  "warning": "No allocation, reservation, authentication, launch, write or permission is performed by filling this template. Populate from actual current authority/evidence only; local check never grants dispatch."
+}

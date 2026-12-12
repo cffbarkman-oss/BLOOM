@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "prepared": [
+    {
+      "id": "working-1",
+      "model": "gpt-6.1-sol",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-1",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/working-1",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "working-2",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-2",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/working-2",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "working-3",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-3",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/working-3",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "working-4",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-4",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/working-4",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "working-5",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-5",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/working-5",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "working-6",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-6",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/working-6",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "claude-1",
+      "model": "claude-sonnet-5-5",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-1",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/claude-1",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "claude-2",
+      "model": "claude-sonnet-5-5",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-2",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/claude-2",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "claude-3",
+      "model": "claude-sonnet-5-5",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-3",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/claude-3",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "claude-4",
+      "model": "claude-sonnet-5-5",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-4",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/claude-4",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "claude-5",
+      "model": "claude-sonnet-5-5",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-5",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/claude-5",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "claude-6",
+      "model": "claude-sonnet-5-5",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-6",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/claude-6",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "astra-specialist",
+      "model": "gpt-6-astra",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/astra-specialist",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/astra-specialist",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "control",
+      "model": "gpt-6.1-sol",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/control",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/control",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/control",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "opus-design",
+      "model": "claude-opus-5-5",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/opus-design",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/opus-design",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/opus-design",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    },
+    {
+      "id": "opus-code",
+      "model": "claude-opus-5-5",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/opus-code",
+      "configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/opus-code",
+      "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "branch": "v2/prepared/opus-code",
+      "clean": true,
+      "individually_verified": false,
+      "active": false
+    }
+  ],
+  "original_index_unchanged": true,
+  "initial_authority": "DORMANT: no old-controller fence or V2 transfer",
+  "templates": "bark_environments.py + WORKER-ROSTER.json",
+  "qualification": "Individual model, sandbox, task/context/handoff and integration tests remain required"
+}

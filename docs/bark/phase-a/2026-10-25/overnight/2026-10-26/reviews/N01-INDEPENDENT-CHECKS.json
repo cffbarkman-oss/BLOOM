@@ -1,0 +1,23 @@
+{
+  "candidateModuleSha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+  "checks": [
+    "hidden array behavior rejected without invocation",
+    "actual SIGKILL init-created",
+    "actual SIGKILL init-log-synced",
+    "actual SIGKILL init-head-synced",
+    "actual SIGKILL append-partial",
+    "actual SIGKILL append-log-synced",
+    "actual SIGKILL append-head-synced",
+    "paused stale reclaimer preserves replacement live writer",
+    "log-missing fails closed and preserves evidence",
+    "clean-suffix fails closed and preserves evidence",
+    "manifest-missing fails closed and preserves evidence",
+    "head-mismatch fails closed and preserves evidence",
+    "historical duplicate returns current state and validates head storage",
+    "manifest symlink cannot reach target",
+    "close waits for admitted request and rejects late request"
+  ],
+  "passed": 15,
+  "vendorExecution": false,
+  "networkCalls": 0
+}

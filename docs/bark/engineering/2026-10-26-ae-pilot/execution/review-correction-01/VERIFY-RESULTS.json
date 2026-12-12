@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "OFFLINE_TERMINAL_IDENTITY_AND_STATIC_PARSER_CORRECTION",
+  "predecessor": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+  "changedAndNewFiles": 20,
+  "predecessorFiles": 103,
+  "sqliteGroups": 22,
+  "nodeGroups": 21,
+  "parserGroups": 5,
+  "negativeControls": 2,
+  "actualModelRequestMade": false,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED",
+  "hostPermission": "PENDING"
+}

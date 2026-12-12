@@ -1,0 +1,73 @@
+{
+  "utc": "2026-11-07T23:18:12.975916+00:00",
+  "status": "PURE_SOURCE_PIECES_FROZEN_NOT_ADMITTED",
+  "files": {
+    "BASELINE-FIXTURE-VERIFICATION.json": {
+      "sha256": "1f8c65d7f07b8ed5cff2064d34201520d7b08cfc3ad60915be7fc0e097df28cc",
+      "bytes": 1749
+    },
+    "DOCS-PROVENANCE.json": {
+      "sha256": "05d02b52ecebeb0bb6a27bb183c34cc60595abadcc4ff5e27839f6a5c2a42f00",
+      "bytes": 747
+    },
+    "OFFLINE-TESTS-R2.txt": {
+      "sha256": "bd78c2e737a378bf291d3afad31c8ba68ad1ca9f326cb2c5420d7118d71ad6cd",
+      "bytes": 2664
+    },
+    "OFFLINE-TESTS-R3-PRE-USAGE.txt": {
+      "sha256": "4f97b74f2648174f3f519d98aaab3ce35de81f4fc5cf91878fb54088dea86867",
+      "bytes": 3032
+    },
+    "OFFLINE-TESTS-R3.txt": {
+      "sha256": "b2da0b22daffac9d1d8d115c1077f9a0fd476cc1621a8c4564d81bc2fcd6e7f2",
+      "bytes": 3360
+    },
+    "OFFLINE-TESTS.txt": {
+      "sha256": "dfa5cfeabfd2770b43078def7ee493582fd53d29e220a0d4399ae852654cbee6",
+      "bytes": 2664
+    },
+    "OWNER-DISPATCH-PROTOCOL.json": {
+      "sha256": "b081043d84f094e74f5a948a8eb39db78c3ad633372f02ab19210801356e7535",
+      "bytes": 3738
+    },
+    "README.md": {
+      "sha256": "031a2738bfab4c14bbe90d2f7d0dd2f53dcd65b13cb044c968b015c998518260",
+      "bytes": 6537
+    },
+    "SOURCE-PINS.json": {
+      "sha256": "0bf89e0a824e8188c3a24997498057b5d9d25cfabea97cf80775190c7e4557b5",
+      "bytes": 1951
+    },
+    "TEST-HISTORY.json": {
+      "sha256": "fa922b758a790839d8a435de03e7de5620cdd0ae1c2489807b63184499815514",
+      "bytes": 2076
+    },
+    "codex_public_events.py": {
+      "sha256": "68fdff2a029455bff3d571713c8f9d9c72068d64956328dec12561b8943857a5",
+      "bytes": 7908
+    },
+    "pilot_adapter.py": {
+      "sha256": "ec2fc85fffc32362ac57204840ea6b102ce83242e86a797e70a7f6b1d4bde723",
+      "bytes": 20145
+    },
+    "test_preparation.py": {
+      "sha256": "a5cae8abb9495490dacf52c1830e0b03cc85d604eabbc0273b78b750ca2f22bb",
+      "bytes": 22881
+    }
+  },
+  "file_count": 13,
+  "meaningful_offline_tests": 19,
+  "runtime_calls_trapped": true,
+  "task_issue_lease_unallocated": true,
+  "baseline_fixture_source_candidate": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "no_native_provider_or_key_calls": true,
+  "no_live_task_profile_roster_state_changes": true,
+  "source_runtime_pin": "58a91f6ea19bea477ae3a2ec48d619f0039afe75d3476260747e11d201fa7cea",
+  "runnable_owner_driver": "Not yet qualified; next separate source component must wire these pieces to the reviewed auth factory and actual collector.",
+  "V2_active": false,
+  "revision": "R3_IMMUTABLE_RECOVERY_INVARIANTS_SEPARATE_PHASE_ADMISSION_FULL_PREIMAGES_AND_USAGE",
+  "R1_preserved": "rejected-r1-prompt-spec-conflation",
+  "R1_snapshot_manifest_sha256": "d9871dc6c98b05c12141b6eca4e284e502da2737e95fd239e91686711df6c2a6",
+  "R2_preserved": "rejected-r2-phase-binding-equality",
+  "R2_snapshot_manifest_sha256": "d9e2078f4abb712ce42c73a9c849b6670ff3f32e9173060390a61732c71453d6"
+}

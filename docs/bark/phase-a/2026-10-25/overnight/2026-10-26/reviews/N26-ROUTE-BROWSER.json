@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "scope": "N10_SECTION_ROUTE_REGRESSION",
+  "checks": [
+    {
+      "network": "mock-solana",
+      "section": "discovery-controls",
+      "status": "PASS",
+      "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+    },
+    {
+      "network": "mock-solana",
+      "section": "project-context",
+      "status": "PASS",
+      "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+    },
+    {
+      "network": "mock-solana",
+      "section": "wallet-context",
+      "status": "PASS",
+      "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+    },
+    {
+      "network": "unsupported",
+      "section": "discovery-controls",
+      "status": "PASS",
+      "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+    },
+    {
+      "network": "unsupported",
+      "section": "project-context",
+      "status": "PASS",
+      "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+    },
+    {
+      "network": "unsupported",
+      "section": "wallet-context",
+      "status": "PASS",
+      "meaning": "Scroll/focus preserves exact identity; reload never enables a different tradable fixture"
+    }
+  ]
+}

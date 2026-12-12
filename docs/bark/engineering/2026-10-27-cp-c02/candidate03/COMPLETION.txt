@@ -1,0 +1,193 @@
+CP-C02-DIRECT-01: creator-studio roadmap error feedback
+Source identity: c7fcea1a2210b26b8f56c03d08885982f81b7ae9, cffbarkman-oss/BLOOM (isolated snapshot).
+Branch: claude/cp-c02-direct. Changes left UNCOMMITTED per instructions, for WORKING to export the diff.
+
+This file supersedes the previous COMPLETION.txt pass. This pass: fixed the
+second pending-state staleness gap independent review found on Reset, audited
+the other named paths (load/import/undo/context) for the same bug class, added
+and executed real regression coverage, and did not touch CP-C03's chart files
+(nothing outside phase-a/launchpad/overnight/creator-studio was opened or
+edited this session).
+
+=== GAP FIXED THIS PASS ===
+
+Reported gap: after Reset replaces the roadmap field with valid text (via
+fillForm()) while the subsequent /api/preview request is still pending, a
+stale roadmap error/aria-invalid from before the reset click kept showing.
+
+Root cause: every caller of the shared `update()` function (reset, undo,
+context switch, section reordering) calls `readForm()` synchronously, but the
+roadmap field marking was only ever applied inside `render()` (success) or the
+`catch` block (failure) — both of which only run AFTER the awaited
+`/api/preview` request resolves. Reset/undo's sequence is
+`fillForm(validCorrectedData); await update();` — so between the synchronous
+fillForm() (which already shows the corrected, valid field) and the network
+response arriving, any stale marking from before the action was left standing.
+This is the same class of bug as the typing-debounce gap fixed last pass
+(roadmap-feedback.test.mjs), but on the network-latency side of `update()`
+rather than the 120ms debounce side of `schedule()`.
+
+Fix (phase-a/launchpad/overnight/creator-studio/app.js, update() only):
+  Before:
+    try{const a=readForm(),p=await request('/api/preview',{path:$('context').value,appearance:a});...}
+  After:
+    try{const a=readForm();roadmapFieldError(null);const p=await request('/api/preview',{path:$('context').value,appearance:a});...}
+
+  `readForm()` is the same synchronous, pure call into the unmodified
+  `validateAppearance` already used everywhere else. Calling the existing
+  `roadmapFieldError(null)` helper immediately once it succeeds — before the
+  `await` — means the moment any caller's locally-known-valid content is
+  confirmed, the field marking resolves, independent of how long the preview
+  round trip takes. Because every caller (reset, undo, context switch, sections
+  reorder, and typing's own eventual update() call) funnels through this one
+  function, this single change closes the gap for all of them at once; no
+  per-caller duplication was needed and no per-caller duplication was added.
+  If readForm() instead throws, control never reaches the new line and the
+  existing catch (unchanged, still conditional on the exact
+  `APPEARANCE_ROADMAP_LIMIT` code) handles it exactly as before.
+
+  No change to validateAppearance, to focus behavior, or to export/preview
+  protections: `$('export').disabled=true` is still set unconditionally at the
+  top of update() and is only cleared inside render() once the real round trip
+  actually succeeds — the new line only concerns the roadmap-specific field
+  display, not export/preview state.
+
+=== AUDIT OF load/import/undo/context PATHS FOR THE SAME BUG CLASS ===
+
+- undo: identical `fillForm(...);await update(...)` sequence as reset — fixed
+  by the same one-line change (same shared function). Covered by an executed
+  regression test (below).
+- context switch (`$('context').addEventListener('change',()=>update())`):
+  calls the same `update()`, so also covered by the fix and by an executed
+  test. In practice this path doesn't replace field content, but is now
+  provably consistent regardless.
+- sections reorder (`$('sections')` click handler -> `await update()`): same
+  shared function, same fix applies; not given its own dedicated test this
+  pass (no field-content replacement occurs, lower risk) but structurally
+  identical to the context-switch case already covered.
+- import (`applyCandidate`): re-read and confirmed fully synchronous — no
+  `async`, no `await`, `fillForm(appearance)` and `render(last)` run back to
+  back in the same tick. There is no pending-network window at all for this
+  path, so this bug class cannot occur here. Verified by an executed assertion
+  that `applyCandidate:(p,serial)=>{` (not `async`) is still the exact shape.
+- assistance (`accept`): same reasoning and same kind of executed assertion —
+  fully synchronous, no window.
+- draft load (`acceptLoad`): this one IS async (it has its own `/api/preview`
+  round trip), but it is safe because it only calls `fillForm(fresh.appearance)`
+  together with `render(fresh)`, both AFTER its own `await request(...)`
+  resolves — the field's displayed content never changes until that exact
+  moment, so there is no window where "new valid content is shown next to a
+  stale marker" (unlike reset/undo, which call fillForm() BEFORE the await).
+  This ordering property was verified by an executed assertion (position of
+  `fillForm(fresh.appearance)` strictly after `await request(` within
+  acceptLoad's source), not just by inspection.
+
+=== REGRESSION TESTS ADDED AND EXECUTED ===
+
+.claude-results/roadmap-pending-state.test.mjs (new this pass)
+  - Extracts the real, current app.js source for `$`, `esc`, `names`, the
+    module-level `let` declarations, `roadmapFieldError`, `sectionControls`,
+    `fillForm`, `readForm`, `render`, `request` and `update`, pin-checks them
+    (including a direct regex pin on the exact fixed line inside update()),
+    and assembles them into one shared scope via `Function` — mirroring
+    app.js's own module scope, not a reimplementation.
+  - Drives that real code with a controllable fake `fetch` whose promise only
+    resolves when the test explicitly releases it, so assertions can run
+    strictly before the simulated network response arrives (the exact
+    regression condition).
+  - 3 executed tests:
+    1. REGRESSION: reset-style `fillForm()+update()` clears a pre-existing
+       stale roadmap marking, asserted with no await/timer wait before
+       releasing the fake fetch response; also asserts export stays disabled
+       until the response is actually released, then unblocks after.
+    2. REGRESSION: the same for undo's identical call sequence.
+    3. Context switch (no fillForm) stays consistent through the same
+       pending window.
+  - Plus 4 structural/audit assertions (no fake-DOM execution needed) for the
+    import/assistance/load paths described above.
+  - Sanity-checked as a real guard, not a tautology: with update()'s fix
+    temporarily reverted, this file was re-run and failed immediately on the
+    pinned regex for update()'s body (captured AssertionError showing the
+    exact unfixed source); the fix was then restored and the full file re-run
+    to a clean pass before finishing.
+
+(.claude-results/roadmap-feedback.test.mjs from the previous pass — the
+typing/debounce-side fix — was re-run unchanged this pass and still passes;
+not modified.)
+
+ACTUAL RESULTS (this session, executed just now against the restored fix):
+  $ node --check phase-a/launchpad/overnight/creator-studio/app.js
+    -> exits 0 (SYNTAX_OK)
+  $ node --test .claude-results/roadmap-feedback.test.mjs
+    -> tests 4, pass 4, fail 0
+  $ node --test .claude-results/roadmap-pending-state.test.mjs
+    -> tests 3, pass 3, fail 0
+  $ node --test phase-a/launchpad/overnight/creator-studio/model.test.mjs
+    -> tests 8, pass 8, fail 0 (unaffected, as expected: appearance.mjs/model.mjs
+       untouched)
+  $ git diff --check
+    -> no output (no whitespace/conflict-marker issues)
+  $ git diff --stat
+    -> phase-a/launchpad/overnight/creator-studio/app.js     | 10 ++++++----
+       phase-a/launchpad/overnight/creator-studio/index.html |  2 +-
+       2 files changed, 7 insertions(+), 5 deletions(-)
+    (confirms the diff touches only the two allowed files)
+  $ git status --short
+    -> only the same two files modified; no CP-C03 or other files present.
+       CP-C03's chart files were not opened, read, or edited this session.
+
+NOT RE-RUN (unchanged / out of scope, consistent with prior standing guidance):
+  - import-contract.test.mjs and draft-storage.test.mjs: cloud/history-dependent
+    suites with a previously documented mixed result unrelated to app.js/
+    index.html; not re-run this turn.
+  - browser-check.mjs / import-check.mjs / draft-check.mjs: still require the
+    cloud-only chromium helper; not attempted, no claim of passing made.
+
+=== CUMULATIVE DIFF SCOPE (all turns combined) ===
+
+index.html: stable id on the existing roadmap hint (roadmap-hint), default
+aria-describedby on #roadmap pointing to it, and one new hidden paragraph
+(id="roadmap-error", reusing the existing .error class, no new CSS) directly
+below the hint. Nothing else changed.
+
+app.js: one helper (`roadmapFieldError`) + one message constant
+(`ROADMAP_LIMIT_MESSAGE`), now referenced from four places total:
+  - `render()` — clears on every accepted success path.
+  - `update()`'s catch — sets only for the exact APPEARANCE_ROADMAP_LIMIT code,
+    clears otherwise (unchanged from last pass).
+  - `update()`'s try, right after readForm() succeeds — this pass's fix,
+    closes the network-pending window for reset/undo/context/sections.
+  - `schedule()` — last pass's fix, closes the typing-debounce window.
+`validateAppearance` in appearance.mjs was never touched and remains the sole
+authority for all limits/counts/formats. No focus calls were added anywhere.
+
+=== REMAINING LIMITATIONS / HONEST UNKNOWNS ===
+  - Both .claude-results/*.test.mjs files are source-extraction + minimal-fake-
+    DOM unit tests run directly under Node, not real browser/DOM tests (no real
+    event dispatch, CSS/layout, or screen-reader behavior). They cannot by
+    themselves confirm live aria announcement timing or that no other code
+    path moves focus; the fake elements have no `.focus()` method at all, so a
+    stray focus() call anywhere in the extracted code would have thrown and
+    failed the test — none did, across either file.
+  - Section-reorder was not given its own dedicated executed test this pass
+    (same shared `update()` fix applies, and it does not replace field
+    content, so it is lower risk than reset/undo); flagged here rather than
+    silently assumed covered.
+  - A full live-page check (server.mjs + browser, both contexts, 5-line entry,
+    correction, reset, undo, context switch) was not performed and remains
+    WORKING's to run before acceptance, per the standing guidance that DOM-
+    level browser checks are cloud-only here.
+  - import-contract.test.mjs / draft-storage.test.mjs results are unchanged
+    from the previously documented mixed outcome; intentionally not re-run.
+
+=== RECOMMENDED NEXT APPROVED WORK ===
+  Nothing further on CP-C02 is pending in this queue. Both reported pending-
+  state staleness gaps (typing-debounce and reset/undo/context/sections) are
+  fixed, each backed by an executed and sanity-checked (fix-reverted-then-
+  restored) regression test, and the diff remains scoped to the two allowed
+  files; CP-C03's chart files were not touched. If WORKING's independent
+  review confirms this candidate, the next useful step is for WORKING to run a
+  live browser/server.mjs check of both contexts (including reset/undo/context
+  switch with a mid-flight stale marking) before integration. No other
+  CP-C02-DIRECT task is assigned to this author; no further work is claimed
+  unilaterally.

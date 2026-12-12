@@ -1,0 +1,23 @@
+✔ one launcher starts isolated creator/order studies, closes both and preserves restart state (92.460557ms)
+✔ unadmitted optional renderer fails startup and releases already opened journals (14.943509ms)
+✔ corrupt order journal remains intact and failed startup releases creator writer (17.691128ms)
+✔ directory and CLI inputs are explicit; unknown switches do not start services (1.315319ms)
+✔ opt-in previews retain separate origins, tokens, read-only backing and joint cleanup (32.119958ms)
+✔ preview option is explicit, unique and does not weaken the reviewed chart gate (30.030208ms)
+✔ companion index lists only started isolated handles, never tokens or shared contexts (84.168504ms)
+✔ companion durable histories survive restart separately and optional previews remain absent (74.457724ms)
+✔ late renderer failure closes every companion listener and retains durable files (66.763361ms)
+✔ explicit companion mode retains the exact admitted renderer gate (30.896048ms)
+✔ CLI SIGINT jointly stops companion listeners and keeps restart data (201.896016ms)
+✔ CLI SIGTERM jointly stops companion listeners and keeps restart data (185.345358ms)
+✔ source receipt retains original Git bytes and actual reused harness runtime hashes (61.764081ms)
+✔ index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks (1.134672ms)
+✔ navigation server exposes only its read-only local projection with no proxy or credentials (38.774608ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 975.53468

@@ -1,0 +1,8 @@
+file:///workspace/BARK-ps10-order-support/phase-a/launchpad/overnight/order-study/support-browser-check.mjs:37
+if(failure)throw Error(failure.message);console.log(JSON.stringify({status:'PASS',checks:checks.length,output}));
+                 ^
+
+Error: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":59,"scriptId":"23","exception":{"type":"object","subtype":"error","className":"SyntaxError","description":"SyntaxError: Invalid or unexpected token","objectId":"7894494520111561264.2.2"}}
+    at file:///workspace/BARK-ps10-order-support/phase-a/launchpad/overnight/order-study/support-browser-check.mjs:37:18
+
+Node.js v24.19.0

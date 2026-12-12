@@ -1,0 +1,16 @@
+{
+  "R1_independent_review": {
+    "bytes": 4108,
+    "sha256": "ddafff979bdcdcae3cf646d8357b0fa86313248663ac8ff1f040dd27fd4681c6"
+  },
+  "R1_tests": 24,
+  "R2_tests": 28,
+  "V2_active": false,
+  "actual_race_or_worker_run": false,
+  "change": "Only live phase-one data read handling and four fully mocked regression methods; no existing handoff source/profile/authority/runtime/task changes.",
+  "preserved_R1_manifest_sha256": "d45fe6b56fc5f01cf935777ae79b4ed4720ec9e0cf430e43d44c7da0b7f83945",
+  "preserved_R1_snapshot": "rejected-r1-live-path-race",
+  "preserved_R1_snapshot_sha256": "7245a846a6268538d1cdcb4ead3f4ee8cc8f5737b91e7932690a24e050eedb4f",
+  "revision": "R2_DESCRIPTOR_SAFE_LIVE_SOURCE_READS",
+  "schema": "BARK_FINITE_DRIVER_REVISION_HISTORY_V1"
+}

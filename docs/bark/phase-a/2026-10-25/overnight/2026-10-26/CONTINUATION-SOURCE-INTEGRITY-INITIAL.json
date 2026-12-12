@@ -1,0 +1,20 @@
+{
+  "recorded_utc": "2026-10-26T10:51:05.959522+00:00",
+  "initial_status": "FAIL_ASSERTION",
+  "source_head": "acd28790c79fb8a6dbc0cd9b82166e72c5843595",
+  "reviewer_head": "9674ee34c71d1e776fc3e88eb1e65a5a70890c53",
+  "reviewer_files": 655,
+  "missing_files": [
+    "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N43-EVIDENCE-INITIAL.json",
+    "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N43-INDEPENDENT-INITIAL.json",
+    "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N43-INITIAL-SUBSET.md",
+    "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N43-SUBSET-HASHES.json",
+    "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n43-evidence.py",
+    "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n43-independent.mjs"
+  ],
+  "mismatches": 6,
+  "cause": "Six intermediate N43reviewfiles from6ace1ac7c omitted duringintegration; finalreviewwaspresent. No runtimechange or failedsourceacceptance wasinferred.",
+  "recovered_exact_original_commit": "6ace1ac7ca03b258e9574cdd9be0ebaad96430c5",
+  "integration": "f6b2fc4",
+  "resolution": "Recovered exactoriginalcommit, then repeated fulltreeaudit. Otherchecks hadnotrunafterinitialassertion."
+}

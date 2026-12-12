@@ -1,0 +1,25 @@
+{
+  "status": "FAIL",
+  "appSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "driverSha256": "60dd191d3e24fe329d711db3201ad729917f891aa38650b0610c8442b86d2ec0",
+  "checks": [],
+  "scenarios": [],
+  "error": {
+    "name": "AssertionError",
+    "message": "The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(panned.from-expected.from)>.1)\n",
+    "stack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(panned.from-expected.from)>.1)\n\n    at file:///workspace/BARK-ps10-chart-viewport/phase-a/launchpad/overnight/chart-study/chart-viewport-browser-check.mjs:11:957"
+  },
+  "last": {
+    "url": "http://127.0.0.1:36505/",
+    "viewport": {
+      "w": 1440,
+      "h": 1000
+    },
+    "root": {
+      "from": 30.34500000000002,
+      "to": 88.655
+    }
+  },
+  "cleanup": "browser and local harness closed",
+  "finishedUtc": "2026-10-26T18:31:25.841Z"
+}

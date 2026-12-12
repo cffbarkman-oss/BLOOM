@@ -1,0 +1,45 @@
+{
+  "schema": "BARK_DEEPSEEK_OWNER_DISPATCH_PROTOCOL_V1",
+  "status": "SOURCE_PREPARATION_NOT_ADMITTED_RUNTIME_DRIVER_LINKAGE_PENDING",
+  "task_id": null,
+  "issue_url": null,
+  "reservation_id": null,
+  "ownership_epoch": null,
+  "worktree_root": null,
+  "proposal_sha256": "ca0d1c78df182f633958a0abbabe32386f89ea238c18a60e3afa976350bb5078",
+  "fixture_carrier_candidate": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "task_base_commit": null,
+  "task_base_tree": null,
+  "source_runtime_sha256": "58a91f6ea19bea477ae3a2ec48d619f0039afe75d3476260747e11d201fa7cea",
+  "shared_binding_schema": "BARK_DEEPSEEK_PILOT_BINDING_V1",
+  "authentication_factory": "One separately reviewed clean-environment owner-entry parent. The pilot driver receives no key; it uses fixed declared modes and an externally accepted actual no-tool identity receipt.",
+  "identity_sequence": [
+    "The exact finite manual admission names the no-tool POST https://api.deepseek.com/responses then selected native phase; existing API billing is explicit, no purchase.",
+    "CONTROL protects actual returned model alias/response/request/config/runtime/documentary receipt; no assistant identity statement or fabricated backend snapshot.",
+    "Tools stay closed until the actual receipt passes source-bound validation; then actual native thread binds to the same admitted operation and fixed provider/config/runtime."
+  ],
+  "phase_one": [
+    "Existing collision-safe task/Issue/reservation allocation and exact tracked fixture task base occur only at admitted preparation, never by this data file.",
+    "Fixed owner manual dispatch confirms task/worktree/reservation/base, current protected source/config/runtime/context and one-shot absence, then repeats preflight after the TTY decision.",
+    "Worker performs only phase-one fixture changes plus its own focused tests. Parent observes actual successful command item and pending fixed checkpoint command, not a prose readiness claim.",
+    "Independent collector verifies exact bytes/modes and actual test version, absent SELF-REVIEW, unchanged protected source, current positive owned checkpoint-child ancestry and matching session/tool item.",
+    "Durably capture CONTROL-owned checkpoint and intent; recheck exact child/group/birth/command before targeted qualified interruption. Natural exit remains natural exit; unknown/surviving effects block recovery."
+  ],
+  "phase_two": [
+    "Separate owner manual recovery after reconciled genuine interruption; new one-shot operation and actual native session, no automatic resume/restart.",
+    "Verify immutable checkpoint and original assignment/base/profile/context before effects; retain phase-one binary/executable/test-version proof.",
+    "Finish exact phase-two text/deletion/tests and one final self-review; stop with complete uncommitted modifications and untracked files. No worker commit/push/PR/merge."
+  ],
+  "handoff": [
+    "Use existing bark_handoff capture/verify/restore unchanged; bind full archive externally and preserve all unchanged preimages, six-path delta, modes/binary/deletion and both authored test versions.",
+    "Existing canonical inbox deduplicates exact resubmission at actual admission; preparation never opens/initializes the live allocator or journals.",
+    "CONTROL independently reviews/tests/restores and updates authoritative task status. Publishing/CI/human review/merge/activation remain distinct actual outcomes."
+  ],
+  "no_effects_by_preparation": true,
+  "operational_driver_qualified": false,
+  "actual_model_or_provider_called": false,
+  "task_allocated": false,
+  "V2_active": false,
+  "specification_sha256": "ca0d1c78df182f633958a0abbabe32386f89ea238c18a60e3afa976350bb5078",
+  "assignment_sha256": null
+}

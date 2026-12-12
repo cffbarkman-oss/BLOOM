@@ -1,0 +1,42 @@
+{
+  "observed_utc": "2026-10-26T09:16:22.255469+00:00",
+  "status": "INITIAL_SOURCE_NAVIGATION_RUN_COMPONENT_ACCEPTANCE_PENDING",
+  "component_pins": {
+    "N43": "23ffeb5d2f0bd0359ecabf7db410edf11f43ef23",
+    "N44": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e"
+  },
+  "node_tests": 17,
+  "browser_groups": 7,
+  "reason": "Preserve initial source/navigation evidence before N43 freshness correction; not a production or component acceptance receipt",
+  "raw_report_original_path": "assembly-continuation/BROWSER-RESULTS.json at capture; archived without editing metadata",
+  "files": [
+    {
+      "path": "BROWSER-RESULTS.json",
+      "sha256": "3a9e8b8ef8b54176d17c9d384068f0e1cb03dfdf359a01b58fa7d8d32615a786"
+    },
+    {
+      "path": "NODE-RESULTS.txt",
+      "sha256": "738e555f55311e0b0634a74dbe90cb6eab7dbaa1d0db17c10834402a5dd26a30"
+    },
+    {
+      "path": "RUNTIME-ASSEMBLY-CONTINUATION.initial.json",
+      "sha256": "6801197831b0339380b82d0f17a12a376e86c2996bcdc660169b81f66fbc07e4"
+    },
+    {
+      "path": "previews/desktop-companion-index.png",
+      "sha256": "eca5cfc296595d131defb6500cfca1383e2c466bbd95124428db4e6c2bebacd1"
+    },
+    {
+      "path": "previews/mobile-companion-index.png",
+      "sha256": "b80c37395d0b9e37099c3880ae977b86556d6583306669abb1d099f75104c539"
+    },
+    {
+      "path": "previews/narrow-companion-index.png",
+      "sha256": "6cbb6a989465aa29258bf7d4065b43ba097ead98afb84c487251d7bf6ae51a52"
+    },
+    {
+      "path": "previews/narrow-started-links.png",
+      "sha256": "b12e056b1bbb282b78261866f16456f02adc66a70d7e8db5248e0743df498579"
+    }
+  ]
+}

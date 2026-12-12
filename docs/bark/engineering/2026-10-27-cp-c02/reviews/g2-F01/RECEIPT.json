@@ -1,0 +1,88 @@
+{
+  "candidate_code": "11cc430b065f987d0dbf51335260fee4782b6798",
+  "test_overlay": "a041065663c3bbb4f04397da282182b8fc940eb1",
+  "evidence": "8bf2b8960cd3503489c29e170a4cab5c28fd3fcb",
+  "disposition": "NOT_ACCEPTED_CP_C02_G2_F01_CONFIRMED",
+  "finding": {
+    "id": "CP-C02-G2-F01",
+    "severity": "P2",
+    "criterion": "Clear obsolete field-count error on new intent/debounce/pending validation; clearing alone does not mean current validity.",
+    "source": "app.js:18-23 update start and schedule never clear previous roadmapFieldError; only render/catch do.",
+    "reproduction": "Native five-line input creates known count error. Native replace with four records stale aria-invalid/count description in same input event, then during held preview. Supplied generic503 clears field error and keeps export blocked; last validated preview/economic+permission context remains exact.",
+    "actual_expected": "Desired assertion fails exit1 on stale invalid=true at synchronous four-line native input."
+  },
+  "actual_start_utc": "2026-10-27T15:25:33.963266667Z",
+  "actual_stop_utc": "2026-10-27T15:30:41.734517+00:00",
+  "repro_sha256": "050b46254b8b76d4726c751f02fb32490fb37cb68eef45d5d3d63c6d08d65bf6",
+  "original_failure_sha256": "c6a6fd504d3cf6dcd0943f3f09cc37175159b82b37b2be29b53a7621b8010fcc",
+  "patch_sha256": "c26a0cf33b32fa860d551813fc958d33d957db16464b7053b9e9d7c18c1aad63",
+  "runtime": {
+    "app.js": "c262c9777d1d62b06e26648aa34abf2e0c604aa028471f6184ff8f1d97fad43c",
+    "index.html": "d9dfdc5fb3fe81455aa9f9e87b8712556dc01f624b7399d07bffe480ae870942"
+  },
+  "history_gate": "Only2runtimefiles changed;16root browser pins verified. Old source guards remain unchanged. Root53test record49pass/4fail is inspected, not independently rerun;4fail are deliberate active app hash mismatches. Corrected runtime needs a separately reviewed explicit successor overlay, never rewritten old hashes.",
+  "limits": "One finite local synthetic UI finding; no full direct/path/accessibility/production/security or actual provider trial acceptance. Original local15/9 result and no-op scratch are historical, not promoted.",
+  "ownership": "Local Claude remains sole implementation author. No reviewer/cloud implementation or source-pin edits. Existing inherited model/resources unchanged; effective settings unknown.",
+  "artifacts": [
+    {
+      "path": "ORIGINAL-INDEPENDENT-FAILURE.txt",
+      "sha256": "c6a6fd504d3cf6dcd0943f3f09cc37175159b82b37b2be29b53a7621b8010fcc"
+    },
+    {
+      "path": "OWN-INITIAL-SETUP-FAILURE.txt",
+      "sha256": "13643e077cc31aa7eb8f3fecaac7b59f4e6535b9b48fab6afd90f7f8e63b793c"
+    },
+    {
+      "path": "OWN-SETUP-NOTES.md",
+      "sha256": "1585ba078a1b088f4fbe7c1501262e09c8e0daa35725a35e08e507c61931dc51"
+    },
+    {
+      "path": "SOURCE-AUDIT.json",
+      "sha256": "861807cb781fefefc0dbb4cb184d503f1e1ec9ff093cb8d05ef3330411493ceb"
+    },
+    {
+      "path": "SOURCE-EXCERPT.txt",
+      "sha256": "319282b1e037bf4986b292eea75730f19483caae46f008de322dd95c72580683"
+    },
+    {
+      "path": "c02-initial-setup.mjs",
+      "sha256": "69684d231b4fa6fd16996c86b69d2ad2167992ec79d53191c5c1a9d145f2be42"
+    },
+    {
+      "path": "c02-pending-repro.mjs",
+      "sha256": "050b46254b8b76d4726c751f02fb32490fb37cb68eef45d5d3d63c6d08d65bf6"
+    },
+    {
+      "path": "c02-source-audit.py",
+      "sha256": "cc565179e0111ea6a994f271cc50818790f3815bdf2d2d2b3623f0518bdd1ec7"
+    },
+    {
+      "path": "retained-root/AUTHOR-CORRECTION.txt",
+      "sha256": "16d1b8a6019d37b5572b6190f68d53ded93580aca03fc46e68bed76402768f1e"
+    },
+    {
+      "path": "retained-root/BROWSER-RESULTS.json",
+      "sha256": "259d03e68436873c703cd23ab0869ca7001c9707b618d83dac5daee5bad56616"
+    },
+    {
+      "path": "retained-root/FINDINGS.json",
+      "sha256": "3854883c179529c234eed2e7476070aaceda1197b892f71c127dbb2b72074a3f"
+    },
+    {
+      "path": "retained-root/FULL-STUDIO-CHECK.json",
+      "sha256": "f96b8a1777b6044e97f268a0eeec1b663f492e211dfabd1a882653be1d4a5bbf"
+    },
+    {
+      "path": "retained-root/SOURCE-HISTORY-CHECKS.json",
+      "sha256": "bbfe93b791d65e13ab361b5dd6bbea3151ac7ff862f14e662f53e63438f9f807"
+    },
+    {
+      "path": "retained-root/candidate.patch",
+      "sha256": "c26a0cf33b32fa860d551813fc958d33d957db16464b7053b9e9d7c18c1aad63"
+    },
+    {
+      "path": "retained-root/full-studio.stdout.txt",
+      "sha256": "96033e3f6c08aa1f88767e51afa83099c96c265052c2c183ebc892d7e246821a"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "preserved_r1_manifest_sha256": "661fcc52cc7219a049bb9ed861baa3c98bf8d54601f1d29455204a309c8e513e",
+  "change": "One fixed allowed-leaf to unrelated-canary rename denial; unexpected success remains failed without repair.",
+  "unexecuted": true,
+  "before_snapshot": "before-rename-r1",
+  "no_runtime_admission": true
+}

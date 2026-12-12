@@ -1,0 +1,23 @@
+# N19 independent review
+
+Accepted only as fictional account/wallet/recovery policy inspection at `2de044fbda708bd2acd075880ce6dd5ac1bf9226`, incorporating actor correction `a1f461bb907b4079d0f5d1538ab307283386f0ef` over original `9b7e1fe1d944bce35e434df1d39de5d57d3e2a87`. Both independently reproduced P2s are closed. No remaining material findings. Exact disposable copies used; root/implementer worktrees untouched. Inherited configuration unchanged; effective settings unobservable.
+
+## Findings and actual closure
+
+Original failed actor load relabelled user account/wallets/controls as operator. The unchanged independent script (`02bda904d0204409673d8dbf7487db9df18a4ecc7496d87480edd443053fab4b`) exits 1 on original and 0 on final: failed load now keeps selected/hash/projected actor consistently user. Seven additional HTTP/fetch/JSON/shape/wrong/relabeled/stale response variants retain the matching old context; valid operator commit hides all private controls. Source projection contract/transactional commit inspected directly.
+
+Actor-corrected a1 independently leaked the private clock through operator `lastCheck.clockMinutes`, despite top-level null. Old HTTP result987 remains preserved. The unchanged clock reproduction (`e30fc624f6e453776b2f70c4d37f252f83798f5319b24a0b20cdcbebffaf1612`) now reaches a deliberate409 for a fresh legacy operator action and exits1 because it expected200. That raw refusal is preserved, not called a passing test. Current UI uses versioned `inspect-policy-v2`. Legacy reducer semantics remain byte-compatible; every operator projection masks the clock, including stored legacy checks and error/duplicate responses. The projection contract requires null.
+
+I independently seeded an actual journal using exact original9b7e source: user clock987, acknowledged legacy operator check, then user clock13 to1000. Fixture SHA256 `28ec1f8fd00e637d3cf63302f21d7d691dfb206a12b4a109bab5de7a8036caf2`. Final code reopens that original journal with unchanged log and expected user state. Exact old request returns duplicate/current safe projection without changing any journal file. Tampered old request, fresh forbidden legacy request and stale v2 fail with null clock and no writes. Current v2 stores null operator clock, preserves user1000 and the entire old log prefix; a second restart preserves these results. No rewrite, reset or regenerated historical evidence is used.
+
+## Actual verification
+
+- Original26 Node and actor-corrected29 Node/13 browser pass separately; those suites did not detect the nested clock leak.
+- Final `node --test phase-a/launchpad/overnight/wallet-boundary-study/*.test.mjs`:32/32 pass. Final browser runner:13 actual Chromium groups pass.
+- `node docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n19-independent.mjs /tmp/bark-n19-final`: seven independent groups pass. Includes1440 session action/recipient/cost/time checks at both exact inactivity locks and15/480/1440min envelopes;192 factor/action/recipient/24h recovery checks; immutable unlock expiry; no session/budget/activity consumption; restricted authority versus independent exit; unknown/shared paths; unlink/proof/history; all operator mutation denials. All policy results remain authorityGranted false with execution unavailable.
+- Eight original source/reuse pins verify Git blob/hash/length, historical owned-file hashes and final source/preservation overlay. Actual wallet baseline/S01–S03 clauses inspected, including no email merge, trusted-device factor, recovery pause and existing exit. Original journal/primitives/browser reused unchanged.
+- Three original desktop/mobile PNGs visually inspected and zero green; seven original caps/receipts preserved per final overlay. Candidate checkout clean. Browser has no external requests/exceptions; profiles/listeners/temp journals cleaned up.
+
+No cryptographic identity/proof, real root control, provider-independent exit, actual wallet/recovery/signing, standing execution/protective success, spent budgets, message recovery, supplier award, production auth/privacy/security, native/participant/locale or whole-platform acceptance is established. Fixed proof/factor/exit markers are synthetic assertions. No real addresses/keys/SDK/provider, external network, install, inference, settings change or spend.
+
+Independent script `3396378051870c3620e1f994479bfac66fa83523bebd0c48dfb88be8616298e4`; results `c37d3b4d9b8dd8783c2e7d394626caa58e958c0fbf26300da2929f8536fd96f9`. Original fixture seed script `557765304383fbb39bea26ae21b6b5ede44dd47d3d40e771672923ef5c605394`. Exact original/final outputs remain alongside the report; observed timings confer no performance award.

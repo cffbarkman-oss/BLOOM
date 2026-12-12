@@ -1,0 +1,91 @@
+{
+  "task": "PS04-P01_WALKTHROUGH_ONLY",
+  "started": "2026-10-26T11:51:58.865Z",
+  "finished": "2026-10-26T11:52:02.048Z",
+  "base": "9f05c4c",
+  "runtimeChanged": false,
+  "checks": [
+    {
+      "name": "N41-assistance-to-studio",
+      "status": "PASS",
+      "detail": "Actual existing review/explicit-consent/apply and export; appearance changes, economic/permission context unchanged."
+    },
+    {
+      "name": "N32-studio-to-creator",
+      "status": "PASS",
+      "detail": "Actual exported appearance file reviewed and explicitly attached to matching curve creator; no account/journal merger or launchplan."
+    },
+    {
+      "name": "N08-order-workspace",
+      "status": "PASS",
+      "detail": "Combined launcher links to actual separately started order workspace; separate synthetic balances/journal are explicit. No transfer or order action performed."
+    },
+    {
+      "name": "N39-chart-library-and-device-gap",
+      "status": "PASS",
+      "detail": "Named snapshot works. Desktop and mobile currently share one price-chart instance, interval, original save key and named library; no two-pane/device-profile control exists. Other chart instances are study subpanels, not independent price panes."
+    }
+  ],
+  "observed": {
+    "desktop": {
+      "interval": 1,
+      "presentation": {
+        "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+        "version": 4,
+        "controls": {
+          "interval": 1,
+          "scale": "normal",
+          "sma": true,
+          "roc": true,
+          "showAnnotations": true,
+          "ema": false,
+          "rsi": false,
+          "bollinger": false,
+          "macd": false
+        },
+        "drawings": []
+      },
+      "chartContainers": 1,
+      "keys": [
+        "bark.local-chart.named-presentations.v1"
+      ]
+    },
+    "mobile": {
+      "interval": 5,
+      "presentation": {
+        "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+        "version": 4,
+        "controls": {
+          "interval": 5,
+          "scale": "normal",
+          "sma": true,
+          "roc": true,
+          "showAnnotations": true,
+          "ema": false,
+          "rsi": false,
+          "bollinger": false,
+          "macd": false
+        },
+        "drawings": []
+      },
+      "chartContainers": 1,
+      "keys": [
+        "bark.local-chart.named-presentations.v1",
+        "bark.local-chart.presentation.v1"
+      ],
+      "overflow": false
+    }
+  },
+  "bundle": {
+    "path": "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js",
+    "sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf"
+  },
+  "screenshots": [
+    "studio-existing-assistance.png",
+    "creator-existing-appearance.png",
+    "orders-existing-workspace.png",
+    "chart-existing-desktop.png",
+    "chart-existing-mobile.png"
+  ],
+  "productionAcceptance": false
+}

@@ -1,0 +1,9 @@
+{
+  "candidate": "3249d061837e36d65213eb363f7d1a42a46e0705",
+  "status": "PASS",
+  "runtime": 9,
+  "unchangedReuse": 9,
+  "historicalModifiedSources": 4,
+  "layeredPredecessors": 2,
+  "currentArtifacts": 14
+}

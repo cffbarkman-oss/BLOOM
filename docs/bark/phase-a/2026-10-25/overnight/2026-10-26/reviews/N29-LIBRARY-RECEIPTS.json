@@ -1,0 +1,9 @@
+{
+  "candidate": "8b6ab31f3055449468ff53814f242f7fef076955",
+  "originalArtifacts": 6,
+  "correctedShots": 4,
+  "nodeCount": 17,
+  "rawMislabelledReportPreserved": true,
+  "runtimeUnchangedInAddendum": true,
+  "production": false
+}

@@ -1,0 +1,88 @@
+{
+  "observed_date": "2026-11-07",
+  "recorded_utc": "2026-11-07T18:24:40.187669+00:00",
+  "source": "Owner-completed GitHub identity check followed by read-only installation/repository/Actions metadata inspection",
+  "verified_facts": {
+    "shared_ChatGPT_Codex_Connector": {
+      "installation_id": 166980896,
+      "developer": "openai",
+      "repository_selection": "all",
+      "read": [
+        "checks",
+        "commit statuses",
+        "metadata"
+      ],
+      "write": [
+        "actions",
+        "code",
+        "issues",
+        "pull requests",
+        "workflows"
+      ],
+      "also_used_by_current_GitHub_connection": true,
+      "old_host_current_callers": "UNVERIFIED"
+    },
+    "CONTROL": {
+      "app_id": 5541072,
+      "installation_id": 176882537,
+      "selected_repositories": [
+        "cffbarkman-oss/BLOOM"
+      ],
+      "scope_unchanged": true
+    },
+    "additional_admin_capability": {
+      "app": "Vercel",
+      "installation_id": 150782727,
+      "administration": "write",
+      "repository_selection": "all",
+      "old_host_link": "UNVERIFIED",
+      "access_unchanged": true
+    },
+    "Actions_metadata": {
+      "repository_and_environment_secret_lists": "empty",
+      "repository_environments": 0,
+      "deploy_keys": 0,
+      "collaborators_beyond_owner": 0,
+      "default_token": "Contents/Packages read",
+      "Actions_create_approve_PR": "unchecked",
+      "observed_run_count": 203,
+      "observed_completed_runs": 203,
+      "continuous_quiescence_proven": false
+    },
+    "classic_main_rule": 84103803,
+    "classic_integration_rule": 85547333,
+    "classic_review_CI_controls_changed": false,
+    "saved_rulesets": 0,
+    "unsaved_prepared_rulesets": 2
+  },
+  "scope_and_limits": {
+    "specific_ruleset_creation_independent_review": "READY_FOR_OWNER_APPROVAL_EXACT_TWO_RULE_CREATION_SCOPE_ONLY",
+    "owner_new_access_approval": "PENDING",
+    "write_probe_authorization": false,
+    "full_legacy_retirement": "NOT_ESTABLISHED",
+    "old_host_quiescence": "UNKNOWN",
+    "nonref_mutation_paths": "remain open",
+    "Vercel_administration_override": "retained; no old-caller link shown",
+    "external_deployment_link": "UNKNOWN;404/no UI link is not absence proof"
+  },
+  "source_checkpoint": {
+    "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/INSPECTION-CHECKPOINT.json",
+    "sha256": "2225852711e8db2bf152fcd81247903afb9636819da89cd90cf85e964d4e402e"
+  },
+  "exact_candidate": {
+    "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/containment-decision/creation-r2/EXACT-CREATION-PAYLOADS.json",
+    "sha256": "1891d20cc0b9a5d2f54b7b9f31547c5b51bb5cabe957520f796c65a9c914f60e"
+  },
+  "independent_review": {
+    "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/containment-decision/creation-r2/independent-creation-review/REPORT.json",
+    "sha256": "0405d3c3218b371596f3bb42944f816005730a2f3a3667db89b559d540ed5f12"
+  },
+  "actual_access_changes": 0,
+  "GitHub_writes": 0,
+  "source_commits_or_merges": 0,
+  "native_worker_or_provider_calls": 0,
+  "CONTROL_transfer": false,
+  "V2_active": false,
+  "new_evidence_publication": "LOCAL_UNPUBLISHED",
+  "reporting_rule": "Discovery of the current shared installation closes its identity gap only. It does not establish actual old-host caller linkage or retire all old authority; no final acceptance row is promoted."
+}

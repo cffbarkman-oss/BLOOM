@@ -1,0 +1,29 @@
+✔ source trade disclosure defaults off; recipient buy toggle cannot authorize it (7.370845ms)
+✔ source and recipient gates independently permit eligible completed trade (1.517447ms)
+✔ pending and unsigned events never become completed trade announcements (1.147292ms)
+✔ revoked source between queue and delivery suppresses without private preview leak (0.564783ms)
+✔ recipient opt-out between queue and delivery is rechecked (0.901469ms)
+✔ stale membership stops future delivery and render; visitor cannot infer private existence (0.361232ms)
+✔ delivery/render recheck hides access-revoked delivered content but preserves external history (0.27835ms)
+✔ own private recovery survives social mute while external opt-in is separate (0.532274ms)
+✔ public address watch remains independent of profile broadcast and never links private identity (0.546186ms)
+✔ duplicate/reordered event revisions do not duplicate records or regress classification (1.620299ms)
+✔ read state is own, visible and delivered only (1.028956ms)
+✔ wrong actors cannot alter disclosure, ingress or membership; projection is detached (0.344899ms)
+✔ non-boolean preferences, extra fields and accessor payload reject before access (0.309467ms)
+✔ buy and sell category choices remain independent (0.399048ms)
+✔ material correction marks an existing delivered record unread without re-delivery; old revision cannot repeat it (0.445056ms)
+✔ only safe actor projections are exposed; raw journal export does not exist (92.505315ms)
+✔ actor binding, origin, credentials and body boundaries are retained (33.141025ms)
+✔ durable restart preserves source prefs, pending queue, membership and read state (76.338847ms)
+✔ exact retry after later action does not repeat delivery or regress current view (37.983584ms)
+✔ stale request refuses with current safe projection rather than replaying permissions (16.13749ms)
+✔ broken acknowledged journal blocks reopening and preserves directory bytes (14.545613ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 447.581396

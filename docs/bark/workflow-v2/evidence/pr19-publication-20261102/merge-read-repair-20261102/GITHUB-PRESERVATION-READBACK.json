@@ -1,0 +1,17 @@
+{
+  "utc": "2026-11-02T18:11:34.428512+00:00",
+  "repository": "cffbarkman-oss/BLOOM",
+  "issue": 14,
+  "source_archive_comment": 6584580583,
+  "native_qualification_comment": 6584628130,
+  "specialist_and_installation_comment": 6584628805,
+  "verification": "All three complete JSON code-block text payloads read back byte-for-byte equal to the local preserved UTF-8 payloads, excluding the wrapper final newline. No JSON numeric parse/re-serialization of native evidence.",
+  "canonical_issues_updated": [
+    14,
+    16
+  ],
+  "task001_status": "PR / CI",
+  "new_operation_started": false,
+  "merge_attempted": false,
+  "V2_active": false
+}

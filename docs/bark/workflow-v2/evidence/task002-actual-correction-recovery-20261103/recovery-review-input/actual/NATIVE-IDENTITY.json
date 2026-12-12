@@ -1,0 +1,23 @@
+{
+  "session_id": "cf37c9aa-39a0-4f51-af85-eabf2c453a85",
+  "observed_models": [
+    "claude-sonnet-5-5"
+  ],
+  "successful_native_reads": [
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-PIN.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-CHECKPOINT-CORRECTION-TASKS.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/CHECKPOINT.json",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/INPUT.txt",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery/RESULT.txt"
+  ],
+  "scope": "Observed native metadata and matched successful Read calls; not acceptance or billing",
+  "context_sequence": {
+    "status": "PASS_REQUIRED_CONTEXT_READS_COMPLETED_BEFORE_EFFECTS",
+    "required_read_count": 10
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "candidate": "cac617b097157eaf06c980dadc7e8a87cd3daf35",
+  "sources": 14,
+  "currentRuntime": 6,
+  "candidateEvidenceFiles": 11,
+  "hashes": {
+    "n35-independent-math.py": "5234db284292172ede0fd796641fa0fc408f679e51c80f7ff0eebc4cdca79fdc",
+    "n35-layout-compat.mjs": "fe62eb7b2c16c5ffe8bde7c65f1a98b75e40c06b1200e5826edf3b070d2bbf9d",
+    "N35-INDEPENDENT-MATH.json": "85e109ebf42ba0957e0a859a88361c4538b6a02428be6f98799ca29297bd7f32",
+    "N35-LAYOUT-COMPAT.json": "d8c852dda80aee602514035643439745ea89a27470b10d7a5823fe2b069c5c13"
+  }
+}

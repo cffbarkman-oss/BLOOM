@@ -1,0 +1,48 @@
+{
+  "date": "2026-10-29",
+  "source_native_session": "57093721-f503-44d8-9e5d-dff53f472d4c",
+  "operator_readback_session": "4cbfd603-6a82-462d-a300-7ac3391f7e84",
+  "file_url": "https://www.figma.com/design/pvZrEe3fI4U3Je20FrV5aO",
+  "spec_node": "10:277",
+  "spec_markdown_sha256": "08507d1206fc24ef033b7ee74445ec11ad25923ca7bf4cd811cd7ab913bad20c",
+  "spec_chars": 11206,
+  "native_screenshots": [
+    {
+      "path": "NATIVE-COMPOSITION-1.png",
+      "bytes": 197846,
+      "sha256": "168afeb5e786383f7a4f601f2272f0e095aac9b229e2a728ada880d69107f2bb",
+      "tool_use_id": "toolu_01B8v7Uft1Gn6jD4zV12EamM"
+    },
+    {
+      "path": "NATIVE-COMPOSITION-2.png",
+      "bytes": 79805,
+      "sha256": "687cc07f9a921938b97b0e738f22fdf65de7ac12f97f7d5e299b8e90c8a58589",
+      "tool_use_id": "toolu_01B8v7Uft1Gn6jD4zV12EamM"
+    },
+    {
+      "path": "NATIVE-COMPOSITION-3.png",
+      "bytes": 138144,
+      "sha256": "2ad37796f7e363cc30abffad08291bf479883f6484c541d4fc78c8a8062a5a74",
+      "tool_use_id": "toolu_01B8v7Uft1Gn6jD4zV12EamM"
+    }
+  ],
+  "source_worktree_head_verified_by_operator": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "source_worktree_clean": true,
+  "approval": "PENDING_OWNER_PROMPTS",
+  "source_fonts": "Arial/Georgia not loadable inFigma; actualframesuseArimo/Gelasio/Cousine. Notpixel-matchaccepted.",
+  "local_worker_write": "Denied; no permission relaxed or workeroperationreplayed. Operator captured EXISTING remoteFigmaSpec through separately authorized read-only MCP call and its own preservation authority. This does not qualify worker-local-write capability.",
+  "source_derived_proposed_deltas": [
+    "D1linecounter",
+    "D2over120charfieldnote",
+    "D3mobilepreviewlink",
+    "D4emptyroadmappreviewsentence",
+    "D5updatingpreviewstatus"
+  ],
+  "limits": [
+    "No owner/PROMPTS designapproval, implementationassignment orCONTROLintegration.",
+    "Interactions/accessibility specified, notbrowser/screenreader/device/performance tested.",
+    "Nodegeometry andeditabletypecounts areactualAPIreadback; visualreviewseparate.",
+    "Most-recentprobe frame3:2 retainedunchanged.",
+    "FigmaSpec API title returnsDocument; markdowncontainsactualdesignproposaltitle."
+  ]
+}

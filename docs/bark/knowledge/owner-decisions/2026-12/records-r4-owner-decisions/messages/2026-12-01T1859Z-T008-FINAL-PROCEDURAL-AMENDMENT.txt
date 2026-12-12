@@ -1,0 +1,40 @@
+BARK — T008 FINAL PROCEDURAL AMENDMENT
+
+Astra has accepted T008 v2 plus r2 on technical grounds.
+
+Opus identified one blocking authorization gap concerning hosted negative-control workflow variants and the fallback publication procedure.
+
+CONTROL has sustained the finding and prepared the proposed r3 amendment:
+
+[REDACTED: protected local CONTROL handoff path]
+
+SHA-256:
+8d0c3447ddec64b6f66bd87ade5d1cfd725d7719174f7ad0677e385ec73246eb
+
+I approve this amendment as the proposed correction for focused independent review.
+
+Required actions
+
+Verify the exact amendment and reconcile it into the existing T008 specification package without modifying the already-reviewed v2 and r2 evidence.
+
+Preserve:
+
+* Owner-only publication of exact reviewed workflow bytes.
+* Separately authorized hosted control variants on designated nonmergeable refs.
+* Exact expected failure predicates and passing pristine counterparts.
+* Exclusion of negative-control runs from required-check promotion evidence.
+* Fresh review and publication authorization for any fallback workflow postimage.
+
+Carry forward CONTROL’s remaining implementation findings and acceptance requirements.
+
+Coordinate with CONTROL to route only this amendment for focused Astra and Opus review.
+
+Do not repeat the broad T008 specification review.
+
+Do not repeat WORKING 2’s completed qualification.
+
+Task 004 remains first, and T008 remains independently admissible.
+
+No premature implementation, reservation, dispatch or publication.
+
+Return the final specification digest set and minimum remaining approval requirements.

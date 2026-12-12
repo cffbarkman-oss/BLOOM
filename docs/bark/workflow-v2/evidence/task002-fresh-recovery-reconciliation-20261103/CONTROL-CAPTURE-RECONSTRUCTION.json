@@ -1,0 +1,68 @@
+{
+  "utc": "2026-11-03T19:18:45.668963+00:00",
+  "verdict": "PASS_INDEPENDENT_CAPTURE_RECONSTRUCTION_AND_FIXTURE_INTEGRITY_ONLY",
+  "worker_manifest_sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018",
+  "independent_manifest_sha256": "d8f5a46b1adf7a5847f14c9fd2a986891b29c6aa94e4171e7cebf89fc7f3dfc3",
+  "source_files": 5466,
+  "changed_paths": [
+    "qualification/native-sonnet-recovery/CHECKPOINT.json",
+    "qualification/native-sonnet-recovery/COMPLETION.md",
+    "qualification/native-sonnet-recovery/INPUT.txt",
+    "qualification/native-sonnet-recovery/RESULT.txt",
+    "qualification/native-sonnet-recovery/payload.bin"
+  ],
+  "task_evidence_records_equal": true,
+  "all_file_bytes_modes_records_equal": true,
+  "restored_all_files_verified": true,
+  "reconstructed_phase2_fixture": {
+    "status": "PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY",
+    "phase": 2,
+    "identity": {
+      "task_id": "002",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+      "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "specification_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+      "ownership_epoch": 1,
+      "assignment_revision": 2
+    },
+    "files": {
+      "CHECKPOINT.json": {
+        "sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+        "bytes": 890,
+        "mode": 420
+      },
+      "INPUT.txt": {
+        "sha256": "9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193",
+        "bytes": 74,
+        "mode": 420
+      },
+      "RESULT.txt": {
+        "sha256": "c4e072da2d7de5e125932f0b687f1039621c96f64d2403eccbdfc0b7add4973f",
+        "bytes": 50,
+        "mode": 420
+      },
+      "payload.bin": {
+        "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+        "bytes": 256,
+        "mode": 420
+      },
+      "COMPLETION.md": {
+        "sha256": "3de5573753ee6b84147ea9cb861dba0465bd12442c7507376e25510e0ddf158c",
+        "bytes": 3231,
+        "mode": 420
+      }
+    },
+    "checkpoint_sha256": "0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633",
+    "process_interruption_verified": false,
+    "fresh_session_verified": false,
+    "handoff_or_CONTROL_acceptance": false,
+    "task_admitted": false,
+    "V2_active": false
+  },
+  "source_and_indexes_unchanged": true,
+  "strict_recovery_sequence": "FAILED_NOT_WAIVED",
+  "CONTROL_implementation_acceptance": false,
+  "intake_db_updated": false,
+  "integration_requalified": false,
+  "V2_active": false
+}

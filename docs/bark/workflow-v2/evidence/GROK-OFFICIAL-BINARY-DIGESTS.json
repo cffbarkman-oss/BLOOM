@@ -1,0 +1,8 @@
+{
+  "release": "v2.0.3",
+  "archive_sha256": "f797c20fe02a755865d0e2d46184ab47e31bf1619b0855b8d89c531e45a651c2",
+  "binary_member": "github-mcp-server",
+  "binary_bytes": 29311136,
+  "binary_sha256": "13608f06cb754be101a87ea5ebeb9ed15e632d3f709ba3b3e5866f3fc7970c70",
+  "verification": "Official release archive downloaded to Mac for digest verification only; Linux binary not extracted to an executable or run"
+}

@@ -1,0 +1,12 @@
+    pub fn get_migration_quote_amount(
+        migration_quote_threshold: u64,
+        migration_fee_percentage: u8,
+    ) -> Result<MigrationAmount> {
+        let quote_amount: u64 = safe_mul_div_cast_u64(
+            migration_quote_threshold,
+            100.safe_sub(migration_fee_percentage.into())?,
+            100,
+            Rounding::Up,
+        )?;
+        let fee = migration_quote_threshold.safe_sub(quote_amount)?;
+        Ok(MigrationAmount { quote_amount, fee })

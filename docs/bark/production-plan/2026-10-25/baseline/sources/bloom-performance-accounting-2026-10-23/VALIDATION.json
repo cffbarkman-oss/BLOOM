@@ -1,0 +1,11 @@
+{
+  "source_files_unchanged": 263,
+  "source_changes": [],
+  "synthetic_arithmetic_checks_passed": 12,
+  "future_acceptance_cases": 18,
+  "provider_tests": "not_run",
+  "accounting_option_2": "pending_owner_choice",
+  "implementation": false,
+  "spending": 0,
+  "preservation": "local checksummed pack; not Git committed or remote backup"
+}

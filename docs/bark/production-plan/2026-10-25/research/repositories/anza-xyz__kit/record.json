@@ -1,0 +1,64 @@
+{
+  "repo": "anza-xyz/kit",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "252cca885dda6b95a77b6e548b33ef0a2e7f1148",
+  "truncated": false,
+  "files": 2581,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1060,
+      "sha256": "c181f3e6911f515d2b5d18513f8e24fba252c36856978fa80b01249fa813453f",
+      "url": "https://github.com/anza-xyz/kit/blob/252cca885dda6b95a77b6e548b33ef0a2e7f1148/LICENSE"
+    },
+    {
+      "path": "docs/src/app/(home)/layout.tsx",
+      "bytes": 374,
+      "sha256": "fc4cd94324af6fdbae0202dc6642059e2d96593c57117bc4eb4e134054fdc7ef",
+      "url": "https://github.com/anza-xyz/kit/blob/252cca885dda6b95a77b6e548b33ef0a2e7f1148/docs/src/app/(home)/layout.tsx"
+    },
+    {
+      "path": "docs/src/app/(home)/page/code.tsx",
+      "bytes": 1507,
+      "sha256": "78f364863dc6871ab287f0af08e5c67f02643994d15c1843963d52ec728d25ce",
+      "url": "https://github.com/anza-xyz/kit/blob/252cca885dda6b95a77b6e548b33ef0a2e7f1148/docs/src/app/(home)/page/code.tsx"
+    },
+    {
+      "path": "docs/src/app/(home)/page.tsx",
+      "bytes": 1168,
+      "sha256": "b62f649131c7df1d8347f3be43c26c3eb63fb2e8685e80379669281db8445446",
+      "url": "https://github.com/anza-xyz/kit/blob/252cca885dda6b95a77b6e548b33ef0a2e7f1148/docs/src/app/(home)/page.tsx"
+    },
+    {
+      "path": "examples/react-app/src/__test-utils__/render.tsx",
+      "bytes": 996,
+      "sha256": "2e3f52f7438c536db34fbd8a145277532a2e420e9cd8c068aa2f66de0166ce9f",
+      "url": "https://github.com/anza-xyz/kit/blob/252cca885dda6b95a77b6e548b33ef0a2e7f1148/examples/react-app/src/__test-utils__/render.tsx"
+    },
+    {
+      "path": "examples/react-app/src/__tests__/errors-test.browser.tsx",
+      "bytes": 3932,
+      "sha256": "591d7790a3e4d7378e3be40e604e6c521803fb9af1ddf6196ceda8fb2a8a84bc",
+      "url": "https://github.com/anza-xyz/kit/blob/252cca885dda6b95a77b6e548b33ef0a2e7f1148/examples/react-app/src/__tests__/errors-test.browser.tsx"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2744,
+      "sha256": "52194054c7771fe792f495f101bfc4f50d83a6c98c1ef47b0b4c967ed99e67e9",
+      "url": "https://github.com/anza-xyz/kit/blob/252cca885dda6b95a77b6e548b33ef0a2e7f1148/package.json"
+    },
+    {
+      "path": "packages/codecs-core/src/bytes.ts",
+      "bytes": 4970,
+      "sha256": "2400c1b0a5e2ebe517559987cacd8299225d77641566f76e3a83f6665a8f7506",
+      "url": "https://github.com/anza-xyz/kit/blob/252cca885dda6b95a77b6e548b33ef0a2e7f1148/packages/codecs-core/src/bytes.ts"
+    },
+    {
+      "path": "packages/react/src/useClient.ts",
+      "bytes": 1650,
+      "sha256": "a38c2c911857d46c644a449cd6d866e18841a1d3f9cf64755c55e3973c0a0caf",
+      "url": "https://github.com/anza-xyz/kit/blob/252cca885dda6b95a77b6e548b33ef0a2e7f1148/packages/react/src/useClient.ts"
+    }
+  ]
+}

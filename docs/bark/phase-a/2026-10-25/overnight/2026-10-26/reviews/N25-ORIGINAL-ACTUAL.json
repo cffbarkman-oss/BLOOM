@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "tasks": 25,
+  "accepted": 17,
+  "registered_active_owners": [
+    "overnight_interface",
+    "overnight_journal",
+    "phase_a_routed_review"
+  ],
+  "window_open": true,
+  "dependency_ready_only": [],
+  "manual_admission_required": true,
+  "limits": "Checks declared structure/receipts only; not actual agents, code scope, authorization, security or production readiness. Never dispatches work."
+}

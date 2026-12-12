@@ -1,0 +1,240 @@
+{
+  "status": "FAIL",
+  "integratedCodeCommit": "8d458034de394e73b621808bea2dcc31a3b00c5f",
+  "observedHead": "a0bb766c805b749a0009de01af3f5c4343710616",
+  "startedUtc": "2026-10-27T17:12:46.498Z",
+  "nodeVersion": "v24.19.0",
+  "changedBoundary": "pending-support",
+  "scope": "Selected runtime/source and changed front-door integration; not full product, hosted CI, native or production qualification",
+  "sourcePins": [
+    {
+      "path": "phase-a/launchpad/entitlement/RESULTS.json",
+      "sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/TRACEABILITY.json",
+      "sha256": "0627cd3c59193755744c3e7e378f781ef7420b5400dc70a055dadb335590e74d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/app.js",
+      "sha256": "c34b4c48b088e5fffe0178c83c45dec7db36480bc6bb689c9d7ebb001d2d9a83"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/index.html",
+      "sha256": "5b36d5996182bae5ea4cbb28d149d2bcdc50d4330073e6ad9a1111a61606f053"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/model.mjs",
+      "sha256": "7af8180cb36b870e15b5ee547147b53ddf2e38200ae99459ae280f13c108d854"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/proposal-form.mjs",
+      "sha256": "d0a41ea4c90347716130b8a61a1cbdac3060b15ee4f4f799a5c461750ecf59ca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "4ff45ee671711f770c8d88e2990e6e216ce55fd96edde6555c3f3c9998ffdd78"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/style.css",
+      "sha256": "bba29a978c41c20c55989e093bd054aac90e41742f0a1ade7526cdc76cadab88"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/boost-study/server.mjs",
+      "sha256": "31430078dc0cbbeef618f31441cc853bfcac45812515bdd1fea1bc5bda7eb515"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/cash-statement-study/server.mjs",
+      "sha256": "93b4d795b6c55b2f9bbf26cb9a786787adb74bbe417e0960216eb098b5614e2c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "62246b9c0a2f1cf1245ae6a069ebae7f27029e6a2bd78603baa9b16777ebcba5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-source.mjs",
+      "sha256": "60e6d8e0bb263f08dd24130a6b107b477804738327c6de4a3de04a5ff2980828"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-ui.js",
+      "sha256": "cacdbaccda38153323971ae11c8e740b31fdcb42194a5b9a1c198150275de4d6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view.css",
+      "sha256": "b3f9a284e6dbb9cb7286bea1d861fd08dc51d9a57fa7df2cbaa6f04a14fcf944"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view.mjs",
+      "sha256": "48abeb2e8bfc6c4d188f847de3c6e3fd1823070905dbd61a4075e634e1c4dac6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+      "sha256": "52d59476c3d54e0b36f953cd329dd60ab5728dc673e69b1665ae37929162cc44"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.css",
+      "sha256": "f519f3d422b8fd6dd899a106420ed0209c14decf57f88d0387c2f7f05a070b28"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.html",
+      "sha256": "93a1407c63ec534f1e264d69e202ca6946b2ab490b88db9659a862fbd3185533"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "sha256": "6bd737e484769e98215322f1373ebf2a30b4d24812fed44793a3adce99de74e3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
+      "sha256": "888077d7744d2c10345644052ed8d559656f876ddf0de4d54a98175b8fb47ad9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "4250f842ce1489f1797c3619fdfdcf63fc937c48d771fcefbd099ffe32022441"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "sha256": "fc9b4d9abde558ad8770c8221a8e77371b307b169c24e4358ad16b388fa86bf1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/pane.css",
+      "sha256": "73341e7f672cf69cabd8e21aba1ef04f2536158a1ddfb34e9d6a86d9b196fe92"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "680209233a0938a4559cf02b183a7c9443c9cbfac0ed0bfe5f775e949b55e96e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-controls.js",
+      "sha256": "3a009ac1c5a01dfaa2b56b8ee3c20890c90d260d129ee10a0e2b4590c4797a51"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.js",
+      "sha256": "dc7569aef78f0acd6bb8a58e25835ea3cf20347c913f17f562c76ca723f16052"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.mjs",
+      "sha256": "769a1fc93d3ed0ba76b4b41a2011863e4453b88bf777c044ec48a916b2066267"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-pane.css",
+      "sha256": "65f2aa3ff9d5f4ea37f056f4126dbc37fe8ce7f84823e90d6d10b61bc45c5e8e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-pane.js",
+      "sha256": "565af2914a27c4b4be05bdcef79e479ea5dff0a1f1d6deba3e4214f6f77382c9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-reader.mjs",
+      "sha256": "d7f47bb57e4740dea2bc44b6012d3ef06293c711f7a086ad8a37cbac17e7f297"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.css",
+      "sha256": "087765baae5d5f189e19e3776d22f1041800c550cd6aa0683f3581ea1713dfb2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.html",
+      "sha256": "6da120f9b04057554a79028c393db0e19170ef74e562233c903da73def613610"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.js",
+      "sha256": "96b9b4543e33b84610c4d188feca06da38c05526b753a862d3374eace2ca7b6e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "065479f959d1586057abaadf40b35c2eb140d9b948f1a8b7ac6074a7be699627"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "d215eff8dda8fa0bad91ead155a06ec1f2d18affa0ef29712e06819137210631"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-storage.mjs",
+      "sha256": "12b5f50c5f420f5b697f2798dc6a12c23a3381297e7d2089ac56dc0ab406e316"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.css",
+      "sha256": "0a958c59dde3f93c156c20bc3e2f36b746f8d3e2ac783a1aad6cdd46b2710861"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.html",
+      "sha256": "7519753108a485133d6bf53c79c187826ab960243a0daa2206bf9417c77b1237"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.js",
+      "sha256": "db08e6d37e48d479655f16e7446dd6f66b51a20a380dea76a1caef2de7c806e9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/app.js",
+      "sha256": "638021f4d8321fe3586a6bd34644f7b92c796d3985a89db7253ca8f843dc9b14"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context-gate.mjs",
+      "sha256": "f845f57ea51dd70fb057a7f53a1a85d963006a710eacce23915ac3ad70633849"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context-style.css",
+      "sha256": "7a766d8b5bc9f41d952f10cb543d9290cad7fa5a627277886e918b54bcc69e45"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context.mjs",
+      "sha256": "467ec203a78fe5e1b2225620e90231173c97559360f56f9550829d1c788f78c1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/index.html",
+      "sha256": "93a20f0e56983250f5a0ae1a1b418c73d79e6e09255b125e24d3fc97fa53048c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/model.mjs",
+      "sha256": "87e982eee77cd57ebb8130d8d174397a11a9734126b9f279ef369cf3ec4db616"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sha256": "8655df8ca5d8c1ae2faf1d05f66a482f0ee50030bc536b370ef64d847e6c9d7b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/style.css",
+      "sha256": "70c8755305b08ae6987367075d72bf0674dbeafe0503b3ddcef35392ed0060c6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/server.mjs",
+      "sha256": "6bcee48dff7c6fbeaaaf2865e3664d660132b598d8bf03abd82b795564cdb828"
+    }
+  ],
+  "stages": [],
+  "hostedCi": {
+    "existingWorkflow": ".github/workflows/quality.yml",
+    "execution": "NOT_VERIFIED_BY_THIS_LOCAL_RUN",
+    "settingsChanged": false
+  },
+  "effectiveModelSpeedCost": null,
+  "externalInputs": {
+    "chartBundle": {
+      "path": "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js",
+      "bytes": 197922,
+      "sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+      "admission": "Existing chart harness enforces its pinned bundle hash; no package download or install"
+    }
+  },
+  "error": "CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT phase-a/launchpad/overnight/creator-studio/app.js\n+ actual - expected\n\n+ '4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9'\n- '0eb3c71ee171aa52109feba0b47d23c561c42083fdda3c02429d01c7c12ef785'\n",
+  "finishedUtc": "2026-10-27T17:12:47.390Z"
+}

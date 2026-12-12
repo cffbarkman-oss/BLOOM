@@ -1,0 +1,156 @@
+{
+  "candidate": "64de020f3266417e5ca4fa99e3dd2c271456357d",
+  "saved_evidence_head": "1bc195c801c90e63e36ccb62cb9ef7a614911475",
+  "disposition": "ACCEPT_FINITE_I09_ESTABLISHED_WORKSPACE_COMPOSITION",
+  "actual_start_utc": "2026-10-27T15:19:24.105405964Z",
+  "actual_stop_utc": "2026-10-27T15:24:59.118219+00:00",
+  "material_findings": [],
+  "independent_checks": {
+    "source_pins": 101,
+    "node_groups": 24,
+    "browser_groups": 3,
+    "browser_source_pins": 42,
+    "inspected_pngs": 3,
+    "own_negative_controls": 8
+  },
+  "history": {
+    "accepted_predecessors": 18,
+    "unaccepted_initial_archives": 2,
+    "initial_driver_SyntaxError_retained": true,
+    "only_changed_chart_runtime": "workspace-v2.js",
+    "launcher_order_creator_studio_unchanged": true
+  },
+  "reused_component_reviews": {
+    "P14": "3f9aa9195f736ace4486d56f9c8f1decd19cac7a",
+    "I08": "c4afe3bf4cc0b85801182848676827f661409838"
+  },
+  "observed": "Real configured index\u2192standalone chart\u2192workspace-v2, explicit source/profile/8pane target and reviewed established restore; mobile390/320 then desktop return retains all10slots/windows/nativeBar and exact old/rawprofile bytes; journals GET-only unchanged. Price-view target setup is programmatic existing-control fixture, not newly claimed trusted chooser gestures.",
+  "limits": "Selected source/history/navigation composition only, not full transitive closure. Desktop capture clips first row and does not demonstrate all8inviewport. No new measurements/fullCH17/CH22/performance/security/native/humanAT/financial/live/production qualification. CP-C02 pending patch not included.",
+  "settings": "Inherited unchanged; effective model/effort/speed unknown.",
+  "artifacts": [
+    {
+      "path": "INITIAL-DRIVER-DELTA.diff",
+      "sha256": "74f2c7d758804ae5042a65404b8518320729f09d94a725697cd0245f760a05aa"
+    },
+    {
+      "path": "NEGATIVE.txt",
+      "sha256": "7fd670ca5735706afd612c6657a5bdb385426857d2e0431e40b15e1e27a3616c"
+    },
+    {
+      "path": "OWN-EVIDENCE-AUDIT.json",
+      "sha256": "b04e706215c071923e4405d136e67ec3e6a361e2c65cedbb26d021c0a2d6e5b3"
+    },
+    {
+      "path": "WRAPPER.txt",
+      "sha256": "29b4bc2a6cebc5c9bd1fea55435df17f589f8759f950385eb8dd2119127bc527"
+    },
+    {
+      "path": "i09-evidence-audit.py",
+      "sha256": "f2eace22d09894c4773b7f23fe832ffb6340b7860138079ef250be3e4c038b72"
+    },
+    {
+      "path": "i09-negative.mjs",
+      "sha256": "9c8329b58b930e73008433485a2f4255910aa5d6d5568cf0cc55c84d304b9ce0"
+    },
+    {
+      "path": "negative/driver-code-negative/CHECKS.json",
+      "sha256": "d6bedbb211a6a5d7d6df72a86bfd07016ee2764f3f02c5f9c40964753ac8d9f0"
+    },
+    {
+      "path": "own-wrapper/CHECKS.json",
+      "sha256": "e894e015620d02d239aaee925724bc36e4db4d9e3b9c0e480bbea123ce4bb83a"
+    },
+    {
+      "path": "own-wrapper/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "own-wrapper/node-stdout.txt",
+      "sha256": "e905f4e08d5df2afa921012bd8a4445dbdae3f462fcd5ef0d351d106543d11fb"
+    },
+    {
+      "path": "own-wrapper/workspace-yield/BROWSER-RESULTS.json",
+      "sha256": "a7751149d9b5060423de2d49519696e49a381ee47e657a3259b8cde6e3926e99"
+    },
+    {
+      "path": "own-wrapper/workspace-yield/desktop-established-eight-restored.png",
+      "sha256": "9169cfe43ab00a7cebcdac25c7b24e1ed4b9f7dd72e4dae7b19e4c54bdc451c6"
+    },
+    {
+      "path": "own-wrapper/workspace-yield/mobile-320-explicit-reviewed-workspace.png",
+      "sha256": "9df8c1289186aa8730cd68c214d791f598303187b775b7764da5d102723a0273"
+    },
+    {
+      "path": "own-wrapper/workspace-yield/mobile-390-explicit-reviewed-workspace.png",
+      "sha256": "11fddfcbd857a40d53268611247a770c96de909abb90b9ae9c13b4877199abf2"
+    },
+    {
+      "path": "own-wrapper/workspace-yield-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "own-wrapper/workspace-yield-stdout.txt",
+      "sha256": "926ce6a987307bc57a0ef261f380cecd5f0b2e99837445c78ff8793bd53078e6"
+    },
+    {
+      "path": "workspace-yield-01/CHECKS.json",
+      "sha256": "7856630d16f0e8c31e2e580713669f212fb70c9220f8c80f3d9143fe71bc1cd8"
+    },
+    {
+      "path": "workspace-yield-01/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "workspace-yield-01/node-stdout.txt",
+      "sha256": "87498080b7d1d44322455d5883bd34acc7aeefb3eaedaab5955a7374479e6311"
+    },
+    {
+      "path": "workspace-yield-01/workspace-yield/BROWSER-RESULTS.json",
+      "sha256": "d980810f9968b15ca9941204bd454aad7dd6340bab3ff7334ff9afb9e36d7a3a"
+    },
+    {
+      "path": "workspace-yield-01/workspace-yield-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "workspace-yield-01/workspace-yield-stdout.txt",
+      "sha256": "712ae8ec955387da3382dbfbcf79c54396d60f13bf3b4160d2a8a32c08f24640"
+    },
+    {
+      "path": "workspace-yield-02/CHECKS.json",
+      "sha256": "9d9ab915d462fa30c6c8c399557be6624165d5e6ea6426af54bd0013c2b4ec42"
+    },
+    {
+      "path": "workspace-yield-02/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "workspace-yield-02/node-stdout.txt",
+      "sha256": "fe3d402bad7de41322bdc68e5333acd0bb2026d19b987802cbaf1552d816137f"
+    },
+    {
+      "path": "workspace-yield-02/workspace-yield/BROWSER-RESULTS.json",
+      "sha256": "41dd64e73b378aac629f375f0c1c5df07e71fa2341c3df5f17a7309737d04f9d"
+    },
+    {
+      "path": "workspace-yield-02/workspace-yield/desktop-established-eight-restored.png",
+      "sha256": "9169cfe43ab00a7cebcdac25c7b24e1ed4b9f7dd72e4dae7b19e4c54bdc451c6"
+    },
+    {
+      "path": "workspace-yield-02/workspace-yield/mobile-320-explicit-reviewed-workspace.png",
+      "sha256": "9df8c1289186aa8730cd68c214d791f598303187b775b7764da5d102723a0273"
+    },
+    {
+      "path": "workspace-yield-02/workspace-yield/mobile-390-explicit-reviewed-workspace.png",
+      "sha256": "11fddfcbd857a40d53268611247a770c96de909abb90b9ae9c13b4877199abf2"
+    },
+    {
+      "path": "workspace-yield-02/workspace-yield-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "workspace-yield-02/workspace-yield-stdout.txt",
+      "sha256": "926ce6a987307bc57a0ef261f380cecd5f0b2e99837445c78ff8793bd53078e6"
+    }
+  ]
+}

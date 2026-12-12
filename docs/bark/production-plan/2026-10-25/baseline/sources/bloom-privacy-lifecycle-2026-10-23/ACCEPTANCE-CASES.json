@@ -1,0 +1,122 @@
+[
+  {
+    "id": "PRIV-01",
+    "scenario": "E2EE DMs not readable with ordinary delivery or support credentials",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-02",
+    "scenario": "Authorized device/key enrollment without wallet-key conflation",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-03",
+    "scenario": "Lost keys recovery limits disclosed without master support key",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-04",
+    "scenario": "Removed encrypted group participant cannot decrypt new protected messages; prior copies not falsely recalled",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-05",
+    "scenario": "Managed community label accurately discloses server access",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-06",
+    "scenario": "Reported selected encrypted content has independent evidence lifecycle",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-07",
+    "scenario": "No secret recorder or AI endpoint admitted to encrypted call",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-08",
+    "scenario": "Cloud AI context and recipient processing disclosed",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-09",
+    "scenario": "Private inputs excluded from training through actual contractual and technical controls",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-10",
+    "scenario": "Unqualified model fallback rejected for private data",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-11",
+    "scenario": "Temporary chat never silently becomes saved memory",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-12",
+    "scenario": "Chat deletion removes retrieval derivatives but preserves only justified action audit",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-13",
+    "scenario": "Record removal propagated to controlled quotes, search and caches",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-14",
+    "scenario": "Backup restore applies deletion restrictions before exposure",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-15",
+    "scenario": "Delete for me differs from request to remove message for everyone",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-16",
+    "scenario": "Original X and public-chain records not falsely claimed erased",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-17",
+    "scenario": "Narrow thesis deletion cannot leave an inaccurate verified wins-only record",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-18",
+    "scenario": "Case evidence expiry does not erase separately justified long-term appeal evidence prematurely",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-19",
+    "scenario": "Hold expiry ends retained processing and blocks marketing/AI reuse",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-20",
+    "scenario": "Account deletion with open positions separates social erasure from asset exit and permissions",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-21",
+    "scenario": "Account closure does not liquidate or revoke/reuse signing authority silently",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-22",
+    "scenario": "Saved replay audience and consent maintained after changes",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-23",
+    "scenario": "Exports respect other participants and do not require payment",
+    "status": "not_run"
+  },
+  {
+    "id": "PRIV-24",
+    "scenario": "Jurisdiction-specific response and evidence schedule qualified before launch",
+    "status": "not_run"
+  }
+]

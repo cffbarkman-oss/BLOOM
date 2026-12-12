@@ -1,0 +1,7 @@
+{
+  "status": "FAIL",
+  "integratedCodeCommit": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+  "result": "/tmp/ps10-i02-negative-old-code/CHECKS.json",
+  "stages": [],
+  "error": "CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT phase-a/launchpad/overnight/chart-study/app.js\n+ actual - expected\n\n+ '471b63568cef8bfbf13c871c31a8c8d2c6610408a5a8b1b69a096b1b17fcaf9e'\n- 'bd9689664c23b7cbc224aeca216aeaec0447034fce2374c6a95150e5b6a7a466'\n"
+}

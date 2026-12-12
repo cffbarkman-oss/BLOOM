@@ -17,14 +17,14 @@ may itself contain a credential; never track actual values or put them in logs o
 | `BARK_CAPTURE_SIGNATURE` | `scripts/ci-optional.mjs` | Dispatch-only public devnet transaction signature. Missing or invalid input refuses before capture. Never supply signing material. |
 | `BARK_DRIFT_ENABLED` | `scripts/program-drift.mjs` | Unset or anything other than exact `1`: no drift RPC requests. Even when enabled, an explicit permitted cluster URL is required. |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `scripts/program-drift.mjs` | Falls back only to explicit BARK_RPC_URL when unset; only the official public HTTPS devnet root is accepted. |
-| `BARK_MAINNET_READ` | `scripts/capture-tx.mjs`, `scripts/program-drift.mjs` | Runner-only read authorization; unset or anything other than exact `1` denies mainnet reads. Leave unset during round 3 (N6 open); no live mainnet use. Separate tool opt-ins and pinned endpoints remain required. |
+| `BARK_MAINNET_READ` | `scripts/capture-tx.mjs`, `scripts/program-drift.mjs` | The explicit mainnet-read opt-in (owner Q8, 7 Dec 2026): unset or anything other than exact `1` denies mainnet reads, so the tools stay on devnet. Exact `1` permits public read-only data only (owner 6 Dec #4); it never permits signing, sending or real funds. Separate tool opt-ins and pinned endpoints remain required. |
 | `BARK_DRIFT_MAINNET_READ` | `scripts/program-drift.mjs` | Unset or anything other than exact `1`: no mainnet-beta drift reads. Exact `1` also requires the independent runner permission. |
 | `BARK_DRIFT_MAINNET_RPC_URL` | `scripts/program-drift.mjs` | No implicit mainnet endpoint; mainnet entries also require both read permissions and the official public HTTPS mainnet-beta root. |
 | `BARK_ADDRESS` | `scripts/fetcher-rpc.mjs`, `scripts/record-rpc.mjs` | Required public observation address, not a private key. The projection adapter itself takes this address as an explicit constructor option. |
 | `BARK_RPC_ALLOW_MAINNET` | `RpcEventSource` | Unset/empty/`0`: only local loopback and the official HTTPS devnet host are accepted. `1` additionally permits explicitly configured non-default HTTPS read hosts, including mainnet; relay domains remain denied. The manual recorder stays localnet/devnet only. |
 | `BARK_RPC_ALLOW_CONFIRMED` | `RpcEventSource` | Unset/empty/`0`: finalized only. `1` permits an explicitly requested `commitment: "confirmed"`; finalized is still the default. |
 | `E2E_RPC_URL` | `scripts/e2e.mjs` (explicit `--live` branch) | The existing live mode defaults to a public RPC when unset. The default offline e2e run does not read this variable or call the network. |
-| `BARK_FRONTIER_PROFILE` | `@bark/compliance` recon hooks | An ordinary unprofiled process denies Q05-restricted effects and disclosures. Only exact `test` or an unprofiled Node test worker permits synthetic mechanics; explicit non-test values deny. Use exact `test` for the dedicated offline synthetic seed/CLI harness only, never for real data. |
+| `BARK_FRONTIER_PROFILE` | `packages/frontier-gates/src/profile.ts`, `@bark/compliance` recon hooks (`packages/compliance/src/recon.ts`); also checked directly by guards in other packages and scripts (full list in the [attack surface](review/attack-surface.md)) | Selects the frontier profile: exact `test`, `localnet` or `devnet`; any other value, including mainnet, is rejected. Unset refuses (owner D8, 8 Dec 2026): it is never read as `test`, and every frontier module that loads the profile fails closed at import. The one exception is the offline Node test worker that runs the synthetic suites, which stands in for an explicit `test`; an explicit value always wins. In an unprofiled process the recon hooks deny Q05-restricted effects and disclosures. Use exact `test` for the dedicated offline synthetic seed/CLI harness only, never for real data. |
 | `BARK_ENV` | `scripts/seed.mjs`, `@bark/telemetry` product analytics | The offline synthetic seed refuses writes and product analytics refuses ingestion in production; an unset value is not a production safety designation. |
 | `BARK_SYNTHETIC_CHECK` | `scripts/synthetic-check.mjs` | Exact `1` explicitly opts into public GET probes against a known loopback synthetic/localnet service. Unset or any other value refuses without network or metrics. |
 | `BARK_SYNTHETIC_BASE_URL` | `scripts/synthetic-check.mjs` | Only read with explicit probe opt-in; defaults to HTTP on literal loopback address `127.0.0.1`, port `8080`. Literal loopback HTTP(S) origin only, no credentials, path, query or redirects. Invalid values refuse; no remote target is inferred. |
@@ -33,6 +33,8 @@ may itself contain a credential; never track actual values or put them in logs o
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `@bark/telemetry` product analytics | Wallet-bearing synthetic events are rejected unless a private 32–1024 character salt without surrounding whitespace is configured; read on every ingestion. No real-data collection. |
 | `BARK_LOG_WALLET_SALT` | `@bark/telemetry` | Without a private deployment salt of at least 32 trimmed characters, designated wallet association is redacted rather than hashed. |
 | `BARK_DATA_DIR` | `scripts/seed.mjs`, CLI `read-cmd.ts` | Seed refuses a missing or empty target. Supply an explicit dedicated synthetic directory under an existing parent; only recognized synthetic data may be replaced. |
+| `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts` | Credential path: the absolute path (never the key bytes) to the capped devnet test keypair, kept outside the repository. Read only in the `devnet` profile; the file must resolve outside the repository and its public key must equal the pinned approved devnet address. Unset: devnet scripts that need a signer refuse to send; tests use stand-ins. Mainnet keys are never accepted. |
+| `BARK_DEVNET_RPC` | `scripts/frontier/devnet-e2e-rehearsal.mjs` | Refusal check only; the value is never used as an endpoint, printed or recorded. Purpose: the capped-wallet devnet rehearsal reads this name (and `BARK_RPC_URL`) to refuse an RPC override. Unset: the rehearsal uses its one fixed endpoint, the official public devnet root. Set to any value, even an empty one: every mode of the script, the offline plan included, stops (S1) before any network request or key access. It has no `.env.example` placeholder because it must stay unset. |
 
 The two projection RPC flags are scoped to the new projection adapter, not the older RPC
 consumers. They do not authorize capture or drift mainnet reads. Only the exact value `1` opts in; other nonempty values except
@@ -89,7 +91,6 @@ These are supplied by the host/test runner, not application credential configura
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs`, `scripts/flaky.mjs` | Removed from isolated fixture subprocesses. The repeat runner refuses an inherited test context to avoid recursive test execution. |
 | `NODE_OPTIONS` | `scripts/flaky.mjs` | Must be unset or empty for the repeat runner so inherited options cannot change the suite or load code into its workers. |
 | `TZ` | `scripts/cli-check.mjs` (snapshot child process environment) | Fixed to UTC in synthetic snapshot mode. |
-| `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts` | Path (never the key bytes) to a devnet-only keypair file kept outside the repository. Unset: devnet scripts that need a signer refuse to send; tests use ephemeral keys. Mainnet keys are never accepted. |
 | `BARK_FRONTIER_F01` | `packages/frontier-gates/src/flags.ts` | Frontier item flag: must equal the active frontier profile name (`test`, `localnet` or `devnet`) to enable that item. Unset or `off`: the item stays disabled (fail closed); any other value is rejected. |
 | `BARK_FRONTIER_F02` | `packages/frontier-gates/src/flags.ts` | Frontier item flag: must equal the active frontier profile name (`test`, `localnet` or `devnet`) to enable that item. Unset or `off`: the item stays disabled (fail closed); any other value is rejected. |
 | `BARK_FRONTIER_F03` | `packages/frontier-gates/src/flags.ts` | Frontier item flag: must equal the active frontier profile name (`test`, `localnet` or `devnet`) to enable that item. Unset or `off`: the item stays disabled (fail closed); any other value is rejected. |
@@ -108,19 +109,18 @@ These are supplied by the host/test runner, not application credential configura
 | `BARK_FRONTIER_F15` | `packages/frontier-gates/src/flags.ts` | Frontier item flag: must equal the active frontier profile name (`test`, `localnet` or `devnet`) to enable that item. Unset or `off`: the item stays disabled (fail closed); any other value is rejected. |
 | `BARK_FRONTIER_F16` | `packages/frontier-gates/src/flags.ts` | Frontier item flag: must equal the active frontier profile name (`test`, `localnet` or `devnet`) to enable that item. Unset or `off`: the item stays disabled (fail closed); any other value is rejected. |
 | `BARK_FRONTIER_F17` | `packages/frontier-gates/src/flags.ts` | Frontier item flag: must equal the active frontier profile name (`test`, `localnet` or `devnet`) to enable that item. Unset or `off`: the item stays disabled (fail closed); any other value is rejected. |
-| `BARK_FRONTIER_PROFILE` | `packages/frontier-gates/src/profile.ts` | Selects the frontier profile: `test` (default), `localnet` or `devnet`; any other value, including mainnet, is rejected. Unset: `test`. |
 | `BARK_LONG_DURABILITY` | `scripts/frontier/store-durability.synthetic.test.mjs` | Exact `1` runs 16 child writers and 20,000 scripted operations. Unset runs four writers and 200 operations. |
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts` | Exact `1` runs 10,000 synthetic F1 samples per candidate. Unset runs 1,000. |
 | `BARK_LOCALNET` | `packages/frontier-localnet/src/harness.localnet.ts` | Exact `1` enables the loopback integration in the test profile. Unset keeps the launcher and signer factory disabled. A12b’s standalone shell command opts in explicitly. |
 | `BARK_VALIDATOR_BIN` | `packages/frontier-localnet/src/selection.ts` | First local validator executable to probe. When unset, selection starts with the versioned cache and continues to PATH. |
-| `HOME` | `packages/frontier-gates/src/keys.ts` | Passed through (with `PATH`, nothing else) to the fixed-argument key-presence subprocess in the frontier key helper; never logged or written. Unset: the child process sees no `HOME`; nothing else changes. |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs`, `apps/web/src/release-two-fixture.ts`, `apps/web/src/preview.ts` | Read by the frontier devnet smoke script: `production` is refused (a recorded decision is required). Unset: treated as non-production; the script still accepts only the devnet profile. |
 | `BARK_CI_TRUNK` | CI workflow (`.github/workflows/ci.yml` step conditions and `BARK_PERF_RUN`) | Set by the workflow itself, not by the host: `1` on a trunk run (a push, a manual dispatch, or a pull request whose head branch is `frontier/round3b-2026-12`), otherwise `0`. On `0` only `build (22)` and `gates (22)` do work. No script reads it; outside CI it has no effect. |
 
 ## Key-gated integrations
 
 Provider adapters currently accept credentials through explicit constructor options, not direct
-`process.env` reads. No unused provider variable names are invented in the example. A deployment
+`process.env` reads. No code reads a provider key variable (no `HELIUS_API_KEY` either), so none is
+invented in the example. A deployment
 must inject credentials explicitly; an absent or empty key must not be replaced by a fake key or
 an empty/healthy result.
 
@@ -133,5 +133,6 @@ an empty/healthy result.
 | Bark HTTP API | `packages/server/src/server.ts` (`ServerOptions.keys`, injected key store) | Protected routes refuse absent/invalid credentials with HTTP 401 and the typed `unauthorized` envelope. |
 
 These existing guards are covered by provider and server tests. No keys are needed to run the offline
-suite. The example contains no signing or wallet credentials; do not add any private keys or seed
-phrases to the repository.
+suite. The example contains no signing or wallet credentials: `BARK_DEVNET_KEYPAIR` is an empty
+placeholder for a path outside the repository, never key bytes. Do not add any private keys or
+seed phrases to the repository.

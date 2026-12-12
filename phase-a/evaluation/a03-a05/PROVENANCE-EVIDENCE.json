@@ -1,0 +1,42 @@
+{
+  "recorded_at": "2026-10-25T19:25:18.981006+00:00",
+  "status": "passed",
+  "checks": [
+    {
+      "case": "unaltered isolated source tree",
+      "result": "passed"
+    },
+    {
+      "case": "fixture value drift",
+      "result": "rejected",
+      "exit": 1
+    },
+    {
+      "case": "approval identity drift",
+      "result": "rejected",
+      "exit": 1
+    },
+    {
+      "case": "self-contained supersession attribution drift",
+      "result": "rejected",
+      "exit": 1
+    },
+    {
+      "case": "current contract byte drift",
+      "result": "rejected",
+      "exit": 1
+    },
+    {
+      "case": "production acceptance falsely passed",
+      "result": "rejected",
+      "exit": 1
+    },
+    {
+      "case": "immutable archive byte drift",
+      "result": "rejected",
+      "exit": 1
+    }
+  ],
+  "verifier_sha256": "f0e69f8c253a7c9526c51750c2c3d8e46202d6a5285fad071e574114d513efb9",
+  "scope": "Negative regression of the actual local source verifier, not semantic approval or production acceptance. Original files never modified."
+}

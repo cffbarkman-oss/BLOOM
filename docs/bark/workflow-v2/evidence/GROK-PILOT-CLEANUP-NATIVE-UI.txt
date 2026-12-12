@@ -1,0 +1,46 @@
+Window: "Grok Bot", App: Grok Bot.
+0 standard window Grok Bot, Secondary Actions: Raise
+	1 container Grok Bot
+		2 container
+			3 HTML content Grok Bot, URL: file:///Applications/Grok%20Bot.app/Contents/Resources/app.asar/dist/renderer/index.html
+				4 container Connect Apps
+					5 container
+						6 button Close
+						7 button Connect Apps
+						8 container
+							9 heading Manage plugins and skills
+								10 text Manage plugins and skills
+							11 container Installed
+								12 heading Installed
+									13 text Installed
+								14 content list Installed
+									15 container Gmail
+										16 button Open Gmail
+											17 text Gmail
+											18 text 1 connector
+										19 text Connected
+									20 container GitHub
+										21 button Open GitHub
+											22 text GitHub
+											23 text 1 connector
+										24 text Connected
+									25 container Origin
+										26 button Open Origin
+											27 text Origin
+											28 text 1 connector
+										29 text Connected
+							30 container Private skills
+								31 heading Private skills
+									32 text Private skills
+								33 content list Private skills
+									34 container Bark Research Handoff
+										35 button Open Bark Research Handoff
+											36 text Bark Research Handoff
+											37 text Created locally · When packaging a substantial Bark product, UX, or technical research assignment into a self-contained 12-field portable Markdown handoff report for review and downstream implementation.
+38 menu bar
+	39 Grok Bot
+	40 File
+	41 Edit
+	42 View
+	43 Window
+	44 Help

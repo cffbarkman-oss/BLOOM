@@ -1,0 +1,23 @@
+BARK — DUMMY LAUNCHER EXTENSION
+Prepared 29 October 2026. OWNER APPROVED; not executed on Grok.
+Owner approved the dummy-only launcher extension in msg_01a184e7-0974-7a72-8374-aaeefab2a1f8. Not yet dispatched/executed on Grok; no real credentials or existing access change authorized.
+
+Decision requested
+Extend the already-approved dummy-only official-server pilot to allow one small Python launch adapter and two temporary native command-MCP registrations. The previous pilot explicitly excluded a custom intermediary. This adapter only selects one non-secret dummy value and execs the official GitHub binary; it is not a network service, GitHub proxy or permanent orchestrator. No real credential route is approved by this extension.
+
+Why this is appropriate to test
+The owner mandate explicitly treats Grok's shared cloud computer and credentials as ONE security boundary (OWNER-MIGRATION-MANDATE.txt lines 549–555). It does not require different Grok Bots to be isolated from one another. Therefore the TOKEN report's absence of backend-isolated per-connection secrets is not by itself proof that the approved shared-account architecture is impossible. Secret values still must stay out of model-visible chat, tool arguments, configuration, Git and reports. Actual personal-host secret-variable inheritance is explicitly untested.
+
+Concrete artifact
+The attached dummy-profile-launcher.py accepts ONLY the two exact NON-SECRET dummy strings from the original pilot; every actual key or other value is refused. It selects BARK_PILOT_CORE_DUMMY or BARK_PILOT_RESEARCH_DUMMY, constructs a fresh four-variable child environment, removes inherited GITHUB_*/GH_* configuration and credentials, and replaces itself with the official binary. The binary and separate empty HOME must remain under the approved pilot directory. The launcher emits no environment values. Six local tests passed for profile selection, exact arguments, environment stripping, no ambient fallback, wrong/missing values and unknown-profile rejection. Those tests do not establish Grok host compatibility.
+
+Authorized steps if approved
+1. TOKEN attaches the original pilot-evidence.json and non-secret binary/version/digest evidence for preservation. Do not regenerate or edit the original result.
+2. Place the exact reviewed adapter under /workspace/bark-migration/grok-mcp-pilot after verifying its supplied SHA256. Reuse the already verified v2.0.3 official binary; no extra download or runtime installation.
+3. Ask the owner for TWO explicitly labelled DUMMY TEST secure cards using the exact non-secret dummy strings. Do not request a PAT or other real secret. Check inheritance by names and pass/fail only; do not dump environments or unrelated secrets.
+4. Register at most two temporary native command servers named bark-pilot-core-dummy and bark-pilot-research-dummy using the supported AddMcpServer schema. Python runs the exact adapter with core/research, verified binary path and a separate empty pilot HOME. Configuration contains only non-secret paths/profile names, no token literals or unresolved interpolation. Stop if secure-card dummy variables are not inherited or if registration requires secret literals.
+5. Only initialize/list-tools through those NATIVE registrations; do not call get_me, any repository operation or an alternate OAuth route. Confirm 26 Core read-only tools and the seven Research tools or report exact differences. A pre-existing ambient GITHUB_TOOLSETS=all may be used only as an isolated non-secret dummy fixture if it does not alter the shared parent environment.
+6. Remove only newly created pilot registrations, stop only pilot processes, and preserve configuration/evidence. Do not remove existing connectors or either historical probe ref. Report uncertain cleanup accurately.
+
+Limits
+No real keys; no GitHub reads/writes; no existing access change; no payment/team/account/new identity; no messages to other Bots; no permanent service/broker; no V2 activation. A pass establishes native transport/inheritance with dummy values only. Real restricted-token setup would still need secure owner entry, exact repository scopes, non-bypassable Core-write denial and the separately approved no-merge condition. Research Contents write can authorize merge endpoints; the adapter and MCP tool list do not remove that token capability.

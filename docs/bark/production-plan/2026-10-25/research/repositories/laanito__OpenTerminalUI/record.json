@@ -1,0 +1,82 @@
+{
+  "repo": "laanito/OpenTerminalUI",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "2aa8747c246ef2191985b218463c13c9a215724b",
+  "truncated": false,
+  "files": 1696,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1084,
+      "sha256": "0cb59a0cede94c5157967933b550581675d929d1a9a75b7e3b71d81cd6675b28",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/LICENSE"
+    },
+    {
+      "path": "backend/adapters/base.py",
+      "bytes": 3084,
+      "sha256": "e82abe24e6b41b8206f9992f555c32cfd5165aa0a339fd635d07f32603fcc77e",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/backend/adapters/base.py"
+    },
+    {
+      "path": "backend/adapters/crypto.py",
+      "bytes": 5339,
+      "sha256": "e28cef396f24a04ab02a7eee02a4feee0b399942795b9754e8dfcc8ee41e4e9e",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/backend/adapters/crypto.py"
+    },
+    {
+      "path": "backend/adapters/provider_contracts.py",
+      "bytes": 1773,
+      "sha256": "80a251f863c42b069ce72e4d5716b98a5f7e4428ce6a3a8588a00fb475dfa8a3",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/backend/adapters/provider_contracts.py"
+    },
+    {
+      "path": "backend/api/routes/backtest.py",
+      "bytes": 4960,
+      "sha256": "4d64332de7e803f95d6ea991c6ed91927911241ae3417db2c509092efabdefd4",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/backend/api/routes/backtest.py"
+    },
+    {
+      "path": "backend/api/routes/backtests.py",
+      "bytes": 12161,
+      "sha256": "2b3d48dadb149818d8332f86a2a74d7742122cc14ff1366c6214fde7eee52b47",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/backend/api/routes/backtests.py"
+    },
+    {
+      "path": "backend/main.py",
+      "bytes": 8177,
+      "sha256": "7f9e11f6f66620361dab00abbacf2802df25ee75e190eb62077b880147609407",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/backend/main.py"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "bytes": 20138,
+      "sha256": "f87c909231c136511566a39f24f499ed7fac8064b5a11e0cb3f03072ddbd5588",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/frontend/src/App.tsx"
+    },
+    {
+      "path": "frontend/src/api/ai.ts",
+      "bytes": 387,
+      "sha256": "b15df8a0865dc2f7e5954f94f48a3834fd20b38f46a7db3602e41e8c9b752251",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/frontend/src/api/ai.ts"
+    },
+    {
+      "path": "frontend/src/api/alerts.ts",
+      "bytes": 3315,
+      "sha256": "4c8e1a02e682da51bd14835fbf5d39f4304f4e9e03e6fa1a271fca74c2ec7c2e",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/frontend/src/api/alerts.ts"
+    },
+    {
+      "path": "frontend/src/api/client.ts",
+      "bytes": 1103,
+      "sha256": "27b5c45867fce4a4504f47be5afb057d2513d1b9affdfaa23d896be80d86a0ec",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/frontend/src/api/client.ts"
+    },
+    {
+      "path": "frontend/src/api/modelLab.ts",
+      "bytes": 2651,
+      "sha256": "f2a082a9a8339333d444eea550357b5d6a4c7b489a476e379085ded329fe957f",
+      "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/frontend/src/api/modelLab.ts"
+    }
+  ]
+}

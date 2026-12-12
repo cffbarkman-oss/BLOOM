@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';import {resolve,join} from 'node:path';import {pathToFileURL} from 'node:url';import {mkdtemp,readFile,writeFile,rename,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';
+const root=resolve(process.argv[2]),load=p=>import(pathToFileURL(join(root,p)).href),sha=b=>createHash('sha256').update(b).digest('hex');const {startStudioHarness}=await load('phase-a/launchpad/overnight/creator-studio/server.mjs'),{inspectSavedMetadata,recoveryRecord}=await load('phase-a/launchpad/overnight/creator-studio/legacy-inspection-contract.mjs');
+const fbytes=execFileSync('git',['show','ac2866a8bc606143d0dfcdb6291d99bd641347fc:docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-LEGACY-UNICODE-JOURNAL.json'],{cwd:root});assert.equal(sha(fbytes),'ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98');const f=JSON.parse(fbytes),directory=await mkdtemp(join(tmpdir(),'bark-n43-independent-'));let h;let contracts=0,diskCases=0;
+try{
+ await writeFile(join(directory,'events.ndjson'),f.log);await writeFile(join(directory,'manifest.json'),f.manifest);h=await startStudioHarness({directory});const headers={'X-Bark-Fixture-Token':h.token,'X-Bark-Inspection':'readonly-legacy-v1','X-Bark-Inspection-Path':'curve'},get=()=>fetch(h.origin+'/api/drafts',{headers});const response=await get();assert.equal(response.status,200);const text=await response.text(),data=JSON.parse(text),receipt={kind:response.headers.get('X-Bark-Inspection'),path:'curve',revision:'1',digest:response.headers.get('X-Bark-Inspection-Digest')};const result=await inspectSavedMetadata(text,receipt,'curve');
+ const original=JSON.stringify(result.inspection.appearance);assert.equal(result.inspection.appearance.links[0].url.length,744);const recovered=await recoveryRecord(result.inspection);assert.deepEqual(recovered.retainedAppearance,result.inspection.appearance);recovered.retainedAppearance.displayName='detached';assert.equal(JSON.stringify(result.inspection.appearance),original);
+ const mutations=[d=>d.enabled=false,d=>d.version++,d=>d.schema='unknown',d=>d.extra='private',d=>d.drafts.other=d.drafts.curve,d=>d.recovery.tornTailDiscarded=true,d=>d.recovery.recoveredUnacknowledgedRecords=-1,d=>d.drafts.curve.revision=0,d=>d.drafts.curve.appearance.extra='secret',d=>d.drafts.curve.appearance.links[0].url+='X',d=>d.drafts.curve.appearance.displayName+=' ',d=>d.drafts.curve.appearance.links[0].label+=' ',d=>d.drafts.curve.appearance.sections[0].enabled='false'];
+ for(const change of mutations){const bad=structuredClone(data);change(bad);const raw=JSON.stringify(bad);await assert.rejects(inspectSavedMetadata(raw,{...receipt,digest:sha(Buffer.from(raw))},'curve',result.known));contracts++;}
+ for(const r of [{...receipt,revision:'01'},{...receipt,path:'direct'},{...receipt,digest:'0'.repeat(64)},{...receipt,kind:'UNKNOWN'}]){await assert.rejects(inspectSavedMetadata(text,r,'curve',result.known));contracts++;}
+ for(const action of ['truncate','manifest','missing','replacement']){
+  if(action==='truncate')await writeFile(join(directory,'events.ndjson'),'');
+  if(action==='manifest')await writeFile(join(directory,'manifest.json'),f.manifest.replace(/"/,'!'));
+  if(action==='missing')await rename(join(directory,'events.ndjson'),join(directory,'parked-events'));
+  if(action==='replacement'){await rename(join(directory,'events.ndjson'),join(directory,'parked-events'));await writeFile(join(directory,'events.ndjson'),f.log);}
+  const r=await get();assert.equal(r.status,503);const body=await r.text();assert.ok(!body.includes(directory));assert.equal(r.headers.get('X-Bark-Inspection'),null);diskCases++;
+  if(action==='missing')await rename(join(directory,'parked-events'),join(directory,'events.ndjson'));
+  else if(action==='replacement'){await rm(join(directory,'events.ndjson'));await rename(join(directory,'parked-events'),join(directory,'events.ndjson'));}
+  else await writeFile(join(directory,action==='manifest'?'manifest.json':'events.ndjson'),action==='manifest'?f.manifest:f.log);
+  assert.equal((await get()).status,200);
+ }
+ assert.equal(await readFile(join(directory,'events.ndjson'),'utf8'),f.log);assert.equal(await readFile(join(directory,'manifest.json'),'utf8'),f.manifest);
+ console.log(JSON.stringify({root,contractRefusals:contracts,actualDiskRefusals:diskCases,recoveryCloneDetached:true,exact744URL:true,originalFilesRestoredUnchanged:true,production:false},null,2));
+}finally{await h?.close();await rm(directory,{recursive:true,force:true});}

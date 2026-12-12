@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "heldPrivateExportCanceledAcrossFailedActorSwitch": true,
+  "failedSwitchKeepsMainSourceContextConsistent": true,
+  "privatePreviewCleared": true,
+  "noDownload": true,
+  "genuineVisitorOwnProjectionRemainsPrivateFree": true,
+  "journalAndSourceStateUnchanged": true,
+  "scope": "Programmatic actor-change adversarial case; no model or transport authorization claim."
+}

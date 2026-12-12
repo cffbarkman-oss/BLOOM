@@ -1,0 +1,43 @@
+{
+  "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+  "verdict": "NOT_ACCEPTED",
+  "openMaterialFindings": [
+    "P2_CURRENT_VIEW_FINAL_GUTTER_CLAMPS_ACCEPTED_WINDOW"
+  ],
+  "firstObservedToolUtc": "2026-10-26T21:15:34Z",
+  "initialAuditStoppedUtc": "2026-10-26T21:25:54.438174+00:00",
+  "nodePass": 38,
+  "browserPositivePass": 6,
+  "browserAdversePass": 8,
+  "independentNativeInputControl": "PASS_AFTER_CORRECTING_REVIEWER_OVERSTRICT_PENDING_NULL_ORACLE",
+  "naturalSavedWidthReproExit": 1,
+  "currentRuntimePins": 11,
+  "checkPins": 5,
+  "unchangedInputs": 16,
+  "historicalReceipts": 2,
+  "originalEvidenceArtifacts": 14,
+  "actualCorruptionControls": 2,
+  "savedResourceSamplesAuditedNotRerun": 12,
+  "directlyInspectedPngs": 3,
+  "regeneratedPngHashesExactlyMatchSaved": true,
+  "nativeModelOrProviderCalls": 0,
+  "installOrConfigurationChange": false,
+  "artifactSha256": {
+    "ADVERSE-RESULTS.json": "88ca85ac1472b0783e15fd49a0826e8cc6258d294eb81bc212ad5ba9a84d7788",
+    "EVIDENCE-AUDIT-INITIAL-GROUPING.txt": "6cd4d51309cc8a70cd837f73447b57188eeae3d2dacbe97aa956a546bddacedd",
+    "EVIDENCE-AUDIT.txt": "311bb7da2d515a5df03f79214da00c83481be7763d864dcb5d1fb86ad52e219c",
+    "FINDING-RECEIPT.json": "a69e891850d35cc4b6a3f84f3a6dccbfb0b21a0a700421fd6501bdd7465c78e3",
+    "FINDING.md": "9029844d040a04a46d193118bbf98cadd6b919ef45434780a340c4904930b928",
+    "INITIAL-REVIEW.md": "3cc599487b9c26e692f8e8b77f5dd18edf4e857581072b0a08fca13339f49df4",
+    "NATIVE-WINDOW-CONTROL.txt": "dc7b576f0cc3983294b3fdf1956fb1a8ab0b397ce3184fa94894d7ddfd8a0094",
+    "NATIVE-WINDOW-INITIAL-ORACLE.txt": "01cba48a798c9bcc155f3c8c30319d97e8f92c1ac8ac6369a9448d97d4e64b5a",
+    "NATURAL-WIDTH-REPRO.txt": "098ae689a1b7dfef8520ab6bb6d5bc5576dd4c75e29e044ef171968c0d69f03a",
+    "NODE.txt": "4d1eaa8f92ee9a1c7353658c5b0b4db635346b19d264dec7d63c07a65d5144d9",
+    "POSITIVE-RESULTS.json": "6e6e79d831ab90bd14d34a95eb6c30126fafb5c13108ead7451c5162e8148910",
+    "REJECTED-LOAD.txt": "5d5393e4cdccb48ebb6e733a20fd247f1c34aa68e7d478476e7f8e3cd716c9d0",
+    "p10-evidence-audit.py": "a561068c0f45a4a7b75d37ee26f6d82ce4d58ec88636166728411ff015ddd0ca",
+    "p10-native-window-repro.mjs": "db0313ba6d04b330de3d91912a3e4a6cc24fa3812aa9124a85bd9b8ca43cdebb",
+    "p10-natural-width-repro.mjs": "f9572e277c16e5d8c4941155e9b5f3b5cbc668a8eee4f0c4b83d0f9e3dcff033",
+    "p10-rejected-load.mjs": "219fb8a9e276785ae36c8e41751d29f89ef799e417126cfabfe1f31e9cb370c0"
+  }
+}

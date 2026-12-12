@@ -1,0 +1,787 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "status": "Candidate specification; not executable deployment configuration",
+  "owner_approved": [
+    "hybrid_architecture",
+    "eight_networks_both_paths",
+    "provider_aware_net_outcomes",
+    "shortlist_for_qualification"
+  ],
+  "implementation_authorized": false,
+  "spending_authorized": false,
+  "provider_selected": false,
+  "networks": [
+    {
+      "id": "solana",
+      "documented_evm_chain_id": null,
+      "live_chain_identity_verified": false,
+      "depth_target": "highest"
+    },
+    {
+      "id": "robinhood",
+      "documented_evm_chain_id": 4663,
+      "live_chain_identity_verified": false,
+      "depth_target": "highest"
+    },
+    {
+      "id": "ethereum",
+      "documented_evm_chain_id": 1,
+      "live_chain_identity_verified": false,
+      "depth_target": "developing"
+    },
+    {
+      "id": "base",
+      "documented_evm_chain_id": 8453,
+      "live_chain_identity_verified": false,
+      "depth_target": "developing"
+    },
+    {
+      "id": "bnb_smart_chain",
+      "documented_evm_chain_id": 56,
+      "live_chain_identity_verified": false,
+      "depth_target": "developing"
+    },
+    {
+      "id": "hyperevm",
+      "documented_evm_chain_id": 999,
+      "live_chain_identity_verified": false,
+      "depth_target": "developing"
+    },
+    {
+      "id": "arc",
+      "documented_evm_chain_id": 5042,
+      "live_chain_identity_verified": false,
+      "depth_target": "developing"
+    },
+    {
+      "id": "ink",
+      "documented_evm_chain_id": 57073,
+      "live_chain_identity_verified": false,
+      "depth_target": "developing"
+    }
+  ],
+  "families": [
+    {
+      "id": "S1",
+      "candidate": "Meteora DBC to DAMM v2",
+      "path": "curve_to_pool"
+    },
+    {
+      "id": "S2",
+      "candidate": "Raydium LaunchLab to CPMM",
+      "path": "curve_to_pool"
+    },
+    {
+      "id": "S3M",
+      "candidate": "Meteora DAMM v2",
+      "path": "direct_pool"
+    },
+    {
+      "id": "S3R",
+      "candidate": "Raydium CPMM",
+      "path": "direct_pool"
+    },
+    {
+      "id": "E1C",
+      "candidate": "Bloom curve and existing Uniswap v4",
+      "path": "curve_to_pool"
+    },
+    {
+      "id": "E1D",
+      "candidate": "Existing Uniswap v4 and protected holder",
+      "path": "direct_pool"
+    },
+    {
+      "id": "H1C",
+      "candidate": "Bloom curve and HyperSwap",
+      "path": "curve_to_pool"
+    },
+    {
+      "id": "H1D",
+      "candidate": "HyperSwap and protected holder",
+      "path": "direct_pool"
+    },
+    {
+      "id": "R1",
+      "candidate": "Pools.trade Instant Launch comparison",
+      "path": "alternative_lifecycle_unverified"
+    }
+  ],
+  "reference_inputs": {
+    "status": "provisional_modeling_not_live",
+    "global_supply_tokens": "1000000000",
+    "net_primary_quote_units": "25000",
+    "net_primary_pool_tokens": "200000000",
+    "quote_asset": null,
+    "service_rate_fraction": "0.0060",
+    "creator_rate_fraction": "0.0003",
+    "ecosystem_support_rate_fraction": "0.0005",
+    "curve_total_rate_fraction": "0.0068",
+    "gross_pool_rate_comparison_fraction": "0.0012",
+    "default_team_allocation_tokens": "0",
+    "default_creator_buy_quote": "0",
+    "all_quoted_rates_require_exact_fee_basis": true
+  },
+  "instances": [
+    {
+      "id": "solana-S1",
+      "network": "solana",
+      "family_id": "S1",
+      "path": "curve_to_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "solana-S3M",
+      "network": "solana",
+      "family_id": "S3M",
+      "path": "direct_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "robinhood-E1C",
+      "network": "robinhood",
+      "family_id": "E1C",
+      "path": "curve_to_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "robinhood-E1D",
+      "network": "robinhood",
+      "family_id": "E1D",
+      "path": "direct_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "ethereum-E1C",
+      "network": "ethereum",
+      "family_id": "E1C",
+      "path": "curve_to_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "ethereum-E1D",
+      "network": "ethereum",
+      "family_id": "E1D",
+      "path": "direct_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "base-E1C",
+      "network": "base",
+      "family_id": "E1C",
+      "path": "curve_to_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "base-E1D",
+      "network": "base",
+      "family_id": "E1D",
+      "path": "direct_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "bnb_smart_chain-E1C",
+      "network": "bnb_smart_chain",
+      "family_id": "E1C",
+      "path": "curve_to_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "bnb_smart_chain-E1D",
+      "network": "bnb_smart_chain",
+      "family_id": "E1D",
+      "path": "direct_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "hyperevm-H1C",
+      "network": "hyperevm",
+      "family_id": "H1C",
+      "path": "curve_to_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "hyperevm-H1D",
+      "network": "hyperevm",
+      "family_id": "H1D",
+      "path": "direct_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "arc-E1C",
+      "network": "arc",
+      "family_id": "E1C",
+      "path": "curve_to_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "arc-E1D",
+      "network": "arc",
+      "family_id": "E1D",
+      "path": "direct_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "ink-E1C",
+      "network": "ink",
+      "family_id": "E1C",
+      "path": "curve_to_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "ink-E1D",
+      "network": "ink",
+      "family_id": "E1D",
+      "path": "direct_pool",
+      "role": "required_lead",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "solana-S2",
+      "network": "solana",
+      "family_id": "S2",
+      "path": "curve_to_pool",
+      "role": "alternative",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "solana-S3R",
+      "network": "solana",
+      "family_id": "S3R",
+      "path": "direct_pool",
+      "role": "alternative",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    },
+    {
+      "id": "robinhood-R1",
+      "network": "robinhood",
+      "family_id": "R1",
+      "path": "alternative_lifecycle_unverified",
+      "role": "alternative",
+      "evidence_stage": "specified_only",
+      "live_enabled": false,
+      "required_allocation_variants": [
+        "zero_team",
+        "vested_team"
+      ],
+      "resolved_configuration": {
+        "deployment_addresses": null,
+        "code_hashes": null,
+        "provider_version": null,
+        "quote_asset": null,
+        "quote_decimals": null,
+        "token_decimals": null,
+        "exact_curve_or_pool_parameters": null,
+        "integer_supply_allocation": null,
+        "final_fee_parameters": null,
+        "protected_position_controller": null,
+        "migration_constraints": null,
+        "vesting_parameters": null,
+        "finality_and_expiry": null,
+        "cost_and_slippage_limits": null,
+        "bridge_configuration": null,
+        "reward_settlement_controls": null,
+        "usage_license_review": null,
+        "acceptance_evidence": null
+      }
+    }
+  ],
+  "coverage": {
+    "required_lead_instances": 16,
+    "required_lead_allocation_cells": 32,
+    "alternative_instances": 3,
+    "directed_remote_primary_pairs": 56,
+    "curve_and_graduated_pair_phase_cells": 112,
+    "these_counts_are_test_plan_not_results": true
+  },
+  "acceptance_case_ids": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05",
+    "Q06",
+    "Q07",
+    "Q08",
+    "Q09",
+    "Q10",
+    "Q11",
+    "Q12",
+    "Q13",
+    "Q14",
+    "Q15",
+    "Q16",
+    "Q17",
+    "Q18",
+    "Q19",
+    "Q20",
+    "Q21"
+  ],
+  "activation_rule": "No required null values, failed/blocked evidence or unresolved product-rights conflict; selected numerical settings, independent review, implementation and release authorization required. Alternative providers do not waive mandatory network/path coverage."
+}

@@ -1,0 +1,15 @@
+{
+  "packet_id": "AE-PILOT-04",
+  "source_commit": "f3544d8211819f67a934f7377e5326b3aca7a7e4",
+  "sha256": "638663127356c9317f8bc9452073e8e5be1ab0cd45ae5cd5dff7ff618ba9ac02",
+  "git_blob": "e9766fede0abac01f630b3c020f7edc33a8e6026",
+  "bytes": 1851,
+  "final_newline": false,
+  "verified_at": "2026-10-26T18:43:13.836538+00:00",
+  "transport": "Existing GitHub connector exact fetch_file/fetch_blob after CLI git fetch authentication failed; content SHA256 and Git blob both match without modification",
+  "status": "received_verified_admitted_as_existing_AE02_AE03_diagnosis",
+  "scope": "Same attempt sanitized event/process/transport/provider-selector diagnostics; no new dispatch/config/billing/global change",
+  "attempt": "AE-T01-native-v1",
+  "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+  "real_task_success": false
+}

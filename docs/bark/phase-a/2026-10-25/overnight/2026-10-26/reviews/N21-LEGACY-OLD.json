@@ -1,0 +1,12 @@
+{
+  "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
+  "originalCandidate": "00064cca443184b2064dc1ecd98d1b6d2a64e036",
+  "legacyBytes": 65520,
+  "legacySha256": "c76cae4be059199956d2fd970bbf5574168322a0f5d9038ddd1c8ad76b553a49",
+  "oldAccepted": true,
+  "drawings": 300,
+  "newError": "LOCAL_PRESENTATION_SIZE_LIMIT",
+  "migratedBytes": null,
+  "migratedVersion": null,
+  "passed": false
+}

@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "scope": "PS10_P08_EXACT_READONLY_PROJECT_COMMUNITY_CONSUMER",
+  "base": "b3052345067e2499104d4a3e59176d24935e9de3",
+  "runtimeCheckpoint": "d21eb83bdf8c9b77d42bd59f211dac13374d5422",
+  "browserResults": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-55-09-808Z/RESULTS.json",
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "d6ed9d57876c851a1d9600dc551737fc379526b1b52811d64a1e07d3819b9efd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "7b6337dea2d0fdf405913d8dc3a7cc599fe96f3adb96e81987f4aeff0cbefb8d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "6a36b98025aa875411b49635333acfe556816741c947e84743ad69374e84a50e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-links.mjs",
+      "sha256": "295c261744accfc4edf9d5bc62805725ce08ac9aa0e4948b61a140bc5a84e930"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/app.js",
+      "sha256": "638021f4d8321fe3586a6bd34644f7b92c796d3985a89db7253ca8f843dc9b14"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sha256": "8655df8ca5d8c1ae2faf1d05f66a482f0ee50030bc536b370ef64d847e6c9d7b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context.mjs",
+      "sha256": "467ec203a78fe5e1b2225620e90231173c97559360f56f9550829d1c788f78c1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context-gate.mjs",
+      "sha256": "f845f57ea51dd70fb057a7f53a1a85d963006a710eacce23915ac3ad70633849"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context-style.css",
+      "sha256": "7a766d8b5bc9f41d952f10cb543d9290cad7fa5a627277886e918b54bcc69e45"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context.test.mjs",
+      "sha256": "28a6222f09bd8691f90271fbc0b945dfe5d7fa9ba1ac409153473d26827a4544"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context-browser-check.mjs",
+      "sha256": "1ee7c3e358f7b32fe8dfc01afd7b1b5c86e7ffcd9963c98cdb38468f515ffe99"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context-source-check.mjs",
+      "sha256": "d00ebd637693699b8f68e9d49f490a8b8c2e49d080112ff04354dcb30b959420"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/CHECKPOINT.md",
+      "sha256": "fa90c0ecbdadca0a3cbf596e2f392cd9676f381047d9af2008a3d1a284f90f66"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/README.md",
+      "sha256": "1790621b4f20d420c5a5755aed127ef9d67320ea98d602f6739bb1f341e2d2a5"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/NODE-RESULTS.txt",
+      "sha256": "a7af80dba9e8593437cf9b2a57ad912c21244fd18489658a278a8d6d5a81d564"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-54-18-771Z/RESULTS.json",
+      "sha256": "169701bddb77de8ca38c39de8ecf8d8b1143ae495913303d661135afebf05f75"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-54-18-771Z/desktop-orchard-public-scope.png",
+      "sha256": "9a530e7d01831c0a019977ebce5a464fc768ed58d0bd84a78be01948f72df9f2"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-54-18-771Z/mobile390-orchard-context.png",
+      "sha256": "3b10bfdb677a51cc5e7a773ff3ae35f32bc5430b15459798eb741fe2d218f5b3"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-54-18-771Z/narrow320-max-unknown-unavailable.png",
+      "sha256": "11ed90267b4ebf3796382865dcdb98ba96d7ffa200b0ba17dd5fa9db74a2a0a8"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-54-18-771Z/narrow320-orchard-context.png",
+      "sha256": "64dd9ac3ba5a38dbf5472e74fce09772fb9a3b4c5bfa3be8670ed0266926cbdf"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-55-09-808Z/RESULTS.json",
+      "sha256": "7e1a5040ccfb0535bafb55d8199952b3ac6a8880ecda8ce19623d15055226dad"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-55-09-808Z/desktop-orchard-public-scope.png",
+      "sha256": "9a530e7d01831c0a019977ebce5a464fc768ed58d0bd84a78be01948f72df9f2"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-55-09-808Z/mobile390-orchard-context.png",
+      "sha256": "3b10bfdb677a51cc5e7a773ff3ae35f32bc5430b15459798eb741fe2d218f5b3"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-55-09-808Z/narrow320-max-unknown-unavailable.png",
+      "sha256": "11ed90267b4ebf3796382865dcdb98ba96d7ffa200b0ba17dd5fa9db74a2a0a8"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-context/evidence/browser-2026-10-26T19-55-09-808Z/narrow320-orchard-context.png",
+      "sha256": "64dd9ac3ba5a38dbf5472e74fce09772fb9a3b4c5bfa3be8670ed0266926cbdf"
+    }
+  ],
+  "inherited": [
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/model.mjs",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "87e982eee77cd57ebb8130d8d174397a11a9734126b9f279ef369cf3ec4db616"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/index.html",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "93a20f0e56983250f5a0ae1a1b418c73d79e6e09255b125e24d3fc97fa53048c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/style.css",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "70c8755305b08ae6987367075d72bf0674dbeafe0503b3ddcef35392ed0060c6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/SCREEN-STATE-DEVICE-MAP.json",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "82364ee404b26f4a4afb7134b33e6ddb9f04906d396b55d49b03d79088fcfd97"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/JOURNEYS.json",
+      "revision": "b3052345067e2499104d4a3e59176d24935e9de3",
+      "sha256": "b217bdb4eba1dcf0ef0ffd7d92a68598e587adb1ecbffe1a14400ed2c28e5c22"
+    }
+  ]
+}

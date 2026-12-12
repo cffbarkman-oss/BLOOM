@@ -1,0 +1,9 @@
+{
+  "root": "/tmp/bark-n40-review",
+  "formattingVectors": 152,
+  "independentNegativeAndStatusControls": 49,
+  "providerModes": 3,
+  "priorReceiptIdentityRetained": true,
+  "inputUnchanged": true,
+  "qualification": "display only; no fee model rerun"
+}

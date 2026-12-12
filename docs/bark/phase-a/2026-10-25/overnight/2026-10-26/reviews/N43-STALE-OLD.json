@@ -1,0 +1,106 @@
+{
+  "root": "/tmp/bark-n43-review",
+  "currentKnownMetadata": {
+    "enabled": true,
+    "version": 3,
+    "schema": "BARK_LOCAL_APPEARANCE_JOURNAL_V1",
+    "drafts": {
+      "curve": {
+        "revision": 2,
+        "appearance": {
+          "schema": "BARK_LOCAL_APPEARANCE_V1",
+          "displayName": "New acknowledged valid slot",
+          "tagline": "A project page with room for your story.",
+          "narrative": "A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.",
+          "roadmap": [
+            "Share the project story",
+            "Gather community feedback",
+            "Review the next milestone"
+          ],
+          "links": [
+            {
+              "label": "Project website",
+              "url": "https://orchard.example/"
+            }
+          ],
+          "announcement": "A draft update for future visitors. Nothing has been published.",
+          "preset": "orchard",
+          "layout": "standard",
+          "sections": [
+            {
+              "id": "narrative",
+              "enabled": true
+            },
+            {
+              "id": "roadmap",
+              "enabled": true
+            },
+            {
+              "id": "links",
+              "enabled": true
+            },
+            {
+              "id": "announcement",
+              "enabled": true
+            }
+          ]
+        }
+      },
+      "direct": null
+    },
+    "recovery": {
+      "staleWriterLockRecovered": false,
+      "tornTailDiscarded": false,
+      "recoveredUnacknowledgedRecords": 0
+    }
+  },
+  "realCurrentInspectionStatus": 503,
+  "replayedOldAccepted": true,
+  "shown": {
+    "path": "curve",
+    "revision": 1,
+    "appearance": {
+      "announcement": "A draft update for future visitors. Nothing has been published.",
+      "displayName": "Night Orchard",
+      "layout": "standard",
+      "links": [
+        {
+          "label": "Demo Unicode link",
+          "url": "https://project.example/%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C%E7%95%8C"
+        }
+      ],
+      "narrative": "A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.",
+      "preset": "orchard",
+      "roadmap": [
+        "Share the project story",
+        "Gather community feedback",
+        "Review the next milestone"
+      ],
+      "schema": "BARK_LOCAL_APPEARANCE_V1",
+      "sections": [
+        {
+          "enabled": true,
+          "id": "narrative"
+        },
+        {
+          "enabled": true,
+          "id": "roadmap"
+        },
+        {
+          "enabled": true,
+          "id": "links"
+        },
+        {
+          "enabled": true,
+          "id": "announcement"
+        }
+      ],
+      "tagline": "A project page with room for your story."
+    },
+    "reason": "The retained 744-character canonical link exceeds the unchanged 300-character standard appearance limit. Standard load is still refused; this is an inspection-only record.",
+    "slotDigest": "bf1440009ea301d9ba4f9c9659b6a8a0ea733994d71873eb3ae689c661094de8",
+    "metadataVersion": 2,
+    "receiptDigest": "3bebe7f4a04afdd882dde230299c6b038dae02b1f3d07dcb317d7e963774a775"
+  },
+  "label": "Persisted curve slot · saved revision 1 · read-only inspection. Current renderer content is separate."
+}

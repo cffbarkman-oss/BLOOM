@@ -1,0 +1,128 @@
+{
+  "boundary": "I05_ACTUAL_WORKSPACE_CREATOR_STUDIO_ENTRY",
+  "status": "FAIL",
+  "startedUtc": "2026-10-26T20:25:13.653Z",
+  "runtimeCommit": "3c09a651b4d0373a2fff53d4009a2f73638850f3",
+  "source": [
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "8d1eb0e3dabbbf196bf7c4e61477f02e8325f0633ce23a43cace417148c70c16"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "24a9e83764638e36a90e71666f22c4f931b757d999abf04513cb6e35b7457aba"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "e9d0faf6c57ff1a3731ce92a7fa113c49b5d71da5a03ac3e1b6570e5e5555d29"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "0d42d6e9ee47300d2feb99ce46010126ad8bfda6713416cb86037e1d9072ab85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/creation-entry.mjs",
+      "sha256": "28d7173e281dd88abe61913581111c695f7db72bf8f5f7b84a2de27d09385bfd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/creation-entry.css",
+      "sha256": "7f5b555ccc89fe45c8a8f8db34584817dd64aeedaf8917134669b5eb34182984"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-links.mjs",
+      "sha256": "295c261744accfc4edf9d5bc62805725ce08ac9aa0e4948b61a140bc5a84e930"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "0eb3c71ee171aa52109feba0b47d23c561c42083fdda3c02429d01c7c12ef785"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "405a24635f810850fab74a04b240940227ac1d17e49766d9a956f01fcb3e72ca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-ui.js",
+      "sha256": "cf57e4205e2cea6b798c219dfaacc5dd619d0073dcc0f9c2ccbeed34e29f63b9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-contract.mjs",
+      "sha256": "4b005859a555bf0878f731cb3887492500b63efcbdd617affaf3d4240f940586"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/app.js",
+      "sha256": "c66e13d5768f7dd8797328b33129f4240494bcc987bf5d49ebaf51a26c76d70e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/server.mjs",
+      "sha256": "35c2e3de04f952a9dce42588d47501704e2e1e0df9727687e80f89c7390e18fa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/browser.mjs",
+      "sha256": "6f9e610aa60cd3bafd789c15d2728ae56a5bef1fddb9443af0d209d61884a2e1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sha256": "8655df8ca5d8c1ae2faf1d05f66a482f0ee50030bc536b370ef64d847e6c9d7b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context.mjs",
+      "sha256": "467ec203a78fe5e1b2225620e90231173c97559360f56f9550829d1c788f78c1"
+    }
+  ],
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/studio-entry-integration-browser-check.mjs",
+    "sha256": "ea1c872fb9630887c4cdf2c41221e3732176d6304d12714630b2289096b4a937"
+  },
+  "checks": [],
+  "screenshots": [],
+  "journeys": [],
+  "fixtureSetup": [],
+  "reflow": [],
+  "transport": [],
+  "profileEvidence": [],
+  "linkActivation": "Native Enter for index/creator navigation. Exact fixed-root targetblank studio href followed with controlled Page.navigate; P09 covers native popup/source-tab/file-consent behavior.",
+  "financialQualification": false,
+  "participants": 0,
+  "physicalDevices": "NOT_RUN",
+  "humanAssistiveTechnology": "NOT_RUN",
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":59,\"scriptId\":\"28\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"28\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":59}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"TypeError\",\"description\":\"TypeError: Cannot read properties of null (reading 'disabled')\\n    at <anonymous>:1:60\",\"objectId\":\"-1061130809508255394.2.2\"}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":59,\"scriptId\":\"28\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"28\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":59}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"TypeError\",\"description\":\"TypeError: Cannot read properties of null (reading 'disabled')\\n    at <anonymous>:1:60\",\"objectId\":\"-1061130809508255394.2.2\"}}\n    at Object.evaluate (file:///workspace/BARK-ps10-studio-integration/phase-a/launchpad/overnight/workspace-index/browser.mjs:14:132)\n    at async file:///workspace/BARK-ps10-studio-integration/phase-a/launchpad/overnight/workspace-index/studio-entry-integration-browser-check.mjs:17:600"
+  },
+  "lastObserved": {
+    "url": "http://127.0.0.1:43701/",
+    "title": "Bark · Local launchpad workspace",
+    "text": "ISOLATED LOCAL STUDY · SYNTHETIC ASSETS · NO SIGNING OR LIVE TRANSACTIONS\nbark\nCreate\nExplore\nActivity\nPositions\nOpen manual orders\nStudy 1 · saved revision 1\n\nSeparate synthetic journal and balances. No shared wallet, positions or authority.\n\nYOUR LOCAL WORKSPACE\nAn idea, with a clear next step.\nProject details\nEDITABLE DRAFT\nProject name\nTicker\nCreation path\nCurve → pool\nDirect-funded pool\nDescription\nSave and validate\nOptional visual studio and creation help\n\nActual AI assistance is not connected. The separate visual studio offers free prewritten suggestions and manual editing; no content is generated or published automatically.\n\nSaved creation path: Historical curve → pool. Choose the matching read-only fixture in the studio. Unsaved creator edits stay in this tab.\n\nThe visual studio is not connected in this local session. Manual creation remains available.\n\nTo bring appearance back: export the appearance-only JSON, return to this creator tab and choose Review a local appearance export. Save and validate any creator edits before that review. Only its existing exact-context review and explicit confirmation can attach display metadata.\n\nNavigation transfers no draft, account, quote, amount, permission or consent. It does not select a studio context, save, attach or create a launch plan. Appearance attachment is optional and limited to the existing supported six-decimal historical curve/direct fixtures.\n\n01 / PREPARE\nGive your idea a clear start.\n\nChoose a creation path and review a local, synthetic plan. Every accepted step is saved in this study.\n\nPath\nCurve → pool\nAsset identities\nmock-base-token / mock-quote-token\nPublish or launch\nUnavailable\nOptional appearance handoff\n\nNo appearance attached. Creation remains available without one.\n\nReview a local appearance exp"
+  },
+  "finishedUtc": "2026-10-26T20:25:14.383Z"
+}

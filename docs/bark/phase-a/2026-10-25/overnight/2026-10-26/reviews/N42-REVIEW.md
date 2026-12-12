@@ -1,0 +1,11 @@
+# N42 method and retained-evidence review
+
+Accepted measurement packet in candidate `0a5ef58332b2edd45f260fd8ec7645295946441f` for bounded methodology/source/raw-statistic reporting only. No material findings. No new browser session or measurement campaign was run for this review.
+
+Actual commands: the two deterministic `statistics.test.mjs` tests and read-only `audit.mjs` pass. The independent Python audit recomputes all medians, nearest-rank p95/max values, 60 current sample durations, N−1 callback deltas, 40 in-window gesture events per scenario, endpoint readback medians and long-task counts. It verifies the 20 prior failed-attempt samples remain unpooled. Results reproduce 180/180/107 callback intervals, 22,752.95065 ms summed active intervals, and 52,859.95065 ms conservative contract-to-attempt-plus-active bound.
+
+Fourteen current/Git source pins, own source hashes, all 22 evidence file hashes and the original-attempt copies match. Workload descriptions disclose 0/12/515 drawing rows, different study selections and exact shape-specific byte limits. The original and resumed measurement probe, control loop and gesture/frame sequence are byte-identical; repeat changes concern attempt accounting and URL capture/classification. Retained raw URLs match the classifications: one literal loopback origin per profile plus an embedded calendar SVG without external links/scripts. The report correctly leaves the first attempt's exact URL-failure cause unknown.
+
+Cleanup is supported by the recorded completed finally path and inspected awaited browser/server cleanup, not independently re-executed here. Attempt markers refuse further campaigns. The shared-host, headless, small-sample and readback/snapshot overhead limits are explicit. Control p95 has N=10 and equals the observed maximum; callback intervals are not rendered FPS; ready/load events precede heavy-scenario import; long tasks are not total CPU time. No causal feature ranking, physical-display latency, production target, hardware/native-device performance or release readiness is accepted. Settings remain inherited and unobservable.
+
+The independent script and raw command outputs are bound in `N42-REVIEW-HASHES.json`.

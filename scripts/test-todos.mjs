@@ -228,9 +228,9 @@ export function collectTodos(root = process.cwd()) {
   return assignReferences(rows, readRegistries(root)).map(row => ({ ...row, unit: unitMembership(command, row.file) }));
 }
 
+const byTitle = (a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 const md = text => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 export function renderTodos(rows) {
-  const unitCount = rows.filter(row => row.unit).length;
   const refCell = refs => refs.map(ref => "[" + ref.id + "](" + ref.link + ")" + (ref.status ? " (" + md(ref.status) + ")" : "")).join(", ");
   return [
     "# Test TODO register",
@@ -249,15 +249,17 @@ export function renderTodos(rows) {
     "Each reason preserves the declared blocker; legacy references are exact per-test assignments",
     "in the generator. Future TODOs must carry a registered reference.",
     "",
-    `**${rows.length} TODO declarations:** ${unitCount} in the root unit suite; ${rows.length - unitCount} other test declarations (not in \`npm test\`).`,
+    "Each row is keyed by file and test title (titles are unique per file) and sorted by them.",
+    "There are no line numbers or totals, so unrelated line shifts leave this register unchanged;",
+    "search the file for the title. Suite \"unit\" means the root unit suite (`npm test`).",
     "",
     "| Suite | Source | Test name | Reason / evidence required | Registered reference(s) | Engineering owner |",
     "| --- | --- | --- | --- | --- | --- |",
-    ...rows.map(row => {
+    ...[...rows].sort(byTitle).map(row => {
       const fixture = row.fixture ? " ([scenario](../" + row.fixture + "))" : "";
       const reason = md(row.reason) + (row.legacy ? " (legacy reference: [" + md(row.legacy) + "](" + row.legacyLink + "))" : "") +
         (row.residual ? " — " + row.residual : "");
-      return "| " + (row.unit ? "unit" : "other") + " | [" + row.file + ":" + row.line + "](../" + row.file + "#L" + row.line + ")" +
+      return "| " + (row.unit ? "unit" : "other") + " | [" + row.file + "](../" + row.file + ")" +
         fixture + " | " + md(row.name) + " | " + reason + " | " + refCell(row.refs) + " | " + row.owner + " |";
     }),
     "",

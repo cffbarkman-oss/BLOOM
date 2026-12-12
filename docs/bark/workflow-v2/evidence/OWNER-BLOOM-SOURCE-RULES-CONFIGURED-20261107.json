@@ -1,0 +1,474 @@
+{
+  "kind": "OWNER_APPROVED_TWO_SAVED_SOURCE_REF_CONFIGURATIONS_WITH_LIMITS",
+  "recorded_utc": "2026-11-07T21:12:06.869401+00:00",
+  "actual_creation_result_utc": "2026-11-07T21:06:25.443090+00:00",
+  "owner_approval": {
+    "recorded_utc": "2026-11-07T19:44:47.006376+00:00",
+    "provenance": "Direct latest user async-question reply; no platform message ID supplied",
+    "question_call_id": "call_2aa44473fed14f46a07e4d7970b4d137",
+    "answer_verbatim": "Approve both BLOOM protections",
+    "approved_scope": "Two exact BLOOM active rulesets; creation/readback only; no write probes, rollback, other grants, merge or activation.",
+    "decision": "work/v2-local/control-capture/legacy-access-inspection-20261107/containment-decision/creation-r2/CREATION-DECISION.json",
+    "decision_sha256": "f19bde11f5239a8013dc3cac0b89994660dce29dffd9f0f2e10d9941ae0c6de6",
+    "effects_not_implied": [
+      "Other access changes",
+      "Worker or provider dispatch",
+      "Merge",
+      "V2 activation"
+    ]
+  },
+  "root_creation_result": {
+    "utc": "2026-11-07T21:06:25.443090+00:00",
+    "verdict": "PASS_TWO_APPROVED_RULE_CONFIGURATIONS_SAVED_WITH_REPRESENTATION_LIMIT",
+    "repository": "cffbarkman-oss/BLOOM",
+    "branch_ruleset_id": 26770475,
+    "tag_ruleset_id": 26773250,
+    "create_clicks": {
+      "branch": 1,
+      "tag": 1
+    },
+    "enforcement": "active",
+    "branch_target": "~ALL",
+    "tag_target": "~ALL",
+    "rule_types": [
+      "creation",
+      "update",
+      "deletion"
+    ],
+    "branch_bypass_actors": [
+      {
+        "actor_id": 5541072,
+        "actor_type": "Integration",
+        "bypass_mode": "always"
+      }
+    ],
+    "tag_bypass_actors": [],
+    "current_connector_can_bypass": "never",
+    "classic_protection_readback": {
+      "MAIN": {
+        "policy_control_lines_unchanged": true,
+        "before_sha256": "b5dced6fb594da8493164c4982e614ca4845be3702f3e946bbd70fd868a417bd",
+        "after_sha256": "b5dced6fb594da8493164c4982e614ca4845be3702f3e946bbd70fd868a417bd"
+      },
+      "INTEGRATION": {
+        "policy_control_lines_unchanged": true,
+        "before_sha256": "b1a66f711416612a3afc66f9130a3d3488bb5ae2485157dff9fa8c20ddcd6ed9",
+        "after_sha256": "4ea5bf50e879cb61ceed2dff584925285540d571fb63009bbcd28a0edefe65c6"
+      }
+    },
+    "refs_and_pr": [
+      {
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/main",
+        "data": {
+          "ref": "refs/heads/main",
+          "node_id": "REF_kwDOU3syaK9yZWZzL2hlYWRzL21haW4",
+          "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/main",
+          "object": {
+            "sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+            "type": "commit",
+            "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f"
+          }
+        }
+      },
+      {
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/workstreams/ps04-integration-2026-10-26",
+        "data": {
+          "ref": "refs/heads/workstreams/ps04-integration-2026-10-26",
+          "node_id": "REF_kwDOU3syaNoAMnJlZnMvaGVhZHMvd29ya3N0cmVhbXMvcHMwNC1pbnRlZ3JhdGlvbi0yMDI2LTEwLTI2",
+          "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/workstreams/ps04-integration-2026-10-26",
+          "object": {
+            "sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+            "type": "commit",
+            "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/c244949cb062e4c7956a6a8fa7dca19c0331742b"
+          }
+        }
+      },
+      {
+        "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/pulls/23",
+        "data": {
+          "number": 23,
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "head_sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+          "base_sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "base_ref": "workstreams/ps04-integration-2026-10-26"
+        }
+      }
+    ],
+    "update_parameter": {
+      "observed_representation": "parameters omitted in REST GET and owner UI export",
+      "stored_update_allows_fetch_and_merge": "UNKNOWN",
+      "missing_assumed_false": false,
+      "exact_serialized_payload_equivalence": "UNVERIFIED",
+      "non_fork": true,
+      "interpretation": "Documented fork-upstream operation inapplicable to current fork:false; bounded independently reviewed inference, no branch rule repair."
+    },
+    "effective_branch_rules_API": "Connector rejected GET endpoints; saved policy and classic UI readback only. No live denial/CONTROL bypass/write qualification.",
+    "remaining_limits": [
+      "No actual legacy caller/process quiescence verified",
+      "Issue/PR/Actions routes remain open",
+      "Vercel retains Administration write; owner retains administration",
+      "External deployment/provider linkage unknown",
+      "CONTROL publication/merge under these layered rules untested",
+      "Real auth isolation and all worker runtime/handoff/concurrency gates remain unqualified"
+    ],
+    "scope_preserved": {
+      "other_app_or_token_changes": false,
+      "other_repositories_changed": false,
+      "write_probes": false,
+      "merge": false,
+      "worker_provider_runs": false,
+      "operational_CONTROL_transfer": false,
+      "V2_active": false
+    },
+    "separate_native_dummy_run": "command-auth-native-preparation-20261107/RESULT.json; separately approved, not covered by these rule permissions"
+  },
+  "saved_branch_rule": {
+    "id": 26770475,
+    "name": "Bark V2 CONTROL-only branch ref fence",
+    "target": "branch",
+    "source_type": "Repository",
+    "source": "cffbarkman-oss/BLOOM",
+    "enforcement": "active",
+    "conditions": {
+      "ref_name": {
+        "exclude": [],
+        "include": [
+          "~ALL"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "creation"
+      },
+      {
+        "type": "update"
+      }
+    ],
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5TezJozgGYfCs",
+    "created_at": "2026-11-07T20:47:00.115+01:00",
+    "updated_at": "2026-11-07T20:47:00.296+01:00",
+    "bypass_actors": [
+      {
+        "actor_id": 5541072,
+        "actor_type": "Integration",
+        "bypass_mode": "always"
+      }
+    ],
+    "current_user_can_bypass": "never",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26770475"
+      },
+      "html": {
+        "href": "https://github.com/cffbarkman-oss/BLOOM/rules/26770475"
+      }
+    }
+  },
+  "saved_tag_rule": {
+    "id": 26773250,
+    "name": "Bark V2 migration tag ref freeze",
+    "target": "tag",
+    "source_type": "Repository",
+    "source": "cffbarkman-oss/BLOOM",
+    "enforcement": "active",
+    "conditions": {
+      "ref_name": {
+        "exclude": [],
+        "include": [
+          "~ALL"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "creation"
+      },
+      {
+        "type": "update"
+      }
+    ],
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5TezJozgGYhwI",
+    "created_at": "2026-11-07T22:04:48.289+01:00",
+    "updated_at": "2026-11-07T22:04:48.323+01:00",
+    "bypass_actors": [],
+    "current_user_can_bypass": "never",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26773250"
+      },
+      "html": {
+        "href": "https://github.com/cffbarkman-oss/BLOOM/rules/26773250"
+      }
+    }
+  },
+  "branch_owner_UI_export": {
+    "id": 26770475,
+    "name": "Bark V2 CONTROL-only branch ref fence",
+    "target": "branch",
+    "source_type": "Repository",
+    "source": "cffbarkman-oss/BLOOM",
+    "enforcement": "active",
+    "conditions": {
+      "ref_name": {
+        "exclude": [],
+        "include": [
+          "~ALL"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "creation"
+      },
+      {
+        "type": "update"
+      }
+    ],
+    "bypass_actors": [
+      {
+        "actor_id": 5541072,
+        "actor_type": "Integration",
+        "bypass_mode": "always"
+      }
+    ]
+  },
+  "fresh_nonfork_repository_metadata": {
+    "id": 1400582760,
+    "full_name": "cffbarkman-oss/BLOOM",
+    "private": true,
+    "fork": false,
+    "default_branch": "main"
+  },
+  "independent_effect_review": {
+    "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/independent-review/TWO-RULE-EFFECTS-AND-DUMMY-EVIDENCE-REVIEW.json",
+    "bytes": 11906,
+    "sha256": "c2394ec63b7bf24d0186047640d384f9f93a2f10a5a151978c7acd1d3fc6116b"
+  },
+  "exact_check_names_and_provider_bindings_unchanged": [
+    {
+      "target": "MAIN",
+      "exact_all_checkbox_and_approval_controls_unchanged": true,
+      "policy": {
+        "branch_pattern": "main",
+        "approval_count": 1,
+        "checkboxes": {
+          "Require a pull request before merging": true,
+          "Require approvals": true,
+          "Dismiss stale pull request approvals when new commits are pushed": true,
+          "Require review from Code Owners": false,
+          "Require approval of the most recent reviewable push": true,
+          "Require status checks to pass before merging": true,
+          "Require branches to be up to date before merging": true,
+          "Require conversation resolution before merging": true,
+          "Require signed commits": false,
+          "Require linear history": false,
+          "Require deployments to succeed before merging": false,
+          "Lock branch": false,
+          "Do not allow bypassing the above settings": true,
+          "Allow force pushes": false,
+          "Allow deletions": false
+        },
+        "exact_check_bindings": [
+          {
+            "check": "Static artifact integrity",
+            "accept_updates_from": "@github-actions GitHub Actions"
+          },
+          {
+            "check": "Bark workflow contract and handoff",
+            "accept_updates_from": "@github-actions GitHub Actions"
+          },
+          {
+            "check": "Bark accepted runtime contracts",
+            "accept_updates_from": "@github-actions GitHub Actions"
+          }
+        ]
+      }
+    },
+    {
+      "target": "INTEGRATION",
+      "exact_all_checkbox_and_approval_controls_unchanged": true,
+      "policy": {
+        "branch_pattern": "workstreams/ps04-integration-2026-10-26",
+        "approval_count": 1,
+        "checkboxes": {
+          "Require a pull request before merging": true,
+          "Require approvals": true,
+          "Dismiss stale pull request approvals when new commits are pushed": true,
+          "Require review from Code Owners": false,
+          "Require approval of the most recent reviewable push": true,
+          "Require status checks to pass before merging": true,
+          "Require branches to be up to date before merging": true,
+          "Require conversation resolution before merging": true,
+          "Require signed commits": false,
+          "Require linear history": false,
+          "Require deployments to succeed before merging": false,
+          "Lock branch": false,
+          "Do not allow bypassing the above settings": true,
+          "Allow force pushes": false,
+          "Allow deletions": false
+        },
+        "exact_check_bindings": [
+          {
+            "check": "Static artifact integrity",
+            "accept_updates_from": "@github-actions GitHub Actions"
+          },
+          {
+            "check": "Bark workflow contract and handoff",
+            "accept_updates_from": "@github-actions GitHub Actions"
+          },
+          {
+            "check": "Bark accepted runtime contracts",
+            "accept_updates_from": "@github-actions GitHub Actions"
+          }
+        ]
+      }
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/OWNER-APPROVAL.json",
+      "bytes": 763,
+      "sha256": "13fee8dc3993443dd7427f92b2657457a3e0f3591ad670f6834c57fc117443fe"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/BRANCH-CREATE-INTENT.json",
+      "bytes": 423,
+      "sha256": "7b92896f2d8784739bf6a1c4b3d0e327a1c0c5f541b8199584edafcfc2d75063"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/TAG-CREATE-INTENT.json",
+      "bytes": 397,
+      "sha256": "e6cd0df4a399712f8dc947fecccc1ff62d93b7fc8ce116e19f0b3e06121b9892"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/BRANCH-RULESET-26770475.json",
+      "bytes": 1159,
+      "sha256": "402fe9ac99defba46478719ed530a275058d0542ed18347a63fac30c1447644c"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/BRANCH-OWNER-UI-EXPORT.json",
+      "bytes": 556,
+      "sha256": "ce25bc12f82ab21acb1cfb74f5c19e13bc5c188619865aad6532c5d37e7733f9"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/TAG-RULESET-26773250.json",
+      "bytes": 1016,
+      "sha256": "7ee20be0dc34443442018046e14e49b15a2f40c6407d2e9ce694031089f9726c"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/TWO-RULESETS-COLLECTION.json",
+      "bytes": 1350,
+      "sha256": "77449ce2f0e4bab3fdbd7862d7c8dd37bd853f0e074dc0d6b427e61dbebe1e25"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/CREATION-RESULT.json",
+      "bytes": 4278,
+      "sha256": "1a7f1666102872a67b9ecabec5ebff72ed302c0539b1005300df9feab21fa3c0"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/POST-SAVE-REFS-AND-PR.json",
+      "bytes": 1703,
+      "sha256": "2058e6e8ef3d7e1d8772034456fc3195c8e70a20aec437225b939e0b96fabb71"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/PRE-TAG-FRESH-GETS.json",
+      "bytes": 1854,
+      "sha256": "c8a316ed5825b366238d015a7bec4ab1d7683cd244aecd6cf5c04852ce7c9e5d"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/EFFECTIVE-RULE-API-LIMITS.json",
+      "bytes": 1106,
+      "sha256": "26bf82fac6a6ce43fc6e7db5cfe6e702f4dafa7b3941a46f96e5c2a38737b471"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/MAIN-CLASSIC-BEFORE.txt",
+      "bytes": 10841,
+      "sha256": "b5dced6fb594da8493164c4982e614ca4845be3702f3e946bbd70fd868a417bd"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/MAIN-CLASSIC-AFTER.txt",
+      "bytes": 10841,
+      "sha256": "b5dced6fb594da8493164c4982e614ca4845be3702f3e946bbd70fd868a417bd"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/INTEGRATION-CLASSIC-BEFORE.txt",
+      "bytes": 10911,
+      "sha256": "b1a66f711416612a3afc66f9130a3d3488bb5ae2485157dff9fa8c20ddcd6ed9"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/INTEGRATION-CLASSIC-AFTER.txt",
+      "bytes": 10914,
+      "sha256": "4ea5bf50e879cb61ceed2dff584925285540d571fb63009bbcd28a0edefe65c6"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/CONTROL-INSTALLATION-AFTER.txt",
+      "bytes": 6865,
+      "sha256": "7124c509ca50163bfbfa18a7a481591983e27c58412f9c8799a371740b3a51b7"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/VERCEL-INSTALLATION-AFTER.txt",
+      "bytes": 7105,
+      "sha256": "29a3da06084c615b721ba264d3d74efef1039a4d932eb333fba2e29ffdc42343"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/BRANCH-SAVED-DETAIL.jpg",
+      "bytes": 224410,
+      "sha256": "be94c429ad982b1fd51c5d36b6cc4252d0151b17facc3104f8ca71f20122f022"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/TAG-SAVED-DETAIL.jpg",
+      "bytes": 143204,
+      "sha256": "873cec5213ded738f90891d1396691975406a8295262bee428236affc7ba046d"
+    },
+    {
+      "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/TWO-RULES-SAVED.jpg",
+      "bytes": 77456,
+      "sha256": "6d033c5208d6934189617ab1443cf0e592e7f6acb23af7934423edb9d2681699"
+    }
+  ],
+  "update_parameter_interpretation": {
+    "path": "work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/independent-review/UPDATE-PARAMETER-INTERPRETATION.json",
+    "bytes": 3755,
+    "sha256": "f33079f40eef792ed58cf5ae7f2538c3d8f667a51e0b7668bfeaa70275c181cd"
+  },
+  "prior_identity_inspection": {
+    "path": "work/migration/docs/bark/workflow-v2/evidence/LEGACY-ACCESS-INSPECTION-20261107.json",
+    "bytes": 3412,
+    "sha256": "1fc686512fde2b705d0913f8f597d96cb057523b8dc7ebf09742c16304b46fc4"
+  },
+  "assessment": "CREATED_LIMITED_CONFIGURATION_ONLY",
+  "observed_access_effects": 2,
+  "no_additional_access_approval_implied": true,
+  "limits": [
+    "Configured policy only; current caller bypass metadata never is not a write probe.",
+    "Boolean storage and exact serialized parameter equivalence unverified; current nonfork applicability inference preserved.",
+    "Effective branch rules GET unavailable through wrapper; saved policy plus exact classic UI comparison only.",
+    "Vercel/owner administration and Issue/PR/Actions routes remain, old-host caller linkage and quiescence unknown.",
+    "Finite dummy compatibility is not real-key isolation/adoption or complete worker qualification; same-user/caller/recipient/memory/real OS profile denial/egress/recovery limits remain.",
+    "No merge, release, CONTROL transfer, new task allocation or V2 activation."
+  ],
+  "configured_policy_not_caller_denial": true,
+  "effective_branch_API_wrapper400_not_server_denial": true,
+  "serialized_false_boolean_and_exact_equivalence": "UNKNOWN_AND_UNVERIFIED",
+  "actual_CONTROL_publication_under_new_rules": "NOT_TESTED",
+  "real_keys_or_worker_qualification": "NOT_ESTABLISHED",
+  "old_host_quiescence": "UNKNOWN",
+  "full_legacy_retirement": "NOT_ESTABLISHED",
+  "Vercel_and_owner_administration": "Retained; no old-host link established",
+  "source_or_task_commits_PRs_merges": 0,
+  "CONTROL_transfer": false,
+  "V2_active": false,
+  "publication_state": "LOCAL_UNPUBLISHED; canonical application is tracked separately by the exact apply receipt"
+}

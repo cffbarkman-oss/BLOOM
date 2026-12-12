@@ -1,0 +1,13 @@
+AE-PILOT-06 — NEW OWNER APPROVAL: narrowly scoped SDK transport access.
+
+Owner reply, verbatim: “I approve the narrowly scoped network access needed for the SDK pilot. Keep worker tools network-disabled, verify actual model execution, interruption, recovery and automatic progression, and keep product development moving.”
+
+This answers the previously pending question: authorize the trusted pilot Codex CLI to reach chatgpt.com:443 over HTTPS/WebSocket through the supported host-configuration workflow, if supported. No new account, API key, spending, production access, broader network change, proxy bypass or global permission change. Worker tools must remain network-disabled.
+
+Preserve this full approval in the version-controlled AE pilot records, hash it, record receipt and map it to existing AE01–AE05 rather than creating duplicate execution. Supersede only the pending-owner-network-approval blocker. Owner approval is not proof the host configuration has changed.
+
+At a safe checkpoint, inspect current environment/configuration capability, apply only the supported scoped change if available, preserve prior configuration and rollback, and verify the enforced policy plus separation between trusted model transport and network-disabled worker tools. If the supported configuration controls are unavailable or cannot express that boundary, report the exact required owner/admin action; do not bypass the proxy, broaden egress, switch credentials/provider, or repeat the known-denied model attempt.
+
+Reconcile the stopped AE-T01-native-v1 attempt, processes and journal before a new dispatch; preserve the failed-attempt evidence. Complete AE-PILOT-05 durable error/cancellation corrections and appropriate independent review. Then verify real model task output, useful-work interruption and recovery without duplicate execution or repeating accepted work, failed execution handling, exact-commit checks, and automatic progression to the next approved dependency-ready task. Preserve session/attempt identities, commits, results, usage/overhead and limitations. Do not treat synthetic checks or transport connection alone as acceptance. Keep independently authorized product work moving under existing ownership; no superseded time ceilings. Permanent adoption still requires evidence-backed recommendation.
+
+Return concrete configuration status and exact remaining blocker if any. PROMPTS has recorded and transmitted approval; it has not changed host policy.

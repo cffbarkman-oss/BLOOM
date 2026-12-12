@@ -1,0 +1,115 @@
+{
+  "files": [
+    {
+      "path": "PROPOSED-RECOVERY-TASK-002.json",
+      "sha256": "e6d7f1a7eb484eb41c186b714050d85e959f89a55b2a3814647c0905168baf8e",
+      "bytes": 7126
+    },
+    {
+      "path": "PROPOSED-RECOVERY-TASKS.json",
+      "sha256": "bac9b3f11f52fcf9bb07f23f0162e168995b91318be446e9644d60d6f7bc0e44",
+      "bytes": 22199
+    },
+    {
+      "path": "RECOVERY-ASSIGNMENT.txt",
+      "sha256": "6d463e1a2583fd834fc2f4be429bca963099106746fdaa2c57358ac83bf2ed3d",
+      "bytes": 6486
+    },
+    {
+      "path": "RECOVERY-BINDING-TEST-RESULT.json",
+      "sha256": "90e112ef9416b351e1524d4371abc5b801b30b70adaa57ec50a4495ab9fe6f5c",
+      "bytes": 606
+    },
+    {
+      "path": "actual/CHECKPOINT-PIN.json",
+      "sha256": "80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31",
+      "bytes": 1272
+    },
+    {
+      "path": "actual/GATE-EXIT.json",
+      "sha256": "12bbc43937505dbbb3b68142c4572871993a45ce621a68011f9ebe217cce060b",
+      "bytes": 332
+    },
+    {
+      "path": "actual/GATE-READY.json",
+      "sha256": "18f49fa9f09c791571a4dd038579064e887706f66e4cacbf9932bb39f90e0982",
+      "bytes": 974
+    },
+    {
+      "path": "actual/INTERRUPTION-INTENT.json",
+      "sha256": "a6d195d15af92271470be63586a1b464d5050fedd91761d38d4ab24f27089fc0",
+      "bytes": 8970
+    },
+    {
+      "path": "actual/INTERRUPTION-OUTCOME.json",
+      "sha256": "ef41cc70cf921c6e73ce6ecfb8122dc8a4fa42c6377c9aedaa7a2463d6ae60dc",
+      "bytes": 537
+    },
+    {
+      "path": "actual/NATIVE-IDENTITY.json",
+      "sha256": "4c47194449f8f87ad42f3336f8b36a20eb279fdcf99d934b22ff1d775c9fe3dd",
+      "bytes": 1681
+    },
+    {
+      "path": "actual/PRESERVATION.json",
+      "sha256": "80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31",
+      "bytes": 1272
+    },
+    {
+      "path": "actual/PROCESS.json",
+      "sha256": "ecd1a5ca9b2750c902cf878287f206d8b48a52c936fe262eb5d8e21adb489bae",
+      "bytes": 130
+    },
+    {
+      "path": "actual/PROJECTION-SCOPE.json",
+      "sha256": "28a32a3692f56f6aa8d1a823c2dc9247f41327ddb2d198e259ce8987b35ff5e2",
+      "bytes": 401
+    },
+    {
+      "path": "actual/PUBLIC-EVENT-PROJECTION.jsonl",
+      "sha256": "8d7b900e84555a46192fbcb78b35987a709e32dce5f1505268a1b8aefac51eb7",
+      "bytes": 10871
+    },
+    {
+      "path": "actual/SOURCE-AFTER-INTERRUPTION.json",
+      "sha256": "16204855fce8ec3f575e4c51b0aafaaa25c3da5ff7d3acd2a03c1087ab92976e",
+      "bytes": 620
+    },
+    {
+      "path": "actual/STARTED.json",
+      "sha256": "c88b95f3b93b9804a60d417b7aed891bb7aeebac6c2c82347dff0b68e3f464c1",
+      "bytes": 247
+    },
+    {
+      "path": "scripts/bark_handoff.py",
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+      "bytes": 19873
+    },
+    {
+      "path": "scripts/bark_manual_pilot.py",
+      "sha256": "7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0",
+      "bytes": 15022
+    },
+    {
+      "path": "scripts/bark_native_recovery.py",
+      "sha256": "2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084",
+      "bytes": 37064
+    },
+    {
+      "path": "scripts/bark_native_recovery_gate.py",
+      "sha256": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+      "bytes": 9703
+    },
+    {
+      "path": "scripts/bark_recovery_fixture.py",
+      "sha256": "73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734",
+      "bytes": 5504
+    },
+    {
+      "path": "tests/test_bark_native_recovery.py",
+      "sha256": "597c4dfc122500ac8dec763aa75ec5d2c8f430f3418e218aca036c16411b85ef",
+      "bytes": 31881
+    }
+  ],
+  "scope": "Exact phase2-only correction evidence selection; source and actual correction immutable after this freeze. No task body admission or model launch from preparation. Existing source/helper/profile/assignment boundaries remain; fresh owner RECOVER TASK002 mandatory."
+}

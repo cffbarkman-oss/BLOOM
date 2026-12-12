@@ -1,0 +1,236 @@
+{
+  "status": "ROOT_INTEGRATION_PASS_NOT_INDEPENDENT_ACCEPTANCE",
+  "scope": "One combined index→legacychart→deviceworkspace desktop/mobile scenario; not full 13-study requalification",
+  "manifest": "RUNTIME-ASSEMBLY-PS04-CHART.json",
+  "entrypoints": 12,
+  "chartSources": 14,
+  "results": [
+    "Trusted keyboard navigation from actual launcher index through legacy chart to workspace reaches both fixed price panes",
+    "390px front-door workspace reaches one focused price pane via trusted keyboard without overflow",
+    "Navigation and focus preserve all launched journals/manifests; browser traffic stays on started loopback origins"
+  ],
+  "desktop": {
+    "snapshot": {
+      "device": "desktop",
+      "desired": "desktop",
+      "state": {
+        "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V1",
+        "revision": 0,
+        "desktop": {
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        },
+        "mobile": {
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        }
+      },
+      "review": false,
+      "busy": false,
+      "storageBlocked": false,
+      "saveUncertain": false
+    },
+    "frames": [
+      {
+        "src": "/pane-a",
+        "visible": true,
+        "ready": true,
+        "plot": {
+          "width": 667,
+          "top": 209.796875,
+          "bottom": 519.796875,
+          "height": 310,
+          "viewportHeight": 930
+        }
+      },
+      {
+        "src": "/pane-b",
+        "visible": true,
+        "ready": true,
+        "plot": {
+          "width": 669,
+          "top": 209.796875,
+          "bottom": 519.796875,
+          "height": 310,
+          "viewportHeight": 930
+        }
+      }
+    ]
+  },
+  "mobile": {
+    "snapshot": {
+      "device": "mobile",
+      "desired": "mobile",
+      "state": {
+        "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V1",
+        "revision": 0,
+        "desktop": {
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        },
+        "mobile": {
+          "active": "b",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        }
+      },
+      "review": false,
+      "busy": false,
+      "storageBlocked": false,
+      "saveUncertain": false
+    },
+    "width": 390,
+    "scroll": 390,
+    "visible": [
+      "/pane-b"
+    ]
+  },
+  "shots": [
+    {
+      "path": "desktop-frontdoor.png",
+      "sha256": "67af992156092fac02c80c23af6334d748feaf5b12edc2173291fdb066e61407"
+    },
+    {
+      "path": "mobile-frontdoor.png",
+      "sha256": "fc5db31b5c76b29f3e4afd41d0d1ac9f7f6c46051e6102f475f1c770ec0a4c2a"
+    }
+  ],
+  "physicalDevices": "NOT_RUN",
+  "screenReaderUsers": "NOT_RUN",
+  "participants": 0,
+  "financialQualification": false,
+  "newPackages": 0,
+  "newSpendAuthorized": 0,
+  "cleanup": "finally closes browser/all handles and removes synthetic directory"
+}

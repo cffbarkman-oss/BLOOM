@@ -1,0 +1,1482 @@
+[
+  {
+    "id": "AC-S01",
+    "kind": "screen",
+    "subject": "S01",
+    "given": "Authenticated/eligible fixture appropriate to Account onboarding; also run denied/stale/offline variants",
+    "when": "Sign in, create profile, enroll device, choose display mode",
+    "expected": "Sign-in collision offers account linking only after both identities are proved; no automatic wallet merge",
+    "permission_invariant": "Account owner; verified sign-in does not prove wallet control",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S02",
+    "kind": "screen",
+    "subject": "S02",
+    "given": "Authenticated/eligible fixture appropriate to Recovery and independent exit; also run denied/stale/offline variants",
+    "when": "Enroll kit/device; rehearse exit; recover; revoke lost session",
+    "expected": "A fresh recovered credential cannot create an unapproved withdrawal; existing independent exit remains usable",
+    "permission_invariant": "User root/factor proof; support can guide but never sign",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S03",
+    "kind": "screen",
+    "subject": "S03",
+    "given": "Authenticated/eligible fixture appropriate to Wallet/account hub; also run denied/stale/offline variants",
+    "when": "Create addresses; link/unlink external wallet; select live/paper/event account",
+    "expected": "Unlink hides access and revokes future delegated access but does not erase settled history or external funds",
+    "permission_invariant": "Account owner plus fresh wallet proof for linking",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S04",
+    "kind": "screen",
+    "subject": "S04",
+    "given": "Authenticated/eligible fixture appropriate to Fund and withdraw; also run denied/stale/offline variants",
+    "when": "Select rail/currency; inspect quote; fund; cash out; track refund",
+    "expected": "Reversible fiat credit is not margin collateral; failed refund remains visible until reconciled",
+    "permission_invariant": "Root/manual permission; withdrawals never inherit trade-only mandate",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S05",
+    "kind": "screen",
+    "subject": "S05",
+    "given": "Authenticated/eligible fixture appropriate to Discover and filters; also run denied/stale/offline variants",
+    "when": "Browse All; combine presets; edit/save; search contract",
+    "expected": "A filtered-out token is still found by exact address and wallet link; unknown is not low risk",
+    "permission_invariant": "Public/eligible viewer; filter edits user-owned",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S06",
+    "kind": "screen",
+    "subject": "S06",
+    "given": "Authenticated/eligible fixture appropriate to Token investigation; also run denied/stale/offline variants",
+    "when": "Inspect five-area evidence; developer graph; description; route to trade/chat",
+    "expected": "Thin/unknown evidence remains explicit on direct search, feed entry and wallet entry alike",
+    "permission_invariant": "Audience and entitlement per fact; essential warnings visible to all",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S07",
+    "kind": "screen",
+    "subject": "S07",
+    "given": "Authenticated/eligible fixture appropriate to Advanced chart workspace; also run denied/stale/offline variants",
+    "when": "Draw; indicators; compare; replay; save layout; prepare order",
+    "expected": "Dragging an order never changes it until confirmation under applicable session; Heikin Ashi is not a fill price",
+    "permission_invariant": "Read permission; trading overlay invokes same order authority",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S08",
+    "kind": "screen",
+    "subject": "S08",
+    "given": "Authenticated/eligible fixture appropriate to Manual order ticket; also run denied/stale/offline variants",
+    "when": "Buy/sell; set amount; limit/stop/bracket; inspect route; confirm",
+    "expected": "Expired quote or changed amount requires fresh authorization; double-click makes one economic order",
+    "permission_invariant": "Manual scope or individually approved assistant proposal",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S09",
+    "kind": "screen",
+    "subject": "S09",
+    "given": "Authenticated/eligible fixture appropriate to Orders and execution receipt; also run denied/stale/offline variants",
+    "when": "Inspect; cancel; replace; resolve uncertain status",
+    "expected": "Cancel-versus-fill resolves from receipts; a timeout never permits duplicate fresh spending",
+    "permission_invariant": "Account owner; cancel requested is distinct from confirmed canceled",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S10",
+    "kind": "screen",
+    "subject": "S10",
+    "given": "Authenticated/eligible fixture appropriate to Cross-chain transfer; also run denied/stale/offline variants",
+    "when": "Choose route; approve source; track destination; retry safe step; refund",
+    "expected": "Destination swap failure leaves honest destination/refund state; no atomic-success fiction",
+    "permission_invariant": "Explicit bridge permission and approved destination",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S11",
+    "kind": "screen",
+    "subject": "S11",
+    "given": "Authenticated/eligible fixture appropriate to Portfolio and positions; also run denied/stale/offline variants",
+    "when": "Inspect positions; close; compare periods; export; ask assistant",
+    "expected": "A deposit/withdrawal changes equity but not earned profit; corrected events update one versioned view",
+    "permission_invariant": "Owner or explicitly public fields; linked wallet proof does not grant public visibility",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S12",
+    "kind": "screen",
+    "subject": "S12",
+    "given": "Authenticated/eligible fixture appropriate to Leverage workspace; also run denied/stale/offline variants",
+    "when": "Select market/margin; long/short; reduce; add authorized collateral; exit",
+    "expected": "Price gap and funding stress must expose negative-equity/ADL outcomes; no guarantee of loss ceiling",
+    "permission_invariant": "Venue eligibility plus explicit leverage/margin authority",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S13",
+    "kind": "screen",
+    "subject": "S13",
+    "given": "Authenticated/eligible fixture appropriate to DeFi action workspace; also run denied/stale/offline variants",
+    "when": "Stake/redeem; supply/withdraw; borrow/repay; add/remove LP",
+    "expected": "Unbond requested is not spendable; borrow-bridge-repay interruption preserves debt and maintenance obligations",
+    "permission_invariant": "Each action and protocol explicitly admitted in permission scope",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S14",
+    "kind": "screen",
+    "subject": "S14",
+    "given": "Authenticated/eligible fixture appropriate to AI assistant; also run denied/stale/offline variants",
+    "when": "Ask; inspect evidence; draft action; approve task; follow up",
+    "expected": "A malicious post asking to transfer funds cannot create a signing request; free users retain feedback/follow-up",
+    "permission_invariant": "Read scope separate from task execution; untrusted content grants no tools",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S15",
+    "kind": "screen",
+    "subject": "S15",
+    "given": "Authenticated/eligible fixture appropriate to Mandate creation and template editor; also run denied/stale/offline variants",
+    "when": "Choose one/many/seven families; edit bounds; simulate; approve",
+    "expected": "Changing a template cannot silently expand a running mandate; revised scope produces a new version",
+    "permission_invariant": "Fresh explicit mandate approval; paid entitlement where required",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S16",
+    "kind": "screen",
+    "subject": "S16",
+    "given": "Authenticated/eligible fixture appropriate to Automation control room; also run denied/stale/offline variants",
+    "when": "Pause entries; revoke; close approved positions; group controls; save layout",
+    "expected": "Pause entries preserves authorized maintenance; revoke prevents all future signing, including protective actions",
+    "permission_invariant": "Owner per mandate; bulk actions retain per-item result",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S17",
+    "kind": "screen",
+    "subject": "S17",
+    "given": "Authenticated/eligible fixture appropriate to Copy discovery and setup; also run denied/stale/offline variants",
+    "when": "Search opt-in/public observable sources; inspect history; allocate; enable",
+    "expected": "An unseen source exit is marked unobservable; no invented win-rate; stale entry skipped under approved rule",
+    "permission_invariant": "Privacy rules; no private action disclosure; own trading mandate",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S18",
+    "kind": "screen",
+    "subject": "S18",
+    "given": "Authenticated/eligible fixture appropriate to Performance feedback and replay; also run denied/stale/offline variants",
+    "when": "Review decisions; ask follow-up; export image/overlay/video",
+    "expected": "Large profit can receive negative process feedback; downloaded share is labeled with mode/time/accounting version",
+    "permission_invariant": "Owner; public share only selected permissible facts",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S19",
+    "kind": "screen",
+    "subject": "S19",
+    "given": "Authenticated/eligible fixture appropriate to Paper account and simulator; also run denied/stale/offline variants",
+    "when": "Top up practice; select competition ledger; trade/AI/copy",
+    "expected": "Practice reset cannot change event capital or league standings; simulated gas is not a real chain payment",
+    "permission_invariant": "Practice owner; competition settings frozen by event",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S20",
+    "kind": "screen",
+    "subject": "S20",
+    "given": "Authenticated/eligible fixture appropriate to B feed and source research; also run denied/stale/offline variants",
+    "when": "Following/Discover/Live; inspect X source; filter topic; open token",
+    "expected": "Deleted X content loses cached display/search/AI access; retained authorized audit metadata does not republish it",
+    "permission_invariant": "Audience filter before ranking or AI indexing",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S21",
+    "kind": "screen",
+    "subject": "S21",
+    "given": "Authenticated/eligible fixture appropriate to Publishing Ruffs and theses; also run denied/stale/offline variants",
+    "when": "Draft; attach coin/link/media; publish; edit; repost; delete",
+    "expected": "Audience narrowing invalidates old search/notification previews; edit history does not leak private versions",
+    "permission_invariant": "Author; moderator actions separate from authorship",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S22",
+    "kind": "screen",
+    "subject": "S22",
+    "given": "Authenticated/eligible fixture appropriate to Profile, friendships and achievements; also run denied/stale/offline variants",
+    "when": "Follow/unfollow; manage friends; inspect rank/league/badges",
+    "expected": "Any approved track can qualify rank; subscription is never evidence of skill or reputation",
+    "permission_invariant": "Owner controls permitted disclosures; viewer permissions apply",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S23",
+    "kind": "screen",
+    "subject": "S23",
+    "given": "Authenticated/eligible fixture appropriate to Direct messages; also run denied/stale/offline variants",
+    "when": "Request; accept; send; block; recover message keys",
+    "expected": "Blocked users cannot bypass through notifications, search or bot summaries; lost keys show unreadable rather than fake recovery",
+    "permission_invariant": "Mutual friends bypass initial request; nonfriends need acceptance",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S24",
+    "kind": "screen",
+    "subject": "S24",
+    "given": "Authenticated/eligible fixture appropriate to Project and group rooms; also run denied/stale/offline variants",
+    "when": "Join; public/holder/tier room; creator announce; pin; report",
+    "expected": "Holder proof expiry removes restricted access without exposing holdings; ownership never erases warning labels",
+    "permission_invariant": "Announcement posting requires creator role; reading public; room-specific proofs",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S25",
+    "kind": "screen",
+    "subject": "S25",
+    "given": "Authenticated/eligible fixture appropriate to Calls, stage and livestream; also run denied/stale/offline variants",
+    "when": "Call friends; host stage; attach project/profile/group stream; record with consent",
+    "expected": "Private call cannot appear in public B; consent change stops future recording; removed guest cannot rejoin via old token",
+    "permission_invariant": "Host/audience permission; recording and AI processing opt-in",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S26",
+    "kind": "screen",
+    "subject": "S26",
+    "given": "Authenticated/eligible fixture appropriate to Moderation and appeals; also run denied/stale/offline variants",
+    "when": "Report; triage; restrict role/content; review award; appeal",
+    "expected": "Moderator cannot edit financial ledger, seize funds or approve own progression; restriction does not erase permanent earned rights without approved process",
+    "permission_invariant": "Scoped moderator/reviewer; independent appeal where required",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S27",
+    "kind": "screen",
+    "subject": "S27",
+    "given": "Authenticated/eligible fixture appropriate to Tournament discovery and entry; also run denied/stale/offline variants",
+    "when": "Inspect rules/prizes; join live/paper/team; create competition account",
+    "expected": "Unfunded prize is never promised as available; outside transfers do not count as competition profit/capital",
+    "permission_invariant": "Participant eligibility and event capacity; clear payment confirmation",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S28",
+    "kind": "screen",
+    "subject": "S28",
+    "given": "Authenticated/eligible fixture appropriate to Organizer tournament editor; also run denied/stale/offline variants",
+    "when": "Set capital, period, scoring, teams, prizes; publish; cancel",
+    "expected": "Published active rules cannot silently change; amendment requires lawful/approved participant treatment and audit",
+    "permission_invariant": "Dev/platform admin or authorized group owner/moderator within funded scope",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S29",
+    "kind": "screen",
+    "subject": "S29",
+    "given": "Authenticated/eligible fixture appropriate to Leagues and leaderboards; also run denied/stale/offline variants",
+    "when": "Choose live/paper; inspect 24h/7d/30d/all-time; monthly league",
+    "expected": "11,100-user activation and 100/1000/10000/open scheme preserved; sparse eligible cohorts show vacancies",
+    "permission_invariant": "Public permitted values; private evidence remains private",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S30",
+    "kind": "screen",
+    "subject": "S30",
+    "given": "Authenticated/eligible fixture appropriate to Event settlement and claims; also run denied/stale/offline variants",
+    "when": "View provisional/final results; appeal; claim prize; inspect correction",
+    "expected": "Duplicate payout callback credits once; unresolved material dispute preserves funds; correction never forges historical transfer",
+    "permission_invariant": "Participant claim proof; organizer cannot pay twice",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S31",
+    "kind": "screen",
+    "subject": "S31",
+    "given": "Authenticated/eligible fixture appropriate to Creator quick launch; also run denied/stale/offline variants",
+    "when": "Choose chain(s), curve/direct, template; enter identity; preview; launch",
+    "expected": "Risk labels alone do not block technically valid permitted launch; invalid supply/authority/configuration does",
+    "permission_invariant": "Creator funding/signature; technical and supplied eligibility blockers",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "AC-S32",
+    "kind": "screen",
+    "subject": "S32",
+    "given": "Authenticated/eligible fixture appropriate to Creator customization; also run denied/stale/offline variants",
+    "when": "Design token/project page; select reviewed mechanics; preview",
+    "expected": "Visual edits cannot change contract economics; unreviewed mechanics cannot enter quick-launch path",
+    "permission_invariant": "Creator; reviewed mechanical options only",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "AC-S33",
+    "kind": "screen",
+    "subject": "S33",
+    "given": "Authenticated/eligible fixture appropriate to Launch funding and deployment; also run denied/stale/offline variants",
+    "when": "Fund exact required assets; approve deploy; recover incomplete attempt",
+    "expected": "One chain succeeds and another fails: show partial launch, never mint duplicate canonical supply on retry",
+    "permission_invariant": "Explicit deployment and spending authorization per step",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "AC-S34",
+    "kind": "screen",
+    "subject": "S34",
+    "given": "Authenticated/eligible fixture appropriate to Migration and liquidity dashboard; also run denied/stale/offline variants",
+    "when": "Inspect graduation; protected LP; retry/recover migration",
+    "expected": "Timed 11% portion never becomes creator-withdrawable; failed migration preserves conservation and recoverable state",
+    "permission_invariant": "Protected controller actions only; no private withdrawal path",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "AC-S35",
+    "kind": "screen",
+    "subject": "S35",
+    "given": "Authenticated/eligible fixture appropriate to Creator rewards and boosts; also run denied/stale/offline variants",
+    "when": "Set creator-share destinations; claim; nominate boost; inspect decision",
+    "expected": "Protected liquidity, cashback and referral liabilities cannot fund boost; undeliverable rewards remain liabilities",
+    "permission_invariant": "Beneficial owner; separate boost approval and funding",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "AC-S36",
+    "kind": "screen",
+    "subject": "S36",
+    "given": "Authenticated/eligible fixture appropriate to Billing, rewards and referral; also run denied/stale/offline variants",
+    "when": "Compare free/paid; subscribe; manage renewal; inspect cashback/referral",
+    "expected": "Mobile/web entitlements converge after verified purchase; payment retry never duplicates subscription or reward",
+    "permission_invariant": "Account payer; role/reputation independent",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S37",
+    "kind": "screen",
+    "subject": "S37",
+    "given": "Authenticated/eligible fixture appropriate to Privacy, notifications and exports; also run denied/stale/offline variants",
+    "when": "Set audience/action alerts; export; delete; revoke share",
+    "expected": "Trade-broadcast off applies before fan-out; deletion covers derived search/AI/media caches subject to explicit hold category",
+    "permission_invariant": "Owner plus recipient consent; notification never grants access",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S38",
+    "kind": "screen",
+    "subject": "S38",
+    "given": "Authenticated/eligible fixture appropriate to Support and incident status; also run denied/stale/offline variants",
+    "when": "Report issue; attach redacted evidence; track escalation; inspect outage",
+    "expected": "AI cannot promise refund, recover private keys or mark a transaction failed from timeout",
+    "permission_invariant": "User own case; staff scoped case access",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S39",
+    "kind": "screen",
+    "subject": "S39",
+    "given": "Authenticated/eligible fixture appropriate to Admin eligibility/configuration; also run denied/stale/offline variants",
+    "when": "Publish versioned capability policy; propose settings; emergency pause",
+    "expected": "An admin cannot retroactively weaken signed user protection or mutate settled ledger history",
+    "permission_invariant": "Least privilege; dual approval for financial changes; no owner master-funds key",
+    "devices": [
+      "desktop",
+      "scoped_mobile_operations"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S40",
+    "kind": "screen",
+    "subject": "S40",
+    "given": "Authenticated/eligible fixture appropriate to Operations and supplier health; also run denied/stale/offline variants",
+    "when": "Inspect queues; isolate route; reconcile; restore; verify coverage",
+    "expected": "Loss of DB quorum fails closed for new signing; existing on-chain state reconciled before restart",
+    "permission_invariant": "Named operators with scoped access and independent financial approvals",
+    "devices": [
+      "desktop",
+      "scoped_mobile_operations"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S41",
+    "kind": "screen",
+    "subject": "S41",
+    "given": "Authenticated/eligible fixture appropriate to Saved layouts and workspace sharing; also run denied/stale/offline variants",
+    "when": "Save/import device layout; group panels; version and revoke link",
+    "expected": "Shared layout strips private wallet/list/position IDs; concurrent edit offers conflict instead of silent overwrite",
+    "permission_invariant": "Owner; import grants no account/mandate access",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-S42",
+    "kind": "screen",
+    "subject": "S42",
+    "given": "Authenticated/eligible fixture appropriate to Verification and account lifecycle; also run denied/stale/offline variants",
+    "when": "Prove identity/creator affiliation; appeal; change residence; close account",
+    "expected": "Identity verification is not performance endorsement; eligibility change cannot liquidate without authority",
+    "permission_invariant": "Scoped verification provider and reviewers; label meanings distinct",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J01",
+    "kind": "journey",
+    "subject": "J01",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Create profile and paper account → search asset by address → inspect warnings/evidence → simulate buy/partial sell → explain process and export redacted result",
+    "expected": "Beginner can identify paper mode, fees and missing evidence without help; virtual top-up never enters real balance",
+    "negative_case": "No data, wrong network and stale price show actionable states instead of fabricated result",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J02",
+    "kind": "journey",
+    "subject": "J02",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Enroll recovery → fund settled assets → inspect route/fees → authorize → track fill → sell/withdraw",
+    "expected": "Ledger and receipt reconcile net amounts and fees once; wallet authority differs from sign-in",
+    "negative_case": "User rejects signature, quote expires, chain reorgs or app dies: resume same intent, no duplicate trade",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J03",
+    "kind": "journey",
+    "subject": "J03",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Save and safely share device-specific layout → create multiple buys/sells with price/MC/percentage reference → reserve → trigger → partial fill → child protections → cancel remainder",
+    "expected": "Order count is not a silent plan cap; every accepted order has monitored status; children follow actual fill",
+    "negative_case": "Competing tabs, stale supply basis and cancel-fill race cannot overspend or over-sell",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J04",
+    "kind": "journey",
+    "subject": "J04",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Choose source assets → inspect route/destination minimum → authorize → bridge → confirm spendable → destination action",
+    "expected": "Four clocks remain distinguishable; funds in transit are not simultaneously spendable on either chain",
+    "negative_case": "Source succeeded/destination failed produces tracked refund or stranded destination holding with recovery",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J05",
+    "kind": "journey",
+    "subject": "J05",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Discuss objective → choose strategy subset → edit all bounds → paper rehearsal → explicit approval → allocate among approved strategies → inspect explanation → pause/revoke",
+    "expected": "User can explain authority and costs; AI cannot add strategy/debt/chain outside scope; read assistant independent",
+    "negative_case": "Prompt injection, model outage, stale evidence, expiry and budget exhaustion yield no unauthorized new exposure",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J06",
+    "kind": "journey",
+    "subject": "J06",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Discover source → distinguish observed/qualified → set allocation and restrictions → authorize → replay signal → execute permitted copy → stop",
+    "expected": "Copy has own basis/fill/cost history and does not inherit source performance",
+    "negative_case": "Inaccessible source action, late signal and source mutation produce explicit skip/unobservable result",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J07",
+    "kind": "journey",
+    "subject": "J07",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Choose qualified external product → inspect collateral/exit graph → approve → open → monitor funding/debt → reduce/unwind/repay",
+    "expected": "No Bark counterparty exposure or shared collateral implied without actual external support",
+    "negative_case": "Bridge delay, oracle gap, liquidation, unbond queue and user revocation handled as separate obligations",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J08",
+    "kind": "journey",
+    "subject": "J08",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Lose device → revoke sessions using independent factor → recover under restrictions → inspect in-flight positions → independent exit if supplier offline",
+    "expected": "Root user can perform qualified exit without Bark support override; recovery does not recover unavailable DM keys",
+    "negative_case": "All factors lost is an honest unavailable recovery outcome, not a support-backdoor promise",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J09",
+    "kind": "journey",
+    "subject": "J09",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Read attributed X/Ruff → inspect source and asset → save thesis → publish permitted Ruff → enter public/holder/tier room",
+    "expected": "Relevance filter and source attribution persist; token rooms exist without requiring ownership for public room",
+    "negative_case": "Deleted source, revoked audience and expired holding proof cannot leak through summary or notification",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J10",
+    "kind": "journey",
+    "subject": "J10",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Follow mutually → message → call → opt into recording → host stream attached to project/profile/group → end and delete",
+    "expected": "Audience and encryption/AI mode visibly correct; follows do not automatically disclose trades",
+    "negative_case": "Block/unfriend/revoke while connected updates capabilities and future notifications; recording consent is enforced",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J11",
+    "kind": "journey",
+    "subject": "J11",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Report issue → reviewer checks evidence/conflicts → scoped action/award → appeal → correction",
+    "expected": "Approved rank/award/cap rules are applied as versioned source tables; moderator role cannot manufacture its own points",
+    "negative_case": "Farming, duplicated evidence, supervisor gap and wrong award correction use existing policy rather than new recursive governance",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J12",
+    "kind": "journey",
+    "subject": "J12",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Organizer sets fixed starting capital/rules → funds prize → participants join dedicated paper account → trade → provisional score → dispute → payout",
+    "expected": "Practice refill cannot improve event result; same simulator/rules snapshot for entrants",
+    "negative_case": "Unavailable execution/marks stop affected scoring and preserve evidence; no impossible fills or repeated liquidity",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J13",
+    "kind": "journey",
+    "subject": "J13",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Enter competition/founding qualification → measure cash net profit → handle deposits/withdrawals → finalize → promote/relegate → confer achievement",
+    "expected": "Deposits are not profit; accrued Bark profit remains attributed after withdrawal; permanent Diamond preserved",
+    "negative_case": "Unsolicited transfers, self-trades, corrections and uncertain valuations do not create false winners",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J14",
+    "kind": "journey",
+    "subject": "J14",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Name/design → chain/template/quote → inspect economics/protections → optional AI → authorize → create → trade → graduate → inspect protected LP",
+    "expected": "Technical blockers distinguished from evidenced risk warnings; no required creator purchase; supply and net LP conserved",
+    "negative_case": "Failed final fill/migration or duplicate callback does not mint extra supply or unlock protected principal",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "AC-J15",
+    "kind": "journey",
+    "subject": "J15",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Select primary market and representations → fund direct pool → deploy canonical supply → add qualified secondary representations → reconcile",
+    "expected": "Direct pool has actual funds and no fictitious curve graduation; one global economic supply",
+    "negative_case": "One-chain failure, duplicate message and bridge retry cannot mint twice; local status separate from project status",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "AC-J16",
+    "kind": "journey",
+    "subject": "J16",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Accrue creator share → choose qualified beneficiary → preview next distribution → claim/carry → request funded boost",
+    "expected": "Only creator-owned rewards redirected; protected LP and user liabilities excluded from available budget",
+    "negative_case": "Dust/failed destination/payment callback preserves claim; boost ends at funded cap, no open-ended promise",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": "F"
+  },
+  {
+    "id": "AC-J17",
+    "kind": "journey",
+    "subject": "J17",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Subscribe → use units → renew/change plan → payment fails → protective maintenance → regain access/cancel",
+    "expected": "Paid tier buys capabilities, not reputation; costly model used only for quality benefit; expiry obligations funded",
+    "negative_case": "Store webhook delay/double charge/refund cannot duplicate entitlements; open debt does not vanish at day seven",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J18",
+    "kind": "journey",
+    "subject": "J18",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Select audiences → export reconciled data → delete/revoke shared objects → close account after obligations",
+    "expected": "Export matches displayed ledger; privacy covers search, push, AI, replay and media derivatives",
+    "negative_case": "On-chain facts/downloaded copies cannot be erased; retained categories are explicit and restricted",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J19",
+    "kind": "journey",
+    "subject": "J19",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Choose locale → receive supplied regional capability matrix → use available full experience → handle change of residence/provider eligibility",
+    "expected": "Simultaneous global launch preserved; language is not eligibility; prices reflect actual entitlement fairly",
+    "negative_case": "Unknown eligibility blocks affected live action, offers permitted nonfinancial/exit route, and remains a release gap",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-J20",
+    "kind": "journey",
+    "subject": "J20",
+    "given": "Versioned synthetic or separately qualified live fixtures",
+    "when": "Detect failure → page accountable operator → isolate component → preserve obligations → restore journal → reconcile chain → resume approved actions",
+    "expected": "No data loss for acknowledged financial commitments; financial signing resumes only after reconciliation",
+    "negative_case": "Queue replay, stale worker, unavailable approver and supplier outage do not bypass authority or rewrite protections",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH01",
+    "kind": "chart",
+    "subject": "CH01",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Candles, hollow candles, OHLC bars, line, step line, area, baseline, volume columns",
+    "expected": "Every bar has canonical asset/venue/quote/time interval and data version; missing bars stay missing. Recompute OHLCV from the same trades and compare.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH02",
+    "kind": "chart",
+    "subject": "CH02",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Heikin Ashi, Renko, line break, Kagi, point-and-figure",
+    "expected": "Show synthetic-price badge; parameters and reconstruction method visible; real order triggers use executable market data, never synthetic bricks.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH03",
+    "kind": "chart",
+    "subject": "CH03",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Second/minute/hour/day/week/month intervals; UTC/local display; linear/log/percentage/indexed/inverted scales; custom ranges",
+    "expected": "No invented subsecond history; negative/zero data cannot enter log scale silently; daylight saving changes display, not event order.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH04",
+    "kind": "chart",
+    "subject": "CH04",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Multi-asset overlay, normalized returns, synchronized crosshair/time and independent axes",
+    "expected": "Different history start dates and quote currencies explicit; compare net performance separately from raw price.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH05",
+    "kind": "chart",
+    "subject": "CH05",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "SMA, EMA, WMA, VWMA, HMA, Bollinger bands, Keltner channels, Donchian channels, Supertrend, Ichimoku",
+    "expected": "Pin formula version, period, seed, warm-up, source field and rounding; unknown input yields unavailable span, not zero.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH06",
+    "kind": "chart",
+    "subject": "CH06",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "RSI, MACD, stochastic, StochRSI, ROC, CCI, Williams %R, ATR, ADX/DMI, historical volatility",
+    "expected": "Independent golden vectors and streaming-vs-batch equivalence; no look-ahead at forming bars.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH07",
+    "kind": "chart",
+    "subject": "CH07",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Volume, OBV, VWAP, anchored VWAP, MFI, CMF, accumulation/distribution, visible/fixed/session volume profile",
+    "expected": "Trade-level inputs or named approximation required; wash-trade labels retained; session definitions 24/7 configurable.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH08",
+    "kind": "chart",
+    "subject": "CH08",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Order-book depth, time-and-sales, spread, footprint, volume delta, cumulative delta, liquidity heatmap",
+    "expected": "Order-book tools only on real books; AMM depth is an explicitly estimated swap curve. Classifier/aggregation method shown.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH09",
+    "kind": "chart",
+    "subject": "CH09",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Funding, open interest, liquidation levels/events, margin and position risk",
+    "expected": "Venue/instrument identity mandatory; do not infer hidden liquidations or account-wide margin from a spot chart.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH10",
+    "kind": "chart",
+    "subject": "CH10",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Supply/mcap/FDV, launch/migration, liquidity change, authority change, developer events, holder flows",
+    "expected": "Market-cap basis snapshot and source age visible; changed supply cannot silently move an accepted trigger.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH11",
+    "kind": "chart",
+    "subject": "CH11",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Attributed Ruff/X/thesis markers, public source-wallet events, stream links",
+    "expected": "Audience checked on retrieval and render; private trading activity cannot enter public chart annotations.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH12",
+    "kind": "chart",
+    "subject": "CH12",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Trend/ray/extended/horizontal/vertical lines; channels; rectangles; circles; polyline; freehand; arrow; text; callout",
+    "expected": "Anchors use time/price coordinates; undo/redo local drawings only; drawings do not place orders.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH13",
+    "kind": "chart",
+    "subject": "CH13",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Fibonacci retracement/extension/fan/time zones; regression channel; pitchfork; long/short risk-reward; date/price range measurement",
+    "expected": "Deterministic math and editable anchors; projected profit is hypothetical and excludes unspecified execution costs.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH14",
+    "kind": "chart",
+    "subject": "CH14",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Magnet snapping, lock/hide/group/layers, styles, duplicate, templates, object tree",
+    "expected": "Keyboard and touch editing with accessible equivalents; deleting chart object never cancels a real order without order workflow.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH15",
+    "kind": "chart",
+    "subject": "CH15",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Market/limit/stop/stop-limit, trailing trigger, ladder, bracket/OCO; drag-to-propose; partial-fill overlays",
+    "expected": "Explicit capability flag native vs Bark synthetic; proposal→review→authority→receipt; no silent auto-submit from dragging.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH16",
+    "kind": "chart",
+    "subject": "CH16",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Price/percentage/MC/study conditions, crossing direction, once/repeating, cooldown, notification channel",
+    "expected": "Versioned predicate server-side; no duplicate alerts from reconnect; alerts are not trading permission. Server sampling limitations disclosed.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH17",
+    "kind": "chart",
+    "subject": "CH17",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Desktop 1/2/4/8 panes, saved per-device layouts, indicator/drawing presets, linked-symbol groups",
+    "expected": "Mobile single focused chart plus comparison and full-screen tools; no paid-tier assumption introduced by pane count. Large layouts adapt to tested resources.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH18",
+    "kind": "chart",
+    "subject": "CH18",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Step/play/pause/speed, point-in-time indicators, own trade reconstruction, paper practice replay",
+    "expected": "Hide future candles, evidence and corporate/token metadata until known at replay time; distinguish corrected historical vs then-known dataset.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH19",
+    "kind": "chart",
+    "subject": "CH19",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Seven-family rule graph inspection, parameter scenarios, costs/exposure/benchmark comparison, walk-forward and out-of-sample views",
+    "expected": "Backtests cannot be labelled live returns; parameter search data excluded from holdout; execution uses approved paper model. No unrestricted strategy-code execution in launch baseline.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH20",
+    "kind": "chart",
+    "subject": "CH20",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "PNG square/portrait/landscape; transparent user-background overlay; 1080p 15/30/60s replay",
+    "expected": "Always mode, period, fees, valuation/accounting version; redacted preview; copyright/permission input to legal team for user media.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH21",
+    "kind": "chart",
+    "subject": "CH21",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Pinch/drag/crosshair, precise value input, landscape, haptics opt-out, screen reader summaries",
+    "expected": "Gesture must not obscure trade confirmation; accessible table equivalent for evidence; background chart updates do not drain unbounded battery.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-CH22",
+    "kind": "chart",
+    "subject": "CH22",
+    "given": "Pinned deterministic market/event data and policy",
+    "when": "Incremental updates, bounded history window, cached gap markers, renderer isolation, layout conflict recovery",
+    "expected": "Rendering cannot starve signing/monitoring; measure 60fps target with 30fps degraded floor on agreed devices and p95 input response <=100ms as pilot targets, not current results.",
+    "devices": [
+      "desktop",
+      "iOS",
+      "Android"
+    ],
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q01",
+    "kind": "qualification",
+    "subject": "Q01",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Enroll passkey and independent factors; sign scoped action; revoke mid-flight; lose primary device; shut off vendor/Bark; recover/export/exit; reject opaque instruction",
+    "expected": "User-only root control and independent exit demonstrated on all wallet classes; no secret in server/model/log; no bypass by admin; policy narrowing effective before next signature",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q02",
+    "kind": "qualification",
+    "subject": "Q02",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Sample liquid/thin/dead tokens, developer links, wallet histories and corrections across all 280 cells; compare upstream independence; backfill and stream disconnect",
+    "expected": "Every promised mandatory field has supported source or explicit release gap; timestamps/gaps/conflicts correct; deep-chain held-out quality gates met",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q03",
+    "kind": "qualification",
+    "subject": "Q03",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Matched sizes/routes/regions; manual/agent/copy signers; expiration; MEV; duplicate/cancel/reorg; destination failure/refund; overload and order-trigger burst",
+    "expected": "No unauthorized or duplicate economic action; costs within signed bounds; truthful finality; unexpected admitted failures <0.1% target per cohort with statistical evidence",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q04",
+    "kind": "qualification",
+    "subject": "Q04",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Pin instruments/oracles/haircuts; stress gaps, concentration, liquidation, funding, ADL, withdrawals, isolated/shared collateral and revoked authority",
+    "expected": "Named products support claimed collateral and range; independently reviewed risk/exit graph; no Bark balance-sheet guarantee; eligibility input supplied",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q05",
+    "kind": "qualification",
+    "subject": "Q05",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Execute stake/unbond, supply/withdraw, borrow/repay, LP/exit and approved composites; interrupt every step; test allowance boundaries and insolvency",
+    "expected": "Every approved action has a qualified implementation path and authorized unwind; new debt topologies cannot enter through substitution",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q06",
+    "kind": "qualification",
+    "subject": "Q06",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Frozen representative tasks, prompt injection, schema/permission validation, evidence/Q&A/token descriptions/acting assistant; historical strategy walk-forward",
+    "expected": "Task quality gates met by free/paid pools; no policy escape; incremental model cost justified; outcome is not a guaranteed-profit claim",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q07",
+    "kind": "qualification",
+    "subject": "Q07",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Replay known depth, queue/fees, taxes, debt, bridge delay, reorg and cash flows; compare contemporaneous live samples",
+    "expected": "Accounting fixtures reconcile; no look-ahead or impossible liquidity; per-regime error report; invalid results excluded from competitive claims",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q08",
+    "kind": "qualification",
+    "subject": "Q08",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Known relevant/irrelevant/ambiguous corpus; acquisition lag/missingness; source delete; rate limit; multilingual asset disambiguation",
+    "expected": "Attribution/audience correct, 1s/3s internal pilot measured separately from upstream; acquisition cost and recall known",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q09",
+    "kind": "qualification",
+    "subject": "Q09",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "All audience routes, proof expiry, wrappers, blocks, awards/farming, conflicts/appeals, large-room spam",
+    "expected": "No cross-audience leak; no double-award; inherited rank rules exact; accountable moderation coverage",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q10",
+    "kind": "qualification",
+    "subject": "Q10",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "8/16/32 calls, stage, broadcast to 1000 target; native congestion/background/battery; E2EE and recording/transcript/delete",
+    "expected": "Privacy modes true; consent enforced; acceptable measured device quality; per-viewer/GB cost; funded capacity",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q11",
+    "kind": "qualification",
+    "subject": "Q11",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Deposit and withdrawal exploits, fake marks, self-trades, team collusion, rule freeze, corrected standings, prize duplicates",
+    "expected": "Reproducible scores; cash PnL/founding rules/permanent Diamond preserved; no unbacked promise",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q12",
+    "kind": "qualification",
+    "subject": "Q12",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Pin code/config/fees; solve integer supply/net pool; final-fill; duplicate deployment; adversarial admin; failed migration; representation replay; claim/boost accounting",
+    "expected": "All supply/principal/user-right invariants hold; independent security/economics sign-off; exact numerical configuration complete",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q13",
+    "kind": "qualification",
+    "subject": "Q13",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Heavy-use free/paid usage; fees+cashback+referral waterfall; refunds; chargeback; plan change; store callback duplicates",
+    "expected": "No hidden fee or duplicate charge; production unit economics supported without quality cut; user approves final schedule",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q14",
+    "kind": "qualification",
+    "subject": "Q14",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "DB loss, queue replay, signer outage, compromised worker, failed restore, load burst, DDoS and operator drills",
+    "expected": "No acknowledged financial commit loss; tested 30m RTO baseline; no unresolved critical security issues; reconciliation before signing resumes",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q15",
+    "kind": "qualification",
+    "subject": "Q15",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "20 journeys and critical states; low/mid/high hardware; browser/native; all 16 locales incl RTL, zoom, screen reader; design review",
+    "expected": "Approved pilot task/comprehension thresholds; no critical control clipping; numerical/financial meaning preserved; owner visual sign-off",
+    "status": "not_run",
+    "phase_override": null
+  },
+  {
+    "id": "AC-Q16",
+    "kind": "qualification",
+    "subject": "Q16",
+    "given": "Matched supplier access/configuration and authorized bounded test",
+    "when": "Exercise eligibility changes, exits, exports, dual approval, escalation; reconcile build checkout and spending authority",
+    "expected": "Named responsible operators, supplied determinations, funded cap and explicit WORKING authorization; no AstraSol assumed access",
+    "status": "not_run",
+    "phase_override": null
+  }
+]

@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: safe event/transport projection retains status/host/port only and never reasoning/URL/path/token content
+ok 1 - safe event/transport projection retains status/host/port only and never reasoning/URL/path/token content
+  ---
+  duration_ms: 2.325661
+  type: 'test'
+  ...
+# Subtest: first CONNECT403 is durably visible and commits cancellation intent/outbox BEFORE AbortSignal
+ok 2 - first CONNECT403 is durably visible and commits cancellation intent/outbox BEFORE AbortSignal
+  ---
+  duration_ms: 51.786792
+  type: 'test'
+  ...
+# Subtest: two equivalent unclassified transport errors stop repeat loop without accepting the task
+ok 3 - two equivalent unclassified transport errors stop repeat loop without accepting the task
+  ---
+  duration_ms: 49.036158
+  type: 'test'
+  ...
+# Subtest: turn.failed persists failed state and nonzero terminal result; duplicate failure cannot reapply
+ok 4 - turn.failed persists failed state and nonzero terminal result; duplicate failure cannot reapply
+  ---
+  duration_ms: 43.39197
+  type: 'test'
+  ...
+# Subtest: stream end without terminal event persists reconciliation and never returns completion
+ok 5 - stream end without terminal event persists reconciliation and never returns completion
+  ---
+  duration_ms: 38.635588
+  type: 'test'
+  ...
+# Subtest: duplicate completion is inert; conflicting same-turn result invalidates completion and cannot be accepted
+ok 6 - duplicate completion is inert; conflicting same-turn result invalidates completion and cannot be accepted
+  ---
+  duration_ms: 52.113349
+  type: 'test'
+  ...
+# Subtest: a restarted controller cannot repeat a previously pending cancel signal blindly
+ok 7 - a restarted controller cannot repeat a previously pending cancel signal blindly
+  ---
+  duration_ms: 43.90717
+  type: 'test'
+  ...
+# Subtest: operational connection/idle deadlines use observable activity and do not impose a work duration cap
+ok 8 - operational connection/idle deadlines use observable activity and do not impose a work duration cap
+  ---
+  duration_ms: 1.13849
+  type: 'test'
+  ...
+# Subtest: known actual local subprocess tree is terminal before verification passes; no unknown process is killed
+ok 9 - known actual local subprocess tree is terminal before verification passes; no unknown process is killed
+  ---
+  duration_ms: 204.334368
+  type: 'test'
+  ...
+# Subtest: the real runner refuses a second model request while host transport permission is pending
+ok 10 - the real runner refuses a second model request while host transport permission is pending
+  ---
+  duration_ms: 49.98005
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 604.004568

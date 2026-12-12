@@ -1,0 +1,443 @@
+{
+  "as_of": "2026-10-24",
+  "currency": "USD nominal, before taxes/FX",
+  "owner_approved_budget": false,
+  "type": "bottom_up_planning_sensitivity_not_quote_or_complete_legal_total",
+  "owner_residence": "Sweden",
+  "first_customers": "US requested; actual state/product admission unqualified",
+  "work_person_weeks": [
+    [
+      "Core architecture, ledger and domain contracts",
+      12,
+      20
+    ],
+    [
+      "Product UX, accessibility and design system",
+      12,
+      20
+    ],
+    [
+      "Web and native client integration",
+      24,
+      40
+    ],
+    [
+      "Wallet, identity and recovery integration",
+      12,
+      20
+    ],
+    [
+      "Five-area intelligence and eight-chain data integration",
+      32,
+      60
+    ],
+    [
+      "Execution, automation infrastructure and external finance adapters",
+      24,
+      40
+    ],
+    [
+      "AI strategies, paper realism and performance",
+      24,
+      40
+    ],
+    [
+      "Social, media, progression and competitions",
+      28,
+      48
+    ],
+    [
+      "Launchpad-specific engineering, preserving prior estimate",
+      54,
+      98
+    ],
+    [
+      "Cross-product QA, SRE and release integration",
+      20,
+      34
+    ]
+  ],
+  "work_total_person_weeks": [
+    242,
+    420
+  ],
+  "fully_loaded_weekly_rate_assumption": [
+    2500,
+    5000
+  ],
+  "public_one_time_external": [
+    [
+      "Independent protocol/economic/contract review and retest",
+      100000,
+      300000,
+      "Scope-dependent quote allowance; custom financial code and eight-chain paths drive range."
+    ],
+    [
+      "Independent wallet, backend and mobile security/privacy testing",
+      25000,
+      75000,
+      "External assurance; engineering remediation labor is already in work breakdown."
+    ],
+    [
+      "Independent intelligence, AI and accounting evaluation",
+      15000,
+      50000,
+      "Evaluation design, annotation, adversarial and independent review; not model API spend."
+    ],
+    [
+      "Sweden-US perimeter, entity/tax, contracts and privacy counsel",
+      40000,
+      150000,
+      "Initial scoped professional-work allowance; license applications, capital and nationwide expansion excluded and unpriced."
+    ],
+    [
+      "Critical-flow localization and review",
+      36000,
+      75000,
+      "20,000 source words x 15 translated locales x $0.12\u2013$0.25 assumed reviewed-word rate; not a supplier quote."
+    ],
+    [
+      "Original art, audio and commissioned brand assets",
+      10000,
+      30000,
+      "Asset commissions/rights; does not duplicate UX engineering labor."
+    ],
+    [
+      "Historical data acquisition/backfill and specialist rights setup",
+      15000,
+      80000,
+      "Quote-dependent one-time allowance; recurring access belongs in service burn."
+    ],
+    [
+      "Charting license/onboarding setup",
+      5000,
+      25000,
+      "Placeholder allowance, not a TradingView quote; actual offer may fall outside range."
+    ],
+    [
+      "Physical devices and rented test laboratory",
+      5000,
+      15000,
+      "Representative physical set plus rented matrix; not an owned broad laboratory."
+    ],
+    [
+      "Data, route, reliability and model experiment consumption",
+      10000,
+      60000,
+      "Nonrecurring measured test usage/fees only; high retry/gas regimes can exceed it."
+    ],
+    [
+      "Recruitment, external-user testing and accessibility specialists",
+      5000,
+      15000,
+      "Independent sessions/review, excluding ordinary engineering QA."
+    ],
+    [
+      "Support/moderation procedures, training and launch readiness",
+      5000,
+      20000,
+      "Initial setup/training; recurring staffing separately counted."
+    ],
+    [
+      "Initial insurance/accounting/security-administration setup",
+      10000,
+      35000,
+      "Quote-dependent initial premiums/setup, not comprehensive loss coverage."
+    ],
+    [
+      "Domains, corporate tooling and release-account setup",
+      1000,
+      5000,
+      "Includes conditional $99/year Apple and $25 Google account charges if not already owned."
+    ]
+  ],
+  "tester_one_time_external": [
+    [
+      "Narrow US tester terms/privacy/entity advice",
+      3000,
+      8000
+    ],
+    [
+      "Independent narrow-scope security review",
+      4000,
+      12000
+    ],
+    [
+      "Licensed sample-data and evaluation preparation",
+      1000,
+      3000
+    ],
+    [
+      "Accessibility/usability specialist review",
+      1000,
+      3000
+    ],
+    [
+      "Original visual assets and tester-language review",
+      1000,
+      3000
+    ],
+    [
+      "Devices and rental testing",
+      1000,
+      3000
+    ],
+    [
+      "Tester recruitment and incentives",
+      500,
+      1500
+    ],
+    [
+      "Domains/release accounts and setup",
+      124,
+      500
+    ]
+  ],
+  "prelaunch_services_reference_window": {
+    "early_3_months": [
+      9000,
+      30000
+    ],
+    "integration_6_months": [
+      48000,
+      150000
+    ],
+    "validation_3_months": [
+      45000,
+      135000
+    ]
+  },
+  "scenarios": {
+    "tester_owner_agents_specialists": {
+      "components": {
+        "external_preparation": [
+          11624,
+          34000
+        ],
+        "paid_build_specialists_or_team": [
+          5000,
+          30000
+        ],
+        "agent_compute_2_months": [
+          1000,
+          5000
+        ],
+        "prelaunch_services_2_months": [
+          1000,
+          5000
+        ]
+      },
+      "subtotal": [
+        18624,
+        74000
+      ],
+      "contingency_rate": 0.25,
+      "contingency": [
+        4656.0,
+        18500.0
+      ],
+      "modeled_spend_including_contingency": [
+        23280.0,
+        92500.0
+      ]
+    },
+    "tester_hired_team_agents": {
+      "components": {
+        "external_preparation": [
+          11624,
+          34000
+        ],
+        "paid_build_specialists_or_team": [
+          20000,
+          80000
+        ],
+        "agent_compute_2_months": [
+          1000,
+          5000
+        ],
+        "prelaunch_services_2_months": [
+          1000,
+          5000
+        ]
+      },
+      "subtotal": [
+        33624,
+        124000
+      ],
+      "contingency_rate": 0.25,
+      "contingency": [
+        8406.0,
+        31000.0
+      ],
+      "modeled_spend_including_contingency": [
+        42030.0,
+        155000.0
+      ]
+    },
+    "public_owner_agents_specialists": {
+      "components": {
+        "external_preparation": [
+          282000,
+          935000
+        ],
+        "paid_build_specialists_or_team": [
+          60000,
+          300000
+        ],
+        "agent_compute_12_months": [
+          12000,
+          60000
+        ],
+        "ramped_prelaunch_services_12_months": [
+          102000,
+          315000
+        ]
+      },
+      "subtotal": [
+        456000,
+        1610000
+      ],
+      "contingency_rate": 0.25,
+      "contingency": [
+        114000.0,
+        402500.0
+      ],
+      "modeled_spend_including_contingency": [
+        570000.0,
+        2012500.0
+      ]
+    },
+    "public_hired_team_agents": {
+      "components": {
+        "external_preparation": [
+          282000,
+          935000
+        ],
+        "paid_build_specialists_or_team": [
+          605000,
+          2100000
+        ],
+        "agent_compute_12_months": [
+          12000,
+          60000
+        ],
+        "ramped_prelaunch_services_12_months": [
+          102000,
+          315000
+        ]
+      },
+      "subtotal": [
+        1001000,
+        3410000
+      ],
+      "contingency_rate": 0.25,
+      "contingency": [
+        250250.0,
+        852500.0
+      ],
+      "modeled_spend_including_contingency": [
+        1251250.0,
+        4262500.0
+      ]
+    }
+  },
+  "monthly_5000_mau_reference": [
+    [
+      "Wallet users and signatures",
+      3500,
+      8000,
+      "5,000 MAU/200,000 signatures; base interpretation and commercial terms unresolved."
+    ],
+    [
+      "Primary/independent chain feeds and RPC",
+      2500,
+      10000,
+      "Eight-chain coverage, burst and second-source allowance; not just one $499 plan."
+    ],
+    [
+      "History, specialist intelligence and redistribution rights",
+      3000,
+      15000,
+      "Quote-dependent ongoing licenses and backfill retention."
+    ],
+    [
+      "X acquisition",
+      1000,
+      5000,
+      "200,000 posts x $0.005 = $1,000 anchor; specialist/enterprise rights may add."
+    ],
+    [
+      "AI inference/tools/agent and safety workloads",
+      2000,
+      12000,
+      "Illustrative 200,000 completed tasks x blended $0.01\u2013$0.06; model study must replace assumption."
+    ],
+    [
+      "App/database/search/queues/backups/observability",
+      2500,
+      10000,
+      "Qualified regional/failover envelope, storage/egress and protection."
+    ],
+    [
+      "Calls, broadcast, recordings and media egress",
+      1000,
+      10000,
+      "Format/concurrency-dependent allowance; managed base is not total cost."
+    ],
+    [
+      "Support software/email/notifications",
+      500,
+      2500,
+      "If 1,000 Fin outcomes are used, $990 before seats alone; selected vendor not awarded."
+    ],
+    [
+      "Human support/moderation/24h incident coverage",
+      20000,
+      60000,
+      "Contracted/shared rota plus accountable internal lead; no one-person 24/7 fiction."
+    ],
+    [
+      "Routine engineering maintenance/security/compliance",
+      10000,
+      30000,
+      "Post-launch ongoing maintenance; excludes new roadmap expansion."
+    ],
+    [
+      "Recurring charts/business/legal/accounting/insurance",
+      2000,
+      8000,
+      "Quote-dependent ongoing obligations; own-license programme extra."
+    ]
+  ],
+  "monthly_total": [
+    48000,
+    170500
+  ],
+  "unpriced_required_or_conditional": [
+    "US and Sweden actual operating/regulatory structure",
+    "own-license applications, compliance staff, audits and annual assessments",
+    "partner commercial minimums or binding enterprise/data/chart quotes above allowances",
+    "statutory capital/surety/collateral requirements",
+    "taxes including nonrecoverable VAT/sales taxes, payroll and FX",
+    "provider transition and major failed-qualification redesign beyond contingency"
+  ],
+  "capital_not_expense": {
+    "test_principal": [
+      5000,
+      25000
+    ],
+    "event_prize_reserve": [
+      5000,
+      25000
+    ],
+    "operational_claim_incident_buffer": [
+      10000,
+      50000
+    ],
+    "customer_deposits": "not Bloom funding",
+    "own_bridge_fast_fill_collateral": 0,
+    "regulatory_capital": "unknown, structure dependent"
+  },
+  "revenue_assumed_to_fund_build": 0,
+  "elapsed_time_is_not_predicted": true
+}

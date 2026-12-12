@@ -1,0 +1,543 @@
+{
+  "status": "PASS_CHANGED_LOCAL_JOURNEY_NOT_INDEPENDENT_ACCEPTANCE",
+  "checks": [
+    "Trusted actual launcher→existing chart→V2 review/apply renders1/2/4/8 visible price plots with retained data and desktop fit",
+    "390px keyboard focus selects one mobile pane while retaining desktop8 and writing no saved profile",
+    "Actual combined discovery link resolves exact Orchard context in the separate order page with no POST, book alias or premature chart-reader link",
+    "Changed front door preserves every launched journal/manifest and restricts browser HTTP to started loopback origins"
+  ],
+  "layouts": [
+    {
+      "count": 1,
+      "visibleFrames": [
+        {
+          "id": "v2-frame-a",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 398.5,
+            "bottom": 1072.5,
+            "width": 1396,
+            "height": 674
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 674,
+            "width": 1396,
+            "height": 674
+          },
+          "viewportHeight": 674
+        }
+      ]
+    },
+    {
+      "count": 2,
+      "visibleFrames": [
+        {
+          "id": "v2-frame-a",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 397.5,
+            "bottom": 1071.5,
+            "width": 693,
+            "height": 674
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 674,
+            "width": 693,
+            "height": 674
+          },
+          "viewportHeight": 674
+        },
+        {
+          "id": "v2-frame-b",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 398.5,
+            "bottom": 1072.5,
+            "width": 691,
+            "height": 674
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 674,
+            "width": 691,
+            "height": 674
+          },
+          "viewportHeight": 674
+        }
+      ]
+    },
+    {
+      "count": 4,
+      "visibleFrames": [
+        {
+          "id": "v2-frame-a",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 397.5,
+            "bottom": 706.5,
+            "width": 693,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 693,
+            "height": 309
+          },
+          "viewportHeight": 309
+        },
+        {
+          "id": "v2-frame-b",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 397.5,
+            "bottom": 706.5,
+            "width": 693,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 693,
+            "height": 309
+          },
+          "viewportHeight": 309
+        },
+        {
+          "id": "v2-frame-c",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 762.5,
+            "bottom": 1071.5,
+            "width": 693,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 693,
+            "height": 309
+          },
+          "viewportHeight": 309
+        },
+        {
+          "id": "v2-frame-d",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 763.5,
+            "bottom": 1072.5,
+            "width": 691,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 691,
+            "height": 309
+          },
+          "viewportHeight": 309
+        }
+      ]
+    },
+    {
+      "count": 8,
+      "visibleFrames": [
+        {
+          "id": "v2-frame-a",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 397.5,
+            "bottom": 706.5,
+            "width": 340.5,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 341,
+            "height": 309
+          },
+          "viewportHeight": 309
+        },
+        {
+          "id": "v2-frame-b",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 397.5,
+            "bottom": 706.5,
+            "width": 340.5,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 341,
+            "height": 309
+          },
+          "viewportHeight": 309
+        },
+        {
+          "id": "v2-frame-c",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 397.5,
+            "bottom": 706.5,
+            "width": 340.5,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 341,
+            "height": 309
+          },
+          "viewportHeight": 309
+        },
+        {
+          "id": "v2-frame-d",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 397.5,
+            "bottom": 706.5,
+            "width": 340.5,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 341,
+            "height": 309
+          },
+          "viewportHeight": 309
+        },
+        {
+          "id": "v2-frame-e",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 762.5,
+            "bottom": 1071.5,
+            "width": 340.5,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 341,
+            "height": 309
+          },
+          "viewportHeight": 309
+        },
+        {
+          "id": "v2-frame-f",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 762.5,
+            "bottom": 1071.5,
+            "width": 340.5,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 341,
+            "height": 309
+          },
+          "viewportHeight": 309
+        },
+        {
+          "id": "v2-frame-g",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 762.5,
+            "bottom": 1071.5,
+            "width": 340.5,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 341,
+            "height": 309
+          },
+          "viewportHeight": 309
+        },
+        {
+          "id": "v2-frame-h",
+          "ready": true,
+          "candles": 120,
+          "frame": {
+            "top": 763.5,
+            "bottom": 1072.5,
+            "width": 338.5,
+            "height": 309
+          },
+          "plot": {
+            "top": 0,
+            "bottom": 309,
+            "width": 339,
+            "height": 309
+          },
+          "viewportHeight": 309
+        }
+      ]
+    }
+  ],
+  "mobile": {
+    "snapshot": {
+      "device": "mobile",
+      "desired": "mobile",
+      "state": {
+        "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V2",
+        "revision": 0,
+        "desktop": {
+          "count": 8,
+          "active": "h",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "c": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "d": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "e": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "f": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "g": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "h": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        },
+        "mobile": {
+          "active": "b",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        }
+      },
+      "busy": false,
+      "dirty": true,
+      "saveUnknown": false,
+      "review": false,
+      "namedReview": false,
+      "tools": null,
+      "mounted": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h"
+      ]
+    },
+    "width": 390,
+    "scroll": 390,
+    "visible": [
+      "v2-frame-b"
+    ]
+  },
+  "contextJourney": {
+    "request": {
+      "schema": "BARK_SELECTED_PROJECT_REQUEST_V1",
+      "network": "mock-solana",
+      "fixtureIdentity": "mock-orchard",
+      "datasetId": "bark.synthetic.mock-orchard.minute.v1",
+      "datasetRevision": 1
+    },
+    "card": "Read-only project context · book unmatchedNight Orchard · mock-solana · mock-orchardMATCHED read-only instrument and authored synthetic dataset.Evidence: missing, speculative. No safety or performance assessment follows.Read-only instrumentORCH / MOCK-QDatasetbark.synthetic.mock-orchard.minute.v1Source / timeExplicit synthetic fixture; generated timeline is not project history. Catalogue seed is untimestamped; no project quote or clock is copied.Existing manual book: MOCK-BASE / MOCK-QSeparate mock-base / mock-quote account, journal, whole-unit balances and permission. Selected-project prices, supply and references are not inputs to this book. No order was pre-armed.Inspect existing book · Keep pending recovery visible",
+    "chartReader": "Not configured until its independent acceptance",
+    "advancedBook": "UNMATCHED; existing standalone book and recovery preserved"
+  },
+  "screenshots": [
+    {
+      "path": "desktop-eight-integrated.png",
+      "sha256": "f934d554ee5b310ffe507cd62c4bd8d56075250e39ca6b08a64da4d8a77b9889"
+    },
+    {
+      "path": "mobile-integrated.png",
+      "sha256": "1541aeabd5f486ae5419813ec900b8f1c9220b1b6fddc4cd278b2115fbd5b853"
+    },
+    {
+      "path": "readonly-order-context-integrated.png",
+      "sha256": "ea5ee434d326e8f2b076cba0e6441f2839239fb5f7b8d9e0cfd99d931fd3d503"
+    }
+  ],
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "resourceEvidence": "Use exact-source component cold/warm measurements; no duplicate performance campaign here",
+  "visualEvidence": "Viewport captures and geometry checks, not automated image-baseline/native acceptance",
+  "physicalDevices": "NOT_RUN",
+  "humanAssistiveTechnology": "NOT_RUN",
+  "participantSessions": 0,
+  "financialQualification": false,
+  "cleanup": "finally closes browser/all handles and removes synthetic temporary directory"
+}

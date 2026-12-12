@@ -1,0 +1,18 @@
+{
+  "integrated_source": "Corrected N01 plus N02; earlier worker evidence retains original candidate source pin",
+  "journal_candidate": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+  "journal_sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+  "journal_independent_review": "bfd0ff8193c56d5296085e2b182f5de16ef99c29",
+  "interface_candidate": "16b7db28fa4d37d01100e917f4a19ab93e75e2bb",
+  "interface_independent_status": "ACCEPTED_FINITE_SYNTHETIC_ONLY",
+  "node_integration_tests": 37,
+  "browser_groups": 13,
+  "production_qualification": false,
+  "interface_independent_review": "dae58f593c9f589038a4a021a7ea1e7e49ce6fe0",
+  "interface_browser_groups": 14,
+  "interface_independent_checks": 10,
+  "orders_candidate": "5553fc18bf6f5c55f55c19d83c89331abeb5ba9c",
+  "order_workbench_candidate": "119509a63d5586a93546dea4902cc149ff17d812",
+  "orders_and_workbench_independent_review": "953883790c84219363d2ed277733f17aeffe4ab8",
+  "scope": "Accepted finite local journal, creator/trader and manual orders/workbench; no financial qualification"
+}

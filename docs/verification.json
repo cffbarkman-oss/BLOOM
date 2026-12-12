@@ -61,7 +61,7 @@
       "fails": "a detected excluded source marker"
     },
     {
-      "command": "node --test --test-reporter=tap scripts/supply-chain.test.mjs scripts/sbom.test.mjs scripts/security-scan.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap --test-concurrency=4 scripts/supply-chain.test.mjs scripts/sbom.test.mjs scripts/security-scan.synthetic.test.mjs",
       "proves": "supply-chain gate regression cases detect synthetic invalid metadata, registry integrity and source drift, licence findings, stale dependency register, SBOM attribution errors and secret-shaped inputs",
       "fails": "a regression in an offline security gate or its failure handling"
     },
@@ -71,7 +71,7 @@
       "fails": "an invalid or misplaced fixture, suspicious data, inconsistent classification, digest or manifest, inaccessible corpus, or devnet corpus at or above 50,000,000 bytes"
     },
     {
-      "command": "node --test --test-reporter=tap scripts/capture-tx.synthetic.test.mjs scripts/discover-tx.synthetic.test.mjs scripts/devnet-programs.synthetic.test.mjs scripts/recorded-corpus.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap --test-concurrency=4 scripts/capture-tx.synthetic.test.mjs scripts/discover-tx.synthetic.test.mjs scripts/devnet-programs.synthetic.test.mjs scripts/recorded-corpus.synthetic.test.mjs",
       "proves": "opt-in capture and paginated devnet discovery, discriminator catalog, resume behavior and offline corpus gates are exercised with synthetic RPC replies and invalid fixtures",
       "fails": "a capture or discovery boundary, transport, classification, resume, evidence, integrity or validation regression"
     },
@@ -126,29 +126,24 @@
       "fails": "a missing or unknown reference, missing ownership, or stale inventory"
     },
     {
-      "command": "node --test --test-reporter=tap scripts/test-todos.synthetic.test.mjs scripts/flaky.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap --test-concurrency=4 scripts/test-todos.synthetic.test.mjs scripts/flaky.synthetic.test.mjs",
       "proves": "synthetic TODO inventory and shuffled-suite outcome detector regressions are exercised offline without repeated workspace runs",
       "fails": "inventory validation, shuffled ordering, identity or outcome comparison regressions"
     },
     {
-      "command": "node scripts/handoff-index.mjs --check",
-      "proves": "the wave and hardening handoff index matches recorded prompt metadata, test counts, known STOP notes and skip attempts",
-      "fails": "a stale or missing handoff index entry"
+      "command": "node scripts/history-pins.mjs --check",
+      "proves": "the retired runner registers are frozen byte for byte: the file list under docs/handoff/ and the SHA-256 of every handoff note, INDEX.md and docs/frontier/STATUS.md match the pins in scripts/history-pins.mjs (owner G6, 8 Dec 2026). The wave and Astra runners that wrote them are retired and no queue item adds handoffs, so scripts/handoff-index.mjs and scripts/frontier-status.mjs stay in the tree as history but no longer run, and nothing regenerates the registers",
+      "fails": "any changed byte, added, removed or non-regular file in a frozen tree"
     },
     {
-      "command": "node scripts/frontier-status.mjs --check",
-      "proves": "the frontier status register and skip-runs table match available HEAD history, handoffs, skip records, STOP classes, decision blockers and assumption evidence without consulting runner logs",
-      "fails": "a stale or missing register, ambiguous or unreadable frontier commit metadata, missing handoff disposition, or unknown question ID"
+      "command": "node scripts/history-pins.mjs --self-test",
+      "proves": "on a disposable copy of the pinned files, one changed byte in docs/handoff/INDEX.md or docs/frontier/STATUS.md, a new file under docs/handoff/ and a removed frozen file are each rejected",
+      "fails": "a history pin comparison that misses an edit, addition or removal"
     },
     {
       "command": "node --test --test-reporter=tap scripts/skip-record.synthetic.test.mjs",
       "proves": "offline synthetic runner evidence is redacted before retention and skip-record shape and provenance reject unsafe or contradictory input",
       "fails": "a redaction, truncation, skip schema or skip provenance regression"
-    },
-    {
-      "command": "node --test --test-reporter=tap scripts/frontier-status.synthetic.test.mjs",
-      "proves": "synthetic commit history and handoffs exercise result precedence, blocker and assumption extraction, and failure on invalid or drifting evidence",
-      "fails": "a frontier status parsing, generation or check-mode regression"
     },
     {
       "command": "node scripts/arch-graph.mjs --check",
@@ -186,7 +181,7 @@
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
     },
     {
-      "command": "node --test --test-reporter=tap scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs scripts/ci-workflow-schema.synthetic.test.mjs scripts/ci-gate-summary.synthetic.test.mjs scripts/ci-optional.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap --test-concurrency=4 scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs scripts/ci-workflow-schema.synthetic.test.mjs scripts/ci-gate-summary.synthetic.test.mjs scripts/ci-optional.synthetic.test.mjs scripts/urls-check.synthetic.test.mjs",
       "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate; CI schema mutations, gate summary coverage and keyless manual lane controls pin the offline CI contract",
       "fails": "a regression in a documentation generator, protected-region gate, workflow schema, gate summary or optional lane control"
     },
@@ -196,7 +191,7 @@
       "fails": "malformed migration identities, missing primary keys or parity policy/protections, destructive migration statements, nonexact base-unit types, or literal repository mutations of append-only tables"
     },
     {
-      "command": "node --test --test-reporter=tap scripts/sql-migrations-inventory.synthetic.test.mjs scripts/sql-lint.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap --test-concurrency=4 scripts/sql-migrations-inventory.synthetic.test.mjs scripts/sql-lint.synthetic.test.mjs",
       "proves": "the package SQL reference inventory contains the pinned paths and tables; synthetic candidates exercise the standalone SQL convention lint",
       "fails": "missing or unexpected reference paths or tables, or a lint regression"
     },
@@ -376,7 +371,7 @@
       "fails": "a forbidden path or region edit, mismatched or duplicate prompt trailer, missing approval or audit exception, or unreadable history"
     },
     {
-      "command": "node --test --test-reporter=tap scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-commit-scope.synthetic.test.mjs scripts/frontier-source-policy.test.mjs",
+      "command": "node --test --test-reporter=tap --test-concurrency=4 scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-commit-scope.synthetic.test.mjs scripts/frontier-source-policy.test.mjs",
       "proves": "synthetic package trees, commit histories and trailer/approval cases pin permitted and prohibited scope changes without external calls",
       "fails": "a regression in the source-boundary or commit-scope gate"
     },
@@ -406,7 +401,7 @@
       "fails": "a regression in static compliance coverage or check mode"
     },
     {
-      "command": "node --test --test-reporter=tap scripts/perf-budgets.synthetic.test.mjs scripts/bench-api.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap --test-concurrency=4 scripts/perf-budgets.synthetic.test.mjs scripts/bench-api.synthetic.test.mjs",
       "proves": "synthetic workload dispatch, calibration, coverage, comparison and report-only versus enforced behavior are checked offline without timing thresholds",
       "fails": "a calibration, measurement validation, comparison or opt-in behavior regression"
     },

@@ -1,0 +1,34 @@
+{"name":"LF","rejected":true,"moduleCount":null,"evaluated":false}
+{"name":"CR","rejected":false,"moduleCount":1,"evaluated":false}
+{"name":"CRLF","rejected":true,"moduleCount":null,"evaluated":false}
+{"name":"LS","rejected":false,"moduleCount":1,"evaluated":false}
+{"name":"PS","rejected":false,"moduleCount":1,"evaluated":false}
+{"scope":"PURE_PARSER_NO_REQUEST_NO_EVALUATION","failures":["CR dynamic import silently omitted","LS dynamic import silently omitted","PS dynamic import silently omitted"]}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'CR dynamic import silently omitted',
++   'LS dynamic import silently omitted',
++   'PS dynamic import silently omitted'
++ ]
+- []
+
+    at file:///workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/ae02-03-187b73a/ae-closure-independent.mjs:14:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'CR dynamic import silently omitted',
+    'LS dynamic import silently omitted',
+    'PS dynamic import silently omitted'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

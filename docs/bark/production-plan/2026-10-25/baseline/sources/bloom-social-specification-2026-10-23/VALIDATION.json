@@ -1,0 +1,17 @@
+{
+  "preserved_source_files": 308,
+  "source_changes": [],
+  "indexed_historical_selection_pairs": 393,
+  "future_acceptance_scenarios": 52,
+  "gap_groups": 7,
+  "status": "planning consolidation; no acceptance scenarios executed",
+  "implementation": false,
+  "spending": 0,
+  "external_messages": 0,
+  "repository_mutation": false,
+  "preservation": "local files and portable archive; no commit, push or remote backup",
+  "local_links_checked": 11,
+  "historical_pair_integrity": "passed",
+  "new_files_readback": "passed",
+  "production_tests": "not_run"
+}

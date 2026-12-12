@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "candidate": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+  "evidenceCommit": "f525eee7f5765529a64546ae7e705f625c9ab474",
+  "saved": {
+    "label": "saved-f525-runtime02",
+    "pins": 60,
+    "node": 20,
+    "browserGroups": 4,
+    "images": 3,
+    "exactCode": "a45314590d5a0905d0bbb46b8c83cea58f11185d"
+  },
+  "own": {
+    "label": "independent-current-replay",
+    "pins": 60,
+    "node": 20,
+    "browserGroups": 4,
+    "images": 3,
+    "exactCode": "a45314590d5a0905d0bbb46b8c83cea58f11185d"
+  },
+  "wrongCodeRejectedBeforeStages": true,
+  "originalReceiptCommit": "5c6b49e6622af111ab5e6085f6f9bbcf9f1e5fc5",
+  "preservedOriginalIntegrationFiles": 12,
+  "docsOnlyEvidenceCommit": true,
+  "scope": "Raw transcript and image hashes, exact selected-code provenance and observations; not whole transitive closure/CI/native/production acceptance"
+}

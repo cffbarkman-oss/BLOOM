@@ -1,0 +1,8 @@
+{"name":"omit-entry-module","rejected":true}
+{"name":"duplicate-entry-css","rejected":true}
+{"name":"wrong-entry-task","rejected":true}
+{"name":"wrong-component","rejected":true}
+{"name":"wrong-interface-entry","rejected":true}
+{"name":"dropped-community-history","rejected":true}
+{"name":"revert-chart-composition","rejected":true}
+{"status":"PASS","controls":12,"actualFileControls":["launcher.mjs","interface/creation-entry.css"],"chartI03AndCommunityP08BytesPreserved":true,"sourcesRestored":true,"scope":"I05_COMPOSITION_ONLY"}

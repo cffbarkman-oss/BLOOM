@@ -1,0 +1,65 @@
+{
+  "candidate": "3249d061837e36d65213eb363f7d1a42a46e0705",
+  "artifacts": [
+    {
+      "path": "P02-BROWSER-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P02-BROWSER.json",
+      "sha256": "68353511559993b49952ea0ee570cf7343060d4fcf7409e909c902b338517d53"
+    },
+    {
+      "path": "P02-FINAL-REVIEW.md",
+      "sha256": "b8c0932d95db017fa1d4d27e31de947729da098e041f4daf06cc1eba361e5788"
+    },
+    {
+      "path": "P02-INDEPENDENT-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P02-INDEPENDENT.json",
+      "sha256": "4f4125cbeb8e22b5148c999a9f52c361f17c1ab61d143c3d74009df0172ca262"
+    },
+    {
+      "path": "P02-INITIAL-DRIVER-ERROR.txt",
+      "sha256": "3f351d20aec1d0fb145960f1e8ce29071cba434f55e1bc35e71416fa764655ca"
+    },
+    {
+      "path": "P02-P01-BOUNDARY-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P02-P01-BOUNDARY-RAW.json",
+      "sha256": "69b5956fea9fe7cd30ed1dc421d04c6e3c3fb589a51eb5b9cd18fd056ff16de6"
+    },
+    {
+      "path": "P02-P01-BOUNDARY.txt",
+      "sha256": "0f225383007b1622dffa712d64b81450123f705cc06aa225fefc4a975b1f93b6"
+    },
+    {
+      "path": "P02-REVIEW-TIMING.json",
+      "sha256": "ecd87e8f4c1e3af3a7227c167cef137097e6cf96335ad75102d4d8f2aef00bae"
+    },
+    {
+      "path": "P02-SOURCE-AUDIT-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P02-SOURCE-AUDIT.json",
+      "sha256": "d94bb803ddafab13e8dc3de4b2c3bda4c086250e0439fb2add9089a36358336e"
+    },
+    {
+      "path": "P02-SOURCE-TEST.txt",
+      "sha256": "687b62531e53a15c5cf807ac5338f7309a7db1cb6ab4822817ae25d4f97f0f21"
+    },
+    {
+      "path": "p02-independent.mjs",
+      "sha256": "02b40791da53197e14a5efd7bf12d82367a3f197df534a5d45bd8f9b539f7f1c"
+    },
+    {
+      "path": "p02-source-audit.py",
+      "sha256": "23ab415c5edbf4f0d49f45206cf00269feb9041e63771845f8929f13eab99b0b"
+    }
+  ]
+}

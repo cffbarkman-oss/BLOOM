@@ -1,0 +1,10 @@
+{
+  "utc": "2026-11-07T22:53:28.945204+00:00",
+  "skill": "openai-docs",
+  "official_source": "https://learn.chatgpt.com/docs/non-interactive-mode",
+  "requested_topic": "Codex CLI exec JSON public events thread turn command execution",
+  "source_order": "Official domain search then actual page retrieval, followed by bounded source/topic extraction",
+  "supported": "JSONL exposes thread/turn/item lifecycle events; command execution status is structured. No claim of returned provider model or pre-write barrier from this event stream.",
+  "local_current_runtime_claim": "Not qualified by documentation/synthetic fixtures;58a91f6e runtime still needs real non-model event/process linkage evidence.",
+  "no_native_or_provider_execution": true
+}

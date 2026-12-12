@@ -1,0 +1,20 @@
+{
+  "created_utc": "2026-11-07T17:44:57.656781+00:00",
+  "workspace": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h",
+  "codex_checker_sha256": "bbd93296bac3c663bf922b7415e603bb3e1e900e33302d4ab54cfc85a6ca4f95",
+  "handoff_sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+  "claude_static_manifest_sha256": "3cafea804449ad0ac205fcc3ad38383eb20c7fce890a41f5899408c8e392917a",
+  "runtimes": [
+    {
+      "path": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+      "sha256": "58a91f6ea19bea477ae3a2ec48d619f0039afe75d3476260747e11d201fa7cea",
+      "bytes": 267754128
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/claude-2.1.312/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+      "sha256": "6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620",
+      "bytes": 275988512
+    }
+  ],
+  "scope": "Current source/executable bytes only. Not model authentication or whole-environment qualification."
+}

@@ -1,0 +1,28 @@
+{
+  "source_bundle": "/Users/charlesbarkman/Documents/Codex/BARK/preserved-scaffold/history.bundle",
+  "audit_object_store": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bundle-object-audit-vx47kw4s",
+  "import_exit": 0,
+  "commits": [
+    {
+      "sha": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+      "present": false
+    },
+    {
+      "sha": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+      "present": false
+    },
+    {
+      "sha": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+      "present": false
+    },
+    {
+      "sha": "f124407bd1107c58ee6906f845696759caa0aa5b",
+      "present": false
+    },
+    {
+      "sha": "f146e762b055060d67b863a062251b2facd32ad5",
+      "present": false
+    }
+  ],
+  "effect": "Read source bundle, imported only into new audit directory; no source repository or bundle changed."
+}

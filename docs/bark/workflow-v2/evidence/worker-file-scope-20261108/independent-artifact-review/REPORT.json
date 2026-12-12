@@ -1,0 +1,1361 @@
+{
+  "schema": "BARK_PUBLICATION_ARTIFACT_AND_UPGRADE_PLAN_REVIEW_V1",
+  "observed_utc": "2026-11-08T02:36:37.025731+00:00",
+  "verdict": "PASS_EXACT_ARCHIVE_AND_THREE_FILE_PREPARATION_ONLY",
+  "artifact_sha256": "56f22c28819c19b53def83dcf64a5a9f51f6ca6ebce20dd8309c222da26f1e12",
+  "archive_records": 185,
+  "source_bytes": 559722,
+  "all_relative_paths_unique_and_safe": true,
+  "all_content_hashes_modes_source_bytes_match": true,
+  "archive_is_data_only_not_extracted_or_executed": true,
+  "source_categories": {
+    "PR24-HOLD-RELEASE": 1,
+    "installation-journal": 121,
+    "pr24": 63
+  },
+  "credential_pattern_scan": {
+    "scope": "Decoded UTF-8 contents of all185 declared archive records; fixed high-confidence key/header patterns and disallowed credential/binary path suffixes",
+    "patterns": [
+      "private_key_PEM",
+      "GitHub_PAT",
+      "provider_secret_prefix",
+      "literal_auth_header"
+    ],
+    "matches": [],
+    "not_a_universal_secret_absence_proof": true
+  },
+  "upgrade_plan_sha256": "dbec42d6be632a5d8f4ba0a13cd212d1d6af7dbff120d8b59baa475a792daeb3",
+  "upgrade_targets": [
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/profiles.py",
+      "before_sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8",
+      "after_sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/entry.py",
+      "before_sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c",
+      "after_sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/installation.json",
+      "before_sha256": "a18918dcc4d06335fca6c4b09f820ee50073fe60fa16de7f232a68bded913cf7",
+      "after_sha256": "87dc0e18956f48694d1dd3ae9f486ce77833010ae94da662789f95635e27c9ed"
+    }
+  ],
+  "metadata_pin_changes": [
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/entry.py",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/profiles.py"
+  ],
+  "external18pins_unchanged": true,
+  "adoption_status": "PREPARED_NOT_APPLIED; actual native public proof, new source publication/CI/humanreview, fresh maintenance/admission and fixed helper execution gates remain pending.",
+  "original_installer": "Consumed17file installer and alljournals preserved; this review creates no second installer.",
+  "effects": {
+    "external_writes": 0,
+    "installed_writes": 0,
+    "credential_reads": 0,
+    "runtime_calls": 0,
+    "archive_extractions": 0
+  },
+  "source_correspondence": [
+    {
+      "path": "PR24-HOLD-RELEASE.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/merge-hold-releases/pr24-verified-closeout-20261108.json",
+      "sha256": "b5f8d5e159e5ec19b392cd99144b9e595509ebe12eeffd5701ecb2d9aa78d2c5",
+      "bytes": 2324,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0001.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0001.json",
+      "sha256": "69d4f592fd854ae644808838e36db6c960b3abb06773c6b1e39dd7f334f433bd",
+      "bytes": 183,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0002.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0002.json",
+      "sha256": "0519c6f9120cf7d6ee6903ff5c322226f217be1b2a657346f3ec9cd10e32c208",
+      "bytes": 183,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0003.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0003.json",
+      "sha256": "6841b3fc69474f405c52ab9222d882f730d0130e7a4279c8888316c7e53facc5",
+      "bytes": 124,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0004.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0004.json",
+      "sha256": "979b09929c47f6dc7b8aebc125053b8cf2265a5a8e7061f043cb4102bd0bea2f",
+      "bytes": 124,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0005.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0005.json",
+      "sha256": "fa5ab3167e13b1dc334ba931bf8761190fdb2a374b0b61c1eb4211f748ec7e5d",
+      "bytes": 124,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0006.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0006.json",
+      "sha256": "4032e48d6adc7bd436f401f600c2e3f07b75172dea18e9ce6512a5dd69f3460c",
+      "bytes": 124,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0007.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0007.json",
+      "sha256": "2031b9cc0cf78bc58361ab5f93a3904600a51ed1da6ad537fc96bbd829c9fa01",
+      "bytes": 124,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0008.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0008.json",
+      "sha256": "47ad47bebd9297363ed7d3d35f1d13caa53287a7f0e55248f537ca78da5d61f4",
+      "bytes": 124,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0009.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0009.json",
+      "sha256": "1aa080b90fca7d4448efaaaa2bd0df5861fb4fec75767b23b13852203514edde",
+      "bytes": 124,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0010.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0010.json",
+      "sha256": "29aefca7cbffd85c8ba7f0f0e3bef9cce7226e83ad40c12d99fc728739ef2783",
+      "bytes": 124,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0011.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0011.json",
+      "sha256": "fcf834c36d862dd1bad985e7336ea0065a921a46dbaed586889d94d8a7754224",
+      "bytes": 124,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0012.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0012.json",
+      "sha256": "05eff3601111f8156d2ccfc68c5a9c23a24cc3fb8816e83cb374c3961c54d1dc",
+      "bytes": 124,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0013.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0013.json",
+      "sha256": "c64040bb31d6e44d67bc743ab45734ac69d023ced42dafd7ecc23ad0bdb56178",
+      "bytes": 134,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0014.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0014.json",
+      "sha256": "bc0bb4870dcb9780613245e27c4a35abcf125f42bd7a641ea6848a69495e2adb",
+      "bytes": 125,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0015.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0015.json",
+      "sha256": "8453a04d92ad2c1b549434a5a26844e8c4ddae8e4bfa83fb6d8e6a9f03ce6ea8",
+      "bytes": 135,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0016.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0016.json",
+      "sha256": "9271155ac4a8858fd73645f23351ec37c783544379c1e56cfa32cfff282624ba",
+      "bytes": 125,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0017.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0017.json",
+      "sha256": "da6033a0b8a8c9660fa470958bb5e85ff4aa0d3fbc0107efeeb6b1bb5d01c26e",
+      "bytes": 135,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0018.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0018.json",
+      "sha256": "4e2be8ea8d7a033ea2c45a5ec39fcef3aac66df43fe2d7aa62df6f52a36845fa",
+      "bytes": 125,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0019.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0019.json",
+      "sha256": "2afbfeee82aea84b710e71df96e29a5b168582fef673443755958d928e6b4b56",
+      "bytes": 135,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0020.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0020.json",
+      "sha256": "7f5045a709b770b44cd60d23616f84dcf22ad34456b71d898a12401e9c5e5a50",
+      "bytes": 125,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0021.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0021.json",
+      "sha256": "902cede408526607fd90e76412b025211ae967dbe17fc9a9db9c14522b2b3294",
+      "bytes": 135,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0022.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0022.json",
+      "sha256": "6a19a45bf33e7eb8d3e68cb228dbe10a837fe74487adc4302b583d62eef1b08d",
+      "bytes": 125,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0023.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0023.json",
+      "sha256": "493cab4385431d206c8530cd2e8892e35e6963717c3d7ccf662915f155b08f40",
+      "bytes": 135,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0024.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0024.json",
+      "sha256": "2eae89e6a7f379cdf04e55c61e767d05cb5f6ae6f0123d3e0e5b0fb8fda43fe8",
+      "bytes": 125,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0025.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0025.json",
+      "sha256": "61f09e835c27d413ee2e9f62f7c3e0d6d40af760da7e3283bf1187d7db61f480",
+      "bytes": 135,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0026.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0026.json",
+      "sha256": "ed774292f78f79bd6433e4177f6c62dec4c4a75ffd72fc934c77d6dd11bc6555",
+      "bytes": 125,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0027.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0027.json",
+      "sha256": "f74c4125857903dd300fce42c7b898720d7e44493fafa4709d09d0acc4203e04",
+      "bytes": 139,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0028.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0028.json",
+      "sha256": "d2f76d66c9deb3539667b7dc9aecf2fa2300e0e382e1145c572dd349351a6d28",
+      "bytes": 249,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0029.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0029.json",
+      "sha256": "d789ea1ce3fc786694e3e2531abdf5e8c4261f18ec3c1225e67ae643430b1315",
+      "bytes": 51,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0030.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0030.json",
+      "sha256": "b0813546d9af2498f49be1335cbc022d86e163fd0364e8023dcbb22e18dcc6a8",
+      "bytes": 121,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0031.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0031.json",
+      "sha256": "410a30450b2b335a82f6d1a4054c3a5057200ee90fde972c0dc52ecac41783d2",
+      "bytes": 248,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0032.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0032.json",
+      "sha256": "4b25ce267efdcad3c163eef3e339a5b6a3b7388cb0458c20b1710fdf5da3e1a2",
+      "bytes": 51,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0033.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0033.json",
+      "sha256": "68479b43238a8c9904d98b624ba019563ff0779e424107538c03558bab13dcde",
+      "bytes": 121,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0034.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0034.json",
+      "sha256": "7d17583fe92f7a02bf3cea8b5d21288d16d1b1b4902d2e768dff2386f536cb1b",
+      "bytes": 257,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0035.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0035.json",
+      "sha256": "2337ae254cd608913d6e650b04da1edd2a06bbf36aa8096c7f682371f6d12ded",
+      "bytes": 51,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0036.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0036.json",
+      "sha256": "4b4c85bb441d165e4682d67c2b183675014c120c6d762fbafe85cf05c8a943bb",
+      "bytes": 121,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0037.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0037.json",
+      "sha256": "6ccc6d88ad0eee892b4983470539e455563fe0da8aa1063e20319149ed3a6f0f",
+      "bytes": 251,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0038.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0038.json",
+      "sha256": "22e910c7fbfca5c7b2747b801b8446a56b8cd950c600ab5a6c9297b090873901",
+      "bytes": 51,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0039.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0039.json",
+      "sha256": "390c621aebd5c21369eda3247d2206973a1da982a35d7928e1ab85af5109db2b",
+      "bytes": 121,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0040.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0040.json",
+      "sha256": "7955a78af5369510e4059bd7e249cf34e22061fa0333f75763136adbac51951c",
+      "bytes": 260,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0041.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0041.json",
+      "sha256": "4cc23825d9c485630f1c6810ed25d23d689212b0ca234ca5fa694897f0e11e3b",
+      "bytes": 51,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0042.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0042.json",
+      "sha256": "238cbc8a3157ff847d83d626afbcee42ce6c5c168defddab34e39e44a6b4d683",
+      "bytes": 121,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0043.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0043.json",
+      "sha256": "6d9022cf1fdc9fbf0c1ca2474f1db7ecb9848220546c437ab3f40c02df39f5a8",
+      "bytes": 251,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0044.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0044.json",
+      "sha256": "293f9a4e6984771c932cd74b8bef31903bef24fcc5164197a485d95f9cfb06b8",
+      "bytes": 51,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0045.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0045.json",
+      "sha256": "f4d5fadf927a183dcb815838897ec5049592bce47b5ae8bad09189102b991ad0",
+      "bytes": 121,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0046.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0046.json",
+      "sha256": "7f10ff42ccdd6fe35235d579877d317bc20ea7f60db1fb66155a158cecc50f5b",
+      "bytes": 250,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0047.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0047.json",
+      "sha256": "f1088bd49857613c99c0f922738d7d5d725b39c90730a6a34a88d4a1d4fff314",
+      "bytes": 51,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0048.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0048.json",
+      "sha256": "53466a06248a5492582f54fcd860c7508caaf2fa97038e8939048c56497411c1",
+      "bytes": 121,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0049.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0049.json",
+      "sha256": "13cbbad947a197920714dda95b1b417087dd1c5932cb08bb1790f381fde13110",
+      "bytes": 262,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0050.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0050.json",
+      "sha256": "7a9733351b6e42e5345cb9c7818c62d72de1be421314fee348bd1484040be96c",
+      "bytes": 51,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0051.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0051.json",
+      "sha256": "d1cbfae356d6ac7af4f2b7cb03551423e2b42f6a81d7599f6bb83a8aaafada74",
+      "bytes": 121,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0052.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0052.json",
+      "sha256": "7fc71ab0a00127ada76a03625db6bf3915d02cbe11582119f8609e91e9074f22",
+      "bytes": 255,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0053.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0053.json",
+      "sha256": "879225dfeab7b3dc8ef203d23995f2dedc95370e967e5c30937272119ede4f52",
+      "bytes": 51,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0054.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0054.json",
+      "sha256": "f27115d245aec9ba039e5e7c9228bff03cd7cbc439cefa6555edc9b771f81176",
+      "bytes": 121,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0055.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0055.json",
+      "sha256": "23c7c74f28048c0ad6d73401af8bcb1aecb594206c567e895ca8eb8d9d4fd2af",
+      "bytes": 379,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0056.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0056.json",
+      "sha256": "9fd68eb173860492050c9c03b9560a19dcef92878ab6be95ff339efbdc418160",
+      "bytes": 128,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0057.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0057.json",
+      "sha256": "f3c1e298eb1ce7f7dfe2ee2fee683d85806e063347e2b540ae7a5f0deccdd4e0",
+      "bytes": 236,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0058.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0058.json",
+      "sha256": "50baee907b653e419309f6f0f07056ab4c51602ae37985849f3c27f2095f7db1",
+      "bytes": 51,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0059.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0059.json",
+      "sha256": "f64c748b39afdc31d2e900a7f2cfcecb99b874a8eac50185cb3bb6ff3faacc05",
+      "bytes": 121,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0060.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0060.json",
+      "sha256": "b5ecb11be0284076a3f4287f283e83e8848033feaacde02336cf8503fa152c1f",
+      "bytes": 380,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0061.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0061.json",
+      "sha256": "9509719d3c5162195c18940683961ac7d89b88305f4a58851fb568c271a838a3",
+      "bytes": 129,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0062.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0062.json",
+      "sha256": "d386359f5fcf84b96b7d7927e308d2f86abb8413bb84a6b1877f4684724770fe",
+      "bytes": 237,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0063.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0063.json",
+      "sha256": "395f622e9f12f0d6317ed39145543a5067d50cade20d23c75910692e611af886",
+      "bytes": 52,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0064.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0064.json",
+      "sha256": "200091aef114e82329eb4d7d2e297cb10c13d7f6f183ddd9a45186254d0e93d7",
+      "bytes": 122,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0065.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0065.json",
+      "sha256": "d0c3c37385920eff9bcb55dedb66b2d22aa1bdaf31839b4f6ba7b18e124e6d10",
+      "bytes": 380,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0066.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0066.json",
+      "sha256": "95cf8e093c0be0ad931a87b308987bdc3e544d6c1aad4be1041dc85244b629fd",
+      "bytes": 129,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0067.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0067.json",
+      "sha256": "a2c1f6a7ae97bef419fa961fc3d0b76086db4ed3767286f935e7f8ca6a5b93ba",
+      "bytes": 237,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0068.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0068.json",
+      "sha256": "2438c153e0c17867c99a648585f49186a89df5ec040ad6aa1d06b3fd5773cf59",
+      "bytes": 52,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0069.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0069.json",
+      "sha256": "4f51346cb44c03d76f9ecdd4d7e9465637e827dcd6a175bcff39163780b3fe73",
+      "bytes": 122,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0070.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0070.json",
+      "sha256": "e3ba4d658c57584ad898f43fd3c3acde216428c655a2bba87d8074520b82f883",
+      "bytes": 380,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0071.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0071.json",
+      "sha256": "55fd9bd17b64c17491b59c18c7b11292ab9756783e6055a626e897031226638b",
+      "bytes": 129,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0072.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0072.json",
+      "sha256": "9bd1934b7db545bead7adb911d7eb3810027b517e76cd0407d3dcd496297a8d8",
+      "bytes": 237,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0073.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0073.json",
+      "sha256": "41a71db89a9b5edbbf56cdea8fbf33d82c74987381e5dbfc011740306a8c2232",
+      "bytes": 52,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0074.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0074.json",
+      "sha256": "47a1d303f6b0928040a2449edb3fe14c941395c03282bd17ae27b690df42ee2e",
+      "bytes": 122,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0075.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0075.json",
+      "sha256": "e4854f1cb629bedbfbcbb0535fbfced8b2e1b77370bf35fdb2182463f35c1067",
+      "bytes": 380,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0076.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0076.json",
+      "sha256": "4baac28b7025d5019a4ef5f57e605bd1f3daf56d6dee6ef0de7e6848630ba11a",
+      "bytes": 129,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0077.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0077.json",
+      "sha256": "1b18b9772c072977d82b71df3a13876ab10af32e9c00e6aa8a60608e34efff69",
+      "bytes": 237,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0078.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0078.json",
+      "sha256": "73fda9e573b3314953f4bd50f0d1d2f8f9f629d2d33fa1e7a67e21ab5b941cb7",
+      "bytes": 52,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0079.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0079.json",
+      "sha256": "3a7866887cfcb353e691326b75c4c8b1d893fbc40bd78455176d45c488d5558d",
+      "bytes": 122,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0080.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0080.json",
+      "sha256": "a1b030b8d3f248af5ece6f40d6ccf22dc7d5fdfc6a8619e1d6ad94daac8e369d",
+      "bytes": 380,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0081.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0081.json",
+      "sha256": "f01625b9449ab80b1d1a2bee42ffc55db263dac26418a30d1dace12f6025f733",
+      "bytes": 129,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0082.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0082.json",
+      "sha256": "2a4df36e83a8d1a936327c29346e4ca361c38da5f8a3997b785ad72071f41256",
+      "bytes": 237,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0083.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0083.json",
+      "sha256": "37ce0f30fd7861d162981bc27e061725f91730c000bc7015da06bf000f98f2af",
+      "bytes": 52,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0084.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0084.json",
+      "sha256": "5a0c8a947a3a685920dbdcafc8a6da0e828c3d572a25e9f0916f6a047b313174",
+      "bytes": 122,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0085.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0085.json",
+      "sha256": "dbeb29a746360e25705a2838085fd42e63ae353edf545065fafce38a34ee0824",
+      "bytes": 387,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0086.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0086.json",
+      "sha256": "d0f22f6aa556389ef842c50ab5ce7beba2df7f1253a15a58d5eaa02871e07384",
+      "bytes": 129,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0087.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0087.json",
+      "sha256": "5d480999b509c67291f8cf5cf198b7ada4c82659dbd0c2d07460094b1985d9b2",
+      "bytes": 244,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0088.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0088.json",
+      "sha256": "6b60833038b41b2b1764b1512c926b5b3656d81052c7511364c3182ba6f61550",
+      "bytes": 52,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0089.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0089.json",
+      "sha256": "0715844d68287668d6fdd3c5d1fccaf61c4819ef67e072907e0b0eb74841beb2",
+      "bytes": 122,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0090.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0090.json",
+      "sha256": "93e2c713f317ad304fc48b88fc17581344b3bc2c4ba052af0764c81f664db654",
+      "bytes": 136,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0091.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0091.json",
+      "sha256": "b570d0a3f28ba3bfa2591890875bc6e5b60655f3d01beb2e7f00155bb90c1f8e",
+      "bytes": 147,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0092.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0092.json",
+      "sha256": "b3c11273f9e98c2ab50c7fce8a8202dd04b2035a805ef7bd9417b3e77668ecb4",
+      "bytes": 148,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0093.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0093.json",
+      "sha256": "92e4c64a587980c2486848f52b6e6d40defab44fc0dc2f02de99b2d39cd96135",
+      "bytes": 142,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0094.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0094.json",
+      "sha256": "7a67564b90d04960604516098ac4cccdb597618ea411a95f8e6b1e51b383fb9c",
+      "bytes": 143,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0095.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0095.json",
+      "sha256": "cfe63f8e6da21f1ebc42090ca0f292443cd2a7e38c46861c0fc8d86b1b52e32a",
+      "bytes": 147,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0096.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0096.json",
+      "sha256": "ab0f79a6edbfd48daa786f72cc77ae40b0c0a34724bea8ae0bd21f02a8809ecd",
+      "bytes": 157,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0097.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0097.json",
+      "sha256": "a7ecccdca8d312875170b0b05e9d213b8179fc9bb048552615f233428072aa8d",
+      "bytes": 157,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0098.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0098.json",
+      "sha256": "31b0adbacffed8b662372accad827e924f8657dfd6d4d275c494435796119b41",
+      "bytes": 157,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0099.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0099.json",
+      "sha256": "1f30875aabda2d7b0dfe9808d407dd89f82073804e2cc040e8f0057d1baec24f",
+      "bytes": 157,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0100.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0100.json",
+      "sha256": "9aaeb32865efc0cc9283de4dad8b8279efcccab743d6e07fad8db213984d2863",
+      "bytes": 157,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0101.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0101.json",
+      "sha256": "673b7cae832766b9d5625a3db2a1799d293ac7b0b940ab3f64064938071b31cd",
+      "bytes": 255,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0102.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0102.json",
+      "sha256": "00338851e9d9c5703e17852563a468265ca04b704c54e674aae123c977c34219",
+      "bytes": 52,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/0103.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/0103.json",
+      "sha256": "70da6e87e59fce18b5a0f55d5600779ba01a08c89d1b1fd97ac5653b57813ee1",
+      "bytes": 122,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/ADMISSION.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/ADMISSION.json",
+      "sha256": "bb528a537314ecb2c3ea7343e7c0d4e6627bfd2bcc74ff1ade82444eaa1c10a4",
+      "bytes": 1254,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/COMPLETE.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/COMPLETE.json",
+      "sha256": "a2a0c66d9e095fe969e06bc09b191f5c7b5bd5725d510dd114f08a28bade3d0b",
+      "bytes": 172,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/MAINTENANCE-CLOSED.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/MAINTENANCE-CLOSED.json",
+      "sha256": "87520cd1474a1ecdddae22873cba42ac4dd7b1fd7b12646040e87fe9902eebfa",
+      "bytes": 529,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/STARTED.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/STARTED.json",
+      "sha256": "288ae74e0c521399e9e1ba5330d7c760792f7702a7ba02634f11a6605b49b615",
+      "bytes": 175,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/before/10",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/10",
+      "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+      "bytes": 2982,
+      "mode": 420
+    },
+    {
+      "path": "installation-journal/before/11",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/11",
+      "sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f",
+      "bytes": 2982,
+      "mode": 420
+    },
+    {
+      "path": "installation-journal/before/12",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/12",
+      "sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7",
+      "bytes": 2982,
+      "mode": 420
+    },
+    {
+      "path": "installation-journal/before/13",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/13",
+      "sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958",
+      "bytes": 2982,
+      "mode": 420
+    },
+    {
+      "path": "installation-journal/before/14",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/14",
+      "sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8",
+      "bytes": 2982,
+      "mode": 420
+    },
+    {
+      "path": "installation-journal/before/15",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/15",
+      "sha256": "c24c94b68c49ce613b8becc7cd5e96c277277d676bfa5fe0382a054f3bbd3e9d",
+      "bytes": 2673,
+      "mode": 420
+    },
+    {
+      "path": "installation-journal/before/9",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/9",
+      "sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a",
+      "bytes": 2651,
+      "mode": 420
+    },
+    {
+      "path": "installation-journal/before/snapshot-10",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-10",
+      "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+      "bytes": 2982,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/before/snapshot-11",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-11",
+      "sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f",
+      "bytes": 2982,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/before/snapshot-12",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-12",
+      "sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7",
+      "bytes": 2982,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/before/snapshot-13",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-13",
+      "sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958",
+      "bytes": 2982,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/before/snapshot-14",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-14",
+      "sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8",
+      "bytes": 2982,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/before/snapshot-15",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-15",
+      "sha256": "c24c94b68c49ce613b8becc7cd5e96c277277d676bfa5fe0382a054f3bbd3e9d",
+      "bytes": 2673,
+      "mode": 384
+    },
+    {
+      "path": "installation-journal/before/snapshot-9",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/installations/install-reviewed-auth-agents-20261108/before/snapshot-9",
+      "sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a",
+      "bytes": 2651,
+      "mode": 384
+    },
+    {
+      "path": "pr24/FINAL-ROOT-REFS.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/FINAL-ROOT-REFS.json",
+      "sha256": "8f9f5d0b26ad09ff52912f395e820f9172197fb1c427109dd9b98d9b6b714efe",
+      "bytes": 1037,
+      "mode": 420
+    },
+    {
+      "path": "pr24/POSTMERGE-CHECKPOINT-POSTED.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/POSTMERGE-CHECKPOINT-POSTED.json",
+      "sha256": "24e197ca5695bb761e8e97961ac0f4d1ff32151fd3b04ea7ba95ce9c611bf4ca",
+      "bytes": 189,
+      "mode": 420
+    },
+    {
+      "path": "pr24/POSTMERGE-CHECKPOINT-READBACK.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/POSTMERGE-CHECKPOINT-READBACK.json",
+      "sha256": "ac67e03fd7412d4f02303c31929dedb82a21e75be4e38728a7c7e78e7e10dc2f",
+      "bytes": 125,
+      "mode": 420
+    },
+    {
+      "path": "pr24/POSTMERGE-CHECKPOINT.txt",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/POSTMERGE-CHECKPOINT.txt",
+      "sha256": "82d2ba6e4a8152f85970d445b3556e1582f3d3d100760e73a84a3e1049622d3e",
+      "bytes": 30537,
+      "mode": 420
+    },
+    {
+      "path": "pr24/ROOT-INTEGRATION-REF.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/ROOT-INTEGRATION-REF.json",
+      "sha256": "8df54aff35ede1046d037405b0175d8d44dc496c066d1170877d65ec89855442",
+      "bytes": 496,
+      "mode": 420
+    },
+    {
+      "path": "pr24/ROOT-MAIN-REF.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/ROOT-MAIN-REF.json",
+      "sha256": "9568abaa5176969c9655a2ba39d6e8f3f906e2fe06c510b6407dde8af871b466",
+      "bytes": 377,
+      "mode": 420
+    },
+    {
+      "path": "pr24/ROOT-MERGE-GIT-COMMIT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/ROOT-MERGE-GIT-COMMIT.json",
+      "sha256": "396150de7bb46696cd751371ebe605b5ae74b4a943f7440daa0aa9e54661d202",
+      "bytes": 3326,
+      "mode": 420
+    },
+    {
+      "path": "pr24/ROOT-PR24.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/ROOT-PR24.json",
+      "sha256": "90e11e0ebada513edb35de3a0609628a9c3d68c17ffd7cba900e68ddbcaa26e3",
+      "bytes": 24141,
+      "mode": 420
+    },
+    {
+      "path": "pr24/canonical-closeout/APPLY-STATUS.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/canonical-closeout-candidate/APPLY-STATUS.json",
+      "sha256": "9decd8ad39ad8c528d68f8abc47488351c5aec7dcae7e5d75cf6e6d6b5f321f6",
+      "bytes": 925,
+      "mode": 420
+    },
+    {
+      "path": "pr24/canonical-closeout/HOLD-RELEASE-CANDIDATE.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/canonical-closeout-candidate/HOLD-RELEASE-CANDIDATE.json",
+      "sha256": "09a5b09602f8dad8b16e96fbe76342a8b42b528fbc7c17bf204a9a903a966bb8",
+      "bytes": 1822,
+      "mode": 420
+    },
+    {
+      "path": "pr24/canonical-closeout/PREPARED.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/canonical-closeout-candidate/PREPARED.json",
+      "sha256": "6610d5078151b7be1c715c6a1dc276665fed9749f793efba136bb2a56c09cd14",
+      "bytes": 11290,
+      "mode": 420
+    },
+    {
+      "path": "pr24/canonical-closeout/ROOT-REVIEW.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/canonical-closeout-candidate/ROOT-REVIEW.json",
+      "sha256": "0a5466048aab1fede4e704394314127f5c49e62a757ebd99cbe61520fdb8917c",
+      "bytes": 934,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/FINAL-INTEGRATION-REF.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/FINAL-INTEGRATION-REF.json",
+      "sha256": "5a569d52cca23e533ba9e4b9384b1efe9464d67ea1319233d8e3861be53fabbb",
+      "bytes": 458,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/FINAL-MAIN-REF.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/FINAL-MAIN-REF.json",
+      "sha256": "84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344",
+      "bytes": 339,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/FINAL-PR24.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/FINAL-PR24.json",
+      "sha256": "830f657dbf0621893a1077e79c7c75d688c5124f8b38e9e71d2120c5734a9b74",
+      "bytes": 21479,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/FINAL-SOURCE-HEAD-REF.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/FINAL-SOURCE-HEAD-REF.json",
+      "sha256": "3f5703e4923ade9e88b09a1625ae719bceb4736b974dd2b9cb4eee0889f90a71",
+      "bytes": 475,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/IMMUTABLE-SOURCE-READBACKS.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/IMMUTABLE-SOURCE-READBACKS.json",
+      "sha256": "16c91d00673e307b211fbddc983993ca224383d47ba1c6e3289002508b9f3b7d",
+      "bytes": 10892,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/INTEGRATION-REF.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/INTEGRATION-REF.json",
+      "sha256": "5a569d52cca23e533ba9e4b9384b1efe9464d67ea1319233d8e3861be53fabbb",
+      "bytes": 458,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/JOB-LOG-128601439471.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/JOB-LOG-128601439471.json",
+      "sha256": "65f471b26fc06d59af9a5bcfa37550be5ab688385abaa091daae3fab152354b6",
+      "bytes": 10968,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/JOB-LOG-128601439631.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/JOB-LOG-128601439631.json",
+      "sha256": "8fad103f794bcd072e5f0fb9ba43e30a2b8f6bb9a5f946bb5d51652b2aa2a168",
+      "bytes": 82753,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/JOB-LOG-128601439793.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/JOB-LOG-128601439793.json",
+      "sha256": "659889b343eaa59bd83482f2187e7cc0cd1b87ac3e9dccff9d620e0b7c1ae4c5",
+      "bytes": 38329,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/MAIN-REF.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/MAIN-REF.json",
+      "sha256": "84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344",
+      "bytes": 339,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/MERGE-CHECKS.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/MERGE-CHECKS.json",
+      "sha256": "b364c50db64723bea18b8352a58915367c01dc35c08af039df8f48c5f74eb78e",
+      "bytes": 21519,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/MERGE-COMMIT-IDENTITY.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/MERGE-COMMIT-IDENTITY.json",
+      "sha256": "2a7352cf1b679154f95627896e1ce05308b89125cb5fe0ba47826571ee9e07c5",
+      "bytes": 7735,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/MERGE-GIT-COMMIT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/MERGE-GIT-COMMIT.json",
+      "sha256": "e295d3be998028879f39a9fac17965206d00747c9c0b96d7070dc4a286149a9a",
+      "bytes": 3124,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/MERGE-WORKFLOW-RUNS.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/MERGE-WORKFLOW-RUNS.json",
+      "sha256": "9d31fd8898911720d71a9188006c7e862a2d7f2c7df38fbd51cacd2932c9a2fe",
+      "bytes": 54924,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/MERGED-bark-workflow-v2.yml",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/MERGED-bark-workflow-v2.yml",
+      "sha256": "85667fdc94808a2296ee98141f7cb07a075b16721c4374f542ec9297ad34ee8a",
+      "bytes": 2824,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/MERGED-quality.yml",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/MERGED-quality.yml",
+      "sha256": "4c40b4aa2b5ceb1a92c893f9bda12738255f0212bc2b2dfa440eb027cb2e3a37",
+      "bytes": 426,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/MERGED-test_bark_deepseek_preparation.py",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/MERGED-test_bark_deepseek_preparation.py",
+      "sha256": "e9bbe4fd6101b5d8c86eb5688af118c0cab82e52369c486936b393bf1966f06d",
+      "bytes": 6735,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/PR24.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/PR24.json",
+      "sha256": "830f657dbf0621893a1077e79c7c75d688c5124f8b38e9e71d2120c5734a9b74",
+      "bytes": 21479,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/REPORT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/REPORT.json",
+      "sha256": "726fd41597938529dbc2523cc4991bddc120275571766a4b200d4a385935676b",
+      "bytes": 18612,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/SOURCE-HEAD-REF.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/SOURCE-HEAD-REF.json",
+      "sha256": "3f5703e4923ade9e88b09a1625ae719bceb4736b974dd2b9cb4eee0889f90a71",
+      "bytes": 475,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/WORKFLOW-42438173491-JOBS.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/WORKFLOW-42438173491-JOBS.json",
+      "sha256": "4869c82a4358ed56ced6cd9aef30d30ddecc3fd8954a45dea0e29b5701410e38",
+      "bytes": 1879,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/WORKFLOW-42438173557-JOBS.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/WORKFLOW-42438173557-JOBS.json",
+      "sha256": "e0fbb5edd42b148994c52c3d8ab9e86ff6da5756130af9f9bd01d2e90c988689",
+      "bytes": 5042,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/WORKFLOW-42438177651-JOBS.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/WORKFLOW-42438177651-JOBS.json",
+      "sha256": "dd0934585628f0b9b291bc4390a4119b33127ebc2f3bbe56863e98e99791f37d",
+      "bytes": 1879,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-github/WORKFLOW-42438177695-JOBS.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-github/WORKFLOW-42438177695-JOBS.json",
+      "sha256": "651d421162d20e9bfa6debb133f29cb186f37853d891451f7deced39352d53b6",
+      "bytes": 5042,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-local/COPIES-MANIFEST.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-local/COPIES-MANIFEST.json",
+      "sha256": "cbdc6f902e925c5628a9bc46e7c164b08bf10e4f4977591af3cb0828b8075b61",
+      "bytes": 2238,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-local/REPORT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-local/REPORT.json",
+      "sha256": "854166278c32fe425ae5756673ab077ce67c74e3f7b6198b142efdc885690b51",
+      "bytes": 6716,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-local/pr24-reviewed-source-merge-20261108.ADMITTED.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-local/pr24-reviewed-source-merge-20261108.ADMITTED.json",
+      "sha256": "344cbfb937995645d469d0682c7d4c7edd95bec74b5edc9202033a3971b341fe",
+      "bytes": 1090,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-local/pr24-reviewed-source-merge-20261108.FAILURE.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-local/pr24-reviewed-source-merge-20261108.FAILURE.json",
+      "sha256": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93",
+      "bytes": 243,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-local/pr24-timezone-reconciled-merge-20261108.ADMITTED.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-local/pr24-timezone-reconciled-merge-20261108.ADMITTED.json",
+      "sha256": "802cda35ba92370a0f3970f002e57f8b539d258ff836f1a5b98455ed0d9e63cf",
+      "bytes": 2201,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-local/pr24-timezone-reconciled-merge-20261108.COMPLETE.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-local/pr24-timezone-reconciled-merge-20261108.COMPLETE.json",
+      "sha256": "165eca6d98ad6aaa985b81a774c687fa325a53f1d3f35ed3c2398bc01b1aba40",
+      "bytes": 584,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-local/pr24-timezone-reconciled-merge-20261108.PUT-RESULT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-local/pr24-timezone-reconciled-merge-20261108.PUT-RESULT.json",
+      "sha256": "c6e52413026ba8f4c70ab67ec77b4886a0264b27394e73a5d634c6af8891e370",
+      "bytes": 95,
+      "mode": 420
+    },
+    {
+      "path": "pr24/independent-local/pr24-timezone-reconciled-merge-20261108.STARTED.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/independent-local/pr24-timezone-reconciled-merge-20261108.STARTED.json",
+      "sha256": "2292454f4191b79828392252e6856ea01ddd2c154ff3b5a313475cfb9810023c",
+      "bytes": 926,
+      "mode": 420
+    },
+    {
+      "path": "pr24/installer-preparation/ACTUAL-APPLY-RESULT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/ACTUAL-APPLY-RESULT.json",
+      "sha256": "f496baddbef94926eaf6b783f8a7d1e765052fbbf5a2a73d4daf8d32b41b4f43",
+      "bytes": 107,
+      "mode": 420
+    },
+    {
+      "path": "pr24/installer-preparation/ACTUAL-INSPECT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/ACTUAL-INSPECT.json",
+      "sha256": "b8c1d655cb896f33b390a6b74be3653bc13f5ccaea793f7ad085bcc8cf6769aa",
+      "bytes": 76,
+      "mode": 420
+    },
+    {
+      "path": "pr24/installer-preparation/ADMISSION-CANDIDATE.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/ADMISSION-CANDIDATE.json",
+      "sha256": "bb528a537314ecb2c3ea7343e7c0d4e6627bfd2bcc74ff1ade82444eaa1c10a4",
+      "bytes": 1254,
+      "mode": 420
+    },
+    {
+      "path": "pr24/installer-preparation/MAINTENANCE-RECEIPT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/MAINTENANCE-RECEIPT.json",
+      "sha256": "571a667acd81c4267113bab1fef348470041e445bb8f40e294da5fa4b19c5b59",
+      "bytes": 5238,
+      "mode": 420
+    },
+    {
+      "path": "pr24/installer-preparation/PROCESS-METADATA.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/PROCESS-METADATA.json",
+      "sha256": "6648116df99f4a623a769ec24eef7db149e34e40c334bb0b9a4ae83738bf3385",
+      "bytes": 2543,
+      "mode": 420
+    },
+    {
+      "path": "pr24/installer-preparation/SOURCE-BINDING.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/SOURCE-BINDING.json",
+      "sha256": "8e5f1beaeaa1066b8ffc245f90143909aff1e076ac61d68fae64e7efe6996a90",
+      "bytes": 6091,
+      "mode": 420
+    },
+    {
+      "path": "pr24/installer-preparation/independent-postapply/REPORT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/independent-postapply/REPORT.json",
+      "sha256": "050223ce113086eaf0d46dc51721a74dd4a8b2f5956b61457a24847f89343319",
+      "bytes": 16009,
+      "mode": 420
+    },
+    {
+      "path": "pr24/installer-preparation/independent-postapply/verify_readback.py",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/independent-postapply/verify_readback.py",
+      "sha256": "c20384d534523bb8aab1794e5a0a2daeb2767bc30d940c8c0071b0b79951a45e",
+      "bytes": 7931,
+      "mode": 420
+    },
+    {
+      "path": "pr24/installer-preparation/independent-review/REPORT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/installer-preparation/independent-review/REPORT.json",
+      "sha256": "4c7235e3992ed5b8648346e70f4a3cb2d71109b50697cc5a2de235ba41b3bb27",
+      "bytes": 11318,
+      "mode": 420
+    },
+    {
+      "path": "pr24/next-step-audit/FILES-MANIFEST.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/next-step-audit/FILES-MANIFEST.json",
+      "sha256": "682f0ca39e2cc42b39f5ccd9d6c03336ea49a1ef34e09cc054c188ca91c1b6c0",
+      "bytes": 665,
+      "mode": 420
+    },
+    {
+      "path": "pr24/next-step-audit/IMPORT-COMPLETE.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/next-step-audit/IMPORT-COMPLETE.json",
+      "sha256": "ace27406b17f2dc5e02104905ab877b207b47abecd9242b96be2094b3d42db49",
+      "bytes": 411,
+      "mode": 420
+    },
+    {
+      "path": "pr24/next-step-audit/IMPORT-STARTED.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/next-step-audit/IMPORT-STARTED.json",
+      "sha256": "600660d6358f3604aa6619781d4b93122ab8b92331e67d1b1b05ddf70aefcf22",
+      "bytes": 12888,
+      "mode": 420
+    },
+    {
+      "path": "pr24/next-step-audit/MERGE-COMMIT.raw",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/next-step-audit/MERGE-COMMIT.raw",
+      "sha256": "999dd358d6aee87ea647e7400cf07c13055c9d2a0de5257ebb7889ec6abf3732",
+      "bytes": 1422,
+      "mode": 420
+    },
+    {
+      "path": "pr24/next-step-audit/MERGE-OBJECT-IMPORT-PROPOSAL.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/next-step-audit/MERGE-OBJECT-IMPORT-PROPOSAL.json",
+      "sha256": "66733cd64b3ad07c5ace1d99d9e6b4dcd2096b2b26c7df1f9202ac772ff9ed41",
+      "bytes": 1940,
+      "mode": 420
+    },
+    {
+      "path": "pr24/next-step-audit/NEXT-STEP-READINESS.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/next-step-audit/NEXT-STEP-READINESS.json",
+      "sha256": "f1c68a4d2970729dca1fb3c52f5512158fe11ad4f59dd16c184837dff8d06fcb",
+      "bytes": 11994,
+      "mode": 420
+    },
+    {
+      "path": "pr24/next-step-audit/README.md",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/next-step-audit/README.md",
+      "sha256": "453f0b1f1ee16c5c9e4c6f928c7285a44432270631369ad45d8d84d98ac3625d",
+      "bytes": 1892,
+      "mode": 420
+    },
+    {
+      "path": "pr24/next-step-audit/dependency-readback/DEPENDENCY-READBACK.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/next-step-audit/dependency-readback/DEPENDENCY-READBACK.json",
+      "sha256": "c83ee9c7f41c5e7ffd961bbe0336244c8b56961af9fdf78ed4e7449b927ab7e7",
+      "bytes": 6619,
+      "mode": 420
+    },
+    {
+      "path": "pr24/next-step-audit/independent-import-review/REPORT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/next-step-audit/independent-import-review/REPORT.json",
+      "sha256": "bda17f753cbbf0f4f679a5a3f99592326bc42f0fd1f5c6924a0755b1c09f469a",
+      "bytes": 1399,
+      "mode": 420
+    },
+    {
+      "path": "pr24/next-step-audit/independent-raw-commit-review/REPORT.json",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-r4-postmerge-20261108/next-step-audit/independent-raw-commit-review/REPORT.json",
+      "sha256": "f1a79cb3c83cbb24d5b6adcd25a4df8e8d9c621d818a50ca82a7ed593e038715",
+      "bytes": 1605,
+      "mode": 420
+    }
+  ],
+  "limitations": [
+    "Scope is exact listed185 records; newer unlisted state is not included implicitly.",
+    "Archive contains nonsecret admission/hold/journal metadata by explicit scope; no key or credential store bytes were read.",
+    "No complete V2/worker/oldhost shutdown claim."
+  ]
+}

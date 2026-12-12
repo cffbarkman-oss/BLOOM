@@ -1,0 +1,13 @@
+{
+  "files": [
+    "sources/bloom-numerical-mandate-defaults-2026-10-23/DEFAULTS.json",
+    "sources/bloom-execution-advanced-limits-2026-10-23/PROPOSED-LIMITS.json",
+    "sources/bloom-strategy-combinations-2026-10-23/COMBINATION-REGISTER.json",
+    "sources/bloom-achievement-thresholds-2026-10-23/THRESHOLDS.json",
+    "sources/bloom-social-specification-2026-10-23/SOCIAL-SPECIFICATION.md",
+    "sources/bloom-social-specification-2026-10-23/OPERATING-RULES.md",
+    "sources/bloom-performance-accounting-2026-10-23/PROPOSAL.md"
+  ],
+  "status_rule": "Historical proposed headers are superseded by subsequent owner approvals recorded in this conversation and six-area/closure approval overlays; values retained, test status not promoted",
+  "runtime_migration": "Convert exact approved tables into versioned fixtures during authorized implementation, with value-by-value diff and independent review; no invented substitute thresholds"
+}

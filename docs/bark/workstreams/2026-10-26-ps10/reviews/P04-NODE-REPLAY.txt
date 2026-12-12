@@ -1,0 +1,24 @@
+✔ explicit PS10 runtime overlay verifies current sources, all five historical overlays and immutable reuse; changed active bytes fail (359.149619ms)
+✔ device/pane profiles seed detached and roundtrip unchanged existing v4 presentations (9.114938ms)
+✔ strict shape/schema/device/pane controls reject unknown/private metadata atomically (2.033298ms)
+✔ legacy v1/v2/v3 presentations normalize through existing parser without changing old versions (2.3134ms)
+✔ corrupt/oversize data and accessor/symbol shape fail closed (1.356459ms)
+✔ four independently maximal accepted presentation payloads retain original per-layout bound (1293.517888ms)
+✔ canonical selectors bind distinct project datasets with exact source/display units, not Moss events (8.579678ms)
+✔ missing/duplicate/unknown fields and stale schema/revision fail before any fallback (1.233077ms)
+✔ bound presentation roundtrip uses original validator and detached exact matching instrument/revision (1.063087ms)
+✔ strict wrapper rejects accessors, symbols, extra authority and invalid nested presentation (0.578012ms)
+✔ largest representable text-drawing fixture preserves original byte policy inside bound envelope (431.406793ms)
+✔ only fixed project parent/child routes admit self frames; existing roots remain unframeable and cross-origin credentials denied (76.583179ms)
+✔ V2 save advances verified baseline without writing original V1 or library keys (6.900518ms)
+✔ changed or corrupt stored source rejects before write; no state mutation or repair (1.741596ms)
+✔ quota rejection preserves prior bytes; successful write with unavailable or mismatched confirmation is typed unknown (3.560267ms)
+✔ new save uses maximum verified/current revision and rejects overflow without write (2.762951ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1391.674585

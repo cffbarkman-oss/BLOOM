@@ -1,0 +1,16 @@
+{
+  "status": "FAIL",
+  "boundary": "I02_PROJECT_READER_AND_ORDER_HANDOFF",
+  "checks": [],
+  "screenshots": [],
+  "error": {
+    "name": "AssertionError",
+    "message": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":88,\"scriptId\":\"29\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"29\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":94},{\"functionName\":\"\",\"scriptId\":\"29\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":200}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"Error\",\"description\":\"Error: REQUIRED_VISIBLE_JOURNEY_TARGET_MISSING\\n    at <anonymous>:1:95\\n    at <anonymous>:1:201\",\"objectId\":\"464688117348618708.3.2\"}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":88,\"scriptId\":\"29\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"29\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":94},{\"functionName\":\"\",\"scriptId\":\"29\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":200}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"Error\",\"description\":\"Error: REQUIRED_VISIBLE_JOURNEY_TARGET_MISSING\\n    at <anonymous>:1:95\\n    at <anonymous>:1:201\",\"objectId\":\"464688117348618708.3.2\"}}\n    at Object.evaluate (file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/browser.mjs:14:132)\n    at async enter (file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs:23:32)\n    at async explore (file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs:26:495)\n    at async file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs:32:88"
+  },
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "source_preparation_only": true,
+  "initial_17_cases": "16 passed; test-only bare publisher import failed under isolated Python; before source retained in development-initial. Fixed test to use exact pinned load_modules without normal imports.",
+  "later_27_cases": "26 passed; marker test nested mock wrongly shadowed its own exists=True; changed pure fixture to explicit own_marker argument. No source protection was weakened.",
+  "final": {
+    "tests": 34,
+    "passed": 34,
+    "actual_key_read": false,
+    "actual_authentication": false,
+    "actual_network": false,
+    "persistent_crypto_material_written": false,
+    "synthetic_keys": "generated in process memory only"
+  },
+  "R2": {
+    "R1_manifest": "f54f7ee22ec478b61254323049116e9cab9a3310475d74cfc5f9e0d114ce66f5",
+    "preserved": "rejected-r1-fifo-open-race",
+    "changes": "O_NONBLOCK on fixed key open plus local buffer wipe if close raises; two fake regression methods. Scope and existing authority unchanged."
+  }
+}

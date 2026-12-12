@@ -1,0 +1,49 @@
+{
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": [
+    {
+      "name": "fixture-setup-only",
+      "status": "PASS",
+      "detail": "Existing accepted synthetic scenario:100units,40partial then unknown; supplied10.00 manual reference. These fixture actions precede all handoff invariants, not selected-project data."
+    },
+    {
+      "name": "default-disconnected",
+      "status": "PASS",
+      "detail": "Actual default harness has an honest unavailable state and no active order destination."
+    },
+    {
+      "name": "native-exact-readonly-link",
+      "status": "PASS",
+      "detail": "Native Enter opens exact canonical Orchard network/fixture/datasetrevision in a separate noopener view; chart/presentation/storage unchanged."
+    },
+    {
+      "name": "actual-destination-keeps-pending-book",
+      "status": "PASS",
+      "detail": "Existing order reader displays exact Orchard context and unmatchedMOCK-BASE book; original40/100 unknown reservation, manual reference, full journal bytes/state and action count unchanged."
+    },
+    {
+      "name": "held-destination-latest-context",
+      "status": "PASS",
+      "detail": "A genuine held earlier navigation response cannot reinstall Orchard context after Lantern is ready."
+    },
+    {
+      "name": "malicious-failed-disconnected-no-fallback",
+      "status": "PASS",
+      "detail": "External/invalid navigation response, unavailable transport and explicit disconnection remove the link without chart/account actions."
+    },
+    {
+      "name": "missing-unknown-malformed-refused",
+      "status": "PASS",
+      "detail": "Echo/unknown/malformed selections cannot expose an active order handoff or silently substitute a project."
+    },
+    {
+      "name": "mobile-reflow-keyboard-and-AX",
+      "status": "PASS",
+      "detail": "320/390 browser-emulated layout has no horizontal overflow; actual nativeEnter activation above and named read-only region/link AX. No human AT/native-device acceptance."
+    }
+  ],
+  "liveData": false,
+  "automaticOrderActions": 0,
+  "bookMutationAfterFixtureSetup": false,
+  "authorityTransferred": false
+}

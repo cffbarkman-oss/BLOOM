@@ -1,0 +1,24 @@
+{
+  "observed_utc": "2026-10-26T12:16:35.705786+00:00",
+  "status": "PREPARATION_DOC_CONSISTENCY_CHECK_ONLY",
+  "candidate": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+  "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+  "qualified_reviewer": null,
+  "exact_design_files": 14,
+  "account_roles": 16,
+  "cost_driver_rows": 11,
+  "local_links_checked": 20,
+  "missing_links": [],
+  "source_candidate_subset_seconds": 89,
+  "actual_deployment_or_security_validation": false,
+  "reviewer_appointment_inferred": false,
+  "preparation_fulfils_requested_output_structure": true,
+  "remaining_exact_inputs": [
+    "AppointedqualifieduninvolvedSolana/securityreviewer",
+    "Actualprogram/config/token/owner/upgrader/accountidentityevidence",
+    "Authentichistoricalaccrual/collectionproof and migration/recovery/adaptercompatibility",
+    "Actualquantities/rates/funding/operations inputs"
+  ],
+  "independent_product_alternative": "PS04-P01 activeunderexistingowner;P02fullmapselectionafterreview",
+  "legal_work": "Owner/hiredlegalteam; no legalresearch/task or unrelatedproductblock"
+}

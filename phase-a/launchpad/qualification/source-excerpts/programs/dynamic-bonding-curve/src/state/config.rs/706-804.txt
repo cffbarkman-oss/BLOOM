@@ -1,0 +1,99 @@
+#[zero_copy]
+#[derive(Debug, Default, InitSpace)]
+pub struct LiquidityVestingInfo {
+    pub is_initialized: u8,
+    pub vesting_percentage: u8,
+    pub _padding: [u8; 2],
+    pub bps_per_period: u16,
+    pub number_of_periods: u16,
+    pub frequency: u32,
+    pub cliff_duration_from_migration_time: u32,
+}
+
+const_assert_eq!(LiquidityVestingInfo::INIT_SPACE, 16);
+
+impl LiquidityVestingInfo {
+    pub fn get_liquidity_locked_bps_at_n_seconds(&self, n_seconds: u64) -> Result<u16> {
+        if self.is_initialized == 0 {
+            return Ok(0);
+        }
+
+        // we just assume total liquidity is max
+        let total_liquidity = u128::MAX;
+        let current_time = 0;
+        let time_after_n_seconds = n_seconds;
+
+        let total_vested_liquidity = safe_mul_div_cast_u128(
+            total_liquidity,
+            self.vesting_percentage.into(),
+            100,
+            Rounding::Down,
+        )?;
+
+        // just use current time as zero
+        let vesting_parameters =
+            self.get_damm_v2_vesting_parameters(total_vested_liquidity, current_time)?;
+        let unlocked_liquidity =
+            get_max_unlocked_liquidity_at_current_point(&vesting_parameters, time_after_n_seconds)?;
+        let locked_liquidity = total_vested_liquidity.safe_sub(unlocked_liquidity)?;
+
+        let liquidity_locked_bps = safe_mul_div_cast_u128(
+            locked_liquidity,
+            MAX_BASIS_POINT.into(),
+            total_liquidity,
+            Rounding::Down,
+        )?;
+
+        let liquidity_locked_bps =
+            u16::try_from(liquidity_locked_bps).map_err(|_| PoolError::TypeCastFailed)?;
+        Ok(liquidity_locked_bps)
+    }
+
+    pub fn get_damm_v2_vesting_parameters(
+        &self,
+        total_vested_liquidity: u128,
+        current_timestamp: u64,
+    ) -> Result<DammV2VestingParameters> {
+        let mut frequency = self.frequency;
+        let mut number_of_period = self.number_of_periods;
+        let mut cliff_duration_from_migration_time = self.cliff_duration_from_migration_time;
+
+        let bps_per_period = self.bps_per_period;
+
+        let total_bps_after_cliff = bps_per_period.safe_mul(number_of_period)?;
+
+        let total_vesting_liquidity_after_cliff = safe_mul_div_cast_u128(
+            total_vested_liquidity,
+            total_bps_after_cliff.into(),
+            MAX_BASIS_POINT.into(),
+            Rounding::Down,
+        )?;
+
+        let liquidity_per_period: u128 = if number_of_period > 0 {
+            total_vesting_liquidity_after_cliff.safe_div(number_of_period.into())?
+        } else {
+            0
+        };
+        // if liquidity_per_period == 0 (due to precision loss), we would need to adjust number_of_period and frequency to zero
+        // so the vesting is cliff-only lock
+        if liquidity_per_period == 0 {
+            number_of_period = 0;
+            frequency = 0;
+            // because of the validation so we need to avoid cliff_point == current_timestamp
+            // https://github.com/MeteoraAg/damm-v2/blob/7ad310c90c8d64851aa02524e2127658af9cab8a/programs/cp-amm/src/instructions/ix_lock_position.rs#L42
+            cliff_duration_from_migration_time = cliff_duration_from_migration_time.max(1);
+        }
+
+        let cliff_unlock_liquidity = total_vested_liquidity
+            .safe_sub(liquidity_per_period.safe_mul(number_of_period.into())?)?;
+
+        let cliff_point = current_timestamp.safe_add(cliff_duration_from_migration_time.into())?;
+
+        Ok(DammV2VestingParameters {
+            cliff_point: Some(cliff_point),
+            liquidity_per_period,
+            cliff_unlock_liquidity,
+            period_frequency: frequency.into(),
+            number_of_period,
+        })
+    }

@@ -1,0 +1,10 @@
+{
+  "root": "/tmp/bark-library-assembly-review",
+  "manifest": "RUNTIME-ASSEMBLY-LIBRARY.json",
+  "runtimePins": 12,
+  "independentNegativeControls": 9,
+  "cliOrigins": 13,
+  "allClosedAfterSIGTERM": true,
+  "primedWatchlistAndOrdersPreserved": true,
+  "production": false
+}

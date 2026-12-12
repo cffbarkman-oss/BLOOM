@@ -1,0 +1,77 @@
+{
+  "status": "PASS_CHANGED_STUDIO_ENTRY_NOT_INDEPENDENT_ACCEPTANCE",
+  "checks": [
+    {
+      "name": "no-studio-disconnected",
+      "status": "PASS",
+      "detail": "Real minimal launcher creates no studio or guessed active entry; manual creation stays available, no journal mutation."
+    },
+    {
+      "name": "curve-actual-entry-1440",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "curve-actual-entry-390",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "curve-actual-entry-320",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "direct-actual-entry-1440",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "direct-actual-entry-390",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "direct-actual-entry-320",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "preserved-community-chart-and-order-contracts",
+      "status": "PASS",
+      "detail": "Existing grounded selectors still use actual started handles and canonical Orchard identity; no chart renderer/order/privacy campaign repeated."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "no-studio-320-disconnected-manual-creation.png",
+      "sha256": "008f3ac5faa9868f59d70e8d178c2ddcce5f8f2fd4b5ae6ad75a33452143558b"
+    },
+    {
+      "path": "creator-curve-1440-manual-studio-handoff.png",
+      "sha256": "414f927027491964d2181d08cc6802a6ec9703a23fae7e908753655d5f1e60e3"
+    },
+    {
+      "path": "creator-direct-1440-manual-studio-handoff.png",
+      "sha256": "e181a42a8450ef2d2c81932928dc4b26a1cf71f32b0861b81624f0a78b3f2a55"
+    },
+    {
+      "path": "creator-direct-390-manual-studio-handoff.png",
+      "sha256": "81cd1b0c19c1f3899a34ee7f16c0e787e4f1442a1e2a816ee1ceb53d4ebd9e08"
+    },
+    {
+      "path": "studio-390-prewritten-manual-only-no-context-transfer.png",
+      "sha256": "bd0d6859de99f8d6f7e67ce308bb74c0f585d4698dc8f4a9c9b803b0230db21d"
+    },
+    {
+      "path": "creator-direct-320-manual-studio-handoff.png",
+      "sha256": "283dbcee5e15f4ea93b1cf4386094005ca70fe7c4a18712bba11c4cd4f53ee50"
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

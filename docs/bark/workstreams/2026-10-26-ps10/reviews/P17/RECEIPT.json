@@ -1,0 +1,125 @@
+{
+  "task": "PS10-P17",
+  "candidate": "f146e762b055060d67b863a062251b2facd32ad5",
+  "verdict": "ACCEPTED_FINITE_READ_ONLY_PENDING_CREATOR_SUPPORT",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-27T16:34:05.839459815Z",
+  "acceptanceStopUtc": "2026-10-27T16:40:36.372624+00:00",
+  "sourceWorktreeClean": true,
+  "checks": {
+    "node": {
+      "command": "node --test phase-a/launchpad/overnight/interface/pending-support.test.mjs",
+      "tests": 6,
+      "pass": 6,
+      "fail": 0
+    },
+    "authorBrowser": {
+      "command": "TMPDIR=/workspace/BARK-review-i07-temp node phase-a/launchpad/overnight/interface/pending-support-browser.mjs --output /workspace/BARK-review-p17-results/browser --mode candidate",
+      "groups": 6,
+      "downloads": 2,
+      "pngs": 2,
+      "allFourSavedArtifactsByteIdentical": true
+    },
+    "independentBrowser": {
+      "command": "TMPDIR=/workspace/BARK-review-i07-temp node docs/bark/workstreams/2026-10-26-ps10/reviews/P17/p17-independent.mjs /workspace/BARK-review-p17-f146 /workspace/BARK-review-p17-results/independent",
+      "cases": 18,
+      "status": "PASS"
+    },
+    "source": {
+      "command": "node phase-a/launchpad/overnight/interface/pending-support-source-check.mjs",
+      "inherited": 36,
+      "owned": 5,
+      "artifacts": 10,
+      "historicalReceipts": 3,
+      "builtInHashMutationControls": 3,
+      "independentActualCurrentFileCorruptionsRejected": 5,
+      "restoredPass": true
+    }
+  },
+  "settings": {
+    "inheritedConfigurationChanged": false,
+    "effectiveModelEffortSpeed": "UNOBSERVABLE",
+    "newAgents": 0,
+    "providerCalls": 0,
+    "installs": 0
+  },
+  "limits": [
+    "No replacement action, acknowledgment or main state adoption from support evidence.",
+    "Existing archive inspection is historical and separate, not new P17 work.",
+    "Local request/source/body binding is not authentication against fully forged responses.",
+    "No submitted case, financial/production/security/native-device/full-WCAG acceptance.",
+    "No new benchmark or broad unchanged financial campaign."
+  ],
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/NODE-OBSERVED.txt",
+      "sha256": "17cc6b1a998c0eb281218c638dd0fdc91c44b4fea663a5d65bf80f685db2cd4b",
+      "bytes": 408
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/REVIEW.md",
+      "sha256": "926f17ab51297082b5349f52165c2b8ed1b73ceabc0277602f9cc55566fb8329",
+      "bytes": 4030
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/SOURCE-NEGATIVES.json",
+      "sha256": "f45c1ea8254295e088f7a3458e14c7c4ea8915383fd10d7df0c5106dd92a969c",
+      "bytes": 1295
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/SOURCE-RESULTS.json",
+      "sha256": "ad0ea5490a5b773e12d54c1e4edc0d267b0c3fc7233f135e4b28605a77f7b90c",
+      "bytes": 629
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/browser/BROWSER-RESULTS.json",
+      "sha256": "524e8b48eeb614697f1147c5ba4d713e4cd384f0bb0ecfbbfd7d02044a31431b",
+      "bytes": 3949
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/browser/curve-390-pending-support.png",
+      "sha256": "a3ca5dbdde56b799f055ef71bf5d9e4fa30454ae70f6a00b7caf0f2091353318",
+      "bytes": 74023
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/browser/direct-320-pending-support.png",
+      "sha256": "15879b59df5126ece795d95cf613daf415b57f3328fc85d7a805e50748129b2f",
+      "bytes": 66217
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/browser/download-curve/Bark-SYNTHETIC-UNSENT-support-draft.json",
+      "sha256": "ca0b9b54710c41a610a4260d0b12715525a1050d74464fecff91762575159355",
+      "bytes": 3472
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/browser/download-direct/Bark-SYNTHETIC-UNSENT-support-draft.json",
+      "sha256": "1c6ed2dd452daa4e94ae94f878f89be6aaddf86ddf4856ec15d75ea6c8485fd8",
+      "bytes": 3485
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/independent/RESULTS.json",
+      "sha256": "1cfe0cb56d5065da4e938b79a5d5f0e06bfebc789ac218af21ccc6bf72d35cba",
+      "bytes": 3621
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/independent-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/independent-stdout.json",
+      "sha256": "1cfe0cb56d5065da4e938b79a5d5f0e06bfebc789ac218af21ccc6bf72d35cba",
+      "bytes": 3621
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/p17-independent.mjs",
+      "sha256": "870d94fb9c64fbd643a9c4e6b6534d0e5ba9bbb415311e4b012cb9b39ba803c3",
+      "bytes": 7090
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P17/p17-source-controls.py",
+      "sha256": "51a8e355ce648eb488b00d970331c93c756d4b892db73747c573354eba0aa469",
+      "bytes": 1687
+    }
+  ]
+}

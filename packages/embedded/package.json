@@ -1,7 +1,8 @@
 {
   "name": "@bark/embedded",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Requirements and selection for embedded wallet providers.",
   "type": "module",
   "main": "./dist/src/index.js",

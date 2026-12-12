@@ -1,0 +1,49 @@
+--- revision2/tests/test_bark_scorecard.py
++++ reconstructed/tests/test_bark_scorecard.py
+@@ -7,6 +7,7 @@
+ import sys
+ import tempfile
+ import unittest
++from unittest.mock import patch
+ 
+ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+ import bark_scorecard as s
+@@ -120,6 +121,38 @@
+             invalid=copy.deepcopy(data);del invalid['tasks'][0][field]
+             with self.assertRaisesRegex(ValueError,'Acceptance'):s.markdown_report(invalid)
+ 
++    def test_charge_sources_are_deterministic_without_mutation(self):
++        data=self.export()
++        for number,amount in enumerate(['0.1','0.2'],1):
++            task=self.task()
++            task.update(id='%03d'%number,issue_url='https://example.test/issues/%d'%number)
++            task['costs']=[{'kind':'account-charge','currency':'USD',
++                            'source':'receipt-%d'%number,'amount':amount},
++                           {'kind':'account-charge','currency':'USD',
++                            'source':'receipt-duplicate','amount':'0'}]
++            data['tasks'].append(task)
++        expected=s.markdown_report(data)
++        for reverse_tasks in [False,True]:
++            for reverse_first in [False,True]:
++                for reverse_second in [False,True]:
++                    candidate=copy.deepcopy(data)
++                    for task,reverse in zip(candidate['tasks'],[reverse_first,reverse_second]):
++                        if reverse:task['costs'].reverse()
++                    if reverse_tasks:candidate['tasks'].reverse()
++                    original=copy.deepcopy(candidate)
++                    metrics=s.measure(candidate)
++                    measured=copy.deepcopy(metrics)
++                    self.assertEqual(metrics['workers'][0]['actual_account_cost_usd'],'0.3')
++                    with patch.object(s,'measure',return_value=metrics):
++                        actual=s.markdown_report(candidate)
++                    self.assertEqual(actual,expected)
++                    self.assertEqual(candidate,original)
++                    self.assertEqual(metrics,measured)
++                    self.assertEqual(s.measure(candidate),measured)
++        displayed=html.unescape(expected)
++        self.assertIn('Actual account cost (USD): 0.3; sourced charge samples: 4',displayed)
++        self.assertIn('Charge sources: ["receipt-1", "receipt-2", "receipt-duplicate", "receipt-duplicate"]',displayed)
++
+     def test_cli_modes_preserve_input(self):
+         data=self.mixed_export()
+         data['tasks'][0]['costs']=[{'kind':'account-charge','currency':'USD',

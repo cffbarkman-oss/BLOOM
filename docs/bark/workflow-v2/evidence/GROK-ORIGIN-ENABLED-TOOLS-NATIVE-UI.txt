@@ -1,0 +1,99 @@
+container Connect Apps
+					5 container
+						6 button Close
+						7 button Back
+						8 heading Origin, Value: 3
+							9 text Origin
+						10 container
+							11 heading Origin, Value: 3
+								12 text Origin
+							13 text Read and act on pull requests, issues, checks, and code
+							14 heading Accounts, Value: 3
+								15 text Accounts
+							16 text default Connected
+							17 heading Tools, Value: 3
+								18 text Tools
+							19 button 32 of 32 enabled
+							20 text Get repository
+							21 switch Description: Disable Get repository, Value: on
+							22 text List repositories
+							23 switch Description: Disable List repositories, Value: on
+							24 text List namespaces
+							25 switch Description: Disable List namespaces, Value: on
+							26 text List group members
+							27 switch Description: Disable List group members, Value: on
+							28 text Create repository
+							29 switch Description: Disable Create repository, Value: on
+							30 text Get file contents
+							31 switch Description: Disable Get file contents, Value: on
+							32 text Get git tree
+							33 switch Description: Disable Get git tree, Value: on
+							34 text Grep contents
+							35 switch Description: Disable Grep contents, Value: on
+							36 text List branches
+							37 switch Description: Disable List branches, Value: on
+							38 text List commits
+							39 switch Description: Disable List commits, Value: on
+							40 text Commit read
+							41 switch Description: Disable Commit read, Value: on
+							42 text Compare commits
+							43 switch Description: Disable Compare commits, Value: on
+							44 text Sync mirror
+							45 switch Description: Disable Sync mirror, Value: on
+							46 text List pull requests
+							47 switch Description: Disable List pull requests, Value: on
+							48 text Pull request read
+							49 switch Description: Disable Pull request read, Value: on
+							50 text Get pull request attachment
+							51 switch Description: Disable Get pull request attachment, Value: on
+							52 text Create pull request
+							53 switch Description: Disable Create pull request, Value: on
+							54 text Update pull request
+							55 switch Description: Disable Update pull request, Value: on
+							56 text Update pull request base
+							57 switch Description: Disable Update pull request base, Value: on
+							58 text Create pull request review
+							59 switch Description: Disable Create pull request review, Value: on
+							60 text Update pull request review
+							61 switch Description: Disable Update pull request review, Value: on
+							62 text Dismiss pull request review
+							63 switch Description: Disable Dismiss pull request review, Value: on
+							64 text Create pull request comment
+							65 switch Description: Disable Create pull request comment, Value: on
+							66 text Create pull request inline comment
+							67 switch Description: Disable Create pull request inline comment, Value: on
+							68 text Reply pull request review thread
+							69 switch Description: Disable Reply pull request review thread, Value: on
+							70 text Update pull request review thread
+							71 switch Description: Disable Update pull request review thread, Value: on
+							72 text Update pull request comment
+							73 switch Description: Disable Update pull request comment, Value: on
+							74 text Update pull request labels
+							75 switch Description: Disable Update pull request labels, Value: on
+							76 text Create label
+							77 switch Description: Disable Create label, Value: on
+							78 text Request pull request reviewers
+							79 switch Description: Disable Request pull request reviewers, Value: on
+							80 text Remove pull request reviewers
+							81 switch Description: Disable Remove pull request reviewers, Value: on
+							82 text Checks read
+							83 switch Description: Disable Checks read, Value: on
+							84 heading Apps, Value: 3
+								85 text Apps
+							86 text 1 Origin Connector
+							87 heading Information, Value: 3
+								88 text Information
+							89 definition list
+								90 container Capabilities
+									91 text Capabilities
+								92 text 1 app
+								93 container Availability
+									94 text Availability
+								95 text Built-in
+96 menu bar
+	97 Grok Bot
+	98 File
+	99 Edit
+	100 View
+	101 Window
+	102 Help

@@ -1,0 +1,14 @@
+{
+  "scope": "Explicit owner authorization to replace Grok GitHub access account-wide with the reviewed restricted connections; no key values",
+  "records": [
+    {
+      "source_file": "rollout-2026-10-28T23-28-29-01a18374-7089-7a82-ac40-d7cb28ad1ce6_01a184a1-0bac-7412-9cf1-7896758ad005.jsonl",
+      "line": 334,
+      "timestamp": "2026-10-28T22:50:02.221Z",
+      "message_id": "msg_01a184b4-c66a-74b2-bdda-39bda3a9269e",
+      "role": "user",
+      "text": "<send_user_message_question_reply>\n[{\"questionItemId\":\"[\\\"request_user_input_async\\\",\\\"call_d7b0ab514e214a8397003ebe08e684da\\\",0]\",\"question\":\"May I replace Grok\u2019s current GitHub connection account-wide with two restricted connections: BLOOM read-only and bark-research file read/write, with no administration or merge access? This can affect other Grok bots\u2019 GitHub access. Your migration mandate reserves potentially disruptive credential changes for you. The exact, independently reviewed change is in [ACCESS-CHANGE.txt](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/GROK-RESTRICTED-ACCESS/ACCESS-CHANGE.txt).\",\"answer\":\"Replace Grok GitHub access account-wide\"}]\n</send_user_message_question_reply>\n",
+      "sha256": "a7fa84ff1b8e5d6866613d50868ec8b5556486a89ecdd91557cff406fd8d7fb4"
+    }
+  ]
+}

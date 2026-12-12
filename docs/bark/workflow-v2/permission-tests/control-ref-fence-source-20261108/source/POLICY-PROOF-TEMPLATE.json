@@ -1,0 +1,126 @@
+{
+  "base_branch": "workstreams/ps04-integration-2026-10-26",
+  "base_sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "caller": {
+    "app_id": 5541072,
+    "installation_id": 176882537
+  },
+  "classic": {
+    "admin_bypass_disabled": true,
+    "approvals": 1,
+    "conversation_resolution": true,
+    "deletions": false,
+    "deployments_required": false,
+    "dismiss_stale": true,
+    "force_pushes": false,
+    "latest_push_independent_approval": true,
+    "linear_history": false,
+    "locked_branch": false,
+    "require_signed_commits": false,
+    "required_GitHub_Actions_checks": [
+      "Bark workflow contract and handoff",
+      "Bark accepted runtime contracts",
+      "Static artifact integrity"
+    ],
+    "required_PR": true,
+    "up_to_date": true
+  },
+  "head_sha": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+  "main_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "observed_at": null,
+  "operation_id": null,
+  "owner_branch_rule": {
+    "_links": {
+      "html": {
+        "href": "https://github.com/cffbarkman-oss/BLOOM/rules/26770475"
+      },
+      "self": {
+        "href": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26770475"
+      }
+    },
+    "bypass_actors": [
+      {
+        "actor_id": 5541072,
+        "actor_type": "Integration",
+        "bypass_mode": "always"
+      }
+    ],
+    "conditions": {
+      "ref_name": {
+        "exclude": [],
+        "include": [
+          "~ALL"
+        ]
+      }
+    },
+    "created_at": "2026-11-07T20:47:00.115+01:00",
+    "current_user_can_bypass": "never",
+    "enforcement": "active",
+    "id": 26770475,
+    "name": "Bark V2 CONTROL-only branch ref fence",
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5TezJozgGYfCs",
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "creation"
+      },
+      {
+        "type": "update"
+      }
+    ],
+    "source": "cffbarkman-oss/BLOOM",
+    "source_type": "Repository",
+    "target": "branch",
+    "updated_at": "2026-11-07T20:47:00.296+01:00"
+  },
+  "owner_immutable_rule": {
+    "_links": {
+      "html": {
+        "href": "https://github.com/cffbarkman-oss/BLOOM/rules/26780130"
+      },
+      "self": {
+        "href": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26780130"
+      }
+    },
+    "bypass_actors": [],
+    "conditions": {
+      "ref_name": {
+        "exclude": [
+          "refs/heads/workstreams/ps04-integration-2026-10-26"
+        ],
+        "include": [
+          "~ALL"
+        ]
+      }
+    },
+    "created_at": "2026-11-08T01:42:12.422+01:00",
+    "current_user_can_bypass": "never",
+    "enforcement": "active",
+    "id": 26780130,
+    "name": "Bark V2 migration immutable non-integration refs",
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5TezJozgGYoeI",
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "update"
+      }
+    ],
+    "source": "cffbarkman-oss/BLOOM",
+    "source_type": "Repository",
+    "target": "branch",
+    "updated_at": "2026-11-08T01:42:12.455+01:00"
+  },
+  "pr_number": 23,
+  "schema": "BARK_REF_FENCE_MERGE_PROOF_V1",
+  "source_receipt_sha256": {
+    "app_context": "6997241e189dff43a5f5635dc0da50fbf217cedec2de12e6bcc8a0ccdc97ca81",
+    "classic_UI": "e99589fc440cfff648e0e80166032958f3c58d59398f3b117d519d67736f2255",
+    "immutable_rule": "77dcb614af9d310eeb5c87f940b773b1f5596797898dfdc3853210925e8ddfa3",
+    "owner_rule": "3cfefc6be8bfbf240f6c991f6ff6fac6e3d8c85d04d0443bdcbca8d0c62d399b"
+  },
+  "tree_sha": "700a98f3d08f195011ca7e843930eb57f9707114"
+}

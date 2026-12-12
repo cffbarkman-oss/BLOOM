@@ -1,0 +1,11 @@
+# N01 lock-publication test addendum
+
+Accepted only as the narrow diagnostic-oracle correction at `42f92efe9239a88a2f318f912937c3a7bc62dc6a`. No material findings. Original implementation acceptance atab4 remains unchanged. `index.mjs` is byte-identical to acceptedab4, SHA`9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49`.
+
+Read the exact three-file test/README/report delta and relevant lock lifecycle. The contender can observe the exclusive-created writer lock before metadata publication completes; invalid metadata refuses rather than reclaiming it. Permitting the precisely anchored `JOURNAL_LOCK_INVALID` loser diagnostic does not weaken the retained exactly-one-acquisition, final-value1/one-record assertions. The eight actual two-process racing rounds remain in the suite. All27 supplied tests pass in a disposable checkout.
+
+Independent `n01-publication-independent.mjs` uses a separately spawned real publisher holding its exclusive lock descriptor through empty, partially written and fully published metadata. Actual journal opens reject respectively withLOCK_INVALID, LOCK_INVALID andWRITER_ACTIVE. Each attempt preserves exact lock/log/manifest bytes, removes its own recovery guard and leaves the acknowledged value7/one record intact. After explicit test-owned publisher shutdown/lock cleanup, actual restart recovers that same state with unchanged acknowledged files. No automatic malformed-lock deletion is claimed. The initial independent script assertion accidentally matched Error string formatting rather thanerror.message; corrected only the test oracle, then the three stages passed. Implementation untouched.
+
+This addendum qualifies the test diagnostic, not a redesigned lock or new crash/OS/distributed guarantee. Existing explicit repair requirement for incomplete metadata, local corruption/host trust and production limitations remain. No installs, vendor code, provider/network, financial operations, settings changes or protected access. Inherited configuration unchanged; effective settings unobservable.
+
+Actual stdout is preserved in `N01-ADDENDUM-NODE.txt` and `N01-PUBLICATION-INDEPENDENT.json`. Reproduce with `node reviews/n01-publication-independent.mjs EXACT_DISPOSABLE_COPY`, where reviews is this report directory.

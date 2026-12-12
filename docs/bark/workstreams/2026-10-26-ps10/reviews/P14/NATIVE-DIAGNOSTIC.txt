@@ -1,0 +1,10 @@
+{"phase":"before-native-wheel","point":{"x":1220.5,"y":355.29999999999995,"frame":{"x":1078.5,"y":101.5,"width":340.5,"height":846}},"hit":{"root":"<section id=\"v2-panes\" class=\"pane-grid\" aria-label=\"Synthetic price chart panes\" style=\"--columns: 4; --plot-height: 846px;\"><section class=\"price-card active\" id=\"v2-card-a\" aria-labelledby=\"v2-titl","frame":"CANVAS","range":{"from":0,"to":119}}}
+file:///workspace/BARK-review-p14-b454/phase-a/launchpad/ui/browser.mjs:12
+ const wait=async expression=>{for(let n=0;n<240;n++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,25));}throw Error('Condition not met: '+expression);};
+                                                                                                                                         ^
+
+Error: Condition not met: nativeWheelEvents.length>0
+    at Object.wait (file:///workspace/BARK-review-p14-b454/phase-a/launchpad/ui/browser.mjs:12:138)
+    at async file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/P14/p14-native-future-pane.mjs:12:588
+
+Node.js v24.19.0

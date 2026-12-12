@@ -1,0 +1,93 @@
+{
+  "template_only": true,
+  "result": null,
+  "fields": {
+    "identity": [
+      "case_id",
+      "run_id",
+      "intent_id",
+      "attempt_id",
+      "grant_version",
+      "config_hash",
+      "software_versions",
+      "source_document_versions"
+    ],
+    "route": [
+      "chain_id_canonical",
+      "provider_chain_id",
+      "origin_asset_contract_and_decimals",
+      "destination_asset_contract_and_decimals",
+      "provider_api",
+      "actual_bridge_solver_venue_rpc",
+      "wallet_signer_connector",
+      "submission_protection",
+      "region",
+      "mobile_or_web",
+      "cold_or_warm"
+    ],
+    "authority": [
+      "grant_digest",
+      "strategy_action",
+      "account_allocation",
+      "allowed_recipients_spenders",
+      "aggregate_reserved_exposure",
+      "expiry",
+      "revocation_state",
+      "user_limits",
+      "fee_consent",
+      "fallback_consent"
+    ],
+    "timing": [
+      "intent",
+      "authorization_start",
+      "authorization_complete",
+      "quote_request",
+      "quote_response",
+      "validation_complete",
+      "signature",
+      "submission",
+      "inclusion",
+      "fill",
+      "spendable_destination",
+      "finality",
+      "recovery_complete",
+      "clock_uncertainty"
+    ],
+    "cost": [
+      "input_units",
+      "net_output_units",
+      "valuation_source_time",
+      "embedded_fee_components",
+      "additional_gas_tips_rent",
+      "provider_plan_allocation",
+      "signature_billable_events",
+      "cashback_liability",
+      "referral_liability",
+      "surplus_disposition",
+      "recovery_cost",
+      "mark_to_market_test_capital"
+    ],
+    "outcome": [
+      "intended_result",
+      "observed_result",
+      "quote_denial_reason",
+      "submission_status",
+      "chain_receipts",
+      "partial_fill",
+      "refund",
+      "reconciliation",
+      "remaining_authority",
+      "final_or_censored",
+      "evidence_hashes"
+    ]
+  },
+  "result_states": [
+    "not_run",
+    "blocked",
+    "pass",
+    "fail",
+    "inconclusive"
+  ],
+  "redaction": "No secrets, signed reusable permits or private customer data in shared reports. Restricted raw payloads only where required for later verification.",
+  "claim_rule": "Do not label pending, unknown or not applicable as passed; unsupported needs a reason."
+}

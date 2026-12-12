@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "status": "LOCAL_PRESERVATION_VERIFIED_EXTERNAL_GAPS_EXPLICIT_NO_CUTOVER",
+  "branch": "migration/preservation-2026-10-28-working",
+  "repository": "cffbarkman-oss/BLOOM",
+  "visibility": "private",
+  "source_request": {
+    "source_thread": "01a18374-7089-7a82-ac40-d7cb28ad1ce6",
+    "sha256": "88de7a045c22dfdb95bdd03049e520cd2ac314ecdce0bf54122023b5e172a12c",
+    "bytes": 2521,
+    "path_in_state_archive": "payload/MIGRATION-PRESERVATION-REQUEST.txt"
+  },
+  "authority": "WORKING retained; owner pause continues; no V2/CONTROL activation, lease transfer or queue replay",
+  "accepted_runtime": "a0bb766c805b749a0009de01af3f5c4343710616",
+  "review": "378c466e494803d60897de25424f91599cde51e6",
+  "published_base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "unpublished_coordinator": "d01a4aa30b9b86c81792f63dd0a27c76b241597c",
+  "original_local_refs": 199,
+  "local_commit_objects": 1275,
+  "total_local_git_objects_preserved": 17635,
+  "orphan_objects_separate": 13,
+  "registered_worktrees": 112,
+  "tracked_file_observations": 294615,
+  "untracked_file_observations": 15,
+  "ignored_file_observations": 836,
+  "CAS_objects": 685,
+  "payload_files_manifested": 1084,
+  "SQLite_backup_API_snapshots": 2,
+  "SQLite_application_initializations": 0,
+  "remote_heads_pinned": 96,
+  "remote_only_heads_not_in_local_bundle": 9,
+  "remote_only_changed_text_files_exported": 205,
+  "transport_parts": 165,
+  "original_transfer_files_verified_by_GitHub_readback": 174,
+  "artifacts": [
+    {
+      "name": "bark-all-local-history.bundle",
+      "bytes": 70312500,
+      "sha256": "2ab4414ddd7c225099c4ed148bed8d6f66492e3e342ec7c196914f202b4b9755"
+    },
+    {
+      "name": "bark-preserved-state.tar.gz",
+      "bytes": 46622387,
+      "sha256": "4b00d0b3aab265cfd2df365ec3dfbb75132a4022c355f11ab2e2300bcf7849ac"
+    }
+  ],
+  "verification": [
+    "bundle verify PASS",
+    "explicit new bare restoration with preserved shallow sidecar PASS;199refs/1275commits",
+    "all snapshot Git blobs and CAS hash readback PASS",
+    "SQLite logical backup equality PASS",
+    "sample source restore520entries/readback PASS",
+    "REASSEMBLE full artifacts and1084payloadfiles PASS",
+    "174original transferfile GitHub blob exactreadback PASS"
+  ],
+  "original_shallow_history": true,
+  "initial_restore_failure_preserved": "Plain mirror clone omitted original shallow boundary and failed; documented explicit shallow-aware restore succeeded",
+  "source_consistency": {
+    "checked_utc": "2026-10-28T17:36:59.956157+00:00",
+    "local_refs_unchanged": 199,
+    "worktrees_unchanged": 112,
+    "stashes_unchanged": true,
+    "root_HEAD": "d01a4aa30b9b86c81792f63dd0a27c76b241597c",
+    "destination_DB_path_exists_here": false,
+    "old_authority_transferred": false,
+    "product_tests_run": false
+  },
+  "remote_consistency": {
+    "checked_utc": "2026-10-28T17:36:56.722Z",
+    "refs": 96,
+    "differences": []
+  },
+  "publication_interruption": "One exec-server disconnect after157verified uploads; reconciled durable/in-session identities and resumed missing files only; content-addressed writes; no duplicate commit/task/attempt",
+  "scheduler_evidence": "No cloud Bark scheduler/product worker observed. Earlier read-only PROMPTS audit observed completed delete of its external quiet monitor; Mac scheduler registry not directly available/exported.",
+  "SDK": "Source relinquished; original gen2 backup retained. Latest exported destination evidence gen4/v1cancelled/v2failed/bothoutboxesacknowledged. Actual destination DB inaccessible; never replaced by source snapshot.",
+  "external_gaps": [
+    "Mac-only CP-C03 correction and CP-R01 result require collection; do not rerun authors/reviewer",
+    "Destination gen4 SQLite/live quiescence not independently available here",
+    "Full remote-only Git ancestry/trees and original modes not available through current native Git; exact205text overlays plus96head metadata preserved",
+    "No operational V2 contract/version/hash supplied; cutover only prepared"
+  ],
+  "retrieval": {
+    "prefix": "docs/bark/migration/2026-10-28-preservation",
+    "manifest": "TRANSPORT.json",
+    "helpers": [
+      "REASSEMBLE.py",
+      "RESTORE-HISTORY.py",
+      "RESTORE-SOURCE.py"
+    ],
+    "method": "Existing authenticated private GitHub connector full-file reads; numbered UTF8 base64 parts; no capped chat/read_thread output and no credential transfer",
+    "instructions": "README.md; RETRIEVAL-NOTE.md"
+  },
+  "product_tests_run": false,
+  "workers_signalled": false,
+  "old_refs_updated": false,
+  "main_updated": false,
+  "merge_or_deploy": false,
+  "dependencies_installed": false,
+  "controller_initialized": false,
+  "credentials_exported": false,
+  "CONTROL_activated": false
+}

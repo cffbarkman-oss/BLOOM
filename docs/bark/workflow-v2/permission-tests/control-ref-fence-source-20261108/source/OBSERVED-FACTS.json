@@ -1,0 +1,101 @@
+{
+  "App_context_sha256": "6997241e189dff43a5f5635dc0da50fbf217cedec2de12e6bcc8a0ccdc97ca81",
+  "App_identity": {
+    "app_id": 5541072,
+    "installation_id": 176882537,
+    "repository_id": 1400582760
+  },
+  "App_rule_bypass": "always",
+  "PR23": {
+    "author": "bark-control-cffbarkman-oss[bot]",
+    "auto_merge_enabled": false,
+    "base": {
+      "ref": "workstreams/ps04-integration-2026-10-26",
+      "repository": "cffbarkman-oss/BLOOM",
+      "repository_id": 1400582760,
+      "sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b"
+    },
+    "draft": false,
+    "head": {
+      "ref": "control/control-merge-ci-fixture-correction-20261107",
+      "repository": "cffbarkman-oss/BLOOM",
+      "repository_id": 1400582760,
+      "sha": "66c74986f062c0413c253a3419eb6ade6e5bb864"
+    },
+    "mergeable": true,
+    "mergeable_state": "blocked",
+    "merged": false,
+    "number": 23,
+    "state": "open"
+  },
+  "V2_active": false,
+  "all_head_checks_success": true,
+  "cause_of_block": "Not proved exclusively; ref fence is supported by owner merge-box observation. No mutation or diagnostic merge performed.",
+  "classic_observation_sha256": "e99589fc440cfff648e0e80166032958f3c58d59398f3b117d519d67736f2255",
+  "head_check_count": 6,
+  "head_review": [
+    {
+      "commit_id": "66c74986f062c0413c253a3419eb6ade6e5bb864",
+      "id": 5813257180,
+      "login": "cffbarkman-oss",
+      "state": "APPROVED",
+      "user_id": 312189392
+    }
+  ],
+  "immutable_other_refs_rule": {
+    "_links": {
+      "html": {
+        "href": "https://github.com/cffbarkman-oss/BLOOM/rules/26780130"
+      },
+      "self": {
+        "href": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26780130"
+      }
+    },
+    "bypass_actors": [],
+    "conditions": {
+      "ref_name": {
+        "exclude": [
+          "refs/heads/workstreams/ps04-integration-2026-10-26"
+        ],
+        "include": [
+          "~ALL"
+        ]
+      }
+    },
+    "created_at": "2026-11-08T01:42:12.422+01:00",
+    "current_user_can_bypass": "never",
+    "enforcement": "active",
+    "id": 26780130,
+    "name": "Bark V2 migration immutable non-integration refs",
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5TezJozgGYoeI",
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "update"
+      }
+    ],
+    "source": "cffbarkman-oss/BLOOM",
+    "source_type": "Repository",
+    "target": "branch",
+    "updated_at": "2026-11-08T01:42:12.455+01:00"
+  },
+  "new_rule_configuration_readback": {
+    "bytes": 477,
+    "sha256": "8f997fbfb6cd195e3bf08d8d6bf90414596f25f014a47bf49479d02e909c7d07"
+  },
+  "new_rule_runtime_enforcement": "NOT_PROVEN_BY_CONFIGURATION_ONLY",
+  "observed_sources_only_no_new_API_call": true,
+  "owner_rule_bypass_actors": [
+    {
+      "actor_id": 5541072,
+      "actor_type": "Integration",
+      "bypass_mode": "always"
+    }
+  ],
+  "sync_exemption_runtime_verified": false,
+  "synthetic_test_merge_check_count": 0,
+  "synthetic_test_merge_sha": "395f4eddd30f38fe880c841dc8b2cb931779e4b3",
+  "synthetic_test_merge_status_count": 0
+}

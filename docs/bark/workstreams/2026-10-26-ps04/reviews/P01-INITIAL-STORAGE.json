@@ -1,0 +1,10 @@
+{
+  "scope": "PS04_P01_CORRUPT_STARTUP",
+  "status": "PASS",
+  "checks": [
+    "Malformed new workspace remains byte-identical; defaults explicitly labelled and saving/loading blocked",
+    "Legacy original and named bytes remain unread/unmodified by pane defaults",
+    "Original single-chart path remains non-pane mode, discoverable workspace link and320px reflow"
+  ],
+  "runtimeRepair": false
+}

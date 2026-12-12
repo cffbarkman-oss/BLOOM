@@ -1,0 +1,10 @@
+{
+  "utc": "2026-11-08T00:39:31.427389+00:00",
+  "verdict": "PASS_13_PUBLIC_SOURCE_PIN_REUSE_AND_7_OFFLINE_OWNER_BINDING_CHECKS",
+  "matching_static_slots": 13,
+  "all156_cross_owner_substitutions": "rejected_in_mocked_canonical_handoff_test",
+  "scope": "Actualpublicsourcehashread; fictionalhandoffmetadataonly. No model/auth/OSpermission orworkerorigin handoffnewqualification",
+  "actual_individual_runtime_qualifications_added": 0,
+  "source_sha256": "130c2f631e8d552c14c843e873fac4f5a91966115a4512fa9125fb2ecccf3350",
+  "V2_active": false
+}

@@ -1,0 +1,11 @@
+    if transfer_fee_parameters.is_some()
+        || has_transfer_fee_or_config_authority(&quote_mint.to_account_info())?
+    {
+        config.validate_transfer_fee_restrictions()?;
+    }
+
+    require!(
+        config.get_total_liquidity_locked_bps_at_n_seconds(SECONDS_PER_DAY)?
+            >= MIN_LOCKED_LIQUIDITY_BPS,
+        PoolError::InvalidMigrationLockedLiquidity
+    );

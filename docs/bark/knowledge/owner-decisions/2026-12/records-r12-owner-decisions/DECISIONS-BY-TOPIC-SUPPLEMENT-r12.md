@@ -1,0 +1,8 @@
+# Owner decisions by topic: supplement r12 (layer L2)
+
+| Topic | Message | Status | Repository records affected |
+|---|---|---|---|
+| **T008 r5 OBJECT verdicts accepted** from both independent seats, together with CONTROL's dispositions. | `2026-12-02T1521Z` | C | T008 specification package, #39 |
+| **Narrow r5a amendment of items 1 and 2 only.** <br>• load attestations kept distinct from exit-attempt records; <br>• explicit nonzero exits recorded and delegated unchanged; <br>• runner failures and `process.exitCode` preserved; <br>• the guard limited to suite processes; <br>• exactly one correctly attributed attestation per executed suite, including the eight engine suites; <br>• child CLIs unaffected; <br>• prevention and independent detection shown separately, including the caught-error case; <br>• pre-seeded, missing and duplicate attestations rejected; <br>• `--test-force-exit` incompatibility documented. <br>Items 3–5, the earlier layers, the hosted restrictions, independent archive verification and the local-only classifications are unchanged. | `2026-12-02T1521Z` | C (authorization). The r5a text `2b4a3086…` is P until focused concurrence and CONTROL adjudication. | T008 specification package, #39 |
+| **Feasibility requirement.** At least one pristine run on Node v24.18.1 must show complete JUnit attribution and per-suite attestation together. If that cannot be done, the exact limitation and the smallest compatible solution go through the existing fallback procedure. | `2026-12-02T1521Z` | C | T008 specification package, #39 |
+| **Task 004 revision 4 proceeds independently** of r5a. | `2026-12-02T1521Z` | C | #34 |

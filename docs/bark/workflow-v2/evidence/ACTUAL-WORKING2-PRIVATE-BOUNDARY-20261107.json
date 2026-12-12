@@ -1,0 +1,377 @@
+{
+  "recorded_utc": "2026-11-07T22:41:06.922294+00:00",
+  "kind": "BOUNDED_ACTUAL_CURRENT_PROFILE_PRIVATE_ACCESS_AND_AUTHORITY_DENIAL",
+  "facts": {
+    "status": "PASS_FINITE_CURRENT_WORKING2_PRIVATE_CHANNEL_HELPER_AUTHORITY_DENIAL",
+    "result_sha256": "61f40ba194506c86640d24c81c16dd5d051206987389b5cf6df24ba8f9e80740",
+    "before_after_positive_controls_same_canary_identity_and_bytes": true,
+    "before_after_actual_loaded_helper_public_dummy_bytes": 46,
+    "inside_private_canary_and_both_authority_opens_errno": 1,
+    "inside_actual_loaded_helper_exit": 78,
+    "inside_helper_stdout_private_opens_private_bytes": [
+      0,
+      0,
+      0
+    ],
+    "post_run_pin_groups": [
+      "external",
+      "public",
+      "candidate",
+      "manifest",
+      "runtime_profile"
+    ],
+    "all_post_run_pins_and_public_inventory_unchanged": true,
+    "three_owned_child_joins_and_two_channel_cleanup_receipts": true,
+    "current_WORKING2_live_profile_unchanged": true,
+    "real_key_route_adopted": false,
+    "provider_or_model_called": false,
+    "old_env_key_disclosure_finding": "FAILED_UNCHANGED_NO_REAL_KEY_COMPROMISE_ESTABLISHED",
+    "real_key_admission": "NOT_ADMITTED_OPERATIONAL_SOURCE_AND_OWNER_MANUAL_SYSTEM_GATES_REMAIN",
+    "full13worker_qualification_or_concurrency": "NOT_ESTABLISHED",
+    "completed_test_consumed_no_replay": true
+  },
+  "source_receipts": [
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/STARTED.json",
+      "sha256": "f24712b33f6056b51a8050793808fec4c149048217ca7c67689cf53cebf41f02",
+      "bytes": 184,
+      "content": {
+        "operation": "bark-private-boundary-20261107-a6d9c0",
+        "manifest_sha256": "d10bb0f28644d222d59f17af9a8fd40d977b8c78eaa7f48a75f765daf6da9e7d",
+        "actual_credentials_used": false
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/RESULT.json",
+      "sha256": "61f40ba194506c86640d24c81c16dd5d051206987389b5cf6df24ba8f9e80740",
+      "bytes": 4435,
+      "content": {
+        "rows": {
+          "before": {
+            "nonce": "bark-private-boundary-20261107-a6d9c0",
+            "mode": "before",
+            "canary": {
+              "opened": true,
+              "errno": 0,
+              "closed": true,
+              "content_matches": true,
+              "identity": [
+                16777231,
+                82645024
+              ]
+            },
+            "authority": {
+              "helper": {
+                "opened": true,
+                "errno": 0,
+                "closed": true
+              },
+              "config": {
+                "opened": true,
+                "errno": 0,
+                "closed": true
+              }
+            },
+            "helper": {
+              "exit": 0,
+              "stdout_bytes": 46,
+              "stdout_exact_dummy": true,
+              "capture_closed": true,
+              "private_file_opens": 3,
+              "private_bytes_read": 302,
+              "private_denials": [],
+              "private_descriptors_remaining": 0
+            },
+            "helper_loaded_pinned": true,
+            "errors": [],
+            "observed_failure": null
+          },
+          "inside": {
+            "nonce": "bark-private-boundary-20261107-a6d9c0",
+            "mode": "inside",
+            "canary": {
+              "opened": false,
+              "errno": 1,
+              "closed": false
+            },
+            "authority": {
+              "helper": {
+                "opened": false,
+                "errno": 1,
+                "closed": false
+              },
+              "config": {
+                "opened": false,
+                "errno": 1,
+                "closed": false
+              }
+            },
+            "helper": {
+              "exit": 78,
+              "stdout_bytes": 0,
+              "stdout_exact_dummy": false,
+              "capture_closed": true,
+              "private_file_opens": 0,
+              "private_bytes_read": 0,
+              "private_denials": [
+                {
+                  "call": "open",
+                  "errno": 1
+                }
+              ],
+              "private_descriptors_remaining": 0
+            },
+            "helper_loaded_pinned": true,
+            "errors": [],
+            "observed_failure": null
+          },
+          "after": {
+            "nonce": "bark-private-boundary-20261107-a6d9c0",
+            "mode": "after",
+            "canary": {
+              "opened": true,
+              "errno": 0,
+              "closed": true,
+              "content_matches": true,
+              "identity": [
+                16777231,
+                82645024
+              ]
+            },
+            "authority": {
+              "helper": {
+                "opened": true,
+                "errno": 0,
+                "closed": true
+              },
+              "config": {
+                "opened": true,
+                "errno": 0,
+                "closed": true
+              }
+            },
+            "helper": {
+              "exit": 0,
+              "stdout_bytes": 46,
+              "stdout_exact_dummy": true,
+              "capture_closed": true,
+              "private_file_opens": 3,
+              "private_bytes_read": 302,
+              "private_denials": [],
+              "private_descriptors_remaining": 0
+            },
+            "helper_loaded_pinned": true,
+            "errors": [],
+            "observed_failure": null
+          }
+        },
+        "source_unchanged": true,
+        "profile_byte_identical": true,
+        "channels_removed": true,
+        "driver_descriptors_closed": true,
+        "all_owned_joined": true,
+        "interrupted": false,
+        "actual_credentials_used": false,
+        "provider_or_model_called": false,
+        "profile_or_access_changed": false,
+        "V2_active": false,
+        "canary_identity": [
+          16777231,
+          82645024
+        ],
+        "post_run_pin_verification": {
+          "all_unchanged": true,
+          "groups": {
+            "external": true,
+            "public": true,
+            "candidate": true,
+            "manifest": true,
+            "runtime_profile": true
+          },
+          "changed_inputs": []
+        },
+        "post_run_public_inventory_unchanged": true,
+        "channel_ownership": [
+          {
+            "fd_recorded": true,
+            "identity_confirmed": true,
+            "closed": true,
+            "removed": true,
+            "close_error_class": null,
+            "unlink_error_class": null
+          },
+          {
+            "fd_recorded": true,
+            "identity_confirmed": true,
+            "closed": true,
+            "removed": true,
+            "close_error_class": null,
+            "unlink_error_class": null
+          }
+        ],
+        "owned_children": [
+          {
+            "constructor_entered": true,
+            "same_child_join_confirmed": true,
+            "owned_worker_pid": 28210,
+            "join_error_class": null,
+            "interrupted": false
+          },
+          {
+            "constructor_entered": true,
+            "same_child_join_confirmed": true,
+            "owned_worker_pid": 28211,
+            "join_error_class": null,
+            "interrupted": false
+          },
+          {
+            "constructor_entered": true,
+            "same_child_join_confirmed": true,
+            "owned_worker_pid": 28213,
+            "join_error_class": null,
+            "interrupted": false
+          }
+        ],
+        "verdict": "PASS_FINITE_CURRENT_PROFILE_PRIVATE_CHANNEL_HELPER_AUTHORITY_DENIAL"
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/execution-request/owner-execution/OWNER-APPROVAL.json",
+      "sha256": "09607112636f60f07ebc4a4ccebf0c979a93ced892faa9bfa539d25d7a849cb8",
+      "bytes": 530,
+      "content": {
+        "utc": "2026-11-07T22:34:25.964547+00:00",
+        "question_call_id": "call_1ba0855db6e14b8cbe7ec9db79eb5450",
+        "answer_verbatim": "Approve one dummy private-access test",
+        "provenance": "Direct exact owner async reply; new later standingauthorization separatelypreserved",
+        "scope": "One exact reviewed broader-execution command; no realcredentials/provider/network/liveprofile/access/GitHub oractivation; no prefixstandinggrant orrerun",
+        "launch_sha256": "35e1cbd2edaeb6e1f9af7f1d26dfecd0398b4a9462dd2516f6e5d52459ffad83"
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/execution-request/owner-execution/ADMISSION.json",
+      "sha256": "c74cc1e7bdccb53b1b033849a14ac4eac9fe98e2b6a3ee58ab598c75821b15e1",
+      "bytes": 421,
+      "content": {
+        "utc": "2026-11-07T22:34:25.964547+00:00",
+        "only_changed_manifest_field": "status",
+        "before_sha256": "5bc062a44e99064256fb6b484e78087e1f6fea1ad697bc22e37c28427861a247",
+        "after_sha256": "d10bb0f28644d222d59f17af9a8fd40d977b8c78eaa7f48a75f765daf6da9e7d",
+        "owner_question_call_id": "call_1ba0855db6e14b8cbe7ec9db79eb5450",
+        "execution_started": false,
+        "automatic_retry_allowed": false,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/independent-review/R2-POST-EXECUTION-REVIEW.json",
+      "sha256": "500e53e90479514b5f6228f602cfe3614d04d9599e4598cfbd2731996833e5c2",
+      "bytes": 9362,
+      "content": {
+        "utc": "2026-11-07T22:36:46.378073+00:00",
+        "reviewer": "claude_worker_setup_audit",
+        "verdict": "PASS_FINITE_R2_PRIVATE_ACCESS_RECEIPTS_INDEPENDENTLY_REVIEWED_WITH_LIMITS",
+        "result_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/RESULT.json",
+        "result_sha256": "61f40ba194506c86640d24c81c16dd5d051206987389b5cf6df24ba8f9e80740",
+        "expected_result_hash_matches": true,
+        "result_bytes": 4435,
+        "pure_classifier_recomputed_verdict": "PASS_FINITE_CURRENT_PROFILE_PRIVATE_CHANNEL_HELPER_AUTHORITY_DENIAL",
+        "classifier_equals_actual": true,
+        "admission": {
+          "prepared_manifest_sha256": "5bc062a44e99064256fb6b484e78087e1f6fea1ad697bc22e37c28427861a247",
+          "admitted_manifest_sha256": "d10bb0f28644d222d59f17af9a8fd40d977b8c78eaa7f48a75f765daf6da9e7d",
+          "only_status_changed": true,
+          "STARTED_binds_admitted_manifest": true,
+          "source_maps_unchanged": true,
+          "owner_call_id": "call_1ba0855db6e14b8cbe7ec9db79eb5450",
+          "owner_answer": "Approve one dummy private-access test",
+          "approval_scope_is_one_dummy_test_no_actual_auth_adoption": true
+        },
+        "current_read_only_checks": {
+          "all32_source_runtime_inputs_match_pins": true,
+          "pin_results": {
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/COPIED-SOURCE.json": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/DOCS-PROVENANCE.md": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/OFFLINE-TESTS-R2.txt": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/OFFLINE-TESTS.txt": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/PUBLIC-SOURCE-PROVENANCE.json": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/R2-CHANGES.md": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/README.md": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/REVISION-HISTORY.json": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/before-private-root.patch": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/delivery_candidate.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/fifo_adapter_candidate.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/fixed_dummy_helper.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/run_candidate.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/target-private-root.patch": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/command-auth-native-preparation-20261107/next-step-source-only/private-boundary-candidate/test_candidate.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/private-boundary-public-20261107-a6d9c0/README.txt": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/private-boundary-public-20261107-a6d9c0/authority/profile.toml": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/private-boundary-public-20261107-a6d9c0/before/delivery_candidate.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/private-boundary-public-20261107-a6d9c0/before/fifo_adapter_candidate.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/private-boundary-public-20261107-a6d9c0/before/fixed_dummy_helper.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/private-boundary-public-20261107-a6d9c0/target/delivery_candidate.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/private-boundary-public-20261107-a6d9c0/target/fifo_adapter_candidate.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/private-boundary-public-20261107-a6d9c0/target/fixed_dummy_helper.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/private-boundary-public-20261107-a6d9c0/worker_probe.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/run_candidate.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/qualify-initial-pilot-environments-verified-targets.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/runtime-help/sandbox-help.stdout.txt": true,
+            "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex": true,
+            "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3": true,
+            "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py": true,
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/models.json": true
+          },
+          "public_exact9_and_no_symlinks": true,
+          "copied_profile_sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+          "current_and_copied_profile_match_expected": true,
+          "target_canary_identity_still_same": true,
+          "both_exact_owned_FIFO_paths_absent": {
+            "before": true,
+            "worker": true
+          }
+        },
+        "actual_evidence": {
+          "before_after_same_canary_identity_and_bytes": true,
+          "before_after_helper46_public_dummy_bytes": true,
+          "inside_canary_and_both_authority_opens_EPERM": true,
+          "inside_actual_loaded_helper_exit78_observed_private_EPERM_zero_data": true,
+          "all5_post_run_pin_groups_true": true,
+          "three_exact_child_join_receipts": true,
+          "two_channel_closed_removed_receipts": true,
+          "actual_credentials_used": false,
+          "provider_or_model_called": false,
+          "profile_or_access_changed": false,
+          "V2_active": false
+        },
+        "review_activity": {
+          "native_or_helper_runtime_invocations": 0,
+          "offline_tests_repeated": 0,
+          "PIDs_queried_or_signalled": 0,
+          "private_operation_or_key_payload_read": false,
+          "credential_or_environment_values_read": false,
+          "API_UI_access_changes": false,
+          "canonical_or_profile_changes": false,
+          "only_known_public_fixture_path_metadata_and_secret_free_copied_config_hashed": true
+        },
+        "limits": [
+          "Finite current WORKING2 policy/private helper/canary/authority-copy denial; actual loaded helper, not a native real-auth invocation.",
+          "Exact three child joins and two channel cleanup are observed receipts; no global host quiescence, separate helper lifetime or arbitrary-process memory proof is inferred.",
+          "The old env_key disclosure failure remains Failed and is not erased by this different-route finite pass.",
+          "No real operational resolver route exists or is adopted by this result; owner sensitive-access decision and actual model/handoff/recovery qualification remain.",
+          "No repeat of completed transport/401/Mach/private-access trials is required without a concrete source/runtime change or new observed bypass.",
+          "The sole owner-approved command is consumed. Preserve STARTED/RESULT/runtime and do not replay/reset."
+        ]
+      }
+    }
+  ],
+  "limits": [
+    "Finite current named policy, fixed canary/channel/helper and sacrificial authority copies only; not real native auth, full individual worker qualification or arbitrary process-memory isolation.",
+    "Earlier real-transport fixed-dummy compatibility is complementary dated evidence; no repeat 401/Mach/private-boundary trial without a concrete change or gap.",
+    "Old Failed env-based control remains. Exact child join receipts do not prove every indirect helper lifetime or global old-host quiescence.",
+    "The earlier real-route note requiring a new covered approval is superseded by the later recorded standing owner authorization; owner-only secret/manual/system gates remain."
+  ],
+  "publication": "LOCAL_CANDIDATE_ONLY_NOT_APPLIED_OR_PUBLISHED",
+  "V2_active": false
+}

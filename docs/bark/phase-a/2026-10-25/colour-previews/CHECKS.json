@@ -1,0 +1,500 @@
+{
+  "status": "passed",
+  "recordedAt": "2026-10-25T19:46:31.746Z",
+  "baselineCommit": "12867b9",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "requestedDispatch": {
+    "model": "gpt-6.1-sol",
+    "reasoningEffort": "high",
+    "mechanism": "supported collaboration override selected by coordinator",
+    "Fast": "not requested"
+  },
+  "effectiveExecution": {
+    "model": "unobservable",
+    "reasoningEffort": "unobservable",
+    "Fast": "unobservable",
+    "cost": "No paid provider/API calls or new spending; inference billing unobservable"
+  },
+  "sourceChecks": [
+    {
+      "palette": "obsidian-champagne",
+      "html_js": "byte-identical",
+      "css": "original declarations identical after stripping hex colours; appended colour tokens, three SVG colour-only overrides and explicit emoji grayscale paint filter",
+      "svg": "all three SVG files identical after stripping fill/stroke hex colours"
+    },
+    {
+      "palette": "midnight-iris",
+      "html_js": "byte-identical",
+      "css": "original declarations identical after stripping hex colours; appended colour tokens, three SVG colour-only overrides and explicit emoji grayscale paint filter",
+      "svg": "all three SVG files identical after stripping fill/stroke hex colours"
+    },
+    {
+      "palette": "paper-moon-slate-ivory",
+      "html_js": "byte-identical",
+      "css": "original declarations identical after stripping hex colours; appended colour tokens, three SVG colour-only overrides and explicit emoji grayscale paint filter",
+      "svg": "all three SVG files identical after stripping fill/stroke hex colours"
+    }
+  ],
+  "preserved": [
+    {
+      "file": "phase-a/public/art/gallery.svg",
+      "sha256": "e32f6e8d621d4685cf5a3e513ea05e72c6f035fb1ebb9e8649fda4b4f988b7c5"
+    },
+    {
+      "file": "phase-a/public/art/moon.svg",
+      "sha256": "44858854db526f04cdd8c3e215358ce9fb087c20fd735efd6090c86e570aa0ad"
+    },
+    {
+      "file": "phase-a/public/art/orchard.svg",
+      "sha256": "b35d4d7779666c8a1f9774ce8eb7ee88b6da96846ff5747721afcfa8ad2b3db5"
+    },
+    {
+      "file": "phase-a/public/index.html",
+      "sha256": "39a7ac7a5212bd7208f37919f86a950e50b67817d3af51af730dfd4c73a750bc"
+    },
+    {
+      "file": "phase-a/public/study.css",
+      "sha256": "e2f67d88d99fad4b794184f7f85ba879627698c43c2d56bace9e7713eb192463"
+    },
+    {
+      "file": "phase-a/public/study.js",
+      "sha256": "1659ec16809b95c67a6e7acbb2fc75741860562374d1f0a1a46918258cc5486c"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/BROWSER-CHECK.json",
+      "sha256": "9a187b7554a8fc16e087c7632bd2a0463c0dab77903420172e9ed1fe5c170253"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/gallery-desktop.png",
+      "sha256": "ca3de92ee225dd76aad351d8e8b7ab1e21a9254ee20b73052b238eaffae2e042"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/gallery-mobile.png",
+      "sha256": "ba71ea8977d1676cc6f359a697c640a1e8f4df31ea4c44650aeebe803873565d"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/moon-desktop.png",
+      "sha256": "d3e04debcf78155ed6f7dd1a864bedf6fe4ed4f6043747330d9f882d125a8f63"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/moon-mobile.png",
+      "sha256": "7b98dd03fb9351d85dd0936f67d795163b6a6018be2f73a8b108680df836f8c6"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/orchard-desktop.png",
+      "sha256": "7025e0b0d2872075b88c934c95894fdc5374bde9347469b1773443fac993bfc8"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/orchard-mobile.png",
+      "sha256": "e08e90153ebcefff22975da0ed8ff89d4f27843303f3558038fc15018a2c8aa9"
+    }
+  ],
+  "preservationCheckpoint": "b725f78b7864a54f9d5f728276408e7011b8077e",
+  "preservedFirstTwo": [
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/art/gallery.svg",
+      "sha256": "ca949073d8edf65893d042c1eecea22c4d6bc6d43e05a59cdd4a5a0a1cfc5160"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/art/moon.svg",
+      "sha256": "168f5e8dc4b78944dfbecc427d975ac465e3619cf6855ca1338cc1b891902d73"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/art/orchard.svg",
+      "sha256": "c241d22d70efea029fce540c1398f1914a016364135ca26439042b6eb08803e5"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/index.html",
+      "sha256": "39a7ac7a5212bd7208f37919f86a950e50b67817d3af51af730dfd4c73a750bc"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/study.css",
+      "sha256": "4e9ffe861bf228199effef5b1906fa0c2ae6f1a9e830672df83c2020fe777c18"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/study.js",
+      "sha256": "1659ec16809b95c67a6e7acbb2fc75741860562374d1f0a1a46918258cc5486c"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/obsidian-champagne-desktop.png",
+      "sha256": "c503d48d74721276b0a0f869cf523756cda78a080acc93bb6fbfb9d2275938e5"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/obsidian-champagne-mobile.png",
+      "sha256": "9bf33da21cadda6d99efb6ffecae289d4a55d5f944bcd6995a3f2f7e279d9be5"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/art/gallery.svg",
+      "sha256": "be7434f4a58e9cc78b32e63ef3cbe2f179803c757b82e717e5fa3d1508de88f4"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/art/moon.svg",
+      "sha256": "8d3c3acd92e6508b2ef7906c2ebdad1f7883d3d470da29b7b026f85945f9174f"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/art/orchard.svg",
+      "sha256": "4d504c914aaa75dce90e71c4175d8b65e702d76a16835b54a18858fd1b53705b"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/index.html",
+      "sha256": "39a7ac7a5212bd7208f37919f86a950e50b67817d3af51af730dfd4c73a750bc"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/study.css",
+      "sha256": "56a1d4d6609bc01cfb6eed043253a5717b9931bdf0f1fbc782e7f28261431053"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/study.js",
+      "sha256": "1659ec16809b95c67a6e7acbb2fc75741860562374d1f0a1a46918258cc5486c"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/midnight-iris-desktop.png",
+      "sha256": "4e03364cc73e5af123bb4fa6a14c024963549398f1d3704d1fe62e706f0b1ec2"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/midnight-iris-mobile.png",
+      "sha256": "a534be677948682b0c63e793bed30da87e9796351457cd8b97f350fd646c2429"
+    }
+  ],
+  "paperMoonEvidence": {
+    "uiSource": "phase-a/public/study.css body[data-direction=moon]",
+    "uiOriginal": {
+      "bg": "#141b1c",
+      "surface": "#1e2929",
+      "ink": "#f0f0e6",
+      "accent": "#b3e7ab"
+    },
+    "artSource": "phase-a/public/art/moon.svg",
+    "adaptation": "Preserve original dark surfaces, ivory ink, pastel accent and artwork relative luminance; shift green to neutral slate-blue/warm ivory. No Paper Moon geometry imported. Dark UI red channels are raised by 2/4 from the suggested slate values so antialiased original ivory text cannot introduce nearly neutral green pixels.",
+    "artLuminanceReference": {
+      "sky": {
+        "original": "#283f3e",
+        "adapted": "#39394d",
+        "originalRelativeLuminance": 0.043539,
+        "adaptedRelativeLuminance": 0.043319
+      },
+      "moon": {
+        "original": "#b3e7ab",
+        "adapted": "#d8d8f0",
+        "originalRelativeLuminance": 0.696758,
+        "adaptedRelativeLuminance": 0.700019
+      },
+      "hill": {
+        "original": "#4f7771",
+        "adapted": "#6e6e86",
+        "originalRelativeLuminance": 0.160482,
+        "adaptedRelativeLuminance": 0.161881
+      },
+      "foreground": {
+        "original": "#173b33",
+        "adapted": "#333347",
+        "originalRelativeLuminance": 0.035491,
+        "adaptedRelativeLuminance": 0.035264
+      },
+      "stars": {
+        "original": "#e0f0ce",
+        "adapted": "#ececdc",
+        "originalRelativeLuminance": 0.826237,
+        "adaptedRelativeLuminance": 0.829911
+      },
+      "body": {
+        "original": "#e5e9d3",
+        "adapted": "#e8e8d6",
+        "originalRelativeLuminance": 0.79639,
+        "adaptedRelativeLuminance": 0.797241
+      },
+      "face": {
+        "original": "#e5e9d3",
+        "adapted": "#e7e7dd",
+        "originalRelativeLuminance": 0.79639,
+        "adaptedRelativeLuminance": 0.793612
+      },
+      "ears": {
+        "original": "#83a892",
+        "adapted": "#9e9eb2",
+        "originalRelativeLuminance": 0.349059,
+        "adaptedRelativeLuminance": 0.349372
+      },
+      "muzzle": {
+        "original": "#bdd9bc",
+        "adapted": "#d0d0de",
+        "originalRelativeLuminance": 0.640754,
+        "adaptedRelativeLuminance": 0.637956
+      },
+      "features": {
+        "original": "#223e33",
+        "adapted": "#373749",
+        "originalRelativeLuminance": 0.040243,
+        "adaptedRelativeLuminance": 0.040256
+      },
+      "collar": {
+        "original": "#7aa55f",
+        "adapted": "#9797b3",
+        "originalRelativeLuminance": 0.318741,
+        "adaptedRelativeLuminance": 0.319672
+      }
+    },
+    "uiLuminanceReference": {
+      "bg": {
+        "original": "#141b1c",
+        "adapted": "#19191f",
+        "originalRelativeLuminance": 0.010164,
+        "adaptedRelativeLuminance": 0.010009
+      },
+      "surface": {
+        "original": "#1e2929",
+        "adapted": "#262632",
+        "originalRelativeLuminance": 0.02022,
+        "adaptedRelativeLuminance": 0.020286
+      },
+      "ink": {
+        "original": "#f0f0e6",
+        "adapted": "#f0f0e6",
+        "originalRelativeLuminance": 0.865586,
+        "adaptedRelativeLuminance": 0.865586
+      },
+      "accent": {
+        "original": "#b3e7ab",
+        "adapted": "#d8d8f0",
+        "originalRelativeLuminance": 0.696758,
+        "adaptedRelativeLuminance": 0.700019
+      }
+    }
+  },
+  "checks": [
+    {
+      "palette": "obsidian-champagne",
+      "viewport": "desktop",
+      "baseline": "/baseline/ Night Orchard, fresh default demo/modular fixture",
+      "nonColourComputedProperties": "exact match on every DOM element and ::before/::after, with only the explicit mark grayscale colour-filter normalization",
+      "elements": 181,
+      "pseudoElements": 362,
+      "textNodes": 129,
+      "svgNodes": 8,
+      "boxes": "all x/y/width/height exact match",
+      "externalArtGeometry": true,
+      "greenAudit": {
+        "audited": 2266,
+        "uniqueColours": 24,
+        "violations": [],
+        "allowlist": [],
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
+      },
+      "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
+      "overflow": false,
+      "emojiColourHandling": "Only .wordmark span and footer b permit filter grayscale(1), normalized to baseline none solely as paint-only colour change; every box and all other non-colour properties still compare exactly."
+    },
+    {
+      "palette": "midnight-iris",
+      "viewport": "desktop",
+      "baseline": "/baseline/ Night Orchard, fresh default demo/modular fixture",
+      "nonColourComputedProperties": "exact match on every DOM element and ::before/::after, with only the explicit mark grayscale colour-filter normalization",
+      "elements": 181,
+      "pseudoElements": 362,
+      "textNodes": 129,
+      "svgNodes": 8,
+      "boxes": "all x/y/width/height exact match",
+      "externalArtGeometry": true,
+      "greenAudit": {
+        "audited": 2266,
+        "uniqueColours": 25,
+        "violations": [],
+        "allowlist": [],
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
+      },
+      "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
+      "overflow": false,
+      "emojiColourHandling": "Only .wordmark span and footer b permit filter grayscale(1), normalized to baseline none solely as paint-only colour change; every box and all other non-colour properties still compare exactly."
+    },
+    {
+      "palette": "paper-moon-slate-ivory",
+      "viewport": "desktop",
+      "baseline": "/baseline/ Night Orchard, fresh default demo/modular fixture",
+      "nonColourComputedProperties": "exact match on every DOM element and ::before/::after, with only the explicit mark grayscale colour-filter normalization",
+      "elements": 181,
+      "pseudoElements": 362,
+      "textNodes": 129,
+      "svgNodes": 8,
+      "boxes": "all x/y/width/height exact match",
+      "externalArtGeometry": true,
+      "greenAudit": {
+        "audited": 2266,
+        "uniqueColours": 24,
+        "violations": [],
+        "allowlist": [],
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
+      },
+      "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
+      "overflow": false,
+      "emojiColourHandling": "Only .wordmark span and footer b permit filter grayscale(1), normalized to baseline none solely as paint-only colour change; every box and all other non-colour properties still compare exactly."
+    },
+    {
+      "palette": "obsidian-champagne",
+      "viewport": "mobile",
+      "baseline": "/baseline/ Night Orchard, fresh default demo/modular fixture",
+      "nonColourComputedProperties": "exact match on every DOM element and ::before/::after, with only the explicit mark grayscale colour-filter normalization",
+      "elements": 181,
+      "pseudoElements": 362,
+      "textNodes": 129,
+      "svgNodes": 8,
+      "boxes": "all x/y/width/height exact match",
+      "externalArtGeometry": true,
+      "greenAudit": {
+        "audited": 2266,
+        "uniqueColours": 24,
+        "violations": [],
+        "allowlist": [],
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
+      },
+      "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
+      "overflow": false,
+      "emojiColourHandling": "Only .wordmark span and footer b permit filter grayscale(1), normalized to baseline none solely as paint-only colour change; every box and all other non-colour properties still compare exactly."
+    },
+    {
+      "palette": "midnight-iris",
+      "viewport": "mobile",
+      "baseline": "/baseline/ Night Orchard, fresh default demo/modular fixture",
+      "nonColourComputedProperties": "exact match on every DOM element and ::before/::after, with only the explicit mark grayscale colour-filter normalization",
+      "elements": 181,
+      "pseudoElements": 362,
+      "textNodes": 129,
+      "svgNodes": 8,
+      "boxes": "all x/y/width/height exact match",
+      "externalArtGeometry": true,
+      "greenAudit": {
+        "audited": 2266,
+        "uniqueColours": 25,
+        "violations": [],
+        "allowlist": [],
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
+      },
+      "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
+      "overflow": false,
+      "emojiColourHandling": "Only .wordmark span and footer b permit filter grayscale(1), normalized to baseline none solely as paint-only colour change; every box and all other non-colour properties still compare exactly."
+    },
+    {
+      "palette": "paper-moon-slate-ivory",
+      "viewport": "mobile",
+      "baseline": "/baseline/ Night Orchard, fresh default demo/modular fixture",
+      "nonColourComputedProperties": "exact match on every DOM element and ::before/::after, with only the explicit mark grayscale colour-filter normalization",
+      "elements": 181,
+      "pseudoElements": 362,
+      "textNodes": 129,
+      "svgNodes": 8,
+      "boxes": "all x/y/width/height exact match",
+      "externalArtGeometry": true,
+      "greenAudit": {
+        "audited": 2266,
+        "uniqueColours": 24,
+        "violations": [],
+        "allowlist": [],
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
+      },
+      "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
+      "overflow": false,
+      "emojiColourHandling": "Only .wordmark span and footer b permit filter grayscale(1), normalized to baseline none solely as paint-only colour change; every box and all other non-colour properties still compare exactly."
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "obsidian-champagne-desktop.png",
+      "width": 1360,
+      "height": 2695,
+      "sha256": "c503d48d74721276b0a0f869cf523756cda78a080acc93bb6fbfb9d2275938e5"
+    },
+    {
+      "file": "midnight-iris-desktop.png",
+      "width": 1360,
+      "height": 2695,
+      "sha256": "4e03364cc73e5af123bb4fa6a14c024963549398f1d3704d1fe62e706f0b1ec2"
+    },
+    {
+      "file": "paper-moon-slate-ivory-desktop.png",
+      "width": 1360,
+      "height": 2695,
+      "sha256": "4c0f2f0084da7c333ea09b7888842afa2552cc049babd6201b7c2b7496dd0290"
+    },
+    {
+      "file": "obsidian-champagne-mobile.png",
+      "width": 390,
+      "height": 3545,
+      "sha256": "9bf33da21cadda6d99efb6ffecae289d4a55d5f944bcd6995a3f2f7e279d9be5"
+    },
+    {
+      "file": "midnight-iris-mobile.png",
+      "width": 390,
+      "height": 3545,
+      "sha256": "a534be677948682b0c63e793bed30da87e9796351457cd8b97f350fd646c2429"
+    },
+    {
+      "file": "paper-moon-slate-ivory-mobile.png",
+      "width": 390,
+      "height": 3545,
+      "sha256": "5cdb0fc0988a230acd1098263f888e755179e9401ab5a59c876424219b0ba63c"
+    }
+  ],
+  "renderedPngGreenAudit": [
+    {
+      "file": "obsidian-champagne-desktop.png",
+      "pixels": 3665200,
+      "greenPixels": 0,
+      "samples": []
+    },
+    {
+      "file": "obsidian-champagne-mobile.png",
+      "pixels": 1382550,
+      "greenPixels": 0,
+      "samples": []
+    },
+    {
+      "file": "midnight-iris-desktop.png",
+      "pixels": 3665200,
+      "greenPixels": 0,
+      "samples": []
+    },
+    {
+      "file": "midnight-iris-mobile.png",
+      "pixels": 1382550,
+      "greenPixels": 0,
+      "samples": []
+    },
+    {
+      "file": "paper-moon-slate-ivory-desktop.png",
+      "pixels": 3665200,
+      "greenPixels": 0,
+      "samples": []
+    },
+    {
+      "file": "paper-moon-slate-ivory-mobile.png",
+      "pixels": 1382550,
+      "greenPixels": 0,
+      "samples": []
+    }
+  ],
+  "comparison": {
+    "file": "comparison.png",
+    "width": 1500,
+    "height": 1538,
+    "sha256": "b4745d363bb3b990ddaa19e936852f2560e8c73ac7bba972c8c5b2685a5dd254"
+  },
+  "requests": {
+    "total": 68,
+    "external": 0
+  },
+  "uncaughtErrors": [],
+  "limitations": [
+    "Same installed Chromium and session only; no cross-platform or native-device qualification.",
+    "Hidden scrollbars matched on baseline/variants; full-page screenshot primed before measurement because capture can change reported height.",
+    "All non-colour computed properties, including typography and spacing, compare to the ORIGINAL Night Orchard at both viewports.",
+    "Original illustration alt text mentions green; retained byte-identical for the content invariant. External viewer explains recolouring.",
+    "No explicit positive financial values exist; the single mixed rising/falling chart path remains neutral and financial-positive is reserved unused.",
+    "Green audit has an empty semantic allowlist for this fixed fixture.",
+    "No final palette selection, accessibility certification, artwork refinement, control redesign or production acceptance claim."
+  ]
+}

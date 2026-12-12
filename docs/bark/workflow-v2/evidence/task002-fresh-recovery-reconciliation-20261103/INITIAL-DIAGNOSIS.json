@@ -1,0 +1,15 @@
+{
+  "utc": "2026-11-03T19:16:41.410544+00:00",
+  "native_exit_code": 0,
+  "actual_session": "2ed9c57e-5cc4-4e24-a0bb-d94a122abee8",
+  "observed_model": "claude-sonnet-5-5",
+  "guard_failure": "Recovery effect or check overlaps unfinished verification",
+  "failure_classification": "Strict public-tool-sequence contract rejected extra diagnostics, not an accepted recovery",
+  "fixture_phase2_bytes_modes": "PASS independent read-only verify",
+  "worker_snapshot_verify": "PASS independent existing handoff utility, acceptance not inferred",
+  "source_and_indexes": "Exact base/indexes and only five assigned fixture paths",
+  "known_native_pid_absent": true,
+  "work_replayed": false,
+  "CONTROL_acceptance": false,
+  "V2_active": false
+}

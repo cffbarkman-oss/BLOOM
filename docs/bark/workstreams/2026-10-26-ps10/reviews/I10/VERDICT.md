@@ -1,0 +1,15 @@
+# I10 finite own-notification export composition acceptance
+
+Accept exact canonical code `8d458034de394e73b621808bea2dcc31a3b00c5f`, with audited saved evidence `8f5c686d831dc5a23514bc052167a9f7bc4c75e0`. No material finding in the changed composition scope.
+
+Independent exact-code wrapper passes104 source pins,24 Node launcher/index groups and7 actual browser groups with20 browser-source pins. Native configured index entry reaches the actually started notification handle/default reader. Explicit preview, consent and freshGET download preserve the previously reviewed safe own body at1440/390/320. Three downloaded files and three directly inspected captures match saved canonical evidence byte-for-byte. No manual guessed origin/setter substitutes for the front door.
+
+Labelled fixture injection/delivery and one accepted preference action with deliberately unbound200 response occur before the read-only baseline. Export shows current saved preferences while the main view retains its unresolved action; no acknowledgement is inferred. Source private recovery is cleared before visitor context, scenario has no own export, returning reader keeps the pending map, and a composition-level503 export read fails closed. All launched journal/manifest/state and notification safe-projection bodies remain unchanged after setup. Export/actor reads are GET-only, other studies GET-only, no browser storage/external requests/errors occur. Existing exact retry and broader adversarial coverage are reused from P16, not newly claimed here. Pending scope is same-document memory, not reload persistence.
+
+Eight own controls reject missing P16 dependency, omitted/duplicate source membership, missing declared new-server hash, actual pre-P16 server bytes, actual unpinned driver before any stage and changed I09 predecessor bytes. The exact runtime vm.Script expression guard rejects a malformed generated selector and accepts a valid expression before browser execution. Source/stage/file/image hashes agree and disposable source bytes restore. Nineteen accepted predecessors and two separate initial archives remain byte-identical. Chart/order/creator/launcher match I09; unaccepted C02 is not mixed. P16's five runtime sources are explicitly bound, without rewriting N47 history or widening old guards.
+
+The original source-preparation23/24 FAIL remains a failed preparation record; its missing serverhash is independently reproduced as rejection. Corrected24 and the separately retained isolatedf9 run are not relabelled canonical evidence. This verdict uses the actual8d/02 canonical run and independent replay. The source inventory remains selected, not full transitive closure.
+
+No full account export/deletion/retention/authentication, actual external delivery, financial/payment, fullWCAG/native/human assistive technology/security-specialist, performance/FPS/p95, hostedCI or production qualification follows. No implementation edit, provider/model/native trial, installation or protected-resource access occurred. Effective inherited configuration remains unobservable.
+
+Actual review start16:13:05.127263082Z; stop 2026-10-27T16:18:43.617645+00:00.

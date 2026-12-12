@@ -1,0 +1,23 @@
+{
+  "scope": "SOURCE_SNAPSHOT_OF_ALREADY_LOADED_FIRST_ACTUAL_ATTEMPT",
+  "savedUtc": "2026-10-26T18:28:18.081362+00:00",
+  "rootFinding": "Cancellation intent was not persisted before AbortSignal in this original revision; do not relabel as passed",
+  "files": [
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/initial-actual-controller/journal-rpc.py",
+      "sha256": "9191871fee023aaa2b1aaafb87794eefe6adf7dd434403481d14db0f988b35ee"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/initial-actual-controller/model-runner.mjs",
+      "sha256": "98035479b82457e1588daa45744126893b30d8128077b1ef589b4352d808eb00"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/initial-actual-controller/native-profile.mjs",
+      "sha256": "1e6098c44eca49cd4aa78b87865e0b144111d356faa68f1f050e1012549b60cb"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/initial-actual-controller/store.py",
+      "sha256": "ce3dfb5c8b331f7d424d83e71af2aee2efd8265d44b921443c3789ee44310173"
+    }
+  ]
+}

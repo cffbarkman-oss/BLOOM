@@ -215,9 +215,10 @@
       "verbatim": "B, retain the approved risk-based review policy",
       "rationale": "December risk-based policy: critical work needs two independent reviewers, at least one from a different model family (Sol+Astra alone is not enough for GPT-authored critical work); qualified humans review fund-moving, authority and recovery boundaries.",
       "retainedApprovals": [
-        "independent non-GPT reviewer",
+        "two reviewers from different Claude models",
         "qualified named human for fund-moving, authority and recovery"
-      ]
+      ],
+      "note": "The 6 Dec 2026 verbatim and rationale above are kept as recorded. The different-model-family (non-GPT) reviewer was dropped by the owner decision of 7 Dec 2026 16:14; the owner decisions of 8 Dec 2026 evening (section C) replaced it with two reviewers from different Claude models for critical work, so the first retained approval uses that wording."
     },
     {
       "item": 18,

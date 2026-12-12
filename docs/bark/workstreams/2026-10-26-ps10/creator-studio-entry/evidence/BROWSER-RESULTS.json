@@ -1,0 +1,52 @@
+{
+  "status": "COMPONENT_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": [
+    {
+      "name": "default-disconnected-manual-fallback",
+      "status": "PASS",
+      "detail": "No active studio link without a configured started handle; manual creator form remains enabled and actualAI remains labelled unconnected."
+    },
+    {
+      "name": "curve-native-entry-retains-saved-and-unsaved-draft",
+      "status": "PASS",
+      "detail": "NativeEnter opens fixedroot only; savedfamily guidance, unsavedname, checked financialreview and journal remain in the source tab. No creator payload or action is transported."
+    },
+    {
+      "name": "curve-existing-studio-flow-reused",
+      "status": "PASS",
+      "detail": "Existing studio/manualcontext choice and N41 prewritten review/apply (curve) remain separate; export is the unchanged appearance-onlyv1 contract. No creator mutation or automaticattachment."
+    },
+    {
+      "name": "curve-strict-existing-import-boundary",
+      "status": "PASS",
+      "detail": "Actual file selection rejects wrongpath, reviews matching appearance with all disclosures, requires fresh explicit attachmentconsent, and leaves original draft/core/journal/financialconsent unchanged. Noattachment was submitted."
+    },
+    {
+      "name": "direct-native-entry-retains-saved-and-unsaved-draft",
+      "status": "PASS",
+      "detail": "NativeEnter opens fixedroot only; savedfamily guidance, unsavedname, checked financialreview and journal remain in the source tab. No creator payload or action is transported."
+    },
+    {
+      "name": "direct-existing-studio-flow-reused",
+      "status": "PASS",
+      "detail": "Existing studio/manualcontext choice and N41 prewritten review/apply (curve) remain separate; export is the unchanged appearance-onlyv1 contract. No creator mutation or automaticattachment."
+    },
+    {
+      "name": "direct-strict-existing-import-boundary",
+      "status": "PASS",
+      "detail": "Actual file selection rejects wrongpath, reviews matching appearance with all disclosures, requires fresh explicit attachmentconsent, and leaves original draft/core/journal/financialconsent unchanged. Noattachment was submitted."
+    },
+    {
+      "name": "desktop-390-320-keyboard-reflow-and-AX",
+      "status": "PASS",
+      "detail": "Measured44px target and realEnter activation on desktop/narrow emulated views; named optional region/link, no outer overflow. No human/native/fullWCAG acceptance."
+    }
+  ],
+  "screenshots": [
+    "creator-entry-390.png",
+    "creator-entry-320.png",
+    "creator-entry-desktop.png"
+  ],
+  "rootLauncherInjected": false,
+  "newRuntimeModel": false
+}

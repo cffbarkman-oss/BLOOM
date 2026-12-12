@@ -1,0 +1,15 @@
+{
+  "status": "PASS_LOCAL_INTEGRATION_NOT_INDEPENDENT_ACCEPTANCE",
+  "integratedCodeCommit": "64de020f3266417e5ca4fa99e3dd2c271456357d",
+  "result": "/workspace/BARK-review-i09-runtime/CHECKS.json",
+  "stages": [
+    {
+      "name": "node",
+      "exitCode": 0
+    },
+    {
+      "name": "workspace-yield",
+      "exitCode": 0
+    }
+  ]
+}

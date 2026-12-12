@@ -1,0 +1,13 @@
+{
+  "utc": "2026-11-03T09:17:03.463817+00:00",
+  "owner_source": "Direct owner reply in this chat to call_1775adac1bac45feb21637da4e6fad68",
+  "owner_answer": "Authorize the planning-only follow-up",
+  "thread_id": "01a1559a-f6cf-7830-9e2a-336c9ec4cfb3",
+  "host_id": "local",
+  "title": "Bark - PROMPTS",
+  "request_sha256": "9618beeec120d5723ca1520617d476ad612990fcf8bf0a94d9cd72b86bd14a04",
+  "planned_sends": 1,
+  "scope": "Planning only; no worker launch, task/lease change, merge, permissions, spending or activation",
+  "dispatch_result": "PENDING",
+  "V2_active": false
+}

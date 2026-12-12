@@ -1,0 +1,83 @@
+{
+  "observed_utc": "2026-10-26T05:59:47Z",
+  "state": "ACTIVE_WITH_FINAL_ASSEMBLY_BINDING_PENDING",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "source_head": "39b9e5bf7e5c9fea2dc470e8a8c8c385d7d47ae5",
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N14",
+    "N15",
+    "N16",
+    "N17",
+    "N18",
+    "N19",
+    "N20",
+    "N21",
+    "N22",
+    "N25"
+  ],
+  "review_pending": [
+    {
+      "id": "N23",
+      "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00"
+    },
+    {
+      "id": "N24",
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe"
+    },
+    {
+      "id": "N26",
+      "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed"
+    },
+    {
+      "id": "N27",
+      "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa"
+    },
+    {
+      "id": "N28",
+      "candidate": "cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d"
+    },
+    {
+      "id": "N29",
+      "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463"
+    },
+    {
+      "id": "N30",
+      "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc"
+    }
+  ],
+  "active_implementation_tasks": [
+    "N31",
+    "N32"
+  ],
+  "last_full_passing_assembly": {
+    "receipt": "WINDOW-CHECKPOINT-0530.json",
+    "passed": 310,
+    "files": 34
+  },
+  "current_full_assembly_check": "Not rerun: explicit N29 runtime manifest still targets N27; N30 changed server and N32 is active. Refresh manifest after N32 freeze, then run final current assembly. No exemption or green claim.",
+  "targeted_current_checks": {
+    "N30_interface_tests": 66,
+    "N29_N27_manifest_tests": 16,
+    "N28_import_compatibility_tests": 36
+  },
+  "new_packages_installed": 0,
+  "additional_external_services_purchased": false,
+  "inference_usage_and_cost": null,
+  "effective_model_speed": null,
+  "original_phase_a_unchanged": true,
+  "production_qualification": false,
+  "receipt_does_not_stop_or_extend_window": true
+}

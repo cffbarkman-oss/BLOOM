@@ -1,0 +1,11 @@
+{
+  "kind": "N28_IMPORT_WITH_N24_ADMISSION_RUNTIME_ADDENDUM",
+  "status": "INDEPENDENT_COMPATIBILITY_REVIEW_PENDING",
+  "admissionCandidate": "82dde6fd93021d17aca0289ca8aaa58d401f943b",
+  "integrationPath": "phase-a/launchpad/overnight/creator-studio/draft-admission-2026-10-26/INTEGRATION.json",
+  "integrationSha256": "745b15168318bb7bc27e751a430db8f9a88493e4cf4476ac4337460b9cbb9f0c",
+  "originalImportReceiptPath": "phase-a/launchpad/overnight/creator-studio/import-evidence/REUSE-RECORD.json",
+  "originalImportReceiptSha256": "953aa0f80b2237b93554acb32d517841f99be05b461d53efdf7f419c2183c9b7",
+  "boundary": "Old N28 source hashes remain original Git evidence; active N24 facade/server/UI and unchanged legacy sources must match the declared admission integration. No pattern-only exception for active runtime.",
+  "behaviorChanges": false
+}

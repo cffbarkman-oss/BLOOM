@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-kernel-and-draft-review-20261101/verify_evidence.py", line 153, in <module>
+    if sys.argv[1]=='before':prior();deps();source('before')
+                             ^^^^^^^
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-kernel-and-draft-review-20261101/verify_evidence.py", line 121, in prior
+    py=(R/'logs/python-complete-suite-fixture-env.stderr').read_text();assert len(re.findall(r'^test_.* \.\.\. ok$',py,re.M))==136 and 'Ran 136 tests' in py and py.rstrip().endswith('OK')
+                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

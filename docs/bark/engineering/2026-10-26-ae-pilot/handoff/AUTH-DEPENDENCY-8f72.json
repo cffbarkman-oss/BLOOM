@@ -1,0 +1,45 @@
+{
+  "recorded_utc": "2026-10-26T21:37:50.654609+00:00",
+  "source_commit": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+  "source_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/actual-native-v2/RECEIPT.json",
+  "source_receipt_sha256": "9581e0b9bd4e5b269ac564685392612abf9fc60596ea2c07b37a2b98ec258fe3",
+  "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+  "source_working_native_dispatch_enabled": false,
+  "attempt": "AE-T01-native-v2",
+  "accepted_native_candidate": "8750422cb158aa60a240c3debe199572529b6cd6",
+  "independent_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+  "status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+  "session": "01a17a13-a92a-7093-b64b-199145c0767e",
+  "native_metadata_turn": "01a17a13-ab17-78c2-ae41-605ac134af49",
+  "sql_turn": null,
+  "usage": null,
+  "actual_response": "SDK stream thread.started/turn.started/turn.failed; iterator error AUTHENTICATION_DENIED HTTP401 chatgpt.com:443",
+  "fence_continuity": "Fence3 backup/reconciliation preserved; holder closed cleanly before sole same-owner reviewed journal acquired generation4. Native journal closed cleanly after failure; state retained, no overlapping writer.",
+  "explicit_new_trial_retries": 0,
+  "duplicate_check": {
+    "actualPersistedState": "failed",
+    "sdkConstructions": 0,
+    "streamRequests": 0,
+    "journalMutations": 0,
+    "modelRequest": false
+  },
+  "post_failure": {
+    "taskSourceUnchanged": {
+      "closure.mjs": true,
+      "closure.test.mjs": true,
+      "check.mjs": true
+    },
+    "noUsefulCheckpoint": true,
+    "noActualModelCanary": true,
+    "writerClosedCleanlyLockQuiescent": true,
+    "nativeControllerCommandExited": true,
+    "noRetryPerformed": true
+  },
+  "actual_useful_model_output_canary_checkpoint": false,
+  "useful_work_interruption_recovery": false,
+  "AE_T02_progression": false,
+  "authentication_dependency": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
+  "next_trigger": "Owner-supported changed host authentication evidence, then exact existing reconciliation/one approved trial; no unchanged retry",
+  "product_impact": "No pause; existing product authors/reviews/integration independent",
+  "adoption_recommendation": "Defer permanent adoption; actual useful end-to-end execution/recovery/progression and efficiency remain unverified."
+}

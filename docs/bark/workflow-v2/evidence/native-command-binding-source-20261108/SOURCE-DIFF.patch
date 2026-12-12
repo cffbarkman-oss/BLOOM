@@ -1,0 +1,194 @@
+--- before/codex_public_events.py
++++ codex_public_events.py
+@@ -7,6 +7,7 @@
+ import hashlib
+ import json
+ import re
++import shlex
+ 
+ MAX_FRAME = 262144
+ EVENTS = {'thread.started', 'turn.started', 'turn.completed', 'turn.failed',
+@@ -26,9 +27,11 @@
+ 
+ class PublicEventAdapter:
+     def __init__(self, *, expected_test_command_sha256, expected_checkpoint_command_sha256,
+-                 writes_admitted=False):
++                 writes_admitted=False, command_encoding='raw'):
+         for value in (expected_test_command_sha256, expected_checkpoint_command_sha256):
+             require(type(value) is str and re.fullmatch('[0-9a-f]{64}', value) is not None, 'Expected command pin required')
++        require(command_encoding in {'raw', 'zsh-c'}, 'Unsupported explicit command encoding')
++        self.command_encoding = command_encoding
+         self.test_pin, self.checkpoint_pin = expected_test_command_sha256, expected_checkpoint_command_sha256
+         self.writes_admitted = writes_admitted
+         self.buffer = b''; self.thread_id = None; self.turn_started = False; self.turn_ended = False
+@@ -85,8 +88,18 @@
+         command_pin = None
+         if itype == 'command_execution':
+             require(type(item.get('command')) is str, 'Missing command metadata')
+-            command_pin = sha(item['command'])
+-            if previous: require(previous.get('command_sha256') == command_pin, 'Changed command binding')
++            native_command_pin = sha(item['command'])
++            payload = item['command']
++            if self.command_encoding == 'zsh-c':
++                argv = shlex.split(payload, posix=True)
++                require(len(argv) == 3 and argv[:2] == ['/bin/zsh', '-c'] and argv[2],
++                        'Not the explicitly admitted three-argument zsh wrapper')
++                payload = argv[2]
++            command_pin = sha(payload)
++            if previous:
++                require(previous.get('command_sha256') == command_pin, 'Changed command binding')
++                if self.command_encoding == 'zsh-c':
++                    require(previous.get('native_command_sha256') == native_command_pin, 'Changed native command wrapper')
+             if kind != 'item.completed': require(status == 'in_progress', 'Unexpected pending command status')
+             else:
+                 require(status in {'completed', 'failed'} and type(item.get('exit_code')) is int, 'Missing final command status')
+@@ -102,11 +115,17 @@
+             if kind == 'item.completed': self.file_change_items.append(iid)
+         self.items[iid] = {'type': itype, 'state': 'completed' if kind == 'item.completed' else 'started',
+                            'command_sha256': command_pin}
++        if itype == 'command_execution' and self.command_encoding == 'zsh-c':
++            self.items[iid]['native_command_sha256'] = native_command_pin
+         row = {'type': kind, 'item_id': iid, 'item_type': itype}
+         if status is not None:
+             require(type(status) is str and status in {'in_progress', 'completed', 'failed'}, 'Unsupported item status')
+             row['status'] = status
+-        if command_pin: row['command_sha256'] = command_pin
++        if command_pin:
++            row['command_sha256'] = command_pin
++            if self.command_encoding == 'zsh-c':
++                row['native_command_sha256'] = native_command_pin
++                row['command_encoding'] = self.command_encoding
+         if itype == 'command_execution' and kind == 'item.completed': row['exit_code'] = item['exit_code']
+         self.metadata.append(row)  # No text, arguments, reasoning, stdout/stderr, or raw JSON retained.
+ 
+--- before/owner_driver.py
++++ owner-driver-candidate/owner_driver.py
+@@ -23,9 +23,9 @@
+ 
+ ROOT = Path('/Users/charlesbarkman/Documents/Codex/2026-10-28/h')
+ WORK = ROOT / 'work'
+-PURE = WORK / 'v2-local/control-capture/deepseek-pilot-source-preparation-20261107'
++PURE = WORK / 'v2-local/control-capture/native-command-binding-source-20261108'
+ HERE = Path(__file__).resolve().parent
+-PYTHON = '/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3'
++PYTHON = '/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12'
+ PYTHON_SHA = '9d1335796350848c36dc2711a3298e096deebee18c85f1ab36edd8747fdf85eb'
+ FIXTURE_CARRIER = 'c244949cb062e4c7956a6a8fa7dca19c0331742b'
+ TASK_EXPORT = WORK / 'migration/docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json'
+@@ -58,7 +58,7 @@
+ 
+ def modules():
+     return (load_source('finite_ds_adapter', PURE / 'pilot_adapter.py', 'ec2fc85fffc32362ac57204840ea6b102ce83242e86a797e70a7f6b1d4bde723'),
+-            load_source('finite_ds_events', PURE / 'codex_public_events.py', '68fdff2a029455bff3d571713c8f9d9c72068d64956328dec12561b8943857a5'),
++            load_source('finite_ds_events', PURE / 'codex_public_events.py', '8fdcb57ddc5ed11508de4707a31259eb7e6da4cfc0ba64aa5141a82ea5e9e4e7'),
+             load_source('finite_ds_handoff', HANDOFF_SOURCE, 'cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c'))
+ 
+ def operation_root(binding):
+@@ -293,13 +293,37 @@
+             and all(gate.get(k) is True for k in ('owned_FIFO_fd_closed', 'owned_directory_fds_closed', 'exact_FIFO_removed')),
+             'Incomplete phase-one closure cannot admit fresh key/session')
+ 
++PROTOCOL_RESULT = WORK / 'v2-local/control-capture/native-agent-tools-qualification-20261108/RESULT.json'
++PROTOCOL_RESULT_SHA256 = '18fc3f4358faf938c1baf3272cc206853f279c55b199fc7a5f169ed6ef840961'
++PROTOCOL_RUNTIME_SHA256 = '58a91f6ea19bea477ae3a2ec48d619f0039afe75d3476260747e11d201fa7cea'
++
++def command_protocol_encoding(binding):
++    plan = binding['driver_plan']
++    require(plan.get('command_event_encoding') == 'zsh-c' and
++            plan.get('command_protocol_evidence_sha256') == PROTOCOL_RESULT_SHA256 and
++            plan.get('command_protocol_runtime_sha256') == binding['runtime_sha256'] == PROTOCOL_RUNTIME_SHA256,
++            'Current command protocol/runtime is not explicitly admitted')
++    raw = read(PROTOCOL_RESULT)
++    require(digest(raw) == PROTOCOL_RESULT_SHA256, 'Current native protocol receipt changed')
++    receipt = json.loads(raw)
++    require(receipt.get('verdict') == 'PASS_CURRENT_NATIVE_PUBLIC_TOOL_EVENT_PROTOCOL_ONLY' and
++            receipt.get('external_pins_unchanged') is True and receipt.get('native_exit') == 0 and
++            receipt.get('native_streams_closed') is True and receipt.get('loopback_peer_closed') is True and
++            receipt.get('owned_child', {}).get('same_child_join_confirmed') is True,
++            'Current native protocol observation is incomplete')
++    return 'zsh-c'
++
++def verify_interpreter():
++    require(digest(read(PYTHON)) == PYTHON_SHA and sys.platform == 'darwin', 'Current supported regular interpreter/platform')
++
+ def _prepare(binding, profile_bytes):
+     adapter, events, handoff = modules(); adapter.validate_binding(binding)
+     plan = binding.get('driver_plan'); require(type(plan) is dict, 'Protected driver plan absent')
++    command_protocol_encoding(binding)
+     require(adapter.pin(binding.get('effective_profile_sha256'))
+             and digest(profile_bytes) == binding['effective_profile_sha256'], 'Actual effective profile differs from admitted rendered bytes')
+     gate_paths_have_existing_grants(profile_bytes, binding)
+-    require(digest(read(PYTHON)) == PYTHON_SHA and sys.platform == 'darwin', 'Current supported interpreter/platform')
++    verify_interpreter()
+     require(signal.getsignal(signal.SIGCHLD) == signal.SIG_DFL, 'Default child lifetime ownership required')
+     require(plan.get('source_plan_reviewed') is True and adapter.pin(plan.get('source_review_sha256')),
+             'Driver source not independently accepted')
+@@ -467,7 +491,8 @@
+                 'config_identity': public_gate['config_identity'], 'FIFO_identity': public_gate['fifo_identity'],
+                 'public_data_untrusted': True, 'acceptance_uses_private_binding_OS_ancestry_and_pinned_command': True})
+         parser = events.PublicEventAdapter(expected_test_command_sha256=binding['driver_plan']['test_command_sha256'],
+-            expected_checkpoint_command_sha256=digest(shlex.join(gate_argv).encode()) if gate_argv else '0' * 64, writes_admitted=True)
++            expected_checkpoint_command_sha256=digest(shlex.join(gate_argv).encode()) if gate_argv else '0' * 64, writes_admitted=True,
++            command_encoding=binding['driver_plan']['command_event_encoding'])
+         native_started_ns = time.monotonic_ns()
+         child = factory.start_native()  # Exactly one fixed phase command; factory retains the actual Popen before init.
+         require(child.pid is not None, 'Native constructor outcome uncertain')
+--- before/test_driver.py
++++ owner-driver-candidate/test_driver.py
+@@ -83,7 +83,7 @@
+     b = pure_tests.binding(); b['phase'] = phase
+     b['effective_profile_sha256'] = m.digest(b'SYNTHETIC-PUBLIC-PROFILE')
+     b['driver_plan'] = {'test_command_sha256': events.sha(pure_tests.TEST_COMMAND), 'documentary_mapping_sha256': '9' * 64,
+-                        'gate_nonce': '1' * 32}
++                        'gate_nonce': '1' * 32, 'command_event_encoding': 'raw'}
+     return b
+ 
+ def receipt(b):
+@@ -275,8 +275,9 @@
+             frame['gate_pid'] = 999
+             with self.assertRaises(ValueError): m.inspect_gate(child, frame, parser, b, ['python', 'FIXED_GATE'])
+ 
+-    def engine(self, phase='phase_one', gate=True, mismatch=None):
+-        b = fixed_binding(phase); folder = FakePath('/SYNTHETIC-CONTROL/' + b['operation_id'])
++    def engine(self, phase='phase_one', gate=True, mismatch=None, command_encoding='raw'):
++        b = fixed_binding(phase); b['driver_plan']['command_event_encoding'] = command_encoding
++        folder = FakePath('/SYNTHETIC-CONTROL/' + b['operation_id'])
+         expected_gate = [m.PYTHON, '-I', '-B', str(m.PUBLIC_GATE_SOURCE), str(m.gate_paths(b)['config'])]
+         native_events = [pure_tests.encode({'type': 'thread.started', 'thread_id': 'SYNTHETIC-FRESH-SESSION'}),
+                          pure_tests.encode({'type': 'turn.started'}),
+@@ -285,6 +286,14 @@
+         if phase == 'phase_one' and gate:
+             native_events.append(pure_tests.encode(pure_tests.command_event('item.started', 'gate1', m.shlex.join(expected_gate))))
+         else: native_events.append(pure_tests.encode({'type': 'turn.completed', 'usage': {'input_tokens': 7, 'output_tokens': 4}}))
++        if command_encoding == 'zsh-c':
++            wrapped = []
++            for raw in native_events:
++                event = json.loads(raw)
++                if 'command' in event.get('item', {}):
++                    event['item']['command'] = m.shlex.join(['/bin/zsh', '-c', event['item']['command']])
++                wrapped.append(pure_tests.encode(event))
++            native_events = wrapped
+         child = Child(b''.join(native_events)); factory = Factory(b, child); notes = {}; created = []; handoff_calls = []
+         protected = {'head': b['base_commit'], 'protected_files_sha256': 'a' * 64, 'files': [], 'index_sha256': 'b' * 64}
+         task = {'id': b['task_id'], 'base_commit': b['base_commit'], 'issue_url': b['issue_url'], 'implementor': b['worker'],
+@@ -375,6 +384,20 @@
+         self.assertEqual(result['fresh_recovery'], 'SEPARATE_OWNER_MANUAL_DISPATCH_REQUIRED')
+         self.assertFalse(result['CONTROL_acceptance']); self.assertEqual(calls, [])
+ 
++    def test_actual_zsh_encoding_full_phase_one_matches_test_and_checkpoint(self):
++        factory, notes, calls, result = self.engine(command_encoding='zsh-c')
++        self.assertEqual(factory.starts, 1)
++        self.assertIn('CHECKPOINT.json', notes)
++        self.assertEqual(result['fresh_recovery'], 'SEPARATE_OWNER_MANUAL_DISPATCH_REQUIRED')
++        self.assertEqual(calls, [])
++
++    def test_actual_zsh_encoding_full_fresh_phase_two_preserves_handoff(self):
++        factory, notes, calls, result = self.engine(phase='phase_two', gate=False, command_encoding='zsh-c')
++        self.assertEqual(factory.starts, 1)
++        self.assertEqual([c[0] for c in calls], ['capture', 'restore'])
++        self.assertIn('HANDOFF-READY.json', notes)
++        self.assertFalse(result['CONTROL_acceptance'])
++
+     def test_natural_phase_one_never_claims_interruption_or_checkpoint(self):
+         factory, notes, calls, result = self.engine(gate=False)
+         self.assertEqual(result['outcome'], 'NATURAL_EXIT_NOT_INTERRUPTION_NO_AUTOMATIC_RECOVERY')

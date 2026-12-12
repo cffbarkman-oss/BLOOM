@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "exactCode": "c1c226cb6039bab45cba4637b506745a76576826",
+  "savedEvidenceCommit": "b20053a2afae46f0253d452ef86b7dc902e4bf45",
+  "sourcePins": 81,
+  "browserGroups": 8,
+  "fixtureSetup": [
+    {
+      "path": "curve",
+      "actions": [
+        "creator.save",
+        "creator.validate",
+        "creator.review"
+      ],
+      "beforeVersion": 1,
+      "afterVersion": 4,
+      "scope": "Existing local test fixture setup before read-only handoff baseline; no plan, provider, signing or funds"
+    },
+    {
+      "path": "direct",
+      "actions": [
+        "creator.save",
+        "creator.validate",
+        "creator.review"
+      ],
+      "beforeVersion": 4,
+      "afterVersion": 7,
+      "scope": "Existing local test fixture setup before read-only handoff baseline; no plan, provider, signing or funds"
+    }
+  ],
+  "ownAndSavedTranscriptHashesVerified": true,
+  "ownAndSavedPngHashesVerified": 6,
+  "screenshotsInspected": 6,
+  "comparison": [
+    {
+      "path": "no-studio-320-disconnected-manual-creation.png",
+      "matchesOwn": true
+    },
+    {
+      "path": "creator-curve-1440-manual-studio-handoff.png",
+      "matchesOwn": true
+    },
+    {
+      "path": "creator-direct-1440-manual-studio-handoff.png",
+      "matchesOwn": true
+    },
+    {
+      "path": "creator-direct-390-manual-studio-handoff.png",
+      "matchesOwn": true
+    },
+    {
+      "path": "studio-390-prewritten-manual-only-no-context-transfer.png",
+      "matchesOwn": true
+    },
+    {
+      "path": "creator-direct-320-manual-studio-handoff.png",
+      "matchesOwn": true
+    }
+  ],
+  "authorDriverEvidenceFilesVerified": 10,
+  "initialDriverFailurePreserved": true,
+  "initialDriverFailureType": "implicit-submit selector TypeError",
+  "authorCorrectedRunSeparate": true
+}

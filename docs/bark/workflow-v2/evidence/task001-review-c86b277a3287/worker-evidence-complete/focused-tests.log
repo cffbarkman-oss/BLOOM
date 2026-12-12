@@ -1,0 +1,12 @@
+COMMAND: ['python3', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_bark_scorecard.py']
+EXIT: 0
+STDOUT:
+
+STDERR:
+python3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-dpfeIrMX' (errno=Operation not permitted)
+python3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-uieCVuYo' (errno=Operation not permitted)
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.634s
+
+OK

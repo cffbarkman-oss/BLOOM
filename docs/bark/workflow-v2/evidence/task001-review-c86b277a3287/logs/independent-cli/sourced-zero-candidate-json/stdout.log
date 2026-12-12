@@ -1,0 +1,38 @@
+{
+  "source": "CONTROL independent synthetic fixture",
+  "retrieved_at": "2026-11-01T19:00:00Z",
+  "scope": "local fixture only; not observed throughput",
+  "status_counts": {
+    "Implementing": 1
+  },
+  "accepted_tasks": 0,
+  "mean_assignment_to_verified_seconds": null,
+  "lead_time_samples": 0,
+  "mean_review_seconds": null,
+  "review_samples": 0,
+  "first_pass_acceptance": null,
+  "first_pass_samples": 0,
+  "max_queue_age_seconds": null,
+  "queue_age_samples": 0,
+  "workers": [
+    {
+      "worker": "fixture worker",
+      "model": "fixture model",
+      "tasks": 1,
+      "accepted": 0,
+      "provider_tokens": null,
+      "usage_samples": 0,
+      "cost_sources": [
+        "receipt-zero"
+      ],
+      "actual_account_cost_usd": "0"
+    }
+  ],
+  "unmeasured": [
+    "utilization without activity intervals",
+    "regressions without post-merge observations",
+    "unknown provider charges",
+    "recovery without actual receipts"
+  ],
+  "qualification": "Input coverage and evidence determine validity. Empty or fixture data does not establish operational throughput."
+}

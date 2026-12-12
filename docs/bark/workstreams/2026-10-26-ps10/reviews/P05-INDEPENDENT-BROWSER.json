@@ -1,0 +1,92 @@
+{
+  "candidate": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
+  "status": "PASS",
+  "fixtureSetup": "Accepted mock scenario before handoff, not selected-project pricing or qualification",
+  "bookBeforeHandoff": {
+    "mode": "OFFLINE_SYNTHETIC_ORDERS",
+    "version": 5,
+    "baseUnits": "140",
+    "quoteUnits": "9600",
+    "reservedBaseUnits": "0",
+    "reservedQuoteUnits": "600",
+    "orders": [
+      {
+        "blockedReason": null,
+        "condition": {
+          "direction": "below",
+          "priceUnits": "1000",
+          "type": "price"
+        },
+        "confirmation": "explicit-fast-single",
+        "confirmationState": null,
+        "expiresAt": null,
+        "filledUnits": "40",
+        "groupId": null,
+        "id": "mock-order-1-limit",
+        "limitPriceUnits": "1000",
+        "permissionVersion": "1",
+        "quantityUnits": "100",
+        "quoteBudgetUnits": "1000",
+        "quoteFilledUnits": "400",
+        "remainingUnits": "60",
+        "side": "buy",
+        "status": "triggered"
+      }
+    ],
+    "intents": [
+      {
+        "filledUnits": "40",
+        "id": "mock-intent-1",
+        "nonbroadcastable": true,
+        "orderId": "mock-order-1-limit",
+        "quantityUnits": "100",
+        "quoteBudgetUnits": "1000",
+        "quoteUnits": "400",
+        "receipts": [
+          {
+            "digest": "4f412cca26187a2002143ccfa8bcb4a57ae695737020f88c09e375f80e760b26",
+            "id": "mock-receipt-4"
+          },
+          {
+            "digest": "649cb2f099781b48f03fd3bb641eab65792e950658d279e7b9570987440bcabb",
+            "id": "mock-receipt-5"
+          }
+        ],
+        "resolved": false,
+        "status": "unknown",
+        "tickId": "mock-tick-1"
+      }
+    ],
+    "groups": [],
+    "now": "101",
+    "lastTick": {
+      "assetId": "mock-base",
+      "chainUpdate": "1",
+      "id": "mock-tick-1",
+      "now": "101",
+      "observedAt": "101",
+      "priceUnits": "1000",
+      "quoteAssetId": "mock-quote",
+      "sequence": "1",
+      "supplyBasis": "circulating",
+      "supplyUnits": "100"
+    }
+  },
+  "actionCountBeforeHandoff": 5,
+  "journalBytes": 11730,
+  "checks": [
+    {
+      "name": "same-context-newer-destination-refresh-rejects-held-old-response",
+      "status": "PASS"
+    },
+    {
+      "name": "newer-disconnection-cannot-be-repopulated-by-held-valid-response",
+      "status": "PASS"
+    },
+    {
+      "name": "actual100units40filled-unknown-book-journal-actions-preserved-on-order-context-load",
+      "status": "PASS"
+    }
+  ],
+  "limits": "The fake second literal local port is only a non-followed link-validation fixture; no network request to it occurs. Readonly handoff and local metadata races only."
+}

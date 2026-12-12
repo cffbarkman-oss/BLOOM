@@ -1,0 +1,91 @@
+{
+  "scope": "AE_PILOT_04_SECOND_OWN_SESSION_METADATA_PROJECTION",
+  "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+  "observedUtc": "2026-10-26T18:55:03.903576+00:00",
+  "helperSha256": "dd934d2f76db15420a8b49bd730063faebe8b8fe5e2fb39289649e37454280e6",
+  "rawCopied": false,
+  "textsOrCommandsOrConfigValuesRecorded": false,
+  "metadata": [
+    {
+      "timestamp": "2026-10-26T18:24:37.731Z",
+      "type": "session_meta",
+      "eventCategory": null,
+      "session_id": "01a17975-04f8-7da0-a885-797fd44c57cc",
+      "model_provider": "openai"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.732Z",
+      "type": "event_msg",
+      "eventCategory": "task_started",
+      "turn_id": "01a17975-114f-7072-99da-623de339c943"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.777Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.778Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.778Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.778Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.780Z",
+      "type": "world_state",
+      "eventCategory": null
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.781Z",
+      "type": "turn_context",
+      "eventCategory": null,
+      "turn_id": "01a17975-114f-7072-99da-623de339c943",
+      "model": "gpt-6.1-sol",
+      "effort": "xhigh"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.798Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T18:24:37.799Z",
+      "type": "event_msg",
+      "eventCategory": "item_completed",
+      "turn_id": "01a17975-114f-7072-99da-623de339c943",
+      "thread_id": "01a17975-04f8-7da0-a885-797fd44c57cc"
+    },
+    {
+      "timestamp": "2026-10-26T18:53:46.034Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T18:53:46.040Z",
+      "type": "event_msg",
+      "eventCategory": "turn_aborted",
+      "turn_id": "01a17975-114f-7072-99da-623de339c943"
+    }
+  ],
+  "status": "PROJECTED",
+  "sourceReference": "CODEX_HOME/sessions/2026/10/26/rollout-2026-10-26T18-24-37-01a17975-04f8-7da0-a885-797fd44c57cc.jsonl",
+  "recordCount": 12,
+  "categories": {
+    "session_meta:None": 1,
+    "event_msg:task_started": 1,
+    "response_item:message": 6,
+    "world_state:None": 1,
+    "turn_context:None": 1,
+    "event_msg:item_completed": 1,
+    "event_msg:turn_aborted": 1
+  }
+}

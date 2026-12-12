@@ -1,0 +1,70 @@
+ACCEPT_EXACT_FRESH_RECOVERY_SOURCE_CONDITIONAL_ON_INSTALLED_BINDINGS
+
+Read-only source qualification for finite Task002. No source blocker found. This verdict does not authorize dispatch or accept fresh recovery.
+
+All 23 frozen manifest entries match their recorded lengths and SHA-256 hashes. All six source/test copies equal current migration bytes. The recovery assignment also equals its current migration copy.
+
+Manifest SHA-256:
+`aab8bca36477574381941905f62384f4e4a55bc198193074a645173bf1d6ccb2`
+
+| Reviewed source | Exact SHA-256 |
+|---|---|
+| `scripts/bark_native_recovery.py` | `2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084` |
+| `scripts/bark_native_recovery_gate.py` | `0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac` |
+| `scripts/bark_recovery_fixture.py` | `73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734` |
+| `scripts/bark_manual_pilot.py` | `7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0` |
+| `scripts/bark_handoff.py` | `cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c` |
+| `tests/test_bark_native_recovery.py` | `597c4dfc122500ac8dec763aa75ec5d2c8f430f3418e218aca036c16411b85ef` |
+
+Compared directly with preserved dispatcher `bf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202`: changes are confined to phase2 evidence selection, CORR receipt validation and session exclusions. The other four helper/dependency files are unchanged. Phase1 execution logic is unchanged.
+
+Mandatory controls reviewed:
+
+- **Task identity:** proposed Task002 exactly equals its proposed register row. Issue17, CLAUDE2, native Sonnet5.5, base `0c600fe8275746ec8fa4a39e33b9b3e128e74bcd`, specification `b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51`, epoch1/revision2, dependency001, scope and fixture remain identical to the prior correction proposal.
+- **Explicit evidence selection:** `interruption_evidence_operation` is required and accepts only original OP1 or fixed checkpoint CORR. Missing, unrelated and traversal selections fail. There is no fallback.
+- **Separated identities:** historical `phase1_operation`/`phase1_nonce` remain task/helper identity inputs. CORR outcome identity uses the separate operation and `interruption_evidence_nonce`. These must remain distinct in installation.
+- **Evidence integrity:** phase2 hash-checks all six selected operator receipts. CORR additionally requires matching intent/outcome operation, SIGINT intent, exact correction nonce, both stage hashes, and gate exit operation/nonce/PID with signal2/reported130.
+- **Fresh session:** CORR preparation requires exclusions for the original writing session and the actual interrupted correction session. Completion rejects any excluded native session; launch has no resume/continue.
+- **Data preservation:** preparation compares current source/index observations with the selected receipt, verifies exact phase1 fixture membership/bytes/modes/checkpoint against the external pin, and hash-checks the recovery pin. Recovery sequencing requires successful input verification before effects and completed final verification after effects.
+- **Authority and replay:** separate protected qualification, pinned dependencies/profile/executables/assignment/export, unused private operation folder, absent stage, repeated preflight around the humanTTY phrase, and durable exclusive records remain. Uncertain outcomes preserve evidence without automatic kill/restart. No model execution-time ceiling is added.
+
+The actual CORR records are internally consistent. Public projection has 46 rows, ten matched successful Reads before exactly one foreground Bash call, session `cf37c9aa-39a0-4f51-af85-eabf2c453a85`, and observed model `claude-sonnet-5-5`. Invocation command/tool ID match the external intent. The invocation prefix establishes the pending gate; the later interrupted result is consistent with the signal.
+
+Intent precedes outcome and identifies nativePID40930/gatePID40964. Gate self-report is SIGINT2/130; operator outcome records native exit0, no observed owned survivors, no escalation/restart. Gate readiness, external checkpoint pin, intent checkpoint and preservation agree on four files at0644. Checkpoint SHA-256 is:
+
+`0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633`
+
+Exact actual evidence pins reviewed:
+
+| Receipt | SHA-256 |
+|---|---|
+| `INTERRUPTION-INTENT.json` | `a6d195d15af92271470be63586a1b464d5050fedd91761d38d4ab24f27089fc0` |
+| `INTERRUPTION-OUTCOME.json` | `ef41cc70cf921c6e73ce6ecfb8122dc8a4fa42c6377c9aedaa7a2463d6ae60dc` |
+| `CHECKPOINT-PIN.json` | `80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31` |
+| `NATIVE-IDENTITY.json` | `4c47194449f8f87ad42f3336f8b36a20eb279fdcf99d934b22ff1d775c9fe3dd` |
+| `SOURCE-AFTER-INTERRUPTION.json` | `16204855fce8ec3f575e4c51b0aafaaa25c3da5ff7d3acd2a03c1087ab92976e` |
+| `PRESERVATION.json` | `80ec6e1f3299d1fd742987b8199965161b3d21b69c0dd01d60e76fc9da8cff31` |
+| `GATE-READY.json` | `18f49fa9f09c791571a4dd038579064e887706f66e4cacbf9932bb39f90e0982` |
+| `GATE-EXIT.json` | `12bbc43937505dbbb3b68142c4572871993a45ce621a68011f9ebe217cce060b` |
+
+Original session `d8b06442-8f64-4254-860b-966c229e6d8d` remains **FAILED_NOT_QUALIFIED**: observer failure, native0/gate143, no operator signal. CORR does not retroactively qualify that attempt.
+
+Operator receipt records **23 tests PASS**, exit0, bound to the reviewed source/test hashes. Source inspection confirms the two new methods cover explicit selection rejection, CORR success despite preserved original failure, and nonce/signal/hash/session-exclusion negatives. I ran no tests.
+
+One nonblocking source-review finding:
+
+**TASK002-FR-F001 — stale proposed-register descriptive metadata.** `PROPOSED-RECOVERY-TASKS.json` still describes Reserved/correction “NOT STARTED,” while its Task002 row records Implementing and actual CORR success. Frequency10 for reading this existing header; severity2; product20; high confidence. This is descriptive inconsistency, not an observed executable authorization bypass. Disposition: correct during installation before integration, using current readback and retaining the frozen proposal unchanged. No dispatcher/helper redesign is needed.
+
+No mandatory identity, authorization, evidence-integrity or data-loss failure was found in the reviewed source.
+
+Required next gates remain:
+
+1. Exact current Issue17 **Implementing / OWNER_PHASE1_DISPATCH_OBSERVED_RECOVERY_PENDING** readback, canonical export and consistent frozen recovery register.
+2. Protected phase2 qualification and exact source/helper/dependency/context/profile/executable/assignment pins, including unchanged assignment SHA-256 `6d463e1a2583fd834fc2f4be429bca963099106746fdaa2c57358ac83bf2ed3d`.
+3. Explicit CORR selection with nonce `6aa40624e5d147f1aa1ec1f629449125`, all six actual receipt hashes and both gate stage hashes above.
+4. External immutable checkpoint pin, both original and correction session exclusions, and fresh source/index/process snapshot.
+5. Empty private one-shot recovery folder, absent fresh-session stage, and owner’s actual humanTTY **`RECOVER TASK002`**.
+
+I did not verify these proposed installation steps as completed. The independent actual-outcome report was absent; direct frozen-record review proceeded. No protected qualification/marker state or hidden reasoning was inspected, and no mutation, worker/provider launch, process signal, chat contact or Git action occurred.
+
+Fresh recovery, durable handoff/reconstruction, CONTROL acceptance/integration, CI, human GitHub approval, merge and activation remain separate gates. This report establishes neither production security certification nor thirteen-worker operational readiness. GlobalV2 remains inactive.

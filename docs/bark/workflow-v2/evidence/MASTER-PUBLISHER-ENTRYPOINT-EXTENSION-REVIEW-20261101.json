@@ -1,0 +1,21 @@
+{
+  "recorded_utc": "2026-11-01T20:29:53.153102+00:00",
+  "verdict": "ACCEPT_TYPED_DRAFT_ENTRYPOINT_EXTENSION_ONLY",
+  "reviewer": "/root/history_verification",
+  "publisher_sha256": "af878d982ded2c322f7d85fee671eb3bb0342302b0252400dbcb0055f9fc6589",
+  "test_source_sha256": "2693de38ae10248451defee7015b1ff29d37bb1aca335ab12085fd39f3355351",
+  "changes": [
+    "Add only the fixed existing PR18source branch as an eligible exact-pinned parent",
+    "Allow only AGENTS.md and CLAUDE.md at repository root;100644only/no deletion",
+    "No new repository, GitHub permission, workflow path, credential handling, API route, approval, merge, release or deployment surface"
+  ],
+  "tests": "33existingpublication/recoverytests plus new allowlist/mode/deletion/unknownparent negative controls passed",
+  "earlier_failure": "LocalNameErrorin newdeletionguard caught by tests and fixed before review; failedlogretained",
+  "limits": [
+    "No actual publication or future exactbundle acceptance",
+    "Protected existing qualification remainsold/failsclosed until newindependentqualification installed",
+    "Actual entrypointcontents/newsourcechecker need separate exactcandidate review"
+  ],
+  "risk": "MEDIUM typed source-boundary update; Task001 remainsLOW",
+  "V2_active": false
+}

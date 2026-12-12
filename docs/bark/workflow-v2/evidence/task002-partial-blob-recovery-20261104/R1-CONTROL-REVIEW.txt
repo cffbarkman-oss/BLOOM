@@ -1,0 +1,70 @@
+**NEEDS_CORRECTION**
+
+One mandatory invariant fails in the exact candidate. This is a source/artifact review verdict; it grants no execution authority.
+
+| Finding | Frequency × severity | Mandatory invariant | Disposition |
+|---|---:|---|---|
+| PBR-002 — ambiguous absence permits a blob POST | 1 × 4 = **4** | Only an explicit HTTP 404 may authorize a new blob POST | **Blocking** |
+| PBR-001 — hardcoded reuse accounting | 10 × 2 = **20** | Truthful action/proof provenance | Correction verified |
+
+Scores use a 1–10 scale and are review estimates, not measured production incidence. Mandatory invariants take precedence over score thresholds.
+
+**PBR-002:** [ResumeClient.call](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/partial-blob-reconciliation-20261104/candidate/scripts/bark_control_blob_resume.py:128) interprets `result is None` as permission to POST an unproven blob. The inherited [transport](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/partial-blob-reconciliation-20261104/bark_control_publish.py:154) returns `None` both for an allowed HTTP 404 and for a successful response whose body decodes as JSON `null`.
+
+Consequently, an HTTP-success/`null` response reaches the blob POST without any explicit 404. This is a static control-flow finding; no malformed response or network request was executed. The known boundary object still stops safely. The gap affects unproven objects.
+
+The saved tests replace `wire()` with `None` to represent absence, so they do not distinguish these transport outcomes. Qualification requires a distinct absence result produced exclusively by HTTP 404, rejection of malformed successful responses, and transport-level negative coverage demonstrating that successful `null`, non-404 errors and timeouts cannot authorize POST. Any correction needs fresh hashes and exact review.
+
+The following integrity checks passed:
+
+- All **437 rows / 12,924,501 decoded bytes** match the candidate’s payload bytes, modes, manifest entries and parent preimages. The complete snapshot difference contains exactly those 437 paths, with no deletions or unlisted changes.
+- The original **417-row prefix** is identical. All 20 appended rows match; these include one modification to the existing publisher test file containing only the test-loading hook.
+- The base snapshot reconstructs tree `7f6f72bdeed9e93012022262d2aac616815f257e`, matching the recorded parent tree.
+- Qualified publisher/App/handoff sources, all 1,566 phase-a files, all three `.github` files and the three accepted Task001 source artifacts retain exact parent bytes. Task001 reconciliation metadata belongs to the unchanged historical prefix.
+- All **398 contiguous archived journal entries** match their inventory hashes, expected paths and blob SHAs. The reconstructed original request matches `00c8df0e2683479c626d13ad2c04e987275c73bcef7183a3554fca6b622853ef`; the marker matches `796502cb3b89fe56b18454ca71cf4f19d16406cfe844fa61b4effdefc620130b`.
+
+Exact SHA256 bindings:
+
+```text
+Manifest:
+87dba960d286ae49a675a2e1687ca52962bf277e88df6c824c627495974c4fff
+
+Canonical 437-row files:
+e632de5161128135044ec57ae092eed133fbf307a6fb5b22d4a87ac389728a63
+
+Original 417-row files:
+bcb1fe826a29bbcb66b5254fa18444ee349732c6ec25cb2a965905e60faf2646
+
+Current candidate request, with zero acceptance placeholder:
+81d4924f2be7b6b5561b39b536edfcbd47331ed0fa8e1f3dae18644bed0d3e0f
+
+scripts/bark_control_blob_resume.py:
+8926c9ff432f06b5c8082524e17b5b9807f7115c022d06d1c914e2f95f25b4d2
+
+tests/test_bark_control_blob_resume.py:
+df1b51d7606cf29db0cba0325723da4a19fb4155e61664f3ad3818f7415de10b
+
+tests/test_bark_control_publish.py:
+64eb157a2633bfb96c5724d76f1d9de6c8b86a7470408ae093b80d612dba40f7
+
+Unchanged publisher:
+ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876
+
+Unchanged App helper:
+1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d
+
+Unchanged handoff:
+cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+```
+
+PBR-001’s correction matches its adjudicated source hash. The **397 historical completed checks** remain provenance; action counters now derive from observations. The boundary SHA occurs at rows **272 and 398** and is removed from historical proof reuse. There are **353 distinct historical-cache objects**, and ten unjournaled original rows share historically proven SHAs. These facts neither establish fresh GET success nor imply 19 new objects.
+
+Apart from PBR-002, source inspection supports the scoped controls: protected source/request/marker/journal pins; original COMPLETE absence; HIGH review gates; recovery-only acceptance rejection by normal publication; revalidation after human confirmation and authentication; exclusive STARTED before authentication; one-shot stopping; provenance-labelled journals; secret-free STOPPED diagnostics; typed routes; and inherited live parent, preimage, complete-tree, App identity, branch and draft-PR checks. Auth/ref/tree/commit/PR responses are not proof-cached. No retry or fallback upload path was found.
+
+Saved evidence records **57 focused PASS**, **230 normal-permission PASS**, and source-validation PASS. The initial restricted 230-test failure and owned-dummy cleanup evidence remain preserved. I did not rerun tests, identify the original failing syscall, or inspect processes.
+
+Fixture risk remains **LOW**; process/security/publication support remains **HIGH**. Prior exact CONTROL/security reports support the unchanged prefix. The independent design review is historical and conditional; it does not qualify this final helper or resolve PBR-002. Existing Task002 deferral and owner-exception dispositions remain unchanged, including the original strict runtime **FAILED** result.
+
+Protected acceptance and qualification must remain pending correction and both exact reviews. Any later qualified execution still requires the owner’s human-TTY **CONTINUE** and existing hidden passphrase. The timeout boundary remains last-398 GET versus next-399 POST; archived remote observations establish no continuous history.
+
+No files were changed, tests or workers invoked, processes queried/signalled, credentials or private traces read, or network actions performed. Hosted CI, human review, authorized merge, postmerge and activation remain pending. This report establishes no new Task002 execution, general recovery, per-file OS isolation, production/security certification or all13worker readiness. **V2 remains inactive.**

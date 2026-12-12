@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "Selected source integrity, local navigation and cleanup only",
+  "manifest": "RUNTIME-ASSEMBLY-RESPONSE.json",
+  "currentEntrypoints": 12,
+  "supportingFiles": 9,
+  "independentNegativeControls": 40,
+  "cliOrigins": 13,
+  "allClosedAfterSIGTERM": true,
+  "durableFilesBytePreserved": 12,
+  "primedWatchlistPreserved": true,
+  "production": false
+}

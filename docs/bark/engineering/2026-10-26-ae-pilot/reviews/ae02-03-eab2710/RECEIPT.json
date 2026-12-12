@@ -1,0 +1,78 @@
+{
+  "candidate": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
+  "verdict": "NOT_ACCEPTED",
+  "originalFindingsTestedClosed": [
+    "AE-TERMINAL",
+    "AE-IDENTITY",
+    "AE-CLOSURE"
+  ],
+  "remainingFindings": [
+    "P2 AE-SDK-FIXTURE-TERMINAL"
+  ],
+  "firstToolUtc": "2026-10-26T19:53:21.815394743Z",
+  "stopUtc": "2026-10-26T19:57:30.121889+00:00",
+  "suiteGroups": {
+    "sqlite": 22,
+    "node": 21,
+    "parser": 5
+  },
+  "validResumedTurn": true,
+  "ownResumeNegativeControls": 7,
+  "newModelHostRequests": 0,
+  "settingsChanged": false,
+  "effectiveSettings": "UNOBSERVABLE",
+  "files": [
+    {
+      "path": "REVIEW.md",
+      "sha256": "951817f8c3686a2a7621f143231a71a2b4f09a7672787b9d623610685a8dca5b"
+    },
+    {
+      "path": "ae-resume-independent.py",
+      "sha256": "0c11c439b46f8c5b32ebde8f1d82714b11486709f08b87336d4578c2a9c7945a"
+    },
+    {
+      "path": "ae-sdk-fixture-terminal.mjs",
+      "sha256": "b9ed46838580aa2011880a67c9af1f1666933afb4674103e56b6d8991d4e3e20"
+    },
+    {
+      "path": "closure-tests.txt",
+      "sha256": "8f7aaa560a5cece9c06a9a407874bcd4fb3af8aa4cd474b8543ca5de16561f65"
+    },
+    {
+      "path": "historical-verifier.txt",
+      "sha256": "00c27ca57a5d73ca5312d5db6c934dcc27e9366b9df059f2f05a3900930aaeb0"
+    },
+    {
+      "path": "identity-unchanged.txt",
+      "sha256": "af11c9563292f64e61f94b7195d7360389f4e8dc4396d9b5479aac21fa9a5b84"
+    },
+    {
+      "path": "node-tests.txt",
+      "sha256": "d50c377d5fb4454c1344c8ab854ce2cf5e9a8aee380ffb01fa0efd034c8c12fc"
+    },
+    {
+      "path": "parser-unchanged.txt",
+      "sha256": "2ded7bc6a3563a3587543314134c8ff08f4da3d39a8bf5227b8332927cf1f44e"
+    },
+    {
+      "path": "resume-independent.txt",
+      "sha256": "aec227da4415e789810acfd10e6a922ebe89fa6bebb433f7ff05ac9e155ec042"
+    },
+    {
+      "path": "sdk-fixture-terminal.txt",
+      "sha256": "0546c6e9941cdd9243aa0c2c0618f2f79ccab6a6bd944b952e79641c358d5f37"
+    },
+    {
+      "path": "store-tests.txt",
+      "sha256": "059558524abb5ffd9963c2fd5c2c8f12e04837c55bed583bb14ed9f69b8a23b0"
+    },
+    {
+      "path": "terminal-unchanged.txt",
+      "sha256": "14084c16d41798fc49bfc981ece4b5cc8878d719aff0adf3929deb023d1015a9"
+    },
+    {
+      "path": "verifier.txt",
+      "sha256": "623b2e1dcb24748718317fad5f1fab4eb2d40747be692bc5b84d41fd1c0a7941"
+    }
+  ]
+}

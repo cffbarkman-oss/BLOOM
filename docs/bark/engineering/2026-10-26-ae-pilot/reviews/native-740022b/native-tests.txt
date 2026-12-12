@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: default gate refuses before SDK construction or delivery mutation
+ok 1 - default gate refuses before SDK construction or delivery mutation
+  ---
+  duration_ms: 50.752932
+  type: 'test'
+  ...
+# Subtest: completion needs closed controlled stream; duplicate dispatch never constructs another SDK
+ok 2 - completion needs closed controlled stream; duplicate dispatch never constructs another SDK
+  ---
+  duration_ms: 52.384998
+  type: 'test'
+  ...
+# Subtest: late fatal transport cannot become successful completion and cancel intent precedes abort
+ok 3 - late fatal transport cannot become successful completion and cancel intent precedes abort
+  ---
+  duration_ms: 48.392682
+  type: 'test'
+  ...
+# Subtest: failed run startup stays unknown and cannot redispatch
+ok 4 - failed run startup stays unknown and cannot redispatch
+  ---
+  duration_ms: 42.613472
+  type: 'test'
+  ...
+# Subtest: portable recovery cannot be inferred from a session id
+ok 5 - portable recovery cannot be inferred from a session id
+  ---
+  duration_ms: 38.296498
+  type: 'test'
+  ...
+# Subtest: coordinator interruption commits cancel before signal and stays unverified
+ok 6 - coordinator interruption commits cancel before signal and stays unverified
+  ---
+  duration_ms: 48.31026
+  type: 'test'
+  ...
+# Subtest: official SDK invocation uses synthetic executable only and retains exact profile argv
+ok 7 - official SDK invocation uses synthetic executable only and retains exact profile argv
+  ---
+  duration_ms: 80.22433
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 425.045388

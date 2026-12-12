@@ -1,0 +1,30 @@
+{
+  "utc": "2026-11-07T17:58:02.494106+00:00",
+  "state": "IN_PROGRESS",
+  "automatic_retry_allowed": false,
+  "limits": "Four file replacements are individually atomic, not one cross-file transaction. On interruption preserve before/candidates, compare exact hashes and reconcile manually. No dispatch/activation permitted.",
+  "files": [
+    {
+      "path": "CURRENT-STATE.json",
+      "before_sha256": "fde65a952caeead041601c66e8501a7b64c7f400bdd949107f3f8096d0f006ce",
+      "after_sha256": "6db76d5ec210f6b929a398a2734ff5728233af0e8ace18113e9a0af8b49d03a3"
+    },
+    {
+      "path": "MIGRATION-LEDGER.json",
+      "before_sha256": "5cab39bf4794014765acd8fd325b8d32d8b2fbd84cc2e47eab26b0863fcfb7d4",
+      "after_sha256": "3f053a24344c2e67479813a12b514d81b242f949ad93e423183481d547c74e8a"
+    },
+    {
+      "path": "FINAL-ACCEPTANCE-REGISTER.json",
+      "before_sha256": "6d5ecc044f0125a88e629c10c1b600ff1bf63a181fd52dc276a39ee8f21bb9e4",
+      "after_sha256": "80a26220a8b57a778c686cb75488b6b6c05757051697bd977ee9358933407739"
+    },
+    {
+      "path": "WORKER-ROSTER.json",
+      "before_sha256": "75176ee8b98f5562ffae85d50832d2075d3c8d087653f44414c4a8d7cd1b796e",
+      "after_sha256": "422c4931b738072d7b46b1f01f8629cf6d3e009e437f58e75efee8d1e40a0655"
+    }
+  ],
+  "replaced": [],
+  "V2_active": false
+}

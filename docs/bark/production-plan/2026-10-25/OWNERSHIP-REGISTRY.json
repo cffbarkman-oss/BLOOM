@@ -1,0 +1,152 @@
+[
+  {
+    "capability": "Discovery and market intelligence",
+    "owner": "AstraSol shared intelligence",
+    "bark_responsibility": "Bark discovery UI, filters, evidence consumption",
+    "evidence": "Approved owner description; runtime maturity unknown",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Smart-wallet intelligence",
+    "owner": "AstraSol shared intelligence",
+    "bark_responsibility": "Bark wallet research, lists and portfolio integration",
+    "evidence": "Approved owner description; runtime maturity unknown",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Social intelligence",
+    "owner": "AstraSol shared intelligence",
+    "bark_responsibility": "Bark B publishing, audience policy, acquisition adapters as agreed, evidence consumption",
+    "evidence": "Approved owner description; no duplicated scoring engine",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Risk intelligence",
+    "owner": "AstraSol shared intelligence",
+    "bark_responsibility": "Bark warnings and deterministic execution permission checks",
+    "evidence": "Approved owner description; risk intelligence and execution authorization are distinct",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Historical analysis",
+    "owner": "AstraSol shared intelligence",
+    "bark_responsibility": "Bark replay, reports and provider-neutral evidence retrieval",
+    "evidence": "Approved owner description; shared ingestion/backfill ownership must be coordinated",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Developer reputation",
+    "owner": "AstraSol shared intelligence",
+    "bark_responsibility": "Bark developer UX, evidence and corrections",
+    "evidence": "Explicit owner reply 2026-10-25; unvalidated",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Bundles and insiders",
+    "owner": "AstraSol shared intelligence",
+    "bark_responsibility": "Bark graph presentation and supported warning labels",
+    "evidence": "Explicit owner reply 2026-10-25; unvalidated",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Portfolio accounting",
+    "owner": "Bark",
+    "bark_responsibility": "Bark exact ledger, performance, fees, competitions",
+    "evidence": "Shared intelligence may interpret observations; never owns Bark customer balances",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Execution and wallet permission broker",
+    "owner": "Bark plus qualified providers",
+    "bark_responsibility": "Bark mandate/policy/ledger; user wallet root; external routing/signing infrastructure",
+    "evidence": "No access to AstraSol autonomous trader implied",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Social communities and progression",
+    "owner": "Bark",
+    "bark_responsibility": "Bark all human social features and governance",
+    "evidence": "Separate from social intelligence",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Charts, devices and design",
+    "owner": "Bark plus selected libraries",
+    "bark_responsibility": "Bark product tools and original art",
+    "evidence": "No duplicate low-level rendering engine without advantage",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Launchpad",
+    "owner": "Bark plus qualified protocols",
+    "bark_responsibility": "Phase F ownership, configuration and protected accounting",
+    "evidence": "Architecture now; implementations later",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Engineering orchestration",
+    "owner": "Bark WORKING",
+    "bark_responsibility": "Bark-only queue, isolated worktrees, independent review",
+    "evidence": "Proposed operations; not activated",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Data services and RPC",
+    "owner": "External/shared where authorized",
+    "bark_responsibility": "Bark adapters and rights/freshness checks",
+    "evidence": "Commercial rights and per-chain coverage unresolved",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  },
+  {
+    "capability": "Media, support and analytics",
+    "owner": "Bark plus qualified managed services",
+    "bark_responsibility": "Bark privacy, product semantics and exports",
+    "evidence": "Avoid duplicate vendors per purpose",
+    "maturity": "unverified",
+    "interface_version": null,
+    "shared_delivery_date": null,
+    "runtime_access_authorized": false
+  }
+]

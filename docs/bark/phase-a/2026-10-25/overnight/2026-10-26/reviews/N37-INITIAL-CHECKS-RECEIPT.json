@@ -1,0 +1,11 @@
+{
+  "candidate": "5957f00c254f8f5d5abb4549edca2437522c9c41",
+  "sourcePins": 9,
+  "currentEntries": 4,
+  "artifactPins": 12,
+  "focusP3": "OPEN",
+  "hashes": {
+    "n37-independent.mjs": "ac14ab25fbfdf22dd8bff67ffd28dcd75f5d2e6c1106f913c82a1500e5b6d70e",
+    "N37-INDEPENDENT-INITIAL.json": "87e39130e065e705d6f4db81fb933a829a498895b6733ffe6a91a44342a61c67"
+  }
+}

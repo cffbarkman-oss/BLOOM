@@ -1,0 +1,103 @@
+{
+  "scope": "N21_NATIVE_GEOMETRY_REVIEW_FIX",
+  "base": "687c75f18e8f81596a02be699e01e9c417dd1b51",
+  "nativeBrowserGroups": 4,
+  "nodeTests": 28,
+  "existingStudiesBrowserGroups": 9,
+  "existingDrawingsBrowserGroups": 16,
+  "files": {
+    "app.js": "c113b78a4ed8f1e224a6494cdcb11aa8ae69c28d5f085f41a9d294e68daf20ba",
+    "geometry-gesture-check.mjs": "e473662ba0e48e78a35a887184c3e0f91afffb5888c739537d769124f469c385",
+    "GEOMETRY-GESTURE-RESULTS.json": "938084785d57977f2a36adc374ee7868c5874a73c0d64f17af24d9e8ef1cd631"
+  },
+  "oldReceiptsAndCapturesPreserved": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/SIZE-COMPAT-BROWSER-RESULTS.json",
+      "sha256": "08525b906365a34b33109f42cc0298e16d6145d069bd9c7eb97d709f578d60e1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/REUSE-RECEIPT.json",
+      "sha256": "ec622a11fdbeebdbabb7a8d1ec6097c52e5b65ef24be3850c70a136cb72d8a05"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/STARTUP-REVIEW-FIX.json",
+      "sha256": "60038ee35544675c459035bfca430b08915be2bf156ea4a680ffb5804dc62180"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DRAWINGS-EVIDENCE.json",
+      "sha256": "8709ae294913a226d849c8213ca99fb31ea3117e932a97950ec5ae0e86c88c29"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/GEOMETRY-BROWSER-RESULTS.json",
+      "sha256": "e046991278cfecd82740bc455323500fb83f10c1313e04e76d9b21e277cb53cf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DRAWINGS-BROWSER-RESULTS.json",
+      "sha256": "cddad3e10c499e53803e2ad5d3ff232ff79ef3fc646739535083fa893091e218"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/BROWSER-RESULTS.json",
+      "sha256": "a5f809cf2862f5d70f16b6e190b6fd47b63faf07d437c08bc1baefd1e92aec44"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DRAWINGS-REVIEW-FIX.json",
+      "sha256": "0dfa6c5e9195c857608791c1991e459a72cd4e039c2e4505830fecc2201cc83b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/STUDIES-BROWSER-RESULTS.json",
+      "sha256": "2f0d2bad85e9b3c00895771d19ab5adbea9195783e5af92c10251bf66ca1d19d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/STUDIES-EVIDENCE.json",
+      "sha256": "54a8cca2ae2aea631dc73678cfdb4c2a10da83e7a5daf38210b3c4f52a40f18e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/SIZE-COMPAT-EVIDENCE.json",
+      "sha256": "405894b61424ec437ff4d60896a5709f914150cd8627068be3fc6701ed5e64fe"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/GEOMETRY-EVIDENCE.json",
+      "sha256": "6a9161eaf1bb49d2892ab31d0c02850164b911924625e4c650ace2690b2b394c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/PACKAGE.json",
+      "sha256": "c6535c33425f81748d8ccbeed8d98fe71dd4a17157d7c04561cac2a2a180abe1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/EMBEDDED-PACKAGE.json",
+      "sha256": "9b204f723c7986396eb03d091067f6ce82bcd851e43a3498fd0793d3a6d9b227"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/studies-mobile-data.png",
+      "sha256": "2f07e766f6a0c22b73c743245609fc87f893bd9ea67252cdb3229eced91f9494"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/studies-desktop.png",
+      "sha256": "789d1d824395245b38abca7416e2ae1c04b04ab75bf965c6b35c55cf4cecf128"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/desktop.png",
+      "sha256": "865a97fa52cd78aba5d5cbf35d34cc694d403817ca488e45cfd3f42197521138"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-desktop-log.png",
+      "sha256": "3e8cc5ae69b17fea8c0165af8f5afc6a95eff2f4338159fc0c1b8004c064dc29"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/studies-mobile-rsi.png",
+      "sha256": "eb0c0c1b9e73d7c85b94176135b5552f4ba5d5446a55465b346cf3a48119179f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/mobile.png",
+      "sha256": "f57e255f2d2fbff241061a6f254d3140777913f9980d579abcf0d97c990b99cb"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-mobile-controls.png",
+      "sha256": "73ec62af09e96ea5f8e4267ad7f1acfffa4389402af01a8ba24a98ac01b03092"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-mobile-chart.png",
+      "sha256": "3b2c427d1908fa461b0b10f13b17f94f51377f7c77e01218db3bf52fddfd4ffa"
+    }
+  ]
+}

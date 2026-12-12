@@ -1,0 +1,512 @@
+{
+  "version": 3,
+  "active": false,
+  "environments": {
+    "PROMPTS": {
+      "existing_chat": "01a1559a-f6cf-7830-9e2a-336c9ec4cfb3",
+      "role": "planning/manual prompts",
+      "state": "history preserved; V2 authority not activated"
+    },
+    "CONTROL": {
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "target_directory": "control",
+      "state": "Native SolHigh finite Task001 intake/capture/reconstruction/review actually completed and rejected one acceptance defect. App-authored construction PR18 and actual human review passed; operational transfer and accepted end-to-end feature integration remain gated.",
+      "native_local_chat": "01a18856-de69-7473-87a7-c75d1d8a7aa8",
+      "latest_review_session": "01a19894-7b14-7d40-b4cf-a087bb7a31fb"
+    },
+    "Grok": {
+      "specialists": 8,
+      "repository": "cffbarkman-oss/bark-research",
+      "state": "Qualified restricted Core-read/Research-write native connections; permitted publication and bounded denial tests verified. Old broad connector disconnected; current Origin/cloud-agent alternate-route qualification passed. Expiries remain 25 March 2027.",
+      "evidence": "evidence/GROK-ACCESS-QUALIFICATION-CLOSURE.json"
+    },
+    "WORKING 1": {
+      "id": "working-1",
+      "name": "WORKING 1",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "harness": "native Codex",
+      "target_directory": "codex-working-1",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Acceptedcomponent awaiting target-baseintegration/CI/humanapproval/authorizedmerge/postmerge",
+        "Actual interruption/recovery and concurrency qualification remain"
+      ],
+      "state": "Actual finite native SolMedium Task001 implementation/handoff verified; independent CONTROL Needs Correction. Separate correction owner dispatch pending; no operational transfer.",
+      "native_local_chat": "01a18860-3454-75b2-b3bf-3750a091d942",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": true,
+      "latest_actual_task": {
+        "task": "001",
+        "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+        "session": "01a1987e-d86e-7773-8946-8dd7d17256b8",
+        "model": "gpt-6.1-sol",
+        "effort": "medium",
+        "result": "COMPONENT_ACCEPTED_INTEGRATION_PENDING",
+        "source": "evidence/TASK001-CORRECTED-COMPONENT-ACCEPTANCE-20261101.json"
+      },
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": true,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      }
+    },
+    "WORKING 2": {
+      "id": "working-2",
+      "name": "WORKING 2",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-2",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark"
+      ],
+      "state": "Codex preferred by completed matched benchmark; individual five profiles/model snapshot/task/handoff/recovery qualification pending. No paid rerun solely for worker count.",
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "provider_account_qualified_by_benchmark": true,
+      "exact_provider_snapshot_verified": false,
+      "model_identity_limit": "Actual authenticated alias plus official provider mapping confirms approved1017APIversion; no opaque internalweights attestation or individualprofile qualification is implied.",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "approved_api_model_mapping_verified": true,
+      "model_mapping_evidence": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json"
+    },
+    "WORKING 3": {
+      "id": "working-3",
+      "name": "WORKING 3",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-3",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark"
+      ],
+      "state": "Codex preferred by completed matched benchmark; individual five profiles/model snapshot/task/handoff/recovery qualification pending. No paid rerun solely for worker count.",
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "provider_account_qualified_by_benchmark": true,
+      "exact_provider_snapshot_verified": false,
+      "model_identity_limit": "Actual authenticated alias plus official provider mapping confirms approved1017APIversion; no opaque internalweights attestation or individualprofile qualification is implied.",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "approved_api_model_mapping_verified": true,
+      "model_mapping_evidence": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json"
+    },
+    "WORKING 4": {
+      "id": "working-4",
+      "name": "WORKING 4",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-4",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark"
+      ],
+      "state": "Codex preferred by completed matched benchmark; individual five profiles/model snapshot/task/handoff/recovery qualification pending. No paid rerun solely for worker count.",
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "provider_account_qualified_by_benchmark": true,
+      "exact_provider_snapshot_verified": false,
+      "model_identity_limit": "Actual authenticated alias plus official provider mapping confirms approved1017APIversion; no opaque internalweights attestation or individualprofile qualification is implied.",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "approved_api_model_mapping_verified": true,
+      "model_mapping_evidence": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json"
+    },
+    "WORKING 5": {
+      "id": "working-5",
+      "name": "WORKING 5",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-5",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark"
+      ],
+      "state": "Codex preferred by completed matched benchmark; individual five profiles/model snapshot/task/handoff/recovery qualification pending. No paid rerun solely for worker count.",
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "provider_account_qualified_by_benchmark": true,
+      "exact_provider_snapshot_verified": false,
+      "model_identity_limit": "Actual authenticated alias plus official provider mapping confirms approved1017APIversion; no opaque internalweights attestation or individualprofile qualification is implied.",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "approved_api_model_mapping_verified": true,
+      "model_mapping_evidence": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json"
+    },
+    "WORKING 6": {
+      "id": "working-6",
+      "name": "WORKING 6",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-6",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark"
+      ],
+      "state": "Codex preferred by completed matched benchmark; individual five profiles/model snapshot/task/handoff/recovery qualification pending. No paid rerun solely for worker count.",
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "provider_account_qualified_by_benchmark": true,
+      "exact_provider_snapshot_verified": false,
+      "model_identity_limit": "Actual authenticated alias plus official provider mapping confirms approved1017APIversion; no opaque internalweights attestation or individualprofile qualification is implied.",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "approved_api_model_mapping_verified": true,
+      "model_mapping_evidence": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json"
+    },
+    "CLAUDE 1": {
+      "id": "claude-1",
+      "name": "CLAUDE 1",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-1",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-1-BOUNDARY.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      }
+    },
+    "CLAUDE 2": {
+      "id": "claude-2",
+      "name": "CLAUDE 2",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-2",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-2-BOUNDARY.json",
+      "current_context_retrieval_verified": true,
+      "context_evidence": "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json",
+      "native_file_tool_scope_verified": true,
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      }
+    },
+    "CLAUDE 3": {
+      "id": "claude-3",
+      "name": "CLAUDE 3",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-3",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-3-BOUNDARY.json",
+      "current_context_retrieval_verified": true,
+      "context_evidence": "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      }
+    },
+    "CLAUDE 4": {
+      "id": "claude-4",
+      "name": "CLAUDE 4",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-4",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-4-BOUNDARY.json",
+      "current_context_retrieval_verified": true,
+      "context_evidence": "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      }
+    },
+    "CLAUDE 5": {
+      "id": "claude-5",
+      "name": "CLAUDE 5",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-5",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-5-BOUNDARY.json",
+      "current_context_retrieval_verified": true,
+      "context_evidence": "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      }
+    },
+    "CLAUDE 6": {
+      "id": "claude-6",
+      "name": "CLAUDE 6",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-6",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-6-BOUNDARY.json",
+      "current_context_retrieval_verified": true,
+      "context_evidence": "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      }
+    },
+    "ASTRA SPECIALIST": {
+      "id": "astra-specialist",
+      "name": "ASTRA SPECIALIST",
+      "model": "gpt-6-astra",
+      "effort": "medium",
+      "harness": "native Codex",
+      "target_directory": "astra-specialist",
+      "capacity": "on demand target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Current native effective configuration and complete handoff qualification; approved difficult task before implementation"
+      ],
+      "state": "Persistent native Codex preparation context created and readback verified; no operational authority or feature task",
+      "native_local_chat": "01a18861-3f63-7383-8a03-339e86878481",
+      "os_boundary_verified": true,
+      "native_model_context_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "on_demand_assignment_tested": false,
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      }
+    },
+    "CREATIVE ARCHITECT": {
+      "model": "claude-opus-5-5",
+      "target_directory": "opus-design",
+      "state": "Native Opus5.5/Figma authenticated editable proposal and bounded D1-D5 owner-approved baseline independently retrieved at0c600fe8. Artifact-only output/source-Git-CONTROL denials qualified. No implementation/runtime/accessibility/performance acceptance.",
+      "name": "BARK \u2013 CREATIVE ARCHITECT",
+      "scope": "Design/art/UX only; controlled design artifacts; no source integration",
+      "evidence": "evidence/FIGMA-DESIGN-PILOT-QUALIFICATION.json",
+      "artifact_output_boundary_verified": true,
+      "artifact_boundary_evidence": "evidence/OPUS-ARTIFACT-PERMISSION-QUALIFICATION.json"
+    },
+    "CODE ARCHITECT": {
+      "name": "BARK \u2013 CODE ARCHITECT (OPUS)",
+      "model": "claude-opus-5-5",
+      "target_directory": "opus-code",
+      "state": "Native Opus5.5 model/tool boundary probe verified; approved isolated repair and complete CONTROL handoff remain",
+      "scope": "Approved bounded repair/refactor; uncommitted handoff; no commit/push/PR/merge/deploy",
+      "evidence": "evidence/NATIVE-OPUS-CODE-BOUNDARY.json",
+      "current_context_retrieval_verified": true
+    },
+    "REVIEW CAPABILITIES": {
+      "permanent_sessions": false,
+      "roles": [
+        "CODE REVIEWER",
+        "SECURITY & FINANCIAL REVIEWER",
+        "FRONTEND & UX REVIEWER"
+      ],
+      "permissions": "Read-only with no integration credentials; enforcement tests required",
+      "state": "Three deterministic read-only OS profiles verified with connectors/plugins/agent fanout disabled; actual specialist findings still require CONTROL adjudication",
+      "evidence": "evidence/REVIEW-CAPABILITY-BOUNDARIES.json"
+    }
+  },
+  "worktree_policy": "One shared Mac-local repository, separate branches/worktrees, no old directory overwrite or coding activation before preservation/freeze gates",
+  "machine": {
+    "memory_bytes": 8589934592,
+    "logical_cpus": 8,
+    "observed_free_disk_gib": 33,
+    "capacity_policy": "Measure two initial independent workers and test resources before expanding; no assumed thirteen-way runtime capacity"
+  },
+  "qualification_limit": "Existing native UI chats do not automatically inherit subsequently generated CLI profiles. Verify launch settings before any implementation assignment.",
+  "updated_utc": "2026-11-01T20:07:37.143545+00:00"
+}

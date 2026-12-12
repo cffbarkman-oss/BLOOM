@@ -1,0 +1,25 @@
+{
+  "session_id": "57093721-f503-44d8-9e5d-dff53f472d4c",
+  "native_model_usage": {
+    "claude-opus-5-5": {
+      "inputTokens": 84,
+      "outputTokens": 84679,
+      "cacheReadInputTokens": 6866324,
+      "cacheCreationInputTokens": 270924,
+      "webSearchRequests": 0,
+      "costUSD": 5.234572800000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 27193,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 270924,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "duration_ms": 788650,
+  "turns": 75,
+  "reported_cost_is_account_charge": false,
+  "qualification": "Native CLI reports list-price costBasis; actual provider account charge and subscription allocation unknown. Token counters and duration only; no reasoning content preserved."
+}

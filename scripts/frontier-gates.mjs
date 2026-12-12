@@ -1,8 +1,27 @@
 // Check literal assumption use and restrict frontier environment access at the AST boundary.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { checkFrontierSource } from "./frontier-source-policy.mjs";
 import { trackedPaths, readTreePath } from "./security-scan-io.mjs";
 
+// Reviewer wording dropped on 7 Dec 2026 16:14 (cross-family reviewer requirement).
+export const droppedWording = /non-GPT|model famil|cross-family/i;
+// Throws naming each file, location and text when a string under a `required` key matches
+// droppedWording. `entries` is a list of [file name, parsed JSON]. Returns how many required strings it read.
+export function checkQualificationWording(entries) {
+  const found = [];
+  let checked = 0;
+  const walk = (value, at, file, inRequired) => {
+    if (typeof value === "string") { if (inRequired && ++checked && droppedWording.test(value)) found.push(file + " " + at + ": " + JSON.stringify(value)); }
+    else if (Array.isArray(value)) value.forEach((item, i) => walk(item, at + "[" + i + "]", file, inRequired));
+    else if (value && typeof value === "object") for (const [key, item] of Object.entries(value))
+      walk(item, at ? at + "." + key : key, file, inRequired || key === "required");
+  };
+  for (const [file, data] of entries) walk(data, "", file, false);
+  if (found.length) throw Error("Dropped reviewer wording in qualification requirements:\n" + found.join("\n"));
+  return checked;
+}
+
+// Importing this module (the selftest does) runs the whole gate in the current directory.
 const dir = "docs/frontier/";
 const json = file => JSON.parse(readFileSync(dir + file, "utf8"));
 const rows = json("assumptions.json");
@@ -115,17 +134,28 @@ else if (original !== published) throw Error("Q03 rounding note is stale");
 const critical = new Set(["G2","G3","G4","G5","G7","G8","G10","G11"]);
 const gates = json("gates.json");
 // Every review gate stays open (owner pick G7, 8 Dec 2026); `bark status` counts that status.
-// A critical gate also records its outstanding N7 reviews in reviewStatus.
+// A critical gate also records its outstanding N7 reviews in reviewStatus. The cross-family
+// (non-GPT, other model family) reviewer was dropped on 7 Dec 2026 16:14; 8 Dec 2026 evening
+// section C replaced it with two reviewers from different Claude models for critical work.
+const reviewerKinds = ["two reviewers from different Claude models", "qualified named human"];
 function pendingGate(gate) {
   if (gate.reviewPolicy !== "N7-2026-12" || gate.status !== "open" || gate.disposition !== undefined) return false;
-  if (!critical.has(gate.id)) return gate.reviewStatus === undefined;
-  return gate.reviewStatus === "pending external reviewer" &&
-    ["independent non-GPT reviewer","qualified named human"].every(kind => gate.missingReviewers.includes(kind));
+  if (!critical.has(gate.id)) return gate.reviewStatus === undefined && gate.missingReviewers === undefined;
+  return gate.reviewStatus === "pending external reviewer" && Array.isArray(gate.missingReviewers) &&
+    reviewerKinds.every(kind => gate.missingReviewers.includes(kind)) &&
+    !gate.missingReviewers.some(kind => droppedWording.test(kind));
 }
 if (gates.length !== 11 || !gates.every((g,i) => g.id === "G" + (i+1) && pendingGate(g) &&
   [g.definition,g.signers,g.evidence].every(v => typeof v === "string" && v.trim()))) throw Error("Invalid review gates");
+// The same dropped wording must not come back through a qualification file's `required` text
+// (gates-03b review). Every string under a `required` key counts, at any depth.
+const qualificationFiles = readdirSync(dir).filter(file => /-QUALIFICATION\.json$/.test(file)).sort();
+if (!qualificationFiles.length) throw Error("No docs/frontier/*-QUALIFICATION.json files found");
+const requiredChecked = checkQualificationWording(qualificationFiles.map(file => [dir + file, json(file)]));
+if (!requiredChecked) throw Error("No required strings found in docs/frontier/*-QUALIFICATION.json");
 document("GATES.md","Frontier review gates",["Gate","Status","Requirement","Who signs","Required evidence"],gates.map(
-  g => [g.id,g.status,g.definition,g.signers,g.evidence]), "\nThe wave-2 T3 runbook §(e) defines the signers. The frontier README release section specifies the qualification evidence. Future handoffs under docs/handoff record the evidence for each gate.\n");
+  g => [g.id,g.status,g.definition,g.signers,g.evidence]), "\nThe wave-2 T3 runbook §(e) defines the signers. The frontier README release section specifies the qualification evidence. Future handoffs under docs/handoff record the evidence for each gate.\n\n" +
+  "Review policy (N7): every gate stays open. The critical gates (G2–G5, G7, G8, G10 and G11) are pending external reviewer. Each still needs two reviewers from different Claude models for critical work, and qualified named human review of fund-moving, authority and recovery boundaries. The earlier requirement for a reviewer from a different model family was dropped on 7 Dec 2026 16:14. The owner decisions of 8 Dec 2026 evening (section C) replaced it with the wording above. Claude-only review is same-model review. It is not an outside audit, and an outside security audit is still required before mainnet or real funds.\n");
 
 for (const path of trackedPaths()) {
   if (!/^(?:packages|apps|scripts)\/.*\.(?:[cm]?[jt]sx?)$/.test(path)) continue;
@@ -134,4 +164,5 @@ for (const path of trackedPaths()) {
   if (!frontier && !source.includes("requireAssumption")) continue;
   checkFrontierSource(path, source, ids);
 }
-console.log("Frontier assumption, environment and gate registers checked");
+console.log("Frontier assumption, environment and gate registers checked; qualification wording checked in " +
+  qualificationFiles.length + " files (" + requiredChecked + " required strings)");

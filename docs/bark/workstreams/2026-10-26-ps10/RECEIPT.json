@@ -1,0 +1,13 @@
+{
+  "packet": "PS10",
+  "observed_utc": "2026-10-26T16:16:44Z",
+  "preserved_utc": "2026-10-26T16:18:42.781148+00:00",
+  "source_path": "docs/bark/workstreams/2026-10-26-ps10/received/PS10.txt",
+  "source_sha256": "0530538e3d60174eef438e7245826f7eb2cac479a58877b63aa7d0e5012b8bc7",
+  "expected_sender_hash": null,
+  "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
+  "disposition": "Ongoing offline product implementation authorized; work-time caps/suballocations/23:43:19 stop superseded; substantive spend/resource/financial/deploy restrictions unchanged",
+  "owners_verified": "Existing two implementers and independent reviewer idle; root worktree clean",
+  "historical_usage_preserved": true,
+  "new_spend_or_resource_authority": false
+}

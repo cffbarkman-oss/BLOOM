@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "scope": "N23_PRIVATE_DISCOVERY_PRESETS_ONLY",
+  "checks": [
+    {
+      "name": "no-default-named-private-form",
+      "status": "PASS",
+      "detail": "No preset exists/applies by default; native AX private save form is named"
+    },
+    {
+      "name": "keyboard-save-safe-name-explicit-apply",
+      "status": "PASS",
+      "detail": "Native Enter saves literal name privately without applying; clear + explicit apply uses actual AND/OR/unknown rules"
+    },
+    {
+      "name": "customized-update-version-integrity",
+      "status": "PASS",
+      "detail": "Draft edits are visibly unsaved/customized; update makes v2 without auto-applying, explicit Apply adopts it"
+    },
+    {
+      "name": "name-conflict-preserves-definition",
+      "status": "PASS",
+      "detail": "Case-normalized conflicting private name refuses without adding a definition or version"
+    },
+    {
+      "name": "stale-apply-refreshes-without-silent-version-adoption",
+      "status": "PASS",
+      "detail": "Stale button refreshes/refuses; new saved definition requires a second explicit apply"
+    },
+    {
+      "name": "held-save-and-financial-boundaries",
+      "status": "PASS",
+      "detail": "Held save disables competing controls until settled; pending intent/balances/permissions unchanged"
+    },
+    {
+      "name": "search-wallet-evidence-bypass",
+      "status": "PASS",
+      "detail": "Preset/filter changes preserve duplicate-ticker exact search, read-only wallet identity and invariant labels"
+    },
+    {
+      "name": "N14-selected-support-evidence-survives",
+      "status": "PASS",
+      "detail": "Actual reviewed unsent support export remains valid after unrelated preset save; selected outcome and reservation unchanged"
+    },
+    {
+      "name": "restart-delete-clear-no-hidden-reset",
+      "status": "PASS",
+      "detail": "Real restart preserves definitions/customization/pending state; delete keeps effective rules/identity/holdings, clear explicitly removes exclusions"
+    },
+    {
+      "name": "max-unbroken-private-name-and-id-320px",
+      "status": "PASS",
+      "detail": "Maximum80-character unbroken name and87-character validID remain complete and wrap at320px without page overflow"
+    }
+  ],
+  "images": [],
+  "financialMutation": false,
+  "publicSharing": false,
+  "externalTransport": 0
+}

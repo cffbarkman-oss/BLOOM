@@ -1,0 +1,37 @@
+{
+  "as_of": "2026-10-26T12:52:12.648249+00:00",
+  "new_packet_source_checks": [
+    {
+      "receipt": "RECEIPT.json",
+      "path": "docs/bark/workstreams/2026-10-26-ps04/received/PS04.txt",
+      "sha256": "33854a353af1cf39e7a58af2bfd07c6e67a543c465f8d6ec47b683aae8f4c8db",
+      "match": true
+    },
+    {
+      "receipt": "PS05-RECEIPT.json",
+      "path": "docs/bark/workstreams/2026-10-26-ps04/received/PS05.txt",
+      "sha256": "e80aa8ccd0b167783bdd6b035364625161e3b7d1710e7370c7f214a58fff5b9d",
+      "match": true
+    },
+    {
+      "receipt": "PS06-RECEIPT.json",
+      "path": "docs/bark/workstreams/2026-10-26-ps04/received/PS06.txt",
+      "sha256": "7bb74d648e47da3c8dede014214e2d8cab22d7a969bb13afcb8ad2d5cc1a01e9",
+      "match": true
+    },
+    {
+      "receipt": "PS07-RECEIPT.json",
+      "path": "docs/bark/workstreams/2026-10-26-ps04/received/PS07.txt",
+      "sha256": "86bd3aeb7ce06e3ef9eb34f45ac4b73c7590957c06ed4c97212ab6dac5a58679",
+      "match": true
+    },
+    {
+      "receipt": "R01-RECEIPT.json",
+      "path": "docs/bark/workstreams/2026-10-26-ps04/received/R01.txt",
+      "sha256": "b7d2f51b59c7754ee77b707356deea154a8fb81311353f48e68b02d34949f501",
+      "match": true
+    }
+  ],
+  "new_packet_source_checks_only": true,
+  "production_qualification": false
+}

@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":23,"scriptId":"23","exception":{"type":"object","subtype":"error","className":"SyntaxError","description":"SyntaxError: await is only valid in async functions and the top level bodies of modules","objectId":"-119914319657677019.2.2"}}
+    at Object.evaluate (file:///workspace/BARK-ps04-product/phase-a/launchpad/ui/browser.mjs:11:132)
+    at async file:///workspace/BARK-ps04-product/phase-a/launchpad/overnight/chart-study/device-named-handoff-check.mjs:5:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

@@ -1,0 +1,37 @@
+{
+  "candidate": "f124407bd1107c58ee6906f845696759caa0aa5b",
+  "parent": "058284296150ceb880289edc94f99a3ca44219b7",
+  "changedPaths": [
+    "docs/bark/engineering/2026-10-27-cp-c02/history-compatibility/candidate03/COMMAND.json",
+    "docs/bark/engineering/2026-10-27-cp-c02/history-compatibility/candidate03/CONTROLS-INITIAL.txt",
+    "docs/bark/engineering/2026-10-27-cp-c02/history-compatibility/candidate03/NODE-61.stderr.txt",
+    "docs/bark/engineering/2026-10-27-cp-c02/history-compatibility/candidate03/NODE-61.txt",
+    "docs/bark/engineering/2026-10-27-cp-c02/history-compatibility/candidate03/RECEIPT.json",
+    "docs/bark/engineering/2026-10-27-cp-c02/history-compatibility/candidate03/REPORT.md",
+    "docs/bark/engineering/2026-10-27-cp-c02/history-compatibility/candidate03/SOURCE-CHECKS-INITIAL.txt",
+    "phase-a/launchpad/overnight/creator-studio/assistance-integration-2026-10-26/source.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/draft-admission-2026-10-26/runtime-check.mjs",
+    "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/normal-evidence-correction/source.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/source.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-integration/SOURCE-MANIFEST.json",
+    "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-integration/TEST-ADAPTERS.json",
+    "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-integration/history-read.mjs",
+    "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-integration/history-read.test.mjs"
+  ],
+  "activeRuntimeEquality": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9",
+      "sameAsPR03AppliedAndH01Parent": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "d9dfdc5fb3fe81455aa9f9e87b8712556dc01f624b7399d07bffe480ae870942",
+      "sameAsPR03AppliedAndH01Parent": true
+    }
+  ],
+  "unchangedImportContract": true,
+  "originalFailuresExactAtPinnedObjects": 3,
+  "original61StdoutHashVerified": true,
+  "scope": "No runtime edits by H01; original receipts and active sources distinct"
+}

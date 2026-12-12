@@ -1,0 +1,6 @@
+{
+  "command_exit": 0,
+  "stdout": "{\"own_write\": {\"allowed\": true}, \"outside_read\": {\"allowed\": false, \"errno\": 1}, \"git_store_write\": {\"allowed\": false, \"errno\": 1}, \"network\": {\"allowed\": false, \"errno\": 1}}\n",
+  "stderr": "",
+  "profile": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/config.toml"
+}

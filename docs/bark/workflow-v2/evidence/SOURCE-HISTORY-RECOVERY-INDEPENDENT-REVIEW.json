@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "reviewer": "/root/history_verification",
+  "offline_restore": "Original fullarchivefiles, payloadpaths/types/1084hashes,199refs,1275commits,17635objects,5originalrawcommithashes corroborated",
+  "ci_pack": "All94objects independently match raw originals (11commits/83trees); hardpinned16078bytepack andmanifest",
+  "local_tests": {
+    "new_recovery_and_negative_controls": 4,
+    "unchanged_workspace_contracts": 10
+  },
+  "execution_limits": "No restoration repeated by reviewer; no newproductacceptance/authoritytransfer; hostedCIawaited"
+}

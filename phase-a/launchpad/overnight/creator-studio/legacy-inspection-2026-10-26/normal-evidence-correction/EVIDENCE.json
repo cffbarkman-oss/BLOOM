@@ -1,0 +1,100 @@
+{
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "base": "23ffeb5d2f0bd0359ecabf7db410edf11f43ef23",
+  "reviewerReportedCommit": "e3768f6ea30c56a284c8a1e1943de5c46d4f08b7",
+  "reviewerSourceSha256": "1199cf534393cc13a857d94a6a89f38f3571a62073dcbae4b802644fab9cd08a",
+  "checks": {
+    "nodeTests": 48,
+    "focusedBrowserGroups": 4,
+    "originalReadonlyBrowserGroups": 6,
+    "normalDraftBrowserGroups": 15
+  },
+  "serverSha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d",
+  "fullReadonlyRunnerSha256": "baa0d79e8b5c5f9c5f36ffd091520e92e605e2414354385d56052593ad651a7e",
+  "files": [
+    {
+      "path": "BROWSER-RESULTS.json",
+      "sha256": "778e5ff4d5199aa29e24b1679e93336d6d432f35fc875c56e2c15aa8e61a0aa6"
+    },
+    {
+      "path": "DRAFT-REGRESSION-RUNNER.json",
+      "sha256": "9e1f529a72342f20cffce66335641ecad7eeb106e6adc91f8090afdc43af3126"
+    },
+    {
+      "path": "INTEGRATION.json",
+      "sha256": "a39c11a691c8e5f5f2af0c42035e058dc97edc7567dd6d13e529bf893fea083d"
+    },
+    {
+      "path": "README.md",
+      "sha256": "b58126c23f42d3f7872e99d9564b8e7d69ba3e8b1b5422051c7103b3817fe9e3"
+    },
+    {
+      "path": "REVIEWER-RESULT.json",
+      "sha256": "e3a53b09a9c487575187f6ed0d6dd537a26a85353863e83c0d2a28638557fc5b"
+    },
+    {
+      "path": "UNIT-RESULTS.txt",
+      "sha256": "f91f546d7b590c07034d5a4bbe044bb7a07da76f5ed1b7386600d533d5179792"
+    },
+    {
+      "path": "browser-check.mjs",
+      "sha256": "befa666b7f71a33eafbc27dbec7f8cc4d43c9a56794dcc69e5545b0b7e49546b"
+    },
+    {
+      "path": "draft-regression/draft-evidence/BROWSER-RESULTS.json",
+      "sha256": "498f111a95be876c0dc38c2ca5d2e629c8422ba68c8483a6494cb77bc370f783"
+    },
+    {
+      "path": "draft-regression/draft-evidence/desktop-unsaved-versus-saved.png",
+      "sha256": "eb823434d90a3e194fa738900ab95a78c60b15d47ba58affc11c70acd9ffc1c0"
+    },
+    {
+      "path": "draft-regression/draft-evidence/mobile-loaded-draft.png",
+      "sha256": "570f1b4dac323ea56d6121fc23b53f5d2d3cb45e9e006632644a9fc6d88fe4ca"
+    },
+    {
+      "path": "draft-regression/draft-evidence/mobile-unsaved-draft.png",
+      "sha256": "cf832b7a8109ea9408aff03566c76023f0afa4101b6473b2554dba8a6c1e0492"
+    },
+    {
+      "path": "freshness.test.mjs",
+      "sha256": "2818693f42386e7e505072a95a9d0a9f8720d4751b2fb82e27de1aefca3b57fb"
+    },
+    {
+      "path": "full-regression/BROWSER-RESULTS.json",
+      "sha256": "9583faf80cbe28c1213b950b7d71828ab20c040629f35a0e241de1d91745ea05"
+    },
+    {
+      "path": "full-regression/DERIVED-DIRECT-PROVENANCE.json",
+      "sha256": "dc9f5a517a904622897b976e637762a7e73fa9385d2fe984ab642d0f92c66e2e"
+    },
+    {
+      "path": "full-regression/previews/derived-persisted-direct.png",
+      "sha256": "e183a4c3d4b9d5720d984ba14d8c1cde661921a77472ce681a896e799fcae6f8"
+    },
+    {
+      "path": "full-regression/previews/exact-curve-desktop.png",
+      "sha256": "7edfca9d137ee3a91d5a0d02b1dda1a723b14cfaed54e06296a65d1b7822be0c"
+    },
+    {
+      "path": "full-regression/previews/exact-curve-mobile.png",
+      "sha256": "6ad9613a3ab5ae921d8074be9cc3536feec016890692cbc128b94ae9a0e07cf5"
+    },
+    {
+      "path": "full-regression/previews/exact-curve-narrow.png",
+      "sha256": "c43595c06c908ed5856aa90d578e6777182317c31a660e6e27e73d1aca25cc6d"
+    },
+    {
+      "path": "previews/known-write-blocked-320.png",
+      "sha256": "9231b27334df19c33c3a090cb468c6c437a0256b9e520da1b9249fbbd9ccb4d8"
+    },
+    {
+      "path": "reviewer-repro.mjs",
+      "sha256": "1199cf534393cc13a857d94a6a89f38f3571a62073dcbae4b802644fab9cd08a"
+    },
+    {
+      "path": "source.test.mjs",
+      "sha256": "01c0f359c0d5e9552b1844f552bd133ac952a189cbe2a3b40fb11fdd65201221"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+    let initial_quote_vault_amount = ctx.accounts.quote_vault.amount;
+    let initial_base_vault_amount = ctx.accounts.base_vault.amount;
+
+    let protocol_and_partner_base_fee = virtual_pool.get_protocol_and_trading_base_fee()?;
+
+    let migrated_collect_fee_mode: MigratedCollectFeeMode =
+        config.migrated_collect_fee_mode.safe_cast()?;
+
+    let liquidity_handler = get_migration_handler(
+        MigrationOption::DammV2,
+        migrated_collect_fee_mode,
+        config.migration_sqrt_price,
+    );
+
+    let (included_protocol_fee_migration_base_amount, included_protocol_fee_migration_quote_amount) =
+        liquidity_handler.get_included_protocol_fee_migration_amounts_2(
+            config.migration_base_threshold,
+            config.migration_quote_threshold,
+            config.migration_fee_percentage,
+            initial_base_vault_amount.safe_sub(protocol_and_partner_base_fee)?,
+        )?;
+
+    let (protocol_migration_base_fee, protocol_migration_quote_fee) = liquidity_handler
+        .get_migration_protocol_fees(
+            included_protocol_fee_migration_base_amount,
+            included_protocol_fee_migration_quote_amount,
+            virtual_pool.protocol_liquidity_migration_fee_bps,
+        )?;
+
+    virtual_pool.save_protocol_liquidity_migration_fee(
+        protocol_migration_base_fee,
+        protocol_migration_quote_fee,
+    );
+
+    let excluded_protocol_fee_migration_base_amount =
+        included_protocol_fee_migration_base_amount.safe_sub(protocol_migration_base_fee)?;
+    let excluded_protocol_fee_migration_quote_amount =
+        included_protocol_fee_migration_quote_amount.safe_sub(protocol_migration_quote_fee)?;
+
+    let InitialPoolInformation {
+        sqrt_price: pool_sqrt_price,
+        distributable_liquidity,
+        dead_liquidity,
+    } = liquidity_handler.get_initial_pool_information(
+        excluded_protocol_fee_migration_base_amount,
+        excluded_protocol_fee_migration_quote_amount,
+    )?;
+
+    let LiquidityDistribution {
+        partner: partner_liquidity_distribution,
+        creator: creator_liquidity_distribution,
+    } = config.get_liquidity_distribution(distributable_liquidity)?;
+
+    let (
+        first_position_liquidity_distribution,
+        // we need mut to adjust second_position_liquidity_distribution later
+        mut second_position_liquidity_distribution,
+        first_position_owner,
+        second_position_owner,
+    ) = if partner_liquidity_distribution.get_total_liquidity()?
+        > creator_liquidity_distribution.get_total_liquidity()?
+    {
+        (
+            partner_liquidity_distribution,
+            creator_liquidity_distribution,
+            config.fee_claimer,
+            virtual_pool.creator,
+        )
+    } else {
+        (
+            creator_liquidity_distribution,
+            partner_liquidity_distribution,
+            virtual_pool.creator,
+            config.fee_claimer,
+        )
+    };
+
+    // create pool
+    msg!("create pool");
+    ctx.accounts.create_pool(
+        ctx.remaining_accounts[0].clone(),
+        first_position_liquidity_distribution
+            .get_total_liquidity()?
+            .safe_add(dead_liquidity)?, // we add dead liquidity in first position liquidity
+        pool_sqrt_price,
+        const_pda::pool_authority::BUMP,
+        migration_fee_option,
+        migrated_collect_fee_mode,
+        &config,
+    )?;
+
+    // lock lp
+    if first_position_liquidity_distribution.get_total_locked_liquidity()? > 0 {
+        ctx.accounts.lock_liquidity_position(
+            &first_position_liquidity_distribution,
+            &ctx.accounts.first_position.to_account_info(),
+            &ctx.accounts.first_position_nft_account.to_account_info(),
+            current_timestamp,
+        )?;
+    }
+
+    msg!("transfer ownership of the first position");
+    ctx.accounts.set_authority_for_position(
+        &ctx.accounts.first_position_nft_account.to_account_info(),
+        first_position_owner,
+        const_pda::pool_authority::BUMP,
+    )?;

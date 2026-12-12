@@ -1,0 +1,15 @@
+{
+  "candidate": "9918b294c8c3e4b7b58d9adcadca6a83c4577503",
+  "patternCandidate": "1d98e1d9c0354c1d9fcbc9c1b613a27fd95afdd7",
+  "comparedSamples": 688,
+  "failedBefore": 60,
+  "failedAfter": 0,
+  "contrastMath": "independently recomputed from recorded RGB/background",
+  "onlyColorChange": true,
+  "sourceControlsRejected": [
+    "phase-a/launchpad/overnight/beneficiary-study/style.css",
+    "phase-a/launchpad/overnight/creator-studio/app.js"
+  ],
+  "patternWrongHashRejected": true,
+  "currentRuntimeCorruptionRejected": true
+}

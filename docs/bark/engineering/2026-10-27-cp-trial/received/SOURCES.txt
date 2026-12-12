@@ -1,0 +1,28 @@
+Official sources inspected 26 October 2026:
+Claude headless/programmatic CLI, structured output, sessions:
+https://code.claude.com/docs/en/headless
+Claude native worktrees (checkout isolation, not a host security boundary):
+https://code.claude.com/docs/en/common-workflows
+Claude CLI flags; tools vs allowedTools, strict MCP and bare mode:
+https://code.claude.com/docs/en/cli-reference
+Claude permissions:
+https://code.claude.com/docs/en/permissions
+Claude hooks (including implicit file-context coverage limits):
+https://code.claude.com/docs/en/hooks
+Claude Agent SDK capabilities and authentication restrictions:
+https://code.claude.com/docs/en/agent-sdk/overview
+Grok shared cloud computer:
+https://docs.x.ai/grok-bot/computer-and-apps
+Grok chat/task handoff UI:
+https://docs.x.ai/grok-bot/chat-and-collaboration
+Grok input/result attachments:
+https://docs.x.ai/grok-bot/files-and-results
+Grok approvals/privacy:
+https://docs.x.ai/grok-bot/approvals-security-and-privacy
+
+Official capability descriptions are not verification of installed versions, active entitlements, current effective settings or safety of any existing user environment. No installed Claude/Grok configuration or credentials inspected. No external Bot orchestration API verified; absence from these pages is not proof none exists.
+
+Bark read-only sources:
+https://github.com/cffbarkman-oss/BLOOM/blob/workstreams/ps04-integration-2026-10-26/docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json
+https://github.com/cffbarkman-oss/BLOOM/blob/workstreams/ps04-integration-2026-10-26/AGENTS.md
+Branch is mutable. Recovered ownership summary retained in OWNERSHIP-SNAPSHOT.txt. Full source bytes are not copied into this package; original tool evidence remains in the preserved conversation. This is not a transactionally consistent live-host snapshot.

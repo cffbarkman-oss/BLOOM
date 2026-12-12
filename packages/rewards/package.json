@@ -1,7 +1,8 @@
 {
   "name": "@bark/rewards",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Cashback tiers, multi-level referral splits and milestone creator fees.",
   "type": "module",
   "main": "./dist/src/index.js",

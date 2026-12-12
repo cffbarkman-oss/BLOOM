@@ -1,0 +1,17 @@
+{
+  "status": "FAIL",
+  "startedUtc": "2026-10-26T22:18:45.121Z",
+  "groups": [],
+  "scope": "REAL_DEVICE_PROFILE_PRICE_VIEW_COMPATIBILITY_ONLY",
+  "error": {
+    "message": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":153,\"scriptId\":\"47\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: await is only valid in async functions and the top level bodies of modules\",\"objectId\":\"1683413728222301993.2.2\"}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":153,\"scriptId\":\"47\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: await is only valid in async functions and the top level bodies of modules\",\"objectId\":\"1683413728222301993.2.2\"}}\n    at Object.evaluate (file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/ui/browser.mjs:11:132)\n    at async file:///workspace/BARK-ps10-price-view-codec/phase-a/launchpad/overnight/chart-study/price-view-device-check.mjs:5:250"
+  },
+  "browserErrors": [],
+  "observed": {},
+  "finishedUtc": "2026-10-26T22:18:46.325Z",
+  "cleanup": {
+    "browserClosed": true,
+    "serverClosed": true
+  }
+}

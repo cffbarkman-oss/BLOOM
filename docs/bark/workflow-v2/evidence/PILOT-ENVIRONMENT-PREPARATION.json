@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "prepared": [
+    {
+      "task_id": "001",
+      "role": "working-1",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+      "state": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001",
+      "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "specification_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+      "shared_git": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+      "staging": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions",
+      "template_sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a",
+      "config_sha256": "a1419ce197e05a19da03351259f9eec76efbfef2ef2fbd1fcd9c6cff01c71577",
+      "clean_after_preparation": true,
+      "model_process_launched": false,
+      "reservation_admitted": false,
+      "qualification": "Configuration prepared from existing role template; actual task-specific OS/tool/model/admission checks remain"
+    },
+    {
+      "task_id": "002",
+      "role": "claude-2",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002",
+      "state": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002",
+      "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "specification_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+      "shared_git": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+      "staging": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions",
+      "template_sha256": "73ae70cf7fc9d40882d84c4af0b807773eda51b141be563d7c3c67dafb5f2f9c",
+      "config_sha256": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
+      "clean_after_preparation": true,
+      "model_process_launched": false,
+      "reservation_admitted": false,
+      "qualification": "Configuration prepared from existing role template; actual task-specific OS/tool/model/admission checks remain"
+    }
+  ],
+  "original_index_unchanged": true,
+  "original_index_sha256": "13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68",
+  "original_dormant_role_worktrees_unchanged": true,
+  "active_implementors": 0,
+  "proven_concurrent_implementors": 0
+}

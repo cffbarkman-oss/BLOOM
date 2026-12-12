@@ -1,0 +1,1368 @@
+Also, we're adding another WORKING, so there will be WORKING 1 (the one that already exists, and works with 6.1 sol medium to start with) and WORKING 2 that will be created and work on Deepseek v4.1 Flash-1017, has this stirred up the 10 step implementation plan? What should I do instead, exactly and when in the 10 stage plan does this come in?
+BARK Workflow V2 — Adding WORKING 2 (DeepSeek)
+Yes. We can add DeepSeek V4.1 Flash-1017 as WORKING 2 without redesigning the agreed 10-stage implementation plan.
+
+This is a useful improvement: Bark will have five implementation workers instead of four, with DeepSeek handling high-volume, well-defined coding tasks while stronger models handle more difficult engineering and CONTROL remains responsible for integration.
+
+The key is to introduce WORKING 2 during Stage 5, not immediately, and prepare its permissions and ownership rules earlier.
+
+1. Updated development organization
+BARK – PROMPTS
+
+Planning, task decomposition, assignments and resource allocation
+
+WORKING 1
+
+Codex · GPT-6.1 Sol Medium
+
+Complex implementation, APIs, integration-heavy features
+
+WORKING 2
+
+Codex CLI · DeepSeek Flash-1017
+
+High-volume, bounded implementation and tests
+
+Claude 1
+
+Sonnet 5.5
+
+Assigned feature
+
+Claude 2
+
+Sonnet 5.5
+
+Assigned feature
+
+Claude 3
+
+Sonnet 5.5
+
+Assigned feature
+
+Five independent implementation handoffs
+
+One task owner, separate worktree, one self-review per worker
+
+BARK – CONTROL
+
+Second review, integration, commit, PR, GitHub CI and approvals
+
+Opus 5.5 stays the creative architect, Grok Bot remains the eight-specialist research division, and PROMPTS retains the main planning role.
+
+Most importantly, WORKING 2 is an implementor, not another planner, supervisor or autonomous controller.
+
+2. Exactly where this changes the 10-stage plan
+Stage
+
+Required change
+
+0 — Audit & freeze
+
+Inventory any existing DeepSeek integrations. Do not start WORKING 2.
+
+1 — Knowledge migration
+
+Add WORKING 2 to the versioned workflow and agent-role documents.
+
+2 — GitHub permissions
+
+Define WORKING 2's restricted repository and filesystem access.
+
+3 — Ownership & CI
+
+Add WORKING 2 to the worker list and task-assignment rules.
+
+4 — CONTROL
+
+Teach CONTROL to receive and verify DeepSeek handoffs.
+
+5 — Workspaces
+
+Create and configure WORKING 2 here.
+
+6 — Grok & Opus
+
+No major changes. Both remain available as research/design inputs.
+
+7 — Pilot
+
+Test DeepSeek's implementation and CONTROL's review/transfer process.
+
+8 — Activation
+
+Activate WORKING 2 only after its pilot and safety gates pass.
+
+9 — Optimization
+
+Compare DeepSeek's accepted output, costs and errors against Sol and Sonnet.
+
+You don't need an eleventh migration stage. You need one additional worker setup and acceptance test inside the existing stages.
+
+3. Stage 5 — Exactly how to create WORKING 2
+This is where the practical changes occur.
+
+Step A — Prepare WORKING 2's separate worktree
+In the existing Stage 5 worktree setup, add one more directory:
+
+BARK_WORKTREES/
+├── control/
+├── codex-working-1/    ← GPT-6.1 Sol
+├── codex-working-2/    ← DeepSeek V4.1 Flash
+├── claude-1/
+├── claude-2/
+├── claude-3/
+└── opus-design/
+Do not rename WORKING 1's existing directory while the old system is being reconciled. The example above shows the desired final naming, not a required immediate rename.
+
+After the Stage 0 audit, ownership clearance and approved migration baseline, the setup operator adds the new worktree:
+
+
+# Run only after Stage 5 setup has been authorized.
+
+CORE="$HOME/Documents/Codex/BLOOM"
+WORKTREES="$HOME/Documents/Codex/BARK_WORKTREES"
+
+# Verify that CORE and origin/main are the approved repository/ref.
+git -C "$CORE" remote -v
+git -C "$CORE" rev-parse origin/main
+
+git -C "$CORE" worktree add --detach \
+  "$WORKTREES/codex-working-2" \
+  "$(git -C "$CORE" rev-parse origin/main)"
+
+git -C "$CORE" worktree list
+
+In your actual workflow, use the approved exact baseline SHA, not whichever commit happens to be latest when the command runs.
+
+WORKING 2 now has its own working directory, and CONTROL can inspect its changes from the shared Mac.
+
+Step B — Create a separate DeepSeek Codex configuration
+This is especially important.
+
+DeepSeek's official setup script modifies the shared ~/.codex/config.toml, which may change the configuration used by your other Codex sessions. Its documentation confirms that the desktop app, CLI and extension normally share this configuration. 
+
+DeepSeek API Docs
+
+I would not run that global installation script on the environment currently supporting WORKING 1.
+
+Instead, create a separate Codex configuration directory:
+
+mkdir -p "$HOME/.codex-bark-deepseek"
+
+Then create:
+
+~/.codex-bark-deepseek/config.toml
+~/.codex-bark-deepseek/models.json
+For models.json, copy the complete official DeepSeek model catalog from the manual configuration section of its Codex integration guide.
+
+Use this configuration:
+
+
+model = "deepseek-flash"
+model_provider = "deepseek"
+web_search = "disabled"
+
+# Replace with the actual absolute path on your Mac.
+model_catalog_json = "/Users/YOUR_MAC_USER/.codex-bark-deepseek/models.json"
+
+[model_providers.deepseek]
+name = "DeepSeek"
+base_url = "https://api.deepseek.com/"
+wire_api = "responses"
+env_key = "DEEPSEEK_API_KEY"
+The env_key configuration tells Codex to retrieve the credential from an environment variable instead of storing it directly inside the configuration file. OpenAI's Codex provider implementation supports this. 
+
+GitHub
++1
+
+The official DeepSeek guide also explains model metadata and supported reasoning modes.
+
+Step C — Obtain the API key
+Open DeepSeek Platform.
+
+Create a DeepSeek API key.
+
+Configure a small initial billing allowance or monitoring limit, where supported.
+
+Store the key securely; don't place it in GitHub or an agent's prompt.
+
+DeepSeek API usage is separate from your ChatGPT subscription.
+
+Current prices for deepseek-flash are $0.15 per million uncached input tokens and $0.60 per million output tokens during off-peak periods, with higher peak pricing. 
+
+DeepSeek API Docs
+
+Step D — Launch WORKING 2
+Open a new Terminal tab, enter the WORKING 2 worktree and launch Codex with the isolated configuration.
+
+
+export CODEX_HOME="$HOME/.codex-bark-deepseek"
+
+# Enter your API key without echoing it.
+read -rs DEEPSEEK_API_KEY
+export DEEPSEEK_API_KEY
+
+cd "$HOME/Documents/Codex/BARK_WORKTREES/codex-working-2"
+
+codex
+
+When prompted for the key, paste it and press Enter.
+
+Then verify the Codex startup information reports the intended DeepSeek model and provider. Run a harmless read-only task before granting write access.
+
+This is the key distinction:
+
+WORKING 1: The original Codex/ChatGPT environment, with GPT-6.1 Sol.
+
+WORKING 2: A separate Codex CLI configuration, using the DeepSeek API.
+
+CONTROL: A separate native Codex environment with integration responsibilities.
+
+This approach is supported by Codex's custom-provider architecture, but should be validated with the installed CLI version. There have been recent reports of inconsistent custom-provider handling in the desktop application. 
+
+GitHub
++1
+
+The exact CLI model is deepseek-flash, which DeepSeek confirms currently routes to V4.1-Flash-1017. 
+
+DeepSeek API Docs
++1
+
+Step E — Assign the WORKING 2 identity
+Once the environment passes its configuration smoke test, give it this instruction.
+
+BARK – WORKING 2 | DeepSeek Implementation Worker
+You are BARK – WORKING 2, a dedicated high-volume coding implementor operating under Bark Workflow V2.
+
+Your model is DeepSeek V4.1 Flash-1017, using the Codex coding harness.
+
+You are one of five implementation workers. You are not a planner, orchestrator, architect, reviewer of other workers, or integration authority.
+
+Authority
+PROMPTS is responsible for preparing approved and reserved development assignments.
+
+The owner manually delivers your assignments.
+
+CONTROL is exclusively responsible for final verification, authoritative commits, pull requests, integration and merge coordination.
+
+You cannot independently contact or assign work to other agents.
+
+Context
+Read the authoritative Bark Core instructions, current approved specifications, roadmap, architecture, decision register, task ownership records and relevant Bark Research findings.
+
+Retrieve all context necessary for your assignment, but do not indiscriminately load unrelated project documents.
+
+Your original base commit and approved specification are part of the assignment.
+
+Implementation
+Before making changes:
+
+Verify your designated worktree.
+
+Verify the assigned task and exact base commit.
+
+Verify task ownership and allowed file scope.
+
+Confirm relevant dependencies are satisfied.
+
+Check for potential conflicts with other active work.
+
+Implement only the approved task.
+
+Prioritize correct, maintainable, testable code.
+
+Reuse established project components and architecture.
+
+Do not invent new product requirements or expand scope.
+
+You may resolve ordinary implementation details within the assigned specification.
+
+Do not independently redesign financial logic, wallet authorization, security architecture, shared database schemas or major application interfaces.
+
+Testing and self-review
+Run applicable scoped tests.
+
+Perform one comprehensive self-review against the approved acceptance criteria.
+
+Correct defects you identify within your authorized scope.
+
+Report remaining uncertainties rather than claiming unsupported success.
+
+Handoff
+When implementation is complete, provide:
+
+Task ID.
+
+Exact original base commit.
+
+Current worktree path.
+
+Complete changed-file inventory, including untracked files.
+
+Implementation summary.
+
+Test commands and observed results.
+
+Self-review findings.
+
+Known limitations.
+
+Integration dependencies.
+
+Confirmation that all files remain intact for CONTROL.
+
+Do not commit, push, create or merge pull requests, deploy or delete the worktree.
+
+CONTROL will independently capture and verify the changes.
+
+Escalation
+If the task becomes ambiguous, technically blocked, security-sensitive beyond its approved scope, or conflicts with another worker's assignment, STOP and report the blocker.
+
+Do not independently invoke Astra, Sol, Opus, PROMPTS or CONTROL.
+
+The owner determines whether another model receives a correction assignment.
+
+Recovery
+Maintain accurate local handoff state so that work can be recovered after interruption.
+
+A new session must verify GitHub state and existing uncommitted files before attempting further implementation.
+
+Current status
+You are not yet authorized to resume or begin Bark feature development.
+
+Until the owner explicitly activates Workflow V2 and gives you an approved task, perform only authorized environment verification.
+
+Do not interfere with WORKING 1, CONTROL, Claude Code, Grok Bot or AstraSol.
+
+One important protection
+Separate CODEX_HOME directories isolate Codex configuration and session state. They do not by themselves isolate operating-system files, terminal permissions or Git credentials.
+
+If WORKING 2 must be technically unable to push or commit, enforce that using restricted execution permissions, controlled credentials and the shared handoff process—not just the instruction above.
+
+Also, because DeepSeek is an external API provider, review its data-handling terms before allowing it to process the entire private Bark repository.
+
+4. Changes to the other stages
+Stages 0–4 — Add WORKING 2 to the planned system
+You don't need to repeat the existing audit or migration if those stages have already been completed. Add WORKING 2 to the relevant records.
+
+For Stage 0, verify whether any DeepSeek provider configuration already exists. If it does, inventory it without modifying it.
+
+For Stage 1, include WORKING 2 in WORKFLOW_V2.md, the agent-role contracts and recovery documentation.
+
+For Stage 2, give WORKING 2 read access to Bark Core and Bark Research, plus local modification rights within its assigned worktree. Do not give it CONTROL's integration credentials.
+
+For Stage 3, update the task register to include WORKING-2 as an implementor. The maximum number of simultaneous implementation assignments becomes five, but PROMPTS must account for CONTROL's integration capacity.
+
+For Stage 4, ensure CONTROL accepts handoffs from WORKING 2 in exactly the same format as the other implementors. It must not relax its checks because the worker uses a cheaper model.
+
+Give PROMPTS this amendment:
+
+BARK Workflow V2 — WORKING 2 Amendment
+Add one additional implementation worker to the approved Bark Workflow V2 architecture.
+
+The implementation pool now consists of:
+
+WORKING 1 — Codex, GPT-6.1 Sol Medium.
+
+WORKING 2 — Codex CLI, DeepSeek V4.1 Flash-1017.
+
+Claude Code 1 — Sonnet 5.5.
+
+Claude Code 2 — Sonnet 5.5.
+
+Claude Code 3 — Sonnet 5.5.
+
+All five operate under the same task-ownership, isolation, self-review, handoff and approval rules.
+
+CONTROL remains the only integration authority.
+
+WORKING 2 should preferentially receive well-specified, lower-risk tasks that benefit from high-volume implementation, such as isolated frontend components, ordinary APIs, data transformations, test scaffolding, documentation and bounded bug fixes.
+
+Do not assign WORKING 2 final responsibility for security-sensitive architecture, wallet signing, financial execution, critical authorization logic or major database migrations without an explicitly approved higher-assurance process.
+
+Allocate work according to actual model suitability, task complexity, dependencies, expected effort, cost and CONTROL's review capacity.
+
+Maintain a ready-work backlog that enables productive parallel execution without duplicate or artificial tasks.
+
+Continue using manual owner-directed prompt dispatch.
+
+Do not create a second controller, independently message agents or expand task scope.
+
+Include WORKING 2 in the Stage 5 environment setup and Stage 7 acceptance pilot.
+
+Do not activate WORKING 2 until its separate Codex configuration, worktree permissions, API access, handoff process and CONTROL verification have passed.
+
+The previously approved ten-stage implementation plan remains unchanged in structure.
+
+This amendment does not authorize restarting development.
+
+Stage 7 — Add a DeepSeek-specific acceptance pilot
+I would split the pilot into two parts.
+
+Pilot A — Validate the original workflow. One existing implementor completes a small, real approved task. CONTROL receives the uncommitted files, independently verifies them, prepares the PR, and GitHub enforces the required checks.
+
+Pilot B — Validate WORKING 2. DeepSeek performs a different approved, low-risk task using its isolated Codex configuration. CONTROL performs the same handoff, review and integration process.
+
+The second pilot should specifically verify:
+
+WORKING 2 actually uses deepseek-flash, not the GPT model from WORKING 1.
+
+It has the correct project context and research access.
+
+It cannot modify another worker's reserved work.
+
+It does not commit, push or merge.
+
+CONTROL captures all tracked and untracked changes.
+
+A failed implementation is rejected or escalated correctly.
+
+A fresh DeepSeek session can recover its previous task state.
+
+Your original WORKING 1 model, configuration and conversation history remain accessible.
+
+Only after Pilot B passes would I consider WORKING 2 ready for normal assignments.
+
+Stage 8 — Activate five workers, with one condition
+Do not interpret five available workers as permission to start five tasks immediately.
+
+PROMPTS should first identify the highest-priority approved work, determine which tasks are actually independent, and then allocate up to five tasks.
+
+For example:
+
+Worker
+
+Example assignment
+
+WORKING 1 · Sol
+
+Launchpad backend integration
+
+WORKING 2 · DeepSeek
+
+Isolated token metadata validation
+
+Claude Code 1
+
+Approved launchpad frontend
+
+Claude Code 2
+
+Independent data-presentation feature
+
+Claude Code 3
+
+Another dependency-cleared roadmap task
+
+These are illustrative, not assignments to start. Actual tasks must come from the reconciled backlog and cannot conflict with existing work.
+
+WORKING 2 should increase implementation throughput, not create another integration bottleneck.
+
+Stage 9 — Measure whether DeepSeek is actually helping
+I would add a model-specific scorecard.
+
+Measurement
+
+Why
+
+DeepSeek first-pass acceptance rate
+
+How often CONTROL accepts its work without major correction
+
+Average correction effort
+
+Whether inexpensive coding creates expensive rework
+
+Cost per accepted task
+
+True economic efficiency
+
+Time from assignment to integration
+
+Actual development speed
+
+Regression rate
+
+Whether accepted code remains reliable
+
+CONTROL review time per worker
+
+Whether DeepSeek increases the integration burden
+
+Do not measure only the number of lines of code or the number of tasks DeepSeek completes.
+
+A useful comparison is DeepSeek implementation + CONTROL review versus Sol implementation + CONTROL review, on comparable task categories.
+
+5. What I would tell CONTROL
+Once you create BARK – CONTROL in Stage 4, add this to its instructions:
+
+BARK – CONTROL | Additional DeepSeek Worker
+The approved V2 architecture now includes WORKING 2, a DeepSeek V4.1 Flash-1017 implementor running through an isolated Codex CLI configuration and worktree.
+
+Treat WORKING 2 as a standard implementation worker with the same handoff requirements and prohibitions as WORKING 1 and the three Claude Code sessions.
+
+Verify the originating worker, task reservation, base SHA, modified and untracked files, tests and self-review.
+
+Do not accept implementation claims merely because the worker reports success.
+
+Apply all required independent verification and GitHub CI gates.
+
+If WORKING 2's implementation requires minor integration fixes, address them within CONTROL's permitted scope.
+
+If it contains substantial defects, unsafe assumptions or architectural problems, reject or escalate the handoff through the approved task records.
+
+Do not directly contact or launch other workers without the owner's authorization.
+
+Track WORKING 2's acceptance rate, correction cost, defects and integration effort separately so PROMPTS can make evidence-based worker-allocation decisions.
+
+Preserve the original WORKING 1 configuration and the existing control boundaries.
+
+Do not begin integration until V2 activation is explicitly authorized.
+
+6. My final recommendation
+Updated worker allocation
+
+Complex engineering	WORKING 1 · Sol
+High-volume bounded coding	WORKING 2 · DeepSeek
+Parallel feature implementation	Claude Code 1–3 · Sonnet
+Visual architecture	Opus 5.5
+Final verification and integration	CONTROL
+Planning and allocations	PROMPTS
+What should you do right now?
+
+Continue with Stage 0: audit and freeze, exactly as previously instructed. Do not configure DeepSeek yet, and do not interrupt WORKING 1 merely to rename it.
+
+When the migration reaches Stage 1, give PROMPTS the WORKING 2 amendment above. In Stage 4, give CONTROL its amendment. In Stage 5, create WORKING 2's isolated local environment and configure DeepSeek. In Stage 7, validate it independently. Finally, activate it during Stage 8 only after it passes.
+
+One last point: I would initially use Codex CLI in a separate Terminal window for WORKING 2, not another tab in the main Codex desktop application. The official DeepSeek integration is real, but current third-party-provider desktop limitations make the isolated CLI approach less likely to interfere with your GPT-based sessions. 
+
+DeepSeek API Docs
++1
+
+This preserves the entire ten-stage plan while increasing Bark's available development capacity to five parallel implementors, without introducing a second planning or integration authority.
+
+
+Pasted markdown(2).md
+Document
+
+Pasted markdown (2).md
+Document
+Here's what PROMPTS wrote after step 0: (see first pasted text)
+
+Here's what WORKING wrote after step 0: (see second pasted text) 
+
+What do I do now exactly?
+
+BARK — What to do after Stage 0
+I've reviewed both reports: the historical reconciliation from PROMPTS and the operational audit from WORKING.
+
+Stage 0 has largely succeeded, but it is not completely finished. My recommendation is to complete a short, controlled reconciliation of the remaining local files and old controller authority before moving into Stage 1 (GitHub knowledge migration).
+
+The reports do not indicate that Bark's development has been lost. In fact, WORKING has identified a substantial body of accepted engineering work and recoverable history.
+
+1. What your two reports established
+Historical product context substantially recovered
+
+PROMPTS located 1,623 conversation messages, 149 owner decisions, 1,039 files across historical artifact groups, and a preserved 231-file scaffold. Coverage is extensive, but not proven exhaustive. 
+Pasted markdown(2).md
+
+Existing engineering state identified
+
+WORKING identified accepted integration I11, its reviewed runtime and associated evidence. It also inventoried 112 registered worktrees and 116 local branches. 
+Pasted markdown (2).md
+
+Some external work remains unverified
+
+The CP-C03 correction and CP-R01 review are reported on your Mac, but WORKING hasn't independently examined those artifacts. CP-C04 was prepared, not verified as executed. 
+Pasted markdown (2).md
+
+Old integration authority has not transferred
+
+WORKING still owns the previous controller's integration authority and records. The proposed new BARK – CONTROL has not been created or activated. 
+Pasted markdown (2).md
+
+There is no fundamental contradiction between the reports. PROMPTS correctly says it cannot certify the operational state from planning history alone; WORKING has inspected much of that operational state but cannot certify the external Mac environment.
+
+Important checkpoints to preserve
+Item
+
+Verified or reported state
+
+I11
+
+Last accepted integration
+
+a0bb766c
+
+Accepted runtime
+
+d9d282f8
+
+Published integration carrier
+
+d01a4aa3
+
+Local coordinator metadata delta
+
+CP-C02
+
+Accepted and incorporated into I11
+
+CP-C03
+
+Original candidate rejected; correction still needs verification
+
+CP-R01
+
+External review reported complete; not adjudicated
+
+CP-C04
+
+Packet published; execution unverified
+
+PRs #5–#12
+
+Open, draft, not merged
+
+Old controller
+
+Authority not transferred
+
+New CONTROL
+
+Not yet created or activated
+
+These states come from WORKING's audit. 
+Pasted markdown (2).md
+
+Do not merge those eight draft PRs simply to clean up GitHub. The accepted I11 runtime, current local coordinator branch, published integration carrier and original candidates are not interchangeable. The migration needs to preserve those distinctions.
+
+2. The exact actions I would take now
+I recommend the following sequence. The first three actions are still part of completing Stage 0.
+
+Audit the remaining files and running sessions on your Mac
+
+Use a separate read-only Claude Code session. Do not restart one of the old development workers.
+
+Give WORKING the Mac audit and the approved V2 architecture
+
+Ask it to produce the exact, lossless old-controller freeze and authority-transfer procedure. No execution yet.
+
+Give PROMPTS the authoritative V2 decisions
+
+Have it prepare the complete knowledge-migration manifest, including the historical sources it couldn't recover.
+
+Approve a controlled preservation and freeze
+
+Once the evidence and procedure are reconciled, execute only the narrowly authorized preservation/freeze operation. Do not activate new development.
+
+Begin Stage 1
+
+Migrate the approved Bark knowledge into the existing GitHub repository on an isolated migration branch.
+
+Action 1 — Audit your Mac with Claude Code
+Do this now
+WORKING's audit was performed from a cloud workspace at /workspace/BARK-phase-a-2026-10-25, whereas PROMPTS references files under your Mac's /Users/charlesbarkman/Documents/Codex/BARK/ hierarchy.
+
+These are different execution environments. A cloud Codex session cannot automatically see uncommitted Mac files, even if the sessions belong to the same project.
+
+Open a new, separate Claude Code session on your Mac, preferably in read-only mode. Do not reuse an existing active coding worktree or initialize a new controller.
+
+Give it this prompt:
+
+BARK — Local Mac Preservation and Quiescence Audit
+The owner is migrating Bark to Workflow V2.
+
+WORKING has completed a read-only audit of the cloud development environment, and PROMPTS has completed a historical planning reconciliation.
+
+An important remaining requirement is to audit the existing local Mac development environment and preserve every relevant unfinished artifact.
+
+THIS IS A READ-ONLY INVESTIGATION. DO NOT RESUME DEVELOPMENT.
+
+1. Inspect local workspaces
+Inspect the relevant existing Bark/Bloom directories, especially:
+
+~/Documents/Codex/BARK/
+
+~/Documents/Codex/BLOOM/
+
+Any known associated Claude Code worktrees or project workspaces.
+
+Do not assume these are the only locations. Follow actual repository and task references to identify relevant additional paths, without broadly searching unrelated private material.
+
+Determine which directories are repositories, Git worktrees, historical exports, saved artifacts or active environments.
+
+2. Reconcile outstanding CP-C03 and CP-R01 work
+Locate the original files for:
+
+CP-C03's corrected implementation.
+
+The CP-C03 patch/report with the reported SHA-256 hash d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435.
+
+CP-R01's completed independent review.
+
+Any related screenshots, browser results, test receipts and handoff records.
+
+For each, report the exact path, file type, size, relevant hash, source task, originating session and whether it is saved safely outside a disposable worktree.
+
+Verify reported hashes when the hash refers to an identifiable file. Do not assume a reported artifact hash is a file checksum without evidence.
+
+Do not replay CP-R01, rerun the CP-C03 correction or treat author-reported passing tests as independent acceptance.
+
+3. Inspect local Git and task state
+For each relevant repository and worktree, inspect without changing anything:
+
+Current branch and HEAD.
+
+Tracked changes.
+
+Untracked files.
+
+Stashes.
+
+Local branches.
+
+Relevant task ownership records.
+
+Existing integration or handoff artifacts.
+
+Do not execute commands that alter indexes, refs, branches, worktrees or task state.
+
+4. Inspect processes and automation
+Determine whether any relevant local Claude, Codex, development servers, schedulers, agent loops or other Bark-specific processes remain active.
+
+Inspect read-only process and scheduler information where permitted.
+
+Distinguish confirmed running processes, completed sessions, stale metadata and inaccessible systems.
+
+Do not restart, stop, kill, signal or resume anything.
+
+Do not open or initialize a live controller database through an operation that may change its state.
+
+5. Preservation readiness
+Produce an inventory of every relevant artifact that requires copying or snapshotting before migration.
+
+Identify which files are immutable, which may change while a process is running, and which require a consistent database or journal backup procedure.
+
+Do not yet copy, move, delete, archive, reset or otherwise change files.
+
+6. Final report
+Return:
+
+A. Local workspace inventory.
+
+B. CP-C03 exact artifact paths and status.
+
+C. CP-R01 exact artifact paths and status.
+
+D. Git/worktree/uncommitted-file inventory.
+
+E. Active process and scheduler observations.
+
+F. Potential loss or overwrite risks.
+
+G. Recommended non-destructive preservation operations.
+
+H. Unverified external state.
+
+I. Whether this Mac environment is ready for the old-workflow preservation and freeze stage.
+
+Do not contact WORKING, PROMPTS or CONTROL.
+
+Do not modify the existing repositories or production systems.
+
+Do not start new development.
+
+Finish the report and STOP.
+
+What you do with the result: Copy the complete report or provide its saved report artifact to WORKING through your normal manual process. You don't need to ask Claude to send it directly.
+
+If the audit finds a still-running process, don't immediately terminate it. We first need to determine whether it owns an unfinished operation and how to preserve its state.
+
+Action 2 — Return to the old WORKING session
+Once you have the Mac audit, give WORKING its results along with the following prompt.
+
+The objective is no longer to rediscover everything. It is to turn the evidence into a precise authority-transfer plan.
+
+BARK — Stage 0 Final Reconciliation and Cutover Readiness
+You have completed the existing cloud-workspace migration audit.
+
+I am now providing the separate local Mac audit. Treat it as external evidence requiring reconciliation, not as proof that its claims have already been independently accepted by you.
+
+Bark Workflow V2 is approved as the TARGET architecture, but is not yet activated.
+
+Authoritative V2 changes
+The new system will contain:
+
+PROMPTS: chief planner, roadmap authority, dependency-aware task allocation and manually delivered worker prompts.
+
+Grok Bot: eight research specialists with read-only Bark Core and read/write Bark Research access, subject to enforced credentials.
+
+Opus 5.5: creative architect using native Claude Code and Figma, producing approved frontend specifications.
+
+WORKING 1: GPT-6.1 Sol Medium implementation worker.
+
+WORKING 2: DeepSeek V4.1 Flash-1017 implementation worker.
+
+Claude Code 1, 2 and 3: Sonnet implementation workers.
+
+BARK – CONTROL: sole new integration authority, responsible for receiving uncommitted worker changes, independent review, integration tests, authoritative commits, PRs, approved merges and post-merge verification.
+
+GitHub: authoritative project knowledge, task ownership and CI.
+
+Owner: final product and major operational authority.
+
+All five implementors work on reserved, independent tasks in isolated worktrees.
+
+Implementors do not commit, push, create PRs or merge.
+
+The owner manually dispatches prompts. No direct inter-agent messaging occurs unless the owner explicitly requests it.
+
+The migration does not grant production deployment or financial execution authority.
+
+AstraSol remains isolated.
+
+These decisions are later owner-approved target rules. Older conflicting coordination rules must be preserved historically but superseded at the eventual effective cutover.
+
+Assignment
+Reconcile your previous cloud audit with the supplied Mac audit.
+
+Produce an exact transition plan from your current old-coordinator authority to the proposed new BARK – CONTROL arrangement.
+
+Required outputs
+Complete cloud/local artifact reconciliation, including CP-C03, CP-R01 and CP-C04.
+
+An authoritative manifest of all preserved commits, reviews, branches, worktrees, queues, leases and historical task records.
+
+The exact old-controller functions that must be frozen or transferred.
+
+The current owner of every relevant integration lease and task reservation.
+
+An explicit cutover contract naming old and new authorities.
+
+A non-destructive snapshot procedure for code, uncommitted files and durable controller state.
+
+A safe quiescence procedure for any confirmed active worker.
+
+A method for fencing stale controller actions and preventing old tasks from being replayed.
+
+A migration baseline that preserves accepted I11 without silently accepting CP-C03.
+
+A rollback procedure that cannot accidentally restart development.
+
+An exact list of operations requiring separate owner authorization.
+
+Preserve the old controller's historical state. Do not repurpose its live database as V2's task queue without an approved migration.
+
+Do not modify files, create commits, run tests, update task statuses, alter permissions, stop processes, transfer leases or activate CONTROL.
+
+No new work is authorized.
+
+Finish with a precise GO / NO-GO assessment for Stage 0 preservation and freeze, with unresolved prerequisites clearly stated.
+
+STOP afterward.
+
+This is an important bridge between the old workflow and V2.
+
+WORKING knows the old controller's internal mechanisms. We should use that knowledge to establish a safe transfer rather than allowing a brand-new CONTROL session to guess how those mechanisms operated.
+
+Action 3 — Give PROMPTS the exact V2 authority record
+PROMPTS has already reconstructed most of Bark's historical product decisions.
+
+However, its report explicitly says it could not locate the exact approved Workflow V2 specification or the final Opus arrangement. 
+Pasted markdown(2).md
+
+That's not a product-design problem. It's a missing historical source.
+
+You can resolve it by giving PROMPTS the last two approved workflow proposals from this conversation, plus the approved WORKING 2 amendment. Those are the authoritative owner-approved V2 sources.
+
+Then send:
+
+BARK – PROMPTS | Stage 1 Knowledge Migration Preparation
+You have completed the historical and strategic reconciliation.
+
+I am now supplying the owner-approved Workflow V2 architecture and the subsequent WORKING 2 amendment.
+
+These later owner-approved instructions are authoritative as the TARGET V2 architecture. They do not authorize activation.
+
+Assignment
+Prepare the exact knowledge migration from the existing Bloom/Bark history into the authoritative GitHub documentation.
+
+Do not modify GitHub yet.
+
+Requirements
+Identify the canonical source for all 149 approved owner decisions.
+
+Preserve their full detailed values, qualifications and source references.
+
+Preserve C01–C11, P01–P31, the six cross-product checks and all later approved clarifications.
+
+Preserve the complete Home of DeFi vision and current launchpad-first roadmap.
+
+Preserve the approved Obsidian & Champagne design direction and its supersession history.
+
+Preserve historical product and architecture specifications without misclassifying candidates as approved suppliers.
+
+Preserve source material needed for the accepted I11 implementation and its later candidate work.
+
+Register all eight Grok specialist roles, current agreements, received research and missing original instructions.
+
+Register Opus's approved Creative Architect role and the five-worker V2 development pool.
+
+Preserve the old WORKING authority as historical and mark V2's transfer as pending.
+
+Explicitly distinguish V2 approval from V2 activation.
+
+Preserve inaccessible or partially recovered material as documented migration gaps rather than fabricating its content.
+
+Repository architecture
+Use the existing private cffbarkman-oss/BLOOM repository as Bark Core.
+
+Propose one separate private bark-research repository for Grok research.
+
+Do not create duplicate authoritative decision registers or independent live task queues.
+
+Reuse existing documentation and source records wherever possible.
+
+Deliverables
+A. File-by-file migration manifest with source and destination.
+
+B. Approved decision and supersession mapping.
+
+C. Historical source coverage and missing-source register.
+
+D. The exact proposed AGENTS.md and CLAUDE.md migration changes.
+
+E. Proposed Workflow V2 authority documentation.
+
+F. Proposed Bark Research repository structure.
+
+G. A complete list of files requiring owner approval before publication.
+
+H. Validation checks showing whether important historical decisions, original sources and approvals survive migration.
+
+I. Clear distinctions between migration-ready material and blocked material.
+
+Do not contact WORKING or any other agent.
+
+Do not restart planning assignments or development.
+
+Do not change repositories, permissions, files or existing task records.
+
+Produce the migration plan and STOP.
+
+After that, PROMPTS should have an accurate blueprint for Stage 1 rather than merely a summary of the old Bloom planning history.
+
+3. After those three actions: authorize preservation and freeze
+At this point you should have three documents:
+
+Document
+
+What it establishes
+
+Local Mac audit
+
+Exact external artifacts, worktrees and processes
+
+WORKING cutover plan
+
+How to safely preserve and transfer old controller authority
+
+PROMPTS migration manifest
+
+How to preserve historical context and introduce V2 documentation
+
+Before authorizing the freeze, check these five conditions.
+
+Stage 0 completion gate
+
+0/5
+
+
+CP-C03 correction and CP-R01 review artifacts located, with their status and preservation method documented
+
+
+Existing cloud and Mac writers/processes inventoried; none can unexpectedly resume old work after cutover
+
+
+Accepted I11, unpublished metadata and draft PRs preserved without promoting unaccepted candidates
+
+
+One explicit old-controller-to-new-CONTROL authority-transfer contract prepared, including rollback
+
+
+V2 decisions and historical knowledge-migration sources identified without unresolved authority conflicts
+
+Keep the old workflow paused until every condition is supported by evidence.
+
+Once you've examined and approved the exact preservation and cutover procedure, authorize the minimum necessary state-changing operations: capture consistent backups, checkpoint/quiesce any actual writers, record the freeze of old authority, and verify stale work cannot restart.
+
+Do not activate BARK – CONTROL as the new integration authority in this operation. That occurs later, after its permissions and workspace are configured and tested.
+
+A particularly important detail from WORKING's audit: its experimental SDK controller uses a state store whose ordinary initialization can itself change task generations. Do not use its standard initialization path merely to inspect or copy the old state. 
+Pasted markdown (2).md
+
+4. What happens once Stage 0 is fully completed?
+Then proceed with the original ten-stage plan, with two adjustments based on the audits.
+
+Stage 1 — Knowledge migration
+Have PROMPTS prepare the authoritative documentation and create it on a migration branch through an approved setup operator. Preserve the original 149-decision register, source manifests, approved clarifications, missing-source records and historical evidence.
+
+Do not rewrite the existing historical files in place merely to make them appear current. Instead, add versioned supersession references and update AGENTS.md and CLAUDE.md through a reviewed PR.
+
+Stage 2 — GitHub repositories
+Retain cffbarkman-oss/BLOOM as Bark Core and create the separate private bark-research repository. Configure and verify Grok's restricted permissions before providing private Core access.
+
+Stage 3 — Task ownership and CI
+Migrate the reconciled task records into one authoritative task system. Do not leave the old controller's live queue and a new GitHub Project operating as two independent sources of ownership.
+
+Set up protected branches, required CI checks and independent reviews.
+
+Stage 4 — Create BARK – CONTROL
+Create the new local Codex session and permanent worktree using the agreed CONTROL role. Verify its access to actual worker handoffs. Transfer exclusive integration authority only under the approved cutover contract.
+
+Stage 5 — Create the worker environments
+Configure WORKING 1 locally, WORKING 2 with isolated DeepSeek Codex CLI configuration, and the three Claude Code Sonnet worktrees.
+
+An important correction from the audits: the existing WORKING coordinator is cloud-based. It cannot automatically become the local WORKING 1 simply by renaming a tab. You must verify whether that existing session can be transferred to the appropriate local project, or create a new local WORKING 1 session that inherits the approved role and project context while preserving the original conversation historically.
+
+Stages 6–9
+Connect Opus and Grok, conduct the end-to-end pilots, authorize development, and begin measuring performance. The new five-worker arrangement remains unchanged.
+
+5. What you should not do now
+Don't create BARK – CONTROL yet, don't create the five worker worktrees, don't merge the existing draft PRs, and don't configure DeepSeek against the original Codex environment.
+
+Those operations belong to later stages and could interfere with the existing work or establish competing authority prematurely.
+
+Likewise, don't restart CP-C04 or any other prepared old task. Prepared work is not automatically a current approved assignment.
+
+My recommended immediate sequence
+1
+
+Now: Give the local Mac audit prompt to a separate Claude Code session.
+
+2
+
+After the Mac audit: Give its report and the cutover prompt to WORKING.
+
+3
+
+In parallel: Give PROMPTS the approved V2 texts and the knowledge-migration prompt.
+
+4
+
+After reconciling both outputs: Approve a specific preservation and old-authority freeze procedure.
+
+5
+
+Once the freeze is verified: Begin Stage 1 GitHub migration, followed by Stages 2–9.
+
+The main conclusion from both reports is encouraging: the original product vision, a very substantial decision history, and the accepted engineering baseline have survived. The remaining task is to make the transfer of knowledge, unfinished code and authority verifiable and lossless before the new system takes over.
+
+That is the safest way to preserve what you've already built while transitioning into the much larger five-worker Bark development organization.
+
+/side would it be possible to give you the complete power and access to my computer and complete all 10 steps, and even more if deeemed necessary to  set up the new workflow and do the migration?
+Yes — and for Bark's Workflow V2 migration, I think this would be one of the most effective approaches.
+
+You could give ChatGPT access to your Mac through ChatGPT Work in local mode, allowing it to inspect your existing files, use supported desktop applications, interact with GitHub, and carry out much of the 10-stage migration itself.
+
+However, I would not recommend giving unrestricted access to your entire computer. Instead, give it broad operational authority over Bark's development environment, with explicit approval required for sensitive changes.
+
+1. What could ChatGPT actually do?
+With the appropriate local permissions and integrations:
+
+Task
+
+Could it perform this?
+
+Audit old WORKING and local worktrees
+
+Yes, with access to the relevant files and environments
+
+Inspect historical Bark documents
+
+Yes
+
+Consolidate decisions and specifications
+
+Yes, subject to source availability
+
+Create the two GitHub repositories
+
+Yes, with appropriate GitHub permissions
+
+Configure repository permissions
+
+Where supported; may require your approval
+
+Create BARK – CONTROL
+
+Prepare its workspace and configuration
+
+Create five worker worktrees
+
+Yes
+
+Configure DeepSeek and Codex
+
+Yes, with your API credentials configured securely
+
+Configure Claude Code sessions
+
+Yes, if locally installed and accessible
+
+Connect Grok Bot research
+
+Potentially, depending on Grok's available integration capabilities
+
+Establish GitHub Actions CI
+
+Yes
+
+Run integration pilots
+
+Yes, with necessary permissions
+
+Verify migration and preserve checkpoints
+
+Yes
+
+Activate normal development
+
+Only following your explicit approval
+
+OpenAI's current desktop documentation confirms that Work can access local folders and supported desktop applications with permission, while Codex provides repository, terminal and software-development capabilities. 
+
+OpenAI Help Center
++1
+
+The caveat is that I couldn't guarantee complete automation of every step. Some actions require authentication, external service support, independent reviews, or approvals that should remain yours.
+
+2. How to give ChatGPT computer access
+On your Mac:
+
+Open the ChatGPT desktop app, select ChatGPT → Work, and choose to work locally.
+
+Open the relevant Bark project folder and grant permission to access it.
+
+Under Plugins, configure Computer Use for desktop applications and Browser or Chrome for supported website interaction. On macOS, Computer Use requires Screen Recording and Accessibility permissions.
+
+In Settings → Computer use, manage which applications ChatGPT can control. Give it the applications necessary for Bark, such as Terminal, your editor and browser, rather than blanket access to everything.
+
+You can read the official instructions here: OpenAI — Using your computer and browser.
+
+3. How I would have it perform the migration
+I would give Work a comprehensive migration mandate, but divide execution into controlled phases.
+
+Phase A — Preserve
+
+No development
+Audit the existing controller, reconcile the Mac and cloud environments, preserve uncommitted changes, and create verified recovery snapshots.
+
+Phase B — Construct
+
+Consolidate the historical knowledge, configure GitHub, establish permissions, create CONTROL, and configure the five worker environments.
+
+Phase C — Verify
+
+Test shared context, worker isolation, uncommitted handoffs, CONTROL review, GitHub CI, independent approvals and interruption recovery.
+
+Phase D — Activate
+
+Present the final migration report and readiness assessment. Activate normal development only after you approve.
+
+I would also give Work authority to identify and recommend additional migration steps, but not to introduce new paid services, change production credentials, delete historical work, or bypass GitHub review requirements without authorization.
+
+4. One important limitation: Claude and Grok
+Having access to your Mac doesn't automatically mean ChatGPT gains API-level control over Claude's private conversations or your eight Grok Bots.
+
+It may be able to interact with their supported applications and browser interfaces, or use configured connectors. But their memory, private sessions, authentication and permissions remain separate.
+
+So I would have it explicitly verify which integrations are possible rather than assume every agent can be completely controlled through one system.
+
+5. What I recommend doing
+Use ChatGPT Work locally as the migration operator, Codex as the engineering execution environment, and retain PROMPTS and the new CONTROL as the eventual permanent authorities.
+
+That way, the migration operator can configure the entire system, while the completed workflow remains exactly as you designed it:
+
+PROMPTS plans → Grok researches → Opus designs → five workers implement → CONTROL integrates → GitHub CI verifies.
+
+Most importantly, the migration operator should not automatically become another permanent controller after its setup work is completed.
+
+The first task I would give it is your existing Stage 0 reconciliation, including the reports from PROMPTS and WORKING. It should then produce an exact preservation plan before making any state-changing modifications.
+
+This is possible with the right permissions, but it is a substantial, multi-environment operation that needs verification and approval gates. I would use Work mode for it, rather than trying to grant this ordinary /side conversation unrestricted control of your Mac.
+
+How much usage would it approximately use? and what model is recommended?
+For the complete Bark Workflow V2 migration, I recommend GPT-6.1 Sol at High reasoning effort as the main model, with GPT-6 Astra used selectively for the most difficult architectural and safety decisions.
+
+I would not run the entire migration on Astra. It could consume substantially more of your allowance without necessarily improving routine setup work.
+
+1. How much usage would the complete migration consume?
+This is a substantial project, involving the preservation of 1,623 historical conversation messages, 149 owner decisions, more than 100 existing worktrees, eight open PRs, two GitHub repositories, five implementation workers, CONTROL and CI.
+
+Expect high usage, potentially a significant portion of your weekly allowance. If performed as one enormous high-reasoning session, it could exhaust the available allowance before completion.
+
+OpenAI doesn't publish a fixed percentage cost for a migration like this. Work and Codex share your plan's usage allowance, and actual consumption depends on model, reasoning effort, context size, number of actions and repeated checks. 
+
+OpenAI Help Center
++1
+
+Here's how I would classify the relative consumption.
+
+Migration stage
+
+Expected usage intensity
+
+Recommended model
+
+0. Complete audit/freeze
+
+Medium–High
+
+Sol High
+
+1. Historical knowledge migration
+
+High
+
+Sol Medium/High
+
+2. GitHub repositories and permissions
+
+Low–Medium
+
+Sol Medium
+
+3. Ownership rules and GitHub CI
+
+Medium–High
+
+Sol High
+
+4. Create CONTROL
+
+Medium
+
+Sol High
+
+5. Create five isolated worker environments
+
+Medium–High
+
+Sol Medium/High
+
+6. Connect Grok and Opus
+
+Medium
+
+Sol Medium
+
+7. End-to-end integration pilots
+
+High
+
+Sol High, Astra for critical issues
+
+8. Activate the workflow
+
+Low–Medium
+
+Sol High
+
+9. Monitoring and optimization setup
+
+Low–Medium
+
+Sol Medium
+
+These are relative estimates, not measured consumption.
+
+The biggest sources of usage will likely be historical reconciliation, debugging integrations and verifying that the five-worker architecture works reliably.
+
+2. Which model should you select?
+GPT-6.1 Sol — High
+
+Recommended primary model
+Strong for reading large repositories, complex migrations, coding, debugging and coordinating many dependent operations. Its 500,000-token default context window is also useful for Bark's history. 
+
+OpenAI Help Center
+
+GPT-6 Astra — Medium/High
+
+Use selectively for difficult architecture conflicts, old-controller authority transfer, critical security decisions and final acceptance review.
+
+At published token-based rates, Astra costs approximately five times as much as Sol for uncached input and output tokens, although that does not translate directly into five times your subscription allowance. 
+
+OpenAI Help Center
+
+GPT-6.1 Sol — Medium
+
+Use for straightforward repository configuration, documentation migration, GitHub setup and routine verification once the plan is clear.
+
+I would keep Standard speed, not Fast or Ultrafast, for this migration. Faster generation isn't essential here, and accelerated modes can consume more allowance. 
+
+OpenAI Help Center
+
+3. How I would control the total usage
+Rather than issuing one enormous instruction to complete all ten stages, I'd give Work three separately controlled assignments.
+
+Work assignment
+
+Scope
+
+Stopping point
+
+A — Preservation
+
+Complete Stage 0, reconcile both environments, preserve existing work
+
+Verified freeze and backups
+
+B — Infrastructure
+
+Stages 1–6, GitHub, shared context, CONTROL, five workers, Grok and Opus
+
+Configuration verified, no feature work
+
+C — Qualification
+
+Stage 7 pilot, activation readiness, metrics and final audit
+
+Await your explicit activation approval
+
+That creates opportunities to measure usage and change models between major phases, while avoiding unnecessary repeated audits.
+
+I would set an initial usage budget of 10% of your remaining weekly allowance for Assignment A, as a spending ceiling rather than a prediction. After that, check how much was actually consumed and use the result to budget B and C.
+
+Where to check actual usage
+In the ChatGPT desktop app, open Settings → Usage & billing. You can also open a Work task's usage indicator to inspect its approximate consumption, model and reasoning settings. 
+
+OpenAI Help Center
+
+Remember that Codex WORKING and Work share the same included allowance. Your Claude subscription and DeepSeek API expenses are separate.
+
+My final recommendation
+Primary migration model
+
+GPT-6.1 Sol High
+
+Routine configuration
+
+Sol Medium
+
+Critical architecture/review
+
+Astra Medium/High
+
+Speed mode
+
+Standard
+
+I wouldn't give you a fabricated estimate such as 25% or 60% of your weekly allowance. The workload is substantial, but your remaining allowance and the number of unexpected integration problems are unknown.
+
+Since AstraSol and Bark development also use that shared allowance, I would explicitly instruct the migration operator to stop at usage checkpoints and preserve its state, rather than risk exhausting your remaining usage halfway through an authority transfer.
+
+The best combination is Sol for the majority of the work, Astra when the additional reasoning is justified, and strict checkpoints between major migration phases.

@@ -1,0 +1,15 @@
+{
+  "planning_checks": "passed",
+  "source_files_unchanged": 241,
+  "source_changes": [],
+  "template_rows": 7,
+  "synthetic_sizing_examples": 21,
+  "bound_relationship_checks": "passed",
+  "local_links_checked": 1,
+  "empirical_calibration": "not_run",
+  "production_safety_or_optimality": "not_established",
+  "implementation": false,
+  "spending": 0,
+  "trades": 0,
+  "persistence": "local files only, not committed or remotely backed up"
+}

@@ -1,0 +1,2 @@
+Initial probe did not start: ERR_MODULE_NOT_FOUND resolved /workspace/phase-a rather than repository phase-a because import traversal had six parents instead of five. Corrected relative import only; no product behavior or test success inferred from this failure.
+Second import-only setup failure: shared browser helper is phase-a/launchpad/ui/browser.mjs, not phase-a/ui/browser.mjs. Corrected to existing helper; still no product check had executed.

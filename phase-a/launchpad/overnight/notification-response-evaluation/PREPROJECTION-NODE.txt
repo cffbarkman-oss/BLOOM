@@ -1,0 +1,11 @@
+✔ HTTP ACK binds safe current and accepted projection versions; exact retry survives intervening action and real restart (103.649857ms)
+✔ prior same-reader genuine ACK cannot bind a later preference action (32.431302ms)
+✔ actual storage uncertainty is HTTP503 unknown, never verified rejection/safe ACK (16.096741ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 277.222875

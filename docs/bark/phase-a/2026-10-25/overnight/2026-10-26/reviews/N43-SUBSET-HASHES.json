@@ -1,0 +1,22 @@
+[
+  {
+    "path": "n43-independent.mjs",
+    "sha256": "13b7994ebb50d29cf637f62825ecbd54131b27d3d7f2cc9c4b8cc67d7bf94e61"
+  },
+  {
+    "path": "n43-evidence.py",
+    "sha256": "787547fc1a7b3e56f06777be720b2030dcf740fd8296ca3e783229fcf91f6f7a"
+  },
+  {
+    "path": "N43-INDEPENDENT-INITIAL.json",
+    "sha256": "d14fccd69aa2efb4769f8ed69a234afc42381e6d06e8dbaf69db92bf850f4aee"
+  },
+  {
+    "path": "N43-EVIDENCE-INITIAL.json",
+    "sha256": "46add09f54017e6d1871f8551b793b421540e664feba9c91360fb29ebf1725c7"
+  },
+  {
+    "path": "N43-INITIAL-SUBSET.md",
+    "sha256": "56752c376844df33aaff8be24ae3dd30d2374cb3757a34916a1c6e1e7ece93b9"
+  }
+]

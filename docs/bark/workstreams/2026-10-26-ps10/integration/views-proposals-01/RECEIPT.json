@@ -1,0 +1,129 @@
+{
+  "status": "LOCAL_PASS_PENDING_INDEPENDENT_COMPOSITION_REVIEW",
+  "exact_runtime": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "components": {
+    "P10": {
+      "candidate": "e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
+      "review": "6dd0741a9445289cca619254f7d12998170f2bf1"
+    },
+    "P11": {
+      "candidate": "f059e16c2340ac3747b152871e56992d4e4cec2c",
+      "review": "9d8bf41dd2a0c5fa232edbc3fa83ed36dcf9f281"
+    }
+  },
+  "actual_check_interval": {
+    "start": "2026-10-26T22:09:56.045Z",
+    "stop": "2026-10-26T22:10:36.788Z"
+  },
+  "source_pins": 94,
+  "node_log": "node-stdout.txt",
+  "browser_groups": 8,
+  "screenshots": 11,
+  "new_packages": false,
+  "hosted_ci": "NOT_VERIFIED",
+  "model_cost_usage": null,
+  "performance": "P10 settled latency regression retained; P13 queued input measurement not yet run",
+  "scope": "Actual started-index journeys at desktop/390/320, saved exact native source/window and read-only unscheduled proposal. No qualified adapter/payment, full CH17/CH22, native/physical/pilot/fullWCAG/production acceptance.",
+  "files": [
+    {
+      "path": "CHECKS.json",
+      "bytes": 20067,
+      "sha256": "008b576c035d4fbec3b7fb483b0acc652c8c7f3d2b0706f0fce6283cd19f568c"
+    },
+    {
+      "path": "beneficiary-proposal/BROWSER-RESULTS.json",
+      "bytes": 11469,
+      "sha256": "6e02e2363d3f058dfa8647f49569716c802a11d3e130e27a321179b8364c0e87"
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-1440-blank-unscheduled-draft.png",
+      "bytes": 139667,
+      "sha256": "40f8b87c4f52c2a196c78273889b97d6b88c235f80ad3d0312084537b8d09d3a"
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-1440-review-unknown-no-operation.png",
+      "bytes": 157126,
+      "sha256": "4b4a73a20311d9f558d98f87783ca1d8ff9e4fd7178ce3aee0d78a5deef7bd84"
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-320-blank-unscheduled-draft.png",
+      "bytes": 66874,
+      "sha256": "6c044a497d8b16886588cbcf39d2f5af7fe14f899da6e3cfe83dae6d4e85a0ac"
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-320-review-unknown-no-operation.png",
+      "bytes": 65055,
+      "sha256": "3fd3d68e3c9f09c534395abb716f2f7811028a638468fd95732341421fc536f1"
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-390-blank-unscheduled-draft.png",
+      "bytes": 72503,
+      "sha256": "ad7d020a6ba3ee6a8ff26e18f27e18d62da056213d20759574d90e933f75df91"
+    },
+    {
+      "path": "beneficiary-proposal/beneficiary-390-review-unknown-no-operation.png",
+      "bytes": 68096,
+      "sha256": "35cf030802eccf7144f30890c5f2fe028c4794ca00f64ab3895657fddbc943f3"
+    },
+    {
+      "path": "beneficiary-proposal/index-390-no-unstarted-beneficiary-link.png",
+      "bytes": 75453,
+      "sha256": "f16f3ef29464f9c59969e2cc3055336833357382883495f36dcc283cd6aa0336"
+    },
+    {
+      "path": "beneficiary-proposal-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "beneficiary-proposal-stdout.txt",
+      "bytes": 2785,
+      "sha256": "561a11940cb33de317cbbd1a01d155ba72de8281bdfb131ac6b77cf3abf12d79"
+    },
+    {
+      "path": "node-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "node-stdout.txt",
+      "bytes": 2577,
+      "sha256": "7001697f61474138ff22272a9ad199696c123061212915dcb24b478986823856"
+    },
+    {
+      "path": "saved-view/BROWSER-RESULTS.json",
+      "bytes": 32652,
+      "sha256": "a837dce8f52104a93683cfcfa2790b994470ee6a56b66bd6fa3f348603d08712"
+    },
+    {
+      "path": "saved-view/echo-320-missing-no-view-fallback.png",
+      "bytes": 77166,
+      "sha256": "14d691f0be21993100ca6532565ea736bb2d1288ac249fa1ca3380be1a3ca740"
+    },
+    {
+      "path": "saved-view/orchard-1440-reviewed-saved-window.png",
+      "bytes": 140634,
+      "sha256": "1087ef0147ee4ef94578009a8181e9e4b917ee0e85e20a84883deab3508faa56"
+    },
+    {
+      "path": "saved-view/orchard-320-reviewed-saved-window.png",
+      "bytes": 69311,
+      "sha256": "6053a30f804aefb1554689aa4742b58b8e96c3f709fa692cbbc8106ce8f7331b"
+    },
+    {
+      "path": "saved-view/orchard-390-reviewed-saved-window.png",
+      "bytes": 74339,
+      "sha256": "c4bba9021c8e6f9accb9852c2119075849ebe309a281c4121936d6c6e960f5b0"
+    },
+    {
+      "path": "saved-view-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "saved-view-stdout.txt",
+      "bytes": 1706,
+      "sha256": "1123734d1f4d31bfae87878513e28fe8556d99a42aa1cbe91c60563e9f1d97c5"
+    }
+  ]
+}

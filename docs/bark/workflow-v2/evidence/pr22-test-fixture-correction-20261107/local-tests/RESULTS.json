@@ -1,0 +1,273 @@
+{
+  "recorded_utc": "2026-11-07T13:09:38.286663+00:00",
+  "results": [
+    {
+      "label": "original-five-tests-reproduction",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_checkpoint_continuation.py",
+        "-v"
+      ],
+      "exit_code": 1,
+      "counts": [
+        5
+      ],
+      "log_sha256": "70dfa92f1ecce4d0996c0beded72464e83010841e50874e85ab612a13c0dfcbc",
+      "log_bytes": 4091,
+      "skips": []
+    },
+    {
+      "label": "corrected-focused-seven-tests",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_checkpoint_continuation.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "counts": [
+        7
+      ],
+      "log_sha256": "125d284a9b8109502bb47351ec954a37c0bf6eaedf4ac0ba98dc51ee24f0475a",
+      "log_bytes": 1519,
+      "skips": []
+    },
+    {
+      "label": "unchanged-source-integrity",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "scripts/check_bark_workflow.py"
+      ],
+      "exit_code": 0,
+      "counts": [],
+      "log_sha256": "d62de9757a6508c911c3c025804de75c8d65fa9de48f5c13edf05f610db15757",
+      "log_bytes": 268,
+      "skips": []
+    },
+    {
+      "label": "ci-handoff",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_handoff.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "counts": [
+        30
+      ],
+      "log_sha256": "fe323457ecc091532080cdae276cc58fc20f1571e4ea108fa6e04fa937679720",
+      "log_bytes": 3656,
+      "skips": []
+    },
+    {
+      "label": "ci-task_records",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_task_records.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "counts": [
+        20
+      ],
+      "log_sha256": "19bd6cf108b77d8ec4b78994e046fd3cb767b23716f407d3264017cb1f88de73",
+      "log_bytes": 2975,
+      "skips": []
+    },
+    {
+      "label": "ci-review",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_review.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "counts": [
+        13
+      ],
+      "log_sha256": "27c1b5c0de8e36967486f8c7a15bd6260bd51b6875fe30df628d8cea2dba1c06",
+      "log_bytes": 1697,
+      "skips": []
+    },
+    {
+      "label": "ci-scorecard",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_scorecard.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "counts": [
+        14
+      ],
+      "log_sha256": "eb4fac04bace3b9ce6c2d42de16d3c3ec93ec03bc87176add4cfc7c79b287233",
+      "log_bytes": 1959,
+      "skips": []
+    },
+    {
+      "label": "ci-environments",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_environments.py",
+        "-v"
+      ],
+      "exit_code": 1,
+      "counts": [
+        52
+      ],
+      "log_sha256": "3c19493040dee4b57822be3a9a7c4df48822f12812c8a443b31f073e960b9837",
+      "log_bytes": 11544,
+      "skips": []
+    },
+    {
+      "label": "ci-deepseek_preparation",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_deepseek_preparation.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "counts": [
+        1
+      ],
+      "log_sha256": "dcf674d56f7e7d5ad27b30e455c57b717837347535ac98f9db533fac121d6b60",
+      "log_bytes": 267,
+      "skips": []
+    },
+    {
+      "label": "ci-source_history",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_source_history.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "counts": [
+        4
+      ],
+      "log_sha256": "c39926c1df478ace34b190b207c2445f7d7d8ca8e156f7c9e5c06646e85de153",
+      "log_bytes": 754,
+      "skips": []
+    },
+    {
+      "label": "ci-control_app",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_control_app.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "counts": [
+        12
+      ],
+      "log_sha256": "8f03b55a9cdf186c37ef4e7c69d4ac2f88b6f3fc6b83aaa822b28c34981507da",
+      "log_bytes": 1919,
+      "skips": []
+    },
+    {
+      "label": "ci-control_publish",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_bark_control_publish.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "counts": [
+        102
+      ],
+      "log_sha256": "7f436b440da529a3e780fcca96edd846a528a43936739c71889fb8292aff347b",
+      "log_bytes": 18622,
+      "skips": []
+    }
+  ],
+  "original_test_methods_preserved": 5,
+  "original_method_ASTs_unchanged": true,
+  "new_regression_methods": [
+    "test_rebound_completed_or_unadmitted_reservation_still_rejected",
+    "test_synthetic_fixture_does_not_read_authoritative_task_export"
+  ],
+  "production_helpers_changed": false,
+  "authoritative_task_records_changed": false,
+  "provider_or_model_calls": false,
+  "real_credentials_loaded": false,
+  "no_new_dependencies_installed": true,
+  "hosted_new_candidate_CI": "NOT_RUN",
+  "V2_active": false
+}

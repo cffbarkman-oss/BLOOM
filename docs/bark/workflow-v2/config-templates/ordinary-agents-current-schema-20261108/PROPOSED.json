@@ -1,0 +1,66 @@
+{
+  "schema": "BARK_ORDINARY_WORKER_AGENT_TOGGLE_PROPOSAL_V1",
+  "status": "SOURCE_ONLY_NOT_APPLIED_PENDING_REVIEW",
+  "roles": [
+    {
+      "role": "working-1",
+      "live_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/config.toml",
+      "before_sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a",
+      "after_sha256": "74a62409bc4f06b9f350933cb5aa46eb4870658fb5759a4e1cea751ac93857b0",
+      "change": "Append supported agents.enabled=false; preserve every original byte."
+    },
+    {
+      "role": "working-2",
+      "live_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml",
+      "before_sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+      "after_sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed",
+      "change": "Append supported agents.enabled=false; preserve every original byte."
+    },
+    {
+      "role": "working-3",
+      "live_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/config.toml",
+      "before_sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f",
+      "after_sha256": "df819d21de6886afff7e7532078abdd852294af6e9ea4da5334d1cf619209b51",
+      "change": "Append supported agents.enabled=false; preserve every original byte."
+    },
+    {
+      "role": "working-4",
+      "live_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/config.toml",
+      "before_sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7",
+      "after_sha256": "4a5c498eeccb517a31366a7bff357fcf72117bbae92a0fffba7774162c950142",
+      "change": "Append supported agents.enabled=false; preserve every original byte."
+    },
+    {
+      "role": "working-5",
+      "live_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/config.toml",
+      "before_sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958",
+      "after_sha256": "80235a8ce158b4bc6f5d60f19267c5b93c4884ec1902d3990de308d1641575fc",
+      "change": "Append supported agents.enabled=false; preserve every original byte."
+    },
+    {
+      "role": "working-6",
+      "live_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/config.toml",
+      "before_sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8",
+      "after_sha256": "13cb2cf8df90322ef9e2b13c76583e8675d6b0f90e5ebaff56a6de9373c38ca0",
+      "change": "Append supported agents.enabled=false; preserve every original byte."
+    },
+    {
+      "role": "astra-specialist",
+      "live_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/config.toml",
+      "before_sha256": "c24c94b68c49ce613b8becc7cd5e96c277277d676bfa5fe0382a054f3bbd3e9d",
+      "after_sha256": "1654d72ee855c220d110f200864e0a5ee014aff4935bc13f25415d4a9ffe03e5",
+      "change": "Append supported agents.enabled=false; preserve every original byte."
+    }
+  ],
+  "CONTROL_changed": false,
+  "new_native_or_provider_calls": 0,
+  "reason": "Current native public protocol exposed collaboration tools despite legacy features.multi_agent=false. Current official schema uses agents.enabled=false.",
+  "runtime_validation": {
+    "status": "ONE_CURRENT_NATIVE_PUBLIC_DUMMY_TOOL_SURFACE_PASS",
+    "RESULT_sha256": "18fc3f4358faf938c1baf3272cc206853f279c55b199fc7a5f169ed6ef840961",
+    "root_review_sha256": "8d0f1faeba02d064f013990852be1f036d6e675c52360f3916f16233526adc7b",
+    "scope": "One pinned native client; one public printf; collaboration namespace absent; goals remain advertised. No real provider, key, live profile update or thirteen-worker qualification."
+  },
+  "historical_auth_R4_source_unchanged": true,
+  "admission_requirement": "After explicit reviewed application, use exact revised base and rendered profile hashes in protected admission; original R4 template hashes are preserved history."
+}

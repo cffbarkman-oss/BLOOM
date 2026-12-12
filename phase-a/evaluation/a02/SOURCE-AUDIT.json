@@ -1,0 +1,258 @@
+{
+  "kind": "pinned-source-feasibility-only",
+  "upstream_executed": false,
+  "dependencies_installed": false,
+  "source_capsule_sha256": "c84b99f4f315f6ac558e17733dec4b30f8cdddc89e8162f9dbc746fcacd38b41",
+  "candidates": [
+    {
+      "repository": "ErTasselli/OpenTerminal",
+      "commit": "aed097c680cd8ec1c391ae06966babe7d6d91fc6",
+      "tree_inventory_blobs": 89,
+      "original_delivered_samples": 17,
+      "capsule_paths": [
+        "server/package.json",
+        "server/src/index.ts",
+        "package-lock.json",
+        "LICENSE"
+      ],
+      "additional_source_paths": [
+        "package-lock.json",
+        "server/package.json",
+        "server/src/index.ts"
+      ],
+      "remaining_inventory_paths_without_source_bytes": 69,
+      "record_sha256": "6b850a887f02da3dfd641f6749a017773ad9d85a000f2e93ab067479ab14f53c",
+      "tree_sha256": "dae4bb031fe9cf23e2a294b4d8e1f28a54de5d85099fa6d86e42c72e5acd5909",
+      "packages": [
+        {
+          "path": "package.json",
+          "scripts": {
+            "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w web\"",
+            "build": "npm run build -w server && npm run build -w web",
+            "start": "concurrently -n api,web \"npm run start -w server\" \"npm run start -w web\"",
+            "test": "npm run test -w server",
+            "lint": "npm run lint -w web"
+          },
+          "dependencies": {},
+          "devDependencies": {
+            "concurrently": "^9.1.2"
+          },
+          "engines": {}
+        },
+        {
+          "path": "server/package.json",
+          "scripts": {
+            "dev": "tsx watch src/index.ts",
+            "build": "tsc",
+            "start": "node dist/index.js",
+            "test": "vitest run"
+          },
+          "dependencies": {
+            "@anthropic-ai/sdk": "^0.115.0",
+            "better-sqlite3": "^13.0.3",
+            "cors": "^2.8.5",
+            "express": "^4.21.2",
+            "fast-xml-parser": "^4.5.1",
+            "zod": "^3.24.1"
+          },
+          "devDependencies": {
+            "@types/better-sqlite3": "^7.6.12",
+            "@types/cors": "^2.8.17",
+            "@types/express": "^4.17.21",
+            "@types/node": "^22.10.5",
+            "tsx": "^4.19.2",
+            "typescript": "^5.7.3",
+            "vitest": "^2.1.8"
+          },
+          "engines": {}
+        },
+        {
+          "path": "web/package.json",
+          "scripts": {
+            "dev": "next dev",
+            "build": "next build",
+            "start": "next start",
+            "lint": "next lint"
+          },
+          "dependencies": {
+            "@tanstack/react-query": "^5.64.1",
+            "d3": "^7.9.0",
+            "hls.js": "^1.6.16",
+            "lightweight-charts": "^5.0.0",
+            "next": "^15.5.25",
+            "react": "^19.0.0",
+            "react-dom": "^19.0.0",
+            "react-grid-layout": "^1.5.0",
+            "recharts": "^2.15.0",
+            "zustand": "^5.0.3"
+          },
+          "devDependencies": {
+            "@tailwindcss/postcss": "^4.0.0",
+            "@types/d3": "^7.4.3",
+            "@types/node": "^22.10.5",
+            "@types/react": "^19.0.4",
+            "@types/react-dom": "^19.0.2",
+            "@types/react-grid-layout": "^1.3.5",
+            "tailwindcss": "^4.0.0",
+            "typescript": "^5.7.3"
+          },
+          "engines": {}
+        }
+      ],
+      "locks": [
+        {
+          "path": "package-lock.json",
+          "manifest_dependency_groups_match": [
+            "package.json",
+            "server/package.json",
+            "web/package.json"
+          ],
+          "lockfile_version": 3,
+          "package_records_including_root_workspaces": 437,
+          "install_script_records": [
+            "node_modules/esbuild",
+            "node_modules/fsevents",
+            "node_modules/vite/node_modules/esbuild"
+          ],
+          "license_metadata_counts": {
+            "0BSD": 1,
+            "Apache-2.0": 20,
+            "Apache-2.0 AND LGPL-3.0-or-later": 3,
+            "Apache-2.0 AND LGPL-3.0-or-later AND MIT": 1,
+            "BSD-3-Clause": 5,
+            "CC-BY-4.0": 1,
+            "ISC": 42,
+            "LGPL-3.0-or-later": 10,
+            "MIT": 334,
+            "MIT AND ISC": 1,
+            "MPL-2.0": 12,
+            "Unlicense": 2,
+            "not_recorded": 5
+          },
+          "qualification": "lock metadata only; registry availability, full transitive license/security review and package bytes unverified"
+        }
+      ],
+      "upstream_runtime": "not_run; source review only; no full-tree retrieval or dependency installation"
+    },
+    {
+      "repository": "blixvip/blixtrade",
+      "commit": "f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+      "tree_inventory_blobs": 767,
+      "original_delivered_samples": 18,
+      "capsule_paths": [
+        "web/package.json",
+        "web/package-lock.json",
+        "web/vite.config.ts",
+        "server/server.js",
+        "package-lock.json",
+        "LICENSE"
+      ],
+      "additional_source_paths": [
+        "package-lock.json",
+        "server/server.js",
+        "web/package-lock.json",
+        "web/package.json",
+        "web/vite.config.ts"
+      ],
+      "remaining_inventory_paths_without_source_bytes": 744,
+      "record_sha256": "1e4b8b1c97668e7ef6620265c68f7e3d5dcb37856e037252351753492f9999ff",
+      "tree_sha256": "8cfd81da7fb59767b082565b531ebc14833cefd5c12edad58c861400c37ec886",
+      "packages": [
+        {
+          "path": "package.json",
+          "scripts": {
+            "start": "node --no-warnings server/server.js",
+            "test": "node --no-warnings --test test/radar.test.mjs test/journal.test.mjs test/market.test.mjs test/wallet-identity.test.mjs test/hosted-accounts.test.mjs test/hosted-route.test.mjs test/wallet-oauth.test.mjs test/wtrack.test.mjs test/member-profile.test.mjs test/worker-profile-route.test.mjs test/feed-history.test.mjs test/known-holders.test.mjs test/worker-landing.test.mjs test/worker-security.test.mjs test/metric-budget.test.mjs test/helius-governor.test.mjs test/helius-day-pacing.test.mjs test/helius-stream-pacing.test.mjs test/metric-state.test.mjs test/metric-interests.test.mjs test/fee-ledger.test.mjs test/price-guard.test.mjs test/position-value.test.mjs test/jupiter-budget.test.mjs test/jup-freshness.test.mjs test/discover-numbers.test.mjs test/chart-data.test.mjs test/pool-identity.test.mjs test/stream-watch.test.mjs test/dbcheckpoint.test.mjs test/checkpoint-recovery.test.mjs test/process-watch.test.mjs test/reliability.test.mjs test/storage-guard.test.mjs test/server-only-route.test.mjs test/migrated-column.test.mjs test/coin-screen.test.mjs test/coin-screen-integration.test.mjs test/price-sanity.test.mjs test/chart-attention.test.mjs test/launch-tools.test.mjs test/tiktok.test.mjs test/apicache.test.mjs test/radar-read.test.mjs test/event-log.test.mjs test/db-event-log.test.mjs test/backup-safety.test.mjs",
+            "test:security": "node --test test/security.test.mjs test/origin-security.test.mjs test/netguard-security.test.mjs test/worker-security-route.test.mjs",
+            "test:metrics": "node --no-warnings --test test/metric-budget.test.mjs test/helius-governor.test.mjs test/helius-day-pacing.test.mjs test/helius-stream-pacing.test.mjs test/metric-state.test.mjs test/metric-interests.test.mjs test/fee-ledger.test.mjs test/price-guard.test.mjs test/position-value.test.mjs test/jupiter-budget.test.mjs test/jup-freshness.test.mjs test/discover-numbers.test.mjs",
+            "test:metric-browser": "node scripts/metric-browser-check.mjs",
+            "test:metric-server": "node scripts/metric-server-check.mjs",
+            "test:browser": "node scripts/browser-check.mjs",
+            "test:performance": "node scripts/web-performance.mjs && node scripts/landing-performance.mjs",
+            "test:pulse-order": "node scripts/pulse-order-check.mjs",
+            "test:trade-status": "node scripts/trade-status-check.mjs",
+            "test:feed-chat": "node scripts/feed-chat-check.mjs",
+            "test:discover-metrics": "node scripts/discover-metrics-check.mjs",
+            "test:seo": "node --test test/seo.test.mjs && node scripts/seo-ledger.mjs --check",
+            "test:seo-browser": "node scripts/seo-browser-check.mjs",
+            "seo:report": "node scripts/seo-report.mjs",
+            "test:charts": "node --no-warnings --test test/chart-data.test.mjs test/journal.test.mjs test/pool-identity.test.mjs test/stream-watch.test.mjs"
+          },
+          "dependencies": {},
+          "devDependencies": {},
+          "engines": {
+            "node": ">=24.16.0"
+          }
+        },
+        {
+          "path": "web/package.json",
+          "scripts": {
+            "dev": "vite",
+            "build": "tsc --noEmit && vite build && node ../scripts/precompress.mjs",
+            "preview": "vite preview"
+          },
+          "dependencies": {
+            "@radix-ui/react-slot": "^1.3.3",
+            "@tanstack/react-virtual": "^3.14.13",
+            "class-variance-authority": "^0.7.1",
+            "clsx": "^2.1.1",
+            "lightweight-charts": "^5.2.1",
+            "qrcode-generator": "^2.0.4",
+            "react": "^19.3.0",
+            "react-dom": "^19.3.0",
+            "tailwind-merge": "^3.7.0",
+            "zustand": "^5.0.15"
+          },
+          "devDependencies": {
+            "@tailwindcss/vite": "^4.3.3",
+            "@types/node": "^26.6.4",
+            "@types/react": "^19.3.0",
+            "@types/react-dom": "^19.3.0",
+            "@vitejs/plugin-react": "^6.1.1",
+            "tailwindcss": "^4.3.3",
+            "typescript": "^7.0.2",
+            "vite": "^8.3.2"
+          },
+          "engines": {}
+        }
+      ],
+      "locks": [
+        {
+          "path": "package-lock.json",
+          "manifest_dependency_groups_match": [
+            "package.json"
+          ],
+          "lockfile_version": 3,
+          "package_records_including_root_workspaces": 1,
+          "install_script_records": [],
+          "license_metadata_counts": {
+            "MIT": 1
+          },
+          "qualification": "lock metadata only; registry availability, full transitive license/security review and package bytes unverified"
+        },
+        {
+          "path": "web/package-lock.json",
+          "manifest_dependency_groups_match": [
+            "web/package.json"
+          ],
+          "lockfile_version": 3,
+          "package_records_including_root_workspaces": 121,
+          "install_script_records": [
+            "node_modules/fsevents"
+          ],
+          "license_metadata_counts": {
+            "0BSD": 1,
+            "Apache-2.0": 24,
+            "BSD-3-Clause": 1,
+            "ISC": 2,
+            "MIT": 68,
+            "MPL-2.0": 24,
+            "not_recorded": 1
+          },
+          "qualification": "lock metadata only; registry availability, full transitive license/security review and package bytes unverified"
+        }
+      ],
+      "upstream_runtime": "not_run; source review only; no full-tree retrieval or dependency installation"
+    }
+  ]
+}

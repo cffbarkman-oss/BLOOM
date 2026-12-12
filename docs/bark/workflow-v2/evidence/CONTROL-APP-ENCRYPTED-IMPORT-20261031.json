@@ -1,0 +1,22 @@
+{
+  "observed_utc": "2026-10-31T22:14:25.279917+00:00",
+  "status": "ENCRYPTED_IMPORT_VERIFIED_REAL_APP_ACCESS_PENDING",
+  "import_receipt": {
+    "utc": "2026-10-31T22:13:10.915079+00:00",
+    "encrypted_key_sha256": "2dd4389cf5830006832264db470aa3439d15e7b9a1ab7605c7d986816dca8ea6",
+    "public_key_sha256": "bc47c31de5bf18014130d105e8f6b986c02054eb4dc09f27a465e78d2457423c",
+    "passphrase_stored": false,
+    "GitHub_called": false,
+    "credential_values_recorded": false
+  },
+  "public_key_fingerprint": "SHA256:vEfDHeW/GAFBMNEF6Pa5hsAgVOtNwJ8npGXnjSRXQjw=",
+  "encrypted_key_metadata": {
+    "regular_owner_file": true,
+    "mode": "0600",
+    "bytes": 1886
+  },
+  "key_contents_opened_by_operator": false,
+  "actual_App_authentication_verified": false,
+  "source_write_performed": false,
+  "V2_active": false
+}

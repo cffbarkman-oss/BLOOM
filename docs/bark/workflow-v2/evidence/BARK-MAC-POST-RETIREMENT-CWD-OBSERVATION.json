@@ -1,0 +1,28 @@
+{
+  "utc": "2026-10-29T18:59:34.066123+00:00",
+  "scope": "Known archived Bark/Bloom source parent directories only; process name/PID/cwd metadata; no arguments/environments or unrelated project inspection",
+  "directory_count": 1051,
+  "query_exit": 1,
+  "observed_process_metadata": [],
+  "stderr": "",
+  "no_matching_cwd": true,
+  "retired_specific_pids": [
+    98243,
+    98970
+  ],
+  "prior_receipt": "LEGACY-CLAUDE-RETIREMENT-RECEIPT.json",
+  "local_old_monitor_registry_file_exists": false,
+  "limits": [
+    "Known-directory point-in-time observation; not continuous write fencing or remote-host inventory",
+    "No claim about future explicit owner-authorized manual actions or unknown external processes",
+    "Local monitor file absence plus preserved successful historical delete receipt does not directly inspect a remote scheduler registry"
+  ],
+  "expanded_source_ancestor_recheck": {
+    "utc": "2026-10-29T18:59:48.040878+00:00",
+    "directory_count": 1315,
+    "query_exit": 1,
+    "observed_process_metadata": [],
+    "stderr": "",
+    "no_matching_cwd": true
+  }
+}

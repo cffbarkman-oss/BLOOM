@@ -1,0 +1,74 @@
+{
+  "task": "PS10-P07",
+  "state": "FROZEN_SUPPORTED_EMULATION_PROOF_PASS_INDEPENDENT_REVIEW_PENDING",
+  "classification": "HARNESS_PROOF_GAP_CLOSED_NO_TOUCH_RUNTIME_FIX",
+  "worktreeCreatedUtc": "2026-10-26T19:05:35.798645+00:00",
+  "firstRunStartedUtc": "2026-10-26T19:07:50.095Z",
+  "firstRunFinishedUtc": "2026-10-26T19:07:53.279Z",
+  "priorProofCommit": "5b2638a467bf7bf836fd95b8189828c1304dcaca",
+  "pausedForP06Correction": true,
+  "runtimeDependency": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+  "localDependencyCherryPick": "0d01b7cc0fb6dc41aa26b529f8648d6969c182c1",
+  "correctedRunStartedUtc": "2026-10-26T19:19:20.670Z",
+  "correctedRunFinishedUtc": "2026-10-26T19:19:24.501Z",
+  "reviewReadyUtc": "2026-10-26T19:21:17.517671+00:00",
+  "sameDriverSha256": "9a27bebfaba05b8be0188ef877adf87850d904dd868abf301701f6ed070b2a7a",
+  "currentAppSha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9",
+  "currentScenarioCount": 3,
+  "sourceInventorySha256": "a7282cba2462e29ad25a7040a7a9d03b1d293cbf80fc6d6f6a2b00f5814da19b",
+  "runtimeFilesChangedByP07": [],
+  "lateComparator": "NOT_RUN",
+  "physicalOrNativeDevice": false,
+  "fullWcag": false,
+  "independentAccepted": false,
+  "evidence": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/CORRECTED-APP-RAW.txt",
+      "sha256": "1f85295736a1dafe9fcb1cfeeb16b89b96eddec666edc2b436e29ed08cbac9fa"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/EARLY-RAW.txt",
+      "sha256": "f51998ea9af8fdf61f278c029d7495c5dcc10341593ff570acae58bc5d1570a0"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/REPORT.md",
+      "sha256": "b0807b4f2ce4a9c85c8d669c99c5286e890782070fcee9e2f4e9fc550b781e7a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/SOURCE-INTEGRATION.json",
+      "sha256": "a7282cba2462e29ad25a7040a7a9d03b1d293cbf80fc6d6f6a2b00f5814da19b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/corrected-app/RESULTS.json",
+      "sha256": "53209763f5c6e15c07ce81fddff84b0ced9693e823acbcfd90f4c6c4347b76e9"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/corrected-app/selected-project-320.png",
+      "sha256": "9d1c8689a639655fa203251153df4a975734720c5581858c1e4cc1192c560ebd"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/corrected-app/selected-project-390.png",
+      "sha256": "0e74f13814aa41978d6f5d645104091b7368e263798c42de718fed290ec012d2"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/corrected-app/standalone-390.png",
+      "sha256": "2774b4c75c4d41f7563f3c103c0ef80445a86f03f184756baf941bffabba2bef"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/early/RESULTS.json",
+      "sha256": "c3fe67391e88da84367d564a75a1b692c797b5387014bccd45c17bdc87134433"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/early/selected-project-320.png",
+      "sha256": "139d5d4b9235311f813c68704a57a8917850d1767fee865b54dcee7d995e4ffb"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/early/selected-project-390.png",
+      "sha256": "a4e524352cb8ea586c99d03463bf91438c64b1027eb4cbcab35b19988d5b9183"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-touch/early/standalone-390.png",
+      "sha256": "5dff5d340e61c56995497b60bbec00b45fe66a5db530f9456b5f2a943576988d"
+    }
+  ]
+}

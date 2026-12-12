@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "scope": "P12_OPTIONAL_NATIVE_OHLC_BAR_CONSUMER",
+  "base": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+  "codec": "8b22222dee875870f2ac085494ec0b254ad33152",
+  "p10Original": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+  "p10Correction": "e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
+  "reviewReadyUtc": "2026-10-26T22:27:21.592497+00:00",
+  "files": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/NODE-COMPAT-RESULTS.txt",
+      "sha256": "a785fe6bbd54af2714324622525a13bad3a19f3447ee2165bf3d2061ad700fec"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/NODE-LEGACY-RESULTS.txt",
+      "sha256": "2161bfe4cafd1e8a5693ad11e91ccebcdb17d206f5f6405dffc4d59b183e519c"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/README.md",
+      "sha256": "b262126749642eb1bb74c15535690f29cd97ab3e162174ca5a4afcc868bbb22d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/attempt-01/RESULTS.json",
+      "sha256": "bea4643b39f74d8517cbf76ffd23e1b846a214264331f66ae387979cb739d152"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/attempt-02/RESULTS.json",
+      "sha256": "2124388b274e6d0c375905b242fc8441ad37fe06fa65531958977f2eb7a5d0f7"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/attempt-02/desktop-native-ohlc-bars.png",
+      "sha256": "512a9bde49157bf7bf12280041e9d281bd28de9a510bdfb078c9918bfc527c20"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/attempt-02/native-ohlc-bars-320.png",
+      "sha256": "1a7330dcb23004788580ccc5f86277142619045c6101820a5167548803b0573d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/attempt-02/native-ohlc-bars-390.png",
+      "sha256": "5f8eed56579c82169b11a31362dd2fd4e1b485b5630da75a8e0d37b4b203c6f6"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/attempt-02/project-390-source-bound-ohlc.png",
+      "sha256": "0bef53c303c7725347bcbdb919efa2c6979017d2de5fd5eae12553550a12099d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/device-attempt-01/RESULTS.json",
+      "sha256": "90a29bfd3322e8e43e703e9b716ca8c9362186139e3195e3395ab239886b788c"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/device-attempt-02/RESULTS.json",
+      "sha256": "9acdd7f89b5d03b0004826aaeb9b23966bc3bca2fbd21e2a509e0ffd2155ec86"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/device-attempt-02/desktop-eight-native-priceviews.png",
+      "sha256": "d8de25ea293902803bf322592069e38c827888ca6a2aa1af250e30813181e0ec"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/final-browser/RESULTS.json",
+      "sha256": "a461af6575d0f9e8eec17959f9ed2101e9e51cb5b40ce787d89991c9f4b3a18c"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/final-browser/desktop-native-ohlc-bars.png",
+      "sha256": "6eb3d252b77e1145b1336c8064c6173f93c8743c836d08e39bbf9c6302dce62e"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/final-browser/native-ohlc-bars-320.png",
+      "sha256": "c41952dec3c86e621725819177ed44231aaeb10f00a0fc7f67cf8e2a30502de5"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/final-browser/native-ohlc-bars-390.png",
+      "sha256": "b5fe596e8ed8732e53d49cbcd50f0fd9f966bdaddc3d74e4c22c86d53cb6515d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/final-browser/project-390-source-bound-ohlc.png",
+      "sha256": "e3414840e878d7d6417e758813c0c4f4fe2d801c2e03196ef677f21ee23ac70b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/final-device/RESULTS.json",
+      "sha256": "bc2a8b86b5d77829917a81ad923e489d1244859eb0ba4217cdcbd29584acd27a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/final-device/desktop-eight-native-priceviews.png",
+      "sha256": "c71a7864c2a6e347164349a79fb6e1ebdb271c98e4e92b6a2ca305d226e70818"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/final-rejection/RESULTS.json",
+      "sha256": "c6e654acf2b70f864538c2ce7663d7851e874c665e6155969169b9023a409971"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view/evidence/rejection-attempt-01/RESULTS.json",
+      "sha256": "3ecee1183ad0b846ea85c91b5550f96a390c851cf5818beaf8f528ce75e13c5a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "5349dc8e8c85a8aa0f01701f7de9b99d29382fed61ecaf9dbde5cccd7f2eae3c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/presentation.test.mjs",
+      "sha256": "e7bc4bd06a15053c1eb4f861dd85fd4c463d21c77774eb9a01bcc721dba63cca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view.mjs",
+      "sha256": "48abeb2e8bfc6c4d188f847de3c6e3fd1823070905dbd61a4075e634e1c4dac6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view.test.mjs",
+      "sha256": "e910c438b5c2618328db0be046ef056f6ac4ab503d648a5c8bd2a3314e9711f2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+      "sha256": "52d59476c3d54e0b36f953cd329dd60ab5728dc673e69b1665ae37929162cc44"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.test.mjs",
+      "sha256": "7eb17746f4f19d64a334ae35658c074eeaf15fbf7a9bbb7d37d52479cb75f479"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
+      "sha256": "888077d7744d2c10345644052ed8d559656f876ddf0de4d54a98175b8fb47ad9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.test.mjs",
+      "sha256": "1d2204177bdce08edc143698931d6fcab0443d06194ff6e630f8bbcd41e1b97a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "4250f842ce1489f1797c3619fdfdcf63fc937c48d771fcefbd099ffe32022441"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/layout-library-2026-10-26/library.test.mjs",
+      "sha256": "55a46bf92549bae8d25a5517e147b2d62f4b899288d3a6285b8b9eba63a9d04c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "680209233a0938a4559cf02b183a7c9443c9cbfac0ed0bfe5f775e949b55e96e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.test.mjs",
+      "sha256": "9144702c8ddfc58c3c9138da474b9ff1a311c42d3187bb004d4874412d047d0c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/price-view-browser-check.mjs",
+      "sha256": "653ca3b99097f5ffa51877b941ef5f273267b831bb9399cb95148a121e1091ef"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/price-view-compat.test.mjs",
+      "sha256": "18d16f2569f82a94be4b9550cf5dff7c50539defeb7917897be7b97f07ba0b57"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/price-view-device-check.mjs",
+      "sha256": "c6187d33ea68cb5e5b228db3a0641994550ff25868d8271ba067f9d385c2f0df"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/price-view-rejection-check.mjs",
+      "sha256": "e222531196a2a7831d0f123f05f71a73646bba32008eea3aa21659837d131088"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/price-view-source-check.mjs",
+      "sha256": "e09b534b64f349509212dc94d98912a3e0bca9608bce07f22260c8bc6f526b24"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-reader.mjs",
+      "sha256": "d7f47bb57e4740dea2bc44b6012d3ef06293c711f7a086ad8a37cbac17e7f297"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-reader.test.mjs",
+      "sha256": "b54950734228a4c6ccd5d3a5dc3079474456cedd6e958c722af87310aed3792a"
+    }
+  ],
+  "reusedCodecSources": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.test.mjs"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/bands-macd-2026-10-26/presentation.test.mjs"
+    }
+  ],
+  "immutable": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "065479f959d1586057abaadf40b35c2eb140d9b948f1a8b7ac6074a7be699627"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "fc9b4d9abde558ad8770c8221a8e77371b307b169c24e4358ad16b388fa86bf1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.js",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "e24014ea44ca1c31492becb2182498cca7beaee6a7ce902cea1f3bf6bdd00260"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "6bd737e484769e98215322f1373ebf2a30b4d24812fed44793a3adce99de74e3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-controls.js",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "3a009ac1c5a01dfaa2b56b8ee3c20890c90d260d129ee10a0e2b4590c4797a51"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-source.mjs",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "60e6d8e0bb263f08dd24130a6b107b477804738327c6de4a3de04a5ff2980828"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-ui.js",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "cacdbaccda38153323971ae11c8e740b31fdcb42194a5b9a1c198150275de4d6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-rejection-check.mjs",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "a962f3b515ea945b68e8cad760afa5149d7d1db174bea5711358c20d2e096c68"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view-codec/EVIDENCE.json",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "22b2a453eebd814224d817a2b8546da9b76611a2a75a085499e010512efed7b2"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-price-view-codec/NODE-RESULTS.txt",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "d11593958bee6d2d2511a1f196cedf91aa625d6cbb3dd6d5b5467ab0976b82a1"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/current/SOURCE-INTEGRATION.json",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "7160c32a1f3550de58aade1d004a4b7bb9374386d128a117ceaf8ee23d24ec7b"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/SOURCE-INTEGRATION.json",
+      "revision": "89abcc39b152e2c36a18a0f5f1887b830ce08781",
+      "sha256": "e66fa881a8f57fd1865bd0804e86f2d53388a2daaea7a1a16e1763f57f781058"
+    }
+  ]
+}

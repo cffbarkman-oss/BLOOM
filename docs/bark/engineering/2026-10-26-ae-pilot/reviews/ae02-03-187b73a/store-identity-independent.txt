@@ -1,0 +1,8 @@
+{"case": "new-event-foreign-identity", "rejected": false, "before": {"state": "running", "session": "original-session", "turn": "original-turn", "revision": 3}, "after": {"state": "running", "session": "foreign-session", "turn": "foreign-turn", "revision": 4}}
+{"case": "resume-payload-mismatch", "rejected": false, "recordedSession": "foreign-session", "payloadSession": "unrelated-payload-session", "effect": {"effect": "a:resume", "attempt": "a", "kind": "resume", "payload_hash": "eff13a689d998a2369897d961482af611c1c311566b3d6b771975e5024cc02d7", "status": "sending", "identity": "foreign-session"}}
+{"scope": "OFFLINE_ONLY_NO_DISPATCH", "failures": ["new running event can replace known session/turn", "resume outbox accepts payload identifying another session"]}
+Traceback (most recent call last):
+  File "/workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/ae02-03-187b73a/ae-store-identity-independent.py", line 28, in <module>
+    assert not failures,failures
+           ^^^^^^^^^^^^
+AssertionError: ['new running event can replace known session/turn', 'resume outbox accepts payload identifying another session']

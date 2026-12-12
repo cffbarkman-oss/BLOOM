@@ -1,0 +1,33 @@
+{
+  "recorded_utc": "2026-11-01T20:17:30.524890+00:00",
+  "scope": "Existing deterministic review/handoff/allocator negative controls; actual hermetic test execution, not full native worker/remote financial system qualification",
+  "modules": [
+    {
+      "module": "tests/test_bark_review.py",
+      "source_sha256": "007476af17c10f36728aaaf930ca09351a76e68bc9302f63411693edbc100890",
+      "log": "evidence/master-checklist-reconciliation/master-review-negative-controls.log",
+      "log_sha256": "8a4b034b1605625de14d423ec1d90c1f182720a4b2b5934101ced19960eb627a",
+      "command": "bundled Python -B -m unittest discover -s tests -p test_bark_review.py -v",
+      "exit_code": 0,
+      "named_case_outputs": true
+    },
+    {
+      "module": "tests/test_bark_handoff.py",
+      "source_sha256": "be65210d7eae1e99ec41de2f8096e6d2f189648a5ca5a963e550a302a9978d65",
+      "log": "evidence/master-checklist-reconciliation/master-handoff-negative-controls.log",
+      "log_sha256": "5064a6d24342c114fbe3bc93a3b625b339a8b5d8e6865e818ca484f88f0cac31",
+      "command": "bundled Python -B -m unittest discover -s tests -p test_bark_handoff.py -v",
+      "exit_code": 0,
+      "named_case_outputs": true
+    },
+    {
+      "module": "tests/test_bark_task_records.py",
+      "source_sha256": "f4f916d3b67781e382357044ccb616db1d2024a2b85c1f253383e1240b604049",
+      "log": "evidence/master-checklist-reconciliation/master-task_records-negative-controls.log",
+      "log_sha256": "c87c3f6efa61b23ad1a2593fd3cce8d509809c98b769af7b94a889fd50e61712",
+      "command": "bundled Python -B -m unittest discover -s tests -p test_bark_task_records.py -v",
+      "exit_code": 0,
+      "named_case_outputs": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+✔ allowlist preserves own preference/source and redacted/corrected history without otheractors/catalogue/diagnostics (15.473899ms)
+✔ scenario, wrong actor, stale version, nonJSON/accessor/symbol/array surprises reject before any getter runs (6.169418ms)
+✔ revision, preference/source and body changes cannot remain the same reviewed export (1.510819ms)
+✔ new static consumers and repeated fresh GET exports add no action or journal changes (103.886714ms)
+✔ matching safe projections validate for all fixed contexts and detach (9.23566ms)
+✔ wrong actor, stale version, malformed successful projection and hidden accessors reject (0.96317ms)
+✔ nested private-row accessors and relabeled source controls reject without evaluation (0.667804ms)
+✔ P16 explicit current runtime overlay preserves exact N47 receipts and historical sources (200.628234ms)
+✔ P16 active app/index/server/new consumers and preserved predecessor receipt reject corruption (12.060877ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 471.873675

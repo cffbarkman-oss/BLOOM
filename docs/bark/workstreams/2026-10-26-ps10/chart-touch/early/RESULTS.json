@@ -1,0 +1,483 @@
+{
+  "status": "PASS_SUPPORTED_EARLY_TOUCH_EMULATION_NOT_NATIVE_ACCEPTANCE",
+  "activation": "early",
+  "startedUtc": "2026-10-26T19:07:50.095Z",
+  "driverSha256": "9a27bebfaba05b8be0188ef877adf87850d904dd868abf301701f6ed070b2a7a",
+  "sourcePins": [
+    {
+      "file": "app.js",
+      "sha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33"
+    },
+    {
+      "file": "server.mjs",
+      "sha256": "45c2b3b90c936b235a7490cd597658783b405c67b690b16a3be3eef3f747ad0c"
+    },
+    {
+      "file": "data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "file": "presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "file": "common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "file": "project-reader.mjs",
+      "sha256": "585c701720121c442f0f551c38e21aaf4affeacfebbcf791b99c94d96319c295"
+    },
+    {
+      "file": "project-pane.js",
+      "sha256": "565af2914a27c4b4be05bdcef79e479ea5dff0a1f1d6deba3e4214f6f77382c9"
+    },
+    {
+      "file": "project-pane.css",
+      "sha256": "65f2aa3ff9d5f4ea37f056f4126dbc37fe8ce7f84823e90d6d10b61bc45c5e8e"
+    },
+    {
+      "file": "project.js",
+      "sha256": "96b9b4543e33b84610c4d188feca06da38c05526b753a862d3374eace2ca7b6e"
+    },
+    {
+      "file": "project.css",
+      "sha256": "6c6aa5b0e2a87281243d60f21e9d152ffd18a966d4084574230304c506e62e41"
+    }
+  ],
+  "scenarios": [
+    {
+      "kind": "standalone",
+      "width": 390,
+      "startup": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true,
+        "innerWidth": 980,
+        "devicePixelRatio": 1
+      },
+      "currentCapability": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true
+      },
+      "hit": {
+        "x": 136.60000000000002,
+        "y": 422.28125,
+        "dx": 70,
+        "paneWidth": 304,
+        "outerTag": "CANVAS",
+        "outerId": "",
+        "innerTag": "CANVAS"
+      },
+      "rangeBefore": {
+        "from": 18.516666666666666,
+        "to": 101.26764705882353
+      },
+      "rangeAfter": {
+        "from": 12.7312371001032,
+        "to": 95.48221749226006
+      },
+      "rangeChanged": true,
+      "horizontalSpanDelta": 0,
+      "events": [
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 136.60000610351562,
+          "y": 422.28125
+        },
+        {
+          "type": "touchstart",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 136.60000610351562,
+          "y": 422.28125
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 147.10000610351562,
+          "y": 422.28125
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 164.60000610351562,
+          "y": 422.28125
+        },
+        {
+          "type": "touchmove",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 164.60000610351562,
+          "y": 422.28125
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 185.60000610351562,
+          "y": 422.28125
+        },
+        {
+          "type": "touchmove",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 185.60000610351562,
+          "y": 422.28125
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 206.60000610351562,
+          "y": 422.28125
+        },
+        {
+          "type": "touchmove",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 206.60000610351562,
+          "y": 422.28125
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 206.60000610351562,
+          "y": 422.28125
+        },
+        {
+          "type": "touchend",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 0,
+          "x": null,
+          "y": null
+        }
+      ],
+      "dataAndDrawingStateUnchanged": true,
+      "profileUnchanged": true
+    },
+    {
+      "kind": "selected-project",
+      "width": 390,
+      "startup": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true,
+        "innerWidth": 388,
+        "devicePixelRatio": 1
+      },
+      "currentCapability": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true
+      },
+      "hit": {
+        "x": 139.60000000000002,
+        "y": 422.921875,
+        "dx": 68.5,
+        "paneWidth": 274,
+        "outerTag": "IFRAME",
+        "outerId": "project-chart",
+        "innerTag": "CANVAS"
+      },
+      "rangeBefore": {
+        "from": 27.915789473684214,
+        "to": 102.92631578947368
+      },
+      "rangeAfter": {
+        "from": 22.214999153409792,
+        "to": 97.22552546919925
+      },
+      "rangeChanged": true,
+      "horizontalSpanDelta": 0,
+      "events": [
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 124.60000610351562,
+          "y": 645.6875
+        },
+        {
+          "type": "touchstart",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 124.60000610351562,
+          "y": 645.6875
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 134.875,
+          "y": 645.6875
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 152,
+          "y": 645.6875
+        },
+        {
+          "type": "touchmove",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 152,
+          "y": 645.6875
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 172.5500030517578,
+          "y": 645.6875
+        },
+        {
+          "type": "touchmove",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 172.5500030517578,
+          "y": 645.6875
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 193.10000610351562,
+          "y": 645.6875
+        },
+        {
+          "type": "touchmove",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 193.10000610351562,
+          "y": 645.6875
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 193.10000610351562,
+          "y": 645.6875
+        },
+        {
+          "type": "touchend",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 0,
+          "x": null,
+          "y": null
+        }
+      ],
+      "dataAndDrawingStateUnchanged": true,
+      "profileUnchanged": true
+    },
+    {
+      "kind": "selected-project",
+      "width": 320,
+      "startup": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true,
+        "innerWidth": 318,
+        "devicePixelRatio": 1
+      },
+      "currentCapability": {
+        "maxTouchPoints": 1,
+        "touchEventProperty": true
+      },
+      "hit": {
+        "x": 111.60000000000001,
+        "y": 422.09375,
+        "dx": 51,
+        "paneWidth": 204,
+        "outerTag": "IFRAME",
+        "outerId": "project-chart",
+        "innerTag": "CANVAS"
+      },
+      "rangeBefore": {
+        "from": 30.92692307692309,
+        "to": 103.4576923076923
+      },
+      "rangeAfter": {
+        "from": 25.41211428462472,
+        "to": 97.94288351539393
+      },
+      "rangeChanged": true,
+      "horizontalSpanDelta": 0,
+      "events": [
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 96.5999984741211,
+          "y": 646.484375
+        },
+        {
+          "type": "touchstart",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 96.5999984741211,
+          "y": 646.484375
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 104.25,
+          "y": 646.484375
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 117,
+          "y": 646.484375
+        },
+        {
+          "type": "touchmove",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 117,
+          "y": 646.484375
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 132.3000030517578,
+          "y": 646.484375
+        },
+        {
+          "type": "touchmove",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 132.3000030517578,
+          "y": 646.484375
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 147.60000610351562,
+          "y": 646.484375
+        },
+        {
+          "type": "touchmove",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 1,
+          "x": 147.60000610351562,
+          "y": 646.484375
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "CANVAS",
+          "touchCount": null,
+          "x": 147.60000610351562,
+          "y": 646.484375
+        },
+        {
+          "type": "touchend",
+          "trusted": true,
+          "pointerType": null,
+          "target": "CANVAS",
+          "touchCount": 0,
+          "x": null,
+          "y": null
+        }
+      ],
+      "dataAndDrawingStateUnchanged": true,
+      "profileUnchanged": true
+    }
+  ],
+  "physicalDevice": false,
+  "nativeApp": false,
+  "fullWcag": false,
+  "scope": "Actual pinned renderer horizontal single-touch pan only, in local Chromium mobile emulation. Fixture zoom/drawing setup is separate from trusted touch actions.",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "transport": {
+    "methods": [
+      "GET"
+    ],
+    "errors": [],
+    "consoleErrors": [],
+    "blocked": []
+  },
+  "cleanup": {
+    "closed": true,
+    "errors": []
+  },
+  "finishedUtc": "2026-10-26T19:07:53.279Z"
+}

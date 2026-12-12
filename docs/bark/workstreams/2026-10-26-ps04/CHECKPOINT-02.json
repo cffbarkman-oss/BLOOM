@@ -1,0 +1,23 @@
+{
+  "observed_utc": "2026-10-26T12:40:56.421240+00:00",
+  "charged_seconds": {
+    "product": 5757.742053,
+    "architecture": 4094.062722
+  },
+  "remaining_seconds": {
+    "product": 8642.257947,
+    "architecture": 24705.937278
+  },
+  "candidate_source_subset_seconds": 89,
+  "R01_gap_seconds_not_charged": 131,
+  "active_contexts": [
+    "productauthorP01narrowfix",
+    "productreviewerP01",
+    "productP03read-onlyrecoverycomparison",
+    "rootproductintegration"
+  ],
+  "architecture": "A01/A03prepared; qualifiedverdictstillblocked; no activearchitectureauthor",
+  "PS07": "received/admitted; original1053linesverified; fullmapsearchandno duplicateengine",
+  "next_successors": "P02chartsamefileswaitsacceptance; P03independentcomparisonactive",
+  "scope": "Conservative elapsed percontributor, notmodelbilling orfullproductcompletion"
+}

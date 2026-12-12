@@ -1,0 +1,65 @@
+{
+  "status": "pass",
+  "scope": "Finite local opt-in Phase-A queue guards only; no real register mutation or tool dispatch",
+  "start_utc": "2026-10-25T21:37:46.679261+00:00",
+  "end_utc": "2026-10-25T21:37:47.112125+00:00",
+  "elapsed_seconds": 0.43287,
+  "tests": 24,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/orchestration/test_guard.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.349826,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "3f66719dffc1910d863196782ae62a80a3735ed24949d9ea38edd40f9e66251f"
+    },
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/orchestration/demo.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.048485,
+      "stdout_sha256": "0528487080de82306ea24303c3ecd969eb4011012248d8bd2e60fca6fc3682ae",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/orchestration/queue_guard.py",
+        "ready",
+        "--register",
+        "phase-a/evaluation/orchestration/fixtures/TASK-REGISTER-CURRENT.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.034083,
+      "stdout_sha256": "11026b9b62ee96a83eee42b609155455fcf8eb849699f4ba2bfc04cd19b455e1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_capsule_sha256": "4b1f95251d32a849062a7f57fa0c309d21df123e28d90386e1a5b8d05cc9fe1b",
+  "module_sha256": "0c3bc5ebd8fc32a089ebe82cab9c48eb7d3ce94fdbab5d5bbed2951290031310",
+  "test_module_sha256": "8d8a890cbaf82f820e2d8d8bc72a588183bcd536699aaee7bccbaa5135cfc381",
+  "real_process_interruptions": {
+    "journal_durable_exit": 75,
+    "state_committed_exit": 75,
+    "partial_main_write": "checkpoint restores no pending step; committed state preserved/idempotent after explicit recovery"
+  },
+  "real_register_written": false,
+  "demo_review": "synthetic receipt only; no actual independent acceptance claimed",
+  "new_dependencies": 0,
+  "new_spend_usd": 0,
+  "model_effort_speed_tokens_cost": "unobservable; existing context unchanged, ULTRAFAST intent only",
+  "limits": [
+    "Not universal direct-tool mediation or host identity authentication",
+    "No Git ancestry/source semantics proof",
+    "POSIX local atomic/lock/recovery test, not distributed/power-loss production qualification",
+    "No background work or source-authority change"
+  ],
+  "current_register_capsule_sha256": "5f173be07d0d5846b5dabca803e93e1edc6e27def6df4be1f783daf1bcb568f7",
+  "compatibility_fix": "Explicit checkpointed_pending_review preserves incomplete dependency state, reserved lease and candidate; frozen review/accept/submit/resume rejected; exact current-register copy compatible; independent task ready; unknown states rejected",
+  "historical_validation": "Original21-test validation remains in1e850165a8885b633ed6cbbcbba9a743afd179eb; current revision24tests includes published-state correction"
+}

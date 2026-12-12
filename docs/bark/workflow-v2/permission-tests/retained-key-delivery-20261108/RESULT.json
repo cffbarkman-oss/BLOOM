@@ -1,0 +1,17 @@
+{
+  "utc": "2026-11-08T03:58:01.880890+00:00",
+  "verdict": "PASS_SOURCE_SYNTHETIC_TESTS_ONLY",
+  "test_methods": 34,
+  "failures": 0,
+  "errors": 0,
+  "actual_retained_key_contents_read": false,
+  "actual_authentication": false,
+  "actual_network_requests": 0,
+  "actual_source_publication": false,
+  "protected_gate_or_attempt_created": false,
+  "synthetic_keys": "RSA2048 generated only in memory, never written",
+  "ordinary_key_FD_access": "trapped in every test; fake descriptor/public bytes only",
+  "source_sha256": "1b931e16974c79b08745ab8e332bf9cae3d19b845dce779fa175ab1f882e4abd",
+  "test_sha256": "7ba46b30b90fe43e9386d128e1c63bc5d716e1f9f66eb194b6995d3354dc1ad9",
+  "revision": "R2"
+}

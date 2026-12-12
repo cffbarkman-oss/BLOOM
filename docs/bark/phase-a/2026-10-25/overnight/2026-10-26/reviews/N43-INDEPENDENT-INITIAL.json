@@ -1,0 +1,9 @@
+{
+  "root": "/tmp/bark-n43-review",
+  "contractRefusals": 17,
+  "actualDiskRefusals": 4,
+  "recoveryCloneDetached": true,
+  "exact744URL": true,
+  "originalFilesRestoredUnchanged": true,
+  "production": false
+}

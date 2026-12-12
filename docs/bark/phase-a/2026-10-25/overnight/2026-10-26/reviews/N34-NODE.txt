@@ -1,0 +1,28 @@
+✔ valid first views retain exact original anchors; altered minute/calendar/business/report markers reject before any known state (13.899108ms)
+✔ fixed deadline text and complex fixture cannot be changed to claim relaxed targets on first load (9.030631ms)
+✔ shared data source leaves old initial state and stored projection meanings exactly unchanged (4.70145ms)
+✔ acknowledged old journal replays and retries without changing log/manifest or current state (64.176329ms)
+✔ source/policy provenance uses recorded base; imported journal/CDP remain unchanged (36.628051ms)
+✔ HTTP actor/case binding and server projection omit private evidence; no model/raw journal or real-intake route (91.477093ms)
+✔ durable duplicate/stale/conflicting commands preserve current history and exact retry after restart (52.78309ms)
+✔ concurrent same-version actions serialize one writer; loser remains stale without overwriting case/history (14.813676ms)
+✔ independent appeal roundtrip retains both reasoned history and rights through actual restart (84.092533ms)
+✔ altered acknowledged journal fails closed and original data is not reset (15.29834ms)
+✔ three cases are canned; late report accepted, missing clock/Bark/provider evidence stays unknown and no real payment exists (2.53001ms)
+✔ classification/acknowledgment/status preserve anchors and recorded missing/late clocks; no clock reset conceals P0 delay (2.666571ms)
+✔ clock input is canned/facilitator-only and monotonic; bad changes do not mutate original state (0.60391ms)
+✔ provider waits remain assigned and cannot become user inactivity; funding clocks and daily updates remain visible (1.584716ms)
+✔ inactivity needs necessary unanswered user evidence,30 supplied days and reminder; access extension blocks it and rights survive reopen (1.250313ms)
+✔ complex decisions preserve10/20 targets, reason/update marker and escalation beyond20 without granting payment (0.94299ms)
+✔ appeal is bound to actual decision identity; self-review/flags reject, late new-evidence/access exceptions and independent review work (1.303912ms)
+✔ unknown decision/appeal clock does not automatically reject, close never changes owed rights or paid states (0.366169ms)
+✔ private evidence stays out of claimant projections and public protocol forbids arbitrary intake/financial fields (2.717486ms)
+✔ data normalizer rejects hidden/accessor/symbol/array surprises without invoking them (0.330497ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 401.070484

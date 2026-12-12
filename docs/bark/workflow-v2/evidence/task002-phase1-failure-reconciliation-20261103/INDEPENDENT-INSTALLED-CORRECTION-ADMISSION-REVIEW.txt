@@ -1,0 +1,72 @@
+TASK002 — INDEPENDENT INSTALLED CHECKPOINT-CORRECTION ADMISSION CHECK
+Observed UTC:2026-11-03T14:47:13.626653+00:00. Reviewer:/root/history_verification.
+
+VERDICT: PASS_EXACT_INSTALLED_CORRECTION_ADMISSION_SNAPSHOT.
+No concrete mismatch found. Installed Task002 is Reserved/r2/epoch1, ADMITTED_FINITE_MIGRATION_PILOT, OWNER_CHECKPOINT_CORRECTION_LAUNCH_PENDING. This verifies the finite correction preparation and its exact installed inputs; the owner execution gate is still pending. No worker launch, signal, recovery or Task002 acceptance occurred in this review.
+
+AUTHORIZED READ-ONLY PREFLIGHT
+I called only bark_checkpoint_continuation.preflight() under bundled Python3.12 -B; it returned PASS. No unit/native/model/provider tests or launch/run functions were called. The authorized preflight's read-only source/process snapshot verified old tracked PIDs37742/37864/37865 absent, exact source/index state and original kernel outcome receipt, dependency/current task/admission/fixture/config/executable bindings, private unused operation state and fresh expiry. I made no separate live process/signal query.
+
+Admission expires2026-11-03T20:44:42.215991+00:00, later than this check. This is source-admission freshness, not an execution/model reasoning deadline. The reviewed helper repeats preflight after the owner's TTY phrase DISPATCH TASK002 CORRECTION. This report neither supplies that phrase nor launches anything.
+
+CANONICAL / INSTALLED DATA
+I parsed the JSON task from the saved actual ISSUE17-CORRECTION-READBACK and compared it structurally to tasks/TASK-002.json and Task002 in both CURRENT-TASK-EXPORT records and the new CHECKPOINT-CORRECTION-TASKS register: all task rows equal. Both complete current exports and the new register are byte-identical, SHA61756537cf0fe2268274af5caa1fb4b154ee1ff442e3a64a6f57bbdac4795c04. Task001 remains Merged & Verified in these exact task arrays.
+
+Issue17/Task002, human owner, CLAUDE2, nativeSonnet5.5/native-default, LOW harmless fixture, base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd, specb8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51, epoch1, scope and original checkpoint identity remain unchanged. Revision remains2. The actual installed task equals the reviewed proposed correction task7f895c3c...; it retains the original failed-attempt evidence and appends truthful exit/preservation evidence. This is the same canonical task, not a new allocator row/owner/source base or replay of original writes. Saved readback provenance is operator-supplied GitHub observation; I made no fresh GitHub/network call.
+
+INSTALLED PINS (SHA256)
+Issue17 actual saved correction readback:
+4a229444d0d170ba7fc723efbe84ce22d20fe36c7b02520e23e5b6a59f5ddb6b
+TASK-002.json:
+7f895c3c3ac8896a1e1d8efc18add782fd1baaf6dbe4312bd594bf0a18777ac4
+CHECKPOINT-CORRECTION-TASKS and both current exports:
+61756537cf0fe2268274af5caa1fb4b154ee1ff442e3a64a6f57bbdac4795c04
+TASK-002-CHECKPOINT-CORRECTION-BINDING.json:
+a192a12a7147873eaf2934b49f9a230bd089d1ada0979d07a0faf4fa1ed204cb
+Protected QUALIFIED-CHECKPOINT-CORRECTION.json:
+e59b2f342ef23e7131e937322c62a57239047a22d61379b85da4987db513712b
+Correction assignment:
+19da45bf6d87508da918041de1a2e6e793587a7edfc7e686234c31004b5edb9b
+Dispatcher454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1
+Parserbf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202
+Gate5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001
+
+All installed dependencies/executables match complete binding/preflight pins:
+Profile3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a
+Context01cf52594d6743e83f956a14d7f0833d7708cb050f678ebeb0fd65baa62b3fff
+Fixture helper73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734
+Wait helper0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac
+Common7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0
+Handoffcee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+Original WATCHER-COMPLETEfbfd992bd240b4a3900788e3ef8215574c76f7c9079898da10d74087c096331a
+Official native executable6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620
+Actual Apple Framework helper Python0e0ee9e1b325a948d9d19344cffea41f5a59b42d63f1abcfc44d710ff827b21a
+
+CHECKPOINT / ONE-SHOT STATE
+Existing fixture has exactly four files, all0644, lengths/hashes equal binding and independently checked raw files. Installed external CHECKPOINT-CORRECTION-PIN object equals the full preserved-fixture object.
+CHECKPOINT.json890bytes:0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633
+INPUT.txt74bytes:9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193
+RESULT.txt69bytes:f67db62f5753a51af105ab8fdc2c40a1a5e4f26afefed24e246c851e9136a7a3
+payload.bin256bytes:40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880
+
+Preflight source/index equals bound original source_before: fixed0c600fe8 base, worker index9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58 and shared index13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68; changed paths are only those four existing fixture files. No fixture recreation/reset was performed.
+
+New private correction operation folder is empty/owner0700 and qualification owner0600. New correction stage is absent, including symlink absence; no new STARTED. Original actual STARTED/PROCESS/RECONCILIATION-REQUIRED/SOURCE-BEFORE/EXECUTION-CONTRACT-PIN bytes exactly equal failure-preserved originals. Actual original QUALIFIED-PHASE1 equals preserved actual-dispatch qualification46268878b186359863766f7db909d05e0a2480dbb3f4de9e219806661e651780. This is the later original dispatch pin, not an assertion that an earlier dated pre-header-normalization admission pin remained unchanged. Original null-exit failure is not rewritten by later real exit receipts.
+
+SUPPORTING SOURCE REVIEWS ARE CONDITIONAL, NOT EXECUTION
+CONTROL-CORRECTION-CLOSING-ADJUDICATION:
+24a009401869bb1b82149bcc5b62a492371d4be84f35c74c597a8803ff235008
+Native CONTROL source report:
+9063383d8f8e32d4be19a5168ad63d46f0d0811c228a330a2b408dd7f6681913
+Independent security source report:
+b8925f21640724476c506765274e0764b621b9c2fde07c88a07a3464f175ecb8
+Original independent correction source review:
+ea57f088819c87fa3c8909719cd8376435d1dae4b7b0017a788678bd24f2c374
+All exact bytes/hashes agree with the installed private qualification and adjudication references. Reports distinguish source acceptance, separate canary/tests and actual worker evidence; their dated pre-install Blocked/proposed-state wording is historical. Closing adjudication explicitly supplies neither human execution approval nor a new native/human review. The exact predispatch source/binding/task/state conditions requested in this review are installed and checked at this snapshot. Board status is separately operator-reported, not independently queried here. Owner execution and all future runtime/outcome conditions remain pending. No source-review verdict is counted as a successful pilot.
+
+LIMITS / REMAINING GATES
+Original foreground attempt remains FAILED_NOT_QUALIFIED. Observed kernel native0/gate143, prior client backgrounding and no operator signal do not establish signal sender/global cause or a successful original interruption. The correction is a future distinct read-only native session on the existing checkpoint. Original reconstruction/reconciliation history remains additive.
+
+No fresh recovery qualification or recovery binding exists. Actual corrected foreground tool/session/model/Read ordering/PID identity/external pin/intent/targeted SIGINT/quiescence and source preservation still require runtime evidence and separate adjudication after owner launch. Later fresh recovery requires its own qualification/manual command; no automatic transition. Handoff/reconstruction/intake, CI/human approval/merge, broader capacity and Workflow V2 activation remain separate. V2 inactive.
+
+This check is a snapshot, not continuous process monitoring or guarantees against later source/canonical changes. Runtime preflight must succeed again at owner command time and after the phrase. Reviewer wrote this requested report only; no source/config/private qualification/task/index/lease mutation, tests beyond authorized preflight, credential or hidden trace access, provider/native/model call, launch, signal, GitHub or chat action.

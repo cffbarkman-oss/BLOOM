@@ -1,0 +1,19 @@
+{
+  "utc": "2026-11-07T00:45:42.784711+00:00",
+  "verdict": "APPLIED_REVIEWED_HISTORICAL_CATALOG_PIN_AND_NOT_READY_ENUM_REPAIR",
+  "before": {
+    "CURRENT-STATE.json": "523b9182993963f816c68889f80a6d26db31f9592ccedfccd1ea16d11feef7f3",
+    "MIGRATION-LEDGER.json": "9357de150344400e241059e038c71685ce4c019ad02e6bd01410ae349a68cc15",
+    "FINAL-ACCEPTANCE-REGISTER.json": "5d288fb80fedee60b4dfef1168973336a534cdf3e77a27846d9c535802fcfb8a"
+  },
+  "after": {
+    "CURRENT-STATE.json": "78b9fb9d9ca04647611d56ecf231ae7585a349f3cfc1c2774089bb494616b6c6",
+    "MIGRATION-LEDGER.json": "0a4faeee6d02b0a89f54d376fe03ff282a806e1bcc475d567794415872ae6880",
+    "FINAL-ACCEPTANCE-REGISTER.json": "d650920205a9ec156f15b535ae7b8e1629b85ca7c97dcebe8dd9800752840043"
+  },
+  "evidence_catalog_entries_verified": 97,
+  "historical_hashes_and_bytes_preserved": true,
+  "all1510requirements_counts_and_stages_unchanged": true,
+  "roster_unchanged": true,
+  "V2_active": false
+}

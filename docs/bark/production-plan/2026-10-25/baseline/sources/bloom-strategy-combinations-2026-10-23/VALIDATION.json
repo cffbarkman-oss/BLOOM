@@ -1,0 +1,15 @@
+{
+  "planning_checks": "passed",
+  "sources_unchanged": 256,
+  "source_changes": [],
+  "patterns": 11,
+  "network_cells": 88,
+  "directed_cross_chain_cells": 168,
+  "all_qualification": "not_run",
+  "local_links_checked": 3,
+  "implementation": false,
+  "spending": 0,
+  "signatures_or_trades": 0,
+  "other_chat_messages": 0,
+  "preservation": "local checksummed documents, not Git or remote backup"
+}

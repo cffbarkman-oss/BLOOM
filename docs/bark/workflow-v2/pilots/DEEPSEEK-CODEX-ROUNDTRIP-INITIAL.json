@@ -1,0 +1,48 @@
+{
+  "kind": "CONTROL_PREPARED_TRACKED_FIXTURE_BASELINE_MANIFEST_NOT_EXECUTION_ADMISSION",
+  "source_parent": "7958678b1bd5905d3903e386f48093f5688a86e6",
+  "source_parent_tree": "d44a4ce52a59421f554d44c1bfb9f37ff14e0870",
+  "source_proposal_sha256": "ca0d1c78df182f633958a0abbabe32386f89ea238c18a60e3afa976350bb5078",
+  "proposal_status": "PROPOSED_NOT_ADMITTED",
+  "fixture_root": "qualification/deepseek-codex-roundtrip/",
+  "tracked_initial_files": [
+    {
+      "path": "notes.txt",
+      "bytes": 11,
+      "sha256": "2065df41bf19c1ad36c390c4a8fe85a7e1978cf2bc29e4150b15a5585921b563",
+      "mode": "0644"
+    },
+    {
+      "path": "payload.bin",
+      "bytes": 256,
+      "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "mode": "0644"
+    },
+    {
+      "path": "tool.sh",
+      "bytes": 17,
+      "sha256": "306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb",
+      "mode": "0644"
+    },
+    {
+      "path": "obsolete.txt",
+      "bytes": 25,
+      "sha256": "8d88c7154667c7f6b1811bf60030acb86c3b61a680430b40be0eb803ba983c1c",
+      "mode": "0644"
+    }
+  ],
+  "initially_absent": [
+    "test_fixture.py",
+    "SELF-REVIEW.txt"
+  ],
+  "new_task_id": null,
+  "new_Issue": null,
+  "new_reservation": null,
+  "base_commit_rule": "The actual exact App-authored publication commit/tree returned later must be read back and pinned in a separately admitted canonical task before launch. Do not use null or source ancestor as the fixture-bearing base.",
+  "source_policy": "Only these four new fixture data files and two new planning/manifest documents. Every6404parent leaf remains unchanged.",
+  "permissions_or_model_route_changed": false,
+  "worker_or_provider_call_authorized": false,
+  "human_dispatch_or_API_billing_admission": false,
+  "merge_or_release_authorized": false,
+  "CONTROL_transfer_or_V2_activation": false
+}

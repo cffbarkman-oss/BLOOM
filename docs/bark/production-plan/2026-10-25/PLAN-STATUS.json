@@ -1,0 +1,26 @@
+{
+  "version": "2026-10-25",
+  "kind": "planning",
+  "authorizations": {
+    "product_implementation": false,
+    "spending": false,
+    "supplier_outreach": false,
+    "working_message": false,
+    "protected_project_access": false
+  },
+  "approved_owner_changes": [
+    "Bark/Ruff naming",
+    "Bark priority",
+    "launchpad/marketplace Phase F",
+    "public Bark subject to clearance",
+    "shared intelligence with Bark UX"
+  ],
+  "recommendations_pending": [
+    "foundation bounded comparison",
+    "Phase-A scope and operating delegation",
+    "rendered art selection",
+    "actual budget",
+    "docs transport and WORKING preflight"
+  ],
+  "runtime_qualification": "not_run"
+}

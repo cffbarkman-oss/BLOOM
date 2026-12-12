@@ -1,0 +1,64 @@
+{
+  "repo": "anza-xyz/agave",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "fc97277140a71d16ea3cfe7e14057690011d8374",
+  "truncated": false,
+  "files": 2501,
+  "samples": [
+    {
+      "path": "Cargo.toml",
+      "bytes": 26800,
+      "sha256": "706ed56cba60beb2a30b6f723e5c9947471ac48f7aabf7207e57d3797c3669f0",
+      "url": "https://github.com/anza-xyz/agave/blob/fc97277140a71d16ea3cfe7e14057690011d8374/Cargo.toml"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 9136,
+      "sha256": "048838ecab23173fe6db9b3a4f5d9e2f5480b8692dfca556fed4aa039ca06bc8",
+      "url": "https://github.com/anza-xyz/agave/blob/fc97277140a71d16ea3cfe7e14057690011d8374/LICENSE"
+    },
+    {
+      "path": "account-decoder/src/lib.rs",
+      "bytes": 7552,
+      "sha256": "40b017955dea954a5ed33e266b98189067352087c70e499a53387abb15cbbee9",
+      "url": "https://github.com/anza-xyz/agave/blob/fc97277140a71d16ea3cfe7e14057690011d8374/account-decoder/src/lib.rs"
+    },
+    {
+      "path": "account-decoder-client-types/src/lib.rs",
+      "bytes": 3673,
+      "sha256": "4ab3c6cd19d80f6e8afb67dcfbcbba902c5dd3adbc2993c44911210fe909ef31",
+      "url": "https://github.com/anza-xyz/agave/blob/fc97277140a71d16ea3cfe7e14057690011d8374/account-decoder-client-types/src/lib.rs"
+    },
+    {
+      "path": "account-decoder-client-types/src/token.rs",
+      "bytes": 10554,
+      "sha256": "a9ff2d05fba368af54bb743ac44faf0c3d5b0a7b22535109784015940ac718bc",
+      "url": "https://github.com/anza-xyz/agave/blob/fc97277140a71d16ea3cfe7e14057690011d8374/account-decoder-client-types/src/token.rs"
+    },
+    {
+      "path": "accounts-db/src/accounts_db/tests/append_vec.rs",
+      "bytes": 410,
+      "sha256": "3881fd837a85e745cc9bc5a43c169174ac31700964c5ecb1926dca8554a7bc36",
+      "url": "https://github.com/anza-xyz/agave/blob/fc97277140a71d16ea3cfe7e14057690011d8374/accounts-db/src/accounts_db/tests/append_vec.rs"
+    },
+    {
+      "path": "accounts-db/src/accounts_db/tests.rs",
+      "bytes": 1780,
+      "sha256": "ebbf57c12844293fd0413fc7a5061e9d4e6f7e69cb48f1aea975ae4e5242cb1d",
+      "url": "https://github.com/anza-xyz/agave/blob/fc97277140a71d16ea3cfe7e14057690011d8374/accounts-db/src/accounts_db/tests.rs"
+    },
+    {
+      "path": "cli/src/lib.rs",
+      "bytes": 864,
+      "sha256": "7f064e5c0a3977b8c2cf5a529cb95eda75200ecef978ee2e61cfd983620b5114",
+      "url": "https://github.com/anza-xyz/agave/blob/fc97277140a71d16ea3cfe7e14057690011d8374/cli/src/lib.rs"
+    },
+    {
+      "path": "fs/src/lib.rs",
+      "bytes": 492,
+      "sha256": "107f0fc75e45b4d5a2f23b06a36ecf9294a681d32d187af2264f08f7ea23ec0b",
+      "url": "https://github.com/anza-xyz/agave/blob/fc97277140a71d16ea3cfe7e14057690011d8374/fs/src/lib.rs"
+    }
+  ]
+}

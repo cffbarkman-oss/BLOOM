@@ -1,0 +1,13 @@
+{
+  "candidate": "195a8db55131cc067977cf63f421c7e0f42b12c4",
+  "retainedEvidenceFiles": 10,
+  "sourcePins": 6,
+  "sameActorPriorGenuineResponseMismatch": true,
+  "retryRemainedEnabled": true,
+  "backendRevokedAndBlocked": true,
+  "exactRetryRestoresCurrentWithoutStateChange": true,
+  "initialDriverFailurePreservedBeforeActions": true,
+  "newBrowserRuns": 0,
+  "backendAuthorityBypass": false,
+  "runtimeCorrectionAccepted": false
+}

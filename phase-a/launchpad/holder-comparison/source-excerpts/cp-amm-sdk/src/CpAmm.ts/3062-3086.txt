@@ -1,0 +1,25 @@
+      .permanentLockPosition(unlockedLiquidity)
+      .accountsPartial({
+        position,
+        positionNftAccount,
+        pool: pool,
+        signer: owner,
+      })
+      .transaction();
+  }
+
+  /**
+   * Builds a transaction to refresh vesting status of a position.
+   * @param {RefreshVestingParams} params - Refresh vesting parameters.
+   * @returns Transaction builder.
+   */
+  async refreshVesting(params: RefreshVestingParams): TxBuilder {
+    const instruction = await this.buildRefreshVestingInstruction(params);
+
+    return new Transaction().add(instruction);
+  }
+
+  /**
+   * Builds a transaction to close a position.
+   * @param params ClosePositionParams
+   * @returns Transaction builder.

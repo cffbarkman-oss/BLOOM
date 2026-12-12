@@ -1,0 +1,55 @@
+{
+  "utc": "2026-11-07T00:08:23.196268+00:00",
+  "verdict": "PASS_PR21_EXACT_MERGE_AND_DIRECT_MERGED_HEAD_CI",
+  "operation_id": "deepseek-fixture-pr21-merge-20261106",
+  "merge_commit": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+  "tree": "f51e2e6a1c1d797ef31c396280745d98026b538f",
+  "ordered_parents": [
+    "7958678b1bd5905d3903e386f48093f5688a86e6",
+    "d5f776c7f1b0eb38f5bc463eaac33ad696653c83"
+  ],
+  "human_review_id": 5806817888,
+  "merged_by": "bark-control-cffbarkman-oss[bot]",
+  "direct_push_run_ids": [
+    42315832183,
+    42315832224
+  ],
+  "additional_PR_context_run_ids": [
+    42315841139,
+    42315841392
+  ],
+  "successful_check_ids": [
+    128228094965,
+    128228094477,
+    128228093530,
+    128228064021,
+    128228063823,
+    128228063673
+  ],
+  "python_test_groups": [
+    30,
+    20,
+    13,
+    14,
+    50,
+    1,
+    4,
+    12,
+    69
+  ],
+  "python_test_total": 213,
+  "kernel_tests": 11,
+  "workspace_tests": 10,
+  "actual_checkout_sha_verified_in_all_three_direct_job_logs": true,
+  "main_unchanged": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "operation_record_sha256": {
+    "deepseek-fixture-pr21-merge-20261106.ADMITTED.json": "69b6f3f666505c14a3a0fe683947a35247cfdf143cde019e090ff9ec4909cce4",
+    "deepseek-fixture-pr21-merge-20261106.STARTED.json": "9c518a181c4f27a8bd9e89567afc16b06e3b29836126532e5381af4e9105046e",
+    "deepseek-fixture-pr21-merge-20261106.PUT-RESULT.json": "efa533d61b0602c737b40c89bb7fda13f1c5ea1b0e6a479eb21ffae72ccc7a71",
+    "deepseek-fixture-pr21-merge-20261106.COMPLETE.json": "57c92632d8a831bf98e888ac0b381e9856cb63020a221bab10daafbd0e12d4f9"
+  },
+  "worker_or_provider_run": false,
+  "writer_hold_released": false,
+  "operational_CONTROL_transfer": false,
+  "V2_active": false
+}

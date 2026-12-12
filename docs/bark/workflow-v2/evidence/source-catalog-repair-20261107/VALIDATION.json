@@ -1,0 +1,19 @@
+{
+  "utc": "2026-11-07T00:46:02.560374+00:00",
+  "verdict": "PASS_UNCHANGED_FULL_SOURCE_VALIDATOR_AFTER_REVIEWED_METADATA_REPAIR",
+  "command": "python3 -B scripts/check_bark_workflow.py",
+  "exit_code": 0,
+  "stdout": "PASS: source hashes, 149 exact owner answers, 31 packages, 6 cross-checks, workflow provenance and bounded credential scan\nDoes not establish completeness of inaccessible chats, effective agent permissions, hosted branch enforcement, product acceptance or activation.\n",
+  "evidence_catalog_entries": 97,
+  "requirement_records": 1510,
+  "master_counts": {
+    "Verified": 308,
+    "Partially Verified": 185,
+    "Blocked": 57,
+    "Failed": 3,
+    "Not Started": 4
+  },
+  "validator_changed": false,
+  "actual_GitHub_CI": false,
+  "V2_active": false
+}

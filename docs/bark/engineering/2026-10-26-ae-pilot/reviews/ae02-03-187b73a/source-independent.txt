@@ -1,0 +1,19 @@
+{
+  "scope": "ACTUAL_FILE_INTEGRITY_CONTROLS",
+  "candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+  "controls": [
+    {
+      "path": "engineering/ae-pilot/model-control.mjs",
+      "rejected": true,
+      "exitCode": 1,
+      "originalSha256": "b3714e1881cc14a2c073c6dc0c906a1c1925d7bda90954aed0a20a4f81897842"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/ACTUAL-START-RESULT.json",
+      "rejected": true,
+      "exitCode": 1,
+      "originalSha256": "4e93190f8c9aa4b41bc6236c2a42938dfaf30824eb301608dcf1c0bcf3bfb0a5"
+    }
+  ],
+  "restoredVerifierPass": true
+}

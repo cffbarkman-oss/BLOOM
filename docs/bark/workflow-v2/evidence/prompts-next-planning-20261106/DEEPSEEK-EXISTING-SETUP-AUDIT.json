@@ -1,0 +1,72 @@
+{
+  "kind": "INTERNAL_READ_ONLY_STATIC_INVENTORY_NOT_RUNTIME_ACCEPTANCE",
+  "scope": "Existing DeepSeek Codex configuration and completed comparison, no worker assignment or provider call",
+  "reusable_worker_candidate": "WORKING2 dormant, not allocated",
+  "config_sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+  "catalog_sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3",
+  "existing_preparation_base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "current_integration": "7958678b1bd5905d3903e386f48093f5688a86e6",
+  "current_executable_sha256": "d84a54b031085f01e3ad915ea7c72ebea4dcf69e90f0d1e0e4a637e8280991d2",
+  "benchmark_executable_sha256": "a04752e4d46a4d89e53e6f61c59c5349a638c8ce172ffbf391fd482b4d902a4e",
+  "benchmark_version": "0.164.0-alpha.11.1",
+  "completed_comparison": {
+    "receipt": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+    "sha256": "ce5a2d54cae3161edb9b1e490e3e8dd6f0b75b8ec713775b6b890404174b40f7",
+    "decision": "Prefer Codex for subsequent worker qualification; no completed paid comparison rerun",
+    "Codex": "process0, own+protected9/9tests passed,66.923s",
+    "Harness": "protected9/9passed,10Bashfailures and inconsistentduplicate-replay gap",
+    "actual_account_charges": null
+  },
+  "model_identity": {
+    "alias": "deepseek-flash",
+    "approved_model": "DeepSeek-V4.1-Flash-1017",
+    "saved_provider_mapping": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json",
+    "sha256": "eae9cc59dce1c99e7ed32749a257618d32a29986307462f32a255cd159e37161",
+    "evidence": "Earlier authenticated alias/list and preserved official documentation mapping; no opaque backend attestation or current individualprofile qualification",
+    "next_admission": "Refresh actual alias/provider mapping without inferring a substitute model or rerunning wholebenchmark"
+  },
+  "boundaries": {
+    "receipt": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+    "sha256": "39b78eaf3b11914301d40cd187b6542d0a75895ef747ed6f629b90eccd15266c",
+    "recorded": "Ownwrites/contextreads allowed; sharedGit/contextwrites/outside-read/network denied; features disabled",
+    "limits": "Old bounded filesystem/feature probes, not newruntime or actual commit-attempt/globalcredential/workerhandoff/recovery/integration proof"
+  },
+  "pre_admission_gaps": [
+    {
+      "id": "DS-PREADMIT-RUNTIME-001",
+      "description": "Installed executable changed; pin and qualify currentruntime before extending historical boundary proof",
+      "frequency": 10,
+      "frequency_scope": "Deterministic mismatch for the present exact old executable pin; no general incidence estimate",
+      "severity": 3,
+      "product": 30,
+      "confidence": "HIGH exact hashes independently recomputed by root",
+      "mandatory_invariant": "Actual source/runtime qualification binding",
+      "disposition": "Needs qualification before admission, no oldbenchmark rewrite or automatic modelrerun"
+    },
+    {
+      "id": "DS-PREADMIT-BASE-002",
+      "description": "Dormant preparation checkout is stilld9d282f8, not current integration7958678b",
+      "classification": "Expected dormant baseline, not a demonstrated implementation defect",
+      "disposition": "PROMPTS must select/pin approved current pilotbase; do not silently reset/rebase existing worktree"
+    }
+  ],
+  "official_current_configuration_guidance": {
+    "url": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+    "retrieved_client_date": "2026-11-06",
+    "scope": "Customprovider/config/profile/permissions documentation only; not runtime or provider execution evidence"
+  },
+  "no_source_or_task_changes": true,
+  "no_credentials_accessed": true,
+  "no_model_provider_calls": true,
+  "native_runtime_help": {
+    "version": "codex-cli0.165.0-alpha.1.2",
+    "three_help_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "receipt_sha256": "6b134b53dfd6f7de6af857e38dfe86376dfe6485d3b8bc7c8d9a74af3d60358d",
+    "scope": "Version/help only; no configuration load, OS canary or model execution proof"
+  },
+  "V2_active": false
+}

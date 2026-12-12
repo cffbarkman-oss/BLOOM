@@ -1,0 +1,71 @@
+{
+  "observed_at": "2026-10-25T20:48:33.612907+00:00",
+  "repositories": [
+    {
+      "repository": "raydium-io/raydium-cp-swap",
+      "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+      "status": "exact_git_object_fetched",
+      "head_observation": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5\tHEAD",
+      "tree_files": 76,
+      "local_objects": "phase-a/launchpad/research/.objects/raydium-io__raydium-cp-swap",
+      "execution": "No checkout, dependency installation, hook, SDK or program execution",
+      "tree_inventory_local": "raydium-io__raydium-cp-swap-TREE.txt",
+      "tree_inventory_sha256": "4572b6e80b0090fcdc3f09354010ad048d819df79216ba42baf7f76002661d74"
+    },
+    {
+      "repository": "raydium-io/raydium-sdk-V2",
+      "commit": "e2e8bcd865189c994682a9477ec8eaf1e2da8aaf",
+      "status": "exact_git_object_fetched",
+      "head_observation": "e2e8bcd865189c994682a9477ec8eaf1e2da8aaf\tHEAD",
+      "tree_files": 149,
+      "local_objects": "phase-a/launchpad/research/.objects/raydium-io__raydium-sdk-V2",
+      "execution": "No checkout, dependency installation, hook, SDK or program execution",
+      "tree_inventory_local": "raydium-io__raydium-sdk-V2-TREE.txt",
+      "tree_inventory_sha256": "7946161685f2a4403a70191b4dbf1cebc58d3a74787a25da706bc17551a8afb2"
+    },
+    {
+      "repository": "raydium-io/raydium-sdk-V2-demo",
+      "commit": "003d9045830033e5ef4178d6db129d83f93e1c7f",
+      "status": "exact_git_object_fetched",
+      "head_observation": "003d9045830033e5ef4178d6db129d83f93e1c7f\tHEAD",
+      "tree_files": 108,
+      "local_objects": "phase-a/launchpad/research/.objects/raydium-io__raydium-sdk-V2-demo",
+      "execution": "No checkout, dependency installation, hook, SDK or program execution",
+      "tree_inventory_local": "raydium-io__raydium-sdk-V2-demo-TREE.txt",
+      "tree_inventory_sha256": "a5cdbe72913885c3f75dff9de13b96d0937ff33ae458992a25c7af1605678235"
+    },
+    {
+      "repository": "raydium-io/raydium-idl",
+      "commit": "e7e0c96fe77bcf6a020b84a44c47a722aac8e359",
+      "status": "exact_git_object_fetched",
+      "head_observation": "e7e0c96fe77bcf6a020b84a44c47a722aac8e359\tHEAD",
+      "tree_files": 4,
+      "local_objects": "phase-a/launchpad/research/.objects/raydium-io__raydium-idl",
+      "execution": "No checkout, dependency installation, hook, SDK or program execution",
+      "tree_inventory_local": "raydium-io__raydium-idl-TREE.txt",
+      "tree_inventory_sha256": "7c930555236eef77296358f252c129af33b8560512230a2058419d703a7f8e01"
+    },
+    {
+      "repository": "MeteoraAg/dynamic-bonding-curve",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "status": "exact_git_object_fetched",
+      "head_observation": "91e696eef6a3764157220f6c104f079b7830fc04\tHEAD",
+      "tree_files": 276,
+      "local_objects": "phase-a/launchpad/research/.objects/MeteoraAg__dynamic-bonding-curve",
+      "execution": "No checkout, dependency installation, hook, SDK or program execution",
+      "tree_inventory_local": "MeteoraAg__dynamic-bonding-curve-TREE.txt",
+      "tree_inventory_sha256": "2076383134b320073d8f24122b1a311a8706e700a9d9eae9eb4abadff20c533b"
+    },
+    {
+      "repository": "pump-fun/pump-public-docs",
+      "commit": "639b87fb45c3adeffa6f7c4a1bf0cb85e392bf22",
+      "status": "exact_git_object_fetched",
+      "head_observation": "639b87fb45c3adeffa6f7c4a1bf0cb85e392bf22\tHEAD",
+      "tree_files": 35,
+      "local_objects": "phase-a/launchpad/research/.objects/pump-fun__pump-public-docs",
+      "execution": "No checkout, dependency installation, hook, SDK or program execution",
+      "tree_inventory_local": "pump-fun__pump-public-docs-TREE.txt",
+      "tree_inventory_sha256": "661d12efd5cd8c1983e21e985510f0ae9042d2b66dd14c82e804145a966a8afe"
+    }
+  ]
+}

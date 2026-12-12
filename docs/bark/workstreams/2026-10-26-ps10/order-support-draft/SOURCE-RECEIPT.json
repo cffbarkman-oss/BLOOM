@@ -1,0 +1,61 @@
+{
+  "task": "PS10-P15_SOURCE_ONLY",
+  "base": "f50c50e32b788c0bbf2f5692abfefb1b91566768",
+  "preparedUtc": "2026-10-26T22:23:32.706496+00:00",
+  "status": "CONCRETE_ADAPTER_RECOMMENDATION_IMPLEMENTATION_NOT_ADMITTED",
+  "sources": [
+    {
+      "path": "phase-a/launchpad/overnight/order-study/app.js",
+      "sha256": "d3002013f471d8d16c9ceec303ffaa821bac0ae4593e6a6b83208f131c7bd138"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "c950f806c184fec1bb72ae041d1910cd48340e6da14a9eb1089d457986d7f270"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+      "sha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-card.mjs",
+      "sha256": "481c805995a16d902892edaa686c10af5042d491ddea8e8ce9eb9b8dd810698a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/orders/index.mjs",
+      "sha256": "6b29441e2b266747868853c842f063d15119ffb2d385d4375f132060f060c34d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "sha256": "bc1d932452daf873f22e61fc3cedbe2a9cbcb793e98a761579062cb8054b1e0f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "sha256": "1e1e082762934a82254153289091a015b14e2610490534f8da324cc1a50aa249"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/current/SCREEN-STATE-DEVICE-MAP.json",
+      "sha256": "82364ee404b26f4a4afb7134b33e6ddb9f04906d396b55d49b03d79088fcfd97"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/DOMAIN-CONTRACTS.md",
+      "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/01-POLICY-AND-AUTHORITY.md",
+      "sha256": "e0d3da6a01b1cd06ed2e10c014bd0b90ea16fea0a8cedb642e6e174c73bdd5af"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/SUPPORT-DRAFT-REPORT.md",
+      "sha256": "083bd80d6dbdff5b9c1d5918d9d2d5068f10b027689bbc8b9754f94fff81b315"
+    }
+  ],
+  "runtimeEdits": false,
+  "newModelOrSupportService": false,
+  "browserOrFinancialModelTestsRun": false,
+  "newSpending": 0,
+  "next": "Coordinator confirms exact adapter scope/base/exclusive files; no execution queue inferred."
+}

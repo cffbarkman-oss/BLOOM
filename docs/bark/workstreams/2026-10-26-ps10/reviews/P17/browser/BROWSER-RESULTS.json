@@ -1,0 +1,124 @@
+{
+  "scope": "P17_EXISTING_CREATOR_SUPPORT_TRANSPORT_UNCERTAINTY",
+  "mode": "candidate",
+  "status": "PASS_PENDING_CREATOR_SUPPORT_CONSUMER_REVIEW_REQUIRED",
+  "startedUtc": "2026-10-27T16:37:01.997Z",
+  "sourceRoot": "/workspace/BARK-review-p17-f146",
+  "source": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "6889e35086347df66eafdd3c3b80e1d86649221fa250e811b065fedbdfe4f8f3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "sha256": "c4dc6ab62fc4fc7a3f6e59e77cc4f648536c8f8534b4971489ca0b591d84becc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "sha256": "bc1d932452daf873f22e61fc3cedbe2a9cbcb793e98a761579062cb8054b1e0f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "e9d0faf6c57ff1a3731ce92a7fa113c49b5d71da5a03ac3e1b6570e5e5555d29"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    }
+  ],
+  "groups": [
+    {
+      "name": "native-readonly-bound-preview-download",
+      "path": "curve",
+      "width": 390,
+      "operation": "mock-operation-curve-6",
+      "lastVerifiedMainRetained": true,
+      "exactDownloadedBytes": true,
+      "journalUnchanged": true
+    },
+    {
+      "name": "scope-and-cost-mismatch-refuse",
+      "path": "curve",
+      "noOtherSelection": true,
+      "noJournalWrite": true
+    },
+    {
+      "name": "held-context-fence-exactretry-and-normal-unknown",
+      "path": "curve",
+      "originalRetryBodyEqual": true,
+      "duplicateJournalWrite": false,
+      "oldUnknownControlRetained": true
+    },
+    {
+      "name": "native-readonly-bound-preview-download",
+      "path": "direct",
+      "width": 320,
+      "operation": "mock-operation-direct-6",
+      "lastVerifiedMainRetained": true,
+      "exactDownloadedBytes": true,
+      "journalUnchanged": true
+    },
+    {
+      "name": "scope-and-cost-mismatch-refuse",
+      "path": "direct",
+      "noOtherSelection": true,
+      "noJournalWrite": true
+    },
+    {
+      "name": "held-context-fence-exactretry-and-normal-unknown",
+      "path": "direct",
+      "originalRetryBodyEqual": true,
+      "duplicateJournalWrite": false,
+      "oldUnknownControlRetained": true
+    }
+  ],
+  "downloads": [
+    {
+      "file": "download-curve/Bark-SYNTHETIC-UNSENT-support-draft.json",
+      "sha256": "ca0b9b54710c41a610a4260d0b12715525a1050d74464fecff91762575159355"
+    },
+    {
+      "file": "download-direct/Bark-SYNTHETIC-UNSENT-support-draft.json",
+      "sha256": "1c6ed2dd452daa4e94ae94f878f89be6aaddf86ddf4856ec15d75ea6c8485fd8"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "curve-390-pending-support.png",
+      "sha256": "a3ca5dbdde56b799f055ef71bf5d9e4fa30454ae70f6a00b7caf0f2091353318",
+      "geometry": {
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "dialogWidth": 358
+      }
+    },
+    {
+      "file": "direct-320-pending-support.png",
+      "sha256": "15879b59df5126ece795d95cf613daf415b57f3328fc85d7a805e50748129b2f",
+      "geometry": {
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "dialogWidth": 288
+      }
+    }
+  ],
+  "fixtureSetup": "Only existing supplied creator mock plan/commands are executed to prepare known operation and one unknown outcome. No new accounting, provider or permission model.",
+  "cleanup": [
+    {
+      "path": "curve",
+      "browserClosed": true,
+      "harnessClosed": true
+    },
+    {
+      "path": "direct",
+      "browserClosed": true,
+      "harnessClosed": true
+    }
+  ],
+  "finalCleanup": "remaining browser/harness closed; temporary study tree removed",
+  "finishedUtc": "2026-10-27T16:37:05.610Z"
+}

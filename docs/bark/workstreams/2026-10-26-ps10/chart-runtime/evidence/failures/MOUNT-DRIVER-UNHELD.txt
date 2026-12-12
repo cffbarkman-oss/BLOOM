@@ -1,0 +1,29 @@
+DIAGNOSTIC {
+  status: 'Applied reviewed fresh workspace. Original keys unchanged. Save remains deliberate.',
+  snapshot: {
+    device: 'desktop',
+    desired: 'desktop',
+    state: {
+      schema: 'LOCAL_CHART_DEVICE_WORKSPACE_V2',
+      revision: 0,
+      desktop: [Object],
+      mobile: [Object]
+    },
+    busy: false,
+    dirty: true,
+    saveUnknown: false,
+    review: false,
+    namedReview: false,
+    tools: null,
+    mounted: [ 'a', 'b' ]
+  }
+}
+file:///workspace/BARK-ps10-charts/phase-a/launchpad/ui/browser.mjs:12
+ const wait=async expression=>{for(let n=0;n<240;n++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,25));}throw Error('Condition not met: '+expression);};
+                                                                                                                                         ^
+
+Error: Condition not met: document.getElementById("v2-frame-a")?.contentWindow?.releaseV2Bridge!==undefined
+    at Object.wait (file:///workspace/BARK-ps10-charts/phase-a/launchpad/ui/browser.mjs:12:138)
+    at async file:///workspace/BARK-ps10-charts/phase-a/launchpad/overnight/chart-study/workspace-v2-races-check.mjs:4:175
+
+Node.js v24.19.0

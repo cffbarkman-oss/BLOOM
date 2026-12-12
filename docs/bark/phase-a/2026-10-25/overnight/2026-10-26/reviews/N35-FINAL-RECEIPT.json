@@ -1,0 +1,14 @@
+{
+  "candidate": "4910d9c4ca9278595f7737aa74e4b543883a38a7",
+  "geometryCheckpoints": 23,
+  "maxPixelDifference": 0,
+  "correctionEvidencePins": 12,
+  "oldMathSchemaDataServerAndPaintUnchanged": true,
+  "threeRegeneratedOriginalCapturesByteIdentical": true,
+  "hashes": {
+    "n35-geometry.mjs": "51d5385b269674681fba2cba170f16dc43ac1a58d70a2524e3a37839e11beae9",
+    "n35-corrected-matrix.mjs": "38c036e36c307b4104c7ce8150b6f134dc0ffa758b17892bc3c470d9f434238b",
+    "N35-GEOMETRY-FINAL.json": "f6d2f0301dc1eb05a7a1652889e2051ec8df529b515de63505c5c257079fcf92",
+    "N35-CORRECTED-MATRIX.json": "5b735cbf6cbed347e29bf010a91040926dcc69f02cad0c78af81a7d296788563"
+  }
+}
