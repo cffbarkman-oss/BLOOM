@@ -80,4 +80,13 @@ test("AUD-040: excess input is visible independently of output shortfall", () =>
       (error: unknown) => error instanceof SettlementError && /minOut must be a positive amount/.test(error.message));
   }
   assert.equal(reconcileSwap({ ...INTENT, minOut: 1n }, { inputDelta: -INTENT.inAmount, outputDelta: 1n }).status, "filled");
+
+  // rev-fable-pm-52 L1: a minimum that is not a bigint is refused, never compared as it is. A full
+  // debit with nothing received must not come back as a fill because the minimum was "5" or missing.
+  for (const minOut of [5, 3_190_000_000_000, "5", "3190000000000", 0, null, undefined, {}, [1n], true]) {
+    assert.throws(() => reconcileSwap({ ...INTENT, minOut: minOut as unknown as bigint }, { inputDelta: -INTENT.inAmount, outputDelta: 0n }),
+      (error: unknown) => error instanceof SettlementError && /minOut must be a positive amount/.test(error.message), String(minOut));
+    assert.throws(() => reconcileSwap({ ...INTENT, minOut: minOut as unknown as bigint }, { inputDelta: -INTENT.inAmount, outputDelta: INTENT.quotedOut }),
+      SettlementError, String(minOut));
+  }
 });
