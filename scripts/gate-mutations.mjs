@@ -144,7 +144,7 @@ export function runMutation(item, { source = process.cwd() } = {}) {
   const home = join(temp, "home");
   try {
     mkdirSync(root);
-    mkdirSync(home); writeFileSync(join(home, ".npmrc"), "update-notifier=false\n"); // npm: no update probe
+    mkdirSync(home);
     copyTree(source, root);
     const settings = childEnvironment(home);
     const control = invoke(command, root, settings);

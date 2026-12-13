@@ -112,8 +112,7 @@ Before you start:
 - Each command gets a minimal environment and an empty home directory inside
   the copy's temporary directory. `PATH`, `BARK_BASE_REF`,
   `BARK_COMMIT_SCOPE_BASE` and `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` are
-  passed on. The empty home directory holds an `.npmrc` with
-  `update-notifier=false`, so npm makes no update check. Live RPC, localnet and other extended-run settings are not
+  passed on. Live RPC, localnet and other extended-run settings are not
   passed, and neither is `NODE_OPTIONS`.
 - The copies go to the system temporary directory, one at a time, and each is
   removed when its case ends. A killed run can leave a

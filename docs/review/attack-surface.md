@@ -675,7 +675,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/gate-mutations-early.mjs](../../scripts/gate-mutations-early.mjs) | `appendFileSync(join(root, "packages/frontier/dist/src/decisions.json"))`, `appendFileSync(join(root, file))`, `appendFileSync(join(root, path))`, `mkdirSync(dirname(target))`, `writeFileSync(target)` |
 | [scripts/gate-mutations-late.mjs](../../scripts/gate-mutations-late.mjs) | `appendFileSync(join(root, path))`, `writeFileSync(file)` |
 | [scripts/gate-mutations-middle.mjs](../../scripts/gate-mutations-middle.mjs) | `appendFileSync(join(root, "packages/auth/package.json"))`, `appendFileSync(join(root, path))`, `writeFileSync(full)`, `writeFileSync(join(root, path))` |
-| [scripts/gate-mutations.mjs](../../scripts/gate-mutations.mjs) | `copyFileSync(src, target)`, `cpSync(src, join(root, path))`, `mkdirSync(dirname(target))`, `mkdirSync(home)`, `mkdirSync(root)`, `mkdtempSync(join(tmpdir(), "bark-gate-mutation.synthetic."))`, `rmSync(temp)`, `writeFileSync("docs/gates.md")`, `writeFileSync(join(home, ".npmrc"))`, `writeFileSync(join(root, ".git"))` |
+| [scripts/gate-mutations.mjs](../../scripts/gate-mutations.mjs) | `copyFileSync(src, target)`, `cpSync(src, join(root, path))`, `mkdirSync(dirname(target))`, `mkdirSync(home)`, `mkdirSync(root)`, `mkdtempSync(join(tmpdir(), "bark-gate-mutation.synthetic."))`, `rmSync(temp)`, `writeFileSync("docs/gates.md")`, `writeFileSync(join(root, ".git"))` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `writeFileSync(clientPath)` |
 | [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `writeFileSync(target)` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `writeFileSync(path)` |

@@ -24,7 +24,7 @@ test("gate mutation commands get one time limit that fits a full npm test on a l
   assert.match(renderGateGuide(), /Each clean and mutated command of every case gets 900 seconds/);
 });
 
-test("gate mutation copy holds every package build output, and npm in it makes no update check", () => {
+test("gate mutation copy holds node_modules and the dist beside every package manifest", () => {
   // Copy rule: node_modules plus the dist beside every package manifest below the root.
   const listed = spawnSync("git", ["ls-files", "-z", "--", "*/package.json"], { encoding: "utf8" });
   assert.equal(listed.status, 0);
@@ -32,11 +32,9 @@ test("gate mutation copy holds every package build output, and npm in it makes n
     .map(path => path.replace(/package\.json$/, "dist")).filter(path => existsSync(path));
   assert.ok(outputs.length > 0, "build the packages before the mutation tests");
   const probe = [
-    "const { existsSync } = require('node:fs'), { spawnSync } = require('node:child_process');",
+    "const { existsSync } = require('node:fs');",
     "const missing = ['node_modules', ...process.argv.slice(1)].filter(path => !existsSync(path));",
     "if (missing.length) { console.error('synthetic copy lacks ' + missing.join(', ')); process.exit(1); }",
-    "const notifier = spawnSync('npm', ['config', 'get', 'update-notifier'], { encoding: 'utf8' });",
-    "if (notifier.status !== 0 || notifier.stdout.trim() !== 'false') { console.error('npm update probe enabled'); process.exit(1); }",
   ].join("\n");
   const item = {
     gate: "synthetic copy probe",
