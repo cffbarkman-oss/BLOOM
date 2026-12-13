@@ -160,9 +160,33 @@ test("M16 external keeper closes observation only and cannot clear local uncerta
   assert.equal(race.step(),"exposure-held");race.observe("install",{outcome:"proven-no-dispatch",cost:0n});
   assert.equal(race.step(),"no-dispatch");race.clear();assert.equal(race.step(),"exposure-held");
   race.observe("install",{actor:"external"});assert.equal(race.step(),"close");
+  // money-ledger-007: an external receipt seen while the F4 fill is pending or absent is recorded unpinned and
+  // closes once the fill resolves (also after restart); that close pins the validated plan and fill.
+  const pendings=[(f:Scenario)=>{f.fill.finalizedMatched=false;return ()=>{f.fill.finalizedMatched=true;};},
+    (f:Scenario)=>{const resolved=f.ports.fill;f.ports.fill=()=>undefined;return ()=>{f.ports.fill=resolved;};}];
+  for(const pending of pendings) {
+    const late=fixture();const resolve=pending(late);
+    late.observe("install",{actor:"external"});assert.equal(late.step(),"observe-external");
+    assert.equal(late.step(),"ineligible");resolve();late.restart();assert.equal(late.step(),"close");
+    late.clear();late.fill.debit=12n;assert.equal(late.step(),"plan-conflict");
+  }
+  // money-ledger-007: the unpinned observation still fixes its node. A plan that drops or reorders install before
+  // the pin refuses (no reserve or sign on migrate), and the original plan then closes install.
+  for(const nodes of [["migrate"],["migrate","install"]]) for(const cleared of [false,true]) {
+    const moved=fixture();moved.fill.finalizedMatched=false;
+    moved.observe("install",{actor:"external"});assert.equal(moved.step(),"observe-external");
+    moved.fill.finalizedMatched=true;const planned=moved.ports.plan;moved.ports.plan=()=>({...moved.plan,nodes});
+    if(cleared) moved.clear();
+    moved.restart();assert.equal(moved.step(),"plan-conflict");assert.equal(moved.step(),"plan-conflict");
+    assert.deepEqual(moved.journal.checkpoint().map(e=>e.phase+":"+e.node),["observe-external:install"]);
+    moved.ports.plan=planned;moved.observe("install",{actor:"external"});assert.equal(moved.step(),"close");
+  }
 });
 test("M17 exact scope, F10 contract and sealed profiles",()=>{
   const s=fixture();assert.throws(()=>MigrationJournal.ledger()({...s.binding,rights:{...s.binding.rights,genesis:"unknown"}}),/scope/);
+  // money-ledger-005: F8 needs distinct predecessor and successor, so the single-controller F10 fixture
+  // contract (predecessor = successor = controller) cannot bind here; the settlement suite pins that shape.
+  assert.throws(()=>MigrationJournal.ledger()({...s.binding,rights:{...s.binding.rights,successor:s.binding.rights.predecessor}}),/scope/);
   s.binding.rights.streams[0].intake="diverted";assert.equal(s.step(),"binding-conflict");
   const changed=MigrationJournal.ledger()(s.binding);assert.equal(changed.worker(s.ports)(s.binding),"F10-denied");
   const d=fixture();delete d.ports.destination;assert.equal(d.step(),"F10-denied");
