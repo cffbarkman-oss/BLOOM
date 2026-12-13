@@ -6,6 +6,7 @@ import {
   validateCashbackProgram,
   type CashbackProgram,
 } from "../src/cashback.js";
+import { CENTI_BPS_PER_WHOLE, cashbackLamportsPrecise, validatePreciseProgram } from "../src/cashback-precise.js";
 import { splitReferral, validateReferralProgram, type ReferralProgram } from "../src/referral.js";
 import {
   creatorFeeBpsAt,
@@ -54,12 +55,45 @@ test("referral splits a fee across three levels, exactly", () => {
   assert.deepEqual(split.levels, [2_000n, 700n, 300n]);
   assert.equal(split.total, 3_000n);
   assert.equal(split.dust, 7_000n);
+  // the 7,000 is the platform's own 70% share; an exact split leaves no rounding residue
+  assert.equal(split.platformShare, 7_000n);
+  assert.equal(split.residue, 0n);
 });
 
 test("referral dust stays with the platform rather than vanishing", () => {
   const split = splitReferral(101n, referral());
   assert.equal(split.levels.reduce((a, b) => a + b, 0n), split.total);
   assert.equal(split.total + split.dust, 101n);
+  // dust is the platform's whole remainder; its own floored share and the rounding residue are apart
+  assert.equal(split.platformShare, 70n); // floor(101 * 70%)
+  assert.equal(split.residue, 1n); // the levels' 0.2 + 0.07 + 0.03, carried for them, plus the platform's 0.7
+  assert.equal(split.platformShare + split.residue, split.dust);
+  // in every split the residue is exactly the platform's own fraction plus what the carry grew by
+  const whole = 10_000n;
+  const sum = (values: readonly bigint[]) => values.reduce((a, b) => a + b, 0n);
+  for (let fee = 0n; fee <= 2_000n; fee++) {
+    const fresh = splitReferral(fee, referral());
+    assert.ok(fresh.residue >= 0n && fresh.residue <= 3n, String(fee));
+    assert.equal(fresh.residue * whole, (fee * (whole - 3_000n)) % whole + sum(fresh.carry), String(fee));
+  }
+  const program = { levelShareBps: [3_333, 1_111, 37], maxTotalBps: 5_000 };
+  let carry: bigint[] | undefined;
+  let residueSum = 0n;
+  for (let i = 0; i < 1_000; i++) {
+    const before = carry ?? [0n, 0n, 0n];
+    const next = splitReferral(999n, program, carry);
+    assert.equal(next.total + next.platformShare + next.residue, 999n);
+    assert.equal(next.residue * whole, (999n * (whole - 4_481n)) % whole + sum(next.carry) - sum(before));
+    residueSum += next.residue;
+    assert.ok(residueSum >= 0n, String(i));
+    carry = next.carry;
+  }
+  // a carried fraction that comes due is paid out of the platform's share: residue below 0, dust never
+  const due = splitReferral(10n, { levelShareBps: [1, 1, 1], maxTotalBps: 3 }, [9_999n, 9_999n, 9_999n]);
+  assert.deepEqual(due.levels, [1n, 1n, 1n]);
+  assert.equal(due.platformShare, 9n);
+  assert.equal(due.residue, -2n);
+  assert.equal(due.dust, 7n);
 });
 
 test("referral refuses a fourth level and an over-ceiling total", () => {
@@ -133,6 +167,12 @@ test("cashback calculation rejects invalid rates without prior program validatio
     const tier = { name: "test", minVolumeLamports: 0n, cashbackBps };
     assert.throws(() => cashbackLamports(10_000n, tier), RangeError, String(cashbackBps));
   }
+  // the centi-bps sibling checks its rate at use too; -25,000 used to return a rebate of -25,000n
+  for (const cashbackCentiBps of [...invalidRates, -25_000, CENTI_BPS_PER_WHOLE + 1]) {
+    const tier = { name: "test", minVolumeLamports: 0n, cashbackCentiBps };
+    assert.throws(() => cashbackLamportsPrecise(1_000_000n, tier), RangeError, String(cashbackCentiBps));
+    assert.throws(() => cashbackLamportsPrecise(0n, tier), RangeError, String(cashbackCentiBps));
+  }
 });
 
 test("cashback accepts zero and whole-fee rates and ceilings", () => {
@@ -140,6 +180,14 @@ test("cashback accepts zero and whole-fee rates and ceilings", () => {
     const tier = { name: "test", minVolumeLamports: 0n, cashbackBps };
     assert.deepEqual(validateCashbackProgram({ tiers: [tier], maxCashbackBps: cashbackBps }), []);
     assert.equal(cashbackLamports(10_000n, tier), BigInt(cashbackBps));
+    assert.equal(cashbackLamports(0n, tier), 0n);
+  }
+  // zero cashback stays a valid rate in the centi-bps model, not a missing one
+  for (const cashbackCentiBps of [0, CENTI_BPS_PER_WHOLE]) {
+    const tier = { name: "test", minVolumeLamports: 0n, cashbackCentiBps };
+    assert.deepEqual(validatePreciseProgram({ tiers: [tier], maxCashbackCentiBps: cashbackCentiBps }), []);
+    assert.equal(cashbackLamportsPrecise(10_000n, tier), cashbackCentiBps === 0 ? 0n : 10_000n);
+    assert.equal(cashbackLamportsPrecise(0n, tier), 0n);
   }
 });
 
@@ -164,7 +212,15 @@ test("referral accepts zero and the largest ceiling below the whole fee", () => 
     const program = { levelShareBps: [share], maxTotalBps: share };
     assert.deepEqual(validateReferralProgram(program), []);
     assert.equal(splitReferral(10_000n, program).total, BigInt(share));
+    assert.equal(splitReferral(10_000n, program).platformShare, 10_000n - BigInt(share));
+    assert.equal(splitReferral(10_000n, program).residue, 0n);
+    // fee 0: nothing is paid or left over, and a carried fraction is kept rather than paid
+    assert.deepEqual(splitReferral(0n, program, [9_999n]), { levels: [0n], total: 0n, platformShare: 0n, residue: 0n, dust: 0n, carry: [9_999n] });
   }
+  // a zero programme across three levels is valid: the whole fee is the platform's own share, no residue
+  const zero = { levelShareBps: [0, 0, 0], maxTotalBps: 0 };
+  assert.deepEqual(validateReferralProgram(zero), []);
+  assert.deepEqual(splitReferral(10_001n, zero), { levels: [0n, 0n, 0n], total: 0n, platformShare: 10_001n, residue: 0n, dust: 10_001n, carry: [0n, 0n, 0n] });
 });
 
 test("milestone validation rejects noninteger and out-of-range rates", () => {
