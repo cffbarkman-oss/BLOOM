@@ -105,7 +105,7 @@ test("a clean simulation ran with proceeds unchecked: no verdict and no severity
   });
 });
 
-test("every instruction error is a revert; without attribution it is unattributed and high (N9)", async (t) => {
+test("an unattributed custom error reverts and is not attributed to the token program", async (t) => {
   const detail = classifySimulation(rpcReply({ InstructionError: [3, { Custom: 6001 }] }, ran(SYSTEM)).result);
   assert.equal(detail.verdict, "reverts");
   assert.equal(detail.honeypot, "unattributed");
