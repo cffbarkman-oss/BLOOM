@@ -20,8 +20,10 @@ export interface TickResult {
   fired: Array<{ order: Order; evaluation: Evaluation }>;
   expired: Array<{ order: Order; evaluation: Evaluation }>;
   /**
-   * Open orders this tick would not evaluate: the market input is for another mint, or the
-   * trailing distance is invalid. Reported apart from `waiting` because waiting does not fix them.
+   * Orders this tick would not evaluate. Closed orders are never listed. The market input is
+   * for another mint, names no mint, or has no valid clock or event time; the order itself
+   * cannot be read (its status included); or the trailing distance is invalid. Reported apart
+   * from `waiting` because waiting does not fix them.
    */
   refused: Array<{ order: Order; evaluation: Evaluation }>;
   waiting: number;
@@ -39,10 +41,22 @@ export function emptyState(): KeeperState {
  * order each tick produces non-deterministic logs, and non-deterministic logs are the reason people
  * stop trusting a trading system.
  *
- * The market input describes exactly one mint (CLAUDE-execution-003). An open order for any other
- * mint is refused before anything else is looked at: it does not fire, does not expire and its
- * trailing state is left as carried, so one token's price or event can never move another token's
- * order. The caller ticks each mint's orders with that mint's own input.
+ * The market input describes exactly one mint (CLAUDE-execution-003). An order for any other
+ * mint, unless it is closed, is refused before anything else is looked at: it does not fire,
+ * does not expire and its trailing state is left as carried, so one token's price or event can
+ * never move another token's order. The caller ticks each mint's orders with that mint's own
+ * input.
+ *
+ * Neither the input nor an order is trusted to be well formed (CLAUDE-execution-011). An input
+ * with no valid clock or event time is refused for every order, and so is an order whose fields
+ * cannot be read (a trigger `op` that is not exactly "above" or "below", an unknown trigger kind,
+ * `trailing: null`, a missing creation time, an entry that is no order at all). Each is reported
+ * in `refused` with its reason; none fires, expires, waits or moves trailing state, and none can
+ * throw away the tick for the other orders.
+ *
+ * Only an order whose status is exactly "fired", "cancelled" or "expired" is skipped. Any other
+ * status that is not "open" (missing, null, "Open", or an entry of `{}` or `[]`) is not known to
+ * be closed: it is refused and reported like every other order that cannot be read.
  */
 export function tick(orders: Order[], market: Market, state: KeeperState): TickResult {
   const fired: TickResult["fired"] = [];
@@ -51,20 +65,40 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
   const trailing: Record<string, TrailingState> = { ...state.trailing };
   let waiting = 0;
   // An input with a missing or empty mint speaks for no order at all.
-  const named = typeof market.mint === "string" && market.mint !== "";
+  const named = typeof market === "object" && market !== null && typeof market.mint === "string" && market.mint !== "";
 
+  // Sorting must not be what loses a tick: an entry with no integer creation time is placed after
+  // the others, and one with no string id is compared as "". Both are refused below.
+  const createdOf = (order: Order): number => (Number.isSafeInteger(order?.createdAt) ? order.createdAt : Infinity);
+  const idOf = (order: Order): string => (typeof order?.id === "string" ? order.id : "");
   const sorted = [...orders].sort((a, b) =>
-    a.createdAt === b.createdAt ? a.id.localeCompare(b.id) : a.createdAt - b.createdAt,
+    createdOf(a) === createdOf(b) ? idOf(a).localeCompare(idOf(b)) : createdOf(a) - createdOf(b),
   );
 
   for (const order of sorted) {
-    if (order.status !== "open") continue;
+    // An entry that is no order at all is reported like any other order that cannot be read.
+    if (typeof order !== "object" || order === null) {
+      refused.push({ order, evaluation: evaluate(order, market) });
+      continue;
+    }
+    // Closed orders are skipped, and only those: a stored stop with a damaged status must not be
+    // dropped with no report. It goes on, and the mint guard or evaluate() refuses it.
+    if (order.status === "fired" || order.status === "cancelled" || order.status === "expired") continue;
 
     if (!named || order.mint !== market.mint) {
       const reason = named
         ? "market input is for mint " + market.mint + ", not this order's mint"
         : "market input names no mint";
       refused.push({ order, evaluation: { decision: "refuse", reason } });
+      continue;
+    }
+
+    // evaluate() checks the clock, the last event's time and every field of the order before it
+    // decides anything. Its refusal is taken here, before the trailing branch, so that a trailing
+    // stop is held to the same checks and nothing below reads a value that was not checked.
+    const evaluation = evaluate(order, market);
+    if (evaluation.decision === "refuse") {
+      refused.push({ order, evaluation });
       continue;
     }
 
@@ -115,13 +149,10 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
       continue;
     }
 
-    const evaluation = evaluate(order, market);
     if (evaluation.decision === "fire") {
       fired.push({ order, evaluation });
     } else if (evaluation.decision === "expire") {
       expired.push({ order, evaluation });
-    } else if (evaluation.decision === "refuse") {
-      refused.push({ order, evaluation });
     } else if (evaluation.decision === "wait") {
       waiting += 1;
     }
