@@ -57,15 +57,27 @@ export interface SimulationResponse {
   };
 }
 
-export type Verdict = "sellable" | "reverts" | "unknown";
+/**
+ * Three states, kept apart:
+ * - "ran-proceeds-unchecked" (observed): the runtime executed the sell without error. Proceeds, fees
+ *   and balance changes are not checked, so this is no sellability or honeypot verdict (Q28 A).
+ * - "reverts" (observed): an instruction of the sell failed while the runtime executed it (N9).
+ * - "unknown": the check gave no usable answer: no reply, a partial reply, or a failure before
+ *   execution.
+ */
+export type Verdict = "ran-proceeds-unchecked" | "reverts" | "unknown";
 
-export interface VerdictDetail {
-  verdict: Verdict;
-  /** True only when the revert is the token program rejecting the transfer. */
-  honeypot: boolean | "unattributed";
-  sellable: boolean;
-  reasons: string[];
-}
+/**
+ * `honeypot` is true only when the revert is the token program rejecting the transfer, and
+ * "unattributed" for every other revert (high, never safe). It is null when there is no honeypot
+ * verdict. `sellable` is true only for a sale shown to pay out; proceeds are not checked yet, so no
+ * result sets it. `slot` is the slot the sell ran at, from the reply's context, or null if the reply
+ * gave none.
+ */
+export type VerdictDetail =
+  | { verdict: "ran-proceeds-unchecked"; honeypot: null; sellable: false; slot: number | null; reasons: string[] }
+  | { verdict: "reverts"; honeypot: true | "unattributed"; sellable: false; reasons: string[] }
+  | { verdict: "unknown"; honeypot: null; sellable: false; reasons: string[] };
 
 function customCode(error: unknown): number | null {
   if (typeof error !== "object" || error === null) return null;
@@ -98,67 +110,128 @@ function directTokenFailure(logs: readonly string[], index: number, code: number
     && trace.at(-1) === "Program " + context.tokenProgram + " failed: custom program error: 0x" + code.toString(16);
 }
 
+/** Program IDs of the top-level instructions, in order. Only the runtime writes invoke lines. */
+function rootPrograms(logs: readonly string[]): string[] {
+  const programs: string[] = [];
+  for (const line of logs) {
+    const match = /^Program ([1-9A-HJ-NP-Za-km-z]+) invoke \[1\]$/.exec(line);
+    if (match) programs.push(match[1]!);
+  }
+  return programs;
+}
+
+/** A slot is reported only when the reply gave a nonnegative safe integer. */
+function slotOrNull(slot: unknown): number | null {
+  return typeof slot === "number" && Number.isSafeInteger(slot) && slot >= 0 ? slot : null;
+}
+
+function ranSentence(slot: number | null): string {
+  return "the sell ran in simulation at " + (slot === null ? "an unknown slot" : "slot " + slot) + "; proceeds not checked";
+}
+
+function shapeOf(value: unknown): string {
+  try {
+    return String(JSON.stringify(value)).slice(0, 120);
+  } catch {
+    return "an unreadable value";
+  }
+}
+
+const unknownVerdict = (reason: string): VerdictDetail => ({ verdict: "unknown", sellable: false, honeypot: null, reasons: [reason] });
+
 export function classifySimulation(response: SimulationResponse, context?: SellSimulationContext): VerdictDetail {
   const value = response?.value;
   if (value == null || typeof value !== "object" || Array.isArray(value)) {
-    return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["no simulation value in response"] };
+    return unknownVerdict("no simulation value in response");
   }
 
   if (!Object.hasOwn(value, "err") || value.err === undefined) {
-    return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["simulation execution result is missing"] };
+    return unknownVerdict("simulation execution result is missing");
   }
   if (value.err === null) {
-    // Success means the runtime did not reject the sell. Proceeds, fees and balance changes are not
-    // checked here, so this is not evidence that the sale returns anything.
-    return { verdict: "sellable", sellable: true, honeypot: false, reasons: ["sell path executed without error; proceeds were not checked"] };
+    // The runtime did not reject the sell. Proceeds, fees and balance changes are not checked here,
+    // so this is no evidence that the sale returns anything, and it gets no verdict (Q28 A). The
+    // logs show what ran; a reply without them is partial.
+    const logs: unknown = value.logs;
+    if (!Array.isArray(logs) || !logs.every(line => typeof line === "string")) {
+      return unknownVerdict("simulation reported success without program logs");
+    }
+    const roots = rootPrograms(logs);
+    if (roots.length === 0) {
+      return unknownVerdict("simulation reported success but its logs show no program run");
+    }
+    if (context != null) {
+      const programs: unknown = context.instructionPrograms;
+      if (!Array.isArray(programs) || programs.length !== roots.length || !roots.every((program, i) => program === programs[i])) {
+        return unknownVerdict("the simulated programs do not match the sell transaction");
+      }
+    }
+    const slot = slotOrNull(response.context?.slot);
+    return { verdict: "ran-proceeds-unchecked", sellable: false, honeypot: null, slot, reasons: [ranSentence(slot)] };
   }
 
-  const reasons: string[] = [];
   const err = value.err as Record<string, unknown>;
   // JSON-RPC sends unit transaction errors as bare strings ("BlockhashNotFound") and the rest as
   // single-key objects ({"InstructionError": [...]}); both name the error the same way.
   const keys = typeof err === "string" ? [err] : typeof err === "object" && err !== null ? Object.keys(err) : [];
 
+  // Failures of the test setup: the test failed, not the token.
   if (keys.includes("BlockhashNotFound")) {
-    return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["blockhash expired before simulation"] };
+    return unknownVerdict("blockhash expired before simulation");
   }
   if (keys.includes("InsufficientFundsForFee") || keys.includes("InsufficientFundsForRent")) {
-    return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["the test wallet cannot pay fees or rent"] };
+    return unknownVerdict("the test wallet cannot pay fees or rent");
   }
   if (keys.includes("AccountNotFound")) {
-    return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["an account in the transaction does not exist"] };
+    return unknownVerdict("an account in the transaction does not exist");
   }
 
-  const code = customCode(value.err);
-  if (code !== null) {
-    const index = (err.InstructionError as unknown[])[0];
-    const attributed = typeof index === "number" && Number.isSafeInteger(index) && index >= 0
+  // An instruction error means the runtime executed the sell and an instruction failed: an observed
+  // revert, whatever error the failing program chose. Only a verified direct token-program failure
+  // is attributed; every other revert stays "unattributed", high, never safe (N9).
+  if (keys.includes("InstructionError")) {
+    const instruction = err.InstructionError;
+    const code = customCode(value.err);
+    const index = Array.isArray(instruction) ? instruction[0] : undefined;
+    const attributed = code !== null && typeof index === "number" && Number.isSafeInteger(index) && index >= 0
       && Number.isSafeInteger(code) && code >= 0 && Array.isArray(value.logs)
       && directTokenFailure(value.logs, index, code, context);
-    reasons.push((attributed ? "token program rejected the transfer" : "sell simulation reverted for an unattributed reason") + " with custom code " + code);
-    return { verdict: "reverts", sellable: false, honeypot: attributed || "unattributed", reasons };
+    if (attributed) {
+      return { verdict: "reverts", sellable: false, honeypot: true, reasons: ["token program rejected the transfer with custom code " + code] };
+    }
+    const detail = code !== null ? "custom code " + code : "instruction error " + shapeOf(instruction ?? err);
+    return { verdict: "reverts", sellable: false, honeypot: "unattributed", reasons: ["sell simulation reverted for an unattributed reason with " + detail] };
   }
 
-  reasons.push("simulation failed for an unclassified reason: " + JSON.stringify(value.err).slice(0, 120));
-  return { verdict: "unknown", sellable: false, honeypot: false, reasons };
+  // No instruction failed: the transaction was refused before or around execution. Unknown, with its shape.
+  return unknownVerdict("simulation failed for an unclassified reason: " + shapeOf(value.err));
 }
 
-/** A risk-factor shaped result, so it can join the page without a translation layer. */
-export function honeypotFactor(detail: VerdictDetail): {
-  id: string;
-  severity: "low" | "medium" | "high" | null;
-  sentence: string;
-} {
-  if (detail.honeypot === "unattributed") {
-    return { id: "honeypot", severity: "high", sentence: "the sell simulation reverted for an unattributed reason" };
+/**
+ * The page-facing result. A revert is a risk factor (severity high), shaped to fit the token page's
+ * `RiskFactor`. Anything else has no rating (severity null): a sell that ran with proceeds unchecked
+ * (Q28 A) or a check without an answer. Such a result is not a risk factor and never reads as safe.
+ * The input is not trusted: any sign of a revert is high, and attribution needs both fields.
+ */
+export function honeypotFactor(detail: VerdictDetail):
+  | { id: "honeypot"; severity: "high"; sentence: string }
+  | { id: "honeypot"; severity: null; sentence: string } {
+  const verdict: unknown = detail?.verdict;
+  const honeypot: unknown = detail?.honeypot;
+  if (verdict === "reverts" || honeypot === true || honeypot === "unattributed") {
+    return verdict === "reverts" && honeypot === true
+      ? { id: "honeypot", severity: "high", sentence: "a sell of this size reverted in simulation" }
+      : { id: "honeypot", severity: "high", sentence: "the sell simulation reverted for an unattributed reason" };
   }
-  if (detail.verdict === "sellable") {
-    return { id: "honeypot", severity: "low", sentence: "a sell of this size simulated successfully; proceeds were not checked" };
+  if (verdict === "ran-proceeds-unchecked") {
+    return { id: "honeypot", severity: null, sentence: ranSentence(slotOrNull((detail as { slot?: unknown }).slot)) };
   }
-  if (detail.honeypot) {
-    return { id: "honeypot", severity: "high", sentence: "a sell of this size reverted in simulation" };
+  if (verdict !== "unknown") {
+    return { id: "honeypot", severity: null, sentence: "the sell simulation result is in no known state" };
   }
-  return { id: "honeypot", severity: null, sentence: "the sell path could not be simulated: " + detail.reasons.join("; ") };
+  const reasons: unknown = detail.reasons;
+  return { id: "honeypot", severity: null,
+    sentence: "the sell path could not be simulated: " + (Array.isArray(reasons) ? reasons.join("; ") : "no reason given") };
 }
 
 /**

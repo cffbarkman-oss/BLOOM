@@ -52,10 +52,26 @@ test("markers are windowed to the candles and sorted", () => {
   assert.deepEqual(page.markers.map((m) => m.kind), ["launch", "graduation"]);
 });
 
-test("risks are ordered by severity and the highest is surfaced", () => {
+test("risks are ordered by severity and the highest is surfaced", async (t) => {
   const page = composeTokenPage(input());
   assert.deepEqual(page.risks.map((r) => r.severity), ["high", "medium", "low"]);
   assert.equal(page.highestRisk?.id, "top10");
+
+  await t.test("a result without a rating is refused, not sorted, dropped or coerced (Q28 A, F7)", () => {
+    const rated = input().risks;
+    // The shapes @bark/simulate's honeypotFactor returns: a revert is rated high; a sell that ran with
+    // proceeds unchecked, or a check without an answer, has severity null.
+    const revert = { id: "honeypot", severity: "high" as const, sentence: "the sell simulation reverted for an unattributed reason" };
+    const ran = { id: "honeypot", severity: null, sentence: "the sell ran in simulation at slot 412331207; proceeds not checked" };
+    const withRevert = composeTokenPage(input({ risks: [...rated, revert] }));
+    assert.deepEqual(withRevert.risks.map((r) => r.id), ["top10", "honeypot", "mint-authority", "lookalike"]);
+    for (const severity of [null, undefined, "critical", "HIGH", "toString", "__proto__", 3]) {
+      const unrated = { ...ran, severity } as unknown as TokenPageInput["risks"][number];
+      assert.throws(() => composeTokenPage(input({ risks: [...rated, unrated] })), /needs a severity of low, medium or high/);
+      assert.throws(() => composeTokenPage(input({ risks: [unrated] })), /result without a rating is not a risk factor/);
+    }
+    assert.throws(() => composeTokenPage(input({ risks: [null as unknown as TokenPageInput["risks"][number]] })), /needs a severity/);
+  });
 });
 
 test("a page with no risks has no highest risk", () => {
