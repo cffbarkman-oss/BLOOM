@@ -125,6 +125,19 @@ test("pre-exposure prevention, nested holds and exact predecessor restoration", 
   assert.equal(ctx.journal.restoreStage(plan.id,"funding","restore"),true);
   assert.throws(() => ctx.journal.expose(plan.id,"sign"));
   assert.equal(ctx.journal.observe(plan.id,evidence.ref).outcome,"incident");
+  // money-ledger-008: a further retry is admitted when every earlier same-step attempt is negatively resolved and
+  // lies on its retryOf chain; a sibling retry that skips a resolved attempt stays fenced.
+  const attempt = (id: string, retryOf?: string) => ({ ...plan,id,message:id+"-message",...(retryOf ? { retryOf } : {}),
+    request:{ ...plan.request,idempotencyKey:id+"-key" } });
+  const [first,second,third,sibling] = [attempt("first"),attempt("second","first"),attempt("third","second"),attempt("sibling","first")];
+  const retries = fixture([first,second,third,sibling]);
+  retries.transition(first,"validateDraft");
+  for (const p of [first,second]) {
+    assert.equal(await retries.journal.reserve(p.id),true);
+    assert.equal(retries.journal.preventDispatch(p.id).outcome,"proven-no-dispatch");
+  }
+  await assert.rejects(retries.journal.reserve(sibling.id),/shared effect fence/);
+  assert.equal(await retries.journal.reserve(third.id),true);
 });
 
 test("qualified failed-fee accounting and historical earnings eligibility are disjoint", async () => {

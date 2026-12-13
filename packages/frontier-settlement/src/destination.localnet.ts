@@ -6,8 +6,8 @@ import { DenyByDefaultFeeDestination, type FeeDestinationPort, type RightsContra
 
 if (profile !== "test" || flagEnabled("F10")) requireDecision(requireAssumption("ASSUME-SETTLEMENT-OPTION-3").question);
 
-// The port consumes a verified single-bank fixture receipt. It cannot authorize
-// a send, provider migration, or a successor with different rights.
+// Single-bank fixture port, not composed with F8 (money-ledger-005): it binds only predecessor = successor = controller,
+// which MigrationJournal refuses ("scope"). It cannot authorize a send, provider migration, or a different successor.
 export interface LocalSettlementReceipt {
   synthetic: true; cluster: "localnet"; profile: "test";
   genesis: string; project: string; settlement: string; controller: string;

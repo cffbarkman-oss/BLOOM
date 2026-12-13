@@ -1,0 +1,6 @@
+# Protected source changes: prot-08-ws-robustness
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| packages/solana/src/ws.ts#LogsSubscriber.handleMessage | 26f159f05a5251b4563651dcf4d771fba83ec1aa10eef576c3921d7c418b964f | self | Review fix CLAUDE-decoders-015 (related AUD-071, AUD-149): check every frame field before use (numeric subscribe ack with an integer id, boolean unsubscribe reply, error object, logsNotification with signature, err, string logs and an optional slot number); return dropped so open counts and reports the frame; report an onLogs exception through onError instead of letting it escape; owner release 8 Dec 2026 (N4, N8, G1) | frontier review: pending |
+| packages/solana/src/ws.ts#LogsSubscriber.open | 4a038d37f81af6a74476e20a2e47e4973eb93715c2b2e68fbe384e27b13bf620 | self | Review fix CLAUDE-decoders-015 and the ws.ts part of CLAUDE-decoders-016 (related AUD-071, AUD-149, AUD-113): detach and close the previous socket before opening a new one; count and report dropped frames per connection; restart the backoff after an acknowledged subscription; socket errors name the host only (the constructor keeps the full endpoint in the socket factory closure); owner release 8 Dec 2026 (N4, N8, G1) | frontier review: pending |
