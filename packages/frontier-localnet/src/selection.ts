@@ -21,18 +21,24 @@ export function candidates(explicit = process.env.BARK_VALIDATOR_BIN,
   return [...binaries];
 }
 
+// "missing": no usable validator binary was found. "blocked": one was found but cannot run a
+// session on this host. A run that stops on either exits with `exitCode`, never 0 or 1, so a
+// runner can tell an unavailable toolchain from a failed check.
 export class ToolchainUnavailable extends Error {
+  static readonly exitCode = 2;
   override readonly name = "ToolchainUnavailable";
-  constructor(readonly reasons: readonly string[]) { super(reasons.join("\n")); }
+  constructor(readonly reasons: readonly string[], readonly kind: "missing" | "blocked" = "blocked") { super(reasons.join("\n")); }
 }
 export async function select<T>(paths: string[], probe: (binary: string) => Promise<T>) {
   const reasons = [];
+  let blocked = false;
   for (const binary of paths) {
     try { return await probe(binary); }
     catch (error) {
       if (!(error instanceof ToolchainUnavailable)) throw error;
       reasons.push(...error.reasons.map(reason => binary + ": " + reason));
+      blocked ||= error.kind === "blocked";
     }
   }
-  throw new ToolchainUnavailable(reasons.length ? reasons : ["no executable candidates"]);
+  throw new ToolchainUnavailable(reasons.length ? reasons : ["no executable candidates"], blocked ? "blocked" : "missing");
 }
