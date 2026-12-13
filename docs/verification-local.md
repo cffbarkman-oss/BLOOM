@@ -67,8 +67,9 @@ opt-ins before invocation (including inherited `BARK_DEVNET_RPC`).
 
 The full mutation catalogue plants one synthetic violation for each gate in a
 disposable copy and requires the real gate command to reject it. No CI run
-starts it automatically, and its dispatch-only CI lane (`mutations`) cannot be
-dispatched yet (see [CI](ci.md#explicit-manual-jobs)). Run it before every
+starts it automatically, and its dispatch-only CI lane (`mutations`) can be
+dispatched only once the hand-committed workflow text with it is on `main`;
+when this was written it was not (see [CI](ci.md#explicit-manual-jobs)). Run it before every
 gate-changing merge and once a week on the trunk head. The
 [gate guide](gates.md#when-to-run-the-full-suite) defines both points, and its
 [open items](gates.md#open-items) list what the suite leaves out.

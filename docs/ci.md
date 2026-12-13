@@ -442,12 +442,14 @@ document does not authorize putting it on main.
   is not a result. Like every lane here it is never a required check, and no
   automatic event starts it.
 
-  **Not dispatchable yet.** GitHub dispatches only a workflow that is on the
-  default branch. The workflow schema, its tests and this entry describe the
-  lane, but the `.github/workflows/ci-optional.yml` on the default branch has
-  no `mutations` lane, so it cannot be dispatched. The queue token has no
-  workflow rights; the workflow text is committed by hand after review. Until
-  the lane can be dispatched, a weekly host job outside the repository runs the
+  **Dispatch needs the workflow on the default branch.** GitHub dispatches only
+  a workflow that is on the default branch (`main`). The workflow schema, its
+  tests and this entry describe the lane; the `mutations` lane can be
+  dispatched only once the hand-committed `.github/workflows/ci-optional.yml`
+  text with it is on `main`. When this was written it was not. The other lanes
+  here are not affected. The queue token has no workflow rights; the workflow
+  text is committed by hand after review. Until the `mutations` lane can be
+  dispatched, a weekly host job outside the repository runs the
   suite on a clean copy of the trunk. That job is not in the repository, no
   gate checks it, and the repository keeps none of its logs.
 - **drift:** `BARK_DRIFT_ENABLED=1` and the official public devnet RPC root
