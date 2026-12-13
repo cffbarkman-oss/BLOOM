@@ -128,7 +128,7 @@ describe("synthetic views (CH02-SYNTHETIC)", () => {
     });
   });
 
-  test("source candles that break the chart contract are unavailable with the reason", () => {
+  test("invalid source candles are unavailable with the contract reason", () => {
     const cases: [Candle[], RegExp][] = [
       [[candle(120, 1, 1, 1, 1), candle(60, 1, 1, 1, 1)], /strictly increasing/],
       [[candle(60, 1, 1, 2, 1)], /high is below its low/],
