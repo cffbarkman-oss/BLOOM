@@ -170,6 +170,17 @@ test("M16 external keeper closes observation only and cannot clear local uncerta
     assert.equal(late.step(),"ineligible");resolve();late.restart();assert.equal(late.step(),"close");
     late.clear();late.fill.debit=12n;assert.equal(late.step(),"plan-conflict");
   }
+  // money-ledger-007: the unpinned observation still fixes its node. A plan that drops or reorders install before
+  // the pin refuses (no reserve or sign on migrate), and the original plan then closes install.
+  for(const nodes of [["migrate"],["migrate","install"]]) for(const cleared of [false,true]) {
+    const moved=fixture();moved.fill.finalizedMatched=false;
+    moved.observe("install",{actor:"external"});assert.equal(moved.step(),"observe-external");
+    moved.fill.finalizedMatched=true;const planned=moved.ports.plan;moved.ports.plan=()=>({...moved.plan,nodes});
+    if(cleared) moved.clear();
+    moved.restart();assert.equal(moved.step(),"plan-conflict");assert.equal(moved.step(),"plan-conflict");
+    assert.deepEqual(moved.journal.checkpoint().map(e=>e.phase+":"+e.node),["observe-external:install"]);
+    moved.ports.plan=planned;moved.observe("install",{actor:"external"});assert.equal(moved.step(),"close");
+  }
 });
 test("M17 exact scope, F10 contract and sealed profiles",()=>{
   const s=fixture();assert.throws(()=>MigrationJournal.ledger()({...s.binding,rights:{...s.binding.rights,genesis:"unknown"}}),/scope/);

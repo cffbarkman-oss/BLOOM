@@ -162,6 +162,10 @@ export class MigrationJournal {
       if (p === "unqualified") return "F6-unqualified";
       const node = p.nodes.find(id => !this.#entries.some(e => e.node === id && e.phase === "close"));
       const target = node ?? p.nodes[p.nodes.length-1];
+      // money-ledger-007: an external observation fixes its node until that node closes or fails, so a
+      // plan that drops or reorders it before the pin cannot move a worker on to another node.
+      if (this.#entries.some(e => e.phase === "observe-external" && e.node !== node &&
+          !this.#entries.some(c => c.node === e.node && (c.phase === "close" || c.phase === "failure")))) return "plan-conflict";
       const denial = () => {
         if (!eligible(fill)) return "ineligible";
         if (proposed === "unqualified") return "F6-unqualified";
@@ -199,8 +203,8 @@ export class MigrationJournal {
         if (receipt.actor === "external" && !external) {
           if (revision !== this.#entries.length) throw Error("journal conflict");
           // money-ledger-007: pin only a plan and fill that pass eligible and exactPlan. While the
-          // F4 fill is pending or absent the observation is recorded unpinned; the plan and fill
-          // are pinned at the first later step that validates them (the close below or a reserve).
+          // F4 fill is pending or absent the observation is recorded unpinned; the close or failure
+          // of this node below pins the plan and fill once denial() has validated them.
           if (!this.#plan && eligible(fill) && exactPlan(p,fill) && p.reserves[0].asset === binding.mint) {
             this.#plan = structuredClone(p);
             this.#fill = structuredClone(fill);
