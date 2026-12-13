@@ -16552,7 +16552,7 @@ Required fields: `mint`, `markers`, `events`.
 <a id="schema-legacyorder"></a>
 ### LegacyOrder
 
-`object`
+`object`; An order, returned only to the API key that created it. Any other key gets the 404 that an unknown request id gets.
 
 | Field | Required | Schema |
 | --- | --- | --- |

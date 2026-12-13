@@ -11,6 +11,18 @@
  *    truth, and an append-only log would need a compaction story for an uncertain benefit.
  * 2. **Bigints are strings on disk.** block heights exceed 2^53 eventually, and a store that rounds
  *    them is a store that reports the wrong expiry.
+ *
+ * Rows written by earlier versions:
+ *
+ * - **No principal field.** Orders were not bound to an API key before. Such a row is kept and still
+ *   reconciled, bound to no key (principal null), so no key can read it through the API. unbound()
+ *   lists these rows. Binding one to a key is an operator's decision, made in the file by hand: the
+ *   store never chooses a key for a row.
+ * - **A chain state with no signature.** Earlier code applied a chain status to an order that was
+ *   never signed. Such a row names no transaction, so nothing can be looked up for it, and no state
+ *   it could be moved to is known to be true. It is not migrated: the loader refuses it like any
+ *   other row it cannot vouch for, the store reports itself incomplete, and the file stays as it is
+ *   until the row is repaired by hand.
  */
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -49,6 +61,9 @@ function deserialize(raw: SerializedOrder): OrderRecord {
     throw new Error("invalid stored order");
   }
   const record = { ...raw, lastValidBlockHeight: BigInt(raw.lastValidBlockHeight) };
+  // Only a row with no principal field at all is the earlier format. It is bound to no key; a
+  // principal that is present but not usable is a defect like any other.
+  if (!Object.hasOwn(raw, "principal")) record.principal = null;
   if (!storable(record)) throw new Error("invalid stored order");
   // Older versions expired signed and submitted orders on a height observation alone. A signature
   // that exists may have been broadcast, so height never proved that nothing reached the chain.
@@ -106,6 +121,10 @@ export class FileOrderStore implements OrderPersister {
     if (!this.complete) throw new Error("incomplete order store");
     // A row the loader would refuse must never be written: it would make every order unreadable.
     if (!storable(record)) throw new Error("invalid order record");
+    // The binding is set when the order is first stored and no later save changes it: not from one
+    // key to another, and not from no key to a key.
+    const stored = this.records.get(record.requestId);
+    if (stored !== undefined && stored.principal !== record.principal) throw new Error("order principal cannot change");
     const next = new Map(this.records);
     const copy = structuredClone(record);
     next.set(copy.requestId, copy);
@@ -130,6 +149,16 @@ export class FileOrderStore implements OrderPersister {
   all(): OrderRecord[] {
     if (!this.complete) throw new Error("incomplete order store");
     return structuredClone([...this.records.values()]).sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  /**
+   * The request ids of the orders bound to no key: rows stored before orders carried a principal,
+   * and orders registered without one. No key can read these through the API. This is the report
+   * of them; nothing here binds one to a key.
+   */
+  unbound(): string[] {
+    if (!this.complete) throw new Error("incomplete order store");
+    return [...this.records.values()].filter(record => record.principal === null).map(record => record.requestId).sort();
   }
 
   size(): number {
