@@ -17,7 +17,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -1203,6 +1203,70 @@ test("S10: a closed run id refuses further work and leaves its evidence untouche
     assert.match(result.err, /^STOP S10 \[process\]: An earlier record belongs to another run id, plan or mode/m, name);
     assert.ok(!existsSync(join(other.evidence, "D5-launch.devnet.json")) || record(other.evidence, "D5-launch.devnet.json").status !== "passed", name);
   }
+});
+
+// Spec S10, "evidence cannot be written": a write that fails is a stop, and a close-out that cannot be
+// recorded is never a pass (exit 3, not 0). Each case below fails if the script swallows the write error,
+// drops the 0 -> 3 change, overwrites an existing file, or returns 0 when the summary is missing.
+const snapshot = (dir, except) => files(dir).filter(name => name !== except).map(name => [name, readFileSync(join(dir, name), "utf8")]);
+const EVERY_STEP = { ...throughStep("D11"), D8: "unsupported" };
+
+test("S10: a close-out whose summary path is taken by a link is not recorded and exits 3, never 0", async () => {
+  const s = scenario("closeout-link");
+  seed(s, EVERY_STEP);
+  const before = snapshot(s.evidence);
+  // A dangling link: the run id is not closed (no summary file exists), but an exclusive create must
+  // refuse the link instead of writing through it to its target.
+  const target = join(s.base, "summary-link-target.json");
+  symlinkSync(target, join(s.evidence, "summary.devnet.json"));
+  const result = await run(s.args("--step", "closeout"));
+  assert.equal(result.code, 3, result.err);
+  assert.match(result.err, /Close-out could not be recorded \(S10\): the run is not recorded as passed\./);
+  assert.equal(existsSync(target), false, "the summary was written through the link");
+  assert.ok(lstatSync(join(s.evidence, "summary.devnet.json")).isSymbolicLink());
+  assert.deepEqual(snapshot(s.evidence, "summary.devnet.json"), before);
+});
+
+test("S10: an unwritable evidence folder leaves no summary and never exits 0", { skip: process.getuid?.() === 0 && "root ignores folder modes" }, async () => {
+  // Every step recorded as passing: only the missing summary keeps this run from exit 0.
+  const closeout = scenario("closeout-read-only");
+  seed(closeout, EVERY_STEP);
+  // D0-D4 recorded: D5 ends blocked at its boundary, and neither its record nor the summary can be written.
+  const launch = scenario("launch-read-only");
+  seed(launch, throughStep("D4"));
+  const before = [snapshot(closeout.evidence), snapshot(launch.evidence)];
+  let results;
+  try {
+    chmodSync(closeout.evidence, 0o500);
+    chmodSync(launch.evidence, 0o500);
+    results = [await run(closeout.args("--step", "closeout")), await run(launch.args("--step", "launch"))];
+  } finally {
+    chmodSync(closeout.evidence, 0o700);
+    chmodSync(launch.evidence, 0o700);
+  }
+  const [closed, launched] = results;
+  assert.equal(closed.code, 3, closed.err);
+  assert.match(closed.err, /Close-out could not be recorded \(S10\): the run is not recorded as passed\./);
+  assert.equal(launched.code, 2, launched.err);
+  assert.match(launched.err, /^BLOCKED \[decision\] before any send:/);
+  assert.match(launched.err, /^The blocked step could not be recorded\.$/m);
+  assert.match(launched.err, /^Close-out could not be recorded\.$/m);
+  assert.deepEqual([snapshot(closeout.evidence), snapshot(launch.evidence)], before, "a record was written or changed");
+});
+
+test("S10: a stop whose record file already exists does not overwrite it, and the run still exits 3", async () => {
+  const s = scenario("stop-record-exists");
+  seed(s, throughStep("D5"));
+  const stale = "test fixture: an earlier STOP record, not evidence\n";
+  writeFileSync(join(s.evidence, "STOP-start.devnet.json"), stale, { mode: 0o600, flag: "wx" });
+  const result = await run(s.args("--step", "launch"));
+  assert.equal(result.code, 3, result.err);
+  assert.match(result.err, /^STOP S10 \[process\]: D5 is already recorded in this run id/);
+  assert.match(result.err, /^The stop could not be recorded\.$/m);
+  assert.equal(readFileSync(join(s.evidence, "STOP-start.devnet.json"), "utf8"), stale);
+  const summary = summaryOf(s);
+  assertNotPassed(summary, result.code);
+  assert.equal(summary.status, "stopped");
 });
 
 test("R6-R11 D12: close-out spend, plan and floor arithmetic, and passed only with every step passing", async () => {
