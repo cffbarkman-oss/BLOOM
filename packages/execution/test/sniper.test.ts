@@ -65,12 +65,12 @@ it("sniper research returns diagnostics and a historical match count", async () 
 
 test("N4 (fold-12b): no sniper check passes more than the N7 ceiling of 10,000 bps", async () => {
   // Owner pick N7 (8 Dec 2026): slippage is capped at 10,000 bps everywhere. prot-01 (#52) capped the
-  // execution policy; the sniper's own cap lands in prot-01b before the Q14 fence can ever open (owner
+  // execution policy; prot-01b caps the sniper's own check, before the Q14 fence can ever open (owner
   // decision of 10 Dec 2026 on #52). Today validateSniperConfig is the Q14 fence for every config. This
   // test fails if the policy cap is lost, or if the fence stops refusing without the N7 cap in its place.
-  // analyzeSniperConfig is offline research diagnostics with no send path; its 100,000 bps bound is the
-  // open N7 gap that prot-01b closes.
+  // analyzeSniperConfig is offline research diagnostics with no send path; it had a 100,000 bps bound.
   const { parsePolicy } = await import("../src/policy.js");
+  const { analyzeSniperConfig } = await import("../src/sniper.js");
   const config = (slippageBps: number) =>
     ({ trigger: { kind: "mint" as const, value: MINT }, buyAmountSol: 0.1, feeSol: 0.001, tipSol: 0.001, slippageBps });
   const outcome = (slippageBps: number): "fenced" | string[] => {
@@ -90,4 +90,16 @@ test("N4 (fold-12b): no sniper check passes more than the N7 ceiling of 10,000 b
   assert.equal(parsePolicy({ slippageBps: 10_000 }).policy.slippageBps, 10_000);
   const atCeiling = outcome(10_000);
   assert.ok(atCeiling === "fenced" || !slippageProblem(atCeiling), "the sniper refused 10,000 bps");
+
+  // prot-01b: the sniper's own check has the same ceiling. 10,001 bps is refused and 10,000 is accepted.
+  const refusal = "slippageBps must be an integer from 0 to 10000";
+  for (const slippageBps of [10_001, 50_000, 100_000, 100_001]) {
+    assert.deepEqual(analyzeSniperConfig(config(slippageBps)), [refusal], `analyzeSniperConfig passed ${slippageBps} bps`);
+  }
+  for (const slippageBps of [0, 9_999, 10_000]) assert.deepEqual(analyzeSniperConfig(config(slippageBps)), []);
+  for (const slippageBps of [-1, 0.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.deepEqual(analyzeSniperConfig(config(slippageBps)), [refusal]);
+  }
+  // The Q14 fence is still the first thing validateSniperConfig does, whatever the slippage.
+  for (const slippageBps of [0, 10_000, 10_001, 100_001]) assert.equal(outcome(slippageBps), "fenced");
 });
