@@ -93,7 +93,11 @@ function customCode(error: unknown): number | null {
   return null;
 }
 
-/** Mint owner and top-level program IDs resolved from the actual simulated transaction. */
+/**
+ * Mint owner and top-level program IDs resolved from the actual simulated transaction. A
+ * successful run counts only when its logs show exactly these programs, in this order, as the
+ * top-level invocations.
+ */
 export interface SellSimulationContext {
   tokenProgram: string;
   instructionPrograms: readonly string[];
