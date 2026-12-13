@@ -91,6 +91,16 @@ its `system tests`, `e2e dry run` and `unit tests` gates
 given), and since ci-04 it runs every gate even after one fails. Typechecking
 is not one of its gates, so `build (22)` keeps working on every run.
 
+**Test worker cap (ci-06, 10 Dec CPU plan C).** Every `node --test` command
+that runs more than one file passes `--test-concurrency=4`: `npm test` and
+`npm run test:system` in the root `package.json`, and the multi-file selftest
+gates in `scripts/check-all.mjs`. Without it Node starts one worker per CPU
+minus one (15 on the 16-CPU netcup host) per run, and parallel queue agents and
+CI jobs overload the host. Node refuses `--test-concurrency` in `NODE_OPTIONS`
+(exit 9), so the cap lives in the commands. The `api-docs selftests` gate keeps
+its old form because `scripts/api-docs-gate.synthetic.test.mjs` pins it; with
+three files it never starts more than three workers anyway.
+
 Require **all eight** automatic check runs to succeed, from a full run, on the
 PR's current (reviewed) revision. Do not treat a missing, skipped, incomplete,
 stale, or cancelled job as success. On a light run six of the eight succeed
