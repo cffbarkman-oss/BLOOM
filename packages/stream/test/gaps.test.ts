@@ -155,6 +155,62 @@ test("a gap counts as filled only when a backfill covers all of it", async () =>
   assert.equal(detector.counts().filled, 1);
 });
 
+test("a filled gap is forgotten: later observations in its range are reordered, not late", () => {
+  const detector = createGapDetector();
+  // Many quiet slots in a slot-only feed: one slot-skip gap per skipped slot.
+  for (let slot = 0; slot <= 2_000; slot += 2) detector.observe({ source: "pumpfun", slot });
+  detector.observe({ source: "raydium", slot: 10, sequence: 0 });
+  detector.observe({ source: "raydium", slot: 12, sequence: 3 });
+  assert.equal(detector.counts().open, 1_001);
+  assert.equal(detector.markFilled("pumpfun", [{ from: 0, to: 2_000 }]).length, 1_000);
+  assert.equal(detector.markFilled("raydium", [{ from: 10, to: 12 }]).length, 1);
+  assert.deepEqual(detector.openGaps(), []);
+  assert.deepEqual(detector.backfillRequests(), []);
+  assert.equal(detector.observe({ source: "pumpfun", slot: 1_001 }).kind, "reordered");
+  // The missing number of a filled sequence-skip gap is no longer late.
+  assert.equal(detector.observe({ source: "raydium", slot: 11, sequence: 1 }).kind, "duplicate");
+  // A new gap after the fill is tracked on its own.
+  assert.equal(detector.observe({ source: "pumpfun", slot: 2_003 }).kind, "gap");
+  assert.deepEqual(detector.backfillRequests().map((r) => [r.source, r.gaps]), [["pumpfun", [{ from: 2_001, to: 2_002 }]]]);
+  const counts = detector.counts();
+  assert.equal(counts.detected, 1_002);
+  assert.equal(counts.filled, 1_001);
+  assert.equal(counts.open, 1);
+  assert.equal(counts.late, 0);
+});
+
+test("a stale sequence number carrying a newer slot is an inferred restart, not a duplicate", () => {
+  const detector = createGapDetector();
+  detector.observe({ source: "meteora", slot: 500, sequence: 10 });
+  // The transport restarted its numbering without a reconnect() call.
+  const result = detector.observe({ source: "meteora", slot: 900, sequence: 3 });
+  assert.equal(result.kind, "gap");
+  assert.deepEqual(result.gap, {
+    id: 0, source: "meteora", reason: "reconnect", range: { from: 500, to: 900 }, detectedAtSlot: 900,
+  });
+  // Numbering continues from the restarted value.
+  assert.equal(detector.observe({ source: "meteora", slot: 901, sequence: 4 }).kind, "in-order");
+  // A repeat at a slot already seen is still a duplicate.
+  assert.equal(detector.observe({ source: "meteora", slot: 901, sequence: 4 }).kind, "duplicate");
+  assert.deepEqual(detector.openRanges("meteora"), [{ from: 500, to: 900 }]);
+  const counts = detector.counts();
+  assert.equal(counts.reconnects, 1);
+  assert.equal(counts.detectedByReason.reconnect, 1);
+  assert.equal(counts.duplicates, 1);
+});
+
+test("a source named like an Object.prototype key stays inside its detector", () => {
+  const polluting = createGapDetector();
+  polluting.observe({ source: "__proto__" as EventSource, slot: 1, sequence: 1 });
+  polluting.observe({ source: "__proto__" as EventSource, slot: 4, sequence: 2 });
+  assert.equal(Object.prototype.hasOwnProperty.call(Object.prototype, "lastSequence"), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(Object.prototype, "highestSlot"), false);
+  assert.deepEqual(polluting.openRanges("__proto__" as EventSource), []);
+  const detector = createGapDetector();
+  assert.equal(detector.observe({ source: "pumpfun", slot: 1 }).kind, "first");
+  assert.equal(detector.observe({ source: "pumpfun", slot: 3, sequence: 1 }).kind, "gap");
+});
+
 test("returned records and counts are copies", () => {
   const detector = createGapDetector();
   detector.observe({ source: "pumpfun", slot: 1 });

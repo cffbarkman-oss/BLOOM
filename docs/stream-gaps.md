@@ -46,11 +46,17 @@ interface StreamGap {
 | --- | --- | --- |
 | `slot-skip` | No sequence numbers on both sides, and the slot jumps past the highest one plus one. | The skipped slots only. |
 | `sequence-skip` | The sequence number jumps on the same connection. | From the slot of the last numbered message to the slot of this one, both included: the lost messages were sent in between, and either edge slot may hold some of them. |
-| `reconnect` | First observation after `reconnect(source)`. | From the highest slot before the drop to the first slot after it, both included: neither edge slot is known to be complete. |
+| `reconnect` | First observation after `reconnect(source)`, or an inferred restart (below). | From the highest slot before the drop to the first slot after it, both included: neither edge slot is known to be complete. |
 
 With contiguous sequence numbers, a slot jump is a quiet source, not a gap: the transport proves nothing was
 dropped. Supply `sequence` only when the transport really numbers every message in send order. Numbering
 restarts after `reconnect()`.
+
+A sequence number at or below the last one that carries a slot above the highest seen contradicts the
+numbering: the transport restarted it without a `reconnect()` call. The detector treats that as a reconnect
+(an inferred restart): it opens a `reconnect` gap, counts it in `reconnects` and continues from the new number,
+so the slots in between are re-read rather than assumed complete. At or below the highest slot, a passed number
+stays a `duplicate` (or `late`, when it was reported missing).
 
 ## Filling gaps
 
@@ -68,13 +74,16 @@ for (const request of detector.backfillRequests({ maxSlotsPerBatch: 500 })) {
   covered; a failed batch keeps its part open. It returns the records it filled.
 - A late or reordered event never closes a gap. Only a completed backfill does: one event in a slot does not
   prove the slot is complete.
+- A fully filled gap is dropped from memory; its counts stay. A later event in its range is `reordered`, not
+  `late`, and a missing number it listed is no longer `late`. Memory and per-observation work grow with the
+  gaps still open, not with the life of the feed.
 - Merging live and replayed events stays first-wins and deterministic: the live copy is kept, a contradicting
   replay is reported as a conflict, and replies in any batch order give the same result (tested).
 
 ## Counts
 
 `counts()` returns `observations`, `detected` (with `detectedByReason`), `filled`, `open` (detected minus
-filled), `late`, `reordered`, `duplicates` and `reconnects`.
+filled), `late`, `reordered`, `duplicates` and `reconnects` (`reconnect()` calls plus inferred restarts).
 
 ## Limits (deliberate)
 
@@ -85,6 +94,7 @@ filled), `late`, `reordered`, `duplicates` and `reconnects`.
   is the caller's backfill from its own checkpoint; tail loss shows up when the next message arrives.
 - A late copy of a number that was never reported missing (for example a reordered message right after a
   reconnect) counts as `duplicate`. The slot is still inside the reconnect gap, so nothing is lost.
+- Sources are kept in `Map`s, so any source string stays inside its detector.
 - The detector is in memory and does no I/O. It does not persist its cursors; after a restart, resume from the
   stored backfill checkpoint.
 - A very large slot jump makes a very large gap; `planBackfill` refuses a plan above its batch limit, so page

@@ -10,7 +10,8 @@
  * A gap is a request to check, not proof of lost data: a source can be quiet for a slot and a leader can skip
  * one. Backfill confirms a quiet range cheaply; treating an unchecked range as complete would show a false flat
  * line. So the detector errs toward reporting: a late or reordered event never closes a gap, only a completed
- * backfill (markFilled) does. No I/O, no clock.
+ * backfill (markFilled) does. A fully filled gap is dropped from memory (its counts stay), so a long-running feed
+ * costs memory and time only for the gaps still open. No I/O, no clock.
  */
 
 import type { EventSource } from "./events.js";
@@ -80,6 +81,7 @@ export interface GapCounts {
   reordered: number;
   /** Repeated or stale sequence numbers on the current connection. */
   duplicates: number;
+  /** reconnect() calls plus inferred restarts (a stale sequence number carrying a newer slot). */
   reconnects: number;
 }
 
@@ -156,8 +158,11 @@ function inRanges(slot: number, ranges: SlotRange[]): boolean {
 }
 
 export function createGapDetector(): GapDetector {
-  const cursors: Partial<Record<EventSource, SourceCursor>> = {};
-  const tracked: TrackedGap[] = [];
+  // Maps, not plain objects: a source name such as "__proto__" can never reach Object.prototype.
+  const cursors = new Map<EventSource, SourceCursor>();
+  // Open gaps only, keyed by id; Map order is detection order. markFilled deletes a gap once it is fully filled.
+  const openById = new Map<number, TrackedGap>();
+  const openBySource = new Map<EventSource, Map<number, TrackedGap>>();
   const tally: GapCounts = {
     observations: 0,
     detected: 0,
@@ -187,7 +192,14 @@ export function createGapDetector(): GapDetector {
       ...(missingSequences === undefined ? {} : { missingSequences }),
       detectedAtSlot,
     };
-    tracked.push({ gap, connection: cursor.connection, unfilled: [{ ...range }] });
+    const entry: TrackedGap = { gap, connection: cursor.connection, unfilled: [{ ...range }] };
+    openById.set(gap.id, entry);
+    let perSource = openBySource.get(source);
+    if (perSource === undefined) {
+      perSource = new Map();
+      openBySource.set(source, perSource);
+    }
+    perSource.set(gap.id, entry);
     tally.detected += 1;
     tally.detectedByReason[reason] += 1;
     tally.open += 1;
@@ -195,7 +207,24 @@ export function createGapDetector(): GapDetector {
   }
 
   function openFor(source: EventSource): TrackedGap[] {
-    return tracked.filter((entry) => entry.gap.source === source && entry.unfilled.length > 0);
+    const perSource = openBySource.get(source);
+    return perSource === undefined ? [] : [...perSource.values()];
+  }
+
+  /** The current connection's open sequence-skip gaps that list `sequence` as missing. */
+  function isMissingSequence(source: EventSource, cursor: SourceCursor, sequence: number): boolean {
+    return openFor(source).some((entry) => entry.connection === cursor.connection
+      && entry.gap.missingSequences !== undefined
+      && entry.gap.missingSequences.from <= sequence && sequence <= entry.gap.missingSequences.to);
+  }
+
+  function openReconnectGap(source: EventSource, cursor: SourceCursor, slot: number, sequence?: number): StreamGap {
+    // Neither the last slot before the drop nor the first slot after it is known to be complete.
+    const range = { from: Math.min(cursor.highestSlot, slot), to: Math.max(cursor.highestSlot, slot) };
+    cursor.highestSlot = Math.max(cursor.highestSlot, slot);
+    if (sequence === undefined) delete cursor.lastSequence;
+    else cursor.lastSequence = { value: sequence, slot };
+    return open(source, cursor, "reconnect", range, slot);
   }
 
   function openRanges(source: EventSource): SlotRange[] {
@@ -212,33 +241,34 @@ export function createGapDetector(): GapDetector {
         throw new RangeError("sequence must be a nonnegative safe integer");
       }
       tally.observations += 1;
-      const cursor = cursors[source];
+      const cursor = cursors.get(source);
       if (cursor === undefined) {
-        cursors[source] = {
+        cursors.set(source, {
           highestSlot: slot,
           ...(sequence === undefined ? {} : { lastSequence: { value: sequence, slot } }),
           connection: 0,
           reconnected: false,
-        };
+        });
         return { kind: "first" };
       }
 
       if (cursor.reconnected) {
-        // Neither the last slot before the drop nor the first slot after it is known to be complete.
         cursor.reconnected = false;
-        const range = { from: Math.min(cursor.highestSlot, slot), to: Math.max(cursor.highestSlot, slot) };
-        cursor.highestSlot = Math.max(cursor.highestSlot, slot);
-        if (sequence !== undefined) cursor.lastSequence = { value: sequence, slot };
-        return { kind: "gap", gap: open(source, cursor, "reconnect", range, slot) };
+        return { kind: "gap", gap: openReconnectGap(source, cursor, slot, sequence) };
       }
 
       const last = cursor.lastSequence;
       if (sequence !== undefined && last !== undefined) {
+        if (sequence <= last.value && slot > cursor.highestSlot) {
+          // A passed sequence number carrying a newer slot contradicts the numbering: the transport restarted it
+          // without a reconnect() call. Treat it as a reconnect, so the slots in between are re-read rather than
+          // assumed complete.
+          tally.reconnects += 1;
+          cursor.connection += 1;
+          return { kind: "gap", gap: openReconnectGap(source, cursor, slot, sequence) };
+        }
         if (sequence <= last.value) {
-          const lateSequence = openFor(source).some((entry) => entry.connection === cursor.connection
-            && entry.gap.missingSequences !== undefined
-            && entry.gap.missingSequences.from <= sequence && sequence <= entry.gap.missingSequences.to);
-          if (lateSequence) {
+          if (isMissingSequence(source, cursor, sequence)) {
             tally.late += 1;
             return { kind: "late" };
           }
@@ -281,7 +311,7 @@ export function createGapDetector(): GapDetector {
     reconnect(source) {
       checkSource(source);
       tally.reconnects += 1;
-      const cursor = cursors[source];
+      const cursor = cursors.get(source);
       if (cursor === undefined) return;
       cursor.reconnected = true;
       cursor.connection += 1;
@@ -289,19 +319,14 @@ export function createGapDetector(): GapDetector {
     },
 
     openGaps(source) {
-      return tracked
-        .filter((entry) => entry.unfilled.length > 0 && (source === undefined || entry.gap.source === source))
-        .map((entry) => copyGap(entry.gap));
+      const entries = source === undefined ? [...openById.values()] : openFor(source);
+      return entries.map((entry) => copyGap(entry.gap));
     },
 
     openRanges,
 
     backfillRequests(options = {}) {
-      const sources = tracked
-        .filter((entry) => entry.unfilled.length > 0)
-        .map((entry) => entry.gap.source)
-        .sort(compareText)
-        .filter((source, i, all) => i === 0 || all[i - 1] !== source);
+      const sources = [...openBySource.keys()].sort(compareText);
       return sources.map((source) => {
         const gaps = openRanges(source);
         return { source, gaps, batches: planBackfill(gaps, options) };
@@ -318,6 +343,10 @@ export function createGapDetector(): GapDetector {
           tally.filled += 1;
           tally.open -= 1;
           filled.push(copyGap(entry.gap));
+          openById.delete(entry.gap.id);
+          const perSource = openBySource.get(source);
+          perSource?.delete(entry.gap.id);
+          if (perSource?.size === 0) openBySource.delete(source);
         }
       }
       return filled;
