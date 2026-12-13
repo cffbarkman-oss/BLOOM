@@ -188,7 +188,7 @@ test("series of one identity combine without double counting an overlapping bar"
   if (fromEmpty.status === "combined") assert.deepEqual(fromEmpty.series.bars, live.bars);
 });
 
-test("an identified series refuses bars that do not belong to its identity", () => {
+test("an identified series refuses bars outside its identity", () => {
   const good = series([trade(100, 1), trade(200, 2)]);
   assert.doesNotThrow(() => assertBarSeries(good));
   const first = good.bars[0]!;
