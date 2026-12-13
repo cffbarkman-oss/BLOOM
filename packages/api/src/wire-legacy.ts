@@ -85,8 +85,10 @@ export const legacySchemas = {
     realizedPnl: decimal, labels: nullable(obj({ best: nullable(label), conflicts: array(label), stale: bool,
       considered: array(label), coverage: obj({ status: choices("no-rejections", "partial"),
         acceptedRows: nonnegative, rejectedRows: nonnegative, duplicateRows: nonnegative }) }, ["coverage"])), missing: array(str) }),
-  LegacyOrder: obj({ requestId: str, state: orderState, signature: nullable(str), slot: count, error: orderError,
+  // The route answers only the API key that created the order (packages/server/src/server.ts).
+  LegacyOrder: { ...obj({ requestId: str, state: orderState, signature: nullable(str), slot: count, error: orderError,
     lastValidBlockHeight: units, createdAt: num, updatedAt: num, history: array(obj({ state: orderState, at: num, note: str }, ["note"])) }),
+    description: "An order, returned only to the API key that created it. Any other key gets the 404 that an unknown request id gets." },
 } satisfies Readonly<Record<string, WireSchema>>;
 
 export const legacyWire: Readonly<Record<string, WireRoute>> = {

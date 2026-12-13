@@ -86,6 +86,28 @@ test("failed batch rolls back only new reservations", () => {
   assert.deepEqual(s.snapshot(), before);
   s.reserveBatch([bob, alice]); s.reserveBatch([alice, bob]);
   assert.equal(s.balance("beneficiary-liabilities", "reserved"), 4n);
+
+  // research-01/ledger-key-replay: a reused key with any changed term fails the whole batch and
+  // unwinds the new leg reserved before it, in either leg order.
+  const keyed = openSimulation(policy([direction("Alice", 500000n), direction("Bob", 500000n)]), () => 1n);
+  keyed.accrue(earning(4n)); keyed.collect(collection(4n));
+  keyed.reserveBatch([alice]);
+  const reserved = keyed.snapshot();
+  const changed = { ...alice.request, amount: 1n };
+  for (const [label, conflict] of [
+    ["request", { request: changed, price, grant: grant(changed) }],
+    ["request with original grant", { request: changed, price, grant: alice.grant }],
+    ["grant", { ...alice, grant: { ...alice.grant, expires: alice.grant.expires - 1n } }],
+    ["price", { ...alice, price: { ...price, issued: 1n } }],
+  ] as const) {
+    for (const batch of [[bob, conflict], [conflict, bob]]) {
+      assert.throws(() => keyed.reserveBatch(batch), /claim key conflict/, label);
+      assert.deepEqual(keyed.snapshot(), reserved, label);
+    }
+  }
+  keyed.reserveBatch([bob, alice]);
+  assert.deepEqual(keyed.snapshot().consumedGrants, [alice.grant.id, bob.grant.id]);
+  assert.equal(keyed.balance("beneficiary-liabilities", "reserved"), 4n);
 });
 
 test("handoff rechecks bound terms, exclusive expiry and one-use exposure", () => {

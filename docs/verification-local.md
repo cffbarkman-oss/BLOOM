@@ -3,8 +3,11 @@
 Two consecutive rounds went red on `commands-doc --check`. Both times the local checklist was green:
 it named fewer gates than CI. The check was right and the shortlist was wrong.
 
-The four parallel CI jobs cover the complete local verification sequence on both Node 22
-and Node 24. Run the same sequence in order locally:
+On a full CI run (a push to `main`, a manual dispatch such as the nightly run, or a pull request
+labelled `full-ci`) the four parallel CI jobs cover the complete local verification sequence on both
+Node 22 and Node 24. On a light run (any other pull request) only `build (22)` and `gates (22)` do
+work: the sequence runs once, on Node 22, with the workspace, system and offline E2E suites inside
+the aggregate (see [ci.md](ci.md)). Run the same sequence in order locally:
 
 ```sh
 npm ci
@@ -28,7 +31,8 @@ exercises those drift guards. When adding a gate, change the runner and its veri
 then regenerate with `node scripts/verify-index.mjs`.
 
 The common locked install and build run in each job; no compiled output is shared. Typecheck,
-workspace tests, system tests with E2E, and the full aggregate have independent job results.
+workspace tests, system tests with E2E, and the full aggregate have independent job results (on a
+light run the workspace and system jobs do no work and their suites run only inside the aggregate).
 Install, build and typecheck are not repeated inside the aggregate. The workspace and system
 suites deliberately run again inside it, and it retains the offline end-to-end golden-step check.
 The verification index rejects unauthorized command repetition or omission. See

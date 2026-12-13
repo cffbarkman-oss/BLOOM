@@ -31,7 +31,7 @@ Evidence: `docs/evidence/write-path-2026-11-19.json`.
 | mint owned by the Token program | `initialize-mint` produced a real mint, not just an account |
 | mint authority **None** | the revoke landed - a launch that can still mint is not a launch |
 | supply equals total supply | `mint-supply` wrote what the plan said |
-| pool ATA holds everything | the supply is where the curve will price it |
+| pool ATA holds everything | `mint-supply` put the whole supply in one token account. The script sets the pool owner to the payer, so that account is the payer's associated token account; no curve or venue pool holds or prices it in this run |
 
 That last group is the difference between *matches the spec* and *works on chain*, and it is why the
 claim existed.
@@ -71,21 +71,43 @@ The one-shot proof in `docs/evidence/write-path-2026-11-19.json` is a fact from 
 version:
 
 ~~~bash
-npm run verify:chain            # starts nothing; needs a validator at 127.0.0.1:8899
-node scripts/verify-chain.mjs --url http://127.0.0.1:8899
+# starts nothing; needs a local validator at 127.0.0.1:8899 and the genesis hash it printed at start-up
+npm run verify:chain -- --genesis <hash>
+node scripts/verify-chain.mjs --genesis <hash> --url http://127.0.0.1:8899
 ~~~
 
-It checks the validator is up, creates and funds a payer if needed, runs the launch, and writes
-`docs/evidence/write-path-latest.json` with the mint, pool account, signature, four assertions and
-the full output.
+It refuses any URL that is not a literal loopback address, and any validator whose genesis hash
+does not match `--genesis` or is not admitted as localnet. It then creates and funds a payer if
+needed, runs the launch, and writes `docs/evidence/write-path-latest.json`. The verifier lists the
+labelled lines of the send script's output it needs: `plan`, `mint`, `pool ata`, `sent`, `status`,
+`mint owner`, `mint authority present`, `pool token balance` and `verified on chain`. Each must
+appear exactly once with a value; a missing, empty or repeated line fails the run and is named in
+`missingFields`. The file records the cluster (`localnet`) and the pinned genesis hash, the mint,
+pool account, signature and mint owner, and four assertions: status `confirmed ok` or
+`finalized ok`, mint owned by the Token program, mint authority `false`, and the send script's
+`verified on chain` line. It also lists any assertion that did not hold under `failedAssertions`.
+`output` keeps only the listed lines. Anything else (errors, stack traces, RPC diagnostics) goes to
+the terminal and never into the tracked file (AUD-114).
+
+**What the committed file proves today.** `docs/evidence/write-path-latest.json` was captured on
+2026-11-19 at 13:30 UTC from a local validator at `127.0.0.1:8899`, by an earlier version of the
+verifier. That version split the output on the wrong separator (CLAUDE-gates-docs-006), so the
+file's `mint`, `poolAta`, `signature` and `mintOwner` are `null` and its `confirmed` assertion is
+`false`, while its `ok: true` reflects only the send script's exit status. It predates the genesis
+pin and records no genesis hash, so the file alone does not show which cluster answered; only the
+loopback endpoint is recorded. Its `output` text holds the run log (status `confirmed ok`, mint
+authority `false`, supply and pool balance `1000000000000000`, `verified on chain`), but as
+unchecked text, not as parsed fields. It has not been regenerated with the fixed verifier: no local
+validator is installed on the queue runner, and the file is never edited by hand. Until a localnet
+re-run replaces it, read its empty fields as missing evidence, not as a pass.
 
 Exit codes are the point:
 
 | Code | Meaning |
 | --- | --- |
-| 0 | confirmed and all four assertions read back from chain |
-| 1 | the transaction failed an assertion - evidence still written |
-| 2 | no validator, no payer, or no airdrop: nothing was attempted |
+| 0 | the send exited 0, every listed line was read once, and all four assertions hold |
+| 1 | the send failed, a listed line was missing, empty or repeated, or an assertion did not hold - evidence still written with `ok: false` |
+| 2 | refused URL or genesis, no validator, no payer, or no airdrop: nothing was attempted |
 
 **When to re-run:** after any change to `packages/txbuilder`, `packages/solana` instruction encoding,
 or the message compiler. The run takes about 1.6 seconds plus the validator's start-up, so there is

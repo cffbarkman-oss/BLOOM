@@ -739,7 +739,7 @@ export function createServer(options: ServerOptions): Server {
         orders: options.orders ?? null,
         labels: options.labels ?? null,
       };
-      dispatch(match.route.path, ctx, requestId, headers);
+      dispatch(match.route.path, ctx, requestId, headers, keyId);
     } catch {
       fail();
     }
@@ -863,7 +863,9 @@ function unpricedHeaders(window: CandleWindow): Record<string, string> {
   return window.unpricedTrades > 0 ? { "x-bark-history-unpriced-trades": String(window.unpricedTrades) } : {};
 }
 
-function dispatch(path: string, ctx: RouteContext, requestId: string, headers: Record<string, string>): void {
+/** `principal` is the id of the API key this request verified with, or null when it verified none. */
+function dispatch(path: string, ctx: RouteContext, requestId: string, headers: Record<string, string>,
+  principal: string | null): void {
   const { res, url, params, store } = ctx;
 
   if (path === "/health") {
@@ -935,7 +937,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       return;
     }
     const record = ctx.orders.get(params.requestId ?? "");
-    if (record === null) {
+    // An order answers only to the key that created it. Another key's order, an order bound to no
+    // key (principal null: stored before the binding existed, or registered without a key) and an
+    // unknown id all get this one answer, so a caller cannot learn which ids exist
+    // (CLAUDE-server-api-008, owner pick P11 of 9 Dec 2026).
+    const owner = record === null ? null : record.principal;
+    if (record === null || principal === null || typeof owner !== "string" || owner === "" || owner !== principal) {
       json(res, 404, apiError("not_found", translate("error.order-not-found"), requestId), { ...headers, "cache-control": "no-store" });
       return;
     }
@@ -1249,7 +1256,8 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 /**
  * What the order route shows of a stored order: the documented fields only, and a bounded error code
  * in place of the stored upstream error object. A rejected step's note is the sender's reason text,
- * so that note is left out as well (CLAUDE-server-api-008).
+ * so that note is left out as well (CLAUDE-server-api-008). The principal is a key id and is never
+ * shown: the route has already matched it against the caller's key.
  */
 function orderView(record: OrderRecord) {
   const error = record.error === null ? null

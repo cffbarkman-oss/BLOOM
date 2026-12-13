@@ -407,7 +407,7 @@
     },
     {
       "command": "node scripts/perf-budgets.mjs --check",
-      "proves": "three complete calibrated local synthetic reports cover the benchmark inventory with 30% headroom; CI also measures the inventory and writes the advisory report artifact",
+      "proves": "three complete calibrated local synthetic reports cover the benchmark inventory with 30% headroom; on a full CI run (push to main, manual dispatch, pull request labelled full-ci) the gates legs also measure the inventory and write the advisory report artifact, which records not-run on a light pull-request run",
       "fails": "invalid calibration or benchmark execution, or an over-budget measurement with explicit BARK_PERF_ENFORCE=1 only"
     },
     {
