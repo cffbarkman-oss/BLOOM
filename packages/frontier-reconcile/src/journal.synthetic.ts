@@ -300,3 +300,4 @@ export class Journal {
     return this.status(id);
   }
 }
+// Protected digest re-recorded after merge 84a71809 combined prot-09 (#160) and reconcile-alert-outcome (#168); comment only, no behaviour change.
