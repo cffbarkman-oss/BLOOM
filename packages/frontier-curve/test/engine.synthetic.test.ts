@@ -209,12 +209,26 @@ for (const policy of policies) {
   }
 
   test(policy.name + " seven invariants across admissible synthetic configurations", t => {
+    // The fixed examples alone reach every bucket, so they are counted apart: each per-seed floor
+    // below holds only if the generator itself still reaches the bucket (rev12-w-014, R3-G2-002).
+    const examples: [bigint, bigint, bigint, "interior" | "finish" | "one-unit" | "cross" | "wide"][] = [
+      [3n, 4n, 0n, "wide"], [3n, 4n, 0n, "finish"], [3n, 4n, 0n, "one-unit"], [3n, 4n, 0n, "cross"],
+    ];
+    const buckets = () => ({ buyExactIn: 0, buyExactOut: 0, sellExactIn: 0, sellExactOut: 0,
+      graduated: 0, crossed: 0, oneUnit: 0, u64Max: 0 });
     for (const seed of seeds) {
-      const coverage = { buyExactIn: 0, buyExactOut: 0, sellExactIn: 0, sellExactOut: 0,
-        graduated: 0, crossed: 0, oneUnit: 0, u64Max: 0 };
+      const coverage = buckets(), fixed = buckets();
+      let run = 0, fixedRuns = 0;
       fc.assert(fc.property(fc.bigInt({min: 2n,max: 10000n}),
       fc.bigInt({min: 1n,max: 10000n}),fc.bigInt({min: 0n,max: 0xffffffffn}),
       fc.constantFrom("interior", "finish", "one-unit", "cross", "wide"), (b,target,selector,scenario) => {
+        // fast-check runs the examples first and in order; only those runs count into `fixed`.
+        // A generated case that repeats an example later is still a generated case.
+        const args = [b, target, selector, scenario];
+        const example = run < examples.length && examples[run].every((v, i) => v === args[i]);
+        run++;
+        if (example) fixedRuns++;
+        const counts = example ? fixed : coverage;
         // With sale=2B the opening reserves are integral under both policies
         // and a zero-fee terminal buy consumes exactly the quote target.
         const wide = scenario === "wide";
@@ -237,21 +251,21 @@ for (const policy of policies) {
           assert.equal(crossing.stateAfter.tokensSold, sale);
           assert.equal(partial.budget(crossing.stateAfter), 0n);
           assert.ok(crossing.unusedInput > 0n);
-          coverage.crossed++;
+          counts.crossed++;
         }
         const buy = e.quote(opening,"buy","exact-in",request);
         assert.equal(buy.amountIn, request);
         assert.ok(buy.amountOut <= floor(buy.exactAmountOut));
         const after = buy.stateAfter;
-        if (buy.amountOut > 0n) coverage.buyExactIn++;
-        if (buy.request.amount === 1n) coverage.oneUnit++;
+        if (buy.amountOut > 0n) counts.buyExactIn++;
+        if (buy.request.amount === 1n) counts.oneUnit++;
         if (wide) {
           assert.equal(buy.amountIn, u64Max);
           assert.equal(after.actualQuoteReserve, u64Max);
           assert.equal(after.tokensSold, sale);
-          coverage.u64Max++;
+          counts.u64Max++;
         }
-        if (after.tokensSold === sale && e.budget(after) === 0n) coverage.graduated++;
+        if (after.tokensSold === sale && e.budget(after) === 0n) counts.graduated++;
         // Design closed forms, using only configuration and requested gross.
         const gap = sale - b;
         const integer = policy === ConservativeIntegerPolicy;
@@ -271,7 +285,7 @@ for (const policy of policies) {
         if (buy.amountOut > 0n) {
           const exact = e.quote(opening,"buy","exact-out",buy.amountOut);
           assert.equal(exact.amountOut,buy.amountOut);
-          coverage.buyExactOut++;
+          counts.buyExactOut++;
           assert.ok(exact.amountIn <= buy.amountIn);
           if (exact.amountIn > 1n)
             assert.ok(e.quote(opening,"buy","exact-in",exact.amountIn-1n).amountOut < exact.amountOut);
@@ -290,12 +304,12 @@ for (const policy of policies) {
           assertMaximalFloor(x - scale * buy.amountOut, y + scale * net, scale, buy.amountOut, sell.rawFloor);
           assert.equal(sell.rawFloor, gross);
           assert.equal(sell.amountOut, gross * retainedBps / 10000n);
-          if (sell.amountOut > 0n) coverage.sellExactIn++;
+          if (sell.amountOut > 0n) counts.sellExactIn++;
           assert.ok(sell.amountOut <= buy.amountIn);
           if (sell.amountOut > 0n) {
             const exact = e.quote(exit,"sell","exact-out",sell.amountOut);
             assert.equal(exact.amountOut,sell.amountOut);
-            coverage.sellExactOut++;
+            counts.sellExactOut++;
             assert.ok(exact.amountIn <= sell.amountIn);
           }
           assert.ok(compare(multiply(sell.stateAfter.x,sell.stateAfter.y),multiply(after.x,after.y)) >= 0);
@@ -306,12 +320,13 @@ for (const policy of policies) {
         assert.equal(revised.saleInventory+revised.grossPoolTokens,params.maxSupply);
         assert.equal(revised.netPoolTokens,b);
         assert.equal(revised.grossPoolTokens-b,deduction);
-      }), { seed, numRuns: samples, examples: [
-        [3n, 4n, 0n, "wide"], [3n, 4n, 0n, "finish"], [3n, 4n, 0n, "one-unit"], [3n, 4n, 0n, "cross"],
-      ] });
+      }), { seed, numRuns: samples, examples });
+      // If the examples ever stopped running first, they would count as generated cases again.
+      assert.equal(fixedRuns, examples.length, policy.name + " fixed examples did not run first at seed " + seed);
       for (const [bucket, count] of Object.entries(coverage))
         assert.ok(count > 0, policy.name + " missing " + bucket + " at seed " + seed);
-      t.diagnostic("synthetic=true profile=test seed=" + seed + " " + JSON.stringify(coverage));
+      t.diagnostic("synthetic=true profile=test seed=" + seed + " " + JSON.stringify(coverage)
+        + " examples=" + JSON.stringify(fixed));
     }
   });
 }
