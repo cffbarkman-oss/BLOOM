@@ -158,11 +158,10 @@ function inRanges(slot: number, ranges: SlotRange[]): boolean {
 }
 
 export function createGapDetector(): GapDetector {
-  // Maps, not plain objects: a source name such as "__proto__" can never reach Object.prototype.
-  const cursors = new Map<EventSource, SourceCursor>();
-  // Open gaps only, keyed by id; Map order is detection order. markFilled deletes a gap once it is fully filled.
-  const openById = new Map<number, TrackedGap>();
-  const openBySource = new Map<EventSource, Map<number, TrackedGap>>();
+  // Null-prototype records: a source named "__proto__" is an ordinary key and never reaches Object.prototype.
+  const cursors: Partial<Record<EventSource, SourceCursor>> = Object.create(null);
+  // Open gaps only, per source, in detection order. markFilled drops a gap once it is fully filled.
+  const openBySource: Partial<Record<EventSource, TrackedGap[]>> = Object.create(null);
   const tally: GapCounts = {
     observations: 0,
     detected: 0,
@@ -193,13 +192,9 @@ export function createGapDetector(): GapDetector {
       detectedAtSlot,
     };
     const entry: TrackedGap = { gap, connection: cursor.connection, unfilled: [{ ...range }] };
-    openById.set(gap.id, entry);
-    let perSource = openBySource.get(source);
-    if (perSource === undefined) {
-      perSource = new Map();
-      openBySource.set(source, perSource);
-    }
-    perSource.set(gap.id, entry);
+    const perSource = openBySource[source];
+    if (perSource === undefined) openBySource[source] = [entry];
+    else perSource.push(entry);
     tally.detected += 1;
     tally.detectedByReason[reason] += 1;
     tally.open += 1;
@@ -207,8 +202,7 @@ export function createGapDetector(): GapDetector {
   }
 
   function openFor(source: EventSource): TrackedGap[] {
-    const perSource = openBySource.get(source);
-    return perSource === undefined ? [] : [...perSource.values()];
+    return openBySource[source] ?? [];
   }
 
   /** The current connection's open sequence-skip gaps that list `sequence` as missing. */
@@ -241,14 +235,14 @@ export function createGapDetector(): GapDetector {
         throw new RangeError("sequence must be a nonnegative safe integer");
       }
       tally.observations += 1;
-      const cursor = cursors.get(source);
+      const cursor = cursors[source];
       if (cursor === undefined) {
-        cursors.set(source, {
+        cursors[source] = {
           highestSlot: slot,
           ...(sequence === undefined ? {} : { lastSequence: { value: sequence, slot } }),
           connection: 0,
           reconnected: false,
-        });
+        };
         return { kind: "first" };
       }
 
@@ -311,7 +305,7 @@ export function createGapDetector(): GapDetector {
     reconnect(source) {
       checkSource(source);
       tally.reconnects += 1;
-      const cursor = cursors.get(source);
+      const cursor = cursors[source];
       if (cursor === undefined) return;
       cursor.reconnected = true;
       cursor.connection += 1;
@@ -319,14 +313,16 @@ export function createGapDetector(): GapDetector {
     },
 
     openGaps(source) {
-      const entries = source === undefined ? [...openById.values()] : openFor(source);
+      const entries = source === undefined
+        ? Object.values(openBySource).flatMap((perSource) => perSource ?? []).sort((a, b) => a.gap.id - b.gap.id)
+        : openFor(source);
       return entries.map((entry) => copyGap(entry.gap));
     },
 
     openRanges,
 
     backfillRequests(options = {}) {
-      const sources = [...openBySource.keys()].sort(compareText);
+      const sources = (Object.keys(openBySource) as EventSource[]).sort(compareText);
       return sources.map((source) => {
         const gaps = openRanges(source);
         return { source, gaps, batches: planBackfill(gaps, options) };
@@ -337,17 +333,19 @@ export function createGapDetector(): GapDetector {
       checkSource(source);
       const normalized = normalizeSlotRanges(covered);
       const filled: StreamGap[] = [];
-      for (const entry of openFor(source)) {
+      const entries = openFor(source);
+      for (const entry of entries) {
         entry.unfilled = subtractRanges(entry.unfilled, normalized);
         if (entry.unfilled.length === 0) {
           tally.filled += 1;
           tally.open -= 1;
           filled.push(copyGap(entry.gap));
-          openById.delete(entry.gap.id);
-          const perSource = openBySource.get(source);
-          perSource?.delete(entry.gap.id);
-          if (perSource?.size === 0) openBySource.delete(source);
         }
+      }
+      if (filled.length > 0) {
+        const remaining = entries.filter((entry) => entry.unfilled.length > 0);
+        if (remaining.length === 0) delete openBySource[source];
+        else openBySource[source] = remaining;
       }
       return filled;
     },

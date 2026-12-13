@@ -94,7 +94,7 @@ filled), `late`, `reordered`, `duplicates` and `reconnects` (`reconnect()` calls
   is the caller's backfill from its own checkpoint; tail loss shows up when the next message arrives.
 - A late copy of a number that was never reported missing (for example a reordered message right after a
   reconnect) counts as `duplicate`. The slot is still inside the reconnect gap, so nothing is lost.
-- Sources are kept in `Map`s, so any source string stays inside its detector.
+- Per-source state lives in null-prototype records, so any source string stays inside its detector.
 - The detector is in memory and does no I/O. It does not persist its cursors; after a restart, resume from the
   stored backfill checkpoint.
 - A very large slot jump makes a very large gap; `planBackfill` refuses a plan above its batch limit, so page
