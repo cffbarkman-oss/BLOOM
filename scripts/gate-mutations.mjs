@@ -103,10 +103,10 @@ function childEnvironment(home) {
     BARK_COMMIT_SCOPE_BASE: process.env.BARK_COMMIT_SCOPE_BASE,
     BARK_COMMIT_SCOPE_AUTHORIZATION_FILE: process.env.BARK_COMMIT_SCOPE_AUTHORIZATION_FILE,
     GIT_OPTIONAL_LOCKS: "0",
-    GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_CONFIG_GLOBAL: "/dev/null",
     GIT_ALLOW_PROTOCOL: "",
     GIT_NO_LAZY_FETCH: "1",
-    NPM_CONFIG_UPDATE_NOTIFIER: "false", // no npm registry probe for a newer npm
   };
   return Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== undefined));
 }
@@ -144,7 +144,7 @@ export function runMutation(item, { source = process.cwd() } = {}) {
   const home = join(temp, "home");
   try {
     mkdirSync(root);
-    mkdirSync(home);
+    mkdirSync(home); writeFileSync(join(home, ".npmrc"), "update-notifier=false\n"); // npm: no update probe
     copyTree(source, root);
     const settings = childEnvironment(home);
     const control = invoke(command, root, settings);
