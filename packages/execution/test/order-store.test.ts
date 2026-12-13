@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { orderRecordDefect } from "../src/order-record.js";
 import { FileOrderStore } from "../src/order-store.js";
 import { OrderReconciler, OrderStateError, isTerminal, type ChainStatusInput, type OrderRecord } from "../src/order-state.js";
 
@@ -45,6 +46,56 @@ test("a record survives a reload with its bigint and history intact", async (t) 
     assert.deepEqual(r.expireStale(0n, 2), []);
     assert.deepEqual(r.expireStale(1n, 3).map((order) => [order.requestId, order.state]), [["zero", "expired"]]);
     assert.equal(new FileOrderStore(zeroFile).get("zero")?.state, "expired");
+  });
+
+  await t.test("CLAUDE-server-api-008: the creating key is recorded on register and kept by every transition and reload", () => {
+    const boundFile = path();
+    const open = () => new OrderReconciler({ persister: new FileOrderStore(boundFile) });
+    const first = open();
+    assert.equal(first.register({ requestId: "mine", principal: "key-a", lastValidBlockHeight: 20n, now: 1 }).principal, "key-a");
+    assert.equal(first.register({ requestId: "theirs", principal: "key-b", lastValidBlockHeight: 20n, now: 2 }).principal, "key-b");
+    // Registered without a key: bound to none. Nothing is filled in for it.
+    assert.equal(first.register({ requestId: "nobody", lastValidBlockHeight: 20n, now: 3 }).principal, null);
+    assert.match(readFileSync(boundFile, "utf8"), /"principal": "key-a"/);
+    assert.match(readFileSync(boundFile, "utf8"), /"principal": null/);
+
+    // Each step below runs after a restart; the binding is read back from the file every time.
+    assert.equal(open().markSigned("mine", "sig-mine", 4).principal, "key-a");
+    assert.equal(open().markSubmitted("mine", 5).principal, "key-a");
+    assert.equal(open().applyChainStatus("mine", null, 21n, 6).principal, "key-a");
+    assert.equal(open().applyChainStatus("mine", PROCESSED, 21n, 7).principal, "key-a");
+    const landed = open().applyChainStatus("mine", FINALIZED, 21n, 8);
+    assert.equal(landed.state, "landed");
+    assert.equal(landed.principal, "key-a");
+    assert.equal(open().markRejected("theirs", "synthetic refusal", 9).principal, "key-b");
+    assert.deepEqual(open().expireStale(21n, 10).map((order) => [order.requestId, order.principal]), [["nobody", null]]);
+
+    const reloaded = new FileOrderStore(boundFile);
+    assert.deepEqual(reloaded.all().map((order) => [order.requestId, order.principal]).sort(),
+      [["mine", "key-a"], ["nobody", null], ["theirs", "key-b"]]);
+    assert.deepEqual(open().all().map((order) => [order.requestId, order.principal]).sort(),
+      [["mine", "key-a"], ["nobody", null], ["theirs", "key-b"]]);
+    // The report of orders no key can read.
+    assert.deepEqual(reloaded.unbound(), ["nobody"]);
+    // A second registration cannot rebind an order, whoever asks.
+    const bytes = readFileSync(boundFile, "utf8");
+    for (const principal of ["key-b", "key-a", undefined]) {
+      assert.throws(() => open().register({ requestId: "mine", principal, lastValidBlockHeight: 30n, now: 11 }), /already registered/);
+    }
+    assert.equal(readFileSync(boundFile, "utf8"), bytes);
+    assert.equal(new FileOrderStore(boundFile).get("mine")?.principal, "key-a");
+
+    // The store itself keeps the binding: a save that names another key, or no key, or a key for an
+    // order bound to none, is refused and writes nothing. A save with the same binding still works.
+    const direct = new FileOrderStore(boundFile);
+    for (const [requestId, principal] of [["mine", "key-b"], ["mine", null], ["nobody", "key-a"]] as const) {
+      assert.throws(() => direct.save({ ...direct.get(requestId)!, principal }), /order principal cannot change/, requestId);
+    }
+    assert.equal(readFileSync(boundFile, "utf8"), bytes);
+    direct.save({ ...direct.get("mine")!, updatedAt: 12 });
+    assert.equal(new FileOrderStore(boundFile).get("mine")?.principal, "key-a");
+    assert.equal(new FileOrderStore(boundFile).get("mine")?.updatedAt, 12);
+    assert.deepEqual(new FileOrderStore(boundFile).unbound(), ["nobody"]);
   });
 });
 
@@ -178,6 +229,7 @@ test("a corrupt file yields an empty store rather than a crash", () => {
   const store = new FileOrderStore(file);
   store.save({
     requestId: "r-3",
+    principal: null,
     state: "quoted",
     signature: null,
     slot: null,
@@ -300,6 +352,13 @@ test("AUD-158: invalid storage refuses reconciliation and preserves evidence", a
     assert.throws(() => r.register({ requestId: "", lastValidBlockHeight: 20n, now: 1 }), OrderStateError);
     assert.throws(() => r.register({ requestId: "negative", lastValidBlockHeight: -1n, now: 1 }), OrderStateError);
     assert.throws(() => r.markSigned("ok", "synthetic", 2.5), OrderStateError);
+    // CLAUDE-server-api-008: a principal that is given but is not a usable key id is refused, never
+    // stored as "no key" in its place.
+    for (const principal of ["", 7, {}, false]) {
+      assert.throws(() => r.register({ requestId: "unusable", principal: principal as unknown as string, lastValidBlockHeight: 20n, now: 1 }),
+        (error: unknown) => error instanceof OrderStateError && error.message === "Invalid order record: principal");
+    }
+    assert.equal(r.get("unusable"), null);
     assert.equal(readFileSync(file, "utf8"), bytes);
 
     // The reconciler is not fenced by a refusal, and a restart still reads every order.
@@ -328,12 +387,85 @@ test("AUD-158: invalid storage refuses reconciliation and preserves evidence", a
       { ...valid, requestId: "h", state: "signed" as const },
       { ...valid, requestId: "i", state: unknownState, history: [{ state: unknownState, at: 1 }] },
       { ...valid, requestId: "j", history: [{ state: "quoted" as const, at: 1, note: 5 as unknown as string }] },
+      // CLAUDE-server-api-008: a record has to say which key it is bound to, or null for none.
+      { ...valid, requestId: "k", principal: "" },
+      { ...valid, requestId: "l", principal: undefined as unknown as null },
+      { ...valid, requestId: "m", principal: 7 as unknown as string },
+      { ...valid, requestId: "n", principal: ["key-a"] as unknown as string },
+      // rev-fable-pm-52 L3: an empty signature is not a signature.
+      { ...valid, requestId: "o", signature: "" },
     ]) {
       assert.throws(() => store.save(bad), /invalid order record/, bad.requestId);
     }
+    const { principal: _absent, ...unstated } = { ...valid, requestId: "p" };
+    assert.throws(() => store.save(unstated as OrderRecord), /invalid order record/);
     assert.equal(store.size(), 1);
     assert.equal(readFileSync(file, "utf8"), bytes);
     assert.equal(new FileOrderStore(file).complete, true);
+  });
+
+  await t.test("rev-fable-pm-52 L3: a state reached only by signing needs a non-empty signature, on save, on load and from any persister", () => {
+    const quotedOnly = new OrderReconciler().register({ requestId: "q", lastValidBlockHeight: 20n, now: 1 });
+    const row = (requestId: string, states: OrderRecord["state"][], signature: string | null): OrderRecord => ({
+      ...quotedOnly, requestId, signature, state: states.at(-1)!, updatedAt: states.length,
+      history: states.map((state, i) => ({ state, at: i + 1 })),
+    });
+    const chainStates = ["signed", "submitted", "pending", "unknown-pending-reconciliation", "landed", "failed"] as const;
+
+    const file = path();
+    const store = new FileOrderStore(file);
+    store.save(quotedOnly);
+    const bytes = readFileSync(file, "utf8");
+    for (const state of chainStates) {
+      assert.throws(() => store.save(row("null-" + state, ["quoted", state], null)), /invalid order record/, state);
+      assert.throws(() => store.save(row("empty-" + state, ["quoted", state], "")), /invalid order record/, state);
+    }
+    // The history decides, not only the last state: a closure after signing still names what was signed.
+    assert.throws(() => store.save(row("closed", ["quoted", "signed", "rejected"], null)), /invalid order record/);
+    assert.throws(() => store.save(row("held-then-closed", ["quoted", "pending", "expired"], null)), /invalid order record/);
+    // A state the rule does not know is treated as one that needs a signature.
+    const unknownName: OrderRecord["state"][] = ["quoted", "settled" as OrderRecord["state"]];
+    assert.equal(orderRecordDefect(row("unknown-name", unknownName, null)), "signature");
+    assert.equal(orderRecordDefect(row("unknown-name", unknownName, "sig-unknown-name")), null);
+    assert.equal(readFileSync(file, "utf8"), bytes);
+
+    // The same rows are storable once they carry a signature, and a quote closed before signing needs none.
+    const signedStore = new FileOrderStore(path());
+    for (const state of chainStates) signedStore.save(row("signed-" + state, ["quoted", state], "sig-" + state));
+    signedStore.save(row("closed", ["quoted", "signed", "rejected"], "sig-closed"));
+    signedStore.save(row("expired-quote", ["quoted", "expired"], null));
+    signedStore.save(row("rejected-quote", ["quoted", "rejected"], null));
+    assert.equal(signedStore.size(), chainStates.length + 3);
+
+    // On load: the row earlier code wrote for a chain status on a never-signed order (CLAUDE-execution-010),
+    // and a stored empty signature. Neither is migrated: the store is incomplete and the file is untouched.
+    const stored = (record: OrderRecord) => ({ ...record, lastValidBlockHeight: record.lastValidBlockHeight.toString() });
+    for (const legacy of [
+      { ...stored(row("parked", ["quoted", "unknown-pending-reconciliation"], null)), replaceable: false },
+      stored(row("landed", ["quoted", "landed"], null)),
+      stored(row("pending", ["quoted", "pending"], null)),
+      stored(row("empty", ["quoted"], "")),
+    ]) {
+      const legacyFile = path();
+      const legacyBytes = JSON.stringify([stored(quotedOnly), legacy]);
+      writeFileSync(legacyFile, legacyBytes);
+      const loaded = new FileOrderStore(legacyFile);
+      assert.equal(loaded.complete, false, legacy.requestId);
+      assert.throws(() => loaded.get("q"), /incomplete/);
+      assert.throws(() => loaded.unbound(), /incomplete/);
+      assert.throws(() => new OrderReconciler({ persister: loaded }), /incomplete/);
+      assert.equal(readFileSync(legacyFile, "utf8"), legacyBytes);
+    }
+
+    // From any persister: before, the reconciler took such a row, listed it for polling and could never move it.
+    const { principal: _absent, ...unstated } = row("unstated", ["quoted"], null);
+    for (const handed of [row("parked", ["quoted", "unknown-pending-reconciliation"], null), row("empty", ["quoted"], ""),
+      unstated as OrderRecord, { ...quotedOnly, requestId: "empty-principal", principal: "" }]) {
+      const save = () => assert.fail("construction must never write");
+      assert.throws(() => new OrderReconciler({ persister: { complete: true, all: () => [quotedOnly, handed], save } }),
+        (error: unknown) => error instanceof OrderStateError && error.message === "incomplete order snapshot");
+    }
+    assert.equal(new OrderReconciler({ persister: { complete: true, all: () => [quotedOnly], save: () => undefined } }).all().length, 1);
   });
 });
 
@@ -429,6 +561,59 @@ test("AUD-009: legacy expiry of a submitted signature resumes reconciliation", a
     const record = after.applyChainStatus("r", { slot: 19, err: null, confirmationStatus: "finalized" }, 21n, 4);
     assert.equal(record.state, "landed");
     assert.equal(new FileOrderStore(crashed).get("r")?.state, "landed");
+  });
+
+  await t.test("CLAUDE-server-api-008: a row stored before the binding is kept and reconciled, bound to no key, and reported", () => {
+    const legacy = path();
+    const source = new OrderReconciler();
+    source.register({ requestId: "old-quoted", lastValidBlockHeight: 20n, now: 1 });
+    source.register({ requestId: "old-sent", lastValidBlockHeight: 20n, now: 2 });
+    source.markSigned("old-sent", "sig-old-sent", 3);
+    source.markSubmitted("old-sent", 4);
+    // What earlier versions wrote: a row with no principal field at all.
+    const stored = (record: OrderRecord, principal?: unknown) => {
+      const { principal: _absent, ...row } = record;
+      return { ...row, lastValidBlockHeight: record.lastValidBlockHeight.toString(), ...(principal === undefined ? {} : { principal }) };
+    };
+    const bytes = JSON.stringify([stored(source.get("old-quoted")!), stored(source.get("old-sent")!)]);
+    assert.equal(bytes.includes("principal"), false);
+    writeFileSync(legacy, bytes);
+
+    const store = new FileOrderStore(legacy);
+    assert.equal(store.complete, true);
+    assert.deepEqual(store.all().map((order) => [order.requestId, order.principal]).sort(), [["old-quoted", null], ["old-sent", null]]);
+    assert.deepEqual(store.unbound(), ["old-quoted", "old-sent"]);
+    // Reading and reporting write nothing.
+    assert.equal(readFileSync(legacy, "utf8"), bytes);
+
+    // The rows are still reconciled, and a new order beside them is bound to its key.
+    const r = new OrderReconciler({ persister: store });
+    assert.deepEqual(r.inFlight().map((order) => order.requestId), ["old-sent"]);
+    r.register({ requestId: "new", principal: "key-a", lastValidBlockHeight: 30n, now: 5 });
+    const landed = r.applyChainStatus("old-sent", FINALIZED, 21n, 6);
+    assert.equal(landed.state, "landed");
+    assert.equal(landed.principal, null);
+    assert.equal(r.expireStale(21n, 7)[0]?.principal, null);
+
+    // No transition and no restart binds them: they stay bound to no key, and stay on the report.
+    const restarted = new FileOrderStore(legacy);
+    assert.equal(restarted.complete, true);
+    assert.deepEqual(restarted.all().map((order) => [order.requestId, order.principal]).sort(),
+      [["new", "key-a"], ["old-quoted", null], ["old-sent", null]]);
+    assert.deepEqual(restarted.unbound(), ["old-quoted", "old-sent"]);
+    assert.deepEqual(new OrderReconciler({ persister: restarted }).all().map((order) => order.principal).sort(), ["key-a", null, null]);
+
+    // A principal that is present but unusable is not the earlier format: the row is refused.
+    for (const principal of ["", 7, ["key-a"], { id: "key-a" }, false]) {
+      const broken = path();
+      const brokenBytes = JSON.stringify([stored(source.get("old-quoted")!), stored(source.get("old-sent")!, principal)]);
+      writeFileSync(broken, brokenBytes);
+      const refused = new FileOrderStore(broken);
+      assert.equal(refused.complete, false, JSON.stringify(principal));
+      assert.throws(() => refused.get("old-quoted"), /incomplete/);
+      assert.throws(() => refused.unbound(), /incomplete/);
+      assert.equal(readFileSync(broken, "utf8"), brokenBytes);
+    }
   });
 });
 
