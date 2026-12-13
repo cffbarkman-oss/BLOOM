@@ -41,7 +41,12 @@ async function rpc(method, params, attempt = 0) {
 }
 
 // Keep only comparisons and digests. Account-state reads have their own slot.
-async function layoutEvidence(record, parsed, signature) {
+// With withBytes (--capture-account-bytes, rev12-w-006) it also keeps the raw
+// account bytes and the non-wallet witnesses an offline test needs to recompute
+// the field matches: instruction account addresses (never position 0, the
+// payer), vault decimals and token programs, the TradeEvent and the creation
+// event's fixed tail (never its name, symbol or URI).
+async function layoutEvidence(record, parsed, signature, withBytes = false) {
   assert.equal(record.instructions.length, 1);
   const [ix] = record.instructions;
   const trade = inspectLaunchSwap(launchLab, Buffer.from(ix.dataBase64, "base64"), ix.accountIndices);
@@ -59,7 +64,7 @@ async function layoutEvidence(record, parsed, signature) {
     const decoded = inspectLaunchAccount(account.owner, bytes);
     assert.equal(decoded.status, "documented");
     assert.equal(decoded.kind, ["global_config", "platform_config", "pool_state"][i]);
-    return { decoded, digest: sha256(bytes), size: bytes.length };
+    return { decoded, digest: sha256(bytes), size: bytes.length, dataHex: bytes.toString("hex") };
   });
   const global = states[0].decoded.fields, pool = states[2].decoded.fields;
   const address = value => new PublicKey(value).toBase58();
@@ -90,6 +95,7 @@ async function layoutEvidence(record, parsed, signature) {
     feeVaultDerivation.push(prefixed ? "prefixed" : "legacy");
   }
   let tokenFlags = 0;
+  const vaults = [];
   for (const [position, mint, program, decimals] of [[7, 9, 11, "base_decimals"], [8, 10, 12, "quote_decimals"]]) {
     const balance = parsed.meta.postTokenBalances.find(b => b.accountIndex === ix.accountIndices[position]);
     assert.equal(balance.mint, at(mint));
@@ -98,6 +104,7 @@ async function layoutEvidence(record, parsed, signature) {
     assert.equal(balance.uiTokenAmount.decimals, pool[decimals]);
     assert(SPL_TOKEN_PROGRAM.equals(balance.programId) || TOKEN_2022_PROGRAM.equals(balance.programId));
     if (TOKEN_2022_PROGRAM.equals(balance.programId)) tokenFlags |= position === 7 ? 1 : 2;
+    vaults.push({ position, decimals: balance.uiTokenAmount.decimals, tokenProgram: balance.programId });
   }
   assert.equal(pool.token_program_flag, tokenFlags);
   checkedPool.push("auth_bump", "creator", "base_decimals", "quote_decimals", "token_program_flag");
@@ -115,6 +122,7 @@ async function layoutEvidence(record, parsed, signature) {
       if (discriminator === "97d7e20976a173ae") creations.push(data);
     }
   }
+  let creationTailHex = null;
   if (record.creation) {
     assert.equal(creations.length, 1);
     const [create] = creations;
@@ -126,6 +134,7 @@ async function layoutEvidence(record, parsed, signature) {
     // Skip the length-delimited mint name, symbol and URI without retaining them.
     for (let i = 0; i < 3; i++) offset += 4 + create.readUInt32LE(offset);
     assert.equal(create.length - offset, 51);
+    creationTailHex = create.subarray(offset).toString("hex");
     assert.equal(create[offset++], 0); // constant curve
     for (const field of ["supply", "total_base_sell", "total_quote_fund_raising"]) {
       assert.equal(create.readBigUInt64LE(offset), pool[field]);
@@ -158,7 +167,7 @@ async function layoutEvidence(record, parsed, signature) {
   assert.equal(event.readBigUInt64LE(136), 0n);
   assert.equal(event[144], trade.action === "buy_exact_in" ? 0 : 1);
   assert.equal(event[146], 1);
-  return { signatureSha256: sha256(decodeBase58(signature)), transactionSha256: record.transactionSha256,
+  const evidence = { signatureSha256: sha256(decodeBase58(signature)), transactionSha256: record.transactionSha256,
     transactionSlot: record.slot, transactionIndex: record.transactionIndex, action: trade.action,
     instruction: { outerIndex: ix.outerIndex, dataBase64: ix.dataBase64, accountIndices: ix.accountIndices },
     accountReadSlot: String(result.context.slot), accounts: states.map(({ decoded, digest, size }) =>
@@ -167,9 +176,14 @@ async function layoutEvidence(record, parsed, signature) {
     feeVaultDerivation, suffix: trade.accounts.slice(15).map(account => account.role),
     amountIn: String(trade.amounts.amountIn), minimumAmountOut: String(trade.amounts.minimumAmountOut),
     eventAmountOut: String(event.readBigUInt64LE(104)), shareFeeRate: String(trade.shareFeeRate) };
+  if (!withBytes) return evidence;
+  return { ...evidence, accounts: states.map(({ decoded, digest, size, dataHex }, i) =>
+    ({ kind: decoded.kind, position: 2 + i, size, dataSha256: digest, dataHex })),
+    instructionAccounts: [1, 2, 3, 4, 7, 8, 9, 10, 16, 17].map(position => ({ position, address: at(position) })),
+    vaults, tradeEventHex: event.toString("hex"), creationTailHex };
 }
 
-async function capture(layout = false) {
+async function capture(layout = false, withBytes = false) {
   await requireCluster({ getGenesisHash: () => rpc("getGenesisHash", []) }, "devnet");
   const options = { commitment: "finalized", maxSupportedTransactionVersion: 0 };
   const ids = new Map(); // Only ordinal equality labels leave this process.
@@ -215,7 +229,7 @@ async function capture(layout = false) {
       assert.deepEqual(actual.accounts, ix.accountIndices.map(index => message.accountKeys[index].pubkey));
     }
     if (layout) {
-      transactions.push(await layoutEvidence(record, parsed, signature));
+      transactions.push(await layoutEvidence(record, parsed, signature, withBytes));
       continue;
     }
     const accounts = message.accountKeys.map(({ pubkey, signer, writable }, index) => {
@@ -227,7 +241,7 @@ async function capture(layout = false) {
     transactions.push({ transactionSha256: record.transactionSha256, accounts });
   }
   if (layout) return { ...labels, programId: launchLab, observedAt: new Date().toISOString(),
-    sourceHost: "api.devnet.solana.com", qualification: "unqualified", transactions };
+    sourceHost: "api.devnet.solana.com", qualification: "unqualified", ...(withBytes ? { evidence: "account-bytes" } : {}), transactions };
   return { ...labels, sourceHost: "api.devnet.solana.com", transactions };
 }
 
@@ -265,9 +279,9 @@ function tabulate(evidence) {
 }
 
 const args = process.argv.slice(2);
-if (args.length === 1 && ["--capture", "--capture-layout"].includes(args[0])) {
+if (args.length === 1 && ["--capture", "--capture-layout", "--capture-account-bytes"].includes(args[0])) {
   assert.equal(profile, "devnet");
-  console.log(JSON.stringify(await capture(args[0] === "--capture-layout"), null, 2));
+  console.log(JSON.stringify(await capture(args[0] !== "--capture", args[0] === "--capture-account-bytes"), null, 2));
 } else {
   assert.equal(args.length, 0);
   assert.equal(profile, "test");
