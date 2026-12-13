@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -128,20 +128,26 @@ async function bindChecks() {
 }
 
 // A harness killed with SIGKILL runs no cleanup; the relay's stdin watchdog must still end the
-// validator.
+// validator. The killed harness never removes its session folder (ledger, relay socket), so the
+// check removes it, found from the relay's working directory, never by listing the shared tmp.
 async function orphanCheck() {
   const harness = import.meta.resolve("@bark/frontier-localnet/test");
   const holder = spawn(process.execPath, ["--input-type=module", "-e", "const session = await (await import(" +
     JSON.stringify(harness) + ")).start(); console.log(session.port); setInterval(() => {}, 1 << 30);"],
     {stdio:["ignore","pipe","inherit"]});
+  let folder;
   try {
     assert.ok(Number(await firstLine(holder.stdout, 120_000)) > 0, "the holder reported no session");
     const tree = descendants(holder.pid);
     assert.ok(tree.length >= 2, "relay and validator not found");
+    const cwd = readlinkSync("/proc/" + tree[0] + "/cwd"), prefix = join(realpathSync(tmpdir()), "bark-localnet-");
+    assert.ok(cwd.startsWith(prefix) && !cwd.slice(prefix.length).includes("/"), "relay outside a session folder: " + cwd);
+    folder = cwd;
     holder.kill("SIGKILL");
     await until(() => tree.every(pid => !alive(pid)), "the validator outlived its SIGKILLed harness", 20_000);
   } finally {
     holder.kill("SIGKILL");
+    if (folder) rmSync(folder, {recursive:true, force:true});
   }
 }
 
