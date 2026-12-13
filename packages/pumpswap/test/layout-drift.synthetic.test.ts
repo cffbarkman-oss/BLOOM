@@ -213,6 +213,29 @@ describe("synthetic PumpSwap layout drift on the read path", () => {
     assert.equal(decodePool(fixture.address, drifted, {}).layout, "extended-unknown");
   });
 
+  it("a pause made on mainnet is neither applied nor changed by a read with no network or an unknown one", () => {
+    const pausedVenues: { pumpswap?: VenuePause } = {};
+    assert.throws(() => decodePool(fixture.address, drifted, { network: "mainnet", pausedVenues }), refusal);
+    const pause = pausedVenues.pumpswap;
+    assert.ok(pause !== undefined);
+    const snapshot = structuredClone(pause);
+    const unknown = ["testnet", "Mainnet", " mainnet", "mainnet-beta", "", null, 1] as unknown as LayoutRead["network"][];
+    for (const network of [undefined, ...unknown]) {
+      for (const withKey of [false, true]) {
+        // The same host object: off the mainnet path the recorded pause neither refuses nor is replaced.
+        const read: LayoutRead = withKey ? { network, pausedVenues } : { pausedVenues };
+        const pool = decodePool(fixture.address, baseline, read);
+        assert.equal(pool.layout, "observed-unmapped", String(network));
+        assert.ok(quoteBuy({ ...reserves, virtualQuote: pool.virtualQuoteReserves }, 1_000_000n).baseOut > 0n);
+        assert.equal(decodePool(fixture.address, drifted, read).layout, "extended-unknown");
+        assert.equal(pausedVenues.pumpswap, pause);
+        assert.deepEqual(pausedVenues, { pumpswap: snapshot });
+      }
+    }
+    // An explicit mainnet read still sees the pause and is refused.
+    assert.throws(() => decodePool(fixture.address, baseline, { network: "mainnet", pausedVenues }), refusal);
+  });
+
   it("the paused state is never rendered as safe or as a zero", () => {
     const pausedVenues: { pumpswap?: VenuePause } = {};
     assert.throws(() => decodePool(fixture.address, drifted, { network: "mainnet", pausedVenues }), refusal);

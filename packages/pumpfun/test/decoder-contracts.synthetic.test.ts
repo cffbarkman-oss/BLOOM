@@ -154,6 +154,29 @@ describe("synthetic pump.fun layout drift on the read path", () => {
     assert.equal(decodeBondingCurve(address, driftedCurve, {}).layout, "extended-unknown");
   });
 
+  it("a pause made on mainnet is neither applied nor changed by a read with no network or an unknown one", () => {
+    const pausedVenues: { pumpfun?: VenuePause } = {};
+    assert.throws(() => decodeBondingCurve(address, driftedCurve, { network: "mainnet", pausedVenues }), refusal);
+    const pause = pausedVenues.pumpfun;
+    assert.ok(pause !== undefined);
+    const snapshot = structuredClone(pause);
+    const knownGlobal = fromHex(TRADE_CAPTURE.globalHex);
+    const unknown = ["testnet", "Mainnet", " mainnet", "mainnet-beta", "", null, 1] as unknown as LayoutRead["network"][];
+    for (const network of [undefined, ...unknown]) {
+      for (const withKey of [false, true]) {
+        // The same host object: off the mainnet path the recorded pause neither refuses nor is replaced.
+        const read: LayoutRead = withKey ? { network, pausedVenues } : { pausedVenues };
+        assert.ok(quoteBuy(decodeBondingCurve(address, knownCurve, read), 1_000_000n).tokensOut > 0n, String(network));
+        assert.deepEqual(decodeGlobalConfig(address, knownGlobal, read), decodeGlobalConfig(address, knownGlobal));
+        assert.equal(decodeBondingCurve(address, driftedCurve, read).layout, "extended-unknown");
+        assert.equal(pausedVenues.pumpfun, pause);
+        assert.deepEqual(pausedVenues, { pumpfun: snapshot });
+      }
+    }
+    // An explicit mainnet read still sees the pause and is refused.
+    assert.throws(() => decodeBondingCurve(address, knownCurve, { network: "mainnet", pausedVenues }), refusal);
+  });
+
   it("a paused PumpSwap venue leaves pump.fun curves and quotes working", () => {
     const pumpswap: VenuePause = {
       state: "unavailable",

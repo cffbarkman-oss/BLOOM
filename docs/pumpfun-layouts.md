@@ -96,7 +96,10 @@ other way round. It lasts for the life of the process. The host keeps one
 `pausedVenues` object for the process and passes it to every indexer batch
 and every account read. Entries are only ever added. No code path clears a
 pause, and no timeout or later known layout lifts it. Without that object a
-pause covers the rest of the batch, or the one account read.
+pause covers the rest of the batch, or the one account read. A recorded
+pause acts only on the mainnet path: a batch or account read whose network
+is devnet, localnet, synthetic, not stated or any other value neither
+applies it nor changes it.
 
 What lifts a pause is a reviewed decoder update: a code change that teaches
 the decoder the new layout, reviewed and merged like any decoder change,
