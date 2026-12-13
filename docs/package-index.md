@@ -54,7 +54,7 @@ checks coverage and required sections for both locations.
 | [@bark/frontier-fees](../packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | 14 | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance | - |
 | [@bark/frontier-gates](../docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | 7 | @bark/frontier, @bark/solana | - |
 | [@bark/frontier-ledger](../packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | 36 | @bark/frontier-gates, @bark/ledger, @bark/frontier-compliance | - |
-| [@bark/frontier-liquidity](../docs/packages/frontier-liquidity/README.md) | Synthetic fee-only controller custody and prefix verification. | 3 | @bark/frontier-gates, @bark/solana | - |
+| [@bark/frontier-liquidity](../docs/packages/frontier-liquidity/README.md) | Synthetic fee-only controller custody and prefix verification. | 4 | @bark/frontier-gates, @bark/solana | - |
 | [@bark/frontier-localnet](../packages/frontier-localnet/README.md) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | 3 | @bark/frontier-gates, @bark/solana | - |
 | [@bark/frontier-migration](../docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | 25 | @bark/frontier-gates, @bark/projection | - |
 | [@bark/frontier-reconcile](../docs/packages/frontier-reconcile/README.md) | Test-profile evidence reconciliation, journal recovery and synthetic lifecycle guards. | 25 | @bark/frontier-gates, @bark/frontier-fees, @bark/lifecycle | - |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4325 tests.
+**Totals:** 70 packages, 4326 tests.
 
 ## Package READMEs
 
