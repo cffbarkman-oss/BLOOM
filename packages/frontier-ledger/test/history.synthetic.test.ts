@@ -77,6 +77,106 @@ test("snapshot import verifies lane, checkpoint, accounting and independent head
         /invalid encoded integer/, forged);
     }
   }
+
+  // research-01/ledger-global-dedupe: independent and restored writers given the same physical earning and
+  // collection. Effect dedupe lives in one session's state (the effects map that session.ts `inspect` reads),
+  // so it holds inside one writer and its restored lineage, and nowhere else. The checks below record that
+  // single-session/global-dedupe boundary. They are a characterization, not a passing global-replay
+  // qualification: nothing here establishes global replay protection or clears anything for real funds.
+  {
+    const p = policy(), now = () => 6n;
+    const boundary = "single-session dedupe boundary: characterization, not global-replay qualification";
+    type Writer = ReturnType<typeof openHistory>;
+    const fee = { ...earning(7n), ...occurrence("global-earn") };
+    const cash = { ...collection(7n), ...occurrence("global-cash") };
+    const credit = (w: Writer, e = fee, c = cash) =>
+      [w.append({ kind: "accrue", args: [e] }), w.append({ kind: "collect", args: [c] })];
+    // [exact rights earned, backing units available] that one writer records.
+    const liabilities = (w: Writer) => {
+      const { lots, journal } = w.snapshot();
+      return [lots.reduce((n, l) => n + l.earned.numerator / l.earned.denominator, 0n), journal.reduce((n, m) =>
+        n + (m.to === "available" ? m.units : 0n) - (m.from === "available" ? m.units : 0n), 0n)];
+    };
+
+    // Inside one session an occurrence is credited once, whichever observer reports it and however often.
+    // (Its own occurrence, so that a registry shared by every writer would fail the cross-writer checks below.)
+    const single = openSimulation(p, now);
+    const seen = { ...earning(7n), ...occurrence("observed-earn") };
+    const observer = (subject: string) => single.forActor(() =>
+      ({ role: "observer", subject, project: "P", version: "v1", issued: 0n, expires: 100n }));
+    for (const subject of ["observer-a", "observer-b"]) for (let i = 0; i < 2; i++) {
+      observer(subject).accrue(seen);
+      observer(subject).collect({ ...collection(7n), ...occurrence("observed-cash") });
+    }
+    assert.deepEqual(single.snapshot().lots.map(l => [l.source, l.earned]), [[seen.effectId, exact(7n)]]);
+    assert.equal(single.balance("beneficiary-liabilities", "available"), 7n);
+
+    // The same holds inside one history writer: a retry is accepted as a no-op.
+    const first = openHistory(p, now, matrix);
+    assert.deepEqual(credit(first), ["accepted", "accepted"]);
+    const s = first.snapshot();
+    assert.deepEqual(credit(first), ["accepted", "accepted"]);
+    assert.deepEqual([first.snapshot().lots, first.snapshot().journal], [s.lots, s.journal]);
+    assert.deepEqual(liabilities(first), [7n, 7n]);
+    const forked = first.snapshot(), c = first.checkpoint();
+
+    // characterization, not qualification: research-01/ledger-global-dedupe. A second, independent writer
+    // on the same policy cannot see the first. One 7-unit earning and one 7-unit collection become 14 units
+    // of rights and 14 of backing across the two, both lots naming the same physical occurrence.
+    const second = openHistory(p, now, matrix);
+    assert.deepEqual(credit(second), ["accepted", "accepted"]);
+    assert.deepEqual([first, second].map(liabilities), [[7n, 7n], [7n, 7n]], boundary);
+    assert.deepEqual([first, second].map(w => w.snapshot().lots.map(l => l.source)), [[fee.effectId], [fee.effectId]], boundary);
+    // One physical 7-unit payout then discharges a 7-unit right in each writer: 14 units recorded as paid.
+    for (const w of [first, second]) {
+      assert.equal(w.append({ kind: "reserve", args: [claim(7n), price, grant(claim(7n))] }), "accepted");
+      assert.equal(w.append({ kind: "settle", args: [delivery(7n)] }), "accepted");
+    }
+    assert.deepEqual([first, second].map(w => w.snapshot().receipts.map(r => [r.effectId, r.sourceDebit])),
+      [[[delivery(7n).effectId, 7n]], [[delivery(7n).effectId, 7n]]], boundary);
+    // A conflicting reading of the occurrence holds the writer that already has it, while a fresh writer
+    // accepts that same reading as a new 8-unit right.
+    const misread = { ...fee, creator: exact(8n) };
+    assert.equal(second.append({ kind: "accrue", args: [misread] }), "refused");
+    assert.equal(second.snapshot().held, true);
+    const fresh = openHistory(p, now, matrix);
+    assert.equal(fresh.append({ kind: "accrue", args: [misread] }), "accepted");
+    assert.deepEqual([fresh.snapshot().held, fresh.snapshot().lots.map(l => l.earned)], [false, [exact(8n)]], boundary);
+
+    // characterization, not qualification: research-01/ledger-global-dedupe. Another project's writer refuses
+    // the occurrence under P's label, but accepts the same signature and invocation relabelled to its own
+    // project, so one physical effect is credited once per project label (claims-ledger.md invariant 8).
+    const other = openHistory({ ...p, project: "Q" }, now, matrix);
+    assert.deepEqual(credit(other), ["refused", "refused"]);
+    assert.deepEqual([other.snapshot().held, liabilities(other)], [false, [0n, 0n]]);
+    assert.deepEqual(credit(other, { ...fee, project: "Q" }, { ...cash, project: "Q" }), ["accepted", "accepted"]);
+    assert.deepEqual([liabilities(other), other.snapshot().lots.map(l => l.source)], [[7n, 7n], [fee.effectId]], boundary);
+
+    // Two writers restored from one checkpoint, one by journal replay and one by snapshot import. Each keeps
+    // the lineage's dedupe: replaying the credited occurrence changes nothing.
+    const left = restoreHistory(p, c.bytes, c.head, now, matrix);
+    const right = importSnapshot(p, forked, c, c.head, now, matrix);
+    for (const w of [left, right]) {
+      assert.deepEqual(credit(w), ["accepted", "accepted"]);
+      assert.deepEqual([w.snapshot().lots, w.snapshot().journal], [s.lots, s.journal]);
+    }
+    // characterization, not qualification: research-01/ledger-global-dedupe. Nothing fences one restored
+    // writer from the other. Both credit the same later earning and collection, then each discharges Alice's
+    // whole 9-unit right with its own payout: 18 units paid against 9 units collected in one lineage. Neither
+    // writer holds; the two heads simply diverge.
+    const fee2 = { ...earning(2n), ...occurrence("global-earn-2") };
+    const cash2 = { ...collection(2n), ...occurrence("global-cash-2") };
+    for (const [w, payout] of [[left, "pay-left"], [right, "pay-right"]] as const) {
+      assert.deepEqual(credit(w, fee2, cash2), ["accepted", "accepted"]);
+      assert.deepEqual(liabilities(w), [9n, 9n], boundary);
+      assert.equal(w.append({ kind: "reserve", args: [claim(9n), price, grant(claim(9n))] }), "accepted");
+      assert.equal(w.append({ kind: "settle", args: [{ ...delivery(9n), ...occurrence(payout) }] }), "accepted");
+    }
+    assert.deepEqual([left, right].map(w => [w.snapshot().held, w.snapshot().receipts.map(r => [r.claimKey, r.effectId, r.sourceDebit])]), [
+      [false, [["claim-Alice", occurrence("pay-left").effectId, 9n]]],
+      [false, [["claim-Alice", occurrence("pay-right").effectId, 9n]]]], boundary);
+    assert.notEqual(left.checkpoint().head, right.checkpoint().head);
+  }
 });
 
 test("rollback after an expiry read preserves the reservation through restart", () => {
@@ -202,26 +302,19 @@ test("R3-G5-002 funded zero-weight closure preserves the pool across replay", ()
       supply: 3n, start: 0n, end: 86400n, transfers: [], excludedOwners: ["pool"] };
     const alice = { id: "a", owner: "Alice", opening: 1n, closing: 1n };
     const mixed = { ...period, accounts: [alice, { id: "d", owner: "Dave", opening: 2n, closing: 2n }] };
-    // characterization, not qualification: research-01/ledger-holders. Owner Q10 (a) (7 Dec 23:15) keeps
-    // Dave's exact 2/3 as a held lot bound to Dave and distributes Alice's 1/3. Today the whole close is
-    // refused: Alice gets nothing, Dave gets no lot, and the pool stays undistributed and unbound.
+    // money-ledger-010, owner Q10 (a) (7 Dec 2026 23:15), research-01/ledger-holders: Dave's exact 2/3 is kept
+    // as a held lot bound to Dave (purpose "pending", which no claim can draw) and Alice's 1/3 is distributed.
+    // The same manifest in another account order is the same closure.
     for (const accounts of [mixed.accounts, [...mixed.accounts].reverse()])
-      assert.equal(h.append({ kind: "close", args: [{ ...mixed, accounts }] }), "refused");
-    const unclosed = h.snapshot();
-    assert.equal(unclosed.held, false);
-    assert.deepEqual(unclosed.lots.map(l => [l.instruction, l.purpose, l.remaining]), [["pool", "holder-pool", exact(3n)]]);
-    // characterization, not qualification: research-01/ledger-holders. The refused manifest binds nothing,
-    // so a different complete manifest for the same period, naming Bob for those 2 units, is accepted.
-    const registered = { ...period, accounts: [alice, { id: "b", owner: "Bob", opening: 2n, closing: 2n }] };
-    assert.equal(h.append({ kind: "close", args: [registered] }), "accepted");
+      assert.equal(h.append({ kind: "close", args: [{ ...mixed, accounts }] }), "accepted");
     const closed = h.snapshot();
+    assert.equal(closed.held, false);
     assert.deepEqual(closed.lots.map(l => [l.instruction, l.purpose, l.remaining]),
-      [["Alice", "holder", exact(1n)], ["Bob", "holder", exact(2n)], ["pool", "holder-pool", exact(0n)]]);
-    // The same manifest in another account order is the same closure; the Dave manifest now conflicts and holds.
-    assert.equal(h.append({ kind: "close", args: [{ ...registered, accounts: [...registered.accounts].reverse() }] }), "accepted");
-    assert.deepEqual(h.snapshot().lots, closed.lots);
-    assert.equal(h.snapshot().held, false);
-    assert.equal(h.append({ kind: "close", args: [mixed] }), "refused");
+      [["Alice", "holder", exact(1n)], ["Dave", "pending", exact(2n)], ["pool", "holder-pool", exact(0n)]]);
+    // The accepted manifest binds the period: a different complete manifest naming Bob for those 2 units
+    // conflicts and holds the scope without moving any right.
+    const registered = { ...period, accounts: [alice, { id: "b", owner: "Bob", opening: 2n, closing: 2n }] };
+    assert.equal(h.append({ kind: "close", args: [registered] }), "refused");
     const held = h.snapshot();
     assert.equal(held.held, true);
     assert.deepEqual([held.lots, held.journal], [closed.lots, closed.journal]);

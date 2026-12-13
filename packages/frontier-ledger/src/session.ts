@@ -257,14 +257,19 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
       return;
     }
     const sum = [...weights.values()].reduce((a, b) => a + b, 0n);
+    // money-ledger-010, owner decision Q10 (a) of 7 Dec 2026 23:15: a holder with no registered
+    // instruction keeps its exact share as a held lot bound to that owner (purpose "pending",
+    // instruction = owner), which no claim can draw and which still needs backing; every other
+    // holder is distributed as before. Two instructions for one owner are ambiguous and refuse.
     const holders = [...weights].filter(([, w]) => w > 0n).map(([owner, w]) => {
       const bound = p.instructions.filter(i => i.beneficiary === owner);
-      check(bound.length === 1, "unknown holder instruction");
-      return { instruction: bound[0].id, w };
+      check(bound.length <= 1, "unknown holder instruction");
+      return bound.length === 1 ? { instruction: bound[0].id, purpose: "holder" as const, w } :
+        { instruction: owner, purpose: "pending" as const, w };
     });
     const pools = lots.filter(l => l.purpose === "holder-pool" && l.occurred >= history.start && l.occurred < history.end);
     if (sum) for (const pool of pools) {
-      for (const h of holders) lot(pool.source, pool.version, pool.occurred, h.instruction, "holder", scale(pool.remaining, h.w, sum));
+      for (const h of holders) lot(pool.source, pool.version, pool.occurred, h.instruction, h.purpose, scale(pool.remaining, h.w, sum));
       pool.remaining = exact(0n);
     }
     closes.set(history.start, digest);
@@ -457,8 +462,17 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     event.commit();
   }
   function snapshot() {
+    // money-ledger-006: the standalone head commits to the whole accounting state, not only the
+    // custody movements: rights lots, reservations, receipts, releases, faults, closes, consumed
+    // grants, handoffs, accepted effects and the hold. Lots, maps and sets are sorted so that
+    // equivalent histories agree. A history handle replaces this head with its frame-chain head.
+    const byKey = <K extends string | bigint>([a]: readonly [K, unknown], [b]: readonly [K, unknown]) => order(a, b);
+    const head = fingerprint([p, journal, [...lots].sort((a, b) => order(a.source, b.source) ||
+      order(a.instruction, b.instruction) || order(a.purpose, b.purpose)), [...claims].sort(byKey),
+      [...receipts].sort(byKey), faults, [...effects].sort(byKey), [...closes].sort(byKey), [...released].sort(),
+      [...usedGrants].sort(), [...handedOff].sort(), state.held, state.expenseApproved]);
     return structuredClone({
-      ...ledgerContract, sourceJournalHead: createHash("sha256").update(fingerprint([p, journal])).digest("hex"),
+      ...ledgerContract, sourceJournalHead: createHash("sha256").update(head).digest("hex"),
       highWaterMark: clock.highWaterMark, clockIncidents: clock.incidents,
       held: state.held, faults, handedOff: [...handedOff].sort(), consumedGrants: [...usedGrants].sort(), lots: [...lots].sort((a, b) => order(a.source, b.source) || order(a.instruction, b.instruction)),
       journal, receipts: [...receipts.values()]

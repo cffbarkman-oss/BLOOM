@@ -10,8 +10,11 @@ export class ClusterNotAllowed extends Error {
   override readonly name = "ClusterNotAllowed";
 }
 // The local pin comes from the operator's validator bootstrap, never from this RPC.
+// Only devnet and localnet can be admitted (CLAUDE-wallet-authority-011). The public testnet is no
+// target: no owner decision covers it. Its genesis hash stays named here so that it can never be
+// admitted as a local pin either. Mainnet is denied for every target.
 export async function requireCluster(provider: GenesisProvider,
-  target: "devnet" | "testnet" | "localnet", localGenesis?: string): Promise<void> {
+  target: "devnet" | "localnet", localGenesis?: string): Promise<void> {
   const deny = () => new ClusterNotAllowed("Cluster identity unavailable or disallowed");
   let hash;
   try { hash = await provider.getGenesisHash(); } catch { throw deny(); }
@@ -19,7 +22,6 @@ export async function requireCluster(provider: GenesisProvider,
       || hash === mainnet) throw deny();
   // Each target names the profiles that admit it. No profile is admitted by omission.
   if (target === "devnet" && (profile === "test" || profile === "devnet") && hash === devnet) return;
-  if (target === "testnet" && profile === "test" && hash === testnet) return;
   if (target === "localnet" && (profile === "test" || profile === "localnet") && hash === localGenesis
       && hash !== devnet && hash !== testnet) return;
   throw deny();
