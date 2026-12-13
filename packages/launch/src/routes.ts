@@ -19,29 +19,36 @@ export type RouteId = "protocol" | "creator" | "referral" | "holders" | "liquidi
 export interface Destination {
   /** A wallet may receive; a pda is a program-derived account with seeds. */
   kind: "wallet" | "pda";
-  /** Present when kind is wallet. */
+  /** Present when kind is wallet, and only then. */
   address?: string;
-  /** Present when kind is pda; symbolic, resolved by the program. */
+  /** Present when kind is pda, and only then; symbolic, resolved by the program. Each seed is non-empty text. */
   seeds?: string[];
 }
 
 export interface FeeRoute {
   id: RouteId;
-  /** Share of the platform fee, in basis points. */
+  /** Share of the platform fee, in whole basis points. 0 is a valid share. */
   bps: number;
   destination: Destination;
   /** Whether any payer may trigger collection; the destination is never caller-supplied. */
   permissionless: boolean;
-  /** Claim bucket this route credits. */
+  /** Claim bucket this route credits. It is the bucket named after the route, and no other route credits it. */
   bucket: FeeBucket;
 }
 
 export type RouteErrorCode =
+  | "route-malformed"
+  | "unknown-route"
   | "duplicate-route"
+  | "invalid-bps"
   | "negative-bps"
   | "routes-do-not-sum"
   | "missing-protocol"
+  | "bucket-mismatch"
+  | "duplicate-bucket"
   | "destination-unspecified"
+  | "destination-malformed"
+  | "permissionless-not-boolean"
   | "holder-pool-must-be-pda"
   | "liquidity-must-be-locked";
 
@@ -50,36 +57,127 @@ export interface RouteError {
   message: string;
 }
 
+/** Every route id, keyed so the compiler refuses a missing or an extra one. */
+const ROUTE_IDS: Record<RouteId, true> = { protocol: true, creator: true, referral: true, holders: true, liquidity: true };
+
+function isRouteId(value: unknown): value is RouteId {
+  return typeof value === "string" && Object.hasOwn(ROUTE_IDS, value);
+}
+
+/** Starts the text form of a program-derived destination. A wallet address may not start with it. */
+const PDA_PREFIX = "pda:";
+
+/**
+ * A program-derived destination as one text value, for the text fields of a claim policy.
+ *
+ * Each seed is written as its length, a colon and the seed, and the seeds are separated by commas.
+ * The lengths make the list readable in exactly one way: ["a/b"] is "pda:3:a/b" and ["a", "b"] is
+ * "pda:1:a,1:b". Joining the seeds with "/" gave both lists the same text.
+ */
+function pdaDestination(seeds: string[]): string {
+  return PDA_PREFIX + seeds.map((seed) => String(seed.length) + ":" + seed).join(",");
+}
+
+/**
+ * Why a destination cannot be used, or null when it can.
+ *
+ * A wallet has an address and no seeds. A pda has at least one seed, each non-empty text, and no
+ * address. Anything else is refused: a destination that carried both was read as its address.
+ */
+function destinationDefect(destination: Destination): "destination-unspecified" | "destination-malformed" | null {
+  if (typeof destination !== "object" || destination === null) return "destination-unspecified";
+  const { kind, address, seeds } = destination;
+  if (kind === "wallet") {
+    if (seeds !== undefined) return "destination-malformed";
+    if (address === undefined || address === "") return "destination-unspecified";
+    return typeof address === "string" && !address.startsWith(PDA_PREFIX) ? null : "destination-malformed";
+  }
+  if (kind === "pda") {
+    if (address !== undefined) return "destination-malformed";
+    if (seeds === undefined || (Array.isArray(seeds) && seeds.length === 0)) return "destination-unspecified";
+    return Array.isArray(seeds) && seeds.every((seed) => typeof seed === "string" && seed.length > 0) ? null : "destination-malformed";
+  }
+  return "destination-malformed";
+}
+
+/**
+ * Lists every reason a route table cannot be used. An empty list means it is valid.
+ *
+ * Each share is a whole number of basis points, 0 included: a route may be listed with a 0 bps
+ * share. Each route credits the bucket named after it, so no two routes credit one bucket and no
+ * claim policy can replace another.
+ */
 export function validateRoutes(routes: FeeRoute[]): RouteError[] {
   const errors: RouteError[] = [];
   const seen = new Set<string>();
   let total = 0;
+  // Buckets a route already credits. Only the five route ids are kept, so the list stays short.
+  const credited: RouteId[] = [];
+
+  if (!Array.isArray(routes)) {
+    errors.push({ code: "route-malformed", message: "fee routes must be a list" });
+    return errors;
+  }
 
   for (const route of routes) {
+    if (typeof route !== "object" || route === null) {
+      errors.push({ code: "route-malformed", message: "every fee route must state its id, share, destination and bucket" });
+      continue;
+    }
+    const label = String(route.id);
+    if (!isRouteId(route.id)) {
+      errors.push({ code: "unknown-route", message: "unknown route: " + label });
+    }
     if (seen.has(route.id)) {
-      errors.push({ code: "duplicate-route", message: "duplicate route: " + route.id });
+      errors.push({ code: "duplicate-route", message: "duplicate route: " + label });
     }
     seen.add(route.id);
 
-    if (route.bps < 0) {
-      errors.push({ code: "negative-bps", message: route.id + " has a negative share" });
+    if (!Number.isSafeInteger(route.bps)) {
+      errors.push({ code: "invalid-bps", message: label + " share must be a whole number of basis points" });
+    } else if (route.bps < 0) {
+      errors.push({ code: "negative-bps", message: label + " has a negative share" });
     }
-    total += route.bps;
+    total += typeof route.bps === "number" ? route.bps : NaN;
 
-    const specified =
-      (route.destination.kind === "wallet" && (route.destination.address ?? "").length > 0) ||
-      (route.destination.kind === "pda" && (route.destination.seeds ?? []).length > 0);
-    if (!specified) {
-      errors.push({ code: "destination-unspecified", message: route.id + " has no destination" });
+    if (route.bucket !== route.id) {
+      errors.push({
+        code: "bucket-mismatch",
+        message: label + " must credit the bucket of the same name, not " + String(route.bucket),
+      });
+    }
+    if (isRouteId(route.bucket)) {
+      if (credited.includes(route.bucket)) {
+        errors.push({ code: "duplicate-bucket", message: "more than one route credits the " + route.bucket + " bucket" });
+      } else {
+        credited.push(route.bucket);
+      }
     }
 
-    if (route.id === "holders" && route.destination.kind !== "pda") {
+    const defect = destinationDefect(route.destination);
+    if (defect === "destination-unspecified") {
+      errors.push({ code: defect, message: label + " has no destination" });
+    } else if (defect !== null) {
+      errors.push({
+        code: defect,
+        message: label + " needs either a wallet address or pda seeds, each seed non-empty text, and not both",
+      });
+    }
+    if (typeof route.permissionless !== "boolean") {
+      errors.push({
+        code: "permissionless-not-boolean",
+        message: label + " must state true or false for permissionless collection",
+      });
+    }
+
+    const kind = typeof route.destination === "object" && route.destination !== null ? route.destination.kind : undefined;
+    if (route.id === "holders" && kind !== "pda") {
       errors.push({
         code: "holder-pool-must-be-pda",
         message: "a holder reward pool must be a program-derived account, not a wallet",
       });
     }
-    if (route.id === "liquidity" && !route.permissionless) {
+    if (route.id === "liquidity" && route.permissionless !== true) {
       errors.push({
         code: "liquidity-must-be-locked",
         message: "liquidity fees must accrue to a locked position that anyone may collect",
@@ -160,15 +258,26 @@ export function routePayout(fee: bigint, routes: FeeRoute[], carry: Partial<Reco
   return amounts;
 }
 
-/** Converts routes into the claim policies the ledger enforces. */
+/**
+ * Converts routes into the claim policies the ledger enforces.
+ *
+ * A valid table has one route per bucket, so each policy is set once and none replaces another. A
+ * wallet's policy names its address. A program-derived account has no address here (its seeds are
+ * symbolic), so its policy names the seed list in the one-way-readable form of `pdaDestination`,
+ * which no wallet address can equal.
+ */
 export function toClaimPolicies(routes: FeeRoute[]): Map<FeeBucket, ClaimPolicy> {
   assertRoutes(routes);
   const policies = new Map<FeeBucket, ClaimPolicy>();
   for (const route of routes) {
+    // assertRoutes left a wallet with an address and no seeds, and a pda with seeds and no address.
+    const destination = route.destination.kind === "pda"
+      ? pdaDestination(route.destination.seeds ?? [])
+      : route.destination.address ?? "";
     policies.set(route.bucket, {
-      claimer: route.destination.address ?? route.destination.seeds?.join("/") ?? "",
+      claimer: destination,
       permissionless: route.permissionless,
-      canonicalDestination: route.destination.address ?? route.destination.seeds?.join("/") ?? "",
+      canonicalDestination: destination,
     });
   }
   return policies;
