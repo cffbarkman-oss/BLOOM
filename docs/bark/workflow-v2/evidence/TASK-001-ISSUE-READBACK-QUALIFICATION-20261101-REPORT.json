@@ -1,0 +1,36 @@
+{
+  "issue_snapshot_read_success": true,
+  "source_updated_at": "2026-10-30T12:56:35Z",
+  "task_id": "001",
+  "base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "spec_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+  "implementor": "WORKING 1",
+  "human_owner": "Charles / owner",
+  "scope": [
+    "scripts/bark_scorecard.py",
+    "tests/test_bark_scorecard.py",
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+  ],
+  "status": "Blocked",
+  "reservation_status": "NOT_ADMITTED",
+  "manual_dispatch": "NOT_SENT",
+  "current_publication_gate": {
+    "App_publication": "PASS: App-authored draft PR18; exact tree verified; six hosted jobs passed",
+    "head": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+    "human_approval": "PENDING; enabled Approve option observed, no submitted approval",
+    "merge_release_activation": "Not authorized; V2 inactive"
+  },
+  "discrepancies": [
+    "No task/base/specification/scope/owner/reservation/dispatch mismatch between Issue16 and Task001 export; scope and implementor agree with the approved specification.",
+    "Issue16 and export retain an older combined App authentication/publication/human-review blocker. Current evidence confirms authentication, publication and exact-head CI completed; actual human approval and subsequent integration remain pending.",
+    "The older final-PROMPTS-prompt blocker is partially superseded: current state records source-reviewed HOLD drafts. These do not constitute admission or manual dispatch."
+  ],
+  "authorized_next_step": "Stop after this report. Implementation remains unauthorized pending verified launch/context qualification, explicit finite admission and manually delivered owner assignment.",
+  "sources": {
+    "issue": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE-16-20261101.json",
+    "task_export": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json",
+    "specification": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+    "current_state": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+    "PR18_evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/CONTROL-APP-PUBLICATION-PR18-20261101.json"
+  }
+}

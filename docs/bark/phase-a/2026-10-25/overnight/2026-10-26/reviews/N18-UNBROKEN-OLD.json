@@ -1,0 +1,14 @@
+{
+  "candidate": "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6",
+  "before": {
+    "scroll": 320,
+    "client": 320
+  },
+  "accepted": true,
+  "nameLength": 56,
+  "after": {
+    "scroll": 947,
+    "client": 320
+  },
+  "passed": false
+}

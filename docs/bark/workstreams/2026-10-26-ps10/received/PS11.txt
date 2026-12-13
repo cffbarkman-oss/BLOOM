@@ -1,0 +1,30 @@
+BARK PS11 — NEW OWNER REUSE REQUEST + VERIFIED SOURCE UPDATE + DELIVERY BOTTLENECK CORRECTIONS
+
+Apply at the next natural checkpoint without interrupting PS10's active chart runtime work. Owner explicitly asks to verify and strengthen actual reuse, use https://github.com/lalalune/pumpfun-source and more suitable repositories, and improve accepted product throughput without lowering quality. No time allowances return. This is new source evidence and concrete engineering direction, not a request for another principles report.
+
+Verified reuse at published d2218ed: chart-study/app.js uses window.LightweightCharts; index attributes v5.2.1; server hash-checks existing vendor bundle e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf. Workspace imports existing presentation parser, library store, fixture and V1 validator; V2 codec reuses those validators. Continue these instead of duplicate renderer/state models. The 38-repository/336-file catalogue is research, not 38 integrations. DAMM/Squads are component/design comparisons, not adopted runtime.
+
+Material new Pump source evidence: pin 507ac0627ec477eb9c822d3e3068c84f2945e571 (main inspected 26 October). Root LICENSE is now MIT for repository-owned code; prior “no root license found” at 870afda/b4e3445 is historical, not a current blanket rejection. README retains third-party/vendored/IDL/binary rights distinctions. README/SECURITY still say incomplete reconstruction, none of four core programs byte-identical, no deployable/security verdict. Do not treat that as a ready financial backend.
+
+Use this source NOW as targeted compatibility input, with extraction considered where genuinely useful and permitted:
+- programs/pump/src/creator_migration.rs lines15–18 require holder-reward immutability and creator_fee==0 before creator change. Map pending accrued fees and recipient changes to Bark's preserved-rights invariants.
+- programs/pump/src/collect_v2.rs lines19–29 include successful no-op outcomes for executable recipient/zero amount; native available amount excludes rent. A success return alone is not evidence of paid exact obligation.
+- programs/pump-amm/src/transfer_creator.rs lines55–60 has a below-minimum successful no-op and rent/account recreation. Map native/token asset and partial/no-transfer evidence to existing settlement/reconciliation design.
+- programs/pump/src/holder_distribution.rs uses a configured signing claim authority and supplied amount vector. It does not by itself prove Bark's authentic per-beneficiary accrued entitlement.
+These are observed reconstructed-code semantics, not deployed-program claims. Reuse actual components/specimens and evidence when they answer an existing gap; do not start a Pump reconstruction programme. No binaries/scripts/SDK financial execution, controller implementation or chain calls authorized. I have saved source samples locally; URLs at this pin are directly readable independently of Mac paths.
+
+Additional concrete candidates, not automatic migrations:
+- Dockview core at c26490bfb23e059ba00b19b7a85cf3caf5824fd9 (github.com/dockview/dockview), package dockview-core8.6.2: vanilla TypeScript, no declared dependencies; MIT core, separately proprietary enterprise. Compare for future required docking/resizing only; no enterprise purchase or mid-task workspace rewrite.
+- react-grid-layout at866f646fe9989f604a0d26dba756fab630f07d23 is React-based, so preserve it as a production-shell option, not an excuse to migrate current vanilla runtime.
+- TanStack/table c14e0221b1e656c7bb35e7b3d4cdf188719a3599 and query479a8dbf3caa82cbca78e32a04cb969f8caaeede for required dense tables/server-state; Radix eb3a2b7091293e27df8f9ba906632d8daa3d81a3 for React accessible primitives. Match actual framework/contracts and existing dependency permissions; do not add them just to increase dependency count.
+- Retain approved Lightweight Charts and existing browser tooling. Existing official Pump docs pin639b87fb45c3adeffa6f7c4a1bf0cb85e392bf22 remains a comparison source, not inferred deployed identity.
+
+Delivery changes within existing orchestration:
+1. Prefer coherent integrated requirement slices over further disconnected synthetic studies. Fixtures stay where needed for unavailable providers; user journeys and contracts should join up.
+2. In each existing task row, identify reused upstream/internal module or a specific reason for original work; close it with actual import/code path and acceptance evidence. A short field suffices—no separate paperwork campaign.
+3. Batch source/decision updates at natural integration checkpoints; remove repeated receipt narration, re-reading settled history and bookkeeping-only tasks. Preserve essential provenance and independent review.
+4. Reuse reviewed tests; run targeted changed-boundary checks and integration regressions justified by changes. Do not skip genuine review/finding closure.
+5. Keep one or two useful successors, and use independent existing capacity only with clear nonconflicting ownership; no extra resources/model overrides or forced parallelism.
+6. Compare completed integrated requirements, author/review/integration waits, rework and unresolved defects using existing evidence. No code-volume target or claimed speedup before measured.
+
+Record the Pump source revision/rights change and assign its concrete compatibility mapping within architecture preparation while product implementation continues independently. If already covered, link the exact existing result and avoid duplication. Preserve all non-time permission boundaries, legal-team ownership and full release commitments.

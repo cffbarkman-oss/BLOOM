@@ -49,7 +49,8 @@ export function analyzeSniperConfig(config: SniperConfig): string[] {
   if (!Number.isFinite(config.buyAmountSol) || config.buyAmountSol <= 0) problems.push("buyAmountSol must be positive");
   if (!Number.isFinite(config.feeSol) || config.feeSol < 0) problems.push("feeSol cannot be negative");
   if (!Number.isFinite(config.tipSol) || config.tipSol < 0) problems.push("tipSol cannot be negative");
-  if (!Number.isInteger(config.slippageBps) || config.slippageBps < 0 || config.slippageBps > 100_000) problems.push("slippageBps must be an integer from 0 to 100000");
+  // Owner pick N7 (8 Dec 2026): slippage is capped at 10000 bps everywhere, the execution policy's ceiling.
+  if (!Number.isInteger(config.slippageBps) || config.slippageBps < 0 || config.slippageBps > 10_000) problems.push("slippageBps must be an integer from 0 to 10000");
   const value = config.trigger.value.trim();
   if (value.length === 0) problems.push("trigger value is empty");
   if (config.trigger.kind === "mint" && !BASE58.test(value)) problems.push("a mint trigger needs a base58 address");

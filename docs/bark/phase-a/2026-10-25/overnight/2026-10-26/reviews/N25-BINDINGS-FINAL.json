@@ -1,0 +1,49 @@
+{
+  "candidate": "47e98b617f854461c0138bd1143a93ef5fe991d2",
+  "results": [
+    {
+      "task": "N01",
+      "field": "candidate",
+      "value": null,
+      "rejected": true,
+      "error": "Invalid review source binding: N01/candidate"
+    },
+    {
+      "task": "N01",
+      "field": "candidate",
+      "value": "",
+      "rejected": true,
+      "error": "Invalid review source binding: N01/candidate"
+    },
+    {
+      "task": "N01",
+      "field": "candidate",
+      "value": false,
+      "rejected": true,
+      "error": "Invalid review source binding: N01/candidate"
+    },
+    {
+      "task": "N01",
+      "field": "candidate",
+      "value": 0,
+      "rejected": true,
+      "error": "Invalid review source binding: N01/candidate"
+    },
+    {
+      "task": "N01",
+      "field": "candidate",
+      "value": [],
+      "rejected": true,
+      "error": "Invalid review source binding: N01/candidate"
+    },
+    {
+      "task": "N05",
+      "field": "source_candidate",
+      "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "rejected": true,
+      "error": "Review/candidate mismatch: N05"
+    }
+  ],
+  "passed": true,
+  "no_input_mutation": true
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "path": "N43-BROWSER-INITIAL.json",
+    "sha256": "da251a1c6c4a24c36cd06f8d61f7403a9dac74853ed23c37a86cfb3f71297212"
+  },
+  {
+    "path": "N43-INITIAL-FINDING.md",
+    "sha256": "6ec169f19b56c1d63dc2b8a7318d4e77592786f03f3beeff111b276cd0d608a6"
+  },
+  {
+    "path": "N43-NODE-INITIAL.txt",
+    "sha256": "2901edf0a93de01b788b4ef41a22a45123bf6bd16b354799f88b4112d29a428e"
+  },
+  {
+    "path": "N43-STALE-OLD-ERROR.txt",
+    "sha256": "e43bdc42bd0be6323883b70cde0ac59298cfa1177210932cf79183fd12ef39df"
+  },
+  {
+    "path": "N43-STALE-OLD.json",
+    "sha256": "f09a73166eddf2f8720fe136dd7def86eadde6e250249d9170f496fffaa0cbdd"
+  },
+  {
+    "path": "n43-stale-metadata-repro.mjs",
+    "sha256": "1199cf534393cc13a857d94a6a89f38f3571a62073dcbae4b802644fab9cd08a"
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "status": "dry_run_validated_request",
+  "interface": "collaboration.followup_task",
+  "profile": "financial_policy_fixtures",
+  "role": "implementer",
+  "prompt_sha256": "9fbd41811bf974befb692dd61ece1ae2335d84d004bd5d9c9fb80b832f241dde",
+  "reuse": {
+    "current_policy": {
+      "marketplace": "token discovery/buying/selling",
+      "store": "far-future research/tools store",
+      "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
+      "effective_history": "docs/bark/amendments/2026-10-25-launchpad-first/EFFECTIVE-LAUNCHPAD-POLICY.json",
+      "history_not_current_authority": true
+    },
+    "record_id": "LP-MIGRATION-MODEL",
+    "sha256": "d28bee98f3b23f3ea8ef10b0a984aab3ab36cdb6a9e6336c4e039175578b9a06",
+    "evidence_files": 3,
+    "recommendation": "Bapprovedsourcepolicy +Cstdlib +DcachedGittext +Efiniteindependent arithmetic; noAprotocol fork/runtime",
+    "limits": "Checks actual pinned evidence and receipt completeness; coordinator/independent review must judge suitability and implementation. Does not prevent direct tool calls."
+  },
+  "tools": {
+    "task": "LP-MIGRATION-MODEL",
+    "sha256": "6c7e5450972cb52f72ff31092308aa5fe7d2cf51ca140cd9f5c8f74bcd672f2b",
+    "tools": 3,
+    "visibility_enforced": false
+  },
+  "significant_implementation": true,
+  "owner_speed_intent": "ultrafast",
+  "observed_effective_model_effort_speed": "unobservable",
+  "setting_mutation": false,
+  "limits": "Emitter only; coordinator acceptance and independent review enforce suitability. No direct tool calls can be prevented by this script.",
+  "payload": {
+    "target": "a02_evaluation",
+    "message": "Proceed with approved LP-MIGRATION-MODEL now. Root coordinator approved actual reuse record MIGRATION-MODEL.json and task/profile tools at680be43; actual guarded claim pins c9 source and record hash, epoch1. Own only /workspace/BARK-migration-qualification phase-a/launchpad/qualification/ plus MIGRATION-ACCOUNTING-QUALIFICATION.md. Existing context/settings unchanged; Ultrafast intent/effective model/effort/speed unobservable, no configuration fields or new provider. Use cached exact Git source as DATA plus independently authored Python stdlib integers/Fraction/tests only. No source/SDK/program execution, network/livecalls, wallet/signing/funds, dependency, new protocol/adapter, protected access or spending/deployment/release. Provider-aware NET-target Option2 is already approved:1bnmaximum/200mNETbase/25000NETquote with gross/sale recalibration, not literal800msale immutable. Recover fee-inclusive/provider-template approval and laterP22 context without reopening. Preserve CandidateA11percent25h plus89percentprotected direction and whole-core rights, no private expiry unlock. Model exact fee-mode-dependent20bps migration floor/Q64/transferfee branches and protocol20percent trading/host referral as part of protocol share, not extra fee. Preserve .60service/.03creator/.05support/.68gross and25percent eligible-service cashback/15percent postcost referral; reproduce2.669 per1000 inside-service contribution before ops if supported; no guaranteed net margin. Native u8 creator precision and protected-holder/DAMMv2 implementation qualification remain explicit. Feasible arithmetic alternatives are conditional, never selected new fees/targets/rights/vendor. Record sources/rounding/minimalgross/supplyconservation, false config controls and actual source-vs-deployment limits. Freeze finite source/model checks for independent review promptly; no other agents or push. Originalfive-day/$0PhaseA cap unchanged."
+  },
+  "speed_receipt": "No configuration fields are sent. Existing settings left untouched; Ultrafast inheritance/effect cannot be observed or guaranteed."
+}

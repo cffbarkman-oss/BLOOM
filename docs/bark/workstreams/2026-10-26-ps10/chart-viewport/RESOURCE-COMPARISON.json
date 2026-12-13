@@ -1,0 +1,25 @@
+{
+  "status": "OBSERVED_NO_THRESHOLD",
+  "sameDriverSha256": "a65e9ffe3dee6747d2082b579c5d97ceaded9de112f4c7142673592dc87f69c5",
+  "sameRendererSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "beforeAppSha256": "471b63568cef8bfbf13c871c31a8c8d2c6610408a5a8b1b69a096b1b17fcaf9e",
+  "afterAppSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "beforeElapsedMs": [
+    121.19999998807907,
+    89.40000000596046,
+    90.5
+  ],
+  "afterElapsedMs": [
+    123.70000000298023,
+    92.29999999701977,
+    92.09999999403954
+  ],
+  "elapsedDeltaMs": [
+    2.500000014901161,
+    2.8999999910593033,
+    1.5999999940395355
+  ],
+  "repetitions": 3,
+  "method": "1440x1000 standalone Moss MACD toggle after Fit/Zoom; action to existingwhenSettled andtwoRAF. Per-toggle heap/task/layout/DOM counters remain in rawresource receipts. No forcedGC/GPU/process measurement.",
+  "productionOrThresholdClaim": false
+}

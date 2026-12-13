@@ -1,0 +1,17 @@
+✔ cancellation during awaited SDK construction never hands off a stream or dispatch intent (74.239382ms)
+✔ default gate refuses before SDK construction or delivery mutation (46.43383ms)
+✔ cancellation during awaited sending transition also prevents SDK handoff (52.955444ms)
+✔ completion needs closed controlled stream; duplicate dispatch never constructs another SDK (61.059692ms)
+✔ late fatal transport cannot become successful completion and cancel intent precedes abort (53.239884ms)
+✔ failed run startup stays unknown and cannot redispatch (61.776068ms)
+✔ portable recovery cannot be inferred from a session id (50.131466ms)
+✔ coordinator interruption commits cancel before signal and stays unverified (51.362596ms)
+✔ official SDK invocation uses synthetic executable only and retains exact profile argv (89.228416ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 612.339071

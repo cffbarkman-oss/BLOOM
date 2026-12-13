@@ -1,0 +1,1135 @@
+{
+  "meaning": "Exact selected JSON instruction records parsed from two pinned sources, not executed. Equality is interface text compatibility only, not program deployment/upgrade/account/semantic equivalence.",
+  "records": [
+    {
+      "name": "DBC",
+      "commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+      "source": "idls/damm_v2.json",
+      "git_blob_sha1": "2a9ab1d5f48a485c946d786a5ea9d324d94752eb",
+      "source_sha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5",
+      "address_claim_in_source_not_deployment_proof": "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+      "metadata": {
+        "name": "cp_amm",
+        "version": "0.2.5",
+        "spec": "0.1.0",
+        "description": "Created with Anchor"
+      },
+      "selected_instructions": [
+        {
+          "name": "claim_position_fee",
+          "discriminator": [
+            180,
+            38,
+            154,
+            17,
+            133,
+            33,
+            162,
+            211
+          ],
+          "accounts": [
+            {
+              "name": "pool_authority",
+              "address": "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC"
+            },
+            {
+              "name": "pool",
+              "relations": [
+                "position"
+              ]
+            },
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "token_a_account",
+              "docs": [
+                "The user token a account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_b_account",
+              "docs": [
+                "The user token b account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_a_vault",
+              "docs": [
+                "The vault token account for input token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_vault",
+              "docs": [
+                "The vault token account for output token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_a_mint",
+              "docs": [
+                "The mint of token a"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_mint",
+              "docs": [
+                "The mint of token b"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "position_nft_account",
+              "docs": [
+                "The token account for nft"
+              ]
+            },
+            {
+              "name": "signer",
+              "docs": [
+                "Signer"
+              ],
+              "signer": true
+            },
+            {
+              "name": "token_a_program",
+              "docs": [
+                "Token a program"
+              ]
+            },
+            {
+              "name": "token_b_program",
+              "docs": [
+                "Token b program"
+              ]
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": []
+        },
+        {
+          "name": "close_position",
+          "discriminator": [
+            123,
+            134,
+            81,
+            0,
+            49,
+            68,
+            98,
+            98
+          ],
+          "accounts": [
+            {
+              "name": "position_nft_mint",
+              "docs": [
+                "position_nft_mint"
+              ],
+              "writable": true
+            },
+            {
+              "name": "position_nft_account",
+              "docs": [
+                "The token account for nft"
+              ],
+              "writable": true
+            },
+            {
+              "name": "pool",
+              "writable": true,
+              "relations": [
+                "position"
+              ]
+            },
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "pool_authority",
+              "address": "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC"
+            },
+            {
+              "name": "rent_receiver",
+              "writable": true
+            },
+            {
+              "name": "owner",
+              "docs": [
+                "Owner of position"
+              ],
+              "signer": true
+            },
+            {
+              "name": "token_program",
+              "docs": [
+                "Program to create NFT mint/token account and transfer for token22 account"
+              ],
+              "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": []
+        },
+        {
+          "name": "remove_all_liquidity",
+          "discriminator": [
+            10,
+            51,
+            61,
+            35,
+            112,
+            105,
+            24,
+            85
+          ],
+          "accounts": [
+            {
+              "name": "pool_authority",
+              "address": "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC"
+            },
+            {
+              "name": "pool",
+              "writable": true,
+              "relations": [
+                "position"
+              ]
+            },
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "token_a_account",
+              "docs": [
+                "The user token a account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_b_account",
+              "docs": [
+                "The user token b account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_a_vault",
+              "docs": [
+                "The vault token account for input token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_vault",
+              "docs": [
+                "The vault token account for output token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_a_mint",
+              "docs": [
+                "The mint of token a"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_mint",
+              "docs": [
+                "The mint of token b"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "position_nft_account",
+              "docs": [
+                "The token account for nft"
+              ]
+            },
+            {
+              "name": "signer",
+              "docs": [
+                "Signer"
+              ],
+              "signer": true
+            },
+            {
+              "name": "token_a_program",
+              "docs": [
+                "Token a program"
+              ]
+            },
+            {
+              "name": "token_b_program",
+              "docs": [
+                "Token b program"
+              ]
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": [
+            {
+              "name": "token_a_amount_threshold",
+              "type": "u64"
+            },
+            {
+              "name": "token_b_amount_threshold",
+              "type": "u64"
+            }
+          ]
+        },
+        {
+          "name": "remove_liquidity",
+          "discriminator": [
+            80,
+            85,
+            209,
+            72,
+            24,
+            206,
+            177,
+            108
+          ],
+          "accounts": [
+            {
+              "name": "pool_authority",
+              "address": "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC"
+            },
+            {
+              "name": "pool",
+              "writable": true,
+              "relations": [
+                "position"
+              ]
+            },
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "token_a_account",
+              "docs": [
+                "The user token a account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_b_account",
+              "docs": [
+                "The user token b account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_a_vault",
+              "docs": [
+                "The vault token account for input token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_vault",
+              "docs": [
+                "The vault token account for output token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_a_mint",
+              "docs": [
+                "The mint of token a"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_mint",
+              "docs": [
+                "The mint of token b"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "position_nft_account",
+              "docs": [
+                "The token account for nft"
+              ]
+            },
+            {
+              "name": "signer",
+              "docs": [
+                "Signer"
+              ],
+              "signer": true
+            },
+            {
+              "name": "token_a_program",
+              "docs": [
+                "Token a program"
+              ]
+            },
+            {
+              "name": "token_b_program",
+              "docs": [
+                "Token b program"
+              ]
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": [
+            {
+              "name": "params",
+              "type": {
+                "defined": {
+                  "name": "RemoveLiquidityParameters"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "split_position",
+          "discriminator": [
+            172,
+            241,
+            221,
+            138,
+            161,
+            29,
+            253,
+            42
+          ],
+          "accounts": [
+            {
+              "name": "pool",
+              "writable": true,
+              "relations": [
+                "first_position",
+                "second_position"
+              ]
+            },
+            {
+              "name": "first_position",
+              "docs": [
+                "The first position"
+              ],
+              "writable": true
+            },
+            {
+              "name": "first_position_nft_account",
+              "docs": [
+                "The token account for position nft"
+              ]
+            },
+            {
+              "name": "second_position",
+              "docs": [
+                "The second position"
+              ],
+              "writable": true
+            },
+            {
+              "name": "second_position_nft_account",
+              "docs": [
+                "The token account for position nft"
+              ]
+            },
+            {
+              "name": "first_owner",
+              "docs": [
+                "Owner of first position"
+              ],
+              "signer": true
+            },
+            {
+              "name": "second_owner",
+              "docs": [
+                "Owner of second position"
+              ],
+              "signer": true
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": [
+            {
+              "name": "params",
+              "type": {
+                "defined": {
+                  "name": "SplitPositionParameters"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "update_delegate_permission",
+          "discriminator": [
+            175,
+            165,
+            56,
+            64,
+            0,
+            251,
+            89,
+            47
+          ],
+          "accounts": [
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "position_nft_account",
+              "docs": [
+                "The token account for nft"
+              ]
+            },
+            {
+              "name": "owner",
+              "signer": true
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": [
+            {
+              "name": "permission",
+              "type": "u32"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SDK",
+      "commit": "7ba4162ed925c609b6737010ecd73835edf7b2cd",
+      "source": "src/idl/cp_amm.json",
+      "git_blob_sha1": "2a9ab1d5f48a485c946d786a5ea9d324d94752eb",
+      "source_sha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5",
+      "address_claim_in_source_not_deployment_proof": "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+      "metadata": {
+        "name": "cp_amm",
+        "version": "0.2.5",
+        "spec": "0.1.0",
+        "description": "Created with Anchor"
+      },
+      "selected_instructions": [
+        {
+          "name": "claim_position_fee",
+          "discriminator": [
+            180,
+            38,
+            154,
+            17,
+            133,
+            33,
+            162,
+            211
+          ],
+          "accounts": [
+            {
+              "name": "pool_authority",
+              "address": "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC"
+            },
+            {
+              "name": "pool",
+              "relations": [
+                "position"
+              ]
+            },
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "token_a_account",
+              "docs": [
+                "The user token a account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_b_account",
+              "docs": [
+                "The user token b account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_a_vault",
+              "docs": [
+                "The vault token account for input token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_vault",
+              "docs": [
+                "The vault token account for output token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_a_mint",
+              "docs": [
+                "The mint of token a"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_mint",
+              "docs": [
+                "The mint of token b"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "position_nft_account",
+              "docs": [
+                "The token account for nft"
+              ]
+            },
+            {
+              "name": "signer",
+              "docs": [
+                "Signer"
+              ],
+              "signer": true
+            },
+            {
+              "name": "token_a_program",
+              "docs": [
+                "Token a program"
+              ]
+            },
+            {
+              "name": "token_b_program",
+              "docs": [
+                "Token b program"
+              ]
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": []
+        },
+        {
+          "name": "close_position",
+          "discriminator": [
+            123,
+            134,
+            81,
+            0,
+            49,
+            68,
+            98,
+            98
+          ],
+          "accounts": [
+            {
+              "name": "position_nft_mint",
+              "docs": [
+                "position_nft_mint"
+              ],
+              "writable": true
+            },
+            {
+              "name": "position_nft_account",
+              "docs": [
+                "The token account for nft"
+              ],
+              "writable": true
+            },
+            {
+              "name": "pool",
+              "writable": true,
+              "relations": [
+                "position"
+              ]
+            },
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "pool_authority",
+              "address": "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC"
+            },
+            {
+              "name": "rent_receiver",
+              "writable": true
+            },
+            {
+              "name": "owner",
+              "docs": [
+                "Owner of position"
+              ],
+              "signer": true
+            },
+            {
+              "name": "token_program",
+              "docs": [
+                "Program to create NFT mint/token account and transfer for token22 account"
+              ],
+              "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": []
+        },
+        {
+          "name": "remove_all_liquidity",
+          "discriminator": [
+            10,
+            51,
+            61,
+            35,
+            112,
+            105,
+            24,
+            85
+          ],
+          "accounts": [
+            {
+              "name": "pool_authority",
+              "address": "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC"
+            },
+            {
+              "name": "pool",
+              "writable": true,
+              "relations": [
+                "position"
+              ]
+            },
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "token_a_account",
+              "docs": [
+                "The user token a account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_b_account",
+              "docs": [
+                "The user token b account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_a_vault",
+              "docs": [
+                "The vault token account for input token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_vault",
+              "docs": [
+                "The vault token account for output token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_a_mint",
+              "docs": [
+                "The mint of token a"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_mint",
+              "docs": [
+                "The mint of token b"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "position_nft_account",
+              "docs": [
+                "The token account for nft"
+              ]
+            },
+            {
+              "name": "signer",
+              "docs": [
+                "Signer"
+              ],
+              "signer": true
+            },
+            {
+              "name": "token_a_program",
+              "docs": [
+                "Token a program"
+              ]
+            },
+            {
+              "name": "token_b_program",
+              "docs": [
+                "Token b program"
+              ]
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": [
+            {
+              "name": "token_a_amount_threshold",
+              "type": "u64"
+            },
+            {
+              "name": "token_b_amount_threshold",
+              "type": "u64"
+            }
+          ]
+        },
+        {
+          "name": "remove_liquidity",
+          "discriminator": [
+            80,
+            85,
+            209,
+            72,
+            24,
+            206,
+            177,
+            108
+          ],
+          "accounts": [
+            {
+              "name": "pool_authority",
+              "address": "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC"
+            },
+            {
+              "name": "pool",
+              "writable": true,
+              "relations": [
+                "position"
+              ]
+            },
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "token_a_account",
+              "docs": [
+                "The user token a account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_b_account",
+              "docs": [
+                "The user token b account"
+              ],
+              "writable": true
+            },
+            {
+              "name": "token_a_vault",
+              "docs": [
+                "The vault token account for input token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_vault",
+              "docs": [
+                "The vault token account for output token"
+              ],
+              "writable": true,
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_a_mint",
+              "docs": [
+                "The mint of token a"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "token_b_mint",
+              "docs": [
+                "The mint of token b"
+              ],
+              "relations": [
+                "pool"
+              ]
+            },
+            {
+              "name": "position_nft_account",
+              "docs": [
+                "The token account for nft"
+              ]
+            },
+            {
+              "name": "signer",
+              "docs": [
+                "Signer"
+              ],
+              "signer": true
+            },
+            {
+              "name": "token_a_program",
+              "docs": [
+                "Token a program"
+              ]
+            },
+            {
+              "name": "token_b_program",
+              "docs": [
+                "Token b program"
+              ]
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": [
+            {
+              "name": "params",
+              "type": {
+                "defined": {
+                  "name": "RemoveLiquidityParameters"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "split_position",
+          "discriminator": [
+            172,
+            241,
+            221,
+            138,
+            161,
+            29,
+            253,
+            42
+          ],
+          "accounts": [
+            {
+              "name": "pool",
+              "writable": true,
+              "relations": [
+                "first_position",
+                "second_position"
+              ]
+            },
+            {
+              "name": "first_position",
+              "docs": [
+                "The first position"
+              ],
+              "writable": true
+            },
+            {
+              "name": "first_position_nft_account",
+              "docs": [
+                "The token account for position nft"
+              ]
+            },
+            {
+              "name": "second_position",
+              "docs": [
+                "The second position"
+              ],
+              "writable": true
+            },
+            {
+              "name": "second_position_nft_account",
+              "docs": [
+                "The token account for position nft"
+              ]
+            },
+            {
+              "name": "first_owner",
+              "docs": [
+                "Owner of first position"
+              ],
+              "signer": true
+            },
+            {
+              "name": "second_owner",
+              "docs": [
+                "Owner of second position"
+              ],
+              "signer": true
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": [
+            {
+              "name": "params",
+              "type": {
+                "defined": {
+                  "name": "SplitPositionParameters"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "update_delegate_permission",
+          "discriminator": [
+            175,
+            165,
+            56,
+            64,
+            0,
+            251,
+            89,
+            47
+          ],
+          "accounts": [
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "position_nft_account",
+              "docs": [
+                "The token account for nft"
+              ]
+            },
+            {
+              "name": "owner",
+              "signer": true
+            },
+            {
+              "name": "event_authority"
+            },
+            {
+              "name": "program"
+            }
+          ],
+          "args": [
+            {
+              "name": "permission",
+              "type": "u32"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "selected_instruction_records_equal": true,
+  "whole_idl_bytes_hash_equal": true
+}

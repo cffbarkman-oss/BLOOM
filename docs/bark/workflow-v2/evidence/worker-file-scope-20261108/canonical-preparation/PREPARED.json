@@ -1,0 +1,112 @@
+{
+  "P02_promoted": false,
+  "V2_active": false,
+  "evidence_id": "EV-232a18329e9f",
+  "files": [
+    {
+      "before_sha256": "ff99052e269b48f109ab9d1f281901f453f8ccc2f53cea3bc6dda680b634f890",
+      "bytes": 263765,
+      "candidate": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-canary-canonical-preparation-20261108/candidates/CURRENT-STATE.json",
+      "candidate_sha256": "7960d5860910b4b84ab5096feda94b820b8a688e62ec78b6e93d930b9a2c593f",
+      "create_only": false,
+      "relative_path": "CURRENT-STATE.json",
+      "target": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json"
+    },
+    {
+      "before_sha256": "5138379e80b3350e711746d41e67c8af9770d72c0ac7f153aa424db8d1c81399",
+      "bytes": 246649,
+      "candidate": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-canary-canonical-preparation-20261108/candidates/MIGRATION-LEDGER.json",
+      "candidate_sha256": "33f44953cc1b78b1a0fb0b99cbe020181f4dd6b6271dcf236f74500f7a063e0c",
+      "create_only": false,
+      "relative_path": "MIGRATION-LEDGER.json",
+      "target": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/MIGRATION-LEDGER.json"
+    },
+    {
+      "before_sha256": "db263499cbe87d09c5b59d59ea92d27d3faf279e4aa4b4decce81eddfa407744",
+      "bytes": 3625397,
+      "candidate": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-canary-canonical-preparation-20261108/candidates/FINAL-ACCEPTANCE-REGISTER.json",
+      "candidate_sha256": "5f743694726c80789ba94b9f87602d44bedc25d9639c7c38bfecceebab21ce40",
+      "create_only": false,
+      "relative_path": "FINAL-ACCEPTANCE-REGISTER.json",
+      "target": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json"
+    },
+    {
+      "before_sha256": null,
+      "bytes": 51482,
+      "candidate": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-canary-canonical-preparation-20261108/candidates/evidence/TASK003-PUBLIC-SIX-LEAF-CANARY-20261108.json",
+      "candidate_sha256": "232a18329e9fd1d62c931cd840e5e13edcc2f7a6b76213fd15938f68e3734175",
+      "create_only": true,
+      "relative_path": "evidence/TASK003-PUBLIC-SIX-LEAF-CANARY-20261108.json",
+      "target": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/TASK003-PUBLIC-SIX-LEAF-CANARY-20261108.json"
+    }
+  ],
+  "inputs": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json": {
+      "bytes": 259599,
+      "sha256": "ff99052e269b48f109ab9d1f281901f453f8ccc2f53cea3bc6dda680b634f890"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json": {
+      "bytes": 3624116,
+      "sha256": "db263499cbe87d09c5b59d59ea92d27d3faf279e4aa4b4decce81eddfa407744"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/MIGRATION-LEDGER.json": {
+      "bytes": 244153,
+      "sha256": "5138379e80b3350e711746d41e67c8af9770d72c0ac7f153aa424db8d1c81399"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/entry.py": {
+      "bytes": 18276,
+      "sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/profiles.py": {
+      "bytes": 3284,
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/MANIFEST.json": {
+      "bytes": 2091,
+      "sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/compatibility-checks/REPORT.json": {
+      "bytes": 2823,
+      "sha256": "5a12b52127ce73f1c9e3adfeb07739fb1849d707512e7172b6e37aa9cb0af0f3"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/independent-review/REPORT.json": {
+      "bytes": 1752,
+      "sha256": "7b993a00ead1d732f723c32f4543bb27604106b0706a1ac1272495f4c8a69ce3"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/MANIFEST.json": {
+      "bytes": 15798,
+      "sha256": "12503bc89e29f88ba21c41134f1d56515dc6269d66d75fd864bc0406fb1d02eb"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/independent-review/REPORT.json": {
+      "bytes": 4592,
+      "sha256": "07b65d8391117c8243d1896d501ea5ac4c1085ce4513594af7cc65b724a3756f"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/MANIFEST.json": {
+      "bytes": 2688,
+      "sha256": "f01b68768290c1dc94e378686fff20f6179447145e2e184859c553495f3bca5f"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/RESULT.json": {
+      "bytes": 5402,
+      "sha256": "8bf78f9c1e0a1ab5460094d0952003b7d763f646b53080ead803b08754cd34f4"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/independent-actual-review/REPORT.json": {
+      "bytes": 3114,
+      "sha256": "9d37501269ddb06304204b372cc1d28593c162bd00c264b56ebb3f5e019174e0"
+    }
+  },
+  "master_summary": {
+    "Blocked": 57,
+    "Failed": 3,
+    "Not Started": 4,
+    "Partially Verified": 182,
+    "Verified": 311
+  },
+  "new_catalog_count": 114,
+  "prior_catalog_entries_unchanged": 113,
+  "recorded_utc": "2026-11-08T02:36:45.015339+00:00",
+  "requirements_unchanged": 1510,
+  "schema": "BARK_PUBLIC_CANARY_CANONICAL_PREPARATION_V1",
+  "source_adopted": false,
+  "stages_unchanged": true,
+  "status": "PREPARED_NOT_APPLIED"
+}

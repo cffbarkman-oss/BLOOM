@@ -1,0 +1,61 @@
+TASK002 — OWNER EXCEPTION PROVENANCE AND LOSSLESS PUBLICATION PACKAGING REVIEW
+Observed UTC: 2026-11-03T21:13:04.472039+00:00
+Reviewer: /root/task002_publication_preservation, temporary read-only CODE/HISTORY capability.
+
+VERDICT: PASS_OWNER_EXCEPTION_PROVENANCE_AND_LOSSLESS_PACKAGING_SCOPE_ONLY.
+No material provenance, accepted-fixture transfer, history loss, or packaging mismatch was found in the checked snapshot. This report does not accept the complete integration candidate, execute CI, authorize publication/merge, claim general native-worker compliance, or activate Workflow V2.
+
+AUTHORITY AND REVIEW SCOPE
+Read work/migration/AGENTS.md and REVIEW-PROTOCOL.md. Their temporary read-only reviewer permission applies; PROMPTS planning, owner decisions and CONTROL integration remain separate. The review covered only the explicit owner exception, immutable accepted worker artifact, parent/tree/boundary checks and standard gzip/base64 preservation package. Parent-reported candidate tests/source-portability work is outside this review. No finding was reopened or invented merely to change style or a low-score settled disposition.
+
+OWNER PROVENANCE
+The saved question exactly identifies the Task002 one-time exception, scope file and six diagnostic-command/order violations. Its answer is the actual human reply visible in the inherited user message: “Approve this Task 002-only exception.” Call ID call_ee2ec3ac31b942419a03202da8087de7 and question-item identity agree. The saved prepared scope bytes match both the output file named in the question and preserved OWNER-EXCEPTION-DECISION.txt. observed_utc is explicitly preservation time; it is not misrepresented as an independently supplied human approval timestamp.
+
+Exact evidence pins:
+- Owner-approved exception JSON:53533c7348be9d40800a519634b8a410f2bd730e6d8d2cd848c072cbd8a40348.
+- Prepared scope file:49ebbfbb2d3eefe6f29a90fde8387f2198adf308a0722b93eefe081713351d0c.
+- Public recovery projection:687d618fb6394ad81606a860babc8d987720808d78c157bcd6e163fa51ec060d.
+- Protected worker manifest:3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018.
+- Structured component review:8134ebf0924a8d3531d2298bc495c1673a10f6988482b65bd2ccd0afe5f3a38c.
+
+The projection and protected manifest hashes were independently recomputed. Structured review and component-acceptance records correctly bind the owner approval hash and exact handoff. TASK002-RECOVERY-SEQ-F001 has an explicitly sourced owner exception; the original strict runtime result remains FAILED_UNCHANGED. Component acceptance does not claim integration accepted or task merged/verified. Existing low-risk TASK002-F001 deferral is retained. The exception does not grant a future command relaxation, source/checker/credential/permission change, replay, CI/human-review/merge/release or activation waiver.
+
+FAILURE PRESERVATION
+The original public RECONCILIATION-REQUIRED record still reports ValueError, native exit0 and RECONCILIATION_REQUIRED_NO_REPLAY. Its candidate copy equals the original bytes. No failure was converted to an automated PASS. The operator's APPROVAL-INPUT-READBACK separately documents unchanged original private failure records and guard source; I did not open private model traces or credentials. Raw hidden reasoning was not inspected or published by this review.
+
+PARENT, SOURCE BOUNDARIES AND ACCEPTED FIXTURE
+Candidate manifest checked:
+work/v2-local/control-capture/pilot-002/integration-20261103/CANDIDATE-MANIFEST.json
+SHA256 b5605df350653b1def33d77f247a06c7ff74f9ed9c4d07e726b9477d1c76d0b3.
+
+Its parent is e220c1f57da6da568202988886523119d2aa7138, tree7f6f72bdeed9e93012022262d2aac616815f257e. Read-only local Git object lookup independently returns that tree. The saved independently retrieved tree and all5945 reconstructed parent file bytes/modes agree. This verifies the immutable parent object; I made no fresh GitHub/network call or claim that its branch could not later move. Publication needs its own live preflight.
+
+Every prior parent file remains present in the candidate: no prior committed file deletion. All1569 existing phase-a/ runtime and .github/ workflow files are byte- and mode-identical to the parent. All397 manifest-listed changed paths lie within the approved Bark publication roots; no external/protected project was accessed or modified by this review.
+
+The five changed worker files are exactly CHECKPOINT.json, COMPLETION.md, INPUT.txt, RESULT.txt and payload.bin under qualification/native-sonnet-recovery/. Each candidate file's bytes were directly compared with its protected snapshot archive member and manifest SHA/mode; every comparison passed. None overlaps an existing integration-parent file. Only the five accepted worker paths were applied, rather than copying the old worker baseline over the integration tree. This does not by itself qualify other migration-code changes in the candidate.
+
+LOSSLESS HISTORY PACKAGING — ACTUAL ROUNDTRIP
+The candidate contains12 independently verified standard gzip/base64 payloads for12 new immutable bulky before-state/API snapshots, preserving30,123,273 original bytes in2,685,276 transport bytes. The source original raw files remain unchanged locally. These are new history copies, not replacements/deletions of previously committed parent files.
+
+RESTORE-MANIFEST.json SHA256:
+f74d73d709a888f941cea566539272a318949f1266b523b86191ab2efbc83730.
+
+For EVERY record I:
+1. Verified payload SHA256 against actual candidate bytes.
+2. Decoded canonical base64 with validation and decompressed standard gzip.
+3. Compared recovered bytes with the actual original local source bytes.
+4. Recomputed original SHA256 and checked exact original byte size.
+5. Checked original_mode equals actual original source mode; those modes remain explicitly available for a later restore.
+6. Checked safe repository-relative paths, no .git/traversal/absolute destinations, original path stays inside the migration root and has no symlink file/parents.
+7. Confirmed it was not a prior parent file and not an executable evidence-catalog input.
+
+The roundtrip was performed in memory; no historical file was overwritten or newly restored. The package record array exactly equals the frozen candidate manifest's packed_originals. All93 unique current executable evidence-catalog input paths remain present as plain files. Current canonical matrix/state are not compressed away.
+
+The README gives standard-library decode/hash/restore instructions, with refusal of overwrite/traversal/symlink parents, and the knowledge index records the map location. Standard gzip/base64 packaging adds no controller, task queue, model, runtime service, installation or credential route. The original path/bytes/hash/mode mapping provides a lossless GitHub knowledge copy while the original raw local copies remain preserved. Future retrieval must verify payload and decoded hashes as documented.
+
+FINDINGS AND LIMITS
+No material finding in this reviewed scope; no source rewrite is requested. This is a procedural read-only review, not a new demonstration of an OS-enforced reviewer sandbox. It is not generic security certification.
+
+No source/config/task/qualification/marker/index/ref, private credential, worker file or integration tree was mutated. No broad test suite, native/provider/model call, worker launch, signal, GitHub action or other chat action occurred. Only the requested public report was written. Static local Git object lookup, hashing, archive reads and standard-library memory decompression supplied the evidence above.
+
+If the candidate whole-manifest digest changes during the parent's separately authorized portability fixes, this review remains scoped to the unchanged owner-approval bytes, protected five-file artifact and restore package/hash set. It does not qualify an unreviewed changed source file or new complete candidate. CONTROL must bind final source/test/review evidence and preserve CI, independent human approval, authorized merge/postmerge and activation gates. V2 remains inactive.

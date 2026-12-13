@@ -1,0 +1,19 @@
+{
+  "owner_quote": "I completely agree and approve. Choose Option 2 and prepare qualification testing",
+  "recorded_date": "2026-10-23",
+  "approved": {
+    "positive_price_improvement": "Bloom takes no additional cut; pass through improvements Bloom controls; prefer provider pass-through. Disclosed provider retention permitted only with qualified evidence of better net outcome within user preferences and protections. No invented counterfactual entitlement or cashback.",
+    "planning": "Prepare provider qualification testing plan"
+  },
+  "supersedes": "Only pending status of positive-price-improvement Option 2 in preceding cost review",
+  "preserved": "All earlier approved product scope, architecture, permission, fee-model and provider-shortlist decisions",
+  "new_proposals_not_approved": [
+    "sample counts",
+    "test budget and funding limits",
+    "provider contracts",
+    "live execution",
+    "implementation",
+    "launch acceptance percentile for half-second target"
+  ],
+  "scope": "Planning only; separate from deferred broad AI model experiment"
+}

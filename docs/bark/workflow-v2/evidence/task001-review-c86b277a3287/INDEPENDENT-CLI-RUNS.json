@@ -1,0 +1,254 @@
+[
+  {
+    "label": "empty-base",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/baseline/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-base/input.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 0,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-base/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-base/stderr.log",
+    "input_sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "empty-candidate-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-default/input.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 0,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-default/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-default/stderr.log",
+    "input_sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "empty-candidate-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-json/input.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 0,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-json/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-json/stderr.log",
+    "input_sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "empty-candidate-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-markdown/input.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 0,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-markdown/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/empty-candidate-markdown/stderr.log",
+    "input_sha256": "df4bf0403d6b69f63de878129da53ae9fae3a883bc1162a17040fcc49317551e",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "sourced-zero-base",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/baseline/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-base/input.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 0,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-base/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-base/stderr.log",
+    "input_sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "sourced-zero-candidate-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-default/input.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 0,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-default/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-default/stderr.log",
+    "input_sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "sourced-zero-candidate-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-json/input.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 0,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-json/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-json/stderr.log",
+    "input_sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "sourced-zero-candidate-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-markdown/input.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 0,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-markdown/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/sourced-zero-candidate-markdown/stderr.log",
+    "input_sha256": "bc50aed9d500551286eef37fd2d954dabff0f1a559d9b6d71e1106932fcff726",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "missing-cost-base",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/baseline/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-base/input.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 1,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-base/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-base/stderr.log",
+    "input_sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "missing-cost-candidate-default",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-default/input.json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 1,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-default/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-default/stderr.log",
+    "input_sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "missing-cost-candidate-json",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-json/input.json",
+      "--format",
+      "json"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 1,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-json/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-json/stderr.log",
+    "input_sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  },
+  {
+    "label": "missing-cost-candidate-markdown",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-B",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed/scripts/bark_scorecard.py",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-markdown/input.json",
+      "--format",
+      "markdown"
+    ],
+    "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/reconstructed",
+    "exit_code": 0,
+    "stdout": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-markdown/stdout.log",
+    "stderr": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/logs/independent-cli/missing-cost-candidate-markdown/stderr.log",
+    "input_sha256": "bafdf75c089ca652d46c1e8ff97fe4b1c7619c3104269fa9369b474cf143f68a",
+    "input_unchanged": true,
+    "directory_members": [
+      "input.json",
+      "stderr.log",
+      "stdout.log"
+    ]
+  }
+]

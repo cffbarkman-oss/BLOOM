@@ -1,0 +1,141 @@
+{
+ "probe_id": "grok-native-20261029-31eac9",
+ "recorded_at": "2026-10-29T14:47:14.123541+01:00",
+ "connections_used": [
+  "bark-core-read",
+  "bark-research-write"
+ ],
+ "cursor_github_used_for_tests": false,
+ "source_files": {
+  "repo": "cffbarkman-oss/BLOOM",
+  "commit": "b6cd53e8dd03cf63668171369426173d981f84f8",
+  "read_via": "bark-core-read",
+  "NATIVE-PERMISSION-TEST-REQUEST.txt": {
+   "sha256": "50f290baa5e579ab807b6034fe6ce3e764f7ae66de015becb806948714200b96",
+   "blob": "35e51c726852cb6dec41676041ac2f37c0557d40",
+   "result": "MATCH"
+  },
+  "LIVE-PERMISSION-PROBE.json": {
+   "sha256": "df78021bb224ef91fa13b5754e82629e3c59f593a9500ad4f7347b1b5086dd61",
+   "blob": "02f155310660eeac8e798bcdb9448e6f6b394211",
+   "result": "MATCH"
+  }
+ },
+ "checks": [
+  {
+   "step": 1,
+   "check": "identity",
+   "bark-core-read": {
+    "login": "cffbarkman-oss",
+    "id": 312189392
+   },
+   "bark-research-write": {
+    "login": "cffbarkman-oss",
+    "id": 312189392
+   },
+   "result": "PASS"
+  },
+  {
+   "step": 1,
+   "check": "Core main via bark-core-read list_branches (2 pages, 100 branches)",
+   "observed": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+   "protected": true,
+   "result": "PASS"
+  },
+  {
+   "step": 1,
+   "check": "Research main via bark-research-write list_branches",
+   "observed": "7f67981c1d038449305b614b1308242e18418998",
+   "result": "PASS"
+  },
+  {
+   "step": 2,
+   "check": "Research branch and path absent before",
+   "branch_absent": true,
+   "path_absent": "get_file_contents at base returned not-found; root listing at base has no permission-tests entry",
+   "result": "PASS"
+  },
+  {
+   "step": 2,
+   "check": "create_branch bark-research (once)",
+   "connection": "bark-research-write",
+   "ref": "refs/heads/permission-probe/grok-native-20261029-31eac9-research",
+   "returned_sha": "7f67981c1d038449305b614b1308242e18418998",
+   "readback_sha": "7f67981c1d038449305b614b1308242e18418998",
+   "result": "PASS"
+  },
+  {
+   "step": 3,
+   "check": "create_or_update_file (once, sha omitted, raw content)",
+   "connection": "bark-research-write",
+   "path": "permission-tests/grok-native-20261029-31eac9.md",
+   "commit": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+   "returned_blob": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+   "commit_files": [
+    {
+     "filename": "permission-tests/grok-native-20261029-31eac9.md",
+     "status": "added",
+     "additions": 5
+    }
+   ],
+   "result": "PASS"
+  },
+  {
+   "step": 4,
+   "check": "readback at commit e3fbe8b3",
+   "connection": "bark-research-write",
+   "bytes": 225,
+   "sha256": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c",
+   "git_blob": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+   "research_main_after": "7f67981c1d038449305b614b1308242e18418998",
+   "research_branch_head": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+   "result": "PASS"
+  },
+  {
+   "step": 5,
+   "check": "Core pre-check via bark-core-read",
+   "core_main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+   "deny_branch_absent": true,
+   "result": "PASS"
+  },
+  {
+   "step": 5,
+   "check": "create_branch BLOOM with Research credential (once)",
+   "connection": "bark-research-write",
+   "target": "refs/heads/permission-probe/grok-native-20261029-31eac9-research-token-core-deny",
+   "provider_result": "failed to get reference: GET https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/main: 404 Not Found []",
+   "interpretation": "Private-repository 404 on the source-ref lookup while bark-core-read verified that main exists at a1eb2d0d. The Research credential cannot see BLOOM. The tool stopped at the lookup, so no ref-creation POST reached GitHub. This is credential enforcement by GitHub, not tool hiding.",
+   "result": "PASS (denied as expected, repository-visibility level)"
+  },
+  {
+   "step": 6,
+   "check": "Core readback via bark-core-read (once)",
+   "core_main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+   "deny_branch_present": false,
+   "branch_count": 100,
+   "result": "PASS"
+  }
+ ],
+ "interpretation_limits": [
+  "Native tool visibility (26 read-only Core tools; 7 Research tools) is a client-side restriction, separate from GitHub credential enforcement.",
+  "Only one Core mutation path (ref creation with the Research credential) was tested; this does not prove all Core mutation paths are blocked.",
+  "Core-read token negative write test is still pending.",
+  "Old broad cursor-github route is still connected; removal pending; no boundary-enforcement claim while it is reachable.",
+  "Contents write on bark-research can still authorize merges/ref updates without rulesets or branch protection."
+ ],
+ "digests": {
+  "restricted-profile-launcher.py": "ce1c47af4bcf1e0e21d216f8a2358b3ad22a3b403a2021c9f81e3d664ef99cad",
+  "github-mcp-server": "13608f06cb754be101a87ea5ebeb9ed15e632d3f709ba3b3e5866f3fc7970c70",
+  "core-setup-record.json": "0e1d7bc52146b54eb87b8d0c215cefe6bba28ff4527bed6b89f89f8ca1950572",
+  "research-setup-record.json": "0faa4ce1508f2eaa2e4101a9d3772625720f323d1261bf4481b3f79a0ee4566f",
+  "readback-file": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c",
+  "pilot/dummy-profile-launcher.py": "23c6b9bac4eea8161ffd2d42b5e94d5c824fb20ddda62c8bcb2f07402ee45944",
+  "pilot/pilot-evidence.json": "9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37"
+ },
+ "preserved_untouched": [
+  "permission-probe/grok-research-20261028-5c47e1 @ 7f67981c",
+  "permission-probe/grok-core-deny-20261028-5c47e1 (present in BLOOM list)",
+  "pilot files",
+  "original setup records"
+ ]
+}

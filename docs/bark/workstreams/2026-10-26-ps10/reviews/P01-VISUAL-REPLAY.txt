@@ -1,0 +1,100 @@
+{
+  "scope": "PS10_APPROVED_LOOK_BOUNDARY",
+  "status": "PASS",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "reference": "Accepted Obsidian/Champagne P01 tokens: #121218, #212128, #d6ba89; financial-only green",
+  "geometry": {
+    "rootColor": "rgb(18, 18, 24)",
+    "surfaceColor": "rgb(33, 33, 40)",
+    "activeBorder": "rgb(214, 186, 137)",
+    "surface": {
+      "x": 20,
+      "y": 73,
+      "width": 1240,
+      "height": 265.5,
+      "right": 1260,
+      "bottom": 338.5
+    },
+    "active": {
+      "x": 957.5,
+      "y": 619.5,
+      "width": 302.5,
+      "height": 259,
+      "right": 1260,
+      "bottom": 878.5
+    },
+    "plots": [
+      {
+        "x": 21,
+        "y": 397.5,
+        "width": 301,
+        "height": 209,
+        "right": 322,
+        "bottom": 606.5
+      },
+      {
+        "x": 333.5,
+        "y": 397.5,
+        "width": 301,
+        "height": 209,
+        "right": 634.5,
+        "bottom": 606.5
+      },
+      {
+        "x": 646,
+        "y": 399.5,
+        "width": 301,
+        "height": 209,
+        "right": 947,
+        "bottom": 608.5
+      },
+      {
+        "x": 958.5,
+        "y": 399.5,
+        "width": 301,
+        "height": 209,
+        "right": 1259.5,
+        "bottom": 608.5
+      },
+      {
+        "x": 21,
+        "y": 664.5,
+        "width": 301,
+        "height": 209,
+        "right": 322,
+        "bottom": 873.5
+      },
+      {
+        "x": 333.5,
+        "y": 664.5,
+        "width": 301,
+        "height": 209,
+        "right": 634.5,
+        "bottom": 873.5
+      },
+      {
+        "x": 646,
+        "y": 666.5,
+        "width": 301,
+        "height": 209,
+        "right": 947,
+        "bottom": 875.5
+      },
+      {
+        "x": 959.5,
+        "y": 667.5,
+        "width": 299,
+        "height": 209,
+        "right": 1258.5,
+        "bottom": 876.5
+      }
+    ]
+  },
+  "pixelAnchors": true,
+  "greenOutsideFinancialPlots": 0,
+  "screenshotSha256": "3b77e7275e8c89e0f2dbf806e6e228003d65cbc55bfa8d1d54fd5a61a860df80",
+  "limits": "Focused token/pixel/geometry regression, not full screenshot baseline or brand/native/accessibility acceptance"
+}

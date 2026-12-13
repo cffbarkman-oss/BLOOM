@@ -1,0 +1,26 @@
+{
+  "id": "AE-NET-REPUBLISH-01",
+  "observed_utc": "2026-10-26T20:23:21.975017+00:00",
+  "source_path": "docs/bark/engineering/2026-10-26-ae-pilot/AE-NET-REPUBLISH-01.txt",
+  "sha256": "7d5beb4616a9327c7fad251843cc51434710a7d831e5b96e8e2439474e031650",
+  "bytes": 1233,
+  "byte_convention": "Received UTF-8 body plus final LF; no expected upstream hash supplied",
+  "owner_reported_republished": true,
+  "enforced_live_change_verified": false,
+  "observation": "NETWORK-READINESS-REPUBLISH01.json",
+  "disposition": "Current bound VM unchanged at revision269; no supported apply/rebind control. Exact pilot-only supported lifecycle action and preserved journal checkpoint documented. No migration or new task dispatched.",
+  "canonical_tasks": [
+    "AE01",
+    "AE02",
+    "AE03",
+    "AE04",
+    "AE05",
+    "AE-T01",
+    "AE-T02"
+  ],
+  "continuation": "PILOT-CONTINUATION-REPUBLISH01.md",
+  "journal_receipt": "JOURNAL-PRESERVATION-REPUBLISH01.json",
+  "new_request": false,
+  "credential_copy": false,
+  "product_interrupted": false
+}

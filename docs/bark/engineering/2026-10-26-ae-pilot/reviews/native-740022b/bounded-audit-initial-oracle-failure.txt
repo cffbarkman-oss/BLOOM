@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/native-740022b/native-bounded-audit.py", line 13, in <module>
+    assert git(package,prefix+'native-invocation-review/BASE-TO-CANDIDATE.patch')==subprocess.check_output(['git','diff',base,candidate],cwd=repo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

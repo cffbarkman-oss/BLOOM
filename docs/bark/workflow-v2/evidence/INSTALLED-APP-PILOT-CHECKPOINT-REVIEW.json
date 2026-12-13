@@ -1,0 +1,45 @@
+{
+  "utc": "2026-10-30T13:11:32.618460+00:00",
+  "reviewer": "/root/history_verification",
+  "verdict": "PASS_CHECKPOINT_WITH_REMAINING_GATES",
+  "review_scope": [
+    "Current installed-App and pending-private-import wording",
+    "Preparation/original-inconclusive/corrected qualification receipt equality to original files",
+    "Task001/002 equality to derived current export and Blocked/NOT_ADMITTED/NOT_SENT state",
+    "Read-only allocator backup integrity, exact two number/Issue bindings and empty inbox",
+    "Approved-design public response hash matches retrieval receipt",
+    "Operator test/source-validation logs inspected; not independently rerun by reviewer"
+  ],
+  "findings": [
+    {
+      "id": "CONTROL-APP-CURRENT-INSTALLATION-STATUS",
+      "score": 8,
+      "frequency": 2,
+      "severity": 4,
+      "disposition": "Fixed and verified before publication",
+      "change": "Current CONTROL-APP opening and CURRENT-STATE storage text now record actual Core-only installation and public keypair; private download/import/auth unresolved. Dated original pre-install receipt untouched."
+    }
+  ],
+  "pins": {
+    "evidence/CONTROL-APP-INSTALLATION-20261030.json": "84321a0c676768a2fcf84e38630aaf46c32b8238a20d827d2473f315fe39d6a4",
+    "evidence/PILOT-ENVIRONMENT-FIRST-INCONCLUSIVE.json": "32f0d7731174af3a0161ff3bf32399370776459274d061c4bf7dd1249c852adb",
+    "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json": "08d13e808e80f4d8d0d3a9f5aca8d11722f754c60be9b911f55c644da80c5177",
+    "evidence/TASK-INDEX-INITIAL-READONLY-BACKUP.sqlite-backup": "bd655458af76f855051459e7d95e851f89923c4619d83549b861ab25333db9d7",
+    "tasks/CURRENT-TASK-EXPORT.json": "6c01a3d188d3e9934142cb323067f2e86127ffee393bf5ca41a2747209558fc5",
+    "design-pilot/APPROVED-v1-INDEPENDENT-NATIVE-RESPONSE.txt": "e613db38521672c88c4ccbc60cd7eac9ac5b92f2b29600a0e86922d90dac3e10",
+    "CONTROL-APP.md": "4a169fd05dd43293a7acec8061286fbb9b342cd0b09f16a8d962e7d937f77771"
+  },
+  "observed_test_count_in_operator_log": 99,
+  "actual_App_authentication": false,
+  "implementation_dispatched": false,
+  "V2_active": false,
+  "limits": [
+    "No qualifications rerun or credentials accessed by reviewer",
+    "Actual native implementation/recovery/handoff/parallelism/CONTROL integration/publication/human-review/merge/postmerge/activation remain unproven",
+    "Remote exact-byte publication and new-head hosted CI remain operator verification after this review"
+  ],
+  "operator_logs_sha256": {
+    "installed-app-checkpoint-tests.log": "1b189f91393d51adcd0c3433a4aac8867e4c53a5c34045354c54e2b8ffab07ec",
+    "installed-app-source-validation.log": "d62de9757a6508c911c3c025804de75c8d65fa9de48f5c13edf05f610db15757"
+  }
+}

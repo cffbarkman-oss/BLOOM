@@ -1,0 +1,95 @@
+PR19 WRITER HOLD — INDEPENDENT EVIDENCE/PROVENANCE REVIEW
+2026-11-02T16:15:25.026504+00:00
+
+VERDICT: ACCEPT_EXACT_PREPARED_HOLD_FOR_PROTECTED_INSTALLATION_AND_ONE_OPERATION_QUALIFICATION_UNDER_TRUSTED_OWNER_EXCLUSION.
+This accepts only the specific external writer-exclusion evidence condition for the reviewed PR19 interface. It does not authorize a merge, create protected acceptance, enter credentials, execute the interface or release any writer. The authorized migration operator may use this exact accepted hold and the existing exact source/CONTROL qualification to construct the protected one-operation qualification. A separate genuine owner MERGE PR19 authorization and every live runtime guard remain mandatory. This is no operational CONTROL transfer or V2 activation.
+
+Exact hold
+Path: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/PR19-WRITER-HOLD-PREPARED.json
+SHA256: bcdf1e2d879a7db8c94b55239c79c66a842c53a46bcbfde5650af12bc1b7cf6d
+Bytes:14670. Fifteen unique frozen evidence files; seven declared known-route groups.
+Operation task-001-pr19-merge-20261102; cffbarkman-oss/BLOOM; branch workstreams/ps04-integration-2026-10-26; base d9d282f871a105c2c7944383d1fc9d46ab89f05c; head42401a20069c127773eeee896f30289d9263f1bb. Reviewed source pins expected tree7f6f72bdeed9e93012022262d2aac616815f257e and human review5738326006.
+Admission window:2026-11-02T15:59:49.661109+00:00 through, excluding,2026-11-02T21:59:49.661109+00:00. Review occurred within this window. This deadline only prevents stale admission. Once started, writer holds continue until explicit postmerge or uncertain-effect reconciliation release; expiry is never release. Runtime must reject expired admission.
+
+Finding PR19-MERGE-F001
+Disposition: REVIEWED TRUSTED-OWNER MITIGATION ACCEPTED FOR THIS EXACT FINITE OPERATION; UNDERLYING NON-ATOMIC API LIMITATION RETAINED.
+Original specialist assessment:frequency2 x severity7=14; actual operational occurrence rate unknown, mandatory exact-base invariant override. Native CONTROL separately scored its deterministic injected race frequency10 x severity8=80; these have different frequency scopes and are preserved, not silently normalized.
+GitHub REST expected sha constrains HEAD only. If a cooperating-writer exclusion is violated after preflight, a merge into a changed base remains possible and the postcondition detects it only after effect. Neither clean mergeability, strict up-to-date protection, a final read nor this evidence report supplies server-side BASE CAS. Source and synthetic residual-race evidence correctly retain this limitation. The accepted mitigation depends on truthful, cooperating known-route holds remaining effective until explicit release. It is not an unconditional technical defect fix or a waiver of exact-base requirements.
+
+Owner authorization provenance
+The genuine recorded direct owner reply is exactly “Authorize both read-only checks”, source call_fd89b35203e945a48ccf1166b7f74172. The preserved approved request artifact SHA2560a8f83ec4dfe5ed7cdb5bd38668e80245ad8504841c331c4123748e072b5db8d matches the current exact request file. Both delivered host request bodies match their respective approved bodies. WORKING line11 explicitly maintains old admission/scheduling/integration freeze through reconciliation without expiry release; SDK lines15/21 maintain pilot/model/writer pause on the same terms. Both current host replies expressly acknowledge those holds. Together this supports prospective renewal of these two known-route holds. It does not convert the earlier “I am unsure, but i think so.” into retrospective inactivity certification. It does not certify unknown routes or authorize merge.
+The earlier authorization artifact's writer_hold_confirmed:false and native source qualification's pending-hold statements describe the pre-receipt/source-review snapshot. They remain preserved. This later review evaluates the now-received evidence for the exact refrozen hold; no earlier record was rewritten.
+
+Known-route assessment and limits
+1. Old WORKING. Original host/provenance reports current199refs and112worktree heads/statuses matching freeze, unchanged registers/instructions/I11 runtime and source journal bytes, no tracked dirt or pending Git operations, no known writer/scheduler/effect, no common Git locks/guard sidecars. Follow-up process records show only diagnostic framework children. Remote integration D9 was reported checked twice. The local d01 HEAD is explicitly distinguished from remote D9; no forced alignment or task replay occurred. Untracked status/name agreement is not exhaustive payload rehash. Manual/stale entrypoints remain technically possible but execution authority is expressly held.
+2. SDK destination. Corrected complete original receipt supports the preserved generation4 DB hash8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9 with empty WAL, exact before/after file metadata/bytes agreement and no accessible known Bark writer/child/local effect or observed exclusive writer lock. Source generation2 is not substituted. Eight unreadable process-metadata entries have unknown identities: a disclosed coverage limit, not an identified known writer. No identities are guessed. Original inaccessible_surfaces:[] is explicitly qualified by the prepared hold and provenance; it cannot imply full visibility. Remote schedulers/other-chat queues/in-flight GitHub effects were not queried by this host.
+3. Local implementors. Current source/index preservation receipt retains Task001's accepted3files, base0c600fe8 and shared-index hash; no dispatch/merge is recorded. Task export retains Issue16 PR / CI and Issue17 Blocked/not-submitted. The local process receipt is cwd-only and makes no global/continuous pause claim. Existing completed-run, manual-dispatch and owner-pause boundaries remain; a process name/cwd is not proof of all possible activity.
+4. Grok. Frozen current-state records retain previously qualified Core-read/Research-write restriction, Core-denial evidence and disconnected old broad route. This is recorded unchanged scope, not a new live token/credential probe or prevention of future human reconnection. Research-only writes cannot update this Core integration ref within the qualified boundary.
+5. CONTROL App/operator. Existing credential/publisher/recovery sources remain byte-identical at the pins below. Existing publication routes cannot update this integration base. The new exact merge interface is a separate protected-qualification/TTY/one-shot gate; no other operator integration mutation is authorized. Worker/reviewer App-store boundary proof remains scoped to its original profiles. Native CONTROL's exact source qualification is conditional, with19 focused synthetic tests, not a real merge or independent proof of hold truth. This review satisfies the external evidence assessment condition for this exact hold; it does not fabricate a protected receipt or later merge result.
+6. GitHub automatic routes. Saved authenticated listings at16:00:24UTC show all11open PRs with auto_merge:null and zero queued/in-progress Actions. This is point-in-time coverage, not hidden queue/in-flight proof or prevention of later human changes. Original strict review/check/up-to-date/no-admin-bypass protections remain recorded. The saved open-PR list binds PR19's head and target branch. WORKING's PR-metadata fetch error is disclosed; the operator separately reports an exact clean/unmerged PR19 head/base read. This specialist did not perform or independently reproduce that live read, and the15-file hold does not replace the helper's mandatory full live PR/ref/tree/review/CI/status/auto-merge preflight.
+7. Local legacy follow-up. Exact matching legacy automation metadata at16:00:37UTC records PAUSED. No resume/deletion or broader scheduler assertion is made.
+Within this declared Bark migration scope, no identified known base-writer route remains unresolved in the supplied evidence. This is not an exhaustive inventory of every credential holder, unrelated host, OS service, scheduler or future privileged action. If an actual known competing route or uncertain effect is discovered, stop and reconcile rather than treating the accepted empty unresolved_routes list as permanent proof.
+
+Freshness
+The SDK host observation is15:48:16UTC; WORKING is15:52:38/15:53:10UTC with an explicit acknowledgement through reconciliation; source preservation is15:52:46UTC; local cwd metadata is15:26:26UTC; native source qualification is15:24:43UTC; GitHub route/follow-up snapshots are16:00:24/16:00:37UTC. Their observation scopes/times remain separate. Current evidence is recent within the explicit finite admission window and cooperating continuing holds, not continuous monitoring. Expiry or any discovered scope/source/route change prevents new admission; no automatic release or retry follows.
+
+Finding PR19-EVIDENCE-F001
+Frequency10 x severity3=30; mandatory exact-metadata/history invariant. Disposition: FIX ACCEPTED AND VERIFIED FOR THE DERIVED LOCAL SDK RECEIPT.
+The original operator V8 parse rounded nanosecond integers beyond2^53. I independently decoded the untouched raw_stdout string using Python's arbitrary-precision JSON decoder. The entire leading JSON object equals the corrected receipt in every field; the only trailing text is the original LOCAL_RECEIPT locator. Comparing to the preserved rounded preimage identifies exactly8changed values: before/after mtime_ns for each of4files. Exact DB timestamp1793049472619245364 is restored. Hash strings, source bytes/sizes/modes, other metadata and all reported before/after relationships are unchanged. No host action or check was rerun and no actual source timestamp was changed by this repair.
+Corrected receipt SHA2565af13ba99fc92c3b9e8c19a342dd7041ed9e1dac7b1154b5270511762f1ff65f.
+Original raw-output artifact SHA256b115878e67f287224d115ca50549d867a72576c4aeb2f446024b2d8c83b263a0.
+Rounded receipt preserved SHA2561af4991db455b7a8c5d9e236a733fdc308c68bd69f65ef13c8d286a54597d283.
+Unaccepted prior hold preserved SHA2568ac0b1879ae99dd25e843646354d93d2ee5b9433214258dc6d0406c8c34a207e.
+Repair record SHA256aed2ea843181cce36ea2b5a0228c535e469304f41d9d2f5d8064d025bc3a367b.
+The old hold was not accepted. The new exact freeze includes corrected receipt/provenance and the original raw string. I verified all15frozen evidence byte hashes and equality with their named original local source copies. Hash equality alone is not treated as proof of host truth; raw-output comparison separately establishes numeric transport fidelity.
+
+Remaining execution boundaries
+Install only this exact accepted hold with a protected qualification binding its raw SHA256 and the exact reviewed code pins. Preserve genuine owner/source and both host acknowledgements. Separate owner MERGE PR19 authorization is still required; this review is not that authorization. All live helper preflight guards, exclusive durable STARTED and single fixed PUT remain. Any uncertain response or failed postcondition requires preserved read-only reconciliation, never blind retry/force/rollback. Required actual merge-commit tree/ordered parents/App PR attribution/ref readback, merged-head CI and task-state verification remain unperformed/pending in this review. Keep known writers held through explicit reconciliation/release. No release/deploy, task resumption, capacity proof, global technical fence or V2 activation is established.
+
+Reviewed current code SHA256
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_merge_pr19.py
+10c71c210b5466807246617a637337638047dee20918d5fc27c84e7d01b672a9
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/tests/test_bark_control_merge_pr19.py
+7d1c3a08de2880a16bde1e661ac003ede476e901398cca718b1bc432ad37a8a2
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_app.py
+1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish.py
+ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish_recovery.py
+d66a364cc5e983a5bcab6915f0e18e576801e36855261c90f3a08482eb607f98
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py
+cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+
+Exact frozen hold-evidence SHA256 pins (all15)
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/WORKING-CURRENT-WRITER-RECEIPT-20261102.json
+2483 bytes; f78b077e11a98241d116e91adeed6f805cc52b39a16f9b29c6ae51ca2c299d61
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/WORKING-CURRENT-PROCESS-READBACK-20261102.json
+515 bytes; 92c8ecb528fcfe2683f8253eb15f7615f34affcf3ed3bc62bbdbaad06ad7316b
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/WORKING-CURRENT-WRITER-PROVENANCE-20261102.json
+4935 bytes; eb48cc123041e8ab0a37735a204bf649cdadca4c15141e0ea9bbb75f559f3d08
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SDK-CURRENT-WRITER-RECEIPT-20261102.json
+6885 bytes; 5af13ba99fc92c3b9e8c19a342dd7041ed9e1dac7b1154b5270511762f1ff65f
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SDK-CURRENT-WRITER-PROVENANCE-20261102.json
+3666 bytes; ca05a170be8616e50e9d44e2c0d8fa74a9c64d28348c83092e481db0eb409bcd
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SDK-CURRENT-WRITER-ORIGINAL-TOOL-OUTPUT-20261102.json
+7898 bytes; b115878e67f287224d115ca50549d867a72576c4aeb2f446024b2d8c83b263a0
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/CURRENT-TASK001-PRESERVATION.json
+681 bytes; dac7b51b1046ca509b7fddfdb3d2696e131e0b1f732be212bb0af59bdf5b48e4
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/PR19-LOCAL-PROCESS-METADATA-20261102.json
+834 bytes; adcf89e15924ab90a451ced8b42306659a2f33e7d05a3f81a088da3d07601c98
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/CURRENT-TASK-EXPORT.json
+17477 bytes; c3c6faf8db42f17d004d524ed036a49f2e0cab8ae7412f1c7e4c6fe688abe689
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/CURRENT-STATE.json
+25579 bytes; c08773b59accb3524ed09f5dcc3ef0e77437cb2d7a14ae9f114c7e5ee4812fbe
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/QUALIFICATION.json
+15011 bytes; 562bd390f59a47eff7919716300b72540b6de3a162283869a034cccca7a4ba00
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SPECIALIST-SOURCE-REVIEW.txt
+8554 bytes; e76bcecfd7d3fbab8e3213bd8bed8610a88da572dc578ba4e9f4a41c5ccf7594
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/OWNER-READONLY-WRITER-REFRESH-AUTHORIZATION-20261102.json
+832 bytes; cedb4acdd9f473637f2b76159b11162078616443c9077b3f72aab7c73b9753b2
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/GITHUB-CURRENT-WRITE-ROUTES-20261102.json
+2224 bytes; ceef8a4ca62632ab9526433f3ea11a9a1b1c8059044b52fd3670d3d21f714698
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/LOCAL-LEGACY-FOLLOWUP-STATUS-20261102.json
+510 bytes; d8c549279344144a2f390e141832e40523d5f148a3bef04316dc05c2cce163a2
+
+Only this new review report was written. No tests, model/worker calls, host inspections, GitHub/network calls, credential access, protected store reads/writes, task/lease/source/Git/permission changes, merge or authority transfer were performed during this evidence review.

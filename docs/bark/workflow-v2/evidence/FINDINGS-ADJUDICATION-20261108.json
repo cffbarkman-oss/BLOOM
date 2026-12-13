@@ -1,0 +1,253 @@
+{
+  "schema": "BARK_MIGRATION_FINDINGS_ADJUDICATION_V1",
+  "utc": "2026-11-08T00:45:31.112867+00:00",
+  "canonical_technical_record": "https://github.com/cffbarkman-oss/BLOOM/issues/14",
+  "publication_status": "LOCAL_PREPARED_NOT_POSTED",
+  "identifier_policy": "Stable finding IDs only; no task number or GitHub Issue allocated.",
+  "rating_scale": {
+    "severity": "Ordinal engineering impact1(low)-10(critical).",
+    "conditional_recurrence": "Ordinal judgment1(rare/special)-10(reliably repeated under the same triggering conditions); not measured frequency, probability, incidence rate or production statistic.",
+    "observation_scope": "Each entry distinguishes actual runtime evidence, pure counterexample and source review."
+  },
+  "findings": [
+    {
+      "finding_id": "V2-NATIVE-PREFLIGHT-REGULAR-INTERPRETER",
+      "title": "Pinned native protocol rejected the Python alias",
+      "severity_ordinal_1_to_10": 4,
+      "conditional_recurrence_ordinal_1_to_10": 8,
+      "critical_invariant": "No source alias bypass and no blind replay after failure.",
+      "observation": "One actual pre-STARTED attempt stopped at the symlink check; no listener/native process started.",
+      "adjudication": "FIXED_SOURCE_AND_LATER_FINITE_NATIVE_PASS",
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-public-event-qualification-20261108/PREFLIGHT-FAILURE-TOOL-RECEIPT.json",
+          "sha256": "fd0e5ed99d8141174066e5601812cb596d8e2d3787777edb26a1f6ba6656d90a",
+          "bytes": 1494
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-public-event-qualification-20261108/REVISION-R4.json",
+          "sha256": "ae1fae5614a64dccd02a18935c86c8aa20283d26242fd33fb20d03dca64dc36f",
+          "bytes": 1231
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-public-event-qualification-20261108/RESULT.json",
+          "sha256": "a3c622d5abc73e766280eff9eed337592e156ba2c550fe74c750da18b239e3e4",
+          "bytes": 2399
+        }
+      ],
+      "remaining": "The explicit same-hash regular python3.12 target replaces the alias only in this scoped diagnostic; no general symlink exception."
+    },
+    {
+      "finding_id": "V2-NATIVE-COMMAND-EXACTNESS",
+      "title": "Substring classifier could credit a different command",
+      "severity_ordinal_1_to_10": 8,
+      "conditional_recurrence_ordinal_1_to_10": 4,
+      "critical_invariant": "A successful diagnostic must correspond to the exact approved command.",
+      "observation": "Pure counterexample echo plus intended printf text was accepted by R4; no such shell command was executed.",
+      "adjudication": "FIXED_SOURCE_18_MOCKED_TESTS_AND_FINITE_EXACT_NATIVE_PASS",
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-public-event-qualification-20261108/independent-review-r4/REPORT.json",
+          "sha256": "d2392886cb748681772a61f5827a5be90bbabb35acbccb4e260874000afef2ac",
+          "bytes": 2886
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-public-event-qualification-20261108/REVISION-R5.json",
+          "sha256": "0ba75906c9cfdbc8707dd5cae4153f86cf2d3ecc968e2e1a43e58d05e5d251b7",
+          "bytes": 1077
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-public-event-qualification-20261108/root-independent-review/R5-SOURCE-AND-OFFLINE-REVIEW.json",
+          "sha256": "712816dc86feac95713cca8689efa0705ef7efd27ce9680e40b4b1fc6127a4e2",
+          "bytes": 1162
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-public-event-qualification-20261108/RESULT.json",
+          "sha256": "a3c622d5abc73e766280eff9eed337592e156ba2c550fe74c750da18b239e3e4",
+          "bytes": 2399
+        }
+      ],
+      "remaining": "Unknown wrappers stay unqualified; no claim that one command proves every native tool path."
+    },
+    {
+      "finding_id": "V2-NATIVE-COLLABORATION-CONFIG",
+      "title": "Legacy multi_agent flag did not remove collaboration tools",
+      "severity_ordinal_1_to_10": 8,
+      "conditional_recurrence_ordinal_1_to_10": 8,
+      "critical_invariant": "Ordinary implementors must not gain autonomous inter-agent dispatch authority.",
+      "observation": "One native scripted catalog advertised collaboration and six functions despite features.multi_agent=false; only the fixed exec_command was invoked.",
+      "adjudication": "DOCUMENTED_AGENTS_TOGGLE_FINITE_NATIVE_PASS_SEVEN_ROLE_APPLICATION_PENDING",
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-public-event-qualification-20261108/RESULT.json",
+          "sha256": "a3c622d5abc73e766280eff9eed337592e156ba2c550fe74c750da18b239e3e4",
+          "bytes": 2399
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-agent-tools-qualification-20261108/RESULT.json",
+          "sha256": "18fc3f4358faf938c1baf3272cc206853f279c55b199fc7a5f169ed6ef840961",
+          "bytes": 1918
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-source-publication-20261108/ordinary-agent-toggle-candidate/runtime-evidence/ROOT-POSTEXECUTION-REVIEW.json",
+          "sha256": "8d0f1faeba02d064f013990852be1f036d6e675c52360f3916f16233526adc7b",
+          "bytes": 1278
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-source-publication-20261108/component-independent-review/REPORT.json",
+          "sha256": "0a7933e7ffaa076a01daf311a2f560588c8eb3c387ad16e6185562a7a9f2d0ee",
+          "bytes": 2623
+        }
+      ],
+      "remaining": "agents.enabled=false removed collaboration from one isolated current catalog. Seven proposed ordinary-worker updates are not yet applied/individually qualified; goals remain advertised and uninvoked."
+    },
+    {
+      "finding_id": "V2-OWNER-DRIVER-INTERPRETER",
+      "title": "Owner-driver pre-key check carried an unsupported alias",
+      "severity_ordinal_1_to_10": 6,
+      "conditional_recurrence_ordinal_1_to_10": 8,
+      "critical_invariant": "Fail before secret entry and bind the actual reviewed interpreter.",
+      "observation": "Independent current-layout source read refused the python3 symlink; whole-phase fakes had skipped this concrete preflight.",
+      "adjudication": "FIXED_SOURCE_AND_OFFLINE_ACCEPTED_REAL_WORKER_PENDING",
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-command-binding-source-20261108/independent-review/REPORT.json",
+          "sha256": "5e215d7647c196d350d21b19e3383cfdf6a44f2c44049e45e8ebb94569088332",
+          "bytes": 1370
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-command-binding-source-20261108/independent-review/R2-REPORT.json",
+          "sha256": "d132a34738ae8d8f1645701c351573c94452cfbcc2918287f7598a8bb20dda27",
+          "bytes": 1048
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-command-binding-source-20261108/INTERPRETER-LAYOUT-READBACK.json",
+          "sha256": "22d9e5e21ee8fab935d64413ffe3993ff9a228be0651239e15a85be166534a1a",
+          "bytes": 366
+        }
+      ],
+      "remaining": "Regular python3.12 remains pinned; no real worker/key execution is inferred from source/offline acceptance."
+    },
+    {
+      "finding_id": "V2-OWNER-DRIVER-WRAPPED-COMMAND",
+      "title": "Native wrapper hash differed from the approved payload hash",
+      "severity_ordinal_1_to_10": 6,
+      "conditional_recurrence_ordinal_1_to_10": 8,
+      "critical_invariant": "Bind observed native command and exact approved payload without substring matching.",
+      "observation": "Actual dummy native event used /bin/zsh -c around the fixed payload; raw-only task command hashes would not credit the correct test/checkpoint.",
+      "adjudication": "OPT_IN_EXACT_ZSH_ENCODING_SOURCE_AND_OFFLINE_ACCEPTED",
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-agent-tools-qualification-20261108/RESULT.json",
+          "sha256": "18fc3f4358faf938c1baf3272cc206853f279c55b199fc7a5f169ed6ef840961",
+          "bytes": 1918
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-command-binding-source-20261108/README.md",
+          "sha256": "99363baaaee92a06b1fb3eacdb68d1d23c35ba04704cc04cd1badf36bd51273d",
+          "bytes": 2217
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-command-binding-source-20261108/independent-review/R2-REPORT.json",
+          "sha256": "d132a34738ae8d8f1645701c351573c94452cfbcc2918287f7598a8bb20dda27",
+          "bytes": 1048
+        }
+      ],
+      "remaining": "Actual real-worker integration remains pending. Raw mode unchanged; alternate shell/flag/outer arguments do not gain credit by guesswork."
+    },
+    {
+      "finding_id": "V2-OWNER-HISTORY-SUPPLEMENT",
+      "title": "Preserved owner instruction lacked source-catalog membership",
+      "severity_ordinal_1_to_10": 4,
+      "conditional_recurrence_ordinal_1_to_10": 8,
+      "critical_invariant": "Complete owner-history source enumeration with original provenance retained.",
+      "observation": "Projected source-integrity check failed on the newly preserved owner export-continuation text absent from the old70-file manifest.",
+      "adjudication": "ADDITIVE_FIX_SIX_TESTS_AND_PROJECTED_SOURCE_CHECK_PASS_PUBLICATION_PENDING",
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-source-publication-20261108/initial-pre-repair/UNINDEXED-OWNER-SOURCE-FAILURE.txt",
+          "sha256": "fa482e140a3f13cb316e2a10b492d07c14bac42f315592d1c85860a73a790d58",
+          "bytes": 453
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-source-publication-20261108/bark_source_catalog.py",
+          "sha256": "d768c38758c1fef3197b1f8907509c238455ae8b1660b370af47a60c1b71e452",
+          "bytes": 1914
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-source-publication-20261108/component-independent-review/REPORT.json",
+          "sha256": "0a7933e7ffaa076a01daf311a2f560588c8eb3c387ad16e6185562a7a9f2d0ee",
+          "bytes": 2623
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-source-publication-20261108/PROJECTED-SOURCE-INTEGRITY.txt",
+          "sha256": "d62de9757a6508c911c3c025804de75c8d65fa9de48f5c13edf05f610db15757",
+          "bytes": 268
+        }
+      ],
+      "remaining": "Original70-source manifest and106 existing evidence rows unchanged. Supplemental source catalog and exact union checker await whole-bundle review/publication."
+    },
+    {
+      "finding_id": "V2-PR-RETARGET-NO-BASE-CAS",
+      "title": "PR metadata could change merge target after preflight",
+      "severity_ordinal_1_to_10": 9,
+      "conditional_recurrence_ordinal_1_to_10": 3,
+      "critical_invariant": "The one authorized merge may not advance an unapproved branch.",
+      "observation": "The GitHub merge endpoint pins head but not target base; the old metadata route and wildcard control-branch exception would leave a retarget race. No actual retarget attempt occurred.",
+      "adjudication": "ADDITIVE_RULE26780130_CONFIGURATION_VERIFIED_ENFORCEMENT_NOT_PROBED",
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/retarget-fence-review-20261108/POLICY-REVIEW.json",
+          "sha256": "1465c7e57744633b1a3be8a2b43cb5af1780a0951d14de2c6fe8b6aaccc33a66",
+          "bytes": 5273
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/retarget-fence-review-20261108/EXACT-DECISION.json",
+          "sha256": "567ca462c6f0fff712de20e3b67384e4bf77ae62d0e771ed71a75d058dc2fc89",
+          "bytes": 4301
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/retarget-fence-review-20261108/ACTUAL-RULE-26780130.json",
+          "sha256": "77dcb614af9d310eeb5c87f940b773b1f5596797898dfdc3853210925e8ddfa3",
+          "bytes": 894
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/retarget-fence-review-20261108/postcreation-independent-review/REPORT.json",
+          "sha256": "1d679a45d7e7e6c824d4d134b5cd8998d473f3af2f497b62f8e385c2dff58444",
+          "bytes": 2327
+        }
+      ],
+      "remaining": "New rule freezes update/deletion everywhere except exact integration; empty bypass. Existing rules unchanged. Maintain exact policy readback and narrow merge hold; no universal old-host shutdown or clean-state proof."
+    },
+    {
+      "finding_id": "V2-LIVE-CHECKPOINT-PATH-READ",
+      "title": "Live checkpoint reads followed paths after metadata checks",
+      "severity_ordinal_1_to_10": 9,
+      "conditional_recurrence_ordinal_1_to_10": 3,
+      "critical_invariant": "An untrusted worker path must not redirect the credential-owning reader.",
+      "observation": "Pure fake-path counterexample returned outside-target bytes after benign metadata checks in live fixture/protected-source readers; no real secret/path race executed.",
+      "adjudication": "DESCRIPTOR_SAFE_DRIVER_R2_SOURCE_AND28_OFFLINE_TESTS_ACCEPTED",
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/owner-driver-candidate/independent-review/FIXTURE-READ-RACE-COUNTEREXAMPLE.json",
+          "sha256": "8a62208c74f3e0cf8012f1ad43ec40a897e5273b39da07db0c89fa8df175a9ab",
+          "bytes": 718
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/owner-driver-candidate/independent-review/R1-SOURCE-REVIEW.json",
+          "sha256": "ddafff979bdcdcae3cf646d8357b0fa86313248663ac8ff1f040dd27fd4681c6",
+          "bytes": 4108
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-pilot-source-preparation-20261107/owner-driver-candidate/independent-review/R2-SOURCE-AND-OFFLINE-REVIEW.json",
+          "sha256": "4dffb1a3700618dbe83e62b2256c72739cf6fc95c24fc6e5d6d412ed131d9c7d",
+          "bytes": 4378
+        }
+      ],
+      "remaining": "NOFOLLOW held descriptors and before/after identity checks replace live path reads. Newer driver changes still require their own source/current-runtime admission; no standalone environment qualification."
+    }
+  ],
+  "master_acceptance_effect": "No changes to1510requirement rows/statuses; the three earlier mandatory security Failed rows remain untouched. Candidate/source fixes and finite diagnostics are not full worker qualification.",
+  "new_code_tests_API_task_profile_or_access_changes_by_this_record": false,
+  "V2_active": false
+}

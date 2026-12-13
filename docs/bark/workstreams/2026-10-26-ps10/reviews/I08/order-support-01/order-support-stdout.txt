@@ -1,0 +1,40 @@
+{
+  "status": "FAIL",
+  "checks": [
+    {
+      "name": "actual-index-order-entry",
+      "status": "PASS",
+      "detail": "Native configured index link reaches the actually started separate order workbench, with no guessed/direct-origin entry or prearmed order."
+    },
+    {
+      "name": "configured-project-card-keeps-book-unmatched",
+      "status": "PASS",
+      "detail": "Actual creator Explore Orchard link preserves its canonical selected context, while the separate mock-base/mock-quote book remains unchanged and unmatched."
+    },
+    {
+      "name": "combined-partial-preview-reviewed-download",
+      "status": "PASS",
+      "detail": "Actual selected intent opens by native keyboard; redacted cumulative3/10 partial preview and exact reviewed local unsent download leave all journal/manifest/state bytes unchanged."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "order-1440-partial-reviewed-unsent.png",
+      "sha256": "f50775d505762fd3c7b1b8ce842761b0ef749a6a9aaddcec7b168e669c0235b5"
+    },
+    {
+      "path": "order-390-unknown-selected-unsent.png",
+      "sha256": "8a48e14cc8c909cecb9b7aeff71c34e4dd2719194d08e3167dac997d5029b538"
+    }
+  ],
+  "error": {
+    "name": "AssertionError",
+    "message": "ACTUAL_UNSENT_FILE_DOWNLOAD_REQUIRED",
+    "stack": "AssertionError [ERR_ASSERTION]: ACTUAL_UNSENT_FILE_DOWNLOAD_REQUIRED\n    at actualDownload (file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/order-support-integration-browser-check.mjs:21:543)\n    at async file:///workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/overnight/workspace-index/order-support-integration-browser-check.mjs:31:1020"
+  },
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

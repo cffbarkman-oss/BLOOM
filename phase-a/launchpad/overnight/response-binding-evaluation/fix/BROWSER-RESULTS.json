@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "scope": "N44_GENERIC_ACTION_RESPONSE_FIX",
+  "checks": [
+    {
+      "name": "original stale200 proof closes; retained lastverified state, fresh UI mutation blocked, exactretry recovers same pending",
+      "status": "PASS",
+      "requestId": "ui-130dd46d-bf18-46e9-9b3d-cea3883aa52e"
+    },
+    {
+      "name": "reject missingACK and recover exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongID and recover exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongAction and recover exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongPayload and recover exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongBody and recover exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongCurrentVersion and recover exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongAcceptedVersion and recover exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongDuplicate and recover exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "503 stays unknown; duplicate acknowledgement accepts current higher state after intervening action",
+      "status": "PASS"
+    },
+    {
+      "name": "matched stale409 stays distinct from unknown success/error responses",
+      "status": "PASS"
+    },
+    {
+      "name": "malformed200 retains uncertainty and actual reload restores durable pending without another attempt",
+      "status": "PASS"
+    }
+  ],
+  "images": [
+    "unmatched-200-retains-unreconciled-request.png",
+    "unmatched-200-last-verified-320.png",
+    "reload-reconciles-real-pending.png"
+  ],
+  "externalTransport": 0,
+  "initialProof": "698c2f9830a67691630171213814b35f196da25b",
+  "runtimeModelUnchanged": true
+}

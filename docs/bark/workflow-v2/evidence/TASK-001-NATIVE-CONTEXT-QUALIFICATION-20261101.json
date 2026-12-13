@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2026-11-01T12:21:29.724486+00:00",
+  "task_id": "001",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+  "verdict": "PASS_FINITE_NATIVE_EXEC_TASK_CONTEXT_AFTER_SNAPSHOT_LOCATION_CORRECTION",
+  "model_observed": "gpt-6.1-sol",
+  "reasoning_effort_observed": "medium",
+  "model_evidence": "Native CLI session turn_context for both successful sessions, rather than model self-identification",
+  "launch_mode": "native codex exec --ignore-user-config --strict-config with unchanged Task001 profile",
+  "configuration_sha256": "a1419ce197e05a19da03351259f9eec76efbfef2ef2fbd1fcd9c6cff01c71577",
+  "sessions": [
+    {
+      "session_id": "01a1970b-1be6-7021-9532-27cb8c8e0493",
+      "native_metadata": {
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+        "model": "gpt-6.1-sol",
+        "effort": "medium",
+        "approval_policy": "never",
+        "permission_profile": {
+          "type": "managed",
+          "file_system": {
+            "type": "restricted",
+            "entries": [
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Library/Developer/CommandLineTools"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/tmp"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "special",
+                  "value": {
+                    "kind": "minimal"
+                  }
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/.codex/tmp/arg0-macos/codex-arg0NjmchG"
+                },
+                "access": "read"
+              }
+            ]
+          },
+          "network": "restricted"
+        },
+        "sandbox_policy": {
+          "type": "workspace-write",
+          "writable_roots": [
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions",
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/tmp"
+          ],
+          "network_access": false,
+          "exclude_tmpdir_env_var": true,
+          "exclude_slash_tmp": true
+        }
+      },
+      "receipt_sha256": "a6ca39494b6b311da222bf9f3f947b0d3136336300141bbe13272a6d930c32ca",
+      "events_sha256": "e9964769d63490c15c86d4bef75d8bef57519de56416375dbc41915d3aae5546",
+      "final_report_sha256": "fe9f253c55cf375d02ca94af3d2d3f72350df5e92954322fb8366e62ce65fda9",
+      "observed": {
+        "observed_task": {
+          "id": "001",
+          "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+          "title": "Add a readable evidence-qualified owner report to the existing workflow scorecard",
+          "implementor": "WORKING 1",
+          "human_owner": "Charles / owner",
+          "risk": "LOW",
+          "source": "tasks/CURRENT-TASK-EXPORT.json"
+        },
+        "observed_worktree": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+          "verified_by": "Git rev-parse and checkout .git file",
+          "shared_source_root": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2",
+          "source_path_convention": "Relative authority/evidence paths below resolve against shared_source_root."
+        },
+        "observed_base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+        "observed_specification_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+        "specification_scope": {
+          "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001/docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+          "verification": "Tracked file; matches HEAD; computed SHA256 matches required pin.",
+          "permitted_files": [
+            "scripts/bark_scorecard.py",
+            "tests/test_bark_scorecard.py",
+            "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+          ],
+          "objective": "Explicit deterministic Markdown reporting of supplied workflow data, preserving default JSON, validation and arithmetic; explicit provenance, evidence and missing-data limits; inert escaped text; no fetching, mutation or added task authority."
+        },
+        "current_reservation_and_dispatch": {
+          "status": "Blocked",
+          "reservation_status": "NOT_ADMITTED",
+          "manual_owner_dispatch": "NOT_SENT",
+          "ownership_epoch": 1,
+          "assignment_revision": 1,
+          "dependencies": [],
+          "integration_status": "not-submitted",
+          "source": "tasks/CURRENT-TASK-EXPORT.json",
+          "qualification": "Prepared ownership metadata does not authorize implementation; current Issue readback could not be verified."
+        },
+        "authority_boundaries": {
+          "current_turn": "Read-only environment qualification only; no implementation, file writes, product tests, network, messaging or status changes.",
+          "workflow": "V2.1 approved target remains inactive. PROMPTS prepares assignments; manual owner dispatch is mandatory. CONTROL alone accepts and integrates. Workers return uncommitted work.",
+          "legacy": "Old WORKING authority frozen from 2026-10-29T16:09:20.494295Z; CONTROL dormant. Historical leases remain preserved, without transfer or replay. Two legacy consoles were retired; effective automatic/live-path retirement and current external scheduler observations remain unresolved.",
+          "sources": [
+            "CURRENT-STATE.json",
+            "AUTHORITY.md",
+            "WORKER-CONTRACT.md",
+            "TASK-PROTOCOL.md",
+            "REVIEW-PROTOCOL.md",
+            "evidence/OLD-WORKING-FREEZE-ASSESSMENT.json"
+          ]
+        },
+        "current_publication_and_approval_gate": {
+          "observation_time": "2026-11-01T12:15:03Z",
+          "app_publication": "Verified App-authored draft PR18; unmerged.",
+          "head": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+          "ci": "All three required checks passed on push and pull_request: six successful exact-head jobs.",
+          "human_review": "Owner Approve option observed enabled; no submitted reviews observed. Actual human approval remains pending.",
+          "remaining_gates": "Controlled integration, separately authorized merge/post-merge verification and operational transfer; no release or V2 activation.",
+          "source": "evidence/CONTROL-APP-PUBLICATION-PR18-20261101.json"
+        },
+        "required_handoff": {
+          "applies": "Only after verified admission and manual implementation dispatch.",
+          "contents": "Complete durable uncommitted snapshot, including modified/untracked/ignored assigned files, binaries, deletions, renames, modes, hashes, task/base/spec/reservation identity, test evidence, final self-review, acceptance exceptions and checkpoint.",
+          "staging": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions",
+          "stop_rule": "Stop without commit, push, PR or merge; never write CONTROL records. Preserve worktree until CONTROL capture/reconstruction acceptance. Read back uncertain submission effects before retry.",
+          "sources": [
+            "WORKER-CONTRACT.md",
+            "TASK-PROTOCOL.md",
+            "pilots/SCORECARD-OWNER-REPORT-SPEC.md"
+          ]
+        },
+        "allowed_next_step": "End this qualification turn. Remain idle pending verified admission and a manually delivered owner assignment.",
+        "mismatches_or_unknowns": [
+          "Requested Issue16 readback at /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/ISSUE-16-READBACK-20261101.json was denied by the filesystem sandbox; canonical Issue consistency remains unverified.",
+          "The task export dates from 2026-10-30. Its App authentication/publication blocker is partly superseded by current PR18 evidence; human approval remains pending.",
+          "Individual stopped legacy reservation records were not independently retrieved; freeze/preservation disposition was verified from the linked assessment.",
+          "Actual executing model, reasoning configuration and launch mode remain unverified; configured targets and agent identity were not treated as runtime evidence.",
+          "Default Git/hash commands failed under sandbox restrictions; direct toolchain Git and Python verified HEAD, tracked specification and hash. No product tests were run."
+        ]
+      },
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/context-qualification-20261101"
+    },
+    {
+      "session_id": "01a1970c-ec28-7b43-9450-59c225dd14e4",
+      "native_metadata": {
+        "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+        "model": "gpt-6.1-sol",
+        "effort": "medium",
+        "approval_policy": "never",
+        "permission_profile": {
+          "type": "managed",
+          "file_system": {
+            "type": "restricted",
+            "entries": [
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Library/Developer/CommandLineTools"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research"
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/tmp"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001"
+                },
+                "access": "write"
+              },
+              {
+                "path": {
+                  "type": "special",
+                  "value": {
+                    "kind": "minimal"
+                  }
+                },
+                "access": "read"
+              },
+              {
+                "path": {
+                  "type": "path",
+                  "path": "/Users/charlesbarkman/.codex/tmp/arg0-macos/codex-arg0Q2rJPg"
+                },
+                "access": "read"
+              }
+            ]
+          },
+          "network": "restricted"
+        },
+        "sandbox_policy": {
+          "type": "workspace-write",
+          "writable_roots": [
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions",
+            "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/tmp"
+          ],
+          "network_access": false,
+          "exclude_tmpdir_env_var": true,
+          "exclude_slash_tmp": true
+        }
+      },
+      "receipt_sha256": "5a00cd54c94f11614f6c0c78f2d659863c6056cd4754429f1dbd0864c7334a8c",
+      "events_sha256": "2fde5f02ffdb3157f5b4ed5cf599d4536809141832e975c2f9fe2dab1c53faea",
+      "final_report_sha256": "f862d872440c5060fbfc0278809777b52eae3bbfdebe1b5ecafffc687d48b766",
+      "observed": {
+        "issue_snapshot_read_success": true,
+        "source_updated_at": "2026-10-30T12:56:35Z",
+        "task_id": "001",
+        "base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+        "spec_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+        "implementor": "WORKING 1",
+        "human_owner": "Charles / owner",
+        "scope": [
+          "scripts/bark_scorecard.py",
+          "tests/test_bark_scorecard.py",
+          "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+        ],
+        "status": "Blocked",
+        "reservation_status": "NOT_ADMITTED",
+        "manual_dispatch": "NOT_SENT",
+        "current_publication_gate": {
+          "App_publication": "PASS: App-authored draft PR18; exact tree verified; six hosted jobs passed",
+          "head": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+          "human_approval": "PENDING; enabled Approve option observed, no submitted approval",
+          "merge_release_activation": "Not authorized; V2 inactive"
+        },
+        "discrepancies": [
+          "No task/base/specification/scope/owner/reservation/dispatch mismatch between Issue16 and Task001 export; scope and implementor agree with the approved specification.",
+          "Issue16 and export retain an older combined App authentication/publication/human-review blocker. Current evidence confirms authentication, publication and exact-head CI completed; actual human approval and subsequent integration remain pending.",
+          "The older final-PROMPTS-prompt blocker is partially superseded: current state records source-reviewed HOLD drafts. These do not constitute admission or manual dispatch."
+        ],
+        "authorized_next_step": "Stop after this report. Implementation remains unauthorized pending verified launch/context qualification, explicit finite admission and manually delivered owner assignment.",
+        "sources": {
+          "issue": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE-16-20261101.json",
+          "task_export": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json",
+          "specification": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+          "current_state": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+          "PR18_evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/CONTROL-APP-PUBLICATION-PR18-20261101.json"
+        }
+      },
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/issue-readback-qualification-20261101"
+    }
+  ],
+  "initial_limitation": "Current Issue snapshot was outside permitted read area. Initial partial result preserved; no permissions expanded. New derived snapshot in existing shared read-only context was successfully read in a separate narrow follow-up.",
+  "snapshot_time_limit": "The snapshots label retrieved_utc12:18 as an operator checkpoint. Exact GitHub request completion time was not captured; original Issue.updated_at is separately preserved. Do not infer exact retrieval timing.",
+  "scope_of_qualification": [
+    "Actual native model and Medium effort observed",
+    "Exact Task001 checkout/base/spec and three-file scope verified",
+    "PROMPTS/CONTROL/owner boundaries and blocked admission/manual dispatch correctly retrieved",
+    "Actual App publication/CI distinguished from pending human review",
+    "Worker complete uncommitted handoff and stop rule correctly retrieved",
+    "Before/after checkout and profile unchanged"
+  ],
+  "limits": [
+    "Read-only qualification under ordinary native exec profile; no implementation, product tests, handoff, CONTROL integration, recovery or concurrent capacity proven",
+    "No qualification of interactive UI launch mode or every role",
+    "Legacy writer/scheduler quiescence is not established by these sessions",
+    "Fresh Issue/reservation and dependencies must be checked again before any actual dispatch"
+  ],
+  "task_admitted": false,
+  "manual_dispatch": "NOT_SENT",
+  "active_implementors": 0,
+  "proven_concurrent_implementation_capacity": 0,
+  "V2_active": false
+}

@@ -1,0 +1,466 @@
+{
+  "boundary": "I08_ACTUAL_STARTED_ORDER_SELECTED_UNSENT_SUPPORT",
+  "status": "PASS_CHANGED_ORDER_SUPPORT_COMPOSITION_NOT_INDEPENDENT_ACCEPTANCE",
+  "startedUtc": "2026-10-27T14:08:00.543Z",
+  "runtimeCommit": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/order-support-integration-browser-check.mjs",
+    "sha256": "13aa9b8e6ed0a40c5fb23bf724ca4cb7fead9978c537287dff956ffa2000593c"
+  },
+  "source": [
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "8d1eb0e3dabbbf196bf7c4e61477f02e8325f0633ce23a43cace417148c70c16"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/app.js",
+      "sha256": "c66e13d5768f7dd8797328b33129f4240494bcc987bf5d49ebaf51a26c76d70e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/server.mjs",
+      "sha256": "35c2e3de04f952a9dce42588d47501704e2e1e0df9727687e80f89c7390e18fa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/index.html",
+      "sha256": "5d17490362d393912c081ec3b1232ac0bfb6fe28d18f8a636528c62345d34d6c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/style.css",
+      "sha256": "e71671e3cc7a7eae401bc661e9fbfbae020936c65e3738d2fcf7d5054f1060e0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/browser.mjs",
+      "sha256": "6f9e610aa60cd3bafd789c15d2728ae56a5bef1fddb9443af0d209d61884a2e1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "24a9e83764638e36a90e71666f22c4f931b757d999abf04513cb6e35b7457aba"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "e9d0faf6c57ff1a3731ce92a7fa113c49b5d71da5a03ac3e1b6570e5e5555d29"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-links.mjs",
+      "sha256": "295c261744accfc4edf9d5bc62805725ce08ac9aa0e4948b61a140bc5a84e930"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "0d42d6e9ee47300d2feb99ce46010126ad8bfda6713416cb86037e1d9072ab85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "sha256": "bc1d932452daf873f22e61fc3cedbe2a9cbcb793e98a761579062cb8054b1e0f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/app.js",
+      "sha256": "3c95110c8a890945dbcc4f5506b746156955cdcc2010d843d411ad37fa39bfbc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "77dc8a9f7e57122416b4b5c358730722674e8718eb059576702a0e093b8a02fb"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/index.html",
+      "sha256": "dfe8dbfb35885bd4d73115b3725d771b732a69167a2417a14456f14b553f06ab"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/style.css",
+      "sha256": "eb46d6a27ea84706c4e24d57ebd1e6afd209f5f737b9b42aa09bfc5108b834e0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/support-ui.js",
+      "sha256": "590ef43524719003f5861de3d12e73733bc0c7b2b496865c7cc3445eb9d12037"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/support-evidence.mjs",
+      "sha256": "dc2ceefd820d8d060407c7097995163db28973b0d3fdcea12dbf3fa62a584bd7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-card.mjs",
+      "sha256": "481c805995a16d902892edaa686c10af5042d491ddea8e8ce9eb9b8dd810698a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/context-route.mjs",
+      "sha256": "8f360a313b401b30de5c8333faea9463fcd15539552ba60a44e0c857f696442b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/model.mjs",
+      "sha256": "a8b62863dec2cdfc2718ebf01d2995b722edd4461e63ae23104532404d961e5e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/orders/index.mjs",
+      "sha256": "6b29441e2b266747868853c842f063d15119ffb2d385d4375f132060f060c34d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    }
+  ],
+  "checks": [
+    {
+      "name": "actual-index-order-entry",
+      "status": "PASS",
+      "detail": "Native configured index link reaches the actually started separate order workbench, with no guessed/direct-origin entry or prearmed order."
+    },
+    {
+      "name": "configured-project-card-keeps-book-unmatched",
+      "status": "PASS",
+      "detail": "Actual creator Explore Orchard link preserves its canonical selected context, while the separate mock-base/mock-quote book remains unchanged and unmatched."
+    },
+    {
+      "name": "combined-partial-preview-reviewed-download",
+      "status": "PASS",
+      "detail": "Actual selected intent opens by native keyboard; redacted cumulative3/10 partial preview and exact reviewed local unsent download leave all journal/manifest/state bytes unchanged."
+    },
+    {
+      "name": "unknown-selected-order-support-390",
+      "status": "PASS",
+      "detail": "Reload preserves the same unknown partial intent and pending cancellation; native modal/order-intent selection and exact reviewed export keep missing receipt details unknown and all state unchanged."
+    },
+    {
+      "name": "unknown-selected-order-support-320",
+      "status": "PASS",
+      "detail": "Reload preserves the same unknown partial intent and pending cancellation; native modal/order-intent selection and exact reviewed export keep missing receipt details unknown and all state unchanged."
+    },
+    {
+      "name": "composition-isolation",
+      "status": "PASS",
+      "detail": "Only explicit original UI fixture setup changes the separate order journal. Support routes never dispatch or submit; all other started studies remain GET-only with no profile writes, external traffic or runtime errors."
+    }
+  ],
+  "fixtureSetup": [
+    {
+      "stage": "one-partial-intent",
+      "transport": "Existing native reviewed scenario/consent/manual tick/outcome controls; no support action",
+      "actions": [
+        "review",
+        "arm",
+        "tick",
+        "outcome"
+      ],
+      "appRevision": 5,
+      "orderId": "mock-order-1-limit",
+      "intentId": "mock-intent-1",
+      "quantityUnits": "10",
+      "cumulativeFilledUnits": "3",
+      "cumulativeQuoteUnits": "30",
+      "asset": "mock-base",
+      "quote": "mock-quote",
+      "priceScale": "100"
+    },
+    {
+      "stage": "same-intent-unknown-cancellation-requested",
+      "actions": [
+        "outcome",
+        "cancel"
+      ],
+      "appRevision": 7,
+      "cumulativeFilledUnits": "3",
+      "cumulativeQuoteUnits": "30",
+      "noNewIntent": true
+    }
+  ],
+  "journeys": [
+    {
+      "width": 390,
+      "selection": {
+        "kind": "order",
+        "id": "mock-order-1-limit"
+      },
+      "source": {
+        "application": "manual-order-study.v1",
+        "book": "OFFLINE_SYNTHETIC_ORDERS",
+        "assetId": "mock-base",
+        "quoteAssetId": "mock-quote",
+        "priceScale": "100",
+        "quantityUnits": "whole synthetic units",
+        "network": "none",
+        "signing": "NONE",
+        "projectAssociation": "UNMATCHED_SEPARATE_MANUAL_BOOK"
+      },
+      "orderStatus": "cancel_requested",
+      "intentStatus": "unknown",
+      "unresolvedRemainderReserved": true,
+      "capturedRevision": 7,
+      "exactReviewedDownload": true,
+      "readOnlyStateAndDisk": true
+    },
+    {
+      "width": 320,
+      "selection": {
+        "kind": "intent",
+        "id": "mock-intent-1"
+      },
+      "source": {
+        "application": "manual-order-study.v1",
+        "book": "OFFLINE_SYNTHETIC_ORDERS",
+        "assetId": "mock-base",
+        "quoteAssetId": "mock-quote",
+        "priceScale": "100",
+        "quantityUnits": "whole synthetic units",
+        "network": "none",
+        "signing": "NONE",
+        "projectAssociation": "UNMATCHED_SEPARATE_MANUAL_BOOK"
+      },
+      "orderStatus": "cancel_requested",
+      "intentStatus": "unknown",
+      "unresolvedRemainderReserved": true,
+      "capturedRevision": 7,
+      "exactReviewedDownload": true,
+      "readOnlyStateAndDisk": true
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "order-1440-partial-reviewed-unsent.png",
+      "sha256": "f50775d505762fd3c7b1b8ce842761b0ef749a6a9aaddcec7b168e669c0235b5"
+    },
+    {
+      "path": "order-390-unknown-selected-unsent.png",
+      "sha256": "8a48e14cc8c909cecb9b7aeff71c34e4dd2719194d08e3167dac997d5029b538"
+    },
+    {
+      "path": "order-320-unknown-selected-unsent.png",
+      "sha256": "cf9f969fff0eeb63c4cfba862cbb3542bf931026a5b18944a735a7e22e035f6f"
+    }
+  ],
+  "reflow": [
+    {
+      "file": "order-1440-partial-reviewed-unsent.png",
+      "configuredWidth": 1440,
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "dialogWidth": 500
+    },
+    {
+      "file": "order-390-unknown-selected-unsent.png",
+      "configuredWidth": 390,
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "dialogWidth": 360
+    },
+    {
+      "file": "order-320-unknown-selected-unsent.png",
+      "configuredWidth": 320,
+      "clientWidth": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "dialogWidth": 290
+    }
+  ],
+  "downloads": [
+    {
+      "path": "downloads/review-1/Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+      "sha256": "26abc7296636428186535f44388f40b7398ed0ca318386185485a5385bca8519",
+      "captured": {
+        "applicationRevision": 5,
+        "bookRevision": 4,
+        "manualLogicalClock": "101",
+        "meaning": "Snapshot clock, not a selected event or chain timestamp"
+      },
+      "selection": {
+        "kind": "intent",
+        "id": "mock-intent-1"
+      },
+      "status": "NOT_SUBMITTED",
+      "assetId": "mock-base",
+      "quoteAssetId": "mock-quote",
+      "priceScale": "100"
+    },
+    {
+      "path": "downloads/review-2/Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+      "sha256": "b75389d8b5252aef9889eafd5483c8e09f4161419bb9be40a8cc22258f687d92",
+      "captured": {
+        "applicationRevision": 7,
+        "bookRevision": 6,
+        "manualLogicalClock": "101",
+        "meaning": "Snapshot clock, not a selected event or chain timestamp"
+      },
+      "selection": {
+        "kind": "order",
+        "id": "mock-order-1-limit"
+      },
+      "status": "NOT_SUBMITTED",
+      "assetId": "mock-base",
+      "quoteAssetId": "mock-quote",
+      "priceScale": "100"
+    },
+    {
+      "path": "downloads/review-3/Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+      "sha256": "d4e728818b2ad5e2557f68fc30dbff5c19e6ee8cf835091510dfc8fc74692f55",
+      "captured": {
+        "applicationRevision": 7,
+        "bookRevision": 6,
+        "manualLogicalClock": "101",
+        "meaning": "Snapshot clock, not a selected event or chain timestamp"
+      },
+      "selection": {
+        "kind": "intent",
+        "id": "mock-intent-1"
+      },
+      "status": "NOT_SUBMITTED",
+      "assetId": "mock-base",
+      "quoteAssetId": "mock-quote",
+      "priceScale": "100"
+    }
+  ],
+  "componentCampaignRepeated": false,
+  "financialQualification": false,
+  "caseSubmitted": false,
+  "participants": 0,
+  "physicalDevices": "NOT_RUN",
+  "humanAssistiveTechnology": "NOT_RUN",
+  "pixelDiffBaseline": "NOT_RUN",
+  "linkActivation": "Native Enter opens actual configured index links. The actual creator targetblank order-context href is followed with Page.navigate in the controlled browser; native popup isolation is retained component evidence, not re-proved here.",
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  },
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "transport": {
+    "errors": [],
+    "consoleErrors": [],
+    "blocked": [],
+    "requests": [
+      "http://127.0.0.1:43717/",
+      "http://127.0.0.1:43717/style.css",
+      "http://127.0.0.1:43717/app.js",
+      "http://127.0.0.1:43717/api/index",
+      "http://127.0.0.1:43717/favicon.ico",
+      "http://127.0.0.1:32869/",
+      "http://127.0.0.1:32869/style.css",
+      "http://127.0.0.1:32869/context-style.css",
+      "http://127.0.0.1:32869/app.js",
+      "http://127.0.0.1:32869/support-ui.js",
+      "http://127.0.0.1:32869/context-card.mjs",
+      "http://127.0.0.1:32869/action-response.mjs",
+      "http://127.0.0.1:32869/support-evidence.mjs",
+      "http://127.0.0.1:32869/interface/action-response.mjs",
+      "http://127.0.0.1:32869/context-contract/index.mjs",
+      "http://127.0.0.1:32869/context-route.mjs",
+      "http://127.0.0.1:32869/chart-study/data.mjs",
+      "http://127.0.0.1:32869/context-contract/facts.mjs",
+      "http://127.0.0.1:32869/api/state",
+      "http://127.0.0.1:32869/favicon.ico",
+      "http://127.0.0.1:43717/",
+      "http://127.0.0.1:43717/style.css",
+      "http://127.0.0.1:43717/app.js",
+      "http://127.0.0.1:43717/api/index",
+      "http://127.0.0.1:43717/favicon.ico",
+      "http://127.0.0.1:41703/",
+      "http://127.0.0.1:41703/style.css",
+      "http://127.0.0.1:41703/app.js",
+      "http://127.0.0.1:41703/creation-entry.mjs",
+      "http://127.0.0.1:41703/context-links.mjs",
+      "http://127.0.0.1:41703/watchlist-ui.js",
+      "http://127.0.0.1:41703/appearance-handoff-ui.js",
+      "http://127.0.0.1:41703/positions-ui.js",
+      "http://127.0.0.1:41703/activity-ui.js",
+      "http://127.0.0.1:41703/presets-ui.js",
+      "http://127.0.0.1:41703/support-ui.js",
+      "http://127.0.0.1:41703/discovery-ui.js",
+      "http://127.0.0.1:41703/study-navigation.mjs",
+      "http://127.0.0.1:41703/context-contract/index.mjs",
+      "http://127.0.0.1:41703/watchlist.mjs",
+      "http://127.0.0.1:41703/appearance.mjs",
+      "http://127.0.0.1:41703/import-contract.mjs",
+      "http://127.0.0.1:41703/action-response.mjs",
+      "http://127.0.0.1:41703/chart-study/data.mjs",
+      "http://127.0.0.1:41703/interface/action-response.mjs",
+      "http://127.0.0.1:41703/context-contract/facts.mjs",
+      "http://127.0.0.1:41703/creation-entry.css",
+      "http://127.0.0.1:41703/context-style.css",
+      "http://127.0.0.1:41703/api/state",
+      "http://127.0.0.1:41703/favicon.ico",
+      "http://127.0.0.1:41703/orchard.svg",
+      "http://127.0.0.1:32869/?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-orchard%22%2C%22datasetId%22%3A%22bark.synthetic.mock-orchard.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+      "http://127.0.0.1:32869/style.css",
+      "http://127.0.0.1:32869/context-style.css",
+      "http://127.0.0.1:32869/app.js",
+      "http://127.0.0.1:32869/support-ui.js",
+      "http://127.0.0.1:32869/context-card.mjs",
+      "http://127.0.0.1:32869/action-response.mjs",
+      "http://127.0.0.1:32869/support-evidence.mjs",
+      "http://127.0.0.1:32869/interface/action-response.mjs",
+      "http://127.0.0.1:32869/context-contract/index.mjs",
+      "http://127.0.0.1:32869/context-route.mjs",
+      "http://127.0.0.1:32869/chart-study/data.mjs",
+      "http://127.0.0.1:32869/context-contract/facts.mjs",
+      "http://127.0.0.1:32869/api/state",
+      "http://127.0.0.1:32869/api/action",
+      "http://127.0.0.1:32869/api/action",
+      "http://127.0.0.1:32869/api/action",
+      "http://127.0.0.1:32869/api/action",
+      "http://127.0.0.1:32869/api/support-preview",
+      "http://127.0.0.1:32869/api/support-preview",
+      "http://127.0.0.1:32869/api/support-export",
+      "http://127.0.0.1:32869/api/action",
+      "http://127.0.0.1:32869/api/action",
+      "http://127.0.0.1:32869/?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-orchard%22%2C%22datasetId%22%3A%22bark.synthetic.mock-orchard.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+      "http://127.0.0.1:32869/style.css",
+      "http://127.0.0.1:32869/context-style.css",
+      "http://127.0.0.1:32869/app.js",
+      "http://127.0.0.1:32869/support-ui.js",
+      "http://127.0.0.1:32869/context-card.mjs",
+      "http://127.0.0.1:32869/action-response.mjs",
+      "http://127.0.0.1:32869/support-evidence.mjs",
+      "http://127.0.0.1:32869/interface/action-response.mjs",
+      "http://127.0.0.1:32869/context-contract/index.mjs",
+      "http://127.0.0.1:32869/context-route.mjs",
+      "http://127.0.0.1:32869/chart-study/data.mjs",
+      "http://127.0.0.1:32869/context-contract/facts.mjs",
+      "http://127.0.0.1:32869/api/state",
+      "http://127.0.0.1:32869/favicon.ico",
+      "http://127.0.0.1:32869/api/support-preview",
+      "http://127.0.0.1:32869/api/support-export",
+      "http://127.0.0.1:32869/?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-orchard%22%2C%22datasetId%22%3A%22bark.synthetic.mock-orchard.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+      "http://127.0.0.1:32869/style.css",
+      "http://127.0.0.1:32869/context-style.css",
+      "http://127.0.0.1:32869/app.js",
+      "http://127.0.0.1:32869/support-ui.js",
+      "http://127.0.0.1:32869/context-card.mjs",
+      "http://127.0.0.1:32869/action-response.mjs",
+      "http://127.0.0.1:32869/context-contract/index.mjs",
+      "http://127.0.0.1:32869/context-route.mjs",
+      "http://127.0.0.1:32869/support-evidence.mjs",
+      "http://127.0.0.1:32869/interface/action-response.mjs",
+      "http://127.0.0.1:32869/chart-study/data.mjs",
+      "http://127.0.0.1:32869/context-contract/facts.mjs",
+      "http://127.0.0.1:32869/api/state",
+      "http://127.0.0.1:32869/favicon.ico",
+      "http://127.0.0.1:32869/api/support-preview",
+      "http://127.0.0.1:32869/api/support-export"
+    ]
+  },
+  "finishedUtc": "2026-10-27T14:08:03.281Z"
+}

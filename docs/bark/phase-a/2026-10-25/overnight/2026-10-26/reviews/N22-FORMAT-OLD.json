@@ -1,0 +1,34 @@
+{
+  "candidate": "4c302f6dd76738266478694fdee97b31e034c209",
+  "cases": [
+    {
+      "name": "positive mark-difference carry",
+      "result": {
+        "status": "SUPPLIED_DATA_ARITHMETIC_ONLY",
+        "inputMaximumCharacters": 60,
+        "recordCount": 2,
+        "resultUnits": "1099999999999999999999999999999999999999999999999999999999998",
+        "resultCharacters": 61,
+        "formatted": null,
+        "error": "STATEMENT_EXACT_SIGNED_INTEGER_REQUIRED",
+        "expected": "10999999999999999999999999999999999999999999999999999999999.98",
+        "passed": false
+      }
+    },
+    {
+      "name": "negative62flow aggregate carry",
+      "result": {
+        "status": "SUPPLIED_DATA_ARITHMETIC_ONLY",
+        "inputMaximumCharacters": 60,
+        "recordCount": 64,
+        "resultUnits": "-61999999999999999999999999999999999999999999999999999999999938",
+        "resultCharacters": 63,
+        "formatted": null,
+        "error": "STATEMENT_EXACT_SIGNED_INTEGER_REQUIRED",
+        "expected": "-619999999999999999999999999999999999999999999999999999999999.38",
+        "passed": false
+      }
+    }
+  ],
+  "passed": false
+}

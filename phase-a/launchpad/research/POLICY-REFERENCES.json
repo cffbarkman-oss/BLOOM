@@ -1,0 +1,32 @@
+{
+  "sources": [
+    {
+      "source": "/workspace/BARK-launchpad-protocol-research/docs/bark/production-plan/2026-10-25/baseline/sources/launchpad-template-specifications-2026-10-23/01_COMMON_SPECIFICATION.md",
+      "local": "policy-excerpts/01_COMMON_SPECIFICATION.md",
+      "sha256": "e100876b74697d70af621e60b530dbaf1b4df48bc42a186080e2c2586ab4cc3f",
+      "bytes": 13647,
+      "meaning": "Exact earlier policy text, read as historical approval plus later supersession, not blanket implementation authority"
+    },
+    {
+      "source": "/workspace/BARK-launchpad-protocol-research/docs/bark/production-plan/2026-10-25/baseline/sources/launchpad-template-specifications-2026-10-23/02_PROVIDER_TEMPLATES.md",
+      "local": "policy-excerpts/02_PROVIDER_TEMPLATES.md",
+      "sha256": "8cca2b61d28d94ea6286f5b40ca1c31fbf0117d789ac1e786a48f55ae74f0d67",
+      "bytes": 14765,
+      "meaning": "Exact earlier policy text, read as historical approval plus later supersession, not blanket implementation authority"
+    },
+    {
+      "source": "/workspace/BARK/decision-history/prior-artifacts/bloom-documentation-sync-2026-10-23/staged/docs/product-decisions/2026-10-21/LAUNCH-FUNDING-ASSET-COMPARISON.md",
+      "local": "policy-excerpts/LAUNCH-FUNDING-ASSET-COMPARISON.md",
+      "sha256": "4769a493fbc3f50129b449e99f3691c8195d7cdc227cb62167e98e7780a06609",
+      "bytes": 11332,
+      "meaning": "Exact earlier policy text, read as historical approval plus later supersession, not blanket implementation authority"
+    },
+    {
+      "source": "/workspace/BARK/decision-history/prior-artifacts/bloom-documentation-sync-2026-10-23/staged/docs/product-decisions/2026-10-21/LIQUIDITY-LOCK-CONFIGURATION-COMPARISON.md",
+      "local": "policy-excerpts/LIQUIDITY-LOCK-CONFIGURATION-COMPARISON.md",
+      "sha256": "4e1f1414a85601e543dc2460d353b36ed43701ed91420f5f7ca1e4cc08ea18db",
+      "bytes": 9857,
+      "meaning": "Exact earlier policy text, read as historical approval plus later supersession, not blanket implementation authority"
+    }
+  ]
+}

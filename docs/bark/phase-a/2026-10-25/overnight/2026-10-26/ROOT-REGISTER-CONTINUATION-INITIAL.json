@@ -1,0 +1,8 @@
+{
+  "observed_utc": "2026-10-26T10:31:18Z",
+  "source_head": "f4c1d0c921f0098cda58b0e2ffbd4c70388b9911",
+  "status": "FAIL",
+  "error": "Invalid state/owner: N46",
+  "no_action_taken": true,
+  "cause": "Coordinator used unsupported review_pending label; declaredschema requires needs_review. Tool correctly refused; no implementation/acceptance action followed."
+}

@@ -1,0 +1,7 @@
+# N20 P2: known older projection replaces a current critical amendment
+
+Actor correction `19eeefeca47686f14c7aae541cf625afc95a786a` rejects the original wrong-actor200 by setting the view unavailable and disabling both fieldsets. The byte-unchanged original actor reproduction dereferences snapshot.actor and therefore now errors on intentional null, preserved as `N20-ACTOR-19EE-NULL-REFUSAL.txt`; this is not reported as a passing test. A separate fail-closed oracle will verify closure.
+
+A distinct known-stale case remains. Nominate at version2/revision1 with all supplied cards; preserve that valid reviewer projection. Amend to version3/revision2 with CURRENT_NOMINATION and unresolved critical discrepancy. Browser first reads that current state, then a current-generation refresh receives the old, otherwise valid same-actor200 projection. `load()` returns true and rolls back v3/rev2/critical to v2/rev1/all-supplied, enabling recommended-for-later-review. Backend still refuses stale submission; this is incorrect displayed current evidence/capability, not financial authority.
+
+The response contract checks positive safe version but has no highest-known-version floor. Keep that watermark across actor switches and failures that clear view; reject known older data without enabling stale authoring. `node n20-stale-repro.mjs /tmp/bark-n20-final` exits1. Script SHA256 `3c2dd0bcd49f1015a8422334b9a760ce70353cd9bfd4bf3b14a29942f9f8baeb`. Exact old output preserved. Root notified; N20 remains unaccepted.

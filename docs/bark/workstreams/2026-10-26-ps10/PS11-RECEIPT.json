@@ -1,0 +1,11 @@
+{
+  "packet": "PS11",
+  "preserved_utc": "2026-10-26T16:28:00.569941+00:00",
+  "source_path": "docs/bark/workstreams/2026-10-26-ps10/received/PS11.txt",
+  "source_sha256": "93635ea73f39bd8700edd327d3e2e827ce7f5b6baa30c76cbb2770cdc8634ac5",
+  "expected_sender_hash": null,
+  "disposition": "Applied at root source checkpoint; active product ownership unchanged; Pump rights/source revision independently inspected with7blob matches; targeted design mapping owned byroot",
+  "mapping_task": "PS10-A01",
+  "financial_execution_or_component_adoption": false,
+  "other_candidate_repos": "Supplied pins retained as candidates; no automatic installation/migration or independent execution claims"
+}

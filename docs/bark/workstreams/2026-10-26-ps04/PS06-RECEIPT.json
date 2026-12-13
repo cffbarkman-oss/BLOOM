@@ -1,0 +1,26 @@
+{
+  "packet": "PS06",
+  "first_observed_utc": "2026-10-26T12:21:24Z",
+  "preserved_utc": "2026-10-26T12:23:29.395631+00:00",
+  "source_path": "docs/bark/workstreams/2026-10-26-ps04/received/PS06.txt",
+  "source_sha256": "7bb74d648e47da3c8dede014214e2d8cab22d7a969bb13afcb8ad2d5cc1a01e9",
+  "hash_scope": "ReceivedUTF8withfinalnewline; no senderexpectedhash",
+  "received": true,
+  "durable": "Exactsourcepreservedat6223e00; focusedamendmentcandidateaf9326b",
+  "admitted": "PS04-A03focusedpolicyamendment+rootfunding/acceptanceupdates; existingproductownershipcontinues",
+  "implemented": false,
+  "reviewed": "Author13documentationchecks; coordinatorconsistencycheckpending; notqualifiedsecurityverdict",
+  "qualified": false,
+  "reviewer_preference": [
+    "Neodyme",
+    "Sec3alternative"
+  ],
+  "reviewer_appointed": null,
+  "outreach_authorized": false,
+  "runway_target_months": 3,
+  "runway_comparison_months": 6,
+  "funding_or_spend_approved": false,
+  "caps_reset": false,
+  "source_candidate_subset_reset": false,
+  "outer_stop_utc": "2026-10-26T23:43:19Z"
+}

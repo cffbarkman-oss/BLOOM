@@ -1,0 +1,10 @@
+{
+  "utc": "2026-11-03T15:41:35.308245+00:00",
+  "command": "bundled Python3.12 -B -m unittest discover -s work/migration/tests -p test_bark_native_recovery.py -v",
+  "exit_code": 0,
+  "passed_tests": 23,
+  "coverage": "21existing dispatcher/sequence/gate/non-AI subprocess tests plus2new explicit interruption operation and correction receipts invariants tests; tests do not establish fresh native recovery",
+  "source_sha256": "2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084",
+  "tests_sha256": "597c4dfc122500ac8dec763aa75ec5d2c8f430f3418e218aca036c16411b85ef",
+  "V2_active": false
+}

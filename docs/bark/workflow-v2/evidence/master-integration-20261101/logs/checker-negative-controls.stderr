@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/checker_negative_controls.py", line 23, in <module>
+    case('original149-owner-answers','../knowledge/OWNER-DECISIONS-149.json',lambda raw:raw+b'\n','Original owner answers changed')
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/checker_negative_controls.py", line 16, in case
+    outcomes.append(result);assert result['pass_'],result
+                                   ~~~~~~^^^^^^^^^
+AssertionError: {'name': 'original149-owner-answers', 'in_memory_corruption_only': '../knowledge/OWNER-DECISIONS-149.json', 'expected_rejection': 'Original owner answers changed', 'actual_rejection': None, 'pass_': False}

@@ -1,0 +1,110 @@
+{
+  "archive_sha256": "e2b88e2996e56a9cd5d06e33b2004f6dd40adc5d8f3c0eb0d0a5bcc9929b692b",
+  "assigned_source_HEAD": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "changes": [
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md",
+    "scripts/bark_scorecard.py",
+    "tests/test_bark_scorecard.py"
+  ],
+  "correction_implementation_delta": "Only cost_sources display uses sorted copy with canonical JSON key",
+  "current_state_limit": "CURRENT-STATE includes historical revision2/undispatched fields; current exact export and corrected Issue agree on revision3 Ready for CONTROL.",
+  "deleted_count": 0,
+  "files": 5462,
+  "git_diff_check_exit": 0,
+  "identical_base_functions": [
+    "require",
+    "timestamp",
+    "seconds",
+    "measure"
+  ],
+  "independent_capture_changed_set_equal": true,
+  "independent_capture_entire_records_equal": true,
+  "independent_manifest_sha256": "420e52ffd28a1fdbef2aa074f1458e9cfb343536a86254edb83aa3f662ba8713",
+  "lifecycle_differences": {
+    "integration_status": {
+      "export": "independent-corrected-control-review",
+      "issue": "corrected-submission-not-accepted"
+    },
+    "status": {
+      "export": "CONTROL Review",
+      "issue": "Ready for CONTROL"
+    }
+  },
+  "manifest_sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+  "prior_review_sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+  "prior_review_validate": true,
+  "reconstruction_entire_bytes_types_modes_deletions_equal": true,
+  "reconstruction_inventory_equal": true,
+  "recorded_utc": "2026-11-01T20:16:52.896352+00:00",
+  "revision2_changed_file_records": [
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md",
+    "scripts/bark_scorecard.py",
+    "tests/test_bark_scorecard.py"
+  ],
+  "spec_base_and_live_verified": true,
+  "symlink_count": 0,
+  "task_export_immutable_assignment_equals_corrected_issue": true,
+  "validate_submission": true,
+  "worker_evidence_records": [
+    {
+      "bytes": 7570,
+      "name": "EVIDENCE.json",
+      "sha256": "0d7f2d2aa9b2479db6782d9a46007d24379535a473541b2ed81199750418fc52"
+    },
+    {
+      "bytes": 15341,
+      "name": "EXECUTION-CONTRACT.json",
+      "sha256": "7cd422a60c0f37c80c7581bf8069fdef70a5f39aa37caa1610c91cbe22c31581"
+    },
+    {
+      "bytes": 2415,
+      "name": "HANDOFF-RECEIPT.json",
+      "sha256": "60cb3ca807348f4abb14dc6387926cf7f8e6580fd692b5ecf1fb6264e7e759be"
+    },
+    {
+      "bytes": 339,
+      "name": "capture.log",
+      "sha256": "bfa8606b232ace0b53e95620e98e3889928ffb6b183cf75f1fe3f8f9f926f530"
+    },
+    {
+      "bytes": 16343,
+      "name": "complete-change.diff",
+      "sha256": "a8c635631ebf174fe62c1f35f16ec21d255d2f5595b396ca424796f87531f9ac"
+    },
+    {
+      "bytes": 0,
+      "name": "diff-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2061,
+      "name": "final-self-review.json",
+      "sha256": "2464bb893a0ec32a66890b6fcd9dcdd176a3b18ff37b6c9fcc0bf6c2f79b371e"
+    },
+    {
+      "bytes": 401,
+      "name": "focused-tests.log",
+      "sha256": "6508f7744812167c772e5d6d4af41d6949068435ac7458464912de100b3da58e"
+    },
+    {
+      "bytes": 524,
+      "name": "preflight.json",
+      "sha256": "d59d4e283d29b7369da6900ff2b204845b5fc17e8d117b7e29066f97136ba013"
+    },
+    {
+      "bytes": 865,
+      "name": "regression-before.log",
+      "sha256": "caaf33725301e612fd642c4c493c595718b28b2cca00b2ae53937da6c94da856"
+    },
+    {
+      "bytes": 338,
+      "name": "snapshot-verify.log",
+      "sha256": "bf902104a42df7907c51138c590524bd727d1062ddd056f90f0bc848b9348933"
+    },
+    {
+      "bytes": 639,
+      "name": "test-runs.json",
+      "sha256": "44660b85e3fd5414b5aae0edda339c15bc60465f76fb7fa1acf81170b5e0c80b"
+    }
+  ]
+}

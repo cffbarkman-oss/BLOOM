@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "N46_SAME_ACTOR_PROOF_ONLY",
+  "normalControl": true,
+  "oldGenuineSameActorResponseMisacknowledged": true,
+  "backendRevocationStillEffective": true,
+  "exactRetryEffective": true,
+  "runtimeEdited": false,
+  "sourcePins": 6
+}

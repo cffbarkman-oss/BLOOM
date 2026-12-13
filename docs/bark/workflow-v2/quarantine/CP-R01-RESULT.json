@@ -1,0 +1,105 @@
+{
+  "task": {
+    "task_id": "CP-R01",
+    "revision": 1,
+    "lease_id": "CP-R01-clock-readonly-r1-01",
+    "lease_generation": 1,
+    "attempt_id": "CP-R01-clock-readonly-r1-01",
+    "source_commit": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+    "source_sha256": "2d2ca681b4a784d0de720842322e9f68749b611a2805a7c3369361ac8e9208fb",
+    "reserved_session_id": "8685ffa2-985b-498b-b3d6-fdb039621942",
+    "state": "READY_UNINVOLVED_READONLY_REVIEW_NOT_STARTED",
+    "role": "New separate uninvolved Claude session. NOT the CP-C03 author or a successor coding task.",
+    "requirement": "CH03 UTC/local display preserving canonical UTC identities/order; unavailable/time invalid honest; transient mode/oldsavedbytes; initialized consistent UI",
+    "source_status": "Candidate01 unaccepted; actualcloud checks found startup/time-consumer concerns, no independent static review accepted yet",
+    "tools": [],
+    "write_paths": [],
+    "outputs": ".claude-results only trusted runner results; model has no filesystem tools",
+    "provider_route": "Existing /usr/local/bin/claude2.1.220 claude.ai firstParty login/default model; no bare/API mode/account/model fallback",
+    "acceptance": [
+      "Echo exact task/rev/lease/generation/attempt/source/hash/reservedsession receipt",
+      "Definite findings only with file/line/severity/criterion/reproduction reasoning; separate assumptions/unavailable verification",
+      "Inspect initialization timing, all clockconsumers, timestamp validation/DST/zone identity and canonical/persistence boundaries; no code/test execution",
+      "No specialist security, runtime/browser/device/performance/license verdict or selfacceptance"
+    ],
+    "reuse": "CP-C01 proven zero-tool stdin review invocation; supplied frozen source rather than any browser/account access",
+    "coordinator": "WORKING adjudicates, routes actual findings to same CP-C03 author; no direct reviewer-author messages",
+    "review_limits": "Static contribution only, does not gate launchpad implementation or hold I11; no claim everyfindingvalid until coordinator checks",
+    "no_new_spend_or_resources": "Only owner-approved available account usage for this one task; no APIkey/newaccount/globalsettings/services/credentials transfer",
+    "return": "Owner says CP-R01 done once; PROMPTS collects sanitized RESULT.json, source/dispatch hashes and actual model/session/usage. No auto successor.",
+    "dispatch_sha256": "35169670462e82641a512fadcae915f4d907dd430e36123e63d7c9eca534f057"
+  },
+  "started_at": "2026-10-27T17:34:53.577132+00:00",
+  "finished_at": "2026-10-27T17:37:18.053494+00:00",
+  "exit_code": 0,
+  "account_metadata": {
+    "loggedIn": true,
+    "authMethod": "claude.ai",
+    "apiProvider": "firstParty",
+    "subscriptionType": "pro"
+  },
+  "actual_session": "8685ffa2-985b-498b-b3d6-fdb039621942",
+  "actual_model": "claude-sonnet-5",
+  "actual_tools": [],
+  "actual_mcp_servers": [],
+  "final_report": "```json\n{\n  \"receipt\": {\n    \"task_id\": \"CP-R01\",\n    \"revision\": 1,\n    \"lease_id\": \"CP-R01-clock-readonly-r1-01\",\n    \"lease_generation\": 1,\n    \"attempt_id\": \"CP-R01-clock-readonly-r1-01\",\n    \"dispatch_sha256\": \"35169670462e82641a512fadcae915f4d907dd430e36123e63d7c9eca534f057\",\n    \"source_commit\": \"74536f6d462695dc2ffc1ef15c4dee512bb3ba42\",\n    \"source_sha256\": \"2d2ca681b4a784d0de720842322e9f68749b611a2805a7c3369361ac8e9208fb\",\n    \"session_id\": \"8685ffa2-985b-498b-b3d6-fdb039621942\"\n  },\n  \"findings\": [\n    {\n      \"file\": \"phase-a/launchpad/overnight/chart-study/app.js\",\n      \"line\": \"~86 (statement: `$('events').innerHTML=(project?[]:events).map(e=>...${time(e.time)}...).join('');`)\",\n      \"severity\": \"high\",\n      \"criterion\": \"CH03 UTC/local time consistency across startup/ready/chart/table/events\",\n      \"reproducible_reasoning\": \"clockMode starts at UTC_MODE (line ~20) and is only reassigned inside the '#display-clock' change listener (line ~25), which also triggers refresh(true) (line ~55-78) so $('summary'), $('rows') table cells, and chart/axis formatters re-render with the new clockMode via clockText()/clockTick() closures. The events list, however, is populated exactly once by a top-level statement (`$('events').innerHTML=...map(e=>...time(e.time)...)`) that executes synchronously during module initialization, before any user interaction with the display-clock control could occur, and is never re-invoked inside refresh() or the change handler. Consequently, after a user switches the display clock from UTC to Local (or vice versa), the events list keeps showing times formatted under the clock mode that was active at page load, while chart/table/summary switch to the new mode. This produces two different, non-equivalent wall-clock renderings of the same canonical UTC instants displayed simultaneously in the same UI, directly violating the required UTC/local consistency across chart/table/events consumers.\",\n      \"definite_or_hypothesis\": \"definite\"\n    }\n  ],\n  \"limitations\": [\n    \"Static review only; no code execution, no browser/runtime, no DST clock-skew or Intl behavior was actually run \u2014 display-clock.mjs's DST fold/spring-forward and invalid-timestamp handling were assessed by reading the implementation and its accompanying display-clock.test.mjs expectations, not by executing them.\",\n    \"presentation.mjs, current-view.mjs, current-view-source dependencies beyond makeViewSource, library-ui.js, project-controls.js, and workspace-v2/device-workspace files are imported by app.js but were not included in SOURCE.json, so canonical presentation/current-view validation, versioned 'oldsavedbytes' migration boundaries (v1-v5), and anchor round-trip validation logic beyond what is visible in app.js could not be independently verified; treated as unavailable, not as a pass.\",\n    \"No confirmation that resolveZone/detectLocalZone's actual runtime Intl behavior matches the unit-test assertions beyond static code inspection; the test file's own correctness was not independently executed.\",\n    \"Project-pane, workspace, and multi-pane (pane-a..h) time-display call sites were not supplied as separate files to review for the same clock-consistency issue beyond what single-chart app.js shows; only the single-chart app.js/index.html/display-clock.mjs/data.mjs/server.mjs/current-view-source.mjs provided in SOURCE.json were inspected.\",\n    \"No specialist security, runtime/browser/device, performance, or license verdict is given, consistent with review scope limits.\"\n  ],\n  \"tests_run\": false\n}\n```",
+  "usage": {
+    "input_tokens": 1,
+    "cache_creation_input_tokens": 36788,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13135,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 36788,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 1,
+        "output_tokens": 13135,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 36788,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 36788
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 26826,
+      "outputTokens": 20,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.026926,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty"
+    },
+    "claude-sonnet-5": {
+      "inputTokens": 1,
+      "outputTokens": 13135,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 36788,
+      "webSearchRequests": 0,
+      "costUSD": 0.417756,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "estimated_total_cost_usd": 0.444682,
+  "cost_limit": "CLI estimate only, not verified bill",
+  "state": "RESULT_PENDING_COORDINATOR_ADJUDICATION"
+}

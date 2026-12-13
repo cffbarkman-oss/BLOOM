@@ -1,0 +1,64 @@
+{
+  "repo": "wagmi-dev/wagmi",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0",
+  "truncated": false,
+  "files": 2097,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1074,
+      "sha256": "e7f5360a60628940fee8653802d7221d2b9575e26268be2a3a2fdbc04aa84321",
+      "url": "https://github.com/wagmi-dev/wagmi/blob/c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0/LICENSE"
+    },
+    {
+      "path": "package.json",
+      "bytes": 6157,
+      "sha256": "fd9d92bbddae0e8f8df7ef3f6483d302c2b2cbf2540cfeb90086de0ba3812adb",
+      "url": "https://github.com/wagmi-dev/wagmi/blob/c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0/package.json"
+    },
+    {
+      "path": "packages/cli/src/cli.ts",
+      "bytes": 1562,
+      "sha256": "ae025b9e1c48bb412cba4697542a0be09df6f237320fa78b8b7bade41d200419",
+      "url": "https://github.com/wagmi-dev/wagmi/blob/c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0/packages/cli/src/cli.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/generate.test.ts",
+      "bytes": 10986,
+      "sha256": "c82995f65e6325864a6b42eb13e99704297b56710784252a9209b8f4bc65644e",
+      "url": "https://github.com/wagmi-dev/wagmi/blob/c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0/packages/cli/src/commands/generate.test.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/generate.ts",
+      "bytes": 12794,
+      "sha256": "268a296328ad2913f9af2bc19d757a6d678aabf68713093143776328a59581ed",
+      "url": "https://github.com/wagmi-dev/wagmi/blob/c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0/packages/cli/src/commands/generate.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/init.test.ts",
+      "bytes": 4719,
+      "sha256": "7cd9ac98651bbc97b7fdcb35e3bf86c5a2d914fd48f3129d4d00a4f08f5c4d7f",
+      "url": "https://github.com/wagmi-dev/wagmi/blob/c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0/packages/cli/src/commands/init.test.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/init.ts",
+      "bytes": 2586,
+      "sha256": "6b6ab4e5c59e4676601bedc4fff724994a5b9b916de172cbd159dcc49ad42cb3",
+      "url": "https://github.com/wagmi-dev/wagmi/blob/c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0/packages/cli/src/commands/init.ts"
+    },
+    {
+      "path": "packages/core/src/hydrate.ts",
+      "bytes": 2190,
+      "sha256": "f04343077c14df0189a1a67698c00108f4e96be58c06334a9ef3b299c392ed4e",
+      "url": "https://github.com/wagmi-dev/wagmi/blob/c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0/packages/core/src/hydrate.ts"
+    },
+    {
+      "path": "packages/core/src/version.ts",
+      "bytes": 31,
+      "sha256": "4b1295b3b9d1602edf7a5c5901e0df9a4c9515d1b03888578249e02556ef9b92",
+      "url": "https://github.com/wagmi-dev/wagmi/blob/c1cc6c93d3d4c102dc29ebb47c4ebb5b272998d0/packages/core/src/version.ts"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "packet": "PS03-A",
+  "task": "N48",
+  "status": "PROOF_REVIEWED_ONLY_RUNTIME_FIX_DEFERRED",
+  "checkpoint_utc": "2026-10-26T11:34:50.567488+00:00",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "unused_window_seconds": 508,
+  "source_path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS03-A/TASK-SUPPLY.md",
+  "received_source_sha256": "bcf42aa02e353b48b1810f5cffe3bc69f2c24db4531e60e6ec9442a7eb4ba0ee",
+  "sender_expected_hash": null,
+  "proof_candidate": "2ab260664395718599920249ba24351b988001e2",
+  "actual_source_base": "6b73a25eba4725bad6de9d7cbecbb7e495f0c753",
+  "independent_review": "e01c0f4df333e5973b13bc718375196a74e1418b",
+  "proof_report": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RELOAD-REPORT.md",
+  "proof_report_sha256": "b9d0a3fb9669ea5d0a0440852a6e1e882d4f32f72051551d17630e184d3c0d66",
+  "preview_evidence": [
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/lost-revoke-ack-before-reload.png",
+      "sha256": "5d7c96a388a9929cfc977f0bb7d15e2ffb3829dd3dde4ce2e18fefe9d1f93578"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/lost-revoke-ack-after-real-reload.png",
+      "sha256": "d08fdaba1ac494e533e036c35d9cf2617206b14ff3dac6b57adc38a5da5ef4e5"
+    }
+  ],
+  "observations": {
+    "normal_acknowledged_reload": "Correct revoked state restored; tab-local last retry absent",
+    "lost_ack_before_reload": "Last verified unlocked view, explicit uncertainty, exact retry available; backend revoked",
+    "lost_ack_after_actual_reload": "Correct verified revoked projection; old uncertainty and exact UI retry absent; fresh controls enabled",
+    "external_retained_exact_request": "Duplicate/current response; full safe projection/history unchanged",
+    "bad_reloaded_state": false,
+    "backend_bypass": false,
+    "extra_mutation_after_reload": false
+  },
+  "accepted_scope": "Evidence-only observations. Existing N46 same-tab acceptance unchanged. Correct GET state reconciliation is not durable exact-command provenance.",
+  "implementation_admitted": false,
+  "runtime_changes": [],
+  "defer_reason": "Remaining original window does not safely allow minimum storage/binding implementation plus stale/corrupt/unavailable/actor-isolation tests and independent correction review. This is a time/completeness deferral, not a claim the existing offline window lacked all implementation authority.",
+  "unimplemented_unrun": [
+    "Versioned minimum necessary per-actor/study recovery envelope or qualified receipt-lookup boundary",
+    "Corrupt/stale/foreign recovery storage handling",
+    "Unavailable recovery storage/backend through reload",
+    "Independent acceptance of a corrective runtime candidate"
+  ],
+  "future_boundary": "After the original deadline a separately authorized bounded window is needed. Recover/reconcile before retry; never persist credentials/tokens or auto-resubmit. Server/model/journal/projection/shared-verifier changes remain excluded; report an actual dependency rather than assume architecture.",
+  "runtime_baseline": {
+    "accepted_items": 46,
+    "node_tests": 480,
+    "files": 70,
+    "unchanged_since": "6b869c9ea873a1f7cfb97abba68e657fab7c720a",
+    "unchanged_suite_rerun": false
+  },
+  "new_packages": 0,
+  "additional_spend_authorized_usd": 0,
+  "actual_model_tool_cost": null,
+  "financial_stages_activated": false,
+  "new_clock": false,
+  "merge": false,
+  "deployment": false
+}

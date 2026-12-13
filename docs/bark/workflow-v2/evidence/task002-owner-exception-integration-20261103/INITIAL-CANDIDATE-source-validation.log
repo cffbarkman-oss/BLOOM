@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/integration-20261103/candidate/scripts/check_bark_workflow.py", line 53, in <module>
+    assert len(raw)==evidence['bytes'] and hashlib.sha256(raw).hexdigest()==evidence['sha256'], 'Acceptance evidence hash mismatch: '+evidence['path']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Acceptance evidence hash mismatch: KNOWLEDGE.md

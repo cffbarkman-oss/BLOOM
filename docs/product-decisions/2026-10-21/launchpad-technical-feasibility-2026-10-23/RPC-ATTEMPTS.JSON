@@ -1,0 +1,18 @@
+[
+  {
+    "network": "arc",
+    "endpoint": "https://rpc.mainnet.arc.io",
+    "method": "eth_chainId",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "network": "robinhood",
+    "endpoint": "https://robinhood.rpc.pinax.network",
+    "method": "eth_chainId",
+    "result": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": "0x1237"
+    }
+  }
+]

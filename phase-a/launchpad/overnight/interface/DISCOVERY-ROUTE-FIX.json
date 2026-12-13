@@ -1,0 +1,25 @@
+{
+  "scope": "N10 independent P2 route fix only",
+  "prior_candidate": "56c124eb13b8188a906b185990ae035795a5dfb6",
+  "checks": 6,
+  "files": [
+    {
+      "path": "app.js",
+      "sha256": "f0c4a1a63d382ba395e80c7ba1a5073677eea7a146a19d12dbda30291e7787a4",
+      "bytes": 26023
+    },
+    {
+      "path": "discovery-route-check.mjs",
+      "sha256": "5640f4c2489e17c3965336f10c23668c2e9a05f1025098b1bdb6c91853e53880",
+      "bytes": 2079
+    },
+    {
+      "path": "DISCOVERY-ROUTE-CHECKS.json",
+      "sha256": "ef480d45e37d1f9cedf52172021b55ee53aa5327226b3bf51526cfdcadd12a09",
+      "bytes": 1366
+    }
+  ],
+  "initial_state_changed": false,
+  "financial_rules_changed": false,
+  "N08_runtime_navigation_not_included": true
+}

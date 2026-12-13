@@ -1,0 +1,25 @@
+# How Bloom makes final commitments
+
+Use a versioned decision record: candidates, required capability, measured evidence, total cost, dependencies, known failures, recommended choice and owner authorization where a commitment or material change is involved. A planning preference is not a supplier award, a passed test or permission to spend.
+
+| Commitment | Work performed here | Evidence needed | Final decision and timing |
+|---|---|---|---|
+| Named suppliers | Technical requirements, comparable workloads, alternatives, failure and portability tests; retain existing shortlists as candidates | Matched tests, actual supported versions/regions, commercial quote, security and external rights/eligibility input | Recommend winner and fallback; owner approves financial/contract commitment before dependency is relied on live |
+| Admitted markets and collateral | Asset-by-asset risk/admission dossiers and ongoing removal/exit rules | Real identifiers, oracle quality, depth, stressed liquidation, concentration, provider support, margin/haircut evidence and legal-team eligibility | Owner approves initial material risk envelope and named list; routine admissions only under explicitly delegated policy |
+| Validated launchpad numbers | Fee-inclusive equations, supply conservation, funding/quote/migration model and invariant scenarios | Exact provider config/fees, calculations, sandbox/live qualification as authorized, independent economic/security review | Preserve baseline if feasible; explicit owner choice for any change to supply, net LP, rights or charged amounts before financial deployment |
+| Production pricing | Per-plan/product cost and contribution model, heavy-use sensitivity, refunds, expiry obligations and regional entitlements | Measured model/tool/media/route costs, supplier terms, payment/store and legal-team tax inputs, product acceptance | Owner approves final price/allowance/reward schedule before selling it; no quiet reduction in quality |
+| Funded prizes and reserves | Event templates, programme/maintenance costs, transparent funding obligations and stress scenarios | Actual cash/asset allocation, segregated obligations, funding confirmation and payout capability | Owner funds capped amounts before public promises/entry; customer balances and protected LP never count as Bloom operating funding |
+| Responsible operators | Role scope, access, independence, coverage, escalation and acceptance drills | Named people/contractors, actual availability and exercised recovery/incident procedures | Appoint accountable leads and backups before relevant live responsibilities; GPT engineering does not create human on-call coverage |
+| Actual delivery budget | Product work breakdown, GPT usage estimates, data/infra/test consumption, art/localization, assurance and operating support | Measured accepted work per milestone, invoices/quotes, low/base/high demand scenarios, funded reserves and external obligations supplied separately | Owner approves numerical cap, reserve and stop rules per milestone; revise after evidence instead of treating an old estimate as binding |
+
+## Budget separation
+
+Product build spending: GPT engineering usage, development infrastructure, test data and transactions, design/art production, localization, devices and independent technical assurance. Product operation: sources, wallet/execution services, AI, hosting, media, support, moderation and maintenance. Funding: prize balances, maintenance reserves, operational claim buffers and approved test principal. Legal team supplies legal fees, regulatory safeguards/bonds, tax and contractual requirements in a separate schedule; those do not vanish from total business cash needs merely because this chat stops researching them.
+
+No universal funded amount or exact total is supported yet. The earlier person-week model and US-oriented assumptions must not be presented as a measured GPT-only global delivery forecast. Recommendation: measure one accepted integrated milestone, reconcile prior work rather than rebuild it, and update cost/time distributions from observed delivery and external lead times. Fast mode or nonstop operation does not turn provisional supplier facts into results.
+
+## Ownership handoff for the four annotated areas
+
+The owner will establish a legal team. Legal/licensing/entity decisions, required capital/bonds, tax treatment and rights/contract review belong to that team; no team has been appointed by this artifact. Product remains responsible for service descriptions, funds/control diagrams, capability matrices, technical tests and user-facing behavior.
+
+Binding supplier quotes require procurement contact and actual offers; product prepares the comparable brief, owner/procurement obtains commercial terms, legal team reviews them. No contacts or commitments are authorized or performed here. Failed technical qualification remains product work: seek an equivalent replacement, then present a concrete change/delay/cost decision if necessary. User-approved scope cannot be removed through an eligibility label.

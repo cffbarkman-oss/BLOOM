@@ -1,0 +1,3 @@
+Bark Workflow V2 recovery fixture
+Task 002
+No product or credential data.

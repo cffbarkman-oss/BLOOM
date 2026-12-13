@@ -1,0 +1,26 @@
+{
+  "reviewed_candidate": "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
+  "status": "CONFIRMED_LOCAL_DEFECT",
+  "scenario": "HTTP503 on user→operator actor view switch",
+  "before": {
+    "selected": "mock-user",
+    "hash": "",
+    "actor": "mock-user",
+    "profile": true,
+    "userControlsHidden": false
+  },
+  "after": {
+    "selected": "mock-operator",
+    "hash": "#actor=mock-operator",
+    "actor": "mock-user",
+    "profile": true,
+    "userControlsHidden": false
+  },
+  "actual_operator_projection": {
+    "actorId": "mock-operator",
+    "account": null,
+    "wallets": [],
+    "history": []
+  },
+  "real_credentials_or_wallet_calls": false
+}

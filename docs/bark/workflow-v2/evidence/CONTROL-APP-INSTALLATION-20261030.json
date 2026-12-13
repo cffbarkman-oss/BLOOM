@@ -1,0 +1,32 @@
+{
+  "utc": "2026-10-30T12:24:09.517581+00:00",
+  "status": "INSTALLED_CORE_ONLY_OWNER_KEY_IMPORT_PENDING",
+  "app_id": 5541072,
+  "client_id": "Iv23li7NnbGzBr4FqG3s",
+  "slug": "bark-control-cffbarkman-oss",
+  "installation_id": 176882537,
+  "repository": "cffbarkman-oss/BLOOM",
+  "repository_id": 1400582760,
+  "repository_selection": "selected",
+  "selected_repository_count": 1,
+  "permissions": {
+    "actions": "read",
+    "checks": "read",
+    "contents": "write",
+    "issues": "write",
+    "metadata": "read",
+    "pull_requests": "write"
+  },
+  "UI_scope_verified": true,
+  "keypair_public_metadata": {
+    "id": 5105012,
+    "fingerprint": "SHA256:NB47aeHdyVAgjl/B/LeN/Ci6LOsg/UdyursNKdns4BQ=",
+    "added_by": "cffbarkman-oss",
+    "displayed_local_time": "30October2026 13:20GMT+1"
+  },
+  "private_key_opened_by_agent": false,
+  "real_authentication_tested": false,
+  "protected_helper_configuration_written": true,
+  "source": "InstalledGitHubApp page settings/installations/176882537 and existingkeypair metadata; onlyCore selected, Allrepositories false; savedsettingreadback",
+  "owner_request": "Owner reports existingnew privatekey; operator didnotgenerateanother"
+}

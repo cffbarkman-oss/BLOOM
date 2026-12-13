@@ -1,0 +1,14 @@
+test_corrected_catalog_is_statically_consistent (__main__.StaticAdmissionSignals.test_corrected_catalog_is_statically_consistent) ... ok
+test_manual_dispatch_guard_missing_is_rejected (__main__.StaticAdmissionSignals.test_manual_dispatch_guard_missing_is_rejected) ... ok
+test_model_alias_drift_is_rejected (__main__.StaticAdmissionSignals.test_model_alias_drift_is_rejected) ... ok
+test_network_widening_is_rejected (__main__.StaticAdmissionSignals.test_network_widening_is_rejected) ... ok
+test_permission_widening_is_rejected (__main__.StaticAdmissionSignals.test_permission_widening_is_rejected) ... ok
+test_provider_fallback_is_rejected (__main__.StaticAdmissionSignals.test_provider_fallback_is_rejected) ... ok
+test_shell_environment_inheritance_is_rejected (__main__.StaticAdmissionSignals.test_shell_environment_inheritance_is_rejected) ... ok
+test_wrong_catalog_identity_is_rejected (__main__.StaticAdmissionSignals.test_wrong_catalog_identity_is_rejected) ... ok
+test_wrong_template_identity_is_rejected (__main__.StaticAdmissionSignals.test_wrong_template_identity_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.003s
+
+OK

@@ -1,0 +1,23 @@
+{
+  "scope": "PS10_P03_EXISTING_DISCOVERY_AND_ORDER_READONLY_CONTEXT",
+  "startedUtc": "2026-10-26T17:00:10.293Z",
+  "checks": [
+    {
+      "name": "exact-link-unconfigured-chart",
+      "status": "PASS",
+      "detail": "Existing project page links only canonical exact readonly context; chart has no broken active link before reader readiness."
+    }
+  ],
+  "shots": [],
+  "status": "FAIL",
+  "error": {
+    "message": "Native context anchor opens the exact existing order document",
+    "stack": "AssertionError [ERR_ASSERTION]: Native context anchor opens the exact existing order document\n    at file:///workspace/BARK-ps10-context-consumers/phase-a/launchpad/overnight/interface/context-browser-check.mjs:7:572"
+  },
+  "finishedUtc": "2026-10-26T17:00:13.450Z",
+  "cleanup": {
+    "browsersClosed": true,
+    "serversClosed": true,
+    "tempJournalsRemoved": true
+  }
+}

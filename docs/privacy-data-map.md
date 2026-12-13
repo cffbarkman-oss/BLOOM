@@ -197,6 +197,8 @@ writes the deterministic documentation register. Iteration groups, IDs and count
 are transient; it neither opens a runtime record store nor retains user records.
 It is classified as `nonstore`, not an approved privacy adapter.
 
+The capped-wallet devnet rehearsal script (`scripts/frontier/devnet-e2e-rehearsal.mjs`) does write files, and its `nonstore` row does not say otherwise. In its network modes it writes rehearsal evidence records to an operator-chosen directory that must lie outside every repository (mode `0600`, exclusive create, never overwritten). The records hold the pinned public address of Bark's own capped devnet test wallet, its balances, public program facts, the plan digest, and the output of the read-only scripts and localnet drivers it runs. They hold no user record, no key bytes and no keypair path. The row is `nonstore` because these operator-held files are not a product store with a retention key in the table above. Raw evidence stays outside the repository (8 Dec R6 to R11); its retention is the operator's and is not covered by this map.
+
 The A36 process-crash test writes synthetic consent checkpoints, fixture identities, ledger frames and their hashes to an isolated temporary directory. The worker uses the same adapter. Test teardown removes the directory, including staging files left by killed workers.
 
 Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/frontier-*`, `apps/web`, `scripts/frontier*`) were registered mechanically when that work was rebased onto wave 3 (stateful frontier-ledger and frontier-wallet files under the closest existing group, everything else as `nonstore`). That is a tripwire registration, not a store review: the frontier packages' storage and field review remains open under F14-21 / Q05 / Q08 and must be done by a reviewer.
@@ -550,7 +552,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/solana/src/pda.ts` | `d7fe10f64f06ce42-fe2697aad4e841b6-f7493caaa893a970-566bdb37b10c61ae` |
 | `nonstore` | `packages/solana/src/public-key.ts` | `b0c82373dbc746a3-2748118364bdbde2-ba6d3c5d87dff626-e50b1f2395a1fd01` |
 | `nonstore` | `packages/solana/src/read-transport-error.ts` | `4af5c3d9c1bdfda6-63b3e7881add8f33-661232a7149bc2fc-97a33944fdc702a1` |
-| `nonstore` | `packages/solana/src/rpc.ts` | `106b0328a1ddca4a-7c464a77344ab6d2-9d6cf4ae9e8632ba-f69514c1deb47378` |
+| `nonstore` | `packages/solana/src/rpc.ts` | `c652563ade81e7b5-e8c928c2f40b01f5-8ffd0ece08e98c10-c63a5d1a53399db2` |
 | `nonstore` | `packages/solana/src/token-account.ts` | `9f92738e3df421fe-08190c12fc53f58f-47633661243b33e7-1d30406d70648292` |
 | `nonstore` | `packages/solana/src/units.ts` | `36e0e1a33bab445c-a815895d254b588a-15d52752e71e4bfd-951c64731cda707c` |
 | `stream` | `packages/solana/src/ws.ts` | `006137572c892614-ca56377836815396-290ac47b63d837fb-a80dc5fdbd28d02e` |
@@ -589,7 +591,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/venues/src/dexscreener.ts` | `206b8127be61a5f8-7521f70cb1bd1326-b6fe9f6b29cb9967-7cc49fe64eb49be2` |
 | `nonstore` | `packages/venues/src/fomo.ts` | `c175a6f11b60ac1d-926df0fb25abaf5b-530ebea764188e8a-0e3977fe2c1dbd30` |
 | `nonstore` | `packages/venues/src/goplus.ts` | `9aff5ddffac31f7a-b52f34f30169a268-a83eaebdac97805d-f82bece3c00408a0` |
-| `nonstore` | `packages/venues/src/helius.ts` | `830be1caa2e7179e-0c152fc97c1ad1b7-5f4072b30a86b71d-f711f81ef558bb41` |
+| `nonstore` | `packages/venues/src/helius.ts` | `ea619826875e84e1-d5dd7992ebd476cf-e6f63e4fe2dd6d2f-2351bf24fcf2b9f5` |
 | `market-data` | `packages/venues/src/http.ts` | `f018f99b49307ce0-fc613cedd1c00a5c-aa91d7c1df39609f-5e6e884e9218acc3` |
 | `execution` | `packages/venues/src/jupiter-swap-v2.ts` | `e625cfb6993910cf-cc8fb5b8e837ee47-1aadbc777b09fb27-ddfd1947bb1593d2` |
 | `nonstore` | `packages/venues/src/jupiter-swap.ts` | `6522cea8fc30fda0-15fc27d94f7cbf90-9c4ac8c9f48bf906-fc3821620e075dad` |
@@ -645,7 +647,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/gate-mutations-late.mjs` | `a453485f95f7296d-c37d2886f8a38abe-a62b4f1b11055a84-6f63b2ab9879fa38` |
 | `nonstore` | `scripts/gate-mutations-middle.mjs` | `350b7918d626e522-7d8652a83b10080e-71bde88a0da21d1a-49d2c977582a79eb` |
 | `nonstore` | `scripts/gate-mutations.mjs` | `299bcdbbe6184688-80f812e3aeb6404c-3210c16b4d96f618-a5c4ffd391c211c8` |
-| `nonstore` | `scripts/forbidden-source-check.mjs` | `e5f4f7659aa76303-4d8a22fb7e1ef3e6-15e74c6a2b81800b-709eab92a91b931e` |
+| `nonstore` | `scripts/forbidden-source-check.mjs` | `a5be75eb0b38e597-f485cc736d6e9f97-4641b20c144ab25c-17118481a31bdba4` |
 | `nonstore` | `scripts/frontier-status.mjs` | `8daa1d17742bd1c2-04bc42d96d87b6b7-ccaca6683a9f9759-8225d87001f084e6` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
@@ -653,6 +655,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/gen-api-client.mjs` | `b3818a338265934b-11c0c90b77fe8077-5ffd34ae5793d9c2-dab242865c274271` |
 | `nonstore` | `scripts/gen-api-docs.mjs` | `ccf69c1d4555de9b-7fc1c3ee2fc79c3b-7a0f56e3b3ed9b06-6b43251977d4703b` |
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
+| `nonstore` | `scripts/history-pins.mjs` | `f81673b70a292aa6-cfbafa17d6962143-aac07067c92fab3b-c4e00a895fae8afc` |
 | `nonstore` | `scripts/i18n-check.mjs` | `67e119e0a62e9b8b-77c584d78455f4b0-b090d04748fe9d61-40cd683d6ef7da31` |
 | `nonstore` | `scripts/index.mjs` | `3260277ccbd09eff-9faeb0c7ff33cac7-97d1bd207468bdd6-005ea8678d021b1f` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
@@ -681,6 +684,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/recorded-corpus.mjs` | `a16010dd51713102-d69176dc89460159-88c408be19d5afbd-3e50867d4acf1d76` |
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
+| `nonstore` | `scripts/register-self-row.mjs` | `6cbaf4e0ab9adc49-20853e8c511ff19e-13d26b4564b0ed72-ba23cb7c9b573888` |
 | `nonstore` | `scripts/review-surface.mjs` | `5c69c23d0cb91278-c6d5a3cbea7fde93-3a3141ca33a4bc7c-30ce7e16d7d0a46a` |
 | `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |
 | `nonstore` | `scripts/recon-fence-sites.mjs` | `b91b9a5bbcd1a710-4fdf935f89282d84-3acbb7ea6cc655ff-da8b6e038465f18a` |
@@ -721,6 +725,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/verify-index.mjs` | `7771f86bd2c4603d-9f4ac17a8c9fa5c4-c5e400484fd94234-1f4001e4ccb4edd9` |
 | `nonstore` | `scripts/verify-meteora-idls.mjs` | `fb12fdcdc0ecf300-9f712d2aca9f336d-d384639c4fdd03a5-e19bfd6c7a4fe06e` |
 | `cli-cache` | `scripts/watchlist.mjs` | `6e2eaa087fdf4cf6-78913b028de49907-5e1c8f31dca3b039-e31c97a1395849f2` |
+| `nonstore` | `scripts/with-tmpdir.mjs` | `33a276367c6cfe70-8e92e8c0b0f6da24-eed88e2efcf8d466-e599cc0bbfbdb02a` |
 | `nonstore` | `apps/web/src/app.tsx` | `6d89e5c5797957c7-50143e5d60f73bd9-2e56010c0bde5912-07b9c914f5eb6212` |
 | `nonstore` | `apps/web/src/case-trail.tsx` | `cb9b4bb89f624849-69d4b60ac8bf9100-587170fd44b68d69-9410832634d41215` |
 | `nonstore` | `apps/web/src/components.tsx` | `4eb0abf3bc8a4e2f-000c35d2e6d111df-6eff3dbe549c7201-8f49013337f12264` |
@@ -741,7 +746,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/frontier-gates/src/flags.ts` | `82596a5729c5709b-40041f692b249bfe-cb2ba0b849bea8e1-3b767403da379ccc` |
 | `nonstore` | `packages/frontier-localnet/src/harness.localnet.ts` | `fb687ddbb4220109-18e250be39c6c687-b85e05696acfb855-e0882bf185b9bed0` |
 | `nonstore` | `packages/frontier-localnet/src/selection.ts` | `58828ede25bd0a73-21071afc54ee08af-9cbbf019906bee83-31d6c73b5486b9da` |
-| `nonstore` | `packages/frontier-gates/src/keys.ts` | `fa2c89a2ff51b420-b369c8f057c1f375-d7ee96f3543668a0-948ba14f91f0528d` |
+| `nonstore` | `packages/frontier-gates/src/keys.ts` | `d416c956d93328a3-d4e6d5ff963bb0ac-e6bc81c258456a98-040ce67465dc236b` |
 | `execution` | `packages/frontier-reconcile/src/alerts.synthetic.ts` | `d23cae02ec530c8b-b8d5a7e3e962c9b9-6964853033378ba0-95ad4f0a0b292874` |
 | `execution` | `packages/frontier-reconcile/src/journal.synthetic.ts` | `59ad71b8167fdd46-e1ed9f3ba0577721-1ab6023ae8d27736-21ac3076087479d9` |
 | `nonstore` | `packages/frontier-reconcile/src/model.synthetic.ts` | `82eda85a442fa730-fe31a11e1d1cd73f-39f0e73a4115bb4c-2e1196bb18e5242e` |
@@ -786,6 +791,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/frontier/devnet-meteora.mjs` | `f8c14bb9ce24b24d-fecda5acdad7d7b4-4d5a2bdef2705fe7-858441f099b06366` |
 | `nonstore` | `scripts/frontier/f2-inventory.recorded.mjs` | `e61ce44746375a66-4b8f344ec0b25590-201c124f71180159-ec4df9e3c10ae031` |
 | `nonstore` | `scripts/frontier/localnet-wallet.mjs` | `23135f9d9566dd72-592174d0aa778cf9-d680e5c2ca3309e3-e4fda978cf74dde5` |
+| `nonstore` | `scripts/frontier/devnet-e2e-rehearsal.mjs` | `b5fc0a01e74cb6b2-7fcef325eef17c72-d5ddf23c5b9eb3b5-4a95e8d15be036e3` |
 | `nonstore` | `packages/frontier-liquidity/src/controller.synthetic.ts` | `088e770fb4650931-c2684a51e75629d7-7db32b4f4d6bbf32-ff9784b74c82198a` |
 | `nonstore` | `packages/frontier-settlement/src/destination.localnet.ts` | `8d581bbe97599915-6654c9df5ef58a7b-e28e6ef62cb99597-2652dc0a95a955d1` |
 | `execution` | `packages/frontier-migration/src/coordinator.synthetic.ts` | `7f68fad4e0d11e68-30b57b6d13b17ac0-7f890c80241ef2e1-4280e3866e3cc8df` |

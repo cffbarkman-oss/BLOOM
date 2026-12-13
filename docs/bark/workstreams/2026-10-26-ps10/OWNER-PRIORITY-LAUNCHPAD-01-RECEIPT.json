@@ -1,0 +1,28 @@
+{
+  "packet": "OWNER-PRIORITY-LAUNCHPAD-01",
+  "received_via": "Owner-authorized PROMPTS delegation; Mac filesystem not accessed",
+  "source": "docs/bark/workstreams/2026-10-26-ps10/received/OWNER-PRIORITY-LAUNCHPAD-01.txt",
+  "sha256": "f8a2d806e8bfb8588b48c136e69b58ed53eff1948b66054fe6109940f43b3414",
+  "bytes": 845,
+  "hash_basis": "Received UTF-8 body with final newline; no independent expected hash supplied",
+  "recorded_utc": "2026-10-26T22:26:46.481125+00:00",
+  "received": true,
+  "durable_local_source": true,
+  "applied_to_scheduling": true,
+  "substantive_permissions_expanded": false,
+  "disposition": {
+    "preserve_active": [
+      "P12 OHLC chart consumer",
+      "P13 finite responsiveness proof review",
+      "P15 selected advanced-order support adapter",
+      "I07 reused actual product integration driver"
+    ],
+    "next_frontier": [
+      "P12 exact consumer review and actual product integration",
+      "P15 scoped read-only order support review and integration",
+      "P14 evidenced chart restore responsiveness after exclusive runtime release"
+    ],
+    "optional_blocker": "SDK pilot remains relinquished to continuation and AUTH401-blocked; never gates product",
+    "scope": "Full approved both-path creator-to-trader launchpad first; broader token marketplace follows; supporting infrastructure only when useful to this delivery. No release/deployment/financial permission inferred."
+  }
+}

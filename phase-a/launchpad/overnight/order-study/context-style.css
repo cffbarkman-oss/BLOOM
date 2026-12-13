@@ -1,0 +1,2 @@
+/* Read-only card only; no changes to existing book/layout behavior. */
+#selected-project-context{min-width:0;margin-block:18px;scroll-margin-top:64px}#selected-project-context p,#selected-project-context strong,#selected-project-context dd{overflow-wrap:anywhere}#selected-project-context .facts{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#selected-project-context .facts dd{min-width:0}@media(max-width:760px){#selected-project-context .facts{grid-template-columns:minmax(0,1fr)}#selected-project-context .facts dd{text-align:left;margin-bottom:8px}}

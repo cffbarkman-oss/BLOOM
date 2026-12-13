@@ -1,0 +1,63 @@
+--- /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/config.toml
++++ /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/config.toml
+@@ -32,3 +32,6 @@
+ GIT_CONFIG_GLOBAL = "/dev/null"
+ GIT_CONFIG_NOSYSTEM = "1"
+ GIT_NO_REPLACE_OBJECTS = "1"
++
++[agents]
++enabled = false
+--- /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml
++++ /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml
+@@ -41,3 +41,6 @@
+ base_url = "https://api.deepseek.com/"
+ wire_api = "responses"
+ env_key = "DEEPSEEK_API_KEY"
++
++[agents]
++enabled = false
+--- /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/config.toml
++++ /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/config.toml
+@@ -41,3 +41,6 @@
+ base_url = "https://api.deepseek.com/"
+ wire_api = "responses"
+ env_key = "DEEPSEEK_API_KEY"
++
++[agents]
++enabled = false
+--- /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/config.toml
++++ /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/config.toml
+@@ -41,3 +41,6 @@
+ base_url = "https://api.deepseek.com/"
+ wire_api = "responses"
+ env_key = "DEEPSEEK_API_KEY"
++
++[agents]
++enabled = false
+--- /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/config.toml
++++ /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/config.toml
+@@ -41,3 +41,6 @@
+ base_url = "https://api.deepseek.com/"
+ wire_api = "responses"
+ env_key = "DEEPSEEK_API_KEY"
++
++[agents]
++enabled = false
+--- /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/config.toml
++++ /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/config.toml
+@@ -41,3 +41,6 @@
+ base_url = "https://api.deepseek.com/"
+ wire_api = "responses"
+ env_key = "DEEPSEEK_API_KEY"
++
++[agents]
++enabled = false
+--- /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/config.toml
++++ /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/config.toml
+@@ -32,3 +32,6 @@
+ GIT_CONFIG_GLOBAL = "/dev/null"
+ GIT_CONFIG_NOSYSTEM = "1"
+ GIT_NO_REPLACE_OBJECTS = "1"
++
++[agents]
++enabled = false

@@ -1,0 +1,80 @@
+{
+  "task_id": "CP-C02",
+  "revision": 2,
+  "attempt_id": "CP-C02-local-direct-r2-01",
+  "lease_generation": 2,
+  "approval": "CP-C02-DIRECT-01 + OWNER-MANUAL-HANDOFF + owner scope update",
+  "coordinator": "Bark-WORKING",
+  "role": "Sole local Claude implementation author",
+  "provider": "Claude Code",
+  "cli_version": "2.1.220",
+  "model_selector": "Pinned observed CP-C01 main model",
+  "expected_main_model": "claude-sonnet-5",
+  "source_commit": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "source_export_sha256": "d263386a534c1fbe98042e7a44bbdae3a0d95376c053e45830c9cd37fe72e078",
+  "requirement_refs": [
+    "S31/S32 editable launchpad creator studio, both creation paths",
+    "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md#s32--creator-customization",
+    "PS06 approved WCAG2.2AA target; scoped error-feedback improvement, not whole-WCAG acceptance",
+    "Existing validateAppearance roadmap limit; no economic/product decision reopened"
+  ],
+  "allowed_files": [
+    "phase-a/launchpad/overnight/creator-studio/app.js",
+    "phase-a/launchpad/overnight/creator-studio/index.html"
+  ],
+  "forbidden": "All paths outside isolated workspace; all manifested readonly dependencies/coordinator tests/metadata; other owners, credentials/AstraSol/CONTROL, push/merge/global configuration, installs and external financial/network execution. Local Git metadata writes only for ordinary task commits; no hooks/remotes.",
+  "dependencies": [
+    "Exact source export and current existing validator",
+    "Existing studio hooks/styles and zero-tool local route from CP-C01"
+  ],
+  "reuse": [
+    "Unchanged validateAppearance/readForm, existing epoch/debounce/render/update and global alert/export gates",
+    "Existing hint/error classes and real form controls"
+  ],
+  "criteria": [
+    "Improve actual five-nonblank-roadmap-line feedback on BOTH curve and direct studio contexts. Existing validateAppearance must remain the sole authority; do not duplicate its constraints or change any count/length/format limit.",
+    "For current APPEARANCE_ROADMAP_LIMIT, show plain-language guidance near #roadmap and programmatically associate it using stable IDs/aria-describedby and aria-invalid=true. Preserve the existing explanatory hint and global alert semantics; never insert user text as HTML.",
+    "Do not keep obsolete roadmap-count feedback after later editing/current validation, accepted load/reset/import/undo or context transitions. Pending/unknown is not a valid assertion; remove stale marking without inventing field validity. Unknown backend/network/generic text errors must not be falsely assigned to roadmap-count failure.",
+    "Do not move focus on ordinary typing/async validation. Preserve keyboard editing, debounced preview, epoch checks/newer input, all UI hooks and export blocking. Valid corrections must clear the field error and use the existing successful preview path.",
+    "Keep last valid preview and economic/permission digests untouched on invalid input; do not save/load/export/replace data automatically. Draft/import/assistance/legacy inspection behavior and both path identities remain unchanged.",
+    "Use existing Obsidian/Champagne styling; no aesthetic redesign, new packages/framework/module/server route, validation engine, source limits, financial behavior or authority changes.",
+    "Only app.js and index.html may change, with minimal diff. All other source is read-only. Do not reformat whole files or improve unrelated issues."
+  ],
+  "tools": "Task-local read/edit/create/delete and focused test/build/local Git where the local executor enforces this lease; no global bypass",
+  "mcp_servers": [],
+  "network_tools": "Owned loopback preview/tests only; existing trusted Claude inference auth stays with local host; no public/provider/chain research calls",
+  "auth": "Existing local Claude CLI2.1.220/claude.ai Pro, no credentials in this export",
+  "provider_filesystem": "Isolated exported workspace only; local executor must enforce task-local read/write/shell/network boundaries before author start. Snapshot/file modes alone are not a sandbox.",
+  "reviewer": "phase_a_routed_review",
+  "working_checks": [
+    "Strict output/receipt/source/patch path validation; reject rename/binary/symlink/newfile/out-of-scope edits",
+    "git apply --check on clean exact-base owned branch then compute candidate hash",
+    "node --check changed app.js; exact immutable validator/model/server/styles and other studio hooks",
+    "Focused actual browser error/correction/stale/unknown/load/undo/context controls at desktop390320; inspect keyboard focus, accessible DOM/AX, preview digests, export/draft bytes",
+    "Independent exact candidate review; no claimed native/screen-reader/pilot/production qualification",
+    "Root integration applies only accepted patch then checks affected actual studio entry and rollback"
+  ],
+  "integration": "WORKING alone commits/applies/reverts; draft PR10 only, no merge/deploy. Reject whole candidate if source/path/lease mismatch; preserve output and request corrected same task through coordinator, never blind replay.",
+  "rollback": "Discard unapplied patch or revert only own unmerged studio candidate; never reset shared branches/data",
+  "dispatch_state": "RESERVED_LOCAL_DIRECT_STAGING",
+  "implementation_mode": "Direct task-local edits/tests/local commits in exported isolated workspace",
+  "actual_provider_usage": null,
+  "source_snapshot_kind": "Exact selected-file export, NOT full Git history/clone and NOT a local commit with the upstream SHA",
+  "source_base_commit": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "local_branch": "cp-c02/local-direct-r2",
+  "provider_session": null,
+  "previous_attempt": {
+    "id": "CP-C02-text-patch-r1-01",
+    "state": "terminal_failed",
+    "processTerminal": true,
+    "duration_ms": 179449,
+    "patch": "No verified successful patch",
+    "duplicate_retry": "Atomic FileExistsError; no duplicate execution",
+    "evidence_basis": "Owner/PROMPTS terminal report; original local record retained, not byte-verified by cloud"
+  },
+  "allowed_new_test": "cp-c02-tests/roadmap-feedback.test.mjs",
+  "allowed_scratch": ".cp-c02-output/**",
+  "git_permission": "Local commits only; no remote, push, merge, hooks/global settings or GPG changes",
+  "future_implementation_authorized": "This exact task only; no unreserved successor",
+  "source_manifest_sha256": "29a425e461f4d75c6602385720a13c6643ba4e5d8421b30359f608231f7d145a"
+}

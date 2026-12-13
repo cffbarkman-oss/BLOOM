@@ -1,0 +1,139 @@
+{
+  "task": "N10 / PS01-C+D",
+  "base": "4786a6011dfda1d519b8a209029680da07bdc66d",
+  "sources": [
+    {
+      "path": "docs/product-decisions/2026-10-21/OPTIONAL-LAUNCH-FILTERS-PRESETS-PROPOSAL.md",
+      "sha256": "f9d72b22d27adb48f123553c76b4c5406be428aea39d23442ef43904e6424a62"
+    },
+    {
+      "path": "docs/product-decisions/2026-10-21/TRADER-OUTCOMES-RESEARCH-AND-DIRECTION.md",
+      "sha256": "e1207cb59ea536ce01e6bad130ff9e25a2312f3ee9cfb6cfb2f57cf4d9723caf"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01/received/TASK-SUPPLY.md",
+      "sha256": "2a4dca9217abc1f883d5539d9dcc596ff56dc58ebafb6333336a78d60f017723",
+      "inspected_from_coordinator_worktree": true,
+      "not_assumed_in_feature_base": true
+    }
+  ],
+  "current_extension_files": [
+    {
+      "path": "app.js",
+      "sha256": "14ee82a1d79935720edaf7387ceda45de8317b449639c7573edfb1620036063d",
+      "bytes": 25757
+    },
+    {
+      "path": "model.mjs",
+      "sha256": "6fe87164074cc9bf935e185a848f5c97de1e1ca3b2311bcfdcc8c7d2f46ea16e",
+      "bytes": 7278
+    },
+    {
+      "path": "server.mjs",
+      "sha256": "1360e6de90e6bd5c721c62896eb6306bf6b2f46b8e6bebce92047166095fc49f",
+      "bytes": 5634
+    },
+    {
+      "path": "style.css",
+      "sha256": "b0cecc30f292c2b5df5fb7e7709c23efedfcbd2f6d3a88b4928fcd0135fa340a",
+      "bytes": 19809
+    },
+    {
+      "path": "discovery.mjs",
+      "sha256": "a5480ec7ab4b14e4e30e5610e4a05ef49adcb306903902ce4d443232591aa16c",
+      "bytes": 4715
+    },
+    {
+      "path": "discovery-ui.js",
+      "sha256": "98aa657bb07589fcee400611ad00638f405de4a4a2e997b72ac5b0477dc04c11",
+      "bytes": 3668
+    },
+    {
+      "path": "discovery.test.mjs",
+      "sha256": "3e95692231c85172459469fe8402a4a9f718448cf2182b9cc2e72424fe32750f",
+      "bytes": 4131
+    },
+    {
+      "path": "discovery-http.test.mjs",
+      "sha256": "459ada8330c1468187c5d98a092fc844d5b4bacc298786b764a2bb684dc207be",
+      "bytes": 3017
+    },
+    {
+      "path": "discovery-check.mjs",
+      "sha256": "cb2e9f7e11ad4f4c4f08eccadcebfc1464d7211bd65a099d12d8606e3d823d16",
+      "bytes": 8482
+    },
+    {
+      "path": "DISCOVERY-CHECKS.json",
+      "sha256": "0ec1b8f2bb48bd27e099c7c6040de15c61e3aad44677b4d4828cc48c388b0c9b",
+      "bytes": 2358
+    },
+    {
+      "path": "README.md",
+      "sha256": "d6d3fe90f5b816005095bf266f0204b39b21590cac6f1c73c27534a8c31a8e30",
+      "bytes": 5331
+    },
+    {
+      "path": "previews/discovery-desktop-exact-search.png",
+      "sha256": "77e70154deacd2bf35bc94b9605701b941cdc32dc40e4e59459257d7a574d9df",
+      "bytes": 148156
+    },
+    {
+      "path": "previews/discovery-mobile-evidence-context.png",
+      "sha256": "03e2da92145d6bc1d25e773399e46742da06c83288dc3e1be888e998488862db",
+      "bytes": 55055
+    },
+    {
+      "path": "previews/discovery-mobile-filter-controls.png",
+      "sha256": "9469702b7691e2fb8166084e428bb2ef02a922bcc29f9cf9d522a691f6aa13f7",
+      "bytes": 43124
+    },
+    {
+      "path": "previews/discovery.html",
+      "sha256": "ee1a376390a246dd5ce73af7d00fe410eedddc8a1021234d48a35c54e2b00a26",
+      "bytes": 1008
+    }
+  ],
+  "unchanged_historical_N02_screenshots": [
+    {
+      "path": "previews/desktop-creator-draft.png",
+      "sha256": "1f6fed460667ed18efbccc5c1014d1d7757efb77eb19c026d5ed3bc937553301"
+    },
+    {
+      "path": "previews/desktop-creator-unknown.png",
+      "sha256": "33bf06ddf3034dca937f4ad31220976ae6c414691830f4bace526f4def8b1267"
+    },
+    {
+      "path": "previews/desktop-direct-review.png",
+      "sha256": "25afd5dec8b81629daf1650f679500b146570bd94f07624b31c8c56624bf6a9b"
+    },
+    {
+      "path": "previews/desktop-explore.png",
+      "sha256": "4382900a502c86e8ad7a8734987297ba78129da1aab136eb72521ff7fdc9f0d0"
+    },
+    {
+      "path": "previews/desktop-trade-review.png",
+      "sha256": "a208cd1ddc168ef3be39526f92a86ebf0fdeaabd2f854624790bb74037872888"
+    },
+    {
+      "path": "previews/mobile-activity-receipt.png",
+      "sha256": "e5f1a2fd4e65a67f2041b669d7bc8ef486fcf17c4bc31f2cdef858acdccd608d"
+    },
+    {
+      "path": "previews/mobile-trade-unknown.png",
+      "sha256": "490cde3d23efc34a41e711040ef2cec259337551de049f6643bba653feb71fd9"
+    }
+  ],
+  "prior_N02_receipt_sha256": "f2121f7802eef3ec5d458a58ced48b0ee52967eb983fc96fd54f7a591a54cb28",
+  "original_initial_state_canonical_digest": "1a822dcff5efde41936a3b846a8375bb5bc4717c7aac6860d2d90ed32f955312",
+  "compatibility": "Real prior16b7db reducer journal with unknown trade replays under new reducer; financial snapshots unchanged after prefs/restart",
+  "checks": {
+    "node": 19,
+    "existing_N02_browser_groups": 14,
+    "new_discovery_browser_groups": 11,
+    "new_screenshots": 3
+  },
+  "production_participant_native_locale_acceptance": false,
+  "new_packages": 0,
+  "authority_or_economic_change": false
+}

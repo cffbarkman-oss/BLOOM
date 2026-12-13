@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-28",
+  "pull_request": "https://github.com/cffbarkman-oss/BLOOM/pull/15",
+  "head": "38f768232a83510d13b4f3a75a428ef39857810e",
+  "base": "main",
+  "base_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "draft": false,
+  "run": 40766582837,
+  "jobs": [
+    {
+      "id": 123092232746,
+      "name": "Bark workflow contract and handoff",
+      "conclusion": "failure",
+      "required_in_ui": true
+    },
+    {
+      "id": 123092233315,
+      "name": "Bark accepted runtime contracts",
+      "conclusion": "failure",
+      "required_in_ui": true
+    }
+  ],
+  "static_integrity": "success; required",
+  "ui_merge_button": "disabled",
+  "ui_merge_state": "Merging is blocked; Review required; latest push must be approved by someone other than last pusher",
+  "closed": true,
+  "merged": false,
+  "branch_preserved": true,
+  "limits": "Ready PR with required failed checks and review gate visibly blocks merging; no merge API or direct push bypass attempted; no independent reviewer approval supplied; not product qualification or V2 activation."
+}

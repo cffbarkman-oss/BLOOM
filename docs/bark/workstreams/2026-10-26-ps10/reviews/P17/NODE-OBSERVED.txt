@@ -1,0 +1,4 @@
+Actual command: node --test phase-a/launchpad/overnight/interface/pending-support.test.mjs
+Observed: 6 tests, 6 pass, 0 fail; no skipped/cancelled tests.
+Cases: curve and direct exact detached witness; ineligible/different request; study/identity/terms/permission/asset drift; server evidence mismatch; strict JSON accessors/symbols.
+This is an observation record, not a reconstructed TAP/stdout transcript.

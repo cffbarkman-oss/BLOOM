@@ -1,0 +1,25 @@
+        // Execute the actions one by one.
+        for action in transaction.actions.iter() {
+            match action {
+                ConfigAction::AddMember { new_member } => {
+                    multisig.add_member(new_member.to_owned());
+
+                    multisig.invalidate_prior_transactions();
+                }
+
+                ConfigAction::RemoveMember { old_member } => {
+                    multisig.remove_member(old_member.to_owned())?;
+
+                    multisig.invalidate_prior_transactions();
+                }
+
+                ConfigAction::ChangeThreshold { new_threshold } => {
+                    multisig.threshold = *new_threshold;
+
+                    multisig.invalidate_prior_transactions();
+                }
+
+                ConfigAction::SetTimeLock { new_time_lock } => {
+                    multisig.time_lock = *new_time_lock;
+
+                    multisig.invalidate_prior_transactions();

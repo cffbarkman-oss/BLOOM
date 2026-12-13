@@ -1,0 +1,70 @@
+{
+  "repo": "wevm/viem",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "2867b2a88458044af6aa84fc5494539eab05e143",
+  "truncated": false,
+  "files": 3457,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 11,
+      "sha256": "2c647d6a8baa61d721d2ebb8cd9cd112b903bdd8840baf666a9ec219a9da7a26",
+      "url": "https://github.com/wevm/viem/blob/2867b2a88458044af6aa84fc5494539eab05e143/LICENSE"
+    },
+    {
+      "path": "environments/next/src/app/client.tsx",
+      "bytes": 759,
+      "sha256": "8eeb7d86595b4b0ef92107a1d3976b5108600c1276d3a262bbf826ca95351801",
+      "url": "https://github.com/wevm/viem/blob/2867b2a88458044af6aa84fc5494539eab05e143/environments/next/src/app/client.tsx"
+    },
+    {
+      "path": "environments/next/src/app/layout.tsx",
+      "bytes": 255,
+      "sha256": "c76bf8f5d0e5d9dcad2d3d2a9b1aab9fd790a1c11224784e82d0ca39f0d63c35",
+      "url": "https://github.com/wevm/viem/blob/2867b2a88458044af6aa84fc5494539eab05e143/environments/next/src/app/layout.tsx"
+    },
+    {
+      "path": "environments/next/src/app/page.tsx",
+      "bytes": 550,
+      "sha256": "08ad080fbdddb7d86f4f569fde486e5bcee1a43458c8407f757ec383faf6f32a",
+      "url": "https://github.com/wevm/viem/blob/2867b2a88458044af6aa84fc5494539eab05e143/environments/next/src/app/page.tsx"
+    },
+    {
+      "path": "environments/next/tests/default.spec.ts",
+      "bytes": 262,
+      "sha256": "3e79228ea9f9e5c8e5f5c2514949853e8f6e9f46244f908c65ce0b968ea6882f",
+      "url": "https://github.com/wevm/viem/blob/2867b2a88458044af6aa84fc5494539eab05e143/environments/next/tests/default.spec.ts"
+    },
+    {
+      "path": "environments/vite/tests/default.spec.ts",
+      "bytes": 190,
+      "sha256": "dbe428883c06b85c38262ed706c23e05728c55b21f1605483cb9e9b7176e60c9",
+      "url": "https://github.com/wevm/viem/blob/2867b2a88458044af6aa84fc5494539eab05e143/environments/vite/tests/default.spec.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 9492,
+      "sha256": "c4bc70e6d59aca9008bbb8e5e85ef091870d6eded6931063b62b45fe9160a808",
+      "url": "https://github.com/wevm/viem/blob/2867b2a88458044af6aa84fc5494539eab05e143/package.json"
+    },
+    {
+      "path": "src/LICENSE",
+      "bytes": 1074,
+      "sha256": "091d17ae5f625ffeb381e7109daaf6c492dd32502d612d8ecd24e2ddf6d16b74",
+      "url": "https://github.com/wevm/viem/blob/2867b2a88458044af6aa84fc5494539eab05e143/src/LICENSE"
+    },
+    {
+      "path": "src/tempo/Client.ts",
+      "bytes": 5667,
+      "sha256": "e9c8d6a7d167ce8c0e52f54cc8e0e113c806d5bd7582d5c2633ca70e1468f4bd",
+      "url": "https://github.com/wevm/viem/blob/2867b2a88458044af6aa84fc5494539eab05e143/src/tempo/Client.ts"
+    },
+    {
+      "path": "src/tempo/Transaction.ts",
+      "bytes": 16783,
+      "sha256": "24bd4ebd5aa7d8bb88a4fd22a842996ea96fd8aa4e5248505598746069a5dc49",
+      "url": "https://github.com/wevm/viem/blob/2867b2a88458044af6aa84fc5494539eab05e143/src/tempo/Transaction.ts"
+    }
+  ]
+}

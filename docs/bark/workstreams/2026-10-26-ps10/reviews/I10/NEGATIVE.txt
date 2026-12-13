@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "controls": 8,
+  "rows": [
+    {
+      "name": "missing P16 dependency",
+      "rejected": true
+    },
+    {
+      "name": "missing export adapter source",
+      "rejected": true
+    },
+    {
+      "name": "duplicate export module membership",
+      "rejected": true
+    },
+    {
+      "name": "missing declared new server hash",
+      "rejected": true
+    },
+    {
+      "name": "actual server reverted before export modules",
+      "rejected": true
+    },
+    {
+      "name": "actual driver corruption rejected before stages",
+      "rejected": true
+    },
+    {
+      "name": "accepted I09 predecessor bytes changed",
+      "rejected": true
+    },
+    {
+      "name": "exact runtime expression guard rejects malformed generation and accepts valid expression",
+      "rejected": true
+    }
+  ],
+  "bytesRestored": true,
+  "noProviderOrModelCalls": true
+}

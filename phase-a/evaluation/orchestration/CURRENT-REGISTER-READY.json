@@ -1,0 +1,17 @@
+{
+  "ready": [],
+  "dependency_ready": [],
+  "engineering_days_observed": null,
+  "observed_cap_reached": false,
+  "dependency_waits": {
+    "PUBLISH": [
+      "REVIEW"
+    ]
+  },
+  "blocked": [],
+  "preserved_pending_review": [
+    "UI-WORKSPACE-STUDY"
+  ],
+  "execution": "Readiness only; unknown usage is not a measured budget pass; no tool, agent or phase is started",
+  "register_sha256": "bc986071cb20f220b87e6935c08f62b9d9c5b2373b2404caca12c2d679878da0"
+}

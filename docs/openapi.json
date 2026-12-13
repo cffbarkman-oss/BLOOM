@@ -53098,6 +53098,8 @@
               "quoted",
               "signed",
               "submitted",
+              "unknown-pending-reconciliation",
+              "reconciled-absent",
               "pending",
               "landed",
               "failed",
@@ -53126,7 +53128,22 @@
               }
             ]
           },
-          "error": {},
+          "error": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "transaction-reverted",
+                  "sender-rejected",
+                  "provisional-error",
+                  "upstream-error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "lastValidBlockHeight": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]*)$",
@@ -53149,6 +53166,8 @@
                     "quoted",
                     "signed",
                     "submitted",
+                    "unknown-pending-reconciliation",
+                    "reconciled-absent",
                     "pending",
                     "landed",
                     "failed",
@@ -53182,7 +53201,8 @@
           "updatedAt",
           "history"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "An order, returned only to the API key that created it. Any other key gets the 404 that an unknown request id gets."
       },
       "LaunchpadAsset": {
         "oneOf": [

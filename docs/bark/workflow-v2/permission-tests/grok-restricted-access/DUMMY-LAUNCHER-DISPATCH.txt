@@ -1,0 +1,27 @@
+BARK — APPROVED DUMMY LAUNCHER EXTENSION
+
+I approve the bounded launcher extension. Use the attached dummy-profile-launcher.py exactly as supplied; SHA256:
+23c6b9bac4eea8161ffd2d42b5e94d5c824fb20ddda62c8bcb2f07402ee45944
+
+First attach the ORIGINAL /workspace/bark-migration/grok-mcp-pilot/pilot-evidence.json and existing non-secret version/digest evidence to this conversation for preservation. Do not regenerate or edit the originals.
+
+Then:
+1. Save the attached launcher inside /workspace/bark-migration/grok-mcp-pilot and verify its exact SHA256. Reuse the verified official v2.0.3 binary. No additional download/package, custom broker, network service or source build.
+2. Open TWO clearly labelled DUMMY TEST secure-secret cards:
+   BARK_PILOT_CORE_DUMMY — exact non-secret value DUMMY_INVALID_TOKEN_CORE_000
+   BARK_PILOT_RESEARCH_DUMMY — exact non-secret value DUMMY_INVALID_TOKEN_RESEARCH_000
+   These are deliberately invalid test strings, not PATs. Do not request or accept any real key. Wait for me to submit the dummy cards. Inspect inheritance by variable name and pass/fail only; never dump environment values or unrelated secrets.
+3. Create two separate EMPTY HOME directories inside the pilot folder. Register at most two temporary NATIVE command-MCP connections:
+   bark-pilot-core-dummy: command = observed python3 executable; args = [absolute launcher path, "core", absolute verified binary path, absolute empty Core HOME].
+   bark-pilot-research-dummy: same, with "research" and its separate empty HOME.
+   Do not put token values or secret interpolation in AddMcpServer.env, command or args. The launcher reads only the named dummy variables and passes a fresh restricted environment to the official binary.
+4. Through each native registration, call only MCP initialize/list-tools or the host status equivalent. Do not call get_me, any repository operation, old cursor-github or another credential. Record actual tool lists, registration schema, inheritance outcome and any unexpected startup/network behavior. Expected Core: 26 read-only tools; Research: the exact seven previously tested. If variables are not inherited, or literal credential fields/unsupported interpolation are required, stop and report the precise limitation.
+5. Remove ONLY registrations created by this extension, stop ONLY pilot processes, and preserve non-secret evidence. Leave the existing GitHub connection, historical branches, Bot history and unrelated processes untouched. Report uncertain cleanup rather than claiming success.
+
+The launcher deliberately refuses real keys. Six local tests passed for its dummy selection, fixed profiles, environment stripping and failure behavior; they do not prove Grok compatibility.
+
+The approved boundary is the entire Grok shared computer/account. Per-Bot backend secret isolation is not a new requirement. Secret values still must stay out of chat, model-visible tool arguments, configuration, Git and reports. This pilot must not collect real credentials.
+
+Research Contents write can authorize merge endpoints. Tool hiding and this launcher do not solve that permission requirement. No permission relaxation, real credential deployment, production change, payment, team/account conversion, new identity, message to another Bot, feature work or V2 activation is authorized.
+
+Stop after returning exact pass/fail/unknown results, both original and extension evidence attachments, and cleanup status.

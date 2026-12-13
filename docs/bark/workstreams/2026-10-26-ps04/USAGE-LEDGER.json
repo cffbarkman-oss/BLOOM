@@ -1,0 +1,650 @@
+{
+  "schema": "PS04_ATTRIBUTABLE_ELAPSED_V1",
+  "policy": "Conservative elapsed contributor intervals; parallel contributors charged separately; no lane transfers/resets. Initial shared root admission charged in full to both lanes as conservative over-count, disclosed rather than claimed precise activeeffort. Open intervals debit through currentUTC when deciding headroom.",
+  "caps_seconds": {
+    "product": 14400,
+    "architecture": 28800,
+    "combined": 43200,
+    "architecture_cached_candidate_subset": 7200
+  },
+  "outer_stop_utc": "2026-10-26T23:43:19Z",
+  "intervals": [
+    {
+      "id": "PS04-C0-P",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-C0",
+      "start_utc": "2026-10-26T11:44:25Z",
+      "stop_utc": "2026-10-26T11:48:25.099674+00:00",
+      "kind": "sharedreceipt/reconciliation/planning; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-C0-A",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS04-C0",
+      "start_utc": "2026-10-26T11:44:25Z",
+      "stop_utc": "2026-10-26T11:48:25.099674+00:00",
+      "kind": "sharedreceipt/reconciliation/baseline; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-P-C1",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-P01-admission/coordination",
+      "start_utc": "2026-10-26T11:48:25.099674+00:00",
+      "stop_utc": "2026-10-26T11:55:25Z",
+      "kind": "Initialsharedadmission/requirementscoordination; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-P01-W1",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "PS04-P01-walkthrough",
+      "start_utc": "2026-10-26T11:48:26Z",
+      "stop_utc": "2026-10-26T11:54:22Z",
+      "kind": "Actualsource/browserwalkthrough; codeadmissionpending; conservativeleaseprecedesdispatch"
+    },
+    {
+      "id": "PS04-A01-W1",
+      "lane": "architecture",
+      "contributor": "overnight_interface",
+      "task": "PS04-A01-preparation",
+      "start_utc": "2026-10-26T11:48:26Z",
+      "stop_utc": "2026-10-26T12:12:56Z",
+      "kind": "Designpreparation; phase-specificsourceintervalstobereported; no qualifiedverdict",
+      "hard_stop_utc": "2026-10-26T13:28:26Z",
+      "candidate_subset_max_seconds": 3900
+    },
+    {
+      "id": "PS04-A-C1",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS04-P01-admission/coordination",
+      "start_utc": "2026-10-26T11:48:25.099674+00:00",
+      "stop_utc": "2026-10-26T11:55:25Z",
+      "kind": "Initialsharedadmission/requirementscoordination; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-P01-W2",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "PS04-P01-code/tests/evidence",
+      "start_utc": "2026-10-26T11:55:25Z",
+      "stop_utc": "2026-10-26T12:28:08Z",
+      "hard_stop_utc": "2026-10-26T12:55:25Z",
+      "kind": "Exclusivechartworkspaceimplementation+focusedtests; conservativeleaseprecedesdispatch"
+    },
+    {
+      "id": "PS04-A-C2",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS04-A02-B1/runway/cost-reconciliation",
+      "start_utc": "2026-10-26T11:55:25Z",
+      "stop_utc": "2026-10-26T12:01:09.601845+00:00",
+      "kind": "Initialsharedproduct-admission/crosslanecoordination; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-P-C2",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-A02-B1/runway/cost-reconciliation",
+      "start_utc": "2026-10-26T11:55:25Z",
+      "stop_utc": "2026-10-26T12:01:09.601845+00:00",
+      "kind": "Initialsharedproduct-admission/crosslanecoordination; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-A-C3",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS04-A02-B1/runway/cost-reconciliation",
+      "start_utc": "2026-10-26T12:01:09.601845+00:00",
+      "stop_utc": "2026-10-26T12:08:37.584019+00:00",
+      "kind": "Reserveplanning/design-docconsistency; NOTqualifiedindependentverdict"
+    },
+    {
+      "id": "PS04-P-C3",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-full-first-release-frontier/nextadmission",
+      "start_utc": "2026-10-26T12:08:37.584019+00:00",
+      "stop_utc": "2026-10-26T12:14:27.525875+00:00",
+      "kind": "Fullapprovedrequirement/reuse/ownershipsearch; futureproductreviewcoordination"
+    },
+    {
+      "id": "PS04-A-C4",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS04-A01-integration/decision-consistency",
+      "start_utc": "2026-10-26T12:14:27.525875+00:00",
+      "stop_utc": "2026-10-26T12:16:35.705786+00:00",
+      "kind": "Documentation/source/decisionconsistency only; no qualifiedsecurityverdict"
+    },
+    {
+      "id": "PS04-P-C4",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-P01-integration/sourceguard/review-coordination",
+      "start_utc": "2026-10-26T12:16:35.705786+00:00",
+      "stop_utc": "2026-10-26T12:21:24Z",
+      "kind": "Necessarychangedchartassembly/sourcebindings; targetedchecksandreviewcoordination"
+    },
+    {
+      "id": "PS04-A-C5",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS06authority/funding/designpolicycoordination",
+      "start_utc": "2026-10-26T12:21:24Z",
+      "stop_utc": "2026-10-26T12:29:51.739512+00:00",
+      "kind": "Focusednewownerpolicyamendments; no sourcecandidate recheck orqualifiedverdict"
+    },
+    {
+      "id": "PS04-A03-W1",
+      "lane": "architecture",
+      "contributor": "overnight_interface",
+      "task": "PS04-A03PS06frozendesignpolicycrosswalk",
+      "start_utc": "2026-10-26T12:23:29.395631+00:00",
+      "stop_utc": "2026-10-26T12:30:25Z",
+      "hard_stop_utc": "2026-10-26T12:43:29.395631+00:00",
+      "kind": "Focusedpolicyreconciliationonly; no qualifiedverdict/newsourcecandidates"
+    },
+    {
+      "id": "PS04-P-C5",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P01frozenintegration+PS07naturalcheckpoint",
+      "start_utc": "2026-10-26T12:29:51.739512+00:00",
+      "stop_utc": "2026-10-26T12:31:35Z",
+      "kind": "Frozencomponentintegration/necessaryPS07handoffrecord/changedsourceguard"
+    },
+    {
+      "id": "PS04-P01-R1",
+      "lane": "product",
+      "contributor": "phase_a_routed_review",
+      "task": "PS04-P01focusedindependentproductreview",
+      "start_utc": "2026-10-26T12:29:51.739512+00:00",
+      "stop_utc": "2026-10-26T12:51:39.952492+00:00",
+      "hard_stop_utc": "2026-10-26T12:59:51.739512+00:00",
+      "kind": "Nonfinancialproductengineeringreview; notSolana/securityappointment"
+    },
+    {
+      "id": "PS04-A-C6",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS07preservation/PS06amendmentconsistency",
+      "start_utc": "2026-10-26T12:31:35Z",
+      "stop_utc": "2026-10-26T12:32:40Z",
+      "kind": "Minimalowner-source/reconciliationcheckpoint; NOTqualifiedverdict",
+      "stop_evidence": "R01externalcapacity-failureobservation; not queueexhaustion"
+    },
+    {
+      "id": "PS04-P03-W1",
+      "lane": "product",
+      "contributor": "overnight_interface",
+      "task": "PS04-P03N48minimalrecoverycomparison",
+      "start_utc": "2026-10-26T12:34:51.346887+00:00",
+      "stop_utc": "2026-10-26T12:44:39Z",
+      "hard_stop_utc": "2026-10-26T12:46:51.346887+00:00",
+      "kind": "Read-onlyexistingproof/lookupcomparison; no duplicatebrowsercampaign/runtimeadmission"
+    },
+    {
+      "id": "PS04-A-C6-resumed",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS07receipt/resumedcoordination",
+      "start_utc": "2026-10-26T12:34:51Z",
+      "stop_utc": "2026-10-26T12:35:04Z",
+      "kind": "Observedresumedsource/worktreecheckpoint; no modelchange"
+    },
+    {
+      "id": "PS04-P-C6",
+      "lane": "product",
+      "contributor": "root",
+      "task": "R01reconciliation/P01reviewfindingrouting/integration",
+      "start_utc": "2026-10-26T12:35:04Z",
+      "stop_utc": "2026-10-26T12:36:49Z",
+      "kind": "Productreview/recoverycoordination; preservescurrentP03/peeractivity"
+    },
+    {
+      "id": "PS04-P01-W3",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "P01postwriteuncertaintyP3correction",
+      "start_utc": "2026-10-26T12:35:04Z",
+      "stop_utc": "2026-10-26T12:42:16Z",
+      "hard_stop_utc": "2026-10-26T12:55:25Z",
+      "kind": "Conservativeearliestknownclockbeforefixdispatch; actualauthorstarttoberecorded, entireelapsedcharged",
+      "actual_author_start_utc": "2026-10-26T12:35:54Z"
+    },
+    {
+      "id": "PS04-A-C7",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS06frozenamendmentconsistency/approvalreconciliation",
+      "start_utc": "2026-10-26T12:36:49Z",
+      "stop_utc": "2026-10-26T12:37:30.954911+00:00",
+      "kind": "Focusedversionedpolicyoverlaycheck; no securityverdict orsourcecandidatework"
+    },
+    {
+      "id": "PS04-P-C7",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P01sourceassembly+fixreview/P03admission",
+      "start_utc": "2026-10-26T12:37:30.954911+00:00",
+      "stop_utc": "2026-10-26T12:42:07.229947+00:00",
+      "kind": "Necessaryproductintegrationandnextscopework"
+    },
+    {
+      "id": "PS04-P-C8",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P01correctedcandidateintegration/sourceguard",
+      "start_utc": "2026-10-26T12:42:37.616466+00:00",
+      "stop_utc": "2026-10-26T12:45:47.647219+00:00",
+      "kind": "Frozenfixintegration+targetedsourcechecks"
+    },
+    {
+      "id": "PS04-P03-W2",
+      "lane": "product",
+      "contributor": "overnight_interface",
+      "task": "P03-revoke-only-positive-receipt-recovery",
+      "start_utc": "2026-10-26T12:45:18.371918+00:00",
+      "stop_utc": "2026-10-26T13:01:57Z",
+      "hard_stop_utc": "2026-10-26T13:10:18.371918+00:00",
+      "kind": "25 minute conservative implementation/test/freeze lease; no model/journal changes"
+    },
+    {
+      "id": "PS04-P-C9",
+      "lane": "product",
+      "contributor": "root",
+      "task": "Current requirement-frontier synchronization",
+      "start_utc": "2026-10-26T12:47:37.971741+00:00",
+      "stop_utc": "2026-10-26T12:47:42.990558+00:00",
+      "kind": "Checkpoint only; no repeated source/model tests"
+    },
+    {
+      "id": "PS04-P-C10",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P01 acceptance integration/P02 admission",
+      "start_utc": "2026-10-26T12:48:01.017363+00:00",
+      "stop_utc": "2026-10-26T12:48:45.218563+00:00",
+      "kind": "Accepted candidate integration, next concrete requirement admission"
+    },
+    {
+      "id": "PS04-P02-W1",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "P02 named layout to chosen pane",
+      "start_utc": "2026-10-26T12:48:01.017363+00:00",
+      "stop_utc": "2026-10-26T13:01:48Z",
+      "hard_stop_utc": "2026-10-26T13:08:01.017363+00:00",
+      "kind": "20 minute implementation/tests/freeze lease; existing library/parser reuse"
+    },
+    {
+      "id": "PS04-P-C11",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P01 assembly review integration/checkpoint",
+      "start_utc": "2026-10-26T12:52:03.152979+00:00",
+      "stop_utc": "2026-10-26T12:52:19.326955+00:00",
+      "kind": "Exact reviewed commit integration only"
+    },
+    {
+      "id": "PS04-P-C12",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P02/P03 final source-assembly dependency inspection",
+      "start_utc": "2026-10-26T12:55:18.863038+00:00",
+      "stop_utc": "2026-10-26T12:55:31.553792+00:00",
+      "kind": "Inspect accepted manifest boundaries before frozen successor; no new runtime edits"
+    },
+    {
+      "id": "PS04-P-C13",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P03 review admission and frozen successor integration",
+      "start_utc": "2026-10-26T13:02:17.963849+00:00",
+      "stop_utc": "2026-10-26T13:03:50.365842+00:00",
+      "kind": "Exact candidate integration/source bindings"
+    },
+    {
+      "id": "PS04-P03-R1",
+      "lane": "product",
+      "contributor": "phase_a_routed_review",
+      "task": "P03 focused independent nonfinancial recovery review",
+      "start_utc": "2026-10-26T13:02:17.963849+00:00",
+      "stop_utc": "2026-10-26T13:11:00Z",
+      "hard_stop_utc": "2026-10-26T13:22:17.963849+00:00",
+      "kind": "20 minute review/finding/freeze ceiling; not production security appointment"
+    },
+    {
+      "id": "PS04-P-C14",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P03 capacity interruption recovery",
+      "start_utc": "2026-10-26T13:11:05.600638+00:00",
+      "stop_utc": "2026-10-26T13:11:28.681283+00:00",
+      "kind": "Preserve partial reviewer source; one same-configuration resume, no loop/reset"
+    },
+    {
+      "id": "PS04-P03-R1-resumed",
+      "lane": "product",
+      "contributor": "phase_a_routed_review",
+      "task": "P03 review same configuration resumed once",
+      "start_utc": "2026-10-26T13:11:05.600638+00:00",
+      "stop_utc": "2026-10-26T13:14:02.120101+00:00",
+      "hard_stop_utc": "2026-10-26T13:22:17.963849+00:00",
+      "kind": "Single same-model resume after capacity interruption; prior stop retained"
+    },
+    {
+      "id": "PS04-P-C15",
+      "lane": "product",
+      "contributor": "root",
+      "task": "Review recovery and next full-scope feasibility admission",
+      "start_utc": "2026-10-26T13:12:14.583494+00:00",
+      "stop_utc": "2026-10-26T13:13:17.512497+00:00",
+      "kind": "No model override or reset"
+    },
+    {
+      "id": "PS04-P04-W0",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "P04 1/2/4/8 desktop layout remaining-scope feasibility only",
+      "start_utc": "2026-10-26T13:12:14.583494+00:00",
+      "stop_utc": "2026-10-26T13:16:28Z",
+      "hard_stop_utc": "2026-10-26T13:16:14.583494+00:00",
+      "kind": "Read-only exact existing source assessment; no implementation yet",
+      "artifact_frozen_utc": "2026-10-26T13:16:13Z",
+      "notes": "Artifact committed before13:16:14.583494 subtask ceiling. Final handoff not observed; coordinator interrupted still-running status then observed clean tree at13:16:28. Conservative charge includes14sec handoff/stop overhead; no runtime work."
+    },
+    {
+      "id": "PS04-P-C16",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P03 acceptance integration/P02 assembly review admission",
+      "start_utc": "2026-10-26T13:14:23.687426+00:00",
+      "stop_utc": "2026-10-26T13:14:57.179454+00:00",
+      "kind": "Frozen receipts integration and current cap accounting"
+    },
+    {
+      "id": "PS04-P02-R1",
+      "lane": "product",
+      "contributor": "phase_a_routed_review",
+      "task": "P02 component then combined source/navigation review",
+      "start_utc": "2026-10-26T13:14:23.687426+00:00",
+      "stop_utc": "2026-10-26T13:25:44.262700+00:00",
+      "hard_stop_utc": "2026-10-26T13:34:23.687426+00:00",
+      "kind": "20 minute bounded review lease; no P03 rerun or financial review"
+    },
+    {
+      "id": "PS04-P-C17",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P04 feasibility integration and full-frontier capacity disposition",
+      "start_utc": "2026-10-26T13:16:45.926845+00:00",
+      "stop_utc": "2026-10-26T13:17:01.631146+00:00",
+      "kind": "Read exact remaining implementation requirements and reserve necessary independent review/closure"
+    },
+    {
+      "id": "PS04-P-C18",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P02 acceptance integration/final readiness checkpoint",
+      "start_utc": "2026-10-26T13:21:16.251458+00:00",
+      "stop_utc": "2026-10-26T13:21:44.993647+00:00",
+      "kind": "No new runtime admission; pending combined assembly review"
+    },
+    {
+      "id": "PS04-P-C19",
+      "lane": "product",
+      "contributor": "root",
+      "task": "Final integration/receipts/PR and stop checkpoint",
+      "start_utc": "2026-10-26T13:26:02.926025+00:00",
+      "stop_utc": "2026-10-26T13:26:52.529477+00:00",
+      "kind": "No further runtime implementation or test campaigns"
+    },
+    {
+      "id": "PS04-P-C20",
+      "lane": "product",
+      "contributor": "root",
+      "task": "Final commit/push/PR metadata and attachment cleanup",
+      "start_utc": "2026-10-26T13:26:52.529477+00:00",
+      "stop_utc": "2026-10-26T13:28:11.927781+00:00",
+      "kind": "Administrative elapsed interval includes slow redundant attachment call; no engineering or model override"
+    },
+    {
+      "id": "PS08-C1",
+      "batch": "PS08",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-P05 admission/source preservation",
+      "start_utc": "2026-10-26T13:38:56Z",
+      "stop_utc": "2026-10-26T13:42:34.506362+00:00",
+      "kind": "Bounded existing-allowance codec dependency admission; no cap reset"
+    },
+    {
+      "id": "PS08-W1",
+      "batch": "PS08",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "PS04-P05 codec implementation/checks/freeze",
+      "start_utc": "2026-10-26T13:41:34.186541+00:00",
+      "stop_utc": "2026-10-26T13:51:03Z",
+      "hard_stop_utc": "2026-10-26T14:01:34.186541+00:00",
+      "kind": "Initial20 author minutes;5 additional author minutes reserved for corrections within25 total, not automatically started"
+    },
+    {
+      "id": "PS08-C2",
+      "batch": "PS08",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-P05 frozen integration/review admission",
+      "start_utc": "2026-10-26T13:52:17.395204+00:00",
+      "stop_utc": "2026-10-26T13:53:31.268439+00:00",
+      "kind": "Pure unserved codec; no runtime assembly change"
+    },
+    {
+      "id": "PS08-R1",
+      "batch": "PS08",
+      "lane": "product",
+      "contributor": "phase_a_routed_review",
+      "task": "PS04-P05 independent codec compatibility review",
+      "start_utc": "2026-10-26T13:52:17.395204+00:00",
+      "stop_utc": "2026-10-26T13:57:46.694044+00:00",
+      "hard_stop_utc": "2026-10-26T14:04:17.395204+00:00",
+      "kind": "Max12 aggregate reviewer minutes including closure/findings; original resource and cap limits"
+    },
+    {
+      "id": "PS08-C3",
+      "batch": "PS08",
+      "lane": "product",
+      "contributor": "root",
+      "task": "R02 receipt verification/integration/reporting",
+      "start_utc": "2026-10-26T14:06:04Z",
+      "stop_utc": "2026-10-26T14:09:20.331543+00:00",
+      "kind": "Same configured model resume; accepted tests not restarted"
+    },
+    {
+      "id": "PS09-C1",
+      "batch": "PS09",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS09 source-only gap reconciliation and preservation",
+      "start_utc": "2026-10-26T14:17:30Z",
+      "stop_utc": "2026-10-26T14:22:11.217001+00:00",
+      "hard_stop_utc": "2026-10-26T14:22:30Z",
+      "kind": "At most5 aggregate minutes; no other contributor or implementation"
+    }
+  ],
+  "actual_model_tool_cash_cost": null,
+  "active_effort_telemetry": null,
+  "new_spend_authorized_usd": 0,
+  "qualified_review_usage_seconds": 0,
+  "subset_intervals": [
+    {
+      "id": "PS04-A01-S1",
+      "parent_interval": "PS04-A01-W1",
+      "lane": "architecture",
+      "contributor": "overnight_interface",
+      "kind": "cached_candidate_subset",
+      "start_utc": "2026-10-26T11:50:23Z",
+      "stop_utc": "2026-10-26T11:51:52Z",
+      "notes": "Bothnominatedcachedsourcesandclientinterfaceevidence; read-onlyphaseincludesbaseline/sourceinspection; no qualificationverdict"
+    }
+  ],
+  "lane_status": {
+    "product": "Stopped after PS09 two-gap source reconciliation; no implementation admitted",
+    "architecture": "Stopped: design preparation delivered; qualified reviewer appointment blocked"
+  },
+  "interruptions": [
+    {
+      "id": "R01",
+      "reported_stop_utc": "2026-10-26T12:32:40Z",
+      "first_observed_resumed_tool_utc": "2026-10-26T12:34:51Z",
+      "contributor": "root",
+      "unallocated_gap_seconds": 131,
+      "basis": "Externalfailure report plus observedlocaltoolcheckpoint; exactactiveeffort unobservable. No idle gap charged and no cap reset.",
+      "model_or_effort_override": false,
+      "retry_loop": false
+    },
+    {
+      "id": "P03_REVIEW_CAPACITY",
+      "observed_stop_utc": "2026-10-26T13:11:00Z",
+      "contributor": "phase_a_routed_review",
+      "error": "Selected model is at capacity. Please try a different model.",
+      "model_or_effort_override": false,
+      "resume_attempt_limit": 1,
+      "original_hard_stop_unchanged": true
+    },
+    {
+      "id": "R02",
+      "contributor": "root",
+      "reported_stop_utc": "2026-10-26T13:58:21Z",
+      "first_observed_resumed_tool_utc": "2026-10-26T14:06:04Z",
+      "unallocated_gap_seconds": 463,
+      "basis": "Externally verified capacity failure; root was awaiting reviewer freeze, all author/reviewer work stopped by13:57:46.694044; no gap charged",
+      "model_or_effort_override": false,
+      "retry_loop": false
+    }
+  ],
+  "known_idle_intervals": [
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:42:07.229947+00:00",
+      "stop_utc": "2026-10-26T12:42:37.616466+00:00",
+      "reason": "Awaiting frozen P01fix/P03comparison; no new useful root work queued; not charged as activework"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:45:47.647219+00:00",
+      "stop_utc": "2026-10-26T12:47:37.971741+00:00",
+      "reason": "Awaiting P01 component closure before chart successor admission; P03 implementation and product review continue independently"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:47:42.990558+00:00",
+      "stop_utc": "2026-10-26T12:48:01.017363+00:00",
+      "reason": "Waiting for component review release; implementation/reviewer proceed with exclusive leases"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:48:45.218563+00:00",
+      "stop_utc": "2026-10-26T12:52:03.152979+00:00",
+      "reason": "Both exclusive implementation leases and independent assembly review are active; await frozen outputs without duplicate work"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:52:19.326955+00:00",
+      "stop_utc": "2026-10-26T12:55:18.863038+00:00",
+      "reason": "Accepted P01/assembly integrated; waiting on independent P02/P03 frozen candidates; no duplicate work"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:55:31.553792+00:00",
+      "stop_utc": "2026-10-26T13:02:17.963849+00:00",
+      "reason": "Source assembly follow-up mapped; await exact P02/P03 filenames and frozen candidates before edits"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:03:50.365842+00:00",
+      "stop_utc": "2026-10-26T13:11:05.600638+00:00",
+      "reason": "Both component candidates frozen; waiting for serial independent reviews before further assembly changes"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:11:28.681283+00:00",
+      "stop_utc": "2026-10-26T13:12:14.583494+00:00",
+      "reason": "Single same-configuration reviewer resume active; no duplicate review or speculative implementation"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:13:17.512497+00:00",
+      "stop_utc": "2026-10-26T13:14:23.687426+00:00",
+      "reason": "Waiting for P03 finite review freeze and short P04 feasibility; P02 remains next serial review"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:14:57.179454+00:00",
+      "stop_utc": "2026-10-26T13:16:45.926845+00:00",
+      "reason": "P03 accepted, P02/assembly review and bounded P04 feasibility active; no conflicting writes"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:17:01.631146+00:00",
+      "stop_utc": "2026-10-26T13:21:16.251458+00:00",
+      "reason": "Current full-frontier search and next-batch sizing preserved; await P02/combined review before final closure"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:21:44.993647+00:00",
+      "stop_utc": "2026-10-26T13:26:02.926025+00:00",
+      "reason": "Component acceptances/protected baseline integrated; wait only for combined assembly review"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:42:34.506362+00:00",
+      "stop_utc": "2026-10-26T13:52:17.395204+00:00",
+      "reason": "PS08 author exclusive codec implementation; root reserves integration/review capacity and avoids duplicate work"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:53:31.268439+00:00",
+      "stop_utc": "2026-10-26T13:58:21Z",
+      "reason": "Frozen purecodec integrated; independent reviewer owns assessment; correction capacity retained"
+    }
+  ],
+  "measurement_cutoff_utc": "2026-10-26T14:09:20.331543+00:00",
+  "administrative_closure_reserve_seconds": 30,
+  "administrative_closure_reserve_note": "Final receipt commit/push only; prior60-second reserve replaced by actual observed administrative interval, not counted twice.",
+  "batches": [
+    {
+      "id": "PS08",
+      "max_aggregate_product_seconds": 3000,
+      "prior_used_seconds": 10885.86506,
+      "prior_closure_reserve_seconds": 30,
+      "admitted_residual_seconds": 3484.13494,
+      "author_including_fixes_cap_seconds": 1500,
+      "review_including_closure_cap_seconds": 720,
+      "root_including_admission_integration_cap_seconds": 780,
+      "outer_stop_utc": "2026-10-26T23:43:19Z"
+    },
+    {
+      "id": "PS09",
+      "max_aggregate_product_seconds": 1800,
+      "inspection_cap_seconds": 300,
+      "implementation_admitted": false,
+      "prior_reported_residual_after_reserves_seconds": 2007.311501
+    }
+  ],
+  "PS08_final_admin_reserve_seconds": 90,
+  "PS08_actual_measured_seconds": 1386.823439,
+  "PS08_reserve_note": "Final receipt commit/push/PR metadata only; not a new engineering allowance or claimed precise active effort.",
+  "PS09_final_admin_reserve_seconds": 15,
+  "effective_supersession": {
+    "authority": "docs/bark/workstreams/2026-10-26-ps10/RECEIPT.json",
+    "time_caps_suballocations_and_outer_stop_superseded": true,
+    "historical_intervals_unchanged": true,
+    "effective_utc": "2026-10-26T16:18:42.781148+00:00"
+  }
+}

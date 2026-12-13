@@ -1,0 +1,10 @@
+{
+  "workspace": "/tmp/bark-cp-c02-export-fbt9yspp/CP-C02-local-direct-r2",
+  "branch": "cp-c02/local-direct-r2",
+  "local_base_commit": "338db37b600bf832bb36813adc85c6fd4a0673a5",
+  "upstream_source_base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "verified_files": 35,
+  "remotes": [],
+  "provider_started": false,
+  "note": "Local snapshot commit differs from upstream. Local executor must enforce the task runtime boundary."
+}

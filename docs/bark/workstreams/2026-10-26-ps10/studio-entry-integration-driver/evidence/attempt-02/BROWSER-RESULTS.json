@@ -1,0 +1,706 @@
+{
+  "boundary": "I05_ACTUAL_WORKSPACE_CREATOR_STUDIO_ENTRY",
+  "status": "PASS_CHANGED_STUDIO_ENTRY_NOT_INDEPENDENT_ACCEPTANCE",
+  "startedUtc": "2026-10-26T20:25:38.693Z",
+  "runtimeCommit": "3c09a651b4d0373a2fff53d4009a2f73638850f3",
+  "source": [
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "8d1eb0e3dabbbf196bf7c4e61477f02e8325f0633ce23a43cace417148c70c16"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "24a9e83764638e36a90e71666f22c4f931b757d999abf04513cb6e35b7457aba"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "e9d0faf6c57ff1a3731ce92a7fa113c49b5d71da5a03ac3e1b6570e5e5555d29"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+      "sha256": "0d42d6e9ee47300d2feb99ce46010126ad8bfda6713416cb86037e1d9072ab85"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/creation-entry.mjs",
+      "sha256": "28d7173e281dd88abe61913581111c695f7db72bf8f5f7b84a2de27d09385bfd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/creation-entry.css",
+      "sha256": "7f5b555ccc89fe45c8a8f8db34584817dd64aeedaf8917134669b5eb34182984"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/context-links.mjs",
+      "sha256": "295c261744accfc4edf9d5bc62805725ce08ac9aa0e4948b61a140bc5a84e930"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "33038801329f91bfa11b43af0d9775aba761fe26bfca96a1a2d44a4ee566b0c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "0eb3c71ee171aa52109feba0b47d23c561c42083fdda3c02429d01c7c12ef785"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+      "sha256": "405a24635f810850fab74a04b240940227ac1d17e49766d9a956f01fcb3e72ca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/appearance.mjs",
+      "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-ui.js",
+      "sha256": "cf57e4205e2cea6b798c219dfaacc5dd619d0073dcc0f9c2ccbeed34e29f63b9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-contract.mjs",
+      "sha256": "4b005859a555bf0878f731cb3887492500b63efcbdd617affaf3d4240f940586"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/index.mjs",
+      "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/context-contract/facts.mjs",
+      "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/app.js",
+      "sha256": "c66e13d5768f7dd8797328b33129f4240494bcc987bf5d49ebaf51a26c76d70e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/server.mjs",
+      "sha256": "35c2e3de04f952a9dce42588d47501704e2e1e0df9727687e80f89c7390e18fa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/browser.mjs",
+      "sha256": "6f9e610aa60cd3bafd789c15d2728ae56a5bef1fddb9443af0d209d61884a2e1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sha256": "8655df8ca5d8c1ae2faf1d05f66a482f0ee50030bc536b370ef64d847e6c9d7b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/context.mjs",
+      "sha256": "467ec203a78fe5e1b2225620e90231173c97559360f56f9550829d1c788f78c1"
+    }
+  ],
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/studio-entry-integration-browser-check.mjs",
+    "sha256": "bbde90b240cd028b786ead4975405e171b65f3ec025a1536fee4758ac3449f46"
+  },
+  "checks": [
+    {
+      "name": "no-studio-disconnected",
+      "status": "PASS",
+      "detail": "Real minimal launcher creates no studio or guessed active entry; manual creation stays available, no journal mutation."
+    },
+    {
+      "name": "curve-actual-entry-1440",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "curve-actual-entry-390",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "curve-actual-entry-320",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "direct-actual-entry-1440",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "direct-actual-entry-390",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "direct-actual-entry-320",
+      "status": "PASS",
+      "detail": "Actual index→creator saved-family guide→exact fixed-root studio; manual export/return/review language, no query/payload/auto-context, export or attach; draft/review/journal unchanged."
+    },
+    {
+      "name": "preserved-community-chart-and-order-contracts",
+      "status": "PASS",
+      "detail": "Existing grounded selectors still use actual started handles and canonical Orchard identity; no chart renderer/order/privacy campaign repeated."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "no-studio-320-disconnected-manual-creation.png",
+      "sha256": "008f3ac5faa9868f59d70e8d178c2ddcce5f8f2fd4b5ae6ad75a33452143558b"
+    },
+    {
+      "path": "creator-curve-1440-manual-studio-handoff.png",
+      "sha256": "414f927027491964d2181d08cc6802a6ec9703a23fae7e908753655d5f1e60e3"
+    },
+    {
+      "path": "creator-direct-1440-manual-studio-handoff.png",
+      "sha256": "e181a42a8450ef2d2c81932928dc4b26a1cf71f32b0861b81624f0a78b3f2a55"
+    },
+    {
+      "path": "creator-direct-390-manual-studio-handoff.png",
+      "sha256": "81cd1b0c19c1f3899a34ee7f16c0e787e4f1442a1e2a816ee1ceb53d4ebd9e08"
+    },
+    {
+      "path": "studio-390-prewritten-manual-only-no-context-transfer.png",
+      "sha256": "bd0d6859de99f8d6f7e67ce308bb74c0f585d4698dc8f4a9c9b803b0230db21d"
+    },
+    {
+      "path": "creator-direct-320-manual-studio-handoff.png",
+      "sha256": "283dbcee5e15f4ea93b1cf4386094005ca70fe7c4a18712bba11c4cd4f53ee50"
+    }
+  ],
+  "journeys": [
+    {
+      "path": "curve",
+      "width": 1440,
+      "studioPath": "curve",
+      "fixedRoot": true,
+      "queryOrHash": false,
+      "creatorVersion": 4,
+      "creatorReviewDigest": "11fcdc560b2888ec384822b4d04e27f985f0b9ecd1921caa01ee72f47e415766",
+      "creatorDraftUnchanged": true,
+      "studioInitialUnchanged": true,
+      "automaticAttachment": false,
+      "liveAI": "NOT_CONNECTED"
+    },
+    {
+      "path": "curve",
+      "width": 390,
+      "studioPath": "curve",
+      "fixedRoot": true,
+      "queryOrHash": false,
+      "creatorVersion": 4,
+      "creatorReviewDigest": "11fcdc560b2888ec384822b4d04e27f985f0b9ecd1921caa01ee72f47e415766",
+      "creatorDraftUnchanged": true,
+      "studioInitialUnchanged": true,
+      "automaticAttachment": false,
+      "liveAI": "NOT_CONNECTED"
+    },
+    {
+      "path": "curve",
+      "width": 320,
+      "studioPath": "curve",
+      "fixedRoot": true,
+      "queryOrHash": false,
+      "creatorVersion": 4,
+      "creatorReviewDigest": "11fcdc560b2888ec384822b4d04e27f985f0b9ecd1921caa01ee72f47e415766",
+      "creatorDraftUnchanged": true,
+      "studioInitialUnchanged": true,
+      "automaticAttachment": false,
+      "liveAI": "NOT_CONNECTED"
+    },
+    {
+      "path": "direct",
+      "width": 1440,
+      "studioPath": "curve",
+      "fixedRoot": true,
+      "queryOrHash": false,
+      "creatorVersion": 7,
+      "creatorReviewDigest": "f8ab4d75c69edfa70713c8d9d810c34da2687121fb265ef83fe6048b6bf971fb",
+      "creatorDraftUnchanged": true,
+      "studioInitialUnchanged": true,
+      "automaticAttachment": false,
+      "liveAI": "NOT_CONNECTED"
+    },
+    {
+      "path": "direct",
+      "width": 390,
+      "studioPath": "curve",
+      "fixedRoot": true,
+      "queryOrHash": false,
+      "creatorVersion": 7,
+      "creatorReviewDigest": "f8ab4d75c69edfa70713c8d9d810c34da2687121fb265ef83fe6048b6bf971fb",
+      "creatorDraftUnchanged": true,
+      "studioInitialUnchanged": true,
+      "automaticAttachment": false,
+      "liveAI": "NOT_CONNECTED"
+    },
+    {
+      "path": "direct",
+      "width": 320,
+      "studioPath": "curve",
+      "fixedRoot": true,
+      "queryOrHash": false,
+      "creatorVersion": 7,
+      "creatorReviewDigest": "f8ab4d75c69edfa70713c8d9d810c34da2687121fb265ef83fe6048b6bf971fb",
+      "creatorDraftUnchanged": true,
+      "studioInitialUnchanged": true,
+      "automaticAttachment": false,
+      "liveAI": "NOT_CONNECTED"
+    }
+  ],
+  "fixtureSetup": [
+    {
+      "path": "curve",
+      "actions": [
+        "creator.save",
+        "creator.validate",
+        "creator.review"
+      ],
+      "beforeVersion": 1,
+      "afterVersion": 4,
+      "scope": "Existing local test fixture setup before read-only handoff baseline; no plan, provider, signing or funds"
+    },
+    {
+      "path": "direct",
+      "actions": [
+        "creator.save",
+        "creator.validate",
+        "creator.review"
+      ],
+      "beforeVersion": 4,
+      "afterVersion": 7,
+      "scope": "Existing local test fixture setup before read-only handoff baseline; no plan, provider, signing or funds"
+    }
+  ],
+  "reflow": [
+    {
+      "file": "no-studio-320-disconnected-manual-creation.png",
+      "configuredWidth": 320,
+      "clientWidth": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "visualWidth": 320
+    },
+    {
+      "file": "creator-curve-1440-manual-studio-handoff.png",
+      "configuredWidth": 1440,
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "visualWidth": 1440
+    },
+    {
+      "file": "creator-direct-1440-manual-studio-handoff.png",
+      "configuredWidth": 1440,
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "visualWidth": 1440
+    },
+    {
+      "file": "creator-direct-390-manual-studio-handoff.png",
+      "configuredWidth": 390,
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "visualWidth": 390
+    },
+    {
+      "file": "studio-390-prewritten-manual-only-no-context-transfer.png",
+      "configuredWidth": 390,
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "visualWidth": 390
+    },
+    {
+      "file": "creator-direct-320-manual-studio-handoff.png",
+      "configuredWidth": 320,
+      "clientWidth": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "visualWidth": 320
+    }
+  ],
+  "transport": [
+    {
+      "stage": "disconnected",
+      "errors": [],
+      "consoleErrors": [],
+      "blocked": [],
+      "requests": [
+        "http://127.0.0.1:35905/",
+        "http://127.0.0.1:35905/style.css",
+        "http://127.0.0.1:35905/app.js",
+        "http://127.0.0.1:35905/creation-entry.mjs",
+        "http://127.0.0.1:35905/context-links.mjs",
+        "http://127.0.0.1:35905/watchlist-ui.js",
+        "http://127.0.0.1:35905/appearance-handoff-ui.js",
+        "http://127.0.0.1:35905/positions-ui.js",
+        "http://127.0.0.1:35905/activity-ui.js",
+        "http://127.0.0.1:35905/presets-ui.js",
+        "http://127.0.0.1:35905/support-ui.js",
+        "http://127.0.0.1:35905/discovery-ui.js",
+        "http://127.0.0.1:35905/study-navigation.mjs",
+        "http://127.0.0.1:35905/context-contract/index.mjs",
+        "http://127.0.0.1:35905/watchlist.mjs",
+        "http://127.0.0.1:35905/appearance.mjs",
+        "http://127.0.0.1:35905/import-contract.mjs",
+        "http://127.0.0.1:35905/action-response.mjs",
+        "http://127.0.0.1:35905/chart-study/data.mjs",
+        "http://127.0.0.1:35905/interface/action-response.mjs",
+        "http://127.0.0.1:35905/context-contract/facts.mjs",
+        "http://127.0.0.1:35905/creation-entry.css",
+        "http://127.0.0.1:35905/context-style.css",
+        "http://127.0.0.1:35905/api/state",
+        "http://127.0.0.1:35905/favicon.ico",
+        "http://127.0.0.1:35905/orchard.svg"
+      ]
+    },
+    {
+      "stage": "combined",
+      "errors": [],
+      "consoleErrors": [],
+      "blocked": [],
+      "requests": [
+        "http://127.0.0.1:39723/",
+        "http://127.0.0.1:39723/style.css",
+        "http://127.0.0.1:39723/app.js",
+        "http://127.0.0.1:39723/api/index",
+        "http://127.0.0.1:39723/favicon.ico",
+        "http://127.0.0.1:34361/",
+        "http://127.0.0.1:34361/style.css",
+        "http://127.0.0.1:34361/app.js",
+        "http://127.0.0.1:34361/creation-entry.mjs",
+        "http://127.0.0.1:34361/context-links.mjs",
+        "http://127.0.0.1:34361/watchlist-ui.js",
+        "http://127.0.0.1:34361/appearance-handoff-ui.js",
+        "http://127.0.0.1:34361/positions-ui.js",
+        "http://127.0.0.1:34361/activity-ui.js",
+        "http://127.0.0.1:34361/presets-ui.js",
+        "http://127.0.0.1:34361/support-ui.js",
+        "http://127.0.0.1:34361/discovery-ui.js",
+        "http://127.0.0.1:34361/study-navigation.mjs",
+        "http://127.0.0.1:34361/context-contract/index.mjs",
+        "http://127.0.0.1:34361/appearance.mjs",
+        "http://127.0.0.1:34361/import-contract.mjs",
+        "http://127.0.0.1:34361/action-response.mjs",
+        "http://127.0.0.1:34361/watchlist.mjs",
+        "http://127.0.0.1:34361/chart-study/data.mjs",
+        "http://127.0.0.1:34361/interface/action-response.mjs",
+        "http://127.0.0.1:34361/context-contract/facts.mjs",
+        "http://127.0.0.1:34361/creation-entry.css",
+        "http://127.0.0.1:34361/context-style.css",
+        "http://127.0.0.1:34361/api/state",
+        "http://127.0.0.1:34361/favicon.ico",
+        "http://127.0.0.1:34361/orchard.svg",
+        "http://127.0.0.1:41713/",
+        "http://127.0.0.1:41713/style.css",
+        "http://127.0.0.1:41713/app.js",
+        "http://127.0.0.1:41713/legacy-inspection-ui.js",
+        "http://127.0.0.1:41713/assistance-ui.js",
+        "http://127.0.0.1:41713/import-ui.js",
+        "http://127.0.0.1:41713/draft-ui.js",
+        "http://127.0.0.1:41713/appearance.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-contract.mjs",
+        "http://127.0.0.1:41713/assistance-contract.mjs",
+        "http://127.0.0.1:41713/import-contract.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-url.mjs",
+        "http://127.0.0.1:41713/assistance-catalogue.mjs",
+        "http://127.0.0.1:41713/api/initial",
+        "http://127.0.0.1:41713/favicon.ico",
+        "http://127.0.0.1:41713/api/drafts",
+        "http://127.0.0.1:41713/orchard.svg",
+        "http://127.0.0.1:39723/",
+        "http://127.0.0.1:39723/style.css",
+        "http://127.0.0.1:39723/app.js",
+        "http://127.0.0.1:39723/api/index",
+        "http://127.0.0.1:39723/favicon.ico",
+        "http://127.0.0.1:34361/",
+        "http://127.0.0.1:34361/style.css",
+        "http://127.0.0.1:34361/app.js",
+        "http://127.0.0.1:34361/creation-entry.mjs",
+        "http://127.0.0.1:34361/context-links.mjs",
+        "http://127.0.0.1:34361/watchlist-ui.js",
+        "http://127.0.0.1:34361/appearance-handoff-ui.js",
+        "http://127.0.0.1:34361/positions-ui.js",
+        "http://127.0.0.1:34361/activity-ui.js",
+        "http://127.0.0.1:34361/presets-ui.js",
+        "http://127.0.0.1:34361/support-ui.js",
+        "http://127.0.0.1:34361/discovery-ui.js",
+        "http://127.0.0.1:34361/study-navigation.mjs",
+        "http://127.0.0.1:34361/context-contract/index.mjs",
+        "http://127.0.0.1:34361/watchlist.mjs",
+        "http://127.0.0.1:34361/appearance.mjs",
+        "http://127.0.0.1:34361/import-contract.mjs",
+        "http://127.0.0.1:34361/action-response.mjs",
+        "http://127.0.0.1:34361/chart-study/data.mjs",
+        "http://127.0.0.1:34361/interface/action-response.mjs",
+        "http://127.0.0.1:34361/context-contract/facts.mjs",
+        "http://127.0.0.1:34361/creation-entry.css",
+        "http://127.0.0.1:34361/context-style.css",
+        "http://127.0.0.1:34361/api/state",
+        "http://127.0.0.1:34361/orchard.svg",
+        "http://127.0.0.1:41713/",
+        "http://127.0.0.1:41713/style.css",
+        "http://127.0.0.1:41713/app.js",
+        "http://127.0.0.1:41713/legacy-inspection-ui.js",
+        "http://127.0.0.1:41713/assistance-ui.js",
+        "http://127.0.0.1:41713/import-ui.js",
+        "http://127.0.0.1:41713/draft-ui.js",
+        "http://127.0.0.1:41713/appearance.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-contract.mjs",
+        "http://127.0.0.1:41713/assistance-contract.mjs",
+        "http://127.0.0.1:41713/import-contract.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-url.mjs",
+        "http://127.0.0.1:41713/assistance-catalogue.mjs",
+        "http://127.0.0.1:41713/api/initial",
+        "http://127.0.0.1:41713/favicon.ico",
+        "http://127.0.0.1:41713/api/drafts",
+        "http://127.0.0.1:41713/orchard.svg",
+        "http://127.0.0.1:39723/",
+        "http://127.0.0.1:39723/style.css",
+        "http://127.0.0.1:39723/app.js",
+        "http://127.0.0.1:39723/api/index",
+        "http://127.0.0.1:39723/favicon.ico",
+        "http://127.0.0.1:34361/",
+        "http://127.0.0.1:34361/style.css",
+        "http://127.0.0.1:34361/app.js",
+        "http://127.0.0.1:34361/creation-entry.mjs",
+        "http://127.0.0.1:34361/context-links.mjs",
+        "http://127.0.0.1:34361/watchlist-ui.js",
+        "http://127.0.0.1:34361/appearance-handoff-ui.js",
+        "http://127.0.0.1:34361/positions-ui.js",
+        "http://127.0.0.1:34361/activity-ui.js",
+        "http://127.0.0.1:34361/presets-ui.js",
+        "http://127.0.0.1:34361/support-ui.js",
+        "http://127.0.0.1:34361/discovery-ui.js",
+        "http://127.0.0.1:34361/study-navigation.mjs",
+        "http://127.0.0.1:34361/context-contract/index.mjs",
+        "http://127.0.0.1:34361/watchlist.mjs",
+        "http://127.0.0.1:34361/appearance.mjs",
+        "http://127.0.0.1:34361/import-contract.mjs",
+        "http://127.0.0.1:34361/action-response.mjs",
+        "http://127.0.0.1:34361/chart-study/data.mjs",
+        "http://127.0.0.1:34361/interface/action-response.mjs",
+        "http://127.0.0.1:34361/context-contract/facts.mjs",
+        "http://127.0.0.1:34361/creation-entry.css",
+        "http://127.0.0.1:34361/context-style.css",
+        "http://127.0.0.1:34361/api/state",
+        "http://127.0.0.1:34361/orchard.svg",
+        "http://127.0.0.1:41713/",
+        "http://127.0.0.1:41713/style.css",
+        "http://127.0.0.1:41713/app.js",
+        "http://127.0.0.1:41713/legacy-inspection-ui.js",
+        "http://127.0.0.1:41713/assistance-ui.js",
+        "http://127.0.0.1:41713/import-ui.js",
+        "http://127.0.0.1:41713/draft-ui.js",
+        "http://127.0.0.1:41713/appearance.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-contract.mjs",
+        "http://127.0.0.1:41713/assistance-contract.mjs",
+        "http://127.0.0.1:41713/import-contract.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-url.mjs",
+        "http://127.0.0.1:41713/assistance-catalogue.mjs",
+        "http://127.0.0.1:41713/api/initial",
+        "http://127.0.0.1:41713/api/drafts",
+        "http://127.0.0.1:41713/orchard.svg",
+        "http://127.0.0.1:41713/favicon.ico",
+        "http://127.0.0.1:39723/",
+        "http://127.0.0.1:39723/style.css",
+        "http://127.0.0.1:39723/app.js",
+        "http://127.0.0.1:39723/api/index",
+        "http://127.0.0.1:39723/favicon.ico",
+        "http://127.0.0.1:34361/",
+        "http://127.0.0.1:34361/style.css",
+        "http://127.0.0.1:34361/app.js",
+        "http://127.0.0.1:34361/creation-entry.mjs",
+        "http://127.0.0.1:34361/context-links.mjs",
+        "http://127.0.0.1:34361/watchlist-ui.js",
+        "http://127.0.0.1:34361/appearance-handoff-ui.js",
+        "http://127.0.0.1:34361/positions-ui.js",
+        "http://127.0.0.1:34361/activity-ui.js",
+        "http://127.0.0.1:34361/presets-ui.js",
+        "http://127.0.0.1:34361/support-ui.js",
+        "http://127.0.0.1:34361/discovery-ui.js",
+        "http://127.0.0.1:34361/study-navigation.mjs",
+        "http://127.0.0.1:34361/context-contract/index.mjs",
+        "http://127.0.0.1:34361/watchlist.mjs",
+        "http://127.0.0.1:34361/appearance.mjs",
+        "http://127.0.0.1:34361/import-contract.mjs",
+        "http://127.0.0.1:34361/action-response.mjs",
+        "http://127.0.0.1:34361/chart-study/data.mjs",
+        "http://127.0.0.1:34361/interface/action-response.mjs",
+        "http://127.0.0.1:34361/context-contract/facts.mjs",
+        "http://127.0.0.1:34361/creation-entry.css",
+        "http://127.0.0.1:34361/context-style.css",
+        "http://127.0.0.1:34361/api/state",
+        "http://127.0.0.1:34361/orchard.svg",
+        "http://127.0.0.1:41713/",
+        "http://127.0.0.1:41713/style.css",
+        "http://127.0.0.1:41713/app.js",
+        "http://127.0.0.1:41713/legacy-inspection-ui.js",
+        "http://127.0.0.1:41713/assistance-ui.js",
+        "http://127.0.0.1:41713/import-ui.js",
+        "http://127.0.0.1:41713/draft-ui.js",
+        "http://127.0.0.1:41713/appearance.mjs",
+        "http://127.0.0.1:41713/import-contract.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-contract.mjs",
+        "http://127.0.0.1:41713/assistance-contract.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-url.mjs",
+        "http://127.0.0.1:41713/assistance-catalogue.mjs",
+        "http://127.0.0.1:41713/api/initial",
+        "http://127.0.0.1:41713/favicon.ico",
+        "http://127.0.0.1:41713/orchard.svg",
+        "http://127.0.0.1:41713/api/drafts",
+        "http://127.0.0.1:39723/",
+        "http://127.0.0.1:39723/style.css",
+        "http://127.0.0.1:39723/app.js",
+        "http://127.0.0.1:39723/api/index",
+        "http://127.0.0.1:39723/favicon.ico",
+        "http://127.0.0.1:34361/",
+        "http://127.0.0.1:34361/style.css",
+        "http://127.0.0.1:34361/app.js",
+        "http://127.0.0.1:34361/creation-entry.mjs",
+        "http://127.0.0.1:34361/context-links.mjs",
+        "http://127.0.0.1:34361/watchlist-ui.js",
+        "http://127.0.0.1:34361/appearance-handoff-ui.js",
+        "http://127.0.0.1:34361/positions-ui.js",
+        "http://127.0.0.1:34361/activity-ui.js",
+        "http://127.0.0.1:34361/presets-ui.js",
+        "http://127.0.0.1:34361/support-ui.js",
+        "http://127.0.0.1:34361/discovery-ui.js",
+        "http://127.0.0.1:34361/study-navigation.mjs",
+        "http://127.0.0.1:34361/context-contract/index.mjs",
+        "http://127.0.0.1:34361/watchlist.mjs",
+        "http://127.0.0.1:34361/appearance.mjs",
+        "http://127.0.0.1:34361/import-contract.mjs",
+        "http://127.0.0.1:34361/action-response.mjs",
+        "http://127.0.0.1:34361/chart-study/data.mjs",
+        "http://127.0.0.1:34361/interface/action-response.mjs",
+        "http://127.0.0.1:34361/context-contract/facts.mjs",
+        "http://127.0.0.1:34361/creation-entry.css",
+        "http://127.0.0.1:34361/context-style.css",
+        "http://127.0.0.1:34361/api/state",
+        "http://127.0.0.1:34361/orchard.svg",
+        "http://127.0.0.1:41713/",
+        "http://127.0.0.1:41713/style.css",
+        "http://127.0.0.1:41713/app.js",
+        "http://127.0.0.1:41713/legacy-inspection-ui.js",
+        "http://127.0.0.1:41713/assistance-ui.js",
+        "http://127.0.0.1:41713/import-ui.js",
+        "http://127.0.0.1:41713/draft-ui.js",
+        "http://127.0.0.1:41713/appearance.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-contract.mjs",
+        "http://127.0.0.1:41713/assistance-contract.mjs",
+        "http://127.0.0.1:41713/import-contract.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-url.mjs",
+        "http://127.0.0.1:41713/assistance-catalogue.mjs",
+        "http://127.0.0.1:41713/api/initial",
+        "http://127.0.0.1:41713/favicon.ico",
+        "http://127.0.0.1:41713/api/drafts",
+        "http://127.0.0.1:41713/orchard.svg",
+        "http://127.0.0.1:39723/",
+        "http://127.0.0.1:39723/style.css",
+        "http://127.0.0.1:39723/app.js",
+        "http://127.0.0.1:39723/api/index",
+        "http://127.0.0.1:39723/favicon.ico",
+        "http://127.0.0.1:34361/",
+        "http://127.0.0.1:34361/style.css",
+        "http://127.0.0.1:34361/app.js",
+        "http://127.0.0.1:34361/creation-entry.mjs",
+        "http://127.0.0.1:34361/context-links.mjs",
+        "http://127.0.0.1:34361/watchlist-ui.js",
+        "http://127.0.0.1:34361/appearance-handoff-ui.js",
+        "http://127.0.0.1:34361/positions-ui.js",
+        "http://127.0.0.1:34361/activity-ui.js",
+        "http://127.0.0.1:34361/presets-ui.js",
+        "http://127.0.0.1:34361/support-ui.js",
+        "http://127.0.0.1:34361/discovery-ui.js",
+        "http://127.0.0.1:34361/study-navigation.mjs",
+        "http://127.0.0.1:34361/context-contract/index.mjs",
+        "http://127.0.0.1:34361/watchlist.mjs",
+        "http://127.0.0.1:34361/appearance.mjs",
+        "http://127.0.0.1:34361/import-contract.mjs",
+        "http://127.0.0.1:34361/action-response.mjs",
+        "http://127.0.0.1:34361/chart-study/data.mjs",
+        "http://127.0.0.1:34361/interface/action-response.mjs",
+        "http://127.0.0.1:34361/context-contract/facts.mjs",
+        "http://127.0.0.1:34361/creation-entry.css",
+        "http://127.0.0.1:34361/context-style.css",
+        "http://127.0.0.1:34361/api/state",
+        "http://127.0.0.1:34361/orchard.svg",
+        "http://127.0.0.1:41713/",
+        "http://127.0.0.1:41713/style.css",
+        "http://127.0.0.1:41713/app.js",
+        "http://127.0.0.1:41713/legacy-inspection-ui.js",
+        "http://127.0.0.1:41713/assistance-ui.js",
+        "http://127.0.0.1:41713/import-ui.js",
+        "http://127.0.0.1:41713/draft-ui.js",
+        "http://127.0.0.1:41713/appearance.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-contract.mjs",
+        "http://127.0.0.1:41713/assistance-contract.mjs",
+        "http://127.0.0.1:41713/import-contract.mjs",
+        "http://127.0.0.1:41713/legacy-inspection-url.mjs",
+        "http://127.0.0.1:41713/assistance-catalogue.mjs",
+        "http://127.0.0.1:41713/api/initial",
+        "http://127.0.0.1:41713/favicon.ico",
+        "http://127.0.0.1:41713/orchard.svg",
+        "http://127.0.0.1:41713/api/drafts",
+        "http://127.0.0.1:34361/",
+        "http://127.0.0.1:34361/style.css",
+        "http://127.0.0.1:34361/app.js",
+        "http://127.0.0.1:34361/creation-entry.mjs",
+        "http://127.0.0.1:34361/context-links.mjs",
+        "http://127.0.0.1:34361/watchlist-ui.js",
+        "http://127.0.0.1:34361/appearance-handoff-ui.js",
+        "http://127.0.0.1:34361/positions-ui.js",
+        "http://127.0.0.1:34361/activity-ui.js",
+        "http://127.0.0.1:34361/presets-ui.js",
+        "http://127.0.0.1:34361/support-ui.js",
+        "http://127.0.0.1:34361/discovery-ui.js",
+        "http://127.0.0.1:34361/study-navigation.mjs",
+        "http://127.0.0.1:34361/context-contract/index.mjs",
+        "http://127.0.0.1:34361/watchlist.mjs",
+        "http://127.0.0.1:34361/appearance.mjs",
+        "http://127.0.0.1:34361/import-contract.mjs",
+        "http://127.0.0.1:34361/action-response.mjs",
+        "http://127.0.0.1:34361/chart-study/data.mjs",
+        "http://127.0.0.1:34361/interface/action-response.mjs",
+        "http://127.0.0.1:34361/context-contract/facts.mjs",
+        "http://127.0.0.1:34361/creation-entry.css",
+        "http://127.0.0.1:34361/context-style.css",
+        "http://127.0.0.1:34361/api/state"
+      ]
+    }
+  ],
+  "profileEvidence": [
+    {
+      "role": "disconnected-creator",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "keys": []
+    },
+    {
+      "role": "combined-index",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "keys": []
+    },
+    {
+      "role": "combined-creator",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "keys": []
+    },
+    {
+      "role": "combined-studio",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "keys": []
+    }
+  ],
+  "linkActivation": "Native Enter for index/creator navigation. Exact fixed-root targetblank studio href followed with controlled Page.navigate; P09 covers native popup/source-tab/file-consent behavior.",
+  "financialQualification": false,
+  "participants": 0,
+  "physicalDevices": "NOT_RUN",
+  "humanAssistiveTechnology": "NOT_RUN",
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  },
+  "finishedUtc": "2026-10-26T20:25:44.535Z"
+}

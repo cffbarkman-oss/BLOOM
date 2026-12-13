@@ -1,0 +1,36 @@
+{
+  "task-001-owner-scorecard-20261101": {
+    "MANIFEST.json": {
+      "sha256": "c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181",
+      "bytes": 1410757,
+      "mode": 420
+    },
+    "MANIFEST.sha256": {
+      "sha256": "95a74ad309b64289da41ef5214a67168c56fe406843556a781589ba2bd4c6e82",
+      "bytes": 65,
+      "mode": 420
+    },
+    "files.tar.gz": {
+      "sha256": "bac22e8874b3339b798c5da8b8f1ea652fe251956b41084ce0e440a233d6737f",
+      "bytes": 96523092,
+      "mode": 420
+    }
+  },
+  "task-001-owner-scorecard-correction-20261101": {
+    "MANIFEST.json": {
+      "sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+      "bytes": 1413493,
+      "mode": 420
+    },
+    "MANIFEST.sha256": {
+      "sha256": "5c2fdd74afea3cebb8198bfe19fd27c092a8c1848e1eccef01cfb6bb8b701700",
+      "bytes": 65,
+      "mode": 420
+    },
+    "files.tar.gz": {
+      "sha256": "e2b88e2996e56a9cd5d06e33b2004f6dd40adc5d8f3c0eb0d0a5bcc9929b692b",
+      "bytes": 96523510,
+      "mode": 420
+    }
+  }
+}

@@ -1,0 +1,4 @@
+/** One strict root document selector. Never a static/API query stripping rule. */
+import {decodeContextRequest} from '../context-contract/index.mjs';
+export function orderContextRoute(target){if(target==='/')return {kind:'ABSENT',raw:null,context:null};if(typeof target!=='string'||!target.startsWith('/?context=')||target.includes('#'))throw Error('ROOT_CONTEXT_SELECTOR_REQUIRED');const u=new URL(target,'http://127.0.0.1:1'),values=u.searchParams.getAll('context');if(u.pathname!=='/'||values.length!==1||[...u.searchParams.keys()].some(k=>k!=='context'))throw Error('SINGLE_ROOT_CONTEXT_SELECTOR_REQUIRED');const raw=values[0],context=decodeContextRequest(raw);if(target!=='/?context='+encodeURIComponent(raw))throw Error('CANONICAL_CONTEXT_URL_REQUIRED');return {kind:'PRESENT',raw,context};}
+export function orderContextLocation(href){const u=new URL(href);return orderContextRoute(u.pathname+u.search);}

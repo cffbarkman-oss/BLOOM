@@ -1,0 +1,14 @@
+{
+  "scope": "Owner confirms entering both non-secret dummy values in secure cards; no native inheritance result implied",
+  "records": [
+    {
+      "source_file": "rollout-2026-10-28T23-28-29-01a18374-7089-7a82-ac40-d7cb28ad1ce6_01a184a1-0bac-7412-9cf1-7896758ad005.jsonl",
+      "line": 1334,
+      "timestamp": "2026-10-28T23:59:08.178Z",
+      "message_id": "msg_01a184f4-098e-7f61-9438-214b617523c1",
+      "role": "user",
+      "text": "Done, I entered both dummy values and saved them securely.\n",
+      "sha256": "b14f44b6c095cf3f87423ea10a290a89cf4de8e5d1f87ac744cdc406aa98aef1"
+    }
+  ]
+}

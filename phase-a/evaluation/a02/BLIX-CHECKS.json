@@ -1,0 +1,39 @@
+{
+  "kind": "Blix source closure and independently authored receipt presentation checks",
+  "start_utc": "2026-10-25T19:46:51.719630+00:00",
+  "end_utc": "2026-10-25T19:46:53.753238+00:00",
+  "elapsed_seconds": 2.03361,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/a02/blix-source-audit.py",
+        "--research-root",
+        "/workspace/BARK/production-plan/research/repositories/blixvip__blixtrade"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.035841,
+      "stdout_sha256": "bb6fae5c4e8a88e4d635b737b6c9be7cf298def2f8d94f352709258341823c82"
+    },
+    {
+      "command": [
+        "node",
+        "phase-a/evaluation/a02/grid-runtime.mjs",
+        "phase-a/evaluation/a02/.grid-package-review",
+        "phase-a/evaluation/a02/.package-review",
+        "/workspace/BARK-phase-a-2026-10-25/phase-a/src/kernel.ts",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.997013,
+      "stdout_sha256": "5b7bbf2a0fb2d8af48872a197bb06cd1d054ce86d5ed241fce8012b85656a243"
+    }
+  ],
+  "coordinator_source_review": "Pure props-only adapter approved after pinned source reading; no live/store/timer/fee method/assets copied",
+  "new_package_count": 0,
+  "new_spend_usd": 0,
+  "upstream_module_execution": false,
+  "kernel_mutation_from_receipt_presentation": false,
+  "original_art_changed": false,
+  "tokens_provider_cost_model_effort_fast": "not observable"
+}

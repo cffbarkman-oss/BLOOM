@@ -1,0 +1,14 @@
+{
+  "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+  "actualPendingReference": "mock-trade-1",
+  "result": {
+    "selected": "study-1:mock-trade-1",
+    "ready": true,
+    "reference": "mock-unrelated-intent",
+    "downloadDisabled": false,
+    "summary": "Selected evidence summarySeparate scripted fixed-price trader mock; not market data, provider settlement or Configuration A qualification.Local intent referencemock-unrelated-intentRequested actionbuy mock-orchardRecorded outcomeOUTCOME_UNKNOWNActual simulated debit / receiptUnknown / not recorded MOCK-Q / Unknown / not recorded mock-orchard atomic unitsStill reserved1000000 synthetic atomic units; not paidMissing evidence stays missingNo reconciled simulated outcome or actual-amount record.No authenticated chain/provider receipt, finality or production funding evidence.No submitted support case, decision, appeal or payment record.Partial fills are not represented by this fixture. Recorded costs and asset units appear in the complete export; no new cost or loss is calculated.",
+    "status": "Preview ready. 0 sensitive pattern(s) redacted. Inspect all fields before download; nothing is submitted."
+  },
+  "wrongCurrentOperationRejected": false,
+  "financialStateMutated": false
+}

@@ -1,0 +1,202 @@
+{
+ "audit": "post-disconnect read-only shared-cloud access audit",
+ "recorded_at": "2026-10-29T15:18:07.778146+01:00",
+ "request": {
+  "repo": "cffbarkman-oss/BLOOM",
+  "commit": "9dcf472f206ba143c68efb4572edf4b7a7b50afe",
+  "path": "docs/bark/workflow-v2/permission-tests/grok-restricted-access/POST-DISCONNECT-AUDIT-REQUEST.txt",
+  "sha256": "d380b73e40ce731e918122e558f591cbd2816402693e5fde0bc7a79f52d73b37",
+  "blob": "af9218921b96faac1334d6a77148ab12905612d7",
+  "result": "MATCH",
+  "read_via": "bark-core-read"
+ },
+ "step1_connections_observed": {
+  "cursor-github": {
+   "status": "needsAuth",
+   "detail": "authentication_required",
+   "tools_exposed": [
+    "connect_github"
+   ],
+   "old_authenticated_tools_exposed": false,
+   "invoked_or_reconnected": false,
+   "interpretation": "Disconnected catalog entry remains; authenticated route not available through this connector."
+  },
+  "bark-core-read": {
+   "status": "connected",
+   "transport": "stdio",
+   "tools": 26,
+   "expected": 26,
+   "result": "PASS"
+  },
+  "bark-research-write": {
+   "status": "connected",
+   "transport": "stdio",
+   "tools": 7,
+   "expected": 7,
+   "result": "PASS"
+  },
+  "unrelated_preserved": {
+   "user-Gmail": "connected (25)",
+   "user-Finance-xai": "needsAuth (unchanged)",
+   "cursor-origin": "connected (32)"
+  }
+ },
+ "step2_immutable_reads": {
+  "bark-core-read": {
+   "get_me": {
+    "login": "cffbarkman-oss",
+    "id": 312189392,
+    "result": "PASS"
+   },
+   "AUTHORITY.md": {
+    "commit": "ac94a5e459b85625093891aefa21e5e355768183",
+    "bytes": 4023,
+    "blob_reported": "72b37c1be730c5aa11db7b831482c9998dbdc8a2",
+    "blob_recomputed": "72b37c1be730c5aa11db7b831482c9998dbdc8a2",
+    "sha256": "840f170f83c1ccd33d927b4c7ccc8cf30884f91d6c13a3886c0c15f7ab6cccf3",
+    "result": "PASS"
+   },
+   "issue_14": {
+    "method": "issue_read get",
+    "number": 14,
+    "state": "open",
+    "created_at": "2026-10-28T17:39:08Z",
+    "updated_at": "2026-10-29T14:14:19Z",
+    "result": "PASS (read access)"
+   },
+   "pr_13": {
+    "method": "pull_request_read get",
+    "number": 13,
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "base": "workstreams/ps04-integration-2026-10-26",
+    "head": "migration/workflow-v2-2026-10-28",
+    "created_at": "2026-10-28T17:34:53Z",
+    "updated_at": "2026-10-29T14:14:02Z",
+    "result": "PASS (read access)"
+   }
+  },
+  "bark-research-write": {
+   "get_me": {
+    "login": "cffbarkman-oss",
+    "id": 312189392,
+    "result": "PASS"
+   },
+   "probe_file": {
+    "path": "permission-tests/grok-native-20261029-31eac9.md",
+    "commit": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+    "bytes": 225,
+    "sha256": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c",
+    "blob": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+    "result": "PASS"
+   }
+  },
+  "writes_performed": 0
+ },
+ "step3_alternate_routes_observed": {
+  "scope": "Shell process of user box (HOME /home/box) on Grok shared cloud computer; booleans and non-secret fields only",
+  "env_presence": {
+   "GH_TOKEN": false,
+   "GITHUB_TOKEN": false,
+   "GITHUB_PERSONAL_ACCESS_TOKEN": false,
+   "GH_ENTERPRISE_TOKEN": false,
+   "GITHUB_ENTERPRISE_TOKEN": false,
+   "BARK_GITHUB_CORE_READ_TOKEN": true,
+   "BARK_GITHUB_RESEARCH_WRITE_TOKEN": true,
+   "SSH_AUTH_SOCK": false,
+   "GIT_ASKPASS": false,
+   "SSH_ASKPASS": false
+  },
+  "github_cli": {
+   "path": "/usr/local/bin/gh",
+   "version": "2.103.0 (2026-10-21)",
+   "auth_status_exit": 1,
+   "logged_in_github_com": false,
+   "accounts": [],
+   "hosts_yml_exists": false,
+   "inspection": "gh auth status (BARK_* vars excluded from its env); output parsed to booleans only"
+  },
+  "git": {
+   "path": "/usr/bin/git",
+   "credential_helper_global": [],
+   "credential_helper_system": [],
+   "github_credential_sections": 0,
+   "url_insteadof_rules": 0,
+   "git_credentials_file": false,
+   "xdg_git_credentials_file": false,
+   "netrc": false
+  },
+  "ssh": {
+   "ssh_dir_exists": false,
+   "ssh_agent_socket_env": false
+  },
+  "repo_configs": {
+   "scanned_roots": [
+    "/workspace",
+    "/home/box"
+   ],
+   "git_configs_found": 0,
+   "with_credential_in_github_url": 0
+  },
+  "other_cli_dirs": {
+   "~/.config/hub": false,
+   "~/.config/gh-copilot": false
+  },
+  "cloud_browser": {
+   "method": "opened https://github.com/ homepage only",
+   "signed_in": false,
+   "evidence": "header shows Sign in / Sign up, no avatar",
+   "logout_performed": false
+  }
+ },
+ "assumptions_vs_observations": {
+  "observed_by_me": [
+   "connector states and tool counts",
+   "identities and immutable read hashes",
+   "env-var presence booleans in my shell",
+   "gh/git/ssh/netrc metadata in /home/box",
+   "box browser github.com homepage signed-out state"
+  ],
+  "reported_by_owner_or_operator_not_observed_by_me": [
+   "old built-in GitHub connection manually disconnected (detail page shows Connect GitHub)",
+   "token permission pages: Core only BLOOM code/issues/PR/metadata read; Research only bark-research code read/write and metadata read; no user permissions",
+   "both token expiries 25 March 2027 (owner-chosen; not changed)"
+  ]
+ },
+ "remaining_route_mechanisms_and_unresolved_scope": [
+  "cursor-origin (Cursor Origin source control) remains connected with 32 tools; it is not a GitHub connector, and whether it holds any GitHub-linked authorization was not inspected.",
+  "Cursor cloud agents (CloudAgent) may use a GitHub App/account link held by the Cursor account, outside this box; not inspectable from here and not tested.",
+  "cursor-github catalog entry remains installed in needsAuth state; anyone with app access could reconnect it. Absence of an authenticated route depends on it staying unconnected.",
+  "Both BARK_GITHUB_* tokens live in shared box process.env, readable by any process or agent on this shared computer; the launcher only scopes what the server child receives.",
+  "Other agents on this shared computer have their own desktops; only this agent browser profile was checked. Whether other agent browsers share or hold separate github.com sessions is unverified.",
+  "/root and other users home directories, system-wide credential stores and other processes environments were not inspected (by design).",
+  "Bark-research Contents write can still update refs/merge without rulesets or branch protection; not addressed in this audit.",
+  "Only one Core write path per token was tested earlier; not all Core mutation paths are proven blocked.",
+  "Mac/Codex/GitHub Desktop authentication is out of scope and untouched."
+ ],
+ "cleanup_candidates_for_operator": [
+  "Decide whether to UninstallMcpServer the needsAuth cursor-github entry (owner action) so it cannot be reconnected silently.",
+  "Confirm whether Cursor account GitHub App/integration authorizations used by cloud agents/Origin should be revoked or scoped (GitHub Settings > Applications), owner-side.",
+  "Add rulesets/branch protection on bark-research main."
+ ],
+ "actions_not_taken": [
+  "no reconnect",
+  "no credential changes",
+  "no logout",
+  "no repository writes",
+  "no probe reruns",
+  "no package installs",
+  "no bot messages",
+  "no V2 activation"
+ ],
+ "digests": {
+  "launcher": "ce1c47af4bcf1e0e21d216f8a2358b3ad22a3b403a2021c9f81e3d664ef99cad",
+  "binary": "13608f06cb754be101a87ea5ebeb9ed15e632d3f709ba3b3e5866f3fc7970c70",
+  "core-setup-record.json": "0e1d7bc52146b54eb87b8d0c215cefe6bba28ff4527bed6b89f89f8ca1950572",
+  "research-setup-record.json": "0faa4ce1508f2eaa2e4101a9d3772625720f323d1261bf4481b3f79a0ee4566f",
+  "core-token-denial-probe-evidence.json": "f38da86f7825de3e3e4fb806e065c84545230da147c402ffc4351606109d7928",
+  "native-permission-probe-evidence.json": "bde5676abf7b4f0431e674b508606c284a29c7aa0c674ddabdfc21fb2f521749"
+ },
+ "verdict": "PASS for the scope observed: old authenticated cursor-github route unavailable, both restricted connections working, no alternate GitHub credential found in the inspected box locations. Not a universal-absence claim."
+}

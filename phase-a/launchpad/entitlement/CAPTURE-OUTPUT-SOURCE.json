@@ -1,0 +1,8 @@
+{
+  "sha256": "c9c19ceb48d8d16ca2a00d68a54fec053b71b3817e2a2de1c2ddd7b316be8b93",
+  "node_invocations": 1,
+  "node_version": "v24.19.0",
+  "vendor_execution": false,
+  "trusted_Bark_source_only": true,
+  "source_base_commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16"
+}

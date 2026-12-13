@@ -1,0 +1,37 @@
+✔ profile sign-in and same-email collision never establish linked wallet control or merge (3.858285ms)
+✔ fresh matched link needs current profile and wallet context; consumed proof cannot replay (0.51585ms)
+✔ stale/wrong-wallet proof and changed profile context cannot link (0.447249ms)
+✔ one enrolled device needs distinct trusted-factor fixture and current account context (3.919666ms)
+✔ approved8h default example and15min–24h bounds retain explicit scope (2.399867ms)
+✔ mobile5/desktop15 inactivity exact boundary and unlock retain same envelope (0.850523ms)
+✔ expiry and revocation cannot be revived by unlock or negative clock advance (0.446819ms)
+✔ dry-run scope denies new recipient/withdraw/approval/recovery/root/expansion and wrong asset/chain/cost (1.004721ms)
+✔ policy checks consume no authority, budgets, balance or activity time (0.518394ms)
+✔ unlink revokes future linked delegation and preserves history/unresolved outcomes and unrelated mandate (0.621055ms)
+✔ manual session expiry/signout never silently cancel separately valid standing mandate (0.615988ms)
+✔ same compromised channel and unknown recovery factors cannot satisfy24h exception (0.731128ms)
+✔ verified independent strong-factor exception removes restriction only, never grants signing or resumes risk (0.627274ms)
+✔ existing uncompromised independent exit remains distinct from newly recovered authority (0.296267ms)
+✔ missing or shared-vendor recovery paths remain unknown, not qualified (0.240014ms)
+✔ operator cannot override any root/factor/session action and sees no private account/history (0.619382ms)
+✔ context changes invalidate current manual grant; no automatic email association or merge (0.201077ms)
+✔ clock overflow, extra/action accessors and stale version reject without mutation (0.46872ms)
+✔ exit/restriction inspection does not authorize the selected action or create a root permission (0.594556ms)
+✔ recovered24h restriction is not silently expanded to a blanket trading/action freeze (0.246363ms)
+✔ safe fixed-user/operator projections validate and detach (2.91126ms)
+✔ wrong actor, relabeled private user state, stale version and invalid success reject (0.397115ms)
+✔ nested accessors cannot run through a purported wallet projection (0.219744ms)
+✔ safe projections omit private state; operator sees no account, wallets or attributed history (80.918991ms)
+✔ actor/body token origin credentials and body limits stay scoped (19.426737ms)
+✔ exact earlier clock retry after later action returns current time and cannot rewind (35.280619ms)
+✔ real reopen preserves lock, exact envelope, standing validity and unresolved history (72.860877ms)
+✔ recovered-credential restriction/revocation survives restart; operator cannot waive it (44.09295ms)
+✔ stale action refuses with current safe projection and broken journal preserves bytes (17.825287ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 398.54306

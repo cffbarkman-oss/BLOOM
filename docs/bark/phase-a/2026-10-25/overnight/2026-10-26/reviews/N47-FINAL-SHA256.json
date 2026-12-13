@@ -1,0 +1,53 @@
+{
+  "candidate": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+  "artifacts": [
+    {
+      "path": "N47-FINAL-REVIEW.md",
+      "sha256": "589428e8704cd8bbdb7976293728246ce0bf7e159f660e005b5d51a1c40dcbda"
+    },
+    {
+      "path": "n47-final-independent.mjs",
+      "sha256": "6c9914fa88aeee19dc4e68d0e90f04ff0af0733d067579e4c38fa90df3aed8e6"
+    },
+    {
+      "path": "n47-uncertain-retry-repro.mjs",
+      "sha256": "1c6ef8f8b2278aed597a538afc86b7f91eeb12ed189d2c237b4be1d31e4369bc"
+    },
+    {
+      "path": "N47-FINAL-INDEPENDENT.json",
+      "sha256": "9f268e6f6956109d05b3f6a74e262e0aea8a6121395619d6091da4acc3456c2c"
+    },
+    {
+      "path": "N47-FINAL-INDEPENDENT-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "N47-FINAL-UNCHANGED-REPRO.json",
+      "sha256": "9a4992a43bc27cbd6fd0f9673900539016b2034f55ad244bfd6bac11fa838407"
+    },
+    {
+      "path": "N47-FINAL-PREPROJECTION-BROWSER-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "N47-FINAL-UNCHANGED-REPRO-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "N47-FINAL-PREPROJECTION-BROWSER.json",
+      "sha256": "179bb4b8acf6a6dc3d64b625e71a9c7f8ef543a3d8bc6699c48159a16ca77749"
+    },
+    {
+      "path": "N47-FINAL-NODE.txt",
+      "sha256": "fb5722aadfa9f4b0ebfbece7a8df0a3d77eb1489ca8cd6c0baee19df52a430fd"
+    },
+    {
+      "path": "N47-INITIAL-CORRECTION-BROWSER.json",
+      "sha256": "41a630dc7a5802ac7598652ea8e951cae4aa4e0e875dc5e4c7e3cd9131ec3c4a"
+    },
+    {
+      "path": "N47-INITIAL-RETAINED-REGRESSION.json",
+      "sha256": "fdabf46c21b7bca3dd59d890a1d93139bed6072186367085ca247d2a59b8aa0a"
+    }
+  ]
+}

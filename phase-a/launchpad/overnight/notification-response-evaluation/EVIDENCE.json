@@ -1,0 +1,47 @@
+{
+  "scope": "N47_PROOF_ONLY",
+  "sourceCommit": "a093da201faffd99d139da00ccabb289fad153bc",
+  "productRuntimeChanged": false,
+  "artifacts": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/PROOF-RESULTS.json",
+      "sha256": "a53786af3eb3bf23c3152509ca72846db9a2a42c38de0d078387a1ab668e892a",
+      "bytes": 20268
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/PROOF-STDOUT.txt",
+      "sha256": "a53786af3eb3bf23c3152509ca72846db9a2a42c38de0d078387a1ab668e892a",
+      "bytes": 20268
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/README.md",
+      "sha256": "1a8d353dbb612b155e5731633abfbd506032f945709f233d499da30ab32f68c5",
+      "bytes": 1568
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/SETUP-FAILURE.txt",
+      "sha256": "4d218b6c22f56a2c42d29dbe5bc67418b97e53d96db617a4a8b4cedfa7483085",
+      "bytes": 395
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/SOURCE-PINS.json",
+      "sha256": "0fc2737e10c26ed9dceeebb4285c43e1debb21590721104ac510a1bf9d03e970",
+      "bytes": 1513
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/previews/stale-reader-preference.png",
+      "sha256": "62920f135b802122748974f1b01a9ba8de5a5090c9b21b9c4e1636028bece3bf",
+      "bytes": 122081
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-response-evaluation/proof.mjs",
+      "sha256": "5e797e368ccfd1b133b2a46734e555329350a678987d99e50f2bf13b89ac0a18",
+      "bytes": 8758
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-RESPONSE-INVESTIGATION.md",
+      "sha256": "e630cb7446088f79661db4b4f00a90ed0ed4829532a65c4caa707c49d086bb12",
+      "bytes": 4737
+    }
+  ]
+}

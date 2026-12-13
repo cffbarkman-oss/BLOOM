@@ -1,0 +1,14 @@
+{
+  "date": "2026-10-29",
+  "reviewer": "independent read-only history_verification specialist",
+  "scope": "Final amendment source changes, security helper repairs and deterministic tests; not independent human GitHub approval",
+  "verdict": "PASS for draft checkpoint source changes",
+  "generator_sha256": "c56f38a6250e260573e60636baa4fdab5ebc1b86153b302d2948323a1f4b4a4d",
+  "tests": 66,
+  "historical_source_validation": "PASS",
+  "generator_regression": "Independent isolated reproduction now preserves original bytes, ignores replacement refs and suppresses checkout hooks.",
+  "observed_boundaries": "All8currentCodex configuration hashes match receipts.7nativeClaude public-result/probe-settings hashes corroborate denials; later context grants are not retroactively proven by older probes. Review-capability evidence proves the observed source-write denial; network-disabled setting is recorded.",
+  "operational_acceptance": false,
+  "human_approval": false,
+  "merge_or_activation": false
+}

@@ -1,0 +1,10 @@
+{
+  "received_utc": "2026-10-27T16:31:38.695425+00:00",
+  "source_sha256": "f84392486c4b72ca708d99569a6b56395bc51ab5da9780cc80b2f07d6bb5923d",
+  "authority": "Owner approval relayed by PROMPTS in this conversation",
+  "disposition": "Approved assigned repository branches/draftPR handoff; no credential/global/network/merge/release gate changes",
+  "concurrency": "Two existing local task leases retained. Nine available terminals do not establish nine ready independent tasks/review capacity. No new workers dispatched.",
+  "CP-C02": "One bounded remote-ref read observed branch claude/cp-c02-g2-candidate03 still at basec7fcea1a2210b26b8f56c03d08885982f81b7ae9; publication in progress, no correction-code verification inferred. Wait immutable completed handoff. Reported7focused+8model pass not independently accepted.",
+  "CP-C03": "Completion screenshot claim has no corresponding report/commit/session; preserve existing lease, reconcile artifacts, never redispatch from screenshot alone",
+  "actual_cloud_product": "I10 accepted and source104pins reverified; P17 six actualNode+six actualbrowser developmentgroups and2downloads, source/manifest freeze pending"
+}

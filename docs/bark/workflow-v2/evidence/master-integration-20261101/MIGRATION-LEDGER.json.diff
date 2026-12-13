@@ -1,0 +1,107 @@
+--- approved/docs/bark/workflow-v2/MIGRATION-LEDGER.json
++++ candidate/docs/bark/workflow-v2/MIGRATION-LEDGER.json
+@@ -80,7 +80,8 @@
+     "30 October: two task-specific worktrees/state/staging prepared; existing55-file source index unchanged. Finite actual filesystem/native-tool boundaries passed with explicit retained initial inconclusive absent-target evidence. No implementation or parallel capacity claimed.",
+     "30 October: read-only SQLite backup of the initial number bindings preserved with restoration fence; no second live allocator created.",
+     "31October: owner encrypted/imported the replacement App key and fixed helper verified real App5541072/installation176882537/exact six permissions, selected-repository installation, minted token restricted to one private BLOOM repository and main read a1eb2d0d. No source write, human-review eligibility or activation established.",
+-    "31October: firstactualApp publication created8accepted blobs/tree and App-authored711e60d3; overstrict committer validation rejected valid GitHub web-flow signing beforeanybranch/PR. Originalcode/request/acceptance/10effects preserved; read-only reconciliation confirms originalsource/base unchanged."
++    "31October: firstactualApp publication created8accepted blobs/tree and App-authored711e60d3; overstrict committer validation rejected valid GitHub web-flow signing beforeanybranch/PR. Originalcode/request/acceptance/10effects preserved; read-only reconciliation confirms originalsource/base unchanged.",
++    "Task001 owner manual SolMedium execution and verified5462file handoff; nativeCONTROL independent capture/reconstruction and13focusedtests pass, extraordering checkfails. Same-task originalworker correction prepared/independently reviewed,128helpertests andactualpreflight pass. Originaloperations preserved; no correction launched, component acceptance/merge/V2 inactive."
+   ],
+   "blockers": [
+     "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
+@@ -183,7 +184,7 @@
+   "owner_deferred": [
+     "Colleague setup"
+   ],
+-  "latest_update_local": "2026-10-31T22:57:47.884379+00:00",
++  "latest_update_local": "2026-11-01T19:00:14.245452+00:00",
+   "historical_blockers_retained": [
+     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
+     "Git CLI remote access denied 403",
+@@ -211,5 +212,84 @@
+     "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification for any wider adoption; actual account charges remain unknown.",
+     "Real parallel capacity, Opus Code Architect repair and remaining individual worker qualifications; Grok existing-artifact update test.",
+     "Colleague setup alone is owner-deferred; explicit effective activation event remains gated on all required acceptance."
+-  ]
++  ],
++  "latest_verified_publication": {
++    "source": "evidence/CONTROL-APP-PUBLICATION-PR18-20261101.json",
++    "head": "cbcd89ae81b7a005be14597c9176480e18cfa838",
++    "status": "APP_DRAFT_EXACT_TREE_SIX_CI_PASS_HUMAN_APPROVAL_PENDING",
++    "draft": true,
++    "merged": false,
++    "V2_active": false
++  },
++  "latest_finite_task_context": {
++    "task": "001",
++    "source": "evidence/TASK-001-NATIVE-CONTEXT-QUALIFICATION-20261101.json",
++    "admitted": false,
++    "dispatched": false,
++    "active_implementors": 0,
++    "concurrent_implementation_capacity": 0
++  },
++  "current_status_precedence": "These latest verified entries supersede dated publication/context pending claims in older ledger fields. Original completed/blocker chronology remains preserved. Canonical Issue14/16/17 govern current task state; no second queue.",
++  "latest_DeepSeek_comparison": {
++    "source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
++    "owner_run_complete": true,
++    "route_preference": "Codex",
++    "Harness_standardized": false,
++    "actual_account_cost": null,
++    "V2_active": false
++  },
++  "latest_PR18_review_state": {
++    "observed_utc": "2026-11-01T14:29:51Z",
++    "state": "open",
++    "draft": false,
++    "merged": false,
++    "head": "cbcd89ae81b7a005be14597c9176480e18cfa838",
++    "submitted_reviews": [],
++    "main_unchanged": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
++    "scope": "Now ready for human review; original publication receipt remains dated draft-creation evidence."
++  },
++  "latest_Task001_finite_admission": {
++    "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
++    "status": "Reserved",
++    "reservation_status": "ADMITTED_FINITE_MIGRATION_PILOT",
++    "manual_owner_dispatch": "OWNER_LAUNCH_PENDING",
++    "operation_id": "task-001-owner-scorecard-20261101",
++    "ownership_epoch": 1,
++    "assignment_revision": 2,
++    "base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
++    "specification_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
++    "worker_profile_sha256": "9ed20744087f031d7331292ee5a3d7056ca9348c5ee7fda19df45961e5b17123",
++    "receiver": "Native CONTROL SolHigh restricted finite intake, profile84b28d36...; no operational transfer",
++    "ready_receipt": "evidence/TASK001-OWNER-DISPATCH-READY.json",
++    "no_implementation_yet": true,
++    "global_V2_active": false
++  },
++  "latest_human_review": {
++    "source": "evidence/PR18-HUMAN-APPROVAL-20261101.json",
++    "review_id": 5728726425,
++    "state": "APPROVED",
++    "reviewer": "cffbarkman-oss",
++    "commit": "cbcd89ae81b7a005be14597c9176480e18cfa838",
++    "submitted_at": "2026-11-01T15:00:48Z",
++    "merged": false
++  },
++  "latest_Task001_source_refresh": {
++    "source": "evidence/TASK001-SOURCE-FRESHNESS-REFRESH-20261101.json",
++    "refreshed_at": "2026-11-01T19:00:14.245452+00:00",
++    "valid_until": "2026-11-01T21:00:14.245452+00:00",
++    "intent_sha256": "afd86a530ccde306bd66587e8eafe5652477521d7966c0d3762b9134515cc771",
++    "reason": "Initial command stopped before STARTED/native process because source freshness expired; exact unchanged canonical reservation refreshed",
++    "implementation_started": false
++  },
++  "latest_task001_outcome": {
++    "date": "2026-11-01T19:40:47.169572+00:00",
++    "status": "Needs Correction",
++    "source": "evidence/TASK001-CONTROL-REVIEW-VERIFIED-20261101.json",
++    "preservation_and_actual_worker_execution": "PASS",
++    "implementation_acceptance": false,
++    "correction_revision": 3,
++    "manual_correction_pending": true,
++    "V2_active": false,
++    "manual_correction_ready_source": "evidence/TASK001-CORRECTION-READY-20261101.json"
++  }
+ }

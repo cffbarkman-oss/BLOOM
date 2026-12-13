@@ -1,0 +1,80 @@
+{
+  "status": "all_not_run",
+  "scenarios": [
+    {
+      "case": "Embedded fees",
+      "expected": "Count each fee once; net min receipt matches actual recipient",
+      "status": "not_run"
+    },
+    {
+      "case": "Multi-leg composition",
+      "expected": "Aggregate action budget and all user bounds hold across every leg",
+      "status": "not_run"
+    },
+    {
+      "case": "Fresh quote strict limit",
+      "expected": "Do not reset a standing limit with a worse fresh quote",
+      "status": "not_run"
+    },
+    {
+      "case": "Ambiguous submission",
+      "expected": "Reconcile; do not execute a second economic trade",
+      "status": "not_run"
+    },
+    {
+      "case": "Retry budget",
+      "expected": "Original fees and pending worst-case debits count against cumulative cap",
+      "status": "not_run"
+    },
+    {
+      "case": "Routine budget exhausted",
+      "expected": "No new exposure; authorized exits can use distinct reserved budget",
+      "status": "not_run"
+    },
+    {
+      "case": "Urgent exit opt-in absent",
+      "expected": "No doubled tolerances",
+      "status": "not_run"
+    },
+    {
+      "case": "Urgent exit opt-in present",
+      "expected": "Both reviewed percentage limits and absolute budget bind",
+      "status": "not_run"
+    },
+    {
+      "case": "Revoked signer",
+      "expected": "Exit budget cannot restore signing authority",
+      "status": "not_run"
+    },
+    {
+      "case": "Small order gas",
+      "expected": "Reject under draft, no silent larger size or hidden gas waiver",
+      "status": "not_run"
+    },
+    {
+      "case": "Collateral counted as cash",
+      "expected": "Exclude pledged/locked/in-flight funds from usable reserves",
+      "status": "not_run"
+    },
+    {
+      "case": "Two providers one dependency",
+      "expected": "Group underlying common dependency exposure",
+      "status": "not_run"
+    },
+    {
+      "case": "High leverage small margin",
+      "expected": "Apply gross notional, underlying asset and margin bounds together",
+      "status": "not_run"
+    },
+    {
+      "case": "Interest or mark changes",
+      "expected": "Recognize post-entry cap breach; block additions and follow authorized response",
+      "status": "not_run"
+    },
+    {
+      "case": "Paper parity",
+      "expected": "Do not remove fees/failures to make default configuration appear workable",
+      "status": "not_run"
+    }
+  ]
+}

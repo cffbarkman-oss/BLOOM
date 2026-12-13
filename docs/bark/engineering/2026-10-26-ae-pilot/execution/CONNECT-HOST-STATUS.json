@@ -1,0 +1,16 @@
+{
+  "scope": "OBSERVED_TRUSTED_CLI_TRANSPORT_DENIAL",
+  "observedUtc": "2026-10-26T18:58:53.143164+00:00",
+  "source": "ACTUAL-START-RESULT.json from first own CLI SDK failure",
+  "connect": [
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "status": 403
+    }
+  ],
+  "noRawURLPathHeadersTokensRecorded": true,
+  "actualTaskToolCallsObserved": 0,
+  "usage": null,
+  "noAdditionalRequest": true
+}

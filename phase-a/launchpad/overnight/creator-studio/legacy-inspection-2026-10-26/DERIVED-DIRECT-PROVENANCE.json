@@ -1,0 +1,9 @@
+{
+  "kind": "SEPARATELY_DERIVED_ACTUAL_PERSISTED_FIXTURE_NOT_INDEPENDENT_CURVE_BYTES",
+  "sourceIndependentCurveFixtureSha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98",
+  "derivation": "Unchanged original openDraftStorage/reduceDraftStorage; normal curve then raw Unicode direct save with literal markup",
+  "path": "direct",
+  "retainedBodySha256": "bbdbe28cfda6c0c712fa722630fbf726e5dcc98d90176b3f5aa6de24db31e937",
+  "logSha256": "8e685a69515280fc05edd4fa666a226b8eb4974d6357b5ad82b8d2c24e721940",
+  "manifestSha256": "df83c5e6cbe5a8785fc06478bf2fc24dabd53f27bcb9f3830b1d2fd4cb46654b"
+}

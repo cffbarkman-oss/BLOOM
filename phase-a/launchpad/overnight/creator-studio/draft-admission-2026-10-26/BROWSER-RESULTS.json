@@ -1,0 +1,38 @@
+{
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "scope": "N24_PER_SLOT_BODY_BINDING_CORRECTION",
+  "results": [
+    "higher global version with changed same-revision curve body is rejected atomically; known slots/watermark, local edit and journal remain unchanged",
+    "legitimate other-slot revision advancement is admitted while unchanged curve body and local preview remain exact",
+    "failed fetch and later valid-but-older metadata retain the known watermark and disable authoring until current metadata is restored",
+    "reciprocal direct-slot same-revision rewrite is rejected; legitimate curve advance recovers without changing unsaved text, disclosures or context",
+    "malicious higher-global metadata on actual load response cannot rebind known slot or overwrite editor; valid refresh recovers current revision6"
+  ],
+  "shots": [
+    {
+      "file": "previews/mobile-slot-conflict-retained.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "9f4c15d9dba0cf57943a6affd16bad475d56dfa283566936624ea01ec6107db9"
+    },
+    {
+      "file": "previews/desktop-current-slots.png",
+      "width": 1440,
+      "height": 1050,
+      "sha256": "9add69c9ef9839f5093f0c7a68dfe53af4be5ca278c3d25819bbc010e144426a"
+    },
+    {
+      "file": "previews/narrow-current-slots.png",
+      "width": 320,
+      "height": 900,
+      "sha256": "7ccf66310b6aa7f0afc157575eb3c9792a8f0a435cf779767f729c2765b0cd61"
+    }
+  ],
+  "journalMutationByRefresh": false,
+  "localEditsRetained": true,
+  "legacyRepair": "NOT_ATTEMPTED",
+  "physicalDevices": "NOT_RUN",
+  "participants": 0,
+  "newSpending": 0,
+  "cleanup": "Browser/profile, appearance harness and disposable directory closed/removed in finally"
+}

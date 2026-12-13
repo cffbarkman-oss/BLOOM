@@ -1,0 +1,7 @@
+{
+  "task_AND_sample_permutations": 1296,
+  "samples": 9,
+  "duplicate_source_multiplicity": 6,
+  "actual_cost": "0.6",
+  "measure_and_input_unchanged": true
+}

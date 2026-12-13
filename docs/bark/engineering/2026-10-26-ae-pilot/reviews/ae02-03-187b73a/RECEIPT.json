@@ -1,0 +1,106 @@
+{
+  "candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+  "verdict": "NOT_ACCEPTED",
+  "findings": [
+    "P2 AE-TERMINAL",
+    "P2 AE-IDENTITY",
+    "P3 AE-CLOSURE"
+  ],
+  "firstToolUtc": "2026-10-26T19:32:36Z",
+  "substantiveChecksStopUtc": "2026-10-26T19:46:24.109791Z",
+  "receiptUtc": "2026-10-26T19:47:40.256631+00:00",
+  "originalSuites": {
+    "sqlite": 19,
+    "node": 18,
+    "closure": 4
+  },
+  "sourceFiles": 103,
+  "ownActualFileNegativeControls": 2,
+  "hostPermission": "PENDING",
+  "newModelHostRequests": 0,
+  "modelExecutionQualification": false,
+  "settingsChanged": false,
+  "effectiveSettings": "UNOBSERVABLE",
+  "files": [
+    {
+      "path": "FINDINGS.md",
+      "sha256": "bcc1086b1df9f6a4dcc3b131928714ff1a1eee0b2fa70d0dc27db546b8cc6b20"
+    },
+    {
+      "path": "INITIAL-VERDICT.md",
+      "sha256": "7aee46973cc1bbc6c891d0f491246291eb8c449e1c02cfe764a21293e8ce6902"
+    },
+    {
+      "path": "ae-closure-independent.mjs",
+      "sha256": "9f5fc24b18211e3278c82d452128f9e3a865d9a5bbf43559e25d5f0df2bed568"
+    },
+    {
+      "path": "ae-evidence-independent.py",
+      "sha256": "636a00a3a7a6b959f6364d49df52e25f2bdb2bed723bbb6ba6c62c26a5cc1d47"
+    },
+    {
+      "path": "ae-source-independent.py",
+      "sha256": "8cb1968bda16517a5a35bf59e66e78432cd7b51f091dbc8068a21bd982f95efa"
+    },
+    {
+      "path": "ae-store-identity-independent.py",
+      "sha256": "08a7f23ae623212f2f98c84a0b796ac9e4aebe9b9a3248c0ad4ae48eff87d4ed"
+    },
+    {
+      "path": "ae-terminal-independent.mjs",
+      "sha256": "e5b9f3dc6d0a268d4d927bc4ea208cf6567674d4d00c0daa01fc22956da84991"
+    },
+    {
+      "path": "argv-command.txt",
+      "sha256": "1d1e97f350c1b600ee939c484a0be49129853762db9eb1ec8954ec0c412a92f1"
+    },
+    {
+      "path": "argv-generated-no-model.json",
+      "sha256": "1d75cb09b5af4a21e5e4b5c55443c589465f4f437a31aab2798c39dcd817ea39"
+    },
+    {
+      "path": "closure-independent.txt",
+      "sha256": "7d49ed18af856a966f39f759a08870b2bfb245c56a7449639548fd6a4faf171b"
+    },
+    {
+      "path": "closure-tests.txt",
+      "sha256": "e00c4a43646029760f673d047904c7279780ccfe7aa4aca8378b0ddf63427ab0"
+    },
+    {
+      "path": "dependency-audit.json",
+      "sha256": "bec09e051e1cd7b758954362803037ec6df7dcfdbaccf61221c6ace71deaa76b"
+    },
+    {
+      "path": "evidence-independent.txt",
+      "sha256": "8405ce2f6d017acf30f038bc8183260c0459e7398c9f6a91ffca904423e30ec8"
+    },
+    {
+      "path": "manual-closure.txt",
+      "sha256": "d111a8cc134da9aa87fac1c3e49c95e2d7bb3bd96cc684b379458e45a87ea2c5"
+    },
+    {
+      "path": "node-tests.txt",
+      "sha256": "4f0cd8ba23f568c1b2f1314628249264d3942068681179a8b89de6afd5052365"
+    },
+    {
+      "path": "source-independent.txt",
+      "sha256": "8553e578ce6e9d1b97197ce21cb8813edc7fd0a76e9351e44a2536eaa2170eae"
+    },
+    {
+      "path": "store-identity-independent.txt",
+      "sha256": "7f1edc95c6cef7708046675612179ec506fa91fc69325c21cf8f37edf16c1472"
+    },
+    {
+      "path": "store-tests.txt",
+      "sha256": "c8270434fd28b45a5849da20950469365c5e4d4b1ea658dca73dead021089dfe"
+    },
+    {
+      "path": "terminal-independent.txt",
+      "sha256": "f6d39366eb7bac07ead42525293eabb3d0ba6e22841a3af19eb41e925ebf00fa"
+    },
+    {
+      "path": "verifier.txt",
+      "sha256": "bb34b3a9e9e29882e239d32ffbc31046d3d4965ffb891e617d1aba5bd7a70cb4"
+    }
+  ]
+}

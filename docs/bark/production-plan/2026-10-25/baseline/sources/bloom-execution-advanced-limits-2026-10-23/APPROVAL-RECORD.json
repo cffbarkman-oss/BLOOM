@@ -1,0 +1,13 @@
+{
+  "owner_quote": "Choose Option 2 and compare execution and advanced-action limits",
+  "approved": "Template-specific Option 2 table and shared numerical mandate settings from the preceding proposal, as provisional editable pilot defaults",
+  "supersedes": "Pending status only in ../bloom-numerical-mandate-defaults-2026-10-23",
+  "new_proposal_status": "Awaiting choice; no execution/advanced numbers in this pack approved yet",
+  "not_authorized": [
+    "implementation",
+    "provider accounts",
+    "paid tests",
+    "live trades",
+    "other-chat messages"
+  ]
+}

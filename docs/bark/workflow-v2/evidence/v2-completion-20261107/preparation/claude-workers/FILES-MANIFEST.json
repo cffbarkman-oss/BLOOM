@@ -1,0 +1,70 @@
+{
+  "created_utc": "2026-11-07T17:40:29.374613+00:00",
+  "files": [
+    {
+      "bytes": 5366,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/QUALIFICATION-PLAN.txt",
+      "relative_path": "QUALIFICATION-PLAN.txt",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/QUALIFICATION-PLAN.txt",
+      "sha256": "efb8cb5b4adb264d38cb2525177adb7a1b2273496d8763ee96cc86f4a6ae881f"
+    },
+    {
+      "bytes": 2060,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/REPORT.json",
+      "relative_path": "REPORT.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/REPORT.json",
+      "sha256": "8525a1a60f69423d79153715d9343b999a3e93f3517dedd4a15a3683fcb6fc48"
+    },
+    {
+      "bytes": 32174,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/STATIC-READINESS.json",
+      "relative_path": "STATIC-READINESS.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/STATIC-READINESS.json",
+      "sha256": "3cafea804449ad0ac205fcc3ad38383eb20c7fce890a41f5899408c8e392917a"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-1.json",
+      "relative_path": "launch-specs/claude-1.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-1.json",
+      "sha256": "51b4db72fda418335dfb0b049f767f504f4d57937aca87ea5025d2073d11ea2f"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-2.json",
+      "relative_path": "launch-specs/claude-2.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-2.json",
+      "sha256": "89164f0c63534643dba1bce21529355a9962bba31a9e7a03924a7066bba29c5f"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-3.json",
+      "relative_path": "launch-specs/claude-3.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-3.json",
+      "sha256": "62a0077329e6dba0459a1993c2be93739d723ae46071f9a5c31800d1df9e880f"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-4.json",
+      "relative_path": "launch-specs/claude-4.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-4.json",
+      "sha256": "abe445b84c454bd7c3349cb255cd3d9e99107d3248d27664f5b5518b813db77d"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-5.json",
+      "relative_path": "launch-specs/claude-5.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-5.json",
+      "sha256": "e28805c473e35fc77b894b619e4d64ca8d2c1530fdfda27875ae67a1db943821"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-6.json",
+      "relative_path": "launch-specs/claude-6.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-6.json",
+      "sha256": "958a76e8454a919e80206d7fe7fa94e952ba36cfd2d3bd55cefd6a249fdbd245"
+    }
+  ],
+  "format": "SHA256_FILE_MANIFEST_V1",
+  "self_excluded": true
+}

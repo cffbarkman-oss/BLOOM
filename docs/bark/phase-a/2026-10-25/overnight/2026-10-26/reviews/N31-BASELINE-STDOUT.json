@@ -1,0 +1,9 @@
+{
+  "task": "N31",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "flows": 5,
+  "touchTaps": 25,
+  "touchScrolls": 19,
+  "runtimeCommit": "ff8d1e87328d19c33966bf71e37720de9fbcdbba",
+  "output": "/tmp/bark-n31-review/phase-a/launchpad/overnight/mobile-check/independent-baseline"
+}

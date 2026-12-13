@@ -1,0 +1,125 @@
+{
+  "utc": "2026-11-07T17:38:09.132620+00:00",
+  "kind": "NEW_LOCAL_AUDIT_AND_UNAPPLIED_CANDIDATES_ONLY",
+  "files": [
+    {
+      "path": "CANDIDATE-STATIC-CHECK.json",
+      "bytes": 12367,
+      "sha256": "5363f32e159a250105103345be7a32eacfd5beca207576e9a161a8472f271a1b"
+    },
+    {
+      "path": "CATALOG-CORRECTIONS.json",
+      "bytes": 2986,
+      "sha256": "975cefbe323c1ed7dcb6ee3f64aceebcb07d39386b191cb20d71e716ea829cee"
+    },
+    {
+      "path": "CHECKER-TESTS.txt",
+      "bytes": 1195,
+      "sha256": "8a181b56116afbaf0c70548033c2a9097488341d95ce9fd82ffa28020373d64c"
+    },
+    {
+      "path": "CURRENT-STATIC-CHECK.json",
+      "bytes": 12556,
+      "sha256": "9255feed035046474251c6a9a3e8490416cd817a2d3797181bc1e253f9943ba3"
+    },
+    {
+      "path": "DEEPSEEK-SECRET-DELIVERY-DESIGN.md",
+      "bytes": 6522,
+      "sha256": "2f0e4f66e0d732c5bd848e9ab43a3721ac793e2125b0b97672805c2145c6bb17"
+    },
+    {
+      "path": "LIVE-PROFILES-UNCHANGED.json",
+      "bytes": 1853,
+      "sha256": "d1ce5f9525369edda7e3d2a62eebfc6d398104105d5fb3677329586525310b21"
+    },
+    {
+      "path": "PER-SLOT-ACCEPTANCE-AXES.json",
+      "bytes": 9062,
+      "sha256": "6c010e744fc7a4843918332830a72ced4120a4a8d463062b147dd4e355723044"
+    },
+    {
+      "path": "READINESS-AND-NEXT-STEPS.md",
+      "bytes": 9342,
+      "sha256": "0c742905ab7e5b15defd2be868dc08deb9e4b8282023284f4bda4408060f13c9"
+    },
+    {
+      "path": "SOURCE-PINS.json",
+      "bytes": 3225,
+      "sha256": "3073e08e1a0c6bec28bc4ac3d132897979729f576d6a7da9ffde8725b2031980"
+    },
+    {
+      "path": "before/working-3/models.json",
+      "bytes": 2839,
+      "sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3"
+    },
+    {
+      "path": "before/working-4/models.json",
+      "bytes": 2839,
+      "sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3"
+    },
+    {
+      "path": "before/working-5/models.json",
+      "bytes": 2839,
+      "sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3"
+    },
+    {
+      "path": "before/working-6/models.json",
+      "bytes": 2839,
+      "sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3"
+    },
+    {
+      "path": "candidate-catalogs/working-3/models.json",
+      "bytes": 2839,
+      "sha256": "b1d3cf384742caaf661f891dfae58d7ee9b8933ab9abc9157a2210125aa35970"
+    },
+    {
+      "path": "candidate-catalogs/working-4/models.json",
+      "bytes": 2839,
+      "sha256": "ed5a938fbfef739af84214dac27fc46ed40bfcdbed676881196fcb88a436be7c"
+    },
+    {
+      "path": "candidate-catalogs/working-5/models.json",
+      "bytes": 2839,
+      "sha256": "331f3c897708aff9df5ac822e5f4dd4f20612fb593b471747b046b4261fa9ddd"
+    },
+    {
+      "path": "candidate-catalogs/working-6/models.json",
+      "bytes": 2839,
+      "sha256": "62adb14f407275ec3bd8564f1897d59d3401dd7858de7ce6f45a1c598f304fbb"
+    },
+    {
+      "path": "check_codex_worker_setup.py",
+      "bytes": 8837,
+      "sha256": "bbd93296bac3c663bf922b7415e603bb3e1e900e33302d4ab54cfc85a6ca4f95"
+    },
+    {
+      "path": "test_static_checker.py",
+      "bytes": 3269,
+      "sha256": "e1baf9ab9f23c3a6f0ba4f3979fe58b353e78dd6e36c9c83e24c6311e39ce789"
+    },
+    {
+      "path": "working-3-catalog-identity.patch",
+      "bytes": 2356,
+      "sha256": "0ead80d368c793761ac71597452c50742050e5c7844faa6ba653716f368f8bac"
+    },
+    {
+      "path": "working-4-catalog-identity.patch",
+      "bytes": 2356,
+      "sha256": "f2c85dded86c4e33f91b4823e1b4a5dbcc0283d3d6239dda9cf4ac354ac4aaf6"
+    },
+    {
+      "path": "working-5-catalog-identity.patch",
+      "bytes": 2356,
+      "sha256": "38446c90be3bdcc8b2d9b1f469c5cbe8d2aedee7e8d7667f1de5ee940102ee5b"
+    },
+    {
+      "path": "working-6-catalog-identity.patch",
+      "bytes": 2356,
+      "sha256": "9427efe5311c91f3dfa6d4519f95b236969a9716e0fe21c56261fad36384c286"
+    }
+  ],
+  "file_count": 23,
+  "existing_live_source_unchanged": true,
+  "access_changes": false,
+  "provider_or_probe_execution": false
+}

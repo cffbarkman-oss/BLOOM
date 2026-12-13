@@ -1,0 +1,27 @@
+{
+  "task": "Phase-A queue guard",
+  "minimum_tools": [
+    "Existing Python 3 standard library only",
+    "Existing Git for source pin inspection and owned commit",
+    "Existing shell for finite local tests"
+  ],
+  "runtime_modules": [
+    "argparse",
+    "base64",
+    "contextlib",
+    "copy",
+    "decimal",
+    "fcntl",
+    "hashlib",
+    "json",
+    "os",
+    "pathlib",
+    "tempfile"
+  ],
+  "scope": "Explicit local reads/writes to selected task-register copies; no collaboration/provider binding, network, installer, service, scheduler or recurring worker",
+  "source_and_tool_authority": "Root owns CONTROL/source-authority/tool-lifecycle policy; this adapter cannot prevent arbitrary direct tools or authenticate host identities",
+  "budget": "Preserve original five engineering days/$0; unknown usage/cost/model telemetry remains unknown, not zero",
+  "observed_python": "Python 3.12.14",
+  "new_packages": [],
+  "new_spend_usd": 0
+}

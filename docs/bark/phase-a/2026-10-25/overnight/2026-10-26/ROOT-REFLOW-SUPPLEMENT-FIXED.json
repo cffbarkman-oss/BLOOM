@@ -1,0 +1,95 @@
+{
+  "viewport": [
+    320,
+    900
+  ],
+  "scope": "Accepted N15/N18/N19 current integration; five initial/tab states, finite 320 CSS reflow/first Tab/reduced-motion environment, not full keyboard flows or WCAG/native/participant acceptance",
+  "rows": [
+    {
+      "name": "notifications",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "notifications",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "assistance",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "assistance",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "wallet-boundaries",
+      "lane": "identity",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "SELECT",
+        "id": "method"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "wallet-boundaries",
+      "lane": "session",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "SELECT",
+        "id": "device-kind"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "wallet-boundaries",
+      "lane": "recovery",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "SELECT",
+        "id": "recovery-factor"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "wallet-boundaries",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    }
+  ]
+}

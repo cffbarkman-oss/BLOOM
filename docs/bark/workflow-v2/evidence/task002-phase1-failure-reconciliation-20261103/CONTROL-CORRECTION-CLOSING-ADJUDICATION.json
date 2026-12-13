@@ -1,0 +1,34 @@
+{
+  "utc": "2026-11-03T14:44:23.853860+00:00",
+  "verdict": "ACCEPT_EXACT_CHECKPOINT_GATE_CORRECTION_SOURCE_AND_ADMISSION_ONLY",
+  "adjudicator": "Temporary migration operator, deterministic intake of existing independent native CONTROL and separate SECURITY capability source reviews; no claim of another native review or human approval",
+  "native_CONTROL_verdict": "ACCEPT_CONDITIONAL_EXACT_TASK002_CHECKPOINT_GATE_CORRECTION_ONLY",
+  "native_CONTROL_report_sha256": "9063383d8f8e32d4be19a5168ad63d46f0d0811c228a330a2b408dd7f6681913",
+  "security_report_sha256": "b8925f21640724476c506765274e0764b621b9c2fde07c88a07a3464f175ecb8",
+  "security_capability_profile_sha256": "f409c4609952ac9f4a900d2c3a38c3b2df9f417d48ecce8f86c4eff7dc7e21ec",
+  "domain_review": "ACCEPT_SOURCE_FOR_EXACT_OWNER_MANUAL_CHECKPOINT_CORRECTION; source immutable across ten code pairs; two actual constrained-profile canary EPERM denials; no keys read",
+  "mandatory_findings": {
+    "missing_dependency_pins": "fixed independently verified",
+    "scalar_status_parser": "fixed source/regression verified"
+  },
+  "source_risk": "HIGH process/security support with specialist capability source review; actual task remains LOW synthetic fixture",
+  "admission_conditions": [
+    "fresh exact Issue17 task/export/board status",
+    "complete protected source/dependency/executable bindings",
+    "all four checkpoint bytes/modes/indexes unchanged",
+    "old tracked pids absent",
+    "new empty private one-shot folder and absent stage",
+    "owner personally enters DISPATCH TASK002 CORRECTION"
+  ],
+  "human_execution_gate": "NOT_SATISFIED_UNTIL_FUTURE_OWNER_TTY_DISPATCH",
+  "later_gates": [
+    "separate actual foreground interruption adjudication",
+    "separate fresh recovery qualification/manual dispatch",
+    "CONTROL actual handoff/reconstruction",
+    "exact-head CI/human GitHub approval/authorized merge"
+  ],
+  "original_foreground_attempt": "FAILED_NOT_QUALIFIED",
+  "source_review_only": true,
+  "admitted_or_launched_by_this_receipt": false,
+  "V2_active": false
+}

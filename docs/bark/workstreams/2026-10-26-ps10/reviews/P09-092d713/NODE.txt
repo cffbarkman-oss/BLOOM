@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: context links are exact role/literal-loopback fixed routes and canonical read-only request only
+ok 1 - context links are exact role/literal-loopback fixed routes and canonical read-only request only
+  ---
+  duration_ms: 2.411485
+  type: 'test'
+  ...
+# Subtest: unconfigured chart has no broken active link; missing duplicate identity stays exact and labels book boundary
+ok 2 - unconfigured chart has no broken active link; missing duplicate identity stays exact and labels book boundary
+  ---
+  duration_ms: 1.823458
+  type: 'test'
+  ...
+# Subtest: order document parser allows only canonical root plus one supported context envelope
+ok 3 - order document parser allows only canonical root plus one supported context envelope
+  ---
+  duration_ms: 1.379163
+  type: 'test'
+  ...
+# Subtest: runtime destinations stay outside journals, query admission stays outside action handling, aliases are fixed
+ok 4 - runtime destinations stay outside journals, query admission stays outside action handling, aliases are fixed
+  ---
+  duration_ms: 122.360177
+  type: 'test'
+  ...
+# Subtest: card keeps unavailable/unknown disposition and existing book recovery visible
+ok 5 - card keeps unavailable/unknown disposition and existing book recovery visible
+  ---
+  duration_ms: 0.311039
+  type: 'test'
+  ...
+# Subtest: typed fixed-root studio entry carries no creator context or authority
+ok 6 - typed fixed-root studio entry carries no creator context or authority
+  ---
+  duration_ms: 1.886922
+  type: 'test'
+  ...
+# Subtest: missing/invalid/unknown context stays disconnected without a broken active link
+ok 7 - missing/invalid/unknown context stays disconnected without a broken active link
+  ---
+  duration_ms: 0.451005
+  type: 'test'
+  ...
+# Subtest: server relatedStudioStudy is runtime metadata only; every setter and initial handle uses reused validator
+ok 8 - server relatedStudioStudy is runtime metadata only; every setter and initial handle uses reused validator
+  ---
+  duration_ms: 88.110943
+  type: 'test'
+  ...
+# Subtest: unchanged strict v1 import boundaries remain exact for both saved path families
+ok 9 - unchanged strict v1 import boundaries remain exact for both saved path families
+  ---
+  duration_ms: 3.639916
+  type: 'test'
+  ...
+# Subtest: related-study links are normalized literal-loopback roots of the expected role only
+ok 10 - related-study links are normalized literal-loopback roots of the expected role only
+  ---
+  duration_ms: 1.541823
+  type: 'test'
+  ...
+# Subtest: navigation does not invoke accessor fields or permit hidden/symbol data
+ok 11 - navigation does not invoke accessor fields or permit hidden/symbol data
+  ---
+  duration_ms: 0.281134
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 370.813225

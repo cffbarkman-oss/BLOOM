@@ -1,0 +1,89 @@
+```json
+{
+  "task": "read-only approved-design retrieval verification (Claude 1)",
+  "method": "Read tool only. No shell, so no hash was recomputed. Every hash below is manifest-reported or document-reported.",
+  "files_read": [
+    "design-pilot/APPROVED-ROADMAP-DESIGN-v1.md",
+    "design-pilot/APPROVED-BASELINE-v1.json",
+    "requests/DESIGN-PILOT-APPROVAL-SCOPE.txt",
+    "sources/OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json",
+    "design-pilot/NATIVE-COMPOSITION-1.png",
+    "design-pilot/NATIVE-COMPOSITION-2.png"
+  ],
+  "hashes": {
+    "manifest_reported_not_recomputed": {
+      "APPROVED-ROADMAP-DESIGN-v1.md": {"sha256": "b5c40a5996e6721d97c9b08092c93bacac24782e9d166b7ed87f95e3ecaf741c", "bytes": 5892},
+      "DESIGN-PILOT-APPROVAL-SCOPE.txt": {"sha256": "ed1df4ea661a6e6c0fab048d0ce74d9abbd929519cd95f0c509022431e031135", "bytes": 2922},
+      "OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json": {"sha256": "db659a06037ed5bcd76eec88d5eef88af6e2883b73fa89358b0704a714340344", "bytes": 2060},
+      "CREATOR-ROADMAP-PROPOSAL-SPEC.md (original candidate, historical)": {"sha256": "08507d1206fc24ef033b7ee74445ec11ad25923ca7bf4cd811cd7ab913bad20c", "bytes": 11244},
+      "NATIVE-COMPOSITION-1.png": {"sha256": "168afeb5e786383f7a4f601f2272f0e095aac9b229e2a728ada880d69107f2bb", "bytes": 197846},
+      "NATIVE-COMPOSITION-2.png": {"sha256": "687cc07f9a921938b97b0e738f22fdf65de7ac12f97f7d5e299b8e90c8a58589", "bytes": 79805},
+      "NATIVE-COMPOSITION-3.png": {"sha256": "2ad37796f7e363cc30abffad08291bf479883f6484c541d4fc78c8a8062a5a74", "bytes": 138144}
+    },
+    "document_reported_cross_references": "The approved design .md repeats the scope hash ed1df4ea… and the candidate spec hash 08507d12…. Both match the manifest values.",
+    "recomputed_by_me": "None. I did not read NATIVE-COMPOSITION-3.png or CREATOR-ROADMAP-PROPOSAL-SPEC.md, so I did not inspect their contents. The operator's commit readback (0c600fe8…) is taken as stated and not independently verified here.",
+    "caveat": "The manifest does not list itself, so no manifest hash is recorded inside it. The approved spec hash is the manifest-reported b5c40a59…."
+  },
+  "owner_authority": {
+    "decision": "V2-28",
+    "owner_message_id": "01a18cb0-a12d-72d2-b1b7-0cbcb55e222d",
+    "approval_question": "call_09ed37e145e54cc28eaa60b90c9396e0",
+    "exact_answer": "Approve the bounded design scope",
+    "status": "OWNER_APPROVED_DESIGN_ONLY",
+    "approved_deltas": ["D1", "D2", "D3", "D4", "D5"],
+    "flags": {"implementation_assigned": false, "merged": false, "V2_active": false},
+    "source_confirmation": "The owner-source JSON shows the same message id and the answer 'Approve the bounded design scope' to the D1-D5 question. In the same message the owner also answered 'Keep the main pilot LOW risk'."
+  },
+  "deltas": {
+    "D1": "Visible counter 'n / 4 lines'. For a long line, 'line k: c / 120 characters', tied to the field description. It must use exactly the existing validator's counting and normalization. No new convention or limit.",
+    "D2": "Field note 'Roadmap line k is longer than 120 characters. Shorten it, then continue editing.' with an appropriate invalid-field association. Keep four non-blank lines and 120 characters per line. Keep all other validation and error priorities. Do not mask another error.",
+    "D3": "At ≤700px, show an in-page link 'View roadmap in preview ↓' with a target of at least 44px. Show it only when Roadmap is enabled. Only activating the link moves focus to the Roadmap heading. Typing, validation and preview updates never move focus. Do not reveal or enable a hidden section.",
+    "D4": "When an enabled Roadmap preview is empty, show 'No roadmap lines yet. Add up to four in the editor, or hide this section.' This is copy only. No change to the export schema, validation, data or export permission. No example milestones.",
+    "D5": "Reuse the existing status region for 'Updating preview…' during debounce and request. Preserve validation and error priority. No second live region, no duplicate announcements, no stale success or updating text. No spinner or shimmer."
+  },
+  "mobile_enabled_and_focus_restriction": "The D3 link appears only when Roadmap is enabled and the viewport is ≤700px. Focus moves only on explicit click or activation of the link. It never moves automatically on typing, validation or preview updates. The link never reveals or enables a hidden Roadmap section.",
+  "qualifications": {
+    "fonts": "Keep the existing production fonts. Arimo, Gelasio and Cousine are disclosed Figma stand-ins for unavailable source fonts. They do not authorize a production font change or a pixel-match claim.",
+    "animation": "The optional fade is deferred. No new animation is approved. State changes stay immediate, including under reduced motion.",
+    "validation_and_errors": "Existing validation, escaped rendering and error reporting are unchanged. D1 and D2 add no new limits or counting rules. Error priority is preserved and no error may be masked.",
+    "status": "D5 reuses the one existing status region. Validation and error text keeps priority over 'Updating preview…'. No stale success or stale updating text.",
+    "palette": "Obsidian & Champagne stays selected. Green is reserved for financial gains.",
+    "library_claim": "The original global library-absence claim is corrected to 'the scoped search found none within the inspected scope'. This does not prove global absence.",
+    "assets": "No new asset rights or third-party service is approved."
+  },
+  "preserved_behavior": [
+    "120ms debounce",
+    "validation and escaped rendering",
+    "stale-response fencing",
+    "busy and invalid export gating",
+    "optional-section order and visibility",
+    "keyboard reorder",
+    "Undo and Reset",
+    "storage, export and digests",
+    "economics and permissions",
+    "material disclosures; the five fixed disclosures stay ahead of the optional Roadmap preview",
+    "local, mock and synthetic labels",
+    "no production transaction or financial change"
+  ],
+  "visual_references_observed": {
+    "NATIVE-COMPOSITION-1": "Desktop view. Editor with Roadmap lines showing '3 / 4 lines' and a 'D1 · PROPOSED' tag. Preview shows the material disclosures above Narrative, Roadmap (3 items), Project links and Creator announcement. Dashed 'ANNOTATION — not product UI' boxes mark unchanged sections.",
+    "NATIVE-COMPOSITION-2": "Mobile view. Shows the 'View roadmap in preview ↓' link with a 'D3 · PROPOSED' tag, and the same editor and preview sections. It is a partial view with annotations for unchanged sections. I did not read NATIVE-COMPOSITION-3.png, so the D2, D4 and D5 error and empty states are not confirmed here."
+  },
+  "actual_limitations": [
+    "Manifest qualification: 'independent scope review, exact remote readback and fresh approved-version retrieval remain pending.' The operator's readback is reported to me, not confirmed by me.",
+    "I recomputed no hashes.",
+    "I did not inspect the candidate spec or NATIVE-COMPOSITION-3.",
+    "Mobile exports are partial and annotated, not a complete production journey.",
+    "The scoped library search proves nothing about global absence.",
+    "The mutable Figma URL (file pvZrEe3fI4U3Je20FrV5aO; nodes 6:10, 8:101/8:253, 9:189, 5:19, 10:277) does not identify the approved version. Only the pinned Core bundle does.",
+    "The spec's own wording that the original candidate 'remains unmodified historical proposal evidence' was not byte-checked here."
+  ],
+  "why_figma_and_screenshots_are_not_acceptance": "The spec says interactions, accessibility, device coverage and performance require actual implementation tests. Figma and PNGs are static, mutable or partial visual references. They show no runtime behavior: focus handling, live-region announcements, debounce or stale responses, validator parity, keyboard use, 320/390px target sizes, reduced motion or screen-reader output. Screenshots establish none of implementation correctness, accessibility conformance, performance or complete device coverage. Stand-in fonts also rule out any pixel-match claim.",
+  "why_no_feature_merge_or_activation_authority": "The approval is recorded as design-only, with implementation_assigned=false, merged=false and V2_active=false. Any implementation needs a PROMPTS-prepared canonical Issue with exact source base, spec hash, file and resource scope, dependencies and reservation. It also needs a manual owner-dispatched assignment. CONTROL then reviews and integrates under CI and human approval gates. The scope request states that no production deployment, release or immediate V2 activation is authorized.",
+  "confirmations": {
+    "mainpilot_stays_LOW": "Confirmed. The owner answered 'Keep the main pilot LOW risk' in the same message, and the MEDIUM-risk preflight-checker proposal was not approved.",
+    "implementation_assigned_to_me": "No. I have no implementation assignment. I modified no files, ran no commands, contacted no other chat and used no earlier Opus conversation."
+  },
+  "stopped": true
+}
+```

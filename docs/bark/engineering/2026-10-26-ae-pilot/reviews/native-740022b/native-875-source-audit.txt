@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "candidate": "8750422cb158aa60a240c3debe199572529b6cd6",
+  "changedEngineeringFiles": [
+    "engineering/ae-pilot/native-invocation.mjs",
+    "engineering/ae-pilot/test/native-invocation.test.mjs"
+  ],
+  "currentReceiptEntries": 4,
+  "priorSourceReceiptPreserved": true,
+  "priorUnchangedEntriesChecked": 7,
+  "unchangedSecuritySources": [
+    "model-control.mjs",
+    "store.py",
+    "native-profile.mjs",
+    "model-runner.mjs",
+    "journal.mjs",
+    "journal-rpc.py",
+    "package-lock.json"
+  ],
+  "actualFileCorruptionsRejected": [
+    "engineering/ae-pilot/native-invocation.mjs",
+    "engineering/ae-pilot/native-profile.mjs"
+  ],
+  "nativeOrModelCalls": 0
+}

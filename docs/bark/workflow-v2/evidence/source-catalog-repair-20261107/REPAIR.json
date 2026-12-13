@@ -1,0 +1,61 @@
+{
+  "utc": "2026-11-07T00:40:41.501150+00:00",
+  "verdict": "PROPOSED_REPAIR_EXACT_HISTORICAL_EVIDENCE_PATHS_AND_SUPPORTED_NOT_READY_LABEL",
+  "observed_precheck_failure": "check_bark_workflow.py -> bark_acceptance.validate_master_matrix: AssertionError Invalid readiness verdict",
+  "old_readiness_label": "NOT READY — MANDATORY ACCEPTANCE GATES REMAIN",
+  "new_readiness_label": "NOT READY — MATERIAL FAILURES REMAIN",
+  "historical_evidence": [
+    {
+      "id": "EV-c5addc16aabe",
+      "old_path": "AUTHORITY.md",
+      "new_path": "evidence/source-catalog-repair-20261107/historical-pins/AUTHORITY-15eee1a9.md",
+      "bytes": 4472,
+      "sha256": "15eee1a9a37660363c236941448e4fa7250685d2ab5f7e2e678945d8a8f11681",
+      "source": "work/migration/docs/bark/workflow-v2/evidence/task001-review-2484c04ebea5/context/AUTHORITY.md",
+      "recorded_hash_and_length_unchanged": true
+    },
+    {
+      "id": "EV-202ef1095194",
+      "old_path": "CURRENT-STATE.json",
+      "new_path": "evidence/source-catalog-repair-20261107/historical-pins/CURRENT-STATE-e6e8ab3f.json",
+      "bytes": 50729,
+      "sha256": "e6e8ab3fd05a22f3cd3db64f1501d031469c585745e8b541b5978b30cda5f6f0",
+      "source": "https://api.github.com/repos/cffbarkman-oss/BLOOM/contents/docs/bark/workflow-v2/CURRENT-STATE.json?ref=c244949cb062e4c7956a6a8fa7dca19c0331742b",
+      "recorded_hash_and_length_unchanged": true
+    },
+    {
+      "id": "EV-daa601c3fe9a",
+      "old_path": "WORKER-ROSTER.json",
+      "new_path": "evidence/source-catalog-repair-20261107/historical-pins/WORKER-ROSTER-6d4a6951.json",
+      "bytes": 20798,
+      "sha256": "6d4a695181cac71ddacc4ecdbf41e4e07c0526e1c893355525fdf1b904ba1f2f",
+      "source": "https://api.github.com/repos/cffbarkman-oss/BLOOM/contents/docs/bark/workflow-v2/WORKER-ROSTER.json?ref=c244949cb062e4c7956a6a8fa7dca19c0331742b",
+      "recorded_hash_and_length_unchanged": true
+    },
+    {
+      "id": "EV-3292a2dc6ce4",
+      "old_path": "tasks/CURRENT-TASK-EXPORT.json",
+      "new_path": "evidence/source-catalog-repair-20261107/historical-pins/CURRENT-TASK-EXPORT-3ec55cb1.json",
+      "bytes": 24170,
+      "sha256": "3ec55cb1dd4d8ef10a5ddf77368bf3b43df5169036b1bd32465ee84cb64ad877",
+      "source": "https://api.github.com/repos/cffbarkman-oss/BLOOM/contents/docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json?ref=c244949cb062e4c7956a6a8fa7dca19c0331742b",
+      "recorded_hash_and_length_unchanged": true
+    },
+    {
+      "id": "EV-PR20-POSTMERGE-TASK002-CLOSEOUT",
+      "old_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/pr20-postmerge-20261105/TASK002-MERGED-VERIFIED-RECONCILIATION.json",
+      "new_path": "evidence/source-catalog-repair-20261107/historical-pins/TASK002-POSTMERGE-d56b2815.json",
+      "bytes": 2623,
+      "sha256": "d56b2815839f706e82cacc6e6a6dc62bda034f3cc375acf810f8c7c15f906625",
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/pr20-postmerge-20261105/TASK002-MERGED-VERIFIED-RECONCILIATION.json",
+      "recorded_hash_and_length_unchanged": true
+    }
+  ],
+  "no_status_promotion": true,
+  "requirements_unchanged": true,
+  "master_counts_unchanged": true,
+  "roster_unchanged": true,
+  "actual_GitHub_CI": false,
+  "operational_CONTROL_transfer": false,
+  "V2_active": false
+}

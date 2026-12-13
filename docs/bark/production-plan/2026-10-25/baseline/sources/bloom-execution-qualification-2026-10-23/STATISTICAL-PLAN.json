@@ -1,0 +1,43 @@
+{
+  "status": "proposed_method_not_measured_results",
+  "target_failure_rate_strictly_below": 0.001,
+  "one_sided_confidence": 0.95,
+  "zero_failure_upper_formula": "1 - alpha**(1/n)",
+  "zero_failure_samples": [
+    {
+      "n": 240,
+      "failures": 0,
+      "upper_bound": 0.012404638050409018
+    },
+    {
+      "n": 1000,
+      "failures": 0,
+      "upper_bound": 0.002991249545095296
+    },
+    {
+      "n": 2994,
+      "failures": 0,
+      "upper_bound": 0.00100007816984667
+    },
+    {
+      "n": 2995,
+      "failures": 0,
+      "upper_bound": 0.0009997444209011422
+    }
+  ],
+  "minimum_zero_failure_n_under_iid_model": 2995,
+  "assumptions": [
+    "independent representative Bernoulli trials",
+    "fixed population and method",
+    "predeclared stopping and analysis",
+    "no selective censoring or omitted failures"
+  ],
+  "not_implied": [
+    "guaranteed performance",
+    "all routes qualified by pooled sample",
+    "zero future losses",
+    "independence of common provider outages"
+  ],
+  "source": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm",
+  "decision_still_required_after_feasibility": "launch percentile/service objective for approximately half-second actual execution; do not substitute UI acknowledgement"
+}

@@ -1,0 +1,30 @@
+{
+  "task": "PS10-I06-A",
+  "status": "FROZEN_TEST_DRIVER_NOT_RUN_PENDING_COMBINED_RUNTIME_PIN",
+  "preparedUtc": "2026-10-26T21:09:38.509135+00:00",
+  "base": "951f2f57c7c9725cdaa9dca5ed5d377197d182b6",
+  "dependencies": [
+    {
+      "original": "39b9293953b592befa2bc3a667ddca794333b259",
+      "localCopy": "976db82"
+    },
+    {
+      "original": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+      "localCopy": "d2951c1"
+    }
+  ],
+  "driver": {
+    "path": "phase-a/launchpad/overnight/workspace-index/saved-view-integration-browser-check.mjs",
+    "sha256": "b4f67cd3c2ab96779ce1e75a710a023de0c141f43d6b6cb74cab47d58b2e6224"
+  },
+  "checks": {
+    "nodeSyntax": "PASS",
+    "actualCombinedBrowserRun": "NOT_RUN",
+    "independentReview": "PENDING"
+  },
+  "runtimeEdits": false,
+  "documentation": {
+    "path": "docs/bark/workstreams/2026-10-26-ps10/saved-view-integration-driver/README.md",
+    "sha256": "87a0a959d8ef8c9e8d83719acffc5c92c1fa024fae750a6ad2e6ffd6649e7a33"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "utc": "2026-11-07T17:36:21.050075+00:00",
+  "status": "READ_ONLY_SOURCES_AND_UNAPPLIED_LOCAL_PROPOSALS",
+  "local_sources": [
+    {
+      "path": "work/migration/AGENTS.md",
+      "bytes": 19032,
+      "sha256": "e5fd9347518de0ae07816108ad6c128713f0703433729239d9dc7c897efe1dc6"
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/CUTOVER.md",
+      "bytes": 5848,
+      "sha256": "88df97dd0a4508db073bf30fa472f5ed5dc9260d98992480b7304a0260885841"
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+      "bytes": 4509,
+      "sha256": "13d05958655574c0dd5b665fba1d6daae53da592b36e1c21eec34140fcdf87d5"
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+      "bytes": 8307,
+      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07"
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/CLOUD-PRESERVATION-RESTORATION-ASSESSMENT.json",
+      "bytes": 4466,
+      "sha256": "12334d3e1082b73c8e341c4eeb7e75c33c4e9455d92be787f3374809631b9b18"
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/SDK-DESTINATION-PRESERVATION-VERIFIED.json",
+      "bytes": 1681,
+      "sha256": "84aeee0c9f7b241344a6b046cf021a4dac419626f8c6a471386fb42c45d93d3d"
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/OLD-WORKING-FREEZE-ASSESSMENT.json",
+      "bytes": 3690,
+      "sha256": "3b7550ffe45c5dd66a29579485ce865e1ae564b5870d809f45a91b8c24d25ee6"
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/CURSOR-GITHUB-APP-INSTALLATION-READBACK.txt",
+      "bytes": 4022,
+      "sha256": "d5753676ec74ba9cd48180bc703e60cf76418512998113646bcca5857247dabd"
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/CONTROL-APP-INSTALLED-SCOPE-20261030.txt",
+      "bytes": 4694,
+      "sha256": "c7e1ec2e8b8e21ec02eaa1fb761da6f423dfaf445396e4bd3ac651476e610012"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-publication-20261107/cloud-access-investigation-20261107/PRESERVED-EXPORT-CONTINUATION-AUDIT.json",
+      "bytes": 8677,
+      "sha256": "db6093106f4b58f5e018a06d4588dd4ad6cfcbcc9e31935af913f496b090c5c3"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-publication-20261107/cloud-access-investigation-20261107/INVESTIGATION-CONCLUSIONS.json",
+      "bytes": 5308,
+      "sha256": "6782a8560d89a848af9490542ba4cf28e48fee92c9df41b3c39251c0cfb0ef60"
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-publication-20261107/review-20261107/INTEGRATION-PROTECTION-AFTER-UPDATE.txt",
+      "bytes": 14121,
+      "sha256": "69e73c186c731bcfb9d23ab9cb4d35bf8fc038ecda50987b8d7ef5280b4c4a0b"
+    },
+    {
+      "path": "work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/PR21-WRITER-EXCLUSION-ADJUDICATION.txt",
+      "bytes": 12627,
+      "sha256": "f88df8c6b1b46cd9ea63c04931929b0bb67b29ada1cbb3e94c21015bc3b86b0e"
+    }
+  ],
+  "primary_web_docs_reviewed": [
+    "https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps",
+    "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+    "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets",
+    "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+    "https://docs.github.com/en/rest/repos/rules"
+  ],
+  "not_a_live_permission_snapshot": true
+}

@@ -1,0 +1,64 @@
+{
+  "repo": "radix-ui/primitives",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "eb3a2b7091293e27df8f9ba906632d8daa3d81a3",
+  "truncated": false,
+  "files": 899,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1063,
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138",
+      "url": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/LICENSE"
+    },
+    {
+      "path": "apps/ssr-testing/app/accessible-icon/page.tsx",
+      "bytes": 262,
+      "sha256": "9fd8d6288eaa6a7ce7e7f4938b893b1d53f5a4d19b5b53b7bc211371d953882a",
+      "url": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/apps/ssr-testing/app/accessible-icon/page.tsx"
+    },
+    {
+      "path": "apps/ssr-testing/app/accordion/page.tsx",
+      "bytes": 1853,
+      "sha256": "f37c83eea38c3b17ffac917f1cf0c616d1d50e47a9c23fe84f2bfeafa06e14b1",
+      "url": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/apps/ssr-testing/app/accordion/page.tsx"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2403,
+      "sha256": "d7b73d4abc987840638ade4370a288fd188aaac715fb3ad77df23dbeae7e3ef6",
+      "url": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/package.json"
+    },
+    {
+      "path": "packages/core/env-check/src/index.ts",
+      "bytes": 11,
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+      "url": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/packages/core/env-check/src/index.ts"
+    },
+    {
+      "path": "packages/core/env-check/src/internal/is-development.false.ts",
+      "bytes": 37,
+      "sha256": "6d07a7fb6f41aeaedca995350fe40a05f68ecad44d6e5aa38bdac512e282a855",
+      "url": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/packages/core/env-check/src/internal/is-development.false.ts"
+    },
+    {
+      "path": "packages/core/env-check/src/internal/is-development.true.ts",
+      "bytes": 36,
+      "sha256": "bc80958faa0e8db776f1acc8d28bc0ba4d4fd9c53ee241bc101925d9d0d282d5",
+      "url": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/packages/core/env-check/src/internal/is-development.true.ts"
+    },
+    {
+      "path": "packages/core/number/src/index.ts",
+      "bytes": 34,
+      "sha256": "9970a1dd126c3ca79f2fe7c113496c3ef93356a8067f0ed4092a6479d9c48871",
+      "url": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/packages/core/number/src/index.ts"
+    },
+    {
+      "path": "packages/core/rect/src/index.ts",
+      "bytes": 119,
+      "sha256": "289d09c092b9f4e2e5e7a66052c70fba64a4b07b45346bb8bbcfd2f82d036af1",
+      "url": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/packages/core/rect/src/index.ts"
+    }
+  ]
+}

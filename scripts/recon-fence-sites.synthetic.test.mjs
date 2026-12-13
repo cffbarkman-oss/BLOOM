@@ -48,11 +48,66 @@ test("recon fence inventory distinguishes test calls and unknown positional argu
   assert.match(renderFenceSites(rows), /computed/);
 });
 
-test("recon fence register is deterministic, detects stale content and exposes zero runtime call sites", () => {
+test("recon fence register is deterministic, detects stale content and pins no lines or totals", () => {
   const rows = scan('import {requireOwnerDecision} from "@bark/frontier"; requireOwnerDecision("Q14", "runtime-site");');
   const empty = renderFenceSites([]);
-  assert.match(empty, /Runtime call sites: 0/);
+  assert.doesNotMatch(empty, /call sites: \d/);
   assert.throws(() => checkFenceSites(empty, rows), /stale/);
   checkFenceSites(renderFenceSites(rows), rows);
   assert.equal(renderFenceSites(rows), renderFenceSites([...rows].reverse()));
+  assert.ok(renderFenceSites(rows).includes("| `packages/example/src/example.ts` | (module) | runtime |"));
+  assert.doesNotMatch(renderFenceSites(rows), /example\.ts:\d|#L\d/);
+});
+
+const keyedSource = body => [
+  'import { requireOwnerDecision } from "@bark/frontier";',
+  ...body,
+].join("\n");
+const render = body => renderFenceSites(scan(keyedSource(body)));
+const base = [
+  "export class Venue {",
+  "  constructor() { requireOwnerDecision(\"N1\", \"venue.create\"); }",
+  "  get ready() { requireOwnerDecision(\"N1\", \"venue.ready\"); return true; }",
+  "  #guard = () => requireOwnerDecision(\"N1\", \"venue.guard\");",
+  "}",
+  "export function plan() {",
+  "  requireOwnerDecision(\"Q14\", \"plan\");",
+  "}",
+  "export function other() {}",
+];
+
+test("recon fence register keys rows by file and enclosing symbol, not by line", () => {
+  const rendered = render(base);
+  for (const symbol of ["Venue &gt; constructor", "Venue &gt; get ready", "Venue &gt; #guard", "plan"]) {
+    assert.ok(rendered.includes("| `packages/example/src/example.ts` | " + symbol + " | runtime |"), symbol);
+  }
+  // Inserting lines above a site (and above the whole file) leaves the register unchanged.
+  assert.equal(render(["// synthetic shift", "", ...base.slice(0, 6), "  const unrelated = 1;", ...base.slice(6)]), rendered);
+  // Adding a site changes it.
+  assert.notEqual(render([...base, "export function added() { requireOwnerDecision(\"Q14\", \"added\"); }"]), rendered);
+  // Moving a site to another function changes it.
+  const moved = render([...base.slice(0, 6), "}", "export function other() {", "  requireOwnerDecision(\"Q14\", \"plan\");", "}"]);
+  assert.notEqual(moved, rendered);
+  assert.ok(moved.includes("| `packages/example/src/example.ts` | other | runtime | \"Q14\" | \"plan\" |"));
+});
+
+test("recon fence register numbers several sites in one symbol and keys test titles", () => {
+  const rows = scan(keyedSource([
+    "export function plan() {",
+    "  requireOwnerDecision(\"Q14\", \"first\");",
+    "  requireOwnerDecision(\"Q14\", \"second\");",
+    "}",
+  ]));
+  const rendered = renderFenceSites(rows);
+  assert.ok(rendered.includes("| plan #1 | runtime | \"Q14\" | \"first\" |"));
+  assert.ok(rendered.includes("| plan #2 | runtime | \"Q14\" | \"second\" |"));
+  assert.equal(renderFenceSites([...rows].reverse()), rendered);
+  const tests = renderFenceSites(scan([
+    'import test from "node:test";',
+    'import {requireOwnerDecision} from "@bark/frontier";',
+    'test("pending | <fence>", () => { requireOwnerDecision("Q14", "in-test"); });',
+    'test.skip(title, () => requireOwnerDecision("Q14", "computed-title"));',
+  ].join("\n"), "packages/example/test/fence.test.ts"));
+  assert.ok(tests.includes("| test \"pending &#124; &lt;fence&gt;\" | test |"));
+  assert.ok(tests.includes("| test (computed title) | test |"));
 });

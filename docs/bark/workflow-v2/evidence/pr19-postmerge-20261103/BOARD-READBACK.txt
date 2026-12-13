@@ -1,0 +1,226 @@
+Browser tab: 20, Title: "001 — Add a readable evidence-qualified owner report to the existing workflow scorecard · BARK — Development & Integration", URL: "https://github.com/users/cffbarkman-oss/projects/1?pane=issue&itemId=288415411&issue=cffbarkman-oss%7CBLOOM%7C16".
+1 AXWebArea 001 — Add a readable evidence-qualified owner report to the existing workflow scorecard · BARK — Development & Integration, URL: github.com/users/cffbarkman-oss/projects/1?pane=issue&itemId=288415411&issue=cffbarkman-oss%7CBLOOM%7C16
+	2 container Side panel: Issue: 001 — Add a readable evidence-qualified owner report to the existing workflow scorecard
+		3 container
+			4 container
+				150 container Header
+					151 heading Value: 1, 001 — Add a readable evidence-qualified owner report to the existing workflow scorecard #16 Edit issue title
+						152 text 001 — Add a readable evidence-qualified owner report to the existing workflow scorecard
+						153 container
+							154 link Description: #16, Value: github.com/cffbarkman-oss/BLOOM/issues/16
+							155 button Edit issue title
+					156 button Copy link
+					157 container Side panel controls
+						158 button Pin side panel
+					159 pop up button (collapsed) Issue actions, Secondary Actions: Expand
+					160 button Close panel
+				161 image Issue
+				162 text Closed
+				14 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+				163 text /
+				15 link Description: BLOOM, Value: github.com/cffbarkman-oss/BLOOM
+				164 text Private
+				16 heading Description, Value: 2
+					165 text Description
+				17 link Description: @cffbarkman-oss's profile, Value: github.com/cffbarkman-oss
+				18 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+				19 container
+					166 text opened 
+					20 link Description: 4d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16#issue-6118903050
+				167 pop up button (collapsed) Last edited by cffbarkman-oss, Secondary Actions: Expand
+				21 pop up button (collapsed) Issue body actions, Secondary Actions: Expand
+				22 container issue-body-viewer
+					168 container
+						169 text Task001: Merged & Verified. PR19 merged through CONTROL; postmerge source and direct merged-head CI passed.
+						170 text Merge commit 
+						171 link Description: e220c1f, Value: github.com/cffbarkman-oss/BLOOM/commit/e220c1f57da6da568202988886523119d2aa7138
+						172 text , exact accepted tree7f6f72bd and ordered parents[D9,42401a2]. Direct push CI executes e220 and passes149Python+11kernel+10workspace tests includingHTTP. Six check records/four push+PR runs pass; PR10 checks execute their additional synthetic merge context. Independent postmerge review accepts this same task. Original epoch1/revision3, worker, scope, three uncommitted source files and2484handoff remain preserved. F002 backlog finding retains its prior separate scope. The helper's successful remote PUT was followed by an unrecorded-field READ_PR verification stop. Original success/failure receipts are retained; no rerun, rollback or fabricated CLI COMPLETE. 
+						173 link Description: Complete verification and independent review, Value: github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6599586015
+						174 text .
+						175 text Task001 only. No release, historical feature resumption or V2 activation.
+						176 text  The broader migration and other pilots remain gated. Board/current-export reconciliation follows this canonical terminal record.
+						177 button (collapsed) Preserved earlier lifecycle checkpoints and current canonical task JSON, Secondary Actions: Expand
+							178 text Preserved earlier lifecycle checkpoints and current canonical task JSON
+					179 button Create sub-issue
+					180 pop up button (collapsed) Description: View more sub-issue options, Secondary Actions: Expand
+					181 pop up button (collapsed) Add artifact, Secondary Actions: Expand
+					28 toolbar Reactions
+						29 pop up button (collapsed) React, Secondary Actions: Expand
+				30 heading Activity, Value: 2
+					182 text Activity
+				31 content list Activity, ID: issue-timeline
+					32 container
+						33 container
+							34 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							183 text changed the title [-] Add a readable evidence-qualified owner report to the existing workflow scorecard [/-] [+] 001 — Add a readable evidence-qualified owner report to the existing workflow scorecard [/+]
+							35 link Description: 4d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16#event-34688910727
+					36 container
+						37 container
+							38 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							184 text added this to 
+							39 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+							40 link Description: 4d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16#event-34689427234
+					41 container
+						42 container
+							43 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							185 text moved this to  Blocked in 
+							44 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+							45 link Description: 4d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16
+					46 container
+						47 container
+							48 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							186 text mentioned this
+							49 link Description: 4d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16#event-18805826659
+						187 container Issues mentioned
+							188 content list
+								189 container
+									190 image Merged
+									191 link Description: Implement amended Bark V2 architecture and verified migration controls #13, Value: github.com/cffbarkman-oss/BLOOM/pull/13
+								192 container
+									193 image Open
+									194 link Description: [BARK-MIGRATION] Workflow V2 construction and readiness gates #14, Value: github.com/cffbarkman-oss/BLOOM/issues/14
+					57 container
+						58 container
+							59 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							195 text moved this from Blocked to  Reserved in 
+							60 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+							61 link Description: 2d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16
+					62 container
+						63 container
+							64 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							196 text moved this from Reserved to  Ready for CONTROL in 
+							65 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+							66 link Description: 2d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16
+					67 container
+						68 container
+							69 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							197 text moved this from Ready for CONTROL to  CONTROL Review in 
+							70 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+							71 link Description: 2d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16
+					72 container
+						73 container
+							74 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							198 text moved this from CONTROL Review to  Needs Correction in 
+							75 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+							76 link Description: 2d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16
+					77 container
+						78 container
+							79 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							199 text moved this from Needs Correction to  CONTROL Review in 
+							80 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+							81 link Description: 2d ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16
+					82 container
+						83 container
+							84 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							200 text moved this from CONTROL Review to  PR / CI in 
+							85 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+							86 link Description: 18h ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16
+					87 container
+						88 container
+							89 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							201 text closed this  as 
+							90 link Description: completed, Value: github.com/cffbarkman-oss/BLOOM/issues?q=is%3Aissue%20state%3Aclosed%20archived%3Afalse%20reason%3Acompleted
+							91 link Description: 1m ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16#event-35000496529
+					92 container
+						93 container
+							94 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+							202 text moved this from PR / CI to  Merged & Verified in 
+							95 link Description: BARK — Development & Integration, Value: github.com/users/cffbarkman-oss/projects/1
+							96 link Description: 1m ago, Value: github.com/cffbarkman-oss/BLOOM/issues/16
+				203 container react-issue-comment-composer
+					204 heading Add a comment, Value: 2, ID: comment-composer-heading
+						205 text Add a comment
+					206 container new Comment
+						207 text new Comment
+						208 text Markdown input: edit mode selected.
+						209 container View mode
+							210 tab group View mode
+								211 tab (selected, settable, boolean) Write, Value: 1
+								212 tab (selectable, settable, boolean) Preview, Value: 0
+						213 toolbar Formatting tools
+							214 button Heading
+							215 button Bold ( command b )
+							216 button Italic ( command i )
+							217 button Quote ( command shift right angle bracket )
+							218 button Code ( command e )
+							219 button Link ( command k )
+							220 button Unordered list ( command 8 )
+							221 button Numbered list ( command shift ampersand )
+							222 button Task list ( command shift l )
+							223 button Mention
+							224 button Reference
+							225 button Slash commands
+						226 pop up button (collapsed) Saved replies, Secondary Actions: Expand
+						227 text entry area (settable)
+						228 button Paste, drop, or click to add files
+						229 button Reopen issue
+						230 pop up button (collapsed) More options, Secondary Actions: Expand
+						231 button (disabled) Comment
+				117 heading Metadata, Value: 2
+					232 text Metadata
+				118 container
+					119 heading Assignees, Value: 3
+						233 text Assignees
+					120 button Edit Assignees
+					234 text No one - 
+					121 button Assign yourself
+				122 container
+					123 heading Labels, Value: 3
+						235 text Labels
+					124 button Edit Labels
+					236 text No labels
+				125 container
+					237 heading Projects, Value: 3
+						238 text Projects
+					239 button Edit Projects
+					127 content list
+						128 container
+							240 text BARK — Development & Integration Status
+							129 pop up button (collapsed) Status Merged & Verified, Secondary Actions: Expand
+								241 text Merged & Verified
+							130 button (expanded) Hide project fields, Secondary Actions: Collapse
+				131 container
+					132 heading Milestone, Value: 3
+						242 text Milestone
+					133 button Edit Milestone
+					243 text No milestone
+				244 container
+					245 heading Relationships, Value: 3
+						246 text Relationships
+					247 button Edit Relationships
+					248 text None yet
+				249 container
+					250 heading Development, Value: 3
+						251 text Development
+					252 button Edit Development
+					253 button Create a branch
+					254 text for this issue or link a pull request.
+				255 container
+					256 heading Notifications, Value: 3, ID: I_kwDOU3syaM8AAAABbLcNCg
+						257 text Notifications
+					258 button Customize
+					259 button Unsubscribe
+					260 text You're receiving notifications because you're subscribed to this thread.
+				261 container
+					262 heading Participants, Value: 3
+						263 text Participants
+					264 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+				141 heading Issue actions, Value: 2
+					265 text Issue actions
+				142 content list
+					143 button Open in GitHub Copilot app
+						266 text Open in GitHub Copilot app
+					144 button Transfer issue
+						267 text Transfer issue
+					145 button Clone issue
+						268 text Clone issue
+					146 button Lock conversation
+						269 text Lock conversation
+					147 button Pin issue
+						270 text Pin issue
+					148 button Delete issue
+						271 text Delete issue
+					149 button Give feedback
+						272 text Give feedback
+
+The focused UI element is 273 container

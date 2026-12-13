@@ -1,7 +1,7 @@
 {
   "name": "@bark/frontier-curve",
   "version": "0.1.0",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "description": "Test-profile final-fill parity and synthetic integer comparisons.",
   "type": "module",
   "main": "./dist/src/index.js",

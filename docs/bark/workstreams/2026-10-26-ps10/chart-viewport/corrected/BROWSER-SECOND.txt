@@ -1,0 +1,25 @@
+{
+  "status": "FAIL",
+  "appSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "driverSha256": "c9b96157323858682384fbdb4984a9f2d13d3f1fa076edeecc3300eb9420fdbc",
+  "checks": [],
+  "scenarios": [],
+  "error": {
+    "name": "AssertionError",
+    "message": "{\"expected\":{\"from\":0,\"to\":119},\"actual\":{\"from\":17.849999999999994,\"to\":101.15}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"expected\":{\"from\":0,\"to\":119},\"actual\":{\"from\":17.849999999999994,\"to\":101.15}}\n    at same (file:///workspace/BARK-ps10-chart-viewport/phase-a/launchpad/overnight/chart-study/chart-viewport-browser-check.mjs:3:43)\n    at file:///workspace/BARK-ps10-chart-viewport/phase-a/launchpad/overnight/chart-study/chart-viewport-browser-check.mjs:14:423"
+  },
+  "last": {
+    "url": "http://127.0.0.1:39917/",
+    "viewport": {
+      "w": 1440,
+      "h": 1000
+    },
+    "root": {
+      "from": 17.849999999999994,
+      "to": 101.15
+    }
+  },
+  "cleanup": "browser and local harness closed",
+  "finishedUtc": "2026-10-26T18:32:45.272Z"
+}

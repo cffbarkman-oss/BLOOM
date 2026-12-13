@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "parts": 165,
+  "artifacts": [
+    {
+      "name": "bark-all-local-history.bundle",
+      "bytes": 70312500,
+      "sha256": "2ab4414ddd7c225099c4ed148bed8d6f66492e3e342ec7c196914f202b4b9755"
+    },
+    {
+      "name": "bark-preserved-state.tar.gz",
+      "bytes": 46622387,
+      "sha256": "4b00d0b3aab265cfd2df365ec3dfbb75132a4022c355f11ab2e2300bcf7849ac"
+    }
+  ],
+  "archive_members": 1205,
+  "payload_files_manifested": 1084,
+  "archive_paths_and_types_validated": true,
+  "tasks_started": false
+}

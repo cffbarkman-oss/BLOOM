@@ -1,0 +1,20 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "phase-a/launchpad/overnight/creator-studio/assistance-integration-2026-10-26/contract.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/assistance-integration-2026-10-26/source.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/draft-admission-2026-10-26/admission.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/draft-storage.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/export-boundary-2026-10-26/compatibility.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/import-contract.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/inspection.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/normal-evidence-correction/freshness.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/normal-evidence-correction/source.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/source.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/model.test.mjs",
+    "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-integration/history-read.test.mjs"
+  ],
+  "exitCode": 0,
+  "originalCommandPreserved": true
+}

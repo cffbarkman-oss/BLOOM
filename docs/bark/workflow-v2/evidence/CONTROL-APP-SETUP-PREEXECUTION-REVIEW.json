@@ -1,0 +1,17 @@
+{
+  "utc_recorded": "2026-10-29T20:40:07.447379+00:00",
+  "reviewer": "/root/history_verification",
+  "verdict": "PASS_SETUP_READ_ONLY_SCOPE",
+  "scope": "Independent pre-execution review of helper, 12 tests, and one-shot synthetic encrypted-store probe. Not actual App authorization or a publish/merge qualification.",
+  "sha256": {
+    "scripts/bark_control_app.py": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+    "tests/test_bark_control_app.py": "2a5d124fd41f0ce44b580ec022b8b4642ad0ae7be116b4f4f7464639865611a1",
+    "permission-tests/control-app-encrypted-store-probe.py": "753572424dd68229a813d43f8a0e1f3e0775690d8d88fcfbbfb3ee031bc85581"
+  },
+  "findings_adjudicated": [
+    "Tracked exclusive file creations; validate FD identity before reading; preserve unowned/replaced files.",
+    "Real-key CLI requires current helper hash, completed cleanup/probe and independent qualification receipt."
+  ],
+  "independent_key_free_tests": 12,
+  "probe_execution_performed_by_reviewer": false
+}

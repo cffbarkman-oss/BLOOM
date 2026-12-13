@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "scope": "I04_CHANGED_WORKSPACE_COMMUNITY_JOURNEY_ONLY",
+  "runtimeCommit": "38812e2c74c36e0f75ce3724e28a0565caca0cd0",
+  "driverCommit": "6205c8809b00ac647d336fc0ca460ba10d7e68b2",
+  "reviewReadyUtc": "2026-10-26T20:06:22.512740+00:00",
+  "results": "evidence/attempt-01/BROWSER-RESULTS.json",
+  "browserGroups": 6,
+  "screenshots": 9,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED",
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/community-integration-browser-check.mjs",
+      "sha256": "fdf895af4ee344186150d43302db9d6d3857d6f23bf2a6fa5c70e189a64cb667"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/README.md",
+      "sha256": "f518196a176b0facde1345cb5b0f03dc96a782b40c1f20a8545f9f46460f057e"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/evidence/attempt-01/BROWSER-RESULTS.json",
+      "sha256": "637f1cb14d4d153bef510882e03985a799b8d5a3ca0db40ed75829669e0caaac"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/evidence/attempt-01/community-1440-actual-orchard-context.png",
+      "sha256": "9a530e7d01831c0a019977ebce5a464fc768ed58d0bd84a78be01948f72df9f2"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/evidence/attempt-01/community-320-actual-orchard-context.png",
+      "sha256": "ad7febf2041949d03f29500ec08d569fb1d5247da254194d01d45a97475badb6"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/evidence/attempt-01/community-320-max-unknown-unavailable.png",
+      "sha256": "f1a26aec9cced394211a98e69a24aab320e57188fc1341ae57d6145f05d46523"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/evidence/attempt-01/community-390-actual-orchard-context.png",
+      "sha256": "ab0445618b3a459f4d8c54081a37bcea7442160a1c1f99386019e5c6796fabb8"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/evidence/attempt-01/community-390-echo-unavailable.png",
+      "sha256": "eb4075dc89c3d236277c4624faa21463ced694e439c41a836dc9dc4e4c712c75"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/evidence/attempt-01/creator-1440-actual-community-link.png",
+      "sha256": "db379b13ff7ed719835f142e0abb2dc9f0a26f5c10597bdaeb24da5ec232db92"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/evidence/attempt-01/creator-320-actual-community-link.png",
+      "sha256": "4d956533fcc624741aeacc5b969633e2c9a6cce8a92ae8354e4917fcbe804838"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/evidence/attempt-01/creator-390-actual-community-link.png",
+      "sha256": "55290ac9fc675fa15ce13a5be5b7229e2dcf0873cbe6fbfc3e9d3feac9ce7f9a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/community-integration-driver/evidence/attempt-01/disconnected-320-no-community-link.png",
+      "sha256": "320e799fceff2dbbf35d9ce88e29ccb6a4c1c8c6ea389fc79f90bbf490b1fc74"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "repo": "TanStack/table",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "c14e0221b1e656c7bb35e7b3d4cdf188719a3599",
+  "truncated": false,
+  "files": 10616,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1071,
+      "sha256": "9db3f8ddd7031ab264b99bec49c221155d0c8649b53dd4aa007f2041d36cdf5f",
+      "url": "https://github.com/TanStack/table/blob/c14e0221b1e656c7bb35e7b3d4cdf188719a3599/LICENSE"
+    },
+    {
+      "path": "examples/alpine/aggregation/src/main.ts",
+      "bytes": 4029,
+      "sha256": "0eefec7d42bd64ba8b2665a8f192dbdf3b88a4f01b75a962ab0399bbf6874f8a",
+      "url": "https://github.com/TanStack/table/blob/c14e0221b1e656c7bb35e7b3d4cdf188719a3599/examples/alpine/aggregation/src/main.ts"
+    },
+    {
+      "path": "examples/alpine/aggregation/src/makeData.ts",
+      "bytes": 525,
+      "sha256": "b0e08e87c0df298119ae9c9d1806d63ec75ea2cb636b42f0f6607f67513b30ec",
+      "url": "https://github.com/TanStack/table/blob/c14e0221b1e656c7bb35e7b3d4cdf188719a3599/examples/alpine/aggregation/src/makeData.ts"
+    },
+    {
+      "path": "examples/alpine/aggregation/src/vite-env.d.ts",
+      "bytes": 145,
+      "sha256": "8625bce48fb66af01113deb3098354f6ab403888a02ee65682dd727608dedc99",
+      "url": "https://github.com/TanStack/table/blob/c14e0221b1e656c7bb35e7b3d4cdf188719a3599/examples/alpine/aggregation/src/vite-env.d.ts"
+    },
+    {
+      "path": "examples/alpine/aggregation/tests/e2e/smoke.spec.ts",
+      "bytes": 3121,
+      "sha256": "78ee842a01652b3059625c46a601277caadf7dbe4ff76615a01b665404ea80d1",
+      "url": "https://github.com/TanStack/table/blob/c14e0221b1e656c7bb35e7b3d4cdf188719a3599/examples/alpine/aggregation/tests/e2e/smoke.spec.ts"
+    },
+    {
+      "path": "examples/alpine/basic-app-table/tests/e2e/smoke.spec.ts",
+      "bytes": 2647,
+      "sha256": "07e3f738aa85635f41aadf99ac041a5d7c7d913d9360b9e4da47717e150921f3",
+      "url": "https://github.com/TanStack/table/blob/c14e0221b1e656c7bb35e7b3d4cdf188719a3599/examples/alpine/basic-app-table/tests/e2e/smoke.spec.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 5998,
+      "sha256": "0ed27d5418295389e6032a20a0ca008f1bfdd398fb86dcf972b213bac56c0394",
+      "url": "https://github.com/TanStack/table/blob/c14e0221b1e656c7bb35e7b3d4cdf188719a3599/package.json"
+    },
+    {
+      "path": "packages/table-core/src/index.ts",
+      "bytes": 5133,
+      "sha256": "46d83f9572b5fbc2d9535024e1a616ba760cc9b3eacef54a7df8bff6f9ffd20b",
+      "url": "https://github.com/TanStack/table/blob/c14e0221b1e656c7bb35e7b3d4cdf188719a3599/packages/table-core/src/index.ts"
+    },
+    {
+      "path": "packages/table-core/src/utils.ts",
+      "bytes": 19320,
+      "sha256": "8345a722d59eca2a1e4127898138b3cb6173d602db39ea33ef5e58b170ce2a33",
+      "url": "https://github.com/TanStack/table/blob/c14e0221b1e656c7bb35e7b3d4cdf188719a3599/packages/table-core/src/utils.ts"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "root": "/tmp/bark-n44-fixed-review",
+  "observed": {
+    "version": 2,
+    "pending": null,
+    "available": "500000000",
+    "notice": "The response could not be matched to this request. Its outcome is unverified. Recheck the same request or reload to reconcile; no new attempt is allowed.Recheck the same request",
+    "retry": true,
+    "uncertain": "Request outcome unverifiedBalances, availability and action states below are last verified, not current. Do not submit another action. Recheck the same request or reload to reconcile the saved journal.",
+    "requests": [
+      {
+        "requestId": "ui-0a8d2ccd-14b3-43ac-b3a4-60cfc225a30b",
+        "expectedVersion": 2,
+        "action": "trader.submit",
+        "payload": {
+          "quoteDigest": "d142e3f7ce19761fe14b76bd91ac5014f61c42c9ccfeec10503296deb390bc72",
+          "confirm": true
+        }
+      }
+    ]
+  },
+  "after": {
+    "version": 3,
+    "pending": {
+      "id": "mock-trade-1",
+      "quote": {
+        "amount": "10",
+        "baseUnits": "4966000",
+        "createdClock": 0,
+        "debitUnits": "10000000",
+        "expiryClock": 2,
+        "fee": {
+          "basis": "GROSS_QUOTE_INPUT",
+          "cashbackOwedUnits": "3000",
+          "charityOwedUnits": "0",
+          "creatorDustOwedUnits": "0",
+          "creatorRetainedUnits": "3000",
+          "displayOnly": true,
+          "grossUnits": "10000000",
+          "holderOwedUnits": "0",
+          "integrity": "3df7e4687babda5e1c7b7c715e8d3d6f717c924de70528703e90e754d8a79b93",
+          "kind": "MOCK_FEE_PREVIEW",
+          "label": "PROVISIONAL_MOCK_FEE_MODEL",
+          "netReserveUnits": "9932000",
+          "operationsUnits": "48450",
+          "providerTreatment": "NONE",
+          "providerUnits": "0",
+          "referralOwedUnits": "8550",
+          "rounding": "FLOOR",
+          "serviceUnits": "60000",
+          "supportUnits": "5000",
+          "totalFeeUnits": "68000"
+        },
+        "feeBasis": "SYNTHETIC_GROSS_QUOTE_AMOUNT_NOT_AN_EXECUTABLE_PROVIDER_QUOTE",
+        "grossQuoteUnits": "10000000",
+        "integrity": "d142e3f7ce19761fe14b76bd91ac5014f61c42c9ccfeec10503296deb390bc72",
+        "kind": "SYNTHETIC_TRADE_REVIEW",
+        "network": "none",
+        "nonce": 0,
+        "permission": "THIS_SYNTHETIC_TRADE_ONLY",
+        "priceQuoteUnits": "2000000",
+        "receivedUnits": "4966000",
+        "returnedQuoteDustUnits": "0",
+        "side": "buy",
+        "signing": "NONE",
+        "source": "SCRIPTED_FIXED_PRICE_NOT_MARKET_DATA",
+        "tokenId": "mock-orchard"
+      },
+      "status": "SUBMITTED",
+      "submittedClock": 0
+    },
+    "available": "490000000",
+    "retry": false,
+    "requests": [
+      {
+        "requestId": "ui-0a8d2ccd-14b3-43ac-b3a4-60cfc225a30b",
+        "expectedVersion": 2,
+        "action": "trader.submit",
+        "payload": {
+          "quoteDigest": "d142e3f7ce19761fe14b76bd91ac5014f61c42c9ccfeec10503296deb390bc72",
+          "confirm": true
+        }
+      },
+      {
+        "requestId": "ui-0a8d2ccd-14b3-43ac-b3a4-60cfc225a30b",
+        "expectedVersion": 2,
+        "action": "trader.submit",
+        "payload": {
+          "quoteDigest": "d142e3f7ce19761fe14b76bd91ac5014f61c42c9ccfeec10503296deb390bc72",
+          "confirm": true
+        }
+      }
+    ],
+    "notice": "Previously saved request recovered. No new action."
+  },
+  "durableVersion": 3,
+  "acceptedSubmits": 1,
+  "exactRetryNoAppend": true,
+  "production": false
+}

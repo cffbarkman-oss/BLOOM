@@ -1,0 +1,30 @@
+{
+  "task_id": "CP-R01",
+  "revision": 1,
+  "lease_id": "CP-R01-clock-readonly-r1-01",
+  "lease_generation": 1,
+  "attempt_id": "CP-R01-clock-readonly-r1-01",
+  "source_commit": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+  "source_sha256": "2d2ca681b4a784d0de720842322e9f68749b611a2805a7c3369361ac8e9208fb",
+  "reserved_session_id": "8685ffa2-985b-498b-b3d6-fdb039621942",
+  "state": "READY_UNINVOLVED_READONLY_REVIEW_NOT_STARTED",
+  "role": "New separate uninvolved Claude session. NOT the CP-C03 author or a successor coding task.",
+  "requirement": "CH03 UTC/local display preserving canonical UTC identities/order; unavailable/time invalid honest; transient mode/oldsavedbytes; initialized consistent UI",
+  "source_status": "Candidate01 unaccepted; actualcloud checks found startup/time-consumer concerns, no independent static review accepted yet",
+  "tools": [],
+  "write_paths": [],
+  "outputs": ".claude-results only trusted runner results; model has no filesystem tools",
+  "provider_route": "Existing /usr/local/bin/claude2.1.220 claude.ai firstParty login/default model; no bare/API mode/account/model fallback",
+  "acceptance": [
+    "Echo exact task/rev/lease/generation/attempt/source/hash/reservedsession receipt",
+    "Definite findings only with file/line/severity/criterion/reproduction reasoning; separate assumptions/unavailable verification",
+    "Inspect initialization timing, all clockconsumers, timestamp validation/DST/zone identity and canonical/persistence boundaries; no code/test execution",
+    "No specialist security, runtime/browser/device/performance/license verdict or selfacceptance"
+  ],
+  "reuse": "CP-C01 proven zero-tool stdin review invocation; supplied frozen source rather than any browser/account access",
+  "coordinator": "WORKING adjudicates, routes actual findings to same CP-C03 author; no direct reviewer-author messages",
+  "review_limits": "Static contribution only, does not gate launchpad implementation or hold I11; no claim everyfindingvalid until coordinator checks",
+  "no_new_spend_or_resources": "Only owner-approved available account usage for this one task; no APIkey/newaccount/globalsettings/services/credentials transfer",
+  "return": "Owner says CP-R01 done once; PROMPTS collects sanitized RESULT.json, source/dispatch hashes and actual model/session/usage. No auto successor.",
+  "dispatch_sha256": "35169670462e82641a512fadcae915f4d907dd430e36123e63d7c9eca534f057"
+}

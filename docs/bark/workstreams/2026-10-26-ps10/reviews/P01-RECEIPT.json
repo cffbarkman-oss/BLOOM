@@ -1,0 +1,190 @@
+{
+  "task": "PS10-P01",
+  "candidate": "d695575cb5d0636063225552d2842f851e642094",
+  "originalCandidate": "96ac348d4415be917931950e287160dc57fb024f",
+  "verdict": "ACCEPTED_BOUNDED_NONFINANCIAL_PRODUCT_WORKSPACE",
+  "firstToolUtc": "2026-10-26T17:21:53.274983Z",
+  "resumedFirstToolUtc": "2026-10-26T17:35:32Z",
+  "acceptanceCheckStopUtc": "2026-10-26T17:44:27.526956+00:00",
+  "finding": {
+    "severity": "P2",
+    "issue": "Failed fixed pane poisons capture/save/retry and can leave duplicate frame",
+    "status": "CLOSED_ON_EXACT_CORRECTION",
+    "originalFailureCommit": "7d8d014c5",
+    "originalOpaqueReproExit": 1,
+    "correctedOpaqueReproExit": 0,
+    "originalHttp503ReproExit": 1,
+    "correctedHttp503ReproExit": 0
+  },
+  "checks": {
+    "originalNode": 11,
+    "correctedNode": 11,
+    "originalBrowserGroups": 17,
+    "correctedHeldMountGroups": 2,
+    "independentFailureVariants": 2,
+    "httpControls": 22,
+    "originalReceiptItems": 52,
+    "newReceiptFiles": 9,
+    "originalImagesInspected": 7,
+    "correctionImagesInspected": 1
+  },
+  "effectiveSettings": "Model/effort/speed/cost unobservable; same inherited configuration; no new agents/resources",
+  "scopeLimit": "Finite nonfinancial product workspace; separate integration and project-context acceptance pending. Existing CH22 pilot targets retained and unqualified. No production/native/fullWCAG/security/financial award.",
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-CORE-REPLAY.txt",
+      "sha256": "48479c692063911ce981f2dfebf1da57b0fb036c0c38aff1c1a17ad4304560b6",
+      "bytes": 2450
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-CORE-RESOURCE-REPLAY.json",
+      "sha256": "9a0291cb54772a0c2e49fafd5f90bfdfcffa035aa6279a3a2fc05361b8839ce6",
+      "bytes": 40373
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-CORRECTION-AUDIT.json",
+      "sha256": "2ecb17141ce17fd2c5f3602056a5c7180d40107f494f02360d9467dceda5b489",
+      "bytes": 923
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-FAILURE-REPLAY.txt",
+      "sha256": "722b432ec94d7f31dc06d6e4e9011b883e9195a10e11c9cc3b874048516d9e9f",
+      "bytes": 1878
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-HTTP-MOUNT-CORRECTED.json",
+      "sha256": "536f9472f816afa772bb2b69cf6b976fcaedb84d03cd161de9d9d6a0a3e7e4fd",
+      "bytes": 27875
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-HTTP-MOUNT-CORRECTED.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-HTTP-MOUNT-INITIAL.json",
+      "sha256": "82b12f3dd08ed4f83fa272e70ea8a7c9a741e4d5421874d30a34e0895a8d4d3a",
+      "bytes": 28193
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-HTTP-MOUNT-INITIAL.txt",
+      "sha256": "1a4cee62e857c180bd1de23a195c38c50241fefebfa0841e2e762c205c349021",
+      "bytes": 430
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-MOBILE-REPLAY.txt",
+      "sha256": "eb2448b1287be43b7aa58cfdaa0796a11cc0fe57140d9a62418cc7e66d6d0def",
+      "bytes": 872
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-MOUNT-CORRECTED.json",
+      "sha256": "c4ba445fbd0171f8fbee8bf0f18169bd5d27feefa0fc76dc2e8104a78de02099",
+      "bytes": 27840
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-MOUNT-CORRECTED.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-MOUNT-FAILURE.json",
+      "sha256": "d1fe388a60e0860aae46868152691bbdcff871b353b70d889520d833a0c0831c",
+      "bytes": 6939
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-MOUNT-FAILURE.png",
+      "sha256": "7374397d4f3d66e9b541d9d777fcc85dd399077307bd189f1a0d8fe800a184fa",
+      "bytes": 82749
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-MOUNT-FAILURE.txt",
+      "sha256": "bcef537dffa605b45c935c3578232eda9120d84e29c2aa840e6fac3e281eb4ce",
+      "bytes": 839
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-MOUNT-FINDING.md",
+      "sha256": "f5e8f988cc9a13f93980906f1caf13e8f81941fc0f0c148e4b31c86bc57cd461",
+      "bytes": 2658
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-MOUNT-INITIAL-DRIVER-ERROR.txt",
+      "sha256": "4eecdf7e87763e3ae0968482e00a0a320b221970785cea55433b0f1d48f8d976",
+      "bytes": 1872
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-MOUNT-INITIAL-REPRO.mjs",
+      "sha256": "efcfda80fc9b05a2a3232a9008a24fcf90d8ebd6ccc415acb82209663ee4766b",
+      "bytes": 3339
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-MOUNT-PRODUCT-INITIAL-ERROR.txt",
+      "sha256": "6979a82531969c7ce4495277802622535d0d85f7a1b72cea7c92332c768b232b",
+      "bytes": 2208
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-NODE-CORRECTED.txt",
+      "sha256": "0e838ed5efb3319df3fbad50da95c9203ca0437c112a449c68ec12e2b893eb17",
+      "bytes": 1339
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-NODE-INITIAL.txt",
+      "sha256": "49d77ca87d768311b32eb154488589f53b97c1b480b9ef6b3c087b1f9c1397d0",
+      "bytes": 1340
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-RACES-CORRECTED.txt",
+      "sha256": "9bb701a699e97a3b4f4a2c006c8a234788febf4e6c6765cef60e00deeeed2916",
+      "bytes": 685
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-RACES-INITIAL-REPLAY.txt",
+      "sha256": "9bb701a699e97a3b4f4a2c006c8a234788febf4e6c6765cef60e00deeeed2916",
+      "bytes": 685
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-REVIEW.md",
+      "sha256": "6ab1fd3263c8ebab9ac2aac33e28edc87deb724f4fc4ef2862f1dc1efddf9afc",
+      "bytes": 6806
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-SOURCE-ARTIFACT-AUDIT.json",
+      "sha256": "8187f8d8f30f4305a91ec7f6b5a8b9003c2b6188966fb30255fc11cfc6e2055e",
+      "bytes": 2235
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/P01-VISUAL-REPLAY.txt",
+      "sha256": "54c266c55f529018100b31cb9d37c69444aad25bc2c9d2ff130945c131e5a5c8",
+      "bytes": 2132
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p01-correction-audit.mjs",
+      "sha256": "5a599a934144e6fb0edbfbf6b5691b90f96f223b87f51773c64e789171292c7f",
+      "bytes": 3387
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p01-failed-mount-retry.mjs",
+      "sha256": "dac94c4b950a79d30bdbe65cf169c1927c4cbc13db41a5b0a04a973c4511b9dc",
+      "bytes": 3394
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p01-failing-browser.mjs",
+      "sha256": "222208c7dacaf247c65840cef8d06f08a121717d4bbf20a567b232c19186c7fc",
+      "bytes": 4179
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p01-http-failing-browser.mjs",
+      "sha256": "444643e8698f0746dcbbadb0fef5effac54e4dd2667f04d8e3cbaeeba63a123f",
+      "bytes": 4425
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p01-http-mount-retry.mjs",
+      "sha256": "ebe61ee7174d71bcb8f2ff5263012ec1534297bd6fb63435267be76972086b08",
+      "bytes": 3458
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/p01-source-artifact-audit.mjs",
+      "sha256": "f527c4b42ab039b525277b21b9107587f443a1c9ad926d6eae039aa1aa279cec",
+      "bytes": 5375
+    }
+  ]
+}

@@ -130,7 +130,7 @@
     },
     {
       "scope": "independent review",
-      "required": "Sol comparison with the lane A F4 reference model after rebase. Obtain two independent reviewers including a different model family, plus named qualified human reviewers of fund-moving, authority and recovery boundaries. Sol and Astra count as at most one reviewer."
+      "required": "Sol comparison with the lane A F4 reference model after rebase. Obtain two reviewers from different Claude models, each independent of the author, plus named qualified human reviewers of fund-moving, authority and recovery boundaries. Sol and Astra count as at most one reviewer."
     }
   ]
 }

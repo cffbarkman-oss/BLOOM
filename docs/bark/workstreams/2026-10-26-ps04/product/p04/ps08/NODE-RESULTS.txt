@@ -1,0 +1,21 @@
+✔ all approved counts roundtrip with a valid visible active pane; fixed identities immutable (24.926235ms)
+✔ down/up count selection retains hidden desktop presentations and independent mobile (2.696124ms)
+✔ explicit V1 conversion preserves source raw text, revision, existing slots and mobile; seed only adds C-H (1.025983ms)
+✔ V1 and V2 remain separate strict formats; no implicit conversion/seed (3.240607ms)
+✔ seeding and validation return detached presentations without cross-slot/input aliases (2.431309ms)
+✔ invalid counts, hidden/unknown focus and revisions reject without normalizing authority (1.927391ms)
+✔ exact fields/IDs reject extra account, symbol/history authorities or missing pane slots (2.030242ms)
+✔ accessor/nonenumerable/symbol/prototype surprises reject before invoking getters (4.707009ms)
+✔ nested invalid presentation/seed uses unchanged existing bounds/rounding/lock validation (1.421846ms)
+✔ malformed/oversized text rejects under a derived ten-presentation envelope (1.077659ms)
+✔ ten near-maximum accepted presentations preserve exact capacity across roundtrip (1495.993165ms)
+✔ known required-field accessors and nonenumerable fields reject without invoking them (4.557889ms)
+✔ old workspace containing each supported legacy presentation version converts explicitly without changing source bytes (3.079009ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1638.569852

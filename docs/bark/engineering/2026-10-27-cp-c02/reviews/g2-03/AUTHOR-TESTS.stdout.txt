@@ -1,0 +1,15 @@
+✔ typing 5 non-blank roadmap lines synchronously marks the field invalid with plain-language guidance (3.309203ms)
+✔ REGRESSION: correcting to 4 lines clears the stale guidance immediately, with no await/timer wait (0.758046ms)
+✔ an unrelated validation failure is never mis-attributed to roadmap-count (0.479486ms)
+✔ debounced update() is still scheduled after the synchronous recheck (mechanism unchanged) (201.520869ms)
+✔ REGRESSION: reset-style fillForm()+update() clears a stale roadmap marking before the preview request resolves (5.191795ms)
+✔ REGRESSION: undo (same fillForm()+update() sequence) clears a stale roadmap marking before the preview request resolves (1.257642ms)
+✔ a context switch (no fillForm, field already valid) does not need to wait on the network to stay clear (0.548828ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 277.218564

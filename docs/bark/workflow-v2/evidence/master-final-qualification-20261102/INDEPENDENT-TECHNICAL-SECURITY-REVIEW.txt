@@ -1,0 +1,25 @@
+Reviewer: /root/history_verification
+Original final response, preserved by migration operator. The review's frozen manifest binds exact publisher c5830a07fdb7db2aee9d58fddfc3ba6277db9afc539ac7823a657eb1c3c80d33 and test source8d863d3ada8497ba53f98fcb35b223642e10b6b1d32e4798f1ebab76c5496065. These full code pins are operator metadata from the frozen manifest; the original response follows.
+
+ACCEPT_MEDIUM_RISK_DRAFT_CI_QUALIFICATION_SCOPE, for frozen manifest 3842e1ad… plus only the two explicitly reviewed documentation addendum files.
+
+Independent checks confirmed:
+
+- Parent’s5,495 leaves recompute tree 4c361df8b637fe04b6f81df127cdf6e34028fc9b.
+- Frozen candidate:461 changes,28,235,986 bytes,5,933 leaves; all preimages, bytes, hashes, modes and membership match.
+- No .github or protected credential/state paths changed.
+- Exactly three Task001 files match accepted manifest 2484c04e…, including modes.
+- Publisher and validator pins match prior accepted reviews; root instructions preserve exact historical suffixes and inactive/manual-pilot boundaries.
+
+The readiness correction resolves the stale-r3 finding. Its archived predecessor matches the frozen body byte-for-byte:
+
+- Current readiness: 2874d0caebc06a9bd90df64c5d819201cc4607de4203b22916c69a98b489acdb
+- Preserved predecessor: 7995251aadbfb891a26325384c73d9a251b7cb8c6af3dacd9d51ba68dfc683c9
+
+The combined publication set is 462 changes,28,242,200 bytes,5,934 leaves. Independently computed expected tree:
+
+95c46bc93af51a710f1a9b5e52c0ba52ece3cbaf
+
+That union—not the original manifest alone—must bind the final acceptance/request. Final native CONTROL adjudication remains required.
+
+The unchanged HTTP-listener check remains locally blocked, not passed. Required hosted CI, exact-head human review, authorized merge and post-merge verification remain gates. This is not full integration acceptance or V2 activation. No code execution, writes, credentials or API operations performed.

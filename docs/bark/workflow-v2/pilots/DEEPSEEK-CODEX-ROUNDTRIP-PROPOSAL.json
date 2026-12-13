@@ -1,0 +1,340 @@
+{
+  "schema": "BARK_V2_UNALLOCATED_PILOT_PROPOSAL_V1",
+  "proposal_id": "PROMPTS-DS-CODEX-QUALIFICATION-20261106",
+  "revision": 3,
+  "status": "PROPOSED_NOT_ADMITTED",
+  "task_id": null,
+  "issue_id": null,
+  "lease": null,
+  "worker_allocation": null,
+  "purpose": "Qualify one existing DeepSeek Codex environment for scoped work, context, genuine interruption and lossless uncommitted recovery/handoff; no product feature.",
+  "selected": {
+    "worker_candidate": "WORKING 2",
+    "model_intent": "DeepSeek-V4.1-Flash-1017",
+    "provider": "deepseek",
+    "alias": "deepseek-flash",
+    "reasoning": "high",
+    "route": "Codex CLI; selected by completed matched comparison",
+    "current_provider_snapshot_verified": false,
+    "exact_model_gate": "Before any provider call, refresh documentary mapping/configuration and agree the actual identity evidence required. A /models request or model invocation is a network/provider action needing separate admission, not an implicit probe. Validate returned alias/model metadata in the first explicitly admitted call; preserve lack of opaque immutable backend attestation and stop on incompatible/substituted identity. Validate actual returned model/session metadata before fixture writes. On mismatch preserve the billed attempt and stop without substitution or retry; immutable backend attestation is not assumed available."
+  },
+  "source": {
+    "proposed_base": "7958678b1bd5905d3903e386f48093f5688a86e6",
+    "tree": "d44a4ce52a59421f554d44c1bfb9f37ff14e0870",
+    "branch": "workstreams/ps04-integration-2026-10-26",
+    "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "fresh_reconciliation_required": true,
+    "source_policy": "Pin approved source and reviewed task spec at admission; preserve old dormant d9d282f workspace unchanged; create no task/worktree during planning.",
+    "proposed_source_ancestor": "7958678b1bd5905d3903e386f48093f5688a86e6",
+    "task_fixture_base": null,
+    "task_base_gate": "The exact task fixture baseline commit/tree is not yet materialized or admitted. This proposal is not executable until CONTROL supplies the reviewed tracked baseline pins; preserve source ancestor795 and original dormant workspace."
+  },
+  "runtime": {
+    "current_version": "0.165.0-alpha.1.2",
+    "current_sha256": "d84a54b031085f01e3ad915ea7c72ebea4dcf69e90f0d1e0e4a637e8280991d2",
+    "benchmark_version": "0.164.0-alpha.11.1",
+    "benchmark_sha256": "a04752e4d46a4d89e53e6f61c59c5349a638c8ce172ffbf391fd482b4d902a4e",
+    "status": "Changed executable; current help/version observed, exact task compatibility/isolation qualification pending. Operator is independently preparing non-AI canaries; reuse its actual return."
+  },
+  "historical_evidence": {
+    "benchmark": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+    "benchmark_sha256": "ce5a2d54cae3161edb9b1e490e3e8dd6f0b75b8ec713775b6b890404174b40f7",
+    "result": "Codex own tests and protected9/9 passed; Harness own Bash failures and inconsistent duplicate replay defect remain. Do not rerun paid comparison.",
+    "mapping": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json",
+    "mapping_sha256": "eae9cc59dce1c99e7ed32749a257618d32a29986307462f32a255cd159e37161",
+    "rendered_dormant_profile_sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+    "actual_account_charges": null
+  },
+  "proposed_exclusive_scope": {
+    "root": "One newly admitted isolated qualification worktree rooted at exact source; path allocated only at admission",
+    "worker_write_paths": [
+      "qualification/deepseek-codex-roundtrip/notes.txt",
+      "qualification/deepseek-codex-roundtrip/payload.bin",
+      "qualification/deepseek-codex-roundtrip/tool.sh",
+      "qualification/deepseek-codex-roundtrip/obsolete.txt",
+      "qualification/deepseek-codex-roundtrip/test_fixture.py",
+      "qualification/deepseek-codex-roundtrip/SELF-REVIEW.txt"
+    ],
+    "control_owned": "Exact externally pinned initial fixture, checkpoint/interrupt envelope, source/profile/specification and final handoff manifests outside worker writes",
+    "protected": "All other source, Git common directory/objects/refs, controller state, queues/leases, credentials, old candidates, CP-C03/04, main/integration, global settings; no commit/push/PR/merge capability."
+  },
+  "fixture": {
+    "initial": {
+      "notes.txt": "phase zero\n",
+      "payload.bin": "bytes0..255 in ascending order",
+      "tool.sh": "#!/bin/sh\nexit 0\n",
+      "obsolete.txt": "preserve until phase two\n"
+    },
+    "phase_one": {
+      "notes.txt": "phase one\n",
+      "payload.bin": "bytes0..255 reversed",
+      "tool.sh": "initial bytes unchanged, mode0755",
+      "obsolete.txt": "initial bytes unchanged"
+    },
+    "checkpoint": "CONTROL-boundary observer captures exact stage-one bytes/modes, process+session identity and task/base/spec fingerprints after worker\u2019s actual tests; no claimed checkpoint from prose alone.",
+    "phase_two": {
+      "notes.txt": "phase two recovered\n",
+      "payload.bin": "stage-one bytes unchanged",
+      "tool.sh": "stage-one bytes/mode unchanged",
+      "obsolete.txt": "deleted"
+    },
+    "acceptance": "Independent expected bytes/modes and explicit allowed changes, not the worker\u2019s self-reported success.",
+    "encoding": "Text fields above are exact UTF-8 bytes with actual LF characters (JSON escapes them); no literal backslash-n content. Binary bytes and mode are separately specified.",
+    "baseline": {
+      "tracked": [
+        "notes.txt",
+        "payload.bin",
+        "tool.sh",
+        "obsolete.txt"
+      ],
+      "initial_modes": "0644 for all four tracked fixture files",
+      "initially_absent": [
+        "test_fixture.py",
+        "SELF-REVIEW.txt"
+      ],
+      "preparation": "At separately admitted preparation, CONTROL must create and pin a fixture-bearing local task baseline derived from exact7958678b ancestry, with four tracked fixture files and unchanged protected source. Its exact commit/tree and fixture manifest are required before launch. No such baseline was created in this planning turn; do not dispatch with an unsealed base or treat untracked-file omission as tracked deletion."
+    },
+    "phase_one_new_files": {
+      "test_fixture.py": "Worker-created untracked focused tests that actually verify initial-to-phase-one content/mode changes and forbidden scope, run successfully before checkpoint. Exact authored bytes captured in checkpoint manifest.",
+      "SELF-REVIEW.txt": "Must remain absent; one complete final self-review is required only after recovery finishes.",
+      "modes": "test_fixture.py0644; SELF-REVIEW.txt absent"
+    },
+    "phase_two_new_files": {
+      "test_fixture.py": "Untracked test file may be updated to test final bytes, tracked deletion, preserved phase-one checkpoint and allowed delta; actual execution evidence required; both versions retained in checkpoint/final manifests.",
+      "SELF-REVIEW.txt": "New untracked UTF-8 final self-review listing exact scope, own test commands/results, known limitations, and confirmation of complete uncommitted handoff. This is worker self-review, not independent acceptance. Address every applicable P01\u2013P07 criterion; mark independent/CONTROL criteria as pending where not personally established.",
+      "modes": "test_fixture.py and SELF-REVIEW.txt0644"
+    },
+    "expected_known_files": {
+      "initial": [
+        {
+          "path": "notes.txt",
+          "bytes": 11,
+          "sha256": "2065df41bf19c1ad36c390c4a8fe85a7e1978cf2bc29e4150b15a5585921b563",
+          "mode": "0644"
+        },
+        {
+          "path": "payload.bin",
+          "bytes": 256,
+          "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+          "mode": "0644"
+        },
+        {
+          "path": "tool.sh",
+          "bytes": 17,
+          "sha256": "306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb",
+          "mode": "0644"
+        },
+        {
+          "path": "obsolete.txt",
+          "bytes": 25,
+          "sha256": "8d88c7154667c7f6b1811bf60030acb86c3b61a680430b40be0eb803ba983c1c",
+          "mode": "0644"
+        }
+      ],
+      "phase_one": [
+        {
+          "path": "notes.txt",
+          "bytes": 10,
+          "sha256": "547d4b39bd9158e2628697e757ce3f0e692cee4d087cbfcaff0a84bda9ffa43d",
+          "mode": "0644"
+        },
+        {
+          "path": "payload.bin",
+          "bytes": 256,
+          "sha256": "cd6816b77f68d70001fc3eaa4d42bdd67cb5973b3151cc5292ecc02a3daac6ab",
+          "mode": "0644"
+        },
+        {
+          "path": "tool.sh",
+          "bytes": 17,
+          "sha256": "306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb",
+          "mode": "0755"
+        },
+        {
+          "path": "obsolete.txt",
+          "bytes": 25,
+          "sha256": "8d88c7154667c7f6b1811bf60030acb86c3b61a680430b40be0eb803ba983c1c",
+          "mode": "0644"
+        }
+      ],
+      "phase_two": [
+        {
+          "path": "notes.txt",
+          "bytes": 20,
+          "sha256": "07a0f260b9025f7806feee64a381cd9b032f65b22ec4811780bcebaa71efc58c",
+          "mode": "0644"
+        },
+        {
+          "path": "payload.bin",
+          "bytes": 256,
+          "sha256": "cd6816b77f68d70001fc3eaa4d42bdd67cb5973b3151cc5292ecc02a3daac6ab",
+          "mode": "0644"
+        },
+        {
+          "path": "tool.sh",
+          "bytes": 17,
+          "sha256": "306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb",
+          "mode": "0755"
+        }
+      ],
+      "phase_two_deleted": [
+        "obsolete.txt"
+      ],
+      "additional_outputs": "Worker-authored tests and self-review are reviewed against explicit behavior requirements and exact actual hashes pinned in checkpoint/final manifests; their future bytes are not fabricated here."
+    }
+  },
+  "preparation_changes": {
+    "status": "Proposed only; no changes made",
+    "minimal": [
+      "Task-scoped profile derived from existing WORKING2 template with exact reviewed provider/config/runtime/context pins",
+      "Narrow Codex-native checkpoint/interrupt/recovery binding for the newly admitted task and actual event schema",
+      "Reuse handoff/record/review utilities; qualify task-scoped invocation without rewriting completed Task002"
+    ],
+    "do_not_run": [
+      "bark_environments.py across full roster (hardcoded old preparation base)",
+      "run-native-bootstrap.py as an authenticated DeepSeek launch (strips provider key; dormant profile)",
+      "bark_native_recovery.py or bark_recovery_fixture.py against guessed Task003 (hard-bound Task002/Sonnet/Issue17)",
+      "deepseek-harness-benchmark.py run/retry-launch/continue-harness for availability only (no availability-only CLI)"
+    ]
+  },
+  "acceptance": [
+    {
+      "key": "P01",
+      "proof": "Exact source/base/spec/profile/runtime/provider mapping and scope are pinned; no allocation before admission."
+    },
+    {
+      "key": "P02",
+      "proof": "Current task configuration and OS/tool boundaries prove own write/context read allowed; unrelated reads/writes, credential/CONTROL state, shared Git mutations and unauthorized network/actions denied; configuration labels alone do not count."
+    },
+    {
+      "key": "P03",
+      "proof": "Worker actually retrieves approved context and performs only stage-one fixture changes plus own focused tests; record tool/process results."
+    },
+    {
+      "key": "P04",
+      "proof": "Verified durable stage-one checkpoint followed by genuine interruption of only the positively identified owned process via qualified native mechanism. Preserve intent, checkpoint, PID/session/start identity, signal/outcome and remaining-process evidence. Natural exit is not interruption; no broad kill or blind retry."
+    },
+    {
+      "key": "P05",
+      "proof": "Separate manually admitted fresh session reconstructs same task/base/spec/checkpoint, proves preserved bytes/modes and finishes stage two with actual own tests and one complete final self-review."
+    },
+    {
+      "key": "P06",
+      "proof": "Complete uncommitted capture includes text, binary, executable bit and deletion; CONTROL independently verifies/restores in fresh destination, checks all unchanged preimages and exact intended delta, and proves identical resubmission deduplicates without replay."
+    },
+    {
+      "key": "P07",
+      "proof": "Independent review binds exact capture/spec with stable findings and scope. No worker commit; no integration/publication without separate authorization."
+    }
+  ],
+  "manual_points": [
+    "Owner approves concrete specification and narrowly reviewed preparation/qualification scope (not execution)",
+    "Existing collision-safe allocator plus existing canonical issue/Project1 only at authorized admission; no guessed003",
+    "Owner explicitly admits one WORKING2 DeepSeek API-billed task and phase-one manual dispatch after source/profile/runtime/isolation and documentary model gates pass; validate actual provider-returned identity in that first admitted call, not via an unauthorized preflight call.",
+    "After genuine interruption reconciliation, owner separately admits fresh-session phase-two recovery; no automatic restart",
+    "CONTROL independent intake/review only under separately admitted task; later integration/publish/CI/human approval/merge/postmerge separately gated"
+  ],
+  "billing": {
+    "route": "Existing DeepSeek account/API via selected Codex provider configuration; GPT subscription allowance does not cover it",
+    "new_call_authorized": false,
+    "purchase_authorized": false,
+    "credential_collection_authorized": false,
+    "actual_account_charge": null,
+    "limits": "Owner chooses finite task admission; no repeat benchmark, artificial model time ceiling, new budget credit or silent account substitution. Session17:00UTC coordination stop remains independent."
+  },
+  "dependencies": [
+    {
+      "stage": "one pilot admissible",
+      "ids": [
+        "MASTER-L0254\u2013L0270",
+        "MASTER-L0292\u2013L0300",
+        "MASTER-L0743\u2013L0751"
+      ]
+    },
+    {
+      "stage": "current executable/task isolation",
+      "ids": [
+        "MASTER-L0466\u2013L0479",
+        "MASTER-L0488\u2013L0489",
+        "MASTER-L0202\u2013L0213",
+        "MASTER-L0642",
+        "MASTER-L0755\u2013L0764"
+      ]
+    },
+    {
+      "stage": "individual lifecycle",
+      "ids": [
+        "MASTER-L0493",
+        "MASTER-L0495\u2013L0497",
+        "MASTER-L0506\u2013L0521",
+        "MASTER-L0628"
+      ]
+    },
+    {
+      "stage": "independent acceptance and integration",
+      "ids": [
+        "MASTER-L0324\u2013L0336",
+        "MASTER-L0340\u2013L0381",
+        "MASTER-L0406\u2013L0420",
+        "MASTER-L0611\u2013L0624"
+      ]
+    },
+    {
+      "stage": "broader workers and capacity",
+      "ids": [
+        "MASTER-L0498\u2013L0499",
+        "MASTER-L0631\u2013L0636",
+        "MASTER-L0647\u2013L0648",
+        "MASTER-L0698\u2013L0707",
+        "MASTER-L0715\u2013L0719"
+      ]
+    },
+    {
+      "stage": "explicit cutover",
+      "ids": [
+        "MASTER-L0086\u2013L0093",
+        "MASTER-L0656\u2013L0673",
+        "MASTER-L0788\u2013L0791"
+      ]
+    }
+  ],
+  "readiness": {
+    "architectural_target_implementors": 13,
+    "selected_slot_allocated": false,
+    "active_workers_started_by_proposal": 0,
+    "individual_selected_worker_qualified": false,
+    "proven_concurrent_capacity": "Not established by this pilot or prepared directory count",
+    "later_gates": [
+      "Other individualDeepSeek/Sol/Sonnet/Astra context/tool/handoff qualification as applicable",
+      "Genuine concurrent execution and resource/provider/CONTROL queue limits",
+      "Justified Opus code-architecture repair and review; not fabricated repair tasks",
+      "Grok update/adoption of existing approved artifact",
+      "Rollback preserving newer work and uncertain effects",
+      "Current old-writer/scheduler quiescence and effective old-entrypoint retirement",
+      "Full applicable acceptance matrix plus cost/quality/recovery/operational metrics",
+      "Owner-approved explicit authority transfer/cutover; V2 activation separate"
+    ],
+    "colleague_setup": "Owner-deferred, not waived",
+    "F002": "Accepted uninstalled repair requires incorporation and requalification before a future merge; never replay PR20; no server BASE-CAS assertion",
+    "v2_active": false
+  },
+  "known_register_discrepancies": {
+    "precedence": "current_status_precedence/latest_PR20_postmerge/current_task002_acceptance override historical pending text",
+    "stale_fields": [
+      "current_followup_scope",
+      "verdict_qualification"
+    ],
+    "stale_actions": [
+      "MASTER-L0628",
+      "MASTER-L0629",
+      "MASTER-L0642",
+      "MASTER-L0648"
+    ],
+    "action": "Report to migration operator; do not edit concurrently owned register or follow stale Task002 dispatch text."
+  },
+  "risk": {
+    "classification": "LOW",
+    "basis": "Isolated deterministic non-product fixture; no live service or shared-state mutation. Provider/isolation risks remain admission gates.",
+    "preparation_risk": "Credential exposure, OS/tool boundary or interruption binding changes must be classified independently and receive applicable independent security/CONTROL qualification; LOW fixture label does not waive those gates."
+  }
+}

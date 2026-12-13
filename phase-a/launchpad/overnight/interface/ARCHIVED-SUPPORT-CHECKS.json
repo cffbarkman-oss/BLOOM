@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "scope": "N27_READ_ONLY_ARCHIVED_SUPPORT_DRAFTS",
+  "checks": [
+    {
+      "name": "keyboard-archive-entry-and-accessible-study-binding",
+      "status": "PASS",
+      "detail": "Native Enter opens named dialog at exact archived creator trail, with historical unknown/reconciliation links and no resume"
+    },
+    {
+      "name": "both-paths-and-reused-operation-IDs",
+      "status": "PASS",
+      "detail": "Explicit study1 curve/study2 direct creator evidence and same-ID confirmed/failed trader trails remain separate"
+    },
+    {
+      "name": "exact-redacted-download-and-read-only-journal",
+      "status": "PASS",
+      "detail": "Actual downloaded bytes exactly equal the reviewed redacted snapshot; every journal byte/current pending amount unchanged"
+    },
+    {
+      "name": "unrelated-current-activity-does-not-rewrite-archive-preview",
+      "status": "PASS",
+      "detail": "Later preset commit advances app revision; export remains exact reviewed old object and immutable selected digest"
+    },
+    {
+      "name": "held-preview-cannot-cross-study-selection",
+      "status": "PASS",
+      "detail": "A delayed study2 preview cannot replace a later reviewed study1 result"
+    },
+    {
+      "name": "held-export-invalidated-by-context-edit",
+      "status": "PASS",
+      "detail": "Changing selected study while validation is pending prevents any stale Blob/download"
+    },
+    {
+      "name": "wrong-context-success-fails-closed",
+      "status": "PASS",
+      "detail": "200 response with another study identity clears readiness/summary and cannot enable export"
+    },
+    {
+      "name": "failed-and-mismatched-evidence-clears-old-projection",
+      "status": "PASS",
+      "detail": "HTTP503, rejected fetch and same-study wrong-operation200 all clear old evidence and keep export disabled"
+    },
+    {
+      "name": "legacy-default-explicit-archive-and-320px",
+      "status": "PASS",
+      "detail": "Current default still resolves currentstudy only; archive requires explicit choice; full1200-character description fits320px"
+    },
+    {
+      "name": "held-refresh-escape-and-focus",
+      "status": "PASS",
+      "detail": "Delayed refresh cannot restore earlier archive scope; Escape clears ephemeral text and returns to exact original archive entry"
+    },
+    {
+      "name": "real-restart-exact-archive-selection",
+      "status": "PASS",
+      "detail": "Actual browser/server restart retains same archived identities and outcomes, with no reset or durable write from inspection"
+    }
+  ],
+  "images": [
+    "archived-support-desktop-curve.png",
+    "archived-support-mobile-direct.png",
+    "archived-support-mobile-max-description-320.png"
+  ],
+  "caseSubmitted": false,
+  "financialMutation": false,
+  "journalBytesChangedByDraft": false,
+  "externalTransport": 0
+}

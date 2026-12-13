@@ -1,0 +1,74 @@
+{
+  "status": "OBSERVATIONS_RECORDED_NO_PERFORMANCE_VERDICT",
+  "clockControl": {
+    "hostBefore": 1793108557165,
+    "hostAfter": 1793108557166,
+    "browserClock": {
+      "dateNow": 1793108557165,
+      "timeOrigin": 1793108554200.3,
+      "now": 2965.2999999988824
+    },
+    "hostDateWithinSandwich": true,
+    "clockToleranceMs": 2,
+    "precisionNote": "2ms validates epoch/relative timestamp mapping and ordinary wall-clock quantization only; it is not a responsiveness threshold.",
+    "controlEpoch": 1793108557173,
+    "control": {
+      "key": "j",
+      "isTrusted": true,
+      "eventStamp": 2972.5999999996275,
+      "listenerNow": 2974.2999999988824,
+      "listenerEpoch": 1793108557174.6,
+      "target": {
+        "tag": "INPUT",
+        "id": "views-name"
+      }
+    },
+    "relativeDelta": -0.099853515625,
+    "epochDelta": -1793108554200.4,
+    "validatedBasis": "RELATIVE_TO_TIME_ORIGIN"
+  },
+  "telemetry": {
+    "restoreElapsedMs": 657.900146484375,
+    "timestampToListenerMs": 321.099853515625,
+    "timestampToListenerStatus": "OBSERVED_TRANSPORT_QUEUE_AND_DELIVERY",
+    "eventTiming": {
+      "observerStatus": "OBSERVING_MINIMUM16MS",
+      "matchingEntries": 1,
+      "status": "OBSERVED_THRESHOLD_ELIGIBLE_ENTRY",
+      "processingDelayMs": 320.90000000037253,
+      "entry": {
+        "name": "keydown",
+        "startTime": 3053.5999999996275,
+        "epochStart": 1793108557253.9001,
+        "duration": 368,
+        "processingStart": 3374.5,
+        "processingEnd": 3374.699999999255,
+        "interactionId": 3596,
+        "target": {
+          "tag": "BUTTON",
+          "id": "views-confirm"
+        }
+      }
+    },
+    "longtasks": {
+      "status": "OBSERVED_ABOVE_API_LONGTASK_THRESHOLD",
+      "union": {
+        "intervals": [
+          {
+            "scope": "root",
+            "start": 1793108557230.2,
+            "end": 1793108557568.1
+          }
+        ],
+        "durationMs": 337.900146484375
+      },
+      "elapsedNotCoveredByObservedLongtasksMs": 320,
+      "interpretation": "Uncovered elapsed includes short tasks, scheduling, paint and asynchronous waits. It is not automatically idle/async time. No task durations are summed across duplicate frame entries."
+    }
+  },
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "harnessClosed": true
+  }
+}

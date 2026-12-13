@@ -1,0 +1,59 @@
+{
+  "recorded_utc": "2026-11-07T13:12:57.267742+00:00",
+  "verdict": "PASS_LOCAL_TEST_ONLY_CORRECTION_HOSTED_NEW_HEAD_PENDING",
+  "cause": "Old test rewrote live completed Task002 status/manual tag but inherited COMPLETED_FINITE_MIGRATION_PILOT_PRESERVED reservation_status; actual preflight correctly refused admission",
+  "production_bug_or_guard_relaxation": false,
+  "changed_payload": [
+    {
+      "path": "tests/test_bark_checkpoint_continuation.py",
+      "before_sha256": "eacd8ca1785453b86eacb664c81c1fe94f0cd852600fc72f314825d5ae10c9ae",
+      "sha256": "141a713b699254f5ae45ac45a80b816c7027102ebb9bfd63d108849db426c122",
+      "bytes": 10327,
+      "mode": "100644"
+    }
+  ],
+  "source_patch_sha256": "1b9c7b3d0251408fc48ed87a2702b4a3cff8733b7e1af2252709b13f86812166",
+  "original_five_method_ASTs_unchanged": true,
+  "new_regression_methods": [
+    "test_rebound_completed_or_unadmitted_reservation_still_rejected",
+    "test_synthetic_fixture_does_not_read_authoritative_task_export"
+  ],
+  "original_reproduction": "5tests:2errors No current correction reservation; expected and preserved",
+  "corrected_focused": "7/7PASS",
+  "CI_python_suites": {
+    "counts": [
+      30,
+      20,
+      13,
+      14,
+      52,
+      1,
+      4,
+      12,
+      102
+    ],
+    "total": 248,
+    "publisher_suite_includes_33_merge_controls": 33,
+    "all_pass_with_process_metadata_access": true,
+    "no_skips": true
+  },
+  "restricted_environment_run": "52tests:1unchanged owned-synthetic-process metadataPermissionError; seven correctedcheckpointtestsPASS",
+  "restricted_owned_process_reconciliation": "Exact2knownsyntheticprocesses identitychecked; onespecificSIGINT; confirmedabsent before one process-metadata-qualified rerun",
+  "unchanged_production_and_authoritative_pins": {
+    "scripts/bark_checkpoint_continuation.py": "454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1",
+    "scripts/bark_checkpoint_gate.py": "5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001",
+    "scripts/bark_native_recovery.py": "2667341b216a53ad52e653f5289f89dc95e1c4da1949e03399dab45476d00084",
+    "scripts/bark_handoff.py": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json": "3c45f45b9bafde2e5160fffc21e724ae6dd051eb0bdf742a6f71bd906e01d653",
+    ".github/workflows/bark-workflow-v2.yml": "85667fdc94808a2296ee98141f7cb07a075b16721c4374f542ec9297ad34ee8a"
+  },
+  "isolated_copy": "Explicitpublicmigration scripts/tests/docs/.github and publicrootfiles only; no credentialstores/Git/private state copied",
+  "original_file_installed_or_changed": false,
+  "provider_or_model_calls": false,
+  "real_credential_reads": false,
+  "new_dependencies_installed": false,
+  "GitHub_changes": false,
+  "hosted_candidate_CI": "NOT_RUN_NEW_PUBLICATION_REQUIRED",
+  "root_still_must_review_exact_payload": true,
+  "V2_active": false
+}

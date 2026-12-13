@@ -1,0 +1,17 @@
+{
+  "observed_utc": "2026-10-26T07:39:31.444717Z",
+  "state": "N35_ACCEPTED_N36_ACTIVE",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "accepted_components": 34,
+  "current_node_tests": 390,
+  "current_test_files": 47,
+  "node_receipt": "ROOT-NODE-N35-ALIGNED.txt",
+  "N35_review": "0349addf4c731b3d6fca4f6146f63ace66311d91",
+  "active_implementation": [
+    "N36"
+  ],
+  "production": false,
+  "additional_spend_authorized": 0,
+  "model_usage_cost": null,
+  "no_clock_reset": true
+}

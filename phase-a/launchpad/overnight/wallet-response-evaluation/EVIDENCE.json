@@ -1,0 +1,57 @@
+{
+  "task": "N46_WALLET_RESPONSE_PROOF_ONLY",
+  "base": "ac494adcc1943e5d48a7e575a3bc3df6b1632d0a",
+  "as_of": "2026-10-26T10:02:42.549765+00:00",
+  "files": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RESPONSE-INVESTIGATION.md",
+      "sha256": "41b6eb8cab230f83cc7f6f9ca645c7676cc6675bddfd371b910bdc62e2f1fffc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/AUDIT.json",
+      "sha256": "46e046c75c3255195034c0f766bfe260d934760352f257c80afc49aaf2e1a678"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/RESULTS.json",
+      "sha256": "1b09590f8b5340eb054dc79e8e45b0fece597627f5d92e99751a5dd9f1446c07"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/audit.mjs",
+      "sha256": "3114d6ba388fda4bb52d2f13a105a5eec97b89ae51d947fc7294746fff597495"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/exact-revoke-retry-restores-current-revoked-projection.png",
+      "sha256": "7c5615abfbeaa0eda04f7edc3811ad4edf878d79db99d3cd0087e19f413794cf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/initial-loader-failure/RESULTS.json",
+      "sha256": "895c9d4ce71a0e20607f02a9f13a345c5063f5b5f641ede9899b840352e7e974"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/initial-loader-failure/repro.mjs",
+      "sha256": "4e357b38e23f92b680d73abcf21c6da614eb1d2367ca8e11576fb25a04581081"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/positive-revoke-shows-revoked.png",
+      "sha256": "cbb4db5e3ebce4ca37767cb2a0d22afa156978e6c2d96afc42083d6dd8e3a967"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/repro.mjs",
+      "sha256": "9c082cabb95c019326a87ca1ae4b5ab87eac0b67b80af734db265b27eb2097cb"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/same-actor-old200-shows-unlocked-after-revoke.png",
+      "sha256": "0625d8b6f2e0ebdcd3c9d4d7aaa68801e13c85ed76b2cdab6a3315b1c78e210c"
+    }
+  ],
+  "status": "CONFIRMED_SAME_ACTOR_DISPLAY_ACK_GAP_BACKEND_REVOKE_EFFECTIVE",
+  "completedCases": {
+    "normalRevokeControl": 1,
+    "priorGenuineSameActorResponseFault": 1
+  },
+  "driverBootstrapFailurePreserved": true,
+  "runtimeEdited": false,
+  "realSigningExecutionOrAuthority": false,
+  "initialProofStartedUtc": "2026-10-26T09:56:31Z",
+  "proofConfirmedUtc": "2026-10-26T10:00:50Z"
+}

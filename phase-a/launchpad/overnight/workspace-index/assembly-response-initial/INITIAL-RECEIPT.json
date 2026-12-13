@@ -1,0 +1,58 @@
+{
+  "original_candidate": "6ce0d155647c14a8f8a632f56cde9094da01502d",
+  "status": "SUPERSEDED_UNACCEPTED_INITIAL_ASSEMBLY",
+  "reason": "ComponentN47P3typedpreprojectionstorageerror contract requiresownerfix/newsourcepin. Initial18Node/7navigationgroups wereobserved source/navresults, notN47componentacceptance. Raw originalpaths remainintheirreceipts; archive mappings retained here. Sixhistoricalacceptedmanifests unchanged.",
+  "rows": [
+    {
+      "archived_path": "phase-a/launchpad/overnight/workspace-index/assembly-response-initial/BROWSER-RESULTS.json",
+      "original_path": "phase-a/launchpad/overnight/workspace-index/assembly-response/BROWSER-RESULTS.json",
+      "sha256": "583202cbded9a07379be1e9154cc41c1d8e7771e07ac0f35fdabdf671483f939",
+      "matches_frozen_original": true
+    },
+    {
+      "archived_path": "phase-a/launchpad/overnight/workspace-index/assembly-response-initial/NODE-RESULTS.txt",
+      "original_path": "phase-a/launchpad/overnight/workspace-index/assembly-response/NODE-RESULTS.txt",
+      "sha256": "5d4aaee4a08fc1ed5649a50af4cdedba93b6d3d4eea345607e9348c26f8a07c0",
+      "matches_frozen_original": true
+    },
+    {
+      "archived_path": "phase-a/launchpad/overnight/workspace-index/assembly-response-initial/RUNTIME-ASSEMBLY-RESPONSE.initial.json",
+      "original_path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-RESPONSE.json",
+      "sha256": "0951388e2fb260b0b39b03f259ed98b2585fa03277b9157db36f627c89364f1a",
+      "matches_frozen_original": true
+    },
+    {
+      "archived_path": "phase-a/launchpad/overnight/workspace-index/assembly-response-initial/VERIFICATION.json",
+      "original_path": "phase-a/launchpad/overnight/workspace-index/assembly-response/VERIFICATION.json",
+      "sha256": "af6607e488aa6c420423fa2b604fadfb8e727ce556861f204ff99368cc670b73",
+      "matches_frozen_original": true
+    },
+    {
+      "archived_path": "phase-a/launchpad/overnight/workspace-index/assembly-response-initial/previews/desktop-companion-index.png",
+      "original_path": "phase-a/launchpad/overnight/workspace-index/assembly-response/previews/desktop-companion-index.png",
+      "sha256": "eca5cfc296595d131defb6500cfca1383e2c466bbd95124428db4e6c2bebacd1",
+      "matches_frozen_original": true
+    },
+    {
+      "archived_path": "phase-a/launchpad/overnight/workspace-index/assembly-response-initial/previews/mobile-companion-index.png",
+      "original_path": "phase-a/launchpad/overnight/workspace-index/assembly-response/previews/mobile-companion-index.png",
+      "sha256": "b80c37395d0b9e37099c3880ae977b86556d6583306669abb1d099f75104c539",
+      "matches_frozen_original": true
+    },
+    {
+      "archived_path": "phase-a/launchpad/overnight/workspace-index/assembly-response-initial/previews/narrow-companion-index.png",
+      "original_path": "phase-a/launchpad/overnight/workspace-index/assembly-response/previews/narrow-companion-index.png",
+      "sha256": "6cbb6a989465aa29258bf7d4065b43ba097ead98afb84c487251d7bf6ae51a52",
+      "matches_frozen_original": true
+    },
+    {
+      "archived_path": "phase-a/launchpad/overnight/workspace-index/assembly-response-initial/previews/narrow-started-links.png",
+      "original_path": "phase-a/launchpad/overnight/workspace-index/assembly-response/previews/narrow-started-links.png",
+      "sha256": "b12e056b1bbb282b78261866f16456f02adc66a70d7e8db5248e0743df498579",
+      "matches_frozen_original": true
+    }
+  ],
+  "original_report_path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/RESPONSE-ASSEMBLY-REPORT.md",
+  "archived_report_path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/RESPONSE-ASSEMBLY-INITIAL-REPORT.md",
+  "report_sha256": "7ef7974683498a016444c0fb438b21e7ecb30c26c9f786fbe7dcc91c9bf25bb3"
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "BARK_UNSENT_ORDER_SUPPORT_V1",
+  "status": "NOT_SUBMITTED",
+  "captured": {
+    "applicationRevision": 7,
+    "bookRevision": 6,
+    "manualLogicalClock": "101",
+    "meaning": "Snapshot clock, not a selected event or chain timestamp"
+  },
+  "evidence": {
+    "selection": {
+      "kind": "order",
+      "id": "mock-order-1-limit"
+    },
+    "source": {
+      "application": "manual-order-study.v1",
+      "book": "OFFLINE_SYNTHETIC_ORDERS",
+      "assetId": "mock-base",
+      "quoteAssetId": "mock-quote",
+      "priceScale": "100",
+      "quantityUnits": "whole synthetic units",
+      "network": "none",
+      "signing": "NONE",
+      "projectAssociation": "UNMATCHED_SEPARATE_MANUAL_BOOK"
+    },
+    "order": {
+      "id": "mock-order-1-limit",
+      "side": "buy",
+      "requestedUnits": "10",
+      "wholeOrderFilledUnits": "3",
+      "wholeOrderRemainingUnits": "7",
+      "wholeOrderQuoteUnits": "30",
+      "limitPriceUnits": "1000",
+      "quoteBudgetUnits": "100",
+      "condition": {
+        "direction": "below",
+        "priceUnits": "1000",
+        "type": "price"
+      },
+      "confirmation": "explicit-fast-single",
+      "expiryLogicalClock": null,
+      "permissionVersion": "1",
+      "status": "cancel_requested",
+      "cancellationRequested": true,
+      "groupId": null
+    },
+    "intents": [
+      {
+        "id": "mock-intent-1",
+        "orderId": "mock-order-1-limit",
+        "quantityUnits": "10",
+        "quoteBudgetUnits": "100",
+        "cumulativeFilledUnits": "3",
+        "cumulativeQuoteUnits": "30",
+        "status": "unknown",
+        "resolved": false,
+        "unresolvedRemainderReserved": true,
+        "tickReference": "mock-tick-1",
+        "receipts": [
+          {
+            "id": "mock-receipt-4",
+            "digest": "6b7ff5e3828f6deb2d3a0229be2c31f6c116b7dd67a23c37fd43ef25ea04a49a"
+          },
+          {
+            "id": "mock-receipt-5",
+            "digest": "561098cd7d6fe065ebf19191042974774e2d780506a5e2731132114347ed052b"
+          }
+        ],
+        "receiptDetail": "PER_RECEIPT_AMOUNTS_STATUS_AND_TIME_NOT_RETAINED",
+        "payment": "NOT_MODELED"
+      }
+    ],
+    "linked": null,
+    "permission": {
+      "version": "1",
+      "expiresLogicalClock": "1000",
+      "revoked": false
+    },
+    "missing": [
+      "No per-receipt amount/status/timestamp history is retained in this projection.",
+      "No authenticated transaction, provider/chain finality, actual fee, funding or payment evidence.",
+      "No submitted case, staffed response, assessment, appeal decision or compensation record."
+    ]
+  },
+  "evidenceDigest": "e92c3f767f35149092fa06960101a451ce9f56dd2d369dfac35ca6a6b1702565",
+  "requestDigest": "2a2e6d9d4993096bb5f3eaea32c6ef1ed1fd7f86c1c3aab7c1245cb0fa117f94",
+  "discrepancy": {
+    "text": "",
+    "redactions": 0,
+    "classification": "Fictional user description; unverified, not financial authority"
+  },
+  "limitations": [
+    "UNSENT local draft; no staffed case, submission, retry, reconciliation, reservation change, assessment or payment.",
+    "Latest cumulative synthetic fills are retained; per-receipt amounts, outcome history and timestamps are NOT RETAINED. Receipt IDs/digests are not chain proofs.",
+    "Unknown and partial unresolved remainders stay reserved. Whole-order remaining is not a selected intent reservation. Cancellation requested is not cancellation confirmed.",
+    "Fees, provider/chain execution/finality, funding and payment are unavailable, not zero. Confirmed synthetic fill does not establish payment or compensation.",
+    "Corrections of owed balances, recovery and additional attributable loss remain separate. Case closure is not proof of payment; independent appeal belongs to a future staffed process.",
+    "Fictional descriptions only. Pattern redaction cannot recognize every secret; review the complete export before keeping it."
+  ],
+  "network": "none",
+  "signing": "NONE",
+  "caseId": null
+}

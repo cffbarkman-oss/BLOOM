@@ -1,0 +1,7 @@
+BARK RECOVERY R02 — one same-settings recovery for the PS08 capacity interruption.
+
+PROMPTS verified turn01a1786f-4f74-76f6-8860-dff194adb081 failed at2026-10-26T13:58:21Z with "Selected model is at capacity. Please try a different model." PS08 is already preserved and admitted as PS04-P05; do not resend or recreate it.
+
+Resume the existing checkpoint only if the same configured model is available. First reconcile author/reviewer activity, frozen candidate and acceptance receipt, uncommitted work and actual usage, separating the stopped coordinator interval from any continuing contributor work. The latest commentary says reviewer checks passed and its acceptance receipt was being frozen; verify that exact receipt before claiming independent acceptance. Preserve it and finish integration/reporting within the remaining PS08 and product allowances. Do not restart accepted tests or duplicate implementation.
+
+Prior PS04 product usage was10885.86506seconds before PS08; PS08 has at most3000aggregate seconds and the original14400second product ceiling still governs. Charge actual contributor intervals, no reset/transfer/new allowance. If insufficient allowance remains, preserve unfinished/unverified items and stop the affected lane. Outer stop remains2026-10-26T23:43:19Z. No model/effort/resource/spend/permission changes or new feature dispatch. If capacity fails again, preserve checkpoint and report the blocker; no retry loop.

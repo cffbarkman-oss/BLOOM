@@ -1,0 +1,19 @@
+{
+  "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
+  "checks": [
+    "all9 reuse/source pins match original base; unchanged accepted appearance validator/context inspected",
+    "both admitted fixtures on both paths preserve complete economic/permission/disclosure context and untouched fields; 32 base/path/fixture/digest/consent rebindings reject",
+    "21 independent forbidden-field/markup/oversize patches plus nested accessor and all6 blocked fixtures reject atomically",
+    "actual corruption of either accepted helper prevents harness startup, original bytes restored",
+    "deferred review after explicit decline cannot restore review or confirmation and leaves accepted draft unchanged",
+    "withdrawing explicit consent while stateless apply is in flight prevents late local application",
+    "held second reset-stage preview and reversed validation completions cannot overwrite newer accepted text",
+    "14 transport/no-inference/no-sign/no-publish controls; no external browser request/error; all3 inspected saved PNGs have zero green"
+  ],
+  "appSha256": "40d31253829cf837aa081a5880288952bd54aba0fbfbba75118451068a6ea13b",
+  "modelSha256": "7cd2773ab2c318fe8052432ae31c8f1fe3f5008cff19c0f5938c3012ad473e0d",
+  "inferenceCalls": 0,
+  "persistence": false,
+  "financialAuthority": false,
+  "scope": "finite prewritten appearance suggestion study"
+}

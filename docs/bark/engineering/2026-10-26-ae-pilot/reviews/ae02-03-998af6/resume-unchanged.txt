@@ -1,0 +1,1 @@
+{"status": "PASS", "controls": ["old-fence-resume", "wrong-session-payload", "wrong-resume-receipt", "completion-before-new-turn-start", "foreign-running-turn", "freeze-before-stream-close", "close-with-old-turn"], "validResumedTurnReachedReviewReady": true, "oldExactEventReplayInert": true, "outboxSession": "same-session", "newFence": 2, "scope": "OFFLINE_NO_DISPATCH"}

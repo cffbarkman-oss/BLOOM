@@ -1,0 +1,387 @@
+{
+  "purpose": "PS01-D technical window subset; does not replace full first-release acceptance map or certify participant outcomes",
+  "authority": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+  "rehearsal_source": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/02-REHEARSAL-SCRIPTS.md",
+  "rows": [
+    {
+      "journeys": [
+        "C1"
+      ],
+      "screens": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "state": "ACCEPTED_FICTIONAL_BOUNDARY_REAL_WALLET_NOT_IMPLEMENTED",
+      "limits": "Fixture sign-in/linked/embedded/session/recovery policy only; no actual account, key, wallet connection or cryptographic recovery qualification",
+      "tasks": [
+        "N19"
+      ],
+      "evidence": "reviews/N19-INDEPENDENT-REVIEW.md"
+    },
+    {
+      "journeys": [
+        "C2",
+        "C3"
+      ],
+      "screens": [
+        "S31",
+        "S33"
+      ],
+      "tasks": [
+        "N02"
+      ],
+      "state": "ACCEPTED_SYNTHETIC_CREATOR_REVIEW",
+      "evidence": "reviews/N02-REVIEW.md",
+      "limits": "Both historical curve/direct fixtures; actual Configuration A and financial permissions remain unqualified"
+    },
+    {
+      "journeys": [
+        "C2"
+      ],
+      "screens": [
+        "S32"
+      ],
+      "tasks": [
+        "N11",
+        "N24",
+        "N28",
+        "N32"
+      ],
+      "state": "ACCEPTED_SAFE_APPEARANCE_EDIT_PERSIST_IMPORT_AND_HANDOFF",
+      "limits": "Appearance only; financial/permission context unchanged. Pre-existing oversized canonical legacy slot replays but remains unavailable onload. N33contrast and correctedN32handoff are separately accepted; no financial authority or production application is established.",
+      "evidence": [
+        "reviews/N11-REVIEW.md",
+        "reviews/N24-INDEPENDENT-REVIEW.md",
+        "reviews/N28-INDEPENDENT-REVIEW.md",
+        "reviews/N32-INDEPENDENT-FINAL-REVIEW.md"
+      ],
+      "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414"
+    },
+    {
+      "journeys": [
+        "C4",
+        "T4"
+      ],
+      "screens": [
+        "S09",
+        "S34",
+        "S40"
+      ],
+      "tasks": [
+        "N01",
+        "N02"
+      ],
+      "state": "ACCEPTED_LOCAL_DURABILITY_AND_UNKNOWN_RECOVERY",
+      "evidence": [
+        "reviews/N01-REVIEW.md",
+        "reviews/N02-REVIEW.md"
+      ],
+      "limits": "No chain finality, real migration or production database acceptance"
+    },
+    {
+      "journeys": [
+        "C5"
+      ],
+      "screens": [
+        "S35"
+      ],
+      "tasks": [
+        "N09"
+      ],
+      "state": "ACCEPTED_READ_ONLY_SYNTHETIC_REWARD_VIEW",
+      "evidence": "reviews/N09-REVIEW.md",
+      "limits": "No earned-fee authentication, claim engine, P1/P2 or actual payment"
+    },
+    {
+      "journeys": [
+        "C6"
+      ],
+      "screens": [
+        "S24",
+        "S26"
+      ],
+      "state": "ACCEPTED_FICTIONAL_PUBLIC_ROOM_AND_PRIVATE_REVIEW",
+      "limits": "No real accounts, publication, operator appointments or live moderation service",
+      "tasks": [
+        "N12"
+      ],
+      "evidence": "reviews/N12-REVIEW.md"
+    },
+    {
+      "journeys": [
+        "T1"
+      ],
+      "screens": [
+        "S05",
+        "S06"
+      ],
+      "tasks": [
+        "N10",
+        "N23",
+        "N38"
+      ],
+      "state": "ACCEPTED_SYNTHETIC_DISCOVERY_PRESETS_AND_WATCHLIST",
+      "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+      "limits": "Synthetic exact identities, optional filters/private saved rules and evidence; no live index, public preset market or safety classification Watchlist is one private local fixture set, not production account authentication; projection-capture caveat corrected separately.",
+      "evidence": [
+        "reviews/N10-REVIEW.md",
+        "reviews/N23-INDEPENDENT-REVIEW.md",
+        "reviews/N38-INDEPENDENT-FINAL-REVIEW.md"
+      ]
+    },
+    {
+      "journeys": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "screens": [
+        "S08",
+        "S09",
+        "S41"
+      ],
+      "tasks": [
+        "N02",
+        "N04",
+        "N05",
+        "N08"
+      ],
+      "state": "ACCEPTED_SYNTHETIC_ORDER_WORKSPACE",
+      "evidence": [
+        "reviews/N02-REVIEW.md",
+        "reviews/N04-REVIEW.md",
+        "reviews/N05-REVIEW.md",
+        "reviews/N08-REVIEW.md"
+      ],
+      "limits": "Manual synthetic observations/outcomes only; no standing signing, price/execution guarantee or production order capacity"
+    },
+    {
+      "journeys": [
+        "T1",
+        "T2"
+      ],
+      "screens": [
+        "S07"
+      ],
+      "tasks": [
+        "N06",
+        "N13",
+        "N21",
+        "N35",
+        "N36",
+        "N37",
+        "N39"
+      ],
+      "state": "ACCEPTED_LOCAL_STUDIES_DRAWINGS_AND_NAMED_LAYOUTS",
+      "evidence": [
+        "reviews/N06-REVIEW.md",
+        "reviews/N13-REVIEW.md",
+        "reviews/N21-INDEPENDENT-REVIEW.md",
+        "reviews/N35-INDEPENDENT-FINAL-REVIEW.md",
+        "reviews/N36-INDEPENDENT-REVIEW.md",
+        "reviews/N37-INDEPENDENT-FINAL-REVIEW.md",
+        "reviews/N39-FINAL-REVIEW.md"
+      ],
+      "limits": "Synthetic chart-only behavior; not full specialist catalogue, strategies, live data or trading authority. Edit lock is a visual aid, not asset protection. Named library remains origin-local, explicit save/load, without cross-tab transactional guarantee."
+    },
+    {
+      "journeys": [
+        "T6"
+      ],
+      "screens": [
+        "S38"
+      ],
+      "tasks": [
+        "N09",
+        "N08",
+        "N14",
+        "N27"
+      ],
+      "state": "ACCEPTED_UNSENT_CURRENT_AND_ARCHIVED_SUPPORT_DRAFT",
+      "limits": "Local unsent/exported fixture evidence only; no real case creation/payment/coverage. Separate N34 canned rehearsal is independently accepted.",
+      "evidence": [
+        "reviews/N14-INDEPENDENT-REVIEW.md",
+        "reviews/N27-INDEPENDENT-REVIEW.md"
+      ]
+    },
+    {
+      "journeys": [
+        "shared recovery and accessibility"
+      ],
+      "tasks": [
+        "N01",
+        "N02",
+        "N05",
+        "N06",
+        "N09",
+        "N10",
+        "N11"
+      ],
+      "state": "FINITE_BROWSER_AND_LOCAL_CHECKS_ONLY",
+      "limits": "Actual assistive-user studies, native devices and16languages NOT_RUN"
+    },
+    {
+      "journeys": [
+        "shared progression and rewards"
+      ],
+      "screens": [
+        "S22",
+        "S36"
+      ],
+      "tasks": [
+        "N17"
+      ],
+      "state": "ACCEPTED_READ_ONLY_SUPPLIED_PROGRESSION",
+      "evidence": "reviews/N17-INDEPENDENT-REVIEW.md",
+      "limits": "No real performance history, rank awards, subscription billing or paper qualification clock"
+    },
+    {
+      "journeys": [
+        "optional creation assistance"
+      ],
+      "screens": [
+        "S14",
+        "S31",
+        "S32"
+      ],
+      "tasks": [
+        "N18",
+        "N41"
+      ],
+      "state": "ACCEPTED_FIXTURE_ASSISTANCE_AND_STUDIO_INTEGRATION",
+      "evidence": [
+        "reviews/N18-INDEPENDENT-REVIEW.md",
+        "reviews/N18-REFLOW-INDEPENDENT-REVIEW.md",
+        "reviews/N41-REVIEW.md"
+      ],
+      "limits": "Optional prewritten suggestions only with explicitdiff/consent; no actualmodel/inference/providerquality/cost/allowance or financial authority"
+    },
+    {
+      "journeys": [
+        "notifications and privacy"
+      ],
+      "screens": [
+        "S37"
+      ],
+      "tasks": [
+        "N15"
+      ],
+      "state": "ACCEPTED_FICTIONAL_NOTIFICATION_PRIVACY",
+      "evidence": "reviews/N15-INDEPENDENT-REVIEW.md",
+      "limits": "No live data, real notification service, OS permission, production authentication or delivery qualification"
+    },
+    {
+      "journeys": [
+        "creator support nomination"
+      ],
+      "screens": [
+        "S35"
+      ],
+      "tasks": [
+        "N20"
+      ],
+      "state": "ACCEPTED_FICTIONAL_UNFUNDED_NOMINATION",
+      "evidence": "reviews/N20-INDEPENDENT-REVIEW.md",
+      "limits": "No budget, provider award, payment, campaign activation or operator appointment; fixed fictional evidence/roles only"
+    },
+    {
+      "journeys": [
+        "supplied-data cash statement"
+      ],
+      "screens": [
+        "S11"
+      ],
+      "tasks": [
+        "N22"
+      ],
+      "state": "ACCEPTED_READ_ONLY_SUPPLIED_STATEMENT",
+      "evidence": "reviews/N22-INDEPENDENT-REVIEW.md",
+      "limits": "Synthetic marks/flows only; no authentic valuation, financial ledger, tax result, earned rank or live founding history"
+    },
+    {
+      "journeys": [
+        "C4",
+        "T4",
+        "retained transaction activity"
+      ],
+      "screens": [
+        "S09",
+        "S34",
+        "S40"
+      ],
+      "tasks": [
+        "N26"
+      ],
+      "state": "ACCEPTED_READ_ONLY_CURRENT_AND_ARCHIVED_ACTIVITY",
+      "evidence": "reviews/N26-INDEPENDENT-REVIEW.md",
+      "limits": "Synthetic recorded sources only; no archive resume, real settlement, financial mutation or support submission"
+    },
+    {
+      "journeys": [],
+      "screens": [
+        "S11"
+      ],
+      "tasks": [
+        "N30"
+      ],
+      "state": "ACCEPTED_READ_ONLY_SYNTHETIC_POSITIONS_AT_N30",
+      "evidence": "reviews/N30-INDEPENDENT-REVIEW.md",
+      "limits": "Supplied marks and held/available/reserved only; no live balances, valuation, liquidation/PnL. Later N32 extension reviewed separately.",
+      "mapping_note": "S11 screen requirement; no additional rehearsal identifier assigned"
+    },
+    {
+      "journeys": [],
+      "screens": [
+        "S38"
+      ],
+      "tasks": [
+        "N34"
+      ],
+      "state": "ACCEPTED_FICTIONAL_CASE_AND_INDEPENDENT_APPEAL_REHEARSAL",
+      "evidence": "reviews/N34-INDEPENDENT-REVIEW.md",
+      "limits": "Three canned cases, supplied clocks and fictional role selectors; no real identity, intake, staff, monetary assessment/payment or production calendar."
+    },
+    {
+      "journeys": [
+        "C2",
+        "C3",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "screens": [
+        "S08",
+        "S09",
+        "S31",
+        "S33"
+      ],
+      "tasks": [
+        "N40"
+      ],
+      "state": "ACCEPTED_READ_ONLY_RECORDED_COST_BREAKDOWN",
+      "evidence": "reviews/N40-REVIEW.md",
+      "limits": "Existing synthetic snapshots only; no production tariffs, authentic collection, funded settlement or new economic rules"
+    }
+  ],
+  "pilot_gates": {
+    "unaided_each_critical_journey": "at least90%; NOT_MEASURED",
+    "risk_and_permission_understanding": "at least95%; NOT_MEASURED",
+    "critical_financial_privacy_defects": "none unresolved requirement; production NOT_ASSESSED",
+    "voluntary_useful_return": "at least70%within14days; NOT_MEASURED",
+    "cumulative_unique_cohorts": [
+      15,
+      30,
+      60
+    ],
+    "final_role_mix": [
+      30,
+      15,
+      10,
+      5
+    ],
+    "participant_sessions_or_recruitment_authorized": false
+  },
+  "financial_production_qualification": "NOT_RUN",
+  "no_scope_removed": true
+}

@@ -1,0 +1,12 @@
+{
+  "candidate": "f3d36d70bbaa3b107f7feda2095cce4ecdee0906",
+  "status": "PASS",
+  "independentCorruptionControls": 30,
+  "serverEntrypoints": 12,
+  "explicitChartSources": 14,
+  "priorResponseSourcesPreserved": 9,
+  "historicalManifestsBytePreserved": 7,
+  "currentFrontdoorCaptures": 2,
+  "changedAssemblyOnlyFiles": 11,
+  "scope": "Finite selected source integrity and launcher-to-chart navigation only"
+}

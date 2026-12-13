@@ -1,0 +1,443 @@
+--- approved-base/scripts/bark_control_publish.py
++++ candidate/scripts/bark_control_publish.py
+@@ -22,8 +22,9 @@
+ 
+ PREFIX='/repos/'+app.REPO
+ BASES={'main','workstreams/ps04-integration-2026-10-26'}
+-PARENTS=BASES|{'migration/workflow-v2-2026-10-28'}
++PARENTS=BASES|{'migration/workflow-v2-2026-10-28','control/control-authentication-recovery-20261031'}
+ ROOTS={'docs','scripts','tests','phase-a','qualification'}
++ENTRYPOINTS={'AGENTS.md','CLAUDE.md'}
+ LIMIT=8*1024*1024
+ APP_BOT_ID=350263885
+ 
+@@ -39,7 +40,7 @@
+     app.require(isinstance(path,str) and path.isascii() and '\\' not in path and '\x00' not in path,'Invalid file path')
+     p=PurePosixPath(path)
+     app.require(not p.is_absolute() and str(p)==path and all(s not in {'','.','..','.git'} for s in p.parts),'Noncanonical file path')
+-    app.require(len(p.parts)>1 and p.parts[0] in ROOTS,'File path outside approved source roots; workflow/credential changes unsupported')
++    app.require(path in ENTRYPOINTS or (len(p.parts)>1 and p.parts[0] in ROOTS),'File path outside approved source roots; workflow/credential changes unsupported')
+     try:handoff.safe_path(path)
+     except ValueError as error:raise app.BoundaryError(str(error)) from None
+ 
+@@ -61,9 +62,10 @@
+         path_allowed(row['path']);app.require(row['path'] not in seen,'Duplicate file path');seen.add(row['path'])
+         app.require(row['before_sha'] is None or sha(row['before_sha']),'Invalid file preimage')
+         if row['content_base64'] is None:
++            app.require(row['path'] not in ENTRYPOINTS,'Required instruction entrypoints cannot be deleted')
+             app.require(row['before_sha'] is not None and row['mode'] is None,'Only an existing file may be deleted')
+         else:
+-            app.require(row['mode'] in {'100644','100755'} and isinstance(row['content_base64'],str),'Only regular files supported')
++            app.require(row['mode'] in ({'100644'} if row['path'] in ENTRYPOINTS else {'100644','100755'}) and isinstance(row['content_base64'],str),'Only permitted regular file modes supported')
+             try:raw=base64.b64decode(row['content_base64'],validate=True)
+             except (ValueError,TypeError):raise app.BoundaryError('Noncanonical base64') from None
+             app.require(base64.b64encode(raw).decode()==row['content_base64'],'Noncanonical base64')
+--- approved-base/scripts/check_bark_workflow.py
++++ candidate/scripts/check_bark_workflow.py
+@@ -27,7 +27,32 @@
+ workflow=json.loads((DOC/'DECISION-REGISTER.json').read_text())
+ workflow_ids=[d['id'] for d in workflow['decisions']]
+ # Preserve earlier decisions exactly; append later original owner approvals.
+-assert len(workflow_ids)==28 and len(set(workflow_ids))==28 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,29)}, 'Workflow decision coverage failure'
++assert len(workflow_ids)==29 and len(set(workflow_ids))==29 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,30)}, 'Workflow decision coverage failure'
++assert hashlib.sha256(json.dumps(workflow['decisions'][:28],sort_keys=True,separators=(',',':')).encode()).hexdigest()=='6bd217a14a2de66152063eb4ba9a5690a2a141038a74e2f6df1c04eb8914829d', 'Earlier28workflow decisions changed'
++master_adoption=workflow['decisions'][28]
++assert master_adoption['id']=='V2-29' and master_adoption['source']=='sources/OWNER-MASTER-ACCEPTANCE-ADOPTION.json'
++adoption_raw=(DOC/master_adoption['source']).read_bytes()
++assert hashlib.sha256(adoption_raw).hexdigest()=='b51c89e42b42a7ec074d8f5f385bd681c0a7adbddc17c63e1d02e4416677e459', 'Original master adoption source changed'
++adoption=json.loads(adoption_raw)
++assert adoption['role']=='user' and adoption['attachment_preserved_path']=='sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt'
++master_raw=(DOC/adoption['attachment_preserved_path']).read_bytes()
++assert hashlib.sha256(master_raw).hexdigest()==adoption['attachment_sha256']=='85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2', 'Original master checklist changed'
++matrix=json.loads((DOC/'FINAL-ACCEPTANCE-REGISTER.json').read_text())
++master_rows={r['requirement_id']:r for r in matrix['requirements'] if r['requirement_id'].startswith('MASTER-') and r.get('item_kind')!='stage_acceptance'}
++expected_master={f'MASTER-L{n:04}':line[6:] for n,line in enumerate(master_raw.decode().splitlines(),1) if line.startswith('- [ ] ')}
++assert len(expected_master)==557 and set(master_rows)==set(expected_master), 'Master acceptance coverage failure'
++for key,text in expected_master.items():
++    row=master_rows[key]
++    assert row['required_outcome']==text and row['status'] in {'Verified','Partially Verified','Blocked','Failed','Not Started'}, 'Master item/source/status mismatch'
++    assert row['evidence_refs'] and row['what_was_actually_tested'] and row['remaining_work'] and row['next_safe_action'] and type(row['owner_authorization_required']) is bool, 'Incomplete per-item assessment'
++    assert all(ref in matrix['evidence_catalog'] for ref in row['evidence_refs']), 'Unknown acceptance evidence reference'
++for evidence in matrix['evidence_catalog'].values():
++    evidence_path=(DOC/evidence['path']).resolve()
++    assert evidence_path.is_relative_to(DOC.resolve()) and evidence_path.is_file(), 'Acceptance evidence outside approved documentation'
++    raw=evidence_path.read_bytes()
++    assert len(raw)==evidence['bytes'] and hashlib.sha256(raw).hexdigest()==evidence['sha256'], 'Acceptance evidence hash mismatch: '+evidence['path']
++if matrix['verdict']=='FULLY VERIFIED AND OPERATIONAL':
++    assert matrix['v2_active'] is True and all(row['status']=='Verified' for row in master_rows.values()), 'Incomplete system cannot claim full operation'
+ assert hashlib.sha256(json.dumps(workflow['decisions'][:14],sort_keys=True,separators=(',',':')).encode()).hexdigest()=='d8e8a874d03217622e2bd918c6735c79a50a3a861979b9fee9a68e0b7a5a8b77', 'Initial workflow decisions changed'
+ later_sources={
+     'V2-15':'GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json',
+--- approved-base/scripts/bark_manual_pilot.py
++++ candidate/scripts/bark_manual_pilot.py
+@@ -0,0 +1,190 @@
++"""Owner-operated one-shot Task001 dispatch. No keys, GitHub writes or integration."""
++from pathlib import Path
++import argparse,datetime,hashlib,json,os,signal,stat,subprocess,sys
++WORK=Path(__file__).resolve().parents[2]
++DOC=WORK/'migration/docs/bark/workflow-v2'
++STATE=WORK/'v2-local/control-records/pilot-dispatch/001'
++CONFIG=WORK/'v2-local/state/pilots/001/config.toml'
++ROOT=WORK/'v2-local/task-worktrees/001'
++STAGE=WORK/'v2-local/state/pilots/001/submissions/task-001-owner-scorecard-20261101'
++BASE='0c600fe8275746ec8fa4a39e33b9b3e128e74bcd'
++SPEC='docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md'
++SPEC_HASH='267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59'
++SCOPE=['scripts/bark_scorecard.py','tests/test_bark_scorecard.py','docs/bark/workflow-v2/SCORECARD-REPORT.md']
++OP='task-001-owner-scorecard-20261101'
++CORRECTION=False
++ORIGINAL_STATE=STATE
++ORIGINAL_STAGE=STAGE
++ORIGINAL_MANIFEST='c86b277a328766a9604e232f013ee5b7c86335e9e5eb8cf2796c2fd583765181'
++RUNTIME_FILES=['STARTED.json','PROCESS.json','EXIT.json','INTERRUPTED.json','RECOVERY.json','EVENTS.local.jsonl','STDERR.local.txt','WORKER-FINAL.txt']
++ENV={k:v for k,v in os.environ.items() if k in ['PATH','HOME','LANG','LC_ALL','TMPDIR','USER','LOGNAME','SHELL']}
++GIT_ENV={'PATH':'/usr/bin:/bin','GIT_CONFIG_GLOBAL':'/dev/null','GIT_CONFIG_SYSTEM':'/dev/null','GIT_CONFIG_NOSYSTEM':'1','GIT_NO_REPLACE_OBJECTS':'1'}
++def require(ok,message):
++ if not ok:raise ValueError(message)
++class OwnedProcessStateError(ValueError):
++ pass
++def raw(path):
++ path=Path(path);require(path.resolve()==path.absolute(),'Symlink path refused')
++ fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
++ try:
++  info=os.fstat(fd);require(stat.S_ISREG(info.st_mode) and info.st_size<16*1024*1024,'Invalid or oversized metadata')
++  data=os.read(fd,info.st_size+1);require(len(data)==info.st_size,'Racing metadata')
++  return data
++ finally:os.close(fd)
++def digest(data):return hashlib.sha256(data).hexdigest()
++def private_json(path,value):
++ require(path.parent.resolve()==path.parent.absolute(),'State parent symlink refused')
++ fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
++ try:
++  data=(json.dumps(value,indent=2)+'\n').encode()
++  while data:
++   written=os.write(fd,data);require(written>0,'Incomplete state write');data=data[written:]
++  os.fsync(fd)
++ finally:os.close(fd)
++ directory=os.open(path.parent,os.O_RDONLY)
++ try:os.fsync(directory)
++ finally:os.close(directory)
++def git_state():
++ command=['/usr/bin/git','--no-optional-locks','--no-replace-objects','-c','core.hooksPath=/dev/null','-c','core.fsmonitor=false','-C',str(ROOT)]
++ return {name:subprocess.check_output(command+args,env=GIT_ENV,text=True).strip() for name,args in [('head',['rev-parse','HEAD']),('status',['status','--porcelain','--untracked-files=all'])]}
++def validate(intent,config,register,now):
++ require(intent['operation_id']==OP and intent['task_id']=='001','Wrong operation/task')
++ expiry=datetime.datetime.fromisoformat(intent['source_freshness_valid_until'])
++ require(expiry.tzinfo is not None and now<=expiry,'Admission source snapshot needs operator refresh; ownership is not revoked')
++ require(config['model']=='gpt-6.1-sol' and config['model_reasoning_effort']=='medium','Model/effort substitution refused')
++ require(config['approval_policy']=='never' and config['default_permissions']=='worker','Unexpected execution policy')
++ require(config['permissions']['worker']['network']['enabled'] is False,'Worker network must be disabled')
++ require(all(config['features'].get(k) is False for k in ['apps','plugins','multi_agent']),'Worker capabilities changed')
++ require(register['version']==3,'Current contract required')
++ tasks=register['tasks'];require([x['id'] for x in tasks]==['001','002'],'Unexpected task set')
++ task=tasks[0]
++ require(task['issue_url']=='https://github.com/cffbarkman-oss/BLOOM/issues/16' and task['implementor']=='WORKING 1','Wrong Issue/owner')
++ require(task['status']==('Needs Correction' if CORRECTION else 'Reserved') and task['reservation_status']=='ADMITTED_FINITE_MIGRATION_PILOT','No finite reservation')
++ require(task['manual_owner_dispatch']=='OWNER_LAUNCH_PENDING','Dispatch state changed')
++ require(task['base_commit']==BASE and task['specification']['path']==SPEC and task['specification']['sha256']==SPEC_HASH,'Base/spec drift')
++ require(task['scope']==SCOPE and task['dependencies']==[] and task['risk']=='LOW','Task scope/dependencies/risk changed')
++ require(task['ownership_epoch']==1 and task['assignment_revision']==(3 if CORRECTION else 2),'Reservation identity changed')
++ require(tasks[1]['status']=='Blocked' and tasks[1]['reservation_status']=='NOT_ADMITTED','Other task state needs operator reconciliation')
++ if CORRECTION:
++  require(task['handoff_reference']['manifest_sha256']==ORIGINAL_MANIFEST,'Wrong correction predecessor')
++  require(task['last_review_sha256']=='38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403','Wrong correction review')
++ else:require(task['handoff_reference'] is None,'Task already submitted')
++ return task
++def correction_source(handoff):
++ require(json.loads(raw(ORIGINAL_STATE/'EXIT.json'))['owned_process_running'] is False,'Original worker outcome unresolved')
++ require(json.loads(raw(ORIGINAL_STATE/'EXIT.json'))['exit_code']==0,'Original worker did not finish')
++ require(digest((WORK/'bark-core/.git/index').read_bytes())==json.loads(raw(ORIGINAL_STATE/'STARTED.json'))['original_index_before_sha256'],'Original shared index changed')
++ require(digest(handoff.git(ROOT,'ls-files','--stage','-v','-z'))=='9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58','Worker index changed')
++ snapshot=ORIGINAL_STAGE/'snapshot'
++ require(digest(raw(snapshot/'MANIFEST.json'))==ORIGINAL_MANIFEST,'Original handoff pin changed')
++ manifest=handoff.verify(snapshot)
++ require(manifest['task']['assignment_revision']==2 and manifest['task']['ownership_epoch']==1,'Wrong original reservation')
++ for row in manifest['files']:
++  require(handoff.file_record(ROOT,row['path'])[0]==row,'Existing source differs from preserved handoff: '+row['path'])
++ names={x.decode() for x in handoff.git(ROOT,'ls-files','-z').split(b'\0') if x}
++ names|={x.decode() for x in handoff.git(ROOT,'ls-files','--others','--exclude-standard','-z').split(b'\0') if x}
++ names|={x.decode() for x in handoff.git(ROOT,'ls-files','--others','--ignored','--exclude-standard','-z').split(b'\0') if x and handoff.covered(x.decode(),SCOPE)}
++ require(names=={r['path'] for r in manifest['files']},'Existing source membership changed')
++def preflight():
++ import tomllib
++ intent=json.loads(raw(STATE/'INTENT.json'))
++ require(not any((STATE/name).exists() or (STATE/name).is_symlink() for name in RUNTIME_FILES),'Attempt already started or runtime receipts conflict; reconcile, never rerun')
++ require(not STAGE.exists() and not STAGE.is_symlink(),'Staging already exists; preserve and reconcile')
++ paths={'launcher':Path(__file__).resolve(),'config':CONFIG,'assignment':DOC/'pilots'/('TASK-001-CORRECTION-OWNER-DISPATCH.txt' if CORRECTION else 'TASK-001-OWNER-DISPATCH.txt'),'register':DOC/'pilots'/('TASK-001-FROZEN-CORRECTION.json' if CORRECTION else 'TASK-001-FROZEN-ADMISSION.json'),'handoff':WORK/'migration/scripts/bark_handoff.py'}
++ if CORRECTION:paths['current_register']=DOC/'tasks/CURRENT-TASK-EXPORT.json'
++ for label,path in paths.items():require(digest(raw(path))==intent['sha256'][label],'Reviewed bytes changed: '+label)
++ executable=Path(intent['codex_executable']['path']);require(str(executable)=='/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex','Unexpected native executable')
++ require(hashlib.sha256(executable.read_bytes()).hexdigest()==intent['codex_executable']['sha256'],'Native executable changed')
++ config=tomllib.loads(raw(CONFIG).decode());register=json.loads(raw(paths['register']))
++ task=validate(intent,config,register,datetime.datetime.now(datetime.timezone.utc))
++ sys.path.insert(0,str(WORK/'migration/scripts'));import bark_handoff
++ bark_handoff.check_tasks(register)
++ if CORRECTION:
++  require(json.loads(raw(paths['current_register']))['tasks']==register['tasks'],'Current task state differs from correction binding')
++  require(git_state()['head']==BASE,'Source HEAD changed')
++  correction_source(bark_handoff)
++ else:require(git_state()=={'head':BASE,'status':''},'Checkout changed; preserve and reconcile')
++ require(digest(raw(ROOT/SPEC))==SPEC_HASH,'Tracked specification changed')
++ return intent,config,register,task,raw(paths['assignment']).decode()
++def toml(value):
++ if isinstance(value,dict):return '{'+','.join(json.dumps(k)+'='+toml(v) for k,v in value.items())+'}'
++ return json.dumps(value)
++def interrupt_owned(process):
++ if process.poll() is None:
++  try:os.killpg(process.pid,signal.SIGINT)
++  except ProcessLookupError:pass
++  try:return process.wait(timeout=10)
++  except subprocess.TimeoutExpired:return None
++ return process.returncode
++def process_facts(process,code):
++ return {'operation_id':OP,'pid':process.pid if process else None,'exit_code':code,'owned_process_running':process is not None and process.poll() is None,'rerun_prohibited':True,'preserve_all_files':True}
++def launch():
++ intent,config,register,task,assignment=preflight()
++ require(sys.stdin.isatty(),'Owner must run this directly in Terminal for manual dispatch')
++ print('Task001'+(' correction' if CORRECTION else '')+': WORKING1 / native Sol Medium / LOW / three approved files. No commits, pushes, PRs, merge or activation.')
++ print('Source freshness limit only; no model execution time limit. This command dispatches the reviewed PROMPTS assignment.')
++ if input('Type DISPATCH to launch Task001: ').strip()!='DISPATCH':return
++ # Repeat all source/one-shot checks after the owner decision and before effects.
++ intent,config,register,task,assignment=preflight()
++ private_json(STATE/'STARTED.json',{'operation_id':OP,'manual_owner_dispatch':True,'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'task':'001','base':BASE,'configuration_sha256':intent['sha256']['config'],'original_index_before_sha256':hashlib.sha256((WORK/'bark-core/.git/index').read_bytes()).hexdigest()})
++ STAGE.mkdir(mode=0o700,exist_ok=False)
++ execution=json.loads(json.dumps(register));execution['tasks'][0]['status']='Implementing';execution['tasks'][0]['manual_owner_dispatch']='OWNER_MANUAL_LAUNCH_OBSERVED'
++ execution['authority']='Derived execution snapshot of canonical Reserved Issue16 plus owner manual launch; not a second queue or GitHub status writer'
++ (STAGE/'EXECUTION-CONTRACT.json').write_text(json.dumps(execution,indent=2)+'\n')
++ envelope=f'''Owner manual dispatch observed for operation{OP}. Execute only Task001 under this finite migration reservation. Canonical Issue16 was admitted and reserved; the owner delivered this assignment by running the reviewed Terminal command. The operator may update GitHub via the approved manual status fallback.
++Execution contract: {STAGE}/EXECUTION-CONTRACT.json
++Evidence/tests/final self-review/checkpoint: {STAGE}/EVIDENCE.json
++Use the reviewed existing handoff helper:
++{WORK}/migration/scripts/bark_handoff.py capture {ROOT} {STAGE}/EXECUTION-CONTRACT.json 001 {STAGE}/EVIDENCE.json {STAGE}/snapshot
++Invoke with the available Python3 interpreter; then verify the snapshot with the same helper. Record actual test command/result/evidence for every check, self_review_complete:true and acceptance exceptions. Your own report and handoff are not CONTROL acceptance.
++Do not write any source outside the three permitted files or CONTROL state. Stop after complete uncommitted handoff. No extra agents, network, credentials, commits, pushes, PRs, merge or activation.
++'''
++ command=[intent['codex_executable']['path'],'exec','--ignore-user-config','--strict-config','--json','--color','never','-C',str(ROOT)]
++ for key,value in config.items():command+=['-c',key+'='+toml(value)]
++ command+=['-o',str(STATE/'WORKER-FINAL.txt'),assignment+'\n\n'+envelope]
++ process=None;code=None
++ try:
++  with (STATE/'EVENTS.local.jsonl').open('x') as stdout,(STATE/'STDERR.local.txt').open('x') as stderr:
++   process=subprocess.Popen(command,cwd=ROOT,env=ENV,stdin=subprocess.DEVNULL,stdout=stdout,stderr=stderr,start_new_session=True)
++   private_json(STATE/'PROCESS.json',{'pid':process.pid,'operation_id':OP,'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'only_this_process_group_owned':True})
++   code=process.wait()
++ except KeyboardInterrupt:
++  if process:code=interrupt_owned(process)
++  facts=process_facts(process,code)
++  try:private_json(STATE/'INTERRUPTED.json',facts)
++  except Exception:print('Could not save interruption receipt: '+json.dumps(facts),file=sys.stderr)
++  raise OwnedProcessStateError('Owner interruption; '+json.dumps(facts))
++ except Exception as error:
++  if process:
++   # A model may have started even if process bookkeeping failed. Stop only
++   # the exact group created above, preserve its files and report the outcome.
++   try:code=interrupt_owned(process)
++   except Exception:code=process.poll()
++   facts={**process_facts(process,code),'failure_class':type(error).__name__}
++   try:private_json(STATE/'RECOVERY.json',facts)
++   except Exception:print('Could not save recovery receipt: '+json.dumps(facts),file=sys.stderr)
++   raise OwnedProcessStateError('Owned worker '+('still running or outcome uncertain; ' if facts['owned_process_running'] else 'stopped; ')+json.dumps(facts)) from error
++  raise
++ finally:
++  facts={**process_facts(process,code),'handoff_exists':(STAGE/'snapshot/MANIFEST.json').is_file(),'implementation_acceptance':False,'V2_active':False}
++  try:private_json(STATE/'EXIT.json',facts)
++  except Exception:
++   print('Could not save exit receipt: '+json.dumps(facts),file=sys.stderr)
++   raise OwnedProcessStateError('Exit bookkeeping failed; preserve and reconcile; '+json.dumps(facts))
++ print(json.dumps({'operation_id':OP,'process_exit':code,'handoff':str(STAGE/'snapshot'),'CONTROL_acceptance':False,'instruction':'Tell the migration operator this finished. Do not rerun or close the worktree.'}))
++def main():
++ global CORRECTION,OP,STATE,STAGE
++ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=['check','launch','check-correction','correct']);args=parser.parse_args()
++ if args.command in {'check-correction','correct'}:
++  CORRECTION=True;OP='task-001-owner-scorecard-correction-20261101'
++  STATE=ORIGINAL_STATE/'correction-001';STAGE=ORIGINAL_STAGE.parent/OP
++ try:
++  if args.command in {'check','check-correction'}:
++   preflight();print(json.dumps({'preflight':'PASS','implementation_launched':False,'manual_owner_dispatch_required':True}))
++  else:launch()
++ except Exception as error:
++  reason=str(error) if isinstance(error,ValueError) else type(error).__name__
++  prefix='Task001 needs reconciliation: ' if isinstance(error,OwnedProcessStateError) else 'Task001 dispatch stopped: '
++  print(prefix+reason+'. Preserve records and reconcile; do not rerun after STARTED.',file=sys.stderr);raise SystemExit(1)
++if __name__=='__main__':main()
++
+--- approved-base/tests/test_bark_control_publish.py
++++ candidate/tests/test_bark_control_publish.py
+@@ -62,6 +62,20 @@
+         return r
+ 
+ class PublicationTests(unittest.TestCase):
++    def test_only_named_nonexecutable_entrypoints_and_qualified_parent_added(self):
++        for name in ['AGENTS.md','CLAUDE.md']:
++            p=request();p['files'][0]['path']=name;p['parent_branch']='control/control-authentication-recovery-20261031'
++            self.assertIs(pub.plan(p),p)
++            p['files'][0]['mode']='100755'
++            with self.assertRaises(app.BoundaryError):pub.plan(p)
++            p['files'][0].update(mode=None,content_base64=None)
++            with self.assertRaises(app.BoundaryError):pub.plan(p)
++        for name in ['README.md','AGENTS.md/extra','.env','CLAUDE.md.bak','config.toml','.github/AGENTS.md']:
++            p=request();p['files'][0]['path']=name
++            with self.assertRaises(app.BoundaryError):pub.plan(p)
++        p=request();p['parent_branch']='control/unknown-unreviewed-parent'
++        with self.assertRaises(app.BoundaryError):pub.plan(p)
++
+     def test_exact_binary_bundle_tree_app_identity_and_draft(self):
+         p=request();c=FakePublication(p);effects=[];result=pub.publish(p,c,lambda kind,facts:effects.append((kind,facts)))
+         self.assertEqual(result['commit'],'e'*40);self.assertEqual(result['pr_url'],'https://github.com/'+app.REPO+'/pull/23')
+--- approved-base/tests/test_bark_environments.py
++++ candidate/tests/test_bark_environments.py
+@@ -63,4 +63,154 @@
+             self.assertEqual(git('rev-parse','refs/replace/'+original),replacement)
+ 
+ 
++
++class ManualPilotGuardTests(unittest.TestCase):
++    def fixture(self):
++        import bark_manual_pilot as pilot
++        import datetime
++        now=datetime.datetime(2026,11,1,tzinfo=datetime.timezone.utc)
++        intent={'operation_id':pilot.OP,'task_id':'001','source_freshness_valid_until':'2026-11-01T02:00:00+00:00'}
++        config={'model':'gpt-6.1-sol','model_reasoning_effort':'medium','approval_policy':'never','default_permissions':'worker','permissions':{'worker':{'network':{'enabled':False}}},'features':{'apps':False,'plugins':False,'multi_agent':False}}
++        task={'id':'001','issue_url':'https://github.com/cffbarkman-oss/BLOOM/issues/16','implementor':'WORKING 1','status':'Reserved','reservation_status':'ADMITTED_FINITE_MIGRATION_PILOT','manual_owner_dispatch':'OWNER_LAUNCH_PENDING','base_commit':pilot.BASE,'specification':{'path':pilot.SPEC,'sha256':pilot.SPEC_HASH},'scope':list(pilot.SCOPE),'dependencies':[],'risk':'LOW','ownership_epoch':1,'assignment_revision':2,'handoff_reference':None}
++        register={'version':3,'tasks':[task,{'id':'002','status':'Blocked','reservation_status':'NOT_ADMITTED'}]}
++        return pilot,intent,config,register,now
++    def test_only_current_finite_reservation_passes(self):
++        pilot,intent,cfg,reg,now=self.fixture()
++        self.assertEqual(pilot.validate(intent,cfg,reg,now)['id'],'001')
++        reg['tasks'][0]['status']='Blocked'
++        with self.assertRaisesRegex(ValueError,'finite reservation'):pilot.validate(intent,cfg,reg,now)
++    def test_wrong_owner_or_revision_is_rejected(self):
++        for key,value in [('implementor','CLAUDE 2'),('assignment_revision',1)]:
++            pilot,intent,cfg,reg,now=self.fixture();reg['tasks'][0][key]=value
++            with self.assertRaises(ValueError):pilot.validate(intent,cfg,reg,now)
++    def test_no_scope_or_dependency_expansion(self):
++        for key,value in [('scope',['scripts/']),('dependencies',['002'])]:
++            pilot,intent,cfg,reg,now=self.fixture();reg['tasks'][0][key]=value
++            with self.assertRaisesRegex(ValueError,'scope/dependencies'):pilot.validate(intent,cfg,reg,now)
++    def test_source_freshness_blocks_launch_without_revoking_ownership(self):
++        pilot,intent,cfg,reg,now=self.fixture();intent['source_freshness_valid_until']='2026-10-31T23:00:00+00:00'
++        with self.assertRaisesRegex(ValueError,'ownership is not revoked'):pilot.validate(intent,cfg,reg,now)
++        self.assertEqual(reg['tasks'][0]['status'],'Reserved')
++    def test_model_network_and_capability_substitution_denied(self):
++        cases=[lambda c:c.update(model='gpt-6-astra'),lambda c:c['permissions']['worker']['network'].update(enabled=True),lambda c:c['features'].update(apps=True)]
++        for change in cases:
++            pilot,intent,cfg,reg,now=self.fixture();change(cfg)
++            with self.assertRaises(ValueError):pilot.validate(intent,cfg,reg,now)
++    def test_existing_start_blocks_before_any_model_process(self):
++        pilot,_,_,_,_=self.fixture()
++        with tempfile.TemporaryDirectory() as temp:
++            root=Path(temp).resolve();(root/'INTENT.json').write_text('{}');(root/'STARTED.json').write_text('preserved')
++            with mock.patch.object(pilot,'STATE',root),mock.patch.object(pilot.subprocess,'Popen') as process:
++                with self.assertRaisesRegex(ValueError,'already started'):pilot.preflight()
++                process.assert_not_called()
++            self.assertEqual((root/'STARTED.json').read_text(),'preserved')
++    def test_agent_pipe_cannot_supply_manual_owner_dispatch(self):
++        pilot,_,_,_,_=self.fixture()
++        with mock.patch.object(pilot,'preflight',return_value=({}, {}, {}, {}, 'assignment')),mock.patch.object(pilot.sys.stdin,'isatty',return_value=False),mock.patch.object(pilot.subprocess,'Popen') as process:
++            with self.assertRaisesRegex(ValueError,'Owner must run'):pilot.launch()
++            process.assert_not_called()
++    def test_state_is_exclusive_and_owner_only(self):
++        pilot,_,_,_,_=self.fixture()
++        with tempfile.TemporaryDirectory() as temp:
++            p=Path(temp).resolve()/'STARTED.json';pilot.private_json(p,{'op':'first'})
++            self.assertEqual(p.stat().st_mode&0o777,0o600)
++            with self.assertRaises(FileExistsError):pilot.private_json(p,{'op':'replay'})
++            self.assertEqual(json.loads(p.read_text()),{'op':'first'})
++    def postspawn_failure(self,timeout):
++        pilot,_,cfg,reg,_=self.fixture()
++        class Child:
++            pid=424242
++            returncode=None
++            def poll(self):return self.returncode
++            def wait(self,timeout=None):
++                if timeout is None:raise AssertionError('Normal wait must not follow failed process receipt')
++                if blocked:raise subprocess.TimeoutExpired('owned-fixture',timeout)
++                self.returncode=130;return self.returncode
++        blocked=timeout;child=Child()
++        with tempfile.TemporaryDirectory() as temp:
++            root=Path(temp).resolve();state=root/'records';state.mkdir();stage=root/'submissions/snapshot-source';stage.parent.mkdir()
++            index=root/'work/bark-core/.git/index';index.parent.mkdir(parents=True);index.write_bytes(b'fixture-index')
++            intent={'codex_executable':{'path':'/fixture/codex'},'sha256':{'config':'fixture-pin'}}
++            original_private=pilot.private_json
++            def receipt(path,value):
++                if path.name=='PROCESS.json':raise OSError('fixture process receipt failure')
++                return original_private(path,value)
++            with mock.patch.object(pilot,'STATE',state),mock.patch.object(pilot,'STAGE',stage),mock.patch.object(pilot,'WORK',root/'work'),mock.patch.object(pilot,'preflight',return_value=(intent,cfg,reg,reg['tasks'][0],'assignment')),mock.patch.object(pilot.sys.stdin,'isatty',return_value=True),mock.patch('builtins.input',return_value='DISPATCH'),mock.patch.object(pilot.subprocess,'Popen',return_value=child) as spawn,mock.patch.object(pilot.os,'killpg') as stop,mock.patch.object(pilot,'private_json',side_effect=receipt):
++                with self.assertRaisesRegex(pilot.OwnedProcessStateError,'still running' if timeout else 'stopped'):pilot.launch()
++                spawn.assert_called_once();stop.assert_called_once_with(child.pid,pilot.signal.SIGINT)
++            recovery=json.loads((state/'RECOVERY.json').read_text());exit_state=json.loads((state/'EXIT.json').read_text())
++            self.assertTrue((state/'STARTED.json').exists())
++            self.assertEqual(recovery['pid'],424242);self.assertEqual(recovery['owned_process_running'],timeout)
++            self.assertEqual(exit_state['owned_process_running'],timeout)
++            self.assertTrue(exit_state['rerun_prohibited']);self.assertFalse(exit_state['implementation_acceptance'])
++    def test_postspawn_receipt_failure_interrupts_only_owned_worker(self):
++        self.postspawn_failure(timeout=False)
++    def test_postspawn_unstopped_child_is_recorded_as_running(self):
++        self.postspawn_failure(timeout=True)
++    def test_metadata_symlinks_refused_before_read(self):
++        pilot,_,_,_,_=self.fixture()
++        with tempfile.TemporaryDirectory() as temp:
++            root=Path(temp).resolve();target=root/'target';target.write_text('fixture');link=root/'link';link.symlink_to(target)
++            with self.assertRaisesRegex(ValueError,'Symlink'):pilot.raw(link)
++
++
++class CorrectionPilotGuardTests(unittest.TestCase):
++    fixture=ManualPilotGuardTests.fixture
++    def correction_fixture(self):
++        pilot,intent,cfg,reg,now=self.fixture()
++        task=reg['tasks'][0]
++        task.update(status='Needs Correction',assignment_revision=3,handoff_reference={'manifest_sha256':pilot.ORIGINAL_MANIFEST},last_review_sha256='38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403')
++        return pilot,intent,cfg,reg,now
++    def test_correction_keeps_task_owner_epoch_scope_and_predecessor(self):
++        pilot,intent,cfg,reg,now=self.correction_fixture()
++        with mock.patch.object(pilot,'CORRECTION',True):
++            self.assertEqual(pilot.validate(intent,cfg,reg,now)['assignment_revision'],3)
++            for key,value in [('assignment_revision',2),('ownership_epoch',2),('status','Reserved'),('handoff_reference',{'manifest_sha256':'0'*64}),('last_review_sha256','0'*64)]:
++                original=reg['tasks'][0][key];reg['tasks'][0][key]=value
++                with self.assertRaises(ValueError):pilot.validate(intent,cfg,reg,now)
++                reg['tasks'][0][key]=original
++    def test_unresolved_original_cannot_be_corrected(self):
++        pilot,*_=self.correction_fixture()
++        with mock.patch.object(pilot,'raw',return_value=b'{"owned_process_running":true}'),mock.patch.object(pilot.subprocess,'Popen') as spawn:
++            with self.assertRaisesRegex(ValueError,'outcome unresolved'):pilot.correction_source(mock.Mock())
++            spawn.assert_not_called()
++    def test_new_operation_cannot_reuse_original_runtime_records(self):
++        pilot,*_=self.correction_fixture()
++        with tempfile.TemporaryDirectory() as temp:
++            root=Path(temp).resolve();(root/'INTENT.json').write_text('{}');(root/'STARTED.json').write_text('correction-started')
++            with mock.patch.object(pilot,'CORRECTION',True),mock.patch.object(pilot,'STATE',root),mock.patch.object(pilot.subprocess,'Popen') as spawn:
++                with self.assertRaisesRegex(ValueError,'already started'):pilot.preflight()
++                spawn.assert_not_called()
++            self.assertEqual((root/'STARTED.json').read_text(),'correction-started')
++    def test_correction_source_tampering_is_fenced_before_launch(self):
++        import hashlib
++        import bark_handoff as handoff
++        pilot,*_=self.correction_fixture()
++        for tamper in ['none','bytes','mode','membership','worker-index','shared-index']:
++            with self.subTest(tamper=tamper),tempfile.TemporaryDirectory() as temp:
++                root=Path(temp).resolve();work=root/'work';source=work/'source';source.mkdir(parents=True)
++                member=source/'source.txt';member.write_bytes(b'preserved source');member.chmod(0o644)
++                record=handoff.file_record(source,'source.txt')[0]
++                state=root/'state';state.mkdir();stage=root/'stage';(stage/'snapshot').mkdir(parents=True)
++                (state/'EXIT.json').write_text(json.dumps({'owned_process_running':False,'exit_code':0}))
++                index=work/'bark-core/.git/index';index.parent.mkdir(parents=True);index.write_bytes(b'shared-index')
++                (state/'STARTED.json').write_text(json.dumps({'original_index_before_sha256':pilot.digest(index.read_bytes())}))
++                (stage/'snapshot/MANIFEST.json').write_bytes(b'pinned-manifest')
++                def git(_root,*args):
++                    if '--stage' in args:return b'changed-index' if tamper=='worker-index' else b'pinned-index'
++                    if '--others' in args:return b'extra.txt\0' if tamper=='membership' and '--ignored' not in args else b''
++                    return b'source.txt\0'
++                def digest(raw):
++                    return {b'pinned-index':'9ab46bcbbaadbef6fcce85f9121bc18e7f8e70aa975e57258542cd3c33a02d58',b'pinned-manifest':pilot.ORIGINAL_MANIFEST}.get(raw,hashlib.sha256(raw).hexdigest())
++                helper=mock.Mock();helper.git.side_effect=git;helper.verify.return_value={'task':{'assignment_revision':2,'ownership_epoch':1},'files':[record]};helper.file_record.side_effect=handoff.file_record;helper.covered.side_effect=handoff.covered
++                if tamper=='bytes':member.write_bytes(b'changed source')
++                if tamper=='mode':member.chmod(0o600)
++                if tamper=='shared-index':index.write_bytes(b'changed shared index')
++                with mock.patch.object(pilot,'WORK',work),mock.patch.object(pilot,'ROOT',source),mock.patch.object(pilot,'ORIGINAL_STATE',state),mock.patch.object(pilot,'ORIGINAL_STAGE',stage),mock.patch.object(pilot,'digest',side_effect=digest),mock.patch.object(pilot.subprocess,'Popen') as spawn:
++                    if tamper=='none':pilot.correction_source(helper)
++                    else:
++                        with self.assertRaises(ValueError):pilot.correction_source(helper)
++                    spawn.assert_not_called()
++
++
+ if __name__=='__main__':unittest.main()

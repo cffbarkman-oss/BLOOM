@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+  "changedEngineeringFiles": [
+    "engineering/ae-pilot/sdk-adapter.mjs",
+    "engineering/ae-pilot/test/sdk.test.mjs"
+  ],
+  "unchangedSourcesVerified": 14,
+  "layeredBoundFiles": 122,
+  "actualFileControls": [
+    {
+      "path": "engineering/ae-pilot/sdk-adapter.mjs",
+      "rejected": true
+    },
+    {
+      "path": "engineering/ae-pilot/model-control.mjs",
+      "rejected": true
+    }
+  ],
+  "restoredVerifierPass": true,
+  "newModelHostRequests": 0
+}

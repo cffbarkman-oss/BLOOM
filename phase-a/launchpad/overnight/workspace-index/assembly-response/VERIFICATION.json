@@ -1,0 +1,127 @@
+{
+  "observed_utc": "2026-10-26T10:41:47.931824+00:00",
+  "scope": "Twelve server entrypoints, nine explicitly enumerated response-supporting files, six preserved historical manifests, loopback navigation/cleanup; not complete transitive closure or component/production qualification",
+  "manifest": "RUNTIME-ASSEMBLY-RESPONSE.json",
+  "manifest_sha256": "8b73c861de7fa0012954ca2bad66882c4f93fb71f79e0860444be57d7cdd2614",
+  "node_tests": 18,
+  "node_transcript_sha256": "7d2a1475ca4bd6010d4cdb8b5c03c21725679d7d7b96389927f1bcdfa33fe534",
+  "browser_groups": 7,
+  "browser_receipt_sha256": "583202cbded9a07379be1e9154cc41c1d8e7771e07ac0f35fdabdf671483f939",
+  "captures": 4,
+  "old_artifacts": [
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/REUSE-RECORD.json",
+      "source_commit": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "sha256": "134844ec2ebef0db6bd72a3730e76ae3864dac0f5a54a662130da211265b9267",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/NODE-RESULTS.txt",
+      "source_commit": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "sha256": "bb0779fb6d47f10f8b82f44bb2cb85a96f282c23be068754e0085870a98448b7",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/BROWSER-RESULTS.json",
+      "source_commit": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "sha256": "5a8981099f164d2e72e7f287946c3a4336a60175564d9c3305c7b8d5cc996b84",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-N27.json",
+      "source_commit": "3098c3cd0f8e5578d88f39ea09b48343253a3463",
+      "sha256": "5a379af3b940fdd49c27503dfd872271245b7af57627fc5bacbe1b0ac94c4b64",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-CURRENT.json",
+      "source_commit": "2dfcda7be5e9f070d8c0edf8888f460944f34662",
+      "sha256": "6aacde2e232cde3545755da88482772c3f2cfa93593e0dce7567e234e825c877",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-WATCHLIST.json",
+      "source_commit": "9e14216fb8ba53b08398dfd6ec6bd2c73dbf520f",
+      "sha256": "d91f4a2e3bb8da5596d221ad972758e51bf82ed78a08b842fd5c8a033635c35c",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-LIBRARY.json",
+      "source_commit": "ca3d51cd13108f0c5f427282c20278efcb40c3eb",
+      "sha256": "cb36d8638ba55ca3252e2c7df72af597aa4e6c326ec55fdc547af86350c05b71",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json",
+      "source_commit": "9a88155b817608f8dcdb3e57ef67c86dc1ac45f8",
+      "sha256": "59b81140ec5fcf6bd3717f5c8414fa9ab573f06debd79381ab6284bd678ebdc2",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-CONTINUATION.json",
+      "source_commit": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+      "sha256": "f6d9fb984f86490084f539756a50b78bc10e95433fe1ce8e164cd3c078cabdb8",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/assembly-continuation/VERIFICATION.json",
+      "source_commit": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+      "sha256": "bf5e1634c76600919206faa1f9fa2e14606c5bb1741fd467532a5cfa6f2a4e6a",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/assembly-continuation/NODE-RESULTS.txt",
+      "source_commit": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+      "sha256": "c04b70f34875c3a4128fd2e8024624089581bc6c02199e7ddc478f0d8267455f",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/assembly-continuation/BROWSER-RESULTS.json",
+      "source_commit": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+      "sha256": "3a9e8b8ef8b54176d17c9d384068f0e1cb03dfdf359a01b58fa7d8d32615a786",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/assembly-continuation/previews/narrow-started-links.png",
+      "source_commit": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+      "sha256": "b12e056b1bbb282b78261866f16456f02adc66a70d7e8db5248e0743df498579",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/assembly-continuation/previews/mobile-companion-index.png",
+      "source_commit": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+      "sha256": "b80c37395d0b9e37099c3880ae977b86556d6583306669abb1d099f75104c539",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/assembly-continuation/previews/narrow-companion-index.png",
+      "source_commit": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+      "sha256": "6cbb6a989465aa29258bf7d4065b43ba097ead98afb84c487251d7bf6ae51a52",
+      "unchanged": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/workspace-index/assembly-continuation/previews/desktop-companion-index.png",
+      "source_commit": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+      "sha256": "eca5cfc296595d131defb6500cfca1383e2c466bbd95124428db4e6c2bebacd1",
+      "unchanged": true
+    }
+  ],
+  "component_acceptance_at_freeze": {
+    "N43": "accepted894cf5e",
+    "N44": "acceptedc092528",
+    "N45": "accepted19d7092",
+    "N46": "acceptedca57ca5",
+    "N47": "b025d92 pending exact independentP3closure"
+  },
+  "independent_assembly_acceptance": "PENDING_EXACT_REVIEW",
+  "preparation_note": "Initial N47fix cherry-pick before proof prerequisite produced modify/delete report conflict; aborted, originalsource-check work retained, then exactfc90proof followedby1946fix. No product test failure, source loss or history overwrite.",
+  "production": false,
+  "new_packages": 0,
+  "new_spend_authorized": 0,
+  "initial_archive": {
+    "path": "phase-a/launchpad/overnight/workspace-index/assembly-response-initial/INITIAL-RECEIPT.json",
+    "sha256": "2d7f8fd3f9d733d73a1fa37a0b68d69b19e9aab9c13c8b0bfb8935d5e2694574",
+    "original_candidate": "6ce0d155647c14a8f8a632f56cde9094da01502d",
+    "status": "unaccepted superseded source/navigation evidence preserved byte-identically"
+  }
+}

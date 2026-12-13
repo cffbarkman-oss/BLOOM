@@ -1,0 +1,23 @@
+{
+  "status": "ROOT_INTEGRATION_PASS_NOT_INDEPENDENT_ACCEPTANCE",
+  "results": [
+    "Trusted keyboard navigation from actual launcher index through legacy chart to workspace reaches both fixed price panes",
+    "390px front-door workspace reaches one focused price pane via trusted keyboard without overflow",
+    "Actual index wallet entry loads pinned revoke recovery helper; clean context has no invented receipt or enabled reconciliation",
+    "Navigation and focus preserve all launched journals/manifests; browser traffic stays on started loopback origins"
+  ],
+  "shots": [
+    {
+      "path": "desktop-frontdoor.png",
+      "sha256": "ffe473543cd2b779f16f3fe99b952d2b3b0918439b0fa9495e17ae2250b09ba6"
+    },
+    {
+      "path": "mobile-frontdoor.png",
+      "sha256": "0952a0918e7c037cc3be1ed0d091bc8f208e371fb21b7eac78882fe737311348"
+    },
+    {
+      "path": "wallet-frontdoor.png",
+      "sha256": "3a318bdbe7f8d97f8fa96950beee656045839d9a024a2d9c1efdbe380ffd0554"
+    }
+  ]
+}

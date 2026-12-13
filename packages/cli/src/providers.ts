@@ -1,29 +1,53 @@
+import { quoteDenomination } from "@bark/solana";
 import { isExpired, type JupiterV2Order } from "@bark/venues";
-import { formatPercent, formatSol, formatTokens } from "./format.js";
+import { formatAmount, formatPercent, formatSol, terminalText } from "./format.js";
 import type { SecurityFactor, TokenSecurity } from "@bark/venues";
 
-/** Renders a Jupiter V2 order with the costs and expiry a trader needs. */
+/**
+ * Renders a Jupiter V2 order with the costs and expiry a trader needs.
+ *
+ * A value the order does not report prints as "unknown", never as a zero, and a subtotal with an
+ * unknown part is not summed. Hop amounts use the hop asset's own precision: SOL prints as SOL,
+ * any other mint prints exact base units with the mint, because its decimals are not known here.
+ * Provider-supplied text is neutralised before it reaches the terminal.
+ */
 export function renderOrder(order: JupiterV2Order, currentBlockHeight: bigint | null): string {
+  const units = (amount: bigint | null): string => amount === null ? "unknown" : amount.toString() + " base units";
+  // Nine digits: a fee of a few lamports must not round down to a displayed zero.
+  const sol = (lamports: bigint | null): string => lamports === null ? "unknown" : formatSol(lamports, 9) + " SOL";
+  const mintName = (mint: string | null): string => mint === null ? "unknown mint" : terminalText(mint);
+  const hopAmount = (amount: bigint | null, mint: string | null): string => amount === null
+    ? "unknown amount of " + mintName(mint)
+    : formatAmount(amount, quoteDenomination(mint ?? undefined), 9);
   const lines: string[] = [];
-  lines.push("route      " + order.router + " / " + order.mode + " (" + order.swapType + ")");
-  lines.push("in         " + order.inAmount.toString() + " base units");
-  lines.push("out        " + order.outAmount.toString() + " base units");
+  lines.push("route      " + terminalText(order.router) + " / " + terminalText(order.mode) + " (" + terminalText(order.swapType) + ")");
+  lines.push("in         " + units(order.inAmount));
+  lines.push("out        " + units(order.outAmount));
   if (order.swapMode === "ExactIn" || order.swapMode === "ExactOut") {
     const exactIn = order.swapMode === "ExactIn";
-    lines.push((exactIn ? "min out    " : "max in     ") + order.otherAmountThreshold + " base units of "
-      + (exactIn ? order.outputMint : order.inputMint) + " (slippage " + order.slippageBps + " bps)");
+    lines.push((exactIn ? "min out    " : "max in     ")
+      + (order.otherAmountThreshold === null ? "unknown" : units(order.otherAmountThreshold) + " of " + mintName(exactIn ? order.outputMint : order.inputMint))
+      + " (slippage " + (order.slippageBps === null ? "unknown" : order.slippageBps + " bps") + ")");
   } else {
     lines.push("slippage bound unknown");
   }
-  lines.push("impact     " + formatPercent(order.priceImpact));
+  lines.push("impact     " + (order.priceImpact === null ? "unknown" : formatPercent(order.priceImpact)));
   lines.push("");
   lines.push("costs");
-  lines.push("  network       " + formatSol(order.signatureFeeLamports) + " SOL");
-  lines.push("  priority      " + formatSol(order.prioritizationFeeLamports) + " SOL");
-  lines.push("  rent          " + formatSol(order.rentFeeLamports) + " SOL");
-  lines.push("  fee subtotal  " + formatSol(order.totalLamportCost) + " SOL");
+  lines.push("  network       " + sol(order.signatureFeeLamports));
+  lines.push("  priority      " + sol(order.prioritizationFeeLamports));
+  lines.push("  rent          " + sol(order.rentFeeLamports));
+  const unreported = [
+    order.signatureFeeLamports === null ? "network" : "",
+    order.prioritizationFeeLamports === null ? "priority" : "",
+    order.rentFeeLamports === null ? "rent" : "",
+  ].filter((name) => name !== "");
+  lines.push("  fee subtotal  " + (order.totalLamportCost === null || unreported.length > 0
+    ? "unknown" + (unreported.length > 0 ? " (not reported: " + unreported.join(", ") + ")" : "")
+    : sol(order.totalLamportCost)));
   lines.push("  native-funded taker balance  " + (order.nativeFundedLamports === null ? "unknown" : order.nativeFundedLamports + " lamports"));
-  lines.push("  platform fee  " + order.feeBps + " bps" + (order.feeMint === null ? "" : " in " + order.feeMint.slice(0, 8) + "..."));
+  lines.push("  platform fee  " + (order.feeBps === null ? "unknown" : order.feeBps + " bps")
+    + (order.feeMint !== null ? " in " + terminalText(order.feeMint.slice(0, 8)) + "..." : order.feeBps === null || order.feeBps === 0 ? "" : " in unknown mint"));
   lines.push("");
   lines.push("expiry     " + (order.lastValidBlockHeight > 0n ? "block " + order.lastValidBlockHeight : "unknown"));
   if (currentBlockHeight !== null && currentBlockHeight >= 0n && order.lastValidBlockHeight > 0n) {
@@ -34,8 +58,8 @@ export function renderOrder(order: JupiterV2Order, currentBlockHeight: bigint | 
   lines.push("hops");
   for (const step of order.routePlan) {
     lines.push(
-      "  " + formatPercent(step.percent / 100) + "  " + step.label + "  " +
-        formatTokens(step.inAmount, 6, 2) + " -> " + formatTokens(step.outAmount, 6, 2),
+      "  " + (step.percent === null ? "unknown share" : formatPercent(step.percent / 100)) + "  " + terminalText(step.label) + "  " +
+        hopAmount(step.inAmount, step.inputMint) + " -> " + hopAmount(step.outAmount, step.outputMint),
     );
   }
   return lines.join(String.fromCharCode(10));
@@ -63,6 +87,3 @@ export function renderRisk(security: TokenSecurity, factors: SecurityFactor[]): 
   }
   return lines.join(String.fromCharCode(10));
 }
-
-// Imported here so the protected renderOrder region at the head of this file stays byte-identical.
-import { terminalText } from "./format.js";

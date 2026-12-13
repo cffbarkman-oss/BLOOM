@@ -1,0 +1,1853 @@
+{
+  "status": "proposed_not_implemented",
+  "patterns": [
+    {
+      "id": "C01",
+      "name": "Staged spot trading",
+      "template_purposes": [
+        "Build a Position",
+        "Follow Trends",
+        "Trade Pullbacks and Ranges",
+        "Trade Events and Narratives",
+        "Manage My Portfolio"
+      ],
+      "action_categories": [
+        "spot"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "name": "Directional derivatives",
+      "template_purposes": [
+        "Follow Trends",
+        "Trade Pullbacks and Ranges",
+        "Trade Events and Narratives",
+        "Manage My Portfolio"
+      ],
+      "action_categories": [
+        "derivatives",
+        "margin"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "name": "Wallet-following spot",
+      "template_purposes": [
+        "Follow Selected Wallets",
+        "Manage My Portfolio"
+      ],
+      "action_categories": [
+        "copy",
+        "spot"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "name": "Launch and migration trading",
+      "template_purposes": [
+        "Explore New Launches",
+        "Manage My Portfolio"
+      ],
+      "action_categories": [
+        "launch",
+        "migration",
+        "spot"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "name": "Accumulate and stake",
+      "template_purposes": [
+        "Build a Position",
+        "Manage My Portfolio"
+      ],
+      "action_categories": [
+        "spot",
+        "staking",
+        "redemption"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "name": "Supply and withdraw",
+      "template_purposes": [
+        "Manage My Portfolio"
+      ],
+      "action_categories": [
+        "supply",
+        "withdraw"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "name": "Funded liquidity management",
+      "template_purposes": [
+        "Trade Pullbacks and Ranges",
+        "Manage My Portfolio"
+      ],
+      "action_categories": [
+        "spot",
+        "LP"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "name": "Cross-chain rotation",
+      "template_purposes": [
+        "compatible selected families under portfolio orchestration"
+      ],
+      "action_categories": [
+        "unwind",
+        "bridge",
+        "qualified destination action"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "name": "Collateralized spot deployment",
+      "template_purposes": [
+        "Build a Position",
+        "Follow Trends",
+        "Trade Pullbacks and Ranges",
+        "Trade Events and Narratives",
+        "Manage My Portfolio"
+      ],
+      "action_categories": [
+        "collateral",
+        "borrow",
+        "spot",
+        "repay"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "name": "Cross-chain debt-funded spot deployment",
+      "template_purposes": [
+        "Build a Position",
+        "Follow Trends",
+        "Trade Pullbacks and Ranges",
+        "Trade Events and Narratives",
+        "Manage My Portfolio"
+      ],
+      "action_categories": [
+        "collateral",
+        "borrow",
+        "bridge",
+        "spot",
+        "return",
+        "repay"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "name": "Hedge existing approved exposure",
+      "template_purposes": [
+        "Manage My Portfolio",
+        "enabled underlying-position template"
+      ],
+      "action_categories": [
+        "existing exposure",
+        "derivative hedge",
+        "collateral",
+        "coordinated exits"
+      ],
+      "catalogue_status": "proposed",
+      "live_qualification": "not_run",
+      "paper_qualification": "not_run",
+      "eligible_products": null,
+      "per_network": [
+        {
+          "network": "Solana",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Robinhood",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ethereum",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Base",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "BNB Smart Chain",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "HyperEVM",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Arc",
+          "applicability": "to_assess",
+          "status": "not_run"
+        },
+        {
+          "network": "Ink",
+          "applicability": "to_assess",
+          "status": "not_run"
+        }
+      ]
+    }
+  ],
+  "pattern_network_cells": 88,
+  "directed_cross_chain_cells": [
+    {
+      "pattern": "C08",
+      "origin": "Solana",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Solana",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Solana",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Solana",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Solana",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Solana",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Solana",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Robinhood",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Robinhood",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Robinhood",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Robinhood",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Robinhood",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Robinhood",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Robinhood",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ethereum",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ethereum",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ethereum",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ethereum",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ethereum",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ethereum",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ethereum",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Base",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Base",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Base",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Base",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Base",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Base",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Base",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "BNB Smart Chain",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "BNB Smart Chain",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "BNB Smart Chain",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "BNB Smart Chain",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "BNB Smart Chain",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "BNB Smart Chain",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "BNB Smart Chain",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "HyperEVM",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "HyperEVM",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "HyperEVM",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "HyperEVM",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "HyperEVM",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "HyperEVM",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "HyperEVM",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Arc",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Arc",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Arc",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Arc",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Arc",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Arc",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Arc",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ink",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ink",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ink",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ink",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ink",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ink",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C08",
+      "origin": "Ink",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Solana",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Solana",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Solana",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Solana",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Solana",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Solana",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Solana",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Robinhood",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Robinhood",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Robinhood",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Robinhood",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Robinhood",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Robinhood",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Robinhood",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ethereum",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ethereum",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ethereum",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ethereum",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ethereum",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ethereum",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ethereum",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Base",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Base",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Base",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Base",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Base",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Base",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Base",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "BNB Smart Chain",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "BNB Smart Chain",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "BNB Smart Chain",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "BNB Smart Chain",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "BNB Smart Chain",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "BNB Smart Chain",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "BNB Smart Chain",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "HyperEVM",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "HyperEVM",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "HyperEVM",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "HyperEVM",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "HyperEVM",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "HyperEVM",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "HyperEVM",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Arc",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Arc",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Arc",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Arc",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Arc",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Arc",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Arc",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ink",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ink",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ink",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ink",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ink",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ink",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C10",
+      "origin": "Ink",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Solana",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Solana",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Solana",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Solana",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Solana",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Solana",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Solana",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Robinhood",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Robinhood",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Robinhood",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Robinhood",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Robinhood",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Robinhood",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Robinhood",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ethereum",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ethereum",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ethereum",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ethereum",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ethereum",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ethereum",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ethereum",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Base",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Base",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Base",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Base",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Base",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Base",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Base",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "BNB Smart Chain",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "BNB Smart Chain",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "BNB Smart Chain",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "BNB Smart Chain",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "BNB Smart Chain",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "BNB Smart Chain",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "BNB Smart Chain",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "HyperEVM",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "HyperEVM",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "HyperEVM",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "HyperEVM",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "HyperEVM",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "HyperEVM",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "HyperEVM",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Arc",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Arc",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Arc",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Arc",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Arc",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Arc",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Arc",
+      "destination": "Ink",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ink",
+      "destination": "Solana",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ink",
+      "destination": "Robinhood",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ink",
+      "destination": "Ethereum",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ink",
+      "destination": "Base",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ink",
+      "destination": "BNB Smart Chain",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ink",
+      "destination": "HyperEVM",
+      "applicability": "to_assess",
+      "status": "not_run"
+    },
+    {
+      "pattern": "C11",
+      "origin": "Ink",
+      "destination": "Arc",
+      "applicability": "to_assess",
+      "status": "not_run"
+    }
+  ],
+  "cross_chain_c11": "Only expressly approved cross-chain hedge variants; not all C11 instances require bridging",
+  "boundaries_needing_separate_named_review": [
+    "recursive borrowing",
+    "debt-funded LP",
+    "debt-funded staking",
+    "borrowed derivative margin",
+    "restaking",
+    "flash-loan strategies",
+    "dedicated arbitrage or funding harvest"
+  ],
+  "bounds_do_not_mean": "permanent product prohibition or repeal of approved action categories",
+  "substitution": "Only purpose-preserving prequalified replacements in user-approved sets; changes to debt/collateral topology or new purpose require new review and authority."
+}

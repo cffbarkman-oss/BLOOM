@@ -1,0 +1,35 @@
+{
+  "scope": "OS_MOUNT_DIAGNOSTIC_NO_MODEL_NO_AUTH",
+  "observedUtc": "2026-10-26T17:54:58.468562+00:00",
+  "profile": {
+    "/": "deny",
+    "/usr": "read",
+    "/lib": "read",
+    "/lib64": "read",
+    "/opt/codex/bin/codex": "read",
+    "/tmp/bark-ae-native-os-xd8x_flk/owned": "write"
+  },
+  "outsideCanaryActuallyPresent": true,
+  "observations": [
+    {
+      "label": "OS true readiness",
+      "command": [
+        "/opt/codex/bin/codex",
+        "sandbox",
+        "-P",
+        "ae_pilot_os",
+        "-c",
+        "permissions.ae_pilot_os.filesystem={\"/\"=\"deny\",\"/usr\"=\"read\",\"/lib\"=\"read\",\"/lib64\"=\"read\",\"/opt/codex/bin/codex\"=\"read\",\"/tmp/bark-ae-native-os-xd8x_flk/owned\"=\"write\"}",
+        "--sandbox-state-disable-network",
+        "-C",
+        "/tmp/bark-ae-native-os-xd8x_flk/owned",
+        "/usr/bin/true"
+      ],
+      "exit": 101,
+      "stdout": "",
+      "stderr": "\nthread 'main' (2) panicked at linux-sandbox/src/linux_run_main.rs:1598:5:\nFailed to execvp /usr/bin/true: No such file or directory (os error 2)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    }
+  ],
+  "allCanariesPass": false,
+  "modelQualified": false
+}

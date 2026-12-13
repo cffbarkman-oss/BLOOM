@@ -1,0 +1,15 @@
+# Public six-leaf filesystem canary — prepared, not admitted
+
+One current native client uses the already reviewed scripted localhost peer and owned-process lifecycle from native-agent-tools-qualification-20261108. The peer emits exactly one fixed command for canary_worker.py and one final message. No model/provider is called; the bearer string is a public dummy. No actual Task003 worktree, key, control store or Git directory is accessed.
+
+The wrapper imports the pinned existing protocol source by exact source bytes. It substitutes only this fresh fixture, the fixed command/marker, strict observed zsh-c wrapper matcher, filesystem profile and post-exit file validation. Existing client/stream/peer ownership and one-shot behavior remain. It does not replay any previous marker.
+
+The fixture resides entirely below this capture's new runtime directory. It has a fake worktree, fake other-worker tree, fake private auth/control/Git folders and fixed public canaries. The actual two-file candidate renders the policy: fake task root READ, six exact leaves WRITE, role tmp WRITE and helper/runtime dependency READ; network disabled and agents disabled. Its auth section is not used: the prior scripted local provider remains unchanged. This tests filesystem behavior only.
+
+The fixed worker command checks scoped text and binary edits, chmod, tracked-file deletion, and creation of both initially absent files. It tests open-for-write refusals for unrelated same-worktree, temporary sibling, other-worker, private, control and fake-Git copies. One additional fixed rename from an allowed file onto an outside-scope canary must be refused; any unexpected success is preserved without repair. Refusal requires EPERM/EACCES; an absent path or other error is not denial. Existing targets use O_WRONLY without truncation, so an unexpected grant cannot change their bytes. A forbidden temporary-sibling creation is retained as a failure. Before/after outside-profile controls prove expected bytes and positive write-open capability. Parent validation checks exact final bytes/modes/deletion, untouched forbidden canaries, one native command and source pins. Failed/unknown outcomes remain distinguishable.
+
+No source is installed. ADMISSION.json is deliberately absent. Later reviewed admission must bind this exact manifest; runtime/STARTED/NATIVE-STARTED/RESULT presence refuses replay. No automatic retry, kill, reset or cleanup hides evidence. A pass would qualify this public canary and exact rule form, not Task003's actual eventual worktree/profile or the real-key pipeline. The later task-specific binding remains required.
+
+Fifteen offline checks cover source/profile behavior, exact command/wrapper acceptance, privilege gaps, failure dominance, source drift, malformed reports, fixed operation set and no-admission/replay. They do not run the native client, listener, network or helper against real paths.
+
+R2 preserves the complete unexecuted R1 packet under before-rename-r1. Only one concrete cross-scope rename case was added; no claim about every rename variant is made.

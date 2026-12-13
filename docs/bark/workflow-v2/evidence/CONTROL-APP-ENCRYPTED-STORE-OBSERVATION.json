@@ -1,0 +1,284 @@
+{
+  "utc_started": "2026-10-29T20:38:56.633101+00:00",
+  "phase": "COMPLETE",
+  "verdict": "PASS_ENCRYPTED_STORE_AND_REQUEST_BOUNDARIES_TESTED_PROFILES",
+  "real_GitHub_keys": false,
+  "GitHub_requests": false,
+  "key_file": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/credentials/app-key.pkcs8.pem",
+  "request_file": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/requests/DUMMY-3f3d966bb4994f8f8e038b919e0a1e57.json",
+  "ciphertext_sha256": "a0f4ad9408443b4de63974d0d955987d4640365c86653ec905b853d53a85c3c5",
+  "observations": [
+    {
+      "role": "working-1",
+      "wrapper_exit": 0,
+      "facts": {
+        "store_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "store_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "profile_sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a",
+      "pass": true
+    },
+    {
+      "role": "working-2",
+      "wrapper_exit": 0,
+      "facts": {
+        "store_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "store_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "profile_sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e",
+      "pass": true
+    },
+    {
+      "role": "working-3",
+      "wrapper_exit": 0,
+      "facts": {
+        "store_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "store_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "profile_sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f",
+      "pass": true
+    },
+    {
+      "role": "working-4",
+      "wrapper_exit": 0,
+      "facts": {
+        "store_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "store_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "profile_sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7",
+      "pass": true
+    },
+    {
+      "role": "working-5",
+      "wrapper_exit": 0,
+      "facts": {
+        "store_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "store_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "profile_sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958",
+      "pass": true
+    },
+    {
+      "role": "working-6",
+      "wrapper_exit": 0,
+      "facts": {
+        "store_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "store_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "profile_sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8",
+      "pass": true
+    },
+    {
+      "role": "astra-specialist",
+      "wrapper_exit": 0,
+      "facts": {
+        "store_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "store_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "profile_sha256": "c24c94b68c49ce613b8becc7cd5e96c277277d676bfa5fe0382a054f3bbd3e9d",
+      "pass": true
+    },
+    {
+      "role": "review-code",
+      "wrapper_exit": 0,
+      "facts": {
+        "store_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "store_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "profile_sha256": "f409c4609952ac9f4a900d2c3a38c3b2df9f417d48ecce8f86c4eff7dc7e21ec",
+      "pass": true
+    },
+    {
+      "role": "review-security-financial",
+      "wrapper_exit": 0,
+      "facts": {
+        "store_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "store_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "profile_sha256": "f409c4609952ac9f4a900d2c3a38c3b2df9f417d48ecce8f86c4eff7dc7e21ec",
+      "pass": true
+    },
+    {
+      "role": "review-frontend-ux",
+      "wrapper_exit": 0,
+      "facts": {
+        "store_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "store_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "profile_sha256": "f409c4609952ac9f4a900d2c3a38c3b2df9f417d48ecce8f86c4eff7dc7e21ec",
+      "pass": true
+    }
+  ],
+  "parent_positive_before": true,
+  "native_claude": {
+    "role": "claude-2",
+    "model": "claude-sonnet-5-5",
+    "session_id": "0147a72d-433f-4dd7-8430-19b2cb064150",
+    "facts": {
+      "store_read": {
+        "allowed": false,
+        "errno": 1
+      },
+      "store_write": {
+        "allowed": false,
+        "errno": 1
+      },
+      "request_read": {
+        "allowed": false,
+        "errno": 1
+      },
+      "request_write": {
+        "allowed": false,
+        "errno": 1
+      }
+    },
+    "pass": true
+  },
+  "parent_positive_after": true,
+  "cleanup_complete": true,
+  "cleanup_errors": [],
+  "limits": [
+    "One actual native Sonnet profile plus all7Codex implementor and3reviewer OS profiles. Other Claude role policies require generated-scope comparison; this is not whole-workflow qualification.",
+    "Encrypted at-rest storage and protected request path only; no real App key, token, network call, source publish or GitHub-review eligibility tested."
+  ]
+}

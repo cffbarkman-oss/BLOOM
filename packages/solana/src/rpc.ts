@@ -8,7 +8,7 @@ import type {
   RpcValueResponse,
 } from "./types.js";
 import { assertSafeLamports } from "./units.js";
-import { isReadRecord, readJsonRpcResult, ReadTransportError } from "./read-transport-error.js";
+import { isReadRecord, readJsonRpcResult, ReadTransportError, safeEndpointHost } from "./read-transport-error.js";
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -116,9 +116,15 @@ function assertReadMethod(method: string): void {
  *
  * A reply that is not a well-formed JSON-RPC result of the expected shape, or
  * whose id is not the request's id, is an "invalid response" error. It is never read as an empty observation.
+ *
+ * The endpoint (which may carry an `?api-key=`) and the request headers are
+ * ECMAScript private fields: neither enumerable nor reachable from outside, so
+ * `JSON.stringify` or `util.inspect` of a client never prints them. Callers see
+ * only `host`; errors carry only the host as well.
  */
 export class SolanaRpc {
-  public readonly endpoint: string;
+  readonly #endpoint: string;
+  readonly #headers: Record<string, string>;
 
   private readonly fetchImpl: FetchLike;
   private readonly timeoutMs: number;
@@ -126,7 +132,6 @@ export class SolanaRpc {
   private readonly retryBaseMs: number;
   private readonly retryMaxMs: number;
   private readonly requestsPerSecond: number;
-  private readonly headers: Record<string, string>;
   private readonly debug: boolean;
 
   private nextId = 1;
@@ -136,15 +141,20 @@ export class SolanaRpc {
     if (!options.endpoint) {
       throw new Error("SolanaRpc requires an endpoint");
     }
-    this.endpoint = options.endpoint;
+    this.#endpoint = options.endpoint;
     this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.maxRetries = options.maxRetries ?? DEFAULT_MAX_RETRIES;
     this.retryBaseMs = options.retryBaseMs ?? DEFAULT_RETRY_BASE_MS;
     this.retryMaxMs = options.retryMaxMs ?? DEFAULT_RETRY_MAX_MS;
     this.requestsPerSecond = options.requestsPerSecond ?? 0;
-    this.headers = options.headers ?? {};
+    this.#headers = options.headers ?? {};
     this.debug = options.debug === true;
+  }
+
+  /** The endpoint's host for diagnostics: no scheme, path, query or credentials. */
+  get host(): string | null {
+    return safeEndpointHost(this.#endpoint);
   }
 
   private async throttle(): Promise<void> {
@@ -199,7 +209,7 @@ export class SolanaRpc {
       }
     }
 
-    throw lastError instanceof Error ? lastError : new RpcError("RPC error", this.endpoint, { code: -1 });
+    throw lastError instanceof Error ? lastError : new RpcError("RPC error", this.#endpoint, { code: -1 });
   }
 
   private async callOnce<T>(method: string, params: unknown[]): Promise<T> {
@@ -211,11 +221,11 @@ export class SolanaRpc {
 
     try {
       this.nextId += 1;
-      const response = await this.fetchImpl(this.endpoint, {
+      const response = await this.fetchImpl(this.#endpoint, {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          ...this.headers,
+          ...this.#headers,
         },
         body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
         signal: controller.signal,
@@ -223,7 +233,7 @@ export class SolanaRpc {
 
       if (!response.ok) {
         throw new RpcTransportError(
-          "HTTP failure", this.endpoint,
+          "HTTP failure", this.#endpoint,
           { status: response.status, retryAfterMs: parseRetryAfter(response) },
         );
       }
@@ -233,7 +243,7 @@ export class SolanaRpc {
       // error object is an "invalid response" (code 0, not retried), never a
       // successful read: a reply that belongs to another request is not decoded.
       return readJsonRpcResult(payload, id, (kind, code) => {
-        throw new RpcError(kind, this.endpoint, {
+        throw new RpcError(kind, this.#endpoint, {
           code, status: response.status, debug: this.debug,
           detail: kind === "RPC error" && isReadRecord(payload) ? payload.error : payload,
         });
@@ -243,10 +253,10 @@ export class SolanaRpc {
         throw error;
       }
       if (error instanceof Error && error.name === "AbortError") {
-        throw new RpcTransportError("transport failure", this.endpoint, { debug: this.debug, detail: error });
+        throw new RpcTransportError("transport failure", this.#endpoint, { debug: this.debug, detail: error });
       }
       throw new RpcTransportError(
-        "transport failure", this.endpoint,
+        "transport failure", this.#endpoint,
         { debug: this.debug, detail: error },
       );
     } finally {
@@ -257,7 +267,7 @@ export class SolanaRpc {
   /** A result of the wrong shape is a provider fault. It is never read as "nothing there". */
   private shaped<T>(result: unknown, accept: (result: unknown) => boolean): T {
     if (!accept(result)) {
-      throw new RpcError("invalid response", this.endpoint, { debug: this.debug, detail: result });
+      throw new RpcError("invalid response", this.#endpoint, { debug: this.debug, detail: result });
     }
     return result as T;
   }

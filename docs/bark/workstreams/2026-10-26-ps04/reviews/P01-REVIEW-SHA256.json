@@ -1,0 +1,153 @@
+{
+  "candidate": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+  "artifacts": [
+    {
+      "path": "P01-BOUNDARY-INITIAL-DRIVER-ERROR.txt",
+      "sha256": "5ff90d3c0bc0a307efe7621070338f894683dad2dd92fb20a59d8d6530c79a9a"
+    },
+    {
+      "path": "P01-FINAL-BOUNDARY-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P01-FINAL-BOUNDARY.json",
+      "sha256": "882fcff7ae4f42b6daee48991b90031a2912da17810ceafecc10a6711e34737f"
+    },
+    {
+      "path": "P01-FINAL-FOCUSED-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P01-FINAL-FOCUSED.json",
+      "sha256": "dfc4fd3883522f0a9271e35dca77da92f5d004d4c5cc1836ae76c6e6fe9aa475"
+    },
+    {
+      "path": "P01-FINAL-REVIEW.md",
+      "sha256": "9d28a08c97ca932506796f7aa5526927c662681c1f089f5e5ecb24ee68fc9a86"
+    },
+    {
+      "path": "P01-FINAL-SOURCE-AUDIT-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P01-FINAL-SOURCE-AUDIT.json",
+      "sha256": "bc138aeb48f22bba65fe8e6d01b42696e4f84e1f6a57b59bd33c5207267a5a6c"
+    },
+    {
+      "path": "P01-FINAL-SOURCE-TEST.txt",
+      "sha256": "eaef50e14a487864982bf66ba77eb805840ba90478c03496067805894c5918e7"
+    },
+    {
+      "path": "P01-FINAL-WORKSPACE-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P01-FINAL-WORKSPACE.txt",
+      "sha256": "a756d490ef64606f1b4f6cce999e65239959f059584b4b919716972bb81c16ee"
+    },
+    {
+      "path": "P01-INITIAL-AUDIT-DRIVER-ERROR.txt",
+      "sha256": "07b19d32f8c8863d213a2bd6190d11f8de23b3c335fd7894b84d1912e5a73e21"
+    },
+    {
+      "path": "P01-INITIAL-BOUNDARY.json",
+      "sha256": "882fcff7ae4f42b6daee48991b90031a2912da17810ceafecc10a6711e34737f"
+    },
+    {
+      "path": "P01-INITIAL-BROWSER-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P01-INITIAL-BROWSER.txt",
+      "sha256": "a756d490ef64606f1b4f6cce999e65239959f059584b4b919716972bb81c16ee"
+    },
+    {
+      "path": "P01-INITIAL-FINDING.md",
+      "sha256": "3b9d7880475770c21742bbf67396bff236d8d88d72e0433d64ceb83b82533bbe"
+    },
+    {
+      "path": "P01-INITIAL-LEGACY-SIZE.json",
+      "sha256": "be8d1a341b3858fff88f3321882294dc5ae7ed4f1d7456dcb2c86a2d8e9d3c20"
+    },
+    {
+      "path": "P01-INITIAL-NODE.txt",
+      "sha256": "1e958fbe1c4517599f64035cbf792c4c867ebd0fd3c8cbeb8c72be43f8bb0e6e"
+    },
+    {
+      "path": "P01-INITIAL-ORIGINAL-DRAWINGS.json",
+      "sha256": "bb1e26cdee1fcf982bd43597532b0b479e9926b46e8bcf47acf1e205c383447e"
+    },
+    {
+      "path": "P01-INITIAL-SOURCE-AUDIT.json",
+      "sha256": "1d7530be022d7ae8c35feb333ec59f098f4d30f64f7a984b4e32f6c5d9378cf0"
+    },
+    {
+      "path": "P01-INITIAL-STARTUP.json",
+      "sha256": "cb628926dcb1230eb223c0ff2d992f598877fb81ddf4c389b5aa438c2a544c50"
+    },
+    {
+      "path": "P01-INITIAL-STORAGE.json",
+      "sha256": "f600eda578761c1fe93c0d982bc29b819e2f830c56621e86880b9d7c09364ada"
+    },
+    {
+      "path": "P01-INITIAL-V4-STUDIES.json",
+      "sha256": "2e69e62cb3f1a55662284cc876df1b8366fc14097161f635453c4cf0be46c0dd"
+    },
+    {
+      "path": "P01-REVIEW-TIMING.json",
+      "sha256": "1f43674194123fe4d2aadb36036cba0738ad1a314a430b46ea7eab30b8440069"
+    },
+    {
+      "path": "P01-SAVE-IMPORT-CORRECTED-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P01-SAVE-IMPORT-CORRECTED.json",
+      "sha256": "27321a7c4d21fb207ffe22ba56378aa7259924ccd3981c0d75cd07f7b68a3e77"
+    },
+    {
+      "path": "P01-SAVE-IMPORT-INITIAL-ERROR.txt",
+      "sha256": "4161cad99a39833edc5df65d63c677defdd8f15c643d6ef720022ccc2dd6126f"
+    },
+    {
+      "path": "P01-SAVE-IMPORT-INITIAL.json",
+      "sha256": "d49a2fafe0f3ac05c6a0806a4ebc9da55d4d00a3c9afdecce066f62b27a5bf7d"
+    },
+    {
+      "path": "P01-SAVE-UNCERTAINTY-CORRECTED-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "P01-SAVE-UNCERTAINTY-CORRECTED.json",
+      "sha256": "f3ea748ca03ce8f69c9b9e610bbedc324438f749f76c856976ca1c58adf38045"
+    },
+    {
+      "path": "P01-SAVE-UNCERTAINTY-INITIAL-ERROR.txt",
+      "sha256": "cb6e44642c2dc1fe4dab2ee287bb23772ae6334f309aba0ed4dc57bba90845dd"
+    },
+    {
+      "path": "P01-SAVE-UNCERTAINTY-INITIAL.json",
+      "sha256": "c87b6c5243d281a72b6ac9339634fa195dd6c408ce60ddf6cd5938b692c349ff"
+    },
+    {
+      "path": "p01-boundary-independent.mjs",
+      "sha256": "c449afea98878b96e692ce2723ce270213af53e26ae7ad6ab7f300e36e822dd6"
+    },
+    {
+      "path": "p01-final-source-audit.py",
+      "sha256": "ec79919ec26bea6e33a7cc003400f3a2b73b8b449e56607634f533705d83febe"
+    },
+    {
+      "path": "p01-save-import-race-repro.mjs",
+      "sha256": "2bb7915acb8192f864ae27e670eac6933ee549d9b95a2d4a405c6e8e0729eee7"
+    },
+    {
+      "path": "p01-save-uncertainty-repro.mjs",
+      "sha256": "bd4de68a026cf012d619ee634ea73394b1594e8615654103d3232279dae3e211"
+    },
+    {
+      "path": "p01-source-audit.py",
+      "sha256": "bf2dc7ff598f417616fae7d5552a8c4b330ccf89ce143340fa2ca729a79c46b5"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "recorded_utc": "2026-10-27T13:08:26.691198+00:00",
+  "reason": "Owner requested safe recovery after Codex usage interruption",
+  "source_head": "dd59d46fe97b40e864212add83199adc8feb32c8",
+  "accepted_runtime": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "accepted_integrated_slices": 8,
+  "root_worktree_clean_at_recovery": true,
+  "old_product_worker_processes_found": false,
+  "old_pilot_worker_processes_found": false,
+  "existing_contexts_resumed": [
+    "overnight_journal",
+    "overnight_interface",
+    "phase_a_routed_review"
+  ],
+  "new_agents_tasks_or_attempts_created": false,
+  "remote_verified": {
+    "product": "01f730aac74a6edb23216e4eaaf5827ab83f7568",
+    "P12_source": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9"
+  },
+  "dispositions": {
+    "P01_to_P11_and_I01_to_I06": "Accepted checkpoints retained; no repeated campaigns",
+    "P12": "Frozen actual consumer5e07; codec acceptance does not accept consumer; interrupted independent review resumed",
+    "P13": "Accepted finite measurement proof921fbdf; no performance qualification",
+    "P14": "Clean source-design worktree2940682; no persisted new design artifact located; source-only assessment resumed",
+    "P15": "Uncommitted adapter/UI/server edits retained in original worktree; partial implementation, tests not assumed complete; original author resumed",
+    "I07": "Separate clean preparation5df48ae preserved; actual integration waits P12 acceptance",
+    "A01": "Preparation only; qualified specialist dependency retained",
+    "AE01_AE05": "Optional externally blocked pilot remains separate; source writer relinquished"
+  },
+  "uncertainty": "No loss of saved code/evidence found. Unsaved in-memory reasoning and unfinished tool outcomes cannot be reconstructed; absent test/review receipts are not passes.",
+  "pilot_current_readback": {
+    "thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+    "status": "idle",
+    "latest_turn": "01a17a2b-c51e-77ce-aed3-c40c0898f475",
+    "published_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+    "result": "HTTP401 unauthorized/token-refresh failure. Destination tried supported account/read refresh once, but no-inference WebSocket diagnostic still401. No inference retry. Underlying credential cause unknown; host-supported same-account renewal remains external dependency.",
+    "useful_execution_recovery_progression": "BLOCKED_UNVERIFIED",
+    "source_native_dispatch": false
+  },
+  "security": "No architecture/product/economic changes, financial/provider execution, credentials, merge/deploy or AstraSol changes; existing ownership and launchpad priority retained."
+}

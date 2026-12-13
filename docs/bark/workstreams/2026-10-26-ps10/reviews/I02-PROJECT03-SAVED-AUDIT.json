@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "code": "651c7e28944a1915a9a5e06121b525929df103d1",
+  "evidenceCommit": "83ba413c73d0db5b387195fee6d5df82ac8eca96",
+  "savedStages": {
+    "node": 21,
+    "browserGroups": 5
+  },
+  "sourcePins": 70,
+  "viewportRecords": 6,
+  "imageHashes": 6,
+  "allImagesByteIdenticalToIndependentReplay": true,
+  "unchangedReproSourceCandidate": "753d92a9181a42443f26d285101766c880d17214",
+  "correctedWidths": [
+    390,
+    320
+  ],
+  "preservedInitialProjectEvidenceFiles": 18,
+  "sourceFilesUnchangedByEvidenceCommit": true,
+  "scope": "Saved artifact supplement only; no new campaign and no AE/unrelated documentation adjudication"
+}

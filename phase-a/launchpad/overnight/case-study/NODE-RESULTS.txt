@@ -1,0 +1,24 @@
+✔ source/policy provenance uses recorded base; imported journal/CDP remain unchanged (35.17193ms)
+✔ HTTP actor/case binding and server projection omit private evidence; no model/raw journal or real-intake route (92.242903ms)
+✔ durable duplicate/stale/conflicting commands preserve current history and exact retry after restart (46.720163ms)
+✔ concurrent same-version actions serialize one writer; loser remains stale without overwriting case/history (15.40054ms)
+✔ independent appeal roundtrip retains both reasoned history and rights through actual restart (82.425088ms)
+✔ altered acknowledged journal fails closed and original data is not reset (16.981119ms)
+✔ three cases are canned; late report accepted, missing clock/Bark/provider evidence stays unknown and no real payment exists (4.216622ms)
+✔ classification/acknowledgment/status preserve anchors and recorded missing/late clocks; no clock reset conceals P0 delay (2.992459ms)
+✔ clock input is canned/facilitator-only and monotonic; bad changes do not mutate original state (4.260997ms)
+✔ provider waits remain assigned and cannot become user inactivity; funding clocks and daily updates remain visible (1.674908ms)
+✔ inactivity needs necessary unanswered user evidence,30 supplied days and reminder; access extension blocks it and rights survive reopen (1.406543ms)
+✔ complex decisions preserve10/20 targets, reason/update marker and escalation beyond20 without granting payment (0.853467ms)
+✔ appeal is bound to actual decision identity; self-review/flags reject, late new-evidence/access exceptions and independent review work (1.467482ms)
+✔ unknown decision/appeal clock does not automatically reject, close never changes owed rights or paid states (0.602818ms)
+✔ private evidence stays out of claimant projections and public protocol forbids arbitrary intake/financial fields (2.730974ms)
+✔ data normalizer rejects hidden/accessor/symbol/array surprises without invoking them (0.366009ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 395.005306

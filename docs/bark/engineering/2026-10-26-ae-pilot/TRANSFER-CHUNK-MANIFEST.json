@@ -1,0 +1,16 @@
+{
+  "backup_bytes": 53248,
+  "backup_sha256": "77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0",
+  "base64_characters": 71000,
+  "chunks": 6,
+  "maximum_chunk_characters": 12000,
+  "chunk_sha256": [
+    "b8ffc89ebce30976cbd43138592eee5fe6fb2d61c2fde067db7f1b2b2572869e",
+    "8c6fdfef5c38e1ff76bc8c3650a1b1805b26b2297ac454782421585dcdaaf74e",
+    "72a4c45ca1e955fea120a99b6376527cb94d79639a38e50765866768766d4cec",
+    "cada21afede9965fe28c01b0a80f1720c072ef727cb1f6401f4b8ab48b8a414b",
+    "fa7887048ab7e8cc736124ef566b496f588502dbe966447f2310039d140c77f1",
+    "e11cc049fd835a7428b815efb7a7abaa7f5bc92e2130d2c0f0d1b8637d4a7c25"
+  ],
+  "emission": "CANCELLED_BY_PRIVATE_REPOSITORY_TRANSPORT; no base64 command chunks emitted"
+}

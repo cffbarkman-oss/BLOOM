@@ -1,0 +1,10 @@
+{
+  "artifact_catalog_verified": true,
+  "component_accepted": true,
+  "global_V2_active": false,
+  "prior_review_sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+  "record_valid": true,
+  "resolved_findings_exact_current_binding": true,
+  "review_sha256": "8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577",
+  "verdict": "ACCEPT"
+}

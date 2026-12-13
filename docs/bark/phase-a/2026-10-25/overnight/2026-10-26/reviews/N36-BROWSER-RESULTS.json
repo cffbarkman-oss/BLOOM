@@ -1,0 +1,33 @@
+{
+  "task": "N36",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "Native Enter duplicates hidden text with exact fields, unique ID, copy focus and explicit same-coordinate status; literal text remains safe",
+    "Copy edit/delete/undo/redo affect only existing drawing history and leave the source unchanged",
+    "All supported line/text types duplicate; browser reload and actual export/import retain ordinary unchanged-schema drawing rows",
+    "Trusted emulated touch hits the named Duplicate button; 390/320px layout and selected-copy focus remain usable",
+    "Duplication invalidates a held older File.text result; its completion cannot erase the new copy or alter the explicit prior save",
+    "Exact maximum 300-row legacy layout refuses a non-fitting copy atomically, retaining every row and prior saved bytes"
+  ],
+  "shots": [
+    {
+      "name": "desktop-copy.png",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "mobile-copy.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "narrow-copy.png",
+      "width": 320,
+      "height": 900
+    }
+  ],
+  "physicalDevices": "NOT_RUN",
+  "touch": "trusted browser emulation only",
+  "newFinancialActions": false,
+  "externalTransport": false
+}

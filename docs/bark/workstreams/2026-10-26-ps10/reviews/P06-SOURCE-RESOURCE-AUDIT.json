@@ -1,0 +1,32 @@
+{
+  "candidate": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
+  "status": "PASS",
+  "onlyChangedRuntime": {
+    "path": "phase-a/launchpad/overnight/chart-study/app.js",
+    "sha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33"
+  },
+  "sourceInventorySha256": "607f73016aafeaa5c1e6daefb4130c1ffc7dc67fc1c4d5ee9609ecdb27292cce",
+  "unchangedInputs": 23,
+  "newCheckSources": 4,
+  "artifactHashes": 51,
+  "exactOriginalReproSource": true,
+  "originalDefectControl": "OriginalFAIL/correctedPASS with candles unchanged and deliberateFit available",
+  "finalScenarioCount": 4,
+  "resourceRowsPerVersion": 3,
+  "resourceDeltasExact": true,
+  "resourceToggleSequence": "on/off/on, first optional lines warm",
+  "resourceLimit": "Same supplied fixture/action driver, not constant visible range: old resets full and corrected retains progressively different zoom windows. No controlled steady-state performance equivalence, p95/FPS/native/CH22/statistical regression inference.",
+  "actualFileNegativeControls": [
+    {
+      "name": "pre-fix app substituted",
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "status": "REJECTED_EXPECTED"
+    },
+    {
+      "name": "immutable data altered",
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "status": "REJECTED_EXPECTED"
+    }
+  ],
+  "scope": "app.js only; old branchCSS is historical, accepted rootI02 CSS must be composed separately. No schema/key/math/server/launcher/financial change."
+}

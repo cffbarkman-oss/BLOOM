@@ -1,0 +1,37 @@
+{
+  "scope": "OWN_ACTUAL_CLI_AND_PARENT_METADATA_ONLY",
+  "observedUtc": "2026-10-26T18:42:52.484140+00:00",
+  "helperSha256": "591593cd9da65334545f9967db69359e4f7b23ceea262658348f4f517a91ec82",
+  "controllerCount": 1,
+  "processes": [
+    {
+      "pid": 414888,
+      "role": "controller",
+      "comm": "MainThread",
+      "state": "S",
+      "parentPid": 445,
+      "userCpuTicks": 7,
+      "systemCpuTicks": 3,
+      "startTicks": 8942818,
+      "clockTicksPerSecond": 100,
+      "waitChannel": "do_epoll_wait",
+      "ownSocketStateCounts": {},
+      "ownSocketDescriptorCount": 5
+    },
+    {
+      "pid": 414921,
+      "role": "trusted CLI child",
+      "comm": "codex",
+      "state": "S",
+      "parentPid": 414888,
+      "userCpuTicks": 113,
+      "systemCpuTicks": 115,
+      "startTicks": 8942838,
+      "clockTicksPerSecond": 100,
+      "waitChannel": "__futex_wait",
+      "ownSocketStateCounts": {},
+      "ownSocketDescriptorCount": 5
+    }
+  ],
+  "argumentsEnvironmentEndpointsPayloadsRecorded": false
+}

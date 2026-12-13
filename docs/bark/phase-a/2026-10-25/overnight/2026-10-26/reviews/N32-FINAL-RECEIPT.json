@@ -1,0 +1,13 @@
+{
+  "candidate": "9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2",
+  "unchangedOriginalRepro": true,
+  "unchangedModelServerAppStyleAndThreePreviews": true,
+  "hashes": {
+    "n32-refresh-binding-repro.mjs": "73bee4f5f4e4c56bf1e33259c81f0b84827701c6d4d79127f7cc865ae1673afd",
+    "n32-corrected-refresh.mjs": "2ebf3885fd74442d7096c3e66bf39b5fe220a796ad17085a4ac0537ecd80af11",
+    "n32-independent-core.mjs": "73d920c1ecba887b2a4df8361ade27e256a868bcac443a95f7d01fc54cbe86f6",
+    "N32-REFRESH-FINAL.json": "6421962c1937a339c3be8ae2ceb3215507f4dc4711f5d2d11a48c4651c79d1f1",
+    "N32-INDEPENDENT-REFRESH-FINAL.json": "a3bfa4a4511b6496ab01f665fa375b1d118d9477915a2e3a876d9202c15d4fd3",
+    "N32-INDEPENDENT-CORE-FINAL.json": "4aa3adede4948e9092629d2c4595afe37554bd824c4cc7af79c39a2163a2e2fc"
+  }
+}

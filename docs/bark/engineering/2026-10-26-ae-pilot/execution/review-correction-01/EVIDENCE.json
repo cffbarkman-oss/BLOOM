@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "scope": "OFFLINE_TERMINAL_IDENTITY_AND_STATIC_PARSER_CORRECTION",
+  "predecessor": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+  "actualModelRequestMade": false,
+  "hostPermission": "PENDING",
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED",
+  "files": [
+    {
+      "path": "engineering/ae-pilot/store.py",
+      "sha256": "70ed380b7d4c6c5191da6f056a484e9497439e2a2d59e90a8f60e6dc7388c1e8"
+    },
+    {
+      "path": "engineering/ae-pilot/journal-rpc.py",
+      "sha256": "a710b834b1ccff73434cf560aa5a036e98efc60f00e58e30b4cee410895b620b"
+    },
+    {
+      "path": "engineering/ae-pilot/model-control.mjs",
+      "sha256": "bfc05db47e44758cd8d7d95f0060014f1aea44597e99a4058131cc4fd2196ac5"
+    },
+    {
+      "path": "engineering/ae-pilot/sdk-adapter.mjs",
+      "sha256": "3285961901ad2aaec1d7e1615f669bb3e2f987b85c0b1cb631fe693a571f6484"
+    },
+    {
+      "path": "engineering/ae-pilot/test/store_test.py",
+      "sha256": "0f4852a98a9eb90277dca74ab9418db0c389ae56eeb0106c343ff9e8fcedf90d"
+    },
+    {
+      "path": "engineering/ae-pilot/test/control.test.mjs",
+      "sha256": "08a3f08c114b01e4347960d642b64e07818c66aa6ba4c649d3b9047a82fe1d26"
+    },
+    {
+      "path": "engineering/ae-pilot/tasks/route-closure/closure.mjs",
+      "sha256": "9cc751187f11f5b1fe75c3301332e3a1b07c8f9aa55ec6fc3cb4c37646c80a48"
+    },
+    {
+      "path": "engineering/ae-pilot/tasks/route-closure/closure.test.mjs",
+      "sha256": "c653709145ae63a95fdaa029a122f14f84226bb396fd34bf39679c8c815ea7fb"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/CLOSURE-RESULTS.txt",
+      "sha256": "e57966900069b16f6d15ced075d1f066142ee2bd4b061063d350974f1b18223f"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/HISTORICAL-VERIFY.txt",
+      "sha256": "00c27ca57a5d73ca5312d5db6c934dcc27e9366b9df059f2f05a3900930aaeb0"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/NODE-RESULTS.txt",
+      "sha256": "1328c030e7815bd44bb670e0d20732671796998bd109196b2957ed2f43ca61b4"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/README.md",
+      "sha256": "84861dc367e21f11e6e510e5fde15404b64e675d93e6b639bcc909154b937517"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/STORE-RESULTS.txt",
+      "sha256": "00eeb0283c566e97ca9dcf85c93f47f8543855b538c97ecd31b41b6068adc606"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/closure-independent-AFTER.txt",
+      "sha256": "2ded7bc6a3563a3587543314134c8ff08f4da3d39a8bf5227b8332927cf1f44e"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/identity-AFTER.txt",
+      "sha256": "af11c9563292f64e61f94b7195d7360389f4e8dc4396d9b5479aac21fa9a5b84"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/identity-BEFORE.txt",
+      "sha256": "7f1edc95c6cef7708046675612179ec506fa91fc69325c21cf8f37edf16c1472"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/terminal-AFTER.txt",
+      "sha256": "14084c16d41798fc49bfc981ece4b5cc8878d719aff0adf3929deb023d1015a9"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/terminal-BEFORE.txt",
+      "sha256": "f6d39366eb7bac07ead42525293eabb3d0ba6e22841a3af19eb41e925ebf00fa"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/verify.mjs",
+      "sha256": "055afba1908c7136219500fc48271344b8a781050a0964d36d786e1f2569aca6"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-01/CHECKER-INITIAL-FAILURE.txt",
+      "sha256": "703f342827f2abb933ff71b07da4daa651a9bd38d885d1c3249bff9d81429a41"
+    }
+  ],
+  "unchangedReviewerScripts": [
+    {
+      "path": "/workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/ae02-03-187b73a/ae-closure-independent.mjs",
+      "sha256": "9f5fc24b18211e3278c82d452128f9e3a865d9a5bbf43559e25d5f0df2bed568"
+    },
+    {
+      "path": "/workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/ae02-03-187b73a/ae-evidence-independent.py",
+      "sha256": "636a00a3a7a6b959f6364d49df52e25f2bdb2bed723bbb6ba6c62c26a5cc1d47"
+    },
+    {
+      "path": "/workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/ae02-03-187b73a/ae-source-independent.py",
+      "sha256": "8cb1968bda16517a5a35bf59e66e78432cd7b51f091dbc8068a21bd982f95efa"
+    },
+    {
+      "path": "/workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/ae02-03-187b73a/ae-store-identity-independent.py",
+      "sha256": "08a7f23ae623212f2f98c84a0b796ac9e4aebe9b9a3248c0ad4ae48eff87d4ed"
+    },
+    {
+      "path": "/workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/ae02-03-187b73a/ae-terminal-independent.mjs",
+      "sha256": "e5b9f3dc6d0a268d4d927bc4ea208cf6567674d4d00c0daa01fc22956da84991"
+    }
+  ]
+}

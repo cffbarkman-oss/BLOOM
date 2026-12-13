@@ -1,0 +1,145 @@
+{
+  "date": "2026-10-26 Europe/Stockholm",
+  "status": "LOCAL_DOCUMENTATION_CHECKS_PASS_WITH_TWO_EXPLICIT_TRANSPORT_DISCREPANCIES",
+  "receipt_origin": "WORKING generated; not the unsupplied Mac validation",
+  "files": [
+    {
+      "path": "EVIDENCE.json",
+      "bytes": 3739,
+      "sha256": "56f3fdc03bc2f1dda3bf0484adc793107f46aec350da6b64162bfca363abf728"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5334,
+      "sha256": "624ad1b19d199bcc848dc4d38911c87c2e3375ff871f0369754abe460e0d1674"
+    },
+    {
+      "path": "RECEIPT.json",
+      "bytes": 6144,
+      "sha256": "dd0d1ff10e3784f691200c57c1e30e22c38fcf65cdec01efa273e4762514242d"
+    },
+    {
+      "path": "RESPONSE.md",
+      "bytes": 48833,
+      "sha256": "147c7b2924cdaa25d977d270587f4b7de8b5922c32c260c50044011ab30642de"
+    },
+    {
+      "path": "received/PROPOSAL.md",
+      "bytes": 14552,
+      "sha256": "fc5cfdf2b5690f573a42e956f624fbf5c91963c2d763e6fbd0f5936ade4fedfe"
+    },
+    {
+      "path": "received/first-release-funding-readiness-2026-10-26/FUNDING-READINESS-REGISTER.json",
+      "bytes": 4771,
+      "sha256": "2846e9b61b75b218eeb5a5e1247e2a2501c604c492260fbe80371c4350f46e13"
+    },
+    {
+      "path": "received/first-release-funding-readiness-2026-10-26/OWNER-APPROVAL.md",
+      "bytes": 1512,
+      "sha256": "798cb0c40c15084ed2134be88104ed5a447cdcfb31a7c6c9ecd85c582f48694d"
+    },
+    {
+      "path": "received/first-release-funding-readiness-2026-10-26/README.md",
+      "bytes": 15493,
+      "sha256": "0d1e428ad684f2e75c66625906797172d7bc8fa2acea72dfcba37e2321f450a1"
+    },
+    {
+      "path": "received/working-funding-readiness-review-2026-10-26/README.md",
+      "bytes": 14662,
+      "sha256": "d8facc67c0aca04c1a563676bbd57b2939ecea46bf8c00947c87aa6c153216d5"
+    }
+  ],
+  "received_sources": 5,
+  "supplied_hash_matches": 3,
+  "transport_mismatches": 2,
+  "decoded_marker_diagnostics_match_expected": true,
+  "canonical_local_links_checked": 26,
+  "unresolved_raw_provenance_links": [
+    {
+      "source": "received/first-release-funding-readiness-2026-10-26/README.md",
+      "target": "EVIDENCE.json",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    },
+    {
+      "source": "received/first-release-funding-readiness-2026-10-26/README.md",
+      "target": "VALIDATION.json",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    },
+    {
+      "source": "received/first-release-funding-readiness-2026-10-26/README.md",
+      "target": "../launch-economics-2026-10-26/README.md",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    },
+    {
+      "source": "received/first-release-funding-readiness-2026-10-26/README.md",
+      "target": "../compensation-reserve-comparison-2026-10-26/README.md",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    },
+    {
+      "source": "received/first-release-funding-readiness-2026-10-26/README.md",
+      "target": "../operating-coverage-comparison-2026-10-26/README.md",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    },
+    {
+      "source": "received/first-release-funding-readiness-2026-10-26/README.md",
+      "target": "../first-release-sequencing-approval-2026-10-26/README.md",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    },
+    {
+      "source": "received/first-release-funding-readiness-2026-10-26/README.md",
+      "target": "../support-incident-exercises-2026-10-26/01-POLICY-AND-AUTHORITY.md",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    },
+    {
+      "source": "received/first-release-funding-readiness-2026-10-26/OWNER-APPROVAL.md",
+      "target": "../operating-coverage-comparison-2026-10-26/README.md",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    },
+    {
+      "source": "received/working-funding-readiness-review-2026-10-26/README.md",
+      "target": "EVIDENCE.json",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    },
+    {
+      "source": "received/working-funding-readiness-review-2026-10-26/README.md",
+      "target": "PR-RECEIPT.json",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    },
+    {
+      "source": "received/working-funding-readiness-review-2026-10-26/README.md",
+      "target": "VALIDATION.json",
+      "status": "PROVENANCE_ONLY_UNSUPPLIED_OR_MAC_RELATIVE_NOT_RECONSTRUCTED"
+    }
+  ],
+  "existing_evidence_files_unchanged": 10,
+  "engineering_register_unchanged": true,
+  "dag_nodes": 20,
+  "active_and_ready_engineering_tasks": 0,
+  "guard_and_financial_model_results_unchanged": true,
+  "funding_categories": [
+    "D",
+    "O",
+    "W",
+    "R",
+    "J",
+    "C",
+    "Q",
+    "A"
+  ],
+  "funding_amounts_and_totals": null,
+  "canonical_hub_synchronized": true,
+  "original_BLOOM_checkout_unchanged": true,
+  "authored_paths_documentation_only": true,
+  "manual_content_review": [
+    "Both curve and direct-funded authority/asset maps; post-graduation separate",
+    "Primary Option3 and fallback Option2 settlement; exact liabilities and actual funding distinct",
+    "Hybrid operating coverage Option2 selected; reserve Option2 not selected",
+    "P1/P2 bounded missing enforcement with upstream upgrade/recovery conflict explicit",
+    "Six required outputs and exact conditional future permissions",
+    "38-66 person-week and 3.5-6-day exclusions; no GPT conversion",
+    "No agents, qualification tests, SDK/provider/financial operations, or stage activation"
+  ],
+  "security_or_production_acceptance": false,
+  "new_qualification_tests_run": 0,
+  "stop": "One planning response and receipt complete; no automatic next work"
+}

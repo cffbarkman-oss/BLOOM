@@ -1,0 +1,18 @@
+{
+  "date": "2026-10-29",
+  "finding_id": "CLAUDE-SCOPED-WRITE-RULE",
+  "observed_defect": "Opus native local Write denied; future template used Write(path), which official documentation states never matches path permission checks. Generic native worker template also lacked a scoped Edit allow.",
+  "frequency": 10,
+  "severity": 4,
+  "frequency_times_severity": 40,
+  "confidence": "Confirmed observed failure plus official documented rule semantics; representative repaired native probe passed.",
+  "mandatory_invariant": "Required scoped implementation/output functionality without expanding filesystem authority",
+  "disposition": "Fix accepted and verified for generated contract and representative native probe; per-role/full task qualification remains",
+  "repair": "Use only Edit(//exact-assigned-root/**) allow, retaining protected-Git Edit denial and identical OS write root/network/credential limits. Future design output rule uses same exact output scope; original completed proposal is never rerun.",
+  "source": "https://code.claude.com/docs/en/permissions#writepath-notebookeditpath-and-globpath-rules-never-match",
+  "generator_sha256": "ef3e9e2fcf84723faf92f6c18c8302ff423ba1938a641a0f05cd95fec8480d70",
+  "reviewer": "history_verification",
+  "local_tests": "69passed after repair; original regression failed before repair",
+  "native_proof": "CLAUDE-SCOPED-FILE-PROBE-VERIFIED.json",
+  "authorization": "Existing owner migration scope for working native role environments and bounded permission tests; no new filesystem territory or privileges"
+}

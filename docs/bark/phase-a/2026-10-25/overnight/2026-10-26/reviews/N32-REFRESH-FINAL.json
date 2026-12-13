@@ -1,0 +1,19 @@
+{
+  "candidate": "/tmp/bark-n32-corrected",
+  "before": {
+    "version": 2,
+    "study": 1,
+    "bindingStudy": 1,
+    "attachmentRevision": 2
+  },
+  "after": {
+    "version": 2,
+    "study": 1,
+    "currentBindingStudy": 1,
+    "bindingStudy": 1,
+    "attachmentRevision": 2,
+    "attachmentStatus": "CURRENT"
+  },
+  "status": "Saved context unavailable; current metadata and core state retained.",
+  "journalUnchanged": true
+}

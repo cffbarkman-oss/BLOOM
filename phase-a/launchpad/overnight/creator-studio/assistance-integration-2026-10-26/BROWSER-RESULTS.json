@@ -1,0 +1,34 @@
+{
+  "task": "N41",
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "Both paths review/decline/apply exact prewritten changes, preserve every other appearance/context field and leave both saved slots/journal bytes unchanged",
+    "Blocked fixture, substituted review text and mismatched apply context reject without editor/persistence mutation",
+    "Delayed review cannot restore a stale diff after manual editing",
+    "Late WebCrypto work is generation-guarded; uncertain apply response leaves the prior editor intact",
+    "Held apply is invalidated by edit, proposal selection, decline, withdrawn consent, path, saved load, reset and explicit import; journal unchanged",
+    "Desktop/390/320px diff and named controls are keyboard accessible; native Enter decline retains manual workflow",
+    "Late explicit save acknowledgment updates saved metadata only and cannot mark newer assisted text as saved",
+    "Restart retains saved slots independently; no assisted text or review automatically restored and no new journal record"
+  ],
+  "shots": [
+    {
+      "name": "desktop.png",
+      "width": 1440,
+      "height": 1050
+    },
+    {
+      "name": "mobile.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "narrow.png",
+      "width": 320,
+      "height": 900
+    }
+  ],
+  "externalTransport": false,
+  "physicalDevices": "NOT_RUN",
+  "inference": "NONE"
+}

@@ -1,0 +1,23 @@
+{
+  "scope": "N27_TEMPORAL_SOURCE_VERIFICATION_SUCCESSOR",
+  "historicalCandidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+  "currentSupportCorrection": "afb32c21cc240175ac761cc2f609b89394809e6d",
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/archived-support-source-check.mjs",
+      "sha256": "237a8ddb73419665e449a14b5ff115392a548b156985a384e3eb068a9e10b67b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-temporal-source.test.mjs",
+      "sha256": "d347185bf08a36673363d900c2e598c2116d17b9a28659c13450985cce533a31"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ARCHIVED-SUPPORT-TEMPORAL-VERIFICATION.md",
+      "sha256": "c82978018cf55da24f3008c9f2ddf1740ac46bf9faf914eed55b3fdacc1a0098"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-TEMPORAL-CURRENT-CONTROL.json",
+      "sha256": "3e68a8101d4351e220406ffd3f613e0790cb94941ccc14e44749a27be1a77198"
+    }
+  ]
+}

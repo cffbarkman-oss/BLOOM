@@ -1,0 +1,373 @@
+diff --git a/phase-a/launchpad/overnight/chart-study/app.js b/phase-a/launchpad/overnight/chart-study/app.js
+index bc37d79..cd0c881 100644
+--- a/phase-a/launchpad/overnight/chart-study/app.js
++++ b/phase-a/launchpad/overnight/chart-study/app.js
+@@ -6,6 +6,7 @@ import {initializeLibrary} from './library-ui.js';
+ import {commonStudies,additionalStudies,studySegments} from './common-studies.mjs';
+ import {PRESENTATION_BYTES,newDrawings,changeDrawing,duplicateDrawing,presentation,parsePresentation,validatePresentation,restoreDrawings,logicalAtTime,timeAtLogical,coordinateAtLogical,logicalAtCoordinate,formatPriceUnits} from './presentation.mjs';
+ import {fixture,aggregate,sma,roc,markers,events,PRICE_SCALE} from './data.mjs';
++import {detectLocalZone,resolveZone,formatDisplayTime,formatTickMark,describeZone,UTC_MODE,LOCAL_MODE} from './display-clock.mjs';
+ let libraryUI=null,viewUI=null;
+ let drawingState=newDrawings(),pickTarget=null,annotationFrame=null,projections=[],presentationWork=Promise.resolve(),presentationIntent=0,geometryFrame=null,disposed=false;
+ const STORAGE_KEY='bark.local-chart.presentation.v1';
+@@ -15,9 +16,19 @@ const chartMarkers=project?()=>[]:markers;
+ const devicePane=['a','b','c','d','e','f','g','h'].some(id=>location.pathname==='/pane-'+id);
+ const L=window.LightweightCharts;if(!L)throw Error('VERIFIED_LOCAL_RENDERER_REQUIRED');
+ const $=id=>document.getElementById(id),source=project?project.projection.bars:fixture();let interval=1,current,ma,momentum,common,additional,emaLines=[],rsiLines=[],bandLines=[],macdLines=[],signalLines=[],rendered=Promise.resolve();
++// Transient per-mounted-chart display clock only; never part of saved presentation/current-view bytes, resets on reload.
++const localZone=detectLocalZone();let clockMode=UTC_MODE;
++function clockText(t){return formatDisplayTime(t,clockMode,localZone);}
++function clockTick(t,tickMarkType){return formatTickMark(t,tickMarkType,clockMode,localZone);}
++function updateClockChrome(){$('display-clock-zone').textContent=describeZone(clockMode,localZone);$('rows-time-heading').textContent=(clockMode===LOCAL_MODE?'Local':'UTC')+' time';}
++if(!resolveZone(LOCAL_MODE,localZone).available)$('display-clock').querySelector('option[value="local"]').disabled=true;
++updateClockChrome();
++// The control stays disabled (see index.html) until chart/mchart/rchart/dchart below actually
++// exist. Wiring/enabling it here, before the awaited makeViewSource resolves, let a real user
++// selection run while those consts were still in their temporal dead zone (CP-C03-F01).
+ const bounds={start:source[0].time,end:source.at(-1).time};
+ const viewSource=await makeViewSource(source,project);
+-const options={layout:{background:{type:L.ColorType.Solid,color:'#1e1e26'},textColor:'#b9b2a8',fontFamily:'Arial, sans-serif',fontSize:11,attributionLogo:true},grid:{vertLines:{color:'#2b2a34'},horzLines:{color:'#32313d'}},rightPriceScale:{borderColor:'#ffffff1d'},timeScale:{borderColor:'#ffffff1d',timeVisible:true,secondsVisible:false,lockVisibleTimeRangeOnResize:true},crosshair:{mode:L.CrosshairMode.Normal},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{mouseWheel:true,pinch:true}};
++const options={layout:{background:{type:L.ColorType.Solid,color:'#1e1e26'},textColor:'#b9b2a8',fontFamily:'Arial, sans-serif',fontSize:11,attributionLogo:true},localization:{timeFormatter:clockText},grid:{vertLines:{color:'#2b2a34'},horzLines:{color:'#32313d'}},rightPriceScale:{borderColor:'#ffffff1d'},timeScale:{borderColor:'#ffffff1d',timeVisible:true,secondsVisible:false,lockVisibleTimeRangeOnResize:true,tickMarkFormatter:clockTick},crosshair:{mode:L.CrosshairMode.Normal},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{mouseWheel:true,pinch:true}};
+ const chart=L.createChart($('chart'),{...options,width:$('chart').clientWidth,height:$('chart').clientHeight});
+ const priceOptions=type=>({upColor:'#74bd96',downColor:'#bd8289',...(type==='candles'?{borderUpColor:'#74bd96',borderDownColor:'#bd8289',wickUpColor:'#74bd96',wickDownColor:'#bd8289'}:{openVisible:true,thinBars:true}),priceFormat:{type:'price',precision:4,minMove:.0001}});
+ let activePriceView='candles',candles=chart.addSeries(L.CandlestickSeries,priceOptions('candles'));
+@@ -28,12 +39,16 @@ const mseries=mchart.addSeries(L.LineSeries,{color:'#aebbd2',lineWidth:2,priceLi
+ const rchart=L.createChart($('rsi-chart'),{...options,width:$('rsi-chart').clientWidth,height:$('rsi-chart').clientHeight,timeScale:{visible:false},handleScroll:false,handleScale:false});
+ const dchart=L.createChart($('macd-chart'),{...options,width:$('macd-chart').clientWidth,height:$('macd-chart').clientHeight,timeScale:{visible:false},handleScroll:false,handleScale:false});
+ const histogram=dchart.addSeries(L.HistogramSeries,{color:'#77717c',priceScaleId:'right',priceLineVisible:false,lastValueVisible:false,priceFormat:{type:'custom',minMove:.000001,formatter:v=>v.toFixed(6)}});
++// All four chart instances exist now; only here is it safe to accept a real Display clock
++// selection, so enable/wire the control in this same synchronous turn (no await in between).
++$('display-clock').disabled=false;
++$('display-clock').addEventListener('change',()=>{clockMode=$('display-clock').value===LOCAL_MODE&&resolveZone(LOCAL_MODE,localZone).available?LOCAL_MODE:UTC_MODE;$('display-clock').value=clockMode;for(const c of [chart,mchart,rchart,dchart]){c.applyOptions({localization:{timeFormatter:clockText}});c.timeScale().applyOptions({tickMarkFormatter:clockTick});}updateClockChrome();refresh(true);});
+ // Retain observed completed-close timestamps even when a pane has no warmed-up values.
+ // Invisible and excluded from autoscale; never substitute a displayed zero study value.
+ const domainOptions={visible:false,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null};
+ const rocTimeDomain=mchart.addSeries(L.LineSeries,domainOptions),rsiTimeDomain=rchart.addSeries(L.LineSeries,domainOptions),macdTimeDomain=dchart.addSeries(L.LineSeries,domainOptions);
+ function updateStudyLines(target,old,points,visible,color,lineWidth=2){for(const line of old)target.removeSeries(line);if(!visible)return [];return studySegments(points).map(data=>{const line=target.addSeries(L.LineSeries,{color,lineWidth,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,priceFormat:{type:'custom',minMove:target===dchart ? .000001 : .0001,formatter:v=>target===dchart?v.toFixed(6):target===chart?v.toFixed(4):v.toFixed(2)}});const values=new Map(data.map(p=>[p.time,p.value]));line.setData(points.map(p=>values.has(p.time)?{time:p.time,value:values.get(p.time)}:{time:p.time}));return line;});}
+-let mark=L.createSeriesMarkers(candles,[]);const formatted=n=>(n/PRICE_SCALE).toFixed(4),time=t=>new Date(t*1000).toISOString().slice(11,16);
++let mark=L.createSeriesMarkers(candles,[]);const formatted=n=>(n/PRICE_SCALE).toFixed(4),time=t=>clockText(t);
+ // Matching logical ranges alone do not align pixels when numeric labels have different widths.
+ // Grow all scales to the widest renderer-measured label gutter, then reapply the shared range.
+ function alignPlotGeometry(){const charts=[chart,mchart,rchart,dchart],width=Math.max(...charts.map(c=>c.priceScale('right').width()));for(const c of charts)if((c.priceScale('right').options().minimumWidth??0)<width)c.priceScale('right').applyOptions({minimumWidth:width});const range=chart.timeScale().getVisibleLogicalRange();if(range){mchart.timeScale().setVisibleLogicalRange(range);rchart.timeScale().setVisibleLogicalRange(range);dchart.timeScale().setVisibleLogicalRange(range);}}
+@@ -58,8 +73,12 @@ function refresh(preserveWindow=false){
+  for(const line of bandLines)chart.removeSeries(line);bandLines=[];for(const key of ['bandLower','bandMiddle','bandUpper'])bandLines.push(...updateStudyLines(chart,[],additional[key],$('bollinger').checked,key==='bandMiddle'?'#b9b2a8':'#d6ba89',1));
+  macdTimeDomain.setData(observedTimes);macdLines=updateStudyLines(dchart,macdLines,additional.macd,$('macd').checked,'#b9b2a8');signalLines=updateStudyLines(dchart,signalLines,additional.macdSignal,$('macd').checked,'#d6ba89');histogram.setData($('macd').checked?additional.macdHistogram.map(p=>p.value===undefined?{time:p.time}:{time:p.time,value:p.value}):[]);$('macd-section').hidden=!$('macd').checked;
+  mark.setMarkers(chartMarkers(interval).map(e=>({time:e.time,position:'aboveBar',color:'#d6ba89',shape:e.kind==='launch'?'circle':'arrowDown',text:e.text})));
++ // Reformatted on every refresh (interval/study/clock-mode changes alike) so the standalone
++ // event list never drifts from the axis/crosshair/table clock mode. Canonical event
++ // identity/order/history and the grounded-project empty-list behavior are unchanged.
++ $('events').innerHTML=(project?[]:events).map(e=>`<li><time>${time(e.time)}</time>${e.text}</li>`).join('');
+  chart.priceScale('right').applyOptions({mode:$('scale').value==='log'?L.PriceScaleMode.Logarithmic:L.PriceScaleMode.Normal});
+- $('latest').textContent=formatted(source.at(-1).close);$('summary').textContent=`${current.length} synthetic ${interval}-minute bars · ${time(source[0].time)}–${time(source.at(-1).time)} UTC · generated offline`;
++ $('latest').textContent=formatted(source.at(-1).close);$('summary').textContent=`${current.length} synthetic ${interval}-minute bars · ${time(source[0].time)} – ${time(source.at(-1).time)} · generated offline`;
+  $('row-count').textContent=`${current.length} rows`;
+  $('rows').innerHTML=current.map((b,i)=>`<tr><th scope="row">${time(b.time)}</th><td>${formatted(b.open)}</td><td>${formatted(b.high)}</td><td>${formatted(b.low)}</td><td>${formatted(b.close)}</td><td>${b.volume}</td><td>${ma[i].value===undefined?'Unavailable':ma[i].value.toFixed(4)}</td><td>${momentum[i].value===undefined?'Unavailable':momentum[i].value.toFixed(2)}</td><td aria-label="${common.ema[i].value===undefined?'Unavailable. '+common.ema[i].reason:common.ema[i].value.toFixed(4)}">${common.ema[i].value===undefined?'Unavailable':common.ema[i].value.toFixed(4)}</td><td aria-label="${common.rsi[i].value===undefined?'Unavailable. '+common.rsi[i].reason:common.rsi[i].value.toFixed(2)}">${common.rsi[i].value===undefined?'Unavailable':common.rsi[i].value.toFixed(2)}</td>${['bandUpper','bandMiddle','bandLower','macd','macdSignal','macdHistogram'].map(key=>{const p=additional[key][i],digits=key.startsWith('band')?4:6;return `<td aria-label="${p.value===undefined?'Unavailable. '+p.reason:p.value.toFixed(digits)}">${p.value===undefined?'Unavailable':p.value.toFixed(digits)}</td>`;}).join('')}</tr>`).join('');
+  $('table-caption').textContent=`Generated ${interval}-minute OHLC in ${project?project.context.instrument.quote.displaySymbol:'MOCK-Q'}, volume in synthetic ${project?project.context.instrument.base.displaySymbol:'base'} units. SMA/ROC and optional EMA/RSI/Bollinger/MACD need full disclosed warm-up. New-study values are available here even when their plots are off.`;
+@@ -74,7 +93,6 @@ for(const id of ['interval','scale','price-view','sma','roc','ema','rsi','bollin
+ $('fit').addEventListener('click',()=>{invalidatePresentation();chart.timeScale().fitContent();schedule();});
+ function zoom(factor){invalidatePresentation();const range=chart.timeScale().getVisibleLogicalRange();if(!range)return;const middle=(range.from+range.to)/2,half=(range.to-range.from)*factor/2;chart.timeScale().setVisibleLogicalRange({from:middle-half,to:middle+half});schedule();}
+ $('zoom-in').addEventListener('click',()=>zoom(.7));$('zoom-out').addEventListener('click',()=>zoom(1.4));
+-$('events').innerHTML=(project?[]:events).map(e=>`<li><time>${time(e.time)} UTC</time>${e.text}</li>`).join('');
+ const observer=new ResizeObserver(()=>{resize();schedule();});observer.observe($('chart'));
+ window.chartStudy={ready:false,whenSettled,snapshot:()=>({projectBinding:project?structuredClone(project.binding):null,plotGeometry:plotGeometry(),interval,rows:current.length,volume:current.reduce((s,b)=>s+b.volume,0),smaVisible:$('sma').checked,rocVisible:$('roc').checked,scale:$('scale').value,markers:chartMarkers(interval),priceView:activePriceView,priceSeriesType:candles.seriesType(),priceSeriesOrder:candles.seriesOrder(),priceFormatSample:candles.priceFormatter().format(source.at(-1).close/PRICE_SCALE),renderedMarkers:mark.markers(),candles:candles.data(),volumeBars:volume.data(),flatSamples:current.filter(b=>b.close===b.open).map(b=>{const r=$('chart').getBoundingClientRect();return {time:b.time,x:r.x+chart.timeScale().timeToCoordinate(b.time),wickY:r.y+candles.priceToCoordinate((b.high+b.open)/2/PRICE_SCALE),volumeY:r.y+volume.priceToCoordinate(b.volume/2)};}),sma:ma,roc:momentum,common:structuredClone(common),additional:structuredClone(additional),bollingerVisible:$('bollinger').checked,macdVisible:$('macd').checked,bandSegments:bandLines.map(line=>line.data()),macdSegments:macdLines.map(line=>line.data()),signalSegments:signalLines.map(line=>line.data()),histogram:histogram.data(),macdRange:dchart.timeScale().getVisibleLogicalRange(),macdFirstObservedIndex:dchart.timeScale().timeToIndex(current[0].time,false),macdTimeDomainHidden:!macdTimeDomain.options().visible,domainCarriers:[['roc',rocTimeDomain],['rsi',rsiTimeDomain],['macd',macdTimeDomain]].map(([name,line])=>({name,hidden:!line.options().visible,autoscaleExcluded:line.options().autoscaleInfoProvider()===null,points:line.data()})),emaVisible:$('ema').checked,rsiVisible:$('rsi').checked,emaSegments:emaLines.map(line=>line.data()),rsiSegments:rsiLines.map(line=>line.data()),rsiRange:rchart.timeScale().getVisibleLogicalRange(),rsiFirstObservedIndex:rchart.timeScale().timeToIndex(current[0].time,false),rsiFirstValueIndex:common.rsi.find(p=>p.status==='available')?rchart.timeScale().timeToIndex(common.rsi.find(p=>p.status==='available').time,false):null,range:chart.timeScale().getVisibleLogicalRange(),library:L.version(),presentation:currentPresentation(),drawingProjections:structuredClone(projections),anchorRoundTrips:projections.map(d=>({id:d.id,anchors:d.anchors.map((a,i)=>{const point=d.points[i];return {original:a,time:point?timeAtLogical(logicalAtCoordinate(point.x,i=>chart.timeScale().logicalToCoordinate(i)),current,interval,bounds):null,priceUnits:point?candles.coordinateToPrice(point.y)*PRICE_SCALE:null};})}))}),dispose:()=>{disposed=true;for(const c of [chart,mchart,rchart,dchart])c.timeScale().unsubscribeSizeChange(queueGeometry);if(geometryFrame!==null)cancelAnimationFrame(geometryFrame);if(annotationFrame!==null)cancelAnimationFrame(annotationFrame);observer.disconnect();chart.remove();mchart.remove();rchart.remove();dchart.remove();}};
+ const startupIntent=presentationIntent;initializeAnnotations();await refresh();if(!devicePane&&!project&&startupIntent===presentationIntent)try{const saved=localStorage.getItem(STORAGE_KEY);if(saved!==null)await applyPresentation(parsePresentation(saved,bounds),'Restored same-origin browser presentation.',startupIntent);}catch(error){if(startupIntent===presentationIntent)drawingNotice('Saved presentation unavailable or invalid; current view retained. '+error.message,true);}if(!devicePane&&!project)libraryUI=initializeLibrary({bounds,current:currentPresentation,intent:()=>presentationIntent,invalidate:invalidatePresentation,apply:(value,message,generation)=>{presentationWork=applyPresentation(value,message,generation);return presentationWork;}});if(devicePane){document.body.classList.add('device-pane');$('save-presentation').disabled=true;$('restore-presentation').disabled=true;document.querySelector('.named-library').hidden=true;document.querySelector('.presentation-controls>p').textContent='Workspace pane: use the outer device Save to preserve settings. Export/import below still uses the unchanged single-chart v1–v5 presentation format. No legacy key is written here.';window.chartWorkspacePane=Object.freeze({compact:value=>{if(typeof value!=='boolean')throw Error('EXPLICIT_COMPACT_MODE_REQUIRED');document.body.classList.toggle('workspace-compact',value);resize();schedule();},claim:()=>invalidatePresentation(),read:()=>({text:JSON.stringify(currentPresentation()),intent:presentationIntent}),apply:(text,expectedIntent)=>{if(expectedIntent!==presentationIntent)throw Error('PANE_INTENT_CHANGED');const valid=parsePresentation(text,bounds),mine=invalidatePresentation();presentationWork=applyPresentation(valid,'Workspace presentation applied; legacy saves unchanged.',mine);presentationWork.catch(()=>drawingNotice('Workspace rendering unavailable; inspect the existing settings before continuing.',true));return {text:JSON.stringify(currentPresentation()),intent:mine};},settle:whenSettled,readView:readCurrentView,checkpoint:()=>{const prior=workingView();return expected=>restoreWorkingView(prior,expected);},flushView:()=>{chart.takeScreenshot();},checkView:text=>{const v=validateCurrentView(JSON.parse(text),viewSource,bounds,'single');checkWindow(v.windows);return true;},applyView:(text,expectedIntent)=>{if(expectedIntent!==presentationIntent)throw Error('PANE_INTENT_CHANGED');const mine=invalidatePresentation();presentationWork=beginCurrentView(JSON.parse(text),'Reviewed current view applied; legacy saves unchanged.',mine);presentationWork.catch(()=>drawingNotice('Current view unavailable. Review the retained settings.',true));return {intent:mine};}});}if(!devicePane)viewUI=mountCurrentViews({host:document.querySelector('main'),bounds,source:viewSource,kind:'single',current:readCurrentView,intent:()=>presentationIntent,invalidate:invalidatePresentation,apply:applyCurrentView,prepareCapture:()=>{chart.takeScreenshot();}});window.chartCurrentViews=Object.freeze({get key(){return viewUI?.key??null;},read:readCurrentView,snapshot:()=>viewUI?.snapshot()??null});window.chartStudy.ready=true;
+diff --git a/phase-a/launchpad/overnight/chart-study/index.html b/phase-a/launchpad/overnight/chart-study/index.html
+index f68df9b..7e75046 100644
+--- a/phase-a/launchpad/overnight/chart-study/index.html
++++ b/phase-a/launchpad/overnight/chart-study/index.html
+@@ -2,10 +2,10 @@
+ <div class="banner">LOCAL SYNTHETIC STUDY · NO LIVE PRICES, SIGNALS OR TRADING</div><header><a class="wordmark" href="/">Bark<span> / Market workspace</span></a><span class="tag">Fixture only</span></header>
+ <main><p class="workspace-entry"><a href="/workspace-v2">Open 1 / 2 / 4 / 8 chart workspace</a> · <a href="/workspace">Original two-pane workspace</a></p><div class="heading"><div><p class="eyebrow">A clearer view</p><h1>Moss / MOCK-Q</h1><p>Generated OHLC and volume. A chart to inspect, not a market to trade.</p></div><div class="last"><span>Latest synthetic close</span><strong id="latest">Loading…</strong><small>MOCK-Q per fixture base unit</small></div></div>
+ <section class="workspace" aria-labelledby="chart-title"><div class="workspace-heading"><div><h2 id="chart-title">Price &amp; volume</h2><p id="summary" role="status" aria-live="polite">Loading local fixture…</p></div><span class="tag">Synthetic price bars</span></div>
+-<div class="controls"><label>Interval<select id="interval"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option></select></label><label>Price view<select id="price-view"><option value="candles">Candles</option><option value="ohlc">OHLC bars</option></select></label><label>Price scale<select id="scale"><option value="normal">Linear</option><option value="log">Logarithmic</option></select></label><label class="check"><input type="checkbox" id="sma" checked> SMA · 10 bars</label><label class="check"><input type="checkbox" id="roc" checked> ROC · 10 bars</label><label class="check"><input type="checkbox" id="ema"> EMA · 10 bars</label><label class="check"><input type="checkbox" id="rsi"> Wilder RSI · 14 changes</label><label class="check"><input type="checkbox" id="bollinger"> Bollinger · 20 / 2σ</label><label class="check"><input type="checkbox" id="macd"> MACD · 12 / 26 / 9</label><div class="range"><button id="zoom-in" aria-label="Zoom in on chart">+</button><button id="zoom-out" aria-label="Zoom out on chart">−</button><button id="fit">Fit all</button></div></div>
++<div class="controls"><label>Interval<select id="interval"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option></select></label><label>Price view<select id="price-view"><option value="candles">Candles</option><option value="ohlc">OHLC bars</option></select></label><label>Price scale<select id="scale"><option value="normal">Linear</option><option value="log">Logarithmic</option></select></label><label class="check"><input type="checkbox" id="sma" checked> SMA · 10 bars</label><label class="check"><input type="checkbox" id="roc" checked> ROC · 10 bars</label><label class="check"><input type="checkbox" id="ema"> EMA · 10 bars</label><label class="check"><input type="checkbox" id="rsi"> Wilder RSI · 14 changes</label><label class="check"><input type="checkbox" id="bollinger"> Bollinger · 20 / 2σ</label><label>Display clock<select id="display-clock" disabled><option value="utc">UTC</option><option value="local">Browser local</option></select></label><span id="display-clock-zone" class="tag" role="status" aria-live="polite">UTC</span><label class="check"><input type="checkbox" id="macd"> MACD · 12 / 26 / 9</label><div class="range"><button id="zoom-in" aria-label="Zoom in on chart">+</button><button id="zoom-out" aria-label="Zoom out on chart">−</button><button id="fit">Fit all</button></div></div>
+ <p id="chart-description" class="sr-only">Synthetic candles or OHLC bars with volume beneath. Use the interval, scale and zoom controls. The equivalent OHLC table and event list below provide the data without using the chart.</p><div class="plot-wrap"><div id="chart" role="img" aria-label="Synthetic price and volume chart" aria-describedby="chart-description"></div><svg id="drawing-overlay" aria-hidden="true"></svg></div>
+ <div id="momentum-section"><div class="study-heading"><h3>Rate of change</h3><span>10-bar reference · percent · display only</span></div><div id="momentum" role="img" aria-label="Synthetic ten-bar rate of change; values available in the data table"></div></div>
+ <section id="rsi-section" aria-labelledby="rsi-title" hidden><div class="study-heading"><h3 id="rsi-title">Wilder RSI · 14 changes</h3><span>Unitless 0–100 · display only</span></div><div id="rsi-chart" role="img" aria-label="Synthetic Wilder RSI; values and unavailable spans in the data table"></div></section><section id="macd-section" aria-labelledby="macd-title" hidden><div class="study-heading"><h3 id="macd-title">MACD · 12 / 26 / 9</h3><span>MOCK-Q difference · display only</span></div><div id="macd-chart" role="img" aria-label="Synthetic MACD line, signal and histogram; values and unavailable spans in the data table"></div></section><p class="study-note">SMA starts after 10 bars; ROC needs 10 prior bars. Warm-up values stay unavailable. Studies use this fixed fixture and do not predict returns.</p><details class="formula-note"><summary>EMA / RSI formula and unavailable-span details</summary><p>Fixture parameters, not production defaults: EMA10 uses completed close, SMA of 10 contiguous closes as seed, then alpha = 2/(10+1). Wilder RSI14 seeds mean gain/loss over 14 contiguous close changes (15 closes), then averages with alpha = 1/14. RSI with no losses and positive gains is 100; no gains and positive losses is 0; both zero is 50 by this fixture convention, not a universal library rule.</p><p>Formula versions FIXTURE_EMA_SMA_SEED_V1 / FIXTURE_RSI_WILDER_SMA_SEED_V1. Binary64 recurrence, no internal decimal rounding; EMA shown to 4 decimals, RSI to 2. Missing/invalid close, missing interval or incomplete aggregate resets the span and full warm-up. No zero-fill or line across unknown spans. Inputs are fixed completed bars; no forming-bar, live feed, signal or order trigger.</p></details><details class="formula-note"><summary>Bollinger / MACD parameters and unavailable spans</summary><p>Technical fixture parameters, not trading defaults: Bollinger uses20 completed closes, their arithmetic mean and upper/lower bands at2 population standard deviations. Deviation uses exact integer sums before a binary64 square root; this is population, not sample deviation. Bands appear only after20 contiguous closes.</p><p>MACD is EMA12 minus EMA26, each seeded by its own completed-close SMA. Signal is EMA9 of available MACD values with a9-value SMA seed; histogram is line minus signal. First line needs26 contiguous closes; signal/histogram need34. Formula versions FIXTURE_BOLLINGER_POPULATION_V1 / FIXTURE_MACD_SMA_SEED_V1. Internal binary64 values are not financially exact accounting; table bands show4 decimals and MACD values6. Missing/incomplete input resets every seed and span. These optional neutral studies generate no buy/sell signal or order.</p></details><p id="study-status" class="study-note" role="status" aria-live="polite"></p></section>
+-<section class="annotations" aria-labelledby="annotations-title"><div class="annotations-heading"><div><p class="eyebrow">Presentation, with explicit anchors</p><h2 id="annotations-title">Chart annotations</h2><p>Drawings change this view only. They never place or cancel an order.</p></div><label class="check"><input type="checkbox" id="show-annotations" checked> Show annotations</label></div><p id="drawing-status" role="status" aria-live="polite">No annotations. Use exact UTC time and price inputs or explicitly pick an anchor on the chart.</p><div class="annotation-grid"><form id="drawing-form" aria-label="Create or edit a chart annotation"><div class="annotation-two"><label>Type<select id="drawing-type"><option value="horizontal">Horizontal price level</option><option value="trend">Two-anchor trend line</option><option value="text">Text annotation</option></select></label><label>Tone<select id="drawing-tone"><option value="accent">Champagne</option><option value="neutral">Neutral</option></select></label></div><fieldset><legend>Anchor 1 · UTC time and MOCK-Q price</legend><label>UTC time<input id="anchor-time-1" type="datetime-local" step="1" required></label><label>Price<input id="anchor-price-1" inputmode="decimal" required></label><button type="button" id="pick-anchor-1">Pick anchor 1 from chart</button></fieldset><fieldset id="second-anchor" hidden><legend>Anchor 2 · UTC time and MOCK-Q price</legend><label>UTC time<input id="anchor-time-2" type="datetime-local" step="1"></label><label>Price<input id="anchor-price-2" inputmode="decimal"></label><button type="button" id="pick-anchor-2">Pick anchor 2 from chart</button></fieldset><label id="annotation-text-field" hidden>Annotation text<input id="annotation-text" maxlength="120" autocomplete="off"></label><div class="annotation-actions"><button type="submit" id="apply-drawing">Add drawing</button><button type="button" id="new-drawing">New / clear selection</button></div></form><section class="object-panel" aria-labelledby="objects-title"><h3 id="objects-title" tabindex="-1">Objects and history</h3><div class="annotation-actions"><button id="drawing-undo" disabled>Undo drawing change</button><button id="drawing-redo" disabled>Redo drawing change</button></div><ol id="drawing-objects"></ol><p class="annotation-note">Undo/redo changes drawings only, not candles, interval, studies, balances or orders. Hidden and off-screen objects keep their canonical coordinates. Drawing edit locks prevent editing and deletion until explicitly unlocked. They are presentation conveniences, not security, financial protection or immutable rights; importing another reviewed layout can replace them.</p></section></div><section class="presentation-controls" aria-labelledby="presentation-title"><h3 id="presentation-title">Saved local presentation</h3><p>Same-origin browser save restores on reload. A restarted server may use a new port; export/import is the explicit portable restore path. No network storage.</p><div class="annotation-actions"><button id="save-presentation">Save in this browser</button><button id="restore-presentation">Restore browser save</button><button id="export-presentation">Export presentation JSON</button><label class="file-control">Import presentation JSON<input id="import-presentation" type="file" accept="application/json,.json"></label></div><p>Version 5 controls and drawings only. Versions 1–4 restore the original Candles price view. Versions 1–3 restore drawing edits unlocked. Versions 1 and 2 restore Bollinger/MACD off; version 1 also restores EMA/RSI off. Prior controls, full accepted payload capacity and drawings remain. Invalid or unsupported files leave the current valid view and existing saved data intact. No arbitrary code or pane-count selection.</p></section></section><section class="named-library" aria-labelledby="library-title"><h2 id="library-title">Named local layouts</h2><p>Independent snapshots for this browser origin. Nothing loads or saves automatically. A new server port needs the existing single-layout export/import. The original save slot is separate.</p><p id="library-current"></p><label>Layout name<input id="library-name" maxlength="60" autocomplete="off"></label><div class="annotation-actions"><button id="library-save">Save new named snapshot</button><button id="library-refresh">Refresh library list</button></div><ul id="library-list"></ul><div class="annotation-actions"><button id="library-load" disabled>Review load</button><button id="library-rename" disabled>Rename selected</button><button id="library-replace" disabled>Review replace</button><button id="library-delete" disabled>Review delete</button></div><section id="library-confirmation" aria-label="Review named layout action" hidden><p id="library-confirm-text"></p><div class="annotation-actions"><button id="library-confirm">Confirm</button><button id="library-cancel">Cancel</button></div></section><p id="library-status" role="status" aria-live="polite"></p><p class="annotation-note">Local harness limits: 12 snapshots, names of 1–60 characters, 1,000,000 UTF-8 bytes total. Existing per-layout limits remain unchanged. No cloud account, order or financial authority.</p></section><div class="lower"><section class="events" aria-labelledby="events-title"><p class="eyebrow">Context in the record</p><h2 id="events-title">Synthetic events</h2><ul id="events"></ul><p>Markers follow their containing interval. No launch or transaction occurred.</p></section><section class="data-section" aria-labelledby="data-title"><div class="table-heading"><div><p class="eyebrow">The same view, in numbers</p><h2 id="data-title">OHLC &amp; volume</h2></div><span id="row-count" class="tag"></span></div><div class="table-wrap" tabindex="0" aria-label="Scrollable synthetic OHLC data"><table><caption id="table-caption">Synthetic OHLC, volume and study values in the selected interval.</caption><thead><tr><th scope="col">UTC time</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th><th scope="col">Volume</th><th scope="col">SMA 10</th><th scope="col">ROC 10 %</th><th scope="col">EMA 10</th><th scope="col">Wilder RSI 14</th><th scope="col">Bollinger upper20 / 2σ</th><th scope="col">Bollinger middle20</th><th scope="col">Bollinger lower20 / 2σ</th><th scope="col">MACD12 / 26</th><th scope="col">Signal9</th><th scope="col">Histogram</th></tr></thead><tbody id="rows"></tbody></table></div></section></div>
++<section class="annotations" aria-labelledby="annotations-title"><div class="annotations-heading"><div><p class="eyebrow">Presentation, with explicit anchors</p><h2 id="annotations-title">Chart annotations</h2><p>Drawings change this view only. They never place or cancel an order.</p></div><label class="check"><input type="checkbox" id="show-annotations" checked> Show annotations</label></div><p id="drawing-status" role="status" aria-live="polite">No annotations. Use exact UTC time and price inputs or explicitly pick an anchor on the chart.</p><div class="annotation-grid"><form id="drawing-form" aria-label="Create or edit a chart annotation"><div class="annotation-two"><label>Type<select id="drawing-type"><option value="horizontal">Horizontal price level</option><option value="trend">Two-anchor trend line</option><option value="text">Text annotation</option></select></label><label>Tone<select id="drawing-tone"><option value="accent">Champagne</option><option value="neutral">Neutral</option></select></label></div><fieldset><legend>Anchor 1 · UTC time and MOCK-Q price</legend><label>UTC time<input id="anchor-time-1" type="datetime-local" step="1" required></label><label>Price<input id="anchor-price-1" inputmode="decimal" required></label><button type="button" id="pick-anchor-1">Pick anchor 1 from chart</button></fieldset><fieldset id="second-anchor" hidden><legend>Anchor 2 · UTC time and MOCK-Q price</legend><label>UTC time<input id="anchor-time-2" type="datetime-local" step="1"></label><label>Price<input id="anchor-price-2" inputmode="decimal"></label><button type="button" id="pick-anchor-2">Pick anchor 2 from chart</button></fieldset><label id="annotation-text-field" hidden>Annotation text<input id="annotation-text" maxlength="120" autocomplete="off"></label><div class="annotation-actions"><button type="submit" id="apply-drawing">Add drawing</button><button type="button" id="new-drawing">New / clear selection</button></div></form><section class="object-panel" aria-labelledby="objects-title"><h3 id="objects-title" tabindex="-1">Objects and history</h3><div class="annotation-actions"><button id="drawing-undo" disabled>Undo drawing change</button><button id="drawing-redo" disabled>Redo drawing change</button></div><ol id="drawing-objects"></ol><p class="annotation-note">Undo/redo changes drawings only, not candles, interval, studies, balances or orders. Hidden and off-screen objects keep their canonical coordinates. Drawing edit locks prevent editing and deletion until explicitly unlocked. They are presentation conveniences, not security, financial protection or immutable rights; importing another reviewed layout can replace them.</p></section></div><section class="presentation-controls" aria-labelledby="presentation-title"><h3 id="presentation-title">Saved local presentation</h3><p>Same-origin browser save restores on reload. A restarted server may use a new port; export/import is the explicit portable restore path. No network storage.</p><div class="annotation-actions"><button id="save-presentation">Save in this browser</button><button id="restore-presentation">Restore browser save</button><button id="export-presentation">Export presentation JSON</button><label class="file-control">Import presentation JSON<input id="import-presentation" type="file" accept="application/json,.json"></label></div><p>Version 5 controls and drawings only. Versions 1–4 restore the original Candles price view. Versions 1–3 restore drawing edits unlocked. Versions 1 and 2 restore Bollinger/MACD off; version 1 also restores EMA/RSI off. Prior controls, full accepted payload capacity and drawings remain. Invalid or unsupported files leave the current valid view and existing saved data intact. No arbitrary code or pane-count selection.</p></section></section><section class="named-library" aria-labelledby="library-title"><h2 id="library-title">Named local layouts</h2><p>Independent snapshots for this browser origin. Nothing loads or saves automatically. A new server port needs the existing single-layout export/import. The original save slot is separate.</p><p id="library-current"></p><label>Layout name<input id="library-name" maxlength="60" autocomplete="off"></label><div class="annotation-actions"><button id="library-save">Save new named snapshot</button><button id="library-refresh">Refresh library list</button></div><ul id="library-list"></ul><div class="annotation-actions"><button id="library-load" disabled>Review load</button><button id="library-rename" disabled>Rename selected</button><button id="library-replace" disabled>Review replace</button><button id="library-delete" disabled>Review delete</button></div><section id="library-confirmation" aria-label="Review named layout action" hidden><p id="library-confirm-text"></p><div class="annotation-actions"><button id="library-confirm">Confirm</button><button id="library-cancel">Cancel</button></div></section><p id="library-status" role="status" aria-live="polite"></p><p class="annotation-note">Local harness limits: 12 snapshots, names of 1–60 characters, 1,000,000 UTF-8 bytes total. Existing per-layout limits remain unchanged. No cloud account, order or financial authority.</p></section><div class="lower"><section class="events" aria-labelledby="events-title"><p class="eyebrow">Context in the record</p><h2 id="events-title">Synthetic events</h2><ul id="events"></ul><p>Markers follow their containing interval. No launch or transaction occurred.</p></section><section class="data-section" aria-labelledby="data-title"><div class="table-heading"><div><p class="eyebrow">The same view, in numbers</p><h2 id="data-title">OHLC &amp; volume</h2></div><span id="row-count" class="tag"></span></div><div class="table-wrap" tabindex="0" aria-label="Scrollable synthetic OHLC data"><table><caption id="table-caption">Synthetic OHLC, volume and study values in the selected interval.</caption><thead><tr><th scope="col" id="rows-time-heading">UTC time</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th><th scope="col">Volume</th><th scope="col">SMA 10</th><th scope="col">ROC 10 %</th><th scope="col">EMA 10</th><th scope="col">Wilder RSI 14</th><th scope="col">Bollinger upper20 / 2σ</th><th scope="col">Bollinger middle20</th><th scope="col">Bollinger lower20 / 2σ</th><th scope="col">MACD12 / 26</th><th scope="col">Signal9</th><th scope="col">Histogram</th></tr></thead><tbody id="rows"></tbody></table></div></section></div>
+ <footer><p>Chart renderer: <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a>. Copyright (с) 2025 TradingView, Inc. Renderer v5.2.1; Bark fixture and wrapper are separate.</p><p><a href="/notices/LICENSE.txt">Apache 2.0 license</a> · <a href="/notices/NOTICE.txt">Upstream notice</a> · Private local study only. Production source-use and redistribution qualification remain open.</p></footer></main>
+ <script src="/vendor.js"></script><script type="module" src="/app.js"></script></body></html>
+diff --git a/phase-a/launchpad/overnight/chart-study/server.mjs b/phase-a/launchpad/overnight/chart-study/server.mjs
+index ff73b9e..2f57222 100644
+--- a/phase-a/launchpad/overnight/chart-study/server.mjs
++++ b/phase-a/launchpad/overnight/chart-study/server.mjs
+@@ -13,7 +13,7 @@ export async function startChartHarness({bundlePath,relatedOrdersStudy=null}={})
+  let vendor;try{vendor=await readFile(bundlePath);}catch{throw Error('REVIEWED_BUNDLE_UNAVAILABLE_NO_AUTO_DOWNLOAD');}
+  if(createHash('sha256').update(vendor).digest('hex')!==BUNDLE_SHA)throw Error('REVIEWED_BUNDLE_HASH_MISMATCH');
+  const files=new Map([['/vendor.js',{data:vendor,type:'text/javascript'}]]),audit=[];
+- for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/workspace','device-workspace.html','text/html'],['/workspace-v2','workspace-v2.html','text/html'],['/workspace-v2.js','workspace-v2.js','text/javascript'],['/workspace-v2.css','workspace-v2.css','text/css'],['/workspace-v2-storage.mjs','workspace-v2-storage.mjs','text/javascript'],['/device-workspace-v2.mjs','device-workspace-v2.mjs','text/javascript'],['/device-workspace.js','device-workspace.js','text/javascript'],['/device-workspace.mjs','device-workspace.mjs','text/javascript'],['/device-workspace.css','device-workspace.css','text/css'],['/pane.css','pane.css','text/css'],['/library.mjs','library.mjs','text/javascript'],['/library-ui.js','library-ui.js','text/javascript'],['/data.mjs','data.mjs','text/javascript'],['/presentation.mjs','presentation.mjs','text/javascript'],['/common-studies.mjs','common-studies.mjs','text/javascript'],['/style.css','style.css','text/css'],['/notices/LICENSE.txt','notices/LICENSE.txt','text/plain'],['/notices/NOTICE.txt','notices/NOTICE.txt','text/plain']])files.set(url,{data:await readFile(resolve(here,file)),type});
++ for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/display-clock.mjs','display-clock.mjs','text/javascript'],['/workspace','device-workspace.html','text/html'],['/workspace-v2','workspace-v2.html','text/html'],['/workspace-v2.js','workspace-v2.js','text/javascript'],['/workspace-v2.css','workspace-v2.css','text/css'],['/workspace-v2-storage.mjs','workspace-v2-storage.mjs','text/javascript'],['/device-workspace-v2.mjs','device-workspace-v2.mjs','text/javascript'],['/device-workspace.js','device-workspace.js','text/javascript'],['/device-workspace.mjs','device-workspace.mjs','text/javascript'],['/device-workspace.css','device-workspace.css','text/css'],['/pane.css','pane.css','text/css'],['/library.mjs','library.mjs','text/javascript'],['/library-ui.js','library-ui.js','text/javascript'],['/data.mjs','data.mjs','text/javascript'],['/presentation.mjs','presentation.mjs','text/javascript'],['/common-studies.mjs','common-studies.mjs','text/javascript'],['/style.css','style.css','text/css'],['/notices/LICENSE.txt','notices/LICENSE.txt','text/plain'],['/notices/NOTICE.txt','notices/NOTICE.txt','text/plain']])files.set(url,{data:await readFile(resolve(here,file)),type});
+  for(const file of ['current-view.mjs','current-view-source.mjs','current-view-ui.js','current-view.css','project.html','project.js','project.css','project-pane.js','project-pane.css','project-reader.mjs','project-controls.js','project-order-handoff.js','project-order-handoff.mjs'])files.set('/'+file,{data:await readFile(resolve(here,file)),type:file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript'});
+  for(const [url,file] of [['/context-contract/index.mjs','../context-contract/index.mjs'],['/context-contract/facts.mjs','../context-contract/facts.mjs'],['/chart-study/data.mjs','data.mjs'],['/interface/action-response.mjs','../interface/action-response.mjs'],['/interface/context-links.mjs','../interface/context-links.mjs'],['/interface/study-navigation.mjs','../interface/study-navigation.mjs'],['/order-study/context-route.mjs','../order-study/context-route.mjs']])files.set(url,{data:await readFile(resolve(here,file)),type:'text/javascript'});
+  const projectPane=Buffer.from(files.get('/').data.toString().replace('</head>','<link rel="stylesheet" href="/project-pane.css"></head>').replace('<body>','<body class="project-pane">').replace('<main>','<p id="project-pane-error" role="status" hidden>Selected project chart unavailable. No fallback data.</p><main hidden>').replace('<h1>Moss / MOCK-Q</h1>','<h1>Selected project chart</h1>').replace('<script type="module" src="/app.js"></script>','<script type="module" src="/project-pane.js"></script>'));
+diff --git a/phase-a/launchpad/overnight/chart-study/display-clock.mjs b/phase-a/launchpad/overnight/chart-study/display-clock.mjs
+new file mode 100644
+index 0000000..a643048
+--- /dev/null
++++ b/phase-a/launchpad/overnight/chart-study/display-clock.mjs
+@@ -0,0 +1,95 @@
++/**
++ * Pure UTC/browser-local display formatting for the synthetic chart study.
++ * Reuses Intl only; never guesses an offset and never mutates canonical data.
++ * All functions accept an injectable Intl.DateTimeFormat constructor so the
++ * unsupported/unavailable Intl path is testable without touching globals.
++ */
++
++export const UTC_MODE = 'utc';
++export const LOCAL_MODE = 'local';
++
++function isFiniteTimestamp(value) {
++	return typeof value === 'number' && Number.isFinite(value);
++}
++
++/** Actual IANA zone the runtime resolves to, or null if Intl is unavailable/unsupported. */
++export function detectLocalZone(dateTimeFormatCtor = Intl.DateTimeFormat) {
++	try {
++		if (typeof dateTimeFormatCtor !== 'function') return null;
++		const zone = new dateTimeFormatCtor().resolvedOptions().timeZone;
++		return typeof zone === 'string' && zone.length ? zone : null;
++	} catch {
++		return null;
++	}
++}
++
++/**
++ * Resolves the requested mode against the actual detected local zone.
++ * Local is only ever reported available when a real IANA zone was found;
++ * an unsupported/unavailable local zone is explicit, never a guessed offset.
++ */
++export function resolveZone(mode, localZone) {
++	if (mode === UTC_MODE) return {mode: UTC_MODE, zone: 'UTC', available: true, label: 'UTC'};
++	if (mode === LOCAL_MODE) {
++		if (typeof localZone === 'string' && localZone.length) {
++			return {mode: LOCAL_MODE, zone: localZone, available: true, label: localZone};
++		}
++		return {mode: LOCAL_MODE, zone: null, available: false, label: 'Local time unavailable'};
++	}
++	throw new Error('UNSUPPORTED_DISPLAY_CLOCK_MODE');
++}
++
++function buildParts(timeSeconds, zone, dateTimeFormatCtor) {
++	const formatter = new dateTimeFormatCtor('en-US', {
++		timeZone: zone,
++		year: 'numeric',
++		month: '2-digit',
++		day: '2-digit',
++		hour: '2-digit',
++		minute: '2-digit',
++		second: '2-digit',
++		hour12: false,
++		timeZoneName: 'shortOffset',
++	});
++	const parts = {};
++	for (const part of formatter.formatToParts(new Date(timeSeconds * 1000))) parts[part.type] = part.value;
++	return parts;
++}
++
++/**
++ * Full explicit text for crosshair/table/event use: date, wall time and the
++ * actual UTC offset for that exact instant. The offset is what distinguishes
++ * two UTC instants that share a fall-back wall clock reading.
++ */
++export function formatDisplayTime(timeSeconds, mode, localZone, {dateTimeFormatCtor = Intl.DateTimeFormat} = {}) {
++	if (!isFiniteTimestamp(timeSeconds)) return 'Invalid time';
++	const resolved = resolveZone(mode, localZone);
++	if (!resolved.available) return resolved.label;
++	try {
++		const p = buildParts(timeSeconds, resolved.zone, dateTimeFormatCtor);
++		return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second} ${p.timeZoneName}`;
++	} catch {
++		return 'Local time unavailable';
++	}
++}
++
++/** Short axis/tick-mark text; granularity follows the chart's own tickMarkType. */
++export function formatTickMark(timeSeconds, tickMarkType, mode, localZone, {dateTimeFormatCtor = Intl.DateTimeFormat} = {}) {
++	if (!isFiniteTimestamp(timeSeconds)) return 'Invalid';
++	const resolved = resolveZone(mode, localZone);
++	if (!resolved.available) return 'Unavailable';
++	try {
++		const p = buildParts(timeSeconds, resolved.zone, dateTimeFormatCtor);
++		if (tickMarkType === 0) return p.year;
++		if (tickMarkType === 1) return `${p.year}-${p.month}`;
++		if (tickMarkType === 2) return `${p.month}-${p.day}`;
++		return `${p.hour}:${p.minute}`;
++	} catch {
++		return 'Unavailable';
++	}
++}
++
++/** Zone name shown in UI chrome (heading/tag text); same unavailable wording as formatDisplayTime. */
++export function describeZone(mode, localZone) {
++	return resolveZone(mode, localZone).label;
++}
+diff --git a/phase-a/launchpad/overnight/chart-study/display-clock.test.mjs b/phase-a/launchpad/overnight/chart-study/display-clock.test.mjs
+new file mode 100644
+index 0000000..a10127a
+--- /dev/null
++++ b/phase-a/launchpad/overnight/chart-study/display-clock.test.mjs
+@@ -0,0 +1,163 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {
++	UTC_MODE,
++	LOCAL_MODE,
++	detectLocalZone,
++	resolveZone,
++	formatDisplayTime,
++	formatTickMark,
++	describeZone,
++} from './display-clock.mjs';
++
++const appSource = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
++const indexHtml = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
++
++// A constructor that behaves like Intl.DateTimeFormat but always throws,
++// standing in for an environment with no usable Intl implementation.
++function throwingDateTimeFormatCtor() {
++	throw new Error('NO_INTL');
++}
++
++// A constructor that resolves successfully but reports no time zone at all.
++class NoZoneDateTimeFormat {
++	resolvedOptions() {
++		return {};
++	}
++}
++
++test('UTC mode formats a known instant explicitly as UTC', () => {
++	const seconds = Date.UTC(2024, 0, 1, 12, 30, 0) / 1000;
++	assert.equal(resolveZone(UTC_MODE, 'America/New_York').label, 'UTC');
++	const text = formatDisplayTime(seconds, UTC_MODE, 'America/New_York');
++	assert.equal(text, '2024-01-01 12:30:00 GMT+0');
++});
++
++test('explicit non-UTC zone formats the same instant with its own offset and wall time', () => {
++	const seconds = Date.UTC(2024, 0, 1, 12, 30, 0) / 1000; // 2024-01-01T12:30:00Z
++	const resolved = resolveZone(LOCAL_MODE, 'America/New_York');
++	assert.equal(resolved.available, true);
++	assert.equal(resolved.zone, 'America/New_York');
++	const text = formatDisplayTime(seconds, LOCAL_MODE, 'America/New_York');
++	// January is EST (UTC-5): 12:30 UTC -> 07:30 local.
++	assert.equal(text, '2024-01-01 07:30:00 GMT-5');
++});
++
++test('DST fall-back fold: two distinct UTC instants sharing a local wall clock stay distinguishable', () => {
++	// America/New_York falls back on 2024-11-03 at 06:00 UTC (02:00 EDT -> 01:00 EST).
++	const beforeFold = Date.UTC(2024, 10, 3, 5, 30, 0) / 1000; // 01:30 EDT
++	const afterFold = Date.UTC(2024, 10, 3, 6, 30, 0) / 1000; // 01:30 EST
++	const before = formatDisplayTime(beforeFold, LOCAL_MODE, 'America/New_York');
++	const after = formatDisplayTime(afterFold, LOCAL_MODE, 'America/New_York');
++	// Same calendar date and wall-clock minute, but distinct identities.
++	assert.equal(before, '2024-11-03 01:30:00 GMT-4');
++	assert.equal(after, '2024-11-03 01:30:00 GMT-5');
++	assert.notEqual(before, after);
++	assert.notEqual(beforeFold, afterFold);
++});
++
++test('DST spring-forward: the skipped local hour never appears and the offset jumps correctly', () => {
++	// America/New_York springs forward on 2024-03-10: 06:59:59 UTC -> 01:59:59 EST,
++	// 07:00:00 UTC -> 03:00:00 EDT (02:xx local never occurs).
++	const lastSecondBeforeGap = Date.UTC(2024, 2, 10, 6, 59, 59) / 1000;
++	const firstSecondAfterGap = Date.UTC(2024, 2, 10, 7, 0, 0) / 1000;
++	const before = formatDisplayTime(lastSecondBeforeGap, LOCAL_MODE, 'America/New_York');
++	const after = formatDisplayTime(firstSecondAfterGap, LOCAL_MODE, 'America/New_York');
++	assert.equal(before, '2024-03-10 01:59:59 GMT-5');
++	assert.equal(after, '2024-03-10 03:00:00 GMT-4');
++	assert.ok(!before.includes('02:') && !after.includes('02:'), 'the nonexistent 02:xx local hour must never be displayed');
++});
++
++test('invalid and nonfinite timestamps are reported explicitly, never silently coerced', () => {
++	for (const bad of [NaN, Infinity, -Infinity, 'not-a-number', null, undefined, {}]) {
++		assert.equal(formatDisplayTime(bad, UTC_MODE, 'UTC'), 'Invalid time');
++		assert.equal(formatTickMark(bad, 3, UTC_MODE, 'UTC'), 'Invalid');
++	}
++});
++
++test('unsupported/unavailable Intl: detectLocalZone never guesses a zone', () => {
++	assert.equal(detectLocalZone(throwingDateTimeFormatCtor), null);
++	assert.equal(detectLocalZone(NoZoneDateTimeFormat), null);
++	assert.equal(detectLocalZone('not-a-constructor'), null);
++});
++
++test('unsupported/unavailable local zone stays an explicit unknown/disabled state, never a guessed offset', () => {
++	const resolved = resolveZone(LOCAL_MODE, detectLocalZone(throwingDateTimeFormatCtor));
++	assert.equal(resolved.available, false);
++	assert.equal(resolved.zone, null);
++	assert.equal(resolved.label, 'Local time unavailable');
++	assert.equal(describeZone(LOCAL_MODE, null), 'Local time unavailable');
++	const seconds = Date.UTC(2024, 0, 1, 12, 30, 0) / 1000;
++	assert.equal(formatDisplayTime(seconds, LOCAL_MODE, null), 'Local time unavailable');
++	assert.equal(formatTickMark(seconds, 3, LOCAL_MODE, null), 'Unavailable');
++});
++
++test('a formatter that throws mid-format still reports an explicit unavailable state', () => {
++	const seconds = Date.UTC(2024, 0, 1, 12, 30, 0) / 1000;
++	assert.equal(formatDisplayTime(seconds, LOCAL_MODE, 'America/New_York', {dateTimeFormatCtor: throwingDateTimeFormatCtor}), 'Local time unavailable');
++	assert.equal(formatTickMark(seconds, 3, LOCAL_MODE, 'America/New_York', {dateTimeFormatCtor: throwingDateTimeFormatCtor}), 'Unavailable');
++});
++
++test('resolveZone rejects an unsupported mode rather than guessing a default', () => {
++	assert.throws(() => resolveZone('nonsense', 'UTC'), /UNSUPPORTED_DISPLAY_CLOCK_MODE/);
++});
++
++test('tick marks shorten by tick-mark-type granularity using the same resolved zone', () => {
++	const seconds = Date.UTC(2024, 5, 15, 9, 5, 0) / 1000;
++	assert.equal(formatTickMark(seconds, 0, UTC_MODE, 'UTC'), '2024');
++	assert.equal(formatTickMark(seconds, 1, UTC_MODE, 'UTC'), '2024-06');
++	assert.equal(formatTickMark(seconds, 2, UTC_MODE, 'UTC'), '06-15');
++	assert.equal(formatTickMark(seconds, 3, UTC_MODE, 'UTC'), '09:05');
++	assert.equal(formatTickMark(seconds, 4, UTC_MODE, 'UTC'), '09:05');
++});
++
++// --- Focused correction01 regressions (CP-C03-F01 / CP-C03-F02) -----------------------------
++// These are source-level/static checks against the shipped app.js and index.html text, not an
++// executed browser or a fake DOM. They assert the specific structural fix for each finding and
++// cannot by themselves certify runtime/browser/accessibility behavior; that remains WORKING's
++// source-bound actual-browser check and independent review.
++
++test('regression CP-C03-F01: display-clock control starts disabled in markup, enabled only after app.js creates it', () => {
++	assert.match(indexHtml, /<select id="display-clock" disabled>/, 'the control must not be natively selectable before app.js enables it');
++});
++
++test('regression CP-C03-F01: the change listener is wired only after chart/mchart/rchart/dchart all exist', () => {
++	const chartDecl = appSource.indexOf('const chart=L.createChart(');
++	const mchartDecl = appSource.indexOf('const mchart=L.createChart(');
++	const rchartDecl = appSource.indexOf('const rchart=L.createChart(');
++	const dchartDecl = appSource.indexOf('const dchart=L.createChart(');
++	const enableLine = appSource.indexOf("$('display-clock').disabled=false;");
++	const listenerLine = appSource.indexOf("$('display-clock').addEventListener('change'");
++	for (const index of [chartDecl, mchartDecl, rchartDecl, dchartDecl, enableLine, listenerLine]) {
++		assert.ok(index >= 0, 'every referenced declaration/line must exist in app.js');
++	}
++	// Enabling/wiring must come after all four const declarations, so the handler can never
++	// read chart/mchart/rchart/dchart while they are still in their temporal dead zone -
++	// the exact ReferenceError reproduced by the awaited-makeViewSource race in CP-C03-F01.
++	for (const declIndex of [chartDecl, mchartDecl, rchartDecl, dchartDecl]) {
++		assert.ok(enableLine > declIndex, 'display-clock must be enabled after every chart const is declared');
++		assert.ok(listenerLine > declIndex, 'the change listener must be attached after every chart const is declared');
++	}
++	// And there must be no earlier, premature wiring left behind.
++	const listenerOccurrences = appSource.split("$('display-clock').addEventListener('change'").length - 1;
++	assert.equal(listenerOccurrences, 1, 'display-clock must only ever get one change listener, attached at the safe point');
++});
++
++test('regression CP-C03-F02: the standalone event list is rendered from inside refresh(), not only once at startup', () => {
++	const refreshStart = appSource.indexOf('function refresh(preserveWindow=false){');
++	const resizeStart = appSource.indexOf('function resize(){');
++	assert.ok(refreshStart >= 0 && resizeStart > refreshStart, 'refresh() must be found and end before resize() begins');
++	const refreshBody = appSource.slice(refreshStart, resizeStart);
++	const marker = "$('events').innerHTML=";
++	const occurrences = appSource.split(marker).length - 1;
++	assert.equal(occurrences, 1, 'the event list should be rendered from exactly one call site');
++	assert.ok(refreshBody.includes(marker), 'that call site must live inside refresh(), so a clock-mode-triggered refresh(true) reformats it too, closing the UTC/local drift from CP-C03-F02');
++});
++
++test('regression CP-C03-F02: grounded project mode keeps an empty event list, never a fabricated fallback', () => {
++	const marker = "$('events').innerHTML=";
++	const start = appSource.indexOf(marker);
++	const line = appSource.slice(start, appSource.indexOf(';', start) + 1);
++	assert.match(line, /\(project\?\[\]:events\)/, 'project mode must still render from an empty array, not a substituted/fabricated event source');
++});

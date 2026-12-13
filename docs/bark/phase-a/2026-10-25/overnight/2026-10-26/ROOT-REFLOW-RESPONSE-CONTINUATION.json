@@ -1,0 +1,289 @@
+{
+  "sourceHead": "e50026697db0352069a0f2df4586c300d90c3907",
+  "viewport": [
+    320,
+    900
+  ],
+  "scope": "Runtime at recorded source head: twelve default surfaces and four workspace lanes; reduced-motion request,320px reflow and basicTab focus only, not complete accessibility/native/participant acceptance",
+  "rows": [
+    {
+      "name": "creator-trader",
+      "lane": "studio",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "BUTTON",
+        "id": "appearance-open"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "creator-trader",
+      "lane": "explore",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "SUMMARY",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "creator-trader",
+      "lane": "activity",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "SELECT",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "creator-trader",
+      "lane": "positions",
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "SUMMARY",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "creator-trader",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "orders",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "BUTTON",
+        "id": "export"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "orders",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "beneficiary",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "beneficiary",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "appearance",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "appearance",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "community",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "community",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "progression",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "progression",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "chart",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "chart",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "notifications",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "notifications",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "wallet",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "wallet",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "boost",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "boost",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "statement",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "statement",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    },
+    {
+      "name": "assistance",
+      "lane": null,
+      "scroll": 320,
+      "client": 320,
+      "body": 320,
+      "reduce": true,
+      "focus": {
+        "tag": "A",
+        "id": ""
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "assistance",
+      "errors": 0,
+      "consoleErrors": 0,
+      "externalRequests": 0,
+      "localDataUrls": 0
+    }
+  ]
+}

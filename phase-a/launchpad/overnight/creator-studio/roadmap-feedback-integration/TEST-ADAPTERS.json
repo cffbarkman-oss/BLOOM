@@ -1,0 +1,26 @@
+{
+  "schema": "BARK_STUDIO_ROADMAP_TEST_ADAPTERS_V1",
+  "sourceManifestSha256": "bda4e46375cc2ac6aca4b74329c03e27c99859bfd0cb152af66bc86797d20d85",
+  "adapters": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-integration-2026-10-26/source.test.mjs",
+      "sha256": "d9a893618fd37b933fd708829d22cd7fb9bc4edf39e62f03a4df13ec9e0a3a07"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/import-contract.test.mjs",
+      "sha256": "130bdea5263c1f1d08cece206845e5d93cef42f76a956f311f9a86f00be969c2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/source.test.mjs",
+      "sha256": "2d32b42e06ce2bd13bdb7431de5cfe511502b197e751c5516be5b16de44cb941"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/normal-evidence-correction/source.test.mjs",
+      "sha256": "8aa49c093ba96cb57f26beb3da9d83dc55b00d1338582dfad942dea2b5f63ffc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-admission-2026-10-26/runtime-check.mjs",
+      "sha256": "7d2ac71beb67583af4025c22972c7b2e2654fff4349ebc40b754fc91f461e9e1"
+    }
+  ]
+}

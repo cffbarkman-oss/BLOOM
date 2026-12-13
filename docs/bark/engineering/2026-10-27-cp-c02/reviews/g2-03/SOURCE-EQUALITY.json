@@ -1,0 +1,20 @@
+[
+  {
+    "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+    "hashes": {
+      "f005eb86a8c79cb21ae935d8f4f785b61cd4dce1": "4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9",
+      "058284296150ceb880289edc94f99a3ca44219b7": "4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9",
+      "a97e183404c3447c58ed1bbf79a1d1adb8e1cc59": "4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9",
+      "current": "4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9"
+    }
+  },
+  {
+    "path": "phase-a/launchpad/overnight/creator-studio/index.html",
+    "hashes": {
+      "f005eb86a8c79cb21ae935d8f4f785b61cd4dce1": "d9dfdc5fb3fe81455aa9f9e87b8712556dc01f624b7399d07bffe480ae870942",
+      "058284296150ceb880289edc94f99a3ca44219b7": "d9dfdc5fb3fe81455aa9f9e87b8712556dc01f624b7399d07bffe480ae870942",
+      "a97e183404c3447c58ed1bbf79a1d1adb8e1cc59": "d9dfdc5fb3fe81455aa9f9e87b8712556dc01f624b7399d07bffe480ae870942",
+      "current": "d9dfdc5fb3fe81455aa9f9e87b8712556dc01f624b7399d07bffe480ae870942"
+    }
+  }
+]

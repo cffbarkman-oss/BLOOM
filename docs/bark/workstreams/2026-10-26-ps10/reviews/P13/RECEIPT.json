@@ -1,0 +1,28 @@
+{
+  "driverCommit": "58b01e44dc2b1f0291f637f1ae72c4af904b3aa9",
+  "evidenceCommit": "71faafb53c87d728cc564afac6150279e2bc582c",
+  "observedRuntimeCommit": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "verdict": "ACCEPTED_ONE_FROZEN_INSTRUMENTATION_OBSERVATION_AND_SOURCE_ONLY_API_NOTE",
+  "materialFindings": [],
+  "firstObservedToolUtc": "2026-10-26T22:20:51Z",
+  "checksStoppedUtc": "2026-10-26T22:28:45.237764+00:00",
+  "runtimeSourcePins": 39,
+  "evidenceArtifacts": 5,
+  "independentRecordTamperingControls": 3,
+  "frozenPureUnionFixtures": 3,
+  "cachedSourceHashesVerified": 3,
+  "retainedScreenshotInspected": true,
+  "newMeasurementOrBrowserCampaign": false,
+  "runtimeOrVendorCodeExecuted": false,
+  "nativeModelProviderFinancialCalls": 0,
+  "p95FpsCh22NativeOrProductionPerformanceQualification": false,
+  "safeRuntimeOptimizationAccepted": false,
+  "effectiveSettings": "EXISTING_UNCHANGED_UNOBSERVABLE",
+  "artifactSha256": {
+    "AUDIT.txt": "d76a8c944f6f21ba1f1e726c51c8338e65b28f5b9e0d94b909c2b4108cf76a73",
+    "PURE-CONTROL.txt": "90e2bf118f50bb3fa45e0eaa77d6e68279b247d0844d4f59e917ce1d5a7ef17f",
+    "VERDICT.md": "4c6f214f7623601fea987671cbffec704fd21f27c155841bf90a950f6dcd9013",
+    "p13-audit.py": "4b96fa821a57a50d627561f044b055de9529a1a3b9287168a693bf4ec753949f",
+    "p13-pure-union-control.mjs": "192d86682a32ca988129ec36062657101f0d144455e3d6c9be4f060ce811ca17"
+  }
+}

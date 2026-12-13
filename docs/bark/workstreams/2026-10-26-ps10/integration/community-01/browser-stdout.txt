@@ -1,0 +1,79 @@
+{
+  "status": "PASS_CHANGED_COMMUNITY_JOURNEY_NOT_INDEPENDENT_ACCEPTANCE",
+  "checks": [
+    {
+      "name": "default-disconnected-without-companions",
+      "status": "PASS",
+      "detail": "Real minimal launcher supplies no community handle, active link or guessed destination; readonly source snapshot/journal unchanged."
+    },
+    {
+      "name": "actual-orchard-community-chain-1440",
+      "status": "PASS",
+      "detail": "Native index/Explore/project keyboard path reaches exact launcher-wired public community, default visitor, separate legacy asset label and unchanged chart/order selectors."
+    },
+    {
+      "name": "actual-orchard-community-chain-390",
+      "status": "PASS",
+      "detail": "Native index/Explore/project keyboard path reaches exact launcher-wired public community, default visitor, separate legacy asset label and unchanged chart/order selectors."
+    },
+    {
+      "name": "actual-orchard-community-chain-320",
+      "status": "PASS",
+      "detail": "Native index/Explore/project keyboard path reaches exact launcher-wired public community, default visitor, separate legacy asset label and unchanged chart/order selectors."
+    },
+    {
+      "name": "unmatched-lantern-duplicate-echo-and-unknown",
+      "status": "PASS",
+      "detail": "Exact launcher links for Lantern/Echo and a canonical unknown selector stay unavailable, with no Orchard substitution or app/token; max identity wraps at true320px."
+    },
+    {
+      "name": "combined-readonly-invariants",
+      "status": "PASS",
+      "detail": "All launched durable journal/manifest bytes, creator quote/state and manual-book state unchanged; no action POST, private moderation GET or observed profile write."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "disconnected-320-no-community-link.png",
+      "sha256": "320e799fceff2dbbf35d9ce88e29ccb6a4c1c8c6ea389fc79f90bbf490b1fc74"
+    },
+    {
+      "path": "creator-1440-actual-community-link.png",
+      "sha256": "db379b13ff7ed719835f142e0abb2dc9f0a26f5c10597bdaeb24da5ec232db92"
+    },
+    {
+      "path": "community-1440-actual-orchard-context.png",
+      "sha256": "9a530e7d01831c0a019977ebce5a464fc768ed58d0bd84a78be01948f72df9f2"
+    },
+    {
+      "path": "creator-390-actual-community-link.png",
+      "sha256": "55290ac9fc675fa15ce13a5be5b7229e2dcf0873cbe6fbfc3e9d3feac9ce7f9a"
+    },
+    {
+      "path": "community-390-actual-orchard-context.png",
+      "sha256": "ab0445618b3a459f4d8c54081a37bcea7442160a1c1f99386019e5c6796fabb8"
+    },
+    {
+      "path": "creator-320-actual-community-link.png",
+      "sha256": "4d956533fcc624741aeacc5b969633e2c9a6cce8a92ae8354e4917fcbe804838"
+    },
+    {
+      "path": "community-320-actual-orchard-context.png",
+      "sha256": "ad7febf2041949d03f29500ec08d569fb1d5247da254194d01d45a97475badb6"
+    },
+    {
+      "path": "community-390-echo-unavailable.png",
+      "sha256": "eb4075dc89c3d236277c4624faa21463ced694e439c41a836dc9dc4e4c712c75"
+    },
+    {
+      "path": "community-320-max-unknown-unavailable.png",
+      "sha256": "f1a26aec9cced394211a98e69a24aab320e57188fc1341ae57d6145f05d46523"
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

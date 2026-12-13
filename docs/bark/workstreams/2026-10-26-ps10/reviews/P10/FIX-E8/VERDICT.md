@@ -1,0 +1,35 @@
+# P10 corrected finite acceptance
+
+**ACCEPTED for the finite opt-in horizontal saved-view feature:** `e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1`. P2 `CURRENT_VIEW_FINAL_GUTTER_CLAMPS_ACCEPTED_WINDOW` froma405 is **CLOSED on this exact candidate**. No other material findings remain in the assigned scope. Original714 remains superseded/NOT_ACCEPTED, and its failing natural-width reproduction and all initial evidence remain immutable.
+
+First observed correction-review tool UTC: 2026-10-26T21:52:52Z. Actual check stop and source/script/artifact hashes are in `RECEIPT.json`. Same reviewer configuration/resources retained; effective model/effort/speed remains unobservable. No model/native transport/provider call, new agent, installation, financial campaign or owned implementation edit occurred.
+
+## Closure and actual changed-boundary validation
+
+- The original natural-width script is byte-unchanged SHA256 `f9572e277c16e5d8c4941155e9b5f3b5cbc668a8eee4f0c4b83d0f9e3dcff033` and exits0. It creates the view through normal UI/18 trusted keyboard Zoom-outs without saved-body tampering. At1452px it restores118..2645 exactly. At1440px it rejects with an honest unrepresentable-window notice and retains the complete prior presentation/native window and unchanged saved bytes.
+- The frozen rich-workspace script is byte-unchanged SHA256 `c9fbe34e8e9a7689c486708912ff29256d47878bdf7be8a0fc88d05255bb989c` and exits0. A normal whole-view load succeeds, then genuine narrow rejection preserves all ten profile slots, four-pane/activeC/device state, hiddenH5m/EMA, mobileB5m, all mounted pane/editor/native-window state and storage bytes. All six behaviorally checked drawing undo/redo steps survive. Newer trusted keyboard input remains stable across four later paired frames. The correction actually stages pane controls before representability rejection, so this exercises restoration rather than relying on714's old pre-apply check.
+- Nine fresh Node groups pass: eight unchanged strict view-envelope/codec/capacity checks plus the corrected current/historical source selector. Three fresh focused browser groups pass: rich single rollback, a held load followed by newer trusted wheel, and natural whole-workspace rejection retaining outer/ten-slot/visible-hidden pane state. Six fresh normal groups pass for successful standalone/project,2/8/hiddenH, mobile/desktop independence, reviewed mobile reload and explicit old-source/Fit behavior. The original38 Node/14 browser-group campaign was not repeated; unchanged source/storage/route findings are reused from the initial scoped audit.
+- An additional direct bridge control passes: an actual trusted native wheel advances a pane from intent3 to4; its older checkpoint refuses restoration, leaving the entire newer presentation/window and intent unchanged and marking the outer workspace dirty. This is a direct ownership control, not an invented late transaction exception or a claim that every possible after-await failure was induced.
+- The exact successor inventory verifies four changed source/check files,13 other original runtime/check entries,16 unchanged reused inputs,2 historical receipts and19 correction evidence artifacts. The old current/proof folders remain byte-identical. Two actual disposable app/workspace mutations are rejected by the current source selector; restored bytes pass. The parser remains v4 SHA256 `a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca`, and server remains `065479f959d1586057abaadf40b35c2eb140d9b948f1a8b7ac6074a7be699627`.
+- All three fresh normal PNGs match the corrected saved artifacts exactly. The two unchanged single/project images reuse the prior direct inspection; the changed eight-pane image was directly inspected again. There is no new CSS/route/data/math/financial change. Browser result artifacts report cleanup and no external/uncaught errors.
+
+## Source assessment and retained limits
+
+The child stages controls using the existing presentation installation path, converges actual native gutters, then tests range representability/readback. It retains an ephemeral complete working snapshot, including drawing history/selection/editor/pick/window/scale state. Rejection restores only an owned generation; final later-frame verification likewise declines to overwrite newer input. No old queued range restoration was reintroduced.
+
+The workspace stages the target column geometry before pane qualification, waits for actual pane results and checks final visible ranges before acknowledging. It snapshots all ten outer/cache slots and existing visible/hidden pane checkpoints, restores old geometry/state on rejection, and disposes transaction-only frames. Per-pane ownership prevents stale rollback of newer edits. Synchronous coordinator-only claims are distinguished from real pane input so a rejected/read-only action does not falsely dirty the workspace. These are transaction/working-memory changes over existing engines, not new storage or file schemas.
+
+The additional geometry qualification has a substantial measured local cost. Independently recomputed **retained** descriptive medians (no new measurement campaign) are:
+
+| Settled operation | Original714 | Correctede8 |
+| --- | ---: | ---: |
+| Existing controls/drawings load |93.2ms|101.2ms|
+| Explicit single current view |92.8ms|170.6ms|
+| Two-pane current view |160.7ms|408.6ms|
+| Eight-pane current view |393.1ms|954.3ms|
+
+Each value is the median of three disclosed local repetitions, source/hash-bound to its respective candidate. The actual12+12 raw samples, synchronous/task/layout/heap/DOM data and original failures are retained. These settled timings do not measure CH22's agreed-device inputp95/FPS targets and do not qualify them. The regression is a practical limitation of this accepted correctness slice; no speedup, causal ratio, SLA, native or production performance award is inferred. Existing CH22 targets remain open.
+
+Acceptance remains horizontal-view semantics only. Vertical/manual price-axis persistence, linked-symbol/comparison/sharing, full CH17/S41, physical devices, participants/human assistive technology/full WCAG, license/deployment/production or qualified security/Solana acceptance remain outside this result. No data/account/order/journal/permission authority is transferred. P12's accepted v5 codec dependency is **not** mixed into this v4 runtime. Root I06 source composition/navigation still requires separate exact-candidate review.
+
+The first full export failed because the existing `/tmp` filesystem was full, before candidate execution. A complete exact snapshot was then created in `/workspace`; two completed own native-review copies were removed after their receipts/history were frozen. Browser runs used an exclusively owned process-local TMPDIR in the same existing workspace, with no global setting or resource upgrade. Original files were not changed. This filesystem diagnostic is not a product failure or a passing test, and the temporary browser directory was cleaned after the checks.

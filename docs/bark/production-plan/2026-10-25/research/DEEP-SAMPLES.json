@@ -1,0 +1,280 @@
+[
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "server/src/auth.ts",
+    "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/auth.ts",
+    "bytes": 1386,
+    "sha256": "9441580399606cf7d7ed2eff9967f597413ecc6fc986c3bfc5ac1a39227e4a89"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "server/src/db.ts",
+    "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/db.ts",
+    "bytes": 1409,
+    "sha256": "e64436131cf22734c7bfc4e90f8c8c50fac7f7e0e7d2c9b3d4f3e266c6e15978"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "server/src/routes/portfolio.ts",
+    "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/routes/portfolio.ts",
+    "bytes": 3439,
+    "sha256": "a032712cfe71324ce9cb9cf5e22bb867f027eb99ad8962ce0f456fca8a18edf6"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "server/src/providers/tradingview.ts",
+    "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/providers/tradingview.ts",
+    "bytes": 12437,
+    "sha256": "8d5d14e61de110ad341fde5959354cbfe409ccc182e8a9410c1a206052cd80f3"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "server/src/providers/registry.ts",
+    "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/providers/registry.ts",
+    "bytes": 1561,
+    "sha256": "7992cd145cbb9f0128118483ece922657c8af6901777b198ae4263bc5579dc83"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "server/src/routes/market.test.ts",
+    "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/routes/market.test.ts",
+    "bytes": 1662,
+    "sha256": "d7c5904fdd08be842727bda2b86ef63db685df28c2ba4ba5f21d1ad2d8046535"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "web/components/Workspace.tsx",
+    "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/web/components/Workspace.tsx",
+    "bytes": 6052,
+    "sha256": "412d07d35ad309e06f4748e571b67da965568c0e738a86c151bc8fb43985613a"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "web/components/widgets/ChartWidget.tsx",
+    "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/web/components/widgets/ChartWidget.tsx",
+    "bytes": 12148,
+    "sha256": "3d90926df1234b3d68a52f9dfde2809130f6b3c41bdb3c65a2f5069419dff04b"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "web/store/terminal.ts",
+    "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/web/store/terminal.ts",
+    "bytes": 4475,
+    "sha256": "ebe4270c832e0bf57df2191f30e3e9aa61725ac9fa94727dab7d12164a297636"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "web/package.json",
+    "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/web/package.json",
+    "bytes": 778,
+    "sha256": "ce0fc9e933195be6f47a0cf8f2635c1fd19b926c2031be87f044b19daec09803"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "server/hosted-accounts.js",
+    "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/hosted-accounts.js",
+    "bytes": 10027,
+    "sha256": "830cff103147819d025ee45564ad168dc9a4557b534c335793d7b171bb229f35"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "server/txtrade.js",
+    "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/txtrade.js",
+    "bytes": 5916,
+    "sha256": "36dd5979ef26ee5a6db51d289692b063d7abfbd18384438b8450c616e3a56885"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "server/price-guard.js",
+    "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/price-guard.js",
+    "bytes": 781,
+    "sha256": "8fea6308ba14941f2acba5fccda5225282a8c2e1be881ddbddaf87ac1768ca2d"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "server/paper.js",
+    "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/paper.js",
+    "bytes": 29730,
+    "sha256": "c38c6f51078085e9b5b797867ac0efe6cfaaf19d52cf908a7375b4c73a17b15f"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "server/fomorelay.js",
+    "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/fomorelay.js",
+    "bytes": 9168,
+    "sha256": "bdf5642d3abae26abc6d569321ed29d56b6c0c713d095d17d6877ea0f1e17da4"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "server/fee-ledger.js",
+    "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/fee-ledger.js",
+    "bytes": 5446,
+    "sha256": "5598b0289fa4352bd8cd7522479383d3465bdca875a1eb562ed03af4d21adc31"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "test/hosted-accounts.test.mjs",
+    "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/test/hosted-accounts.test.mjs",
+    "bytes": 10925,
+    "sha256": "c085b7fa709716c69c5e70aee04c955a22399d9592a5d0a8c9633800e65f3dd2"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "test/fee-ledger.test.mjs",
+    "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/test/fee-ledger.test.mjs",
+    "bytes": 10126,
+    "sha256": "542f970d8812c2bec1a211f76f9e226d3668d5ae979cf0d5c91cdbe5f0ad2b53"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "server/accounts.js",
+    "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/accounts.js",
+    "bytes": 22891,
+    "sha256": "fec69d2502f2118fabd7559c4365d6d1e3e55371ba811e0899f960e03a567221"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "server/chart-data.js",
+    "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/chart-data.js",
+    "bytes": 2241,
+    "sha256": "010f22a541c91ea6c965e2e4269a9ed625b40c32b000bb796f10c6d4d8faf41c"
+  },
+  {
+    "repo": "laanito/OpenTerminalUI",
+    "path": "backend/adapters/base.py",
+    "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/backend/adapters/base.py",
+    "bytes": 3084,
+    "sha256": "e82abe24e6b41b8206f9992f555c32cfd5165aa0a339fd635d07f32603fcc77e"
+  },
+  {
+    "repo": "laanito/OpenTerminalUI",
+    "path": "backend/adapters/provider_contracts.py",
+    "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/backend/adapters/provider_contracts.py",
+    "bytes": 1773,
+    "sha256": "80a251f863c42b069ce72e4d5716b98a5f7e4428ce6a3a8588a00fb475dfa8a3"
+  },
+  {
+    "repo": "laanito/OpenTerminalUI",
+    "path": "backend/adapters/crypto.py",
+    "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/backend/adapters/crypto.py",
+    "bytes": 5339,
+    "sha256": "e28cef396f24a04ab02a7eee02a4feee0b399942795b9754e8dfcc8ee41e4e9e"
+  },
+  {
+    "repo": "laanito/OpenTerminalUI",
+    "path": "backend/main.py",
+    "url": "https://github.com/laanito/OpenTerminalUI/blob/2aa8747c246ef2191985b218463c13c9a215724b/backend/main.py",
+    "bytes": 8177,
+    "sha256": "7f9e11f6f66620361dab00abbacf2802df25ee75e190eb62077b880147609407"
+  },
+  {
+    "repo": "dexterm-xyz/dexterm",
+    "path": "packages/agents/src/gate.ts",
+    "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/agents/src/gate.ts",
+    "bytes": 11949,
+    "sha256": "15c759af7bf8d2d150422aff00714020e673e6fe39b89b6c6a1886c9a0e7f2c1"
+  },
+  {
+    "repo": "dexterm-xyz/dexterm",
+    "path": "packages/agents/src/executor.ts",
+    "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/agents/src/executor.ts",
+    "bytes": 14704,
+    "sha256": "c058e60a3560e49880172743346594468bbaa8a50b2280b550f6a27f3d6809f3"
+  },
+  {
+    "repo": "dexterm-xyz/dexterm",
+    "path": "packages/autotrade/src/execution-port.ts",
+    "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/autotrade/src/execution-port.ts",
+    "bytes": 7701,
+    "sha256": "91d0a0e915e65d50f40eabde8cc507e8d7cbf0e8249b73a636d0b90f8a4a3521"
+  },
+  {
+    "repo": "dexterm-xyz/dexterm",
+    "path": "packages/autotrade/src/ledger.ts",
+    "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/autotrade/src/ledger.ts",
+    "bytes": 6103,
+    "sha256": "260d181c8210bde868af0f9522891b929ee3dfc231601a3433898aa5bb6a36fd"
+  },
+  {
+    "repo": "dexterm-xyz/dexterm",
+    "path": "packages/autotrade/test/compromised-1505.test.ts",
+    "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/autotrade/test/compromised-1505.test.ts",
+    "bytes": 6320,
+    "sha256": "f96e82b8b9802a8f31ff0e92d4c896c5b0ef31d54f8941e67570185c0b5eec45"
+  },
+  {
+    "repo": "dexterm-xyz/dexterm",
+    "path": "packages/cli/package.json",
+    "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/cli/package.json",
+    "bytes": 1035,
+    "sha256": "d4b031288f8d9a6cf6d26bedbfd6270c4d8b532b13a453e658c3c55b975a47d6"
+  },
+  {
+    "repo": "morluto/rea",
+    "path": "package.json",
+    "url": "https://github.com/morluto/rea/blob/a0ddb83e453aab10163dea75f514d3cc7a1c95d5/package.json",
+    "bytes": 27209,
+    "sha256": "b0fc212f6bea9b4ee6e2b3ab0b52dd95402c229da3b8652127e5f131c3445b39"
+  },
+  {
+    "repo": "wwwwwwworld/solana-trading-bot-v3",
+    "path": "bot.ts",
+    "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/blob/b93782848dff0c259360ca17eeb0a7018ad898a0/bot.ts",
+    "bytes": 14084,
+    "sha256": "b9e045ed914851e4c6780d88596a63e2ba08c4e658fcbda400d5308dbc108ba3"
+  },
+  {
+    "repo": "wwwwwwworld/solana-trading-bot-v3",
+    "path": "helpers/wallet.ts",
+    "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/blob/b93782848dff0c259360ca17eeb0a7018ad898a0/helpers/wallet.ts",
+    "bytes": 960,
+    "sha256": "5fd908285721a76c173627209eef00bd8161450a4b976ca067a8e8203a219619"
+  },
+  {
+    "repo": "wwwwwwworld/solana-trading-bot-v3",
+    "path": "transactions/warp-transaction-executor.ts",
+    "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/blob/b93782848dff0c259360ca17eeb0a7018ad898a0/transactions/warp-transaction-executor.ts",
+    "bytes": 2048,
+    "sha256": "c80ab88f47dd720ea93736c8ccb356766bf79fe1ff5059e5494b91c63be38f7b"
+  },
+  {
+    "repo": "wwwwwwworld/solana-trading-bot-v3",
+    "path": "transactions/jito-rpc-transaction-executor.ts",
+    "url": "https://github.com/wwwwwwworld/solana-trading-bot-v3/blob/b93782848dff0c259360ca17eeb0a7018ad898a0/transactions/jito-rpc-transaction-executor.ts",
+    "bytes": 4832,
+    "sha256": "a85dac83ed48c610078f73d78ffd73b4d15994edf5b2754a2effac6b8ef70311"
+  },
+  {
+    "repo": "rckprtr/pumpdotfun-sdk",
+    "path": "src/pumpfun.ts",
+    "url": "https://github.com/rckprtr/pumpdotfun-sdk/blob/3507b88e7c6371ec42cc111226b6e07bc599b867/src/pumpfun.ts",
+    "bytes": 13057,
+    "sha256": "ba08458cda87fec63397308cbea73b28fe158bea4fd10376406210e1c19ff652"
+  },
+  {
+    "repo": "sendaifun/solana-agent-kit",
+    "path": "packages/core/src/index.ts",
+    "url": "https://github.com/sendaifun/solana-agent-kit/blob/1254fe550872ee48d42f168fc8ca854c87ab6eff/packages/core/src/index.ts",
+    "bytes": 668,
+    "sha256": "dfc4ad7b6361eb8280a51aae13f8683514e403f5eb5130c8e14dddfe33546caa"
+  },
+  {
+    "repo": "lalalune/daosfun-source",
+    "path": "programs/dao/src/lib.rs",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "repo": "lalalune/daosfun-source",
+    "path": "SECURITY.md",
+    "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/SECURITY.md",
+    "bytes": 1393,
+    "sha256": "99329e46b043ba029e525153a6be16e1c7ce55ab8b4643ff5cc071bc8ef88182"
+  },
+  {
+    "repo": "lalalune/daosfun-source",
+    "path": "audit/AUDIT.md",
+    "url": "https://github.com/lalalune/daosfun-source/blob/a39151699bcf1479c1a7a9e09daf522e91794831/audit/AUDIT.md",
+    "bytes": 40633,
+    "sha256": "4eb685c14780b6aad2e0e4328416b94e1c71a9d58ec7f1742530a1ec592aa67a"
+  }
+]

@@ -1,0 +1,6 @@
+test_ref_fence_source_offline (test_bark_deepseek_preparation.RefFenceSourcePreparationTests.test_ref_fence_source_offline) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.099s
+
+OK

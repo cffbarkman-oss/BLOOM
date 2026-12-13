@@ -1,0 +1,93 @@
+I checked the current authority files without changing anything. No task is assigned, V2.1 is not active, and nothing here shows the workflow is operationally qualified. Paths are relative to `migration/docs/bark/workflow-v2/` unless absolute.
+
+```json
+{
+  "scope": "Read-only migration check. No files changed, no work dispatched, no commits, no other chats contacted.",
+  "role": {
+    "value": "Code Architect, native Opus 5.5, on demand. Distinct from Creative Architect. Does approved, bounded, difficult repairs or refactors in a separate worktree and returns uncommitted work to CONTROL. Does not rewrite by default, integrate directly, commit, push, merge or deploy, and does not become another development controller.",
+    "policy_sources": ["AUTHORITY.md:15", "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt:149-180", "WORKER-CONTRACT.md:9", "REVIEW-PROTOCOL.md:17"],
+    "assignment_rule": "CONTROL may recommend using Opus, but the task must be assigned through the PROMPTS/owner process. No such task is assigned."
+  },
+  "observed_worktree_and_base": {
+    "filesystem_evidence": {
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/opus-code",
+      "gitdir": "bark-core/.git/worktrees/opus-code (from worktree .git file)",
+      "HEAD": "ref: refs/heads/v2/prepared/opus-code",
+      "branch_tip": "d9d282f871a105c2c7944383d1fc9d46ab89f05c (bark-core/.git/refs/heads/v2/prepared/opus-code)",
+      "status_at_session_start": "clean (git snapshot supplied with the session; I could not run git myself)"
+    },
+    "policy": "d9d282f8 is the published engineering carrier. It is not current main and not the unpublished cloud metadata delta (KNOWLEDGE.md:17). Being on this base is not an activation event or a task base."
+  },
+  "target_implementor_count": {
+    "value": 13,
+    "breakdown": "WORKING 1 (Sol Medium), WORKING 2-6 (DeepSeek V4.1 Flash-1017), CLAUDE 1-6 (Sonnet 5.5), ASTRA SPECIALIST",
+    "excludes": "Both Opus roles, PROMPTS, CONTROL, reviewers and Grok",
+    "sources": ["CURRENT-STATE.json current_facts.target_implementors", "WORKER-ROSTER.json", "AUTHORITY.md:20"],
+    "roster_counts": "configured 13; complete environment qualifications 0; active 0; proven parallel 0 (WORKER-ROSTER.json:231-244)"
+  },
+  "PROMPTS_boundary": {
+    "value": "The only central hub for roadmap, priorities, decomposition, dependencies, specs, allocation, design consistency, progress, recovery and decisions. Reads current GitHub and prepares concise assignments for the owner to dispatch manually. Does not message other chats on its own, launch workers or integrate. Requests task numbers through CONTROL's allocator. Must not claim approval of owner-reserved decisions.",
+    "sources": ["AUTHORITY.md:8", "TASK-PROTOCOL.md:5,9", "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt:142-169"]
+  },
+  "CONTROL_boundary": {
+    "value": "Native Codex Sol High. The only actor that accepts handoffs, verifies, integrates, commits, opens PRs, runs CI, merges under gates, verifies after merge and rolls back. Specialist reviewers are read-only and their findings are decided by CONTROL. CONTROL does not plan product, release to production or bypass approvals.",
+    "current_state": "dormant (CURRENT-STATE.json old_working; AUTHORITY.md:28)",
+    "sources": ["AUTHORITY.md:9,14", "REVIEW-PROTOCOL.md:3", "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt:19-41"]
+  },
+  "task_statuses_and_id_allocation": {
+    "statuses": ["Proposed", "Awaiting Owner Decision", "Ready", "Reserved", "Implementing", "Ready for CONTROL", "CONTROL Review", "Needs Correction", "PR / CI", "Merged & Verified", "Blocked", "Cancelled or Superseded"],
+    "release": "Production release is tracked separately from merge.",
+    "id_allocation": "Sequential numbers 001, 002, 003 and onward, each with a plain-English title. The Core GitHub Issue URL is the canonical identity. CONTROL keeps the one protected index through scripts/bark_task_records.py, and PROMPTS requests numbers from that same allocator. Workers never invent numbers. A number is allocated only after its Issue exists, using a stable operation ID: an interrupted retry returns the same binding, and a retry with changed inputs fails. Numbers are never reused, and retries or corrections keep the same task. Worker, date and revision go in metadata, not the ID. CP-C03/PS10 identifiers are kept in legacy_references, and no legacy task is scheduled automatically.",
+    "board": "Existing private Project1. All 12 required labels were read back; 3 legacy labels are kept for history only.",
+    "sources": ["TASK-PROTOCOL.md:3-7", "CURRENT-STATE.json board_lifecycle"]
+  },
+  "implementation_stop_rule": {
+    "value": "Before any source edit, verify one current task, reservation, owner, base, spec and scope. Then implement only the approved task, test, fix within scope, do one complete final self-review, check every acceptance criterion or record exceptions, and submit a complete durable uncommitted handoff to CONTROL. Then stop: no commit, push, PR, merge, credential change, chat contact or deployment. Passing your own tests is not CONTROL acceptance. Without an assigned approved task, a prepared environment stays idle.",
+    "sources": ["WORKER-CONTRACT.md:3-11", "TASK-PROTOCOL.md:11", "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt:208-227"]
+  },
+  "design_palette_and_release_order": {
+    "palette": "Obsidian & Champagne. Green is reserved for financial gains. Dense desktop layouts and purpose-designed mobile.",
+    "release_order": "1. Complete standalone Solana launchpad. 2. Token discovery/trading marketplace. 3. Broader Home of DeFi expansion. Launchpad-first is sequencing, not cancellation. The research/tools marketplace (initiative 143) is separate, and its seller split does not apply to token fees.",
+    "design_approval_state": "Figma proposal exists. D1-D5 design approval, an immutable approved artifact and independent worker retrieval are still pending.",
+    "sources": ["KNOWLEDGE.md:8-9,14,22", "CURRENT-STATE.json figma"],
+    "evidence_note": "Taken from the KNOWLEDGE.md index. I did not open the underlying 06-DESIGN-ART-AND-MOTION.md, the Obsidian amendment or the launchpad-first amendment directory."
+  },
+  "CP-C03_disposition": {
+    "filesystem_evidence": "quarantine/DISPOSITION.json; quarantine/CP-C03-r2-correction01.patch and CP-C03-correction-REPORT.md exist",
+    "state": "PRESERVED_UNACCEPTED_NOT_APPLIED",
+    "details": "Original candidate 74536f6d462695dc2ffc1ef15c4dee512bb3ba42 on local base 03121a5f68dfbe755da7cac8acceb11ca67618f3. Lease CP-C03-local-chart-clock-r1-01, generation 1. Patch sha256 d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435. The author reports 14 tests plus static/server checks passing; browser testing and independent acceptance are absent.",
+    "policy": "Handled separately and never promoted just because it was delivered (KNOWLEDGE.md:18). No lease was revoked and no successor was launched."
+  },
+  "CP-R01_disposition": {
+    "filesystem_evidence": "quarantine/DISPOSITION.json; quarantine/CP-R01-RESULT.json exists",
+    "state": "RESULT_PENDING_COORDINATOR_ADJUDICATION",
+    "details": "Session 8685ffa2-985b-498b-b3d6-fdb039621942. Source candidate 74536f6d. not_review_of_correction: true, so it reviewed the original candidate, not the correction.",
+    "policy": "Not accepted. Nothing in it authorizes replay or reassignment."
+  },
+  "review_scoring": {
+    "exact_instruction": "Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.",
+    "safety_override": "The rule covers ordinary noncritical findings only. Mandatory security, authorization, accounting, settlement, asset-integrity, financial-loss and data-loss invariants override low scores. Low frequency must not be used to dismiss a material vulnerability or a violation of mandatory acceptance criteria. A score of 5 or more warrants evaluation, not automatic rewriting. Scores must not be manipulated, and no imagined defect counts as confirmed without evidence.",
+    "companion_principle": "Do not design for rare or future cases nobody asked about.",
+    "sources": ["REVIEW-PROTOCOL.md:7-9,15", "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt:93-125"]
+  },
+  "activation_status": {
+    "value": "Inactive. V2.1 is an approved target, not yet activated.",
+    "evidence": "CURRENT-STATE.json active=false, authority_contract='V2.1 approved target; inactive'; WORKER-ROSTER.json active=false; AUTHORITY.md:24 'No operational transfer has occurred'",
+    "old_authority": "Old WORKING frozen by owner directive at 2026-10-29T16:09:20.494295Z (receipt e6aa8577). CONTROL dormant. Original author leases kept, not transferred."
+  },
+  "unresolved_dependencies": {
+    "source": "CURRENT-STATE.json still_pending",
+    "items": [
+      "Evidence of the final current remote writer/scheduler and actual retirement of old automatic/live paths before cutover",
+      "Complete task/context/permissions/handoff qualification of each environment, plus correct native launch with current settings",
+      "Fair official Harness-only DeepSeek comparison and harness selection; actual account charges unknown",
+      "Full native parallel, recovery, CONTROL, CI, independent-approval, merge and post-merge pilots",
+      "Owner/PROMPTS design approval and version pin, and independent worker retrieval; Creative Architect local-output qualification; Code Architect repair pilot",
+      "Colleague setup (deferred by owner) and the effective activation event"
+    ],
+    "additional_gate": "Owner confirms there is no eligible independent reviewer. cffbarkman-oss is PR13's author and must not self-approve, and PR13 is still a draft that visibly requires review (CURRENT-STATE.json independent_review, integration_base_protection)."
+  },
+  "research_pin_note": "The Research mirror is pinned to 7f67981c1d038449305b614b1308242e18418998 per the session instruction. I did not inspect or refresh it; any adopted newer source must be pinned when a task is prepared.",
+  "qualification_claim": "None. This read-only check does not qualify the Code Architect environment or any other component. The Code Architect repair pilot is still listed as pending."
+}
+```

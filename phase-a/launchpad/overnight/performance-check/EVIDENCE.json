@@ -1,0 +1,107 @@
+{
+  "task": "N42_BOUNDED_LOCAL_OBSERVATIONS",
+  "base": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+  "as_of": "2026-10-26T08:11:42.722654+00:00",
+  "files": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-PERFORMANCE-REPORT.md",
+      "sha256": "715dd70b886702da216620a77401a6760c872707e4e1ca3d9a45ae312ead0011"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/ATTEMPT.json",
+      "sha256": "f055842f1dd75adf1f91d3141c5031262a73bf61404ca2123564e573757c6b5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/AUDIT.json",
+      "sha256": "e11531e11c31535b72651c09ff73eeaefbc513d2165f713f9773ca761549c0d2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/CONTRACT.json",
+      "sha256": "f1939a9433193f4f57c0e8b6b69f4de91f0be5889d96a62b9e3812c1c870fe3c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/DETERMINISTIC-CHECKS.txt",
+      "sha256": "2701ed9b2cabbf1ae9101fc727ef5075e7c4f26706cb8b38605de96e9647bba9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/REPEAT-ATTEMPT.json",
+      "sha256": "77ad9205a99bd859f872b1c6530d4570b69bda6405a4637b00f9d651d2ea2ab7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/RESULTS.json",
+      "sha256": "5049d76480acc98f56237fc7e75e34229ae9dec27fb111be4fb920174e787caf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/RESUME-CONTRACT.json",
+      "sha256": "a3ef059b84260b852027223a27af592bbdbc834684039a276df1e61253eeef84"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/RESUMED-RESULTS.json",
+      "sha256": "f063b9bffaac5596e4d84293d911fbd86f49432a882ea317e0b1a2384aa52961"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/audit.mjs",
+      "sha256": "8f3e71df379364308d3ff379fa81c1784a0eef69cc6c89681d4c3b8660e52c33"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/byte-boundary.png",
+      "sha256": "82ad1691298b79cece17ce25d419a04d1b095e437c75952232b97c4716272c55"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/measure.mjs",
+      "sha256": "e5597b4f8189e0891c5dce02dcd19029ddf23b96d292cc3055e661a1b88bb45b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/ordinary.png",
+      "sha256": "ed905c05e407c52e64bb95cc6b36e00d42f654927de427fa3c6c69ccf97c6f53"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/original-attempt/ATTEMPT.json",
+      "sha256": "f055842f1dd75adf1f91d3141c5031262a73bf61404ca2123564e573757c6b5c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/original-attempt/CONTRACT.json",
+      "sha256": "f1939a9433193f4f57c0e8b6b69f4de91f0be5889d96a62b9e3812c1c870fe3c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/original-attempt/RESULTS.json",
+      "sha256": "5049d76480acc98f56237fc7e75e34229ae9dec27fb111be4fb920174e787caf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/original-attempt/measure.mjs",
+      "sha256": "e5597b4f8189e0891c5dce02dcd19029ddf23b96d292cc3055e661a1b88bb45b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/representative.png",
+      "sha256": "e2c2d3c38be25eeb8eb84422aa0e92161b07d6f658c63387b1d02b891ca0f904"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/resume.mjs",
+      "sha256": "9bd33c4e1187b20caa3aca5d847e3e9c2f82e0e001834016414711c744af0a10"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/scenarios.mjs",
+      "sha256": "9a313687d39d4cee3df27596824a2de1a5557020f886d3ff75fe5ac98a3a5cd9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/statistics.mjs",
+      "sha256": "d86416bfb0bc28a981c57123e3acd49a84e2175b64b95c9735f6df3b0e20f9b0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/performance-check/statistics.test.mjs",
+      "sha256": "de960a37adf3661cc49d1ef45afefdb2b9402d635a7425384287951f7570c760"
+    }
+  ],
+  "status": "IMPLEMENTER_OBSERVATIONS_COMPLETE_INDEPENDENT_METHOD_REVIEW_PENDING",
+  "chartSourceChanges": [],
+  "currentSamples": 60,
+  "excludedPriorAttemptSamples": 20,
+  "currentFrameIntervals": 467,
+  "justifiedRepeats": 1,
+  "automaticRepeats": 0,
+  "productionPerformanceAccepted": false,
+  "spendingAuthorizedAdditionalUsd": 0,
+  "actualModelRuntimeCash": null,
+  "activeMeasurementIntervalsMs": 22752.95065,
+  "conservativeRuntimeBoundMs": 52859.95065
+}

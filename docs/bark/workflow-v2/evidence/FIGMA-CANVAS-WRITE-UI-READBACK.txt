@@ -1,0 +1,225 @@
+Browser tab: 12, Title: "Bark — Workflow V2 Design Validation — Unapproved Proposal – Figma", URL: "https://www.figma.com/design/pvZrEe3fI4U3Je20FrV5aO/Bark-%E2%80%94-Workflow-V2-Design-Validation-%E2%80%94-Unapproved-Proposal?node-id=3-2&t=ceqlYtDwNjbyL1NO-0".
+0 AXWebArea Bark — Workflow V2 Design Validation — Unapproved Proposal – Figma, URL: figma.com/design/pvZrEe3fI4U3Je20FrV5aO/Bark-%E2%80%94-Workflow-V2-Design-Validation-%E2%80%94-Unapproved-Proposal?node-id=3-2&t=ceqlYtDwNjbyL1NO-0
+	1 container react-page
+		2 container
+			326 container fullscreen-root
+				327 container Figma Design, 1 item selected
+			64 text Screenreader support for the board is currently disabled. To enable it via Accessibility settings, press ⌘K, type Accessibility Settings, and press Enter. To see available keyboard shortcuts, enter ⌃⇧Question mark .
+			65 container Comments on canvas
+				66 button Create new comment
+			67 container Left sidebar
+				68 toolbar Navigation Bar
+					69 pop up button (collapsed) Description: Main menu, ID: :r6:-trigger, Secondary Actions: Expand
+						70 image
+					71 button (expanded) Description: File, Secondary Actions: Collapse
+						72 image
+						73 text File
+					74 button (collapsed) Description: Agents, Secondary Actions: Expand
+						75 text Agents
+					76 button (collapsed) Description: Assets, Secondary Actions: Expand
+						77 image
+						78 text Assets
+					79 button (collapsed) Description: Tools, Secondary Actions: Expand
+						80 image
+						81 text Tools
+					82 button (collapsed) Description: Variables, Secondary Actions: Expand
+						83 image
+						84 text Variables
+				85 container left-panel-container
+					86 container
+						189 button Bark — Workflow V2 Design Validation — Unapproved Proposal, file name
+						190 text File name
+						191 pop up button (collapsed) Description: Edit file menu, ID: :r77:, Secondary Actions: Expand
+						192 button Minimize UI
+						193 link Description: Drafts, Value: figma.com/files/team/1697378037675606779/project/679694676
+						194 button Free
+						195 heading Pages Find Add new page, Value: 2
+							196 button (expanded) Pages, Secondary Actions: Collapse
+							197 button Description: Find, ID: canvas-search-icon-button
+							198 button Add new page
+						199 container
+							200 container
+								201 table
+									202 row (selectable) Page 1
+										203 cell
+											204 button Page 1
+							205 slider Description: Resize handle, Value: 40
+						206 heading Layers, Value: 2
+							207 button (expanded) Layers, Secondary Actions: Collapse
+						208 table
+							209 row (selected) MCP access verification f9c0 — not a product design
+								210 container
+									211 cell
+										212 text MCP access verification f9c0 — not a product design
+					116 slider Description: Resize handle, Value: 240
+			117 container Right sidebar
+				118 container
+					119 container
+						120 pop up button (collapsed) Description: Multiplayer tools, ID: self-avatar-with-tools-container, Secondary Actions: Expand
+							121 image
+						122 container Prototype view
+							123 button Description: Present, ID: :rt:
+							124 pop up button (collapsed) Description: Prototype view, ID: :rs:, Secondary Actions: Expand
+						125 button Share
+						126 tab group
+							127 tab (selected, settable, boolean) Design, Value: 1, ID: tab:r10:-0-trigger
+							128 tab (selectable, settable, boolean) Prototype, Value: 0, ID: tab:r10:-1-trigger
+						129 pop up button (collapsed) Description: 169%, zoom and view options, ID: :r13:, Secondary Actions: Expand
+							130 text 169%
+							131 image
+						213 container
+							214 container
+								215 pop up button (collapsed) Description: Frame, Frame Dimension Presets, ID: selection-actions-frame-preset-dropdown, Secondary Actions: Expand
+									216 text Frame
+									217 image
+								218 checkbox (settable, integer) Description: Toggle ready for dev status, Value: 0, ID: :r5v:
+								219 text Toggle ready for dev status
+								220 button Create component
+								221 checkbox (settable, integer) Description: Use as mask, Value: 0, ID: :r63:
+								222 text Use as mask
+								223 heading Position, Value: 2
+									224 text Position
+								225 container Alignment
+									226 text Alignment
+									227 button (disabled) Align left
+										228 image
+									229 button (disabled) Align horizontal centers
+										230 image
+									231 button (disabled) Align right
+										232 image
+									233 button (disabled) Align top
+										234 image
+									235 button (disabled) Align vertical centers
+										236 image
+									237 button (disabled) Align bottom
+										238 image
+								239 container Position
+									240 text Position
+									241 stepper (settable, integer) Description: X-position, Value: 200
+									242 stepper (settable, integer) Description: Y-position, Value: 0
+								243 container Rotation
+									244 text Rotation
+									245 stepper (settable, integer) Description: Rotation, Value: 0, Details: 0Â°
+									246 button Rotate 90˚ right
+										247 image
+									248 button Flip horizontal
+										249 image
+									250 button Flip vertical
+										251 image
+								252 heading Layout, Value: 2
+									253 text Layout
+								254 button Resize to fit
+								255 checkbox (settable, integer) Description: Toggle auto layout, Value: 0, ID: :r64:
+								256 text Toggle auto layout
+								257 container Flow
+									258 text Flow
+									259 Layout
+										260 text Layout
+										261 radio button (settable, integer) Description: Freeform, Value: 1, ID: :r65:-NONE
+										262 radio button (settable, integer) Description: Vertical, Value: 0, ID: :r65:-VERTICAL
+										263 radio button (settable, integer) Description: Horizontal, Value: 0, ID: :r65:-HORIZONTAL
+										264 radio button (settable, integer) Description: Grid, Value: 0, ID: :r65:-GRID
+								265 container Dimensions
+									266 text Dimensions
+									267 container Width
+										268 text W
+										269 text field (settable) Description: Width, Value: 320
+									270 container Height
+										271 text H
+										272 text field (settable) Description: Height, Value: 120
+									273 checkbox (settable, integer) Description: Lock aspect ratio, Value: 0, ID: :r68:
+									274 text Lock aspect ratio
+								275 checkbox (settable, integer) Description: Clip content, Value: 1, ID: :r69:
+								276 image
+								277 image
+								278 text Clip content
+								279 heading Appearance, Value: 2
+									280 text Appearance
+								281 checkbox (settable, integer) Description: Hide, Value: 0, ID: :r6a:
+								282 text Hide
+								283 pop up button (collapsed) Description: Apply blend mode, ID: :r6d:, Secondary Actions: Expand
+								284 container
+									285 image
+									286 text field (settable) 100%
+								287 container
+									288 text field (settable) 0
+								289 pop up button (collapsed) Description: Individual corners, Secondary Actions: Expand
+								290 heading Fill, Value: 2
+									291 text Fill
+								292 pop up button (collapsed) Description: Fill, Apply styles and variables, Secondary Actions: Expand
+								293 button Add fill
+								294 table
+									295 row (selectable) Solid color hex: FFFFFF Color FFFFFF 100 % Toggle visibility Remove
+										296 cell
+											297 container
+												298 button Solid color hex: FFFFFF
+												299 text Color
+												300 combo box (collapsed, settable) Description: Color, Value: FFFFFF, ID: :r6n:, Secondary Actions: Expand
+												301 text field (settable) %, Value: 100
+												302 text %
+										303 cell
+											304 checkbox (settable, integer) Description: Toggle visibility, Value: 1, ID: :r6t:
+											305 text Toggle visibility
+										306 cell
+											307 button Remove
+								308 button Stroke
+									309 heading Stroke, Value: 2
+										310 text Stroke
+								311 pop up button (collapsed) Description: Stroke, Apply styles and variables, Secondary Actions: Expand
+								312 button Add stroke
+								313 container
+									314 button Effects
+										315 heading Effects, Value: 2
+											316 text Effects
+									317 pop up button (collapsed) Description: Effects, Apply styles, Secondary Actions: Expand
+									318 button Add effect
+								319 button Layout guide
+									320 heading Layout guide, Value: 2
+										321 text Layout guide
+								322 pop up button (collapsed) Description: Layout guide, Apply styles, Secondary Actions: Expand
+								323 button Add layout guide
+								324 button Export
+								325 button Add export settings
+					151 slider Description: Resize handle, Value: 241
+		152 container Application toolbar
+			153 toolbar Editor
+				154 container Move
+					155 checkbox Description: Move, Value: 1
+						156 image
+					157 checkbox (collapsed) Description: Move tools, Value: 0, ID: :r2h:, Secondary Actions: Expand
+				158 container Frame
+					159 checkbox Description: Frame, Value: 0
+						160 image
+					161 checkbox (collapsed) Description: Region tools, Value: 0, ID: :r2m:, Secondary Actions: Expand
+				162 container Rectangle
+					163 checkbox Description: Rectangle, Value: 0
+						164 image
+					165 checkbox (collapsed) Description: Shape tools, Value: 0, ID: :r2r:, Secondary Actions: Expand
+				166 container Pen
+					167 checkbox Description: Pen, Value: 0
+						168 image
+					169 checkbox (collapsed) Description: Creation tools, Value: 0, ID: :r30:, Secondary Actions: Expand
+				170 container Text
+					171 checkbox Description: Text, Value: 0
+						172 image
+					173 checkbox (collapsed) Description: Type tools, Value: 0, ID: :r35:, Secondary Actions: Expand
+				174 container Code
+					175 checkbox Description: Code, Value: 0
+						176 image
+					177 checkbox (collapsed) Description: Code tools, Value: 0, ID: :r3a:, Secondary Actions: Expand
+				178 checkbox Description: Comment, Value: 0
+					179 image
+				180 checkbox Description: Actions, Value: 0
+					181 image
+				182 Toolbelt Mode
+					183 text Toolbelt Mode
+					184 radio button (settable, integer) Description: Draw, Value: 0, ID: :r2c:-illustration
+					185 radio button (settable, integer) Description: Design, Value: 1, ID: :r2c:-design
+					186 radio button (settable, integer) Description: Motion, Value: 0, ID: :r2c:-metronome
+					187 radio button (settable, integer) Description: Dev Mode, Value: 0, ID: :r2c:-handoff
+		60 container Help/zoom toolbar
+			61 toolbar Help/zoom toolbar
+				62 pop up button (collapsed) Description: Help, ID: :r2:, Secondary Actions: Expand
+					63 image
+
+The focused UI element is 327 container Figma Design, 1 item selected

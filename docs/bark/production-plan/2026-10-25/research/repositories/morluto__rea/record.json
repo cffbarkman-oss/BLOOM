@@ -1,0 +1,64 @@
+{
+  "repo": "morluto/rea",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "a0ddb83e453aab10163dea75f514d3cc7a1c95d5",
+  "truncated": false,
+  "files": 6773,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1064,
+      "sha256": "798f9e4d18e49b30bf2f12696c8ced73dc4e1413da375a333d01281543a1ea8b",
+      "url": "https://github.com/morluto/rea/blob/a0ddb83e453aab10163dea75f514d3cc7a1c95d5/LICENSE"
+    },
+    {
+      "path": "bridge/mitmproxy/test_capture.py",
+      "bytes": 12949,
+      "sha256": "3fec1d8c2ef9a2df357c8b91df3bbb1bbf0b4e983f2277eb92486bf0b243d313",
+      "url": "https://github.com/morluto/rea/blob/a0ddb83e453aab10163dea75f514d3cc7a1c95d5/bridge/mitmproxy/test_capture.py"
+    },
+    {
+      "path": "bridge/native/test_rea_lldb_tracer.py",
+      "bytes": 17058,
+      "sha256": "f275f758a6d51f9425d23e2ccb6afcb50996d089e58973c05d1bdf39c45842fd",
+      "url": "https://github.com/morluto/rea/blob/a0ddb83e453aab10163dea75f514d3cc7a1c95d5/bridge/native/test_rea_lldb_tracer.py"
+    },
+    {
+      "path": "package.json",
+      "bytes": 27209,
+      "sha256": "b0fc212f6bea9b4ee6e2b3ab0b52dd95402c229da3b8652127e5f131c3445b39",
+      "url": "https://github.com/morluto/rea/blob/a0ddb83e453aab10163dea75f514d3cc7a1c95d5/package.json"
+    },
+    {
+      "path": "src/adb/AdbCommand.ts",
+      "bytes": 11972,
+      "sha256": "f9fd5b69cc94374d50ade9899419a005dcc34512062cb73c8b965dfadfe8549c",
+      "url": "https://github.com/morluto/rea/blob/a0ddb83e453aab10163dea75f514d3cc7a1c95d5/src/adb/AdbCommand.ts"
+    },
+    {
+      "path": "src/adb/AdbConfiguration.ts",
+      "bytes": 7911,
+      "sha256": "55ef42de6545328198fe977048eec5fb159a3ebd928b999c84cc96612b9cbfb4",
+      "url": "https://github.com/morluto/rea/blob/a0ddb83e453aab10163dea75f514d3cc7a1c95d5/src/adb/AdbConfiguration.ts"
+    },
+    {
+      "path": "src/adb/AdbDeviceOutput.ts",
+      "bytes": 9033,
+      "sha256": "640bbb3fe439c53110027ae2cc4dd6923515eb51daa1019cee9968a115f57fd4",
+      "url": "https://github.com/morluto/rea/blob/a0ddb83e453aab10163dea75f514d3cc7a1c95d5/src/adb/AdbDeviceOutput.ts"
+    },
+    {
+      "path": "src/mcpStartupPolicy.ts",
+      "bytes": 2728,
+      "sha256": "8fa7c9a80cfd903903d5031f2eefd5df6b5f7e9404eee025369c9b4f7867d81f",
+      "url": "https://github.com/morluto/rea/blob/a0ddb83e453aab10163dea75f514d3cc7a1c95d5/src/mcpStartupPolicy.ts"
+    },
+    {
+      "path": "src/model/GgufHeader.ts",
+      "bytes": 14889,
+      "sha256": "e6ba164d7d93cd418d0eada6ee5ed7cfbfbd0e1993afb1cfc4c8e196572ff319",
+      "url": "https://github.com/morluto/rea/blob/a0ddb83e453aab10163dea75f514d3cc7a1c95d5/src/model/GgufHeader.ts"
+    }
+  ]
+}

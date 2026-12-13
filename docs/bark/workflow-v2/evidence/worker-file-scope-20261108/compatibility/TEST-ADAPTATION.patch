@@ -1,0 +1,17 @@
+--- original71auth/test_operational_auth.py
++++ candidate-view71auth/test_operational_auth.py
+@@ -245,10 +245,12 @@
+     def test_effective_task_root_replaces_never_adds_old_writer(self):
+         import tomllib
+         original = tomllib.loads((c.WORK / 'v2-local/state/working-2/config.toml').read_text())
+-        value = p.render(original, 'working-2', c, c.WORK / 'v2-local/worktrees/approved-task')
++        value = p.render(original, 'working-2', c, c.WORK / 'v2-local/worktrees/approved-task', c.SCOPE)
+         fs = value['permissions']['worker']['filesystem']
+         self.assertNotIn(str(c.WORK / 'v2-local/worktrees/codex-working-2'), fs)
+-        self.assertEqual(fs[str(c.WORK / 'v2-local/worktrees/approved-task')], 'write')
++        self.assertEqual(fs[str(c.WORK / 'v2-local/worktrees/approved-task')], 'read')
++        self.assertEqual({path for path, grant in fs.items() if path.startswith(str(c.WORK / 'v2-local/worktrees/approved-task') + '/') and grant == 'write'},
++                         {str(c.WORK / 'v2-local/worktrees/approved-task' / relative) for relative in c.SCOPE})
+ 
+     def test_source_pin_refuses_before_compile(self):
+         with patch.object(n.Path, 'read_bytes', return_value=b'raise AssertionError("must not execute")'):

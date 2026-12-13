@@ -1,0 +1,14 @@
+{
+  "id": "grok-native-20261029-31eac9",
+  "core_main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "research_main": "7f67981c1d038449305b614b1308242e18418998",
+  "research_branch": "permission-probe/grok-native-20261029-31eac9-research",
+  "research_path": "permission-tests/grok-native-20261029-31eac9.md",
+  "content": "# Bark restricted GitHub access probe\n\nProbe ID: grok-native-20261029-31eac9\nPurpose: validate Research-only file publication.\nThis is permission-test evidence, not product research, implementation approval or V2 activation.\n",
+  "content_base64": "IyBCYXJrIHJlc3RyaWN0ZWQgR2l0SHViIGFjY2VzcyBwcm9iZQoKUHJvYmUgSUQ6IGdyb2stbmF0aXZlLTIwMjYxMDI5LTMxZWFjOQpQdXJwb3NlOiB2YWxpZGF0ZSBSZXNlYXJjaC1vbmx5IGZpbGUgcHVibGljYXRpb24uClRoaXMgaXMgcGVybWlzc2lvbi10ZXN0IGV2aWRlbmNlLCBub3QgcHJvZHVjdCByZXNlYXJjaCwgaW1wbGVtZW50YXRpb24gYXBwcm92YWwgb3IgVjIgYWN0aXZhdGlvbi4K",
+  "content_sha256": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c",
+  "git_blob": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+  "core_deny_branch": "permission-probe/grok-native-20261029-31eac9-core-token-deny",
+  "research_deny_core_branch": "permission-probe/grok-native-20261029-31eac9-research-token-core-deny",
+  "execution": "prepared only; no live operation performed"
+}

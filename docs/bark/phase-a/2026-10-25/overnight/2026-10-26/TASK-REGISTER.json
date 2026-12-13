@@ -1,0 +1,2890 @@
+{
+  "schema": 1,
+  "window": "NEW_OFFLINE_9H_2026_10_26",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "base": "2d1d4d68a0c11794d4ccc2babd932a1d6e4f0231",
+  "new_spend_usd_limit": 0,
+  "aggregate_effort_cap": "not inferred; nine elapsed hours only",
+  "prior_phase_A_unchanged": true,
+  "Q1_Q6_activated": false,
+  "tasks": [
+    {
+      "id": "N01",
+      "title": "Durable synthetic journal",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [],
+      "worktree": "/workspace/BARK-overnight-journal",
+      "branch": "overnight/mock-journal-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/journal/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/JOURNAL-REPORT.md"
+      ],
+      "acceptance": [
+        "Durable restart/replay of synthetic state",
+        "Duplicate and stale request safety",
+        "Corruption/torn-tail failure visible and closed",
+        "Concurrency/writer isolation and meaningful failure tests"
+      ],
+      "candidate": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+      "independent_review": {
+        "candidate": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+        "review_commit": "bfd0ff8193c56d5296085e2b182f5de16ef99c29",
+        "supplied_tests": 26,
+        "independent_checks": 15,
+        "material_findings_open": 0,
+        "scope": "Bounded local synthetic journal only"
+      },
+      "integration": "52fb47d",
+      "implementer_tests": "26 passed after fix",
+      "previous_candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
+      "review_finding": "P2 strict-array hidden accessor fixed; independent closure recorded",
+      "integration_observation": "Test-only lock publication diagnostic addendum independently accepted; original ab4 runtime unchanged",
+      "test_addendum": {
+        "candidate": "42f92efe9239a88a2f318f912937c3a7bc62dc6a",
+        "integration": "525f4c4",
+        "status": "independently accepted",
+        "runtime_unchanged": true,
+        "root_journal_tests_passed": 27,
+        "review_commit": "1419ff3de785a2e9d5069015dcee46b85e927471"
+      }
+    },
+    {
+      "id": "N02",
+      "title": "Persistent creator/trader/recovery interface",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [],
+      "worktree": "/workspace/BARK-overnight-interface",
+      "branch": "overnight/mock-interface-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/UI-REPORT.md"
+      ],
+      "acceptance": [
+        "Both synthetic creation paths and trader review",
+        "Unknown outcomes restored across reload/server restart",
+        "No duplicate attempt or hidden reset",
+        "Desktop/mobile keyboard/visual browser checks",
+        "All external transport denied; processes cleaned"
+      ],
+      "candidate": "16b7db28fa4d37d01100e917f4a19ab93e75e2bb",
+      "independent_review": {
+        "assembly": "e188ceefe0e29ed3ffad7fbaed1270ddadd5f946",
+        "review_commit": "dae58f593c9f589038a4a021a7ea1e7e49ce6fe0",
+        "node_tests": 11,
+        "browser_groups": 14,
+        "independent_checks": 10,
+        "material_findings_open": 0,
+        "scope": "Persistent synthetic creator/trader workspace only"
+      },
+      "integration_dependencies": [
+        "N01"
+      ],
+      "integration": "9f2560fbf6f2353bd10cf23eb780cf3d3c16f992",
+      "implementer_tests": "11Node+13Chromium groups, three fresh post-fix sessions reported",
+      "previous_candidate": "34c84e2d5a271f222ac7fe387529d706e4b111aa",
+      "review_finding": "Render/consent and unnamed-dialog findings independently closed"
+    },
+    {
+      "id": "N03",
+      "title": "Independent integrated review and fixes",
+      "owner": "phase_a_routed_review",
+      "state": "complete",
+      "depends_on": [],
+      "files": [
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
+      ],
+      "acceptance": [
+        "Frozen candidate examined independently",
+        "Material findings closed or blocked honestly",
+        "Accepted behavior separated from production qualification"
+      ],
+      "candidate": null,
+      "independent_review": null,
+      "review_dependencies": [
+        "N01",
+        "N02",
+        "N04",
+        "N05",
+        "N06",
+        "N07",
+        "N08",
+        "N09",
+        "N10",
+        "N11",
+        "N12",
+        "N13",
+        "N14",
+        "N15",
+        "N16",
+        "N17",
+        "N18",
+        "N19",
+        "N20",
+        "N21",
+        "N22",
+        "N23",
+        "N24",
+        "N25",
+        "N26",
+        "N27",
+        "N28",
+        "N29",
+        "N30",
+        "N31",
+        "N32",
+        "N33",
+        "N34",
+        "N35",
+        "N36",
+        "N37",
+        "N38",
+        "N39",
+        "N40",
+        "N41",
+        "N42",
+        "N43",
+        "N44",
+        "N45",
+        "N46",
+        "N47"
+      ],
+      "activity": "N48 evidence-only review complete; persistence implementation deferred; prior46runtime scopes unchanged",
+      "final_window_checks": {
+        "status": "complete_with_documented_limits",
+        "scope": [
+          "Combined current local Node suite",
+          "320-CSS-pixel reflow of critical visible actions",
+          "Keyboard dialog focus/return in current integrated views",
+          "Reduced-motion rendering where implemented",
+          "Exact prior-source preservation and own-process cleanup"
+        ],
+        "limits": "No native-device, human assistive-user, participant, locale or WCAG certification implied; same existing reviewer/owner loop, not a new QA team."
+      },
+      "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
+      "current_frozen_scope_history": "N20 accepted; N22 next",
+      "current_frozen_scope": "None",
+      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
+      "continuation_final_checks": {
+        "status": "complete_with_documented_limits",
+        "scope": "ExactN43fixture+currentintegratedlocalprototypes/sourcehistory/owncleanup; notproduction/native/participantacceptance"
+      }
+    },
+    {
+      "id": "N04",
+      "title": "Deterministic mock conditioned-order foundation",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [],
+      "worktree": "/workspace/BARK-overnight-orders",
+      "branch": "overnight/mock-orders-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/orders/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDERS-REPORT.md"
+      ],
+      "acceptance": [
+        "Explicit synthetic price/percent/market-cap reference inputs",
+        "Limit/ladder/linked protection and partial/unknown/cancel behavior",
+        "Idempotent stale/duplicate event handling and exposure conservation",
+        "No production economics/permissions or automatic provider work"
+      ],
+      "candidate": "5553fc18bf6f5c55f55c19d83c89331abeb5ba9c",
+      "independent_review": {
+        "commit": "953883790c84219363d2ed277733f17aeffe4ab8",
+        "source_tests": 29,
+        "independent_checks": 9,
+        "material_findings_open": 0,
+        "scope": "Pure manual synthetic order model, no real execution"
+      },
+      "implementer_tests": "29 supplied tests, including100 varied-quantity sequences"
+    },
+    {
+      "id": "N05",
+      "title": "Durable synthetic conditional-order workbench",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [],
+      "integration_dependencies": [
+        "N01",
+        "N04"
+      ],
+      "worktree": "/workspace/BARK-overnight-order-ui",
+      "branch": "overnight/mock-order-ui-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/order-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-UI-REPORT.md"
+      ],
+      "acceptance": [
+        "Manual synthetic tick/fill/reconcile UI, no provider/automation",
+        "Visible conditions, reference values, reservations and exposure",
+        "Persist unknown/partial/cancel across restart without duplicate fill",
+        "Accessible actual desktop/mobile browser checks"
+      ],
+      "candidate": "119509a63d5586a93546dea4902cc149ff17d812",
+      "independent_review": {
+        "commit": "953883790c84219363d2ed277733f17aeffe4ab8",
+        "source_candidate": "119509a63d5586a93546dea4902cc149ff17d812",
+        "orders_dependency": "5553fc18bf6f5c55f55c19d83c89331abeb5ba9c",
+        "journal_dependency": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+        "source_tests": 10,
+        "browser_groups": 13,
+        "independent_checks": 8,
+        "material_findings_open": 0
+      },
+      "implementer_tests": "10Node+13browser groups;3screens"
+    },
+    {
+      "id": "N06",
+      "title": "Reusable synthetic candle/volume chart study",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [],
+      "worktree": "/workspace/BARK-overnight-chart",
+      "branch": "overnight/mock-chart-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-REPORT.md"
+      ],
+      "reuse": "Previously inspected lightweight-charts5.2.1 exact local standalone bundle; Apache2 notices preserved; no install/download/vendor award",
+      "acceptance": [
+        "Explicit synthetic OHLC/volume with data table",
+        "Deterministic timeframe/study calculations with tests",
+        "Accessible responsive controls and real browser evidence",
+        "All page transport local and resources disposed"
+      ],
+      "candidate": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595",
+      "independent_review": {
+        "commit": "8ca93057b0701eda8e9513842074df8b54b91605",
+        "candidate": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595",
+        "data_tests": 7,
+        "browser_groups": 10,
+        "independent_groups": 5,
+        "material_findings_open": 0,
+        "scope": "Private synthetic chart with explicit previously admitted renderer; no production/license completeness award"
+      },
+      "previous_candidate": "95d29ded270bd14d288b933f2af14725782adfdc",
+      "review_finding": "Decorative-green and flat-candle findings corrected and independently closed",
+      "implementer_tests": "7 data tests +10 browser groups; independent5 groups"
+    },
+    {
+      "id": "N07",
+      "title": "Single-command bounded local study launcher",
+      "owner": "coordinator",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N04",
+        "N05",
+        "N06"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/launcher.test.mjs",
+        "phase-a/launchpad/overnight/README.md"
+      ],
+      "acceptance": [
+        "Reuse existing harnesses without new service framework",
+        "Explicit separate synthetic storage and optional exact chart bundle",
+        "Startup failure and close release every harness without deleting journals",
+        "No scheduler or package/financial operation"
+      ],
+      "implementer_tests": "4 Node integration tests passed",
+      "candidate": "4786a6011dfda1d519b8a209029680da07bdc66d",
+      "independent_review": {
+        "commit": "140fd8a961074b32dbd4714b8a757f0b277327a0",
+        "source_tests": 4,
+        "independent_CLI_groups": 5,
+        "material_findings_open": 0
+      }
+    },
+    {
+      "id": "N08",
+      "packet_task": "PS01-A",
+      "title": "Follow-on conditional-order workspace integration",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N04",
+        "N05"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "phase-a/launchpad/overnight/order-study/",
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/launcher.test.mjs",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-INTEGRATION-REPORT.md"
+      ],
+      "acceptance": [
+        "Reuse N04/N05 without duplicate engine",
+        "100/40/60 cancel then10 latefill yields50/50; duplicates no second fill",
+        "Reference and cost unknowns explicit; same desktop/mobile meaning",
+        "PS01-D contextual help and traceability"
+      ],
+      "candidate": "d65e128ea15fca5cde08c0e4f7504829e34736a3",
+      "independent_review": {
+        "commit": "d1ddbbc40d73d1a19b3b6a1be4b90c892e09a777",
+        "candidate": "d65e128ea15fca5cde08c0e4f7504829e34736a3",
+        "node_tests": 41,
+        "new_browser_groups": 7,
+        "regression_browser_groups": 44,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Local navigation and derived exposure, no engine/schema/financial authority change"
+      },
+      "integration_dependencies": [
+        "N10"
+      ],
+      "resource_dependency": "N10 frozen; owner released interface files. Any N10 review correction takes priority.",
+      "worktree": "/workspace/BARK-overnight-order-integration",
+      "branch": "overnight/order-integration-2026-10-26",
+      "base": "5c30a1660ee907cf5e3c862c58f817b4d31d637d",
+      "integration": "68e8b6e",
+      "implementer_tests": "41 combined relevant Node;44 existing browser regression groups;7 new browser integration groups",
+      "root_checks": "5 focused navigation/workspace tests passed;desktop/mobile captures inspected"
+    },
+    {
+      "id": "N09",
+      "packet_task": "PS01-B",
+      "title": "Read-only synthetic beneficiary and reward activity",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N01"
+      ],
+      "worktree": "/workspace/BARK-overnight-beneficiaries",
+      "branch": "overnight/mock-beneficiaries-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/beneficiary-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BENEFICIARY-REPORT.md"
+      ],
+      "acceptance": [
+        "5owed=3available+2unfunded; pendingnotpaid",
+        "100 at60/40 then100 at50/50 preserves110/90",
+        "Explicit identity/version/unknowneligibility and correction lineage",
+        "Read-only or display-only scenarios; no P1/P2",
+        "PS01-D accessibility/help and existing source-model limits"
+      ],
+      "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f",
+      "independent_review": {
+        "commit": "9ab78da3033a8768b89714ac01f1816808b9c3bd",
+        "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f",
+        "source_tests": 9,
+        "browser_groups": 10,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Read-only synthetic beneficiary display; no claims engine or real funding"
+      },
+      "implementer_tests": "9 fixture/display tests +10 browser groups +8 independent groups; accepted"
+    },
+    {
+      "id": "N10",
+      "packet_task": "PS01-C",
+      "title": "Persistent discovery filters and exact evidence context",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N02"
+      ],
+      "worktree": "/workspace/BARK-overnight-discovery",
+      "branch": "overnight/discovery-context-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DISCOVERY-REPORT.md"
+      ],
+      "acceptance": [
+        "Optional filters clearable; direct identity/wallet context bypassfeedfilter",
+        "Duplicate tickers resolvebyfixtureidentity",
+        "Warning/speculative/missing evidence unchanged acrossentryroute",
+        "Preference restart preservesfinancialstate and priorjournals",
+        "PS01-D help/AX and responsivebrowsercases"
+      ],
+      "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+      "independent_review": {
+        "commit": "7e3daeff436e180c7d69602d9f7e4eb61722e1a3",
+        "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+        "node_tests": 19,
+        "original_browser_groups": 14,
+        "discovery_browser_groups": 11,
+        "route_regressions": 6,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Finite synthetic discovery extension; N08 excluded"
+      },
+      "implementer_tests": "19 Node;14 existing browser +11 discovery groups;3 new captures",
+      "review_finding": {
+        "priority": "P2",
+        "status": "closed independently",
+        "summary": "Fragment section navigation loses selected project/network; reload can restore a different tradable project",
+        "reported_by": "phase_a_routed_review",
+        "fix_owner": "overnight_interface",
+        "fix_location": "N08 worktree; isolate correction for exact-candidate review",
+        "fix": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36"
+      }
+    },
+    {
+      "id": "N11",
+      "title": "Safe editable launch-page preview components",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N02"
+      ],
+      "resource_dependency": "N09 frozen and independently accepted; owner available for separate studio files.",
+      "source": "Approved S32 and launchpad baseline configurable sections; no economics or unreviewed mechanics",
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATOR-STUDIO-REPORT.md"
+      ],
+      "acceptance": [
+        "Safe component presets/editable narrative/order/preview",
+        "Material cost/authority/warning sections cannot be hidden or changed",
+        "No script/raw HTML/remote asset execution or publication",
+        "Draft visual changes preserve exact economic core input",
+        "Keyboard/mobile preview with actual browser evidence"
+      ],
+      "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414",
+      "independent_review": {
+        "commit": "76363918b45df6905f026fe38ef1aa919fd9b848",
+        "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414",
+        "model_tests": 8,
+        "browser_groups": 13,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Appearance-only synthetic preview, no production financial authority"
+      },
+      "worktree": "/workspace/BARK-overnight-creator-studio",
+      "branch": "overnight/creator-studio-2026-10-26",
+      "integration": "dd4c035",
+      "implementer_tests": "8 model tests +13 browser groups; unchanged2PNG hashes",
+      "root_checks": "8 model tests pass;desktop/mobile captures inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "closed independently",
+        "summary": "Delayed Reset /api/initial response overwrites newer accepted appearance",
+        "fix_owner": "overnight_journal",
+        "economic_or_permission_change": false
+      },
+      "previous_candidate": "d5560cecc881d113b24f1bc3e49a0a93f9358496",
+      "current_runtime_addendum": {
+        "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+        "status": "export-only correction independently accepted",
+        "scope": "Export-only canonical boundary,758 independent URL vectors/4 startup corruption controls; not full importer acceptance",
+        "review_commit": "e3348cefa904bb6963b245b5fe83feb7e2b86576"
+      }
+    },
+    {
+      "id": "N12",
+      "title": "Synthetic public discussion and creator announcements",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N01"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/community-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COMMUNITY-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39",
+      "independent_review": {
+        "commit": "880058a2a9272bb63bae111c538151b9dea0bbf0",
+        "candidate": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39",
+        "model_tests": 13,
+        "browser_groups": 11,
+        "independent_groups": 10,
+        "material_findings_open": 0,
+        "scope": "Fictional public room/private moderation projection only; not production identity or service"
+      },
+      "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
+      "resource_dependency": "N11 frozen; review corrections retain priority",
+      "worktree": "/workspace/BARK-overnight-community",
+      "branch": "overnight/community-study-2026-10-26",
+      "base": "dd4c035",
+      "integration": "4fc1fe0",
+      "implementer_tests": "13 model/journal +11browser groups after reviewer-context correction",
+      "root_checks": "13model tests passed;desktop/mobile captures inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "closed independently",
+        "summary": "Private reviewer panel omits restricted original/current revisions while allowing Restore",
+        "boundary": "No public JSON leak; authorized decision context missing",
+        "fix_owner": "overnight_journal"
+      },
+      "previous_candidate": "18f0acce82c17ad7b86c57e5b83d113a6c169c6e"
+    },
+    {
+      "id": "N13",
+      "title": "Chart drawings and saved local presentation",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N06"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-DRAWINGS-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "00064cca443184b2064dc1ecd98d1b6d2a64e036",
+      "independent_review": {
+        "commit": "08c28b2c3f3e8d9e51b0398ab93b65bdc332dd93",
+        "candidate": "00064cca443184b2064dc1ecd98d1b6d2a64e036",
+        "node_tests": 17,
+        "browser_groups": 16,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Local chart presentation/annotations only; no financial or full catalogue qualification"
+      },
+      "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
+      "resource_dependency": "N08 frozen; review corrections take priority",
+      "worktree": "/workspace/BARK-overnight-chart-drawings",
+      "branch": "overnight/chart-drawings-2026-10-26",
+      "base": "68e8b6e",
+      "integration": "14737b6",
+      "preservation_head": "280738d",
+      "implementer_tests": "17Node retained;16browsergroups withstartupfix; oldPNGs/receipts unchanged",
+      "root_checks": "16Node tests pass;actual desktop/mobile chart captures inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "closed independently",
+        "summary": "Delayed earlier layout file import overwrites newer imported/edited presentation",
+        "fix_owner": "overnight_interface"
+      },
+      "additional_review_findings": [
+        {
+          "priority": "P3",
+          "status": "closed independently",
+          "summary": "Float-based annotation editor/list formatting changes valid safe-integer price by one unit on unchanged Update",
+          "counterexample": "900719925473.9002 ->900719925473.9001",
+          "fix_owner": "overnight_interface",
+          "scope": "Annotation-only presentation, no market price/financial authority"
+        },
+        {
+          "priority": "P2",
+          "status": "closed independently",
+          "summary": "Startup saved-layout restore can overwrite early native form input while initial renderer refresh awaits",
+          "fix_owner": "overnight_interface"
+        }
+      ],
+      "previous_candidate": "ca2a113811735a79eb3bb50b1e17dbe71253e626"
+    },
+    {
+      "id": "N14",
+      "title": "Unsent transaction support draft",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N02",
+        "N08"
+      ],
+      "resource_dependency": "N12 frozen;N08 accepted;prior review corrections take priority",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/SUPPORT-DRAFT-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307",
+      "independent_review": {
+        "commit": "b20ede2f27736d16421db4e7dc45a82f86de70fe",
+        "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307",
+        "node_tests": 30,
+        "new_browser_groups": 9,
+        "retained_browser_groups": 14,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Unsent local support draft only; no case submission, production privacy or financial authority"
+      },
+      "worktree": "/workspace/BARK-overnight-support-draft",
+      "branch": "overnight/support-draft-2026-10-26",
+      "base": "4fc1fe0",
+      "integration": "9e1f6b1",
+      "implementer_tests": "30interfaceNode (9new);9newbrowser+existingregression",
+      "root_checks": "9new support tests pass;actual desktop/mobile captures inspected"
+    },
+    {
+      "id": "N15",
+      "title": "Synthetic notification privacy and preference study",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N01"
+      ],
+      "resource_dependency": "N13 frozen; earlier review corrections take priority",
+      "files": [
+        "phase-a/launchpad/overnight/notification-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "18dd087ff4ce404a7674a70124fb603134df9191",
+      "independent_review": {
+        "commit": "50147902987a71410e47c5f4b38746cb93dc145b",
+        "candidate": "18dd087ff4ce404a7674a70124fb603134df9191",
+        "node_tests": 24,
+        "browser_groups": 13,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Fictional notification/privacy study only; no real delivery or production auth"
+      },
+      "worktree": "/workspace/BARK-overnight-notifications",
+      "branch": "overnight/notification-study-2026-10-26",
+      "base": "14737b6",
+      "integration": "95ff760",
+      "implementer_tests": "24Node+13browser groups after actor-context correction",
+      "root_checks": "21Node pass;desktop/mobile captures inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "closed independently",
+        "summary": "Failed actor switch displays prior private projection under new actor label",
+        "fix_owner": "overnight_interface",
+        "scope": "Synthetic privacy/context fidelity, not production authentication"
+      },
+      "previous_candidate": "83e8743d08a8311fbe3714677fe89096279da1a5"
+    },
+    {
+      "id": "N16",
+      "title": "Opt-in launch of accepted read-only/appearance previews",
+      "owner": "coordinator",
+      "state": "accepted",
+      "depends_on": [
+        "N07",
+        "N08",
+        "N09",
+        "N11"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/launcher.test.mjs",
+        "phase-a/launchpad/overnight/README.md",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/PREVIEW-LAUNCHER-REPORT.md"
+      ],
+      "acceptance": [
+        "Explicit opt-in; existing default behavior retained",
+        "Reuse accepted preview harnesses with separate runtime origins and no shared tokens or state",
+        "All started handles closed on stop or later startup failure",
+        "No dependency install, service framework or external operation"
+      ],
+      "candidate": "1aae26f1b15fedc8dac1cfb28e49b790cc840bd3",
+      "independent_review": {
+        "commit": "eae72e8f14e1e764ed991fd8bc6a38e711561f31",
+        "candidate": "1aae26f1b15fedc8dac1cfb28e49b790cc840bd3",
+        "node_tests": 9,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Opt-in local preview launcher, not full application or custody"
+      },
+      "base": "92fa46d",
+      "implementer_tests": "6 launcher +3 cross-study tests;actual CLI4origins/SIGTERM close"
+    },
+    {
+      "id": "N17",
+      "title": "Read-only supplied-evidence progression view",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [],
+      "resource_dependency": "N14 frozen; earlier review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/progression-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/PROGRESSION-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "a8f46171d9595e49cacaab63846ff2db05ba24c8",
+      "independent_review": {
+        "commit": "1e739fbd37e48fd7aad9def4d75c7949d176d3c9",
+        "candidate": "a8f46171d9595e49cacaab63846ff2db05ba24c8",
+        "node_tests": 11,
+        "browser_groups": 10,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Supplied synthetic comparison only; no rank award or authentic performance"
+      },
+      "worktree": "/workspace/BARK-overnight-progression",
+      "branch": "overnight/progression-study-2026-10-26",
+      "base": "9e1f6b1",
+      "integration": "d8f09e6",
+      "implementer_tests": "11model/HTTP+10browser reported; integrated root10pass/1source-reference failure",
+      "review_finding": {
+        "priority": "integration blocker",
+        "status": "closed through independent source corruption and base-pin checks",
+        "summary": "Test hashes mutable planning source from current tree instead of recorded base revision",
+        "fix_owner": "overnight_journal",
+        "product_model_failure_observed": false
+      },
+      "previous_candidate": "e8f1b949ff61da02b44a54c854f45dab8b11befe",
+      "root_checks": "11/11 pass after recorded-base source resolution correction;desktop capture inspected"
+    },
+    {
+      "id": "N18",
+      "title": "Fixture creation-assistance proposal review boundary",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N11"
+      ],
+      "resource_dependency": "N15 freeze; existing review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/creation-assistance-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATION-ASSISTANCE-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "52b1cdc5d2d9043cbf073a3d92f4acd09e216daf",
+      "independent_review": {
+        "candidate": "52b1cdc5d2d9043cbf073a3d92f4acd09e216daf",
+        "commit": "b5acbf02c5264d9995d14ede38bbe2b5d49ab3aa",
+        "node_tests": 9,
+        "browser_states": 12,
+        "independent_groups": 6,
+        "independent_text_breakpoint_states": 25,
+        "material_findings_open": 0,
+        "scope": "N18 reflow supplement plus unchanged prior finite model/fixture review; no N24, AI inference or production acceptance"
+      },
+      "worktree": "/workspace/BARK-overnight-creation-assistance",
+      "branch": "overnight/creation-assistance-2026-10-26",
+      "base": "d8f09e6",
+      "integration": "9fa1c46",
+      "implementer_tests": "9modelHTTP+11browsergroups;3captures",
+      "root_checks": "9modelHTTP pass;desktop/mobile captures inspected",
+      "additional_finding": "320px default and maximum valid text regressions independently closed; prior finite model/fixture limits retained",
+      "previous_candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
+      "review_history": [
+        {
+          "commit": "4c2dafaafe8434006cbf76f1abfa9a835fccf15d",
+          "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
+          "node_tests": 9,
+          "browser_groups": 11,
+          "independent_groups": 8,
+          "material_findings_open": 0,
+          "scope": "Prewritten fixture review only; no AI/inference/production capability"
+        }
+      ],
+      "prior_candidates": [
+        "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6"
+      ],
+      "current_runtime_addendum": {
+        "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+        "status": "export-only correction independently accepted",
+        "scope": "Export-only canonical boundary,758 independent URL vectors/4 startup corruption controls; not full importer acceptance",
+        "review_commit": "e3348cefa904bb6963b245b5fe83feb7e2b86576"
+      }
+    },
+    {
+      "id": "N19",
+      "title": "Fictional account wallet and recovery boundary study",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N01"
+      ],
+      "resource_dependency": "N15 frozen;earlier review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/wallet-boundary-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-BOUNDARY-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226",
+      "independent_review": {
+        "commit": "d8dc8ec383324a58852390c10c120b11009c6764",
+        "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226",
+        "node_tests": 32,
+        "browser_groups": 13,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Fictional policy/permission view only; not wallet or cryptographic recovery qualification"
+      },
+      "worktree": "/workspace/BARK-overnight-wallet-boundary",
+      "branch": "overnight/wallet-boundary-2026-10-26",
+      "base": "95ff760",
+      "integration": "dd07ffc",
+      "implementer_tests": "32Node+13browser groups; legacyjournal replay preserved",
+      "root_checks": "Combined N19/N20 Node run38passed;desktop captures inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "closed independently",
+        "summary": "Failed actor switch leaves prior user private account and controls under operator label",
+        "scope": "Synthetic context fidelity; no real auth or wallet access",
+        "fix_owner": "overnight_interface"
+      },
+      "previous_candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef",
+      "additional_review_findings": [
+        {
+          "priority": "P2",
+          "status": "closed independently",
+          "summary": "Operator dry-run nested result exposes private user clock despite redacted top-level projection",
+          "fix_owner": "overnight_interface"
+        }
+      ]
+    },
+    {
+      "id": "N20",
+      "title": "Fictional unfunded boost nomination and review",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N01"
+      ],
+      "resource_dependency": "N18 frozen; earlier review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/boost-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BOOST-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "01af7666f5a5cd0925ce769421380184c030baf1",
+      "independent_review": {
+        "candidate": "01af7666f5a5cd0925ce769421380184c030baf1",
+        "commit": "6161d0e4cb4bc4b3a9e1535b2bdc1050d1e06705",
+        "node_tests": 17,
+        "browser_groups": 11,
+        "independent_groups": 7,
+        "closure_groups": 5,
+        "material_findings_open": 0,
+        "scope": "Fictional unfunded nomination/review only; funding/campaign activation remains unavailable"
+      },
+      "worktree": "/workspace/BARK-overnight-boost",
+      "branch": "overnight/boost-study-2026-10-26",
+      "base": "547f7bc",
+      "integration": "d3cec0c",
+      "implementer_tests": "16 Node and10 browser groups after response-binding correction",
+      "root_checks": "Combined N19/N20 Node run38passed;desktop capture inspected",
+      "review_finding": "Both actor binding and stale-projection P2s independently closed",
+      "previous_candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2",
+      "prior_candidates": [
+        "19eeefeca47686f14c7aae541cf625afc95a786a",
+        "9c1b2c2e269d9a8ace9b6d50502b732d2bf75ec0"
+      ]
+    },
+    {
+      "id": "N21",
+      "title": "Optional EMA and RSI chart studies",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N06",
+        "N13"
+      ],
+      "resource_dependency": "N19 freeze; prior review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-STUDIES-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41",
+      "independent_review": {
+        "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41",
+        "commit": "41051c1d9627e52df3be26bac88d2ab0ba2213f3",
+        "node_tests": 28,
+        "independent_browser_provenance_groups": 6,
+        "independent_rational_cases": 30,
+        "independent_values": 8810,
+        "independent_geometry_states": 14,
+        "material_findings_open": 0,
+        "scope": "Finite local chart calculations/presentation and legacy/native gesture compatibility; no production, selected defaults or license award"
+      },
+      "worktree": "/workspace/BARK-overnight-chart-studies",
+      "branch": "overnight/chart-studies-2026-10-26",
+      "base": "dd07ffc",
+      "integration": "d6617bd",
+      "implementer_tests": "Final:28Node,4native-gesture+9study+16drawing browser groups. Earlier8geometry/3size receipts retained.",
+      "root_checks": "27Node pass;desktop chart inspected",
+      "review_finding": "Legacy size and native renderer geometry P2s independently closed",
+      "previous_candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
+      "prior_candidates": [
+        "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
+        "687c75f18e8f81596a02be699e01e9c417dd1b51"
+      ]
+    },
+    {
+      "id": "N22",
+      "title": "Read-only synthetic cash statement",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [],
+      "resource_dependency": "N20 freeze; prior review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/cash-statement-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CASH-STATEMENT-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca",
+      "independent_review": {
+        "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca",
+        "commit": "cf990d0193a90090b1b8e6555fd80e8be5b84800",
+        "node_tests": 13,
+        "browser_groups": 9,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Read-only supplied-data statement and exact formatting only; no ledger, actual valuation, rank or production qualification"
+      },
+      "worktree": "/workspace/BARK-overnight-cash-statement",
+      "branch": "overnight/cash-statement-2026-10-26",
+      "base": "dd07ffc",
+      "integration": "e33cd96",
+      "implementer_tests": "13 model/HTTP tests pass; 15 earlier browser fixtures unchanged",
+      "root_checks": "12tests passed;desktop/mobile unknown captures inspected",
+      "review_finding": "Derived-output formatter P3 independently closed; record inputs and calculation unchanged",
+      "activity": "Existing owner correcting derived-result formatting P3 in original cash-statement scope",
+      "previous_candidate": "4c302f6dd76738266478694fdee97b31e034c209"
+    },
+    {
+      "id": "N23",
+      "title": "Private saved discovery presets",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N10"
+      ],
+      "resource_dependency": "N21 frozen;N14accepted;prior review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DISCOVERY-PRESETS-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00",
+      "independent_review": {
+        "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00",
+        "commit": "1d1d25d1219abfb7a1698df71f94c480a4d7cdff",
+        "relevant_node_tests": 37,
+        "new_browser_groups": 10,
+        "independent_groups": 5,
+        "material_findings_open": 0,
+        "scope": "Private synthetic saved definitions only; no stock/community/public/default or production qualification"
+      },
+      "integration_dependencies": [
+        "N14"
+      ],
+      "worktree": "/workspace/BARK-overnight-discovery-presets",
+      "branch": "overnight/discovery-presets-2026-10-26",
+      "base": "f5a9aae",
+      "integration": "085df26",
+      "implementer_tests": "37 relevantNode+10newbrowser;14N02/11discovery/6route regressions",
+      "activity": "Frozen and queued for independent review"
+    },
+    {
+      "id": "N24",
+      "title": "Durable safe appearance drafts",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N11"
+      ],
+      "resource_dependency": "N22 freeze; N18 compatibility must be reviewed before final integration/acceptance; prior corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/",
+        "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-DRAFT-REPORT.md",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAFT-ADMISSION-REVIEW-FIX.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+      "independent_review": {
+        "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+        "review_commit": "fa0483eb1635fdbbfd0a1cde470ea739d54c3f07",
+        "combined_node_tests": 43,
+        "focused_browser_groups": 5,
+        "retained_browser_groups": 15,
+        "independent_boundary_vectors": 68,
+        "runtime_corruption_controls": 7,
+        "material_findings_open": 0,
+        "scope": "Finite local new-save admission and slot-binding correction, exact historical retry/replay. Existing long-canonical legacy slot remains load409/unavailable; no repair or production claim."
+      },
+      "integration_dependencies": [
+        "N18"
+      ],
+      "worktree": "/workspace/BARK-overnight-draft-guard",
+      "branch": "overnight/draft-admission-2026-10-26",
+      "base": "6e519ec",
+      "integration": "b74ce0c",
+      "implementer_tests": "43full studio/import/export/admission/N18 tests pass; original5focused browser groups retained",
+      "activity": "Frozen; pure N11 runtime unchanged and default stateless behavior retained",
+      "current_runtime_addendum": {
+        "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+        "status": "export-only correction independently accepted",
+        "scope": "Export-only canonical boundary,758 independent URL vectors/4 startup corruption controls; not full importer acceptance",
+        "review_commit": "e3348cefa904bb6963b245b5fe83feb7e2b86576"
+      },
+      "fix_base": "40f81d2645880475d0df5d4aa58f1ae4a7face62",
+      "review_finding": "Both original new-save and slot-binding reproductions independently close; preserved legacy limitation explicit",
+      "previous_candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+      "prior_candidates": [
+        "82dde6fd93021d17aca0289ca8aaa58d401f943b"
+      ]
+    },
+    {
+      "id": "N25",
+      "title": "Read-only window register consistency checker",
+      "owner": "coordinator",
+      "state": "accepted",
+      "depends_on": [],
+      "files": [
+        "phase-a/launchpad/overnight/check_window.py",
+        "phase-a/launchpad/overnight/test_window_check.py",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WINDOW-CHECKER-REPORT.md",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WINDOW-CHECKER-RESULT.json"
+      ],
+      "acceptance": [
+        "Reject duplicate/cyclic/unknown dependencies",
+        "Reject active file/owner conflicts",
+        "Accepted rows require clean review and preserved commits",
+        "Report only; no scheduling, authorization, mutation or cap reset"
+      ],
+      "candidate": "47e98b617f854461c0138bd1143a93ef5fe991d2",
+      "independent_review": {
+        "candidate": "47e98b617f854461c0138bd1143a93ef5fe991d2",
+        "commit": "3bdf084fe5fade4308f131260173b0b2f30ba2dd",
+        "unit_groups": 10,
+        "independent_groups": 4,
+        "negative_cases": 43,
+        "material_findings_open": 0,
+        "scope": "Read-only declared structure only; no semantic, agent, authority or automatic-admission proof"
+      },
+      "implementer_tests": "10 corruption groups and current real register pass after binding fix",
+      "previous_candidate": "4864eacec85333c9a142a9aa323013412e761ed1",
+      "review_finding": "Present-source binding P2 independently closed"
+    },
+    {
+      "id": "N26",
+      "title": "Read-only creator/trader activity and archived history",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N02"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ACTIVITY-HISTORY-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md#n26--creator-and-trader-activity-inspection",
+      "resource_dependency": "N23 frozen candidate and exclusive interface file release; final acceptance waits N23 independent closure; its corrections take priority",
+      "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed",
+      "independent_review": {
+        "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed",
+        "commit": "925dc0007169bc868ed1beb0adc81e1b9c501a62",
+        "node_tests": 49,
+        "new_browser_groups": 8,
+        "independent_groups": 5,
+        "material_findings_open": 0,
+        "scope": "Read-only finite current/archive activity; no real settlement, support submission or production recovery"
+      },
+      "acceptance": [
+        "Read-only projection of existing creator/trader records and archives",
+        "Pending/unknown/failed/confirmed and study identities remain distinct",
+        "No journal/financial mutation, invented receipt or production claim",
+        "Both paths, keyboard320/390desktop and independent review"
+      ],
+      "integration_dependencies": [
+        "N14",
+        "N23"
+      ],
+      "worktree": "/workspace/BARK-overnight-activity",
+      "branch": "overnight/activity-history-2026-10-26",
+      "base": "085df2686228943a08ff7e2b4451e666a816a752",
+      "integration": "f30b51e",
+      "implementer_tests": "49Node+8newbrowser;14/11/10/6 previous browser groups"
+    },
+    {
+      "id": "N27",
+      "title": "Unsent support evidence from archived activity",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N14"
+      ],
+      "integration_dependencies": [
+        "N26"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ARCHIVED-SUPPORT-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
+      "candidate": "7d4556245662472a37e1a4d22aabe1c9aa6e2319",
+      "independent_review": {
+        "candidate": "7d4556245662472a37e1a4d22aabe1c9aa6e2319",
+        "review_commit": "549699730e3235994bbcf143ab8e014c5cf3602b",
+        "runtime_node_tests": 57,
+        "focused_browser_groups": 22,
+        "archive_browser_groups": 11,
+        "temporal_node_groups": 3,
+        "independent_temporal_controls": 12,
+        "material_findings_open": 0,
+        "scope": "Finite archived/current unsent support and temporal receipt correction; explicit successor receipt does not grant admission or current full-assembly acceptance"
+      },
+      "worktree": "/workspace/BARK-overnight-archived-support",
+      "branch": "overnight/archived-support-2026-10-26",
+      "base": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "integration": "da4b1e7",
+      "implementer_tests": "60 relevant Node tests, historical/current-source corruption controls; explicit current successor receipt needed on later N30/N32 assembly",
+      "review_finding": "Original current-preview P3 and temporal source verification independently closed",
+      "previous_candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+      "prior_candidates": [
+        "afb32c21cc240175ac761cc2f609b89394809e6d"
+      ]
+    },
+    {
+      "id": "N28",
+      "title": "Safe appearance export re-import",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N11"
+      ],
+      "integration_dependencies": [
+        "N18",
+        "N24"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-IMPORT-REPORT.md",
+        "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+        "phase-a/launchpad/overnight/creation-assistance-study/server.mjs"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
+      "candidate": "cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d",
+      "independent_review": {
+        "candidate": "cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d",
+        "review_commit": "8346d4420250230c9926beb14d458ea7c5a76dec",
+        "supplied_node_tests": 36,
+        "browser_groups": 11,
+        "independent_groups": 4,
+        "malformed_boundary_cases": 42,
+        "material_findings_open": 0,
+        "scope": "Local untrusted appearance-v1 inspection and explicit preview application; N24 persistence assembly619a separate; contrast study not included"
+      },
+      "worktree": "/workspace/BARK-overnight-appearance-import",
+      "branch": "overnight/appearance-import-2026-10-26",
+      "base": "e33cd96c19825c044003588fed5e4f09807766c9",
+      "compatibility_gate": "Legacy short-Unicode URL save reproduces persistent canonical expansion; validator/replay remain unchanged. Minimal exporter refusal and explicit N28 current-model pin receipt/startup selector require fresh compatibility review; no silent rewrite of historical data.",
+      "export_boundary_candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+      "integration": "5c5f550",
+      "implementer_tests": "27studio/import/export/storage+9N18 compatibility;11browser groups",
+      "prior_candidates": [
+        "306f22cb0004e1cb96cc7abffe4037eca1c185af"
+      ],
+      "copy_clarification": "Local preview receives validated appearance; no remote upload or automatic save. Logic unchanged.",
+      "pending_runtime_compatibility": "N24 admission compatibility now has explicit receipt and43passing tests; independent review pending",
+      "review_finding": "No material importer findings; explicit source and active-runtime receipts retained"
+    },
+    {
+      "id": "N29",
+      "title": "Explicit companion-study launcher and read-only index",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N07",
+        "N16",
+        "N12",
+        "N15",
+        "N17",
+        "N19",
+        "N20",
+        "N22"
+      ],
+      "integration_dependencies": [
+        "N28",
+        "N27"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/launcher.test.mjs",
+        "phase-a/launchpad/overnight/README.md",
+        "phase-a/launchpad/overnight/workspace-index/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COMPANION-INDEX-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "N28 frozen and owner released; no active producer files changed; final review before acceptance",
+      "candidate": "2dfcda7be5e9f070d8c0edf8888f460944f34662",
+      "independent_review": {
+        "candidate": "2dfcda7be5e9f070d8c0edf8888f460944f34662",
+        "review_commit": "bedc9f1803e579ce6eec783665015f71ca142b66",
+        "current_node_tests": 17,
+        "current_browser_groups": 7,
+        "independent_current_manifest_controls": 25,
+        "material_findings_open": 0,
+        "scope": "Declared entrypoint integrity, launcher/index isolation/navigation/cleanup only. N32 semantics and whole-release readiness remain separate."
+      },
+      "worktree": "/workspace/BARK-overnight-companion-integration",
+      "branch": "overnight/companion-integration-2026-10-26",
+      "base": "e9c163dc15b670e504262a569513ce7738b323f9",
+      "integration": "ff8d1e8",
+      "previous_worktree": "/workspace/BARK-overnight-companions",
+      "previous_branch": "overnight/companion-index-2026-10-26",
+      "implementer_tests": "16Node+7fresh assembly browser groups",
+      "activity": "All declared runtime successors independently accepted",
+      "previous_candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "runtime_refresh_pending": "None; original and all explicit successors preserved",
+      "current_runtime_followup": {
+        "owner": "root",
+        "state": "accepted",
+        "worktree": "/workspace/BARK-overnight-current-assembly",
+        "branch": "overnight/current-assembly-2026-10-26",
+        "files": [
+          "phase-a/launchpad/overnight/workspace-index/",
+          "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CURRENT-ASSEMBLY-REPORT.md"
+        ],
+        "scope": "Exact original receipt preservation, explicit changed server bindings, current assembly tests. Historical N29 candidate remains under separate review.",
+        "base": "26786a450202eee04824806bb89c2f82ffeb9266",
+        "candidate": "2dfcda7be5e9f070d8c0edf8888f460944f34662",
+        "integration": "694dcdfd3a6d96ca173792c0c8662a00b4dab661",
+        "node_tests": 17,
+        "browser_groups": 7,
+        "report": "CURRENT-ASSEMBLY-REPORT.md",
+        "review_commit": "bedc9f1803e579ce6eec783665015f71ca142b66"
+      },
+      "prior_candidates": [
+        "3098c3cd0f8e5578d88f39ea09b48343253a3463"
+      ],
+      "review_finding": "No material launcher/index findings; exact current entrypoint manifest accepted within declared scope",
+      "watchlist_runtime_followup": {
+        "owner": "root",
+        "state": "accepted",
+        "worktree": "/workspace/BARK-overnight-watchlist-assembly",
+        "branch": "overnight/watchlist-assembly-2026-10-26",
+        "base": "582425ade9f393860c1721076aacd7e4d34193f2",
+        "scope": "Preserve earlier manifests; explicitly bind changed N38 server after freeze, rerun local index mechanics; no product runtime changes",
+        "candidate": "9e14216fb8ba53b08398dfd6ec6bd2c73dbf520f",
+        "node_tests": 17,
+        "browser_groups": 7,
+        "report": "WATCHLIST-ASSEMBLY-REPORT.md",
+        "review_commit": "24851c191262aeb9223c128c158af48e735b3133",
+        "receipt_addendum": "89caf76534976c1782ff6a908dba126b458a7d61"
+      },
+      "library_runtime_followup": {
+        "owner": "root",
+        "state": "accepted",
+        "worktree": "/workspace/BARK-overnight-library-assembly",
+        "branch": "overnight/library-assembly-2026-10-26",
+        "base": "ff7e3e84434c01c64fff42288e49f0a776bb2e19",
+        "scope": "New chart static module source pin; preserve all earlier manifests; no implementation feature changes",
+        "candidate": "ca3d51cd13108f0c5f427282c20278efcb40c3eb",
+        "node_tests": 17,
+        "browser_groups": 7,
+        "report": "LIBRARY-ASSEMBLY-REPORT.md",
+        "receipt_addendum": "8b6ab31f3055449468ff53814f242f7fef076955",
+        "review_commit": "e60700d5a0b2b51b9a7ce6be2a9d5a9c8abfdfee",
+        "material_findings_open": 0
+      },
+      "studio_assistance_runtime_followup": {
+        "owner": "root",
+        "state": "accepted",
+        "worktree": "/workspace/BARK-overnight-studio-assistance-assembly",
+        "branch": "overnight/studio-assistance-assembly-2026-10-26",
+        "base": "d01011e8ab7f3409318ca62d4c3f2e328bd5e11a",
+        "scope": "Explicit changed studio entrypoint and preserved historical source chain; consistent browser receipt metadata",
+        "candidate": "9a88155b817608f8dcdb3e57ef67c86dc1ac45f8",
+        "node_tests": 17,
+        "browser_groups": 7,
+        "report": "STUDIO-ASSISTANCE-ASSEMBLY-REPORT.md",
+        "review_commit": "348a6c460491f97d435c8dec27eb5f5d12c76dba",
+        "material_findings_open": 0
+      },
+      "legacy_inspection_runtime_followup": {
+        "owner": "root",
+        "state": "accepted",
+        "worktree": "/workspace/BARK-overnight-legacy-assembly",
+        "branch": "overnight/legacy-inspection-assembly-2026-10-26",
+        "base": "1afae62954838c2896e29f6355b22f429a3894c4",
+        "scope": "Explicit N43studio and N45shared/interface/order source successors; acceptedN44contract reused, prior manifests preserved; focused source/navigation/cleanup checks",
+        "candidate": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+        "node_tests": 17,
+        "browser_groups": 7,
+        "report": "CONTINUATION-ASSEMBLY-REPORT.md",
+        "review_commit": "93ba11a68e73b84f0f66e4f24980cda2433f140f",
+        "material_findings_open": 0
+      },
+      "wallet_runtime_followup": {
+        "owner": "root",
+        "state": "accepted",
+        "worktree": "/workspace/BARK-overnight-wallet-assembly",
+        "branch": "overnight/wallet-assembly-2026-10-26",
+        "base": "a2ba5e74dab510db476476af62d6d19194fac688",
+        "scope": "Twelveentrypoints+nineselectedresponsefiles, historicalchain/source/navigation/cleanup only; no fulltransitive/component/productionextension",
+        "files": [
+          "phase-a/launchpad/overnight/workspace-index/",
+          "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-ASSEMBLY-REPORT.md"
+        ],
+        "candidate": "65837b4146bc4b86f1200533773342be79478497",
+        "review_commit": "9674ee34c71d1e776fc3e88eb1e65a5a70890c53",
+        "initial_candidate": "6ce0d155647c14a8f8a632f56cde9094da01502d",
+        "initial_archive_commit": "9687904",
+        "report": "RESPONSE-ASSEMBLY-REPORT.md",
+        "initial_report": "RESPONSE-ASSEMBLY-INITIAL-REPORT.md",
+        "integration": "e500266",
+        "node_tests": 18,
+        "browser_groups": 7,
+        "response_supporting_files": 9,
+        "runtime_entrypoints": 12,
+        "material_findings_open": 0,
+        "independent_corruption_controls": 40
+      }
+    },
+    {
+      "id": "N30",
+      "title": "Read-only synthetic positions and reservations",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N10"
+      ],
+      "integration_dependencies": [
+        "N27"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/POSITIONS-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "N27 frozen and exclusive interface files released; all prior review corrections first",
+      "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc",
+      "independent_review": {
+        "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc",
+        "review_commit": "47a926e923c8ed1482df9ecf84c5b8a3a46f44be",
+        "supplied_node_tests": 66,
+        "browser_groups": 8,
+        "independent_model_vectors": 72,
+        "independent_tiny_core_refusals": 8,
+        "material_findings_open": 0,
+        "scope": "Read-only synthetic held/available/reserved and illustrative marks at exact N30 candidate; no PnL/basis/liquidation/live qualification"
+      },
+      "worktree": "/workspace/BARK-overnight-positions",
+      "branch": "overnight/positions-study-2026-10-26",
+      "base": "b223655a6e3c3042cd073a61344a3fe282da08a7",
+      "integration": "bd9ea80",
+      "implementer_tests": "66Node;8newbrowser+29prior browser regressions",
+      "current_integration_note": "N32model extension remains separately pending independent review"
+    },
+    {
+      "id": "N31",
+      "title": "Trusted emulated-touch journey checks",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N02",
+        "N05",
+        "N11",
+        "N14",
+        "N10"
+      ],
+      "integration_dependencies": [
+        "N29",
+        "N24",
+        "N27",
+        "N28"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/mobile-check/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/EMULATED-TOUCH-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "N29 frozen; existing owner free; no product files assigned, route actual defects to their owner",
+      "candidate": "80b028f20170648eebec3af380f901973bb8a601",
+      "independent_review": {
+        "candidate": "80b028f20170648eebec3af380f901973bb8a601",
+        "review_commit": "293ea63bf0c3c1d340fb7eb34a95798a698c0e66",
+        "flows": 5,
+        "trusted_taps": 25,
+        "trusted_scrolls": 19,
+        "current_project_sources": 55,
+        "source_tests": 4,
+        "material_findings_open": 0,
+        "scope": "Finite original/current emulated-touch evidence and selected project-source integrity, not physical device/participant/whole-runtime qualification"
+      },
+      "worktree": "/workspace/BARK-overnight-current-touch",
+      "branch": "overnight/current-touch-2026-10-26",
+      "base": "ff8d1e87328d19c33966bf71e37720de9fbcdbba",
+      "integration": "f1074aa",
+      "implementer_tests": "2 source checks;5 flows,25 trusted taps/19touch scrolls on explicitff8d1e8 baseline",
+      "activity": "Frozen; final assembly rerun must explicitly name its runtime commit",
+      "current_runtime_addendum": {
+        "owner": "overnight_interface",
+        "state": "accepted through strengthened55-file guard",
+        "base": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+        "worktree": "/workspace/BARK-overnight-current-touch",
+        "branch": "overnight/current-touch-2026-10-26",
+        "files": [
+          "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/",
+          "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CURRENT-TOUCH-REPORT.md"
+        ],
+        "scope": "Run unchanged trusted-touch script against exact current assembly, separate artifact folder; no script/product changes or native-device claims",
+        "candidate": "a67415982578ea9d7212962748472a937a371939",
+        "runtime_commit": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+        "flows": 5,
+        "trusted_taps": 25,
+        "trusted_scrolls": 19,
+        "original_files_unchanged": 14,
+        "report": "CURRENT-TOUCH-REPORT.md",
+        "guard_followup_candidate": "80b028f20170648eebec3af380f901973bb8a601"
+      },
+      "review_finding": "Original kernel omission independently closed; old evidence preserved and current55-file guard/actualtouch accepted",
+      "source_binding_fix": {
+        "owner": "overnight_interface",
+        "state": "accepted",
+        "original_repro": "reviews/n31-kernel-binding-repro.mjs",
+        "scope": "55 selected project runtime files including direct kernel and SVG; complete runtime/environment closure not claimed",
+        "candidate": "80b028f20170648eebec3af380f901973bb8a601",
+        "integration": "c018868",
+        "source_tests": 4,
+        "root_original_repro": "PASS:kernel listed/read/rejected; actualhashunchanged4830b32d...",
+        "runtime_files": 55,
+        "flows": 5,
+        "verifier_sha256": "bd68c91e391468d1b7dce205ada0471a650f158116e3e09ceadc1e46ce07e302",
+        "review_commit": "293ea63bf0c3c1d340fb7eb34a95798a698c0e66"
+      },
+      "original_owner": "overnight_journal",
+      "prior_candidates": [
+        "39f3fd8f7ecb192aa686b94b339411624f8c85d8",
+        "a67415982578ea9d7212962748472a937a371939",
+        "d5141785997cec9cc8c1446a04eb569aa6f7b536"
+      ]
+    },
+    {
+      "id": "N32",
+      "title": "Reviewed appearance handoff into creator workspace",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N11"
+      ],
+      "integration_dependencies": [
+        "N28",
+        "N30"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATOR-APPEARANCE-HANDOFF-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "N30 frozen and interface owner released; reuse frozen N28 contract; all review corrections first",
+      "candidate": "9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2",
+      "independent_review": {
+        "candidate": "9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2",
+        "review_commit": "40dcc90a5feff37fd83f073eb12ff7863449d372",
+        "node_tests": 76,
+        "new_browser_cases": 16,
+        "original_browser_groups": 11,
+        "additional_independent_frames": 9,
+        "material_findings_open": 0,
+        "scope": "Optional appearance metadata handoff and corrected same-response refresh binding only; financial/model/server state unchanged; no production acceptance"
+      },
+      "worktree": "/workspace/BARK-overnight-creator-handoff",
+      "branch": "overnight/creator-appearance-handoff-2026-10-26",
+      "base": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "acceptance": [
+        "Close measured small-text contrast in owned interface style without changing behavior/palette family"
+      ],
+      "root_additional_evidence": "ROOT-CONTRAST-INTERFACE.json:4explore,1activity,11positions measured text failures; assigned to current owner",
+      "integration": "28b8068",
+      "implementer_tests": "76Node,11new+37retainedbrowser,8contraststates; exactsource and N27layeredverifier pass",
+      "activity": "Frozen; initialdigest/legacyreplay retained; sharedstudio unchanged",
+      "review_finding": "Independent P2 same-response refresh binding closed; original failing reproduction retained",
+      "initial_candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
+      "prior_candidates": [
+        "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46"
+      ]
+    },
+    {
+      "id": "N33",
+      "title": "Correct demonstrated muted-text contrast in companion views",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [],
+      "base": "df72e1391ffa36305265777dd3cc08adc0d36405",
+      "worktree": "/workspace/BARK-overnight-contrast",
+      "branch": "overnight/companion-contrast-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/beneficiary-study/style.css",
+        "phase-a/launchpad/overnight/creator-studio/style.css",
+        "phase-a/launchpad/overnight/community-study/style.css",
+        "phase-a/launchpad/overnight/contrast-check/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTRAST-REPORT.md",
+        "phase-a/launchpad/overnight/progression-study/model.test.mjs",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTRAST-PATTERN-COMPATIBILITY.md"
+      ],
+      "acceptance": [
+        "Correct observed visible small muted text ratio4.3425:1 on#1e1e26; retain selected Obsidian/Champagne hierarchy and green policy",
+        "No behavior, state, rights, economic or authority change",
+        "Actual rendered-text measurements and focused responsive screenshots; exclusions explicit",
+        "Frozen candidate and independent review; historical source/evidence preserved"
+      ],
+      "candidate": "9918b294c8c3e4b7b58d9adcadca6a83c4577503",
+      "independent_review": {
+        "candidate": "9918b294c8c3e4b7b58d9adcadca6a83c4577503",
+        "review_commit": "9fee928dc4e8a8a84ec158cf159ef7d3387337d1",
+        "paired_samples": 688,
+        "component_width_combinations": 9,
+        "material_findings_open": 0,
+        "scope": "Three CSS faint-token corrections and N17 historical-style provenance test addendum; no broad accessibility/runtime acceptance"
+      },
+      "evidence": "ROOT-CONTRAST-INITIAL.json:beneficiary7 and creator-studio11 rendered failures; interface/order initial views0; ROOT-CONTRAST-COMPANIONS.json:community2;other6defaultcompanions0,3opacity exclusions",
+      "limits": "Three demonstrated style files and bounded check/report; interface remains N32-exclusive; no new library/tool",
+      "integration": "29e8a52",
+      "implementer_tests": "20 observed failing nodes perlayout now0 at1440/390/320; nine captures; fullCSS exactone-token delta; model/journalunchanged",
+      "compatibility_addendum": {
+        "status": "independently accepted",
+        "owner": "root integration",
+        "reason": "N17 historical borrowed-style comparison; no runtime change",
+        "review_commit": "9fee928dc4e8a8a84ec158cf159ef7d3387337d1",
+        "candidate": "1d98e1d"
+      },
+      "root_integration_test": "344/345 current Node subset; only N17 old pattern-style hash failed. N29 source gate separately pending."
+    },
+    {
+      "id": "N34",
+      "title": "Fictional case review and independent appeal rehearsal",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N14"
+      ],
+      "resource_dependency": "N33 frozen; independent newfolder ownership. N29 runtime manifest will be coordinated separately after N32 freeze",
+      "files": [
+        "phase-a/launchpad/overnight/case-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CASE-REHEARSAL-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "acb389cf8542736c3bf76e22c96de6194e8ed9b3",
+      "independent_review": {
+        "candidate": "acb389cf8542736c3bf76e22c96de6194e8ed9b3",
+        "review_commit": "699eff11f8ed5a2db4caa40c45d4f4d139db50ed",
+        "node_tests": 20,
+        "browser_groups": 12,
+        "independent_states": 62,
+        "valid_role_projections": 744,
+        "denials": 29,
+        "material_findings_open": 0,
+        "scope": "Canned local case/appeal rehearsal and first-response anchor correction only; no actual auth, staffing, money or production qualification"
+      },
+      "gap_evidence": "N14/N27 prepare an unsent evidence draft only; no implemented local case lifecycle/independent appeal rehearsal exists. S38 already requires approved support/dispute flow.",
+      "acceptance": [
+        "Fictional fixture cases only; no real case submission or identity/financial authority",
+        "Durable case state, one evidence history, preserved original clock and outstanding asset claims",
+        "Awaiting-user/provider and inactive/resolved meanings distinct; policy timing from supplied synthetic clocks only",
+        "Original decision maker cannot decide own appeal; no case action authorizes payment, signing, freezing or loss of owed rights",
+        "Focused reducer/restart/privacy/browser checks; existing independent review; no duplicate policy proposal"
+      ],
+      "worktree": "/workspace/BARK-overnight-case-rehearsal",
+      "branch": "overnight/case-rehearsal-2026-10-26",
+      "base": "da486b4958afaf88a6897d1ddc878679a906b5e5",
+      "integration": "5d311f7",
+      "implementer_tests": "20Node +original9browser +3focused correction browser groups; exact old initial/view/journal/retry preserved",
+      "review_finding": "First-anchor fidelity gap and preserved case behavior independently closed",
+      "initial_candidate": "4ec859fdd9f99e1c293a9e730303bc86c3a1142d",
+      "root_repro": "ROOT-N34-ANCHOR-REPRO.mjs",
+      "prior_candidates": [
+        "4ec859fdd9f99e1c293a9e730303bc86c3a1142d"
+      ]
+    },
+    {
+      "id": "N35",
+      "title": "Specified common chart studies: Bollinger bands and MACD",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N06",
+        "N13",
+        "N21"
+      ],
+      "worktree": "/workspace/BARK-overnight-chart-common",
+      "branch": "overnight/chart-common-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-COMMON-STUDIES-REPORT.md"
+      ],
+      "base": "28b8068d116474017942d1a303b11bb61fdc7e70",
+      "candidate": "4910d9c4ca9278595f7737aa74e4b543883a38a7",
+      "independent_review": {
+        "candidate": "4910d9c4ca9278595f7737aa74e4b543883a38a7",
+        "review_commit": "0349addf4c731b3d6fca4f6146f63ace66311d91",
+        "node_tests": 39,
+        "independent_geometry_checkpoints": 23,
+        "sampled_alignment_difference_px": 0,
+        "material_findings_open": 0,
+        "scope": "Optional synthetic Bollinger/MACD, legacy layout compatibility and corrected unavailable-pane geometry only"
+      },
+      "specification": "NEXT-FRONTIER.md",
+      "gap_evidence": "Approved CH05 names Bollinger bands; CH06 names MACD. Existing local chart has SMA/EMA and ROC/RSI but neither of these common studies. First-release approved families include trend/momentum studies.",
+      "acceptance": [
+        "Deterministic disclosed calculation/warm-up/gaps and boundary tests on supplied synthetic bars",
+        "Reuse admitted renderer and existing study/layout functions; no trade signals, forecasts, data/provider calls or packages",
+        "Legacy v1/v2 layouts, annotations and exact export/import size admission preserved through explicit compatibility",
+        "All visible panels preserve same timestamp geometry under native axis/zoom gestures and narrow layouts",
+        "Independent frozen-candidate review; exact source and limits retained"
+      ],
+      "implementer_tests": "39Node; original7browser/8samples and correction3browser/13geometry samples; math/schemaunchanged",
+      "root_tests": {
+        "passed": 390,
+        "files": 47,
+        "receipt": "ROOT-NODE-N35.txt"
+      },
+      "review_finding": "Short-history/toggle domain alignment independently closed; math/schema unchanged",
+      "partial_review": {
+        "review_commit": "b12f74a7d7dd265eab111edce8b3bcada5d4b211",
+        "scope": "Math and layout/source subset only; geometry remains open",
+        "available_points": 5383,
+        "unavailable_points": 1529,
+        "vectors": 12,
+        "max_numeric_error": 2.29e-15,
+        "legacy_max_layouts": 24,
+        "v3_combinations": 96
+      },
+      "prior_candidates": [
+        "cac617b097157eaf06c980dadc7e8a87cd3daf35"
+      ]
+    },
+    {
+      "id": "N36",
+      "title": "Duplicate existing chart annotations safely",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N13",
+        "N35"
+      ],
+      "resource_dependency": "N35 independently accepted; current chart corrections take priority",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAWING-DUPLICATION-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "ff58be4659d13fd694ec96898b77cf0937ea9d92",
+      "independent_review": {
+        "candidate": "ff58be4659d13fd694ec96898b77cf0937ea9d92",
+        "review_commit": "a08c46a001af17a08a97caa14dac884f43856314",
+        "node_tests": 45,
+        "new_browser_groups": 6,
+        "old_browser_groups": 16,
+        "independent_variants": 12,
+        "rejection_controls": 49,
+        "material_findings_open": 0,
+        "scope": "Local duplicate drawing only; no fullCH14/native/financial/production qualification"
+      },
+      "gap_evidence": "CH14 explicitly includes duplicate. Current object tree supports edit/hide/delete and undo/redo but no duplication action. Existing undo/redo was checked and is not duplicated as work.",
+      "acceptance": [
+        "Deep-copy selected drawing into new canonical ID at identical anchors; source remains unchanged",
+        "Existing count/size bounds, drawing-only undo/redo and export/import remain valid",
+        "Keyboard/touch-accessible named duplicate controls with explicit identical-coordinate copy status",
+        "No order, price/data/study/permission change; no new schema field or package",
+        "Focused edge, pending-import race, browser and independent review checks"
+      ],
+      "worktree": "/workspace/BARK-overnight-drawing-duplicate",
+      "branch": "overnight/drawing-duplicate-2026-10-26",
+      "base": "d2882fcfdc795ed90351ba294312e35b1a0d6bf1",
+      "implementer_tests": "45Node +6newbrowser +16existingbrowser groups; source/schema/bounds preserved",
+      "bounds_note": "Existing object cap1000 unchanged;300-row maximum-byte fixtures are not a new count cap"
+    },
+    {
+      "id": "N37",
+      "title": "Persistent drawing edit lock with legacy layout compatibility",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N13",
+        "N35",
+        "N36"
+      ],
+      "resource_dependency": "N36 independently accepted; current corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAWING-LOCK-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "82fc201411af99c920927ab6e51578769d74fc9f",
+      "independent_review": {
+        "commit": "a8b4142c6e9569c8daf94cab55994117de666489",
+        "candidate": "82fc201411af99c920927ab6e51578769d74fc9f",
+        "node_tests": 50,
+        "new_browser_groups": 6,
+        "focus_browser_groups": 3,
+        "retained_browser_groups": 16,
+        "independent_variants": 12,
+        "independent_refusals": 123,
+        "capacity_cases": 10,
+        "material_findings_open": 0,
+        "scope": "Local visual edit lock only; not financial protection or production qualification"
+      },
+      "gap_evidence": "Approved CH14 names lock; current drawing object model has no edit-lock state. This is a visual editing aid, never financial protection.",
+      "acceptance": [
+        "Explicit lock/unlock edit affordance enforced in pure model and UI, with accessible status",
+        "Locked drawing geometry/content/style and delete actions refuse; visibility remains a view control; duplicate retains lock",
+        "Save/export/import preserve lock, oldvalidv1/v2/v3 layouts preserve all fields/capacity and default unlocked",
+        "Undo/redo remains drawing-only; no order/price/permission/financial effects",
+        "Focused schema/maxsize/model/browser and independent checks; no new library"
+      ],
+      "worktree": "/workspace/BARK-overnight-drawing-lock",
+      "branch": "overnight/drawing-lock-2026-10-26",
+      "base": "e6e5d6a538b110714bf88a0f686f6bd1069a7041",
+      "implementer_tests": "50Node,3focusedbrowser,6originalbrowser; model/schema unchanged",
+      "root_tests": {
+        "passed": 401,
+        "files": 51,
+        "receipt": "ROOT-NODE-N37.txt"
+      },
+      "review_finding": "P3 locked-selection focus fixed; same-row enabled Unlock focused, independently closed",
+      "initial_candidate": "5957f00c254f8f5d5abb4549edca2437522c9c41",
+      "prior_candidates": [
+        "5957f00c254f8f5d5abb4549edca2437522c9c41"
+      ]
+    },
+    {
+      "id": "N38",
+      "title": "Private synthetic watchlist membership foundation",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N10",
+        "N23",
+        "N32"
+      ],
+      "worktree": "/workspace/BARK-overnight-watchlist",
+      "branch": "overnight/watchlist-2026-10-26",
+      "base": "310b66b386b92b253e275f1c09d3a458f0d82fea",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WATCHLIST-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "922087c85006207ccff136811c64ce5d46db854c",
+      "independent_review": {
+        "candidate": "922087c85006207ccff136811c64ce5d46db854c",
+        "commit": "904332230b9ed14190edbbf34b0ccc4a587f9edd",
+        "node_tests": 87,
+        "browser_groups": 9,
+        "independent_operations": 180,
+        "independent_refusals": 184,
+        "material_findings_open": 0,
+        "scope": "Private local fixture membership only; no real authentication, automation or financial qualification"
+      },
+      "gap_evidence": "Approved intelligence preset catalogue includes Watchlist; social privacy contract protects watchlists. Existing saved filter definitions do not store membership. New window permits following token-marketplace foundations.",
+      "acceptance": [
+        "Explicit add/remove of supported synthetic project identity, no ticker-only binding",
+        "Lazy durable preference state; oldinitial digest/replay retained; quote/consent/claims/appearance state untouched",
+        "Saved-only view optional; exactsearch/walletaccess bypass remains; unknownsavedidentity not silently deleted",
+        "Reload/restart/duplicate/stale-response/private-state tests and responsivekeyboard browser checks",
+        "No newdata source, intelligenceengine, notification/trade automation or financial authority"
+      ],
+      "server_change_notice": "Owner reports two local static routes and explicit watchlist-only acknowledgement; exact server hash required atfreeze for N29followup",
+      "implementer_tests": "87Node;9newbrowsergroups;11N32+11N27regressions;sourceguard58files63preserved",
+      "integration": "4f4ee38",
+      "server_sha256": "67359ecad4ed5640e9f5aa66f1c44fff347c5a1c4b30bfdf5c956dae79b7857e",
+      "review_finding": "P3 projection label independently closed; original evidence retained",
+      "initial_candidate": "85da875d3bcad705da156ed3f4b0aceeb4360bca"
+    },
+    {
+      "id": "N39",
+      "title": "Named local chart presentation library",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N13",
+        "N35",
+        "N36",
+        "N37"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-LIBRARY-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "base": "cd2c8425486de3689acaf8d5c052424448d291a2",
+      "candidate": "7d11075484973ac7425b47961ee5c372761b675c",
+      "independent_review": {
+        "candidate": "7d11075484973ac7425b47961ee5c372761b675c",
+        "commit": "bdf6de088b9826c483468f471fd4788dbfa4f391",
+        "node_tests": 56,
+        "browser_groups": 9,
+        "independent_model_assertions": 41,
+        "independent_browser_cases": 5,
+        "material_findings_open": 0,
+        "scope": "Origin-local named chart presentation library only, no cross-tab transaction guarantee"
+      },
+      "gap_evidence": "First-release saved desktop layouts / CH17; current accepted chart offers one presentation slot only",
+      "acceptance": [
+        "Independent named snapshots and explicit load/replace/delete; legacy slot unchanged",
+        "Validated origin-local storage, corrupt/write-failure preservation and latest-intent race safety",
+        "No trading/financial/schema-right changes; current drawing/study behavior retained",
+        "Focused unit/browser/storage/race checks and separate independent review"
+      ],
+      "worktree": "/workspace/BARK-overnight-chart-library",
+      "branch": "overnight/chart-library-2026-10-26",
+      "implementer_tests": "56Node;6newbrowser;16retainedbrowser;3captures",
+      "review_finding": "P3 active association refresh independently closed; originalfailure retained",
+      "initial_candidate": "3521ad8399b23d9b485070c5f04ea0b519b7962f"
+    },
+    {
+      "id": "N40",
+      "title": "Inspectable synthetic cost and allocation breakdown",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N02",
+        "N08",
+        "N38"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COST-BREAKDOWN-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "f78ce23df10af2226e8859ea626394262b197561",
+      "independent_review": {
+        "candidate": "f78ce23df10af2226e8859ea626394262b197561",
+        "commit": "10ccc1a4328def385aa9f75e0d182801d14dec06",
+        "node_tests": 95,
+        "browser_groups": 29,
+        "independent_format_vectors": 152,
+        "independent_negative_status_controls": 49,
+        "material_findings_open": 0,
+        "scope": "Read-only recorded cost display; no financial or production qualification"
+      },
+      "gap_evidence": "Creator/trader reviews currently show total fees; approved cost-review journey and existing sealed fee snapshots support exact read-only decomposition",
+      "acceptance": [
+        "Snapshot-bound components versus allocations without double count",
+        "Buy/sell review versus actual outcome units and unknown real costs explicit",
+        "No economic model/journal/server changes or consent regression",
+        "Focused display/browser checks, source preservation, independent review"
+      ],
+      "worktree": "/workspace/BARK-overnight-cost-breakdown",
+      "branch": "overnight/cost-breakdown-2026-10-26",
+      "base": "ff7e3e84434c01c64fff42288e49f0a776bb2e19",
+      "implementer_tests": "95combinedNode,6newbrowser,9watchlist+11appearancebrowser; no server/model/journal changes",
+      "review_finding": "No material findings after raw identifier readability refinement",
+      "initial_candidate": "efe13a64d4f1afff5ea9b63721f585a18236b969"
+    },
+    {
+      "id": "N41",
+      "title": "Optional fixture assistance in creator visual studio",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N11",
+        "N18",
+        "N24",
+        "N28"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/STUDIO-ASSISTANCE-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "58305bb1b95e96dc27607063de4e3e7568514120",
+      "independent_review": {
+        "candidate": "58305bb1b95e96dc27607063de4e3e7568514120",
+        "commit": "4158c2bb31126e08be2cadc1050296cc0f011e4f",
+        "node_tests": 35,
+        "focused_browser_groups": 8,
+        "regression_browser_groups": 39,
+        "independent_mutated_leaf_rejections": 844,
+        "independent_http_negatives": 7,
+        "material_findings_open": 0,
+        "scope": "Optional prewritten fixture assistance only; no inference or financial qualification"
+      },
+      "gap_evidence": "N18 accepted stateless fixture assistance remains separate from accepted visual studio/persistence; integrate existing contract without inference",
+      "acceptance": [
+        "Explicit current/proposed diff and consent, optional manual path",
+        "Reuse exact N18 text patch validation; retain appearance/context/saved metadata",
+        "Latest-intent response binding across edit/import/load/reset",
+        "No auto-save/export/attach, financial change or real AI claim; focused browser and independent review"
+      ],
+      "worktree": "/workspace/BARK-overnight-studio-assistance",
+      "branch": "overnight/studio-assistance-2026-10-26",
+      "base": "e58f374844226b4235c21435c725ad3a0ea354e4",
+      "pause_reason": "Resumed after freezing N39 correction; original studio work retained",
+      "implementer_tests": "35Node;8focusedbrowser;13studio15draft11importregressions",
+      "server_sha256": "9d911dceea3267d0276cad232d4ef8a4d5d31d122af44781b10e25570e8fdd21"
+    },
+    {
+      "id": "N42",
+      "title": "Bounded local chart interaction performance observations",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N39"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/performance-check/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-PERFORMANCE-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": "0a5ef58332b2edd45f260fd8ec7645295946441f",
+      "independent_review": {
+        "candidate": "0a5ef58332b2edd45f260fd8ec7645295946441f",
+        "commit": "4aac020f321d5a9eb9d964b37c82310c2d156e8d",
+        "deterministic_tests": 2,
+        "independent_current_control_samples": 60,
+        "independent_excluded_control_samples": 20,
+        "material_findings_open": 0,
+        "scope": "Measurement method, frozen source and retained statistics only; no production performance acceptance"
+      },
+      "gap_evidence": "CH22 measurement requirement; existing chart suites assert geometry/correctness but no local frame/input baseline",
+      "acceptance": [
+        "Exactly three disclosed valid fixture scenarios; no app mutation",
+        "Raw measured event/frame intervals, definitions and denominators",
+        "Current source/runtime/bundle pins, local transport and cleanup",
+        "No real-device/production threshold or execution-speed claim"
+      ],
+      "worktree": "/workspace/BARK-overnight-performance",
+      "branch": "overnight/performance-observations-2026-10-26",
+      "base": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "measurement_contract": "Three1440x1050 profiles;120bars;0/12/derived515validdrawings;2warmup then20control samples;3secondrAF interval each;raw/readback overhead separate;max10min runtime",
+      "implementer_tests": "2deterministicchecks + readonlyaudit;3scenarios,onejustifiedordinaryrepeat;22.753sactive/52.860sconservativebound"
+    },
+    {
+      "id": "N43",
+      "packet_task": "PS02-A",
+      "title": "Read-only inspection of unavailable legacy appearance slot",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N24",
+        "N28",
+        "N41"
+      ],
+      "base": "de29bb6667560e02b765db64beaeca1739e90329",
+      "worktree": "/workspace/BARK-overnight-legacy-inspection",
+      "branch": "overnight/legacy-inspection-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/LEGACY-DRAFT-INSPECTION-REPORT.md"
+      ],
+      "specification": "inbox/PS02-A/TASK-SUPPLY.md",
+      "candidate": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
+      "independent_review": {
+        "candidate": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
+        "commit": "d6810e0745bde3a8d68a3c0d495668bbb2b7ba67",
+        "node_tests": 48,
+        "browser_groups": 25,
+        "independent_contract_controls": 17,
+        "independent_actual_disk_controls": 4,
+        "material_findings_open": 0,
+        "scope": "Bounded inert legacyinspection/export only; originalLoad409/retry semantics/coreunchanged; no repair/editoradmission/auth/productionaward"
+      },
+      "gap_evidence": "Current GETmetadata retains exact legacy canonical slot; preview validation makes load409; draft-ui.adopt rejects canonicalURL and offers no read-only view",
+      "acceptance": [
+        "Exact frozen N24 journal/manifest fixture hashes and replay/retry unchanged",
+        "Deliberate selected-slot/revision inspection, allowlisted complete inert content",
+        "No editor/preview/savedmetadata/journal mutation or active link",
+        "Stale/mismatched/corrupt responses stay unavailable; both paths and focused responsive keyboard checks",
+        "Optional distinct recovery-record download, never standard import/repair; independent review"
+      ],
+      "design": "Separate deliberate read-only inspector on existingGETmetadata; selectedslot/revision/bodywatermark andcurrentpath/epoch; no adoption/load/save/apply; optional distinctrecoveryrecord",
+      "implementer_tests": "48Node;4freshnessbrowser+6readonly+15normaldraft; exactoldreviewerrepro passes",
+      "server_sha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d",
+      "initial_candidate": "23ffeb5d2f0bd0359ecabf7db410edf11f43ef23",
+      "review_finding": {
+        "priority": "P2",
+        "commit": "e3768f6ea30c56a284c8a1e1943de5c46d4f08b7",
+        "summary": "Genuineoldinspectionreceipt acceptedbelow knownnormaldraftmetadata v3/r2; separatewatermarkmissesnormalwrite/metadataobservations",
+        "status": "Independentlyclosed at894cf5; originalfailure preserved"
+      }
+    },
+    {
+      "id": "N44",
+      "title": "Correct generic action acknowledgement binding after reproduced stale response",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N02",
+        "N38",
+        "N40"
+      ],
+      "base": "41d778244918d2ff6fe4bb1cba010b58eb01aa9e",
+      "worktree": "/workspace/BARK-overnight-response-check",
+      "branch": "overnight/response-ack-check-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "phase-a/launchpad/overnight/response-binding-evaluation/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/RESPONSE-ACK-INVESTIGATION.md"
+      ],
+      "candidate": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e",
+      "independent_review": {
+        "candidate": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e",
+        "commit": "157393ea095d9976726c925ac0f9d9e70c28e468",
+        "node_tests": 101,
+        "browser_groups": 32,
+        "material_findings_open": 0,
+        "scope": "Generic response consistency/recovery only; originalproofclosed,no fullforgeryauth/productionaward"
+      },
+      "gap_evidence": "Sourcehypothesis: generic app.send clears pending on any200 after version/watchlist validation; only watchlist route has action/request acknowledgement. Actual user-visible stale/misbound response impact not yet established.",
+      "acceptance": [
+        "One actual loopback/browser reproduction using old coherent response for accepted pending action",
+        "Record currentUI vs durablejournal and retry/secondattempt behavior",
+        "No runtime changes until demonstrated defect assessed bycoordinator",
+        "Reject/close if duplicative or no meaningful defect; preserve source/results; samewindow andscope",
+        "Missing/stale/foreign successreceipt retains exactrequest uncertainty, no falseSaved/balance",
+        "Legitimate duplicate/currentlater response and 409/500 semantics retained",
+        "Original reproduction and accepted source receipts preserved; frozen independent review",
+        "Uncertain lastverified snapshot/balance labelled unreconciled; freshgeneric requests cannot replace unresolved request identity"
+      ],
+      "confirmed_finding": {
+        "observed_utc": "2026-10-26T08:42:30.867451+00:00",
+        "summary": "Actualsubmit journalv3pending whileoldcoherentv2response200 makesUIclaimSaved, clearretry, show500available vs490reserved. Nextserverstaleguardrejects; exactretryduplicate; no seconddebit.",
+        "implementation_admitted": "Narrow additive successreceipt +clientverification before adoption/pendingclear; model/journal/economics unchanged",
+        "proof_status": "Frozen actualrepro/positivecontrol/rawsnapshots before runtimeedits"
+      },
+      "proof_candidate": "698c2f9830a67691630171213814b35f196da25b",
+      "proof_review": {
+        "commit": "1a054e7641a1b6406957aae36a71c44bfaa2e3a6",
+        "candidate": "698c2f9830a67691630171213814b35f196da25b",
+        "status": "confirmed_actual_UI_status_and_availability_defect",
+        "backend_double_debit": false,
+        "runtime_correction_accepted": false
+      },
+      "implementer_tests": "101Node;12closurebrowser;9watchlist+11appearance regressions;97current89preservedsourceguard",
+      "server_sha256": "0371dd31bfd2c8d539ca67eb5e9448bcf27978405136ef5cdc1f67b9f7d6a533",
+      "reuse_followup": "N45 mayextract pureverifier module; currentacceptedcandidate remainsc092, extractionrequiresN45review"
+    },
+    {
+      "id": "N45",
+      "title": "Check same response-binding pattern in manual order workbench",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N04",
+        "N05",
+        "N08"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "phase-a/launchpad/overnight/order-study/",
+        "phase-a/launchpad/overnight/order-response-evaluation/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-RESPONSE-BINDING-REPORT.md"
+      ],
+      "candidate": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+      "independent_review": {
+        "candidate": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+        "commit": "2a38138a8a422a722f593b9d7ad3792192f5a679",
+        "node_tests": 124,
+        "browser_groups": 38,
+        "material_findings_open": 0,
+        "scope": "Orderresponseconsistency/recovery and sharedN44verificationcompatibility only; no engine/journal/economics/fullforgeryauth/productionaward"
+      },
+      "gap_evidence": "order-study/app.js send has same unbound200/snapshot/pendingclear pattern as independentlyconfirmedN44; server returns view/duplicate withoutrequestack. Actual order-domainimpact not yet reproduced.",
+      "acceptance": [
+        "AfterN44ownerrelease, one exact acceptedmanualorder action fault reproduction +positivecontrol",
+        "RecordUI vs actualjournal/reservations and backendstale/duplicateguards; do notinferdoubledebit",
+        "Freezeproofbeforeanyruntimefix; reuse acceptedN44contract ifcompatible, no newengine/model/journal",
+        "Only ifdemonstrated, coordinatoradmitsnarroworderadapterfix withindependentreview; otherwiseclose/reject",
+        "Sameoriginal11:43:19UTCdeadline/$0/no financialintegration"
+      ],
+      "implementation_dependency": "N44accepted; coordinatorcorrectionadmitted",
+      "lease_stage": "narrow_correction_after_independently_confirmed_proof",
+      "worktree": "/workspace/BARK-overnight-order-response",
+      "branch": "overnight/order-response-2026-10-26",
+      "base": "35ed0cafd02c72a5b3ca887aaa679f4e1467dd6a",
+      "proof_candidate": "10db1432da6283d3206f120bc31fb0952bf86d66",
+      "confirmed_finding": "Actual stale200 hides journalv4 onepending/reserved100 behindUIv3 nointent/reserved0/oldorder-addednotice; backendstale/duplicateguards effective,no secondintent/fill/debit",
+      "proof_review": {
+        "candidate": "10db1432da6283d3206f120bc31fb0952bf86d66",
+        "commit": "74d81b5c86d5430b259aec91046f4a3b0103a538",
+        "status": "P2UIgapconfirmed;runtimefixunaccepted"
+      },
+      "reuse": "Extract pureN44client verifier into interface/action-response.mjs with compatible reexports; serve same module toorderharness; thin serverenvelopeadapter, no newengine",
+      "interface_scope": "Pure protocolextraction/reexport/staticmapping/tests/explicitcurrent sourcecompatibility only; no unrelatedinterfacefeatures",
+      "implementer_tests": "124Node;13orderclosure+12N44compat+13orderregressionbrowser;127current101preservedsourceguard",
+      "server_sha256": {
+        "interface": "2596c1b7cf86d2af06545e98fa0da78e0e1e395e44fa0500301a96e3b4c040a3",
+        "orders": "c95e731583da151d5b28db7940f4109bc999014c6d4ad125bbce553b6e6d282a"
+      }
+    },
+    {
+      "id": "N46",
+      "title": "Bounded same-actor wallet action acknowledgement check",
+      "owner": "overnight_interface",
+      "state": "accepted",
+      "depends_on": [
+        "N19",
+        "N45"
+      ],
+      "base": "ac494adcc1943e5d48a7e575a3bc3df6b1632d0a",
+      "worktree": "/workspace/BARK-overnight-wallet-response",
+      "branch": "overnight/wallet-response-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/wallet-boundary-study/",
+        "phase-a/launchpad/overnight/wallet-response-evaluation/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RESPONSE-INVESTIGATION.md"
+      ],
+      "candidate": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "independent_review": {
+        "candidate": "ca57ca50c76355edb414b677bb9b535f310222ee",
+        "commit": "760557c1c976bbd7181c24566e837cd32050b1fc",
+        "node_tests": 39,
+        "new_browser_groups": 11,
+        "existing_browser_groups": 13,
+        "material_findings_open": 0,
+        "scope": "Finite actor-safe response consistency/privacy/recovery only; no serverauthentication/realwalletsecurity/production acceptance"
+      },
+      "lease_stage": "narrow_runtime_correction_after_confirmed_proof",
+      "gap_evidence": "Frozen195a8db confirms genuine prior same-actor grant response can falsely acknowledge accepted revoke while UI retains unlocked projection. Backend revocation/BLOCKED policy/exact retry remain correct; no authority bypass.",
+      "acceptance": [
+        "One normalrevoke control andsame-actorheldresponse case using existingacceptedfake-session setup",
+        "CompareUI/sessionprojection vsactualuserprojection and backenddry-run/refusal/exactretry; no realsigning/credential/transaction",
+        "Preserveactorprivacy/scopedclock andexistingwalletViewversion semantics; no newly exposed rawjournal/globalcounter fields or invented executionauthority",
+        "Freezeproofbeforeanyfix; <=15min initialproof effort thenreport/stopifambiguous; originaldeadlineunchanged",
+        "No runtime/model/journal edits untilcoordinatoradmissionafterconcreteimpact",
+        "Admitted correction: sharedJSON/checksum/ack verifier through thin existing-view adapter; projection/model/journal unchanged",
+        "Preserveactor generation andredaction; no newprivateclock/rawjournalcounter fields; versiononlyexistingwalletView",
+        "Uncertainrequest exactidentity retained and scopedtocorrectactor; no private pendingdata in operatorcontext",
+        "Normalactorselection/reads/retry/duplicate-after-interveningcheck andtyped503vsverified409 regression evidence",
+        "Frozen independentproof/fixreview and currentruntime/source successor required"
+      ],
+      "proof_candidate": "195a8db55131cc067977cf63f421c7e0f42b12c4",
+      "confirmed_finding": "UIrevocationnotice witholdunlockedview aftergenuineoldsameactorgrantresponse; backendactuallyrevoked/BLOCKED/exactretryeffective; no runtimebypass",
+      "initial_proof_completed_inside_bound": true,
+      "proof_review_commit": "ebc3ca7d1d56d160d174890a7ee8b9ba11ea4d02",
+      "integration": "634e3ee",
+      "implementer_checks": {
+        "node": 39,
+        "new_browser": 11,
+        "existing_browser": 13
+      },
+      "runtime_server_sha256": "e379d2955b6c476ec5eedae74f31c72b8182a09954e507ef25aa2ad317e9d7fe"
+    },
+    {
+      "id": "N47",
+      "title": "Bounded recipient-preference response consistency check",
+      "owner": "overnight_journal",
+      "state": "accepted",
+      "depends_on": [
+        "N15",
+        "N45"
+      ],
+      "base": "a093da201faffd99d139da00ccabb289fad153bc",
+      "worktree": "/workspace/BARK-overnight-notification-response",
+      "branch": "overnight/notification-response-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/notification-study/",
+        "phase-a/launchpad/overnight/notification-response-evaluation/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-RESPONSE-INVESTIGATION.md"
+      ],
+      "candidate": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "independent_review": {
+        "candidate": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+        "commit": "37cd7940b5b0604bd0c4d22c19848e7fc39a2e6d",
+        "initial_finding_commit": "569122309917f3e37f67af39eb9d12407d9792ff",
+        "material_findings_open": 0,
+        "node_tests": 33,
+        "new_browser_groups": 8,
+        "retained_regression_groups": 13,
+        "current_poisoned_storage_browser": "PASS",
+        "scope": "Finite local response consistency/privacy/recovery only. Genericreaderfeedback preserved; no externaldelivery/authentication/production acceptance"
+      },
+      "lease_stage": "narrow_runtime_correction_after_confirmed_proof",
+      "gap_evidence": "Sourceapp.request accepts same-actor matched projection with minimumversion/duplicateboolean but no action/request binding; unlikewallet, readerstatus is deliberatelygeneric. Need assess actual preference/receipt impact before deciding defect/correction. Community/boost/case reload separately, so no blanket propagation assumed.",
+      "acceptance": [
+        "One normal recipient-preference control and one held genuine same-reader response case; no fabricated projection/privatefixture disclosure",
+        "Compare UIpreference/feedback vs actualreadersafeprojection and subsequent synthetic delivery eligibility/exactretry; no external delivery",
+        "No notificationruntime/projection/model/journal edits before concreteimpact/coordinatoradmission",
+        "Preserve actor privacy/version semantics and original proof/sourcepins; no new privatefields",
+        "Stop/report after <=15min initial proof if unsupported/ambiguous; original11:43:19deadline unchanged",
+        "Admitted correction: reuse unchanged sharedN45actionverifier through thin safe notificationProjection adapter; no model/projection/journal/privateclock changes",
+        "Server ACKderived onlyfrom existing notificationView current/accepted projections; typed503unknownvsverified409",
+        "Peractor unresolved exactrequest survives switch/refresh, actor/generation checks afterhashing, no pending data in unrelated actor/scenario context",
+        "Freeze candidate; focused response/fault/privacy and existingN15checks; independentreview; originalproof immutable"
+      ],
+      "proof_candidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60",
+      "confirmed_finding": "Same-reader genuineprior ACK leavesUIbuyfalse whileactualbuytrue allowsonein-appsyntheticdelivery. Feedbackgeneric; exactretryenabled/effective; noexternaldelivery/backendbypass.",
+      "proof_review_commit": "faaf9c22298386e7e95baa49165e7897c7090bb0",
+      "integration": "af7117c",
+      "implementer_checks": {
+        "node": 32,
+        "explicit_integration": 1,
+        "new_browser_groups": 8,
+        "existing_browser_regression": "PASS"
+      },
+      "runtime_server_sha256": "e714ac89c6b0e345b11d3d971b0a6c4ecf1a6395f368363b2a7b804246755bfa",
+      "review_finding": "P3closedatb025: validactor poisonedPOST/retry/refresh typed503; genuineunknown403 retained. Originalfailure preserved.",
+      "previous_candidate": "1946c65fb167f32184deb3238aaff8af124debd9"
+    },
+    {
+      "id": "N48",
+      "title": "PS03-A bounded fictional wallet reload-recovery proof",
+      "owner": "overnight_interface",
+      "state": "deferred_for_time",
+      "depends_on": [
+        "N19",
+        "N45",
+        "N46"
+      ],
+      "base": "6b869c9ea873a1f7cfb97abba68e657fab7c720a",
+      "worktree": "/workspace/BARK-overnight-wallet-reload",
+      "branch": "overnight/wallet-reload-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/wallet-response-evaluation/reload/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RELOAD-REPORT.md"
+      ],
+      "candidate": "2ab260664395718599920249ba24351b988001e2",
+      "independent_review": null,
+      "lease_stage": "proof_only_max_4_minutes_then_timecheck",
+      "packet": "inbox/PS03-A/RECEIPT.json",
+      "acceptance": [
+        "Normal actualbrowserreload control and lostrevokeACK/actualreload observation",
+        "Compare UI/retryidentity with actualactor-safeprojection; preservefailure/no backendbypass claim",
+        "No runtimechange before concretegap/timecheck; server/model/journal/projection/sharedverifier excluded",
+        "Original11:43:19UTCstop, no newresources/spend/stage"
+      ],
+      "candidate_kind": "PROOF_ONLY",
+      "proof_candidate": "2ab260664395718599920249ba24351b988001e2",
+      "actual_worktree_base": "6b73a25eba4725bad6de9d7cbecbb7e495f0c753",
+      "implementation_admitted": false,
+      "disposition": "Proof independently reviewed. GET reload restores correct revoked state; exact browser request provenance/retry lost. No runtime fix admitted: complete stale/corrupt/unavailable/actor validation and independent correction review cannot be safely finished in remaining window.",
+      "report": "WALLET-RELOAD-REPORT.md",
+      "proof_review": {
+        "candidate": "2ab260664395718599920249ba24351b988001e2",
+        "commit": "e01c0f4df333e5973b13bc718375196a74e1418b",
+        "material_evidence_errors_open": 0,
+        "scope": "Finite observed reload state/provenance boundary only; no runtime correction accepted"
+      },
+      "remaining_implementation_tests": "NOT_RUN; no persistent-recovery implementation exists",
+      "next_action": "Future bounded local recovery-contract/implementation task with exact actor/study binding and full tests/review; possible server dependency must return because excluded from PS03 lease"
+    }
+  ],
+  "usage": {
+    "model": null,
+    "effective_speed": null,
+    "tokens": null,
+    "inference_cost": null
+  },
+  "checkpoints": [
+    {
+      "event": "N01 frozen; independent review started; same worker advances separate mock-order foundation",
+      "candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
+      "new_spending": 0,
+      "new_contexts": 0
+    },
+    {
+      "event": "N01 independent acceptance; N02 render-race correction; N04 frozen; focused chart reuse work begins",
+      "review_commit": "bfd0ff8193c56d5296085e2b182f5de16ef99c29",
+      "new_spending": 0
+    },
+    {
+      "event": "N02 independently accepted; order and chart prototypes frozen for review",
+      "observed_at_utc": "2026-10-26T02:53:00Z",
+      "new_spending": 0
+    },
+    {
+      "event": "PS01 durably incorporated; B/C admitted as two active follow-ons, A deferred to dependency/file release, D embedded",
+      "packet_receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01/RECEIPT.json",
+      "new_clock_or_spending": false
+    },
+    {
+      "event": "N04/N05 accepted at frozen corrected assembly; PS01-B/C active, PS01-A waits interface owner release",
+      "review_commit": "953883790c84219363d2ed277733f17aeffe4ab8"
+    },
+    {
+      "event": "N06 independently accepted after flat/decoration palette corrections; rolling frontier continues",
+      "review_commit": "8ca93057b0701eda8e9513842074df8b54b91605"
+    },
+    {
+      "observed_utc": "2026-10-26T03:06:26Z",
+      "event": "N01-N07 finite initial batch accepted; rolling PS01 frontier remains active",
+      "root_combined_node_tests": 87,
+      "production_qualification": false
+    },
+    {
+      "event": "PS01-B frozen for independent review; creator-studio follow-on admitted on free owner; PS01-C continues",
+      "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f"
+    },
+    {
+      "event": "N10 frozen; N08 admitted after owner releases interface files; N11 remains independent active",
+      "source": "PS01-A/C/D"
+    },
+    {
+      "event": "PS01-B/D read-only beneficiary study independently accepted; rolling A/C/studio work continues",
+      "review": "9ab78da3033a8768b89714ac01f1816808b9c3bd"
+    },
+    {
+      "event": "Reserved two source-mapped offline follow-ons after current file owners freeze; no additional simultaneous implementation",
+      "tasks": [
+        "N12",
+        "N13"
+      ],
+      "source": "NEXT-FRONTIER.md"
+    },
+    {
+      "event": "Independent N10 review found route-identity loss through section link/reload; existing owner correcting before acceptance",
+      "new_task_created": false
+    },
+    {
+      "event": "N11 frozen and integrated;N12 admitted in separate subtree using freed implementer;N10 route fix passes6root browser cases, independent closure pending",
+      "candidates": [
+        "d5560cecc881d113b24f1bc3e49a0a93f9358496",
+        "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36"
+      ]
+    },
+    {
+      "event": "N10 accepted after exact route correction; all seven independent groups pass;N11 review and N08/N12 work continue",
+      "review": "7e3daeff436e180c7d69602d9f7e4eb61722e1a3"
+    },
+    {
+      "event": "N11 independent reset-response race reported; same owner prioritizes narrow fix, preserving N12 partial work",
+      "no_new_task_or_authority": true
+    },
+    {
+      "event": "N11 reset fix integrated and awaiting independent closure;N12 resumed",
+      "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414"
+    },
+    {
+      "event": "N08 frozen and queued for independent review;N13 admitted on freed owner in chart-only namespace",
+      "candidate": "d65e128ea15fca5cde08c0e4f7504829e34736a3"
+    },
+    {
+      "event": "N11 appearance studio accepted after reset fix;N14 support evidence draft reserved behind current owners",
+      "review": "76363918b45df6905f026fe38ef1aa919fd9b848"
+    },
+    {
+      "observed_utc": "2026-10-26T03:34:10Z",
+      "event": "Intermediate durable receipt:9accepted components,N08review,N12/N13active,N14/N15reserved",
+      "receipt": "WINDOW-CHECKPOINT-0334.json"
+    },
+    {
+      "event": "N08 accepted with no material findings;N12/N13 active;N14 interface dependency now clear",
+      "review": "d1ddbbc40d73d1a19b3b6a1be4b90c892e09a777"
+    },
+    {
+      "event": "Optional accepted-preview launcher frozen for existing independent reviewer; default unchanged",
+      "candidate": "1aae26f1b15fedc8dac1cfb28e49b790cc840bd3"
+    },
+    {
+      "event": "N12 frozen for independent review;existing owner starts N14 unsent support draft in free interface files",
+      "candidate": "18f0acce82c17ad7b86c57e5b83d113a6c169c6e"
+    },
+    {
+      "event": "Optional launcher accepted includingactual4/5origin signals and later-startup-failure cleanup",
+      "review": "eae72e8f14e1e764ed991fd8bc6a38e711561f31"
+    },
+    {
+      "event": "N12 independent review-context finding routed to owner;N14 paused for correction",
+      "no_new_task_or_policy": true
+    },
+    {
+      "event": "Private revision context shown before restore;public projection unchanged;N14 resumed",
+      "candidate": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39"
+    },
+    {
+      "event": "N13 annotations frozen;N15 notification study starts in separate namespace",
+      "candidate": "cbd2b3b13ea153e8e6980d7ef72673464098c084"
+    },
+    {
+      "event": "N14 unsent support draft frozen; N17 supplied-evidence progression starts separately",
+      "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307"
+    },
+    {
+      "event": "N12 community candidate accepted after review context fix;historical static preservation passes",
+      "review": "880058a2a9272bb63bae111c538151b9dea0bbf0"
+    },
+    {
+      "event": "N13 import race routed to existing owner;N15 paused without losing local work",
+      "no_new_task_or_authority": true
+    },
+    {
+      "event": "Chart import ordering and exact-unit labels corrected;N15 resumed",
+      "candidate": "ca2a113811735a79eb3bb50b1e17dbe71253e626"
+    },
+    {
+      "observed_utc": "2026-10-26T04:00:46Z",
+      "event": "Intermediate receipt:12accepted components, N13/N14review, N15/N17active, N18reserve;154Node checks pass",
+      "receipt": "WINDOW-CHECKPOINT-0400.json"
+    },
+    {
+      "event": "N17 frozen;N18 assigned to freed owner, then paused for N17 source-pin integration correction",
+      "candidate": "e8f1b949ff61da02b44a54c854f45dab8b11befe"
+    },
+    {
+      "event": "N17 recorded-base verification passes;N18 resumed. N13 remaining startup-restore race under correction;N15 paused."
+    },
+    {
+      "event": "Chart startup-restore race fixed;N15 resumes;independent closure pending",
+      "candidate": "00064cca443184b2064dc1ecd98d1b6d2a64e036"
+    },
+    {
+      "event": "Notification study frozen;N19 fictional wallet-boundary work starts separately",
+      "candidate": "83e8743d08a8311fbe3714677fe89096279da1a5"
+    },
+    {
+      "event": "Fixture assistance review frozen;unfunded boost nomination study admitted separately",
+      "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126"
+    },
+    {
+      "event": "N13 chart annotations accepted after both async races and exact-unit formatting correction",
+      "review": "08c28b2c3f3e8d9e51b0398ab93b65bdc332dd93"
+    },
+    {
+      "event": "N19/N20 frozen;source-defined common chart studies and read-only cash statement admitted on freed owners",
+      "candidates": [
+        "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
+        "40318003c2f58c9ef3dcc1d2ab2df107451056a2"
+      ]
+    },
+    {
+      "event": "N14 support draft accepted; exact download and immutable journal evidence retained",
+      "review": "b20ede2f27736d16421db4e7dc45a82f86de70fe"
+    },
+    {
+      "event": "N17 supplied progression independently accepted; source-pin failure closed without rewriting historical evidence",
+      "review": "1e739fbd37e48fd7aad9def4d75c7949d176d3c9"
+    },
+    {
+      "observed_utc": "2026-10-26T04:27:02Z",
+      "event": "15accepted component tasks;4review candidates;2implementations;2reserved follow-ons;233Node checks pass",
+      "receipt": "WINDOW-CHECKPOINT-0427.json"
+    },
+    {
+      "event": "N15 failed actor-switch finding routed to owner;N21 paused. Root320px reflow probe passed9states across7accepted components."
+    },
+    {
+      "event": "Read-only cashstatement frozen;durable appearance drafts admitted on existing journal foundation",
+      "candidate": "4c302f6dd76738266478694fdee97b31e034c209"
+    },
+    {
+      "event": "Prewritten assistance review independently accepted; no AI provider qualification inferred",
+      "review": "4c2dafaafe8434006cbf76f1abfa9a835fccf15d"
+    },
+    {
+      "event": "N15 transactional actor-context correction integrated; same-class N19 reproduction requested before any change",
+      "candidate": "18dd087ff4ce404a7674a70124fb603134df9191"
+    },
+    {
+      "event": "N19 related actor-view mismatch actually reproduced before edits; narrow correction authorized under existing scope"
+    },
+    {
+      "event": "Reproduced N19 actor-context failure corrected;N21 resumes",
+      "candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef"
+    },
+    {
+      "event": "N15 actor-context correction independently accepted; original raw legacy-oracle result retained",
+      "review": "50147902987a71410e47c5f4b38746cb93dc145b"
+    },
+    {
+      "event": "N25 read-only checker frozen;N19 nested private-clock projection finding under correction;N21 paused",
+      "candidate": "4864eacec85333c9a142a9aa323013412e761ed1"
+    },
+    {
+      "event": "N19 clock/replay correction ready;N20 response-binding finding routed to owner and N24 paused",
+      "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226"
+    },
+    {
+      "event": "Fictional wallet policy study accepted after context/clock fixes and real legacy journal replay",
+      "review": "d8dc8ec383324a58852390c10c120b11009c6764"
+    },
+    {
+      "event": "Common chart studies frozen;private saved-discovery presets admitted on freed owner",
+      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd"
+    },
+    {
+      "event": "N20 actor projection correction integrated;N24 resumed on existing owner;N23 continues",
+      "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a"
+    },
+    {
+      "event": "Root supplemental320CSS probe finds N18 overflow; original owner correcting, N24 paused; N15 and threeN19 states pass",
+      "evidence": "ROOT-REFLOW-SUPPLEMENT-0449.json"
+    },
+    {
+      "event": "N26 reserved against observed missing creator/archived activity detail; dependency blocked on N23, no extra worker or stage"
+    },
+    {
+      "event": "Independent N20 stale valid response regression found at19ee; same owner correction pending, no acceptance"
+    },
+    {
+      "event": "N18 full narrow-text and N20 source compatibility corrections frozen;26rootNode checks pass; independent final closure pending"
+    },
+    {
+      "event": "Two concrete portability/history gaps reserved behind current owners; no new simultaneous worker, provider or stage",
+      "tasks": [
+        "N27",
+        "N28"
+      ]
+    },
+    {
+      "event": "N18 max-valid text reflow independently accepted; historical finite model evidence retained",
+      "review": "b5acbf02c5264d9995d14ede38bbe2b5d49ab3aa"
+    },
+    {
+      "event": "N23 final max-text candidate frozen; N26 existing-record activity work admitted on released owner",
+      "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00"
+    },
+    {
+      "observed_utc": "2026-10-26T05:01:02Z",
+      "event": "Current30-file localNode assembly passes279checks;N26/N24active;pendingindependentreviews separate",
+      "receipt": "WINDOW-CHECKPOINT-0501.json"
+    },
+    {
+      "event": "Unfunded nomination/review accepted after both response-integrity fixes",
+      "review": "6161d0e4cb4bc4b3a9e1535b2bdc1050d1e06705"
+    },
+    {
+      "event": "N22 derived-output formatter boundary found independently; owner correction pending, N24 preserved"
+    },
+    {
+      "event": "Appearance persistence frozen; original owner now corrects cash-statement formatter before reserved import work",
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe"
+    },
+    {
+      "event": "Cash-statement output formatting corrected; safe appearance re-import admitted after N24 freeze",
+      "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca"
+    },
+    {
+      "event": "Reserve one optional navigation/cleanup integration for already implemented companion studies after current feature work; no new scheduler or production architecture",
+      "tasks": [
+        "N29"
+      ]
+    },
+    {
+      "event": "Reserve S11 read-only holdings projection after activity/support work; reuse existing balances, no new ledger or valuation model",
+      "tasks": [
+        "N30"
+      ]
+    },
+    {
+      "event": "Read-only cash statement accepted after derived-output formatting correction",
+      "review": "cf990d0193a90090b1b8e6555fd80e8be5b84800"
+    },
+    {
+      "event": "Appearance import uncovered an inherited non-roundtripping URL export; legacy replay compatibility gate precedes any fix, no input policy or historical state silently changed"
+    },
+    {
+      "event": "Read-only activity frozen; explicitly selected archived support draft admitted on released interface owner",
+      "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed"
+    },
+    {
+      "event": "Read-only register checker accepted; exporter legacy-compatibility fix frozen separately while importer continues",
+      "review": "3bdf084fe5fade4308f131260173b0b2f30ba2dd"
+    },
+    {
+      "observed_utc": "2026-10-26T05:20:32Z",
+      "event": "Current 33-file Node assembly passes 303 checks; active work and independent addenda remain separate",
+      "receipt": "WINDOW-CHECKPOINT-0520.json"
+    },
+    {
+      "event": "N21 saved-layout schema-overhead regression found; original owner correction prioritized, N27 preserved"
+    },
+    {
+      "event": "Chart legacy-layout correction frozen; archived support work resumed",
+      "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7"
+    },
+    {
+      "event": "Independent chart pane pixel-alignment issue routed to owner; archive-support implementation preserved at safe checkpoint"
+    },
+    {
+      "event": "Matching timestamp pixel geometry corrected in chart panes; archived support resumed",
+      "candidate": "687c75f18e8f81596a02be699e01e9c417dd1b51"
+    },
+    {
+      "event": "Appearance import frozen; explicit companion index admitted on released owner with existing harnesses only",
+      "candidate": "306f22cb0004e1cb96cc7abffe4037eca1c185af"
+    },
+    {
+      "observed_utc": "2026-10-26T05:30:00Z",
+      "event": "Current34-file Node assembly passes310 checks; review and two active tasks continue",
+      "receipt": "WINDOW-CHECKPOINT-0530.json"
+    },
+    {
+      "event": "Independent native price-axis gesture still breaks plot alignment; same chart review remains open, archive-support work preserved"
+    },
+    {
+      "event": "Reserve bounded trusted emulated-touch checks for an observed device-test gap; no physical-device claim or new runtime",
+      "tasks": [
+        "N31"
+      ]
+    },
+    {
+      "event": "Chart native-gesture geometry correction frozen; archived-support final verification resumes",
+      "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41"
+    },
+    {
+      "event": "Archived support evidence frozen; existing-balance positions view admitted without new accounting",
+      "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa"
+    },
+    {
+      "event": "Reserve a bounded handoff between existing visual studio exports and creator workspace; appearance-only metadata, no new financial model",
+      "tasks": [
+        "N32"
+      ]
+    },
+    {
+      "event": "Companion index integrated; current N27 server hash requires explicit runtime receipt update, not an exemption",
+      "candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f"
+    },
+    {
+      "event": "Companion runtime integration frozen; bounded trusted emulated-touch checks admitted separately",
+      "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463"
+    },
+    {
+      "event": "Positions view frozen; reviewed display-only appearance handoff admitted; final companion runtime binding waits remaining interface changes",
+      "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc"
+    },
+    {
+      "event": "Chart study accepted after legacy layout and native geometry closure",
+      "review": "41051c1d9627e52df3be26bac88d2ab0ba2213f3"
+    },
+    {
+      "event": "N01 test-only diagnostic addendum accepted without requalifying or changing runtime",
+      "review": "1419ff3de785a2e9d5069015dcee46b85e927471"
+    },
+    {
+      "observed_utc": "2026-10-26T05:59:47Z",
+      "event": "22 accepted tasks; final companion runtime binding awaits current interface freeze; active work and reviews continue",
+      "receipt": "WINDOW-CHECKPOINT-0559.json"
+    },
+    {
+      "event": "Private synthetic presets independently accepted with preserved financial/support state",
+      "review": "1d1d25d1219abfb7a1698df71f94c480a4d7cdff"
+    },
+    {
+      "event": "Bounded trusted emulated-touch check frozen; original runtime evidence preserved, no physical-device claim",
+      "candidate": "39f3fd8f7ecb192aa686b94b339411624f8c85d8"
+    },
+    {
+      "event": "Independent N24 new-save/load consistency finding confirmed; original owner correcting admission while preserving exact legacy retry/replay"
+    },
+    {
+      "event": "N24 per-slot metadata body/revision finding added to current owner correction; no new task or authority"
+    },
+    {
+      "event": "Read-only current/archive Activity independently accepted",
+      "review": "925dc0007169bc868ed1beb0adc81e1b9c501a62"
+    },
+    {
+      "event": "Current support preview identity mismatch routed to original owner; creator handoff work preserved at checkpoint"
+    },
+    {
+      "event": "Draft admission correction integrated; focused HTTP tests pass, broader N28 runtime pin update required",
+      "candidate": "82dde6fd93021d17aca0289ca8aaa58d401f943b"
+    },
+    {
+      "event": "Current support preview binding fix integrated; creator handoff resumes with same correction",
+      "candidate": "afb32c21cc240175ac761cc2f609b89394809e6d"
+    },
+    {
+      "event": "Draft admission correction and import compatibility frozen for independent closure; no next implementation dispatched",
+      "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b"
+    },
+    {
+      "event": "N27 runtime reproduction closes; artifact source verification needs corrected-candidate binding before acceptance"
+    },
+    {
+      "observed_utc": "2026-10-26T06:21:03.844523Z",
+      "event": "24 accepted components; current draft/support fixes await independent closure and N32 remains active",
+      "receipt": "WINDOW-CHECKPOINT-0624.json"
+    },
+    {
+      "event": "Admit focused correction for demonstrated small-text contrast in beneficiary and appearance panels; no speculative feature",
+      "tasks": [
+        "N33"
+      ]
+    },
+    {
+      "event": "N24 persistence correction and export-only6dce addendum independently accepted; full importer remains under review",
+      "review": "fa0483eb1635fdbbfd0a1cde470ea739d54c3f07"
+    },
+    {
+      "event": "Reserve meaningful S38 gap: current local support ends at unsent export; fictional case/appeal rehearsal follows current fixes, no real operations",
+      "tasks": [
+        "N34"
+      ]
+    },
+    {
+      "event": "Appearance import independently accepted with exact source/runtime and legacy-slot limits",
+      "review": "8346d4420250230c9926beb14d458ea7c5a76dec"
+    },
+    {
+      "event": "N33 frozen; admit compact canned-case/independent-appeal rehearsal on released owner. No real support or financial authority",
+      "tasks": [
+        "N34"
+      ]
+    },
+    {
+      "observed_utc": "2026-10-26T06:34:42.938062Z",
+      "event": "26 accepted components; fixed contrast candidate and new canned-case rehearsal remain explicitly unaccepted",
+      "receipt": "WINDOW-CHECKPOINT-0635.json"
+    },
+    {
+      "event": "Current/archive unsent support and temporal source correction independently accepted",
+      "review": "549699730e3235994bbcf143ab8e014c5cf3602b"
+    },
+    {
+      "observed_utc": "2026-10-26T06:47:43.773021Z",
+      "event": "FullcurrentlocalNodeassembly357/41passes; independentreviews and newcasework remain separate",
+      "receipt": "WINDOW-CHECKPOINT-0647.json"
+    },
+    {
+      "event": "Current unchanged-script touch rerun passes all5flows; no new behavior or native claim",
+      "candidate": "a67415982578ea9d7212962748472a937a371939"
+    },
+    {
+      "event": "Current launcher/index and declared entrypoint integrity independently accepted; component semantics remain separate",
+      "review": "bedc9f1803e579ce6eec783665015f71ca142b66"
+    },
+    {
+      "observed_utc": "2026-10-26T06:57:28.930361Z",
+      "event": "28 accepted components; current fulltests/touch/reflow preserved; remaining reviews and isolated fictional-case work continue",
+      "receipt": "WINDOW-CHECKPOINT-0657.json"
+    },
+    {
+      "event": "Read-only positions independently accepted at exactcandidate; N32extension remains separate",
+      "review": "47a926e923c8ed1482df9ecf84c5b8a3a46f44be"
+    },
+    {
+      "observed_utc": "2026-10-26T07:15:19.809628Z",
+      "event": "Allimplementationfrozen; fullcurrentNode379/44passes; independentreviewsofN31/N32/N33/N34pending",
+      "receipt": "WINDOW-CHECKPOINT-0715.json"
+    },
+    {
+      "event": "Strengthened current touch/source binding independently accepted; no native or participant claim",
+      "review": "293ea63bf0c3c1d340fb7eb34a95798a698c0e66"
+    },
+    {
+      "event": "Three-component text contrast and historical source-test addendum independently accepted",
+      "review": "9fee928dc4e8a8a84ec158cf159ef7d3387337d1"
+    },
+    {
+      "event": "N32 new-revision refresh binding discrepancy found independently; originalowner correction active; no acceptance inferred"
+    },
+    {
+      "event": "Fictional case and independent-appeal rehearsal accepted after initial-anchor correction",
+      "review": "699eff11f8ed5a2db4caa40c45d4f4d139db50ed"
+    },
+    {
+      "event": "N32responsefixfrozen; releasejournalowner to bounded already-specified CH05/CH06 common-study gap",
+      "tasks": [
+        "N35"
+      ]
+    },
+    {
+      "event": "Corrected optionalappearancehandoff independentlyaccepted; all currentfrozenreviewscleared; N35implementationcontinues",
+      "review": "40dcc90a5feff37fd83f073eb12ff7863449d372"
+    },
+    {
+      "observed_utc": "2026-10-26T07:27:24.909892Z",
+      "event": "All33previouscomponenttasks accepted; N35specifiedchartworkactive; post-refreshcurrenttouch5flowspass"
+    },
+    {
+      "event": "N35short-historyall-panealignmentgapfoundindependently; ownercorrectionactive,N36blocked"
+    },
+    {
+      "observed_utc": "2026-10-26T07:37:54.883967Z",
+      "event": "Correctedchartassembly390/47passes; N35reviewpending,N36blocked",
+      "receipt": "WINDOW-CHECKPOINT-0738.json"
+    },
+    {
+      "event": "N35independentlyaccepted; admit queuedCH14drawingduplication underoriginalwindow",
+      "tasks": [
+        "N36"
+      ]
+    },
+    {
+      "observed_utc": "2026-10-26T07:39:31.444717Z",
+      "event": "N35accepted,N36active; matchedsource/geometryscopepreserved",
+      "receipt": "WINDOW-CHECKPOINT-0739.json"
+    },
+    {
+      "event": "N36independentlyaccepted; actual1000objectboundpreserved; admitCH14editlock",
+      "tasks": [
+        "N37"
+      ]
+    },
+    {
+      "observed_utc": "2026-10-26T07:43:58.388252Z",
+      "event": "N36accepted; N37editlockactive; no changedwindowauthority",
+      "receipt": "WINDOW-CHECKPOINT-DUPLICATION.json"
+    },
+    {
+      "event": "Admit approved Watchlist preset membership foundation on free interfaceowner, independentlyof activechartwork",
+      "tasks": [
+        "N38"
+      ]
+    }
+  ],
+  "rolling_supply": {
+    "packet": "PS01",
+    "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01/RECEIPT.json",
+    "owner_control": "WORKING",
+    "stop": "deadline/current authority or resource exhaustion; not merely first finite batch complete",
+    "deadline_unchanged": true
+  },
+  "informational_packets": [
+    {
+      "packet": "PS01-R",
+      "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-R/RECEIPT.json",
+      "disposition": "Study-only reserve; no new task or component admitted"
+    },
+    {
+      "packet": "PS01-S",
+      "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-S/RECEIPT.json",
+      "disposition": "Future pinned analysis reference; no current task/tool admission"
+    },
+    {
+      "packet": "PS02-A",
+      "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/RECEIPT.json",
+      "disposition": "AdmittedN43 under unchanged originalwindow; priorstoppedcheckpoint historical"
+    }
+  ],
+  "resource_observations": [
+    {
+      "observed_utc": "2026-10-26T06:31:17.565882Z",
+      "owner": "overnight_journal",
+      "task": "N33",
+      "event": "Selected model at capacity; agent turn failed with local partial edits retained",
+      "response": "One resume request to same context; no model/speed/global change or clock reset",
+      "interruption_duration_seconds": null
+    },
+    {
+      "observed_utc": "2026-10-26T06:34:02.554315Z",
+      "owner": "overnight_journal",
+      "task": "N33",
+      "event": "Same-context resume succeeded; candidate frozen9918b29",
+      "response": "No model/settings change, one retry only",
+      "interruption_duration_seconds": null
+    },
+    {
+      "observed_utc": "2026-10-26T07:07:09.887455Z",
+      "owner": "phase_a_routed_review",
+      "task": "N03",
+      "event": "Selected-model capacity error; committed N30 review preserved; same-context resume confirmed with pending N31 copies intact",
+      "response": "One same-context resume, no model/speed/global setting changes; no unreviewed task accepted",
+      "interruption_duration_seconds": null
+    },
+    {
+      "observed_utc": "2026-10-26T07:09:41.100828Z",
+      "owner": "phase_a_routed_review",
+      "task": "N03",
+      "event": "Second selected-model capacity failure; incomplete N31 reproduction preserved verbatim",
+      "response": "Review dependency paused; continue independent authorized fixes/case tests; no immediate repeated retry, no model/settings change",
+      "interruption_duration_seconds": null
+    },
+    {
+      "observed_utc": "2026-10-26T07:13:10.693602Z",
+      "owner": "phase_a_routed_review",
+      "task": "N03",
+      "event": "New corrected candidate/evidence ready after pause; one bounded same-context review resumption requested",
+      "response": "No model/settings or resource-cap changes; acceptance still pending",
+      "interruption_duration_seconds": null
+    }
+  ],
+  "checkpoint_status": "STOPPED_PS03_A_PROOF_ONLY_IMPLEMENTATION_DEFERRED",
+  "execution_checkpoint_utc": "2026-10-26T08:14:30Z",
+  "previous_checkpoint_stop_reason": "All42registerednodesclosed;41scopeditemsacceptedandreviewcoordinationcomplete. Structuredreassessmentfoundnoremainingmeaningfulreadytask;productiondependenciesremainblocked.Originaldeadlineunchanged.",
+  "continued_utc": "2026-10-26T08:24:17.924768+00:00",
+  "prior_execution_checkpoint": "EXECUTION-CHECKPOINT.json",
+  "continuation_execution_checkpoint_utc": "2026-10-26T10:54:52.425690+00:00",
+  "continuation_checkpoint": "CONTINUATION-EXECUTION-CHECKPOINT.json",
+  "PS03_A_received_utc": "2026-10-26T11:25:51.714517+00:00",
+  "PS03_A_checkpoint_utc": "2026-10-26T11:34:50.567488+00:00"
+}

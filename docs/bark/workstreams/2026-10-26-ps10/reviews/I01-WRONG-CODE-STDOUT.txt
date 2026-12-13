@@ -1,0 +1,7 @@
+{
+  "status": "FAIL",
+  "integratedCodeCommit": "ce8dba73c76cd5cbe7c0c30844969011ee920e9b",
+  "result": "/tmp/ps10-i01-negative-old-code/CHECKS.json",
+  "stages": [],
+  "error": "CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT phase-a/launchpad/overnight/chart-study/workspace-v2.js\n+ actual - expected\n\n+ '99b5a240f3f91543372f5018cae3e849a53b9fd275cd499b664d077f4da83c6d'\n- 'f0ca90bb75e47146cde170cc94a08d28e4ce8f30b64611b03ae1cd57c17419f3'\n"
+}

@@ -1,0 +1,579 @@
+# BARK — AUTONOMOUS DEVELOPMENT INFRASTRUCTURE, AGENT TOOLING & ENGINEERING OPTIMIZATION ADDENDUM
+
+## 1. Your assignment
+
+Add a comprehensive autonomous engineering infrastructure strategy to Bark's existing production implementation plan.
+
+The objective is to establish an exceptionally capable, efficient, reliable, and largely autonomous development system that can build the complete Bark platform to the highest achievable quality standard.
+
+Codex/GPT remains our primary engineering system.
+
+I want Bark – WORKING to coordinate the engineering process, including task decomposition, execution, reviews, testing, integration, recovery, and progress tracking.
+
+I do not want to spend my time repeatedly supervising routine engineering operations.
+
+We should use the best existing technologies available instead of unnecessarily rebuilding agent infrastructure.
+
+This includes:
+
+- Codex execution frameworks.
+- Open-source multi-agent orchestration systems.
+- Persistent task management.
+- MCP servers.
+- Agent skills.
+- Connected development services.
+- Model-routing systems.
+- Persistent memory.
+- Automated testing.
+- Independent reviews.
+- Observability.
+- Durable workflow execution.
+- CI/CD.
+- Development infrastructure.
+
+**Bark's autonomous engineering system should be treated as a first-class component of the implementation architecture.**
+
+However, the objective is not to build the most complicated AI-agent system possible.
+
+The objective is to build Bark as quickly, reliably, and efficiently as possible.
+
+---
+
+## 2. Investigate the best available autonomous engineering technologies
+
+Research the current versions, documentation, repositories, engineering maturity, and integration requirements of the technologies below.
+
+### A. Primary engineering execution
+
+- https://github.com/openai/codex
+- OpenAI Codex SDK
+- Codex App Server
+
+Determine the best supported method for Bark – WORKING to programmatically execute coding tasks, coordinate sessions, select models, monitor progress, and recover interrupted operations.
+
+Prefer official supported interfaces unless an alternative offers a demonstrated advantage.
+
+### B. Agent orchestration and task management
+
+- https://github.com/gastownhall/gastown
+- https://github.com/gastownhall/beads
+- https://github.com/langchain-ai/open-swe
+
+Investigate their methods for:
+
+- Multi-agent orchestration.
+- Persistent task queues.
+- Dependency tracking.
+- Task reservation.
+- Git worktree isolation.
+- Agent coordination.
+- Code ownership.
+- PR preparation.
+- Automated review.
+- Integration.
+- Failure recovery.
+
+Compare at least two realistic approaches:
+
+**Approach A:** A lean, custom Bark – WORKING orchestrator using the Codex SDK and selected existing libraries.
+
+**Approach B:** Adapting a more comprehensive existing orchestration framework.
+
+Recommend the approach with the strongest expected combination of quality, reliability, maintainability, engineering efficiency, and manageable complexity.
+
+Do not adopt an entire orchestration framework unless it provides an actual advantage over simpler alternatives.
+
+### C. Durable execution
+
+- https://github.com/triggerdotdev/trigger.dev
+- https://github.com/temporalio/temporal
+
+Investigate whether durable workflow frameworks could help with:
+
+- Long-running engineering tasks.
+- Persistent schedules.
+- Recovery after interruption.
+- Retries and idempotency.
+- Task cancellation.
+- Dependency completion.
+- Approval waitpoints.
+- Automatic continuation.
+
+Choose at most one durable-execution solution if needed.
+
+Avoid unnecessary infrastructure when simpler persistence and recovery mechanisms are adequate.
+
+### D. Adaptive MCP and plugin infrastructure
+
+- https://github.com/docker/mcp-gateway
+- https://github.com/composiohq/composio
+- https://github.com/github/github-mcp-server
+
+Design a system where Bark's coding agents can access relevant tools without permanently loading unnecessary MCP definitions.
+
+Investigate dynamic tool discovery, activation, disabling, permission management, and tool-use monitoring.
+
+Use the minimum sufficient toolset for each task.
+
+### E. Current technical documentation
+
+- https://github.com/upstash/context7
+
+Investigate how current, version-specific documentation can be supplied to agents working with:
+
+- Next.js and frontend tooling.
+- Solana SDKs.
+- Database libraries.
+- Blockchain data APIs.
+- Authentication providers.
+- AI SDKs.
+- Infrastructure services.
+- Testing frameworks.
+
+Prefer authoritative documentation over outdated model knowledge.
+
+### F. Persistent project knowledge
+
+- https://github.com/mem0ai/mem0
+- https://github.com/getzep/graphiti
+
+Evaluate memory approaches for improving continuity across sessions and reducing repeated research.
+
+However, the authoritative source of truth must remain approved, version-controlled specifications, decisions, tasks, and verified engineering evidence.
+
+Semantic memory should support retrieval—not make product decisions or redefine completion status.
+
+### G. Observability and model optimization
+
+- https://github.com/langfuse/langfuse
+- https://github.com/BerriAI/litellm
+
+Investigate agent tracing, task-level usage measurement, model routing, retries, evaluation, and cost tracking.
+
+### H. Testing, reviews, and security
+
+- https://github.com/microsoft/playwright
+- https://github.com/microsoft/playwright-mcp
+- https://github.com/semgrep/mcp
+- https://github.com/renovatebot/renovate
+- Sentry MCP and suitable observability tools.
+
+Also evaluate appropriate tools for unit testing, integration testing, accessibility, visual regression, performance measurement, and frontend quality assurance.
+
+### I. Specification-driven development
+
+- https://github.com/github/spec-kit
+- https://github.com/Fission-AI/openspec
+
+Determine whether either improves our ability to translate approved product specifications into bounded, testable engineering work.
+
+Avoid duplicating Bark's existing specifications with multiple competing documentation systems.
+
+---
+
+## 3. Investigate additional technologies
+
+The previous list is not exhaustive.
+
+Proactively investigate other promising products, repositories, MCP servers, plugins, skills, and developer tools that could meaningfully improve Bark's engineering workflow.
+
+Pay particular attention to:
+
+- AI coding-agent orchestration.
+- Multi-agent coordination.
+- Repository understanding.
+- Automated debugging.
+- Codebase search.
+- Context optimization.
+- Automated browser testing.
+- Visual engineering and animation skills.
+- Security verification.
+- Continuous integration.
+- Automated dependency maintenance.
+- Persistent execution.
+- Model evaluation.
+- Engineering telemetry.
+
+Search for current, maintained solutions rather than relying solely on existing suggestions.
+
+Every additional tool must justify its inclusion.
+
+---
+
+## 4. Dynamic tool and skill management
+
+Bark – WORKING should be capable of adapting its tools to different engineering tasks.
+
+For example:
+
+A frontend animation agent may benefit from browser testing, visual design tools, and animation-related skills.
+
+A backend database agent may need database documentation, schema inspection, and integration-testing tools.
+
+A security reviewer may require read-only repository access, dependency scanning, and security analysis.
+
+These agents should not all receive the same oversized toolset.
+
+Design a **task-specific tool activation system**.
+
+Where supported and approved, Bark – WORKING should:
+
+1. Identify tools needed for the task.
+2. Discover suitable options.
+3. Evaluate security, compatibility, usefulness, and cost.
+4. Activate the selected tools.
+5. Validate their readiness.
+6. Carry out the task.
+7. Record tool usage and outcomes.
+8. Disable unused tools when appropriate.
+
+Do not repeatedly install and uninstall tools when lighter-weight activation is sufficient.
+
+Maintain a controlled registry of approved tools and their permissions.
+
+Any tool requiring external credentials, paid services, installation privileges, or sensitive data access must pass the relevant authorization gate.
+
+The system should remain flexible enough to add new tools during development without accumulating unnecessary complexity.
+
+---
+
+## 5. Model selection and reasoning optimization
+
+Our intended starting baseline is **GPT-6.1 Sol, Extra High reasoning, Fast mode**, where available.
+
+However, we want the optimal model configuration for each actual engineering task.
+
+Research current supported models, reasoning levels, speed modes, execution interfaces, tool compatibility, and usage characteristics.
+
+Evaluate representative Bark tasks, including:
+
+- Architecture.
+- UI implementation.
+- Animation engineering.
+- Backend development.
+- Blockchain integration.
+- Data pipelines.
+- Testing.
+- Debugging.
+- Code review.
+- Security.
+- Documentation.
+- Research.
+
+Where technically supported, create a task-based model router capable of selecting the most appropriate model and reasoning effort before dispatching an agent.
+
+Benchmark model configurations on real tasks.
+
+Measure successful completion, defect rates, latency, rework, and usage—not merely output speed.
+
+Do not assume that maximum reasoning or Fast mode is optimal for every operation.
+
+Do not assume that switching between subscription-authenticated Codex sessions and API-billed model gateways is cost-neutral.
+
+Document the supported routing mechanism before relying on automatic switching.
+
+---
+
+## 6. Persistent autonomous engineering workflow
+
+Bark – WORKING should manage the complete engineering lifecycle.
+
+The intended workflow is:
+
+**Approved requirement → Task decomposition → Dependency analysis → Ownership reservation → Agent execution → Automated testing → Independent review → Verified integration → Next eligible task.**
+
+Every task must have:
+
+- Unique identifier.
+- Owner.
+- Scope.
+- Dependencies.
+- Assigned model and tools.
+- Source revision.
+- Reserved files or components.
+- Acceptance criteria.
+- Test requirements.
+- Current state.
+- Failure and retry history.
+- Integration status.
+
+The system must survive interrupted sessions and context resets.
+
+Do not rely on a conversation transcript as the only source of engineering state.
+
+Implement or adopt durable task persistence, idempotent operations, recovery checkpoints, and explicit completion records.
+
+Agents should automatically proceed to the next eligible approved task where technically possible and authorized.
+
+They must stop when a genuinely material product, security, financial, architectural, or permission decision requires my involvement.
+
+---
+
+## 7. Independent verification and quality
+
+Autonomous development is only valuable when it consistently produces accepted, high-quality work.
+
+Bark is intended to be a top-of-the-market cryptocurrency platform with an exceptionally polished interface.
+
+Therefore, establish rigorous quality gates.
+
+These should include:
+
+- Unit and integration testing.
+- Browser-based end-to-end testing.
+- Visual regression testing.
+- Responsive layout verification.
+- Accessibility testing.
+- Performance benchmarks.
+- Security scans.
+- Data correctness tests.
+- API-contract tests.
+- Failure and recovery tests.
+- Appropriate independent code review.
+
+Use Playwright and other suitable tools to verify actual functionality.
+
+For visually important features, compare rendered screenshots and interactions against approved design references.
+
+For blockchain and financial features, independently verify data handling, numerical accuracy, state changes, security boundaries, and failure conditions.
+
+Do not permit agents to mark tasks complete simply because code has been written.
+
+A feature must meet its acceptance criteria and pass the required verification.
+
+---
+
+## 8. Engineering telemetry and optimization
+
+Build observability into the autonomous engineering workflow from the beginning.
+
+We should be able to determine:
+
+- Which models are being used.
+- Which tasks consume the most usage.
+- Which tools are actually valuable.
+- Which agents fail repeatedly.
+- Why tasks are blocked.
+- How many retries occur.
+- How long reviews take.
+- How long integration takes.
+- Whether parallelism improves throughput.
+- Whether faster models reduce total completion time.
+- How often defects escape initial testing.
+- Whether new infrastructure actually improves results.
+
+Evaluate Langfuse or another suitable platform to support this.
+
+Use measurable before-and-after comparisons when changing the engineering workflow.
+
+**Optimize the system based on verified outcomes rather than assumptions.**
+
+---
+
+## 9. Development services and integrations
+
+Coordinate this plan with Bark's broader development infrastructure strategy.
+
+Evaluate appropriate integrations with:
+
+- GitHub.
+- Vercel.
+- Supabase.
+- Cloudflare.
+- Sentry.
+- PostHog.
+- Figma.
+- Playwright.
+- Codex SDK.
+- Database development tools.
+- Security analysis tools.
+- CI/CD providers.
+- Monitoring and observability services.
+
+Select services based on actual requirements.
+
+Do not install redundant platforms.
+
+For example, avoid adopting multiple competing databases, multiple durable orchestration engines, or overlapping observability stacks without a demonstrated justification.
+
+Where supported, use scoped MCP integrations rather than building unnecessary custom connectors.
+
+Do not provision paid services or expose production credentials without authorization.
+
+---
+
+## 10. AstraSol non-overlap and project isolation
+
+Bark is now my declared primary autonomous development priority.
+
+However, we must preserve AstraSol's completed, ongoing, and planned engineering work.
+
+Do not reproduce AstraSol-owned intelligence engines unnecessarily.
+
+Before implementing any potentially shared intelligence subsystem, check the approved cross-project ownership registry and available authorized capability descriptions.
+
+If ownership or readiness remains unknown, escalate the specific decision rather than silently duplicating work.
+
+The two projects may share engineering principles and selected general-purpose tooling, but they must retain appropriate separation of:
+
+- Private code.
+- Credentials.
+- Databases.
+- Running services.
+- Experiments.
+- Deployment permissions.
+- Autonomous execution authority.
+
+Do not modify AstraSol's working environment from Bark.
+
+Reconcile Bark's updated priority and orchestration model with the existing repository rules before implementation begins.
+
+---
+
+## 11. Scale agent counts intelligently
+
+Do not immediately launch a large swarm of coding agents.
+
+Begin with the smallest configuration capable of making useful parallel progress.
+
+Establish task ownership and automated verification first.
+
+Increase concurrency only when:
+
+- Sufficient independent work exists.
+- Resource usage permits it.
+- Integration remains reliable.
+- Acceptance rates remain strong.
+- Measured throughput improves.
+
+The objective is not to have as many agents as possible.
+
+The objective is to deliver the maximum amount of verified, production-quality functionality.
+
+For now, focus on Codex as the primary engineering platform. Multi-provider coding with Claude Code or Grok Bot can be evaluated separately later and is not part of this assignment.
+
+---
+
+## 12. Required deliverables
+
+Incorporate the following into Bark's implementation plan.
+
+**A. Autonomous engineering architecture**
+
+Specify the recommended orchestrator, execution interfaces, task persistence, agent organization, and integration process.
+
+**B. Technology evaluation**
+
+Classify investigated technologies as:
+
+- Adopt.
+- Improve existing capability.
+- Test in isolation.
+- Defer.
+- Reject.
+
+**C. Minimal tooling configuration**
+
+Recommend the smallest sufficient MCP, plugin, and skill set for initial implementation.
+
+Identify optional tools to activate at later stages.
+
+**D. Model-routing strategy**
+
+Describe supported model selection, reasoning optimization, benchmarks, and automatic routing where possible.
+
+**E. Persistent work and recovery**
+
+Define durable task management, interruption recovery, autonomous continuation, and safeguards against duplicate execution.
+
+**F. Verification and QA architecture**
+
+Specify automated tests, independent reviews, browser testing, security analysis, visual verification, and performance gates.
+
+**G. Observability and usage optimization**
+
+Define the metrics, dashboards, and tracing needed to optimize agent performance and engineering throughput.
+
+**H. Infrastructure integration**
+
+Recommend the relevant connected development services and identify what must be authorized or configured.
+
+**I. Phased implementation plan**
+
+Specify exactly when the engineering workflow infrastructure should be established relative to Bark's application development.
+
+Build the minimum reliable engineering foundation first, then improve it incrementally while Bark's product is being developed.
+
+Do not let orchestrator development become an endless project that delays the actual product.
+
+**J. Bark – WORKING execution package**
+
+Prepare the exact technical instructions, proposed dependencies, configuration requirements, implementation tasks, acceptance criteria, and handoff mechanism for Bark – WORKING.
+
+Clearly distinguish planning approval from authorization to install or deploy new infrastructure.
+
+---
+
+## 13. Implementation priorities
+
+My preliminary preference is to evaluate these in order:
+
+**Priority 1 — Essential engineering execution**
+
+Codex SDK, persistent task records, reliable GitHub integration, worktree isolation, deterministic testing, and continuation/recovery.
+
+**Priority 2 — Observability and context**
+
+Langfuse or equivalent tracing, current library documentation through Context7, and a clear specification and decision register.
+
+**Priority 3 — Product-specific engineering tools**
+
+Playwright, visual testing, security scanning, and appropriate frontend/database integrations.
+
+**Priority 4 — Adaptive optimization**
+
+Dynamic MCP management, model routing, memory enhancements, and other improvements supported by measured needs.
+
+**Priority 5 — Advanced orchestration**
+
+Gas Town, more extensive durable-execution systems, or additional agent frameworks only where they demonstrate meaningful advantages.
+
+You may recommend a different order if supported by convincing technical evidence.
+
+---
+
+## 14. Final instructions
+
+Update the existing Bark production implementation plan to incorporate this autonomous engineering strategy.
+
+Do not create a competing standalone plan that conflicts with the project's established architecture.
+
+Preserve every approved product decision.
+
+Make concrete technology recommendations, explain the reasoning, and identify important uncertainties.
+
+Do not assume every suggested product must be installed.
+
+Do not add tools simply because they are available.
+
+Prefer mature, supported, efficiently integrated solutions.
+
+Design for minimal unnecessary human intervention, but preserve approval requirements for material decisions and security-sensitive actions.
+
+The final result should include:
+
+1. The updated autonomous engineering implementation strategy.
+2. The recommended technology stack.
+3. The minimal initial MCP/plugin/skill configuration.
+4. The agent orchestration and recovery architecture.
+5. The model-selection strategy.
+6. The verification and observability framework.
+7. A phased implementation roadmap.
+8. The exact Bark – WORKING handoff instructions.
+9. Any approvals or configurations I must provide.
+
+**Do not begin implementation as part of this planning assignment.**
+
+Our objective is to create an autonomous engineering system capable of building Bark to an exceptional standard, while maximizing development speed, engineering quality, and resource efficiency.
+
+**The final goal is not an impressive collection of AI tools. It is a completed, exceptional Bark platform produced by an extraordinarily effective autonomous engineering workflow.**

@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "snapshots_verified": 112,
+  "file_observations": 295466,
+  "unique_git_blobs_verified": 5151,
+  "unique_cas_objects_verified": 685,
+  "sqlite_read_only_comparisons": [
+    {
+      "backup": "sqlite/source-runtime.sqlite",
+      "generation_reported": 2,
+      "logical_dump_sha256": "9044de712b0d0439fa4a3740e409b55598123b15db3fcfb82614b96460e56241",
+      "logical_contents_equal": true
+    },
+    {
+      "backup": "sqlite/transfer-backup.sqlite",
+      "generation_reported": 2,
+      "logical_dump_sha256": "9044de712b0d0439fa4a3740e409b55598123b15db3fcfb82614b96460e56241",
+      "logical_contents_equal": true
+    }
+  ],
+  "controller_initialized": false,
+  "source_materialized_or_executed": false,
+  "authority_transferred": false
+}

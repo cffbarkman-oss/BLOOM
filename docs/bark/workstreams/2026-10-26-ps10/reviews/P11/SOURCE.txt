@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "P11_NONFINANCIAL_IN_MEMORY_UNSCHEDULED_BENEFICIARY_PROPOSAL",
+  "runtime": "current worktree",
+  "files": 17,
+  "inherited": 10,
+  "nodeGroups": 8,
+  "browserGroups": 7,
+  "negativeControls": 2,
+  "serverDelta": "ONE_FIXED_GET_STATIC_ALIAS",
+  "financialQualification": false,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED"
+}

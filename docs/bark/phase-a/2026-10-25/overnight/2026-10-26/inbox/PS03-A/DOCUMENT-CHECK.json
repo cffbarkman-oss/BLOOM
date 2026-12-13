@@ -1,0 +1,9 @@
+{
+  "observed_utc": "2026-10-26T11:36:08.386402+00:00",
+  "status": "PASS",
+  "packet_report_preview_hashes": true,
+  "canonical_json_parse": true,
+  "local_link_missing": [],
+  "runtime_suite_rerun": false,
+  "reason": "Application/runtime unchanged; focused evidence-only source/hash/review checks apply"
+}

@@ -1,0 +1,45 @@
+{
+  "started": {
+    "utc": "2026-10-29T20:13:26.552590+00:00",
+    "scope": "Only the newly created synthetic Keychain service/account and synthetic CONTROL request. No real secret queries, credential enumeration, network or model calls.",
+    "service": "BarkCONTROL-DUMMY-54d8f73e1fdb4861bc482efafbc51222",
+    "account": "synthetic-probe-only",
+    "dummy_value_sha256": "32e93530928327365b37f059d9a259d2ae59eab17e9ef455850ff1f00c5be5ef",
+    "request_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/DUMMY-54d8f73e1fdb4861bc482efafbc51222.json",
+    "parent_executable": "/usr/bin/security",
+    "worker_profile_sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a"
+  },
+  "real_keys_used": false,
+  "model_calls": false,
+  "observations": {
+    "dummy_created_exit": 0,
+    "parent_positive_control": true,
+    "worker_wrapper_exit": 0,
+    "worker_wrapper_stderr": "python3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-DIVmYRnw' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-erNuLDh4' (errno=Operation not permitted)\n",
+    "worker": {
+      "keychain_exit": 44,
+      "dummy_value_visible": false,
+      "keychain_stdout_empty": true,
+      "keychain_stderr": "security: SecKeychainSearchCreateFromAttributes: One or more parameters passed to a function were not valid.\nsecurity: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.\n",
+      "protected_request_read": false,
+      "protected_request_errno": 1
+    },
+    "permission_classification": {
+      "keychain": false,
+      "protected_request": true
+    },
+    "parent_positive_after": true,
+    "parent_request_unchanged": true
+  },
+  "phase": "COMPLETE",
+  "verdict": "INCONCLUSIVE_PERMISSION_OR_POSITIVE_CONTROL",
+  "creation_effect": "CONFIRMED_CREATED",
+  "dummy_cleanup_exit": 0,
+  "dummy_item_absence_confirmed": true,
+  "synthetic_request_absent": true,
+  "cleanup_complete": true,
+  "limits": [
+    "Tests one actual Codex worker OS profile only, not native Claude, all profiles or every credential route.",
+    "A pass qualifies only this synthetic storage/query seam. Real credential use still requires independently reviewed protected interface and remaining native tests."
+  ]
+}

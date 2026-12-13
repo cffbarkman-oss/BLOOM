@@ -1,0 +1,14 @@
+{
+  "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+  "checks": [
+    "exact frozen integration/current facade-server-UI/legacy source bindings verified;7 individual active-byte corruptions reject; original complete reducer module unchanged",
+    "own frozen c6 acknowledged744-character journal replays unchanged; exact raw legacy retry and conflict hold; newer direct save/current state survive old retry/restart; tampered known-ID log/manifest refuse unknown",
+    "68 CJK raw/canonical boundary vectors on both slots:62 loadable normalized saves retain raw request bytes,6 new overlong canonical saves refuse before append; concurrent exact request records once and getters never execute"
+  ],
+  "newAccepted": 62,
+  "newRejected": 6,
+  "runtimeCorruptionControls": 7,
+  "legacyFixtureSha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98",
+  "legacyLoadability": "Still unqualified/unloadable; replay/exact retry only, no silent repair",
+  "financialAuthority": false
+}

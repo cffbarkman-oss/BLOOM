@@ -1,0 +1,23 @@
+{
+  "candidate": "01af7666f5a5cd0925ce769421380184c030baf1",
+  "checks": [
+    "8 original source/reuse pins match recorded base; financial-free model unchanged from40318003; commercial source/proposed cap distinction inspected",
+    "720 independent evidence/status/outcome/actor combinations enforce unknown/critical blocking, self/known/unknown-conflict denial and all-null unfunded boundaries",
+    "same-ID amendment preserves prior complete evidence/reason and supersedes review; stale revision and financial actions/extra fields/accessors reject without mutation",
+    "actual successful write with lost response after actor switch retains initiating nominator request; observer explicit same-ID retry reconciles once with no journal-file changes or reviewer capability",
+    "older acknowledged request returns current amended nomination/history; distinct concurrent same-version amendments accept exactly one, no funding change",
+    "14 transport/no-payment/actor-body controls preserve bytes; real restart restores exact projection; browser has no external requests/exceptions",
+    "all3 inspected frozen desktop/mobile captures have zero green"
+  ],
+  "modelSha256": "1ebb658178437b2980d213bd5078d31ea2a97be86a2f5352cfb5718facfce7a6",
+  "appSha256": "240d6250d4947826e1aa29a72f8d2cf57bc379a6827637b791729f82f3aa1a0d",
+  "funding": {
+    "state": "UNFUNDED_NOT_AUTHORIZED",
+    "budget": null,
+    "availableProgrammeFunds": null,
+    "awardCap": null,
+    "payment": null,
+    "campaignActivation": false
+  },
+  "scope": "finite fictional unfunded nomination/review only; response-binding findings closed separately"
+}

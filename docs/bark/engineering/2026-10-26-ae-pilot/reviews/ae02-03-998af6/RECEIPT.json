@@ -1,0 +1,58 @@
+{
+  "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+  "verdict": "ACCEPTED_FINITE_OFFLINE_INCREMENT",
+  "materialFindings": [],
+  "findingClosures": [
+    "AE-TERMINAL",
+    "AE-IDENTITY",
+    "AE-CLOSURE",
+    "AE-SDK-FIXTURE-TERMINAL"
+  ],
+  "firstToolUtc": "2026-10-26T20:00:58.571715669Z",
+  "stopUtc": "2026-10-26T20:04:09.028797+00:00",
+  "freshSdkSyntheticGroups": 7,
+  "unchangedControllerAndResumeReproPass": true,
+  "layeredFileBindings": 122,
+  "actualFileNegativeControls": 2,
+  "unchangedRelevantSourcesVerified": 14,
+  "newModelHostRequests": 0,
+  "realTaskRecoveryProgression": "BLOCKED_NOT_RUN_NOT_QUALIFIED",
+  "hostApproval": "AE-PILOT-06_APPROVED",
+  "hostPolicyApplied": false,
+  "settingsChanged": false,
+  "effectiveSettings": "UNOBSERVABLE",
+  "files": [
+    {
+      "path": "REVIEW.md",
+      "sha256": "325c9df15a47cdd7b413ff653ca2969f461e8ca6a6a2acc09077cffdab3d6be8"
+    },
+    {
+      "path": "ae-final-source-controls.py",
+      "sha256": "6e55d8d9ae8a6f70bb15a91e20995e269e46ec95f7f54d8ae61c82184b4c72c5"
+    },
+    {
+      "path": "fixture-unchanged.txt",
+      "sha256": "ba74cd9fee486dfada73f764f01246c414f2ce5c398926eaf4a617e2a042a01d"
+    },
+    {
+      "path": "resume-unchanged.txt",
+      "sha256": "aec227da4415e789810acfd10e6a922ebe89fa6bebb433f7ff05ac9e155ec042"
+    },
+    {
+      "path": "sdk-tests.txt",
+      "sha256": "9357f4c0a0b511dfeb636e1bd4b06745e10d88d4b3b3365b9a19974680cc5c2e"
+    },
+    {
+      "path": "source-controls.txt",
+      "sha256": "d788e2c18ca0fe541a773b4f810d120617a3aa96c06d78aa0dc97af2eb16edbc"
+    },
+    {
+      "path": "terminal-unchanged.txt",
+      "sha256": "14084c16d41798fc49bfc981ece4b5cc8878d719aff0adf3929deb023d1015a9"
+    },
+    {
+      "path": "verifier.txt",
+      "sha256": "69e2d14c4068d3e1b0cd3f7c823398ba89d460501e5fce03518911184b66ec84"
+    }
+  ]
+}

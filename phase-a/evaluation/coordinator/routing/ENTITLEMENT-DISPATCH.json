@@ -1,0 +1,37 @@
+{
+  "status": "dry_run_validated_request",
+  "interface": "collaboration.followup_task",
+  "profile": "financial_policy_fixtures",
+  "role": "implementer",
+  "prompt_sha256": "1fc6d9aaedb44aea1d9866a9efd3145c75cfc7a698120d9b7a145093d90ca734",
+  "reuse": {
+    "current_policy": {
+      "marketplace": "token discovery/buying/selling",
+      "store": "far-future research/tools store",
+      "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
+      "effective_history": "docs/bark/amendments/2026-10-25-launchpad-first/EFFECTIVE-LAUNCHPAD-POLICY.json",
+      "history_not_current_authority": true
+    },
+    "record_id": "LP-ENTITLEMENT-MODEL",
+    "sha256": "dc628cb698a6333d4a6e9de3ba39289d466d9d2901a333256898c1cc204b6342",
+    "evidence_files": 10,
+    "recommendation": "B pinned feePreview exact fixtures + C existing runtimes/stdlib + D accepted source math + E minimal in-memory conservation checker; exclude protocol/service adoption.",
+    "limits": "Checks actual pinned evidence and receipt completeness; coordinator/independent review must judge suitability and implementation. Does not prevent direct tool calls."
+  },
+  "tools": {
+    "task": "LP-ENTITLEMENT-MODEL",
+    "sha256": "b94b2b9344206a1face060c19e6fa999d1a06759a96ccf62a52ca2052c191ff2",
+    "tools": 4,
+    "visibility_enforced": false
+  },
+  "significant_implementation": true,
+  "owner_speed_intent": "ultrafast",
+  "observed_effective_model_effort_speed": "unobservable",
+  "setting_mutation": false,
+  "limits": "Emitter only; coordinator acceptance and independent review enforce suitability. No direct tool calls can be prevented by this script.",
+  "payload": {
+    "target": "a02_evaluation",
+    "message": "Proceed with existing LP-ENTITLEMENT-MODEL now in /workspace/BARK-entitlement-qualification. Root approved the10source reuse/tools at4a51bed and actualguardclaimsource94epoch1. Own only phase-a/launchpad/entitlement/ plus ENTITLEMENT-QUALIFICATION.md. Samecontext/settingsunchanged; no model/effort/speedoverride ornewprovider. OnefiniteexistingNode invocation ofUNCHANGED PINNED Bark feePreview is authorized after its bytehashcheck; no vendorcode orSDK. Reuseacceptedintegerhelpers, frozenexactinputs, Pythonstdlib. Buildfinite in-memory/math receipt/entitlement conservation only:perasset/program/decimals andbuy/sellfeeasset mode; native5percent.272 plussameasset.028fundedtopup; native6percent.3264uncontrolled overpayfailsfit withnoclawback. Preferredmechanismforqualification is segregatedrestricted earned-fee claimarrangement with exactowedentitlements/recipientcontrol, NOTarbitraryoperatorledger ornewcustody. CompareexplicitFLOORfixtureandconditionalrational/subatomiccarry feasibility withoutselectingnewproductionrounding; unknownresidual neverBarkprofit. Distinguish accrued/uncollected/claimable/paid; capallclaimsbyactualsuppliedsyntheticsettledreceipts, preserveoweddebt onpartial/failed/unknown, no newretrywhileunknown, exactreplaynodoublepayment. RejectLPprincipal/customerdeposit/unsupportedsubsidy funding andcrossasset conversionassumptions. Self-suppliedreceiptisnotreal chain/auth/claim-right proof. Nativepayoutverifiedbeforetopupandno doubleclaim; bothrecipientbranchesanddust remainholderqualificationgap. Preserve.68gross/.60service/.03creator/.05support/25percentcashback/15percentcontributionreferral; no higherfee,newprices,rights,vendoraward,financialprotocol/service/controller/transactions/signing/funds/network/browsing/deps/protectedaccess/deploy. Original5day/$0capunchanged. Rootaloneownsqueue/integration; recordrootapprovalinownedproposalnotes, freezeactualtests/model/results promptly forindependentreview, no push/agents. Roothandlesdisjointholder-source mechanismcomparison fromsameexistingfeasibilitygoal; no competing investigation."
+  },
+  "speed_receipt": "No configuration fields are sent. Existing settings left untouched; Ultrafast inheritance/effect cannot be observed or guaranteed."
+}

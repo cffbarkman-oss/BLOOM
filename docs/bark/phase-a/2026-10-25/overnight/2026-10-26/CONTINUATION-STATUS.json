@@ -1,0 +1,60 @@
+{
+  "observed_utc": "2026-10-26T11:34:50.567488+00:00",
+  "original_deadline_utc": "2026-10-26T11:43:19Z",
+  "prior_stopped_checkpoint": "EXECUTION-CHECKPOINT.json historical08:14",
+  "packet": "inbox/PS02-A/RECEIPT.json",
+  "accepted_scoped_items": 46,
+  "current": [
+    {
+      "id": "N43",
+      "state": "accepted",
+      "candidate": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
+      "proof_candidate": null
+    },
+    {
+      "id": "N44",
+      "state": "accepted",
+      "candidate": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e",
+      "proof_candidate": "698c2f9830a67691630171213814b35f196da25b"
+    },
+    {
+      "id": "N45",
+      "state": "accepted",
+      "candidate": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+      "proof_candidate": "10db1432da6283d3206f120bc31fb0952bf86d66"
+    },
+    {
+      "id": "N46",
+      "state": "accepted",
+      "candidate": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "proof_candidate": "195a8db55131cc067977cf63f421c7e0f42b12c4"
+    },
+    {
+      "id": "N47",
+      "state": "accepted",
+      "candidate": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "proof_candidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60"
+    },
+    {
+      "id": "N48",
+      "state": "deferred_for_time",
+      "candidate": "2ab260664395718599920249ba24351b988001e2",
+      "candidate_kind": "PROOF_ONLY",
+      "runtime_candidate": null
+    }
+  ],
+  "combined_runtime_assembly": "Accepted65837b/review9674ee; enumeratedsource/history/navigation/cleanuponly",
+  "latest_full_suite": {
+    "checks": 480,
+    "files": 70,
+    "receipt": "ROOT-NODE-RESPONSE-CONTINUATION.txt"
+  },
+  "financial_stages_activated": false,
+  "new_spend_authorized": 0,
+  "new_clock": false,
+  "N46_limit": "Acceptedfiniteactor-safeconsistency only; no serverauthentication/realwallet claim",
+  "status": "STOPPED_PS03_A_PROOF_ONLY_IMPLEMENTATION_DEFERRED",
+  "execution_checkpoint": "CONTINUATION-EXECUTION-CHECKPOINT.json",
+  "PS03_A_result": "inbox/PS03-A/RESULT.json",
+  "current_checkpoint": "inbox/PS03-A/RESULT.json"
+}

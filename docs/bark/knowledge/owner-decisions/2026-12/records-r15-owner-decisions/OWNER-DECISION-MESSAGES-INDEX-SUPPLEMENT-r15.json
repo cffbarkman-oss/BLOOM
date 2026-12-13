@@ -1,0 +1,19 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r15: owner decision message to HP PROMPTS, 2026-12-02T2201Z. Append after supplement r14 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T22:01Z",
+   "title": "ORIGINAL T3 CODE WORKFLOW REQUIREMENT",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T2201Z-ORIGINAL-T3-CODE-WORKFLOW-REQUIREMENT.txt",
+   "original_sha256": "c266d2df708c6bdd8de449149889a91223511d738d6bbaf03334cadb9c546a5c",
+   "published_sha256": "c266d2df708c6bdd8de449149889a91223511d738d6bbaf03334cadb9c546a5c",
+   "redactions": [],
+   "status": "current",
+   "permanent": true,
+   "supersession_note": "Permanent. The permanent implementation workflow runs through actual WORKING implementer conversations in T3 Code across HP and netcup. The owner must be able to open each, watch its progress, communicate where appropriate and inspect completed work. PROMPTS prepares and coordinates; CONTROL verifies admission, execution, reviews and integration. Standalone Terminal launchers are temporary qualification and bootstrap mechanisms. Requires an assessment of native T3, restricted standalone and T3-integrated restricted execution, coordinated with CONTROL, and alignment of AUT-1 to AUT-8 to the T3 workflow. Not a comprehensive redesign; not a prerequisite for current corrections. HP is primary, netcup adds capacity, no server purchase."
+  }
+ ]
+}

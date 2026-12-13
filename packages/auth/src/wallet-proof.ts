@@ -9,8 +9,8 @@
  */
 
 import { createPublicKey, verify } from "node:crypto";
+import { Base58Error, decodeBase58 } from "@bark/solana";
 
-const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 const ED25519_SPKI_PREFIX = "302a300506032b6570032100";
 
 export interface BindingChallenge {
@@ -26,26 +26,23 @@ export interface BindingChallenge {
 
 export type BindingFailure = "bad-wallet" | "bad-nonce" | "expired" | "bad-signature" | "bad-public-key";
 
-// A 32-byte key is at most 44 base58 characters. Longer input is refused before the BigInt loop,
-// whose cost grows with the square of the length (CLAUDE-wallet-authority-007).
+// A 32-byte key is at most 44 base58 characters. Longer input is refused before the shared decoder,
+// which has no length bound and whose BigInt loop costs the square of the length
+// (CLAUDE-wallet-authority-007). The bound stays here, in front of every decode of chat input.
 const MAX_ADDRESS_LENGTH = 44;
 
-function decodeBase58(value: string): Buffer | null {
+function decodeAddress(value: string): Uint8Array | null {
   if (value.length > MAX_ADDRESS_LENGTH) return null;
-  let n = 0n;
-  for (const character of value) {
-    const digit = ALPHABET.indexOf(character);
-    if (digit < 0) return null;
-    n = n * 58n + BigInt(digit);
+  try {
+    return decodeBase58(value);
+  } catch (error) {
+    if (error instanceof Base58Error) return null;
+    throw error;
   }
-  const leadingZeros = value.length - value.replace(/^1+/, "").length;
-  const hex = n === 0n ? "" : n.toString(16).padStart(2, "0");
-  const bytes = hex.length === 0 ? Buffer.alloc(0) : Buffer.from(hex.length % 2 === 0 ? hex : "0" + hex, "hex");
-  return Buffer.concat([Buffer.alloc(leadingZeros), bytes]);
 }
 
-// Module-private copy of isOnCurve from packages/solana/src/ed25519.ts (@bark/auth does not depend
-// on @bark/solana). Returns true when the 32 bytes decode to a point on ed25519, with y < p.
+// Module-private copy of isOnCurve from packages/solana/src/ed25519.ts (only base58 decoding is
+// shared so far). Returns true when the 32 bytes decode to a point on ed25519, with y < p.
 const FIELD = 2n ** 255n - 19n;
 
 function mod(value: bigint, modulus: bigint): bigint {
@@ -124,7 +121,7 @@ function signingPoint(bytes: Uint8Array): boolean {
  * ed25519 point of large order. Off-curve addresses (PDAs) and small-order keys are refused.
  */
 export function isWalletAddress(value: string): boolean {
-  const decoded = decodeBase58(value);
+  const decoded = decodeAddress(value);
   return decoded !== null && decoded.length === 32 && signingPoint(decoded);
 }
 
@@ -156,7 +153,7 @@ export function verifyBindingProof(
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(challenge.nonce)) return { ok: false, reason: "bad-nonce" };
   if (!validBindingWindow(challenge.issuedAt, challenge.expiresAt) || !Number.isSafeInteger(now)
     || now < challenge.issuedAt || now >= challenge.expiresAt) return { ok: false, reason: "expired" };
-  const publicKeyBytes = decodeBase58(challenge.wallet);
+  const publicKeyBytes = decodeAddress(challenge.wallet);
   if (publicKeyBytes === null || publicKeyBytes.length !== 32) return { ok: false, reason: "bad-public-key" };
   let signature: Buffer;
   try { signature = Buffer.from(signatureBase64, "base64"); } catch { return { ok: false, reason: "bad-signature" }; }

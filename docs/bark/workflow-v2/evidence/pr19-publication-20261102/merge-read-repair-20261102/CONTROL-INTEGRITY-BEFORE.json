@@ -1,0 +1,262 @@
+{
+  "utc": "2026-11-02T18:04:21.617550+00:00",
+  "input_inventory": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/PR19-WRITER-HOLD.json": {
+      "sha256": "bcdf1e2d879a7db8c94b55239c79c66a842c53a46bcbfde5650af12bc1b7cf6d",
+      "bytes": 14670,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/original-test_bark_control_merge_pr19.py": {
+      "sha256": "7d1c3a08de2880a16bde1e661ac003ede476e901398cca718b1bc432ad37a8a2",
+      "bytes": 13382,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/replay_permission_boundary.py": {
+      "sha256": "651f1fa93b8daa5daff2d73167060296fe3afe8ed883ac19cb9e52e07c8911cd",
+      "bytes": 1787,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/original-bark_control_app.py": {
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "bytes": 15866,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/PR19-WRITER-HOLD-RECONCILED-PREPARED.json": {
+      "sha256": "535594c865cb0dd04a1ac8abfebd902ae32e7bfe34ccab018bb07f3d86eb4873",
+      "bytes": 14681,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/original-bark_control_merge_pr19.py": {
+      "sha256": "10c71c210b5466807246617a637337638047dee20918d5fc27c84e7d01b672a9",
+      "bytes": 13943,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/QUALIFIED-PR19-MERGE.json": {
+      "sha256": "00da5e3c53c197116c906fd618b2cdc5827c1f8b323b83f2797360f5e58c9913",
+      "bytes": 1992,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/REPAIR-MANIFEST.json": {
+      "sha256": "3fb6075ac11bfff8f2074f927bd37eaf093919c2e7ee0bf4a7776257504202dd",
+      "bytes": 1187,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/ORIGINAL-STOP-RECONCILIATION.json": {
+      "sha256": "04946f12c759b8430a1dd4d3d886be5e96ba9127f63525a1a1358245363320a9",
+      "bytes": 963,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/tests/test_bark_control_merge_pr19.py": {
+      "sha256": "17a79e914aede454f3281c36d6e4e4d6fc738a94ca9a96b2e6c39a871bb8d83c",
+      "bytes": 17582,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/scripts/bark_control_merge_pr19.py": {
+      "sha256": "de65927713304e8f27eebfeb60194d17a07f313413a7996c405d550e4c9bcd04",
+      "bytes": 16931,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/scripts/bark_control_app.py": {
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "bytes": 15866,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/scripts/bark_control_merge_pr19_reconciled.py": {
+      "sha256": "7c45f5f32d3fe22c2942d4e5f680564df358c8a46d8da43d6599c173e7000029",
+      "bytes": 444,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/PR19-WRITER-HOLD-PREPARED.json": {
+      "sha256": "bcdf1e2d879a7db8c94b55239c79c66a842c53a46bcbfde5650af12bc1b7cf6d",
+      "bytes": 14670,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/QUALIFICATION.json": {
+      "sha256": "562bd390f59a47eff7919716300b72540b6de3a162283869a034cccca7a4ba00",
+      "bytes": 15011,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/SPECIALIST-SOURCE-REVIEW.txt": {
+      "sha256": "e76bcecfd7d3fbab8e3213bd8bed8610a88da572dc578ba4e9f4a41c5ccf7594",
+      "bytes": 8554,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/WRITER-HOLD-ADJUDICATION.json": {
+      "sha256": "e5a9b73090df23a0d9907684efbd194f7c99fbed65f4eb299c35b5d655797e4c",
+      "bytes": 39631,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/PROTECTED-INSTALLATION-RECEIPT.json": {
+      "sha256": "6d92f8b1de914207ba5983a5c5572adc972e48f8ccc9bc8236cb9bb40493755b",
+      "bytes": 548,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json": {
+      "sha256": "8b41f4d9a061f9549aae843e29ef3c80a3641b62c3579b058c70099ec09e2455",
+      "bytes": 29191,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md": {
+      "sha256": "15eee1a9a37660363c236941448e4fa7250685d2ab5f7e2e678945d8a8f11681",
+      "bytes": 4472,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md": {
+      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07",
+      "bytes": 8307,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/REVIEW-PROTOCOL.md": {
+      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4",
+      "bytes": 3005,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/TASK-001.json": {
+      "sha256": "7ef593a5c30757a1ee0488555ba398b99fd73104895279214399d953efbe1e78",
+      "bytes": 12004,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json": {
+      "sha256": "210723e2608c8259782c9588b7c6531e43511f3d1d59336980a22c7b5e828dfe",
+      "bytes": 18302,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md": {
+      "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+      "bytes": 5373,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/WORKING-CURRENT-WRITER-RECEIPT-20261102.json": {
+      "sha256": "f78b077e11a98241d116e91adeed6f805cc52b39a16f9b29c6ae51ca2c299d61",
+      "bytes": 2483,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/WORKING-CURRENT-PROCESS-READBACK-20261102.json": {
+      "sha256": "92c8ecb528fcfe2683f8253eb15f7615f34affcf3ed3bc62bbdbaad06ad7316b",
+      "bytes": 515,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/WORKING-CURRENT-WRITER-PROVENANCE-20261102.json": {
+      "sha256": "eb48cc123041e8ab0a37735a204bf649cdadca4c15141e0ea9bbb75f559f3d08",
+      "bytes": 4935,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SDK-CURRENT-WRITER-RECEIPT-20261102.json": {
+      "sha256": "5af13ba99fc92c3b9e8c19a342dd7041ed9e1dac7b1154b5270511762f1ff65f",
+      "bytes": 6885,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SDK-CURRENT-WRITER-PROVENANCE-20261102.json": {
+      "sha256": "ca05a170be8616e50e9d44e2c0d8fa74a9c64d28348c83092e481db0eb409bcd",
+      "bytes": 3666,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SDK-CURRENT-WRITER-ORIGINAL-TOOL-OUTPUT-20261102.json": {
+      "sha256": "b115878e67f287224d115ca50549d867a72576c4aeb2f446024b2d8c83b263a0",
+      "bytes": 7898,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/CURRENT-TASK001-PRESERVATION.json": {
+      "sha256": "dac7b51b1046ca509b7fddfdb3d2696e131e0b1f732be212bb0af59bdf5b48e4",
+      "bytes": 681,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/PR19-LOCAL-PROCESS-METADATA-20261102.json": {
+      "sha256": "adcf89e15924ab90a451ced8b42306659a2f33e7d05a3f81a088da3d07601c98",
+      "bytes": 834,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/CURRENT-TASK-EXPORT.json": {
+      "sha256": "c3c6faf8db42f17d004d524ed036a49f2e0cab8ae7412f1c7e4c6fe688abe689",
+      "bytes": 17477,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/CURRENT-STATE.json": {
+      "sha256": "c08773b59accb3524ed09f5dcc3ef0e77437cb2d7a14ae9f114c7e5ee4812fbe",
+      "bytes": 25579,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/QUALIFICATION.json": {
+      "sha256": "562bd390f59a47eff7919716300b72540b6de3a162283869a034cccca7a4ba00",
+      "bytes": 15011,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SPECIALIST-SOURCE-REVIEW.txt": {
+      "sha256": "e76bcecfd7d3fbab8e3213bd8bed8610a88da572dc578ba4e9f4a41c5ccf7594",
+      "bytes": 8554,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/OWNER-READONLY-WRITER-REFRESH-AUTHORIZATION-20261102.json": {
+      "sha256": "cedb4acdd9f473637f2b76159b11162078616443c9077b3f72aab7c73b9753b2",
+      "bytes": 832,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/GITHUB-CURRENT-WRITE-ROUTES-20261102.json": {
+      "sha256": "ceef8a4ca62632ab9526433f3ea11a9a1b1c8059044b52fd3670d3d21f714698",
+      "bytes": 2224,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/LOCAL-LEGACY-FOLLOWUP-STATUS-20261102.json": {
+      "sha256": "d8c549279344144a2f390e141832e40523d5f148a3bef04316dc05c2cce163a2",
+      "bytes": 510,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_app.py": {
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "bytes": 15866,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish.py": {
+      "sha256": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+      "bytes": 26468,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish_recovery.py": {
+      "sha256": "d66a364cc5e983a5bcab6915f0e18e576801e36855261c90f3a08482eb607f98",
+      "bytes": 11477,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-2484c04ebea5/snapshot/MANIFEST.json": {
+      "sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+      "bytes": 1413493,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/ISSUE16-READBACK.json": {
+      "sha256": "4a053ee076d7af1b90ec7d032c8e9067b6fa68127afd0380f0d16b2e272564dc",
+      "bytes": 16756,
+      "mode": "0o644"
+    }
+  },
+  "original_source_verified": {
+    "sha256": "10c71c210b5466807246617a637337638047dee20918d5fc27c84e7d01b672a9",
+    "bytes": 13943,
+    "mode": "0o644"
+  },
+  "hold_delta": {
+    "keys": [
+      "operation_id"
+    ],
+    "byte_replacement_only": true,
+    "old_operation": "task-001-pr19-merge-20261102",
+    "new_operation": "task-001-pr19-merge-reconciled-20261102",
+    "expiry": "2026-11-02T21:59:49.661109+00:00",
+    "pins_verified": 15
+  },
+  "existing_sources": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_app.py": {
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "bytes": 15866,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish.py": {
+      "sha256": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+      "bytes": 26468,
+      "mode": "0o644"
+    },
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish_recovery.py": {
+      "sha256": "d66a364cc5e983a5bcab6915f0e18e576801e36855261c90f3a08482eb607f98",
+      "bytes": 11477,
+      "mode": "0o644"
+    }
+  }
+}

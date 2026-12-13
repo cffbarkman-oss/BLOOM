@@ -1,0 +1,137 @@
+{
+  "source_root": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2",
+  "source_path_convention": "Relative sources below resolve against source_root.",
+  "verification": {
+    "scope": "Read-only migration preparation",
+    "operational_qualification_established": false,
+    "changes_made": false,
+    "work_dispatched": false,
+    "interchat_messages_sent": false
+  },
+  "filesystem_evidence": {
+    "observed_worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/astra-specialist",
+    "observed_branch": "v2/prepared/astra-specialist",
+    "observed_head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "matches_preparation_baseline": true,
+    "sources": [
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/astra-specialist/.git",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/worktrees/astra-specialist/HEAD",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/refs/heads/v2/prepared/astra-specialist"
+    ],
+    "limitation": "HEAD verified by reading Git metadata directly. Git commands failed because sandbox restrictions denied cache creation and global configuration access; worktree cleanliness was not established.",
+    "baseline_meaning": "Accepted published carrier history; not current main or an activation event."
+  },
+  "policy": {
+    "role": {
+      "name": "ASTRA SPECIALIST",
+      "target_model": "gpt-6-astra",
+      "target_effort": "medium",
+      "target_harness": "native Codex",
+      "scope": "On-demand difficult approved implementation; no orchestration, integration or AstraSol access.",
+      "effective_model_qualification_verified": false,
+      "sources": ["AUTHORITY.md", "WORKER-ROSTER.json"]
+    },
+    "implementors": {
+      "target_count": 13,
+      "composition": "WORKING 1–6, CLAUDE 1–6, ASTRA SPECIALIST",
+      "excluded": "PROMPTS, CONTROL, both Opus roles, specialist reviewers and Grok",
+      "roster_recorded_individually_verified": 0,
+      "roster_recorded_currently_active": 0,
+      "sources": ["AUTHORITY.md", "WORKER-ROSTER.json"]
+    },
+    "authority_boundaries": {
+      "PROMPTS": "Sole central planning, priorities, decomposition, dependencies, specifications, allocation, design consistency, progress and recovery hub. Reads GitHub and prepares assignments for manual owner dispatch; no autonomous messaging, worker launches or integration.",
+      "CONTROL": "Sole final handoff acceptance, independent verification, integration, commits, PR/CI, gated merge, post-merge evidence and rollback authority. No competing product planning, production release or approval bypass.",
+      "owner": "Retains final product, major architecture, sensitive permissions, finance and release decisions; required independent approvals remain gates.",
+      "sources": ["AUTHORITY.md", "TASK-PROTOCOL.md"]
+    },
+    "tasks": {
+      "statuses": [
+        "Proposed",
+        "Awaiting Owner Decision",
+        "Ready",
+        "Reserved",
+        "Implementing",
+        "Ready for CONTROL",
+        "CONTROL Review",
+        "Needs Correction",
+        "PR / CI",
+        "Merged & Verified",
+        "Blocked",
+        "Cancelled or Superseded"
+      ],
+      "id_allocation": "001, 002, 003 onward plus a plain-English title. Canonical identity is the Core Issue URL. CONTROL maintains the protected allocator; PROMPTS requests through it. Allocate only after Issue creation using a stable operation ID. Retries preserve bindings; numbers are never recycled; workers never invent IDs.",
+      "legacy_handling": "Preserve legacy identifiers and provenance; do not automatically schedule historical tasks. Legacy board labels accepted, merged and rejected remain historical.",
+      "sources": ["TASK-PROTOCOL.md", "evidence/BOARD-FINAL-LIFECYCLE-READBACK.json"]
+    },
+    "implementation_stop_rule": {
+      "before_work": "Remain idle without a current owner-dispatched approved GitHub task and verified reservation, owner, worktree, exact base, specification, dependencies and scope.",
+      "after_work": "Run relevant tests, investigate failures, fix within scope, complete final self-review, verify acceptance criteria or record exceptions, submit a complete durable uncommitted handoff to CONTROL, then stop.",
+      "prohibited": "Commit, push, PR creation, merge, credential changes, interchat contact, deployment, historical queue replay and protected-project access.",
+      "sources": ["WORKER-CONTRACT.md", "TASK-PROTOCOL.md", "AUTHORITY.md"]
+    },
+    "product": {
+      "palette": "Obsidian & Champagne; green reserved for financial gains.",
+      "layout_direction": "Dense desktop and purpose-designed mobile.",
+      "release_order": [
+        "Complete standalone Solana launchpad",
+        "Token discovery/trading marketplace",
+        "Broader Home of DeFi expansion"
+      ],
+      "qualification": "Launchpad-first is sequencing, not cancellation. The later research/tools marketplace is distinct.",
+      "sources": ["KNOWLEDGE.md"]
+    },
+    "review": {
+      "exact_scoring_instruction": "Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.",
+      "safety_override": "Mandatory security, authorization, accounting, settlement, asset-integrity, financial-loss and data-loss invariants override low scores. Low frequency cannot dismiss mandatory acceptance criteria.",
+      "score_at_least_five": "Requires evaluation, not automatic rewriting.",
+      "evidence_rule": "Do not claim hypothetical defects as confirmed or manipulate scores. Generic AI review cannot replace required independent security/domain review or human GitHub approval.",
+      "sources": ["REVIEW-PROTOCOL.md", "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt"]
+    }
+  },
+  "recorded_dispositions": {
+    "evidence_type": "Statements in inspected local records; not freshly repeated operational tests.",
+    "CP-C03": {
+      "original_candidate": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+      "disposition": "Original candidate remains unaccepted; failing browser evidence preserved. Correction recovered and quarantined, unapplied and unaccepted.",
+      "correction_sha256": "d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435",
+      "sources": ["CUTOVER.md", "COMPLETION-CHECKPOINT.txt"]
+    },
+    "CP-R01": {
+      "session": "8685ffa2-985b-498b-b3d6-fdb039621942",
+      "disposition": "Saved review concerns the original candidate, not the correction; pending adjudication. Do not replay its stale not-started reservation.",
+      "sources": ["CUTOVER.md"]
+    }
+  },
+  "current_activation": {
+    "contract": "V2.1 approved target; inactive",
+    "active": false,
+    "authority_transfer_occurred": false,
+    "sources": ["CURRENT-STATE.json", "AUTHORITY.md", "CUTOVER.md"],
+    "resolved_facts_in_current_records": {
+      "cloud_preservation": "Verified; five missing original commits recovered and verified.",
+      "sdk_destination": "Actual generation-4 backup verified; generation-2 source not substituted.",
+      "grok": "Current Core-read/Research-write scope qualified; old broad route disconnected and current alternate-route qualification passed.",
+      "board": "All twelve required lifecycle labels verified on existing Project1.",
+      "manual_status_updates": "Approved owner/CONTROL fallback; unconfigured automatic credential-bearing updater is not a blocker."
+    },
+    "receipt_sources": [
+      "history-recovery/MANIFEST.json",
+      "evidence/SDK-DESTINATION-PRESERVATION-VERIFIED.json",
+      "evidence/GROK-ACCESS-QUALIFICATION-CLOSURE.json",
+      "evidence/BOARD-FINAL-LIFECYCLE-READBACK.json"
+    ],
+    "unresolved_dependencies": [
+      "Explicit old-authority fence, fresh writer observations and unfinished lease/result reconciliation.",
+      "Individual model, context, sandbox, permissions and handoff qualification.",
+      "Secure actual DeepSeek requalification and matched harness comparison; previous HTTP 402 is historical after the owner's reported balance.",
+      "Full native parallel, recovery, CONTROL, CI, independent-approval, merge and post-merge pilots.",
+      "Hosted CI for the amended head; recorded success applies to f7015456d01a715a477d646d7587789f8abab11a.",
+      "Eligible independent reviewer: owner confirms none currently available; cffbarkman-oss authored PR13 and must not self-approve.",
+      "Opus design/Figma and Code Architect repair pilots.",
+      "Colleague setup and an effective activation event."
+    ],
+    "dependency_sources": ["CURRENT-STATE.json", "WORKER-ROSTER.json", "CUTOVER.md"]
+  },
+  "final_state": "Verification reported; stopped without implementation or authority transfer."
+}

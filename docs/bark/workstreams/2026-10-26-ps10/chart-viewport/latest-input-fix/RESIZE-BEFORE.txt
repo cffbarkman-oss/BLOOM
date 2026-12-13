@@ -1,0 +1,14 @@
+{
+  "status": "OBSERVED_EXACT_SOURCE_2_TO8_RESIZE",
+  "appSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "focusedWindowRetained": false,
+  "focusedRangeBefore": {
+    "from": 77.50982861400894,
+    "to": 104.79866616989568
+  },
+  "focusedRangeAfter": {
+    "from": 93.21593400781357,
+    "to": 104.79866616989568
+  },
+  "error": null
+}

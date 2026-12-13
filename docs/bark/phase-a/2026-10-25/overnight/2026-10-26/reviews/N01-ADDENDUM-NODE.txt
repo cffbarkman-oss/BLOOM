@@ -1,0 +1,35 @@
+✔ acknowledged updates and unknown outcome survive clean restart (30.019475ms)
+✔ exact retry returns prior result and current state without rewind or second record (13.277259ms)
+✔ conflicting retry and stale version do not mutate or write (6.463098ms)
+✔ concurrent writers serialize; same-version conflict cannot double apply (5.666668ms)
+✔ concurrent identical requests produce one event (7.170972ms)
+✔ state, results, payload and exported records do not expose mutable internals (4.975375ms)
+✔ reducer failure or invalid version cannot commit (4.71385ms)
+✔ strict JSON rejects getters, undefined, NaN, holes and oversized data (9.230358ms)
+✔ second live journal owner cannot open same directory (6.970847ms)
+✔ different initial fixture fails closed on reopen (4.386196ms)
+✔ tampered complete record fails integrity validation (6.542976ms)
+✔ rewritten hash cannot conceal inconsistent reducer result (7.294463ms)
+✔ torn tail is retained and explicitly blocks recovery (12.37194ms)
+✔ complete record without final delimiter is not silently dropped (8.199868ms)
+✔ external storage mutation poisons open writer rather than appending (6.291144ms)
+✔ symlink directory and log targets are rejected without touching target (3.281038ms)
+✔ abrupt process exit preserves acknowledged record and recovers absent writer lock (51.587493ms)
+✔ close waits for admitted work, then rejects later dispatch (6.026033ms)
+✔ accepted curve and direct session reducers restore an unresolved mock intent (230.832796ms)
+✔ abandoned recovery guard blocks rather than risking a replacement writer (4.591759ms)
+✔ initialized missing log fails closed instead of creating fresh state (4.280971ms)
+✔ whole acknowledged suffix truncation fails against durable head (5.700223ms)
+✔ complete unacknowledged tail is replayed forward visibly, never discarded (7.904674ms)
+✔ duplicate reply also detects externally mutated acknowledged storage (4.135266ms)
+✔ incomplete lock publication fails closed without deleting the writer lock or changing acknowledged state (10.743429ms)
+✔ two processes racing to recover one absent owner cannot both acquire (488.039646ms)
+✔ array encoding rejects hidden methods, accessors and symbol keys without invoking them (4.4157ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1027.041539

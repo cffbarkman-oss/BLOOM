@@ -1,0 +1,84 @@
+{
+  "schema": "BARK_SCOPE_CI_EXTENSION_INDEPENDENT_REVIEW_V1",
+  "reviewed_utc": "2026-11-08T02:34:04.500253+00:00",
+  "verdict": "PASS_SOURCE_AND_SELECTED_OFFLINE_CI_CASES",
+  "manifest_sha256": "12503bc89e29f88ba21c41134f1d56515dc6269d66d75fd864bc0406fb1d02eb",
+  "overlay_files": 66,
+  "original_helper_prefix_byte_identical": true,
+  "old_test_methods_ast_unchanged": true,
+  "old_test_loader_only_hash_updated": true,
+  "canonical_auth_scripts_match_reviewed_candidate": true,
+  "workflow_YAML_unchanged": true,
+  "selected_outer_cases": 6,
+  "selected_case_ids": [
+    "independent_scope_ci_outer.DeepSeekDriverSourcePreparationTests.test_relocated_pure_and_driver_source_offline",
+    "independent_scope_ci_outer.NativeCommandBindingPreparationTests.test_native_command_binding_source_offline",
+    "independent_scope_ci_outer.OperationalAuthPreparationTests.test_relocated_exact_operational_auth_source_offline",
+    "independent_scope_ci_outer.RefFenceR4PreparationTests.test_ref_fence_r4_source_offline",
+    "independent_scope_ci_outer.RefFenceSourcePreparationTests.test_ref_fence_source_offline",
+    "independent_scope_ci_outer.SixFileScopePreparationTests.test_six_file_scope_source_offline"
+  ],
+  "nested_method_executions_asserted_by_exact_source": 386,
+  "nested_composition": {
+    "prior_coverage": 205,
+    "new_scope": {
+      "auth": 71,
+      "pure": 19,
+      "driver": 30,
+      "renderer": 14
+    },
+    "new_R4": 47
+  },
+  "counts_are_not_unique_tests": true,
+  "independent_negative": "Canonical profiles.py byte drift rejected before nested execution",
+  "legacy_case": {
+    "name": "BenchmarkPreparationTests.test_changed_worker_template_cannot_widen_benchmark",
+    "AST_unchanged": true,
+    "independently_rerun": false,
+    "reason": "Unchanged test uses real offline temporary git/Python fixture operations. Author full7 receipt retained separately; reviewer selected6 entirely source/fake cases with outer effect traps."
+  },
+  "nonblocking_clarity_note": "README all-tests-execute-through-alias-map wording should be understood as all six source-view cases/new packets. The seventh unchanged legacy case uses offline temporary git/Python; it is not a fully mocked runtime test.",
+  "actual_effects": {
+    "network": 0,
+    "provider": 0,
+    "model": 0,
+    "native_process": 0,
+    "key": 0,
+    "GitHub": 0,
+    "live_profile_or_source_write": 0
+  },
+  "limits": [
+    "This validates source packaging and offline CI compatibility, not actual hosted CI for the next commit.",
+    "Actual native six-leaf permission enforcement and versioned source adoption remain pending.",
+    "386 includes repeated method executions; it is not a unique-case count.",
+    "R4 recovery proof stays distinct from old R3 preserved tests."
+  ],
+  "findings": [],
+  "severity_frequency_judgment": "No blocking source defect observed; wording precision note only (severity1/10, frequency not measured).",
+  "inputs": [
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/MANIFEST.json",
+      "sha256": "12503bc89e29f88ba21c41134f1d56515dc6269d66d75fd864bc0406fb1d02eb"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/CI-DISCOVERY-RESULT.txt",
+      "sha256": "3812c5412b1db07353029d5f49fd28572caa95053131bf1f405d7902cfef6fcc"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/validation-checkout/tests/test_bark_deepseek_preparation.py",
+      "sha256": "76477571b263b70ec1952e6f34cc5a2a712a255ad16195bca17550bd335f15c0"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/validation-checkout/docs/bark/workflow-v2/permission-tests/portable_source_views.py",
+      "sha256": "23c5af0b9a6ac8d0c2dcc0f0ada97e67dc7864f16903b851e6d229e52c800f75"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/independent-review/OFFLINE-RESULT.txt",
+      "sha256": "0f5be5da1e7a1603c997eb56d36dd7ec3169ab8e6b89bba49c8b86c30a5d439d"
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/independent-review/run_review.py",
+      "sha256": "ce9da3d0852f5228b5a204d1e99485c4b97c35a400caa7df46478f4e8cb9b604"
+    }
+  ]
+}

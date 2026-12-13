@@ -1,0 +1,20 @@
+{
+  "candidate": "e5c8fef943cb427875348f1ae656d63c51ce3a95",
+  "status": "PASS",
+  "independentNegativeControls": 32,
+  "gettersInvoked": 0,
+  "legacyPresentationBytes": 65520,
+  "retainedPresentations": 10,
+  "retainedDrawings": 3000,
+  "compactV2Bytes": 700936,
+  "exactEnvelopeBytes": 810006,
+  "oldRawAndSeedUnchanged": true,
+  "downUpRetained": true,
+  "unchangedSourcePins": 14,
+  "newFiles": 2,
+  "evidenceArtifacts": 5,
+  "onlyAdditions": 6,
+  "storageTouches": 0,
+  "networkTouches": 0,
+  "scope": "Pure codec/conversion only; no browser/storage migration/runtime integration"
+}

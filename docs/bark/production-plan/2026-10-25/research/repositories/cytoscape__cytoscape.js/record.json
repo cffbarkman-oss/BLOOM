@@ -1,0 +1,28 @@
+{
+  "repo": "cytoscape/cytoscape.js",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "9aab1b4489645c15e82fce71fdce738f58d8165d",
+  "truncated": false,
+  "files": 901,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 1082,
+      "sha256": "a29c0d78a54de204b78357976c3d272a573b8592d0478b9db07af3f1da31a65a",
+      "url": "https://github.com/cytoscape/cytoscape.js/blob/9aab1b4489645c15e82fce71fdce738f58d8165d/LICENSE"
+    },
+    {
+      "path": "package.json",
+      "bytes": 5133,
+      "sha256": "fd5e9a9d12b4b8473e69ad2aa1d15d0d8cbef25c7ae253896a17ecb9dd4c6c75",
+      "url": "https://github.com/cytoscape/cytoscape.js/blob/9aab1b4489645c15e82fce71fdce738f58d8165d/package.json"
+    },
+    {
+      "path": "src/extensions/renderer/canvas/webgl/misc-upscaler.js",
+      "bytes": 8216,
+      "sha256": "bc4de306f68e3aebd95c8c8ef6043e3089f1a610ecaf3d04dccb2d0c5e8e1e2a",
+      "url": "https://github.com/cytoscape/cytoscape.js/blob/9aab1b4489645c15e82fce71fdce738f58d8165d/src/extensions/renderer/canvas/webgl/misc-upscaler.js"
+    }
+  ]
+}

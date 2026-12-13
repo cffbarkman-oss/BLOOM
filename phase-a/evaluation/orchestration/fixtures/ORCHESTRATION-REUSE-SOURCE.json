@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "task": "Bounded native orchestration/reuse/routing acceptance adapter",
+  "authority": "Owner WORKING instruction2026-10-25; Obsidian & Champagne selected; PhaseA only",
+  "status": "reviewed_for_local_synthetic_implementation",
+  "reviewed_by": "coordinator",
+  "principle": "Build original where meaningful advantage, otherwise reuse the best existing solution for quality, functional fit, performance, reliability, flexibility and total adaptation plus maintenance effort. Original code volume is NOT quality.",
+  "routes": [
+    {
+      "classification": "A",
+      "candidate": "External full orchestration service/framework",
+      "decision": "defer",
+      "evidence": "No demonstrated advantage over native bounded tasks; extra provider/credentials/service graph outside current$0 synthetic slice."
+    },
+    {
+      "classification": "C",
+      "candidate": "Native collaboration tools and Python/Node stdlib",
+      "decision": "reuse",
+      "evidence": "Actual accepted model/effort dispatches, followup schema, local subprocess/hash/git/JSON APIs already available."
+    },
+    {
+      "classification": "D",
+      "candidate": "Official configuration docs plus actual remote schema",
+      "decision": "study actual capability",
+      "evidence": "Documentation compatibility is context; actual collaboration schema has no speedfield, CLIhelp no observed tier."
+    },
+    {
+      "classification": "E",
+      "candidate": "Thin task risk/reuse receipt/acceptance validator",
+      "decision": "original bounded adapter",
+      "evidence": "Host has no Python collaboration binding; adapter emits supported requests and acceptancechecks without duplicating a background scheduler."
+    }
+  ],
+  "ownership": {
+    "Bark": "experience, community product surfaces, integration boundaries and own financial permission controls",
+    "AstraSol": "shared discovery/market/wallet/social/risk/history/reasoning/temporal/regime intelligence including developer/bundle analysis; opaque/protected",
+    "implementation": "Synthetic fixtures only; no duplicate intelligence, real wallets, signing, automation engine or provider adapters",
+    "duplicates_shared_intelligence": false,
+    "protected_access_authorized": false,
+    "live_execution_authorized": false
+  },
+  "checks_before_acceptance": [
+    "Exact dependencies/source pins and license/attribution retained",
+    "Reuse decision classifications and total adaptation tradeoff recorded",
+    "Desktop dense workflow and separate mobile investigate/act states",
+    "Visible synthetic data; unknown/unavailable/stale/conflicting evidence distinct",
+    "No external page requests, provider calls, funds or automation activation",
+    "Keyboard/touch/overflow/focus tests proportional to study",
+    "Independent review of frozen candidate and reproducible preview assets"
+  ],
+  "not_qualified": [
+    "Production stack/framework award",
+    "Native app/device/performance acceptance",
+    "Full app security/scalability or redistribution clearance",
+    "Provider/data licensing or shared-engine readiness"
+  ],
+  "new_spend_usd": 0,
+  "phase": "A only",
+  "recommendation": "C native collaboration tools and Python/Node stdlib; D inspect exact schemas; E thin host-specific receipts/guards only",
+  "rationale": "Existing collaboration exposes actual spawn/followup capabilities; SDK unavailable in this project and CLI inference cannot establish desired tier within current access. Reuse native host mechanisms and existing stdlib instead of importing a full scheduler/framework or new paid API. Original adapter is narrow and objectively testable.",
+  "proportionality": "Existing38-repository inventory, focused full-app source capsules, exact package graph and independent runtime review reused; no new research/install sweep. Audit before meaningful new UI code; new screen/state checks still mandatory.",
+  "qualified": [
+    "Native accepted dispatches and same8mechanicalcases",
+    "Local stdlib dry-run/schema/hash checks"
+  ],
+  "open_conditions": [
+    "No universal direct-tool prevention",
+    "Effective speed/model/effort/cost telemetry unobservable",
+    "No broadmodelpromotion or architecturesecuritycomparison",
+    "New reuse and exact-observation negative controls require independent review"
+  ],
+  "implementation_acceptance": {
+    "requires_new_checks": true,
+    "no_prior_pass_transfer": true
+  },
+  "assessment_dimensions": {
+    "completeness": "Existing native tools and stdlib minimize adaptation; actual schema and tests, not volume or popularity, govern bounded fit.",
+    "architecture": "Existing native tools and stdlib minimize adaptation; actual schema and tests, not volume or popularity, govern bounded fit.",
+    "maintenance_community": "Existing native tools and stdlib minimize adaptation; actual schema and tests, not volume or popularity, govern bounded fit.",
+    "performance_scalability": "Existing native tools and stdlib minimize adaptation; actual schema and tests, not volume or popularity, govern bounded fit.",
+    "security": "No credentials/global settings, new providers or execution by emitter; significant records and coordinator acceptance are required.",
+    "dependencies_tests": "Existing native tools and stdlib minimize adaptation; actual schema and tests, not volume or popularity, govern bounded fit.",
+    "licenses_terms_redistribution": "No new dependency/service distribution; standard existingruntime/tool access only, no paidAPI rights or accounts inferred.",
+    "integration_customization": "Existing native tools and stdlib minimize adaptation; actual schema and tests, not volume or popularity, govern bounded fit.",
+    "long_term_visual_fit": "Existing native tools and stdlib minimize adaptation; actual schema and tests, not volume or popularity, govern bounded fit.",
+    "total_adaptation_maintenance": "Existing native tools and stdlib minimize adaptation; actual schema and tests, not volume or popularity, govern bounded fit.",
+    "ownership": "Coordinator workflow only; no product intelligence, protected project access or financial engine."
+  },
+  "source_evidence": [
+    {
+      "path": "phase-a/evaluation/coordinator/routing/POLICY.json",
+      "commit": "e597d6ae0a4f124ebb6089f06490921881d13325",
+      "sha256": "6738ff89af2cfb44c742b2f34d878eeaaa142123a7d2d96cf55d895125186185"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/ROUTING-CAPABILITIES.md",
+      "commit": "e597d6ae0a4f124ebb6089f06490921881d13325",
+      "sha256": "780781f321400a96876e1e86e5bf718b01945169c0f082eaa93b1757565345ac"
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/routing/DRY-RUN-CHECKS.json",
+      "commit": "e597d6ae0a4f124ebb6089f06490921881d13325",
+      "sha256": "409b7935a013793415e6411deea50a2d5ffbfe7ab520434478b7c04ab32ab2df"
+    }
+  ]
+}

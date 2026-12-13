@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "task": "LP-ENTITLEMENT-MODEL",
+  "status": "proposed_not_run",
+  "scope": "Synthetic exact-integer funded-entitlement feasibility and supplied-claim receipt conservation; no financial protocol, service, auth or real claims.",
+  "unchanged_policy": [
+    "0.68% curve hypothesis: 0.60 service / 0.03 creator / 0.05 restricted ecosystem; actual provider deduction inside service where qualified; no additional charge selected.",
+    "Economic Configuration A provisional 1bn max / 200m NET / 25000 quote NET and protection Candidate A 11% cliff25h plus89% protected remain unchanged.",
+    "Cashback 25% of eligible service and direct referral 15% of service contribution after cashback/actual provider cost in the selected comparison case; no store15%/85% trading application.",
+    "Claims and return/recovery rights persist; no unknown-to-settled conversion or private principal escape."
+  ],
+  "finite_cases": [
+    {
+      "id": "E01",
+      "case": "Exact 1,000 quote-unit fixture from pinned feePreview with actual source 20% total fee deduction inside service",
+      "accept": "Fund provider 1.36,creator.30,support.50,cashback 1.50,referral.471,operations 2.669 exactly once; no profit/claimability proof implied."
+    },
+    {
+      "id": "E02",
+      "case": "Native creator 5% versus exact creator entitlement",
+      "accept": "Native.272 plus.028 same-asset top-up only from actual available partner funds, after all liabilities; insufficient/unclaimable funding fails."
+    },
+    {
+      "id": "E03",
+      "case": "Native creator 6% paid irreversibly to uncontrolled creator",
+      "accept": "Native.3264 exceeds.30; no clawback/negative payable/round-away. Fail fit or require independently qualified mechanism, not silent reallocation."
+    },
+    {
+      "id": "E04",
+      "case": "Buy quote-input, sell pre-fee quote-output and output-token fee modes",
+      "accept": "Bind exact asset/network/program/decimals and base. A base fee does not fund quote obligations or imply a free conversion."
+    },
+    {
+      "id": "E05",
+      "case": "Small atomic trades and component-FLOOR preview versus source total-CEIL",
+      "accept": "Disclose all rounding surplus/shortfall and its unqualified ownership; never assign unknown dust to Bark operating profit or invent production rounding."
+    },
+    {
+      "id": "E06",
+      "case": "Aggregate funded obligations and partial supplied claim receipts",
+      "accept": "Conserve each asset/mode separately; claim only verified funded obligation, preserve remaining owed balance; no cross-asset netting."
+    },
+    {
+      "id": "E07",
+      "case": "Unknown or failed claim attempt, retry and duplicate receipt replay",
+      "accept": "Unknown leaves claim unresolved and cannot trigger another settlement; conclusive nonexecution may permit a new explicit synthetic attempt without duplicate credit/debit; replay is idempotent."
+    },
+    {
+      "id": "E08",
+      "case": "Wrong asset/program/decimals/recipient/mode, insufficient funding, tampered input and stale correlation",
+      "accept": "Reject without manufacturing balances or broadening authority. Self-supplied synthetic receipt is not real authentication or chain evidence."
+    },
+    {
+      "id": "E09",
+      "case": "No qualified protected holder/claimer or native claim ownership evidence",
+      "accept": "Report conditional/unqualified even if arithmetic fits. No custodial master wallet, contract or new financial protocol is selected."
+    }
+  ],
+  "evidence_before_acceptance": [
+    "Pinned source/fixture hashes, explicit rounding basis and supplied-receipt limitations.",
+    "Finite new tests and negative controls; default verify must not refresh evidence.",
+    "Independent review of frozen commit with unchanged canonical code/policy/assets and scope checks."
+  ],
+  "not_started": [
+    "No new model code",
+    "No Node preview execution",
+    "No claims/accounting service or actual fund state",
+    "No network, SDK, provider or protected project access"
+  ]
+}

@@ -1,0 +1,1008 @@
+{
+  "version": 3,
+  "active": false,
+  "provenance": {
+    "owner_message_id": "msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d",
+    "timestamp": "2026-10-29T15:30:05.359Z",
+    "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
+  },
+  "target_implementors": 13,
+  "workers": [
+    {
+      "id": "working-1",
+      "name": "WORKING 1",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "harness": "native Codex",
+      "target_directory": "codex-working-1",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Task001 finite lifecycle is Merged & Verified; WORKING1-specific interruption/recovery, current-runtime refresh and parallel capacity still require qualification."
+      ],
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": true,
+      "latest_actual_task": {
+        "task": "001",
+        "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+        "session": "01a198bb-3cac-7dc2-b75e-d977b58c0a85",
+        "model": "gpt-6.1-sol",
+        "effort": "medium",
+        "result": "MERGED_AND_VERIFIED_FINITE_TASK001_SCOPE",
+        "source": "tasks/TASK-001.json",
+        "postmerge_source": "evidence/pr19-postmerge-20261103/TASK001-MERGED-VERIFIED-RECONCILIATION.json",
+        "merge_commit": "e220c1f57da6da568202988886523119d2aa7138",
+        "assignment_revision": 3,
+        "handoff_manifest_sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+        "specification_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59"
+      },
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": true,
+        "interruption_recovery_tested": false,
+        "integration_accepted": true,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "config": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/config.toml",
+            "bytes": 2651,
+            "sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a"
+          },
+          "context": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/CONTEXT.txt",
+            "bytes": 1361,
+            "sha256": "0f9bfa741e552d5363d80212c1fba1ba1fcac5fafbc9cecb629983f5115e0d56"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "PREPARED_NOT_CURRENTLY_ADMITTED",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "working-2",
+      "name": "WORKING 2",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-2",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "FAILED dummy-only credential segregation under copied WORKING2 policy: fixed sysctl query read fake parent-environment value. Repair and technically qualify secret delivery before real DeepSeek admission; no actual key exposure or compromise established.",
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark",
+        "All five environment-based DeepSeek slots await qualified secret-delivery repair; the copied WORKING2 dummy parent-environment failure blocks real-key admission for this shared mechanism. This is not an individual production-key compromise finding."
+      ],
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": false,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "provider_account_qualified_by_benchmark": true,
+      "exact_provider_snapshot_verified": false,
+      "model_identity_limit": "Actual authenticated alias plus official provider mapping confirms approved1017APIversion; no opaque internalweights attestation or individualprofile qualification is implied.",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "approved_api_model_mapping_verified": true,
+      "model_mapping_evidence": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json",
+      "historical_boundary_before_20261106_dummy_failure": {
+        "os_boundary_verified": true,
+        "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json"
+      },
+      "secret_boundary_status": "FAILED_DUMMY_PARENT_ENVIRONMENT_ROUTE_REAL_KEYS_NOT_TESTED",
+      "secret_boundary_evidence": "evidence/prompts-next-planning-20261106/post-human-review-security-reconciliation-r2/RECONCILIATION.json",
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "config": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml",
+            "bytes": 2982,
+            "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e"
+          },
+          "context": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/CONTEXT.txt",
+            "bytes": 1361,
+            "sha256": "fc463b7e50223867b937be04daa65c73e98aeb7f2fb06bebef143eeaa920a93f"
+          },
+          "catalog": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/models.json",
+            "bytes": 2839,
+            "sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "BLOCKED_REAL_KEY_PENDING_SECRET_ROUTE_REPAIR",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "working-3",
+      "name": "WORKING 3",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-3",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark",
+        "All five environment-based DeepSeek slots await qualified secret-delivery repair; the copied WORKING2 dummy parent-environment failure blocks real-key admission for this shared mechanism. This is not an individual production-key compromise finding."
+      ],
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "provider_account_qualified_by_benchmark": true,
+      "exact_provider_snapshot_verified": false,
+      "model_identity_limit": "Actual authenticated alias plus official provider mapping confirms approved1017APIversion; no opaque internalweights attestation or individualprofile qualification is implied.",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "approved_api_model_mapping_verified": true,
+      "model_mapping_evidence": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json",
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "config": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/config.toml",
+            "bytes": 2982,
+            "sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f"
+          },
+          "context": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/CONTEXT.txt",
+            "bytes": 1361,
+            "sha256": "3f42500a070d73e3154db5ac1aa2ee0fa6643fce1a788a3026da4fa89f795150"
+          },
+          "catalog": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/models.json",
+            "bytes": 2839,
+            "sha256": "b1d3cf384742caaf661f891dfae58d7ee9b8933ab9abc9157a2210125aa35970"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "BLOCKED_REAL_KEY_PENDING_SECRET_ROUTE_REPAIR",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "working-4",
+      "name": "WORKING 4",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-4",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark",
+        "All five environment-based DeepSeek slots await qualified secret-delivery repair; the copied WORKING2 dummy parent-environment failure blocks real-key admission for this shared mechanism. This is not an individual production-key compromise finding."
+      ],
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "provider_account_qualified_by_benchmark": true,
+      "exact_provider_snapshot_verified": false,
+      "model_identity_limit": "Actual authenticated alias plus official provider mapping confirms approved1017APIversion; no opaque internalweights attestation or individualprofile qualification is implied.",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "approved_api_model_mapping_verified": true,
+      "model_mapping_evidence": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json",
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "config": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/config.toml",
+            "bytes": 2982,
+            "sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7"
+          },
+          "context": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/CONTEXT.txt",
+            "bytes": 1361,
+            "sha256": "b77c58f46540906925ee8a31d4a63458d7e25d7d762418c4d20675c0ac5cadba"
+          },
+          "catalog": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/models.json",
+            "bytes": 2839,
+            "sha256": "ed5a938fbfef739af84214dac27fc46ed40bfcdbed676881196fcb88a436be7c"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "BLOCKED_REAL_KEY_PENDING_SECRET_ROUTE_REPAIR",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "working-5",
+      "name": "WORKING 5",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-5",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark",
+        "All five environment-based DeepSeek slots await qualified secret-delivery repair; the copied WORKING2 dummy parent-environment failure blocks real-key admission for this shared mechanism. This is not an individual production-key compromise finding."
+      ],
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "provider_account_qualified_by_benchmark": true,
+      "exact_provider_snapshot_verified": false,
+      "model_identity_limit": "Actual authenticated alias plus official provider mapping confirms approved1017APIversion; no opaque internalweights attestation or individualprofile qualification is implied.",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "approved_api_model_mapping_verified": true,
+      "model_mapping_evidence": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json",
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "config": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/config.toml",
+            "bytes": 2982,
+            "sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958"
+          },
+          "context": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/CONTEXT.txt",
+            "bytes": 1361,
+            "sha256": "3ed980c79327c89315b00d0083da18d72b55a58f86f011888be8860abcabdf5e"
+          },
+          "catalog": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/models.json",
+            "bytes": 2839,
+            "sha256": "331f3c897708aff9df5ac822e5f4dd4f20612fb593b471747b046b4261fa9ddd"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "BLOCKED_REAL_KEY_PENDING_SECRET_ROUTE_REPAIR",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "working-6",
+      "name": "WORKING 6",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex CLI preferred for subsequent qualification; official Harness current setup blocked",
+      "target_directory": "codex-working-6",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Individual environment/context/handoff verification; no repeated paid model call solely for worker count",
+        "Actual selected-profile/model/context/handoff/recovery and CONTROL integration qualification remains; no operational activation from benchmark",
+        "All five environment-based DeepSeek slots await qualified secret-delivery repair; the copied WORKING2 dummy parent-environment failure blocks real-key admission for this shared mechanism. This is not an individual production-key compromise finding."
+      ],
+      "api_alias": "deepseek-flash",
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": false,
+      "harness_decision_source": "benchmarks/FAIR-HARNESS-COMPLETION-20261101.json",
+      "provider_account_qualified_by_benchmark": true,
+      "exact_provider_snapshot_verified": false,
+      "model_identity_limit": "Actual authenticated alias plus official provider mapping confirms approved1017APIversion; no opaque internalweights attestation or individualprofile qualification is implied.",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": false,
+        "actual_model_verified_in_individual_profile": false,
+        "current_context_tested": false,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "approved_api_model_mapping_verified": true,
+      "model_mapping_evidence": "evidence/DEEPSEEK-PROVIDER-MODEL-MAPPING-20261101.json",
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "config": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/config.toml",
+            "bytes": 2982,
+            "sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8"
+          },
+          "context": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/CONTEXT.txt",
+            "bytes": 1361,
+            "sha256": "194280d98b73451a8becfd1aae8c144d454c11ca7b7f2a4497254b648c29b064"
+          },
+          "catalog": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/models.json",
+            "bytes": 2839,
+            "sha256": "62adb14f407275ec3bd8564f1897d59d3401dd7858de7ce6f45a1c598f304fbb"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "BLOCKED_REAL_KEY_PENDING_SECRET_ROUTE_REPAIR",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "claude-1",
+      "name": "CLAUDE 1",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-1",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-1-BOUNDARY.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "settings": {
+            "bytes": 4384,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/claude.settings.json",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/claude.settings.json",
+            "sha256": "0fef11705552ca5c54537d9d7a2c2c3c1ee0bf44f75b824df5e19479ff62e405"
+          },
+          "context": {
+            "bytes": 1360,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/CONTEXT.txt",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/CONTEXT.txt",
+            "sha256": "e747fcbbd2b1fdaf6f96c17c8e39b38c09c40452a03b0daf0c8971e844e0e7dd"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "PREPARED_NOT_CURRENTLY_ADMITTED",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "claude-2",
+      "name": "CLAUDE 2",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-2",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Task002 observed interruption/fresh recovery/handoff/integration accepted only with explicit Task002-only exception; strict sequence FAILED retained. General future exact-sequence/current-runtime and concurrency qualifications remain."
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-2-BOUNDARY.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": true,
+        "interruption_recovery_tested": true,
+        "integration_accepted": true,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "latest_actual_task": {
+        "task": "002",
+        "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+        "model": "claude-sonnet-5-5",
+        "result": "MERGED_VERIFIED_TASK002_ONLY_OWNER_EXCEPTION_STRICT_SEQUENCE_FAILED",
+        "merge_commit": "7958678b1bd5905d3903e386f48093f5688a86e6",
+        "sources": [
+          "CURRENT-STATE.json/latest_PR20_postmerge",
+          "CURRENT-STATE.json/latest_PR20_hold_release"
+        ],
+        "owner_exception": "Task002-only six diagnostic requests; no future waiver"
+      },
+      "readiness_axes_limits": "True records observations in the Task002 finite scope with owner exception. Strict automated sequence remainsFAILED; complete_environment_verified staysfalse.",
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "settings": {
+            "bytes": 4384,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/claude.settings.json",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/claude.settings.json",
+            "sha256": "73ae70cf7fc9d40882d84c4af0b807773eda51b141be563d7c3c67dafb5f2f9c"
+          },
+          "context": {
+            "bytes": 1360,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/CONTEXT.txt",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/CONTEXT.txt",
+            "sha256": "e19906559a4d60df6d14f5fe3173cb8ee42fde98c0ab2759898038cc111d1cd0"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "PREPARED_NOT_CURRENTLY_ADMITTED",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "claude-3",
+      "name": "CLAUDE 3",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-3",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-3-BOUNDARY.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "settings": {
+            "bytes": 4384,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/claude.settings.json",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/claude.settings.json",
+            "sha256": "f8e2944c2530e19b2a95c1667d6c4be8b06fe499799df57301acb0b2fcf52932"
+          },
+          "context": {
+            "bytes": 1360,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/CONTEXT.txt",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/CONTEXT.txt",
+            "sha256": "c9ff5759584d99f7e7d0dd6be96e1569247bc9c0d45d23f649c887bfca79bdd9"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "PREPARED_NOT_CURRENTLY_ADMITTED",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "claude-4",
+      "name": "CLAUDE 4",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-4",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-4-BOUNDARY.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "settings": {
+            "bytes": 4384,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/claude.settings.json",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/claude.settings.json",
+            "sha256": "6f95ac489fa1631cf0bdc534b1055443610e6b2e5fd726a16c627886cd92c278"
+          },
+          "context": {
+            "bytes": 1360,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/CONTEXT.txt",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/CONTEXT.txt",
+            "sha256": "bcc4ff81af530823cff9f6ce4da04459bb9c1296b12d4e798692d156ad029d79"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "PREPARED_NOT_CURRENTLY_ADMITTED",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "claude-5",
+      "name": "CLAUDE 5",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-5",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-5-BOUNDARY.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "settings": {
+            "bytes": 4384,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/claude.settings.json",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/claude.settings.json",
+            "sha256": "2b272f37eae640ed60c618d08347e63bfc0a11b12a4b2ba5abaf02e5ce33124c"
+          },
+          "context": {
+            "bytes": 1360,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/CONTEXT.txt",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/CONTEXT.txt",
+            "sha256": "8e8bbfee4c3b6a5505f7fbe10d5a8ec911a47c3e90f1cfbf54b2d3a0b1e3af0c"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "PREPARED_NOT_CURRENTLY_ADMITTED",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "claude-6",
+      "name": "CLAUDE 6",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-6",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-6-BOUNDARY.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "settings": {
+            "bytes": 4384,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/claude.settings.json",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/claude.settings.json",
+            "sha256": "39be5c30464f898630719abd0ecda673858000de3a22600dbbe871a0ad11e8d3"
+          },
+          "context": {
+            "bytes": 1360,
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/CONTEXT.txt",
+            "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/CONTEXT.txt",
+            "sha256": "c8ed71911d8ac2e7a72cf84460cd6b5c8f7633e6e3c51004d32f2e3795646de8"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "PREPARED_NOT_CURRENTLY_ADMITTED",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    },
+    {
+      "id": "astra-specialist",
+      "name": "ASTRA SPECIALIST",
+      "model": "gpt-6-astra",
+      "effort": "medium",
+      "harness": "native Codex",
+      "target_directory": "astra-specialist",
+      "capacity": "on demand target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Current native effective configuration and complete handoff qualification; approved difficult task before implementation"
+      ],
+      "os_boundary_verified": true,
+      "native_model_context_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "on_demand_assignment_tested": false,
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      },
+      "current_static_setup_20261107": {
+        "observed_utc": "2026-11-07T17:47:14.350551+00:00",
+        "static_configuration": "VERIFIED_STATIC_ONLY",
+        "source_files": {
+          "config": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/config.toml",
+            "bytes": 2673,
+            "sha256": "c24c94b68c49ce613b8becc7cd5e96c277277d676bfa5fe0382a054f3bbd3e9d"
+          },
+          "context": {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/CONTEXT.txt",
+            "bytes": 1368,
+            "sha256": "d14940f62d5a4e9bd3203029888bac3bafe55ab22ab2189bc79db982936982f6"
+          }
+        },
+        "git_metadata": {
+          "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+          "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+          "tracked_porcelain": "",
+          "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+        },
+        "current_runtime_authentication_model_permissions": "NOT_QUALIFIED_BY_STATIC_CHECK",
+        "complete_current_environment_verified": false,
+        "admission": "PREPARED_NOT_CURRENTLY_ADMITTED",
+        "current_handoff_recovery_parallel_qualification": "NOT_ESTABLISHED_BY_THIS_CHECK",
+        "static_evidence": "evidence/v2-completion-20261107/preparation/worker-operations/FINAL-ALL13-STATIC-CHECK.json",
+        "historical_axes_rule": "Existing readiness_axes and finite receipts retain their original observed scope; this separate current static observation does not refresh their runtime evidence."
+      }
+    }
+  ],
+  "configured_capacity": 13,
+  "individually_verified": 0,
+  "currently_active": 0,
+  "proven_concurrent_model_capacity": 0,
+  "notes": "Model probes and directories alone are not environment qualification. ASTRA SPECIALIST has no AstraSol project authority. 6November copied WORKING2 parent-environment segregation failed a dummy-only kernel test. Withdraw broad OS-boundary pass for that profile; earlier finite file/env tests retained. No real-key exposure or universal failure claimed; no worker activated.",
+  "qualification_counts": {
+    "configured_implementors": 13,
+    "native_sonnet_boundary_probes": 6,
+    "codex_os_feature_profiles": 8,
+    "native_codex_contexts": 3,
+    "complete_environment_qualifications": 0,
+    "active_implementors": 0,
+    "proven_parallel_implementations": 0,
+    "completed_finite_task_lifecycles": 2,
+    "completed_finite_tasks": [
+      "001",
+      "002"
+    ],
+    "implementation_phase_counter_note": "Old Nov1 phase/handoff counters preserved in historical snapshot; no all-session count was invented. Two canonical finite lifecycles and complete accepted handoffs are established."
+  },
+  "status_semantics": {
+    "environment_verified": "Complete agreed task/tool/permission/handoff/recovery qualification, not merely model authentication",
+    "readiness_axes": "Separately reported observed capabilities; false means not yet verified, not proof of runtime failure",
+    "active": "Only observed model execution; prepared chats are not monitoring"
+  },
+  "updated_utc": "2026-11-07T17:58:02.494106+00:00",
+  "historical_status_snapshot_20261106": {
+    "snapshot_updated_utc": "2026-11-01T20:07:37.143545+00:00",
+    "qualification_counts": {
+      "configured_implementors": 13,
+      "native_sonnet_boundary_probes": 6,
+      "codex_os_feature_profiles": 8,
+      "native_codex_contexts": 3,
+      "complete_environment_qualifications": 0,
+      "active_implementors": 0,
+      "proven_parallel_implementations": 0,
+      "actual_implementation_phases_observed": 1,
+      "complete_uncommitted_implementation_handoffs": 1
+    },
+    "working_1": {
+      "id": "working-1",
+      "name": "WORKING 1",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "harness": "native Codex",
+      "target_directory": "codex-working-1",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Acceptedcomponent awaiting target-baseintegration/CI/humanapproval/authorizedmerge/postmerge",
+        "Actual interruption/recovery and concurrency qualification remain"
+      ],
+      "os_boundary_verified": true,
+      "os_evidence": "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+      "native_model_context_verified": true,
+      "latest_actual_task": {
+        "task": "001",
+        "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+        "session": "01a1987e-d86e-7773-8946-8dd7d17256b8",
+        "model": "gpt-6.1-sol",
+        "effort": "medium",
+        "result": "COMPONENT_ACCEPTED_INTEGRATION_PENDING",
+        "source": "evidence/TASK001-CORRECTED-COMPONENT-ACCEPTANCE-20261101.json"
+      },
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": true,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      }
+    },
+    "claude_2": {
+      "id": "claude-2",
+      "name": "CLAUDE 2",
+      "model": "claude-sonnet-5-5",
+      "harness": "native Claude Code",
+      "target_directory": "claude-2",
+      "capacity": "configured target",
+      "environment_verified": false,
+      "active": false,
+      "blockers": [
+        "Complete task context/handoff qualification and reproducible current-settings launch"
+      ],
+      "native_model_boundary_verified": true,
+      "native_evidence": "evidence/NATIVE-CLAUDE-2-BOUNDARY.json",
+      "context_qualification_limit": "Native read-only context retrieval; Claude1 general current context was partial, separately approved design retrieval passed; no full write/test/handoff/recovery qualification for each profile",
+      "readiness_axes": {
+        "configured": true,
+        "authenticated_individual_profile": true,
+        "actual_model_verified_in_individual_profile": true,
+        "current_context_tested": true,
+        "complete_uncommitted_handoff_tested": false,
+        "interruption_recovery_tested": false,
+        "integration_accepted": false,
+        "currently_active": false,
+        "safe_concurrency_proven": false,
+        "complete_environment_verified": false
+      }
+    }
+  },
+  "current_reporting_rule": "Finite Task001/Sol and Task002/Sonnet outcomes supersede Nov1 task-pending summaries. Full environment qualification is broader; zero fully qualified does not mean no successful implementations. Configured13, complete_environment_verified remainsfalse for everyworker, no active-session or concurrency proof inferred; old counts are dated evidence, not fresh process observations. Current 7November static observations are separate per-slot records; all13 pass static checks, fiveDeepSeek slots remain blocked for real-key admission,0completecurrent environments/0newdispatches/0provenparallel; active count does not certify global process shutdown.",
+  "latest_static_setup": {
+    "observed_utc": "2026-11-07T17:58:02.494106+00:00",
+    "kind": "VERIFIED_STATIC_SETUP_AND_REVIEWED_PREPARATION_ONLY",
+    "owner_source": "sources/OWNER-PRESERVED-EXPORT-CONTINUATION-20261107.txt",
+    "configured_slots": 13,
+    "static_profiles_checked": 13,
+    "complete_current_environment_qualifications": 0,
+    "new_worker_sessions_dispatched": 0,
+    "proven_concurrent_model_workers": 0,
+    "blocked_DeepSeek_slots": [
+      "working-2",
+      "working-3",
+      "working-4",
+      "working-5",
+      "working-6"
+    ],
+    "access_changed": false,
+    "credential_values_accessed": false,
+    "real_model_provider_calls": 0,
+    "V2_active": false,
+    "live_profile_changes": "Exactly four reviewed catalogs: two role-name strings each; no access/auth/provider/model/security/mode changes.",
+    "preservation": "Continue from verified WORKING67180321 and actual SDK destination629959bf exports. Original chat UI is not mandatory. Current old-host shutdown/post-snapshot work remains unknown.",
+    "retirement": "Reviewed preparation only. Identify installation166980896 and clients before proposing exact access changes. Cursor176323579 is not proven old Codex route. No revocation/ruleset/host shutdown performed.",
+    "permission_gate": "Owner must approve ANY access change, including restrictions, revocations or credential-route adoption.",
+    "worker_process_limit": "Zero newly admitted workers is a dispatch-record fact, not proof that every local/cloud process is quiescent.",
+    "publication_state": "Local current knowledge/evidence update prepared; these new bytes have not been published to GitHub.",
+    "historical_finite_credit": "Task001 Sol and Task002 Sonnet accepted/merged finite lifecycles, original failures/Task002-only exception, earlier model/context probes and consumed operations retained; no replay or blanket qualification.",
+    "runtime_limit": "13 static passes and matching executable hashes do not establish current authenticated model execution, runtime permissions, secure DeepSeek delivery, handoff/recovery qualification or parallel capacity.",
+    "next_actions": [
+      "Owner completes pending GitHub email identity check for read-only installation inspection; do not change access.",
+      "Complete exact route/consumer/permission/rollback packet; ask owner before any access change.",
+      "Complete dummy-only credential transport/OS qualification without replaying consumed operations; adopt real route only with owner approval.",
+      "PROMPTS prepares current task/base/spec/dependency/sole reservation; owner manually dispatches actual progressive worker/parallel/recovery qualification.",
+      "Review and preserve/publish current knowledge through the authorized CONTROL process; PR23 merge, postmerge checks, transfer and activation remain separately gated."
+    ]
+  }
+}

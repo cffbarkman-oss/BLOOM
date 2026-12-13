@@ -1,0 +1,60 @@
+{
+  "utc": "2026-11-07T17:54:57.207104+00:00",
+  "reviewer": "independent codex_worker_setup_audit; not packet author",
+  "verdict": "ACCEPT_PREPARATION_ONLY_R2",
+  "source_only": true,
+  "source_pins": [
+    {
+      "path": "RETIREMENT-PROPOSAL.md",
+      "sha256": "92cde567d7d27b7cef70ab225549eb47a8a29a3a3b40ee0547c8e9249b8a4fe3",
+      "bytes": 18313
+    },
+    {
+      "path": "REF-FENCE-CANDIDATES.json",
+      "sha256": "7057533d682e935b894ec6a3cc03e1e6d5cb6ceb46265088afd0ac45f07b8e9c",
+      "bytes": 1945
+    },
+    {
+      "path": "RETIREMENT-DECISION.json",
+      "sha256": "52d5314e7166bd057d078a9b9f4806e57259016d9a9d745922e567d89668e4ca",
+      "bytes": 4732
+    },
+    {
+      "path": "REVISION-R2.json",
+      "sha256": "cacabeacbb13d948e92dc52192083be16544a04422e0f3eedfa42a1d31c0ed45",
+      "bytes": 1341
+    }
+  ],
+  "checks": {
+    "RETIREMENT-PROPOSAL.md_before_pin": true,
+    "RETIREMENT-PROPOSAL.md_after_pin": true,
+    "RETIREMENT-DECISION.json_before_pin": true,
+    "RETIREMENT-DECISION.json_after_pin": true,
+    "decision_only_quiescence_next_action_changed": true,
+    "all_other_decision_content_unchanged": true,
+    "proposal_exactly_one_paragraph_replaced": true,
+    "branch_ref_fence_scope": true,
+    "correct_control_app_actor_not_installation": true,
+    "tag_no_bypass": true,
+    "both_ref_rules_only": true,
+    "not_executable_or_owner_approved": true,
+    "access_not_changed": true
+  },
+  "mandatory_execution_prerequisites": [
+    "Liveplan/rule/grant/clientrouteinventory with actual legacy credential binding",
+    "Independent current core knowledge and CONTROL surviving routes",
+    "Exactowneraccessapproval including blast radius, future-repository exception and rollback",
+    "No CI/review bypass expansion; app5541072 bypass only new branch fence",
+    "Bounded independently reviewed denial/positive controls and effective rules readback",
+    "Actualhostquiescence remains separate blocked unknown; no credential fence or missing chat proves shutdown",
+    "No merge, transfer oractivation implied"
+  ],
+  "access_actions_or_probes_performed": false,
+  "live_github_account_settings_inspected": false,
+  "primary_sources_checked": [
+    "https://docs.github.com/en/rest/repos/rules#create-a-repository-ruleset",
+    "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+    "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets",
+    "https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps"
+  ]
+}

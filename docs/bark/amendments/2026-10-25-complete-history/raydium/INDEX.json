@@ -1,0 +1,32 @@
+[
+  {
+    "repository": "raydium-io/raydium-cp-swap",
+    "commit": "f4b9b26342afe9122d5ff67cd7a4f19ded4ac0a5",
+    "license": "Apache-2.0",
+    "files": 21
+  },
+  {
+    "repository": "raydium-io/raydium-sdk-V2",
+    "commit": "e2e8bcd865189c994682a9477ec8eaf1e2da8aaf",
+    "license": "GPL-3.0",
+    "files": 3
+  },
+  {
+    "repository": "raydium-io/raydium-clmm",
+    "commit": "edfc5c0a0cd8084ed694668391174a35b5246cf5",
+    "license": "Apache-2.0",
+    "files": 5
+  },
+  {
+    "repository": "raydium-io/raydium-amm",
+    "commit": "91739d8d9f5cf347e0ce14ebe4d2bb7069fb31b6",
+    "license": "Apache-2.0",
+    "files": 3
+  },
+  {
+    "repository": "raydium-io/raydium-cpi",
+    "commit": "115df2779d53bacc7db9d0be2773a4b48a6d372b",
+    "license": null,
+    "files": 3
+  }
+]

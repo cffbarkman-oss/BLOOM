@@ -1,0 +1,35 @@
+{
+  "source_session": "01a1559a-f6cf-7830-9e2a-336c9ec4cfb3",
+  "source_line": 31051,
+  "draft_timestamp": "2026-10-26T22:34:35.836Z",
+  "recovered_files": [
+    "README.txt",
+    "CONTRACT.txt",
+    "PROVIDERS-AND-STARTUP.txt",
+    "CLAUDE-START.txt",
+    "GROK-START.txt",
+    "VALIDATION-AND-ACTIVATION.txt",
+    "HANDOFF-NOT-SENT.txt",
+    "SOURCES.txt"
+  ],
+  "recovery_date": "2026-10-27",
+  "unfinished_file_operation": false,
+  "handoff_sent": false,
+  "status": "Preparation package complete; not dispatched or activated",
+  "restored_draft_sha256": {
+    "README.txt": "82d715ff8b4435d5f787ecb7e01458e752babd7c270350e18bdfb37e70ddec0c",
+    "CONTRACT.txt": "7d5ac0f14e94d88476fa196f0c8b21027a3bdda0bb79f91b4763a3dcb9190424",
+    "PROVIDERS-AND-STARTUP.txt": "66ec8e73ceb052638e22009a8cb6ef78f4bdc93d4f07256e1173a363789cbf33",
+    "CLAUDE-START.txt": "f60b2e9304cabed840f1dbfa8fa9cd116a1060cf084fe8df71c20237ce355a9b",
+    "GROK-START.txt": "ae7f43ef522ec3f11b82822b96974db1348da6b39afb7c8124f6d5709c180039",
+    "VALIDATION-AND-ACTIVATION.txt": "a47e12b35f706644c493a0f56d1318e20512091a427c9e5c6644ecee542ae4b7",
+    "HANDOFF-NOT-SENT.txt": "ffa3b57470339bdd056d1c8909137b31e0582c3e21f2110ee63d7c1373d2a4a4",
+    "SOURCES.txt": "1f46273559bdbb980ca00da3eb54b1a4b93ebb62752df66943a71d5bfb7cc6f5"
+  },
+  "reconciliation": [
+    "Original eight drafts restored; source-copy claims corrected to match available historical evidence.",
+    "Task template and historical ownership/conflict summary completed.",
+    "Current ownership and provider environment must be verified before future activation."
+  ],
+  "completed_at": "2026-10-27T13:11:44.513557+00:00"
+}

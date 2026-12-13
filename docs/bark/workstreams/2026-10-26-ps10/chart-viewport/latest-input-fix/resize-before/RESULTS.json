@@ -1,0 +1,1945 @@
+{
+  "status": "OBSERVED_EXACT_SOURCE_2_TO8_RESIZE",
+  "appSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "sourceRoot": "/workspace/BARK-ps10-chart-touch",
+  "startedUtc": "2026-10-26T19:15:54.664Z",
+  "before2": {
+    "state": {
+      "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V2",
+      "revision": 0,
+      "desktop": {
+        "count": 2,
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "c": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "d": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "e": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "f": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "g": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "h": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      },
+      "mobile": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      }
+    },
+    "visible": [
+      {
+        "id": "v2-card-a",
+        "frame": {
+          "x": 22,
+          "y": 398.5,
+          "width": 691,
+          "height": 674,
+          "bottom": 1072.5
+        },
+        "plot": {
+          "x": 0,
+          "y": 0,
+          "width": 691,
+          "height": 674
+        },
+        "geometry": [
+          {
+            "name": "price",
+            "visible": true,
+            "paneWidth": 634,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 77.50982861400894,
+              "to": 104.79866616989568
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -1726.9186152426978,
+                "pageX": -1726.9186152426978
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -382.2186103432706,
+                "pageX": -382.2186103432706
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 940.0697278078327,
+                "pageX": 940.0697278078327
+              }
+            ]
+          },
+          {
+            "name": "roc",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 77.50982861400894,
+              "to": 104.79866616989568
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -3343.9464661167704,
+                "pageX": -3343.9464661167704
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -739.3855733462717,
+                "pageX": -739.3855733462717
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 1821.7659712113857,
+                "pageX": 1821.7659712113857
+              }
+            ]
+          },
+          {
+            "name": "rsi",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          },
+          {
+            "name": "macd",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          }
+        ],
+        "range": {
+          "from": 77.50982861400894,
+          "to": 104.79866616989568
+        },
+        "first": {
+          "open": 0.12,
+          "high": 0.1207,
+          "low": 0.1183,
+          "close": 0.1188,
+          "time": 1793016000,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "last": {
+          "open": 0.1546,
+          "high": 0.1555,
+          "low": 0.1532,
+          "close": 0.1542,
+          "time": 1793023140,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "bars": 120
+      },
+      {
+        "id": "v2-card-b",
+        "frame": {
+          "x": 726,
+          "y": 397.5,
+          "width": 693,
+          "height": 674,
+          "bottom": 1071.5
+        },
+        "plot": {
+          "x": 0,
+          "y": 0,
+          "width": 693,
+          "height": 674
+        },
+        "geometry": [
+          {
+            "name": "price",
+            "visible": true,
+            "paneWidth": 636,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 63.129657228017884,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -701.4083333333333,
+                "pageX": -701.4083333333333
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -30.408333333333303,
+                "pageX": -30.408333333333303
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 629.4083333333333,
+                "pageX": 629.4083333333333
+              }
+            ]
+          },
+          {
+            "name": "roc",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 63.129657228017884,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -1353.3607442348007,
+                "pageX": -1353.3607442348007
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -57.782127882599525,
+                "pageX": -57.782127882599525
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 1216.2035115303984,
+                "pageX": 1216.2035115303984
+              }
+            ]
+          },
+          {
+            "name": "rsi",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          },
+          {
+            "name": "macd",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          }
+        ],
+        "range": {
+          "from": 63.129657228017884,
+          "to": 119
+        },
+        "first": {
+          "open": 0.12,
+          "high": 0.1207,
+          "low": 0.1183,
+          "close": 0.1188,
+          "time": 1793016000,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "last": {
+          "open": 0.1546,
+          "high": 0.1555,
+          "low": 0.1532,
+          "close": 0.1542,
+          "time": 1793023140,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "bars": 120
+      }
+    ]
+  },
+  "after8": {
+    "state": {
+      "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V2",
+      "revision": 0,
+      "desktop": {
+        "count": 8,
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "c": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "d": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "e": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "f": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "g": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "h": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      },
+      "mobile": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      }
+    },
+    "visible": [
+      {
+        "id": "v2-card-a",
+        "frame": {
+          "x": 22,
+          "y": 398.5,
+          "width": 338.5,
+          "height": 309,
+          "bottom": 707.5
+        },
+        "plot": {
+          "x": 0,
+          "y": 0,
+          "width": 339,
+          "height": 309
+        },
+        "geometry": [
+          {
+            "name": "price",
+            "visible": true,
+            "paneWidth": 282,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 93.21593400781357,
+              "to": 104.79866616989568
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -2078.918615242698,
+                "pageX": -2078.918615242698
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -734.2186103432706,
+                "pageX": -734.2186103432706
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 588.0697278078327,
+                "pageX": 588.0697278078327
+              }
+            ]
+          },
+          {
+            "name": "roc",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 93.21593400781357,
+              "to": 104.79866616989568
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -9049.525033751896,
+                "pageX": -9049.525033751896
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -3193.8810407855926,
+                "pageX": -3193.8810407855926
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 2564.168885631272,
+                "pageX": 2564.168885631272
+              }
+            ]
+          },
+          {
+            "name": "rsi",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          },
+          {
+            "name": "macd",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          }
+        ],
+        "range": {
+          "from": 93.21593400781357,
+          "to": 104.79866616989568
+        },
+        "first": {
+          "open": 0.12,
+          "high": 0.1207,
+          "low": 0.1183,
+          "close": 0.1188,
+          "time": 1793016000,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "last": {
+          "open": 0.1546,
+          "high": 0.1555,
+          "low": 0.1532,
+          "close": 0.1542,
+          "time": 1793023140,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "bars": 120
+      },
+      {
+        "id": "v2-card-b",
+        "frame": {
+          "x": 373.5,
+          "y": 397.5,
+          "width": 340.5,
+          "height": 309,
+          "bottom": 706.5
+        },
+        "plot": {
+          "x": 0,
+          "y": 0,
+          "width": 341,
+          "height": 309
+        },
+        "geometry": [
+          {
+            "name": "price",
+            "visible": true,
+            "paneWidth": 284,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 94.60506706408346,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -1053.4083333333333,
+                "pageX": -1053.4083333333333
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -382.4083333333333,
+                "pageX": -382.4083333333333
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 277.40833333333336,
+                "pageX": 277.40833333333336
+              }
+            ]
+          },
+          {
+            "name": "roc",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 94.60506706408346,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -4551.554342723004,
+                "pageX": -4551.554342723004
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -1650.1881455399057,
+                "pageX": -1650.1881455399057
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 1202.8219483568075,
+                "pageX": 1202.8219483568075
+              }
+            ]
+          },
+          {
+            "name": "rsi",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          },
+          {
+            "name": "macd",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          }
+        ],
+        "range": {
+          "from": 94.60506706408346,
+          "to": 119
+        },
+        "first": {
+          "open": 0.12,
+          "high": 0.1207,
+          "low": 0.1183,
+          "close": 0.1188,
+          "time": 1793016000,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "last": {
+          "open": 0.1546,
+          "high": 0.1555,
+          "low": 0.1532,
+          "close": 0.1542,
+          "time": 1793023140,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "bars": 120
+      },
+      {
+        "id": "v2-card-c",
+        "frame": {
+          "x": 726,
+          "y": 397.5,
+          "width": 340.5,
+          "height": 309,
+          "bottom": 706.5
+        },
+        "plot": {
+          "x": 0,
+          "y": 0,
+          "width": 341,
+          "height": 309
+        },
+        "geometry": [
+          {
+            "name": "price",
+            "visible": true,
+            "paneWidth": 284,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -350.35,
+                "pageX": -350.35
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -32.349999999999966,
+                "pageX": -32.349999999999966
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 280.35,
+                "pageX": 280.35
+              }
+            ]
+          },
+          {
+            "name": "roc",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -746.444014084507,
+                "pageX": -746.444014084507
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -67.89471830985917,
+                "pageX": -67.89471830985917
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 599.3454225352112,
+                "pageX": 599.3454225352112
+              }
+            ]
+          },
+          {
+            "name": "rsi",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          },
+          {
+            "name": "macd",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          }
+        ],
+        "range": {
+          "from": 66.41509433962264,
+          "to": 119
+        },
+        "first": {
+          "open": 0.12,
+          "high": 0.1207,
+          "low": 0.1183,
+          "close": 0.1188,
+          "time": 1793016000,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "last": {
+          "open": 0.1546,
+          "high": 0.1555,
+          "low": 0.1532,
+          "close": 0.1542,
+          "time": 1793023140,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "bars": 120
+      },
+      {
+        "id": "v2-card-d",
+        "frame": {
+          "x": 1078.5,
+          "y": 397.5,
+          "width": 340.5,
+          "height": 309,
+          "bottom": 706.5
+        },
+        "plot": {
+          "x": 0,
+          "y": 0,
+          "width": 341,
+          "height": 309
+        },
+        "geometry": [
+          {
+            "name": "price",
+            "visible": true,
+            "paneWidth": 284,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -350.35,
+                "pageX": -350.35
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -32.349999999999966,
+                "pageX": -32.349999999999966
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 280.35,
+                "pageX": 280.35
+              }
+            ]
+          },
+          {
+            "name": "roc",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -746.444014084507,
+                "pageX": -746.444014084507
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -67.89471830985917,
+                "pageX": -67.89471830985917
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 599.3454225352112,
+                "pageX": 599.3454225352112
+              }
+            ]
+          },
+          {
+            "name": "rsi",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          },
+          {
+            "name": "macd",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          }
+        ],
+        "range": {
+          "from": 66.41509433962264,
+          "to": 119
+        },
+        "first": {
+          "open": 0.12,
+          "high": 0.1207,
+          "low": 0.1183,
+          "close": 0.1188,
+          "time": 1793016000,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "last": {
+          "open": 0.1546,
+          "high": 0.1555,
+          "low": 0.1532,
+          "close": 0.1542,
+          "time": 1793023140,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "bars": 120
+      },
+      {
+        "id": "v2-card-e",
+        "frame": {
+          "x": 21,
+          "y": 764.5,
+          "width": 340.5,
+          "height": 309,
+          "bottom": 1073.5
+        },
+        "plot": {
+          "x": 0,
+          "y": 0,
+          "width": 341,
+          "height": 309
+        },
+        "geometry": [
+          {
+            "name": "price",
+            "visible": true,
+            "paneWidth": 284,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -350.35,
+                "pageX": -350.35
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -32.349999999999966,
+                "pageX": -32.349999999999966
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 280.35,
+                "pageX": 280.35
+              }
+            ]
+          },
+          {
+            "name": "roc",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -746.444014084507,
+                "pageX": -746.444014084507
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -67.89471830985917,
+                "pageX": -67.89471830985917
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 599.3454225352112,
+                "pageX": 599.3454225352112
+              }
+            ]
+          },
+          {
+            "name": "rsi",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          },
+          {
+            "name": "macd",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          }
+        ],
+        "range": {
+          "from": 66.41509433962264,
+          "to": 119
+        },
+        "first": {
+          "open": 0.12,
+          "high": 0.1207,
+          "low": 0.1183,
+          "close": 0.1188,
+          "time": 1793016000,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "last": {
+          "open": 0.1546,
+          "high": 0.1555,
+          "low": 0.1532,
+          "close": 0.1542,
+          "time": 1793023140,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "bars": 120
+      },
+      {
+        "id": "v2-card-f",
+        "frame": {
+          "x": 373.5,
+          "y": 764.5,
+          "width": 340.5,
+          "height": 309,
+          "bottom": 1073.5
+        },
+        "plot": {
+          "x": 0,
+          "y": 0,
+          "width": 341,
+          "height": 309
+        },
+        "geometry": [
+          {
+            "name": "price",
+            "visible": true,
+            "paneWidth": 284,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -350.35,
+                "pageX": -350.35
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -32.349999999999966,
+                "pageX": -32.349999999999966
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 280.35,
+                "pageX": 280.35
+              }
+            ]
+          },
+          {
+            "name": "roc",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -746.444014084507,
+                "pageX": -746.444014084507
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -67.89471830985917,
+                "pageX": -67.89471830985917
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 599.3454225352112,
+                "pageX": 599.3454225352112
+              }
+            ]
+          },
+          {
+            "name": "rsi",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          },
+          {
+            "name": "macd",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          }
+        ],
+        "range": {
+          "from": 66.41509433962264,
+          "to": 119
+        },
+        "first": {
+          "open": 0.12,
+          "high": 0.1207,
+          "low": 0.1183,
+          "close": 0.1188,
+          "time": 1793016000,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "last": {
+          "open": 0.1546,
+          "high": 0.1555,
+          "low": 0.1532,
+          "close": 0.1542,
+          "time": 1793023140,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "bars": 120
+      },
+      {
+        "id": "v2-card-g",
+        "frame": {
+          "x": 726,
+          "y": 764.5,
+          "width": 340.5,
+          "height": 309,
+          "bottom": 1073.5
+        },
+        "plot": {
+          "x": 0,
+          "y": 0,
+          "width": 341,
+          "height": 309
+        },
+        "geometry": [
+          {
+            "name": "price",
+            "visible": true,
+            "paneWidth": 284,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -350.35,
+                "pageX": -350.35
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -32.349999999999966,
+                "pageX": -32.349999999999966
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 280.35,
+                "pageX": 280.35
+              }
+            ]
+          },
+          {
+            "name": "roc",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -756.2848591549296,
+                "pageX": -756.2848591549296
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -68.77781690140853,
+                "pageX": -68.77781690140853
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 607.2707746478874,
+                "pageX": 607.2707746478874
+              }
+            ]
+          },
+          {
+            "name": "rsi",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          },
+          {
+            "name": "macd",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          }
+        ],
+        "range": {
+          "from": 66.41509433962264,
+          "to": 119
+        },
+        "first": {
+          "open": 0.12,
+          "high": 0.1207,
+          "low": 0.1183,
+          "close": 0.1188,
+          "time": 1793016000,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "last": {
+          "open": 0.1546,
+          "high": 0.1555,
+          "low": 0.1532,
+          "close": 0.1542,
+          "time": 1793023140,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "bars": 120
+      },
+      {
+        "id": "v2-card-h",
+        "frame": {
+          "x": 1078.5,
+          "y": 764.5,
+          "width": 340.5,
+          "height": 309,
+          "bottom": 1073.5
+        },
+        "plot": {
+          "x": 0,
+          "y": 0,
+          "width": 341,
+          "height": 309
+        },
+        "geometry": [
+          {
+            "name": "price",
+            "visible": true,
+            "paneWidth": 284,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -350.35,
+                "pageX": -350.35
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -32.349999999999966,
+                "pageX": -32.349999999999966
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 280.35,
+                "pageX": 280.35
+              }
+            ]
+          },
+          {
+            "name": "roc",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": {
+              "from": 66.41509433962264,
+              "to": 119
+            },
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": -756.2848591549296,
+                "pageX": -756.2848591549296
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": -68.77781690140853,
+                "pageX": -68.77781690140853
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 607.2707746478874,
+                "pageX": 607.2707746478874
+              }
+            ]
+          },
+          {
+            "name": "rsi",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          },
+          {
+            "name": "macd",
+            "visible": false,
+            "paneWidth": 0,
+            "priceScaleWidth": 56,
+            "range": null,
+            "points": [
+              {
+                "index": 0,
+                "time": 1793016000,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 60,
+                "time": 1793019600,
+                "x": 0,
+                "pageX": 0
+              },
+              {
+                "index": 119,
+                "time": 1793023140,
+                "x": 0,
+                "pageX": 0
+              }
+            ]
+          }
+        ],
+        "range": {
+          "from": 66.41509433962264,
+          "to": 119
+        },
+        "first": {
+          "open": 0.12,
+          "high": 0.1207,
+          "low": 0.1183,
+          "close": 0.1188,
+          "time": 1793016000,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "last": {
+          "open": 0.1546,
+          "high": 0.1555,
+          "low": 0.1532,
+          "close": 0.1542,
+          "time": 1793023140,
+          "color": "#bd8289",
+          "borderColor": "#bd8289",
+          "wickColor": "#bd8289"
+        },
+        "bars": 120
+      }
+    ]
+  },
+  "focusedWindowRetained": false,
+  "focusedRangeBefore": {
+    "from": 77.50982861400894,
+    "to": 104.79866616989568
+  },
+  "focusedRangeAfter": {
+    "from": 93.21593400781357,
+    "to": 104.79866616989568
+  },
+  "finishedUtc": "2026-10-26T19:15:57.462Z",
+  "cleanup": "browser and harness closed"
+}

@@ -1,0 +1,143 @@
+{
+  "observed_utc": "2026-10-26T03:34:10Z",
+  "state": "ACTIVE_ROLLING_FRONTIER",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "source_head": "c66362794bd7cec57769cbaa88df2300c77f1559",
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N09",
+    "N10",
+    "N11"
+  ],
+  "review_pending": [
+    {
+      "id": "N08",
+      "candidate": "d65e128ea15fca5cde08c0e4f7504829e34736a3"
+    }
+  ],
+  "active_implementation_tasks": [
+    "N12",
+    "N13"
+  ],
+  "reserved_follow_ons": [
+    "N14",
+    "N15"
+  ],
+  "last_root_combined_check": {
+    "at": "2026-10-26T03:27:46Z",
+    "assembly": "3c16b95",
+    "test_files": 14,
+    "passed": 120,
+    "failed": 0,
+    "log": "ROOT-NODE-ASSEMBLY-0327.txt",
+    "sha256": "a1165d5dcd01081e04e6e867efc8ea20b67834e64454f435aa8d10c1e7377b80",
+    "boundary": "Local Node checks; not independent acceptance of N08 or production proof"
+  },
+  "independent_reviews": {
+    "N01": {
+      "candidate": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+      "review_commit": "bfd0ff8193c56d5296085e2b182f5de16ef99c29",
+      "supplied_tests": 26,
+      "independent_checks": 15,
+      "material_findings_open": 0,
+      "scope": "Bounded local synthetic journal only"
+    },
+    "N02": {
+      "assembly": "e188ceefe0e29ed3ffad7fbaed1270ddadd5f946",
+      "review_commit": "dae58f593c9f589038a4a021a7ea1e7e49ce6fe0",
+      "node_tests": 11,
+      "browser_groups": 14,
+      "independent_checks": 10,
+      "material_findings_open": 0,
+      "scope": "Persistent synthetic creator/trader workspace only"
+    },
+    "N04": {
+      "commit": "953883790c84219363d2ed277733f17aeffe4ab8",
+      "source_tests": 29,
+      "independent_checks": 9,
+      "material_findings_open": 0,
+      "scope": "Pure manual synthetic order model, no real execution"
+    },
+    "N05": {
+      "commit": "953883790c84219363d2ed277733f17aeffe4ab8",
+      "source_candidate": "119509a63d5586a93546dea4902cc149ff17d812",
+      "orders_dependency": "5553fc18bf6f5c55f55c19d83c89331abeb5ba9c",
+      "journal_dependency": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+      "source_tests": 10,
+      "browser_groups": 13,
+      "independent_checks": 8,
+      "material_findings_open": 0
+    },
+    "N06": {
+      "commit": "8ca93057b0701eda8e9513842074df8b54b91605",
+      "candidate": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595",
+      "data_tests": 7,
+      "browser_groups": 10,
+      "independent_groups": 5,
+      "material_findings_open": 0,
+      "scope": "Private synthetic chart with explicit previously admitted renderer; no production/license completeness award"
+    },
+    "N07": {
+      "commit": "140fd8a961074b32dbd4714b8a757f0b277327a0",
+      "source_tests": 4,
+      "independent_CLI_groups": 5,
+      "material_findings_open": 0
+    },
+    "N09": {
+      "commit": "9ab78da3033a8768b89714ac01f1816808b9c3bd",
+      "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f",
+      "source_tests": 9,
+      "browser_groups": 10,
+      "independent_groups": 8,
+      "material_findings_open": 0,
+      "scope": "Read-only synthetic beneficiary display; no claims engine or real funding"
+    },
+    "N10": {
+      "commit": "7e3daeff436e180c7d69602d9f7e4eb61722e1a3",
+      "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+      "node_tests": 19,
+      "original_browser_groups": 14,
+      "discovery_browser_groups": 11,
+      "route_regressions": 6,
+      "independent_groups": 7,
+      "material_findings_open": 0,
+      "scope": "Finite synthetic discovery extension; N08 excluded"
+    },
+    "N11": {
+      "commit": "76363918b45df6905f026fe38ef1aa919fd9b848",
+      "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414",
+      "model_tests": 8,
+      "browser_groups": 13,
+      "independent_groups": 8,
+      "material_findings_open": 0,
+      "scope": "Appearance-only synthetic preview, no production financial authority"
+    }
+  },
+  "informational_packets": [
+    {
+      "packet": "PS01-R",
+      "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-R/RECEIPT.json",
+      "disposition": "Study-only reserve; no new task or component admitted"
+    },
+    {
+      "packet": "PS01-S",
+      "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-S/RECEIPT.json",
+      "disposition": "Future pinned analysis reference; no current task/tool admission"
+    }
+  ],
+  "original_phase_a": "20-node queue remains exhausted and unchanged; new window is separate",
+  "source_history": "Original core/UI/entitlement/qualification files unchanged from2d1d4d6; original BLOOM remains clean atbc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+  "production_qualification": false,
+  "additional_external_services_purchased": false,
+  "new_packages_installed": 0,
+  "inference_usage_and_cost": null,
+  "model_and_speed_telemetry": null,
+  "resource_bound": "Existing4contexts;2implementers plus coordinator and independent reviewer; no new agent/model/speed setting",
+  "stop": "Fixed deadline or genuine current-authority/resource exhaustion. This checkpoint does not stop active eligible work."
+}

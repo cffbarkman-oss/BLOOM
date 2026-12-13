@@ -1,0 +1,28 @@
+{
+  "scope": "PS04_P01_SAVE_CONFIRMATION_CORRECTION",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "postwrite-unknown",
+      "status": "PASS",
+      "detail": "Successful native write plus failed confirmation is explicitly unknown; current view retained, metadata not falsely confirmed, save blocked."
+    },
+    {
+      "name": "failed-reread-and-forced-overwrite",
+      "status": "PASS",
+      "detail": "Forced Save and unavailable reread cannot overwrite or clear uncertainty; visible valid settings retained."
+    },
+    {
+      "name": "review-cancel-and-changed-baseline",
+      "status": "PASS",
+      "detail": "Review alone/cancel do not authorize overwrite; changed stored bytes invalidate prior review without replacing current views."
+    },
+    {
+      "name": "verified-review-resolves-before-next-save",
+      "status": "PASS",
+      "detail": "Fresh valid review plus existing explicit Apply establishes actual saved baseline; later deliberate Save advances verified revision exactly once."
+    }
+  ],
+  "newSchema": false,
+  "newFinancialAuthority": false
+}

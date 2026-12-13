@@ -1,0 +1,72 @@
+{
+  "observed_utc": "2026-10-26T04:00:46Z",
+  "state": "ACTIVE_ROLLING_FRONTIER",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "source_head": "6448351f74a293e90bf4ec85c88c80de1ea11eab",
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10",
+    "N11",
+    "N12",
+    "N16"
+  ],
+  "review_pending": [
+    {
+      "id": "N13",
+      "candidate": "ca2a113811735a79eb3bb50b1e17dbe71253e626",
+      "findings": {
+        "priority": "P2",
+        "status": "fixed; independent closure pending",
+        "summary": "Delayed earlier layout file import overwrites newer imported/edited presentation",
+        "fix_owner": "overnight_interface"
+      },
+      "additional_findings": [
+        {
+          "priority": "P3",
+          "status": "fixed; independent closure pending",
+          "summary": "Float-based annotation editor/list formatting changes valid safe-integer price by one unit on unchanged Update",
+          "counterexample": "900719925473.9002 ->900719925473.9001",
+          "fix_owner": "overnight_interface",
+          "scope": "Annotation-only presentation, no market price/financial authority"
+        }
+      ]
+    },
+    {
+      "id": "N14",
+      "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307",
+      "findings": null,
+      "additional_findings": []
+    }
+  ],
+  "active_implementation_tasks": [
+    "N15",
+    "N17"
+  ],
+  "reserved_follow_ons": [
+    "N18"
+  ],
+  "root_combined_check": {
+    "test_files": 17,
+    "passed": 154,
+    "failed": 0,
+    "log": "ROOT-NODE-ASSEMBLY-0400.txt",
+    "sha256": "8c8e0776575995726688807ff56d5233081f83d52f338a0f0ac08b5614639feb",
+    "boundary": "All current offline Node tests; N13/N14 independent acceptance still pending"
+  },
+  "new_external_services_purchased": false,
+  "new_packages_installed": 0,
+  "inference_usage_and_cost": null,
+  "actual_observed_window": "02:43:19 through this receipt, not nine hours completed",
+  "production_qualification": false,
+  "original_phase_a_unchanged": true,
+  "resource_boundary": "Existing four contexts, two implementers, one coordinator, one independent reviewer; no model/speed change",
+  "receipt_does_not_stop_or_extend_window": true
+}

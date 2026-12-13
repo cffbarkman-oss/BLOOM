@@ -1,0 +1,226 @@
+{
+  "task": "N13_LOCAL_CHART_DRAWINGS_PRESENTATION",
+  "as_of": "2026-10-26T03:48:29.979262+00:00",
+  "base_commit": "68e8b6ecca67ff8ae8190ede45007b1c221958d7",
+  "candidate_commit": "external Git commit containing this receipt; no self-referential hash",
+  "scope": "Implementer evidence only; independent acceptance pending",
+  "source_mapping": {
+    "CH12": "horizontal level, two-anchor trend segment, literal text; canonical time/price and drawing-only undo",
+    "CH14": "accessible object list/select/edit/delete/hide; bounded subset, not grouping/layers/templates",
+    "CH17": "versioned supported controls/annotations; same-origin save and explicit portable restore; no pane count",
+    "CH21": "focused narrow chart, exact inputs and unchanged equivalent accessible table; no native-device claim"
+  },
+  "sources": [
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md",
+      "sha256": "040ead734bc5f2f6b399ea6d6d3b7542647d38d513761b91179fd5bc1ba285ad",
+      "bytes": 8383
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "7254d91e405940884dd86fa62d1389d18618c990a5b98143149f87114ae89a25",
+      "bytes": 4710
+    }
+  ],
+  "owned_files": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "daa661103a0a0a424483240f1c442677fee66352dcdb2c7ccfb40d213317468c",
+      "bytes": 18036
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "830b1d5fe7a3507e494f045674b1d631b1e91074256c869e68e4eb2b34cd9ef1",
+      "bytes": 7497
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "6c6906ae9c62a67c9d0366fe1f0747e4aff8f34537ea3593049e0789a302cfa8",
+      "bytes": 7915
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "eb4ac3cad5621851ddef3bd1f185c8b70e417bbab3c2bd1c7b0e750a68e4200f",
+      "bytes": 3382
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "016ee61635319f2170ff9219a552e63e087bec99a40eaa1cc2f0c30efa266d55",
+      "bytes": 6983
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.test.mjs",
+      "sha256": "b1bb01fb21b87b386d5c06d3177b24592bb0ecc4cf1884535b2906f80d132e19",
+      "bytes": 4541
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/drawings-browser-check.mjs",
+      "sha256": "a9380b472728b44475d29a65516c75035168a5287347eb21826f3a34b3597732",
+      "bytes": 12634
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DRAWINGS-BROWSER-RESULTS.json",
+      "sha256": "cddad3e10c499e53803e2ad5d3ff232ff79ef3fc646739535083fa893091e218",
+      "bytes": 3022
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/README.md",
+      "sha256": "3ccee740cf08a5f573653840513879024da775c9e587dbf344f199d41f85cc80",
+      "bytes": 6653
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings.html",
+      "sha256": "9d8f687c9faa2fd21db15022f741bed66e787e57face00bcf273536516df9aaa",
+      "bytes": 1627
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-desktop-log.png",
+      "sha256": "3e8cc5ae69b17fea8c0165af8f5afc6a95eff2f4338159fc0c1b8004c064dc29",
+      "bytes": 107404
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-mobile-chart.png",
+      "sha256": "3b2c427d1908fa461b0b10f13b17f94f51377f7c77e01218db3bf52fddfd4ffa",
+      "bytes": 52972
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-mobile-controls.png",
+      "sha256": "73ec62af09e96ea5f8e4267ad7f1acfffa4389402af01a8ba24a98ac01b03092",
+      "bytes": 43320
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-DRAWINGS-REPORT.md",
+      "sha256": "afc84491912e7e44f0a73b420b8934611a12cb07048628e9ca1d017d456f9bf0",
+      "bytes": 3888
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8",
+      "bytes": 3167,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.test.mjs",
+      "sha256": "305e78f007f39f37676ecede4453f006c6fe9e3c79475f794fb1e04e5c5262ba",
+      "bytes": 2330,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/browser-check.mjs",
+      "sha256": "2efa45c9b328eeefae686957901c345499ea59db9b7f357c0a71aae4bda5c3c8",
+      "bytes": 8490,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/BROWSER-RESULTS.json",
+      "sha256": "a5f809cf2862f5d70f16b6e190b6fd47b63faf07d437c08bc1baefd1e92aec44",
+      "bytes": 1654,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/REUSE-RECEIPT.json",
+      "sha256": "ec622a11fdbeebdbabb7a8d1ec6097c52e5b65ef24be3850c70a136cb72d8a05",
+      "bytes": 2836,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/index.html",
+      "sha256": "7f5f2778b92bdda0c44c00ea2f7be939bdd6a3368b525760b26778f46a8f6148",
+      "bytes": 1009,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/desktop.png",
+      "sha256": "865a97fa52cd78aba5d5cbf35d34cc694d403817ca488e45cfd3f42197521138",
+      "bytes": 117848,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/mobile.png",
+      "sha256": "f57e255f2d2fbff241061a6f254d3140777913f9980d579abcf0d97c990b99cb",
+      "bytes": 48980,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/UPSTREAM-README.md",
+      "sha256": "e32aae65b24825b9368a25c6de05e7a93c0fe9fff45e5c02cd24fa7e1de81db5",
+      "bytes": 7412,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/PACKAGE.json",
+      "sha256": "c6535c33425f81748d8ccbeed8d98fe71dd4a17157d7c04561cac2a2a180abe1",
+      "bytes": 1368,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/LICENSE.txt",
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823",
+      "bytes": 11347,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/EMBEDDED-PACKAGE.json",
+      "sha256": "9b204f723c7986396eb03d091067f6ce82bcd851e43a3498fd0793d3a6d9b227",
+      "bytes": 536,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt",
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e",
+      "bytes": 101,
+      "byte_identical_to_base": true
+    }
+  ],
+  "checks": {
+    "node": {
+      "passed": 16,
+      "failed": 0,
+      "command": "node --test phase-a/launchpad/overnight/chart-study/data.test.mjs phase-a/launchpad/overnight/chart-study/presentation.test.mjs"
+    },
+    "browser": {
+      "passed_groups": 13,
+      "failed_groups": 0,
+      "command": "node phase-a/launchpad/overnight/chart-study/drawings-browser-check.mjs /absolute/path/to/admitted/bundle.js --capture",
+      "receipt": "DRAWINGS-BROWSER-RESULTS.json"
+    },
+    "visual_inspection": {
+      "screenshots": 3,
+      "desktop": "1440x1050",
+      "mobile": "390x844",
+      "observations": "Canonical annotations visible on focused fitted mobile chart; exact inputs/object list stack without document overflow; renderer attribution retained"
+    },
+    "syntax_and_diff": "node --check app.js/drawings-browser-check.mjs and git diff --check pass"
+  },
+  "renderer": {
+    "version": "5.2.1",
+    "sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+    "new_install_or_download": false,
+    "vendor_bytes_changed": false,
+    "fractional_coordinate_limitation": "integer-only logicalToCoordinate and rounded coordinateToLogical; owned adjacent-coordinate interpolation retains sub-bar UTC anchors"
+  },
+  "persistence": {
+    "server_storage": false,
+    "same_origin_reload": "explicit localStorage save then automatic supported-presentation restore",
+    "random_port_restart": "fresh origin has no automatic saved presentation; explicit exported-file import required and tested",
+    "invalid_data": "retain current valid view and stored bytes; no silent reset",
+    "not_saved": [
+      "zoom/pan",
+      "selection",
+      "undo/redo history",
+      "chart data",
+      "financial/order state"
+    ]
+  },
+  "boundaries": {
+    "additional_authorized_spend": 0,
+    "new_packages": false,
+    "provider_chain_calls": false,
+    "financial_state_or_authority": false,
+    "full_catalogue_or_production_qualified": false,
+    "native_device_accepted": false,
+    "independent_review": "PENDING"
+  }
+}

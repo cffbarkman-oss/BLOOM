@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_charge_sources_are_deterministic_without_mutation (test_bark_scorecard.ScorecardTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001/tests/test_bark_scorecard.py", line 148, in test_charge_sources_are_deterministic_without_mutation
+    self.assertEqual(actual,expected)
+AssertionError: '# Wo[2196 chars]&#45;duplicate&#34;&#44; &#34;receipt&#45;2&#3[683 chars]ts\n' != '# Wo[2196 chars]&#45;2&#34;&#44; &#34;receipt&#45;duplicate&#3[683 chars]ts\n'
+Diff is 3447 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (failures=1)

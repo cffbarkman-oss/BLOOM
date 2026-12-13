@@ -1,0 +1,83 @@
+{
+  "observation_utc": "2026-11-02T15:52:38.358826+00:00",
+  "scope": "read-only known Bark roots; no commands/environments/auth values inspected",
+  "root": "/workspace/BARK-phase-a-2026-10-25",
+  "branch": "workstreams/ps04-integration-2026-10-26",
+  "HEAD": "d01a4aa30b9b86c81792f63dd0a27c76b241597c",
+  "refs_count": 199,
+  "refs_match_freeze": true,
+  "refs_added": [],
+  "refs_removed": [],
+  "worktrees": 112,
+  "worktree_changes_since_freeze": [],
+  "removed_worktrees": [],
+  "pending_git_operations": [],
+  "tracked_dirty": [],
+  "register_sidecar_hashes": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+      "exists": true,
+      "matches_freeze": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json.guard-checkpoint.json",
+      "exists": true,
+      "matches_freeze": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/TASK-REGISTER.json",
+      "exists": true,
+      "matches_freeze": true
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/TASK-REGISTER.json",
+      "exists": true,
+      "matches_freeze": true
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+      "exists": true,
+      "matches_freeze": true
+    }
+  ],
+  "instruction_entrypoint_hashes": [
+    {
+      "path": "AGENTS.md",
+      "matches_freeze": true
+    },
+    {
+      "path": "CLAUDE.md",
+      "matches_freeze": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/QUEUE-RECOVERY.md",
+      "matches_freeze": true
+    },
+    {
+      "path": "phase-a/evaluation/orchestration/queue_guard.py",
+      "matches_freeze": true
+    },
+    {
+      "path": "engineering/ae-pilot/store.py",
+      "matches_freeze": true
+    }
+  ],
+  "runtime_difference_from_I11": [],
+  "stashes": [],
+  "process_metadata": [
+    {
+      "pid": 447,
+      "ppid": 0,
+      "name": "codex",
+      "state": "S",
+      "cwd": "/workspace",
+      "inspection_process": false
+    }
+  ],
+  "bark_processes_and_children": [],
+  "source_journal_bytes_unchanged": true,
+  "source_journal_opened": false,
+  "errors": [],
+  "freeze": "All old feature admission/scheduling/integration remains frozen through migration postmerge or uncertain-effect reconciliation, without time expiry. No technical/global fence claimed.",
+  "external_surfaces": "Mac terminals, other hosts/chats and external scheduler/credentials/ACL capability not inspected or certified; no messages or retries"
+}

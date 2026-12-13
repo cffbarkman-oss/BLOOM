@@ -1,0 +1,9 @@
+{
+  "actual_first_tool_utc": "2026-10-26T17:07:43.699666+00:00",
+  "final_stop_utc": "2026-10-26T17:20:22.523801+00:00",
+  "first_tool_to_stop_seconds": 758.824135,
+  "time_cap_or_old_deadline_applied": false,
+  "model_or_resources_changed": false,
+  "chart_reader_or_launcher_reviewed": false,
+  "P01_preparation": false
+}

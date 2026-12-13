@@ -5,6 +5,6 @@
   "requirements": [
     {"scope": "finalized evidence", "required": "Independently verify signature history completeness, finalized height and full payer and destination transfer coverage through the same rooted bank, bound to the original transaction and accounts."},
     {"scope": "durable recovery", "required": "Qualify the selected persister against concurrent independent writers, stale readers, crash recovery and ambiguous acknowledgements."},
-    {"scope": "review", "required": "Sol cross-review plus two independent reviewers under N7. Sol and Astra count as at most one. Include an independent non-GPT reviewer and a qualified named human for the recovery boundary."}
+    {"scope": "review", "required": "Sol cross-review plus two independent reviewers under N7. Sol and Astra count as at most one. Include two reviewers from different Claude models, each independent of the author, and a qualified named human for the recovery boundary."}
   ]
 }

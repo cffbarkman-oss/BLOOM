@@ -1,0 +1,13 @@
+{
+  "skill": "openai-docs",
+  "skill_file": "/Users/charlesbarkman/.codex/skills/.system/openai-docs/SKILL.md",
+  "observed_utc": "2026-11-08T02:30:13.719406+00:00",
+  "source": "https://learn.chatgpt.com/docs/permissions",
+  "claims": [
+    "Absolute filesystem entries support read/write/deny.",
+    "More specific entries override broader entries.",
+    "Unsupported direct write rules are rejected by the active runtime."
+  ],
+  "scope": "Current official syntax/documentary support only; actual fixed macOS leaf grant behavior pending.",
+  "no_runtime_invocation": true
+}

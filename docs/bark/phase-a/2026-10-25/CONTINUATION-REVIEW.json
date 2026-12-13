@@ -1,0 +1,276 @@
+{
+  "scope": "Bounded Phase-A continuation; per-candidate acceptance only, not production qualification",
+  "initial_reviewed_base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+  "reviews": [
+    {
+      "candidate": "2a3d2971c72cf22922ef842b16213330fae2df49",
+      "scope": "hub/policy/UTC calendar fix",
+      "reviewer": "phase_a_independent_review",
+      "result": "accepted; no material findings"
+    },
+    {
+      "candidate": "a026436c51dca4e0eca827fc4603ac0a56690cde",
+      "scope": "A03/A05 seven-stage runner/adversarial/provenance/visual checks",
+      "reviewer": "phase_a_independent_review",
+      "result": "accepted; no material findings"
+    },
+    {
+      "candidate": "ab0695296f43d4aba2a335114f8bb75b6745d66f",
+      "scope": "owner overlay/routing schema+dry-run/current hub",
+      "reviewer": "phase_a_independent_review",
+      "result": "accepted; no material contradictions"
+    },
+    {
+      "candidate": "3426e888c3667d874f93cd841d2b45a25bac3703",
+      "scope": "A02 source/portability/chart; initial colour structural invariants",
+      "reviewer": "phase_a_routed_review",
+      "requested_model": "gpt-6.1-sol",
+      "requested_effort": "xhigh",
+      "result": "accepted for bounded scopes; light variant3 superseded by later instruction correction"
+    },
+    {
+      "candidate": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
+      "scope": "dark PaperMoon correction/all six PNGs+viewer/first-two byte preservation",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; all six assets and viewer reproduced byte-identically; no palette selected"
+    },
+    {
+      "candidate": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "scope": "grid build determinism/runtime/Blix props-only receipt",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; three-root reproduction and18 runtime assertions; no remaining material findings",
+      "precision": "Dynamic receipt test at this pin compared exposed financial snapshot fields, not full serialized journal; source confirms props-only; next controlled-scenario revision strengthens coverage"
+    },
+    {
+      "candidate": "a21a577eecc56590c7941b934bd4a583eee236a3",
+      "scope": "A02 selected finite common-scenario/full-journal/grid/feed comparison",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; independently reproduced bounded selected slice; broad framework/native/production qualification remains unrun",
+      "task_ids": [
+        "A02-EVAL"
+      ]
+    },
+    {
+      "candidate": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+      "scope": "Corrected terminal desktop/mobile study; strict-positive financial green and refined viewport captures",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; 23 browser groups and 15 image hashes reproduced; all images directly inspected",
+      "task_ids": [
+        "UI-WORKSPACE-STUDY"
+      ]
+    },
+    {
+      "candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "scope": "Tool task/profile binding and pending-review queue-state compatibility",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted for these two finding closures; 9 gate,17 routing negatives and24 queue tests plus exact demo independently reproduced; LP core review still pending",
+      "task_ids": [
+        "ROUTING",
+        "QUEUE-GUARD"
+      ]
+    },
+    {
+      "candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "scope": "Provider-neutral LOCAL_MOCK launchpad vertical and exact history boundary",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; no material findings for finite stated slice; source-level contract/lifecycle/primitives/boundary/provenance and independent actor/replay/reconciliation/protected-migration/accounting controls pass",
+      "task_ids": [
+        "LP-A01",
+        "LP-HISTORY"
+      ],
+      "reproduced": [
+        "23 core tests",
+        "2 deterministic demos",
+        "19 historical Git hashes and14 active hashes/currentLPbindings",
+        "37 history sources/64 exact quotes/28 owner bindings/27 rules/19 specified-only instances x18nulls",
+        "Unchanged kernel compiler",
+        "Wrong actor, immutable input, late expired/revoked historical reconciliation without fresh authority, single replay debit, unknown/failed migration principal preservation, unknown claims blocked and reserved/spent/committed accounting"
+      ],
+      "limits": "H10/realvesting/partialdelivery/global auth-storage/provider compatibility deferred; no SDK/RPC/wallet/keypair/signing/broadcast/network/funds runtime route; not production/protocol/release qualification"
+    },
+    {
+      "candidate": "8509afbecd9ef31673116d50ed0904560ac9f881",
+      "scope": "State-independent negative gate fixtures and explicit common-gate queue registration",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; premature acceptance fixture genuinely removes review/evidence even when live task already accepted;9gate/17routing controls and5accepted significant task receipts pass; queue receipt-deleted control rejects",
+      "task_ids": [
+        "ROUTING",
+        "QUEUE-GUARD"
+      ],
+      "limits": "Finite local controls; no new core implementation or production authority"
+    },
+    {
+      "candidate": "865e7831f6a39fbf469d38e1c9043255fc614ad9",
+      "scope": "LP-A02 native UI adapter/HTTP source only; root integration9b69fb4",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted source only;7groups/17HTTP negatives plus independently written tamper/concurrent-revision/raw-path/Host/chunked-body/replay/reconciliation controls pass; core/kernel unchanged and26source hashes match",
+      "task_ids": [
+        "LP-A02-SOURCE"
+      ],
+      "script": "phase-a/evaluation/coordinator/reviews/LP-A02-independent-review.mjs",
+      "script_sha256": "5221ecb1459b0fef065ea38122e38e54ca6a21fcee3ca1b80647fb7a4e2b11be",
+      "limits": "Not LP-A02 final acceptance;6aff browser/capture delta,12case matrix and all screenshots still require review; no production qualification"
+    },
+    {
+      "candidate": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
+      "integration_candidate": "ae57ee9",
+      "scope": "Final LP-A02 finite UI and deterministic render/focus race correction",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; P2 closed, no material findings;8Node tests,3fresh12case sessions andindependent compound/superseded render controls pass;capture semanticmetadata/all10artifact bytes unchanged;22active/26history/90preserved verified",
+      "task_ids": [
+        "LP-A02"
+      ],
+      "review_script": "phase-a/evaluation/coordinator/reviews/LP-A02-independent-barrier-review.mjs",
+      "script_sha256": "55ece55adee6b1184e485bfdc5598eb2987023db8965320a4c0a030d0f1518b8",
+      "repeat_run_evidence": "phase-a/evaluation/coordinator/reviews/LP-A02-independent-runs.json",
+      "limits": "Finite local UI only; all8images directly inspected at6ef andunchanged; no production/provider/native-device/accessibility ornewpolicy authority;effective model/effort/speed unobservable"
+    },
+    {
+      "candidate": "c9a179779d18b8eab7fa22d3fb8cf3eb0bd09780",
+      "scope": "Current effective-policy semantics and immutable history anchor",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; bothactualbypasses and11independentsemantic/type/path controls reject;9policy/9gate/17routing negatives pass;sourceanchor verified ateaab",
+      "task_ids": [
+        "POLICY-APPLICABILITY"
+      ],
+      "script": "phase-a/evaluation/coordinator/reviews/POLICY-independent-review.py",
+      "script_sha256": "af9722dd53c55829610cb32f0bdd357174c3dd3134ddc4994ff83de5bce5789a",
+      "limits": "Cooperating coordinator gate only; notuniversal directtool/semantic/security award"
+    },
+    {
+      "candidate": "79589e5615b69a8d6089972228ad6bef039628e2",
+      "integration_candidate": "94e4fca",
+      "scope": "FinitecachedDBCsource/independentinteger model, zero-period-cliff correction",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; no remainingmaterialfindings,16tests+portable/fullcached13files33excerpts6IDLverify;352minimumgross/3000transfer/3000rationalfee/1007residual andextra cliffboundary controls pass",
+      "task_ids": [
+        "LP-MIGRATION-MODEL"
+      ],
+      "model_result_sha256": "3b45cf0176a8cc7e5eec46a3ce284df1fc99d3c09d1950dfb529e05b05afea65",
+      "independent_script": "phase-a/evaluation/coordinator/reviews/MIGRATION-independent-model-review.py",
+      "script_sha256": "6df63e57746fd143b3237a10d1d085d268d0bde908627c6060cec3767e423f84",
+      "limits": "Only isolatedsynthetic/sourcecomponents. No fullcurve/config, nativeclaimsettlement/holder/wholecoremigration, deployment/commercialrights/security/productcost qualification; no vendor/network execution"
+    },
+    {
+      "candidate": "f64c056a379505651fa709e12cc2bded3f7192f1",
+      "scope": "Bounded public source/text comparison, not actual constrained holder or settlement qualification",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; no material source-comparison findings; 7 receipt tests + portable/full-cache verification + 4 independent corruption controls pass",
+      "task_ids": [
+        "LP-HOLDER-COMPARISON"
+      ],
+      "source_counts": {
+        "repositories": 3,
+        "files": 16,
+        "excerpts": 28,
+        "full_IDLs": 2,
+        "selected_IDL_records": 6
+      },
+      "IDL_identity": {
+        "bytes_each": 150255,
+        "metadata_version": "0.2.5",
+        "sha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5"
+      },
+      "script": "phase-a/evaluation/coordinator/reviews/HOLDER-independent-source-review.py",
+      "script_sha256": "b7e87c690565fb276e383770e7edf0d047ebede05000234bed03eca827b14a10",
+      "independent_controls": [
+        "same-length excerpt mutation",
+        "resealed excerpt fails full source binding",
+        "coordinated selected IDL rewrite fails full source binding",
+        "matching-byte symlink escape"
+      ],
+      "limits": "No vendor execution/new fetch/deployment/controller/whole-core/settlement/commercial/security qualification. Portable checks establish internal receipt consistency only. Actual effective model/effort/speed unobservable."
+    },
+    {
+      "candidate": "cc052727516c853d2fd7beacb7e7062bae679930",
+      "integration_candidate": "6646dc4",
+      "scope": "Finite supplied synthetic earned-fee/entitlement receipt arithmetic only",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; no material findings;18 supplied tests/portable+cached fee-mode verification and7 independent groups pass, including4000 deterministic adversarial operations (463 accepted/3537 rejected without mutation)",
+      "task_ids": [
+        "LP-ENTITLEMENT-MODEL"
+      ],
+      "results_sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882",
+      "script": "phase-a/evaluation/coordinator/reviews/ENTITLEMENT-independent-review.py",
+      "script_sha256": "841862ab60bc6415eb072c9a9a5536db1b98dbe80b9968b8b3e4669dac908f07",
+      "source_checks": "10 current+Git helper pins;12 frozen previews/four Bark closure hashes;4a51 gate/f64 epoch1 source94e/sourcecapsule/owner/run binding verified",
+      "limits": "Conditional supplied-receipt arithmetic only. No chain authentication/source of funds, actual collection/funded settlement/recipient rights, chosen production rounding/carry/conversion, holder/controller/deployment/security or operating-cost qualification. No Node recapture/vendor/network/installs/protected/config change. Effective settings unobservable."
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "UTC-CALENDAR",
+      "fix": "2a3d2971c72cf22922ef842b16213330fae2df49",
+      "result": "exact calendar validation, leap day and invalid now tests pass"
+    },
+    {
+      "id": "PORTABILITY-INTEGRATION",
+      "found_at": "12f7419c9a4a352a95e17494132ae74eadb3faa8",
+      "fix": "ab0695296f43d4aba2a335114f8bb75b6745d66f",
+      "result": "current source/emitted hashes, identical workload output"
+    },
+    {
+      "id": "GRID-BUILD-PATH",
+      "found_at": "9ac0edcb9cee3e2eb03757393c73787e9811fa08",
+      "fix": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "result": "stable staging and private binary, no bundle hash dropped; three-root byte equality independently verified"
+    },
+    {
+      "id": "TOOL-TASK-BINDING",
+      "fix": "b73840f",
+      "reviewed_at": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "result": "Wrong tool key/task/profile combinations rejected; prior P2 closed"
+    },
+    {
+      "id": "QUEUE-PENDING-REVIEW-STATE",
+      "fix": "cf33d3c0582c4f3e967a8c0977d0a5d6c43bde62",
+      "reviewed_at": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "result": "Exact current-register compatibility; preserved checkpoint remains incomplete and reserves lease; prior P2 closed"
+    },
+    {
+      "id": "STRICT-POSITIVE-CHART-GREEN",
+      "fix": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+      "result": "Canonical flat candle neutral and only positive financial marks green; independently reproduced"
+    },
+    {
+      "id": "ACCEPTANCE-NEGATIVE-LIVE-STATE",
+      "found_at": "78044348081a4392453ea6ee5ad3c6be04a2838a",
+      "fix": "8509afbecd9ef31673116d50ed0904560ac9f881",
+      "result": "Independent re-review closed state-only no-op negative fixture; invalid accepted status now loses receipt/evidence"
+    },
+    {
+      "id": "UI-RENDER-FOCUS-BARRIER",
+      "fix": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
+      "result": "HeldRAF proves newstate cannot release completion beforefocus/scroll/compoundcalls settle;3fresh independent12case sessions pass; supersededcallback cannot complete/move focus"
+    },
+    {
+      "id": "EFFECTIVE-POLICY-ANCHOR",
+      "fix": "c9a179779d18b8eab7fa22d3fb8cf3eb0bd09780",
+      "result": "Exactstructured override semantics and immutablecoded originalGitanchor; twoactualexploits+11independentcontrols reject"
+    },
+    {
+      "id": "DBC-ZERO-PERIOD-CLIFF",
+      "severity": "P3",
+      "found_at": "8ee4dff730ffe2b8fd07ada819d47ec55708f555",
+      "fix": "79589e5615b69a8d6089972228ad6bef039628e2",
+      "result": "Sourceclampmax1second;11%requestedzero-cliffelapsed0=1099bps,elapsed1=0; approved25h/resultsSHAunchanged"
+    }
+  ],
+  "pending": [
+    "Actual constrained-holder/whole-core/deployment/security qualification",
+    "Physical earned-fee collection/funding/recipient rights and production rounding/carry/claims",
+    "Full executable curve/direct configuration and real operating costs; all production suites remain unrun"
+  ],
+  "production_acceptance_rows": "100 unrun",
+  "qualification_suites": "16 unrun",
+  "effective_review_model_effort_Fast": "not independently observable; requested configuration recorded only",
+  "open_findings": [],
+  "owner_reported_reviews": [
+    {
+      "source": "PROMPTSownerrelay26October2026",
+      "candidate": "c3af8725603cf93f23c13950dca9c7414ca7902d",
+      "scope": "45qualificationfilesGitblobchecked,15tests+portable13file/33excerpt/modelhash; upstreamGit/deployedruntimeNOTindependentlyverifiedbysender",
+      "separate_from_engineering_review": true
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "CONTROL_review": "PASS",
+  "app_config_sha256": "f7b77ee61484c200ffef62027781123c0085f5e372126a912305aee896d11b2a",
+  "evidence": [
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-independent-publication-verification-20261108/REPORT.json#SHA256=63f4ff9f4fe8de9a3ebf21d16cbdb1a743b347134853759271a72e894be94a11",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-hosted-ci-installation-readiness-20261108/CI-REPORT.json#SHA256=85e9fff1a3e0b1145650b288d7610dcde6a7d8b4a96493e68900c470e1d64f29",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-readiness-20261108/HUMAN-REVIEW-VERIFIED.json#SHA256=3e324902b81746715ae35cc9a85da53c4f2e8abf1b48b0cd9488fff41f25f5b4",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/control-ref-fence-merge-adapter-20261108/independent-review/REPORT.json#SHA256=857f3ecbed74d50f94908f73bd44b26cebb1b36dcc41f237e551f81ab307d24f",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-merge-preparation-20261108/classic-protection/OBSERVATION.json#SHA256=3ce8440780c5f72ef60644f74968ced2c5d4332293f9374282e6c15f27bd6972",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-writer-hold-20261108/FACTUAL-OBSERVATIONS.json#SHA256=66dce56e0628f4631e8410c5eb2b701ca62c31a7f703f1127cbacfc01d57cade",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-merge-preparation-20261108/post-human-review-candidate/ONE-ENTRY-ANALYSIS.json#SHA256=857d9359caeb82cb62521f04f1752f291039cfc67051afe421e1ec53707e2bad",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-writer-hold-20261108/PROCESS-METADATA-OBSERVATION.json#SHA256=a07142ccc9d277e8f0e46bdc4ef07f5ce88cd72ebb7045312c5d7a127b223b2f",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr24-merge-preparation-20261108/qualification-independent-review-r2/REPORT.json#SHA256=b5983495b1f4e45319d7aa25f3ae8bc7fccf8bc0c2852b039dc7ae5eec24e9ea"
+  ],
+  "negative_controls": "PASS",
+  "publication_complete_sha256": "8d41509b37e910cba1f51ad241ef73993d79ac43c8ba515e3ce67574889791a8",
+  "publication_request_sha256": "72a2c382f73fb5f4ad725d6ab87a44117c84e4a14a7ab750acaafb7260534aba",
+  "publication_started_sha256": "07da55c0a2656d8d9c2ed2c7d5068240037377ee74d4e51d126466c3d1883348",
+  "request_sha256": "ac6575e1807e995bd821f63692b0b7220cf1caa154c14ef931e6007c093d8476",
+  "security_review": "PASS",
+  "source_hashes": {
+    "handoff": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "helper": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+    "merge": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+    "publisher": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+    "python": "9d1335796350848c36dc2711a3298e096deebee18c85f1ab36edd8747fdf85eb"
+  },
+  "verdict": "ACCEPT_EXACT_ORDINARY_PUBLICATION_INTEGRATION_MERGE",
+  "version": 1,
+  "writer_hold_sha256": "301a58e83c52883b43ad78958c1745aba4ef3553407e143cc7333e176c732f61"
+}

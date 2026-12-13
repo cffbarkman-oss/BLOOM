@@ -1,0 +1,27 @@
+{
+  "utc": "2026-10-30T12:17:22.089Z",
+  "reviewer": "/root/history_verification",
+  "verdict": "PASS_SOURCE_INTEGRITY_AND_PLANNING_SCOPE",
+  "previous26_decisions_sha256": "f52bcfaa50a9b050a8ee7243f0b8517f1e881d15e9b074eb8459e245dcf144e4",
+  "owner_source_sha256": "db659a06037ed5bcd76eec88d5eef88af6e2883b73fa89358b0704a714340344",
+  "validator_sha256": "4f9b7844b93949476a1ddfab6b1d7404788fe67e24979251f189736a27bc16ce",
+  "scorecard_spec_sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+  "sonnet_spec_sha256": "b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51",
+  "approved_design_spec_sha256": "b5c40a5996e6721d97c9b08092c93bacac24782e9d166b7ed87f95e3ecaf741c",
+  "approved_manifest_sha256": "8198622f05391355b065c250fd49e4daaa08dd4a6c066291abf020e5cf99daf5",
+  "source_validation": "PASS28decisioncoverage; exact originalanswers;7approved designfile pins",
+  "saved_local_tests": 99,
+  "wording_findings": [
+    {
+      "id": "OCT30-OLD-DESIGN-STATUS",
+      "status": "Fixed before publication",
+      "change": "Currentreadiness no longer calls boundedD1-D5unapproved; originalcandidate status stayshistorical."
+    },
+    {
+      "id": "OCT30-LOW-PROPOSAL-STATUS",
+      "status": "Fixed before publication",
+      "change": "Currentpending state now says actual canonicalIssue/allocator/trackedbase/finaldispatch preparation remain."
+    }
+  ],
+  "boundaries": "Planning and source/provenance verification only; no task number/reservation/launch, product acceptance, credentials, installation/authentication, merge or activation qualification."
+}

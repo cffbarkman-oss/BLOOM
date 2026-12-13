@@ -1,0 +1,37 @@
+{
+  "appSha256": "27e46d7cf2d603081e5699f4da707071f10094812f73b10a4996108d08d3eecd",
+  "journalSha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+  "checks": [
+    "lost submit response rechecks identical request without second transition/debit",
+    "actual server+browser restart preserves unknown, reservation and full state",
+    "mobile unknown primary action reachable and visible buttons44px",
+    "lost confirmation response recovers one receipt and one exact debit",
+    "concurrent clients admit one version and stale browser refreshes without overwrite",
+    {
+      "name": "native archive dialog name/focus/Escape",
+      "dialogName": "Archive this study?"
+    },
+    "explicit archive preserves old receipts and labels fresh balances as new fixture",
+    "raw host/path/origin/credential/method negatives preserve journal",
+    "all7 rendered viewports have zero green pixels",
+    "corrupt saved journal fails startup without replacement"
+  ],
+  "browserAudits": [
+    {
+      "requests": 10,
+      "external": [],
+      "blocked": [],
+      "exceptions": [],
+      "consoleErrors": []
+    },
+    {
+      "requests": 10,
+      "external": [],
+      "blocked": [],
+      "exceptions": [],
+      "consoleErrors": []
+    }
+  ],
+  "networkCalls": "literal-loopback only",
+  "vendorExecution": false
+}

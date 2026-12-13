@@ -1,0 +1,18 @@
+Both independent reviewers have concurred on T008 r4a.
+
+CONTROL’s final adjudication SHA-256:
+3c9027618821369d3de754c6c150ee01219d3e5a40afc15d4b7701787dc3269a
+
+I have approved the complete T008 specification for bounded, uncommitted implementation by WORKING 2, subject to final task admission and separate owner dispatch.
+
+Record the approval and prepare the canonical Issue and final assignment package in coordination with CONTROL.
+
+Task 004 remains first, and T008 remains independently admissible.
+
+Both Mac reviewers have also passed the corrected PR #37 merge mechanism.
+
+Prioritize actual engineering readiness. Do not repeat completed specification reviews, worker qualifications or general knowledge recovery.
+
+No premature reservations, dispatch or publication.
+
+Also compact before starting

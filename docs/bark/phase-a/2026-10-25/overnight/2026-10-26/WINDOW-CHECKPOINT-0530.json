@@ -1,0 +1,78 @@
+{
+  "observed_utc": "2026-10-26T05:30:00Z",
+  "state": "ACTIVE_ROLLING_FRONTIER",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "source_head": "d38d72fed1fa7d944fa39d610e098acd30ddb2ac",
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N14",
+    "N15",
+    "N16",
+    "N17",
+    "N18",
+    "N19",
+    "N20",
+    "N22",
+    "N25"
+  ],
+  "review_pending": [
+    {
+      "id": "N21",
+      "candidate": "687c75f18e8f81596a02be699e01e9c417dd1b51"
+    },
+    {
+      "id": "N23",
+      "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00"
+    },
+    {
+      "id": "N24",
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe"
+    },
+    {
+      "id": "N26",
+      "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed"
+    },
+    {
+      "id": "N28",
+      "candidate": "306f22cb0004e1cb96cc7abffe4037eca1c185af"
+    }
+  ],
+  "active_implementation_tasks": [
+    "N27",
+    "N29"
+  ],
+  "reserved_follow_ons": [
+    "N30"
+  ],
+  "root_combined_check": {
+    "test_files": 34,
+    "passed": 310,
+    "failed": 0,
+    "log": "ROOT-NODE-ASSEMBLY-0530.txt",
+    "sha256": "04a839f1858bd1b8fade2b2eff4f67c816ded73f820ce82b0c5646d04db17354",
+    "boundary": "Current local Node assembly only; independent reviews remain separate"
+  },
+  "pending_addenda": [
+    "N01 test-only lock diagnostic",
+    "N28 export-only model/current runtime compatibility"
+  ],
+  "new_packages_installed": 0,
+  "additional_external_services_purchased": false,
+  "inference_usage_and_cost": null,
+  "effective_model_speed": null,
+  "original_phase_a_unchanged": true,
+  "production_qualification": false,
+  "receipt_does_not_stop_or_extend_window": true
+}

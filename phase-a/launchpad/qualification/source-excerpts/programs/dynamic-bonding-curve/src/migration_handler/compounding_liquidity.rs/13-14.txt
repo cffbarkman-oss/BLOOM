@@ -1,0 +1,2 @@
+// https://github.com/MeteoraAg/damm-v2/blob/8168ac6e94bfb1940488593d14014f0c30d34aa7/programs/cp-amm/src/liquidity_handler/compounding_liquidity.rs#L13
+pub const DAMM_V2_COMPOUNDING_DEAD_LIQUIDITY: u128 = 100 << 64;

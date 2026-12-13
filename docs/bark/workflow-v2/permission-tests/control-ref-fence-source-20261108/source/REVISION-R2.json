@@ -1,0 +1,17 @@
+{
+  "V2_active": false,
+  "changes": "Separate owner entrypoint only; original merge/App/publisher/handoff code and sync body unchanged. Protected extra proof/source qualification before and after manual input/authentication.",
+  "library_test_methods": 10,
+  "no_actual_private_read_write_or_authentication": true,
+  "owner_entry_test_methods": 7,
+  "preserved_library_manifest": {
+    "bytes": 1857,
+    "sha256": "f715c816a4d9e216ab3d5f689967033f4e25b13ac2ce4b38dc566d8ba97c4e11"
+  },
+  "preserved_library_snapshot": {
+    "bytes": 1624,
+    "sha256": "388a8dd3706c7e2a9a9d6788bb7af53245c973a6ffd4832599768c3dda675ee4"
+  },
+  "revision": "R2_FIXED_OWNER_ENTRYPOINT",
+  "utc": "2026-11-08T00:39:28.018001+00:00"
+}

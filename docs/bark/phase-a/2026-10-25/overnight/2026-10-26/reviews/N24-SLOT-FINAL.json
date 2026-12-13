@@ -1,0 +1,258 @@
+{
+  "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+  "before": {
+    "curve": {
+      "revision": 1,
+      "appearance": {
+        "schema": "BARK_LOCAL_APPEARANCE_V1",
+        "displayName": "Actually acknowledged curve",
+        "tagline": "A project page with room for your story.",
+        "narrative": "A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.",
+        "roadmap": [
+          "Share the project story",
+          "Gather community feedback",
+          "Review the next milestone"
+        ],
+        "links": [
+          {
+            "label": "Project website",
+            "url": "https://orchard.example/"
+          }
+        ],
+        "announcement": "A draft update for future visitors. Nothing has been published.",
+        "preset": "orchard",
+        "layout": "standard",
+        "sections": [
+          {
+            "id": "narrative",
+            "enabled": true
+          },
+          {
+            "id": "roadmap",
+            "enabled": true
+          },
+          {
+            "id": "links",
+            "enabled": true
+          },
+          {
+            "id": "announcement",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    "direct": {
+      "revision": 1,
+      "appearance": {
+        "schema": "BARK_LOCAL_APPEARANCE_V1",
+        "displayName": "Actually acknowledged direct",
+        "tagline": "A project page with room for your story.",
+        "narrative": "A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.",
+        "roadmap": [
+          "Share the project story",
+          "Gather community feedback",
+          "Review the next milestone"
+        ],
+        "links": [
+          {
+            "label": "Project website",
+            "url": "https://orchard.example/"
+          }
+        ],
+        "announcement": "A draft update for future visitors. Nothing has been published.",
+        "preset": "orchard",
+        "layout": "standard",
+        "sections": [
+          {
+            "id": "narrative",
+            "enabled": true
+          },
+          {
+            "id": "roadmap",
+            "enabled": true
+          },
+          {
+            "id": "links",
+            "enabled": true
+          },
+          {
+            "id": "announcement",
+            "enabled": true
+          }
+        ]
+      }
+    }
+  },
+  "actual": {
+    "curve": {
+      "appearance": {
+        "announcement": "A draft update for future visitors. Nothing has been published.",
+        "displayName": "Actually acknowledged curve",
+        "layout": "standard",
+        "links": [
+          {
+            "label": "Project website",
+            "url": "https://orchard.example/"
+          }
+        ],
+        "narrative": "A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.",
+        "preset": "orchard",
+        "roadmap": [
+          "Share the project story",
+          "Gather community feedback",
+          "Review the next milestone"
+        ],
+        "schema": "BARK_LOCAL_APPEARANCE_V1",
+        "sections": [
+          {
+            "enabled": true,
+            "id": "narrative"
+          },
+          {
+            "enabled": true,
+            "id": "roadmap"
+          },
+          {
+            "enabled": true,
+            "id": "links"
+          },
+          {
+            "enabled": true,
+            "id": "announcement"
+          }
+        ],
+        "tagline": "A project page with room for your story."
+      },
+      "revision": 1
+    },
+    "direct": {
+      "appearance": {
+        "announcement": "A draft update for future visitors. Nothing has been published.",
+        "displayName": "New direct revision",
+        "layout": "standard",
+        "links": [
+          {
+            "label": "Project website",
+            "url": "https://orchard.example/"
+          }
+        ],
+        "narrative": "A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.",
+        "preset": "orchard",
+        "roadmap": [
+          "Share the project story",
+          "Gather community feedback",
+          "Review the next milestone"
+        ],
+        "schema": "BARK_LOCAL_APPEARANCE_V1",
+        "sections": [
+          {
+            "enabled": true,
+            "id": "narrative"
+          },
+          {
+            "enabled": true,
+            "id": "roadmap"
+          },
+          {
+            "enabled": true,
+            "id": "links"
+          },
+          {
+            "enabled": true,
+            "id": "announcement"
+          }
+        ],
+        "tagline": "A project page with room for your story."
+      },
+      "revision": 2
+    }
+  },
+  "accepted": false,
+  "after": {
+    "curve": {
+      "revision": 1,
+      "appearance": {
+        "schema": "BARK_LOCAL_APPEARANCE_V1",
+        "displayName": "Actually acknowledged curve",
+        "tagline": "A project page with room for your story.",
+        "narrative": "A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.",
+        "roadmap": [
+          "Share the project story",
+          "Gather community feedback",
+          "Review the next milestone"
+        ],
+        "links": [
+          {
+            "label": "Project website",
+            "url": "https://orchard.example/"
+          }
+        ],
+        "announcement": "A draft update for future visitors. Nothing has been published.",
+        "preset": "orchard",
+        "layout": "standard",
+        "sections": [
+          {
+            "id": "narrative",
+            "enabled": true
+          },
+          {
+            "id": "roadmap",
+            "enabled": true
+          },
+          {
+            "id": "links",
+            "enabled": true
+          },
+          {
+            "id": "announcement",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    "direct": {
+      "revision": 1,
+      "appearance": {
+        "schema": "BARK_LOCAL_APPEARANCE_V1",
+        "displayName": "Actually acknowledged direct",
+        "tagline": "A project page with room for your story.",
+        "narrative": "A synthetic community project in the Bark creator studio. Shape the story while the costs, warnings and permissions stay in view.",
+        "roadmap": [
+          "Share the project story",
+          "Gather community feedback",
+          "Review the next milestone"
+        ],
+        "links": [
+          {
+            "label": "Project website",
+            "url": "https://orchard.example/"
+          }
+        ],
+        "announcement": "A draft update for future visitors. Nothing has been published.",
+        "preset": "orchard",
+        "layout": "standard",
+        "sections": [
+          {
+            "id": "narrative",
+            "enabled": true
+          },
+          {
+            "id": "roadmap",
+            "enabled": true
+          },
+          {
+            "id": "links",
+            "enabled": true
+          },
+          {
+            "id": "announcement",
+            "enabled": true
+          }
+        ]
+      }
+    }
+  },
+  "displayedSummary": "curve context · acknowledged saved revision 1 · Actually acknowledged curve · current editor is unsaved / differs from the saved appearance.",
+  "knownSameRevisionNotRebound": true
+}

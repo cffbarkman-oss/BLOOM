@@ -1,0 +1,147 @@
+{
+  "utc": "2026-11-07T00:23:04.845410+00:00",
+  "verdict": "PREPARED_AND_GUARDED_LOCAL_TESTED_NOT_INSTALLED_OR_PUBLISHED",
+  "proposed_publication_changes": [
+    {
+      "path": "scripts/bark_control_merge.py",
+      "bytes": 25670,
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+      "mode": "0644",
+      "source": "package/scripts/bark_control_merge.py"
+    },
+    {
+      "path": "tests/test_bark_control_merge.py",
+      "bytes": 32199,
+      "sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87",
+      "mode": "0644",
+      "source": "package/tests/test_bark_control_merge.py"
+    },
+    {
+      "path": "tests/test_bark_control_publish.py",
+      "bytes": 39646,
+      "sha256": "580ba0d4e09dcdf420e9112505b4c124ca859a8696cf650354927426eae2a6f6",
+      "mode": "0644",
+      "source": "package/tests/test_bark_control_publish.py"
+    }
+  ],
+  "original_repository_source_pins_unchanged": {
+    "scripts/bark_control_app.py": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+    "scripts/bark_control_publish.py": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+    "scripts/bark_control_publish_recovery.py": "d66a364cc5e983a5bcab6915f0e18e576801e36855261c90f3a08482eb607f98",
+    "scripts/bark_control_blob_resume.py": "5d5af02d97cd1e634a0a60268854220c17a5b4dee5661f6fe44e1db3076b8659",
+    "scripts/bark_handoff.py": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "tests/test_bark_control_blob_resume.py": "63b27bb9fb7cd7449ce2a555b31b3df03aaa352caa5ae7917c821649e92f92c3",
+    "tests/fixtures/control-app-github-signed-commit.json": "9b1890c13e7c62b2d27a025f805168e650cc334e1eae7dc88000895baaa95416",
+    "scripts/bark_control_merge.py": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+    "tests/test_bark_control_publish.py": "64eb157a2633bfb96c5724d76f1d9de6c8b86a7470408ae093b80d612dba40f7"
+  },
+  "source_inputs": {
+    "original_merge_tests_sha256": "411d68a4f02d8f721981bfd8fb5d1b4ec1c781b5c00e59fb788f42c3aad6d435",
+    "prepare_candidate_sha256": "36332adad69fa545387a7e278beb4e52b75041eb71065fc051cde9a05b117b12",
+    "verify_candidate_sha256": "358d71afd59871842dc606caffc84e895c099a3a081714f41b5191581f60a9b7"
+  },
+  "support_files": [
+    {
+      "path": "scripts/bark_control_app.py",
+      "bytes": 15866,
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "role": "UNCHANGED_TEST_SUPPORT",
+      "source": "package/scripts/bark_control_app.py"
+    },
+    {
+      "path": "scripts/bark_control_blob_resume.py",
+      "bytes": 23049,
+      "sha256": "5d5af02d97cd1e634a0a60268854220c17a5b4dee5661f6fe44e1db3076b8659",
+      "role": "UNCHANGED_TEST_SUPPORT",
+      "source": "package/scripts/bark_control_blob_resume.py"
+    },
+    {
+      "path": "scripts/bark_control_publish.py",
+      "bytes": 26468,
+      "sha256": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+      "role": "UNCHANGED_TEST_SUPPORT",
+      "source": "package/scripts/bark_control_publish.py"
+    },
+    {
+      "path": "scripts/bark_control_publish_recovery.py",
+      "bytes": 11477,
+      "sha256": "d66a364cc5e983a5bcab6915f0e18e576801e36855261c90f3a08482eb607f98",
+      "role": "UNCHANGED_TEST_SUPPORT",
+      "source": "package/scripts/bark_control_publish_recovery.py"
+    },
+    {
+      "path": "scripts/bark_handoff.py",
+      "bytes": 19873,
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+      "role": "UNCHANGED_TEST_SUPPORT",
+      "source": "package/scripts/bark_handoff.py"
+    },
+    {
+      "path": "tests/fixtures/control-app-github-signed-commit.json",
+      "bytes": 4788,
+      "sha256": "9b1890c13e7c62b2d27a025f805168e650cc334e1eae7dc88000895baaa95416",
+      "role": "UNCHANGED_TEST_SUPPORT",
+      "source": "package/tests/fixtures/control-app-github-signed-commit.json"
+    },
+    {
+      "path": "tests/test_bark_control_blob_resume.py",
+      "bytes": 35000,
+      "sha256": "63b27bb9fb7cd7449ce2a555b31b3df03aaa352caa5ae7917c821649e92f92c3",
+      "role": "UNCHANGED_TEST_SUPPORT",
+      "source": "package/tests/test_bark_control_blob_resume.py"
+    }
+  ],
+  "observed_test_suites": {
+    "BASELINE-R2": {
+      "tests": 69,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "result_sha256": "8331971f03a0590288862d3dab51cfd075f130e11dcacc6cc198533241bd8eba",
+      "log_sha256": "f8f725b35e605c78dfd8ec66deef8b2464898fce42273bdea630249f669e3297"
+    },
+    "DEDICATED": {
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "result_sha256": "9f47ce3f8ba0d3d25507f1d02c948b6b8c7903ffd05c6abb162fa449f9dc1394",
+      "log_sha256": "108654ec62495fdcbd953c0f299887a29c1dc58fea1a990d99b14008dbf43dd3"
+    },
+    "COMPOSED": {
+      "tests": 102,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "result_sha256": "2d2c8760f3bbd35753ec56687f9d262079061a3f5dfc949863d8b22b288812af",
+      "log_sha256": "7d31ecc33fe760774e7796931c3e3dd7a9f128a567587c92c822e64424714680"
+    },
+    "RELOCATED": {
+      "tests": 102,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "result_sha256": "d3437416d9de7c7d8977ddfbd99ecfbad4b3b4798026ece966b636321e9d8f99",
+      "log_sha256": "883f5c6a7b7ad2c8f9fe94aab695cc6e14727b5e898e40b07d0e6e5c8b9e2168"
+    }
+  },
+  "all_69_existing_test_ids_preserved": true,
+  "composed_suite_exact_union_of69_plus33": true,
+  "original33_test_method_ASTs_unchanged": true,
+  "relocated_checkout_with_spaces_same102_test_ids": true,
+  "actual_GitHub_CI": "NOT_YET_EXECUTED_REQUIRES_REVIEWED_PUBLICATION",
+  "Linux_runtime": "NOT_OBSERVED_LOCAL_PORTABLE_IMPORTS_ONLY",
+  "workflow_modified": false,
+  "App_permissions_changed": false,
+  "source_publisher_intent_created": false,
+  "real_credentials_or_network_used": false,
+  "audit_boundary_is_test_harness_only_not_worker_qualification": true,
+  "initial_failed_runner": {
+    "result": "results/BASELINE.json",
+    "source": "rejected-r1/verify_candidate.py",
+    "diagnostic": "rejected-r1/DIAGNOSTIC.json",
+    "candidate_failure_established": false,
+    "cause": "Incorrect audit-path resolution of descriptor-relative synthetic tempfile cleanup; preserved before runner correction."
+  },
+  "V2_active": false
+}

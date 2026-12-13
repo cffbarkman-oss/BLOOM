@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-28",
+  "source": "Direct owner messages in migration chat 01a18374-7089-7a82-ac40-d7cb28ad1ce6; exact turn IDs/timestamps not exposed by this capture",
+  "records": [
+    {
+      "owner_text": "Unlocked",
+      "interpretation": "Mac unlock reported; native reads resumed."
+    },
+    {
+      "owner_text": "I have an API account",
+      "interpretation": "Existing DeepSeek account reported. Local helper separately required YES before the authenticated API request."
+    },
+    {
+      "owner_text": "No, only keep the colleague setup deferred. Let's fix grok and figma now.",
+      "interpretation": "Resume Grok and Figma setup; colleague remains deferred."
+    },
+    {
+      "owner_text": "github connected",
+      "interpretation": "Owner reports connection; direct native UI subsequently confirms default Connected. This is not scope verification."
+    },
+    {
+      "owner_text": "ill fix this later, is it easy?",
+      "question_context": "Figma sign-in/permission screen and Bark file selection",
+      "interpretation": "Later specific Figma sign-in deferral supersedes immediate Figma setup; installed plugin retained dormant."
+    },
+    {
+      "owner_text": "Deepseek fixed",
+      "interpretation": "Owner reports completion of local entry. Verified attempt instead returned HTTP 402; no authenticated model response or worker readiness is claimed."
+    },
+    {
+      "owner_text": "connected",
+      "question_context": "Which GitHub username/account does Grok show?",
+      "interpretation": "No exact username supplied. Native UI only shows default; preserve unknown rather than infer identity."
+    }
+  ],
+  "no_credentials_included": true
+}

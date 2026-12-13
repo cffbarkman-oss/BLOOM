@@ -1,0 +1,70 @@
+[
+  {
+    "path": "N39-ACTIVE-SNAPSHOT-FINAL-ERROR.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "N39-ACTIVE-SNAPSHOT-FINAL.json",
+    "sha256": "0aa4f491c9834d7d3558dcd58aafd1a6d7c06c601f2becbd57ddcd4e0c29ea41"
+  },
+  {
+    "path": "N39-ACTIVE-SNAPSHOT-OLD-ERROR.txt",
+    "sha256": "62b86bb363ac21953d6da8ab9f1495d5c9cea8f03109fc059085a93ca2cbfec4"
+  },
+  {
+    "path": "N39-ACTIVE-SNAPSHOT-OLD.json",
+    "sha256": "17cb7f502ba5062f1c9d612e2efcbfe1f0bb5a70791490541f65ab97689504e9"
+  },
+  {
+    "path": "N39-BROWSER-FINAL.json",
+    "sha256": "496b549df98771bb4fb07c74b9776ea9172f111f73e345a0fef6661d6a12e115"
+  },
+  {
+    "path": "N39-BROWSER-INITIAL.json",
+    "sha256": "496b549df98771bb4fb07c74b9776ea9172f111f73e345a0fef6661d6a12e115"
+  },
+  {
+    "path": "N39-CORRECTION-BROWSER.json",
+    "sha256": "317be88fd0abe6c6516deef6a3b81b48578350063a0e9179fb48d986eba19cee"
+  },
+  {
+    "path": "N39-DRAWINGS-INITIAL.json",
+    "sha256": "025e6b3cbcb840c7e0fed2e98665003781d7a1a390d39414e1738732b2b66951"
+  },
+  {
+    "path": "N39-INDEPENDENT-RESULT.json",
+    "sha256": "4770ff91b2d00c3b5b9e0fa0840aba7598fc8c71dd889dc4e0790b575d6f4b52"
+  },
+  {
+    "path": "N39-INITIAL-FINDING.md",
+    "sha256": "ed284c63e99c5732221438b10afd6acd013dcc4ae0c6699619a5cc217cccf50d"
+  },
+  {
+    "path": "N39-NODE-FINAL.txt",
+    "sha256": "8834e64dfbf4177da3377e4b2fa853f430ca658b38d8a93d0c6d6e3c2e20e0df"
+  },
+  {
+    "path": "N39-NODE-INITIAL.txt",
+    "sha256": "bdcec69b7eb87f9c314b3b5eb69707967ae4034bf8a24640bcaeb18d4a84cb44"
+  },
+  {
+    "path": "N39-REFRESH-INDEPENDENT-RESULT.json",
+    "sha256": "f605acfbb52c3c921be06a98037b15142658ac3ea664b6c1057a902dcd288288"
+  },
+  {
+    "path": "N39-SOURCE-INDEPENDENT-RESULT.json",
+    "sha256": "2c95a0ca8543e1007a71c07563b7099183fc2056ae82613152733b443b9913ae"
+  },
+  {
+    "path": "n39-active-snapshot-repro.mjs",
+    "sha256": "85dfc9a7da3fed7e99f8e401456d9ecc7273effc719fceae50a65da99e082c83"
+  },
+  {
+    "path": "n39-independent.mjs",
+    "sha256": "22a4f46a3df371423ad485fcb7470b7b0700209c5e3f83f7e196e731a0c8eac2"
+  },
+  {
+    "path": "n39-refresh-independent.mjs",
+    "sha256": "8f3e08993ee3f9062b803479aec0edbacfcd863cdad1ab25887435760861fd7d"
+  }
+]

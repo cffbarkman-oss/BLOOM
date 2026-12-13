@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "scope": "N19_FICTIONAL_ACCOUNT_WALLET_POLICY_ONLY",
+  "checks": [
+    {
+      "name": "named-fixture-no-credentials",
+      "status": "PASS",
+      "detail": "Native AX form/review names; only numeric/checkbox inputs, no key/address/credential input"
+    },
+    {
+      "name": "keyboard-signin-not-wallet-proof",
+      "status": "PASS",
+      "detail": "Native Enter signs in only a fictional profile; link/session cannot follow from email sign-in"
+    },
+    {
+      "name": "link-proof-and-exact-retry",
+      "status": "PASS",
+      "detail": "Stale link proof rejects; supplied fresh matched context links once, exact retry adds no history"
+    },
+    {
+      "name": "device-and-review-envelope",
+      "status": "PASS",
+      "detail": "Explicit trusted-factor device, source 480-minute default and changed-review consent invalidation; linked fixture keeps trade-only scope"
+    },
+    {
+      "name": "inspection-not-execution",
+      "status": "PASS",
+      "detail": "Buy inspection does not spend; withdrawal/new recipient/over-cost refuse, unchanged scope and no execution"
+    },
+    {
+      "name": "manual-clock-inactivity-unlock",
+      "status": "PASS",
+      "detail": "Exact mobile 5-minute inactivity lock, explicit factor unlock and unchanged original expiry/cost envelope"
+    },
+    {
+      "name": "expiry-unlink-preserved-history",
+      "status": "PASS",
+      "detail": "Expiry cannot unlock; unlink revokes a later linked session but preserves history, unknown outcome and unrelated valid standing fixture"
+    },
+    {
+      "name": "recovery-restriction-and-existing-exit",
+      "status": "PASS",
+      "detail": "Same compromised channel fails 24h exception; unknown/shared paths unqualified; supplied existing independent exit remains distinct"
+    },
+    {
+      "name": "independent-factor-exception-only",
+      "status": "PASS",
+      "detail": "Verified independent-factor fixture satisfies restriction only, never grants signing or resumes delegated risk"
+    },
+    {
+      "name": "operator-guidance-no-root",
+      "status": "PASS",
+      "detail": "Support can request guidance only, sees no private state and cannot obtain manual/root capability"
+    },
+    {
+      "name": "held-request-and-real-restart",
+      "status": "PASS",
+      "detail": "Held response disables actor/review; exact retry and real browser/server restart preserve history, restriction, clock and revoked envelope"
+    }
+  ],
+  "shots": [
+    "desktop-session-boundary.png",
+    "mobile-recovery-independent-exit.png",
+    "mobile-recovery-evidence.png"
+  ],
+  "externalTransport": 0,
+  "realCredentialsOrWalletCalls": 0,
+  "productionQualified": false
+}

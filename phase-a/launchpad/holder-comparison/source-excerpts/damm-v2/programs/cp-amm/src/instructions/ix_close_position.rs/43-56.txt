@@ -1,0 +1,14 @@
+    /// CHECK: rent receiver
+    #[account(mut)]
+    pub rent_receiver: UncheckedAccount<'info>,
+
+    /// Owner of position
+    pub owner: Signer<'info>,
+
+    /// Program to create NFT mint/token account and transfer for token22 account
+    pub token_program: Program<'info, Token2022>,
+}
+
+pub fn handle_close_position(ctx: Context<ClosePositionCtx>) -> Result<()> {
+    let position = ctx.accounts.position.load()?;
+    require!(position.is_empty()?, PoolError::PositionIsNotEmpty);

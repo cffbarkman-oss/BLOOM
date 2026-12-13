@@ -1,0 +1,9 @@
+# Current local runtime assembly
+
+26 October 2026. Root-owned follow-up to N29; no product runtime or launcher behavior changes.
+
+The original N29 server manifest no longer described the changed creator interface and studio admission server. The new explicit V2 receipt binds those entrypoints to N32 `a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46` and N24 `619a2e49ba0e6119b534cfc89afb1fb0f49f390b`. The other ten entrypoints retain their original exact pins. Original source, original artifacts and previous N27 manifest remain checked and unchanged. No automatic latest-source selection or hash exemption is used.
+
+Seventeen launcher/index Node tests pass, including changed/unchanged runtime corruption, omission/duplication/substitution of declared changes and original/previous receipt corruption. Seven actual browser groups pass: all twelve started-study links and named keyboard navigation, desktop/390/320 reflow, unchanged six journals after navigation, exact loopback origin confinement, no console/runtime/CSP errors and cleanup. Four new captures and results are under `workspace-index/assembly-current/`; historical captures/results remain unchanged. The observed commands and byte-preservation hashes are in `assembly-current/VERIFICATION.json`.
+
+This is a frozen candidate for independent review. N32's component verdict remains separate. The receipt describes twelve imported server entrypoints and exercised navigation, not exhaustive application-source verification, live providers, wallet authority, funded claims, production readiness, native devices or participant outcomes. N34 is an independently developing fictional case study and is not silently added to this launcher receipt. No package, SDK, spend, provider/chain operation, permission change, public deployment or merge occurred.

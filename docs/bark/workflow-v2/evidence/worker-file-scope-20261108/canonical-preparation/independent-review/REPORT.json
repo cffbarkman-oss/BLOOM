@@ -1,0 +1,73 @@
+{
+  "schema": "BARK_CANARY_CANONICAL_CANDIDATE_INDEPENDENT_REVIEW_V1",
+  "reviewed_utc": "2026-11-08T02:37:46.529911+00:00",
+  "verdict": "PASS_DATA_ONLY_CANDIDATE_FINITE_CANARY_SCOPE",
+  "prepared_sha256": "241afcdde24786a8c76715ea45efedf9308ed425fc6e702619d3266a76138dc4",
+  "wrapper_sha256": "232a18329e9fd1d62c931cd840e5e13edcc2f7a6b76213fd15938f68e3734175",
+  "before_catalog_count": 113,
+  "after_catalog_count": 114,
+  "all_prior_evidence_exact": true,
+  "all1510_requirement_rows_exact": true,
+  "all_stage_records_exact": true,
+  "master_summary": {
+    "Blocked": 57,
+    "Failed": 3,
+    "Not Started": 4,
+    "Partially Verified": 182,
+    "Verified": 311
+  },
+  "validation": {
+    "checkboxes": 557,
+    "stage_acceptances": 10,
+    "unique_requirement_ids": 1510
+  },
+  "changed_top_level_keys": {
+    "CURRENT-STATE.json": [
+      "current_facts",
+      "current_status_precedence",
+      "evidence",
+      "latest_Task003_public_six_leaf_canary",
+      "task003_canary_precedence_history",
+      "updated_utc"
+    ],
+    "MIGRATION-LEDGER.json": [
+      "current_status_precedence",
+      "latest_Task003_public_six_leaf_canary",
+      "task003_canary_precedence_history",
+      "updated_utc"
+    ],
+    "FINAL-ACCEPTANCE-REGISTER.json": [
+      "current_status_precedence",
+      "evidence_catalog",
+      "latest_Task003_public_six_leaf_canary",
+      "task003_canary_precedence_history",
+      "updated_utc"
+    ]
+  },
+  "embedded_receipts_exact": [
+    "CI_independent_review",
+    "CI_source_manifest",
+    "actual_canary",
+    "canary_independent_review",
+    "canary_source_manifest",
+    "compatibility",
+    "narrowed_source_manifest",
+    "narrowed_source_review"
+  ],
+  "actual_canary": {
+    "permitted_operations": 6,
+    "errno1_denials": 8,
+    "positive_controls_equal_before_after": true,
+    "exact_command_and_join_independently_reviewed": true,
+    "actual_Task003": false,
+    "real_key_provider_model": false
+  },
+  "limits_retained": [
+    "No actual task/lease/root-context/current-effective-profile admission",
+    "Installed two source files remain old until separate reviewed versioned adoption",
+    "P02 not fully verified; no row or stage promotion",
+    "Unused advertised goal tools and fake private/Git paths do not prove universal tool absence or real credential isolation",
+    "No worker or operational V2 activation"
+  ],
+  "no_apply_or_external_actions": true
+}

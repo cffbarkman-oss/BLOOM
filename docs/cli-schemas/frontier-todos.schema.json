@@ -4,7 +4,10 @@
   "type": "object",
   "properties": {
     "count": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
-    "rows": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/frontierRow"}}
+    "rows": {
+      "description": "One row per frontier marker, in registry order. Each site is `<file> > <symbol>`: the file and its enclosing symbol, with `#n` when one symbol holds several markers. A site never carries a line number (owner pick G3).",
+      "type": "array", "items": {"$ref": "common.schema.json#/$defs/frontierRow"}
+    }
   },
   "required": ["count", "rows"],
   "additionalProperties": false

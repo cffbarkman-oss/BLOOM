@@ -1,0 +1,17 @@
+{
+  "preserved_source_files": 196,
+  "changed_sources": [],
+  "missing_local_links": [],
+  "network_rows": 8,
+  "directed_route_cells": 56,
+  "inventory_gets": 2,
+  "inventory_http_statuses": [
+    200,
+    200
+  ],
+  "quotes_or_execution_tests_run": 0,
+  "all_execution_gates": "not_run",
+  "spending": 0,
+  "product_implementation": "none",
+  "accounts_or_contacts": "none"
+}

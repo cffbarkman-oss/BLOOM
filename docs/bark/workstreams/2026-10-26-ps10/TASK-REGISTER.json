@@ -1,0 +1,2220 @@
+{
+  "authority": "RECEIPT.json",
+  "status": "ACTIVE",
+  "time_caps_superseded": true,
+  "engineering_deadline_utc": null,
+  "new_external_spend_usd": 0,
+  "resource_policy": "Same existing two implementers, coordinator and independent reviewer; no settings/capacity expansion",
+  "tasks": [
+    {
+      "id": "PS10-P01",
+      "owner": "overnight_journal",
+      "title": "Actual1/2/4/8 chart workspace V2 runtime",
+      "state": "integrated_verified_scoped_outcome",
+      "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/"
+      ],
+      "dependencies": [
+        "Accepted PS08 V2 codec/e5c8fef9 and3147d3f9 review",
+        "Accepted P01/P02 renderer/presentation/library boundaries"
+      ],
+      "reviewer": "phase_a_routed_review",
+      "candidate": "d695575cb5d0636063225552d2842f851e642094",
+      "review": "a1a84524d98245b6228d2d2cedae7e1b5b881477",
+      "worktree": "/workspace/BARK-ps10-charts",
+      "branch": "workstreams/ps10-chart-runtime-2026-10-26",
+      "reuse": [
+        "Lightweight Charts5.2.1 exact admitted bundle; window.LightweightCharts",
+        "Accepted device-workspace-v2.mjs",
+        "presentation.mjs/library.mjs and existing pane bridge/browser harness"
+      ],
+      "original_work_reason": "Missing runtime orchestration for approved counts, device profiles and guarded V1/V2 persistence; existing renderer and validation reused",
+      "requirement_refs": [
+        "CH17",
+        "S07",
+        "S41",
+        "PS10 runtime acceptance"
+      ],
+      "lifecycle": {
+        "ready_utc": "2026-10-26T16:19:01.866502+00:00",
+        "start_utc": "2026-10-26T16:19:01.866502+00:00",
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": "2026-10-26T17:12:18Z",
+        "review_start_utc": "2026-10-26T17:21:47.160823+00:00",
+        "accepted_utc": "2026-10-26T17:44:27.526956+00:00",
+        "integrated_utc": "2026-10-26T17:52:32.562868+00:00",
+        "review_wait_seconds": null,
+        "cycle_to_accept_seconds": null,
+        "integration_wait_seconds": null,
+        "actual_author_start_utc": "2026-10-26T16:19:31Z",
+        "revision_requested_utc": "2026-10-26T17:37:57.311083+00:00",
+        "correction_author_start_utc": "2026-10-26T17:37:34.449472+00:00",
+        "correction_review_ready_utc": "2026-10-26T17:39:38.667986+00:00",
+        "actual_review_start_utc": "2026-10-26T17:21:53.274983Z",
+        "review_resumed_utc": "2026-10-26T17:35:32Z",
+        "integration_verified_basis": "Root incorporated exact independent I01 verdict; code prepared earlier, accepted verification is separate"
+      },
+      "material_findings": [
+        {
+          "source": "Authorfailurecampaign",
+          "summary": "Obsolete review panel retained after refused load",
+          "state": "author_corrected_pending_frozen_evidence",
+          "severity": null
+        },
+        {
+          "id": "P01-R1",
+          "severity": "P2",
+          "candidate": "96ac348d4415be917931950e287160dc57fb024f",
+          "review_commit": "7d8d014c5b0582b97cc6052d2472d842604ad185",
+          "summary": "Fail-once valid pane-c leaves opaque error iframe; retained 2-pane snapshot/save and explicit expansion retry throw SecurityError",
+          "state": "CLOSED_ON_EXACT_CORRECTION",
+          "evidence": "reviews/P01-MOUNT-FINDING.md"
+        }
+      ],
+      "rework_evidence": [
+        {
+          "kind": "Driver setup correction, not productfinding",
+          "summary": "Heldmount injection targeted initialabout:blank; correctedfixediframeidentity"
+        }
+      ],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null,
+      "candidate_present_utc": "2026-10-26T17:14:17.026584+00:00",
+      "check_artifact": "chart-runtime/fixed-pane-recovery/RECEIPT.json",
+      "previous_candidates": [
+        {
+          "sha": "96ac348d4415be917931950e287160dc57fb024f",
+          "result": "material independent finding retained",
+          "review": "7d8d014c5b0582b97cc6052d2472d842604ad185"
+        }
+      ],
+      "review_scope": "Finite nonfinancial product workspace; separate integration and project-context acceptance pending. Existing CH22 pilot targets retained and unqualified. No production/native/fullWCAG/security/financial award.",
+      "integrated_code_sha": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c"
+    },
+    {
+      "id": "PS10-P02",
+      "owner": "overnight_interface",
+      "title": "Grounded read-only selected-project context contract and matching fixtures",
+      "state": "integrated_verified_dependency",
+      "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
+      "files": [
+        "phase-a/launchpad/overnight/context-contract/",
+        "docs/bark/workstreams/2026-10-26-ps10/context-contract/"
+      ],
+      "dependencies": [
+        "PS09 exact identity mismatch evidence",
+        "Existing discovery/presentation/order contract source only"
+      ],
+      "reviewer": "phase_a_routed_review",
+      "candidate": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+      "review": "e5b139afed0c7add668f71c8c0a4a6123c201875",
+      "worktree": "/workspace/BARK-ps10-context",
+      "branch": "workstreams/ps10-context-contract-2026-10-26",
+      "reuse": [
+        "Existing data.mjs fixture/validateBars where compatible",
+        "Exact discovery/model source facts",
+        "Existing readonly contract/test conventions"
+      ],
+      "original_work_reason": "No accepted cross-study identity/dataset/instrument binding; explicit new synthetic associations required rather than falsealiasing",
+      "requirement_refs": [
+        "PS09 identity mismatch",
+        "S05/S06/S08 readonlycontext",
+        "PS10 source grounding"
+      ],
+      "lifecycle": {
+        "ready_utc": "2026-10-26T16:19:01.866502+00:00",
+        "start_utc": "2026-10-26T16:19:01.866502+00:00",
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": "2026-10-26T16:42:08Z",
+        "review_start_utc": "2026-10-26T16:43:19.480270+00:00",
+        "accepted_utc": "2026-10-26T16:51:51.368797Z",
+        "integrated_utc": "2026-10-26T17:52:32.562868+00:00",
+        "actual_author_start_utc": "2026-10-26T16:19:52Z",
+        "actual_review_start_utc": "2026-10-26T16:43:51.083929Z",
+        "review_wait_seconds": 103.083929,
+        "cycle_to_accept_seconds": 1969.502295,
+        "integration_wait_seconds": null,
+        "integration_verified_basis": "Root incorporated exact independent I01 verdict; code prepared earlier, accepted verification is separate"
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null,
+      "actual_code_paths": [
+        "phase-a/launchpad/overnight/context-contract/index.mjs"
+      ],
+      "check_artifact": "reviews/P02-FINAL-REVIEW.md",
+      "review_scope": "Readonlycontract/fixtures only, no consumer acceptance",
+      "dependency_present_utc": "2026-10-26T16:53:18.335980+00:00",
+      "integrated_code_sha": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c"
+    },
+    {
+      "id": "PS10-P03",
+      "owner": "overnight_interface",
+      "title": "Selected-project context consumers",
+      "state": "integrated_verified_scoped_outcome",
+      "dependencies": [
+        "PS10-P02 acceptance",
+        "PS10-P01 chart file release for any chart consumer"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/app.js",
+        "phase-a/launchpad/overnight/interface/server.mjs",
+        "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+        "phase-a/launchpad/overnight/interface/context-*",
+        "phase-a/launchpad/overnight/order-study/app.js",
+        "phase-a/launchpad/overnight/order-study/index.html",
+        "phase-a/launchpad/overnight/order-study/server.mjs",
+        "phase-a/launchpad/overnight/order-study/context-*",
+        "docs/bark/workstreams/2026-10-26-ps10/context-consumers/"
+      ],
+      "scope": "Discovery and advanced-order read-only context consumers using accepted new contract; no state/model/financial/journal changes, pre-arm or oldbalance alias",
+      "requirement_refs": [
+        "S05/S06/S08 context continuity and recovery"
+      ],
+      "lifecycle": {
+        "ready_utc": "2026-10-26T16:45:41.508147+00:00",
+        "start_utc": "2026-10-26T16:45:41.508147+00:00",
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": "2026-10-26T17:05:00Z",
+        "review_start_utc": "2026-10-26T17:07:13.603650+00:00",
+        "accepted_utc": "2026-10-26T17:20:22.523801Z",
+        "integrated_utc": "2026-10-26T17:52:32.562868+00:00",
+        "actual_author_start_utc": "2026-10-26T16:46:13Z",
+        "review_wait_seconds": null,
+        "cycle_to_accept_seconds": null,
+        "integration_wait_seconds": null,
+        "review_ready_precision": "Author-reported minute; exact evidence timestamp retained with candidate",
+        "actual_review_start_utc": "2026-10-26T17:07:43.699666Z",
+        "integration_verified_basis": "Root incorporated exact independent I01 verdict; code prepared earlier, accepted verification is separate"
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null,
+      "worktree": "/workspace/BARK-ps10-context-consumers",
+      "branch": "workstreams/ps10-context-consumers-2026-10-26",
+      "base": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "reuse": [
+        "Frozen context-contract eb23f220 API",
+        "Existing literal-loopback study-navigation, current views and DOM/browser harness"
+      ],
+      "original_work_reason": "Selected-project read-only navigation/card seam absent; keep existing account/model/journal behavior",
+      "acceptance_gate": "P02 accepted; require frozenconsumerreview+integratedjourneychecks",
+      "integration_api": {
+        "chart_destination": "/project?context=<encodedcanonicalrequest>",
+        "order_destination": "/?context=<encodedcanonicalrequest>",
+        "creator_handle": "setRelatedChartStudy({kind:chart,origin}) optionalnulluntilreaderaccepted",
+        "root_owns": "launcher injection; chartwriterowns reader"
+      },
+      "candidate": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
+      "check_artifact": "context-consumers/EVIDENCE.json",
+      "review": "e3d15248c70e3c8a3e1eab93ea3dd4e4ca7102da",
+      "candidate_present_utc": "2026-10-26T17:21:47.160823+00:00",
+      "integrated_code_sha": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c"
+    },
+    {
+      "id": "PS10-P04",
+      "owner": "overnight_journal",
+      "title": "Existing chart consumer of explicitly grounded selected-project data",
+      "state": "integrated_verified_scoped_components",
+      "dependencies": [
+        "PS10-P01 independent acceptance/file release",
+        "PS10-P02 independent contract acceptance"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/workstreams/2026-10-26-ps10/project-chart/"
+      ],
+      "scope": "Reuse existing renderer for matching readonlyproject dataset; standaloneMoss preserved; unknown/version mismatch visible; no duplicatechartengine",
+      "requirement_refs": [
+        "S07 readonlyprojectchart source identity"
+      ],
+      "lifecycle": {
+        "ready_utc": "2026-10-26T17:14:17.026584+00:00",
+        "start_utc": "2026-10-26T17:14:17.026584+00:00",
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": "2026-10-26T17:47:20.678555Z",
+        "review_start_utc": null,
+        "accepted_utc": "2026-10-26T18:01:42.950206Z",
+        "integrated_utc": "2026-10-26T18:58:41.666368+00:00",
+        "review_wait_seconds": null,
+        "cycle_to_accept_seconds": null,
+        "integration_wait_seconds": null,
+        "actual_author_start_utc": "2026-10-26T17:14:56Z"
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null,
+      "base": "09fd25fbfa2074ae6f37e2435fcc11bc3d3fddcf",
+      "worktree": "/workspace/BARK-ps10-project-chart",
+      "branch": "workstreams/ps10-project-chart-2026-10-26",
+      "reuse": [
+        "Frozen P01 runtime96ac348d",
+        "Accepted context-contract eb23f220 ande5b139af review",
+        "Existing LightweightCharts, presentation/library/codec services"
+      ],
+      "original_work_reason": "Grounded selected-project reader and explicit presentation-context binding absent from standaloneMoss runtime",
+      "acceptance_gate": "P01 independent acceptance +P02 accepted dependency +P04 independent review before integrated journey acceptance",
+      "candidate": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+      "required_commits": [
+        "65af8c4d468e3225b80127335060d84f25d471f4",
+        "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb"
+      ],
+      "dependency_duplicate_do_not_cherry_pick": "00e9577",
+      "check_artifact": "project-chart/RECEIPT.json",
+      "review": "f088b525ed770dd182d021eeeafd0692466aadd1",
+      "integrated_code_sha": "651c7e28944a1915a9a5e06121b525929df103d1",
+      "integration_review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7"
+    },
+    {
+      "id": "PS10-A01",
+      "owner": "root",
+      "title": "Pinned Pump no-op/recipient/holder-source compatibility mapping",
+      "state": "preparation_complete_not_qualified",
+      "files": [
+        "docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062/",
+        "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS11-PUMP-COMPATIBILITY.md"
+      ],
+      "reuse": [
+        "Pump repository-owned MIT source at507ac062, evidence-only specimens"
+      ],
+      "original_work_reason": "Map newly supplied concrete source counterexamples onto existing approved settlement/recovery design, no financial code execution",
+      "qualified_verdict": false,
+      "evidence": "reuse/pump-507ac062/EVIDENCE.json",
+      "mapping": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS11-PUMP-COMPATIBILITY.md",
+      "additional_candidate_comparison": "reuse/dockview-c26490bf/COMPARISON.md",
+      "adoption_status": "Evidence/specimen reuse only; no financial handler or docking package admitted",
+      "requirement_refs": [
+        "Existing P1/P2 design preserved-rights invariants",
+        "PS11 exactsourcecounterexamples"
+      ],
+      "lifecycle": {
+        "ready_utc": null,
+        "start_utc": null,
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": null,
+        "review_start_utc": null,
+        "accepted_utc": null,
+        "integrated_utc": null,
+        "review_wait_seconds": null,
+        "cycle_to_accept_seconds": null,
+        "integration_wait_seconds": null
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null
+    },
+    {
+      "id": "PS10-I01",
+      "owner": "root",
+      "title": "Versioned runtime source and navigation assembly for integrated slices",
+      "state": "integrated_verified",
+      "files": [
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/workspace-index/",
+        "docs/bark/workstreams/2026-10-26-ps10/integration/"
+      ],
+      "dependencies": [
+        "PS10-P01/P02/P03/P04 exact frozen candidates as applicable"
+      ],
+      "reuse": [
+        "Existing verifyAssembly/index/browser harness and immutable predecessor manifests"
+      ],
+      "original_work_reason": "Bind changed runtime components and context navigation to exact reviewed sources, preserving earlier receipts",
+      "candidate": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "review": "b973e85ac77def09c4167b329622d3ee4aeff13c",
+      "requirement_refs": [
+        "PS12 exact integrated-code checks"
+      ],
+      "lifecycle": {
+        "ready_utc": "2026-10-26T17:26:36.009897+00:00",
+        "start_utc": "2026-10-26T17:26:36.009897+00:00",
+        "start_basis": "Current exact-code validation phase; earlier preparation intervals remain inACTIVITY",
+        "review_ready_utc": null,
+        "review_start_utc": null,
+        "accepted_utc": "2026-10-26T17:50:49.930792+00:00",
+        "integrated_utc": "2026-10-26T17:52:32.562868+00:00",
+        "review_wait_seconds": null,
+        "cycle_to_accept_seconds": null,
+        "integration_wait_seconds": null,
+        "locally_validated_integration_utc": "2026-10-26T17:27:03.196Z",
+        "correction_review_ready_utc": "2026-10-26T17:42:03.556Z",
+        "correction_review_ready_basis": "Exact completed local integration check; review dispatch separately observed, not reconstructed",
+        "actual_review_start_utc": "2026-10-26T17:45:35Z"
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null,
+      "local_entrypoint": "node phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs --commit <exact40hex> --output <newabsoluteevidencedir> --chart-bundle <existingpinnedbundle>",
+      "local_entrypoint_status": "Executedat exactcommit;Node20+browserPASS, wrongcommitnegativeFAILbeforestages expected; independent assembly review pending",
+      "hosted_ci": "Existing quality.yml structuraljob; no enabled/required/coststatus inference or global/workflow change",
+      "source_manifest": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-RUNTIME.json",
+      "component_candidates": {
+        "P01": "96ac348d4415be917931950e287160dc57fb024f",
+        "P02": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+        "P03": "cd29f2172e6c5171dfb7c94c9b762529399b27a9"
+      },
+      "check_artifact": "reviews/I01-RECEIPT.json",
+      "reuse_code_paths": [
+        "Existing startWorkspace/browser helper/verifyAssembly",
+        "Node builtin test runner and installedChromium",
+        "No newpackages or hostedservices"
+      ],
+      "independent_acceptance": true
+    },
+    {
+      "id": "AE01",
+      "packet": "AE-PILOT-01",
+      "title": "Host inventory and measured existing orchestration baseline",
+      "state": "baseline_recorded_pilot_in_progress",
+      "owner": "root",
+      "dependencies": [],
+      "files": [
+        "docs/bark/engineering/2026-10-26-ae-pilot"
+      ],
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
+        "started_utc": "2026-10-26T17:34:17.418766+00:00"
+      },
+      "candidate": null,
+      "review": null,
+      "reuse": [
+        "PS12 existing lifecycle and exact-SHA entrypoint",
+        "existing Node/Python test tooling",
+        "existing Codex runtime first"
+      ],
+      "external_spend_authorized": 0,
+      "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/inventory/HOST-BASELINE.json",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
+    },
+    {
+      "id": "AE02",
+      "packet": "AE-PILOT-01",
+      "title": "Thin isolated official SDK execution adapter",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+      "owner": "overnight_interface",
+      "dependencies": [
+        "AE01",
+        "enforced isolation and existing auth compatibility"
+      ],
+      "files": [
+        "engineering/ae-pilot/"
+      ],
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
+        "started_utc": null,
+        "correction_review_ready_utc": null,
+        "correction_review_ready_basis": "Exact first correction readiness timestamp not sampled; frozen candidate and review receipts supply their own source times. No historical time invented.",
+        "offline_accepted_utc": "2026-10-26T20:04:09.028797+00:00",
+        "offline_integrated_utc": "2026-10-26T20:06:16.218769+00:00"
+      },
+      "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+      "review": "acedc98a865d3f342d42bb41696e18c344bd9526",
+      "reuse": [
+        "PS12 existing lifecycle and exact-SHA entrypoint",
+        "existing Node/Python test tooling",
+        "existing Codex runtime first"
+      ],
+      "external_spend_authorized": 0,
+      "worktree": "/workspace/BARK-ae-pilot",
+      "branch": "engineering/ae-pilot-2026-10-26",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
+      "continuation_packet": "AE-PILOT-05",
+      "tool_catalog_basis": "Sanitized SYSTEM-MCP-METADATA reports zero MCP servers; user configuration ignored, no project configuration, supported apps/plugins/hooks disabled; raw empty-table merge not misrepresented as clearing",
+      "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
+      "model_execution_confirmed": false,
+      "actual_artifact_reference": "Separate AE worktree execution/ACTUAL-PLAN.json; no real completion claimed before stream evidence",
+      "actual_session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+      "actual_turn": "01a17975-114f-7072-99da-623de339c943",
+      "observed_request_config": {
+        "model": "gpt-6.1-sol",
+        "effort": "xhigh",
+        "source": "Own-session turn_context metadata; not response/completion proof"
+      },
+      "real_model_usage": null,
+      "cancel_intent": "docs/bark/engineering/2026-10-26-ae-pilot/AE04-CANCEL-INTENT.json",
+      "actual_task_completion": false,
+      "actual_turn_terminal": "turn_aborted 2026-10-26T18:53:46.040Z; CLI/controller gone per scoped reconciliation",
+      "reported_attempt_elapsed_seconds": 1751.689,
+      "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
+      "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
+      "reviewer": "phase_a_routed_review",
+      "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/INTEGRATED-SOURCE-CHECK.json",
+      "review_finding_commit": "4e6579910352190e97c8207c2ca16707a125a4f6",
+      "review_accepted": true,
+      "material_findings": [
+        {
+          "severity": "P2",
+          "id": "AE-R1",
+          "summary": "Late failure/fatal transport after completion retains success/freezable state",
+          "state": "CLOSED_FINITE_OFFLINE_998af6_acedc98; real execution not established"
+        },
+        {
+          "severity": "P2",
+          "id": "AE-R2",
+          "summary": "Foreign session/turn receipt and mismatched resume payload silently rebind identity",
+          "state": "CLOSED_FINITE_OFFLINE_998af6_acedc98; real execution not established"
+        },
+        {
+          "severity": "P3",
+          "id": "AE-R3",
+          "summary": "Static import guard misses CR/Unicode line terminators before a dynamic import",
+          "state": "CLOSED_FINITE_OFFLINE_998af6_acedc98; real execution not established"
+        },
+        {
+          "id": "AE-R4",
+          "severity": "P2",
+          "candidate": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
+          "summary": "Synthetic SDK fixture adapter ignores error after completion and permits checks/freeze",
+          "state": "CLOSED_FINITE_OFFLINE_998af6_acedc98; real execution not established",
+          "evidence": "reviews/ae02-03-eab2710/ae-sdk-fixture-terminal.mjs"
+        }
+      ],
+      "previous_candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+      "network_runtime_blocker": "Owner reports Republish; fresh20:18:27 enforced old revision269/source version still excludes chatgpt.com. No supported rebind control; pilot-only continuation in updated configuration needed, not another approval question.",
+      "previous_candidates": [
+        "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+        "eab2710cb7796dd6915eff7cd4bcd163e0c728fb"
+      ],
+      "review_scope": "FINITE OFFLINE CONTROLLER/SDK FIXTURE ONLY; real model task/recovery/progression NOT RUN",
+      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
+    },
+    {
+      "id": "AE03",
+      "packet": "AE-PILOT-01",
+      "title": "Fenced ownership/outbox and recovery pilot",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+      "owner": "overnight_interface",
+      "dependencies": [
+        "AE02"
+      ],
+      "files": [
+        "engineering/ae-pilot/"
+      ],
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
+        "started_utc": null,
+        "correction_review_ready_utc": null,
+        "correction_review_ready_basis": "Exact first correction readiness timestamp not sampled; frozen candidate and review receipts supply their own source times. No historical time invented.",
+        "offline_accepted_utc": "2026-10-26T20:04:09.028797+00:00",
+        "offline_integrated_utc": "2026-10-26T20:06:16.218769+00:00"
+      },
+      "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+      "review": "acedc98a865d3f342d42bb41696e18c344bd9526",
+      "reuse": [
+        "PS12 existing lifecycle and exact-SHA entrypoint",
+        "existing Node/Python test tooling",
+        "existing Codex runtime first"
+      ],
+      "external_spend_authorized": 0,
+      "reviewer": "phase_a_routed_review",
+      "worktree": "/workspace/BARK-ae-pilot",
+      "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/INTEGRATED-SOURCE-CHECK.json",
+      "review_finding_commit": "4e6579910352190e97c8207c2ca16707a125a4f6",
+      "review_accepted": true,
+      "material_findings": [
+        {
+          "severity": "P2",
+          "id": "AE-R1",
+          "summary": "Late failure/fatal transport after completion retains success/freezable state",
+          "state": "CLOSED_FINITE_OFFLINE_998af6_acedc98; real execution not established"
+        },
+        {
+          "severity": "P2",
+          "id": "AE-R2",
+          "summary": "Foreign session/turn receipt and mismatched resume payload silently rebind identity",
+          "state": "CLOSED_FINITE_OFFLINE_998af6_acedc98; real execution not established"
+        },
+        {
+          "severity": "P3",
+          "id": "AE-R3",
+          "summary": "Static import guard misses CR/Unicode line terminators before a dynamic import",
+          "state": "CLOSED_FINITE_OFFLINE_998af6_acedc98; real execution not established"
+        },
+        {
+          "id": "AE-R4",
+          "severity": "P2",
+          "candidate": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
+          "summary": "Synthetic SDK fixture adapter ignores error after completion and permits checks/freeze",
+          "state": "CLOSED_FINITE_OFFLINE_998af6_acedc98; real execution not established",
+          "evidence": "reviews/ae02-03-eab2710/ae-sdk-fixture-terminal.mjs"
+        }
+      ],
+      "previous_candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+      "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
+      "network_runtime_blocker": "Owner reports Republish; fresh20:18:27 enforced old revision269/source version still excludes chatgpt.com. No supported rebind control; pilot-only continuation in updated configuration needed, not another approval question.",
+      "previous_candidates": [
+        "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+        "eab2710cb7796dd6915eff7cd4bcd163e0c728fb"
+      ],
+      "review_scope": "FINITE OFFLINE CONTROLLER/SDK FIXTURE ONLY; real model task/recovery/progression NOT RUN",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
+      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
+    },
+    {
+      "id": "AE04",
+      "packet": "AE-PILOT-01",
+      "title": "Exact candidate/integration acceptance using PS12",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+      "owner": "root and existing independent reviewer",
+      "dependencies": [
+        "PS10-P01 independent review",
+        "PS10-I01"
+      ],
+      "files": [
+        "docs/bark/engineering/2026-10-26-ae-pilot"
+      ],
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
+        "started_utc": "2026-10-26T17:34:17.418766+00:00"
+      },
+      "candidate": null,
+      "review": null,
+      "reuse": [
+        "PS12 existing lifecycle and exact-SHA entrypoint",
+        "existing Node/Python test tooling",
+        "existing Codex runtime first"
+      ],
+      "external_spend_authorized": 0,
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
+    },
+    {
+      "id": "AE05",
+      "packet": "AE-PILOT-01",
+      "title": "Evidence-backed delivery usage and adoption report",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+      "owner": "root",
+      "dependencies": [
+        "AE01",
+        "AE02",
+        "AE03",
+        "AE04"
+      ],
+      "files": [
+        "docs/bark/engineering/2026-10-26-ae-pilot"
+      ],
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
+        "started_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "reuse": [
+        "PS12 existing lifecycle and exact-SHA entrypoint",
+        "existing Node/Python test tooling",
+        "existing Codex runtime first"
+      ],
+      "external_spend_authorized": 0,
+      "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CHECKPOINT-REPORT.md",
+      "adoption_recommendation": "Defer permanent adoption until real useful execution/recovery/progression and measured acceptance evidence.",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
+    },
+    {
+      "id": "AE-T01",
+      "packet": "AE-PILOT-01",
+      "title": "Generated read-only interface/order static-module closure",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+      "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
+      "files": [
+        "engineering/ae-pilot/tasks/route-closure/"
+      ],
+      "dependencies": [
+        "AE02 enforced model access",
+        "AE03 fenced attempt dispatch"
+      ],
+      "base": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
+      "requirement_refs": [
+        "PS12 exact changed-boundary source validation",
+        "AE02 representative real nonfinancial task",
+        "N31 missing static module route regression history"
+      ],
+      "reuse": [
+        "Node24 vm.SourceTextModule parse-only static dependency graph",
+        "Existing fixed loopback read-only study server routes",
+        "Existing PS12 source/hash and independent-review contracts"
+      ],
+      "original_work_reason": "Existing selected-pin checks and enumerated alias controls do not recursively resolve actual browser ES import closure; coverage gap inspected before admission",
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:44:57.139405+00:00",
+        "started_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "execution": "NOT RUN",
+      "model_success_claimed": false,
+      "exclusions": [
+        "No product runtime edits",
+        "No external indexing/provider",
+        "No new parser/library or renderer",
+        "No copied credentials or fallback paid inference",
+        "No repeated accepted browser interaction campaign"
+      ],
+      "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
+      "manual_baseline": "93439b8931981c2907683d1ae8a2c1b9f969a0f2",
+      "cancel_intent": "docs/bark/engineering/2026-10-26-ae-pilot/AE04-CANCEL-INTENT.json",
+      "actual_task_completion": false,
+      "model_execution_confirmed": false,
+      "real_model_usage": null,
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
+      "actual_turn_terminal": "turn_aborted 2026-10-26T18:53:46.040Z; CLI/controller gone per scoped reconciliation",
+      "reported_attempt_elapsed_seconds": 1751.689,
+      "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
+      "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
+      "continuation_packet": "AE-PILOT-05",
+      "network_runtime_blocker": "Owner reports Republish; fresh20:18:27 enforced old revision269/source version still excludes chatgpt.com. No supported rebind control; pilot-only continuation in updated configuration needed, not another approval question.",
+      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
+    },
+    {
+      "id": "AE-T02",
+      "packet": "AE-PILOT-01",
+      "title": "Generated read-only project-chart static-module closure",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+      "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
+      "files": [
+        "engineering/ae-pilot/tasks/route-closure/"
+      ],
+      "dependencies": [
+        "AE-T01 integrated_verified",
+        "PS10-P04 independently accepted and integrated"
+      ],
+      "base": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "requirement_refs": [
+        "PS12 exact changed-boundary source validation",
+        "AE02 representative real nonfinancial task",
+        "N31 missing static module route regression history"
+      ],
+      "reuse": [
+        "Node24 vm.SourceTextModule parse-only static dependency graph",
+        "Existing fixed loopback read-only study server routes",
+        "Existing PS12 source/hash and independent-review contracts"
+      ],
+      "original_work_reason": "Existing selected-pin checks and enumerated alias controls do not recursively resolve actual browser ES import closure; coverage gap inspected before admission",
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:44:57.139405+00:00",
+        "started_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "execution": "NOT RUN",
+      "model_success_claimed": false,
+      "exclusions": [
+        "No product runtime edits",
+        "No external indexing/provider",
+        "No new parser/library or renderer",
+        "No copied credentials or fallback paid inference",
+        "No repeated accepted browser interaction campaign"
+      ],
+      "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
+      "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable",
+      "base_basis": "Accepted chart source available; actual AE-T01 still gates dispatch. No task execution.",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
+    },
+    {
+      "id": "PS10-P05",
+      "title": "Grounded project-chart to existing read-only advanced-order context handoff",
+      "owner": "overnight_journal",
+      "state": "integrated_verified_scoped_components",
+      "base": "2ed78c7334dd97f4d52e2fd560d3ce32cc771416",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/project handoff files and server registration on dedicated successor branch",
+        "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/"
+      ],
+      "dependencies": [
+        "Frozen P04 contract; independent P04 acceptance before integration",
+        "Accepted P02 canonical selector and P03 read-only order consumer",
+        "Root explicit loopback-handle injection; default disconnected"
+      ],
+      "requirement_refs": [
+        "PS10 selected-project chart/advanced-order context seam",
+        "S06/S07/S08 identity and source continuity"
+      ],
+      "reuse": [
+        "Accepted canonical context encode/decode",
+        "Existing P03 navigation handle/route validator",
+        "Existing order reader; no order engine duplication"
+      ],
+      "original_work_reason": "Frozen project reader exposes fixture/standalone navigation but no same-project route to existing read-only advanced-order context; close actual journey transition",
+      "reviewer": "phase_a_routed_review",
+      "candidate": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
+      "review": "3b3409f0268538f8f9dd389d7b3b1a215523155f",
+      "lifecycle": {
+        "ready_utc": "2026-10-26T17:49:01.252427+00:00",
+        "started_utc": null,
+        "actual_author_start_utc": "2026-10-26T17:51:39Z",
+        "review_ready_utc": "2026-10-26T17:56:45.620463Z",
+        "accepted_utc": "2026-10-26T18:10:44.214304Z",
+        "integrated_utc": "2026-10-26T18:58:41.666368+00:00"
+      },
+      "exclusions": [
+        "No pre-arming or financial inputs",
+        "No account or journal merge",
+        "No new renderer or data source",
+        "No active broken link when disconnected"
+      ],
+      "worktree": "/workspace/BARK-ps10-project-orders",
+      "branch": "workstreams/ps10-project-order-handoff-2026-10-26",
+      "check_artifact": "project-order-handoff/RECEIPT.json",
+      "integrated_code_sha": "651c7e28944a1915a9a5e06121b525929df103d1",
+      "integration_review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7"
+    },
+    {
+      "id": "PS10-I02",
+      "title": "Integrated discovery\u2192grounded chart\u2192read-only order context journey",
+      "state": "integrated_verified",
+      "owner": "root integrator; overnight_journal owns only new project-integration-browser-check.mjs/driver docs",
+      "files": [
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/launcher.test.mjs",
+        "phase-a/launchpad/overnight/workspace-index/source-check.mjs",
+        "phase-a/launchpad/overnight/workspace-index/index.test.mjs",
+        "phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs",
+        "phase-a/launchpad/overnight/workspace-index/new project manifest and project-integration-browser-check.mjs"
+      ],
+      "dependencies": [
+        "Accepted P04/0638 chart reader",
+        "Frozen P05/0762; independent review in progress",
+        "Accepted P02/P03 selectors and readonly reader",
+        "Existing I01 exact-SHA wrapper and source-history checks"
+      ],
+      "reuse": [
+        "Existing launcher/isolated harnesses",
+        "Existing native browser helper",
+        "P04/P05 accepted component interaction proofs; no repeated layout/financial campaign"
+      ],
+      "requirement_refs": [
+        "S05/S06\u2192S07\u2192S08 exact identity/source continuity",
+        "PS10 coherent integrated selected-project journey",
+        "PS12 exact-SHA local acceptance"
+      ],
+      "lifecycle": {
+        "ready_utc": "2026-10-26T18:03:38.671803+00:00",
+        "started_utc": "2026-10-26T18:03:38.671803+00:00",
+        "component_dependencies_accepted_observed_utc": "2026-10-26T18:13:13.119016+00:00",
+        "review_ready_utc": "2026-10-26T18:21:46.046Z",
+        "review_dispatched_observed_utc": "2026-10-26T18:26:24.099142+00:00",
+        "correction_review_ready_utc": "2026-10-26T18:36:35.956Z",
+        "actual_review_start_utc": "2026-10-26T18:23:33Z",
+        "review_resumed_utc": "2026-10-26T18:37:03Z",
+        "accepted_utc": "2026-10-26T18:47:46.748635+00:00",
+        "integrated_utc": "2026-10-26T18:58:41.666368+00:00"
+      },
+      "candidate": "651c7e28944a1915a9a5e06121b525929df103d1",
+      "review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7",
+      "blocker_reason": null,
+      "driver_candidate": "20ee6b184e35910bc15ec5faa4d22c8a4c08434c",
+      "material_findings": [
+        {
+          "kind": "DRIVER_ONLY",
+          "state": "DRIVER_CORRECTED_REAL_COMBINED_PASS_INDEPENDENT_REVIEW_PENDING",
+          "summary": "Initial incomplete Enter event emitted keydown/up without click, leaving creator studio; complete trusted Enter payload restores real Explore navigation",
+          "original_candidate": "1a0f7746a93b099595904555598082b9ae7dedf9",
+          "evidence": "integration/project-01/browser/BROWSER-RESULTS.json",
+          "correction": "project-integration-driver/keyboard-fix/DIAGNOSIS.json"
+        },
+        {
+          "id": "I02-R1",
+          "severity": "P3",
+          "summary": "Missing Echo status overflowed390/320 and innerWidth-expanded driver assertion missed clipping",
+          "original_candidate": "ff98084bb1773e86e1adeb85be4fe442586ed435",
+          "finding_commit": "27559dacf2877b6c98b36176011bd699646b4ebe",
+          "state": "CLOSED_ON_EXACT_CORRECTION",
+          "source_candidate": "753d92a9181a42443f26d285101766c880d17214"
+        }
+      ],
+      "check_artifact": "integration/project-03/CHECKS.json"
+    },
+    {
+      "id": "PS10-P06",
+      "title": "Reproduce and preserve chart viewport across same-interval study/scale changes",
+      "owner": "overnight_journal",
+      "state": "integrated_verified_scoped_outcome",
+      "base": "ff98084bb1773e86e1adeb85be4fe442586ed435",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/app.js",
+        "focused new viewport checks/drivers only",
+        "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/"
+      ],
+      "dependencies": [
+        "Accepted renderer, studies, drawing contracts and frozen I02 runtime; independent review before integration"
+      ],
+      "requirement_refs": [
+        "CH01/CH05/CH06 chart interaction",
+        "CH17 retained user presentation context"
+      ],
+      "reuse": [
+        "Existing Lightweight Charts visible logical range API",
+        "Existing source/study/drawing/native browser helpers"
+      ],
+      "original_work_reason": "Actual source refresh calls fitContent unconditionally for both timeframe and manual study/scale changes; reproduce user-visible context loss before deciding a correction",
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T18:26:24.099142+00:00",
+        "actual_author_start_utc": "2026-10-26T18:25:55Z",
+        "review_ready_utc": "2026-10-26T18:47:07.760952Z",
+        "correction_review_ready_utc": "2026-10-26T19:18:31.971613Z",
+        "accepted_utc": "2026-10-26T19:29:44.256827Z",
+        "integrated_utc": "2026-10-26T19:53:57.991753+00:00"
+      },
+      "candidate": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+      "review": "09b53b41fb270c27d4813e03584394fd1bb06e87",
+      "exclusions": [
+        "No saved viewport schema/library/key changes",
+        "No timeframe/load/Fit semantic change",
+        "No financial data/formula/model changes",
+        "No new packages, renderer or external source"
+      ],
+      "original_failure_proof": "53a474394eee2f276862fcbdd61117d4d78b1a10",
+      "worktree": "/workspace/BARK-ps10-chart-viewport",
+      "check_artifact": "chart-viewport/RECEIPT.json",
+      "material_findings": [
+        {
+          "id": "P06-R1",
+          "severity": "P2",
+          "candidate": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
+          "finding_commit": "565252d953eddf0ef13df599a1b86441660bf55e",
+          "summary": "Queued manual refresh restored an older range over a newer native wheel pan",
+          "state": "CLOSED_ON_19bb626",
+          "correction": "Reuse native window preservation and lockVisibleTimeRangeOnResize; no queued restoration"
+        }
+      ],
+      "known_measurement_limit": "Three local refresh samples135.5/102.1/101.8ms exceed earlier121.2/89.4/90.5; no stable causal improvement or p95/FPS/CH22 acceptance claimed.",
+      "integrated_code_sha": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "integration_review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f"
+    },
+    {
+      "id": "PS10-P07",
+      "title": "Verify actual mobile chart touch pan under supported browser emulation",
+      "state": "independently_accepted_proof_integrated_no_runtime_change",
+      "owner": "overnight_journal",
+      "base": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
+      "files": [
+        "new chart-study/*touch*check.mjs tests only",
+        "docs/bark/workstreams/2026-10-26-ps10/chart-touch/"
+      ],
+      "dependencies": [
+        "Frozen P06 source; independently accepted renderer and CDP browser helpers"
+      ],
+      "requirement_refs": [
+        "CH21 mobile chart gestures",
+        "PS06 applicable web keyboard/reflow/touch acceptance"
+      ],
+      "reuse": [
+        "Existing Emulation.setTouchEmulationEnabled and trusted CDP button fixtures",
+        "Existing Lightweight Charts native gesture support",
+        "Existing project reader and source/math contracts"
+      ],
+      "original_work_reason": "Existing accepted touch proofs cover buttons; P06 embedded chart touch sequence produced trusted events without actual pan. Diagnose supported fixture before any product defect/fix claim.",
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T19:05:53.979588+00:00",
+        "actual_author_start_utc": "2026-10-26T19:05:35Z",
+        "review_ready_utc": "2026-10-26T19:21:17.517671Z",
+        "accepted_utc": "2026-10-26T20:00:43.718508+00:00",
+        "integrated_utc": "2026-10-26T20:01:19.048492+00:00"
+      },
+      "candidate": "4b0829aa28445c925b639d2af7199f3ae00f7c22",
+      "review": "783a67b70961d1b66b247b7638eb31247ea50813",
+      "exclusions": [
+        "No product runtime/CSS edits without proven gap and lease",
+        "No physical/native/battery/thermal claim",
+        "No new packages/renderer/model/network/service",
+        "No duplicate accepted campaigns"
+      ],
+      "worktree": "/workspace/BARK-ps10-chart-touch",
+      "required_commits": [
+        "5b2638a467bf7bf836fd95b8189828c1304dcaca",
+        "4b0829aa28445c925b639d2af7199f3ae00f7c22"
+      ],
+      "skip_dependency_commit": "0d01b7c duplicate19bb",
+      "classification": "Supported early touch-emulation fixture proves native renderer pan; no runtime gesture change or physical-device acceptance.",
+      "source_preservation_commits": [
+        "0db8147",
+        "c7c496b"
+      ],
+      "integration_basis": "Exact test/proof-only commits preserved; source-check.mjs PASS on unchanged accepted I03 runtime. No browser campaign repeated."
+    },
+    {
+      "id": "PS10-P08",
+      "title": "Exact synthetic project-scope discovery\u2192public community handoff",
+      "owner": "overnight_interface",
+      "state": "integrated_verified_scoped_outcome",
+      "base": "b305234",
+      "worktree": "/workspace/BARK-ps10-community-context",
+      "branch": "workstreams/ps10-community-context-2026-10-26",
+      "files": [
+        "interface community navigation/view fields and focused link helpers/tests",
+        "community-study readonly selector/route/app gate/server registrations/tests",
+        "docs/bark/workstreams/2026-10-26-ps10/community-context/"
+      ],
+      "dependencies": [
+        "Accepted P02 canonical selector",
+        "P03 strict navigation/link helpers, adapted for explicit community kind",
+        "Unchanged existing community model/journal/roles"
+      ],
+      "requirement_refs": [
+        "S06/S24/J09 first-release announcements/public discussion",
+        "PS10/PS11 coherent integrated journeys"
+      ],
+      "reuse": [
+        "Existing canonical context encode/decode",
+        "Existing strict local navigation/link validators",
+        "Existing publicView/project-scoped actor model and journal"
+      ],
+      "original_work_reason": "Explore lacks selected-project community link; existing room id+chain exactly match Orchard synthetic project scope, but asset label remains a separate unqualified namespace",
+      "identity_boundary": "Project-ID+network only; no token/mint/instrument/account/role equivalence or transfer",
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T19:35:54.436440+00:00",
+        "actual_author_start_utc": null,
+        "review_ready_utc": "2026-10-26T20:00:58Z",
+        "review_ready_basis": "Frozen report/source commit timestamp; not inferred first-author readiness",
+        "accepted_utc": "2026-10-26T20:12:39.189022+00:00",
+        "integrated_utc": "2026-10-26T20:24:38.312823+00:00"
+      },
+      "candidate": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+      "review": "892d21d1637ccbf45cb4148264b15972d02be173",
+      "exclusions": [
+        "No model/reducer/journal/shared verifier/chart/launcher edits",
+        "No automatic posts/private moderation fetch/role selection",
+        "No fallback for Lantern/Echo/unknown",
+        "No new packages/provider/services/economic scope"
+      ],
+      "blocker_reason": "Independent finite review pending; runtime files explicitly released for dependent P09",
+      "preserved_wip": "d21eb83",
+      "check_artifact": "community-context/EVIDENCE.json",
+      "released_files": [
+        "interface/app.js",
+        "interface/server.mjs",
+        "interface/study-navigation.mjs",
+        "interface/context-links.mjs"
+      ],
+      "integrated_code_sha": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+      "integration_review": "46d36a4481d32a342ae88a9dd1fe51668f3f22b5"
+    },
+    {
+      "id": "PS10-I03",
+      "title": "Compose accepted manual viewport preservation with current project journey/CSS",
+      "owner": "root",
+      "state": "independently_accepted_integrated",
+      "base": "651c7e28944a1915a9a5e06121b525929df103d1",
+      "source_candidate": "48c71ad104f8eb6cecd864bc77d9a6cd46d8debe",
+      "files": [
+        "workspace-index manifest/checker/tests/project driver/entrypoint only"
+      ],
+      "dependencies": [
+        "P06 accepted19bb/09b53b4",
+        "I02 accepted651/2adfb39 retained CSS and all other source"
+      ],
+      "reuse": [
+        "Existing exact-SHA wrapper and project journey/browser helper",
+        "Existing native renderer and P06 window behavior"
+      ],
+      "original_work_reason": "P06 component snapshot predates I02 CSS fix; compose per-file source and verify current actual journey/manual zoom rather than replace/revert whole snapshot",
+      "requirement_refs": [
+        "CH17 user view retention",
+        "S06/S07/S08 coherent source continuity",
+        "PS12 exact code acceptance"
+      ],
+      "lifecycle": {
+        "started_utc": "2026-10-26T19:38:59.627468+00:00",
+        "review_ready_utc": "2026-10-26T19:39:31.869Z",
+        "actual_review_start_utc": "2026-10-26T19:47:56.641162250Z",
+        "accepted_utc": "2026-10-26T19:53:00.919372+00:00",
+        "integrated_utc": "2026-10-26T19:53:57.991753+00:00"
+      },
+      "candidate": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f",
+      "check_artifact": "integration/viewport-01/CHECKS.json"
+    },
+    {
+      "id": "PS10-P09",
+      "title": "Creator entry to existing manual studio and prewritten free assistance",
+      "owner": "overnight_journal",
+      "state": "integrated_verified_scoped_outcome",
+      "base": "07203493c9b8bd4a736742d1b1e9e6c60e976a85",
+      "requirement_refs": [
+        "J14/S31/S32 optional free creation assistance discoverability",
+        "N32/N41 accepted export/review attachment path retained"
+      ],
+      "files": [
+        "Exact interface app/server/navigation hooks after P08 file release only",
+        "Focused creator/studio entry tests and evidence"
+      ],
+      "dependencies": [
+        "P08 interface/server/navigation files frozen/released",
+        "Root launcher injection and assembly; no duplicate validation"
+      ],
+      "reuse": [
+        "N41 existing fixture consent/review and studio export",
+        "N32 strict appearance import/review/attachment",
+        "Existing strict local studyNavigation and typed related-handle pattern"
+      ],
+      "original_work_reason": "Actual creator surface has no navigation to the started studio/prewritten assistance. Existing assistance/export/attachment engine is already covered and must not be rebuilt.",
+      "scope": "Optional link only to started studio in a separate noopener tab, both saved creation-path guidance and explicit manual export-return-review. No draft/path/account/quote/amount/consent transfer or automatic attachment/action. Live AI remains unconnected.",
+      "source_inspection": {
+        "owner": "overnight_journal",
+        "observed_root": "9161911",
+        "result": "Covered semantic chain; confirmed missing creator entry navigation; no files edited"
+      },
+      "lifecycle": {
+        "gap_confirmed_observed_utc": "2026-10-26T19:56:57.153426+00:00",
+        "actual_author_start_utc": "2026-10-26T20:01:55Z",
+        "review_ready_utc": "2026-10-26T20:14:24.822462Z",
+        "accepted_utc": "2026-10-26T20:30:24.496872+00:00",
+        "integrated_utc": "2026-10-26T20:51:00.784934+00:00"
+      },
+      "candidate": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+      "review": "8796bdbcd0ce86cd06d609912f8987313050da11",
+      "exclusions": [
+        "No new AI call/model/financial/journal code",
+        "No interface ownership collision",
+        "No duplicate export/handoff engine or separate framework"
+      ],
+      "worktree": "/workspace/BARK-ps10-creator-entry",
+      "branch": "workstreams/ps10-creator-studio-entry-2026-10-26",
+      "check_artifact": "creator-studio-entry/RECEIPT.json",
+      "integrated_code_sha": "c1c226cb6039bab45cba4637b506745a76576826",
+      "integration_review": "44fe9672970ce242d95a81ee05108e350880ff1e"
+    },
+    {
+      "id": "PS10-I04",
+      "title": "Actual combined discovery to exact community context integration",
+      "owner": "root assembly; overnight_interface new browser driver",
+      "state": "independently_accepted_integrated",
+      "base": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "source_dependency": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+      "files": [
+        "root: launcher.mjs/launcher.test.mjs + workspace-index manifest/checker/entrypoint",
+        "overnight_interface: new workspace-index/community-integration-browser-check.mjs only + community-integration-driver evidence"
+      ],
+      "dependencies": [
+        "P08 exact candidate independent review",
+        "I03 accepted source/CSS preserved",
+        "Actual combined browser check and exact independent I04 acceptance"
+      ],
+      "requirement_refs": [
+        "S06/S24 selected project public community continuity",
+        "PS12 exact code/journey evidence"
+      ],
+      "reuse": [
+        "Existing typed community setter and P02/P08 canonical scope contract",
+        "Existing launcher/browser/project integration harness",
+        "Accepted I03 charts/orders/source-history manifest chain"
+      ],
+      "original_work_reason": "Separate reviewed community consumer needs a real started-handle injection and combined browser journey; do not infer coherent integration from isolated component tests",
+      "lifecycle": {
+        "started_utc": "2026-10-26T20:04:34.839241+00:00",
+        "local_exact_started_utc": "2026-10-26T20:07:14.810Z",
+        "review_ready_utc": "2026-10-26T20:07:40.127Z",
+        "accepted_utc": "2026-10-26T20:18:22.662651+00:00",
+        "integrated_utc": "2026-10-26T20:24:38.312823+00:00"
+      },
+      "candidate": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+      "review": "46d36a4481d32a342ae88a9dd1fe51668f3f22b5",
+      "local_checks": "22 Node /6 actual browser groups /9 PNGs and exact source/history pins; no independent acceptance yet",
+      "blocker_reason": null,
+      "check_artifact": "integration/community-01/CHECKS.json"
+    },
+    {
+      "id": "PS10-P10",
+      "title": "Explicit saved current chart view with exact dataset/window context",
+      "owner": "overnight_journal",
+      "state": "integrated_verified_scoped_outcome",
+      "base": "43f165d29687859f3e89055b9e089774180ff6d5",
+      "files": [
+        "Chart presentation/current-view/library/workspace adapters and focused tests/evidence only; no interface/launcher/sourceguard files"
+      ],
+      "dependencies": [
+        "Accepted P06/I03 native window invariants and P01 device/profile engine",
+        "Exact original Save/reload proof and source binding before edits",
+        "Frozen full runtime/browser candidate and independent review before integration"
+      ],
+      "requirement_refs": [
+        "CH03 custom ranges",
+        "CH17 saved per-device layouts",
+        "Existing remaining full saved viewport semantics"
+      ],
+      "reuse": [
+        "Native Lightweight Charts timeScale window API",
+        "Unchanged v1-v4 presentation parser",
+        "Existing library and workspaceV2 engines; thin view-envelope adapters, no duplicate persistence/reducer"
+      ],
+      "original_work_reason": "Actual explicit single/named/project/workspace save+reviewed load all lose native30.345..88.655 toFit0..119 while legacy bytes remain valid. Missing capability, not legacy regression.",
+      "lifecycle": {
+        "observed_author_start_utc": "2026-10-26T20:18:10Z",
+        "review_ready_utc": "2026-10-26T20:54:15Z",
+        "accepted_utc": "2026-10-26T22:03:01.318892Z",
+        "integrated_utc": "2026-10-26T22:21:09.606570+00:00"
+      },
+      "candidate": "e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
+      "review": "6dd0741a9445289cca619254f7d12998170f2bf1",
+      "exclusions": [
+        "No implicit write/migration/old-key replacement",
+        "No data/price/account/authority alias or financial/journal change",
+        "No new package/renderer/backend/network",
+        "No codec-only or wholeCH17 acceptance claim"
+      ],
+      "proof_status": "Original natural-width failure retained; unchanged natural/rich reproductions and focused correction controls passed independently",
+      "branch": "workstreams/ps10-saved-chart-view-2026-10-26",
+      "worktree": "/workspace/BARK-ps10-saved-chart-view",
+      "source_published": true,
+      "check_artifact": "reviews/P10/FIX-E8/RECEIPT.json",
+      "review_finding_commit": "a405e94ac4a538dd9b09c1ed837e851442e87d2e",
+      "initial_review": "f060fbfe48e8d15e5da4753a6b0b70ffbdadd048",
+      "review_accepted": true,
+      "material_findings": [
+        {
+          "id": "P10-R1",
+          "severity": "P2",
+          "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+          "summary": "Natural1452\u21921440 reviewedload clamps finalnative range118..2645 to118..2621 afterguttersettle butclaimsLoadedandmatches. Mustexactlyrestoreor rejectwithfullcurrentstate retained; newerinputmustwin.",
+          "state": "CLOSED_ON_EXACT_E8_CORRECTION"
+        }
+      ],
+      "previous_candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+      "performance_limit": "Descriptive settled-load latency regression retained; input responsiveness/CH22 not qualified",
+      "integrated_code_sha": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d"
+    },
+    {
+      "id": "PS10-I05",
+      "title": "Actual creator to started existing studio entry integration",
+      "owner": "root launcher/source assembly; overnight_interface new browser driver",
+      "state": "independently_accepted_integrated",
+      "files": [
+        "Root launcher/manifest/checker/wrapper",
+        "Author new workspace-index/studio-entry-integration-browser-check.mjs only +driver evidence"
+      ],
+      "dependencies": [
+        "P09 exact candidate and independent component review",
+        "I04 exact accepted context preserved",
+        "Actual started optional preview injection and exact independent integration review"
+      ],
+      "requirement_refs": [
+        "J14/S31/S32 optional free assistance discoverability",
+        "N32/N41 semantic chain preserved",
+        "PS12 exact-code acceptance"
+      ],
+      "reuse": [
+        "Existing typed relatedStudioStudy setter and manual N32/N41 workflow",
+        "Existing actual launcher/browser and source-chain wrapper"
+      ],
+      "original_work_reason": "Component-local link needs real started-handle injection and combined creator path evidence; no semantic chain or renderer duplication",
+      "lifecycle": {
+        "started_utc": "2026-10-26T20:24:38.312823+00:00",
+        "local_exact_started_utc": "2026-10-26T20:27:42.506Z",
+        "review_ready_utc": "2026-10-26T20:28:16.291Z",
+        "accepted_utc": "2026-10-26T20:39:53.262006+00:00",
+        "integrated_utc": "2026-10-26T20:51:00.784934+00:00"
+      },
+      "candidate": "c1c226cb6039bab45cba4637b506745a76576826",
+      "review": "44fe9672970ce242d95a81ee05108e350880ff1e",
+      "local_checks": {
+        "node": 23,
+        "browser_groups": 8,
+        "source_pins": 81,
+        "screenshots": 6
+      },
+      "source_candidate": "3c09a651b4d0373a2fff53d4009a2f73638850f3",
+      "rework_evidence": [
+        {
+          "kind": "DRIVER_ONLY",
+          "summary": "First driver used explicit submit type selector; existing button is implicit submit. Runtime not changed; original attempt-01 retained.",
+          "state": "DRIVER_CORRECTED_NO_RUNTIME_CHANGE; original attempt01 preserved"
+        }
+      ],
+      "check_artifact": "integration/studio-entry-01/CHECKS.json"
+    },
+    {
+      "id": "PS10-P11",
+      "title": "Unscheduled creator-share proposal/review on existing beneficiary surface",
+      "owner": "overnight_interface",
+      "state": "integrated_verified_scoped_outcome",
+      "files": [
+        "beneficiary-study app/index/style, newproposal-form helper/tests, onefixedGETmodule route only; docs beneficiary-proposal"
+      ],
+      "dependencies": [
+        "Existing immutable scenarioCards/N09fixture rights",
+        "J16/S35 sourcecontrol requirement; no actualqualification implied"
+      ],
+      "requirement_refs": [
+        "J16 choosequalifiedbeneficiary\u2192preview nextdistribution",
+        "S35 setcreator-sharedestinations",
+        "Approvedfirstreleasecreator distributioncontrols"
+      ],
+      "reuse": [
+        "Existing readonlyscenario/recipient cards and renderer",
+        "ExistingGET-onlyloopbackstaticserver; no newAPI/storage/service"
+      ],
+      "original_work_reason": "Currentview onlyselects fixed60/40\u219250/50 examples; safeunscheduled proposal preparation/review is missing. Actualqualification remainsdependent.",
+      "candidate": "f059e16c2340ac3747b152871e56992d4e4cec2c",
+      "review": "9d8bf41dd2a0c5fa232edbc3fa83ed36dcf9f281",
+      "lifecycle": {
+        "admitted_observed_utc": "2026-10-26T20:51:00.784934+00:00",
+        "accepted_utc": "2026-10-26T21:31:03.971739Z",
+        "integrated_utc": "2026-10-26T22:21:09.606570+00:00"
+      },
+      "exclusions": [
+        "No payout/entitlementmath/state/API/apply/claim/payment",
+        "Eligibility/creatorauthority/adapter/funding UNKNOWN",
+        "No notices/effective date started",
+        "No journal/storage/export/download",
+        "No model/TRACEABILITY/oldartifact changes; no newstudy/engine/package"
+      ],
+      "branch": "workstreams/ps10-beneficiary-proposal-2026-10-26",
+      "worktree": "/workspace/BARK-ps10-beneficiary-proposal",
+      "source_published": true,
+      "check_artifact": "beneficiary-proposal/EVIDENCE.json",
+      "integrated_code_sha": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d"
+    },
+    {
+      "id": "PS10-I06",
+      "title": "One frozen runtime for source-bound saved views and unscheduled beneficiary proposals",
+      "owner": "root sourceassembly/wrapper; overnight_journal saved-viewdriver; overnight_interface beneficiarydriver",
+      "state": "independently_accepted_integrated",
+      "base": "c1c226cb6039bab45cba4637b506745a76576826",
+      "files": [
+        "Root workspace-index manifest/checker/wrapper only",
+        "Journal new saved-view-integration-browser-check.mjs and its evidence",
+        "Interface new beneficiary-proposal-integration-browser-check.mjs and its evidence"
+      ],
+      "dependencies": [
+        "P10 exacte8 independentacceptance6dd0741",
+        "P11 exactf059 independentacceptance",
+        "Combinedactualbuild frozen +two actualbrowserjourneys +independent I06 review"
+      ],
+      "requirement_refs": [
+        "CH03/CH17 explicit source-bound currentview persistence",
+        "J16/S35 unscheduled proposal preparation without qualification or financial effect",
+        "PS11/PS12 coherent exact-code integration/reuse"
+      ],
+      "reuse": [
+        "Existing actualstartWorkspace/index/browser and exactsource wrapper",
+        "Unchanged acceptedI05 creator/community/order boundaries",
+        "ExistingP10library engine and P11readonlyscenario model"
+      ],
+      "original_work_reason": "Two frozen independent current runtime boundaries can share one source/history and integration checkpoint; avoid duplicated rootcampaigns while retaining each componentreview.",
+      "candidate": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d",
+      "lifecycle": {
+        "started_observed_utc": "2026-10-26T21:21:00.410977+00:00",
+        "checks_start_utc": "2026-10-26T22:09:56.045Z",
+        "review_ready_utc": "2026-10-26T22:10:36.788Z",
+        "actual_review_start_utc": "2026-10-26T22:11:54Z",
+        "accepted_utc": "2026-10-26T22:20:17.277384+00:00",
+        "integrated_utc": "2026-10-26T22:21:09.606570+00:00"
+      },
+      "material_findings": [],
+      "rework_evidence": [
+        {
+          "kind": "SOURCE_GUARD_TEST_ONLY",
+          "summary": "Initialnegative test mutated inactiveI03 dependency afteractivechart source movedtoP10; focusedtest corrected to activeP10. Originalfailedlog retained, no productruntime change.",
+          "evidence": "integration/views-proposals-preflight/INITIAL-NODE.txt"
+        }
+      ],
+      "source_candidate": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "blocker_reason": null,
+      "check_artifact": "reviews/I06/RECEIPT.json",
+      "scope": "Exact composition/source wrapper and actual started journeys only; reuse accepted component reviews"
+    },
+    {
+      "id": "PS10-P12",
+      "title": "Optional OHLC bar presentation using existing renderer",
+      "owner": "overnight_interface after P10 chartlease release",
+      "state": "independently_accepted_integrated",
+      "dependencies": [
+        "P10 exactcomponent acceptance/chart lease release",
+        "Preserve current-view compatibility and I06 frozenassembly"
+      ],
+      "requirement_refs": [
+        "Approvedfirstrelease Candles/OHLC family",
+        "CH01 explicitlyOHLCbars"
+      ],
+      "source_check_result": "Existing OHLC data/table covered; actualrendererchoice isCandlestickSeries-only in714. Cached5.2.1 BarSeries/genericISeriesApi alreadyadmitted; no vendor/mathdependency.",
+      "proposed_scope": "OptionalCandles/OHLCbar control, legacyCandlesdefault, explicitv5presentation compatibility andunchangeddata/studies/drawings/windows/source/8desktop2mobile contexts. No fullcatalogue orprice/order/authoritychange.",
+      "candidate": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+      "review": "5ad3aa4d01dd3c306a98b991f2701837a2abbe0d",
+      "implementation_started": true,
+      "reuse": [
+        "PinnedLightweightCharts5.2.1 BarSeries API",
+        "Existingpresentation/library/workspace/current-view contracts"
+      ],
+      "original_work_reason": "ExplicitinitialOHLCbar displaychoice ismissing; data/table arealreadycovered and mustnotberebuilt.",
+      "worktree": "/workspace/BARK-ps10-price-view-codec",
+      "branch": "workstreams/ps10-price-view-codec-2026-10-26",
+      "exclusive_phase_files": [
+        "chart-study runtime/presentation/library/workspace/current-view consumer and focused checks; no launcher/interface/vendor/data/study math/financial changes"
+      ],
+      "runtime_consumer_started": true,
+      "lifecycle": {
+        "phase_start_basis": "Authorreportedisolatedworktree; exact first-tool timestamp inauthorreceipt, not reconstructed",
+        "runtime_continuation_confirmed_utc": "2026-10-26T22:08:55Z",
+        "review_ready_utc": "2026-10-26T22:27:21.592497+00:00",
+        "integrated_utc": "2026-10-27T13:54:44.669007+00:00"
+      },
+      "codec_candidate": "8b22222dee875870f2ac085494ec0b254ad33152",
+      "codec_review": "a9048bc57d005aef8f276224b113f576e1430dd1",
+      "check_artifact": "chart-price-view/EVIDENCE.json",
+      "reviewer": "phase_a_routed_review",
+      "review_accepted": false,
+      "material_findings": [
+        {
+          "severity": "P2",
+          "candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+          "summary": "Queued refresh setVisibleLogicalRange(priorWindow) overwrites newer trusted wheel after manual EMA toggle; unchanged accepted P06 race control reproduced.",
+          "state": "CLOSED_EXACT31D",
+          "evidence": "/workspace/BARK-review-p12-consumer-results/P06-UNCHANGED.txt; immutable reviewer receipt pending"
+        }
+      ],
+      "previous_candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+      "initial_consumer_review": "404c9ae8bf27934071b304a3c2f3ff99247bd0ab",
+      "integrated_code_sha": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+      "integration_review": "f0733faedf7c0a9ab169d009732a5df662096300"
+    },
+    {
+      "id": "PS10-P13",
+      "title": "Changed saved-view input responsiveness measurement",
+      "owner": "overnight_journal",
+      "state": "independently_accepted_finite_measurement_proof",
+      "files": [
+        "phase-a/launchpad/overnight/workspace-index/saved-view-responsiveness-check.mjs",
+        "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/"
+      ],
+      "dependencies": [
+        "Exact frozen I06 runtime and actual combined checks"
+      ],
+      "reuse": [
+        "Existing browser/CDP harness and native timestamps/longtask instrumentation"
+      ],
+      "original_work_reason": "Measured settled-load latency rose on exact recovery correction; actual queued-input effect unknown, measurement required before optimization",
+      "candidate": "58b01e44dc2b1f0291f637f1ae72c4af904b3aa9",
+      "review": "921fbdf119e1e2a87358184428ea49b5b27ade72",
+      "scope": "One eight-pane restore, actual trusted queued input with clock validation; no broad benchmark or CH22 qualification",
+      "evidence_commit": "71faafb53c87d728cc564afac6150279e2bc582c",
+      "check_artifact": "saved-view-responsiveness/RECEIPT.json",
+      "reviewer": "phase_a_routed_review",
+      "runtime_commit": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "lifecycle": {
+        "observation_start_utc": "2026-10-26T22:12:19.514Z",
+        "observation_stop_utc": "2026-10-26T22:12:23.820Z",
+        "review_ready_utc": "2026-10-26T22:16:41.089216+00:00",
+        "accepted_utc": "2026-10-26T22:28:45.237764Z"
+      },
+      "limits": "One validated trusted-input observation; no CH22/p95/native qualification and no runtime correction"
+    },
+    {
+      "id": "PS10-P14",
+      "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
+      "owner": "overnight_interface",
+      "state": "independently_accepted_integrated",
+      "dependencies": [
+        "P12 chart runtime freeze/release and exact compatibility",
+        "P13 finite evidence review",
+        "Concrete safe transaction-boundary design before edits"
+      ],
+      "reuse": [
+        "Existing per-pane native flush and full owned-generation rollback",
+        "Existing P13 trusted-input driver; original width/rich/newer-input regressions"
+      ],
+      "source_evidence": "saved-view-responsiveness/NATIVE-API-SUCCESSOR.md",
+      "scope": "Potential yielding between pane transactions with strict owned-generation guards; not selected implementation. Same-size forced resize is rejected by cached native source. No private API, geometry nudge, renderer/vendor change or loss of exactness.",
+      "candidate": "0af42147a155a80e18994e904453fb94c3bd8799",
+      "review": "3f9aa9195f736ace4486d56f9c8f1decd19cac7a",
+      "blocker_reason": "P12 owns chart runtime; safe responsiveness correction requires a separate frozen candidate and independent regression review",
+      "requirement_refs": [
+        "CH22/AC-CH22 pilot target p95 input response <=100ms, not measured distribution or current result",
+        "CH03/CH17 exact saved windows and retained device work"
+      ],
+      "exclusive_files": [
+        "chart-study/workspace-v2.js",
+        "Focused P14 test/evidence only; all other chart runtime read-only"
+      ],
+      "design_commit": "0feb480533af01db81b6d3abd95c02f82b8ac081",
+      "worktree": "/workspace/BARK-ps10-workspace-yield",
+      "base": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+      "evidence_commit": "b4542b868e4b5c6c5df760636ff2a3d3afc9984b",
+      "integration": "PS10-I09 / 64de020f3266417e5ca4fa99e3dd2c271456357d"
+    },
+    {
+      "id": "PS10-P15",
+      "title": "Selected advanced-order support evidence adapter reuse assessment",
+      "owner": "overnight_journal",
+      "state": "integrated_verified_scoped_outcome",
+      "dependencies": [
+        "P13 report frozen",
+        "Current accepted separate order book/intents and existing N14/N27 support contracts"
+      ],
+      "requirement_refs": [
+        "S08/S09 order uncertainty and partial outcomes",
+        "S38 selected evidence and support recovery"
+      ],
+      "reuse": [
+        "Existing order workbench/journal exported view",
+        "Existing interface support redaction, explicit preview/freshness and modal patterns"
+      ],
+      "source_gap": "Order UI exports whole synthetic journal; current N14/N27 scoped draft accepts separate creator/fixed trader only and explicitly has no partial-fill representation.",
+      "scope": "Selected order/intent unsent allowlisted support evidence adapter and accessible modal on existing order surface; existing redactor and read-only freshness revalidation. No model, journal, interface or shared verifier edits.",
+      "candidate": "55a1eaad105c8efaced669cc5f5f87256843d7e5",
+      "review": "95c6343875e4a3ee8ed35a6cc27416757424ca73",
+      "exclusions": [
+        "No reducer/model/journal/shared verifier changes",
+        "No case submission, staff promise, retry, economic calculation or new engine",
+        "No credentials, real data, storage or provider"
+      ],
+      "base": "84a5c7d90cb5529ffd500ac08f156b51d70ddc3e",
+      "assessment": "4d58624359adca6b37644222ea9f31e4224e6c32",
+      "reviewer": "phase_a_routed_review",
+      "exclusive_files": [
+        "phase-a/launchpad/overnight/order-study/app.js",
+        "phase-a/launchpad/overnight/order-study/index.html",
+        "phase-a/launchpad/overnight/order-study/style.css",
+        "phase-a/launchpad/overnight/order-study/server.mjs",
+        "phase-a/launchpad/overnight/order-study/support-*",
+        "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/"
+      ],
+      "lifecycle": {
+        "admitted_observed_utc": "2026-10-26T22:24:40.096717+00:00"
+      },
+      "worktree": "/workspace/BARK-ps10-order-support",
+      "check_artifact": "order-support-draft/implementation-01/INTEGRATION.json",
+      "integrated_code_sha": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+      "integration_review": "c4afe3bf4cc0b85801182848676827f661409838"
+    },
+    {
+      "id": "PS10-I07",
+      "owner": "root",
+      "title": "Actual started project OHLC saved-view integration",
+      "state": "independently_accepted_integrated",
+      "base": "84a5c7d90cb5529ffd500ac08f156b51d70ddc3e",
+      "worktree": "/workspace/BARK-ps10-ohlc-integration",
+      "files": [
+        "workspace-index/saved-view-integration-browser-check.mjs optional price-view mode",
+        "Later exact assembly/source wrapper changes after P12 acceptance"
+      ],
+      "dependencies": [
+        "P12 frozen consumer and independent acceptance"
+      ],
+      "reuse": [
+        "Accepted I06 actual started-index journey and same browser/renderer"
+      ],
+      "scope": "Optional OHLC control/persistence added to same existing integration driver; no chart runtime edits or new harness. Actual run NOT RUN until exact assembly.",
+      "candidate": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+      "review": "f0733faedf7c0a9ab169d009732a5df662096300",
+      "driver_candidate": "630f30b91e8aebf9660c47da743f531cfd4d8dde",
+      "check_artifact": "integration/ohlc-01/CHECKS.json",
+      "preparation_commit": "8c655dd87c89f13ba1b8a638d8c40c5f854b894c",
+      "driver_commits": [
+        "630f30b91e8aebf9660c47da743f531cfd4d8dde",
+        "d66ab9e"
+      ],
+      "integrated_code_sha": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+      "integration_review": "f0733faedf7c0a9ab169d009732a5df662096300",
+      "lifecycle": {
+        "integrated_utc": "2026-10-27T13:54:44.669007+00:00",
+        "accepted_utc": "2026-10-27T13:42:42.628114Z"
+      }
+    },
+    {
+      "id": "CP-C01",
+      "owner": "root",
+      "title": "Conditional isolated Claude review",
+      "state": "accepted_finite_zero_tool_review_completed_no_replay",
+      "source_receipt": "docs/bark/engineering/2026-10-27-cp-trial/SOURCE-RECEIPT.json",
+      "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
+      "packet_sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
+      "dependencies": [
+        "Existing supported pinned Claude CLI/account route with verified permitted allowance and effective tools plus OS-level readonly capsule enforcement. No install/login/new account/spend authorized by this preflight."
+      ],
+      "candidate": null,
+      "review": null,
+      "dispatch": true,
+      "provider_session": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
+      "model": "existing_account_default_no_override",
+      "priority": "Optional supporting trial; never gates launchpad product",
+      "local_capsule": "docs/bark/engineering/2026-10-27-cp-trial/local-capsule/TASK.json",
+      "available_credits_authorization": "CP-TRIAL-02; actual usage/account/balance not verified",
+      "local_metadata_receipt": "docs/bark/engineering/2026-10-27-cp-trial/CP-TRIAL-03-RECEIPT.json",
+      "task_revision": 2,
+      "attempt_id": "CP-C01-zero-tools-r2-01",
+      "expected_session": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
+      "capsule": "docs/bark/engineering/2026-10-27-cp-trial/LOCAL-CAPSULE-R2.json",
+      "runner": "docs/bark/engineering/2026-10-27-cp-trial/CP-C01-RUN-R2.py",
+      "actual_model": "claude-sonnet-5",
+      "actual_auxiliary_model": "claude-haiku-4-5",
+      "adjudication": "docs/bark/engineering/2026-10-27-cp-trial/CP-C01-R2-ADJUDICATION.json",
+      "automatic_redispatch": false,
+      "implementation_authorized": false
+    },
+    {
+      "id": "CP-G01",
+      "owner": "root",
+      "title": "Conditional public-only Grok research",
+      "state": "WAITING_EXISTING_RESEARCH_AND_PUBLIC_CONTEXT_SAFETY",
+      "source_receipt": "docs/bark/engineering/2026-10-27-cp-trial/SOURCE-RECEIPT.json",
+      "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
+      "packet_sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
+      "dependencies": [
+        "Supported coordinator dispatch and verified existing public-only context with no unrelated sensitive resources, under existing allowance; no private Bark attachments or account creation."
+      ],
+      "candidate": null,
+      "review": null,
+      "dispatch": false,
+      "provider_session": null,
+      "model": null,
+      "priority": "Optional supporting trial; never gates launchpad product",
+      "available_credits_authorization": "CP-TRIAL-02; context/dispatch safety still unverified",
+      "no_duplicate_research": true
+    },
+    {
+      "id": "PS10-I08",
+      "owner": "overnight_journal driver; root assembly",
+      "state": "independently_accepted_integrated",
+      "worktree": "/workspace/BARK-ps10-order-support-driver",
+      "files": [
+        "workspace-index/order-support-integration-browser-check.mjs",
+        "Own driverdocs only"
+      ],
+      "dependencies": [
+        "I07 integration acceptance",
+        "Accepted P15 exact55a source and test-onlyclose correction"
+      ],
+      "reuse": [
+        "Existing P15browser helpers and actual startWorkspace/index"
+      ],
+      "candidate": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+      "review": "c4afe3bf4cc0b85801182848676827f661409838",
+      "check_artifact": "integration/order-support-02/CHECKS.json",
+      "lifecycle": {
+        "accepted_utc": "2026-10-27T14:11:57.654294Z",
+        "integrated_utc": "2026-10-27T14:49:40.225852+00:00"
+      }
+    },
+    {
+      "id": "CP-C02",
+      "title": "Accessible creator-studio roadmap validation feedback",
+      "owner": "Sole local Claude implementation author",
+      "state": "candidate03_behavior_and_history_independently_accepted_integration_preparing",
+      "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
+      "branch": "cp-c02/local-direct-r2 (requested local branch; actual local branch receipt pending)",
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/app.js",
+        "phase-a/launchpad/overnight/creator-studio/index.html"
+      ],
+      "forbidden": "All other runtime/shared paths; no model/server/schema/style/journal/chart/order/integrator writes",
+      "reviewer": "phase_a_routed_review",
+      "capsule": "docs/bark/engineering/2026-10-27-cp-c02/CP-C02.json",
+      "capsule_sha256": "2e2b2030ec5c8414163ca2936c01b805d50382cb3b1fff596e02b28def8a4622",
+      "manual_transport_approved": true,
+      "provider_session": "ef803506-a05b-4d02-a5df-5529e0caf31a",
+      "expected_session": null,
+      "candidate": "f005eb86a8c79cb21ae935d8f4f785b61cd4dce1",
+      "review": "69b91bdd7cb6c7d46c89ca840ab1c82541c9903c",
+      "provider_execution": true,
+      "no_overlapping_author": true,
+      "task_revision": 2,
+      "lease_generation": 2,
+      "previous_attempt": {
+        "id": "CP-C02-text-patch-r1-01",
+        "terminal": true,
+        "duration_ms": 179449,
+        "successful_patch": false,
+        "cause": "Unverified; reported error_during_execution/NO_VERIFIED_SUCCESSFUL_RESULT",
+        "duplicate_second_launch": "Rejected by atomic FileExistsError; no duplicate run",
+        "provenance": "Owner/PROMPTS reported; original RESULT retained locally, no raw hash asserted here"
+      },
+      "source_export": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/CP-C02-WORKSPACE.json",
+      "source_export_sha256": "67c2ef9501b9c2c8eeeb1a1eba4793659570cca63422acb79f74b592a36eba7f",
+      "local_branch": "claude/cp-c02-direct",
+      "cloud_implementation": false,
+      "local_workspace": "Await actual local author receipt",
+      "allowed_local_test": ".claude-results/roadmap-feedback.test.mjs",
+      "attempt_id": "CP-C02-local-direct-r2-01",
+      "lease_id": "CP-C02-local-direct-r2-01",
+      "reported_local_workspace": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
+      "cloud_apply_worktree": "/workspace/BARK-cp-c02-studio-feedback",
+      "allowed_outputs": ".claude-results/**",
+      "direct_lease": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/LOCAL-DIRECT-LEASE.json",
+      "previous_expected_session": "10889e3e-8976-49bc-addc-1e489d7ed554",
+      "local_node_chrome": "Reported available by PROMPTS",
+      "local_profile": "Native Bash sandbox/no fallback; actual enforcement/start receipt pending local executor",
+      "reported_local_baseline": "6927ae117ca2fbdcb3021a332f9cc8a8ee6df254",
+      "reported_local_sources": 36,
+      "local_launch_receipt": "Pending, not fabricated",
+      "initialization_prompt": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/INITIALIZATION-LOCAL-G2.txt",
+      "cloud_apply_branch": "workstreams/cp-c02-studio-feedback-2026-10-27",
+      "local_execution_report": {
+        "received_utc": "2026-10-27T15:17:31.318621+00:00",
+        "provenance": "Owner-authorized PROMPTS report, frozen patch/log verification pending",
+        "edit_calls": 5,
+        "write_calls": 2,
+        "reserved_path_only_diff_reported": true,
+        "initial_bash_failures": {
+          "count": 7,
+          "before_execution": true,
+          "error": "macOS E2BIG; generated sandbox profile approximately1MB/178deny paths"
+        },
+        "boundary_correction": "PROMPTS reports compacted duplicate restrictions with no unsandboxed fallback; true and app syntax now pass",
+        "git_config_correction": "GIT_CONFIG_GLOBAL=/dev/null; host config remains denied",
+        "acceptance": "NOT_ACCEPTED; provider static claim cannot accept itself",
+        "review_focus": [
+          "Pending/debounce stale field marking",
+          "Current field epoch and async validation response identity"
+        ]
+      },
+      "candidate_evidence": "b47ed0a2e62a0a843952bc1f770477731345551d",
+      "patch_sha256": "70f42ff7fd49374bc36118056c969a9baee319dd3576e67bfd5b577f1892f92e",
+      "finding": "CP-C02-G2-F01: stale count invalid marking during correction/pending transport, reproduced; independent confirmation queued",
+      "implementation_correction_owner": "Local Claude; no cloud implementation changes",
+      "owner_correction_handoff": "Owner/PROMPTS confirms same local author will receive G2 stale-feedback fix plus executed .claude-results/roadmap-feedback.test.mjs; no competing implementation or independent acceptance",
+      "independent_finding": "G2-F01/P2 confirmed natively during input/debounce/held validation; exact candidate remains unaccepted",
+      "correction_status": "New app hash observed locally but old completion report; wait frozen candidate02 and actual executed regression, do not replay author",
+      "reported_correction_checks": "4focused regression+8portable tests executed PASS; final report/frozen code pending, not independent acceptance",
+      "candidate_code": "c54ab4d66fcc5f412469b8d9c4701e1d7cdc22b0",
+      "executed_browser_checks": "13groups actualbrowser pass bothpaths1440/390/320+pending/unknown/stale/undo/reset/import/load; no independent closure yet",
+      "original_finding_review": "d7c5e23bd347280912f1d676a0ed3395816305c7",
+      "independent_remaining_finding": "F02/P2 confirmed actual native Reset on both curve/direct; valid3line editor retains oldcount error while preview held. F01 nativeinput case closure separate. No financial/preview bypass.",
+      "reported_candidate03": "Reset correction7focused+8modelPASS, publishing assigned branch; last observed remote onlybasec7, immutable correctedcode pending",
+      "handoff_branch": "claude/cp-c02-g2-candidate03",
+      "history_review": "4956568543330bc5fa2f5329e2f5e212cc21bd04",
+      "handoff_pr": "https://github.com/cffbarkman-oss/BLOOM/pull/11"
+    },
+    {
+      "id": "PS10-I09",
+      "owner": "root assembly; overnight_interface frozen driver",
+      "state": "independently_accepted_integrated",
+      "candidate": "64de020f3266417e5ca4fa99e3dd2c271456357d",
+      "component": "0af42147a155a80e18994e904453fb94c3bd8799",
+      "component_review": "3f9aa9195f736ace4486d56f9c8f1decd19cac7a",
+      "check_artifact": "integration/workspace-yield-02/CHECKS.json",
+      "review": "e69917bf4451feacd3d63ad4a4da001aa1dfcdfb",
+      "blocker_reason": null,
+      "driver_correction": "4b7a96aa38ce850e9136a74c59139cf0302f93ab",
+      "driver_corrected_candidate": "732f0c5f",
+      "original_failure": "integration/workspace-yield-01/CHECKS.json"
+    },
+    {
+      "id": "PS10-P16",
+      "title": "Explicit own-view notification preview and revalidated local export",
+      "owner": "overnight_journal",
+      "reviewer": "phase_a_routed_review",
+      "state": "independently_accepted_integrated",
+      "base": "1bc195c8",
+      "requirement_refs": [
+        "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md S37 actions export; owner/recipient consent; notification never grants access"
+      ],
+      "worktree": "/workspace/BARK-ps10-notification-export",
+      "branch": "workstreams/ps10-notification-export-2026-10-27",
+      "exclusive_files": [
+        "phase-a/launchpad/overnight/notification-study/app.js",
+        "phase-a/launchpad/overnight/notification-study/index.html",
+        "phase-a/launchpad/overnight/notification-study/server.mjs (static registration only)",
+        "phase-a/launchpad/overnight/notification-study/notification-export*.mjs (new focused adapter/UI/tests/browser only)",
+        "docs/bark/workstreams/2026-10-26-ps10/notification-export/**",
+        "phase-a/launchpad/overnight/notification-study/response-integration.test.mjs (explicit successor source binding only)"
+      ],
+      "read_only": [
+        "model.mjs",
+        "projection.mjs",
+        "notification-action-response.mjs",
+        "all journal/shared verifier/contracts",
+        "chart/order/creator/launcher/registry"
+      ],
+      "reuse": [
+        "notificationProjection exact actor/version/privacy validation",
+        "existing /api/view fresh actor-safe projection",
+        "existing explicit local reviewed download/browser patterns"
+      ],
+      "original_reason": "Existing surface has no export; minimal allowlisted own-view renderer/download consumer only, no second model",
+      "acceptance": [
+        "explicit own-reader/source/visitor allowlisted preview then exact revalidated download; fictional label",
+        "fresh GET before export; actor/version/audience/preference changes invalidate reviewed content; unknown/corrupt/unavailable reject",
+        "exclude scenario catalog/events, otheractors, diagnostics/tokens; no model/journal/action/delivery mutations",
+        "preserve pending actor requests/exact retries; held response/actor switch/source narrowing/correction privacy regressions",
+        "actual downloaded bytes and keyboard390/320; cleanup; frozen candidate independent review"
+      ],
+      "excluded": "General export/deletion/retention, production privacy/security qualification, financial/network/provider operations, new dependencies, release",
+      "candidate": "f241bed6b7593f270af854eb94eae1fedb854b81",
+      "review": "ef6cf4d8a5b2de575cac442ec98de1891cb0de46",
+      "admitted_utc": "2026-10-27T15:22:49.421038+00:00",
+      "source_compatibility_extension": "Original N47 receipts/runtime pinned and immutable; new exact active P16 manifest +corruption controls; no blanket exemptions/oldhash rewrite",
+      "author_evidence": "notification-export/RECEIPT.json",
+      "executed_author_checks": "23 focused Node checks /9 actual browser groups, independent review pending",
+      "integration": "PS10-I10 / 8d458034de394e73b621808bea2dcc31a3b00c5f"
+    },
+    {
+      "id": "CP-C03",
+      "title": "Explicit UTC/browser-local chart display",
+      "owner": "Second isolated local Claude author; manual handoff",
+      "state": "candidate01_two_P2_sameauthor_correction01_ready",
+      "task_revision": 2,
+      "lease_id": "CP-C03-local-chart-clock-r1-01",
+      "lease_generation": 1,
+      "base": "7eb09b90cc103bef7105cb10b02ab5648609e81c",
+      "task_contract": "docs/bark/engineering/2026-10-27-cp-c03/TASK.json",
+      "source_package_sha256": "d65ef51e0263c1ba057866787f50ee95bc74e8457c4481ce2bf637a96a79193b",
+      "exclusive_files": [
+        "phase-a/launchpad/overnight/chart-study/app.js",
+        "phase-a/launchpad/overnight/chart-study/index.html",
+        "phase-a/launchpad/overnight/chart-study/style.css",
+        "phase-a/launchpad/overnight/chart-study/server.mjs",
+        "phase-a/launchpad/overnight/chart-study/display-clock.mjs",
+        "phase-a/launchpad/overnight/chart-study/display-clock.test.mjs"
+      ],
+      "reuse": "Existing Lightweight Charts5.2.1 localization.timeFormatter/tickMarkFormatter and Intl; existing renderer/app/control patterns",
+      "provider_session": null,
+      "provider_execution": true,
+      "reviewer": "phase_a_routed_review, serialized existing capacity",
+      "dependencies": [
+        "Existing owner-managed local native sandbox launcher task-root profile",
+        "C02/P16 disjoint paths preserved; I09 chart lease released"
+      ],
+      "candidate": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+      "review": null,
+      "publication": "f151009b3be0c7c810530bd1803a23c9178e84d0",
+      "connector_readback_verified": true,
+      "source_package_blob": "db9df4649685e892c0d94f1a8834542624afc11f",
+      "reported_local_workspace": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C03/workspace",
+      "reported_local_snapshot": "03121a5f68dfbe755da7cac8acceb11ca67618f3",
+      "reported_staging": "44 exact package hashes verified; no remote;19 compact readonly boundaries;6exclusive paths; no externaltoolhosts/MCP/unsandboxed fallback; same repaired Start-Claude.command supplies prompt",
+      "completion_claim": "Screenshot claims complete; staged workspace report absent. Treat execution unverified, preserve lease and do not repeat launch.",
+      "handoff_pr": "https://github.com/cffbarkman-oss/BLOOM/pull/12",
+      "execution_note": "Exact published authorreport/source now reconciled; no duplicate author",
+      "browser_finding_evidence": "165afed0eb4976602f336d12023dd19651e07755",
+      "findings": [
+        "P2 enabled Local beforemakeViewSource resolves throwschartTDZ and inconsistentlabels",
+        "P2 standaloneeventtimes stayUTC after Local switch, reproduced1440/390"
+      ],
+      "correction_packet": "docs/bark/engineering/2026-10-27-cp-c03/correction01/TASK-R2.json",
+      "start_prompt": "docs/bark/engineering/2026-10-27-cp-c03/correction01/INITIALIZATION-R2.txt"
+    },
+    {
+      "id": "PS10-I10",
+      "owner": "root source assembly; overnight_interface test-only driver",
+      "state": "independently_accepted_integrated",
+      "dependencies": [
+        "Exact PS10-P16 component review",
+        "Frozen actual index\u2192started notification export driver"
+      ],
+      "exclusive_files": [
+        "workspace-index/RUNTIME-ASSEMBLY-PS10-NOTIFICATION-EXPORT.json",
+        "workspace-index/source-check.mjs",
+        "workspace-index/index.test.mjs",
+        "workspace-index/verify-integrated.mjs",
+        "root docs/registry",
+        "NEW workspace-index/notification-export-integration-browser-check.mjs (interface author only)"
+      ],
+      "component": "f241bed6b7593f270af854eb94eae1fedb854b81",
+      "candidate": "8d458034de394e73b621808bea2dcc31a3b00c5f",
+      "review": "3df9d03bed2c8d7c950790f5e5dd0c7bf706d00e",
+      "acceptance": "Exact frozen combined tree/sourcechain +actual native index notification entry/export across desktop390/320, exactdownload and no journalwrites; independent review before accepted integration",
+      "component_review": "ef6cf4d8a5b2de575cac442ec98de1891cb0de46",
+      "provisional_preparation_pass": "Isolated f9eaa63224Node+actualindexeddesktop390/320 export PASS; canonical exact code must be checked separately",
+      "driver": "35c920855d8a78e93253a34fe8e607a43f23cdf3",
+      "check_artifact": "integration/notification-export-02/CHECKS.json",
+      "post_admission_source_check": "reviews/I10/POST-ADMISSION-SOURCE-CHECK.json"
+    },
+    {
+      "id": "CP-C02-H01",
+      "owner": "overnight_journal test-only compatibility prep",
+      "state": "independently_accepted_source_test_compatibility",
+      "base": "e1bd01c36c306e0ba92fcb721317cc12fe36e4e2",
+      "worktree": "/workspace/BARK-cp-c02-history-compatibility",
+      "scope": "Explicit new successor runtime/adapter source verification preserving all immutable prior hashes; only exact two activefiles receive verified frozen predecessor view; all other deps unchanged; corruptedruntime/adapters/receipt reject",
+      "dependencies": [
+        "Next same-author corrected CP-C02 runtime frozen",
+        "Independent behavior closure"
+      ],
+      "forbidden": "No app/index/server/model/schema/style/journal/runtime implementation edits; no blanket source exemption or old expectedhash rewrite",
+      "acceptance": "New source layer independently reviewed; all applicable originalhistory suites+focused corruptions on exact finalcode; no pretend oldsourceunchanged",
+      "plan": "6a686fa960f9d4e337e774ec078db2c1c78392b1",
+      "candidate": "f124407bd1107c58ee6906f845696759caa0aa5b",
+      "review": "4956568543330bc5fa2f5329e2f5e212cc21bd04"
+    },
+    {
+      "id": "PS10-P17",
+      "title": "Read-only creator support evidence during unresolved request",
+      "owner": "overnight_interface",
+      "state": "component_independently_accepted_combined_integration_preparing",
+      "reviewer": "phase_a_routed_review",
+      "base": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "worktree": "/workspace/BARK-ps10-pending-creator-support",
+      "branch": "workstreams/ps10-pending-creator-support-2026-10-27",
+      "requirement_refs": [
+        "S38 support/mobile emergency access even when trade services degraded",
+        "N44 unknown response blocks new mutations, not an exactly bound read-only support export"
+      ],
+      "source_gap": "interface/app.js disabled(b)=busy||pendingRequest disables Activity support-open; existing server support-preview/export read only exact known prepared operation",
+      "exclusive_files": [
+        "phase-a/launchpad/overnight/interface/app.js",
+        "phase-a/launchpad/overnight/interface/support-ui.js",
+        "NEW interface/pending-support*.mjs focused tests/browser only",
+        "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/**"
+      ],
+      "readonly": [
+        "server/model/journal/support-draft/action-response/watchlist validators/sharedverifier/contextcontracts",
+        "all chart/creatorstudio/notifications/order/sourceguards/launcher"
+      ],
+      "reuse": [
+        "Existing support dialog/binding and support-draft creator adapter; do not duplicate normalcreator support seam",
+        "Existing matched action ACK, pendingRequest and exact retry identity",
+        "Existing prepared creatoroperation study/path/family/config/review/plan/economic+permission binding"
+      ],
+      "acceptance": [
+        "Known prepared creatoroperation only, both curve/direct; unresolved transport retains lastverified warning and originalrequest",
+        "Native Activity opens existing explicit readonly support preview/export while mutation controls remain blocked; no fabricated ACK/newrequest/actiondispatch",
+        "Fresh exact bound server evidence may describe sameoperation, never changes scope/authority or implicitly reconciles pending main request",
+        "Held actor/study/operation/view changes or missing identity refuse; exact downloaded bytes, no journalchanges from support",
+        "390/320 keyboard/AX/focus, original unknownresponse and exactretry dedup regressions; no broad financial tests"
+      ],
+      "candidate": "f146e762b055060d67b863a062251b2facd32ad5",
+      "review": "4e13d46afacd792011c71fe7de429f56260861fb",
+      "admitted_utc": "2026-10-27T16:14:18.828284+00:00",
+      "source_reference_base": "ecc59442b336dbb3e1010148276a62178d54463c",
+      "worktree_base": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "base_note": "Actual created treecf42 has identical production code to source referenceecc, new canonicaltaskrecord only; author must report full actualbase",
+      "source_test_layer": "Authorized new explicit SOURCE-INTEGRATION.json and pending-support-source-check.mjs; frozen prior receipts unchanged; archived checker existing runtime receipt options reused",
+      "last_observed_tree": "Clean16:19UTC, no runtime edit/test/frozen candidate asserted from running-agent status alone",
+      "development_evidence": {
+        "Node": "6PASS workingtree",
+        "browser": "6PASS curve390/direct320,2exactdownloads, originaldisabledentrybaseline reproduced; cleanup explicit",
+        "limitation": "Unfrozen workingtree; not independent acceptance"
+      }
+    },
+    {
+      "id": "PS10-I11",
+      "owner": "root integration",
+      "state": "exact_combined_source_history_browser_pass_independent_review_ready",
+      "components": [
+        "P17 f146 accepted4e13",
+        "CP-C02 f005 behavior69b and H01 f124/495 accepted"
+      ],
+      "exclusions": "No CP-C03 chartcandidate code; no model/journal/permission/financial changes",
+      "scope": "Actual index\u2192creator unknownoperation readonlysupport export and separate index\u2192studio currentcount/unknownpreview; preserve independent journals and original pendingrequest",
+      "source_manifest": "RUNTIME-ASSEMBLY-PS10-PENDING-SUPPORT.json",
+      "candidate": "a0bb766c805b749a0009de01af3f5c4343710616",
+      "review": null,
+      "check_artifact": "integration/pending-creator-studio-01/CHECKS.json",
+      "components_accepted": "P17 f146/4e13 and CP-C02 f005/69b +H01 f124/495; excludes failedCP-C03"
+    }
+  ],
+  "ready_successors": [
+    "CP-C02 local-author correction after independently checked G2 finding; no cloud writer",
+    "CP-C02 local direct author G2 executing; freeze patch then cloud exact candidate browser/review",
+    "Focused independent launchpad successor gap check with overnight_journal; admission pending evidence",
+    "Optional SDK auth/support blocked; Grok reuses consolidated existing research",
+    "CP-C03 UTC/local display: exact source package ready for second manual local author, start receipt pending",
+    "P17 preparedcreator support during unresolvedrequest, independent source lease; I10review/C02fix/C03local separate"
+  ],
+  "qualified_security_reviewer": null,
+  "root_integration_lease": [
+    "phase-a/launchpad/overnight/launcher.mjs",
+    "phase-a/launchpad/overnight/workspace-index/",
+    "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
+  ],
+  "integrated_requirement_count": 11,
+  "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
+  "approval_packets": [
+    {
+      "id": "AE-PILOT-01",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/RECEIPT.json",
+      "sha256": "b456241da6c2c58557f3dfdd6d7328f0f7c552360bf4fc5390fdbe2353ab4a66",
+      "source_commit": "5fe03b2530d4b7c35db02f028d4df035556f0b6f",
+      "scope": "AE01\u2013AE05 only"
+    },
+    {
+      "id": "AE-PILOT-02",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-02-RECEIPT.json",
+      "source_commit": "27021670221780344c1cbfa8f4cfaa7ebde40b35",
+      "sha256": "730d408c0cc8b87f8209036c87bae321f2b13465284537e78661a2232a45a450",
+      "scope": "Continue existing AE02/AE03 with installed minimal-runtime profile and launch precedence proof"
+    },
+    {
+      "id": "AE-PILOT-03",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-03-RECEIPT.json",
+      "source_commit": "bb4bf08d84ed639a2bb50a231543af94abbc8617",
+      "sha256": "5e05430c60e8debe152f51b3e4ad2ab98856d8b751c83afc2d56e929f2a1fbb1",
+      "scope": "Resolve inherited-tool configuration within existing AE02/AE03; covered by sanitized empty-system-MCP metadata and source proofs"
+    },
+    {
+      "id": "AE-PILOT-04",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-04-RECEIPT.json",
+      "source_commit": "f3544d8211819f67a934f7377e5326b3aca7a7e4",
+      "sha256": "638663127356c9317f8bc9452073e8e5be1ab0cd45ae5cd5dff7ff618ba9ac02",
+      "scope": "Diagnose existing first real SDK attempt only"
+    },
+    {
+      "id": "AE-PILOT-05",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-05-RECEIPT.json",
+      "source_commit": "0ae43d4296f784163a6f3d0be1b739a73c509f42",
+      "sha256": "9d3f516caf91cf899743e971b8e88b83272f45fab0ffd8db49c9d370aac3cd1c",
+      "scope": "Existing controller defect closure; model-host egress permission explicitly pending"
+    },
+    {
+      "id": "AE-PILOT-06",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-06-RECEIPT.json",
+      "sha256": "31ae13d71e90a0ce0e327c3dbd79d30b815d2ba8fa3c853ed100043c05779e63",
+      "source_commit": null,
+      "scope": "Trusted CLI chatgpt.com:443 HTTPS/WSS only; does not activate task AE06",
+      "host_applied": false
+    },
+    {
+      "id": "OWNER-PRIORITY-LAUNCHPAD-01",
+      "receipt": "docs/bark/workstreams/2026-10-26-ps10/OWNER-PRIORITY-LAUNCHPAD-01-RECEIPT.json",
+      "sha256": "f8a2d806e8bfb8588b48c136e69b58ed53eff1948b66054fe6109940f43b3414",
+      "scope": "Scheduling priority only; all active ownership and substantive gates preserved"
+    },
+    {
+      "id": "CP-TRIAL-01",
+      "sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
+      "receipt": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
+      "scope": "Conditional one-review/one-public-research trials only; both blocked before inference"
+    },
+    {
+      "id": "CP-TRIAL-02",
+      "receipt": "docs/bark/engineering/2026-10-27-cp-trial/CP-TRIAL-02-RECEIPT.json",
+      "scope": "Available credited/account usage for approved development and two trials; no unbounded charges or other permissions"
+    }
+  ],
+  "acceptance_targets": {
+    "CH22": {
+      "source": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md:131",
+      "pilot_target_fps": 60,
+      "degraded_floor_fps": 30,
+      "pilot_p95_input_ms": 100,
+      "qualification": "NOT QUALIFIED: headless 2/8 baseline/delta does not establish agreed-device p95, FPS, thermal/battery or production targets"
+    },
+    "CH17_remaining": [
+      "Linked-symbol groups",
+      "Mobile comparison",
+      "Vertical/specialist viewport semantics and full CH17/S07/S41 acceptance"
+    ]
+  },
+  "accepted_integrated_requirement_outcomes": [
+    {
+      "id": "CH17-desktop-layouts-and-independent-device-profiles",
+      "task": "PS10-P01",
+      "code": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "review": "a1a84524d98245b6228d2d2cedae7e1b5b881477",
+      "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c",
+      "scope": "Actual1/2/4/8 standalone layouts and guarded device presentation persistence; not full CH17"
+    },
+    {
+      "id": "S05-S06-to-S08-readonly-selected-project-context",
+      "task": "PS10-P03",
+      "code": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "review": "e3d15248c70e3c8a3e1eab93ea3dd4e4ca7102da",
+      "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c",
+      "scope": "Exact readonly identity/dataset card; no account/book/permission binding"
+    },
+    {
+      "id": "S05-S07-S08-grounded-chart-to-readonly-order-journey",
+      "tasks": [
+        "PS10-P04",
+        "PS10-P05",
+        "PS10-I02"
+      ],
+      "code": "651c7e28944a1915a9a5e06121b525929df103d1",
+      "review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7",
+      "scope": "Actual grounded Orchard/Lantern chart with readonly advanced-order handoff; missing Echo remains unknown. One coherent journey, not two duplicate requirement counts."
+    },
+    {
+      "id": "CH17-manual-study-window-preservation",
+      "tasks": [
+        "PS10-P06",
+        "PS10-I03"
+      ],
+      "code": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "review": "09b53b41fb270c27d4813e03584394fd1bb06e87",
+      "integration_review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f",
+      "scope": "Preserve current same-interval view through manual display/study changes without undoing a newer wheel pan. Not persisted viewport schema, fullCH17 or production performance."
+    },
+    {
+      "id": "S06-S24-exact-project-community-journey",
+      "tasks": [
+        "PS10-P08",
+        "PS10-I04"
+      ],
+      "code": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+      "review": "892d21d1637ccbf45cb4148264b15972d02be173",
+      "integration_review": "46d36a4481d32a342ae88a9dd1fe51668f3f22b5",
+      "scope": "Actual started community destination for exact synthetic project-id/network, default visitor and separate asset/authority model. Not live identity proof, fullcommunity service or account unification."
+    },
+    {
+      "id": "J14-S31-S32-creator-entry-to-existing-manual-studio",
+      "tasks": [
+        "PS10-P09",
+        "PS10-I05"
+      ],
+      "code": "c1c226cb6039bab45cba4637b506745a76576826",
+      "review": "8796bdbcd0ce86cd06d609912f8987313050da11",
+      "integration_review": "44fe9672970ce242d95a81ee05108e350880ff1e",
+      "scope": "Actualoptionalstartedstudio entry for both savedcreationpaths, no context/consent/authority transfer; existingN32/N41semanticchain preserved. Not liveAI or productioncreation."
+    },
+    {
+      "id": "CH03-CH17-source-bound-saved-horizontal-views",
+      "tasks": [
+        "PS10-P10",
+        "PS10-I06"
+      ],
+      "code": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "review": "6dd0741a9445289cca619254f7d12998170f2bf1",
+      "integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d",
+      "scope": "Explicit exact native horizontal windows/source binding, reviewed load and full refusal rollback; not vertical/fullCH17 or performancequalification."
+    },
+    {
+      "id": "J16-S35-unscheduled-beneficiary-proposal-preparation",
+      "tasks": [
+        "PS10-P11",
+        "PS10-I06"
+      ],
+      "code": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "review": "9d8bf41dd2a0c5fa232edbc3fa83ed36dcf9f281",
+      "integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d",
+      "scope": "Blank unscheduled fictional draft/review; no eligibility/adapter/funding qualification, claim, payment, entitlementmath or operation."
+    },
+    {
+      "id": "CH01-native-ohlc-display-and-explicit-persistence",
+      "tasks": [
+        "PS10-P12",
+        "PS10-I07"
+      ],
+      "code": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+      "review": "5ad3aa4d01dd3c306a98b991f2701837a2abbe0d",
+      "integration_review": "f0733faedf7c0a9ab169d009732a5df662096300",
+      "scope": "Native Candles/OHLC and explicit source-bound reviewed persistence on actual discovery journey; old rawkeys and newerwheel input retained. No fullCH01/CH17/native/performance qualification."
+    },
+    {
+      "id": "S08-S38-selected-order-unsent-support-journey",
+      "tasks": [
+        "PS10-P15",
+        "PS10-I08"
+      ],
+      "code": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+      "review": "95c6343875e4a3ee8ed35a6cc27416757424ca73",
+      "integration_review": "c4afe3bf4cc0b85801182848676827f661409838",
+      "scope": "Actual indexed separate manual order book selected unsent support/partial-unknown export; no staffed case or payment authority"
+    },
+    {
+      "id": "S37-explicit-current-own-notification-reviewed-export",
+      "tasks": [
+        "PS10-P16",
+        "PS10-I10"
+      ],
+      "code": "8d458034de394e73b621808bea2dcc31a3b00c5f",
+      "review": "ef6cf4d8a5b2de575cac442ec98de1891cb0de46",
+      "integration_review": "3df9d03bed2c8d7c950790f5e5dd0c7bf706d00e",
+      "scope": "Explicit current actor-safe own notification preview/fresh recheck/exact local download through actual started index; pending action preserved. Synthetic subset only, no general account export/deletion/production privacy or authentication acceptance."
+    }
+  ],
+  "scheduling_priority": {
+    "source": "docs/bark/workstreams/2026-10-26-ps10/received/OWNER-PRIORITY-LAUNCHPAD-01.txt",
+    "sha256": "f8a2d806e8bfb8588b48c136e69b58ed53eff1948b66054fe6109940f43b3414",
+    "order": [
+      "Full approved standalone creator-to-trader launchpad gaps",
+      "Supporting infrastructure required for that release",
+      "Following token marketplace and later platform"
+    ],
+    "preserve_existing_ownership": true,
+    "sdk_pilot_gates_product": false
+  },
+  "recovery_receipt": "RECOVERY-2026-10-27.json",
+  "claude_coding_terminals": {
+    "authority": "OWNER STEERING CP-TEAM-02",
+    "recorded_utc": "2026-10-27T15:24:03.785883+00:00",
+    "policy": "No arbitrary one-terminal maximum. Admit additional manually relayed local author only for dependency-ready disjoint files/components with review/integration capacity; existing usage/account/permission gates unchanged. Batch assignments/results at checkpoints.",
+    "current": [
+      "CP-C02 G2 local author retains correction lease; no competing writer"
+    ],
+    "next_assignment": "Existing interface author performing one focused source-only missing launchpad boundary assessment; no second task admitted yet",
+    "review_capacity": "Existing reviewer currently I09 then C02; no claim of measured optimum or free capacity",
+    "no_new_resources": "Manual owner terminals use approved existing account usage; no new services/accounts/orchestrator/global permission changes",
+    "latest_authority": "docs/bark/engineering/2026-10-27-cp-trial/owner-branch-approval/SOURCE.txt",
+    "repository_handoff": "Assigned private branches/draftPRs approved; all review/merge/release gates unchanged; no broad credentials/global/network change",
+    "available_terminal_count_reported": 9,
+    "scheduling_checkpoint": "Retain existing CP-C02 correction and CP-C03 chart leases; review queue available after I10 acceptance but source/report missing prevents admission to review. No new redundant author/task."
+  },
+  "execution_checkpoint": {
+    "checked_utc": "2026-10-27T16:21:02.618400+00:00",
+    "coordinator": "Resumed, collected I10 verdict and verified104accepted sourcepins; recording acceptance, no unattended activity claimed between turns",
+    "overnight_interface": "RUNNING P17 actualtwofile runtime edits/newtests;6Node+6browsergroups developmentPASS, sourcefreezepending",
+    "phase_a_routed_review": "FINISHED I10; available for next exactfrozen P17/C02candidate",
+    "overnight_journal": "FINISHED H01 docs-only plan; BLOCKED waiting corrected C02 runtime, no obsolete test campaign",
+    "CP-C02": "Reportedcandidate03 correction under existingauthor, publicationnotyetverified",
+    "CP-C03": "Completionclaim ambiguous, no report/session/source result, no duplicate launch",
+    "SDK": "Separate auth/support blocked, no retry",
+    "not_inferred": "Running worker status is not executed code, tests, completion or acceptance"
+  }
+}

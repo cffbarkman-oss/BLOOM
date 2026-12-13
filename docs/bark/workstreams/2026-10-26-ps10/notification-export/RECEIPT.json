@@ -1,0 +1,43 @@
+{
+  "task": "PS10-P16",
+  "authorFreezeUtc": "2026-10-27T15:35:34.203328+00:00",
+  "base": "bc44cf127f109531f1d471f6a462638b1f923f5f",
+  "integrationManifest": {
+    "path": "docs/bark/workstreams/2026-10-26-ps10/notification-export/INTEGRATION.json",
+    "sha256": "1c7d13cca8015f5443388458b837e87ab84d124a84c6e918222f0ff14e3cbb2e"
+  },
+  "status": "AUTHOR_FROZEN_PENDING_INDEPENDENT_REVIEW",
+  "finalBrowser": {
+    "path": "docs/bark/workstreams/2026-10-26-ps10/notification-export/evidence/browser-final/BROWSER-RESULTS.json",
+    "sha256": "31c8979bf21110e50f34d60f174fd8d1a393a7c10d1619e5eeb744403239d852",
+    "checks": 9,
+    "startedUtc": "2026-10-27T15:32:50.555Z",
+    "finishedUtc": "2026-10-27T15:32:53.536Z",
+    "runtimeBinding": "Every measured current runtime row equals explicit INTEGRATION currentRuntime hashes; immutable dependencies unchanged."
+  },
+  "finalNode": {
+    "path": "docs/bark/workstreams/2026-10-26-ps10/notification-export/evidence/NODE-FINAL.txt",
+    "sha256": "a1bdc4097c39ee94d78a0ef83bcca5b4c27fc06020f16c5e9a27e0dd338ae1df",
+    "pass": 23,
+    "fail": 0
+  },
+  "earlierN15Compatibility": "13 groups PASS without capturing/replacing N15 artifacts; intermediate observation before final strict argument guard. Final acceptance uses final9 browser/23Node/source-bound evidence.",
+  "testSources": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-export.test.mjs",
+      "sha256": "77b0689fe01f2d8a66d6ce44859e2b7b6d85d54ef12d921b17c1b501a16ec272"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-export-browser.mjs",
+      "sha256": "8118bce152f03c2da841777e64d8f8f5715565d80988b941bc0066a67cfa074b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/response-integration.test.mjs",
+      "sha256": "f9ec5ebf6193e7c891ee99af46dbcb02d9fec0e861c2d27f0a61d58294a7292d"
+    }
+  ],
+  "newSpending": 0,
+  "actualModelToolRuntimeCashCost": null,
+  "packagesAdded": false,
+  "providerOrFinancialCalls": false
+}

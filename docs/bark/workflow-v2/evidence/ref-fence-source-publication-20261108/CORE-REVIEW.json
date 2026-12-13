@@ -1,0 +1,113 @@
+{
+  "V2_active": false,
+  "author": "claude_worker_setup_audit",
+  "blocking_findings": [],
+  "execution_boundaries": {
+    "actual_App_authentication": false,
+    "actual_GitHub_read_or_write": false,
+    "actual_merge_attempt": false,
+    "candidate_files_changed": false,
+    "credential_values_read": false,
+    "live_profiles_or_permissions_changed": false,
+    "mock_effects_trapped": [
+      "urllib.request.OpenerDirector.open",
+      "urllib.request.urlopen",
+      "socket.socket",
+      "socket.create_connection",
+      "subprocess.Popen",
+      "subprocess.run",
+      "subprocess.check_output",
+      "builtins.input",
+      "getpass.getpass",
+      "ctypes.CDLL",
+      "sqlite3.connect",
+      "os.open",
+      "os.write",
+      "os.mkdir",
+      "os.unlink",
+      "os.kill",
+      "os.killpg",
+      "os.system",
+      "os.fork"
+    ],
+    "native_or_provider_calls": false,
+    "review_outputs_only": true
+  },
+  "external_source_pins_verified": true,
+  "limitations": [
+    "This verifies source and public mocked tests, not a successful App merge through the real GitHub rules. Server permission behavior and actual post-merge CI remain unqualified.",
+    "Classic protection snapshot is an owner-observed proof. GitHub must still enforce current classic protections; the adapter does not add classic bypass privileges or relax those settings.",
+    "The tag scope and current App never-bypass are checked; this report does not independently certify every other actor remains unable to bypass tags.",
+    "Exact string rule-version matching fails closed. A same-instant timestamp serialized in a different timezone representation could reject an otherwise unchanged rule, but no actual mismatch has been observed. This is a non-blocking compatibility unknown, not an instruction to revise the frozen packet.",
+    "Old cloud-host execution quiescence, every possible administrative route and workflow activation are not established. This does not require missing chat UI recovery or claim universal shutdown.",
+    "Concrete operation preparation must still create and independently bind the exact protected additional qualification, recent owner policy proof, immutable source/body pins and existing owner/hold gates before any one-shot command."
+  ],
+  "merge_authorized_by_review": false,
+  "offline_tests": {
+    "adapter": 13,
+    "errors": 0,
+    "failures": 0,
+    "owner_entry": 7,
+    "receipt": "OFFLINE-RESULT.json",
+    "skips": 0,
+    "total": 20
+  },
+  "pinned_candidate_files": 24,
+  "pins": {
+    "MANIFEST.json": {
+      "bytes": 4001,
+      "sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4"
+    },
+    "before/bark_control_merge.py": {
+      "bytes": 25670,
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+    },
+    "evidence/third-rule/ACTUAL-RULE-26780130.json": {
+      "bytes": 894,
+      "sha256": "77dcb614af9d310eeb5c87f940b773b1f5596797898dfdc3853210925e8ddfa3"
+    },
+    "independent-review/OFFLINE-RESULT.json": {
+      "bytes": 1035,
+      "sha256": "e1522021084a8cb627639fb79ae5e12d02524c9f3791435470df9ae978377a81"
+    },
+    "independent-review/OFFLINE-TESTS.txt": {
+      "bytes": 3611,
+      "sha256": "c7f735b969db06079b4192eddc547bde5947ba79362d3141e0dd4ce4abad0c77"
+    },
+    "independent-review/review_offline.py": {
+      "bytes": 3953,
+      "sha256": "19fb01f9d6b1439c35f579317195a1c18aeebd93257c80f2079b3756e07494e0"
+    },
+    "owner_entry.py": {
+      "bytes": 8718,
+      "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f"
+    },
+    "ref_fence_adapter.py": {
+      "bytes": 14210,
+      "sha256": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5"
+    }
+  },
+  "reviewer": "old_writer_retirement_plan",
+  "revision": "R3_THIRD_IMMUTABLE_REF_RULE",
+  "schema": "BARK_INDEPENDENT_REF_FENCE_ADAPTER_REVIEW_V1",
+  "severity_frequency_judgment": {
+    "confirmed_new_source_defects": 0,
+    "frequency": "No measured defect-frequency inference from20 synthetic tests.",
+    "timestamp_unknown": "Potential fail-closed availability issue only; no confirmed defect or source revision requested."
+  },
+  "utc": "2026-11-08T00:47:30.894001+00:00",
+  "verdict": "ACCEPT_SOURCE_AND_MOCKED_OFFLINE_SCOPE_ONLY",
+  "verified": [
+    "Exactly three active BLOOM Repository rules are required. Unexpected inherited, additional, missing or inactive rules stop the operation.",
+    "Rule26770475 must retain the exact owner-observed content/version and sole approved App5541072 bypass; App-specific live projection must report always.",
+    "Rule26780130 must retain exact observed version, all branch refs except the exact integration branch, update and deletion restrictions, no supplied bypass actors and current App never.",
+    "Rule26773250 must retain all-tag creation/update/deletion scope and current App never. No tag mutation is implemented.",
+    "The added blocked-state path preserves original exact PR author/repository/head/base/open/readiness checks and requires fresh ref-fence proof; the actual blocked value is not relabeled clean.",
+    "Original exact-head CI, human approval, unresolved review, target/main/head-tree and competing auto-merge checks remain required, together with original owner authorization and prospective writer hold.",
+    "The original typed client, synchronous PUT endpoint and payload are unchanged; the adapter makes at most one mutation, with no async fallback or automatic retry.",
+    "Post-merge exact tree, ordered parents, actor, PR closure, target ref and unchanged main checks remain required. Post-merge CI and writer-hold release are not inferred.",
+    "The new owner entry compiles exact verified source bytes, binds all candidate and original helper hashes to a protected additional qualification, retains original qualification, requires owner Terminal input, and rejects pre-key or post-key bundle drift.",
+    "The reviewed source remains prepared and unadmitted; no operation ID, protected extra qualification or live credential is created by this review."
+  ],
+  "worker_qualification_claimed": false
+}

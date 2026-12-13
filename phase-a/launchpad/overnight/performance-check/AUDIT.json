@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "sourcePins": 14,
+  "ownSourcePins": 5,
+  "scenarios": 3,
+  "controlSamples": 60,
+  "priorAttemptSamplesRetainedNotPooled": 20,
+  "justifiedRepeats": 1,
+  "activeIntervalsMs": 22752.95065,
+  "conservativeRuntimeBoundMs": 52859.95065,
+  "frameIntervals": [
+    {
+      "id": "ordinary",
+      "n": 180
+    },
+    {
+      "id": "representative",
+      "n": 180
+    },
+    {
+      "id": "byte-boundary",
+      "n": 107
+    }
+  ],
+  "automaticRepeats": 0
+}

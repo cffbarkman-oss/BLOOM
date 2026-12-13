@@ -51,7 +51,7 @@ When such a step exists, the entire scenario is reported as `not-covered`; its i
 are still executed and asserted in ordinary tests. A separate `node:test` TODO entry records the
 frontier expectation, rather than skipping the scenario or treating a deliberate denial as success.
 
-Both supplied configs yield **14 scenarios, 4 passed, 22 implemented assertions checked,
+Both supplied configs yield **14 scenarios, 4 passed, 30 implemented assertions checked,
 10 not-covered scenarios** (13 frontier steps). The report prints the complete not-covered list.
 
 | Scenario ID | What the implemented assertions prove about fixtures/contracts | What they do not prove |

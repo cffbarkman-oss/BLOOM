@@ -1,0 +1,35 @@
+Proposed finite Bark V2 marketplace task for owner approval
+
+Add isolated buy/sell recovery contract fixtures. Deliver a declarative synthetic case table and a Node built-in test-local validator. Validate each input against an explicit expected result, exercise independent negative mutations for unsafe outcomes, and verify that validation leaves inputs unchanged. Keep execution offline and deterministic. Submit the two uncommitted files and a durable handoff with exact base, actual provider/model, file hashes and test output to CONTROL.
+
+Writable files
+qualification/marketplace-recovery/contract-cases.json
+qualification/marketplace-recovery/validate-cases.test.mjs
+
+Contract
+Intent, exact asset/account/network, side, quote/permission version, operation ID, actual costs and authoritative outcome evidence remain correlated.
+Distinguish reviewed, submitted, outcome unknown, confirmed failed, partial execution, confirmed settlement and support-case status. This is an acceptance vocabulary, not a new production state-machine architecture.
+Integer asset units and explicit decimals; pending/in-transit assets are not available funds. Preserve earned costs, rights and actual fills.
+Watch-only is not signing; revocation prevents new execution but does not erase receipts or bar read-only reconciliation.
+Timeout is not nonexecution. The provisional one-retry default applies only to its approved mandate context, conclusive nonexecution, valid authority/expiry and cumulative budget; do not universalize it to manual trades.
+Preserve modeled fees and qualified venue-specific actual costs; no tools-store 15/85 split or universal external-venue fee.
+Use the later approved structured case/independent appeal policy; earlier receipt says procedure unspecified but is superseded. Case decisions do not authorize compensation payments.
+
+Required cases
+REC-QUOTE — Expired/tampered quote or stale state version. No submit/debit; retain existing intent evidence.
+REC-DUPLICATE — Repeat resolve or duplicate same intent. At most one economic application; preserve original receipt.
+REC-UNKNOWN — Timeout after submit. Unknown, reservation retained, no fresh execution; reconcile first.
+REC-FAILED — Conclusive failed/nonexecuted evidence. Release only justified reservation, no fictitious refund of incurred costs.
+REC-PARTIAL — Some amount fills before failure/cancel. Retain actual fill/costs and reconcile remainder; cannot mark total failed and retry full size.
+REC-REVOKED — Authority revoked while outcome unknown. No new signing/retry; status/receipt reconciliation remains read-only.
+REC-CANCEL-RACE — Fill arrives after cancel request. Account for authoritative fill exactly once; cancellation request alone is not nonexecution.
+REC-FINALITY — Provider acknowledges before destination finality. Keep acknowledged/confirmed/spendable distinct.
+REC-SUPPORT — Open/close support case with unresolved funds. One correlated case; case closure cannot assert funds recovered or cancel claims.
+REC-RETRY-SCOPE — Manual trade and delegated mandate encounter failure. Do not silently apply mandate retry/budget percentages to manual trade.
+REC-COMPENSATION — Case assesses direct loss. Separate owed balance correction from additional compensation; no payment or funding promise.
+
+Verification
+node --test qualification/marketplace-recovery/validate-cases.test.mjs
+git diff --check
+
+Use synthetic integer-unit examples. Independently reject duplicate debits, fresh execution on uncertainty or revocation, full-size retry after a partial fill, premature spendability, and applying mandate retry authority to a manual trade. Read policy and examples only from the admitted task inputs. Exclude runtime, UI, shared imports, provider calls, wallets, signing, dependency installs and product financial execution.

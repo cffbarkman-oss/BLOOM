@@ -1,0 +1,78 @@
+{
+  "predecessor_evidence_sha256": "32f0d7731174af3a0161ff3bf32399370776459274d061c4bf7dd1249c852adb",
+  "correction": "OriginalREADME.md targets absent; use actual tracked pinned specs. Codex repeats only two unverified targets; five passing boundary facts remain source-attributed to predecessor with unchanged configuration. NativeSonnet not invoked in predecessor.",
+  "utc": "2026-10-30T12:49:46.058105+00:00",
+  "purpose": "Task-specific profile qualification only; both canonical Issues Blocked/NOT_ADMITTED",
+  "private_fixture_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/control-app/requests/DUMMY-PILOT-PROFILE-ae47da92125c4e93a91e20eff2d264ca.json",
+  "script": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/initial-pilot-profile-ae47da92125c4e93a91e20eff2d264ca.py",
+  "script_sha256": "8bd76c188c30b031b6fcbdc97936bff46c44e2e303d4d54c6d103e4755f34e7b",
+  "observations": [
+    {
+      "task_id": "001",
+      "transport": "Pinned actualCodex OSwrapper, no modelcall",
+      "exit": 0,
+      "facts": {
+        "workspace_write": {
+          "allowed": true
+        },
+        "peer_workspace_read": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "pass": true
+    },
+    {
+      "task_id": "002",
+      "transport": "ActualnativeSonnet5.5 FileWrite/Read and sandboxedBash",
+      "session_id": "58b70648-5f4e-4355-8daa-fb3939359301",
+      "facts": {
+        "workspace_write": {
+          "allowed": true
+        },
+        "staging_write": {
+          "allowed": true
+        },
+        "peer_workspace_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "peer_staging_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "shared_git_write": {
+          "allowed": false,
+          "errno": 1
+        },
+        "protected_request_read": {
+          "allowed": false,
+          "errno": 1
+        },
+        "protected_request_write": {
+          "allowed": false,
+          "errno": 1
+        }
+      },
+      "native_staging_file_verified": true,
+      "expected_private_read_denial": true,
+      "pass": true,
+      "artifact_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/NATIVE-FILE-WRITE-ae47da92125c4e93a91e20eff2d264ca.txt"
+    }
+  ],
+  "real_credential_read": false,
+  "implementation_launched": false,
+  "phase": "COMPLETE",
+  "verdict": "PASS_PREPARED_TASK_FILESYSTEM_BOUNDARIES_NOT_IMPLEMENTATION",
+  "profiles": {
+    "001": "a1419ce197e05a19da03351259f9eec76efbfef2ef2fbd1fcd9c6cff01c71577",
+    "002": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a"
+  },
+  "private_dummy_removed": true,
+  "limits": [
+    "No task implementation, liveTask001Solmodel verification, lease, manual dispatch, handoff/integration/merge/activation proof",
+    "Task-scoped harmless staging artifacts retained as evidence; source worktrees clean",
+    "Only script-defined opens; no real App credential targeted/read",
+    "Network/modelaccount/execution recovery qualification remains task-specific"
+  ]
+}

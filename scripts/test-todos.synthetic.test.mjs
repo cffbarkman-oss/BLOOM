@@ -112,13 +112,38 @@ test("unit membership follows compiled workspace globs, never assumes script gat
   assert.equal(unitMembership(command, "scripts/gate.synthetic.test.mjs"), false);
 });
 
-test("render is stable, count-labelled, and markdown-escapes test text", () => {
+test("render is stable, has no totals, and markdown-escapes test text", () => {
   const rows = assigned('test.todo("Q05: <scope> | A & B");').map(row => ({ ...row, unit: true }));
   const rendered = renderTodos(rows);
   assert.equal(rendered, renderTodos(rows));
-  assert.match(rendered, /\*\*1 TODO declarations:\*\* 1 in the root unit suite; 0 other/);
+  assert.doesNotMatch(rendered, /TODO declarations:|\d+ in the root unit suite/);
+  assert.ok(rendered.includes("| unit | [" + path + "](../" + path + ") | Q05: &lt;scope&gt; \\| A &amp; B |"));
   assert.ok(rendered.includes("&lt;scope&gt; \\| A &amp; B"));
   assert.ok(rendered.includes("[Q05](frontier/decisions.json) (unanswered) | Sol |"));
+});
+
+test("register rows are keyed by file and test title, not by line", () => {
+  const render = (body, file = path) => renderTodos(assignReferences(scanTodoDeclarations(file,
+    'import { test } from "node:test";\n' + body), refs, []).map(row => ({ ...row, unit: true })));
+  const body = [
+    'test("Q05: first", { todo: true });',
+    'test("parent", t => {',
+    '  t.test("N1: nested", { todo: "N1" });',
+    '});',
+  ].join("\n");
+  const rendered = render(body);
+  assert.doesNotMatch(rendered, /example\.synthetic\.test\.ts:\d|#L\d/);
+  // Inserting lines above a TODO test leaves the register unchanged; so does reordering tests.
+  assert.equal(render("// synthetic shift\n\n" + body.replace("t => {", "t => {\n  const unrelated = 1;")), rendered);
+  assert.equal(render(body.split("\n").slice(1).join("\n") + "\n" + body.split("\n")[0]), rendered);
+  // Adding a TODO test changes it.
+  assert.notEqual(render(body + '\ntest.todo("Q05: added");'), rendered);
+  // Moving a TODO test to another file changes it.
+  assert.notEqual(render(body, "packages/example/test/other.synthetic.test.ts"), rendered);
+  // Two TODO tests in one file are keyed (and sorted) by their distinct titles, so they
+  // need no ordinal; a repeated title in one file is refused rather than numbered.
+  assert.ok(rendered.indexOf("| N1: nested |") < rendered.indexOf("| Q05: first |"));
+  assert.throws(() => render(body + '\ntest("Q05: first", { todo: true });'), /duplicate TODO test name/);
 });
 
 // Exercise the real CLI against a missing/stale document without changing the

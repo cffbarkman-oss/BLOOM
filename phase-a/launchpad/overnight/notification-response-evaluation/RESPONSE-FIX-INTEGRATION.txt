@@ -1,0 +1,9 @@
+✔ explicit N47 current runtime overlay verifies unchanged N45/policies/journal and preserved original proof (69.128946ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.42036

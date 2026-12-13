@@ -1,0 +1,118 @@
+{
+  "schema": "PS04_P03_READONLY_RECOVERY_COMPARISON_V1",
+  "base": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+  "sources": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/received/PS07.txt",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "86bd3aeb7ce06e3ef9eb34f45ac4b73c7590957c06ed4c97212ab6dac5a58679",
+      "bytes": 5794,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/PS07-RECEIPT.json",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "8a93135020c0f868b02f0e9d804b31660961e772904667ac222fb0d276344fe0",
+      "bytes": 1768,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "a8bdac6f8fa910a4b1787645b4c349b3f6e97355663686cad45d9f00b4855ae4",
+      "bytes": 11396,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "e379d2955b6c476ec5eedae74f31c72b8182a09954e507ef25aa2ad317e9d7fe",
+      "bytes": 6957,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/projection.mjs",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "c09dd1f9f61fd87d515dee0af799dbcb3b220e49cf58634ee68b4abc9d2477c8",
+      "bytes": 4849,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/wallet-action-response.mjs",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "5c07df823902a383496c50ca84326a7ef943b749908e0d967f3e758b43b0a613",
+      "bytes": 1014,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "bytes": 13891,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+      "bytes": 3962,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/reload/RESULTS.json",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "cc060e532cd2d80762f47aa503c62fe1b7059e2e8292f27f91aea32b81b6c852",
+      "bytes": 47754,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RELOAD-REPORT.md",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "b9d0a3fb9669ea5d0a0440852a6e1e882d4f32f72051551d17630e184d3c0d66",
+      "bytes": 6293,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS03-A/RESULT.json",
+      "revision": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "sha256": "7c28d71984f884a5c87e84b0dd775d1db1f7896c0ed740a54672bae9be4a718a",
+      "bytes": 3461,
+      "scope": "Existing source/evidence inspected read-only; no browser/model/proof test rerun"
+    }
+  ],
+  "proof_reused": {
+    "candidate": "2ab260664395718599920249ba24351b988001e2",
+    "independent_review": "e01c0f4df333e5973b13bc718375196a74e1418b",
+    "reexecuted": false,
+    "actual_reload_revoked_state_correct": true,
+    "backend_bypass_observed": false
+  },
+  "received_admitted": "PS07 existing-product read-only comparison, not runtime implementation",
+  "actual_start_utc": "2026-10-26T12:35:04+00:00",
+  "conservative_ledger_start_utc": "2026-10-26T12:34:51.346887+00:00",
+  "document_stop_utc": "2026-10-26T12:44:38.905715+00:00",
+  "actual_elapsed_seconds_ceiling": 575,
+  "conservative_ledger_elapsed_seconds_ceiling": 588,
+  "hard_stop_utc": "2026-10-26T12:46:51.346887+00:00",
+  "final_freeze_handoff_overhead": "Root charges observed handoff time conservatively",
+  "recommendation": "Positive exact accepted-record read-only reconciliation for a versioned tab-local revoke-only descriptor; client-only quarantine if server lease not admitted",
+  "public_existing_receipt_lookup": false,
+  "internal_existing_lookup_primitive": "journal.exportRecords() + existing N46 safe projection/ACK; no dispatch",
+  "minimal_future_server_dependency": "One separately admitted read-only adapter; no model/journal/projection/shared-verifier change or broad stable-study identity required for positive match",
+  "negative_absence_or_changed_journal_nonexecution_resolved": false,
+  "runtime_implementation_admitted": false,
+  "runtime_implementation_or_tests_performed": false,
+  "new_agents_tools_install_provider_spend": false,
+  "actual_model_tool_cash_cost": null,
+  "proposed_future_author_ceiling_minutes": 25,
+  "proposed_future_reviewer_minutes": [
+    15,
+    20
+  ],
+  "future_allowance_approved": false,
+  "qualified_mechanism_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+  "artifact": {
+    "path": "docs/bark/workstreams/2026-10-26-ps04/product/recovery/COMPARISON.md",
+    "sha256": "0619d2df7c88589a8cf2cfa3ec36dffce4ebe4c18002cc8370e0adb9ed2b7251"
+  }
+}

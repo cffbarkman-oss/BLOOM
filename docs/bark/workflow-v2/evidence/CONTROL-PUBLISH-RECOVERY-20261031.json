@@ -1,0 +1,77 @@
+{
+  "utc": "2026-10-31T22:57:47.884379+00:00",
+  "finding": {
+    "id": "CONTROL-PUBLISH-GITHUB-SERVICE-COMMITTER",
+    "frequency": 8,
+    "severity": 5,
+    "product": 40,
+    "classification": "Incorrect rejection of legitimate GitHub service signing; no authentication failure",
+    "status": "Fix implemented;113deterministic tests pass; independent qualification required before execution"
+  },
+  "actual_first_operation": {
+    "observed_utc": "2026-10-31T22:50:53.991Z",
+    "operation_id": "control-authentication-evidence-20261031",
+    "commit": "711e60d38b371c319addbec45a4a70f56fa0330a",
+    "tree": "a45b72474e875462728f0426e5345b153cee7f39",
+    "parents": [
+      "a98783086567c85421fd1e8525b110185836aadb"
+    ],
+    "author": {
+      "login": "bark-control-cffbarkman-oss[bot]",
+      "id": 350263885,
+      "type": "Bot",
+      "metadata": {
+        "name": "bark-control-cffbarkman-oss[bot]",
+        "email": "350263885+bark-control-cffbarkman-oss[bot]@users.noreply.github.com",
+        "date": "2026-10-31T22:47:27Z"
+      }
+    },
+    "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "type": "User",
+      "metadata": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-10-31T22:47:27Z"
+      }
+    },
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq5m//CRC1aQ7uu5UhlAAAzEYQAFDeHhx1Ew0xo9/TpNEtKw80\nrVNNSR3cBUE+iUWbYyCkapVOtrr3vmZXuZaQRWPmElL6q/Kkd2OCfTAo7Q18eqeJ\nOIvbNyQQlO2Mz3Jj4C6IPjW+HSKkXaPADQE7xo5oFZK3eyqIDwNtby5sbVFOVinq\nfKyKdXSkzYa5i9M/L7qr69qSuxlcpsx+3dujJxUHsm08IJyFC4boooowxrUfOiJp\n3eSy+HQEVKJOmf53B0abzIZ7WX0JPwBlOXBfB5DTH5qEGRr4+484PqYAEZp2sKfJ\nP49BI5b3K+/JOdQ9d6B3mqQdT91EZv+2TaruS/mONtGRhjMQUl3XRzgIf82SjlLy\n65mbtPmerz/wNNGygW+7SoZ/2FISwDvKFNILpegNGMhQU2rVj9MD4K42h8vTSYkT\n/yBOU8ko3UNmhfKqa0rv60Fv1SgTbBU5HGCLaInMQCtGUGlG8Cb21BBqHhdBXMuM\nGuyanj3grz3BYr9hFBcL9u8myynA/l6Z6xQbWqWAvu9dXi711Wm1OPmmp8CVl8Vh\nV4Fv99LTUWdnpiDFZyGDvOyd7YDboOGEP9nDEOlSU+Y5/VlGeS6BOKnP41Yhnrse\nnbkV5iQh4mg1Mgopm6xEfxA4p3fiYPrsGEdrAIcpiZBvaKmbVtUOvbLVCXBbr7TC\nt+pbBd3t9oYy2uJuZTEj\n=53Q9\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree a45b72474e875462728f0426e5345b153cee7f39\nparent a98783086567c85421fd1e8525b110185836aadb\nauthor bark-control-cffbarkman-oss[bot] <350263885+bark-control-cffbarkman-oss[bot]@users.noreply.github.com> 1793486847 +0000\ncommitter GitHub <noreply@github.com> 1793486847 +0000\n\nRecord real scoped CONTROL authentication and reconcile migration readiness",
+      "verified_at": "2026-10-31T22:47:27Z"
+    },
+    "branch_absence_read": "404 on exact operation branch",
+    "pull_requests": [],
+    "source_branch": "a98783086567c85421fd1e8525b110185836aadb",
+    "base_branch": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "cause": "Existing check required App as committer; actual genuine App-authored commit has GitHub web-flow verified service committer",
+    "source_or_base_ref_updated": false,
+    "keys_accessed_by_operator": false,
+    "replayed": false
+  },
+  "original_full_tree_matches_accepted_bundle": true,
+  "source_leaf_count": 5492,
+  "original_operation_replayed": false,
+  "original_marker_preserved": true,
+  "implemented_code_pins": {
+    "scripts/bark_control_publish.py": "a584cc38d393f8f7064f45181f4d9980e791f2be42d4461bde75175bd7d2bd6d",
+    "scripts/bark_control_publish_recovery.py": "bc9eed2f86c4c9cb0244d43f5da863ff11c50caead0b2f786198adb7f3bef97f",
+    "tests/test_bark_control_publish.py": "209da891019f40fb4f2eab085ae06958d3f43cb2129b58ed0785f47bff0a8c42",
+    "tests/fixtures/control-app-github-signed-commit.json": "9b1890c13e7c62b2d27a025f805168e650cc334e1eae7dc88000895baaa95416"
+  },
+  "repair_scope": "Validate exact App author and either App committer or exact verified GitHub service; bind signed payload to same source/identities/message. Separate owner-only recovery reuses preserved commit711 and writes only accepted repair files on a new operation/branch/draftPR. Live source/base leases remain a987/D9. NormalCLI rejects recovery-only intent.",
+  "tests": {
+    "publication_tests": 32,
+    "all_local_tests": 113,
+    "workflow_edit_required": false,
+    "existing_CI_test_module_includes_recovery_regressions": true
+  },
+  "independent_review_status_at_record_time": "PENDING_FINAL_CODE_AND_BUNDLE_REVIEW",
+  "publication_completed": false,
+  "human_review_eligibility_verified": false,
+  "merge_or_activation": false,
+  "historical_note": "This dated engineering receipt precedes final independent qualification; eventual protected approval and Issue14 record that result separately."
+}

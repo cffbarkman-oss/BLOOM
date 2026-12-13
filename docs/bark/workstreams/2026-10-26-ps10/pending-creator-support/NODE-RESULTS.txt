@@ -1,0 +1,14 @@
+✔ curve: original exact known operation/economic/permission evidence and detached readonly witness (71.543893ms)
+✔ direct: original exact known operation/economic/permission evidence and detached readonly witness (45.830797ms)
+✔ no preparation, different request/action/payload, archive or trader never promotes into creator support (41.839519ms)
+✔ study/path/actor/operation/terms/permissions and assets cannot drift after capture (45.321807ms)
+✔ server read cannot borrow another study/operation, permission or cost context (27.521395ms)
+✔ shared strict JSON guard rejects accessors/symbols without execution or mutation (40.616604ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 406.180254

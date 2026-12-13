@@ -1,0 +1,21 @@
+        let mut signer_seeds = ephemeral_signer_seeds
+            .iter()
+            .map(Vec::as_slice)
+            .collect::<Vec<&[&[u8]]>>();
+        // Add the vault seeds.
+        signer_seeds.push(&vault_seeds);
+
+        // NOTE: `self.to_instructions_and_accounts()` calls `take()` on
+        // `self.message.instructions`, therefore after this point no more
+        // references or usages of `self.message` should be made to avoid
+        // faulty behavior.
+        for (ix, account_infos) in self.to_instructions_and_accounts().iter() {
+            // Make sure we don't pass protected accounts as writable to CPI calls.
+            for account_meta in ix.accounts.iter().filter(|m| m.is_writable) {
+                require!(
+                    !protected_accounts.contains(&account_meta.pubkey),
+                    MultisigError::ProtectedAccount
+                );
+            }
+            invoke_signed(&ix, &account_infos, &signer_seeds)?;
+        }

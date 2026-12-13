@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "scope": "PS10_P08_EXACT_READONLY_PROJECT_COMMUNITY_CONSUMER",
+  "runtime": "current worktree",
+  "files": 25,
+  "inherited": 13,
+  "nodeGroups": 26,
+  "browserGroups": 8,
+  "negativeControls": 2,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED"
+}

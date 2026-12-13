@@ -1,0 +1,9 @@
+{
+  "root": "/tmp/bark-n38-review",
+  "setOracleSteps": 180,
+  "rejectedControls": 184,
+  "unknownRetainedThenRemovable": true,
+  "lostAckWithInterveningMembership": "Unseen later state stays uncertain; explicit refresh observes it; exact retry acknowledges original request while retaining current empty set",
+  "originalCheckedConsentRetained": true,
+  "noDuplicateJournalAppend": true
+}

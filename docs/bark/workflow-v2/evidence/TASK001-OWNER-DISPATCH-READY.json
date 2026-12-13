@@ -1,0 +1,13 @@
+{
+  "operation_id": "task-001-owner-scorecard-20261101",
+  "verdict": "PASS_EXACT_PROTECTED_INTENT_PREFLIGHT_OWNER_MANUAL_LAUNCH_PENDING",
+  "intent_sha256": "51049c95f1df029140b5352146663e46a97105e73dcaf4aea4eaf58dc24775fa",
+  "frozen_register_sha256": "7271978312a6b2c5b1e72abc14c9c57a2599b94e1e2642aac890443cb7c5cf93",
+  "assignment_sha256": "db8bbb196cbdf122212ee132639f6920a27bc76198d6b123efbf630d458b5bc7",
+  "dispatcher_sha256": "b74d15347d7c7e287c55f0b08f2da8de873ddb60077fafe9323eed0cba8f2a54",
+  "source_freshness_valid_until": "2026-11-01T17:23:38.595332+00:00",
+  "STARTED_exists": false,
+  "implementation_launched": false,
+  "original_index_unchanged": true,
+  "V2_active": false
+}

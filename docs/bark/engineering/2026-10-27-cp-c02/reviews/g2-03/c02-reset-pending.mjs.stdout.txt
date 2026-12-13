@@ -1,0 +1,19 @@
+{
+  "knownFiveLineCountError": {
+    "value": "One\nTwo\nThree\nFour\nFive",
+    "invalid": "true",
+    "note": "Too many roadmap lines. Keep roadmap to 4 or fewer non-blank lines, then continue editing.",
+    "noteHidden": false,
+    "exportDisabled": true
+  },
+  "actualNativeResetPreviewPending": {
+    "value": "Share the project story\nGather community feedback\nReview the next milestone",
+    "count": 3,
+    "invalid": null,
+    "note": "",
+    "noteHidden": true,
+    "exportDisabled": true
+  },
+  "lastValidatedContextRetained": true,
+  "scope": "Actual native Reset replaces fields from existing initial endpoint before held preview; no fabricated model or file contents."
+}
