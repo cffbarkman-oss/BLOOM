@@ -30,6 +30,13 @@ describe("Q04 synthetic conduct decisions", () => {
         assert.equal(previewConductAction(proposal, [proposal, other]), null);
       }
       assert.equal(previewConductAction(proposal, [proposal]), null);
+      // rev12-w-007: one item reported from two origins refuses the whole preview, so
+      // rows A/origin-A, A/origin-B and B/origin-A never count as two independent sources.
+      const rows = [proposal, { ...proposal, sourceRef: second.sourceRef }, { ...second, action, sourceRef: item.sourceRef }];
+      for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+        assert.equal(previewConductAction(proposal, order.map(n => rows[n])), null);
+      }
+      assert.equal(previewConductAction(proposal, rows.slice(0, 2), [{ ...verification, action }]), null);
     }
     assert.equal(previewConductAction(item, [item, { ...second, action: "block" }]), null);
   });

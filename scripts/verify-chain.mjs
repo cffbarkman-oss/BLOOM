@@ -92,33 +92,58 @@ const send = run("node", ["scripts/validator-send.mjs", "--url", URL, "--payer",
 const output = (send.stdout + send.stderr).trim();
 console.log(output);
 
-const field = (label) => {
-  const line = output.split(
-).find((entry) => entry.startsWith(label + ":"));
-  return line === undefined ? null : line.slice(label.length + 1).trim();
+// validator-send.mjs prints one "label: value" line per step. These are the lines the evidence is
+// made of, listed explicitly. Each must appear exactly once with a value: a line that is missing,
+// empty or repeated fails the run, because a field nobody read proves nothing (missing evidence is
+// never a pass). Only these lines are persisted; anything else the send printed (errors, stack
+// traces, RPC diagnostics) goes to the terminal above and never into the tracked evidence file.
+const EXPECTED_FIELDS = ["plan", "mint", "pool ata", "sent", "status", "mint owner", "mint authority present", "pool token balance", "verified on chain"];
+const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+const VERIFIED = "mint exists, supply matches, authority revoked, pool funded";
+const lines = output.split(/\r?\n/);
+const fields = {};
+const missingFields = [];
+for (const label of EXPECTED_FIELDS) {
+  const found = lines.filter((line) => line.startsWith(label + ":"));
+  const value = found.length === 1 ? found[0].slice(label.length + 1).trim() : "";
+  if (value === "") missingFields.push(found.length > 1 ? label + " (repeated)" : label);
+  else fields[label] = value;
+}
+const field = (label) => fields[label] ?? null;
+
+const assertions = {
+  confirmed: /^(?:confirmed|finalized) ok$/.test(field("status") ?? ""),
+  tokenProgramOwner: field("mint owner") === TOKEN_PROGRAM,
+  authorityRevoked: (field("mint authority present") ?? "").split("|")[0].trim() === "false",
+  verified: field("verified on chain") === VERIFIED,
 };
+const failedAssertions = Object.keys(assertions).filter((name) => assertions[name] !== true);
 
 const evidence = {
   id: "write-path-latest",
   capturedAt: new Date().toISOString(),
+  cluster: "localnet",
+  genesis: GENESIS,
   endpoint: URL,
   durationMs: Date.now() - started,
-  ok: send.status === 0,
+  sendExitCode: send.status,
+  ok: send.status === 0 && missingFields.length === 0 && failedAssertions.length === 0,
   mint: field("mint"),
   poolAta: field("pool ata"),
   signature: field("sent"),
-  assertions: {
-    confirmed: field("status") !== null && output.includes("confirmed ok"),
-    mintOwner: field("mint owner"),
-    authorityRevoked: output.includes("mint authority present: false"),
-    verified: output.includes("verified on chain"),
-  },
-  output,
+  mintOwner: field("mint owner"),
+  assertions,
+  missingFields,
+  failedAssertions,
+  output: EXPECTED_FIELDS.filter((label) => label in fields).map((label) => label + ": " + fields[label]).join(String.fromCharCode(10)),
 };
 
 writeFileSync(join(ROOT, "docs/evidence/write-path-latest.json"), JSON.stringify(evidence, null, 2) + String.fromCharCode(10));
 
 if (!evidence.ok) {
+  if (send.status !== 0) console.error("validator-send.mjs exited with " + send.status);
+  if (missingFields.length > 0) console.error("missing evidence fields: " + missingFields.join(", "));
+  if (failedAssertions.length > 0) console.error("assertions that did not hold: " + failedAssertions.join(", "));
   console.error("write path FAILED; evidence in docs/evidence/write-path-latest.json");
   process.exit(1);
 }

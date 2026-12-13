@@ -66,6 +66,7 @@ export interface OrderRecord {
   absence?: { slot: number; blockHeight: string; historyFromSlot: number };
   consentReceipt?: { consentId: string; currentCost: string; expiresAt: number };
   requestId: string;
+  principal: string | null;
   state: OrderState;
   /** Absence after submission requires a separate owner-approved receipt. */
   replaceable?: false;
@@ -81,6 +82,7 @@ export interface OrderRecord {
 export interface QuoteInput {
   recoveryTerms?: RecoveryTerms;
   requestId: string;
+  principal?: string;
   lastValidBlockHeight: bigint;
   now?: number;
 }
@@ -156,9 +158,7 @@ export class OrderReconciler {
     if (!Array.isArray(records) || store.complete !== true) throw new OrderStateError("incomplete order snapshot");
     const result = new Map<string, OrderRecord>();
     for (const record of records) {
-      if (!record || typeof record.requestId !== "string" || !record.requestId || result.has(record.requestId) ||
-          typeof record.lastValidBlockHeight !== "bigint" || !Array.isArray(record.history) ||
-          !record.history.length || record.history.at(-1)?.state !== record.state) {
+      if (orderRecordDefect(record) !== null || result.has(record.requestId)) {
         throw new OrderStateError("incomplete order snapshot");
       }
       const terms = record.recoveryTerms;
@@ -191,7 +191,13 @@ export class OrderReconciler {
     if (process.env.BARK_FRONTIER_PROFILE !== "test") requireOwnerDecision("N1", "order reconciliation and fresh consent");
   }
 
-  /** Records a freshly quoted order. */
+  /**
+   * Records a freshly quoted order.
+   *
+   * `principal` is the id of the authenticated API key that creates the order; only that key can
+   * read the order through the API. Without one the order is bound to no key (null) and no key can
+   * read it. It is set here once and no transition changes it. The rule is in order-record.ts.
+   */
   register(input: QuoteInput): OrderRecord {
     if (this.orders.has(input.requestId)) {
       throw new OrderStateError("Order already registered: " + input.requestId);
@@ -206,6 +212,7 @@ export class OrderReconciler {
     const now = input.now ?? Date.now();
     const record: OrderRecord = {
       requestId: input.requestId,
+      principal: input.principal ?? null,
       state: "quoted",
       ...(terms && { recoveryTerms: { ...terms, synthetic: true, profile: "test", remainingQuantity: terms.remainingQuantity.toString() } }),
       signature: null,

@@ -145,7 +145,7 @@ exactly, and every fee field equals ceil(amount x bps) to the lamport.
 
 ## Quick start
 
-Use Node `>=22.12 <25` (the local runner version is in `.nvmrc`). CI verifies Node 22 and 24.
+Use Node `>=22.12 <25` (the local runner version is in `.nvmrc`). CI tests Node 22 on every pull request, and Node 22 and 24 on full runs (pushes to `main`, manual dispatches and pull requests labelled `full-ci`; see [docs/ci.md](docs/ci.md)).
 
 ~~~bash
 npm install
@@ -153,7 +153,7 @@ npm run build
 npm test
 ~~~
 
-All 4325 tests run offline. No API keys, no RPC endpoint, no network.
+All 4326 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

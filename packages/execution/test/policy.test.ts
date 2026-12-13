@@ -34,6 +34,13 @@ test("negative fees and out-of-range slippage are rejected", () => {
   }
   assert.equal(parsePolicy({ slippageBps: 10_000 }).policy.slippageBps, 10_000);
   assert.throws(() => parsePolicy({ slippageBps: 1.5 }), /integer/);
+  // rev-fable-pm-52 L1: the ceiling holds in each MEV mode, not only the default one.
+  for (const mev of ["off", "reduced", "secure"] as const) {
+    for (const slippageBps of [10_001, 100_000]) {
+      assert.throws(() => parsePolicy({ slippageBps, mev }), /slippageBps must be an integer from 0 to 10000/, mev);
+    }
+    assert.deepEqual(parsePolicy({ slippageBps: 10_000, mev }).policy, { ...DEFAULT_POLICY, slippageBps: 10_000, mev });
+  }
 
   // CLAUDE-execution-013: fees are whole lamports in the safe integer range (before, 1e9 SOL passed silently).
   assert.throws(() => parsePolicy({ priorityFeeSol: 1e9 }), /priorityFeeSol must be a non-negative safe integer in lamports/);

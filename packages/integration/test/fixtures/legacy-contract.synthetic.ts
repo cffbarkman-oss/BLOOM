@@ -14,7 +14,11 @@ export function legacyFixture(store: FileEventStore, clock: () => number = () =>
   const owner = "synthetic-contract-wallet";
   const orderId = "synthetic-contract-order";
   const token = "bk_synthetic-contract-legacy";
-  const key: ApiKey = { id: "synthetic-contract-legacy-key", prefix: "synthetic", hash: hashKey(token),
+  // The orders below are bound to this key id, and an order answers only to the key that created
+  // it. The scope and rate contract test serves this fixture's orders with keys of its own, issued
+  // under this same id (`credentialId` in scope-rate-contract.synthetic.test.ts), so the id is
+  // shared: with any other id that test's keys would get 404 for these orders.
+  const key: ApiKey = { id: "synthetic-policy-contract-id", prefix: "synthetic", hash: hashKey(token),
     scopes: ["read", "trade", "admin"], label: "synthetic contract fixture", createdAt: now, expiresAt: null };
   const launch = {
     synthetic: true, id: eventId("synthetic-contract-launch", 0, "bark", "launch"), kind: "launch" as const,
@@ -31,11 +35,13 @@ export function legacyFixture(store: FileEventStore, clock: () => number = () =>
   };
   store.append([launch, trade]);
   // One synthetic order per state the order route can return, shaped as the reconciler stores it
-  // (packages/execution/src/order-state.ts). Signatures are labels, not chain signatures.
+  // (packages/execution/src/order-state.ts). Signatures are labels, not chain signatures. Each order
+  // is bound to the fixture key, the only key that can read it.
   type Step = { state: OrderRecord["state"]; note?: string };
   const unknown = "Outcome unknown. Don't retry.";
   const order = (requestId: string, steps: Step[], patch: Partial<OrderRecord> = {}): OrderRecord => ({
-    requestId, state: steps.at(-1)!.state, signature: steps.length > 1 ? requestId + "-signature" : null, slot: null, error: null,
+    requestId, principal: key.id,
+    state: steps.at(-1)!.state, signature: steps.length > 1 ? requestId + "-signature" : null, slot: null, error: null,
     lastValidBlockHeight: 9007199254740993n, createdAt: now, updatedAt: now + steps.length - 1,
     history: steps.map((step, i) => ({ ...step, at: now + i })), ...patch,
   });
