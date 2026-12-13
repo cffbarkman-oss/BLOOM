@@ -215,11 +215,16 @@ function expectedAutomatic() {
   };
 }
 
-function optionalJob(lane, steps) {
+/** gates-04b-dispatch-lane (owner Q27 A, 11 Dec 2026): the `mutations` lane runs
+ * the full gate mutation suite, which took 27 to 31 minutes on netcup, so it
+ * gets 60 minutes; the other dispatch lanes keep 10. It is dispatch-only like
+ * every lane here and never a required check. Its one step sets the exact
+ * opt-in and passes no other setting, input or argument. */
+function optionalJob(lane, steps, timeout = 10) {
   return {
     if: "${{ inputs.lane == '" + lane + "' }}",
     "runs-on": [...runnerLabels],
-    "timeout-minutes": 10,
+    "timeout-minutes": timeout,
     steps: [...setup(22), ...steps],
   };
 }
@@ -228,7 +233,7 @@ function expectedOptional() {
   return {
     name: "CI optional",
     on: { workflow_dispatch: { inputs: {
-      lane: { description: "Select one optional lane", required: true, type: "choice", options: ["localnet", "capture", "drift"] },
+      lane: { description: "Select one optional lane", required: true, type: "choice", options: ["localnet", "capture", "drift", "mutations"] },
       program: { description: "Public devnet program address for capture", required: false, type: "string" },
       signature: { description: "Public devnet transaction signature for capture", required: false, type: "string" },
     } } },
@@ -251,6 +256,7 @@ function expectedOptional() {
         }),
         upload("program-drift-devnet", "dist/program-drift.json"),
       ]),
+      mutations: optionalJob("mutations", [run("node scripts/gate-mutations.mjs", { BARK_GATE_MUTATIONS: "1" })], 60),
     },
   };
 }

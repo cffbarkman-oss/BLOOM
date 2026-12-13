@@ -66,8 +66,9 @@ opt-ins before invocation (including inherited `BARK_DEVNET_RPC`).
 ## Repository gate negative controls
 
 The full mutation catalogue plants one synthetic violation for each gate in a
-disposable copy and requires the real gate command to reject it. Nothing runs
-it automatically, and there is no CI lane for it yet. Run it before every
+disposable copy and requires the real gate command to reject it. No CI run
+starts it automatically, and its dispatch-only CI lane (`mutations`) cannot be
+dispatched yet (see [CI](ci.md#explicit-manual-jobs)). Run it before every
 gate-changing merge and once a week on the trunk head. The
 [gate guide](gates.md#when-to-run-the-full-suite) defines both points, and its
 [open items](gates.md#open-items) list what the suite leaves out.
@@ -82,13 +83,17 @@ git rev-parse HEAD    # the commit the result belongs to
 node --version
 npm ci
 npm run build
-BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs
+BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs 2>&1
 ```
+
+The verdict lines and the summary line go to stdout; the reason and the last
+output lines under an `ERROR` or `MISSED` line go to stderr. Keep `2>&1` (or
+capture both streams) so a saved log has the reasons next to their verdicts.
 
 To run one case, name its gate exactly as in the guide's table:
 
 ```sh
-BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs --gate "counts"
+BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs --gate "counts" 2>&1
 ```
 
 Before you start:
@@ -107,8 +112,9 @@ Before you start:
 - Each command gets a minimal environment and an empty home directory inside
   the copy's temporary directory. `PATH`, `BARK_BASE_REF`,
   `BARK_COMMIT_SCOPE_BASE` and `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` are
-  passed on. Live RPC, localnet and other extended-run settings are not, and
-  neither is `NODE_OPTIONS`.
+  passed on, and `NPM_CONFIG_UPDATE_NOTIFIER=false` is set so npm makes no
+  update check. Live RPC, localnet and other extended-run settings are not
+  passed, and neither is `NODE_OPTIONS`.
 - The copies go to the system temporary directory, one at a time, and each is
   removed when its case ends. A killed run can leave a
   `bark-gate-mutation.synthetic.*` directory there; delete it.
@@ -140,10 +146,12 @@ are required.
   still rejects it and only its wording changed, update the case's expected
   text in a reviewed change. Never change a case so that it passes without the
   gate rejecting the same violation.
-- `ERROR`: there is no verdict for that gate. The next line gives the reason:
+- `ERROR`: there is no verdict for that gate. The next line, on stderr, gives
+  the reason:
   - `clean control did not pass`: the gate failed on the unchanged copy
     (`control=` shows its nonzero exit status), or it did not finish
-    (`control=unknown`: it reached the time limit or was killed). The last
+    (`control=unknown`: it reached the time limit of 900 seconds per command
+    or was killed). The last
     lines of its output follow. Usual causes are a checkout that is not built,
     a missing base ref, a build output that the copy does not include, or a
     gate that is red at that commit. The case gives no evidence until the gate
