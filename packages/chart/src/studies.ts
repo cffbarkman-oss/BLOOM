@@ -259,21 +259,22 @@ export function samplesFromCandles(
   const slots = (to - from) / size + 1;
   if (slots > MAX_STUDY_SAMPLES) throw new Error("study window holds at most " + MAX_STUDY_SAMPLES + " buckets");
 
-  const byTime = new Map<number, Candle>();
   for (const candle of candles) {
     if (bucketStart(candle.time, interval) !== candle.time) {
       throw new Error("candle time is not a bucket start of the interval at " + candle.time);
     }
-    if (candle.time >= from && candle.time <= to) byTime.set(candle.time, candle);
   }
 
-  const samples: StudySample[] = [];
+  // Candles are strictly increasing (assertCandles), so one forward walk pairs them with buckets.
+  const filled: StudySample[] = [];
+  let next = 0;
   for (let slot = 0; slot < slots; slot += 1) {
     const time = from + slot * size;
-    const candle = byTime.get(time);
-    samples.push({ time, value: candle === undefined ? null : candle[source] });
+    while (next < candles.length && (candles[next] as Candle).time < time) next += 1;
+    const candle = candles[next];
+    filled.push({ time, value: candle !== undefined && candle.time === time ? candle[source] : null });
   }
-  return samples;
+  return filled;
 }
 
 /** Groups consecutive unavailable points with the same reason into spans, in time order. */
