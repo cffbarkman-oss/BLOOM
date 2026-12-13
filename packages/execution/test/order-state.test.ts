@@ -575,4 +575,38 @@ describe("synthetic order recovery in the test profile", () => {
     assert.equal(held.reconcileAbsence("silent", { ...proof, signature: "late-signature" }).state, "reconciled-absent");
     assert.deepEqual(held.inFlight(), []);
   });
+
+  test("rev-fable-pm-52 H2: a release with no recorded send loads again after a restart", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "h2-absence-")), "orders.synthetic.json");
+    const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+    const first = open();
+    // Held after a sender refused it, after its height passed unsent, and after a late wallet answer.
+    first.register({ requestId: "refused", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+    first.markSigned("refused", "original");
+    first.markRejected("refused", "synthetic refusal");
+    first.register({ requestId: "stale", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+    first.markSigned("stale", "stale-signature");
+    first.register({ requestId: "silent", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+    first.markHandedToWallet("silent");
+    first.expireStale(EXPIRY + 1n);
+    first.markSigned("silent", "late-signature");
+    const released = [["refused", "original"], ["stale", "stale-signature"], ["silent", "late-signature"]]
+      .map(([id, signature]) => first.reconcileAbsence(id, { ...proof, signature }));
+
+    // Before: the loader asked for a recorded send, so each receipt refused the whole store on restart.
+    const restarted = open();
+    for (const record of released) {
+      assert.equal(record.state, "reconciled-absent");
+      assert.equal(record.history.some((step) => step.state === "submitted"), false);
+      assert.deepEqual(restarted.get(record.requestId), record);
+    }
+    assert.equal(new FileOrderStore(path).complete, true);
+    assert.deepEqual(restarted.inFlight(), []);
+    // The reloaded receipt still leads to a fresh priced consent, and nothing reopens the order.
+    const review = restarted.requestFreshConsent("refused", 30n, Date.now() + 60_000);
+    assert.equal(review.remainingQuantity, terms.remainingQuantity);
+    restarted.confirmFreshConsent("refused", review.consentId);
+    assert.equal(open().get("refused")?.state, "reconciled-absent");
+    assert.throws(() => restarted.markSigned("stale", "retry"), OrderStateError);
+  });
 });
