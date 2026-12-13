@@ -237,8 +237,12 @@ output: `test-reporter-pinned`, `lockfile integrity`, `compliance-sites`,
 `secret scan` and `privacy data map` need compiled code, from `packages/support`,
 which the light job compiles. `protected-regions` dominates the run time.
 
-**Runner time.** A light pull request does about 6-8 runner-minutes of work
-instead of about 26 (estimate from the measured job times); a heavy pull
+**Runner time.** A light pull request does about 7-11 runner-minutes of work
+instead of about 26: on 13 Dec 2026 on netcup, without any build output,
+`tsc -b packages/support` took 27 s and `check-all.mjs --tier light` 9 min 1 s
+(all 37 gates ok) at a load average of 30-41 on 16 CPUs, 5 min 49 s in an
+earlier run at lower load; `protected-regions` took 423 s of it, the rest
+under 2 minutes together. A heavy pull
 request is unchanged at about 26; a full run drops from about 63 to about 52
 runner-minutes, plus one nightly run with `unit` (about 63) a day. Each
 check that does no work still needs a free runner for a few seconds, so it can
